@@ -2,7 +2,7 @@
   <CollectionRow
     :actions="hideActions ? [] : (actions ?? getTaskRowActions(task))"
     :spotlight
-    :class="['px-3 py-2.5 sm:px-4', task.completed_at && 'opacity-60']"
+    :class="['px-3 py-2.5 sm:px-4', task.completed_at && ROW_MUTED_CLASS]"
     data-slot="task-row"
     @select="key => emit('action', key as TaskActionKey)"
   >
@@ -30,6 +30,7 @@ import { computed } from 'vue';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
+import { ROW_MUTED_CLASS } from '@/Components/Collection/rowList';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import {
   formatTaskDueDate,

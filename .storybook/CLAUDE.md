@@ -14,7 +14,7 @@ Every story lives under one of three top-level roots ordered by `storySorts` in 
 |---|---|---|
 | `Shared/` | *(none by default)* | `Brand/*`, `Shared/*` (`StartFmPlayer`) |
 | `Public/` | `globals: { surface: 'public' }` | `Public/Design tokens`, `Public/Base/*`, `Public/Chrome/*`, `Public/Pages/*` (home, content page, topic), one group per subject (`News`, `Calendar`, `Contacts`, `Meetings`, `Goals`, `Registrations`, `Search`) holding its pages and parts, `Public/Blocks/*` |
-| `Admin/` | `globals: { surface: 'admin' }` | `Admin/Design tokens`, `Admin/Surface`, `Admin/Shell`, `Admin/Pages/*` (home, overview, login), `Admin/Collections/*`, `Admin/Action window`, `Admin/Patterns/*`, `Admin/Forms/*`, `Admin/Text editors/*`, `Admin/Statistics/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Seasons/*` |
+| `Admin/` | `globals: { surface: 'admin' }` | `Admin/Design tokens`, `Admin/Surface`, `Admin/Shell/*`, `Admin/Pages/*` (home, overview, login), `Admin/Collections/*`, `Admin/Action window/*`, `Admin/Patterns/*`, `Admin/Forms/*`, `Admin/Text editors/*`, `Admin/Statistics/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Seasons/*` |
 
 Inside `Admin/`, file a story by page type first and subject second: a list page goes in `Collections/<subject>`, a form or sheet in `Forms/<subject>`, a record in `Record pages`. `Forms/Building blocks` holds the parts forms are made of; `Text editors` holds every rich text editor, so they can be compared; `Statistics` holds every chart, statistics page and embedded statistics card, on `@/mocks/statisticsFixtures`; `Patterns` holds only parts shared across page types.
 
@@ -68,7 +68,7 @@ Rules for Docs and Controls:
 
 ## Whole pages
 
-- Spread `...publicPage()` (`@/mocks/publicPageStory`) or `...adminPage({ routeName })` (`@/mocks/adminPageStory`): the real `PublicLayout` or `AdminLayout`, page props, answered requests and framed Docs. `publicStage()` gives a public part the same without the layout.
+- Spread `...publicPage()` (`@/mocks/publicPageStory`) or `...adminPage({ routeName })` (`@/mocks/adminPageStory`): the real `PublicLayout` or `AdminLayout`, page props, answered requests and framed Docs. `publicStage()` gives a public part the same without the layout; frame its Docs stories when their props or requests differ. `publicPage({ path, otherLangURL })` sets where the page stands.
 - Render with `renderPage(Page, { props, apiRoutes })` from `@/mocks/renderPage` and one `state` arg, so a control switches between results, loading and empty. `NewsArchive.stories.ts` is the reference.
 - `publicSearchRoutes({ public_news: [...] })` answers the public search with filters, facets, highlights and pages; `'pending'` and `'failed'` give the other states. `multiSearchRoutes()` does it for admin.
 - Story parameters: `pageProps`, `apiRoutes`, `pageUrl`, `inertia: { deferred, infiniteScroll }` for loading states, and on public pages `tenant` and `consentUndecided`.

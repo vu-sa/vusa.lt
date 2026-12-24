@@ -19,27 +19,23 @@
                last one needs the same bottom edge as the rest, not a missing one. -->
           <AccordionItem :value="`item-${index + 1}`"
             class="min-w-0 flex-1 overflow-hidden rounded-lg border border-border bg-card last:border-b">
-            <!-- `as="div"` while editable: RCInlineText's contenteditable would otherwise
-                 nest inside a native <button>, which steals click focus from the caret.
-                 The row itself stays the toggle (same as public) — clicking the label
-                 specifically stops propagation so it places the caret instead of also
-                 collapsing the item; clicking anywhere else in the row still toggles,
-                 using the accordion's own trigger/chevron, not a bespoke control. -->
-            <!-- `data-slot="accordion-trigger"` (built into ui/accordion/AccordionTrigger.vue)
-                 is the real interactive element — this component's own attrs fall through
-                 to its <AccordionHeader> wrapper instead, one level up. -->
-            <AccordionTrigger
-              :as="editable ? 'div' : 'button'"
-              class="px-4 py-3 text-left hover:bg-secondary/60 @xl/rc-block:px-6 @xl/rc-block:py-4 [&[data-state=open]]:bg-secondary/60"
-              :class="editable ? 'cursor-pointer' : undefined"
-            >
-              <span v-if="!editable" class="text-sm font-medium text-foreground @xl/rc-block:text-base">{{ item.label }}</span>
-              <RCInlineText v-else
-                as="span" class="text-sm font-medium text-foreground @xl/rc-block:text-base"
+            <!-- While editable the label sits beside the trigger: inside a <button> it could not hold
+                 the caret, and a <div> trigger can be neither focused nor announced. -->
+            <div v-if="editable" class="flex items-center hover:bg-secondary/60 has-[[data-slot=accordion-trigger][data-state=open]]:bg-secondary/60">
+              <RCInlineText
+                as="span" class="min-w-0 flex-1 py-3 pl-4 text-sm font-medium text-foreground @xl/rc-block:py-4 @xl/rc-block:pl-6 @xl/rc-block:text-base"
                 :model-value="item.label" :editable :placeholder="$t('rich-content.title')"
-                @click.stop
                 @update:model-value="updateItem(index, { ...item, label: $event })"
               />
+              <AccordionTrigger class="min-h-11 min-w-11 items-center justify-center px-4 py-3 @xl/rc-block:px-6">
+                <span class="sr-only">{{ $t('Išskleisti') }}: {{ item.label }}</span>
+              </AccordionTrigger>
+            </div>
+            <AccordionTrigger
+              v-else
+              class="px-4 py-3 text-left hover:bg-secondary/60 @xl/rc-block:px-6 @xl/rc-block:py-4 [&[data-state=open]]:bg-secondary/60"
+            >
+              <span class="text-sm font-medium text-foreground @xl/rc-block:text-base">{{ item.label }}</span>
             </AccordionTrigger>
             <AccordionContent class="px-4 pb-4 pt-2 @xl/rc-block:px-6 @xl/rc-block:pb-6">
               <div

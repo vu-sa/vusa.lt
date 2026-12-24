@@ -18,14 +18,16 @@ const valuesOf = (value: unknown): string[] => (Array.isArray(value) ? value : [
   .filter(item => item !== null && item !== undefined && item !== '')
   .map(String);
 
-/** `[a,b]`, `` [`a, b`] `` or a bare value; back-quotes protect commas. */
-const listItems = (list: string): string[] => [...list.replace(/^\[|\]$/g, '').matchAll(/`([^`]*)`|([^,]+)/g)]
-  .map(([, quoted, bare]) => (quoted ?? bare ?? '').trim())
+/** `[a,b]`, `` [`a, b`] `` or a bare value; quotes protect commas, as `quoteFilterValue()` writes them. */
+const listItems = (list: string): string[] => [...list.replace(/^\[|\]$/g, '').matchAll(/`((?:\\.|[^`\\])*)`|"([^"]*)"|([^,]+)/g)]
+  .map(([, escaped, quoted, bare]) => (escaped?.replace(/\\(.)/g, '$1') ?? quoted ?? bare ?? '').trim())
   .filter(Boolean);
 
 function matchesClause(document: SearchDocument, clause: string): boolean {
-  const [, field = '', operator = '', operand = ''] = /^\(*(\w+):(!=|>=|<=|=|>|<|)(.*?)\)*$/.exec(clause.trim()) ?? [];
-  if (!field || document[field] === undefined) return true;
+  const [, field = '', operator = '', operand = ''] = /^(\w+):(!=|>=|<=|=|>|<|)(.*)$/.exec(clause.trim()) ?? [];
+  if (!field) return true;
+  // Typesense hides a document without the field; fixtures may leave out anything but the flag asked for.
+  if (document[field] === undefined) return operand.trim() !== 'true' || operator === '!=';
 
   if (['>=', '<=', '>', '<'].includes(operator)) {
     const left = Number(document[field]);
@@ -35,15 +37,55 @@ function matchesClause(document: SearchDocument, clause: string): boolean {
   }
 
   const wanted = listItems(operand.trim());
-  const found = valuesOf(document[field]).some(value => wanted.includes(value));
+  const found = valuesOf(document[field]).some(value => wanted.some((item) => {
+    const [, from, to] = /^(-?[\d.]+?)\.\.(-?[\d.]+)$/.exec(item) ?? [];
+
+    return from === undefined ? item === value : Number(value) >= Number(from) && Number(value) <= Number(to);
+  }));
 
   return operator === '!=' ? !found : found;
 }
 
-/** `a && (b || c)`; a field the document does not carry never hides it. */
-export const matchesFilter = (document: SearchDocument, filterBy = ''): boolean => filterBy.split('&&')
-  .filter(clause => clause.trim())
-  .every(clause => clause.split('||').some(option => matchesClause(document, option)));
+/** Splits on `separator` outside quotes, brackets and parentheses. */
+function splitOutside(filter: string, separator: '&&' | '||'): string[] {
+  const parts = [''];
+  let depth = 0;
+  let quote = '';
+
+  for (let index = 0; index < filter.length; index++) {
+    const character = filter[index]!;
+    if (quote && character === '\\') {
+      parts[parts.length - 1] += character + (filter[++index] ?? '');
+      continue;
+    }
+    if (quote ? character === quote : '`"'.includes(character)) quote = quote ? '' : character;
+    else if (!quote && '(['.includes(character)) depth++;
+    else if (!quote && ')]'.includes(character)) depth--;
+
+    if (!quote && depth === 0 && filter.startsWith(separator, index)) {
+      parts.push('');
+      index++;
+    }
+    else {
+      parts[parts.length - 1] += character;
+    }
+  }
+
+  return parts.map(part => part.trim()).filter(Boolean);
+}
+
+/** `a && (b || c)`; a field the document does not carry hides it only when the filter asks for a `true` flag. */
+export function matchesFilter(document: SearchDocument, filterBy = ''): boolean {
+  const options = splitOutside(filterBy, '||');
+  if (options.length > 1) return options.some(option => matchesFilter(document, option));
+
+  const clauses = splitOutside(filterBy, '&&');
+  if (clauses.length > 1) return clauses.every(clause => matchesFilter(document, clause));
+
+  const [clause = ''] = clauses;
+
+  return clause.startsWith('(') ? matchesFilter(document, clause.slice(1, -1)) : matchesClause(document, clause);
+}
 
 /** How many documents carry each value of the asked fields, most common first. */
 export function facetCounts(documents: SearchDocument[], facetBy = '', facetQuery = ''): RawFacet[] {

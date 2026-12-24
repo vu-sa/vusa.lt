@@ -7,13 +7,19 @@ import { useCookieConsent } from '@/Composables/useCookieConsent';
 import { inertiaLoading } from './createInertiaMock';
 import { type ApiRoutes, stubApi } from './emptyApi';
 import { usePage } from './inertia.storybook';
+import { trackPageAddress } from './pageAddress';
 import { publicPageProps, type publicTenants } from './publicPageProps';
 import { publicSearchRoutes } from './publicSearch';
+
+const VISITOR_STORAGE = ['vusa-show-filters-expanded', 'document-search-state', 'meeting-search-state', 'institution-search-state'];
 
 interface PublicPageOptions {
   /** The Inertia component name, e.g. `Public/NewsArchive`; some chrome depends on it. */
   component?: string;
   tenant?: keyof typeof publicTenants;
+  /** Where the page stands, e.g. `lt/naujienos`, for the header's language and unit switches. */
+  path?: string;
+  otherLangURL?: string;
   /** `$page.props` on top of the guest defaults; `parameters.pageProps` adds a story's own. */
   pageProps?: Record<string, unknown>;
   /** Answers by part of the URL, usually `publicSearchRoutes(...)`; `parameters.apiRoutes` adds a story's own. */
@@ -21,26 +27,26 @@ interface PublicPageOptions {
 }
 
 /** What a public page gets from the site around it, without the header and footer: props, requests and clean visitor storage. */
-export const publicStage = ({ component = '', tenant, pageProps, apiRoutes }: PublicPageOptions = {}): Decorator => (_story, { parameters }) => {
+export const publicStage = ({ component = '', tenant, path = 'lt', otherLangURL = '/en', pageProps, apiRoutes }: PublicPageOptions = {}): Decorator => (_story, { parameters }) => {
   const PublicStage = defineComponent({
     setup(_, { slots }) {
-      const props = { ...publicPageProps(parameters.tenant ?? tenant), ...pageProps, ...parameters.pageProps };
-      usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? '/lt', component, props }));
+      const defaults = publicPageProps(parameters.tenant ?? tenant);
+      const props = { ...defaults, app: { ...defaults.app, path }, otherLangURL, ...pageProps, ...parameters.pageProps };
+      usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? `/${path}`, component, props }));
       const fetchSpy = stubApi(undefined, { ...publicSearchRoutes({}), ...apiRoutes, ...parameters.apiRoutes });
       Object.assign(inertiaLoading, { deferred: false, infiniteScroll: false, ...parameters.inertia });
 
       const consent = useCookieConsent();
       if (parameters.consentUndecided) consent.reopen();
       else consent.acknowledge();
-      localStorage.removeItem('vusa-show-filters-expanded');
+      VISITOR_STORAGE.forEach(key => localStorage.removeItem(key));
 
-      // Listing pages write their filters into the address, which would follow the reader to the next story.
-      const address = window.location.href;
+      const clearAddress = trackPageAddress();
 
       onBeforeUnmount(() => {
         fetchSpy.mockRestore();
         Object.assign(inertiaLoading, { deferred: false, infiniteScroll: false });
-        window.history.replaceState(window.history.state, '', address);
+        clearAddress();
       });
 
       return () => slots.default?.();
