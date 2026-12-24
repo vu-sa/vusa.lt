@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Tenants\CreateTenant;
 use App\Enums\LocaleEnum;
 use App\Enums\TenantType;
 use App\Http\Controllers\AdminController;
@@ -14,6 +15,7 @@ use App\Models\Content;
 use App\Models\Tenant;
 use App\Services\ContentService;
 use App\Services\TenantPresenter;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\Cache;
@@ -45,15 +47,10 @@ class TenantController extends AdminController
      * Store a newly created resource in storage.
      */
     #[Authorize('create', Tenant::class)]
-    public function store(StoreTenantRequest $request)
+    public function store(StoreTenantRequest $request, CreateTenant $create)
     {
-        $tenant = new Tenant;
+        $tenant = $create->execute($request->safe()->except('create_institution'), $request->boolean('create_institution'), $request->user());
 
-        $tenant->fill($request->validated());
-
-        $tenant->save();
-
-        // Its institution can only be picked once the tenant exists, so the form carries on there.
         return redirect()->route('tenants.edit', $tenant)->with('success', $this->entityMessage('created', 'tenant'));
     }
 
@@ -86,7 +83,14 @@ class TenantController extends AdminController
     #[Authorize('delete', 'tenant')]
     public function destroy(Tenant $tenant)
     {
-        $tenant->delete();
+        try {
+            DB::transaction(fn () => $tenant->delete());
+        } catch (QueryException $e) {
+            // Restricting foreign keys keep a tenant that still owns records.
+            throw_unless($e->getCode() === '23000', $e);
+
+            return back()->with('error', __('messages.tenant.has_records'));
+        }
 
         return redirect()->route('tenants.index')->with('success', $this->entityMessage('deleted', 'tenant'));
     }

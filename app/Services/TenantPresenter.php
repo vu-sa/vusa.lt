@@ -65,8 +65,8 @@ class TenantPresenter
 
         return [
             'id' => $institution->id,
-            'name' => $institution->name,
-            'is_active' => $institution->is_active,
+            'name' => (string) $institution->name,
+            'is_active' => (bool) $institution->is_active,
             'tenant' => $institution->tenant === null ? null : [
                 'id' => $institution->tenant->id,
                 'shortname' => $institution->tenant->shortname,

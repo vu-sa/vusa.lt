@@ -50,10 +50,11 @@ const mountForm = (props: InstanceType<typeof TenantForm>['$props'] = {}) => mou
 const picker = (wrapper: ReturnType<typeof mountForm>) => wrapper.getComponent(CollectionSelectDialog);
 
 describe('TenantForm', () => {
-  it('explains on create why no primary institution can be selected yet', async () => {
+  it('offers to create the primary institution together with a new unit, on by default', async () => {
     const wrapper = mountForm();
     expect(wrapper.find('#tenant-primary-institution').exists()).toBe(false);
-    expect(wrapper.text()).toContain($t('forms.tenants.save_first'));
+    expect(wrapper.find('[data-testid="tenant-create-institution"]').exists()).toBe(true);
+    expect(form.create_institution).toBe(true);
 
     await wrapper.get('form').trigger('submit');
     expect(wrapper.emitted('submit:form')).toHaveLength(1);
@@ -61,6 +62,8 @@ describe('TenantForm', () => {
 
   it('searches the unit\'s own institutions and keeps the chosen string id', async () => {
     const wrapper = mountForm({ tenant });
+    expect(wrapper.find('[data-testid="tenant-create-institution"]').exists()).toBe(false);
+    expect(form).not.toHaveProperty('create_institution');
     expect(wrapper.get('#tenant-primary-institution').text()).toContain(institution.name);
     expect(picker(wrapper).props('baseFilterBy')).toBe('tenant_ids:[7]');
     expect(picker(wrapper).props('initialHits')?.[0]?.recordId).toBe(institution.id);

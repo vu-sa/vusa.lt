@@ -107,6 +107,10 @@ return [
         'email_updated' => 'Pareigybės el. paštas sėkmingai atnaujintas!',
     ],
 
+    'tenant' => [
+        'has_records' => 'Padalinio ištrinti negalima: jam dar priklauso institucijų, naujienų ar kitų įrašų.',
+    ],
+
     'institution' => [
         'cannot_delete_own' => 'Negalima ištrinti institucijos, kurioje esate!',
     ],

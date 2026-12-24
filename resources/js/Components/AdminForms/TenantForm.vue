@@ -20,7 +20,6 @@
         id="tenant-fullname"
         :label="$t('forms.field_model_attributes.fullname')"
         required
-        :hint="$t('forms.tenants.fullname_hint')"
         :error="form.errors.fullname"
       >
         <Input id="tenant-fullname" v-model="form.fullname" :placeholder="$t('pvz. Matematikos ir informatikos fakultetas')" />
@@ -47,55 +46,51 @@
       </div>
 
       <FormFieldWrapper
+        v-if="tenant"
         id="tenant-primary-institution"
         :label="$t('forms.tenants.primary_institution')"
-        :hint="tenant ? $t('forms.tenants.primary_institution_hint') : undefined"
+        :hint="$t('forms.tenants.primary_institution_hint')"
         :error="form.errors.primary_institution_id"
       >
-        <template v-if="tenant">
-          <CollectionSelectDialog
-            v-model:open="picking"
-            collection="institutions"
-            allow-empty
-            :title="$t('forms.tenants.pick_institution')"
-            :description="$t('forms.tenants.picker_description')"
-            :confirm-label="$t('Pasirinkti')"
-            :clear-label="$t('Išvalyti')"
-            :base-filter-by="`tenant_ids:[${tenant.id}]`"
-            :initial-hits="initialHits"
-            :empty-message="$t('forms.tenants.no_institutions')"
-            :search-placeholder="$t('Ieškoti institucijos pagal pavadinimą...')"
-            @confirm="hits => selectInstitution(hits[0])"
-          >
-            <template #trigger>
-              <Button id="tenant-primary-institution" type="button" variant="field" class="w-full">
-                <span class="min-w-0 truncate" :class="{ 'text-muted-foreground': !institution }">
-                  {{ institution?.name ?? $t('forms.tenants.pick_institution') }}
-                  <span v-if="foreignInstitution" class="text-muted-foreground">· {{ institution?.tenant?.shortname }}</span>
-                </span>
-                <span class="flex shrink-0 items-center gap-2">
-                  <InactiveInstitutionBadge :active="institution?.is_active" />
-                  <ChevronDown class="size-4 opacity-50" aria-hidden="true" />
-                </span>
-              </Button>
-            </template>
-          </CollectionSelectDialog>
-          <p v-if="foreignInstitution" role="alert" class="text-sm text-destructive">
-            {{ $t('forms.tenants.cross_tenant_warning') }}
-          </p>
-        </template>
-        <p v-else class="text-sm text-muted-foreground">
-          {{ $t('forms.tenants.save_first') }}
+        <CollectionSelectDialog
+          v-model:open="picking"
+          collection="institutions"
+          allow-empty
+          :title="$t('forms.tenants.pick_institution')"
+          :description="$t('forms.tenants.picker_description')"
+          :confirm-label="$t('Pasirinkti')"
+          :clear-label="$t('Išvalyti')"
+          :base-filter-by="`tenant_ids:[${tenant.id}]`"
+          :initial-hits="initialHits"
+          :empty-message="$t('forms.tenants.no_institutions')"
+          :search-placeholder="$t('Ieškoti institucijos pagal pavadinimą...')"
+          @confirm="hits => selectInstitution(hits[0])"
+        >
+          <template #trigger>
+            <Button id="tenant-primary-institution" type="button" variant="field" class="w-full">
+              <span class="min-w-0 truncate" :class="{ 'text-muted-foreground': !institution }">
+                {{ institution?.name ?? $t('forms.tenants.pick_institution') }}
+                <span v-if="foreignInstitution" class="text-muted-foreground">· {{ institution?.tenant?.shortname }}</span>
+              </span>
+              <span class="flex shrink-0 items-center gap-2">
+                <InactiveInstitutionBadge :active="institution?.is_active" />
+                <ChevronsUpDown class="size-4 opacity-50" aria-hidden="true" />
+              </span>
+            </Button>
+          </template>
+        </CollectionSelectDialog>
+        <p v-if="foreignInstitution" role="alert" class="text-sm text-destructive">
+          {{ $t('forms.tenants.cross_tenant_warning') }}
         </p>
       </FormFieldWrapper>
-      <details v-if="tenant" class="-mt-3 text-sm text-muted-foreground">
-        <summary class="u-touch cursor-pointer">
-          {{ $t('Plačiau') }}
-        </summary>
-        <p class="mt-2 max-w-prose">
-          {{ $t('forms.tenants.primary_institution_details') }}
-        </p>
-      </details>
+      <div v-else class="u-panel overflow-hidden">
+        <FormCheckboxRow
+          v-model="form.create_institution"
+          :label="$t('forms.tenants.create_institution')"
+          :hint="$t('forms.tenants.create_institution_hint')"
+          data-testid="tenant-create-institution"
+        />
+      </div>
     </div>
 
     <template #aside>
@@ -143,7 +138,7 @@
 <script setup lang="ts">
 import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronDown, Settings2 } from '@lucide/vue';
+import { ChevronsUpDown, Settings2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
@@ -173,9 +168,11 @@ export interface TenantFormData {
   shortname_vu: string;
   primary_institution_id: string | null;
   goals_enabled: boolean;
+  /** Only while creating: also makes the unit's main institution from the same details. */
+  create_institution?: boolean;
 }
 
-export interface EditableTenant extends Omit<TenantFormData, 'type' | 'shortname_vu'> {
+export interface EditableTenant extends Omit<TenantFormData, 'type' | 'shortname_vu' | 'create_institution'> {
   id: number;
   type: string | null;
   shortname_vu: string | null;
@@ -204,6 +201,7 @@ const initial: TenantFormData = {
   shortname_vu: tenant?.shortname_vu ?? '',
   primary_institution_id: tenant?.primary_institution_id ?? null,
   goals_enabled: tenant?.goals_enabled ?? false,
+  ...(tenant ? {} : { create_institution: true }),
 };
 const form = rememberKey ? useForm(rememberKey, initial) : useForm(initial);
 

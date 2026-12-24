@@ -105,6 +105,10 @@ return [
         'email_updated' => 'Duty email updated successfully!',
     ],
 
+    'tenant' => [
+        'has_records' => 'This unit cannot be deleted: it still has institutions, news or other records.',
+    ],
+
     'institution' => [
         'cannot_delete_own' => 'You cannot delete an institution you belong to!',
     ],

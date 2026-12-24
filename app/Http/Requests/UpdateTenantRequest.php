@@ -28,4 +28,13 @@ class UpdateTenantRequest extends FormRequest
             'goals_enabled' => ['sometimes', 'boolean'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    #[\Override]
+    public function messages(): array
+    {
+        return ['alias.regex' => __('forms.validation.tenant_alias_format')];
+    }
 }
