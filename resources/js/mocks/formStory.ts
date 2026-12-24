@@ -1,7 +1,10 @@
 import type { Decorator } from '@storybook/vue3-vite';
 import { defineComponent, onBeforeUnmount } from 'vue';
 
+import ShellTopBar from '@/Components/Layouts/Shell/ShellTopBar.vue';
+import { SHELL_CHROME_GROUND } from '@/Components/Layouts/Shell/shellChrome';
 import { createActionWindowProvider } from '@/Composables/useActionWindow';
+import { createShellFocusProvider, SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID } from '@/Composables/useShellFocus';
 import { globalProgress } from '@/Composables/useTutorialProgress';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 
@@ -40,9 +43,28 @@ export function formStage({ pageProps = {}, apiData }: FormStageOptions = {}): D
   return () => ({ components: { FormStage }, template: '<FormStage><story /></FormStage>' });
 }
 
-const pageMargins: Decorator = () => ({
-  template: '<div class="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8"><story /></div>',
+/** The admin shell around a page: a form's bar goes into the real top bar, its save button to the phone's bottom edge. */
+const FormShell = defineComponent({
+  components: { ShellTopBar },
+  setup() {
+    const { isFocused } = createShellFocusProvider();
+
+    return { isFocused, ground: SHELL_CHROME_GROUND, SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID };
+  },
+  // The bars are always rendered, since a form teleports into them; a page without a form hides them.
+  template: `
+    <div class="flex min-h-screen flex-col">
+      <div v-show="isFocused" :class="['sticky top-0 z-40', ground]"><ShellTopBar :workspaces="[]" focused /></div>
+      <main class="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 sm:px-6 md:pt-6 lg:px-8"><slot /></main>
+      <div v-show="isFocused" class="sticky bottom-0 z-40">
+        <div :id="SHELL_BOTTOM_ACTIONS_ID" />
+        <div :id="SHELL_MOBILE_ACTIONS_ID" class="md:hidden" />
+      </div>
+    </div>
+  `,
 });
+
+const formShell: Decorator = () => ({ components: { FormShell }, template: '<FormShell><story /></FormShell>' });
 
 /** Spread into the meta of a full-page form, or of a list page. Two copies on one Docs page would share field ids, so each gets a frame. */
 export const pageForm = (options?: FormStageOptions) => ({
@@ -53,7 +75,7 @@ export const pageForm = (options?: FormStageOptions) => ({
     // `false` frees the contents column, which `{ disable: true }` leaves empty; Storybook's types omit it.
     docs: { toc: false as unknown as undefined, story: { inline: false, height: '720px' } },
   },
-  decorators: [pageMargins, formStage(options)],
+  decorators: [formShell, formStage(options)],
 });
 
 /** Spread into the meta of a sheet, next to `overlayStory`, or of a form that sits inside a record page. */
