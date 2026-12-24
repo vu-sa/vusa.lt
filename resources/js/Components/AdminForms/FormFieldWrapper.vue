@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-2" data-slot="form-field">
     <div :class="['flex justify-between gap-2', $slots['label-end'] ? 'items-center' : 'items-baseline']">
-      <Label :id="labelId" :for="id" :class="cn('flex items-center gap-1.5 text-sm font-(--action-weight) text-foreground', labelClass)">
+      <Label :id="labelId" :for="id" :class="cn('flex items-center gap-1.5 text-sm font-(--label-weight) text-foreground', labelClass)">
         {{ label }}
         <span v-if="required" class="text-destructive">*</span>
         <!-- Validation status indicators -->
@@ -35,7 +35,7 @@
       </Label>
       <!-- A control over this field alone, e.g. its LT | EN switch. -->
       <slot name="label-end" />
-      <span v-if="charCount !== undefined" class="text-[11px] font-bold tabular-nums" :class="charCountClass">
+      <span v-if="charCount !== undefined" class="text-2xs font-bold tabular-nums" :class="charCountClass">
         {{ charCount }}<span v-if="maxLength">/{{ maxLength }}</span>
       </span>
     </div>

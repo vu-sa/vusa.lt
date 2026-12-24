@@ -70,7 +70,7 @@
             </div>
 
             <!-- Item number -->
-            <span class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span class="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               #{{ index + 1 }}
             </span>
 

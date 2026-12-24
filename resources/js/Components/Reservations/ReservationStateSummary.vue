@@ -14,7 +14,7 @@
         type="button"
         :class="[
           'inline-flex w-fit items-center gap-1.5 rounded-sm border border-border bg-secondary px-2 py-1',
-          'text-[11px] font-semibold leading-none text-foreground transition-colors hover:bg-accent',
+          'text-2xs font-semibold leading-none text-foreground transition-colors hover:bg-accent',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           'pointer-coarse:min-h-11 pointer-coarse:px-3',
         ]"

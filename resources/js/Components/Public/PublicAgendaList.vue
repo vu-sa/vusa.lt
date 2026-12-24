@@ -4,7 +4,7 @@
       <h2 class="u-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
         {{ $t('Darbotvarkė') }}
       </h2>
-      <span v-if="items.length" class="font-mono text-xs text-muted-foreground">
+      <span v-if="items.length" class="tabular-nums text-xs text-muted-foreground">
         ({{ items.length }})
       </span>
     </div>

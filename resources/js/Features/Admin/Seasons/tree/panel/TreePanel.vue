@@ -48,7 +48,7 @@
             class="relative -ml-2 ring-2 ring-background"
             :style="{ zIndex: visibleWatchers.length + 1 }"
           >
-            <AvatarFallback class="text-[10px] font-medium">
+            <AvatarFallback class="text-2xs font-medium">
               +{{ hiddenWatcherCount }}
             </AvatarFallback>
           </Avatar>

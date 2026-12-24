@@ -32,7 +32,7 @@
       :data-fact="fact.key"
       :data-status-role="fact.status?.role ?? fact.tone"
     >
-      <dt :class="density === 'compact' ? 'sr-only' : ['text-[11px] font-semibold uppercase tracking-[0.06em] md:leading-none', fact.labelClass ?? 'text-muted-foreground']">
+      <dt :class="density === 'compact' ? 'sr-only' : ['text-2xs u-caps md:leading-none', fact.labelClass ?? 'text-muted-foreground']">
         {{ fact.label }}
       </dt>
 

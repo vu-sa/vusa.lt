@@ -19,7 +19,7 @@
         <div class="flex items-center gap-2 min-w-0 flex-1">
           <button
             type="button"
-            class="relative size-8 shrink-0 overflow-hidden rounded border border-border bg-muted flex items-center justify-center hover:opacity-80 transition-opacity"
+            class="relative size-8 shrink-0 overflow-hidden rounded-sm border border-border bg-muted flex items-center justify-center hover:opacity-80 transition-opacity"
             :title="actionTitle"
             @click="emit('select', index)"
           >

@@ -157,7 +157,7 @@
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-status-attention">
                   {{ $t('Reikia dėmesio') }}
                 </h3>
-                <span class="inline-flex items-center rounded-sm border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-[10px] font-semibold text-status-attention">
+                <span class="inline-flex items-center rounded-sm border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-2xs font-semibold text-status-attention">
                   {{ filteredAttentionInstitutions.length }}
                 </span>
               </div>
@@ -186,10 +186,10 @@
                         <InactiveInstitutionBadge :active="institution.is_active" />
                       </p>
                       <div class="flex items-center gap-2 mt-1 flex-wrap">
-                        <Badge v-if="institution.tenant?.shortname" variant="outline" class="text-[11px]">
+                        <Badge v-if="institution.tenant?.shortname" variant="outline" class="text-2xs">
                           {{ institution.tenant.shortname }}
                         </Badge>
-                        <span class="inline-flex items-center rounded-sm border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-[11px] font-medium text-status-attention">
+                        <span class="inline-flex items-center rounded-sm border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-2xs font-medium text-status-attention">
                           {{ getInstitutionStatus(institution).label }}
                         </span>
                       </div>
@@ -207,7 +207,7 @@
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {{ $t('Visos institucijos') }}
                 </h3>
-                <span class="inline-flex items-center rounded-sm border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                <span class="inline-flex items-center rounded-sm border border-border bg-muted px-1.5 py-0.5 text-2xs font-semibold text-muted-foreground">
                   {{ filteredOtherInstitutions.length }}
                 </span>
               </div>
@@ -236,10 +236,10 @@
                         <InactiveInstitutionBadge :active="institution.is_active" />
                       </p>
                       <div class="flex items-center gap-2 mt-1 flex-wrap">
-                        <Badge v-if="institution.tenant?.shortname" variant="outline" class="text-[11px]">
+                        <Badge v-if="institution.tenant?.shortname" variant="outline" class="text-2xs">
                           {{ institution.tenant.shortname }}
                         </Badge>
-                        <Badge v-if="(institution as { is_external?: boolean }).is_external" variant="secondary" class="text-[11px]">
+                        <Badge v-if="(institution as { is_external?: boolean }).is_external" variant="secondary" class="text-2xs">
                           {{ $t('forms.fields.external_duty_badge') }}
                         </Badge>
                         <span v-if="institution.duties?.length" class="text-xs text-muted-foreground flex items-center gap-1">

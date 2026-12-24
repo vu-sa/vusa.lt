@@ -13,7 +13,7 @@
         :key="index"
         class="flex items-start gap-3"
       >
-        <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center bg-brand-fill text-[0.6875rem] font-bold text-brand-foreground">
+        <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center bg-brand-fill text-2xs font-bold text-brand-foreground">
           {{ index + 1 }}
         </span>
         <!-- v-html: sanitized on write by HasHighlights -->

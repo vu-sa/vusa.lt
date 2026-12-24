@@ -39,7 +39,7 @@ describe('SecondMenu.vue', () => {
     expect(link.classes()).toEqual(expect.arrayContaining([
       'border',
       'u-control',
-      'font-(--action-weight)',
+      'font-(--label-weight)',
       'uppercase',
       'tracking-wide',
       'w-31',

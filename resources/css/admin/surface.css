@@ -193,12 +193,11 @@ html[data-surface="admin"] #nprogress .peg {
   min-block-size: 2.75rem;
 }
 
-/* Action and caps-label weight per surface: public keeps its bold poster voice, admin speaks
+/* Weight of buttons, badges, field names and small uppercase labels (`u-caps`): public keeps its bold poster voice, admin speaks
    one step quieter. Variables rather than an `admin:` variant, so a caller's own `font-*`
    still wins through tailwind-merge. */
 :root {
-  --action-weight: 700;
-  --caps-weight: 700;
+  --label-weight: 700;
   --caps-tracking: 0.18em;
   /* Buttons: public keeps transparent outlines that turn brand on hover and fills that fade 10%. */
   --button-fill-tint: transparent;
@@ -214,8 +213,7 @@ html[data-surface="admin"] #nprogress .peg {
 }
 
 [data-surface="admin"] {
-  --action-weight: 600;
-  --caps-weight: 600;
+  --label-weight: 600;
   --caps-tracking: 0.06em;
   /* Admin buttons: the panel glass at rest (`Patterns/panel.ts`), an input-weight edge, an ink
      tint and ink-weight edge on hover, a deeper tint on press, without movement. Fills deepen toward ink (light) or paper (dark). */
@@ -244,8 +242,7 @@ html.a11y-contrast[data-surface="admin"] {
 [data-surface="admin"] [data-surface="public"] {
   --panel: var(--card);
   --surface-blur: none;
-  --action-weight: 700;
-  --caps-weight: 700;
+  --label-weight: 700;
   --caps-tracking: 0.18em;
   --button-fill-tint: transparent;
   --button-hover-mix: 90%;
@@ -259,6 +256,13 @@ html.a11y-contrast[data-surface="admin"] {
   --button-outline-active-fill: transparent;
 }
 
+/* A small uppercase label: eyebrow, group name, column head. Size and colour stay with the caller. */
+@utility u-caps {
+  font-weight: var(--label-weight);
+  letter-spacing: var(--caps-tracking);
+  text-transform: uppercase;
+}
+
 /* Admin corners: a small radius makes a working tool feel less like a form to fill in. Public
    stays square — the scale is 0 there — and pills (`rounded-full`) are literals either way. */
 [data-surface="admin"] {
@@ -268,6 +272,8 @@ html.a11y-contrast[data-surface="admin"] {
   --radius-lg: 7px;
   --radius-xl: 10px;
   --radius-2xl: 12px;
+  --radius-3xl: 14px;
+  --radius-4xl: 16px;
   --radius: 0.3125rem;
 }
 
@@ -278,6 +284,8 @@ html.a11y-contrast[data-surface="admin"] {
   --radius-lg: 0px;
   --radius-xl: 0px;
   --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
   --radius: 0rem;
 }
 

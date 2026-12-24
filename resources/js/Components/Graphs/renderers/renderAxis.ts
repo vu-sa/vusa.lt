@@ -111,7 +111,7 @@ export function renderAxis(ctx: AxisRenderContext): void {
     });
 
   const axisTicksG = axisG.append('g')
-    .attr('class', 'text-[10px]')
+    .attr('class', 'text-2xs')
     .call(xAxis as any);
 
   axisTicksG.selectAll('line,path')

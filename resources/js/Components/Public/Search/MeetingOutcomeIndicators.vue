@@ -6,24 +6,24 @@
           <!-- Vote matches (student position accepted) -->
           <span v-if="matches > 0" class="flex items-center">
             <IFluentCheckmark12Regular class="h-3 w-3 text-status-success" />
-            <span class="text-[0.625rem] text-status-success font-medium">{{ matches }}</span>
+            <span class="text-2xs text-status-success font-medium">{{ matches }}</span>
           </span>
 
           <!-- Vote mismatches (student position not accepted) -->
           <span v-if="mismatches > 0" class="flex items-center ml-1">
             <IFluentDismiss12Regular class="h-3 w-3 text-status-danger" />
-            <span class="text-[0.625rem] text-status-danger font-medium">{{ mismatches }}</span>
+            <span class="text-2xs text-status-danger font-medium">{{ mismatches }}</span>
           </span>
 
           <!-- Incomplete vote data -->
           <span v-if="incomplete > 0" class="flex items-center ml-1">
             <IFluentSubtract12Regular class="h-3 w-3 text-muted-foreground" />
-            <span class="text-[0.625rem] text-muted-foreground font-medium">{{ incomplete }}</span>
+            <span class="text-2xs text-muted-foreground font-medium">{{ incomplete }}</span>
           </span>
-          <span v-if="mixed > 0" class="ml-1 text-[0.625rem] font-medium text-status-info">
+          <span v-if="mixed > 0" class="ml-1 text-2xs font-medium text-status-info">
             {{ mixed }}
           </span>
-          <span v-if="neutral > 0" class="ml-1 text-[0.625rem] font-medium text-muted-foreground">
+          <span v-if="neutral > 0" class="ml-1 text-2xs font-medium text-muted-foreground">
             {{ neutral }}
           </span>
         </TooltipTrigger>

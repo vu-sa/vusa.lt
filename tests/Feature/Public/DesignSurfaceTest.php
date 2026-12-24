@@ -10,7 +10,7 @@ it('marks public pages with the public design surface', function (): void {
     expect($html)
         ->toContain('data-surface="public"')
         ->toContain('bg-background text-foreground')
-        ->toContain('font-public');
+        ->toContain('font-sans');
 });
 
 it('marks every admin page with the admin design surface, signed in or not', function (): void {
@@ -19,7 +19,7 @@ it('marks every admin page with the admin design surface, signed in or not', fun
     expect($html)
         ->toContain('data-surface="admin"')
         ->toContain('bg-background text-foreground')
-        ->toContain('font-public');
+        ->toContain('font-sans');
 });
 
 it('leaves the surface off but keeps the shared palette when the component is unknown', function (): void {

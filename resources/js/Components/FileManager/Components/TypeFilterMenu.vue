@@ -27,7 +27,7 @@
         <span class="min-w-0 flex-1">
           <span class="flex items-center justify-between gap-2">
             <span :class="['text-sm', modelValue === option.id && 'font-semibold text-brand']">{{ option.label }}</span>
-            <span class="font-mono text-xs text-muted-foreground tabular-nums">{{ option.count }}</span>
+            <span class="text-xs text-muted-foreground tabular-nums">{{ option.count }}</span>
           </span>
           <span v-if="option.extensions" class="mt-0.5 block truncate text-xs text-muted-foreground" :title="option.extensionsTitle">
             {{ option.extensions }}

@@ -1,7 +1,7 @@
 <template>
   <section data-slot="dutiable-timeline-suggestions" class="flex h-full min-h-0 flex-col gap-2 overflow-hidden p-3">
     <div class="flex items-center justify-between gap-2">
-      <p class="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <p class="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
         {{ $t('dutiables.timeline.dock.suggestions') }}
         <span v-if="findings.length > 0">({{ findings.length }})</span>
       </p>
@@ -74,7 +74,7 @@
                   {{ entry.subject }}
                 </span>
               </span>
-              <span v-if="entry.detail" class="block font-mono text-xs text-muted-foreground">
+              <span v-if="entry.detail" class="block text-xs text-muted-foreground">
                 {{ entry.detail }}
               </span>
             </button>

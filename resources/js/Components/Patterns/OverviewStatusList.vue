@@ -3,7 +3,7 @@
     <h2
       :id="headingId"
       class="flex items-center gap-2 border-b border-border pb-3 font-semibold text-foreground"
-      :class="variant === 'home' ? 'text-sm uppercase tracking-[0.06em]' : 'text-lg tracking-tight'"
+      :class="variant === 'home' ? 'text-sm u-caps' : 'text-lg tracking-tight'"
     >
       <CircleCheck v-if="variant === 'home'" class="size-4 shrink-0 text-brand" aria-hidden="true" />
       {{ $t('shell.chrome.all_clear') }}

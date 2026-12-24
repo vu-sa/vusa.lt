@@ -116,7 +116,7 @@
             <!-- New file indicator -->
             <div
               v-if="f.file"
-              class="absolute bottom-1 left-1 flex items-center gap-0.5 rounded-full bg-blue-500 px-1.5 py-0.5 text-[10px] text-white shadow-md"
+              class="absolute bottom-1 left-1 flex items-center gap-0.5 rounded-full bg-blue-500 px-1.5 py-0.5 text-2xs text-white shadow-md"
             >
               <IFluentArrowUpload16Regular class="h-2.5 w-2.5" />
             </div>

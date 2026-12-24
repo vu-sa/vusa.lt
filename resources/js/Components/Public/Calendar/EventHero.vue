@@ -24,7 +24,7 @@
           data-slot="hero-date-plate"
         >
           <span class="text-4xl font-bold leading-none tabular-nums lg:text-5xl">{{ dayNumber }}</span>
-          <span class="mt-1.5 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-brand">
+          <span class="mt-1.5 text-2xs font-bold uppercase tracking-[0.18em] text-brand">
             {{ monthAbbr }}
           </span>
         </div>
@@ -34,7 +34,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <span
               v-if="tagLabel"
-              class="text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-brand"
+              class="text-2xs font-bold uppercase tracking-[0.2em] text-brand"
               data-slot="hero-tag"
             >
               {{ tagLabel }}
@@ -42,7 +42,7 @@
             <span v-if="tagLabel && statusLabel" class="text-xs text-muted-foreground/60">·</span>
             <span
               v-if="statusLabel"
-              class="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground"
+              class="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground"
               data-slot="hero-status"
             >
               <span
@@ -90,7 +90,7 @@
             data-slot="hero-date-plate"
           >
             <span class="text-4xl font-bold leading-none tabular-nums lg:text-5xl">{{ dayNumber }}</span>
-            <span class="mt-1.5 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-brand">
+            <span class="mt-1.5 text-2xs font-bold uppercase tracking-[0.18em] text-brand">
               {{ monthAbbr }}
             </span>
           </div>
@@ -100,7 +100,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span
                 v-if="tagLabel"
-                class="text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-brand"
+                class="text-2xs font-bold uppercase tracking-[0.2em] text-brand"
                 data-slot="hero-tag"
               >
                 {{ tagLabel }}
@@ -108,7 +108,7 @@
               <span v-if="tagLabel && statusLabel" class="text-xs text-muted-foreground/60">·</span>
               <span
                 v-if="statusLabel"
-                class="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground"
+                class="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground"
                 data-slot="hero-status"
               >
                 <span
@@ -190,7 +190,7 @@
             data-slot="hero-date-plate"
           >
             <span class="text-4xl font-bold leading-none tabular-nums lg:text-5xl">{{ dayNumber }}</span>
-            <span class="mt-1.5 text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-brand">
+            <span class="mt-1.5 text-2xs font-bold uppercase tracking-[0.18em] text-brand">
               {{ monthAbbr }}
             </span>
           </div>
@@ -200,7 +200,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span
                 v-if="tagLabel"
-                class="text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-brand"
+                class="text-2xs font-bold uppercase tracking-[0.2em] text-brand"
                 data-slot="hero-tag"
               >
                 {{ tagLabel }}
@@ -208,7 +208,7 @@
               <span v-if="tagLabel && statusLabel" class="text-xs text-muted-foreground/60">·</span>
               <span
                 v-if="statusLabel"
-                class="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground"
+                class="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground"
                 data-slot="hero-status"
               >
                 <span

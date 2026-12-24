@@ -9,7 +9,7 @@
   >
     <!-- The mark hangs in its own column, so the quote, the name and the role share one left edge. -->
     <figure ref="figureRef" class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 @min-[44rem]/rc-block:gap-x-6">
-      <span class="h-10 font-heading text-7xl leading-[0.95] font-bold text-brand select-none @min-[44rem]/rc-block:text-8xl" aria-hidden="true">&ldquo;</span>
+      <span class="h-10 text-7xl leading-[0.95] font-bold text-brand select-none @min-[44rem]/rc-block:text-8xl" aria-hidden="true">&ldquo;</span>
 
       <blockquote class="rc-prose w-full max-w-3xl pt-1 text-xl font-medium text-foreground @min-[44rem]/rc-block:text-2xl [--prose-foreground:var(--foreground)] [&_p]:leading-snug! [&_p]:text-balance">
         <TiptapEditor v-if="isQuoteLive"

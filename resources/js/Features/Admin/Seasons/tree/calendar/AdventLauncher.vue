@@ -18,7 +18,7 @@
     >
       <AdventHouseIcon :today />
     </span>
-    <span class="text-[11px] font-bold tracking-[0.2em] text-foreground uppercase [text-shadow:0_0_6px_var(--background)]">{{ $t('season.calendar.title') }}</span>
+    <span class="text-2xs font-bold tracking-[0.2em] text-foreground uppercase [text-shadow:0_0_6px_var(--background)]">{{ $t('season.calendar.title') }}</span>
   </button>
 </template>
 

@@ -7,7 +7,7 @@
       <component :is="embedded ? 'h2' : DialogTitle" class="sr-only">
         {{ $t('rich-content.fullscreen_editor') }}
       </component>
-      <div data-surface="public" class="@container flex h-full min-h-0 flex-col overflow-x-clip bg-background text-foreground font-public">
+      <div data-surface="public" class="@container flex h-full min-h-0 flex-col overflow-x-clip bg-background text-foreground font-sans">
         <div ref="toolbarPortalRef" data-rc-smart-toolbar-portal />
 
         <div data-testid="fullscreen-toolbar" class="z-40 flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-background/95 px-3 py-2 backdrop-blur">

@@ -61,7 +61,7 @@
           >
         </div>
 
-        <p class="text-xs font-semibold uppercase tracking-[0.06em] text-brand">
+        <p class="text-xs u-caps text-brand">
           {{ $t('Prisijungimas') }}
         </p>
         <h1 class="mt-3 text-pretty text-3xl font-semibold leading-tight text-foreground">

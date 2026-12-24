@@ -50,7 +50,7 @@
       :y="size / 2"
       dominant-baseline="central"
       text-anchor="middle"
-      :class="[size >= 30 ? 'text-[12px]' : 'text-[11px]', 'font-semibold tabular-nums', unstaffed ? 'fill-foreground' : tone.svgInk]"
+      :class="[size >= 30 ? 'text-[12px]' : 'text-2xs', 'font-semibold tabular-nums', unstaffed ? 'fill-foreground' : tone.svgInk]"
     >
       {{ figure }}
     </text>

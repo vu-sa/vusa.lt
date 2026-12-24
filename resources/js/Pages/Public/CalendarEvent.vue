@@ -45,7 +45,7 @@
             <Link
               v-if="meeting.is_publicly_visible"
               :href="meetingUrl"
-              class="mt-4 inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:text-brand"
+              class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:text-brand"
             >
               {{ $t("Posėdžio puslapis") }}
               <IFluentArrowRight20Regular class="size-4" />
@@ -64,7 +64,7 @@
               >
                 <IFluentArrowLeft20Regular class="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand" />
                 <div class="text-left">
-                  <span class="block font-mono text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Ankstesnis posėdis') }}</span>
+                  <span class="block text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Ankstesnis posėdis') }}</span>
                   <span class="block text-sm font-medium text-foreground transition-colors group-hover:text-brand">
                     {{ siblingEventDate(previousMeetingEvent) }}
                   </span>
@@ -78,7 +78,7 @@
                 class="group ml-auto flex items-center gap-3"
               >
                 <div class="text-right">
-                  <span class="block font-mono text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Kitas posėdis') }}</span>
+                  <span class="block text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Kitas posėdis') }}</span>
                   <span class="block text-sm font-medium text-foreground transition-colors group-hover:text-brand">
                     {{ siblingEventDate(nextMeetingEvent) }}
                   </span>
@@ -104,7 +104,7 @@
               <h2 class="u-display text-xl font-bold tracking-tight text-foreground lg:text-2xl">
                 {{ $t("Nuotraukos") }}
               </h2>
-              <span class="font-mono text-sm text-muted-foreground">
+              <span class="tabular-nums text-sm text-muted-foreground">
                 ({{ normalizedImages.length }})
               </span>
             </div>
@@ -115,7 +115,7 @@
           <div class="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
             <Link
               :href="route('calendar.list', { lang: locale })"
-              class="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-foreground transition-colors hover:text-brand"
+              class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground transition-colors hover:text-brand"
             >
               <IFluentArrowLeft20Regular class="size-4" />
               {{ $t('Visi renginiai') }}
@@ -158,7 +158,7 @@
           </div>
           <Link
             :href="route('calendar.list', { lang: locale })"
-            class="hidden items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-foreground transition-colors hover:text-brand sm:inline-flex"
+            class="hidden items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground transition-colors hover:text-brand sm:inline-flex"
           >
             {{ $t('Visi renginiai') }}
             <IFluentArrowRight20Regular class="size-4" />
@@ -189,12 +189,12 @@
               </div>
               <span
                 v-if="otherEventTag(otherEvent)"
-                class="absolute left-0 top-0 border-r border-b border-border bg-background/90 px-2.5 py-1 font-mono text-[0.625rem] font-bold uppercase tracking-wider text-brand"
+                class="absolute left-0 top-0 border-r border-b border-border bg-background/90 px-2.5 py-1 text-2xs font-bold uppercase tracking-wider text-brand"
               >
                 {{ otherEventTag(otherEvent) }}
               </span>
             </div>
-            <span class="mt-4 font-mono text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+            <span class="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
               {{ otherEventDate(otherEvent) }}
             </span>
             <h3 class="mt-2 text-pretty text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-brand">

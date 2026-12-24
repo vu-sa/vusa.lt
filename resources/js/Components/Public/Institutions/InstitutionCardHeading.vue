@@ -2,7 +2,7 @@
   <div class="min-w-0">
     <p
       v-if="eyebrow.length > 0"
-      class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.625rem] leading-snug font-bold uppercase tracking-[0.18em] text-brand"
+      class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs leading-snug font-bold uppercase tracking-[0.18em] text-brand"
       data-slot="institution-card-eyebrow"
     >
       <template v-for="(part, index) in eyebrow" :key="part">

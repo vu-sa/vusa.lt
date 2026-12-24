@@ -44,11 +44,11 @@
           <div class="flex items-start justify-between gap-4">
             <div class="space-y-1">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-mono text-muted-foreground">{{ index + 1 }}.</span>
+                <span class="text-xs tabular-nums text-muted-foreground">{{ index + 1 }}.</span>
                 <h4 class="text-sm font-semibold text-foreground">
                   {{ field.label }}
                 </h4>
-                <Badge v-if="field.is_required" variant="destructive" class="text-[10px]">
+                <Badge v-if="field.is_required" variant="destructive" class="text-2xs">
                   {{ $t('Privalomas') }}
                 </Badge>
               </div>

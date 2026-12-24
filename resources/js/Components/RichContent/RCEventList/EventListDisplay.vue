@@ -75,7 +75,7 @@
         >
           <div class="flex w-14 shrink-0 flex-col items-center justify-center border border-border bg-background py-2 text-foreground transition-colors group-hover:border-brand @xl/rc-block:w-16">
             <span class="text-2xl font-bold leading-none tabular-nums">{{ dayOfMonth(event.date) }}</span>
-            <span class="mt-1 text-[0.625rem] font-bold uppercase tracking-wide text-muted-foreground">
+            <span class="mt-1 text-2xs font-bold uppercase tracking-wide text-muted-foreground">
               {{ formatMonthAbbr(event.date, { locale }) }}
             </span>
           </div>

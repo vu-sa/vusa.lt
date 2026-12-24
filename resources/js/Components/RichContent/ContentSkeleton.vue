@@ -36,7 +36,7 @@
         <div class="space-y-3">
           <Skeleton class="h-6 w-24" />
           <div v-for="i in 4" :key="i" class="flex items-center gap-3 py-2">
-            <Skeleton class="w-16 h-12 rounded flex-shrink-0" />
+            <Skeleton class="w-16 h-12 rounded-sm flex-shrink-0" />
             <div class="flex-1 space-y-2">
               <Skeleton class="h-3 w-full" />
               <Skeleton class="h-2 w-20" />

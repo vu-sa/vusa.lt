@@ -20,7 +20,7 @@
         <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-2.5">
           <div class="min-w-0 space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-xs font-semibold uppercase tracking-[0.06em] text-foreground">
+              <h3 class="text-xs u-caps text-foreground">
                 {{ group.shortname }}
               </h3>
               <span class="text-xs text-muted-foreground tabular-nums">

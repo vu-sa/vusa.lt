@@ -12,7 +12,7 @@
   color-scheme: light;
 
   /* Set on the root so content Reka teleports into <body> (popovers, dialogs) keeps the typeface. */
-  font-family: var(--font-public);
+  font-family: var(--font-sans);
 
   /* Warm paper canvas, near-black ink. No blue anywhere. */
   --background: oklch(0.965 0.006 85);
@@ -33,8 +33,8 @@
      read for minutes, a timestamp for a second. */
   --prose-foreground: oklch(0.315 0.012 75);
   /* shadcn semantics: the hover/lifted surface, NOT the brand. Matches --secondary. */
-  --accent: oklch(0.925 0.006 85);
-  --accent-foreground: oklch(0.2 0.008 70);
+  --accent: var(--secondary);
+  --accent-foreground: var(--secondary-foreground);
   --destructive: oklch(0.55 0.19 27);
   --border: oklch(0.8975 0.0065 80);
   --input: oklch(0.8 0.009 78);
@@ -68,8 +68,8 @@
   /* Dark mode needs no separate step: on near-black, 0.68 already reads as body copy rather than
      as metadata. Defined anyway so the token exists in both themes. */
   --prose-foreground: oklch(0.74 0.008 78);
-  --accent: oklch(0.225 0.006 70);
-  --accent-foreground: oklch(0.955 0.004 85);
+  --accent: var(--secondary);
+  --accent-foreground: var(--secondary-foreground);
   --destructive: oklch(0.62 0.2 27);
   --border: oklch(1 0 0 / 14%);
   --input: oklch(1 0 0 / 16%);

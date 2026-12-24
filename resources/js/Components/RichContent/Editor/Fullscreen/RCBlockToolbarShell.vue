@@ -23,21 +23,21 @@
         <div class="flex flex-col gap-3">
           <div class="flex items-center justify-between gap-1 border-b border-border pb-2">
             <div class="flex items-center gap-0.5">
-              <button type="button" class="flex size-7 items-center justify-center rounded text-zinc-500 transition-colors hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"
+              <button type="button" class="flex size-7 items-center justify-center rounded-sm text-zinc-500 transition-colors hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"
                 :disabled="!canMoveUp" :title="$t('rich-content.move_up')" @click="$emit('move-up')">
                 <IFluentArrowUp24Regular class="size-3.5" />
               </button>
-              <button type="button" class="flex size-7 items-center justify-center rounded text-zinc-500 transition-colors hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"
+              <button type="button" class="flex size-7 items-center justify-center rounded-sm text-zinc-500 transition-colors hover:bg-zinc-100 disabled:opacity-30 dark:hover:bg-zinc-800"
                 :disabled="!canMoveDown" :title="$t('rich-content.move_down')" @click="$emit('move-down')">
                 <IFluentArrowDown24Regular class="size-3.5" />
               </button>
             </div>
             <div class="flex items-center gap-0.5">
-              <button type="button" class="flex size-7 items-center justify-center rounded text-zinc-500 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              <button type="button" class="flex size-7 items-center justify-center rounded-sm text-zinc-500 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
                 :title="$t('rich-content.side_by_side')" @click="$emit('open-form')">
                 <IFluentLayoutColumnTwoSplitLeft24Regular class="size-3.5" />
               </button>
-              <button type="button" class="flex size-7 items-center justify-center rounded text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-zinc-500 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+              <button type="button" class="flex size-7 items-center justify-center rounded-sm text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-zinc-500 dark:hover:bg-red-950/40 dark:hover:text-red-400"
                 :disabled="!canDelete" :title="$t('rich-content.delete_block')" @click="$emit('delete')">
                 <IFluentDismiss24Regular class="size-3.5" />
               </button>

@@ -1,9 +1,9 @@
 <template>
   <div ref="root" class="min-w-0">
     <svg :width :height="top + rows.length * ROW + 4" class="block" role="img" :aria-label="label">
-      <text v-for="month in shownMonths" :key="month.label" :x="x(month.week)" y="12" class="fill-muted-foreground text-[11px]">{{ month.label }}</text>
-      <text v-if="!heat" :x="width - COUNT" y="12" text-anchor="end" class="fill-muted-foreground text-[11px]">{{ $t('charts.longest_gap') }}</text>
-      <text :x="width" y="12" text-anchor="end" class="fill-muted-foreground text-[11px]">{{ $t('charts.in_total') }}</text>
+      <text v-for="month in shownMonths" :key="month.label" :x="x(month.week)" y="12" class="fill-muted-foreground text-2xs">{{ month.label }}</text>
+      <text v-if="!heat" :x="width - COUNT" y="12" text-anchor="end" class="fill-muted-foreground text-2xs">{{ $t('charts.longest_gap') }}</text>
+      <text :x="width" y="12" text-anchor="end" class="fill-muted-foreground text-2xs">{{ $t('charts.in_total') }}</text>
       <g v-for="(row, index) in rows" :key="row.key" :transform="`translate(0, ${top + index * ROW})`">
         <line :x1="0" :x2="width" :y1="ROW" :y2="ROW" class="stroke-border/60" />
         <text x="0" :y="ROW / 2" dominant-baseline="central" class="fill-foreground text-[12px]">{{ shorten(row.label) }}</text>
@@ -22,7 +22,7 @@
         </template>
         <template v-else>
           <line v-if="row.meetings.length > 1" :x1="dayX(row.meetings[0]!)" :x2="dayX(row.meetings.at(-1)!)" :y1="ROW / 2" :y2="ROW / 2" class="stroke-muted-foreground/50" />
-          <text v-if="row.meetings.length === 0" :x="labelWidth" :y="ROW / 2" dominant-baseline="central" class="fill-muted-foreground text-[11px]">{{ $t('charts.no_meetings') }}</text>
+          <text v-if="row.meetings.length === 0" :x="labelWidth" :y="ROW / 2" dominant-baseline="central" class="fill-muted-foreground text-2xs">{{ $t('charts.no_meetings') }}</text>
           <g v-for="(meeting, at) in row.meetings" :key="at" v-on="mark(row.label, meetingNote(meeting))">
             <circle :cx="dayX(meeting)" :cy="ROW / 2" r="5" :style="plotStyle(meeting.tone)" />
           </g>

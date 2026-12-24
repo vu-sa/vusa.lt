@@ -22,7 +22,7 @@
     <div class="min-w-0 flex-1 leading-tight">
       <p
         v-if="eyebrow"
-        class="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground"
+        class="text-2xs font-semibold uppercase tracking-wide text-muted-foreground"
       >
         {{ eyebrow }}
       </p>

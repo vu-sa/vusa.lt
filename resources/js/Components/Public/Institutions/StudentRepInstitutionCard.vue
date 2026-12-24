@@ -9,10 +9,10 @@
 
     <div class="mt-5 border-t border-border pt-4">
       <div class="flex items-baseline justify-between gap-3">
-        <p class="text-[0.625rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+        <p class="text-2xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
           {{ $t('Atstovai') }}
         </p>
-        <span v-if="representatives.length > 0" class="font-mono text-xs text-muted-foreground">
+        <span v-if="representatives.length > 0" class="tabular-nums text-xs text-muted-foreground">
           {{ representatives.length }}
         </span>
       </div>
@@ -34,7 +34,7 @@
             >
             <span
               v-else
-              class="flex size-full items-center justify-center font-mono text-xs font-bold text-muted-foreground"
+              class="flex size-full items-center justify-center tabular-nums text-xs font-bold text-muted-foreground"
               aria-hidden="true"
             >
               {{ initials(person.name) || '?' }}

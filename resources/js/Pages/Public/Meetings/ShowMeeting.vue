@@ -69,7 +69,7 @@
           <InertiaLink v-if="previousMeeting" :href="meetingUrl(previousMeeting.id)" class="group flex items-center gap-3">
             <IFluentArrowLeft20Regular class="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand" />
             <div class="text-left">
-              <span class="block font-mono text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Ankstesnis posėdis') }}</span>
+              <span class="block text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Ankstesnis posėdis') }}</span>
               <span class="block text-sm font-medium text-foreground transition-colors group-hover:text-brand">
                 {{ formatMeetingDateTime(previousMeeting) }}
               </span>
@@ -79,7 +79,7 @@
 
           <InertiaLink v-if="nextMeeting" :href="meetingUrl(nextMeeting.id)" class="group ml-auto flex items-center gap-3">
             <div class="text-right">
-              <span class="block font-mono text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Kitas posėdis') }}</span>
+              <span class="block text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Kitas posėdis') }}</span>
               <span class="block text-sm font-medium text-foreground transition-colors group-hover:text-brand">
                 {{ formatMeetingDateTime(nextMeeting) }}
               </span>

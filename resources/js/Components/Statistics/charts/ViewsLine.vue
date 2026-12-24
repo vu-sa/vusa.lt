@@ -11,7 +11,7 @@
         <text :x="top.x + (top.x > width / 2 ? -10 : 10)" :y="top.y + 4" :text-anchor="top.x > width / 2 ? 'end' : 'start'" class="fill-foreground text-[12px] font-semibold">{{ top.views }}<tspan class="fill-muted-foreground font-normal"> · {{ monthly ? formatMonthAbbr(top.date) : top.date.slice(5) }}</tspan></text>
       </g>
       <template v-if="!compact">
-        <text v-for="tick in ticks" :key="tick.x" :x="tick.x" :y="base + 17" text-anchor="middle" class="fill-muted-foreground text-[11px] tabular-nums"><tspan v-if="monthly">{{ formatMonthAbbr(tick.date) }}</tspan><template v-else><tspan class="fill-foreground font-semibold">{{ $t('charts.weekdays.mon') }}</tspan> {{ tick.date.slice(5) }}</template></text>
+        <text v-for="tick in ticks" :key="tick.x" :x="tick.x" :y="base + 17" text-anchor="middle" class="fill-muted-foreground text-2xs tabular-nums"><tspan v-if="monthly">{{ formatMonthAbbr(tick.date) }}</tspan><template v-else><tspan class="fill-foreground font-semibold">{{ $t('charts.weekdays.mon') }}</tspan> {{ tick.date.slice(5) }}</template></text>
       </template>
       <rect v-for="point in points" :key="point.date" :x="point.x - stepWidth / 2" y="0" :width="stepWidth" :height="base" fill="transparent" v-on="mark(monthly ? point.date.slice(0, 7) : point.date, $t('charts.views_count', { count: String(point.views) }))" />
     </svg>

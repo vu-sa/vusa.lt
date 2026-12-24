@@ -12,7 +12,7 @@
         </component>
         <span
           v-if="badge"
-          class="shrink-0 rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+          class="shrink-0 rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-2xs font-medium text-muted-foreground"
           data-slot="statistics-panel-badge"
         >
           {{ badge }}

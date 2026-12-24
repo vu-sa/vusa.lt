@@ -34,7 +34,7 @@
         </li>
       </ul>
       <div v-if="visibleReps.length > 0" class="mt-1.5 space-y-1 border-t border-border pt-1.5" data-slot="tooltip-representatives">
-        <p class="text-[11px] font-medium text-muted-foreground">
+        <p class="text-2xs font-medium text-muted-foreground">
           {{ $t('visak.statistics.tooltip.reps') }}
         </p>
         <ul class="space-y-1">
@@ -42,7 +42,7 @@
             <UserAvatar :user="rep" size="xxs" />
             <span class="truncate text-foreground">{{ rep.name }}</span>
           </li>
-          <li v-if="hiddenRepsCount > 0" class="text-[11px] text-muted-foreground tabular-nums">
+          <li v-if="hiddenRepsCount > 0" class="text-2xs text-muted-foreground tabular-nums">
             +{{ hiddenRepsCount }}
           </li>
         </ul>

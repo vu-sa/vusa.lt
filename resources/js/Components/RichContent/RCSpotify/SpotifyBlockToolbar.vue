@@ -81,7 +81,7 @@
               {{ $t('rich-content.select_image') }}
             </TiptapImageButton>
             <div v-else class="flex items-center gap-2">
-              <img :src="spotifyContent.panelImage" alt="" class="size-8 rounded object-cover border border-border">
+              <img :src="spotifyContent.panelImage" alt="" class="size-8 rounded-sm object-cover border border-border">
               <Button size="sm" variant="outline" @click="updateField('panelImage', '')">
                 {{ $t('rich-content.remove_image') }}
               </Button>

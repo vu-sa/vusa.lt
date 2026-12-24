@@ -99,7 +99,7 @@
 
       <!-- Results Count Bar -->
       <div class="mt-8 flex items-center justify-between border-b border-border pb-3">
-        <div class="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+        <div class="text-xs uppercase tracking-wider text-muted-foreground">
           <span v-if="isSearching">
             {{ $t('search.searching') }}
           </span>

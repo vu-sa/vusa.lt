@@ -4,7 +4,7 @@
     <span v-if="duty.institution?.name" class="min-w-0 text-xs break-words text-muted-foreground">
       {{ duty.institution.name }}
     </span>
-    <Badge v-if="duty.institution?.tenant?.shortname" variant="secondary" class="shrink-0 text-[10px]">
+    <Badge v-if="duty.institution?.tenant?.shortname" variant="secondary" class="shrink-0 text-2xs">
       {{ duty.institution.tenant.shortname }}
     </Badge>
   </span>

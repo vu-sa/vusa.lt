@@ -1,6 +1,6 @@
 <template>
   <section class="min-w-0" data-slot="preview-section">
-    <h3 class="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+    <h3 class="mb-2 flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
       {{ title }}
       <span v-if="count !== undefined" class="tabular-nums">({{ count }})</span>
     </h3>

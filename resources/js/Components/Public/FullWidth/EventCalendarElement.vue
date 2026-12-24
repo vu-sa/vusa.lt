@@ -83,13 +83,13 @@
               ]"
             >
               <span class="text-2xl font-bold leading-none tabular-nums">{{ dayOfMonth(event.date) }}</span>
-              <span class="mt-1 text-[0.625rem] font-bold uppercase tracking-wide text-muted-foreground">
+              <span class="mt-1 text-2xs font-bold uppercase tracking-wide text-muted-foreground">
                 {{ formatMonthAbbr(event.date, { locale }) }}
               </span>
             </div>
 
             <div class="min-w-0 flex-1">
-              <span v-if="event.event_type?.name" class="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-brand">
+              <span v-if="event.event_type?.name" class="text-2xs font-bold uppercase tracking-[0.18em] text-brand">
                 {{ event.event_type.name }}
               </span>
               <h3 class="mt-1 text-pretty font-bold leading-snug text-foreground transition-colors group-hover:text-brand">

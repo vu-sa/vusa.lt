@@ -46,7 +46,7 @@
           class="absolute inset-0 flex flex-col items-center justify-center bg-red-500/90 p-2 text-center text-white"
         >
           <IFluentDismiss12Regular class="mb-1 h-4 w-4" />
-          <span class="line-clamp-2 text-[10px]">{{ file.error || 'Įvyko klaida' }}</span>
+          <span class="line-clamp-2 text-2xs">{{ file.error || 'Įvyko klaida' }}</span>
         </div>
       </button>
 

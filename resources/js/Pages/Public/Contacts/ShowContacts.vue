@@ -137,7 +137,7 @@
           <h2 class="text-sm font-bold uppercase tracking-[0.18em] text-foreground">
             {{ $t('Kontaktai') }}
           </h2>
-          <span class="text-xs text-muted-foreground font-mono">
+          <span class="text-xs text-muted-foreground tabular-nums">
             {{ totalHits }} {{ $t('search.results') }}
           </span>
         </div>

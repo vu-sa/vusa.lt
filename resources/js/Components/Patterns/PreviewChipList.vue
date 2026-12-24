@@ -11,7 +11,7 @@
       >
         <Avatar v-if="item.avatarUrl !== undefined || item.initials" class="size-5 rounded-none">
           <AvatarImage v-if="item.avatarUrl" :src="item.avatarUrl" :alt="item.name" />
-          <AvatarFallback class="rounded-none text-[10px]">
+          <AvatarFallback class="rounded-none text-2xs">
             {{ item.initials }}
           </AvatarFallback>
         </Avatar>

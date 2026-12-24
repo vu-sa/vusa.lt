@@ -4,7 +4,7 @@
       <span
         :id="`${id}-${row.key}`"
         :class="[
-          'mt-3 flex size-5 shrink-0 items-center justify-center rounded-xs text-[11px] font-bold select-none',
+          'mt-3 flex size-5 shrink-0 items-center justify-center rounded-xs text-2xs font-bold select-none',
           row.html ? 'bg-brand-fill text-brand-foreground' : 'bg-secondary text-muted-foreground',
         ]"
       >

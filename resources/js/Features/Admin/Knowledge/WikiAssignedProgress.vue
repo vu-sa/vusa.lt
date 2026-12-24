@@ -25,7 +25,7 @@
         </template>
         <div v-if="!total" class="w-full border border-border" />
       </dd>
-      <dd v-if="showLegend" class="order-4 mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] leading-snug" data-slot="wiki-progress-legend">
+      <dd v-if="showLegend" class="order-4 mt-2 flex flex-wrap gap-x-3 gap-y-1 text-2xs leading-snug" data-slot="wiki-progress-legend">
         <span v-for="priority in priorities" :key="priority.importance" :class="priority.text">
           {{ $t(`learning.documents.${priority.importance}`) }} <span class="tabular-nums">{{ priority.done }}/{{ priority.total }}</span>
         </span>

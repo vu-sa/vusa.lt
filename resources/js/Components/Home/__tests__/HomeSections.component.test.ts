@@ -40,7 +40,7 @@ describe('OverviewSection', () => {
       slots: { default: '<p>Turinys</p>' },
     });
 
-    expect(wrapper.find('h2').classes()).toContain('uppercase');
+    expect(wrapper.find('h2').classes()).toContain('u-caps');
     expect(wrapper.find('h2 svg').exists()).toBe(true);
     expect(wrapper.find('header').classes()).toContain('border-b');
   });

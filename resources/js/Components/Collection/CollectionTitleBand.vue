@@ -1,6 +1,6 @@
 <template>
   <header class="py-3 md:py-5 lg:py-8" data-slot="collection-title-band">
-    <p v-if="eyebrow" class="text-xs font-semibold uppercase tracking-[0.06em] text-brand">
+    <p v-if="eyebrow" class="text-xs u-caps text-brand">
       {{ eyebrow }}
     </p>
 

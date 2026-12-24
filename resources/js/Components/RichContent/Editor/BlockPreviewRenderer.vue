@@ -2,7 +2,7 @@
   <!-- The preview renders on the public surface, because that is where the block will end up:
        warm paper, square corners, brand red or amber. Without this the editor showed authors an
        admin-palette version of a block that looks different the moment it is published. -->
-  <div data-surface="public" :class="['bg-background text-foreground font-public', layoutClasses]">
+  <div data-surface="public" :class="['bg-background text-foreground font-sans', layoutClasses]">
     <!-- tiptap: when not inline-editable (e.g. BlockPickerDialog / static preview), render
          live json_content directly through RichContentTiptapHTML. When inline-editable,
          TiptapDisplay mounts the interactive editor canvas and smart toolbar. -->

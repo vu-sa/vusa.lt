@@ -14,7 +14,7 @@
         :datetime="meeting.start_time"
         class="flex size-14 shrink-0 flex-col items-center justify-center rounded-md border border-border bg-background text-center"
       >
-        <span class="text-[11px] leading-none font-semibold uppercase text-brand">{{ month }}</span>
+        <span class="text-2xs leading-none font-semibold uppercase text-brand">{{ month }}</span>
         <span class="mt-1 text-2xl leading-none font-semibold tabular-nums text-foreground">{{ day }}</span>
       </time>
       <div class="min-w-0 flex-1">

@@ -9,7 +9,7 @@
     variant="outline"
     :class="cn('gap-1 text-xs', institutionScopeTextClass(scope), scope === InstitutionScope.Vusa
       ? 'border-brand/40 bg-brand/5'
-      : 'border-[#78003F]/40 bg-[#78003F]/10 dark:border-[#B46A7A]/40 dark:bg-[#78003F]/25', props.class)"
+      : 'border-university/40 bg-university/10', props.class)"
     :title="$t('forms.helpers.governance_scope_hint')"
   >
     <component :is="scope === InstitutionScope.Vusa ? Home : Landmark" class="size-3 shrink-0" />

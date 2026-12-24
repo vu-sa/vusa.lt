@@ -29,7 +29,7 @@
 
         <p class="text-sm text-muted-foreground">
           {{ $t('cadences.defaults.preview') }}:
-          <span class="font-mono tabular-nums text-foreground">{{ preview(settings) }}</span>
+          <span class="tabular-nums text-foreground">{{ preview(settings) }}</span>
         </p>
       </FormPanel>
 
@@ -129,7 +129,7 @@
 
       <p class="text-sm text-muted-foreground">
         {{ $t('cadences.defaults.preview') }}:
-        <span class="font-mono tabular-nums">{{ preview(defaultsForm) }}</span>
+        <span class="tabular-nums">{{ preview(defaultsForm) }}</span>
       </p>
     </SheetForm>
   </OverviewPage>

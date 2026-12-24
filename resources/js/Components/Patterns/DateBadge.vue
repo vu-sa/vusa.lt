@@ -6,7 +6,7 @@
     )"
     data-slot="date-badge"
   >
-    <span class="text-[10px] font-medium uppercase text-muted-foreground">
+    <span class="text-2xs font-medium uppercase text-muted-foreground">
       {{ monthLabel }}
     </span>
     <span class="text-base font-semibold text-foreground">

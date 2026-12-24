@@ -23,13 +23,13 @@
       >
         <component :is="item.icon" :class="['size-4 shrink-0', activeView === item.id ? 'text-brand' : 'text-muted-foreground']" aria-hidden="true" />
         <span class="flex-1 truncate text-left">{{ item.label }}</span>
-        <span v-if="item.badge" class="font-mono text-xs text-muted-foreground tabular-nums">{{ item.badge }}</span>
+        <span v-if="item.badge" class="text-xs text-muted-foreground tabular-nums">{{ item.badge }}</span>
       </button>
     </nav>
 
     <div class="hidden min-h-0 flex-1 flex-col border-t border-border lg:flex">
       <div class="flex items-center justify-between py-1 pr-1 pl-4">
-        <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+        <p class="text-2xs u-caps text-muted-foreground">
           {{ $t('files.ui.folders') }}
         </p>
         <Button

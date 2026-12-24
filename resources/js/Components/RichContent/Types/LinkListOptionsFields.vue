@@ -44,7 +44,7 @@
             <button
               v-if="options.style === 'photo'"
               type="button"
-              class="relative size-8 shrink-0 overflow-hidden rounded border border-border bg-muted flex items-center justify-center hover:opacity-80 transition-opacity"
+              class="relative size-8 shrink-0 overflow-hidden rounded-sm border border-border bg-muted flex items-center justify-center hover:opacity-80 transition-opacity"
               :title="$t('rich-content.link_image')"
               @click="activeLinkIndexForImage = index"
             >
@@ -56,7 +56,7 @@
               >
               <IFluentImage24Regular v-else class="size-4 text-muted-foreground" />
             </button>
-            <div v-else class="flex size-7 shrink-0 items-center justify-center rounded border border-border bg-muted text-muted-foreground">
+            <div v-else class="flex size-7 shrink-0 items-center justify-center rounded-sm border border-border bg-muted text-muted-foreground">
               <IFluentLink24Regular class="size-3.5" />
             </div>
 

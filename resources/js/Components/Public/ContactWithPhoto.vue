@@ -48,7 +48,7 @@
               <span
                 v-if="duty.languages?.some(language => language !== 'lt')"
                 data-testid="contact-duty-languages"
-                class="ml-1 inline-block border border-border px-1 text-[0.6875rem] font-bold uppercase leading-4 text-foreground"
+                class="ml-1 inline-block border border-border px-1 text-2xs font-bold uppercase leading-4 text-foreground"
               >
                 <span aria-hidden="true">{{ duty.languages.join(' / ') }}</span>
                 <span class="sr-only">{{ $t('Kuravimo kalba') }}: {{ studyLanguagesLabel(duty.languages) }}</span>
@@ -79,7 +79,7 @@
                   type="button"
                   :class="[
                     'inline-flex size-5 shrink-0 items-center justify-center',
-                    'border border-border bg-secondary text-[0.625rem] font-medium',
+                    'border border-border bg-secondary text-2xs font-medium',
                     'text-muted-foreground transition-colors hover:text-foreground',
                   ]"
                 >

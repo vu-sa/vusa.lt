@@ -27,7 +27,7 @@
     <section class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8">
       <!-- Results Count Bar -->
       <div class="flex items-center justify-between border-b border-border pb-3">
-        <div class="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+        <div class="text-xs uppercase tracking-wider text-muted-foreground">
           {{ institutions.length }} {{ $t('search.results') }}
         </div>
       </div>

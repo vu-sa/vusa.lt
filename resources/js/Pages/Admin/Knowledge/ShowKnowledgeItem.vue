@@ -2,7 +2,7 @@
   <OverviewPage :title="item.title" class="gap-8! lg:gap-10! sm:[&>[data-slot=overview-title-band]]:items-start">
     <template #heading>
       <div :class="['grid gap-y-3', canTrack && 'grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3']" data-slot="step-heading">
-        <p :class="['text-xs font-semibold uppercase tracking-[0.06em] text-brand', canTrack && 'col-start-2']" data-slot="step-eyebrow">
+        <p :class="['text-xs u-caps text-brand', canTrack && 'col-start-2']" data-slot="step-eyebrow">
           {{ $t(`learning.kinds.${item.kind}`) }}
         </p>
         <LearningCompletionControl v-if="canTrack" v-model="checked" :step="viewerItem" :disabled="saving" class="mt-1.5 sm:mt-2.5" />
@@ -68,7 +68,7 @@
           {{ $t('learning.path.about_item') }}
         </h2>
         <div v-if="sourceLabel && thumbnailUrl" class="space-y-2" data-slot="source-preview">
-          <p class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <p class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
             {{ $t('learning.path.source') }}
           </p>
           <component
@@ -89,7 +89,7 @@
           </component>
         </div>
         <div v-else-if="sourceLabel" class="space-y-1">
-          <p class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <p class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
             {{ $t('learning.path.source') }}
           </p>
           <a v-if="sourceHref" :href="sourceHref" target="_blank" rel="noopener noreferrer" class="group inline-flex items-start gap-1.5 text-sm font-semibold leading-snug text-foreground hover:text-brand">
@@ -109,7 +109,7 @@
 
         <div v-if="subjects.length || canUpdate" class="space-y-2" data-slot="article-subjects">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <p class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
               {{ $t('learning.wiki.subjects') }}
             </p>
             <Button v-if="canUpdate" type="button" variant="ghost" voice="sentence" size="sm" class="-my-1" data-testid="edit-subjects" @click="subjectsOpen = true">
@@ -130,7 +130,7 @@
         </div>
 
         <section v-if="related.length" aria-labelledby="article-related" class="space-y-2" data-slot="article-related">
-          <h2 id="article-related" class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <h2 id="article-related" class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
             {{ $t('learning.wiki.related') }}
           </h2>
           <WikiLinkPreview :pages="relatedPages">

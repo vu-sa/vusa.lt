@@ -13,7 +13,7 @@
 
       <div class="space-y-5 pt-2 text-sm">
         <section v-if="shownKeys.length" data-slot="visibility-shown">
-          <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <h3 class="mb-2 text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
             {{ mode === 'calendar_event' ? $t('meetings.visibility.shown_event_heading') : $t('meetings.visibility.shown_heading') }}
           </h3>
           <ul class="space-y-1.5">
@@ -25,7 +25,7 @@
         </section>
 
         <section data-slot="visibility-never">
-          <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <h3 class="mb-2 text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
             {{ $t('meetings.visibility.never_heading') }}
           </h3>
           <ul class="space-y-1.5">

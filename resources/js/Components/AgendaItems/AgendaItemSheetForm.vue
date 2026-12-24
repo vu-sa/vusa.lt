@@ -125,7 +125,7 @@
           {{ $t('meetings.privacy.public_preview') }}
         </p>
         <p>
-          <span v-if="order" class="mr-2 font-mono text-muted-foreground">{{ order }}.</span>
+          <span v-if="order" class="mr-2 tabular-nums text-muted-foreground">{{ order }}.</span>
           {{ draft.public_title[locale]?.trim() || draft.public_title.lt?.trim() || $t('meetings.privacy.hidden_title') }}
         </p>
       </div>

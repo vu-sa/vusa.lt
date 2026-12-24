@@ -15,7 +15,7 @@
                  other locale rather than showing nothing, so say which one this is. -->
             <span
               v-if="isOtherLanguage(document)"
-              class="ml-1.5 align-middle border border-border px-1 py-px font-mono text-[0.625rem] font-semibold uppercase tracking-wide text-muted-foreground"
+              class="ml-1.5 align-middle border border-border px-1 py-px text-2xs font-semibold uppercase tracking-wide text-muted-foreground"
             >{{ document.language_code }}</span>
           </span>
           <span class="block text-xs text-muted-foreground">

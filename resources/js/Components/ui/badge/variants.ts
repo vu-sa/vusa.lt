@@ -2,7 +2,7 @@ import type { VariantProps } from 'class-variance-authority';
 import { cva } from 'class-variance-authority';
 
 export const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-sm border font-(--action-weight) transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+  'inline-flex items-center gap-1 rounded-sm border font-(--label-weight) transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
   {
     variants: {
       variant: {
@@ -20,8 +20,8 @@ export const badgeVariants = cva(
         zinc: 'border-transparent bg-muted-foreground text-background',
       },
       size: {
-        default: 'px-2 py-0.5 text-[11px]',
-        tiny: 'px-1.5 py-0 text-[11px]',
+        default: 'px-2 py-0.5 text-2xs',
+        tiny: 'px-1.5 py-0 text-2xs',
       },
       voice: {
         brand: 'uppercase tracking-wide',

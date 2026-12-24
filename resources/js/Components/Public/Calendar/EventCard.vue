@@ -57,7 +57,7 @@
           v-if="eventTypeName"
           :class="[
             'border-b border-l border-border bg-background/90 px-2 py-0.5',
-            'text-[0.625rem] font-bold uppercase tracking-wider text-brand backdrop-blur-xs truncate',
+            'text-2xs font-bold uppercase tracking-wider text-brand backdrop-blur-xs truncate',
           ]"
         >
           {{ eventTypeName }}
@@ -66,7 +66,7 @@
           v-if="tenantShortname"
           :class="[
             'border-b border-l border-border bg-background/90 px-2 py-0.5',
-            'text-[0.625rem] font-bold uppercase tracking-wider text-muted-foreground backdrop-blur-xs truncate',
+            'text-2xs font-bold uppercase tracking-wider text-muted-foreground backdrop-blur-xs truncate',
           ]"
         >
           {{ tenantShortname }}

@@ -168,7 +168,7 @@
           :y="CELL / 2"
           dominant-baseline="central"
           :text-anchor="columnLayouts[index]!.isExpandedMulti ? 'start' : 'middle'"
-          :class="['text-[11px] tabular-nums', hoveredColumn === index ? 'fill-foreground font-semibold' : 'fill-muted-foreground']"
+          :class="['text-2xs tabular-nums', hoveredColumn === index ? 'fill-foreground font-semibold' : 'fill-muted-foreground']"
           :data-column-total="columns[index]?.id ?? 'other'"
         >
           {{ total }}

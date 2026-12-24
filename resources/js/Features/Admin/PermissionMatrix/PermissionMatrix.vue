@@ -38,14 +38,14 @@
     <table v-if="visibleAreas.length" class="hidden w-full border-collapse text-sm xl:table" data-testid="matrix-table">
       <thead class="sticky top-[var(--shell-chrome-height,0px)] z-20 bg-background">
         <tr class="border-b border-border">
-          <th scope="col" class="w-[34%] py-2 pr-4 text-left text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+          <th scope="col" class="w-[34%] py-2 pr-4 text-left text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
             {{ $t('responsibilities.matrix.resource') }}
           </th>
           <th
             v-for="ability in ABILITIES"
             :key="ability"
             scope="col"
-            class="px-1 py-2 text-left text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
+            class="px-1 py-2 text-left text-2xs font-semibold tracking-wide text-muted-foreground uppercase"
           >
             {{ abilityLabel(ability) }}
           </th>
@@ -53,7 +53,7 @@
       </thead>
       <tbody v-for="area in visibleAreas" :key="area.key">
         <tr>
-          <th :colspan="ABILITIES.length + 1" scope="rowgroup" class="pt-6 pb-1 text-left text-[11px] font-semibold tracking-wide text-brand uppercase">
+          <th :colspan="ABILITIES.length + 1" scope="rowgroup" class="pt-6 pb-1 text-left text-2xs font-semibold tracking-wide text-brand uppercase">
             {{ $t(`shell.workspaces.${area.key}.title`) }}
           </th>
         </tr>
@@ -91,7 +91,7 @@
     <!-- Phone and narrow tablet: one block per resource, abilities as rows. -->
     <div v-if="visibleAreas.length" class="space-y-8 xl:hidden">
       <section v-for="area in visibleAreas" :key="area.key" class="space-y-4">
-        <h3 class="text-[11px] font-semibold tracking-wide text-brand uppercase">
+        <h3 class="text-2xs font-semibold tracking-wide text-brand uppercase">
           {{ $t(`shell.workspaces.${area.key}.title`) }}
         </h3>
         <div v-for="resource in area.resources" :key="resource.key" class="border-t border-border pt-3">

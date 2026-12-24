@@ -23,7 +23,7 @@
         <text :x="0" :y="SQUARE / 2" dominant-baseline="central" class="fill-foreground text-[13px] font-semibold">
           {{ shorten(row.label) }}
         </text>
-        <text :x="labelWidth - 10" :y="SQUARE / 2" dominant-baseline="central" text-anchor="end" class="fill-muted-foreground text-[11px] tabular-nums">
+        <text :x="labelWidth - 10" :y="SQUARE / 2" dominant-baseline="central" text-anchor="end" class="fill-muted-foreground text-2xs tabular-nums">
           {{ row.met }}/{{ row.total }}
         </text>
         <UnitSquare

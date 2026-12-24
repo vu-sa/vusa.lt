@@ -3,11 +3,11 @@
     <svg :width :height class="block" role="group" :aria-label="label">
       <g v-for="tick in [0, 25, 50, 75, 100]" :key="tick">
         <line :x1="scale(tick)" :x2="scale(tick)" :y1="8" :y2="base" class="stroke-border" />
-        <text :x="scale(tick)" :y="base + 18" text-anchor="middle" class="fill-muted-foreground text-[11px] tabular-nums">{{ tick }}%</text>
+        <text :x="scale(tick)" :y="base + 18" text-anchor="middle" class="fill-muted-foreground text-2xs tabular-nums">{{ tick }}%</text>
       </g>
       <line :x1="scale(0)" :x2="scale(100)" :y1="base" :y2="base" class="stroke-foreground/50" />
       <line v-if="average !== null" :x1="scale(average)" :x2="scale(average)" y1="18" :y2="base" class="stroke-foreground" stroke-width="1.5" stroke-dasharray="6 4" />
-      <text v-if="average !== null" :x="scale(average) + (average > 60 ? -6 : 6)" y="14" :text-anchor="average > 60 ? 'end' : 'start'" class="fill-foreground text-[11px] font-medium">{{ $t('charts.average_value', { value: String(average) }) }}</text>
+      <text v-if="average !== null" :x="scale(average) + (average > 60 ? -6 : 6)" y="14" :text-anchor="average > 60 ? 'end' : 'start'" class="fill-foreground text-2xs font-medium">{{ $t('charts.average_value', { value: String(average) }) }}</text>
       <g v-for="chip in chips" :key="chip.key" :transform="`translate(${chip.x}, ${chip.y})`" role="button" tabindex="0" :aria-label="`${chip.label} ${chip.value}%`" class="cursor-pointer" v-on="mark(chip.label, `${chip.value}%`)" @click="emit('select', chip.key)" @keydown.enter.prevent="emit('select', chip.key)" @keydown.space.prevent="emit('select', chip.key)">
         <rect
           :x="-CHIP / 2"
@@ -18,7 +18,7 @@
           :style="chip.value >= (average ?? 0) ? { fill: 'var(--foreground)', stroke: 'var(--foreground)' } : { fill: 'var(--card)', stroke: 'var(--foreground)' }"
           stroke-width="1.25"
         />
-        <text text-anchor="middle" dominant-baseline="central" class="text-[11px] font-semibold" :style="{ fill: chip.value >= (average ?? 0) ? 'var(--card)' : 'var(--foreground)' }">{{ chip.label }}</text>
+        <text text-anchor="middle" dominant-baseline="central" class="text-2xs font-semibold" :style="{ fill: chip.value >= (average ?? 0) ? 'var(--card)' : 'var(--foreground)' }">{{ chip.label }}</text>
       </g>
     </svg>
     <StatisticsTooltip v-bind="tooltip" />

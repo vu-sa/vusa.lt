@@ -59,7 +59,7 @@
               <span class="min-w-0 flex-1">
                 <span class="flex flex-wrap items-center gap-2">
                   <span data-workspace-name :class="['text-xs leading-5 font-semibold uppercase tracking-wide transition-colors', workspace.key === previewed?.key && 'text-brand']">{{ $t(workspace.label) }}</span>
-                  <Badge v-if="workspace.experimental" variant="outline" class="text-[11px]" data-testid="workspace-experimental">{{ $t('shell.chrome.experimental') }}</Badge>
+                  <Badge v-if="workspace.experimental" variant="outline" class="text-2xs" data-testid="workspace-experimental">{{ $t('shell.chrome.experimental') }}</Badge>
                 </span>
                 <span v-if="DESCRIBED_WORKSPACES.includes(workspace.key)" class="mt-0.5 block text-xs text-pretty text-muted-foreground">{{ $t(workspace.description) }}</span>
               </span>

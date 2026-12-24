@@ -46,7 +46,7 @@
                 <Gift class="absolute top-1 right-1 size-3 text-brand" aria-hidden="true" />
                 <time :datetime="tile.opensAt" class="flex flex-col items-center leading-none" aria-hidden="true">
                   <span class="text-lg font-bold tabular-nums">{{ Number(formatDateWith(tile.opensAt, { day: 'numeric' }, { locale: getActiveLanguage() })) }}</span>
-                  <span class="mt-0.5 text-[11px] text-muted-foreground">{{ formatDateWith(tile.opensAt, { month: 'long' }, { locale: getActiveLanguage() }) }}</span>
+                  <span class="mt-0.5 text-2xs text-muted-foreground">{{ formatDateWith(tile.opensAt, { month: 'long' }, { locale: getActiveLanguage() }) }}</span>
                 </time>
               </button>
               <!-- A future shut door is a calendar page: its day, and nothing about what is behind it. -->

@@ -105,7 +105,7 @@
           </div>
 
           <!-- Total count indicator -->
-          <div class="text-xs font-mono uppercase tracking-wider text-muted-foreground shrink-0">
+          <div class="text-xs uppercase tracking-wider text-muted-foreground shrink-0">
             <template v-if="!isLoading">
               {{ $t('Rasta :count naujienų', { count: totalHits }) }}
             </template>

@@ -62,7 +62,7 @@
                 </Badge>
               </div>
 
-              <div class="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs">
+              <div class="mt-1 flex flex-wrap items-center gap-2 text-xs tabular-nums">
                 <span class="text-muted-foreground">{{ formatPeriod(change.before) }}</span>
                 <ArrowRight class="size-3 text-muted-foreground" />
                 <span :class="change.blocked ? 'text-muted-foreground line-through' : 'text-status-attention'">

@@ -18,7 +18,7 @@
           v-if="identity"
           :type="identity.entity"
           :label="$t(identity.label)"
-          class="min-w-0 text-xs font-(--caps-weight) uppercase tracking-wider text-foreground [&>span:last-child]:truncate"
+          class="min-w-0 text-xs font-(--label-weight) uppercase tracking-wider text-foreground [&>span:last-child]:truncate"
         />
         <h2 v-else class="min-w-0 truncate text-sm font-semibold text-foreground">
           {{ $t('action_window.personas.title') }}

@@ -43,7 +43,7 @@
                 />
                 <button
                   type="button"
-                  class="flex h-6 w-6 items-center justify-center rounded text-zinc-500 transition-colors hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                  class="flex h-6 w-6 items-center justify-center rounded-sm text-zinc-500 transition-colors hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-700"
                   :title="$t('rich-content.preview_dark_mode')"
                   @click="isDark = !isDark"
                 >

@@ -38,7 +38,7 @@
     <div class="flex items-center justify-between gap-4">
       <p class="text-xs text-muted-foreground">
         {{ $t('Spustelėk arba vilk paveikslėlį, kad nustatytum fokuso tašką.') }}
-        <span class="font-mono whitespace-nowrap text-foreground">{{ displayValue }}</span>
+        <span class="tabular-nums whitespace-nowrap text-foreground">{{ displayValue }}</span>
       </p>
       <Button type="button" variant="outline" size="sm" voice="sentence" class="shrink-0 pointer-coarse:h-11" @click="resetToDefault">
         {{ $t('Atstatyti') }}

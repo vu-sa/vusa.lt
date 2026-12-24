@@ -45,7 +45,7 @@
           </span>
 
           <span class="flex shrink-0 items-center gap-2.5">
-            <span v-if="showCounts" class="font-mono text-xs tabular-nums text-muted-foreground" data-slot="facet-option-count">
+            <span v-if="showCounts" class="text-xs tabular-nums text-muted-foreground" data-slot="facet-option-count">
               {{ option.count ?? '–' }}
             </span>
             <span

@@ -11,7 +11,7 @@
         <Bell class="size-4" :class="{ 'animate-bell-swing': hasNewNotification }" />
         <span
           v-if="unreadNotificationsCount > 0"
-          class="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center bg-brand-fill px-0.5 text-[11px] font-semibold tabular-nums text-brand-foreground"
+          class="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center bg-brand-fill px-0.5 text-2xs font-semibold tabular-nums text-brand-foreground"
           aria-hidden="true"
         >
           {{ unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount }}
@@ -83,7 +83,7 @@
             >
               <!-- Eyebrow: Tag & Unread marker dot -->
               <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-brand">
+                <span class="text-2xs font-semibold uppercase tracking-wide text-brand">
                   {{ getNotificationCategoryTag(notification) }}
                 </span>
                 <span

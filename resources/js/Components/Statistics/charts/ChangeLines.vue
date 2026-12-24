@@ -1,8 +1,8 @@
 <template>
   <div ref="root" class="min-w-0">
     <svg :width :height="HEIGHT" class="block" role="img" :aria-label="label">
-      <text :x="left" y="12" text-anchor="middle" class="fill-muted-foreground text-[11px]">{{ from }}</text>
-      <text :x="right" y="12" text-anchor="middle" class="fill-muted-foreground text-[11px]">{{ to }}</text>
+      <text :x="left" y="12" text-anchor="middle" class="fill-muted-foreground text-2xs">{{ from }}</text>
+      <text :x="right" y="12" text-anchor="middle" class="fill-muted-foreground text-2xs">{{ to }}</text>
       <line v-for="x in [left, right]" :key="x" :x1="x" :x2="x" y1="22" :y2="HEIGHT - 6" class="stroke-border" />
       <g
         v-for="line in lines"

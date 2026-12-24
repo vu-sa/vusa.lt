@@ -18,7 +18,7 @@
               {{ anchorFor(side)!.title ?? $t('cadences.fields.anchor_untitled') }}
             </span>
             <!-- Only when the sitting belongs to another body: for its own, the name is noise. -->
-            <Badge v-if="foreignInstitution(anchorFor(side)!)" variant="outline" class="shrink-0 text-[10px] font-normal">
+            <Badge v-if="foreignInstitution(anchorFor(side)!)" variant="outline" class="shrink-0 text-2xs font-normal">
               {{ foreignInstitution(anchorFor(side)!) }}
             </Badge>
             <Button
@@ -37,7 +37,7 @@
             type="button"
             size="xs"
             variant="ghost"
-            class="-ml-1 h-6 px-1 text-[11px] text-muted-foreground"
+            class="-ml-1 h-6 px-1 text-2xs text-muted-foreground"
             @click="picking = side"
           >
             <CalendarClock class="size-3" />

@@ -58,7 +58,7 @@
 
       <!-- Stats counter bar -->
       <div class="flex items-center justify-between border-b border-border pb-3 pt-6">
-        <div class="flex items-center gap-4 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+        <div class="flex items-center gap-4 text-xs uppercase tracking-wider text-muted-foreground">
           <span>
             <strong class="font-bold text-foreground">{{ totalInstitutions }}</strong> {{ $t('institucijų') }}
           </span>
@@ -87,7 +87,7 @@
               <h2 class="u-display text-xl font-bold uppercase tracking-tight text-foreground sm:text-2xl">
                 {{ $t(institutionType.title) }}
               </h2>
-              <span class="text-xs font-mono text-muted-foreground">
+              <span class="text-xs tabular-nums text-muted-foreground">
                 ({{ institutionType.institutions.length }})
               </span>
             </div>
@@ -123,7 +123,7 @@
             <h2 class="u-display text-xl font-bold uppercase tracking-tight text-foreground sm:text-2xl">
               {{ $t('Kitos institucijos') }}
             </h2>
-            <span class="text-xs font-mono text-muted-foreground">
+            <span class="text-xs tabular-nums text-muted-foreground">
               ({{ singleInstitutionTypes.length }})
             </span>
           </div>

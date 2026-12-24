@@ -21,7 +21,7 @@
       data-slot="facet-popover-content"
     >
       <div class="flex min-h-10 items-center justify-between gap-3 border-b border-border px-3 py-2">
-        <span class="text-xs font-semibold uppercase tracking-[0.06em] text-foreground">
+        <span class="text-xs u-caps text-foreground">
           {{ displayLabel }}
           <span v-if="mode === 'checkbox' && badgeCount > 0" class="text-brand">({{ badgeCount }})</span>
         </span>

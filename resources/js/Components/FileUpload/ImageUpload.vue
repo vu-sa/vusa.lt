@@ -146,7 +146,7 @@
                   {{ $t("Vilk arba spustelėk") }}
                 </p>
               </div>
-              <p class="text-[11px] text-muted-foreground">
+              <p class="text-2xs text-muted-foreground">
                 JPG, PNG, WebP • Max {{ Math.round(maxSize / 1024 / 1024) }}MB
               </p>
             </div>
@@ -165,7 +165,7 @@
           >
             <Crosshair class="mr-1.5 size-4" />
             {{ $t("Nustatyti fokuso tašką") }}
-            <span v-if="currentFocalPoint" class="ml-1.5 font-mono text-[10px] text-muted-foreground">
+            <span v-if="currentFocalPoint" class="ml-1.5 tabular-nums text-2xs text-muted-foreground">
               {{ currentFocalPoint }}
             </span>
           </Button>
@@ -192,7 +192,7 @@
             <!-- New file indicator -->
             <div
               v-if="f.file"
-              class="absolute bottom-1 left-1 flex items-center gap-0.5 bg-background border border-border px-1.5 py-0.5 text-[10px] font-semibold text-foreground shadow-xs"
+              class="absolute bottom-1 left-1 flex items-center gap-0.5 bg-background border border-border px-1.5 py-0.5 text-2xs font-semibold text-foreground shadow-xs"
             >
               <UploadIcon class="size-2.5" />
             </div>

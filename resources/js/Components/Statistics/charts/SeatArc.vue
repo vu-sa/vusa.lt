@@ -4,7 +4,7 @@
       <g v-for="(seat, index) in placed" :key="index" v-on="mark(seat.person ?? $t('charts.free_seat'), seat.label)">
         <StateMark v-if="!seat.person || placed.length > 45" :x="seat.x" :y="seat.y" :size="seat.size" :state="seat.state" />
         <foreignObject v-else :x="seat.x - seat.size / 2" :y="seat.y - seat.size / 2" :width="seat.size" :height="seat.size">
-          <span class="flex size-full items-center justify-center rounded-full text-[10px] leading-none font-semibold" style="background: var(--plot-good); color: var(--plot-good-ink)">{{ initials(seat.person) }}</span>
+          <span class="flex size-full items-center justify-center rounded-full text-2xs leading-none font-semibold" style="background: var(--plot-good); color: var(--plot-good-ink)">{{ initials(seat.person) }}</span>
         </foreignObject>
       </g>
       <text x="200" y="176" text-anchor="middle" class="fill-foreground text-[40px] font-semibold">{{ filled }}</text>

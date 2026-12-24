@@ -166,24 +166,24 @@ export function buildMeetingTooltipContent(
 
     agendaHtml = `
       <div class="mt-1.5 pt-1.5 border-t border-current/20">
-        <div class="text-[10px] uppercase tracking-wide opacity-60 mb-1">${escapeHtml($t('visak.gantt.agenda'))} (${escapeHtml(String(totalCount))})</div>
+        <div class="text-2xs uppercase tracking-wide opacity-60 mb-1">${escapeHtml($t('visak.gantt.agenda'))} (${escapeHtml(String(totalCount))})</div>
         <div class="space-y-0.5">
           ${itemsToShow.map((item) => {
             const statusIcon = getAgendaItemStatusIcon(getAgendaItemStatus(item, meeting.requires_student_perspective ?? true));
             return `<div class="flex items-start gap-1.5 leading-tight">
               ${statusIcon}
-              <span class="line-clamp-2 text-[11px]">${escapeHtml(item.title)}</span>
+              <span class="line-clamp-2 text-2xs">${escapeHtml(item.title)}</span>
             </div>`;
           }).join('')}
         </div>
-        ${totalCount > 4 ? `<div class="text-[10px] opacity-60 mt-1">+${totalCount - 4}</div>` : ''}
+        ${totalCount > 4 ? `<div class="text-2xs opacity-60 mt-1">+${totalCount - 4}</div>` : ''}
       </div>
     `;
   }
 
   else if (meeting.authorized !== false && agendaState !== 'ready') {
     const key = agendaState === 'loading' ? 'visak.gantt.agenda_loading' : 'visak.gantt.agenda_failed';
-    agendaHtml = `<div class="mt-1.5 pt-1.5 border-t border-current/20 text-[11px] opacity-70">${escapeHtml($t(key))}</div>`;
+    agendaHtml = `<div class="mt-1.5 pt-1.5 border-t border-current/20 text-2xs opacity-70">${escapeHtml($t(key))}</div>`;
   }
 
   // Build file status section (protocol and report indicators)
@@ -303,7 +303,7 @@ export function buildMemberTooltipContent(
 
   // Add activity status if provided
   if (activityLabel) {
-    html += `<div class="mt-1 text-[10px] opacity-80">${escapeHtml(activityLabel)}</div>`;
+    html += `<div class="mt-1 text-2xs opacity-80">${escapeHtml(activityLabel)}</div>`;
   }
 
   return {
@@ -332,9 +332,9 @@ export function buildDateTooltipContent(
     const gapDateRange = `${fmtDate.format(gap.fromDate)} → ${fmtDate.format(gap.untilDate)}`;
     html += `
       <div class="mt-1.5 pt-1.5 border-t border-current/20">
-        <div class="text-[10px] uppercase tracking-wide opacity-60 mb-0.5">${escapeHtml($t('visak.gantt.check_in'))}</div>
-        ${gap.note ? `<div class="line-clamp-2 text-[11px]">${escapeHtml(gap.note)}</div>` : ''}
-        <div class="opacity-70 text-[10px]">${escapeHtml(gapDateRange)}</div>
+        <div class="text-2xs uppercase tracking-wide opacity-60 mb-0.5">${escapeHtml($t('visak.gantt.check_in'))}</div>
+        ${gap.note ? `<div class="line-clamp-2 text-2xs">${escapeHtml(gap.note)}</div>` : ''}
+        <div class="opacity-70 text-2xs">${escapeHtml(gapDateRange)}</div>
       </div>
     `;
   }

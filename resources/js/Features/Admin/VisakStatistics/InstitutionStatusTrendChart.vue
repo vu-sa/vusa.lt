@@ -324,7 +324,7 @@ function render(): void {
       .attr('y2', height - margin.bottom);
     const label = svg
       .append('text')
-      .attr('class', 'fill-muted-foreground text-[11px]')
+      .attr('class', 'fill-muted-foreground text-2xs')
       .attr('x', baselineX + 4)
       .attr('y', margin.top - 10)
       .text($t('metrics.history.baseline_end'));
@@ -337,7 +337,7 @@ function render(): void {
     .attr('data-testid', 'trend-count-axis').call(axisLeft(yScale).ticks(4).tickFormat(value => `${value}`));
   yAxis.select('.domain').remove();
   yAxis.selectAll('.tick line').remove();
-  yAxis.selectAll('.tick text').attr('class', 'fill-muted-foreground text-[11px] tabular-nums');
+  yAxis.selectAll('.tick text').attr('class', 'fill-muted-foreground text-2xs tabular-nums');
 
   const xAxis: Selection<SVGGElement, unknown, null, undefined> = svg
     .append('g')
@@ -346,7 +346,7 @@ function render(): void {
 
   xAxis.select('.domain').attr('class', 'stroke-border');
   xAxis.selectAll('.tick line').attr('class', 'stroke-border');
-  xAxis.selectAll('.tick text').attr('class', 'fill-muted-foreground text-[11px] tabular-nums');
+  xAxis.selectAll('.tick text').attr('class', 'fill-muted-foreground text-2xs tabular-nums');
 
   const crosshair = svg
     .append('line')

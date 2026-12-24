@@ -1,7 +1,7 @@
 <template>
   <div class="min-w-0">
     <ol class="grid grid-cols-7 gap-1" :aria-label="label">
-      <li v-for="day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']" :key="day" class="text-center text-[11px] text-muted-foreground" aria-hidden="true">
+      <li v-for="day in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']" :key="day" class="text-center text-2xs text-muted-foreground" aria-hidden="true">
         {{ $t(`charts.weekdays.${day}`) }}
       </li>
       <li v-for="blank in offset" :key="`blank-${blank}`" aria-hidden="true" />
@@ -12,8 +12,8 @@
         :style="{ background: `color-mix(in oklab, var(--foreground) ${day.strength}%, var(--card))`, color: day.strength > 55 ? 'var(--card)' : 'var(--foreground)' }"
         v-on="mark(day.date, $t('charts.views_count', { count: String(day.views) }))"
       >
-        <span v-if="!compact" class="text-[11px] leading-none">{{ Number(day.date.slice(8)) }}</span>
-        <span :class="['leading-none font-semibold tabular-nums', compact ? 'm-auto text-[11px]' : 'text-right text-xs']">{{ day.views }}</span>
+        <span v-if="!compact" class="text-2xs leading-none">{{ Number(day.date.slice(8)) }}</span>
+        <span :class="['leading-none font-semibold tabular-nums', compact ? 'm-auto text-2xs' : 'text-right text-xs']">{{ day.views }}</span>
       </li>
     </ol>
     <StatisticsTooltip v-bind="tooltip" />

@@ -92,7 +92,7 @@
           <div v-if="content.panelImage" class="absolute inset-0 bg-gradient-to-br from-ink/85 to-ink" />
 
           <div class="relative flex h-full flex-col justify-center gap-6 p-7 @xl/rc-block:p-9">
-            <div v-if="content.panelLabel || editable" class="flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.24em] text-white/70">
+            <div v-if="content.panelLabel || editable" class="flex items-center gap-2 text-2xs font-bold uppercase tracking-[0.24em] text-white/70">
               <span class="size-2 shrink-0 animate-pulse bg-brand" />
               <RCInlineText
                 v-if="editable"

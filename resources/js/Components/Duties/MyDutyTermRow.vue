@@ -78,7 +78,7 @@
 
     <CollapsibleContent v-if="hasRoles">
       <div class="px-3 pt-1 pb-4 sm:px-4" data-slot="my-duty-term-responsibilities">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <p class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
           {{ $t('access.term.responsibilities') }}
         </p>
         <ul class="mt-2 space-y-3 border-l-2 border-border pl-4">

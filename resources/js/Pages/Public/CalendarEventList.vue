@@ -35,7 +35,7 @@
           </div>
 
           <!-- Total count indicator on desktop -->
-          <div class="hidden text-xs font-mono uppercase tracking-wider text-muted-foreground sm:block">
+          <div class="hidden text-xs uppercase tracking-wider text-muted-foreground sm:block">
             <template v-if="!isLoading">
               {{ $t('Rasta :count renginių', { count: totalHits }) }}
             </template>

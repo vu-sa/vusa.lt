@@ -28,7 +28,7 @@
           class="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 p-1.5 text-xs"
         >
           <div class="flex items-center gap-2 min-w-0 flex-1">
-            <span class="flex size-7 shrink-0 items-center justify-center rounded border border-border bg-muted font-bold text-brand">
+            <span class="flex size-7 shrink-0 items-center justify-center rounded-sm border border-border bg-muted font-bold text-brand">
               {{ String(index + 1).padStart(2, '0') }}
             </span>
             <div class="min-w-0 flex-1">

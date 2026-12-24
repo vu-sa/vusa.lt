@@ -81,9 +81,9 @@
       ]"
     >
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <EntityTypeMark v-if="entityType" :type="entityType" size="sm" class="text-xs font-semibold uppercase tracking-[0.06em]" />
+        <EntityTypeMark v-if="entityType" :type="entityType" size="sm" class="text-xs font-semibold u-caps" />
         <span v-if="entityType" class="h-3 border-l border-border" aria-hidden="true" />
-        <p class="text-xs font-semibold uppercase tracking-[0.06em] text-brand" data-testid="form-page-eyebrow">
+        <p class="text-xs u-caps text-brand" data-testid="form-page-eyebrow">
           {{ mode === 'create' ? $t('Kuri naują') : mode === 'view' ? $t('Peržiūri') : $t('Redaguoji') }}
         </p>
       </div>

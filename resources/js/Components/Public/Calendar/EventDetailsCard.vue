@@ -12,7 +12,7 @@
     <dl class="divide-y divide-border">
       <!-- When -->
       <div class="relative py-4 pr-5 pl-12">
-        <dt class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+        <dt class="text-2xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
           <IFluentCalendarLtr20Regular class="absolute top-4.5 left-5 size-4 text-brand" />
           {{ $t('Data') }}
         </dt>
@@ -26,7 +26,7 @@
 
       <!-- Where -->
       <div v-if="event.is_remote" class="relative py-4 pr-5 pl-12">
-        <dt class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+        <dt class="text-2xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
           <IFluentGlobe20Regular class="absolute top-4.5 left-5 size-4 text-brand" />
           {{ $t('Vieta') }}
         </dt>
@@ -47,7 +47,7 @@
       </div>
 
       <div v-else-if="location" class="relative py-4 pr-5 pl-12">
-        <dt class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+        <dt class="text-2xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
           <IFluentLocation20Regular class="absolute top-4.5 left-5 size-4 text-brand" />
           {{ $t('Vieta') }}
         </dt>
@@ -70,7 +70,7 @@
 
       <!-- Who -->
       <div v-if="organizer" class="relative py-4 pr-5 pl-12">
-        <dt class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+        <dt class="text-2xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
           <IFluentPeopleTeam20Regular class="absolute top-4.5 left-5 size-4 text-brand" />
           {{ $t('Organizatorius') }}
         </dt>

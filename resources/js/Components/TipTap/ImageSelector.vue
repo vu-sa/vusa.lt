@@ -56,7 +56,7 @@
           <!-- Selected image preview - compact layout -->
           <div class="border rounded-md p-3 bg-muted">
             <div class="flex items-center gap-3">
-              <img :src="selectedImageUrl" alt="Preview" class="w-12 h-12 object-cover rounded border flex-shrink-0">
+              <img :src="selectedImageUrl" alt="Preview" class="w-12 h-12 object-cover rounded-sm border flex-shrink-0">
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-medium text-foreground truncate">
                   {{ getImageName(selectedImageUrl) }}

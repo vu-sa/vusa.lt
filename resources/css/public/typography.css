@@ -171,7 +171,7 @@
 
   /* "Show as button" in the link dialog. Mirrors `Button variant="brand"`; stored HTML cannot use the component. */
   a.rc-button {
-    @apply my-1 inline-flex min-h-11 items-center justify-center rounded-md bg-brand-fill px-5 py-2 text-xs font-(--action-weight) uppercase leading-tight tracking-wide text-brand-foreground no-underline transition-colors;
+    @apply my-1 inline-flex min-h-11 items-center justify-center rounded-md bg-brand-fill px-5 py-2 text-xs font-(--label-weight) uppercase leading-tight tracking-wide text-brand-foreground no-underline transition-colors;
   }
 
   a.rc-button:is(:hover, :focus-visible) {

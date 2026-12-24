@@ -103,7 +103,7 @@
         >
           <button
             type="button"
-            class="rounded p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+            class="rounded-sm p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
             :disabled="index === 0"
             :title="$t('rich-content.move_up')"
             @click.stop="moveRow(index, -1)"
@@ -112,7 +112,7 @@
           </button>
           <button
             type="button"
-            class="rounded p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+            class="rounded-sm p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
             :disabled="index === rows.length - 1"
             :title="$t('rich-content.move_down')"
             @click.stop="moveRow(index, 1)"
@@ -121,7 +121,7 @@
           </button>
           <button
             type="button"
-            class="rounded p-1 text-muted-foreground hover:text-destructive"
+            class="rounded-sm p-1 text-muted-foreground hover:text-destructive"
             :title="$t('rich-content.delete')"
             @click.stop="removeRow(index)"
           >

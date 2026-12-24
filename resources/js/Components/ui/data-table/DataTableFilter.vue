@@ -6,7 +6,7 @@
         <!-- Add filter count badge -->
         <div
           v-if="isActive"
-          class="ml-1.5 flex h-4 min-w-4 items-center justify-center border border-border bg-secondary px-1 text-[10px] font-bold tabular-nums text-foreground"
+          class="ml-1.5 flex h-4 min-w-4 items-center justify-center border border-border bg-secondary px-1 text-2xs font-bold tabular-nums text-foreground"
         >
           {{ filterCount }}
         </div>

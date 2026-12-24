@@ -22,7 +22,7 @@
           <p class="truncate text-sm font-semibold text-foreground">
             {{ pageTitle }}
           </p>
-          <span class="hidden sm:inline-block text-xs text-muted-foreground font-mono tabular-nums">
+          <span class="hidden sm:inline-block text-xs text-muted-foreground tabular-nums">
             {{ stepNumber }} / {{ steps.length }}
           </span>
         </div>
@@ -63,9 +63,9 @@
     <!-- Header band: title + entity mark -->
     <header class="space-y-1.5 border-b border-border pt-2 sm:pt-3 pb-3 sm:pb-4">
       <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-        <EntityTypeMark type="duty" size="sm" class="text-xs font-semibold uppercase tracking-[0.06em]" />
+        <EntityTypeMark type="duty" size="sm" class="text-xs font-semibold u-caps" />
         <span class="h-3 border-l border-border" aria-hidden="true" />
-        <p class="text-xs font-semibold uppercase tracking-[0.06em] text-brand">
+        <p class="text-xs u-caps text-brand">
           {{ $t('shell.workspaces.organizacija.title') }}
         </p>
       </div>
@@ -79,11 +79,11 @@
     <nav aria-label="Žingsniai" class="lg:hidden my-3 u-panel p-2.5">
       <div class="flex items-center justify-between text-xs font-medium text-foreground mb-2">
         <div class="flex items-center gap-2">
-          <span class="font-mono tabular-nums text-muted-foreground">{{ $t('Žingsnis') }} {{ stepNumber }} / {{ steps.length }}</span>
+          <span class="tabular-nums text-muted-foreground">{{ $t('Žingsnis') }} {{ stepNumber }} / {{ steps.length }}</span>
           <span class="text-border">·</span>
           <span class="font-semibold text-foreground">{{ currentStep?.title }}</span>
         </div>
-        <span v-if="currentStep?.hint" class="truncate max-w-[140px] text-brand text-[11px]">
+        <span v-if="currentStep?.hint" class="truncate max-w-[140px] text-brand text-2xs">
           {{ currentStep.hint }}
         </span>
       </div>
@@ -99,7 +99,7 @@
           :key="step.id"
           type="button"
           :disabled="!isStepReachable(step.id)"
-          class="flex-1 py-1 text-center text-[11px] font-medium border-b-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          class="flex-1 py-1 text-center text-2xs font-medium border-b-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           :class="[
             step.active
               ? 'border-brand-fill text-foreground font-semibold'
@@ -183,7 +183,7 @@
                 <h2 class="text-sm font-semibold text-foreground truncate">
                   {{ currentStep?.title }}
                 </h2>
-                <p class="text-[11px] text-muted-foreground truncate">
+                <p class="text-2xs text-muted-foreground truncate">
                   {{ currentStep?.description }}
                 </p>
               </div>
