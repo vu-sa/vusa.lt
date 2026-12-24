@@ -18,6 +18,7 @@
         multiple
         class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
         :accept="acceptString"
+        aria-label="Įkelk failus"
         @change="handleFileSelect"
       >
 
@@ -45,9 +46,9 @@
     <!-- Selected Files List -->
     <div v-if="selectedFiles.length > 0" class="space-y-3">
       <div class="flex items-center justify-between">
-        <h4 class="text-sm font-medium text-foreground">
+        <p class="text-sm font-medium text-foreground">
           Pasirinkti failai ({{ selectedFiles.length }})
-        </h4>
+        </p>
         <Button variant="outline" size="sm" @click="clearFiles">
           <IFluentDismiss24Regular class="h-4 w-4 mr-1" />
           Išvalyti
@@ -75,6 +76,7 @@
           <Button
             variant="ghost"
             size="sm"
+            :aria-label="`${$t('Pašalinti')}: ${file.name}`"
             class="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
             @click="removeFile(index)"
           >

@@ -1,0 +1,86 @@
+import { expect, userEvent, within } from 'storybook/test';
+import type { Component } from 'vue';
+
+import preview from '#storybook/preview';
+import {
+  at,
+  collectionStates,
+  collectionStory,
+  documentFolderRoutes,
+  documentRows,
+  searchCollection,
+  tenantScope,
+} from '@/mocks/adminCollectionFixtures';
+import { defaultPageProps } from '@/mocks/defaultPageProps';
+import { inDocsFrame } from '@/mocks/overlayStory';
+import { phoneStory } from '@/mocks/phoneStory';
+
+import IndexDocument from './IndexDocument.vue';
+
+const states = {
+  results: 'Paskelbtas archyvas',
+  preview: 'Dokumento peržiūra',
+  folders: 'Aplankai',
+  loading: collectionStates.loading,
+  empty: collectionStates.empty,
+  unavailable: 'SharePoint parinkiklis nepasiekiamas',
+};
+
+type State = keyof typeof states;
+const isManager = (state: State) => state === 'folders' || state === 'unavailable';
+
+const meta = preview.type<{ args: { state: State } }>().meta({
+  ...collectionStory(IndexDocument, {
+    routeName: 'documents.index',
+    collection: 'documents',
+    entity: 'document',
+    states,
+    initial: 'results',
+    readOnly: state => !isManager(state),
+    props: (state) => {
+      const managesArchive = isManager(state);
+      return {
+        ...tenantScope,
+        importantContentTypes: ['Protokolas', 'Atmintinė'],
+        abilities: { create: managesArchive, update: managesArchive, updateTenantShortnames: managesArchive ? null : [], updateInstitutionIds: [] },
+        discovery: managesArchive ? { lastRunAt: state === 'folders' ? at(-2) : null, counts: { pending: 1, removed: 0 } } : null,
+      };
+    },
+    query: (state) => {
+      if (state === 'folders') return { layout: 'folders' };
+      if (state === 'unavailable') return { layout: 'list' };
+      if (state === 'preview') return { view: 'preview', item: documentRows[0]!.id };
+      return state === 'empty' ? { q: 'žvaigždėlapis' } : {};
+    },
+    sharedProps: () => ({ app: { ...defaultPageProps().app, url: 'http://www.vusa.test' } }),
+    routes: state => ({
+      ...searchCollection('documents', documentRows, state),
+      ...documentFolderRoutes,
+    }),
+  }),
+  title: 'Admin/Collections/Documents',
+  component: IndexDocument as Component,
+  globals: { surface: 'admin' },
+});
+
+export default meta;
+
+export const Archive = meta.story();
+export const ArchivePreview = meta.story({
+  args: { state: 'preview' },
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+});
+export const Folders = meta.story({
+  args: { state: 'folders' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Ankstesnės redakcijos' }));
+    await expect(await canvas.findByText('Ankstesnė skaityklų darbo tvarka')).toBeVisible();
+  },
+});
+export const Loading = meta.story({ args: { state: 'loading' } });
+export const NoMatch = meta.story({ args: { state: 'empty' } });
+export const PickerUnavailable = meta.story({ args: { state: 'unavailable' } });
+export const Phone = meta.story({ ...phoneStory });

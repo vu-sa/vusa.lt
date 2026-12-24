@@ -1,0 +1,45 @@
+import type { Component } from 'vue';
+
+import preview from '#storybook/preview';
+import {
+  agendaRows,
+  collectionStates,
+  collectionStory,
+  searchCollection,
+  tenantScope,
+} from '@/mocks/adminCollectionFixtures';
+import { phoneStory } from '@/mocks/phoneStory';
+
+import IndexAgendaItem from './IndexAgendaItem.vue';
+
+const states = {
+  results: collectionStates.results,
+  empty: collectionStates.empty,
+  reader: collectionStates.reader,
+  loading: collectionStates.loading,
+};
+
+type State = keyof typeof states;
+
+const meta = preview.type<{ args: { state: State } }>().meta({
+  ...collectionStory(IndexAgendaItem, {
+    routeName: 'agendaItems.index',
+    collection: 'agenda_items',
+    entity: 'meeting',
+    states,
+    initial: 'results',
+    props: () => tenantScope,
+    routes: state => searchCollection('agenda_items', agendaRows, state),
+  }),
+  title: 'Admin/Collections/Representation/Agenda items',
+  component: IndexAgendaItem as Component,
+  globals: { surface: 'admin' },
+});
+
+export default meta;
+
+export const Default = meta.story();
+export const Loading = meta.story({ args: { state: 'loading' } });
+export const NoMatch = meta.story({ args: { state: 'empty' } });
+export const Reader = meta.story({ args: { state: 'reader' } });
+export const Phone = meta.story({ ...phoneStory });
