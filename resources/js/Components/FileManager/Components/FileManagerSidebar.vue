@@ -1,9 +1,9 @@
 <template>
   <aside
     :class="[
-      'hidden flex-col border-r border-border lg:flex',
+      'hidden flex-col lg:flex',
       'sticky top-[var(--shell-chrome-height,0px)] self-start',
-      'h-[calc(var(--shell-scroll-height,100svh)-var(--shell-chrome-height,0px))]',
+      'max-h-[calc(var(--shell-scroll-height,100svh)-var(--shell-chrome-height,0px))]',
     ]"
     data-slot="file-manager-sidebar"
   >

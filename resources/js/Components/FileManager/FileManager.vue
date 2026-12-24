@@ -26,7 +26,7 @@
         @drop-files="handleFileUpload"
       />
 
-      <section class="flex min-w-0 flex-col" :aria-label="$t('files.ui.files')">
+      <section :class="['flex min-w-0 flex-col', hasSidebar && 'border-border lg:border-l']" :aria-label="$t('files.ui.files')">
         <FileManagerHeader
           ref="headerRef"
           :path="props.path"

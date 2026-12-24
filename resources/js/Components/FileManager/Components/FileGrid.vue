@@ -1,7 +1,7 @@
 <template>
   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
   <div
-    class="relative flex min-h-[440px] flex-1 flex-col"
+    class="relative flex min-h-60 flex-1 flex-col"
     data-slot="file-grid"
     @dragover.prevent="dragOver = acceptsDrop"
     @dragleave.prevent="onDragLeave"
