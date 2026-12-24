@@ -3,18 +3,17 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Api\ApiController;
+use App\Http\Requests\Api\Admin\DescribeNavigationUrlRequest;
 use App\Http\Requests\Api\Admin\ResolveNavigationUrlRequest;
 use App\Models\Calendar;
 use App\Models\Document;
 use App\Models\Institution;
-use App\Models\Navigation;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Tag;
+use App\Services\PublicUrlDescriber;
 use App\Support\LocalizedRouteSlugs;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Routing\Attributes\Controllers\Authorize;
-use Illuminate\Validation\Rule;
 
 class NavigationLinkApiController extends ApiController
 {
@@ -27,7 +26,7 @@ class NavigationLinkApiController extends ApiController
      *
      * @routeName api.v1.admin.navigation.resolveUrl
      */
-    #[Authorize('viewAny', Navigation::class)]
+    // Authorized in ResolveNavigationUrlRequest: either link editor may look up URLs.
     public function resolveUrl(ResolveNavigationUrlRequest $request): JsonResponse
     {
         $data = $request->validated();
@@ -41,7 +40,7 @@ class NavigationLinkApiController extends ApiController
             // Topics aren't a Typesense collection (see NavigationController::getTopicOptions)
             // but share this endpoint since they're still a navigation link target.
             'topics' => $this->resolveTopicUrl($data['id']),
-            // Unreachable: `collection` is already validated against Rule::in() above.
+            // Unreachable: the Form Request validates the collection.
             default => null,
         };
 
@@ -50,6 +49,12 @@ class NavigationLinkApiController extends ApiController
         }
 
         return $this->jsonSuccess(['url' => $url]);
+    }
+
+    // Authorized in DescribeNavigationUrlRequest: either link editor may look up URLs.
+    public function describeUrl(DescribeNavigationUrlRequest $request, PublicUrlDescriber $describer): JsonResponse
+    {
+        return $this->jsonSuccess($describer->describe($request->validated('url')));
     }
 
     private function resolvePageUrl(int|string $id): ?string

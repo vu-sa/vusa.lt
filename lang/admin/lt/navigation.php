@@ -12,6 +12,7 @@ return [
         'parent_integer' => 'Tėvinis elementas turi būti skaičius.',
         'tenant_exists' => 'Pasirinktas padalinys neegzistuoja.',
         'type_invalid' => 'Pasirinktas nuorodos stilius yra neteisingas.',
+        'image_required' => 'Pridėk paveikslėlį nuorodai su viso aukščio fonu.',
         'column_between' => 'Stulpelis turi būti tarp 1 ir 3.',
         'footer_columns_max' => 'Poraštėje gali būti ne daugiau nei 4 stulpeliai.',
     ],

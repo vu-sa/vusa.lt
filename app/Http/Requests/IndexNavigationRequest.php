@@ -25,6 +25,7 @@ class IndexNavigationRequest extends FormRequest
     {
         return [
             'showDeleted' => ['nullable', 'boolean'],
+            'edit' => ['nullable', 'integer', 'min:1'],
             'lang' => ['nullable', 'string', 'max:5'],
         ];
     }
