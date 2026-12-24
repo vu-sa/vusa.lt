@@ -97,13 +97,14 @@
 
     <div
       :class="[
-        'tiptap-content',
-        isResizable ? 'min-h-48 resize-y overflow-auto [&_.ProseMirror]:min-h-full' : 'overflow-hidden',
+        // The editable fills the box, so a click below the last line still lands in it.
+        'tiptap-content flex flex-col [&_.ProseMirror]:grow',
+        isResizable ? 'min-h-48 resize-y overflow-auto' : 'overflow-hidden',
         isFramed ? '' : 'border border-border bg-field',
         { 'tiptap-content--prose': proseStyle },
       ]"
     >
-      <EditorContent :editor />
+      <EditorContent :editor class="flex shrink-0 grow flex-col" />
     </div>
   </div>
 </template>

@@ -138,7 +138,8 @@ const editor = useEditor({
   ],
   editorProps: {
     attributes: {
-      class: 'focus:outline-none px-3 py-2 min-h-24 leading-relaxed',
+      'aria-label': $t('Pastabos'),
+      'class': 'focus:outline-none px-3 py-2 min-h-24 leading-relaxed',
     },
   },
   onCreate: ({ editor: instance }) => {

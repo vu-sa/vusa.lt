@@ -1,0 +1,18 @@
+import preview from '#storybook/preview';
+import { richDoc } from '@/mocks/editorFixtures';
+import { formStage } from '@/mocks/formStory';
+
+import TiptapEditable from './TiptapEditable.vue';
+
+/** Text block in the full-screen page editor: the page's own type, with tools beside the text. */
+const meta = preview.meta({
+  title: 'Admin/Text editors/Full-screen text block',
+  component: TiptapEditable,
+  globals: { surface: 'admin' },
+  decorators: [formStage(), () => ({ template: '<div class="max-w-2xl p-6"><story /></div>' })],
+  args: { element: { id: 1, type: 'tiptap', json_content: richDoc }, blockKey: 'story' },
+});
+
+export default meta;
+
+export const Default = meta.story();

@@ -58,11 +58,15 @@ function initEditor(): void {
 
   editor.value = new Editor({
     enableContentCheck: true,
-    onContentError: ({ editor: currentEditor }) => { contentError.value = true; currentEditor.setEditable(false); },
+    onContentError: ({ editor: currentEditor }) => {
+      contentError.value = true;
+      currentEditor.setEditable(false);
+    },
     content: normalizeContent(props.element.json_content ?? null),
     editorProps: {
       attributes: {
-        class: 'rc-prose-editing tracking-normal focus:outline-none min-h-[80px]',
+        'aria-label': $t('rich-content.content'),
+        'class': 'rc-prose-editing tracking-normal focus:outline-none min-h-[80px]',
       },
     },
     extensions: createFullExtensions({

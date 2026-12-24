@@ -311,7 +311,8 @@ const editor = useEditor({
       return true;
     },
     attributes: {
-      class: 'comment-content focus:outline-none px-3.5 py-2.5 min-h-10 text-foreground',
+      'aria-label': $t('Komentaras'),
+      'class': 'comment-content focus:outline-none px-3.5 py-2.5 min-h-10 text-foreground',
     },
   },
   onCreate: ({ editor: instance }) => updateState(instance),

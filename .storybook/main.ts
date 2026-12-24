@@ -54,7 +54,7 @@ export default defineMain({
       'Public',
       ['Design tokens', 'Base', 'Chrome', 'Blocks', 'News', '*'],
       'Admin',
-      ['Design tokens', 'Surfaces', 'Shell', 'Pages', 'Collections', 'Action window', 'Patterns', 'Forms', ['Building blocks', 'Types and categories', 'Content', 'People', 'Representation', 'Reservations', 'Learning', 'Other', 'Settings'], 'Features', 'Record pages', 'Seasons', '*'],
+      ['Design tokens', 'Surfaces', 'Shell', 'Pages', 'Collections', 'Action window', 'Patterns', 'Forms', ['Building blocks', 'Types and categories', 'Content', 'People', 'Representation', 'Reservations', 'Learning', 'Other', 'Settings'], 'Text editors', 'Features', 'Record pages', 'Seasons', '*'],
     ],
   }],
   typescript: {
