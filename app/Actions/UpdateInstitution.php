@@ -36,10 +36,11 @@ class UpdateInstitution
             $closing = (bool) $institution->is_active && array_key_exists('is_active', $data) && ! $data['is_active'];
             $closedIds = $closing ? $this->deactivation->closeTerms($institution) : [];
 
-            $institution->fill(Arr::except($data, ['tenant_id', 'types', 'study_program_ids', 'image_media', 'logo_media']));
+            $institution->fill(Arr::except($data, ['tenant_id', 'types', 'study_program_ids', 'image_media', 'logo_media', 'keep_old_url']));
             if ($actor->isSuperAdmin()) {
                 $institution->fill(Arr::only($data, ['tenant_id']));
             }
+            $institution->keepsRetiredUrls = (bool) ($data['keep_old_url'] ?? true);
             $institution->save();
             if (array_key_exists('types', $data)) {
                 $institution->syncAudited('types', $data['types'] ?? []);

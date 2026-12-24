@@ -57,6 +57,7 @@ class UpdatePageRequest extends FormRequest
                 fn (string $attribute, mixed $value, Closure $fail) => $this->assertPermalinkNotReserved((string) $value, $fail),
                 fn (string $attribute, mixed $value, Closure $fail) => $this->assertPermalinkNotRetiredByAnother((string) $value, $fail),
             ],
+            'keep_old_url' => 'sometimes|boolean',
             'parent_id' => [
                 'nullable', 'integer', SoftDeleteRules::existsLive('pages'),
                 new ValidPageParent(

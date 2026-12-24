@@ -52,12 +52,11 @@
 
     <div v-if="!isCreate && news" class="flex flex-col gap-2">
       <PermalinkField
+        v-model:keep-old-url="keepOldUrl"
         :permalink="form.permalink"
         :base-url="newsBaseUrl"
         :view-url="publicNewsUrl"
-        :warning="permalinkChanged
-          ? $t('Pakeitus nuorodą, sena nuoroda ir toliau nukreips į šį puslapį — nebereikalingas senas nuorodas galėsi ištrinti.')
-          : undefined"
+        :changed="permalinkChanged"
         :validating="form.validating"
         :valid="form.valid('permalink')"
         :invalid="form.invalid('permalink')"
@@ -227,7 +226,7 @@
 </template>
 
 <script setup lang="ts">
-import { provide, computed } from 'vue';
+import { provide, computed, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronDown, LayoutTemplate, Tags } from '@lucide/vue';
@@ -322,7 +321,8 @@ if (isCreate.value && form.tenant_id == null) {
 
 form.setValidationTimeout(500);
 
-const editor = useContentEditor('news', form);
+const keepOldUrl = ref(true);
+const editor = useContentEditor('news', form, { requestFields: () => ({ keep_old_url: keepOldUrl.value }) });
 provide(CONTENT_EDITOR_CONTEXT, { kind: 'news', form, save: editor.save, ready: editor.ready, error: editor.saveError, acknowledgePairing: editor.acknowledgePairing, recovery: editor } as unknown as ContentEditorContext);
 
 // Preview-only: the actual permalink is generated server-side on create (GenerateUniqueSlug).
@@ -352,7 +352,10 @@ const publicNewsUrl = computed(() => {
 const barTitle = computed(() => (isCreate.value ? $t('Nauja naujiena') : (editor.savedRecord.value.title || $t('Naujiena'))));
 
 // The redirect note is a consequence of an edit, so it appears only once there is one.
-const permalinkChanged = computed(() => form.permalink !== editor.savedRecord.value.permalink);
+const permalinkChanged = computed(() => Boolean(editor.savedRecord.value.permalink) && form.permalink !== editor.savedRecord.value.permalink);
+watch(permalinkChanged, () => {
+  keepOldUrl.value = true;
+});
 
 const shortPlainText = computed(() => stripHtmlTags(form.short ?? '').trim());
 

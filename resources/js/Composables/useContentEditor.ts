@@ -76,7 +76,7 @@ export function blankTranslation(data: ContentEditorData): ContentEditorData {
   return copy;
 }
 
-export function useContentEditor<T extends Record<string, unknown>>(kind: ContentKind, form: InertiaForm<T>, options: { stay?: boolean; identity?: string; onSaved?: (data: ContentEditorData) => void | Promise<void> } = {}) {
+export function useContentEditor<T extends Record<string, unknown>>(kind: ContentKind, form: InertiaForm<T>, options: { stay?: boolean; identity?: string; onSaved?: (data: ContentEditorData) => void | Promise<void>; /** Choices about the save itself, kept out of recovery copies. */ requestFields?: () => Record<string, unknown> } = {}) {
   const userId = usePage<PageProps>().props.auth?.user?.id ?? 'anonymous';
   const currentId = ref<number | undefined>(form.data().id as number | undefined);
   const pointer = `content-editor:${userId}:${kind}:new`;
@@ -249,7 +249,7 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     recordConflict.value = false;
     try {
       const url = route(`api.v1.admin.contentEditor.${kind}.${currentId.value ? 'update' : 'store'}`, currentId.value ? { [kind === 'pages' ? 'page' : 'news']: currentId.value } : undefined);
-      const result = await apiRequest<ContentEditorData>(url, { method: currentId.value ? 'PATCH' : 'POST', body: sent });
+      const result = await apiRequest<ContentEditorData>(url, { method: currentId.value ? 'PATCH' : 'POST', body: { ...sent, ...options.requestFields?.() } });
       if (!result.ok || !result.data) {
         if (result.status === 422 && result.body !== null) {
           form.setError(Object.fromEntries(Object.entries(result.errors ?? {}).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value])) as Partial<Record<keyof T, string>>);

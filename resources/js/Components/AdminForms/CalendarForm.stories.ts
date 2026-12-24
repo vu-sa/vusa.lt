@@ -110,6 +110,36 @@ export const CreateLinkingMeeting = CreateWithTitle.extend({
 
 export const Edit = meta.story();
 
+/** A changed address has nothing to open yet; the checkbox decides whether the old one keeps redirecting. */
+export const EditChangedAddress = Edit.extend({
+  play: async ({ canvas, userEvent }) => {
+    const address = await canvas.findByRole('textbox', { name: 'Nuoroda' });
+    await userEvent.clear(address);
+    await userEvent.type(address, 'pirmakursiu-stovykla-moletuose');
+    await expect(await canvas.findByRole('checkbox', { name: /Sena nuoroda/ })).toBeChecked();
+    await expect(canvas.queryByRole('link', { name: 'Atidaryti puslapį' })).not.toBeInTheDocument();
+  },
+});
+
+/** Addresses the event had before; each still redirects until it is deleted. */
+export const EditWithPreviousAddresses = Edit.extend({
+  args: {
+    calendar: {
+      ...event,
+      public_urls: [
+        { id: 1, url: 'https://www.vusa.lt/lt/kalendorius/2026/pirmakursiu-stovykla-2026', locale: 'lt', created_at: '2026-06-02T09:15:00Z' },
+        { id: 2, url: 'https://www.vusa.lt/lt/kalendorius/2026/stovykla', locale: 'lt', created_at: '2026-05-11T12:00:00Z' },
+        { id: 3, url: 'https://www.vusa.lt/en/calendar/2026/first-year-camp', locale: 'en', created_at: '2026-05-11T12:00:00Z' },
+      ],
+      legacy_date_urls: { lt: 'https://www.vusa.lt/lt/kalendorius/2026/08/25/pirmakursiu-stovykla', en: null },
+    } as never,
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText(/Ankstesni vieši adresai/));
+    await expect(await canvas.findByText(/first-year-camp/)).toBeVisible();
+  },
+});
+
 /** The public announcement of a meeting: its date follows the meeting. */
 export const MeetingAnnouncement = Edit.extend({
   args: {

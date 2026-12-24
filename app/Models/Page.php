@@ -8,6 +8,7 @@ use App\Enums\PageLayoutEnum;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasPublicSearchMirror;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\Traits\RetiresPublicUrls;
 use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\PublicUrlService;
 use App\Services\Typesense\SearchText;
@@ -81,7 +82,7 @@ use Spatie\Sitemap\Tags\Url;
 #[Unguarded]
 class Page extends Model implements ImageMediaOwner, Sitemapable
 {
-    use HasFactory, HasImageMedia, HasPublicSearchMirror, LogsModelActivity, Searchable, SoftDeletes;
+    use HasFactory, HasImageMedia, HasPublicSearchMirror, LogsModelActivity, RetiresPublicUrls, Searchable, SoftDeletes;
 
     #[\Override]
     protected function casts(): array

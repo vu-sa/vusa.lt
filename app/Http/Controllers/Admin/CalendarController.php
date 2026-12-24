@@ -216,7 +216,7 @@ class CalendarController extends AdminController
             // fields; this is what actually enforces it.
             // `tags` isn't a column — fill() would try to write it as one — so it's excluded
             // here and synced through the relation below instead.
-            $protected = ['images', 'main_image_media', 'tags'];
+            $protected = ['images', 'main_image_media', 'tags', 'keep_old_url'];
 
             if ($calendar->meeting_id !== null) {
                 $protected[] = 'date';
@@ -225,6 +225,7 @@ class CalendarController extends AdminController
 
             $calendar->fill($request->safe()->except($protected));
             $calendar->event_type_id = $request->validated('event_type_id');
+            $calendar->keepsRetiredUrls = $request->boolean('keep_old_url', true);
 
             // The focal point now travels with main_image_media.
             // Transitional(legacy-images): remove with the main_image_focal_point column.

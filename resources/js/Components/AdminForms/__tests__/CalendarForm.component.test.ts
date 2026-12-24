@@ -4,6 +4,7 @@ import { usePage } from '@inertiajs/vue3';
 
 import type { CalendarRelatedMeeting } from '@/Components/AdminForms/Calendar/CalendarRelatedMeetingPanel.vue';
 import CalendarForm from '@/Components/AdminForms/CalendarForm.vue';
+import { text } from '@/mocks/formFixtures';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -156,7 +157,7 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
           },
           PermalinkField: {
             name: 'PermalinkField',
-            props: ['permalink', 'baseUrl', 'viewUrl', 'label', 'disabled'],
+            props: ['permalink', 'baseUrl', 'viewUrl', 'changed', 'keepOldUrl', 'label', 'disabled'],
             template: '<div />',
           },
           PermalinkPreviewHint: {
@@ -299,6 +300,18 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
     wrapper = createEditWrapper({ id: 8, title: { lt: 'Renginys', en: '' } }, readOnly);
 
     expect(wrapper.text().includes('meetings.announce.create_from_event')).toBe(isOffered);
+  });
+
+  it('keeps linking to the saved page while the address is being changed', async () => {
+    wrapper = createEditWrapper({ id: 5, title: text('Renginys') as never, permalink: text('renginys') as never, date: '2026-05-01T10:00:00', is_draft: false });
+    const field = wrapper.findComponent({ name: 'PermalinkField' });
+    expect(field.props('changed')).toBe(false);
+
+    field.vm.$emit('update:permalink', 'naujas-adresas');
+    await wrapper.vm.$nextTick();
+
+    expect(field.props()).toMatchObject({ changed: true, keepOldUrl: true });
+    expect(wrapper.findComponent({ name: 'FormPage' }).props('publicUrl')).toContain('permalink=renginys');
   });
 
   it('displays a quick status tag next to the language switcher when announcing a meeting', () => {

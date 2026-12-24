@@ -122,4 +122,4 @@ Galima ir atvirkščiai: renginio formoje paspaudus **Sukurti posėdį iš rengi
 
 - **iCal srauto sinchronizavimas:** visi pakeitimai (datos korekcija, vietos pasikeitimas) akimirksniu atsinaujina viešame prenumeratos sraute `/kalendorius/ics`.
 - **Automatinis filtravimas:** renginiui pasibaigus, jis automatiškai paslepiamas iš pagrindinio puslapio „Artimiausi renginiai“ sąrašo per 10 minučių.
-- **Nuorodų istorija:** pakeitus renginio datą ar pavadinimą, senas viešas adresas išsaugomas ir automatiškai nukreipia į naująjį adresą.
+- **Nuorodų istorija:** pakeitus renginio datą ar pavadinimą, senas viešas adresas išsaugomas ir automatiškai nukreipia į naująjį adresą. Keičiant nuorodą, tai galima išjungti nuėmus varnelę **Sena nuoroda ir toliau nukreips čia**.

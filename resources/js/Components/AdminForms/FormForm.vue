@@ -171,6 +171,7 @@
             :base-url="registrationBaseUrl('lt')"
             label="LT"
             :view-url="publicUrl('lt')"
+            :changed="pathChanged('lt')"
             @update:permalink="onPathInput('lt', $event)"
           />
           <PermalinkField
@@ -178,6 +179,7 @@
             :base-url="registrationBaseUrl('en')"
             label="EN"
             :view-url="publicUrl('en')"
+            :changed="pathChanged('en')"
             @update:permalink="onPathInput('en', $event)"
           />
           <div
@@ -361,9 +363,9 @@ const pathTouched = ref<Record<Locale, boolean>>({
   en: originalPath.en !== '',
 });
 
-const pathChangedOnExistingForm = computed(() =>
-  (originalPath.lt !== '' && form.path.lt !== originalPath.lt)
-  || (originalPath.en !== '' && form.path.en !== originalPath.en));
+const pathChanged = (locale: Locale) => originalPath[locale] !== '' && form.path[locale] !== originalPath[locale];
+
+const pathChangedOnExistingForm = computed(() => pathChanged('lt') || pathChanged('en'));
 
 const registrationBaseUrl = (locale: Locale) =>
   `${usePage().props.app.url}/${locale}/${localizedSlug('registrationString', locale)}`;

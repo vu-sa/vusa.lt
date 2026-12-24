@@ -37,7 +37,7 @@
         <Check v-else class="size-4 text-status-success" />
       </Button>
       <Button
-        v-if="viewUrl"
+        v-if="viewUrl && !changed"
         variant="ghost"
         size="icon"
         as="a"
@@ -61,12 +61,11 @@
       {{ explanation }}
     </p>
 
-    <Alert v-if="warning" variant="attention">
-      <AlertTriangle class="h-4 w-4" />
-      <AlertTitle>{{ $t('Dėmesio') }}</AlertTitle>
-      <AlertDescription>
-        {{ warning }}
-      </AlertDescription>
+    <Alert v-if="changed && keepOldUrl !== undefined" variant="attention" class="py-0">
+      <Label class="col-span-full flex min-h-11 items-center gap-2.5 leading-snug font-normal">
+        <Checkbox v-model="keepOldUrl" data-testid="keep-old-url" />
+        {{ $t('Sena nuoroda ir toliau nukreips čia') }}
+      </Label>
     </Alert>
   </div>
 </template>
@@ -75,9 +74,10 @@
 import { computed, ref } from 'vue';
 import { useClipboard } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { AlertTriangle, Check, Copy, ExternalLink, Info, Link2 } from '@lucide/vue';
+import { Check, Copy, ExternalLink, Info, Link2 } from '@lucide/vue';
 
-import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
+import { Alert } from '@/Components/ui/alert';
+import { Checkbox } from '@/Components/ui/checkbox';
 import { Label } from '@/Components/ui/label';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
@@ -93,8 +93,8 @@ const props = withDefaults(defineProps<{
   /** Overrides the default "Nuoroda" label — useful when several fields sit side by side. */
   label?: string;
   labelClass?: string;
-  /** A serious warning shown below the field, e.g. when editing the permalink breaks the old URL. */
-  warning?: string;
+  /** The address differs from the saved one, so there is no page behind it to open yet. */
+  changed?: boolean;
   /** Mirrors FormFieldWrapper validation wiring. */
   validating?: boolean;
   valid?: boolean;
@@ -107,7 +107,6 @@ const props = withDefaults(defineProps<{
   explanation: undefined,
   label: undefined,
   labelClass: undefined,
-  warning: undefined,
   hint: undefined,
 });
 
@@ -115,6 +114,9 @@ const emit = defineEmits<{
   (e: 'update:permalink', value: string): void;
   (e: 'change', value: unknown): void;
 }>();
+
+/** Whether a changed address leaves a redirect behind; left out where old addresses always stop working. */
+const keepOldUrl = defineModel<boolean | undefined>('keepOldUrl', { default: undefined });
 
 const copied = ref(false);
 const { copy } = useClipboard();

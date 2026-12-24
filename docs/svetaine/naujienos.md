@@ -148,5 +148,5 @@ Susieti galima tik to paties padalinio įrašus skirtingomis kalbomis. Susiedama
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 - **Suplanuotas paskelbimas:** suplanavus naujieną ateities datai, sistema automatiškai pradeda ją rodyti naujienų srautuose nuo nurodytos minutės be jokio papildomo rankinio veiksmo.
-- **Kanoniniai nukreipimai:** pakeitus naujienos adresą, ankstesnė nuoroda lieka galioti ir automatiškai nukreipia į naująjį. Pakeitus tik pavadinimą, adresas nesikeičia.
+- **Kanoniniai nukreipimai:** pakeitus naujienos adresą, ankstesnė nuoroda lieka galioti ir automatiškai nukreipia į naująjį, nebent nuimi varnelę **Sena nuoroda ir toliau nukreips čia**. Pakeitus tik pavadinimą, adresas nesikeičia.
 - **Automatinis juodraščio saugojimas:** privačios kopijos serveryje ir naršyklėje padeda tęsti nebaigtą darbą. Jei kopijos išsaugoti nepavyksta, formoje rodomas perspėjimas.

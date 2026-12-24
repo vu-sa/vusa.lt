@@ -234,12 +234,13 @@
       <div v-if="isEditing && aliasBaseUrl" class="flex flex-col gap-2">
         <PermalinkField
           id="institution-alias"
+          v-model:keep-old-url="form.keep_old_url"
           :permalink="form.alias"
           :base-url="aliasBaseUrl"
           :view-url="publicUrl"
           :disabled="aliasPinned"
           :explanation="$t('Padalinio ir centrinio biuro nuorodos nekeičiamos.')"
-          :warning="aliasWarning"
+          :changed="aliasChanged"
           :invalid="Boolean(form.errors.alias)"
           @update:permalink="form.alias = $event"
         />
@@ -306,7 +307,7 @@
 import { Link, useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Briefcase, Building2, ExternalLink, Layers } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { operatingStatuses } from '@/Constants/statusIcons';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
@@ -408,6 +409,7 @@ const initial = () => ({
   facebook_url: (source.facebook_url ?? '') as string,
   instagram_url: (source.instagram_url ?? '') as string,
   alias: (source.alias ?? '') as string,
+  keep_old_url: true,
   meeting_periodicity_days: (source.meeting_periodicity_days ?? null) as number | null,
 });
 
@@ -434,16 +436,18 @@ const selectedStudyPrograms = computed({
 const studyProgramsError = computed(() => Object.entries(form.errors as Record<string, string>)
   .find(([key]) => key.startsWith('study_program_ids'))?.[1]);
 
-const savedAlias = (source.alias ?? '') as string;
-const savedName = asTranslated(source.name).lt;
-const publicUrl = (source.public_url ?? undefined) as string | undefined;
-const publicUrls = (source.public_urls ?? []) as Array<{ id: number; url: string; locale: string }>;
+// Read from the props, since saving keeps this form mounted with the new address.
+const saved = computed(() => props.institution as unknown as Record<string, unknown>);
+const savedAlias = computed(() => (saved.value.alias ?? '') as string);
+const savedName = computed(() => asTranslated(saved.value.name).lt);
+const publicUrl = computed(() => (saved.value.public_url ?? undefined) as string | undefined);
+const publicUrls = computed(() => (saved.value.public_urls ?? []) as Array<{ id: number; url: string; locale: string }>);
 const aliasPinned = Boolean(source.alias_pinned);
-const aliasBaseUrl = publicUrl && savedAlias ? publicUrl.slice(0, publicUrl.lastIndexOf('/')) : '';
+const aliasBaseUrl = computed(() => (publicUrl.value && savedAlias.value ? publicUrl.value.slice(0, publicUrl.value.lastIndexOf('/')) : ''));
 
 // Mirrors UpdateInstitutionRequest: a rename carries an untouched alias along with it.
 const renamedWithUntouchedAlias = computed(() =>
-  isEditing.value && !aliasPinned && form.alias === savedAlias && form.name.lt.trim() !== '' && form.name.lt !== savedName);
+  isEditing.value && !aliasPinned && form.alias === savedAlias.value && form.name.lt.trim() !== '' && form.name.lt !== savedName.value);
 
 const aliasPreview = usePermalinkPreview(
   'institution',
@@ -452,9 +456,14 @@ const aliasPreview = usePermalinkPreview(
   () => ({ tenant_id: form.tenant_id, institution_id: isEditing.value ? props.institution.id : null }),
 );
 
-const aliasWarning = computed(() => (form.alias !== savedAlias || renamedWithUntouchedAlias.value
-  ? $t('Pakeitus nuorodą, sena nuoroda ir toliau nukreips į šį puslapį — nebereikalingas senas nuorodas galėsi ištrinti.')
-  : undefined));
+const aliasChanged = computed(() => savedAlias.value !== '' && (form.alias !== savedAlias.value || renamedWithUntouchedAlias.value));
+
+// A rename moves an untouched alias on the server, so the saved one comes back into the form.
+watch([savedAlias, savedName], ([alias]) => {
+  form.alias = alias;
+  form.keep_old_url = true;
+  form.defaults({ alias, keep_old_url: true });
+});
 
 const institutionTitle = computed(() => form.name.lt || form.name.en || '');
 const barTitle = computed(() => (isEditing.value ? (getTranslatedValue(props.institution.name) || $t('Institucija')) : $t('Nauja institucija')));

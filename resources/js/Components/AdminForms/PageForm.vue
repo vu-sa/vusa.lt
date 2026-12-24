@@ -52,13 +52,12 @@
 
     <div v-if="!isCreate" class="flex flex-col gap-2">
       <PermalinkField
+        v-model:keep-old-url="keepOldUrl"
         :permalink="form.permalink"
         :base-url="pageBaseUrl"
         :disabled="false"
         :view-url="fullPageUrl"
-        :warning="permalinkChanged
-          ? $t('Pakeitus nuorodą, sena nuoroda ir toliau nukreips į šį puslapį — nebereikalingas senas nuorodas galėsi ištrinti.')
-          : undefined"
+        :changed="permalinkChanged"
         :validating="form.validating"
         :valid="form.valid('permalink')"
         :invalid="form.invalid('permalink')"
@@ -285,7 +284,7 @@
 </template>
 
 <script setup lang="ts">
-import { provide, computed, ref, h } from 'vue';
+import { provide, computed, ref, h, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { AlertTriangle, ChevronDown, LayoutTemplate, ListTree } from '@lucide/vue';
@@ -379,7 +378,8 @@ if (isCreate.value && form.tenant_id == null) {
 // Set validation timeout to 500ms for faster feedback
 form.setValidationTimeout(500);
 
-const editor = useContentEditor('pages', form);
+const keepOldUrl = ref(true);
+const editor = useContentEditor('pages', form, { requestFields: () => ({ keep_old_url: keepOldUrl.value }) });
 provide(CONTENT_EDITOR_CONTEXT, { kind: 'pages', form, save: editor.save, ready: editor.ready, error: editor.saveError, acknowledgePairing: editor.acknowledgePairing, recovery: editor } as unknown as ContentEditorContext);
 
 // Preview-only: the actual permalink is generated server-side on create (GenerateUniqueSlug).
@@ -414,7 +414,10 @@ const fullPageUrl = computed(() => {
 });
 
 // The redirect note is a consequence of an edit, so it appears only once there is one.
-const permalinkChanged = computed(() => form.permalink !== editor.savedRecord.value.permalink);
+const permalinkChanged = computed(() => Boolean(editor.savedRecord.value.permalink) && form.permalink !== editor.savedRecord.value.permalink);
+watch(permalinkChanged, () => {
+  keepOldUrl.value = true;
+});
 
 const lastEditedAt = computed(() => editor.savedRecord.value.last_edited_at ?? editor.savedRecord.value.updated_at ?? props.page.updated_at);
 

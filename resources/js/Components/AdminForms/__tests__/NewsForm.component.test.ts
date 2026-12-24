@@ -60,7 +60,7 @@ describe('NewsForm.vue', () => {
             template: '<div :data-field="id"><slot /></div>',
           },
           PermalinkField: {
-            props: ['permalink', 'baseUrl', 'viewUrl', 'warning', 'hint', 'validating', 'valid', 'invalid'],
+            props: ['permalink', 'baseUrl', 'viewUrl', 'changed', 'keepOldUrl', 'hint', 'validating', 'valid', 'invalid'],
             template: '<div data-testid="permalink-field" />',
           },
           SEOPreview: { template: '<div />', props: ['description'] },
@@ -160,17 +160,17 @@ describe('NewsForm.vue', () => {
     expect(wrapper.findComponent(PermalinkField).props('viewUrl')).toBeUndefined();
   });
 
-  it('warns about the redirect only once the permalink changes', async () => {
+  it('knows when the permalink differs from the saved one', async () => {
     wrapper = createWrapper();
 
     const field = wrapper.findComponent(PermalinkField);
-    expect(field.props('warning')).toBeUndefined();
+    expect(field.props('changed')).toBe(false);
     expect(field.props('baseUrl')).toBe('www.vusa.test/lt/naujiena');
 
     field.vm.$emit('update:permalink', 'naujas-adresas');
     await wrapper.vm.$nextTick();
 
-    expect(field.props('warning')).toContain('Pakeitus nuorodą');
+    expect(field.props('changed')).toBe(true);
   });
 
   it('shows plain text in the search preview even with nested markup', () => {

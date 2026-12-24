@@ -43,7 +43,7 @@ Paieška randa išsaugotą pavadinimą, aprašymą, žymas ir turinio tekstą. I
 Puslapiai organizuojami medžio principu:
 
 - **Puslapiai ir polapiai:** puslapį gali priskirti kitam puslapiui ir taip sukurti turinio hierarchiją, pvz., puslapiui „Atstovavimas“ priskirti polapius „Studijų programų komitetai“ ir „Ginčų komisija“.
-- **Nuorodų istorija:** puslapis turi viešą adresą. Pakeitus šį adresą, ankstesnė nuoroda nukreipia lankytoją į naująjį puslapio adresą. Svetainės skilčių adresų (pvz., `kontaktai`, `naujienos`) puslapiui suteikti negalima; kuriant puslapį tokiu pavadinimu, prie adreso pridedamas skaičius.
+- **Nuorodų istorija:** puslapis turi viešą adresą. Pakeitus šį adresą, ankstesnė nuoroda nukreipia lankytoją į naująjį puslapio adresą, nebent nuimi varnelę **Sena nuoroda ir toliau nukreips čia**. Svetainės skilčių adresų (pvz., `kontaktai`, `naujienos`) puslapiui suteikti negalima; kuriant puslapį tokiu pavadinimu, prie adreso pridedamas skaičius.
 
 ### Puslapio aprašymas paieškoje {#paieskos-aprasymas}
 

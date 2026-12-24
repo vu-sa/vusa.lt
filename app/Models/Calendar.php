@@ -7,6 +7,7 @@ use App\Enums\CalendarHeroStyleEnum;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\Traits\RetiresPublicUrls;
 use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\IcalendarService;
 use App\Services\PublicUrlService;
@@ -100,7 +101,7 @@ use Spatie\SchemaOrg\Place;
 #[Table(name: 'calendar')]
 class Calendar extends Model implements ImageMediaOwner
 {
-    use HasFactory, HasImageMedia, HasTranslations, LogsModelActivity, Searchable, SoftDeletes;
+    use HasFactory, HasImageMedia, HasTranslations, LogsModelActivity, RetiresPublicUrls, Searchable, SoftDeletes;
 
     /**
      * Widest date range one calendar query may span — shared by

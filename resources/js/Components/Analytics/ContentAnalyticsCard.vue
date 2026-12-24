@@ -37,9 +37,9 @@
       </div>
 
       <div v-if="data.totals.pageviews > 0" class="flex flex-col gap-2 p-4">
-        <h4 class="text-xs font-medium text-muted-foreground">
+        <h3 class="text-xs font-medium text-muted-foreground">
           {{ $t('analytics.sources.title') }}
-        </h4>
+        </h3>
         <TrafficSourcesBreakdown :sources="data.sources" compact :referrer-limit="3" />
       </div>
     </div>

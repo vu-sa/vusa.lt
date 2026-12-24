@@ -113,6 +113,7 @@ class ContentEditorService
                     'permalink' => GenerateUniqueSlug::execute($model, $data['title'], $data['tenant_id']),
                 ]);
             } else {
+                $record->keepsRetiredUrls = (bool) ($data['keep_old_url'] ?? true);
                 $record->fill($attributes)->save();
             }
             app(ContentService::class)->updateContentParts($record->content, app(ContentHeadingAnchors::class)->normalize($data['content']['parts']));

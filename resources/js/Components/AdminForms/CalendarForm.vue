@@ -128,13 +128,12 @@
     <!-- Permalink & URL history -->
     <div v-if="!isCreate" class="flex flex-col gap-2">
       <PermalinkField
+        v-model:keep-old-url="form.keep_old_url"
         :permalink="form.permalink?.[activeLocale]"
         :base-url="calendarBaseUrl"
         :view-url="publicCalendarUrl"
         :disabled="readOnly"
-        :warning="permalinkChanged
-          ? $t('Pakeitus nuorodą, sena nuoroda ir toliau nukreips į šį puslapį — nebereikalingas senas nuorodas galėsi ištrinti.')
-          : undefined"
+        :changed="permalinkChanged"
         :validating="form.validating"
         :valid="form.valid(`permalink.${activeLocale}`)"
         :invalid="form.invalid(`permalink.${activeLocale}`) || Boolean(form.errors[`permalink.${activeLocale}`])"
@@ -543,6 +542,7 @@ interface CalendarFormData {
   main_image_media: ImageData | null;
   images: File[];
   tags: number[];
+  keep_old_url: boolean;
 }
 
 // Prepare form data
@@ -577,6 +577,7 @@ const formData = {
     ? { ...props.calendar.main_image_media, focal_point: props.calendar.main_image_media.focal_point ?? props.calendar.main_image_focal_point ?? null }
     : null,
   meeting_id: props.meeting?.id ?? null,
+  keep_old_url: true,
   tags: props.calendar.tags ?? [],
 } as unknown as CalendarFormData;
 
@@ -790,16 +791,26 @@ const calendarBaseUrl = computed(() => {
   return `${resolveTenantPublicHost(props.calendar?.tenant?.id)}/${lang}/${localizedSlug('calendarString', lang)}/${eventYear.value}`;
 });
 
+const savedPermalink = computed(() => props.calendar?.permalink?.[activeLocale.value]);
+const savedYear = computed(() => getZonedParts(parseDate(props.calendar?.date) ?? new Date()).year);
+
 const publicCalendarUrl = computed(() => {
   if (!props.calendar?.id || props.calendar.is_draft) return undefined;
-  const permalink = form.permalink?.[activeLocale.value];
+  const permalink = savedPermalink.value;
   if (!permalink) return undefined;
 
-  return localizedRoute('calendar.show', { year: eventYear.value, permalink }, activeLocale.value);
+  return localizedRoute('calendar.show', { year: savedYear.value, permalink }, activeLocale.value);
 });
 
-// The redirect note is a consequence of an edit, so it appears only once there is one.
-const permalinkChanged = computed(() => form.permalink?.[activeLocale.value] !== props.calendar?.permalink?.[activeLocale.value]);
+// The year is part of the address too.
+const permalinkChanged = computed(() => Boolean(savedPermalink.value)
+  && (form.permalink?.[activeLocale.value] !== savedPermalink.value || eventYear.value !== savedYear.value));
+
+// A choice made for one save must not silently apply to a later one.
+watch(() => props.calendar?.updated_at, () => {
+  form.keep_old_url = true;
+  form.defaults({ keep_old_url: true });
+});
 
 const permalinkPreview = computed(() => {
   const slug = form.permalink?.[activeLocale.value];

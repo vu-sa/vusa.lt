@@ -51,6 +51,7 @@ class UpdateCalendarRequest extends CalendarRequest
     public function rules(): array
     {
         return array_merge(parent::rules(), [
+            'keep_old_url' => 'sometimes|boolean',
             'event_type_id' => ['nullable', 'integer', SoftDeleteRules::existsLive('event_types')],
         ]);
     }

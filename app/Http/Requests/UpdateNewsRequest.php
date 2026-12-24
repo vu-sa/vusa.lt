@@ -34,6 +34,7 @@ class UpdateNewsRequest extends NewsRequest
                 UniqueAmongTrashed::of('news', 'permalink')->ignore($this->news->id)->where('tenant_id', $this->getTargetTenantId()),
                 fn (string $attribute, mixed $value, Closure $fail) => $this->assertPermalinkNotRetiredByAnother((string) $value, $fail),
             ],
+            'keep_old_url' => 'sometimes|boolean',
             'short' => 'nullable|string',
             'lang' => 'required|in:lt,en',
             'other_lang_id' => [

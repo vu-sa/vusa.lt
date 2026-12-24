@@ -65,21 +65,30 @@ describe('PermalinkField.vue', () => {
     expect(wrapper.text()).not.toContain('Cannot change');
   });
 
-  it('renders a warning alert when the warning prop is provided', () => {
-    wrapper = createWrapper({ warning: 'Old link will break!' });
+  it('opens the page only while the address is the saved one', async () => {
+    wrapper = createWrapper({ viewUrl: 'https://www.vusa.test/lt/test-permalink' });
+    expect(wrapper.find('a[target="_blank"]').exists()).toBe(true);
 
-    expect(wrapper.text()).toContain('Dėmesio');
-    expect(wrapper.text()).toContain('Old link will break!');
-    // IFluentWarning24Regular is imported directly in <script setup>, so Vue compiles
-    // it to a direct binding rather than a resolveComponent() call — global.stubs can't
-    // intercept it, and it always renders as its real SVG. Assert on the real markup.
-    expect(wrapper.find('[role="alert"] svg').exists()).toBe(true);
+    await wrapper.setProps({ changed: true });
+    expect(wrapper.find('a[target="_blank"]').exists()).toBe(false);
   });
 
-  it('does not render a warning alert when no warning prop is provided', () => {
-    wrapper = createWrapper();
+  it('asks about the old address only once it has changed', async () => {
+    wrapper = createWrapper({ keepOldUrl: true });
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
 
-    expect(wrapper.text()).not.toContain('Dėmesio');
+    await wrapper.setProps({ changed: true });
+    const checkbox = wrapper.get('[data-testid="keep-old-url"]');
+    expect(checkbox.attributes('aria-checked')).toBe('true');
+
+    await checkbox.trigger('click');
+    expect(wrapper.emitted('update:keepOldUrl')).toEqual([[false]]);
+  });
+
+  it('asks nothing where old addresses always stop working', () => {
+    wrapper = createWrapper({ changed: true });
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
   });
 
   it('emits update:permalink when the input value changes', async () => {
