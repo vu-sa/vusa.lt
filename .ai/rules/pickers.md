@@ -41,7 +41,7 @@ Institution and duty types are a `parent_id` tree, so every type picker uses `Co
 
 ## Pickers: native where the OS is better, one picker per data kind
 Extends the picker rules above.
-- Dates, times and ranges use the shared pickers: `DatePicker`, `DateTimePicker` (one moment: publish time, reservation start), `TimePicker` and `DateRangePicker`. All wear `ui/picker-field`'s `PickerField` (icon left, clear right, picker below), so change the look there, never in one picker. The `vue/no-restricted-static-attribute` lint blocks `type="date"` and `type="time"`.
+- Dates, times and ranges use the shared pickers: `DatePicker`, `DateTimePicker` (one moment: publish time, reservation start), `TimePicker` and `DateRangePicker`. All wear `ui/picker-field`'s `PickerField` (icon left, clear right, picker below; a click anywhere opens it, and typing goes on in the field), so change the look there, never in one picker. The `vue/no-restricted-static-attribute` lint blocks `type="date"` and `type="time"`.
 - On desktop a value is typed or picked from the icon (`Alt+↓`); a range is only picked. On coarse pointers (`useCoarsePointer`) a day and a time use the phone's own picker, and a moment opens the calendar with a native time below. Calendars start on Monday (the `ui/calendar` and `ui/range-calendar` default) and share `CalendarNav`.
 - `DatePicker` emits noon UTC; `toIsoDay()` turns it into `YYYY-MM-DD`. `parseTimeValue()` / `formatTimeValue()` bridge `HH:MM` strings.
 - Meeting dates near today offer preset chips first (Šiandien · Vakar · Kita data…), as in the ActionWindow `MeetingWhenScreen`. Reservation periods do not.

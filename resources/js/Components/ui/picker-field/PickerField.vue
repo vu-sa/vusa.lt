@@ -2,6 +2,7 @@
   <Popover v-model:open="open">
     <PopoverAnchor as-child>
       <div
+        ref="root"
         :class="cn('relative w-full min-w-0', props.class)"
         data-slot="picker-field"
       >
@@ -19,6 +20,7 @@
         <input
           v-else
           v-bind="controlAttrs"
+          ref="input"
           data-slot="input"
           :type="mode === 'native' ? nativeType : 'text'"
           :value="text"
@@ -27,7 +29,9 @@
           :class="controlClass"
           @input="emit('input', $event)"
           @blur="emit('blur')"
-          @keydown.enter="emit('commit')"
+          @click="openWhileTyping"
+          @keydown.enter="commitAndClose"
+          @keydown.esc="closeWhileTyping"
           @keydown.alt.down="openFromKeyboard"
         >
 
@@ -65,8 +69,16 @@
         </button>
       </div>
     </PopoverAnchor>
-    <PopoverContent v-if="mode !== 'native'" class="w-auto p-0" align="start">
-      <slot />
+    <PopoverContent
+      v-if="mode !== 'native'"
+      class="w-auto p-0"
+      align="start"
+      @open-auto-focus="event => typing && event.preventDefault()"
+      @interact-outside="keepOpenInField"
+      @close-auto-focus="returnToInput"
+    >
+      <!-- `focusPicker` is false while the author types: focus then stays in the field. -->
+      <slot :focus-picker="!typing" />
     </PopoverContent>
   </Popover>
 </template>
@@ -74,7 +86,7 @@
 <script setup lang="ts">
 import { X } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, useAttrs, watch, type Component, type HTMLAttributes } from 'vue';
+import { computed, ref, useAttrs, useTemplateRef, watch, type Component, type HTMLAttributes } from 'vue';
 
 import { inputVariants, type InputVariants } from '@/Components/ui/input';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
@@ -91,7 +103,7 @@ const props = withDefaults(defineProps<{
   icon: Component;
   /** What the control shows, half-typed text included. */
   text: string;
-  /** `type`: typed, the icon opens the picker. `press`: the whole field opens it. `native`: the phone's own picker. */
+  /** `type`: typed, and a click anywhere in the field also opens the picker. `press`: the whole field opens it. `native`: the phone's own picker. */
   mode?: 'type' | 'press' | 'native';
   nativeType?: 'date' | 'time';
   /** Names the icon button, and the control when nothing else labels it. */
@@ -122,6 +134,12 @@ const emit = defineEmits<{
 }>();
 
 const open = defineModel<boolean>('open', { default: false });
+
+const root = useTemplateRef<HTMLElement>('root');
+const input = useTemplateRef<HTMLInputElement>('input');
+/** Opened by a click into the text, so the caret stays there. */
+const typing = ref(false);
+let leftField = false;
 
 const attrs = useAttrs();
 const fieldLabelId = useFieldLabel();
@@ -155,10 +173,52 @@ const controlClass = computed(() => cn(
 ));
 
 watch(open, (isOpen) => {
-  if (!isOpen) {
+  if (isOpen) {
+    leftField = false;
+  }
+  else {
     emit('blur');
   }
 });
+
+function openWhileTyping(): void {
+  if (props.mode === 'type' && props.variant !== 'ghost' && !open.value) {
+    typing.value = true;
+    open.value = true;
+  }
+}
+
+function commitAndClose(): void {
+  emit('commit');
+  open.value = false;
+}
+
+/** Escape closes the picker first; the form would otherwise also leave the field. */
+function closeWhileTyping(event: Event): void {
+  if (open.value) {
+    event.preventDefault();
+    open.value = false;
+  }
+}
+
+function keepOpenInField(event: CustomEvent<{ originalEvent: Event }>): void {
+  if (root.value?.contains(event.detail.originalEvent.target as Node | null)) {
+    event.preventDefault();
+  }
+  else {
+    leftField = true;
+  }
+}
+
+function returnToInput(event: Event): void {
+  if (typing.value) {
+    event.preventDefault();
+    if (!leftField) {
+      input.value?.focus();
+    }
+  }
+  typing.value = false;
+}
 
 function openFromKeyboard(event: Event): void {
   if (props.mode === 'type' && props.variant !== 'ghost' && !props.disabled) {

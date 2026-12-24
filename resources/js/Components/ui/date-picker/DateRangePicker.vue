@@ -4,6 +4,7 @@
     <DatePicker :aria-label="$t('Laikotarpio pabaiga')" :model-value="internalValue?.end" :min-date="internalValue?.start ?? minDate" :max-date :disabled @update:model-value="value => updateRange('end', value)" @blur="emit('blur')" />
   </div>
   <PickerField
+    v-slot="{ focusPicker }"
     v-else
     v-bind="$attrs"
     :id
@@ -19,7 +20,7 @@
   >
     <RangeCalendar
       :model-value="internalValue"
-      initial-focus
+      :initial-focus="focusPicker"
       :number-of-months="numberOfMonths ?? 2"
       :min-value="minDate"
       :max-value="maxDate"

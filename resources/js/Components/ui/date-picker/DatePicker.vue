@@ -1,5 +1,6 @@
 <template>
   <PickerField
+    v-slot="{ focusPicker }"
     v-bind="$attrs"
     :id
     v-model:open="open"
@@ -23,7 +24,7 @@
   >
     <Calendar
       :model-value="day"
-      initial-focus
+      :initial-focus="focusPicker"
       :locale
       :min-value="minDate"
       :max-value="maxDate"

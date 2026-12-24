@@ -41,6 +41,26 @@ describe('admin date and time pickers', () => {
     expect(wrapper.emitted('change')).toEqual([[new Date('2026-10-20T12:00:00Z')]]);
   });
 
+  it('opens from a click into the text and keeps the caret there', async () => {
+    const wrapper = mount(DatePicker, { props: { modelValue: '2026-09-19' }, attachTo: document.body });
+    const input = wrapper.find('input');
+    input.element.focus();
+
+    await input.trigger('click');
+    await flushPromises();
+
+    expect(document.querySelector('[data-slot="popover-content"]')).not.toBeNull();
+    expect(document.activeElement).toBe(input.element);
+
+    await input.setValue('2026-10-20');
+    await input.trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([[new Date('2026-10-20T12:00:00Z')]]);
+    expect(document.querySelector('[data-slot="popover-content"]')).toBeNull();
+    wrapper.unmount();
+  });
+
   it.each(['2026-09-1', '2026-02-30', '2026-09-20extra'])('reverts invalid text %s on blur without clearing the model', async (value) => {
     const wrapper = mount(DatePicker, { props: { modelValue: '2026-09-19' } });
     const input = wrapper.find('input');
