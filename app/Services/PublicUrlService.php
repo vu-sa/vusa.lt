@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Models\Calendar;
+use App\Models\Document;
 use App\Models\Institution;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\PublicUrl;
+use App\Models\Tag;
 use App\Support\LocalizedRouteSlugs;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -163,13 +165,15 @@ class PublicUrlService
     /**
      * A null model is a retired URL whose record has since been deleted (morphTo hides soft-deleted ones).
      */
-    private function isPubliclyReachable(?Model $model): bool
+    public function isPubliclyReachable(?Model $model): bool
     {
         return match (true) {
             $model instanceof Calendar => ! $model->is_draft,
             $model instanceof News => $model->isPubliclyVisible(),
             $model instanceof Page => $model->is_active,
             $model instanceof Institution => (bool) $model->is_active && ! $model->trashed(),
+            $model instanceof Document => $model->isPublished() && filled($model->anonymous_url),
+            $model instanceof Tag => $model->is_topic,
             default => false,
         };
     }

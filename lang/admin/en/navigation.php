@@ -12,6 +12,7 @@ return [
         'parent_integer' => 'Parent element must be a number.',
         'tenant_exists' => 'The selected tenant does not exist.',
         'type_invalid' => 'The selected link style is invalid.',
+        'image_required' => 'Add an image for a full-height background link.',
         'column_between' => 'Column must be between 1 and 3.',
         'footer_columns_max' => 'The footer can have at most 4 columns.',
     ],

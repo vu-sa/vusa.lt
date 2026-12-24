@@ -304,6 +304,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         // selector (page/news/calendar/institution/document), so NavigationForm never
         // has to assemble Ziggy routes from raw record fields itself.
         Route::post('navigation/resolve-url', [NavigationLinkApiController::class, 'resolveUrl'])->name('navigation.resolveUrl');
+        Route::post('navigation/describe-url', [NavigationLinkApiController::class, 'describeUrl'])->name('navigation.describeUrl');
 
         // Institution follow management
         Route::prefix('institutions')->name('institutions.')->group(function (): void {

@@ -11,6 +11,7 @@ use App\Http\Requests\UpdateNavigationRequest;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Models\Navigation;
 use App\Models\Tag;
+use App\Services\NavigationPresenter;
 use App\Services\NavigationService;
 use App\Services\PostCreateRedirect;
 use Illuminate\Http\RedirectResponse;
@@ -19,6 +20,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
+/** @phpstan-import-type MenuItem from NavigationPresenter */
 class NavigationController extends AdminController
 {
     use HandlesSoftDeletes;
@@ -55,6 +57,7 @@ class NavigationController extends AdminController
             // same flat trashed list as everything else.
             'footerNavigation' => $showDeleted ? [] : NavigationService::getFooterTreeForAdmin($lang),
             'lang' => $lang,
+            'linkedRoot' => $this->linkedRoot($request),
             'showDeleted' => $showDeleted,
             'deletedCount' => $deletedCount,
             // Eager, not Inertia::optional() — the drift banner needs to render on the
@@ -70,20 +73,23 @@ class NavigationController extends AdminController
     public function create(CreateNavigationRequest $request)
     {
         $parent_id = (int) ($request->validated('parent_id') ?? 0);
+        $parent = $parent_id === 0 ? null : Navigation::withTrashed()->find($parent_id);
+        $lang = $this->resolveLang($parent?->lang ?? $request->validated('lang'));
+        $location = NavigationPresenter::location($parent_id === 0
+            ? $request->validated('location')
+            : ($parent?->extra_attributes['location'] ?? null));
 
-        // A new root picks its location explicitly (the "add column" vs "add root"
-        // entry point); a new child inherits it from the parent it's being created
-        // under, same as it inherits the parent's language below.
-        $location = (int) $parent_id === 0
-            ? $this->resolveLocation($request->validated('location'))
-            : $this->resolveLocation(Navigation::withTrashed()->find($parent_id)?->extra_attributes['location'] ?? null);
+        if ($parent_id === 0 && $location === 'header') {
+            return to_route('navigation.index', ['create' => 1, 'lang' => $lang]);
+        }
 
         return Inertia::render('Admin/Navigation/CreateNavigation',
             [
                 'parent_id' => $parent_id,
-                'lang' => $this->resolveLang($request->validated('lang')),
+                'lang' => $lang,
                 'location' => $location,
                 'parentElements' => $this->rootElementsForLocation($location),
+                'menuItems' => NavigationPresenter::menuItems($lang, $location),
                 'topicOptions' => $this->getTopicOptions(),
             ]
         );
@@ -117,8 +123,11 @@ class NavigationController extends AdminController
 
         $navigation->save();
 
-        return redirect($redirect->url($request->user(), $navigation, 'navigation.edit', 'update', 'navigation.index'))
-            ->with('success', $this->entityMessage('created', 'navigation'));
+        $destination = $this->isHeaderRoot($navigation)
+            ? route('navigation.index', ['lang' => $navigation->lang])
+            : $redirect->url($request->user(), $navigation, 'navigation.edit', 'update', 'navigation.index');
+
+        return redirect($destination)->with('success', $this->entityMessage('created', 'navigation'));
     }
 
     /**
@@ -127,10 +136,15 @@ class NavigationController extends AdminController
     #[Authorize('update', 'navigation')]
     public function edit(Navigation $navigation)
     {
-        $location = $this->resolveLocation($navigation->extra_attributes['location'] ?? null);
+        if ($this->isHeaderRoot($navigation)) {
+            return to_route('navigation.index', ['edit' => $navigation->id, 'lang' => $navigation->lang]);
+        }
+
+        $location = NavigationPresenter::location($navigation->extra_attributes['location'] ?? null);
 
         return Inertia::render('Admin/Navigation/EditNavigation', [
             'navigationElement' => $navigation,
+            'menuItems' => NavigationPresenter::menuItems($navigation->lang, $location),
             'parentElements' => $this->rootElementsForLocation($location)->where('lang', $navigation->lang)->values(),
             'topicOptions' => $this->getTopicOptions(),
         ]);
@@ -241,13 +255,20 @@ class NavigationController extends AdminController
         return in_array($lang, ['lt', 'en'], true) ? $lang : app()->getLocale();
     }
 
-    /**
-     * Which menu a create/edit form is working within — 'footer' only when explicitly
-     * tagged, same fallback NavigationService uses for any pre-existing row.
-     */
-    private function resolveLocation(mixed $location): string
+    private function isHeaderRoot(Navigation $item): bool
     {
-        return $location === 'footer' ? 'footer' : 'header';
+        return $item->parent_id === 0 && NavigationPresenter::location($item->extra_attributes['location'] ?? null) === 'header';
+    }
+
+    /** @return (MenuItem&array{created_at: string|null, updated_at: string|null})|null */
+    private function linkedRoot(IndexNavigationRequest $request): ?array
+    {
+        $id = $request->safe()->integer('edit');
+        $item = $id > 0 ? Navigation::query()->find($id) : null;
+
+        return $item !== null && $this->isHeaderRoot($item) && $request->user()->can('update', $item)
+            ? NavigationPresenter::linkedRoot($item)
+            : null;
     }
 
     /**
@@ -260,7 +281,7 @@ class NavigationController extends AdminController
     private function rootElementsForLocation(string $location): Collection
     {
         return Navigation::where('parent_id', 0)->get()
-            ->filter(fn (Navigation $root) => $this->resolveLocation($root->extra_attributes['location'] ?? null) === $location)
+            ->filter(fn (Navigation $root) => NavigationPresenter::location($root->extra_attributes['location'] ?? null) === $location)
             ->values();
     }
 

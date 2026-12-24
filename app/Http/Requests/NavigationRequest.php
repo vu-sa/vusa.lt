@@ -42,7 +42,7 @@ abstract class NavigationRequest extends FormRequest
         $extraAttributes['location'] = $location;
 
         $type = $extraAttributes['type'] ?? null;
-        $isNameless = in_array($type, ['divider', 'heading'], true);
+        $isNameless = $type === 'divider';
         $isOptionalUrlCategory = $location === 'footer' && $parentId === 0 && $type === 'category-link';
         $name = $this->input('name');
         $url = $this->input('url');
@@ -68,7 +68,7 @@ abstract class NavigationRequest extends FormRequest
         $type = $this->input('extra_attributes.type');
         $location = $this->input('extra_attributes.location', 'header');
         $parentId = (int) $this->input('parent_id', 0);
-        $isNameless = in_array($type, ['divider', 'heading'], true);
+        $isNameless = $type === 'divider';
 
         // A footer column heading (`category-link` at the root) is the one place a URL
         // is optional — leaving it empty is how an editor makes it render as plain text
@@ -100,7 +100,7 @@ abstract class NavigationRequest extends FormRequest
             'extra_attributes.badge_variant' => 'nullable|string|in:rose,emerald,amber,sky,zinc',
             'extra_attributes.featured' => 'nullable|boolean',
             'extra_attributes.new_tab' => 'nullable|boolean',
-            'extra_attributes.image' => 'nullable|string|max:500',
+            'extra_attributes.image' => ['required_if:extra_attributes.type,full-height-background-link', 'nullable', 'string', 'max:500'],
             // Image-card copy: an eyebrow above the headline and a call-to-action label below it,
             // both part of the design's featured card and meaningless without an image.
             'extra_attributes.eyebrow' => 'nullable|string|max:100',
@@ -165,6 +165,7 @@ abstract class NavigationRequest extends FormRequest
             'parent_id.integer' => trans('navigation.validation.parent_integer'),
             'padalinys_id.exists' => trans('navigation.validation.tenant_exists'),
             'extra_attributes.type.in' => trans('navigation.validation.type_invalid'),
+            'extra_attributes.image.required_if' => trans('navigation.validation.image_required'),
             'extra_attributes.column.between' => trans('navigation.validation.column_between'),
         ];
     }

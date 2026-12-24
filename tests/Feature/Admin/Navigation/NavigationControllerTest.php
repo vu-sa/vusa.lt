@@ -185,16 +185,23 @@ describe('authorized access', function (): void {
             ->assertInertia(fn (Assert $page) => $page->where('lang', app()->getLocale()));
     });
 
-    test('can access create page', function (): void {
+    test('header root creation opens the index sheet in the selected language', function (): void {
+        asUser($this->admin)
+            ->get(route('navigation.create', ['parent_id' => 0, 'location' => 'header', 'lang' => 'en']))
+            ->assertRedirectToRoute('navigation.index', ['create' => 1, 'lang' => 'en']);
+    });
+
+    test('footer root creation opens the full page', function (): void {
         asUserWithInertia($this->admin)
-            ->get(route('navigation.create'))
-            ->assertStatus(200)
+            ->get(route('navigation.create', ['location' => 'footer', 'lang' => 'en']))
+            ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/Navigation/CreateNavigation')
-                ->has('parent_id')
+                ->where('parent_id', 0)
+                ->where('location', 'footer')
+                ->where('lang', 'en')
                 ->has('parentElements')
                 ->has('topicOptions')
-                ->where('parent_id', 0)
             );
     });
 
@@ -229,9 +236,7 @@ describe('authorized access', function (): void {
             'lang' => $validData['lang'],
         ]);
 
-        $created = Navigation::where('name', $validData['name'])->sole();
-        $response->assertRedirectToRoute('navigation.edit', $created)->assertSessionHas('success');
-        asUser($this->admin)->get(route('navigation.edit', $created))->assertOk();
+        $response->assertRedirectToRoute('navigation.index', ['lang' => $validData['lang']]);
     });
 
     test('navigation is created with correct order', function (): void {
@@ -294,17 +299,82 @@ describe('authorized access', function (): void {
         ]);
     });
 
-    test('can access edit page', function (): void {
-        asUserWithInertia($this->admin)
+    test('header root editing opens the index sheet and supplies the linked root', function (): void {
+        $this->navigation->update(['lang' => 'en']);
+        $redirect = ['edit' => $this->navigation->id, 'lang' => 'en'];
+
+        asUser($this->admin)
             ->get(route('navigation.edit', $this->navigation))
-            ->assertStatus(200)
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Admin/Navigation/EditNavigation')
-                ->has('navigationElement')
-                ->has('parentElements')
-                ->has('topicOptions')
-                ->where('navigationElement.id', $this->navigation->id)
-            );
+            ->assertRedirectToRoute('navigation.index', $redirect);
+
+        asUserWithInertia($this->admin)
+            ->get(route('navigation.index', $redirect))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('linkedRoot', [
+                'id' => $this->navigation->id,
+                'name' => $this->navigation->name,
+                'url' => $this->navigation->url,
+                'parent_id' => 0,
+                'lang' => 'en',
+                'order' => $this->navigation->order,
+                'is_active' => $this->navigation->is_active,
+                'extra_attributes' => $this->navigation->extra_attributes,
+                'created_at' => $this->navigation->created_at->toJSON(),
+                'updated_at' => $this->navigation->updated_at->toJSON(),
+            ]));
+    });
+
+    test('index ignores edit links to children, footer roots and trashed roots', function (): void {
+        $child = Navigation::factory()->create(['parent_id' => $this->navigation->id]);
+        $footer = Navigation::factory()->create(['parent_id' => 0, 'extra_attributes' => ['location' => 'footer']]);
+        $trashed = Navigation::factory()->create(['parent_id' => 0]);
+        $trashed->delete();
+
+        foreach ([$child->id, $footer->id, $trashed->id, 'invalid'] as $id) {
+            asUserWithInertia($this->admin)
+                ->get(route('navigation.index', ['edit' => $id]))
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page->where('linkedRoot', null));
+        }
+    });
+
+    test('index hides the linked root from a navigation reader without update permission', function (): void {
+        $this->user->givePermissionTo('navigations.read.*');
+
+        asUserWithInertia($this->user)
+            ->get(route('navigation.index', ['edit' => $this->navigation->id]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('linkedRoot', null));
+    });
+
+    test('create and edit share live menu items in the same language and location', function (): void {
+        $root = Navigation::factory()->create([
+            'parent_id' => 0, 'lang' => 'en', 'order' => 2, 'extra_attributes' => ['location' => 'footer'],
+        ]);
+        $child = Navigation::factory()->create([
+            'parent_id' => $root->id, 'lang' => 'en', 'order' => 1, 'is_active' => false, 'extra_attributes' => ['location' => 'footer'],
+        ]);
+        Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt', 'extra_attributes' => ['location' => 'footer']]);
+        Navigation::factory()->create(['parent_id' => 0, 'lang' => 'en', 'extra_attributes' => ['location' => 'header']]);
+        Navigation::factory()->create(['parent_id' => $root->id, 'lang' => 'en', 'extra_attributes' => ['location' => 'footer']])->delete();
+
+        foreach ([route('navigation.create', ['parent_id' => $root->id]), route('navigation.edit', $root)] as $url) {
+            asUserWithInertia($this->admin)->get($url)->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->has('menuItems', 2)
+                    ->has('menuItems.0', fn (Assert $item) => $item
+                        ->where('id', $child->id)
+                        ->where('name', $child->name)
+                        ->where('url', $child->url)
+                        ->where('parent_id', $root->id)
+                        ->where('lang', 'en')
+                        ->where('order', 1)
+                        ->where('is_active', false)
+                        ->where('extra_attributes', ['location' => 'footer'])
+                    )
+                    ->where('menuItems.1.id', $root->id)
+                );
+        }
     });
 
     test('can update navigation with valid data', function (): void {
@@ -407,7 +477,7 @@ describe('authorized access', function (): void {
             ->assertSessionHasErrors(['extra_attributes.badge_variant']);
     });
 
-    test('a heading type does not require a name, same as a divider', function (): void {
+    test('a heading requires a name', function (): void {
         asUser($this->admin)
             ->post(route('navigation.store'), [
                 'name' => null,
@@ -416,9 +486,28 @@ describe('authorized access', function (): void {
                 'is_active' => true,
                 'extra_attributes' => ['type' => 'heading'],
             ])
-            ->assertStatus(302)
-            ->assertSessionHas('success');
+            ->assertSessionHasErrors(['name']);
     });
+
+    test('a full-height background link requires an image', function (): void {
+        $data = getControllerTestData('Navigation')['valid'];
+        $data['extra_attributes'] = ['type' => 'full-height-background-link'];
+
+        asUser($this->admin)
+            ->post(route('navigation.store'), $data)
+            ->assertSessionHasErrors(['extra_attributes.image' => trans('navigation.validation.image_required')]);
+    });
+
+    test('saves each badge colour', function (string $colour): void {
+        $data = getControllerTestData('Navigation')['valid'];
+        $data['extra_attributes'] = ['badge_variant' => $colour];
+
+        asUser($this->admin)
+            ->patch(route('navigation.update', $this->navigation), $data)
+            ->assertSessionHasNoErrors();
+
+        expect($this->navigation->refresh()->extra_attributes['badge_variant'])->toBe($colour);
+    })->with(['rose', 'emerald', 'amber', 'sky', 'zinc']);
 
     test('can delete navigation', function (): void {
         asUser($this->admin)
