@@ -51,6 +51,7 @@
         <Textarea
           v-model="http.text"
           :placeholder
+          :aria-label="placeholder"
           :disabled="editable || http.processing"
           :maxlength="MAX_LENGTH"
           class="min-h-28"
@@ -76,7 +77,7 @@
           </span>
           <span v-else>{{ $t('rich-content.text_box_submit') }}</span>
         </Button>
-        <p v-if="errorMessage" class="text-sm text-destructive">
+        <p v-if="errorMessage" role="alert" class="text-sm text-destructive">
           {{ errorMessage }}
         </p>
       </div>
@@ -211,14 +212,14 @@ async function submit(): Promise<void> {
         submitted.value = true;
       }
       else {
-        errorMessage.value = response.message || 'An error occurred. Please try again.';
+        errorMessage.value = response.message || $t('rich-content.text_box_error');
       }
     },
     onHttpException: () => {
-      errorMessage.value = 'An error occurred. Please try again.';
+      errorMessage.value = $t('rich-content.text_box_error');
     },
     onNetworkError: () => {
-      errorMessage.value = 'An error occurred. Please try again.';
+      errorMessage.value = $t('rich-content.text_box_error');
     },
   });
 }

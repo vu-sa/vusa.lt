@@ -1,6 +1,9 @@
-import { computed } from 'vue';
+import { expect, within } from 'storybook/test';
+import { computed, onBeforeUnmount } from 'vue';
 
 import preview from '#storybook/preview';
+import { stubApi } from '@/mocks/emptyApi';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { withPageProps } from '@/mocks/withPageProps';
 import type { NewsItem } from '@/Types/contentParts';
 
@@ -114,4 +117,49 @@ export const SingleArticle = meta.story({
 /** Empty state renders a sentence rather than an empty grid. */
 export const Empty = meta.story({
   args: { itemCount: 0 },
+});
+
+/** Fallback client fetch while waiting for the API response. */
+export const Pending = meta.story({
+  parameters: {
+    controls: { disable: true, include: [] },
+    docs: { story: { inline: false, height: '540px' } },
+  },
+  render: () => ({
+    components: { NewsElement },
+    setup() {
+      const fetchSpy = stubApi(undefined, { 'api.v1.tenants.news.index': 'pending' });
+      onBeforeUnmount(() => {
+        fetchSpy.mockRestore();
+      });
+
+      return { element: { json_content: { title: '' }, options: null } };
+    },
+    template: '<NewsElement :element="element" />',
+  }),
+});
+
+/** Fallback client fetch error state when the API responds with an error. */
+export const Failed = meta.story({
+  parameters: {
+    controls: { disable: true, include: [] },
+    docs: { story: { inline: false, height: '300px' } },
+  },
+  render: () => ({
+    components: { NewsElement },
+    setup() {
+      const fetchSpy = stubApi(undefined, { 'api.v1.tenants.news.index': 'failed' });
+      onBeforeUnmount(() => {
+        fetchSpy.mockRestore();
+      });
+
+      return { element: { json_content: { title: '' }, options: null } };
+    },
+    template: '<NewsElement :element="element" />',
+  }),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    await expect(await within(canvasElement).findByRole('alert')).toBeVisible();
+  },
 });

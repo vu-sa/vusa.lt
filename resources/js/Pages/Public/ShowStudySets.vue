@@ -14,6 +14,7 @@
       <template v-if="tenantOptions.length > 0" #actions>
         <Select v-model="selectedTenantId">
           <SelectTrigger
+            :aria-label="$t('Padalinys')"
             :class="[
               'h-10 min-w-48 border border-border bg-background px-4 text-sm font-medium',
               'text-foreground transition-colors hover:border-brand hover:text-brand',
@@ -60,7 +61,7 @@
         />
 
         <Select v-model="selectedSemester">
-          <SelectTrigger class="h-10 w-auto min-w-36 shrink-0">
+          <SelectTrigger class="h-10 w-auto min-w-36 shrink-0" :aria-label="$t('studySets.filter_semester')">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -202,10 +203,10 @@
                           class="-my-1 h-7 px-2 text-muted-foreground hover:text-foreground"
                           :aria-expanded="isCourseReviewsExpanded(set, course)"
                           :aria-controls="getCourseReviewPanelId(set, course)"
-                          :aria-label="$t('studySets.reviews')"
                           @click="toggleCourseReviews(set, course)"
                         >
                           <IFluentComment24Regular class="size-3.5" />
+                          <span class="sr-only">{{ $t('studySets.reviews') }}</span>
                           <span class="tabular-nums text-xs ml-1">{{ course.reviews.length }}</span>
                         </Button>
                       </td>
@@ -240,7 +241,7 @@
 
             <!-- Footer with updated date -->
             <div class="flex items-center justify-end px-5 sm:px-6 pb-4 pt-1">
-              <span class="text-xs text-muted-foreground/60">
+              <span class="text-xs text-muted-foreground">
                 {{ $t('studySets.updated', { date: set.updated_at }) }}
               </span>
             </div>
