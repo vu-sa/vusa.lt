@@ -323,7 +323,6 @@ export enum NotificationUrgency {
 export enum PageLayoutEnum {
     DEFAULT = 'default',
     WIDE = 'wide',
-    FOCUSED = 'focused',
 }
 export enum PermissionScopeEnum {
     OWN = 'OWN',

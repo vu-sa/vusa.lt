@@ -50,7 +50,7 @@
           <Textarea v-model="context.form.meta_description" />
         </FormFieldWrapper>
         <FormFieldWrapper :id="`highlights-${context.form.lang}`" :label="$t('Svarbiausi punktai')">
-          <OrderedListInput v-model="context.form.highlights" :max="3" input-type="textarea" :placeholder="$t('pvz. Registruotis galima iki spalio 1 d.')" :empty-text="$t('Dar nepridėta jokių punktų')" :add-first-text="$t('Pridėti pirmą punktą')" :add-text="$t('Pridėti punktą')" />
+          <HighlightsInput v-model="context.form.highlights" />
         </FormFieldWrapper>
       </div>
     </div>
@@ -76,12 +76,12 @@ import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
-import { OrderedListInput } from '@/Components/ui/ordered-list-input';
 import DateTimePicker from '@/Components/ui/date-picker/DateTimePicker.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 import ContentRecoveryPanel from './ContentRecoveryPanel.vue';
+import HighlightsInput from './HighlightsInput.vue';
 
 const props = defineProps<{ kind: ContentKind; initial?: ContentEditorData; existing?: ContentEditorContext; source?: ContentEditorContext; draftIdentity?: string; afterSave?: (data: ContentEditorData) => Promise<void> }>();
 const form = props.existing ? null : useForm<ContentEditorData>({ id: undefined, content_version: undefined, permalink: '', pairing_confirmation: undefined, ...props.initial });

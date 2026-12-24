@@ -20,7 +20,8 @@
           <span class="flex size-6 shrink-0 items-center justify-center bg-secondary text-sm font-medium text-foreground">
             {{ index + 1 }}
           </span>
-          <span class="text-sm leading-relaxed text-foreground">{{ highlight }}</span>
+          <!-- v-html: sanitized on write by HasHighlights -->
+          <span class="min-w-0 text-sm leading-relaxed text-foreground [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2" v-html="highlight" />
         </li>
       </ul>
     </div>
@@ -57,7 +58,8 @@
               <span class="flex size-7 shrink-0 items-center justify-center bg-secondary text-sm font-medium text-foreground">
                 {{ index + 1 }}
               </span>
-              <span class="text-base leading-relaxed text-foreground">{{ highlight }}</span>
+              <!-- v-html: sanitized on write by HasHighlights -->
+              <span class="min-w-0 text-base leading-relaxed text-foreground [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2" v-html="highlight" />
             </li>
           </ul>
         </div>

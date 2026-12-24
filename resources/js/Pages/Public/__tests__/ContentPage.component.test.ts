@@ -54,8 +54,8 @@ describe('Public/ContentPage.vue', () => {
   /**
    * The `default` and `wide` layouts set no font-size of their own, so rich content
    * inherited the 16px browser default across a 44rem/58rem measure — roughly 90
-   * characters per line. `focused` already set `text-lg`, and NewsArticleLayout
-   * already set a responsive reading size; these two were the outliers.
+   * characters per line. NewsArticleLayout already
+   * set a responsive reading size; these two were the outliers.
    *
    * Only the class binding is asserted: jsdom resolves no stylesheet, so the actual
    * rendered font-size (and the resulting characters-per-line) can't be measured here.

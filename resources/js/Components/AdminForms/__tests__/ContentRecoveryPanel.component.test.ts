@@ -63,4 +63,12 @@ describe('ContentRecoveryPanel', () => {
     await notice().get('button').trigger('click');
     expect(editor.loadCurrent).toHaveBeenCalledOnce();
   });
+
+  it('leaves rejected fields to the list the page already shows', async () => {
+    const { wrapper, notice } = mountPanel({ saveError: 'Patikrink pažymėtus laukus.' });
+
+    await wrapper.setProps({ fieldErrorsListed: true });
+
+    expect(notice().exists()).toBe(false);
+  });
 });

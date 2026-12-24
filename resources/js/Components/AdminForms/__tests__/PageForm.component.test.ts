@@ -74,7 +74,7 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
               </div>
             `,
           },
-          OrderedListInput: { template: '<div />' },
+          HighlightsInput: { template: '<div />' },
           Collapsible: { template: '<div><slot /></div>' },
           CollapsibleContent: { template: '<div><slot /></div>' },
           CollapsibleTrigger: { template: '<div><slot /></div>' },

@@ -73,9 +73,11 @@ export const useForm = fn((keyOrData: string | FormData = {}, rememberedData?: F
     }),
     setError: fn((errors: string | Record<string, string>, message?: string) => {
       form.errors = { ...form.errors as object, ...(typeof errors === 'string' ? { [errors]: message } : errors) };
+      form.hasErrors = true;
     }),
     clearErrors: fn(() => {
       form.errors = {};
+      form.hasErrors = false;
     }),
     validator: () => ({ validate: fn() }),
   });

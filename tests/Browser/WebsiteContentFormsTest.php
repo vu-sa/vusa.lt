@@ -72,7 +72,7 @@ it('compares both language versions of a page side by side on a desktop', functi
     $page->assertNoJavaScriptErrors();
 });
 
-it('offers to restore unsaved page changes kept on the server', function (): void {
+it('opens a page with the unsaved changes kept on the server', function (): void {
     $lithuanian = Page::query()->where('title', DocsSeeder::PAGE_TITLE)->firstOrFail();
     $snapshot = app(ContentEditorService::class)->snapshot($lithuanian);
     ContentEditorDraft::query()->create([
@@ -84,7 +84,7 @@ it('offers to restore unsaved page changes kept on the server', function (): voi
     ]);
 
     $page = loginAsAdmin($this->coordinator, "/mano/pages/{$lithuanian->id}/edit", 1440, 900);
-    waitForInertiaRender($page, '[data-testid=content-recovery] button:has-text("Atkurti kopiją")');
+    waitForInertiaRender($page, '[data-testid=content-recovery-discard]');
 
     $page->assertSee('Kaip tapti studentų atstovu Hogvartse: rinkimai 2026');
     $page->page()->locator('[data-testid=content-recovery]')->scrollIntoViewIfNeeded();

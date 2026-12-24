@@ -12,7 +12,7 @@ const news = {
   permalink: 'socialiniu-stipendiju-prasymai',
   short: 'Prašymus galima teikti iki rugsėjo 30 d.',
   lang: 'lt',
-  content: { parts: content.parts.map(part => ({ ...part, key: 'part-' + part.id })) },
+  content: { parts: content.parts.map(part => ({ ...part, key: `part-${part.id}` })) },
   image_media: formImage,
   draft: false,
   publish_time: '2026-09-01T10:00:00Z',

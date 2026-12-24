@@ -76,17 +76,29 @@ blokuose. Viso ekrano režimu redaguojami tik turinio blokai; pavadinimas, virš
 lieka formoje, tačiau **Išsaugoti** išsaugo visą formą. **Turinio struktūra** leidžia greitai
 pereiti prie konkretaus bloko ar antraštės.
 
+Formoje turinio blokai surašyti sąrašu: matyti kiekvieno rūšis, teksto pradžia ir antraštės. Mygtukas
+**Redaguoti** prie bloko atveria redaktorių ties juo, o **Redaguoti turinį** – nuo pradžios.
+
 Nuotraukų tinklelyje ir galerijoje paveikslėlį pakeiti paspaudęs jo peržiūrą; meniu leidžia pakeisti
 tvarką, fokusavimo tašką ar pašalinti nuotrauką. Tvarkaraščio eilutes galima įrašyti ranka arba
 importuoti iš posėdžio (importas nukopijuoja dabartinę darbotvarkę; vėlesni posėdžio pakeitimai
 tvarkaraščio nekeičia). Teksto laukelio bloke atsakymus galima peržiūrėti, eksportuoti arba
 ištrinti.
 
-## Atkūrimo kopijos {#atkurimas}
+### Svarbiausi punktai {#svarbiausi-punktai}
 
-<ChangelogNote date="2026-10-02" title="Privatūs pakeitimai ir aiškesnis atkūrimas">
+Skiltyje **Svarbiausi punktai** galima įrašyti iki trijų trumpų minčių, kurios puslapyje ar naujienoje rodomos atskirai nuo teksto. **Enter** perkelia į kitą punktą. Pažymėjus tekstą, jį galima paryškinti, pasvirinti, pabraukti arba paversti nuoroda. Viename punkte telpa iki 500 matomų simbolių.
 
-Automatinė atkūrimo kopija padeda tęsti darbą, bet nepakeičia paskelbto puslapio. Įrašas atnaujinamas tik paspaudus **Išsaugoti**.
+### Išdėstymas {#isdestymas}
+
+- **Standartinis:** siauresnė teksto skiltis; šone gali būti rodoma turinio lentelė.
+- **Platus:** platesnė teksto skiltis be turinio lentelės. Tinka puslapiams su nuotraukomis ir kortelėmis.
+
+## Neišsaugoti pakeitimai {#atkurimas}
+
+<ChangelogNote date="2026-12-24" title="Neišsaugoti pakeitimai grįžta patys">
+
+Grįžus į formą, neišsaugoti pakeitimai jau būna joje. Rinktis reikia tik tada, kai versijos skiriasi.
 
 </ChangelogNote>
 
@@ -94,9 +106,11 @@ Pakeitimai paskelbiami arba išsaugomi kaip juodraštis paspaudus **Išsaugoti**
 
 Sėkmingą išsaugojimą patvirtina pranešimas **Išsaugota**.
 
-Grįžus į redagavimą gali būti rodomas blokas **Tęsk nebaigtus pakeitimus**. Pasirinkus įrenginio arba serverio kopiją spaudžiama **Atkurti kopiją**. Jei kopijos skiriasi, jos rodomos atskirai. **Atsisakyti atkūrimo kopijų** prašo patvirtinimo ir nepakeičia išsaugoto puslapio. Neatnaujintos kopijos saugomos iki 30 dienų.
+Grįžus į redagavimą, forma atsidaro su neišsaugotais pakeitimais. Virš laukų rodoma **Tęsi neišsaugotus pakeitimus**: kada jie padaryti ir kas pakeista. **Atmesti** paprašo patvirtinimo ir grąžina išsaugotą puslapį. Neatnaujintos kopijos saugomos iki 30 dienų.
 
-<DocScreenshot name="page-recovery" alt="Puslapio formoje rodomas blokas „Tęsk nebaigtus pakeitimus“ su serverio kopija, jos pavadinimu, laiku ir mygtuku Atkurti kopiją" caption="Grįžus į redagavimą: serverio kopija su nebaigtais pakeitimais ir mygtukas Atkurti kopiją." />
+Jei šiame ir kitame įrenginyje padaryti pakeitimai skiriasi arba puslapis nuo tada išsaugotas iš naujo, reikia pasirinkti, kurią versiją redaguoti. Kol nepasirinkta, išsaugoti negalima.
+
+<DocScreenshot name="page-recovery" alt="Puslapio formoje virš laukų rodoma „Tęsi neišsaugotus pakeitimus“ su laiku, pakeistais laukais ir mygtuku Atmesti" caption="Grįžus į redagavimą: neišsaugoti pakeitimai jau formoje, juos galima atmesti." />
 
 Jei neveikia ryšys, darbą galima tęsti šiame įrenginyje. Prisijungus serverio saugojimas bandomas vėl. Jei naršyklė negali saugoti kopijų, formoje rodomas paaiškinimas – ją verta palikti atvertą, kol pavyks išsaugoti. Nepavykus išsaugoti pakeitimai lieka formoje.
 

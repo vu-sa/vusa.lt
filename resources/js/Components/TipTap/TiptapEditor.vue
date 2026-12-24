@@ -7,6 +7,7 @@
         'tiptap-editor--framed rounded-md border border-border bg-field transition-[color,background-color,border-color,box-shadow]',
         'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
       ],
+      compactHeight && 'tiptap-editor--compact-height',
       // Muted, not half-transparent like a one-line field: a whole text still has to be readable.
       disabled && 'text-muted-foreground',
     ]"
@@ -201,6 +202,8 @@ const props = withDefaults(defineProps<{
    * fields; editors on the page itself grow with their text.
    */
   resizable?: boolean;
+  /** Starts as tall as one line of text instead of a writing area; for short entries in a list. */
+  compactHeight?: boolean;
   /** Shows the text in the same field without letting anyone change it. */
   disabled?: boolean;
 }>(), {
@@ -293,7 +296,7 @@ const editor = useEditor({
       ...(labelId && { 'aria-labelledby': labelId }),
       // Long text scrolls, so the keyboard still has to reach it.
       ...(props.disabled && { 'aria-readonly': 'true', 'tabindex': '0' }),
-      class: ['focus:outline-none w-full min-h-[80px]', isFramed.value ? 'px-4 py-3 text-sm leading-relaxed' : 'px-3 py-2', props.proseStyle ? 'rc-prose-editing tracking-normal' : ''].filter(Boolean).join(' '),
+      class: ['focus:outline-none w-full', props.compactHeight ? '' : 'min-h-[80px]', props.compactHeight ? 'px-3 py-1 text-sm leading-relaxed' : isFramed.value ? 'px-4 py-3 text-sm leading-relaxed' : 'px-3 py-2', props.proseStyle ? 'rc-prose-editing tracking-normal' : ''].filter(Boolean).join(' '),
     },
   },
   extensions,
@@ -316,6 +319,8 @@ const editor = useEditor({
 });
 
 const commands = useTiptapCommands(editor);
+
+defineExpose({ focus: () => editor.value?.commands.focus('end') });
 
 // Heading ID generation for TOC support. Anchors the block loaded with survive a retitle;
 // a heading typed now follows its text.
@@ -385,6 +390,11 @@ onBeforeUnmount(() => {
   min-height: 80px;
   max-height: 400px;
   overflow-y: auto;
+}
+
+.tiptap-editor--compact-height .tiptap-content {
+  min-height: 0;
+  max-height: none;
 }
 
 /* Rich-content blocks get more room — a keyhole editing viewport for a full article

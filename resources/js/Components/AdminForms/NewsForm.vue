@@ -99,15 +99,7 @@
       :char-count="filledHighlightCount"
       :max-length="3"
     >
-      <OrderedListInput
-        v-model="form.highlights"
-        :max="3"
-        input-type="textarea"
-        :placeholder="$t('pvz. Registruotis galima iki spalio 1 d.')"
-        :empty-text="$t('Dar nepridėta jokių punktų')"
-        :add-first-text="$t('Pridėti pirmą punktą')"
-        :add-text="$t('Pridėti punktą')"
-      />
+      <HighlightsInput v-model="form.highlights" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -222,7 +214,6 @@ import { FormCheckboxRow, FormDangerZone, FormPanel, StatusBadge } from '@/Compo
 import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Input } from '@/Components/ui/input';
-import { OrderedListInput } from '@/Components/ui/ordered-list-input';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { ImageData } from '@/Types/media';
 import { contentStatuses } from '@/Constants/statusIcons';
@@ -245,6 +236,7 @@ import FormFieldWrapper from './FormFieldWrapper.vue';
 import ContentPublishPanel from './ContentPublishPanel.vue';
 import ContentLanguagePanel from './ContentLanguagePanel.vue';
 import ContentRecoveryPanel from './ContentRecoveryPanel.vue';
+import HighlightsInput from './HighlightsInput.vue';
 
 const props = withDefaults(defineProps<{
   news?: App.Entities.News;
@@ -342,7 +334,7 @@ watch(permalinkChanged, () => {
 
 const shortPlainText = computed(() => stripHtmlTags(form.short ?? '').trim());
 
-const filledHighlightCount = computed(() => (form.highlights as string[]).filter(item => item?.trim()).length);
+const filledHighlightCount = computed(() => (form.highlights as string[] | null)?.length ?? 0);
 
 function updatePublishTime(value: string | null | undefined) {
   form.publish_time = value ?? null;

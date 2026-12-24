@@ -62,7 +62,7 @@ describe('NewsForm.vue', () => {
             props: ['permalink', 'baseUrl', 'viewUrl', 'changed', 'keepOldUrl', 'hint', 'validating', 'valid', 'invalid'],
             template: '<div data-testid="permalink-field" />',
           },
-          OrderedListInput: { template: '<div />' },
+          HighlightsInput: { template: '<div />' },
           Input: { template: '<input />' },
           Button: { template: '<button><slot /></button>' },
           Select: { template: '<div />' },

@@ -1,3 +1,4 @@
+import { getCollectionFacetConfig, getCollectionSortOptions } from '@/Search/admin/Config/collectionFacetConfig';
 import type { SearchProfile } from '@/Search/core/profiles';
 import type { AdminSearchConfig, ScopedCollectionConfig } from '@/Search/core/types';
 import type { ContentAnalyticsData } from '@/Types/api.d';
@@ -52,13 +53,14 @@ export function searchRoutes(collection: string, documents: Array<Record<string,
   };
 }
 
-const storySearchProfile: SearchProfile = {
+/** Lists the facets and sorts the real pickers ask for; a search with an unlisted one is refused. */
+const storySearchProfile = (collection: string): SearchProfile => ({
   version: 1,
   parameters: { query_by: 'title', query_by_weights: '1', infix: 'fallback', num_typos: '2' },
   defaultSort: 'created_at:desc',
-  facetFields: [],
-  sortFields: ['created_at'],
-};
+  facetFields: getCollectionFacetConfig(collection)?.facetBy.split(',') ?? [],
+  sortFields: ['created_at', ...getCollectionSortOptions(collection).map(({ value }) => value.split(':')[0]!)],
+});
 
 function searchableText(document: Record<string, unknown>): string {
   return [
@@ -80,7 +82,7 @@ export function multiSearchRoutes(collections: Record<string, Array<Record<strin
     name,
     { key: 'story', name, hasAccess: true, tenantIds: [], institutionIds: [], directInstitutionIds: [], scope: 'all' },
   ]));
-  const searchProfiles = Object.fromEntries<SearchProfile>(names.map((name): [string, SearchProfile] => [name, storySearchProfile]));
+  const searchProfiles = Object.fromEntries<SearchProfile>(names.map((name): [string, SearchProfile] => [name, storySearchProfile(name)]));
 
   const config: AdminSearchConfig = {
     collections: collectionEntries,
@@ -92,21 +94,21 @@ export function multiSearchRoutes(collections: Record<string, Array<Record<strin
     isSuperAdmin: true,
   };
 
+  const answer = ({ collection = '', q = '*', per_page, filter_by = '' }: { collection?: string; q?: string; per_page?: number; filter_by?: string }) => {
+    const lang = /\blang:=\W*(\w+)/.exec(filter_by)?.[1];
+    const documents = (collections[collection] ?? []).filter(document => !lang || document.lang === lang);
+    const needle = q.trim().toLocaleLowerCase('lt');
+    const hits = needle === '' || needle === '*'
+      ? documents
+      : documents.filter(document => searchableText(document).includes(needle));
+    const limited = per_page ? hits.slice(0, per_page) : hits;
+
+    return { hits: limited.map(document => ({ document })), found: hits.length, page: 1, facet_counts: [] };
+  };
+
   return {
     'admin.search.config': { data: config },
-    'multi_search': ({ searches = [] }: { searches?: Array<{ collection?: string; q?: string; per_page?: number; filter_by?: string }> }) => ({
-      results: searches.map(({ collection = '', q = '*', per_page, filter_by = '' }) => {
-        const lang = /\blang:=(\w+)/.exec(filter_by)?.[1];
-        const documents = (collections[collection] ?? []).filter(document => !lang || document.lang === lang);
-        const needle = q.trim().toLocaleLowerCase('lt');
-        const hits = needle === '' || needle === '*'
-          ? documents
-          : documents.filter(document => searchableText(document).includes(needle));
-        const limited = per_page ? hits.slice(0, per_page) : hits;
-
-        return { hits: limited.map(document => ({ document })), found: hits.length, page: 1, facet_counts: [] };
-      }),
-    }),
+    'multi_search': ({ searches = [] }: { searches?: Array<Parameters<typeof answer>[0]> }) => ({ results: searches.map(answer) }),
   };
 }
 

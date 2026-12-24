@@ -67,7 +67,7 @@ Nuo įprastų [puslapių](/svetaine/puslapiai) naujienos skiriasi keliais esmini
 
 ## Turinio redagavimas {#turinio-redagavimas}
 
-Naujienos turinio blokai redaguojami taip pat kaip [puslapiuose](/svetaine/puslapiai#turinio-redagavimas): telefone prieš įterpdamas bloką matai jo peržiūrą, o nuotraukų ir tvarkaraščio papildomi nustatymai atsidaro tame pačiame redaktoriuje.
+Naujienos turinio blokai redaguojami taip pat kaip [puslapiuose](/svetaine/puslapiai#turinio-redagavimas): telefone prieš įterpdamas bloką matai jo peržiūrą, o nuotraukų ir tvarkaraščio papildomi nustatymai atsidaro tame pačiame redaktoriuje. Taip pat pildomi ir [svarbiausi punktai](/svetaine/puslapiai#svarbiausi-punktai).
 
 ## Išsaugojimas ir paskelbimas {#issaugojimas}
 
@@ -77,9 +77,9 @@ Sėkmingą išsaugojimą patvirtina pranešimas **Išsaugota**.
 
 Įvadiniame tekste gali būti iki 200 matomų simbolių. Formatavimo žymos į šį skaičių neįtraukiamos. Senesnį ilgesnį įvadą gali palikti nepakeistą; pakeistas įvadas turi tilpti į ribą. Viso ekrano **Išsaugoti** išsaugo ir likusius naujienos laukus.
 
-## Atkūrimo kopijos ir kalbos {#atkurimas}
+## Neišsaugoti pakeitimai ir kalbos {#atkurimas}
 
-Redaguojant saugomos privačios įrenginio bei serverio atkūrimo kopijos. Jos nepaskelbia naujienos. Grįžus į formą galima pasirinkti **Atkurti kopiją**; jei išsaugota versija pasikeitė, mygtukas **Peržiūrėti dabartinę versiją** leidžia pasirinkti, kurią kopiją tęsti. [Atkūrimo eiga](/svetaine/puslapiai#atkurimas) vienoda puslapiams ir naujienoms.
+Redaguojant saugomos privačios įrenginio bei serverio atkūrimo kopijos. Jos nepaskelbia naujienos. Grįžus į formą, neišsaugoti pakeitimai jau būna joje; pasirinkti versiją reikia tik tada, kai jos skiriasi. [Neišsaugoti pakeitimai](/svetaine/puslapiai#atkurimas) puslapiuose ir naujienose veikia vienodai.
 
 **Palyginti ir redaguoti** atveria abi kalbas greta, o telefone leidžia persijungti. Kiekviena versija turi savo įvadą, svarbiausius punktus, paskelbimo laiką ir išsaugojimą. **Sukurti versiją kita kalba** atveria tuščią juodraštį, į kurį galima nukopijuoti dabartinį turinį; išsaugojus versijos susiejamos. [Kalbų versijų eiga](/svetaine/puslapiai#kalbu-versijos).
 

@@ -39,6 +39,9 @@ Every field is labelled by `FormFieldWrapper`, never a raw `Label` (checkbox and
 ## The form bar states what is saved
 The bar title and `#title-status` read the saved record (props, or `editor.savedRecord`), never `form.*`; the page heading and preview follow the edit. Saves return `back()`, which refreshes props but keeps the component, so read props in a template or `computed`, not in a copy made at setup.
 
+## Unsaved content comes back on its own
+`useContentEditor` puts a recovery copy straight into the news and page forms, and `ContentRecoveryPanel` says so in one line with a way out. It asks only when two copies really differ or the saved record changed since; saving is blocked only during that choice. Compare versions with its `sameContent`, never raw JSON: key order, block keys and null against '' are not changes.
+
 ## Placeholders are examples; the form must make sense without them
 A placeholder disappears on typing, and some screen readers and translators skip it (WCAG 3.3.2). Every field has a connected label, and required formats, limits and consequences go in the `hint`.
 - **Text fields**: a realistic example, `pvz. Stipendijos` / `e.g. Scholarships` — never an instruction ("Įvesk pavadinimą") or the label again. No trailing ellipsis.

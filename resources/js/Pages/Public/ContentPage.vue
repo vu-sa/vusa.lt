@@ -57,14 +57,8 @@
     </aside>
   </div>
 
-  <!-- Wide layout: full page width, great for pages with images/grids -->
-  <div v-else-if="pageLayout === 'wide'" class="rc-canvas pt-12 pb-16 text-base md:pb-24 md:text-[1.0625rem]" style="--rc-measure: 58rem">
-    <RichContentParser :content="(page.content?.parts as unknown as models.ContentPart[]) ?? []" :resolved="resolvedParts" />
-    <LastUpdatedFooter v-if="showTitle" :date="lastUpdatedDate" />
-  </div>
-
-  <!-- Focused layout: centered, narrow reading width for long-form text -->
-  <div v-else-if="pageLayout === 'focused'" class="rc-canvas pt-12 pb-16 text-[1.0625rem] leading-8 md:pb-24 md:text-lg" style="--rc-measure: 40rem">
+  <!-- Wide layout: a wider text column and no contents list. -->
+  <div v-else class="rc-canvas pt-12 pb-16 text-base md:pb-24 md:text-[1.0625rem]" style="--rc-measure: 58rem">
     <RichContentParser :content="(page.content?.parts as unknown as models.ContentPart[]) ?? []" :resolved="resolvedParts" />
     <LastUpdatedFooter v-if="showTitle" :date="lastUpdatedDate" />
   </div>
@@ -108,7 +102,7 @@ type PageContentPart = AnchorablePart & { [key: string]: unknown };
 interface Page {
   featured_image_media?: ImageData | null;
   title: string;
-  layout?: 'default' | 'wide' | 'focused';
+  layout?: 'default' | 'wide';
   show_table_of_contents?: boolean;
   show_title?: boolean;
   show_breadcrumbs?: boolean;
@@ -135,8 +129,7 @@ const props = defineProps<{
 
 const inertiaPage = usePage();
 
-// Compute layout with default fallback
-const pageLayout = computed(() => props.page.layout || 'default');
+const pageLayout = computed(() => props.page.layout === 'wide' ? 'wide' : 'default');
 
 const pageTitleClass = computed(() => [
   'u-display',

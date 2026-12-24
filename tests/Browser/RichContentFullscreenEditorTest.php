@@ -216,9 +216,7 @@ it('restores a private server copy and saves it only after an explicit save', fu
         'snapshot' => $snapshot, 'revision' => 1,
     ]);
     $page = loginAsAdmin($this->admin, "/mano/pages/{$this->page->id}/edit");
-    waitForInertiaRender($page, '[data-testid=content-recovery] button:has-text("Atkurti kopiją")');
-    $page->click('[data-testid=content-recovery] button:has-text("Atkurti kopiją")');
-    waitForInertiaRender($page, '[data-slot=content-recovery-status] [role=status]:has-text("Atkūrimo kopija išsaugota")');
+    waitForInertiaRender($page, '[data-testid=content-recovery]:has-text("Tęsi neišsaugotus pakeitimus")');
     expect($this->page->fresh()->title)->toBe('Bandomasis puslapis');
     $page->click('[data-testid=form-page-save]');
     waitForInertiaRender($page, '[role=status]:has-text("Visi pakeitimai išsaugoti")');

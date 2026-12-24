@@ -94,15 +94,7 @@
       :char-count="filledHighlightCount"
       :max-length="3"
     >
-      <OrderedListInput
-        v-model="form.highlights"
-        :max="3"
-        input-type="textarea"
-        :placeholder="$t('pvz. Registruotis galima iki spalio 1 d.')"
-        :empty-text="$t('Dar nepridėta jokių punktų')"
-        :add-first-text="$t('Pridėti pirmą punktą')"
-        :add-text="$t('Pridėti punktą')"
-      />
+      <HighlightsInput v-model="form.highlights" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="content" :label="$t('Turinys')">
@@ -206,7 +198,7 @@
       <FormPanel :title="$t('Rodymo nustatymai')" :icon="LayoutTemplate" flush>
         <div class="flex flex-col gap-2 border-b border-border p-4" data-slot="form-field">
           <Label class="text-sm font-semibold text-foreground">{{ $t('Išdėstymas') }}</Label>
-          <VisualOptionSelect v-model="form.layout" :options="layoutOptions" :columns="3" />
+          <VisualOptionSelect v-model="form.layout" :options="layoutOptions" :columns="2" />
         </div>
 
         <FormCheckboxRow
@@ -283,7 +275,6 @@ import { Button } from '@/Components/ui/button';
 import { contentStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
-import { OrderedListInput } from '@/Components/ui/ordered-list-input';
 import { resolveTenantPublicHost, resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { CollectionSelectDialog } from '@/Components/Pickers';
@@ -304,6 +295,7 @@ import FormFieldWrapper from './FormFieldWrapper.vue';
 import ContentPublishPanel from './ContentPublishPanel.vue';
 import ContentLanguagePanel from './ContentLanguagePanel.vue';
 import ContentRecoveryPanel from './ContentRecoveryPanel.vue';
+import HighlightsInput from './HighlightsInput.vue';
 
 const props = withDefaults(defineProps<{
   // `descendant_ids` is server-computed (Page::descendantIds()), not a real relation —
@@ -404,7 +396,7 @@ watch(permalinkChanged, () => {
 
 const lastEditedAt = computed(() => editor.savedRecord.value.last_edited_at ?? editor.savedRecord.value.updated_at ?? props.page.updated_at);
 
-const filledHighlightCount = computed(() => (form.highlights as string[]).filter(item => item?.trim()).length);
+const filledHighlightCount = computed(() => (form.highlights as string[] | null)?.length ?? 0);
 
 const statusCallout = computed(() => (form.is_active
   ? $t('Paskelbtas puslapis iškart matomas visiems svetainės lankytojams.')
@@ -437,29 +429,24 @@ const WideLayoutIcon = () => h('svg', { viewBox: '0 0 96 64', fill: 'none', stro
   h('rect', { x: 4, y: 24, width: 88, height: 32, rx: 2 }),
 ]);
 
-const FocusedLayoutIcon = () => h('svg', { viewBox: '0 0 96 64', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, [
-  h('rect', { x: 16, y: 8, width: 64, height: 12, rx: 2 }),
-  h('rect', { x: 16, y: 24, width: 64, height: 32, rx: 2 }),
-]);
+// A recovery copy may still hold the retired `focused` layout.
+watch(() => (form as unknown as { layout: string }).layout, (layout) => {
+  if (layout !== 'focused') return;
+  Object.assign(form, { layout: 'default', show_table_of_contents: false });
+}, { immediate: true });
 
 const layoutOptions = computed(() => [
   {
     value: 'default',
     label: $t('Standartinis'),
-    description: $t('Su šonine juosta'),
+    description: $t('Turinio lentelė šone'),
     icon: DefaultLayoutIcon,
   },
   {
     value: 'wide',
     label: $t('Platus'),
-    description: $t('Visas plotis'),
+    description: $t('Platesnis tekstas'),
     icon: WideLayoutIcon,
-  },
-  {
-    value: 'focused',
-    label: $t('Susikaupęs'),
-    description: $t('Centruotas'),
-    icon: FocusedLayoutIcon,
   },
 ]);
 

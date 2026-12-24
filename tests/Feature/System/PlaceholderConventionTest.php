@@ -19,7 +19,7 @@ function textFieldPlaceholders(): array
         }
 
         $source = file_get_contents($file->getPathname());
-        preg_match_all('/<(?:Input|input|Textarea|textarea|OrderedListInput)\s(?:[^>"]|"[^"]*")*>/', $source, $tags, PREG_OFFSET_CAPTURE);
+        preg_match_all('/<(?:Input|input|Textarea|textarea)\s(?:[^>"]|"[^"]*")*>/', $source, $tags, PREG_OFFSET_CAPTURE);
 
         foreach ($tags[0] as [$tag, $offset]) {
             $location = str_replace(resource_path('js').'/', '', $file->getPathname()).':'.(substr_count($source, "\n", 0, $offset) + 1);
