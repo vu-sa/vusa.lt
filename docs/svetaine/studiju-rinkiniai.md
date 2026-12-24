@@ -1,8 +1,9 @@
 ---
 doc_status: reviewed
 title: Studijų rinkiniai
-last_reviewed: 2026-10-15
+last_reviewed: 2026-12-25
 tests:
+  - resources/js/Pages/Public/__tests__/ShowStudySets.component.test.ts
   - tests/Browser/StudySetReviewsTest.php
   - tests/Feature/Admin/StudySets/StudySetControllerTest.php
   - resources/js/Components/AdminForms/__tests__/StudySetForm.component.test.ts
@@ -21,6 +22,9 @@ Skiltis pasiekiama adresu `/mano/studySets`.
 Sukūrus studijų rinkinį, atveriama jo redagavimo forma su dalykais ir atsiliepimais.
 
 - **Viešas puslapis:** paskelbti ir matomi rinkiniai rodomi viešoje svetainėje adresu `/ind-komplektai`, taip pat atitinkamo padalinio subdomene (pvz., `mif.vusa.lt/ind-komplektai`).
+  - Rinkiniai sugrupuoti pagal padalinį. Paspaudus rinkinį atsiveria jo dalykai, o prie dalyko – atsiliepimai.
+  - Ieškoti galima pagal rinkinio arba dalyko pavadinimą, atsirinkti – pagal padalinį ir semestrą. Radus, rinkiniai atsiveria iš karto.
+  - Padalinio subdomene iš pradžių rodomi tik to padalinio rinkiniai. Nuoroda su pasirinktais padaliniais galima pasidalyti.
 - **Rinkinio struktūra:** kiekvienas studijų rinkinys susideda iš:
   - **Bendrosios informacijos:** pavadinimo, aprašymo, rodymo eiliškumo ir matomumo jungiklio.
   - **Studijų dalykų sąrašo:** komplektui priklausančių dalykų pavadinimų, studijų kodų ir rikiavimo tvarkos.

@@ -10,7 +10,7 @@ import { publicPage } from '@/mocks/publicPageStory';
 
 import ShowStudySets from './ShowStudySets.vue';
 
-type State = 'faculty' | 'none';
+type State = 'all' | 'faculty' | 'none';
 
 const MIF_TENANT_ID = '3';
 
@@ -19,16 +19,16 @@ const pageConfig = publicPage({
   pageProps: { tenantSwitchTarget: 'same-page' },
 });
 
-/** Individual study sets grouped by faculty with client-side search, semester filter and course reviews. */
+/** Individual study sets grouped by faculty; a set opens to its courses and their reviews. */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...pageConfig,
   title: 'Public/Pages/Study sets',
   component: ShowStudySets as Component,
   globals: { surface: 'public' },
   argTypes: {
-    state: { control: 'inline-radio', options: ['faculty', 'none'] },
+    state: { control: 'inline-radio', options: ['all', 'faculty', 'none'] },
   },
-  args: { state: 'faculty' },
+  args: { state: 'all' },
   parameters: {
     ...pageConfig.parameters,
     controls: { include: ['state'] },
@@ -42,7 +42,8 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       const Page = defineComponent({
         setup() {
           const url = new URL(window.location.href);
-          url.searchParams.set('faculty', MIF_TENANT_ID);
+          if (args.state === 'faculty') url.searchParams.set('faculty', MIF_TENANT_ID);
+          else url.searchParams.delete('faculty');
           window.history.replaceState(window.history.state, '', url.toString());
 
           return () => h(ShowStudySets, {
@@ -59,17 +60,19 @@ const meta = preview.type<{ args: { state: State } }>().meta({
 
 export default meta;
 
-export const OneFaculty = meta.story();
-
 export const AllFaculties = meta.story({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('checkbox', { name: 'Visi padaliniai' }));
-    await expect(await canvas.findByText('Skaitmeninė humanitarika ir tekstynai')).toBeVisible();
+    const set = await canvas.findByRole('button', { name: /Duomenų analizės pagrindai/ });
+    await userEvent.click(set);
+    await userEvent.click(canvas.getAllByRole('button', { name: /Dėstytojų atsiliepimai/ })[0]!);
+    await expect(await canvas.findByText('doc. dr. R. Kalinauskas')).toBeVisible();
   },
 });
+
+export const OneFaculty = meta.story({ args: { state: 'faculty' } });
 
 export const None = meta.story({
   args: { state: 'none' },
@@ -80,7 +83,7 @@ export const NoMatch = meta.story({
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    await userEvent.type(await canvas.findByRole('textbox', { name: 'Ieškoti dalykų ar komplektų...' }), 'neegzistuojantis');
+    await userEvent.type(await canvas.findByRole('searchbox', { name: 'Ieškoti dalykų ar komplektų...' }), 'neegzistuojantis');
     await expect(await canvas.findByText('Nerasta atitinkančių studijų komplektų.')).toBeVisible();
   },
 });
