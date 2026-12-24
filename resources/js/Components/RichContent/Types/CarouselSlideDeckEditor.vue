@@ -9,7 +9,7 @@
              model renders as always-unchecked. -->
         <div class="flex items-center gap-3">
           <Switch :model-value="asBoolean(options.autoplay)" @update:model-value="options.autoplay = $event" />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">
+          <span class="text-sm text-foreground">
             {{ $t('rich-content.enable_autoplay') }}
           </span>
         </div>
@@ -25,17 +25,17 @@
             step="1000"
             class="w-24"
           />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">{{ $t('rich-content.milliseconds') }}</span>
+          <span class="text-sm text-foreground">{{ $t('rich-content.milliseconds') }}</span>
         </div>
         <div class="flex items-center gap-3">
           <Switch :model-value="asBoolean(options.showNavigation)" @update:model-value="options.showNavigation = $event" />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">
+          <span class="text-sm text-foreground">
             {{ $t('rich-content.show_navigation') }}
           </span>
         </div>
         <div class="flex items-center gap-3">
           <Switch :model-value="asBoolean(options.showThumbnails)" @update:model-value="options.showThumbnails = $event" />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">
+          <span class="text-sm text-foreground">
             {{ $t('rich-content.show_thumbnails') }}
           </span>
         </div>
@@ -120,7 +120,7 @@
                 :model-value="asBoolean(item.imageLeft)"
                 @update:model-value="update({ ...item, imageLeft: $event })"
               />
-              <span class="text-sm text-zinc-700 dark:text-zinc-300">
+              <span class="text-sm text-foreground">
                 {{ $t('rich-content.image_on_left') }}
               </span>
             </div>

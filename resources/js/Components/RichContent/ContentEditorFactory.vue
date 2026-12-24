@@ -16,11 +16,11 @@
       </div>
       <template #fallback>
         <div class="space-y-3">
-          <div class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-            <div class="h-3 w-3 animate-spin rounded-full border-2 border-zinc-300 border-r-transparent dark:border-zinc-600" />
+          <div class="flex items-center gap-2 text-sm text-muted-foreground">
+            <div class="h-3 w-3 animate-spin rounded-full border-2 border-muted-foreground border-r-transparent" />
             Loading {{ getContentType(content?.type)?.label || content?.type }} editor...
           </div>
-          <div class="rounded-lg border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-700 dark:bg-zinc-800/50">
+          <div class="rounded-lg border border-border bg-(--inset) p-4">
             <Skeleton class="h-24 w-full mb-3" />
             <div class="grid grid-cols-3 gap-2">
               <Skeleton class="h-8 w-full" />

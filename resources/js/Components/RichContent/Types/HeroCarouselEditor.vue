@@ -9,7 +9,7 @@
              model renders as always-unchecked. -->
         <div class="flex items-center gap-3">
           <Switch :model-value="asBoolean(options.autoplay)" @update:model-value="patchOption('autoplay', $event)" />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">
+          <span class="text-sm text-foreground">
             {{ $t('rich-content.enable_autoplay') }}
           </span>
         </div>
@@ -26,17 +26,17 @@
             class="w-24"
             @update:model-value="patchOption('autoplayDelay', Number($event))"
           />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">{{ $t('rich-content.milliseconds') }}</span>
+          <span class="text-sm text-foreground">{{ $t('rich-content.milliseconds') }}</span>
         </div>
         <div class="flex items-center gap-3">
           <Switch :model-value="asBoolean(options.showArrows ?? true)" @update:model-value="patchOption('showArrows', $event)" />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">
+          <span class="text-sm text-foreground">
             {{ $t('rich-content.show_arrows') }}
           </span>
         </div>
         <div class="flex items-center gap-3">
           <Switch :model-value="asBoolean(options.showIndicators ?? true)" @update:model-value="patchOption('showIndicators', $event)" />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">
+          <span class="text-sm text-foreground">
             {{ $t('rich-content.show_indicators') }}
           </span>
         </div>

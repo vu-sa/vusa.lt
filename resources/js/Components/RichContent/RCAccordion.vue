@@ -41,8 +41,7 @@
               <div
                 class="text-muted-foreground mt-3 leading-relaxed text-sm @xl/rc-block:text-base
                   [&_a]:text-brand [&_a]:decoration-brand
-                  dark:[&_a]:text-red-400 dark:[&_a]:decoration-red-400
-                  [&_a:hover]:text-red-700 dark:[&_a:hover]:text-red-300
+                  [&_a:hover]:text-brand/80
                 "
               >
                 <div v-if="editable && activeInlineField === contentFieldId(index)" data-rc-interactive data-rc-accordion-live-content>
@@ -76,7 +75,7 @@
             :class="[
               'mt-1 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground',
               'opacity-0 transition-opacity group-hover:opacity-100',
-              'hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400',
+              'hover:bg-status-danger-surface hover:text-status-danger',
             ]"
             data-rc-interactive
             data-rc-accordion-remove-item

@@ -41,7 +41,7 @@
               :class="[
                 'absolute right-3 top-3 z-10 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground',
                 'opacity-0 transition-opacity group-hover/card:opacity-100',
-                'hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400',
+                'hover:bg-status-danger-surface hover:text-status-danger',
               ]"
               data-rc-interactive
               data-rc-card-stack-remove-item

@@ -86,7 +86,7 @@
           :label="$t('rich-content.tenant_label_style')"
           @update:model-value="v => patchOptions({ tenantLabelStyle: v })"
         />
-        <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        <p class="text-xs text-muted-foreground">
           {{ $t('rich-content.tenant_label_style_hint') }}
         </p>
       </Field>

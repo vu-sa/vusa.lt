@@ -40,7 +40,7 @@
             :model-value="jsonContent.overlayContent?.title ?? ''"
             :editable="true"
             :placeholder="$t('rich-content.overlay_title')"
-            class="text-xs font-medium text-zinc-600 dark:text-zinc-400 sm:text-sm"
+            class="text-xs font-medium text-muted-foreground sm:text-sm"
             @update:model-value="patchOverlayContent({ title: $event })"
           />
         </div>
@@ -49,7 +49,7 @@
           :model-value="jsonContent.overlayContent?.subtitle ?? ''"
           :editable="true"
           :placeholder="$t('rich-content.overlay_subtitle')"
-          class="text-xs text-zinc-500 sm:text-sm"
+          class="text-xs text-muted-foreground sm:text-sm"
           @update:model-value="patchOverlayContent({ subtitle: $event })"
         />
       </template>
@@ -150,7 +150,7 @@
                 </Field>
                 <div class="flex items-center gap-3">
                   <Switch :model-value="!!jsonContent.overlayOverhang" @update:model-value="patchJson({ overlayOverhang: $event as boolean })" />
-                  <span class="text-sm text-zinc-700 dark:text-zinc-300">
+                  <span class="text-sm text-foreground">
                     {{ $t('rich-content.overlay_overhang') }}
                   </span>
                 </div>

@@ -8,7 +8,7 @@
     :create-item
   >
     <template #tile-menu="{ item, update }">
-      <DropdownMenuLabel class="text-xs font-normal text-zinc-400">
+      <DropdownMenuLabel class="text-xs font-normal text-muted-foreground">
         {{ $t('rich-content.image_width') }}
       </DropdownMenuLabel>
       <DropdownMenuItem v-for="opt in imageGridOptions" :key="opt.value" @click="update({ colspan: opt.value })">

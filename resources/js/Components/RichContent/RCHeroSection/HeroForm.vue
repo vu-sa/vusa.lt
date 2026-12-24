@@ -13,7 +13,7 @@
                   :class="[
                     (options.variant ?? 'split') === variantOption.value
                       ? 'border-brand bg-brand/5 ring-2 ring-brand/20'
-                      : 'border-border hover:border-zinc-300 dark:hover:border-zinc-600'
+                      : 'border-border hover:border-foreground/30'
                   ]" @click="options.variant = variantOption.value">
                   <div class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-fill text-brand-foreground shadow-md transition-all"
                     :class="(options.variant ?? 'split') === variantOption.value ? 'scale-100 opacity-100' : 'scale-75 opacity-0'">
@@ -52,7 +52,7 @@
             </Field>
             <div v-if="options.variant === 'split' || !options.variant" class="flex items-center gap-3">
               <Switch v-model="options.textLeft" />
-              <span class="text-sm text-zinc-700 dark:text-zinc-300">{{ $t('rich-content.text_on_left') }}</span>
+              <span class="text-sm text-foreground">{{ $t('rich-content.text_on_left') }}</span>
             </div>
           </div>
         </AccordionContent>
@@ -141,7 +141,7 @@
                   </Field>
                   <div class="flex items-center gap-3 pt-6">
                     <Switch v-model="json_content.overlayOverhang" />
-                    <span class="text-sm text-zinc-700 dark:text-zinc-300">{{ $t('rich-content.overlay_overhang') }}</span>
+                    <span class="text-sm text-foreground">{{ $t('rich-content.overlay_overhang') }}</span>
                   </div>
                 </div>
               </div>
@@ -156,7 +156,7 @@
         <AccordionTrigger>{{ $t('rich-content.buttons') }}</AccordionTrigger>
         <AccordionContent class="pb-5">
           <Field>
-            <p v-if="options.variant === 'banner'" class="text-xs text-zinc-500 dark:text-zinc-400">
+            <p v-if="options.variant === 'banner'" class="text-xs text-muted-foreground">
               {{ $t('rich-content.hero_banner_buttons_hint') }}
             </p>
             <DynamicListInput

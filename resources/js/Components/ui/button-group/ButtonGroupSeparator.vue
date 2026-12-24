@@ -4,7 +4,7 @@
     v-bind="delegatedProps"
     :orientation="props.orientation"
     :class="cn(
-      'bg-zinc-200 relative !m-0 self-stretch data-[orientation=vertical]:h-auto dark:bg-zinc-800',
+      'bg-border relative !m-0 self-stretch data-[orientation=vertical]:h-auto',
       props.class,
     )"
   />

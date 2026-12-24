@@ -12,11 +12,11 @@
     </Field>
 
     <!-- Preview if URL is valid -->
-    <div v-if="isValidSpotifyUrl" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800/50">
-      <p class="mb-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+    <div v-if="isValidSpotifyUrl" class="rounded-lg border border-border bg-(--inset) p-3">
+      <p class="mb-2 text-xs font-medium text-muted-foreground">
         {{ $t('rich-content.preview') }}
       </p>
-      <div class="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
+      <div class="flex items-center gap-2 text-sm text-status-success">
         <IFluentCheckmark24Regular class="h-4 w-4" />
         {{ $t('rich-content.valid_url') }}
       </div>
@@ -76,7 +76,7 @@
           </TiptapImageButton>
           <div v-else class="relative">
             <img :src="modelValue.panelImage" alt="" class="aspect-video w-full max-w-sm rounded-lg object-cover">
-            <Button size="icon-sm" variant="ghost" class="absolute right-1 top-1 rounded-full bg-white/80 dark:bg-zinc-900/80"
+            <Button size="icon-sm" variant="ghost" class="absolute right-1 top-1 rounded-full bg-popover/80"
               @click="patch({ panelImage: '' })">
               <IFluentDismiss20Regular />
             </Button>

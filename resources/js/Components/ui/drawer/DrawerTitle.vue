@@ -2,7 +2,7 @@
   <DrawerTitle
     data-slot="drawer-title"
     v-bind="delegatedProps"
-    :class="cn('text-zinc-950 font-semibold dark:text-zinc-50', props.class)"
+    :class="cn('text-foreground font-semibold', props.class)"
   >
     <slot />
   </DrawerTitle>

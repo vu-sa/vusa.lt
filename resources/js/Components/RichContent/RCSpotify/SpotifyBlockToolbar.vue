@@ -24,7 +24,7 @@
       </Field>
 
       <!-- URL validity badge -->
-      <div v-if="isValidUrl" class="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+      <div v-if="isValidUrl" class="flex items-center gap-1.5 text-xs text-status-success">
         <IFluentCheckmark12Regular class="size-3.5" />
         <span>{{ $t('rich-content.valid_url') }}</span>
       </div>

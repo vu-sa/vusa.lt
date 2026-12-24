@@ -49,7 +49,7 @@
         v-if="canDeleteSlide"
         variant="ghost"
         size="icon"
-        class="size-8 rounded-full border border-white/20 bg-ink/60 text-white backdrop-blur hover:border-red-500 hover:bg-red-500/20 hover:text-red-400"
+        class="size-8 rounded-full border border-white/20 bg-ink/60 text-white backdrop-blur hover:border-white hover:bg-ink"
         data-rc-interactive
         :aria-label="$t('rich-content.remove_slide')"
         :title="$t('rich-content.remove_slide')"

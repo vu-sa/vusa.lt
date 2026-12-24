@@ -33,7 +33,7 @@
                     type="button"
                     variant="ghost"
                     size="icon"
-                    class="size-7 text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+                    class="size-7 text-muted-foreground hover:bg-status-danger-surface hover:text-status-danger"
                     :title="$t('rich-content.remove_slide')"
                     data-rc-interactive
                     data-rc-carousel-remove-slide
@@ -167,7 +167,7 @@
                       type="button"
                       variant="destructive"
                       size="icon-sm"
-                      class="bg-background/80 backdrop-blur text-destructive shadow-sm hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                      class="bg-background/80 backdrop-blur text-destructive shadow-sm hover:bg-status-danger-surface hover:text-status-danger"
                       :title="$t('rich-content.delete_image')"
                       data-rc-interactive
                       @click.stop="updateSlide(index, { ...slide, imageSrc: '' })"

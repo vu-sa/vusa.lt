@@ -50,7 +50,7 @@
 
     <Separator orientation="vertical" class="mx-1 h-5" />
 
-    <Button size="sm" variant="ghost" class="h-8 w-8 p-0 text-red-600 hover:text-red-700 dark:text-red-400"
+    <Button size="sm" variant="ghost" class="h-8 w-8 p-0 text-destructive hover:text-destructive/80"
       :title="$t('rich-content.image_remove')" @click="removeImage">
       <IFluentDelete24Regular class="h-4 w-4" />
     </Button>

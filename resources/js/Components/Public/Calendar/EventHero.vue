@@ -47,7 +47,7 @@
             >
               <span
                 class="size-1.5 rounded-full"
-                :class="isLive ? 'bg-emerald-500 animate-pulse' : (isPast ? 'bg-zinc-400' : 'bg-brand')"
+                :class="isLive ? 'bg-status-success animate-pulse' : (isPast ? 'bg-status-neutral' : 'bg-brand')"
               />
               {{ statusLabel }}
             </span>
@@ -113,7 +113,7 @@
               >
                 <span
                   class="size-1.5 rounded-full"
-                  :class="isLive ? 'bg-emerald-500 animate-pulse' : (isPast ? 'bg-zinc-400' : 'bg-brand')"
+                  :class="isLive ? 'bg-status-success animate-pulse' : (isPast ? 'bg-status-neutral' : 'bg-brand')"
                 />
                 {{ statusLabel }}
               </span>
@@ -213,7 +213,7 @@
               >
                 <span
                   class="size-1.5 rounded-full"
-                  :class="isLive ? 'bg-emerald-500 animate-pulse' : (isPast ? 'bg-zinc-400' : 'bg-brand')"
+                  :class="isLive ? 'bg-status-success animate-pulse' : (isPast ? 'bg-status-neutral' : 'bg-brand')"
                 />
                 {{ statusLabel }}
               </span>

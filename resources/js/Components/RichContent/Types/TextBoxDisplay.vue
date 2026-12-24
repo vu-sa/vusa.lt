@@ -33,7 +33,7 @@
     <!-- Already submitted -->
     <div
       v-else-if="submitted"
-      class="flex items-center gap-2 border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300"
+      class="flex items-center gap-2 border border-status-success-border bg-status-success-surface p-4 text-sm text-status-success"
     >
       <IFluentCheckmark12Regular class="size-4 shrink-0" />
       <span>{{ $t('rich-content.text_box_success') }}</span>
@@ -59,7 +59,7 @@
         />
         <span
           class="absolute bottom-2 right-2.5 text-xs tabular-nums"
-          :class="remaining <= 100 ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'"
+          :class="remaining <= 100 ? 'text-status-attention' : 'text-muted-foreground'"
         >
           {{ remaining }} / {{ MAX_LENGTH }}
         </span>

@@ -1,5 +1,5 @@
 <template>
-  <StepperDescription v-slot="slotProps" v-bind="forwarded" :class="cn('text-xs text-zinc-500 dark:text-zinc-400', props.class)">
+  <StepperDescription v-slot="slotProps" v-bind="forwarded" :class="cn('text-xs text-muted-foreground', props.class)">
     <slot v-bind="slotProps" />
   </StepperDescription>
 </template>

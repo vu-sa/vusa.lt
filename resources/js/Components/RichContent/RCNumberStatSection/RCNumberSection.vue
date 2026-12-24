@@ -32,7 +32,7 @@
           :class="[
             'absolute -right-2 -top-2 z-10 flex size-6 items-center justify-center rounded-md text-muted-foreground',
             'opacity-0 transition-opacity focus-visible:opacity-100 group-hover/stat:opacity-100',
-            'hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400',
+            'hover:bg-status-danger-surface hover:text-status-danger',
           ]"
           data-rc-interactive data-rc-number-stat-remove
           :aria-label="$t('rich-content.remove_stat')" :title="$t('rich-content.remove_stat')"

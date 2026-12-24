@@ -14,7 +14,7 @@
       <!-- Gated on `open`: this mounts a second, independent editor instance (e.g. a
            second TipTap) bound to the same content — it must not exist while the
            dialog is closed, or it would run alongside the inline block's own editor. -->
-      <div v-if="open" class="grid min-h-0 flex-1 grid-rows-2 divide-y divide-zinc-100 md:grid-cols-2 md:grid-rows-1 md:divide-x md:divide-y-0 dark:divide-zinc-800">
+      <div v-if="open" class="grid min-h-0 flex-1 grid-rows-2 divide-y divide-border md:grid-cols-2 md:grid-rows-1 md:divide-x md:divide-y-0">
         <!-- Editor pane — the exact same editor component the inline block uses, so
              nothing behaves differently here. -->
         <div class="overflow-y-auto p-4">
@@ -31,9 +31,9 @@
              force the preview dark but can never force it light when <html> is already
              dark. -->
         <div class="flex flex-col overflow-hidden">
-          <div class="flex h-full flex-col overflow-hidden bg-zinc-50 dark:bg-zinc-900">
-            <div class="flex items-center justify-between gap-2 border-b border-zinc-200 px-3 py-2 dark:border-zinc-800">
-              <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ $t('rich-content.block_width') }}</span>
+          <div class="flex h-full flex-col overflow-hidden bg-background">
+            <div class="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
+              <span class="text-xs font-medium text-muted-foreground">{{ $t('rich-content.block_width') }}</span>
               <div class="flex items-center gap-1">
                 <RCWidthPicker
                   v-if="allowedWidths.length > 1"
@@ -43,7 +43,7 @@
                 />
                 <button
                   type="button"
-                  class="flex h-6 w-6 items-center justify-center rounded-sm text-zinc-500 transition-colors hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                  class="flex h-6 w-6 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent"
                   :title="$t('rich-content.preview_dark_mode')"
                   @click="isDark = !isDark"
                 >
@@ -53,10 +53,10 @@
               </div>
             </div>
             <div class="relative flex-1 overflow-auto p-4">
-              <div ref="previewFrame" class="mx-auto overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700" :style="{ height: scaledHeight }">
+              <div ref="previewFrame" class="mx-auto overflow-hidden rounded-lg border border-border" :style="{ height: scaledHeight }">
                 <div
                   ref="previewCanvas"
-                  class="rc-host origin-top-left bg-zinc-50 dark:bg-zinc-900"
+                  class="rc-host origin-top-left bg-background"
                   :style="{ width: `${PREVIEW_WIDTH}px`, transform: `scale(${previewScale})` }"
                 >
                   <div class="rc-canvas" style="--rc-measure: 40rem">
