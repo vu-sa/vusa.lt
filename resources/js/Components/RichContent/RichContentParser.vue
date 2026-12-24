@@ -11,7 +11,7 @@
       :anchor-id="group.element.id"
       :has-children="group.children.length > 0"
       :band="bandFor(group.element)"
-      :class="blockClasses(group.element)"
+      :class="blockLayoutClasses(group.element, bandFor(group.element))"
     >
       <RichContentBlock
         v-for="(child, childIndex) in group.children" :key="child.id ?? childIndex"
@@ -69,12 +69,6 @@ function resolvedFor(element: models.ContentPart): unknown {
 
   return props.resolved?.[element.id];
 }
-
-// Resolve a block's canvas column + flow classes. `options.width` lets an author override
-// the type's registry default per-block (e.g. narrow a gallery to `content`). Shared with
-// the editor's preview surfaces (RCSideBySideDialog, BlockPickerDialog) via blockLayout.ts
-// so a previewed block's width never disagrees with its public rendering.
-const blockClasses = blockLayoutClasses;
 
 // One alternation pass over the whole document — see bandLayout.ts. Threaded down to
 // every band-capable display the same way `resolved` is (below): only a type that

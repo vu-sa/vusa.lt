@@ -14,7 +14,6 @@ describe('Public/ContentPage.vue', () => {
     ...commonStubs,
     RichContentParser: { props: ['content', 'resolved'], template: '<div class="rc-stub" />' },
     TableOfContents: { props: ['links'], template: '<div class="toc-stub" />' },
-    HighlightsFloatingButton: { template: '<div class="highlights-stub" />' },
     FeedbackPopover: { template: '<div class="feedback-stub" />' },
   };
 
@@ -92,6 +91,18 @@ describe('Public/ContentPage.vue', () => {
     expect(title.classes()).toContain('text-3xl');
     expect(title.classes()).toContain('sm:text-4xl');
     expect(title.classes()).toContain('lg:text-5xl');
+  });
+
+  it('keeps highlights first and subpages last in the content flow', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage());
+
+    const wrapper = mount(ContentPage, {
+      props: { navigationItemId: 1, page: makePage({ highlights: ['Svarbu'], children: [{ title: 'Vaikas', url: '/lt/vaikas' }] }) },
+      global: { stubs },
+    });
+
+    const order = Array.from(wrapper.get('.rc-canvas').element.children).map(child => child.tagName + (child.className === 'rc-stub' ? '.content' : ''));
+    expect(order).toEqual(['ASIDE', 'DIV.content', 'SECTION', 'FOOTER']);
   });
 
   it('renders no footer when the page has no last-edited/updated date', () => {

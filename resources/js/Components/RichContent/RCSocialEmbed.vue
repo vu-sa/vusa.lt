@@ -1,5 +1,5 @@
 <template>
-  <div v-if="platform || (editable && !element.json_content.url)" class="social-embed-container my-8 flex w-full justify-center">
+  <div v-if="platform || (editable && !element.json_content.url)" class="social-embed-container flex w-full justify-center">
     <!-- Loading state - only show initially before any render -->
     <div v-if="platform && isLoading && !hasRendered" class="flex items-center justify-center py-8">
       <div class="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-brand" />

@@ -1,5 +1,5 @@
 <template>
-  <footer v-if="formattedDate" class="mt-16 border-t border-border pt-6 pb-2">
+  <footer v-if="formattedDate" class="border-t border-border pt-6 pb-2">
     <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
       <IFluentClock24Regular class="size-3.5 shrink-0" />
       <span>
