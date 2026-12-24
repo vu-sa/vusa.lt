@@ -1,0 +1,52 @@
+import preview from '#storybook/preview';
+import {
+  collectionStates,
+  collectionStory,
+  quickLinkRows,
+  quickLinkTrash,
+  tenant,
+} from '@/mocks/adminCollectionFixtures';
+import { phoneStory } from '@/mocks/phoneStory';
+
+import IndexQuickLink from './IndexQuickLink.vue';
+
+const states = {
+  results: collectionStates.results,
+  empty: collectionStates.empty,
+  reader: collectionStates.reader,
+  trash: collectionStates.trash,
+};
+
+type State = keyof typeof states;
+
+const rows = (state: State) => state === 'trash' ? quickLinkTrash : state === 'empty' ? [] : quickLinkRows;
+
+const meta = preview.type<{ args: { state: State } }>().meta({
+  ...collectionStory(IndexQuickLink, {
+    routeName: 'quickLinks.index',
+    collection: 'quickLinks',
+    entity: 'quickLink',
+    states,
+    initial: 'results',
+    props: state => ({
+      quickLinks: rows(state),
+      tenant,
+      tenants: [tenant],
+      reorderTenants: state === 'reader' ? [] : [tenant],
+      currentLang: 'lt',
+      showDeleted: state === 'trash',
+      deletedCount: quickLinkTrash.length,
+    }),
+  }),
+  title: 'Admin/Collections/Content/Quick links',
+  component: IndexQuickLink,
+  globals: { surface: 'admin' },
+});
+
+export default meta;
+
+export const Default = meta.story();
+export const NoMatch = meta.story({ args: { state: 'empty' } });
+export const Trash = meta.story({ args: { state: 'trash' } });
+export const Reader = meta.story({ args: { state: 'reader' } });
+export const Phone = meta.story({ ...phoneStory });

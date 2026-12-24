@@ -1,18 +1,24 @@
 import { ArrowUpRight, Pencil, Trash2 } from '@lucide/vue';
-import { expect } from 'storybook/test';
-import { ref, type Component, type ConcreteComponent } from 'vue';
+import { trans } from 'laravel-vue-i18n';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { computed, ref, type Component, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
 import MeetingCollectionRow from '@/Components/Meetings/MeetingCollectionRow.vue';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { CollectionSkeleton, EmptyState } from '@/Components/Patterns';
 import type { CollectionFacet } from '@/Composables/useCollectionSource';
 
 import CollectionActiveChips from './CollectionActiveChips.vue';
+import CollectionConfirmAction from './CollectionConfirmAction.vue';
 import CollectionFilterBar from './CollectionFilterBar.vue';
 import CollectionQuickFilters from './CollectionQuickFilters.vue';
 import CollectionResults from './CollectionResults.vue';
+import CollectionPublishActions from './CollectionPublishActions.vue';
 import CollectionRowActions from './CollectionRowActions.vue';
+import CollectionSelectionBar from './CollectionSelectionBar.vue';
 import CollectionTitleBand from './CollectionTitleBand.vue';
+import CollectionTrashActions from './CollectionTrashActions.vue';
 import CollectionViewToggle from './CollectionViewToggle.vue';
 
 const facets: CollectionFacet[] = [
@@ -58,9 +64,13 @@ const meta = preview.meta({
     CollectionFilterBar,
     CollectionActiveChips,
     CollectionRowActions,
+    CollectionSelectionBar,
+    CollectionPublishActions,
+    CollectionTrashActions,
     CollectionResults: CollectionResults as ConcreteComponent,
   },
   globals: { surface: 'admin' },
+  parameters: { controls: { include: ['eyebrow', 'title', 'lead'] } },
   args: {
     eyebrow: 'ViSAK',
     title: 'Posėdžiai',
@@ -213,8 +223,13 @@ export const WideTable = meta.story({
     </div>`,
   }),
   play: async ({ canvasElement }) => {
-    const scroller = canvasElement.querySelector<HTMLElement>('[data-slot="collection-table"]')!;
-    await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+    if (inDocsFrame()) return;
+
+    await waitFor(() => {
+      const scroller = canvasElement.querySelector<HTMLElement>('[data-slot="collection-table"]');
+      if (!scroller) throw new Error('Nerasta lentelė.');
+      expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+    });
   },
 });
 
@@ -226,4 +241,126 @@ export const MeetingRowsDarkCheck = MeetingRows.extend({
 export const FilterBarOpenDarkCheck = FilterBarOpen.extend({
   tags: ['dark-check'],
   globals: { theme: 'dark' },
+});
+
+type ResultsState = 'error' | 'refreshing' | 'selection' | 'trash';
+
+const collectionResults = (state: ResultsState) => () => ({
+  components: {
+    CollectionResults: CollectionResults as ConcreteComponent,
+    CollectionConfirmAction,
+    CollectionPublishActions,
+    CollectionSelectionBar,
+    CollectionTrashActions,
+  },
+  setup() {
+    const isTrash = state === 'trash';
+    const selectable = state === 'selection' || isTrash;
+    const rows = isTrash
+      ? [
+          { id: 'trashed-1', title: 'Pavasario skaitymų programa' },
+          { id: 'trashed-2', title: 'Užrašų mainų skelbimas' },
+          { id: 'trashed-3', title: 'Skaityklų darbo laikas' },
+        ]
+      : [
+          { id: 'draft-1', title: 'Atviros skaityklos savaitė' },
+          { id: 'draft-2', title: 'Kvietimas į užrašų mainus' },
+          { id: 'draft-3', title: 'Sesijos konsultacijų tvarka' },
+        ];
+    const items = ref(state === 'error' ? [] : rows);
+    const selection = ref(isTrash ? rows.map(item => item.id) : []);
+    const countLabel = 'Pažymėti įrašai';
+    const clear = () => { selection.value = []; };
+    const error = ref(state === 'error' ? 'Nepavyko įkelti sąrašo.' : null);
+    const pending = ref<'restore' | 'delete' | null>(null);
+    const dialog = computed(() => {
+      if (!pending.value) return null;
+      const destructive = pending.value === 'delete';
+      return {
+        title: destructive ? 'Ištrinti pažymėtus įrašus visam laikui?' : 'Atkurti pažymėtus įrašus?',
+        confirmLabel: destructive ? 'Ištrinti visam laikui' : 'Atkurti',
+        destructive,
+      };
+    });
+    const retry = () => {
+      items.value = rows;
+      error.value = null;
+    };
+    const applyTrashAction = () => {
+      const ids = pending.value === 'delete' ? selection.value.slice(0, 1) : selection.value;
+      items.value = items.value.filter(item => !ids.includes(item.id));
+      pending.value = null;
+      clear();
+    };
+
+    return { applyTrashAction, clear, countLabel, dialog, error, isTrash, items, pending, retry, selectable, selection, refreshing: state === 'refreshing' };
+  },
+  template: `
+    <div class="min-h-64 max-w-3xl bg-background p-6 text-foreground">
+      <CollectionResults
+        collection="story-result-parts"
+        view="rows"
+        :items
+        :item-key="item => item.id"
+        :is-loading="refreshing"
+        :is-loading-more="false"
+        has-searched
+        :has-more="false"
+        :error
+        :is-filtered="false"
+        :selected-key="null"
+        :total="items.length"
+        :selectable
+        v-model:selection="selection"
+        @retry="retry"
+      >
+        <template #row="{ item }">{{ item.title }}</template>
+      </CollectionResults>
+      <CollectionSelectionBar v-if="selection.length" :count="selection.length" :count-label @clear="clear">
+        <CollectionTrashActions
+          v-if="isTrash"
+          :selected-count="selection.length"
+          :restore-count="selection.length"
+          :delete-count="Math.min(selection.length, 1)"
+          @restore="pending = 'restore'"
+          @delete="pending = 'delete'"
+        />
+        <CollectionPublishActions v-else can-publish :can-draft="false" can-delete />
+      </CollectionSelectionBar>
+      <CollectionConfirmAction :dialog @cancel="pending = null" @confirm="applyTrashAction" />
+    </div>
+  `,
+});
+
+const noControls = { controls: { include: [] } };
+
+export const RequestError = meta.story({
+  parameters: noControls,
+  render: collectionResults('error'),
+});
+
+export const RefreshOverRows = meta.story({
+  parameters: noControls,
+  render: collectionResults('refreshing'),
+});
+
+export const BulkSelection = meta.story({
+  parameters: { ...noControls, docs: { story: { inline: false, height: '360px' } } },
+  render: collectionResults('selection'),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const all = await canvas.findByRole('checkbox', { name: trans('Pažymėti visus rodomus') });
+    await userEvent.click(all);
+    const bar = within(await canvas.findByRole('region', { name: 'Pažymėti įrašai' }));
+    await expect(await bar.findByRole('button', { name: trans('Paskelbti') })).toBeVisible();
+    await userEvent.click(await bar.findByRole('button', { name: trans('Atšaukti žymėjimą') }));
+    await waitFor(() => expect(all).not.toBeChecked());
+  },
+});
+
+export const TrashActions = meta.story({
+  parameters: { ...noControls, docs: { story: { inline: false, height: '360px' } } },
+  render: collectionResults('trash'),
 });

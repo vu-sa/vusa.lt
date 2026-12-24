@@ -1,0 +1,41 @@
+import { trans } from 'laravel-vue-i18n';
+import { expect, screen, within } from 'storybook/test';
+
+import preview from '#storybook/preview';
+import { reservationRows } from '@/mocks/adminCollectionFixtures';
+import { formStage } from '@/mocks/formStory';
+import { inDocsFrame, openOverlay, overlayStory } from '@/mocks/overlayStory';
+
+import ReservationDecisionDialog from './ReservationDecisionDialog.vue';
+
+const targets = reservationRows(true).slice(0, 3);
+
+const meta = preview.meta({
+  ...overlayStory(ReservationDecisionDialog, 'Peržiūrėti sprendimą'),
+  title: 'Admin/Features/Reservations/Decision',
+  component: ReservationDecisionDialog,
+  globals: { surface: 'admin' },
+  decorators: [formStage()],
+  parameters: { controls: { include: ['decision'] } },
+  args: { decision: 'approved', targets },
+  argTypes: {
+    decision: { control: 'inline-radio', options: ['approved', 'rejected', 'resolved'] },
+  },
+});
+
+export default meta;
+
+export const MixedApproval = meta.story({ play: openOverlay });
+
+export const RejectPendingOnly = meta.story({
+  args: { decision: 'rejected' },
+  play: async context => {
+    if (inDocsFrame()) return;
+
+    await openOverlay(context);
+    const dialog = within(await screen.findByRole('dialog'));
+    await expect(await dialog.findByText(trans('reservations.bulk.reject_only_pending'))).toBeVisible();
+    await expect(await dialog.findByText('· Skaityklos popietės įranga')).toBeVisible();
+    await expect(dialog.queryByText('· Garso įranga užrašų mainams')).not.toBeInTheDocument();
+  },
+});

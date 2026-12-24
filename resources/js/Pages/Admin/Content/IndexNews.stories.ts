@@ -1,0 +1,45 @@
+import preview from '#storybook/preview';
+import {
+  collectionStates,
+  collectionStory,
+  newsRows,
+  newsTrash,
+  searchCollection,
+} from '@/mocks/adminCollectionFixtures';
+import { phoneStory } from '@/mocks/phoneStory';
+
+import IndexNews from './IndexNews.vue';
+
+const states = {
+  results: collectionStates.results,
+  empty: collectionStates.empty,
+  reader: collectionStates.reader,
+  loading: collectionStates.loading,
+  trash: collectionStates.trash,
+};
+
+type State = keyof typeof states;
+
+const meta = preview.type<{ args: { state: State } }>().meta({
+  ...collectionStory(IndexNews, {
+    routeName: 'news.index',
+    collection: 'news',
+    entity: 'news',
+    states,
+    initial: 'results',
+    props: () => ({ deletedCount: newsTrash.length }),
+    routes: state => searchCollection('news', newsRows, state, newsTrash),
+  }),
+  title: 'Admin/Collections/Content/News',
+  component: IndexNews,
+  globals: { surface: 'admin' },
+});
+
+export default meta;
+
+export const Default = meta.story();
+export const Loading = meta.story({ args: { state: 'loading' } });
+export const NoMatch = meta.story({ args: { state: 'empty' } });
+export const Trash = meta.story({ args: { state: 'trash' } });
+export const Reader = meta.story({ args: { state: 'reader' } });
+export const Phone = meta.story({ ...phoneStory });

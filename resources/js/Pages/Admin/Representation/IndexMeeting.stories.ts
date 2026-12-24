@@ -1,0 +1,53 @@
+import preview from '#storybook/preview';
+import {
+  collectionStates,
+  collectionStory,
+  meetingRows,
+  meetingTrash,
+  recentMeeting,
+  searchCollection,
+  tenantScope,
+} from '@/mocks/adminCollectionFixtures';
+import { phoneStory } from '@/mocks/phoneStory';
+
+import IndexMeeting from './IndexMeeting.vue';
+
+const states = {
+  results: collectionStates.results,
+  empty: collectionStates.empty,
+  reader: collectionStates.reader,
+  loading: collectionStates.loading,
+  trash: collectionStates.trash,
+  lag: 'Dar nepaieškoje',
+};
+
+type State = keyof typeof states;
+
+const meta = preview.type<{ args: { state: State } }>().meta({
+  ...collectionStory(IndexMeeting, {
+    routeName: 'meetings.index',
+    collection: 'meetings',
+    entity: 'meeting',
+    states,
+    initial: 'results',
+    props: state => ({
+      ...tenantScope,
+      deletedCount: meetingTrash.length,
+      recentlyChanged: state === 'lag' ? [recentMeeting] : [],
+    }),
+    routes: state => searchCollection('meetings', meetingRows, state, meetingTrash),
+  }),
+  title: 'Admin/Collections/Representation/Meetings',
+  component: IndexMeeting,
+  globals: { surface: 'admin' },
+});
+
+export default meta;
+
+export const Default = meta.story();
+export const Loading = meta.story({ args: { state: 'loading' } });
+export const NoMatch = meta.story({ args: { state: 'empty' } });
+export const Trash = meta.story({ args: { state: 'trash' } });
+export const Reader = meta.story({ args: { state: 'reader' } });
+export const SearchLag = meta.story({ args: { state: 'lag' } });
+export const Phone = meta.story({ ...phoneStory });
