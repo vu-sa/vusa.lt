@@ -14,7 +14,7 @@
         type="button"
         :aria-current="activeView === item.id ? 'page' : undefined"
         :class="[
-          'flex min-h-9 flex-1 items-center gap-2.5 px-3 text-sm transition-colors pointer-coarse:min-h-11 lg:flex-none',
+          'flex min-h-9 flex-1 items-center gap-2.5 rounded-md px-3 text-sm transition-colors pointer-coarse:min-h-11 lg:flex-none',
           activeView === item.id
             ? 'bg-brand/10 font-semibold text-brand'
             : 'text-foreground hover:bg-secondary',
@@ -51,7 +51,7 @@
             :aria-current="node.current ? 'location' : undefined"
             :style="{ paddingLeft: `${0.5 + node.depth * 0.875}rem` }"
             :class="[
-              'flex min-h-9 min-w-0 flex-1 items-center gap-2 pr-2 text-left text-sm transition-colors pointer-coarse:min-h-11',
+              'flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-md pr-2 text-left text-sm transition-colors pointer-coarse:min-h-11',
               node.current ? 'bg-brand/10 font-semibold text-brand' : 'text-foreground hover:bg-secondary',
             ]"
             @click="$emit('openFolder', node.path)"

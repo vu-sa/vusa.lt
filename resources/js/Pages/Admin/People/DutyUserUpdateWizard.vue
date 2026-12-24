@@ -11,7 +11,7 @@
         class="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-brand"
         @click="goBack"
       >
-        <span class="flex size-9 items-center justify-center border border-border transition-colors group-hover:border-brand pointer-coarse:size-11">
+        <span class="flex size-9 items-center justify-center rounded-md border border-border transition-colors group-hover:border-brand pointer-coarse:size-11">
           <ArrowLeft class="size-4" />
         </span>
         <span :class="shellFocus ? 'sr-only lg:not-sr-only' : ''">{{ !hasPrevious ? $t('Grįžti') : $t('Atgal') }}</span>
@@ -137,7 +137,7 @@
                 @click="handleStepClick(step.id)"
               >
                 <div
-                  class="flex size-7 shrink-0 items-center justify-center border text-xs font-semibold transition-colors"
+                  class="flex size-7 shrink-0 items-center justify-center rounded-md border text-xs font-semibold transition-colors"
                   :class="{
                     'border-brand-fill bg-brand-fill text-brand-foreground': step.active,
                     'border-status-success bg-status-success-surface text-status-success': step.completed && !step.active,
@@ -176,7 +176,7 @@
         <section class="u-panel">
           <div class="border-b border-border px-4 py-2.5 sm:px-6 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="flex size-7 shrink-0 items-center justify-center border border-brand-fill bg-brand-fill text-brand-foreground">
+              <div class="flex size-7 shrink-0 items-center justify-center rounded-md border border-brand-fill bg-brand-fill text-brand-foreground">
                 <component :is="currentStep?.icon" class="size-3.5" />
               </div>
               <div class="min-w-0">

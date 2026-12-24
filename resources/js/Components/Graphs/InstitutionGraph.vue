@@ -8,6 +8,7 @@
     <!-- Mode toggle -->
     <div v-if="hasTypeMode" class="absolute left-3 top-3">
       <SegmentedToggle
+        voice="sentence"
         :model-value="mode"
         :options="modeOptions"
         :label="$t('Rodinys')"

@@ -26,6 +26,7 @@
         :data-testid="option.testId"
         :class="cn(
           segmentVariants(),
+          voice === 'sentence' && 'normal-case tracking-normal',
           'relative disabled:pointer-events-none disabled:opacity-50',
           modelValue === option.value && 'text-brand-foreground hover:text-brand-foreground',
         )"
@@ -53,6 +54,8 @@ const props = defineProps<{
   options: { value: T; label: string; icon?: Component; disabled?: boolean; testId?: string }[];
   label: string;
   iconOnly?: boolean;
+  /** `sentence` in admin, uppercase on the public site. */
+  voice?: 'brand' | 'sentence';
 }>();
 
 const emit = defineEmits<{

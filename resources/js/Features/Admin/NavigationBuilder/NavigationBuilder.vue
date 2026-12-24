@@ -4,6 +4,7 @@
       <div class="flex items-center gap-2">
         <Label class="text-sm text-muted-foreground">{{ $t('navigation.builder.lang_switch') }}</Label>
         <SegmentedToggle
+          voice="sentence"
           :model-value="lang"
           :options="langOptions"
           :label="$t('navigation.builder.lang_switch')"
@@ -19,6 +20,7 @@
         </span>
 
         <SegmentedToggle
+          voice="sentence"
           v-model="mode"
           :options="modeOptions"
           :label="$t('Rodinys')"

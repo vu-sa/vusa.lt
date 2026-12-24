@@ -65,7 +65,7 @@
                 v-for="type in institutionTypes"
                 :key="type.id"
                 type="button"
-                class="inline-flex items-center px-3 py-1.5 text-xs font-semibold border transition-colors"
+                class="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold border transition-colors"
                 :class="http.types.includes(String(type.id))
                   ? 'border-brand-fill bg-brand-fill text-brand-foreground'
                   : 'u-control text-foreground'"
@@ -153,7 +153,7 @@
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-status-attention">
                   {{ $t('Reikia dėmesio') }}
                 </h3>
-                <span class="inline-flex items-center border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-[10px] font-semibold text-status-attention">
+                <span class="inline-flex items-center rounded-sm border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-[10px] font-semibold text-status-attention">
                   {{ filteredAttentionInstitutions.length }}
                 </span>
               </div>
@@ -163,11 +163,11 @@
                   v-for="institution in filteredAttentionInstitutions"
                   :key="institution.id"
                   type="button"
-                  class="group w-full text-left border border-status-attention-border bg-status-attention-surface/30 p-3.5 sm:p-4 transition-colors hover:bg-status-attention-surface/60 pointer-coarse:py-4"
+                  class="group w-full text-left rounded-lg border border-status-attention-border bg-status-attention-surface/30 p-3.5 sm:p-4 transition-colors hover:bg-status-attention-surface/60 pointer-coarse:py-4"
                   @click="selectInstitution(institution)"
                 >
                   <div class="flex items-center gap-3.5">
-                    <div class="size-11 border border-status-attention-border bg-background flex items-center justify-center shrink-0">
+                    <div class="size-11 rounded-md border border-status-attention-border bg-background flex items-center justify-center shrink-0">
                       <img
                         v-if="institution.logo_url"
                         :src="institution.logo_url"
@@ -185,7 +185,7 @@
                         <Badge v-if="institution.tenant?.shortname" variant="outline" class="text-[11px]">
                           {{ institution.tenant.shortname }}
                         </Badge>
-                        <span class="inline-flex items-center border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-[11px] font-medium text-status-attention">
+                        <span class="inline-flex items-center rounded-sm border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-[11px] font-medium text-status-attention">
                           {{ getInstitutionStatus(institution).label }}
                         </span>
                       </div>

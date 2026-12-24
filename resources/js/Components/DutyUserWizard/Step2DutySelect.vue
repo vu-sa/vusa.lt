@@ -84,7 +84,7 @@
               v-for="type in dutyTypes"
               :key="type.id"
               type="button"
-              class="inline-flex items-center px-3 py-1.5 text-xs font-semibold border transition-colors"
+              class="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold border transition-colors"
               :class="http.types.includes(String(type.id))
                 ? 'border-brand-fill bg-brand-fill text-brand-foreground'
                 : 'u-control text-foreground'"
@@ -203,7 +203,7 @@
                   </p>
                   <span
                     v-if="isEmptyDuty(duty)"
-                    class="shrink-0 border border-status-attention-border bg-status-attention-surface px-2 py-0.5 text-xs font-medium text-status-attention"
+                    class="shrink-0 rounded-sm border border-status-attention-border bg-status-attention-surface px-2 py-0.5 text-xs font-medium text-status-attention"
                   >
                     {{ $t('Neužimta') }}
                   </span>

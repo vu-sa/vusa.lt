@@ -1,5 +1,6 @@
 <template>
   <SegmentedToggle
+    voice="sentence"
     :model-value="showDeleted ? 'deleted' : 'active'"
     :options
     :label="$t('Rodinys')"

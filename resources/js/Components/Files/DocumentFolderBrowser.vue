@@ -17,6 +17,7 @@
           @dismiss="layoutSpotlight.dismiss()"
         >
           <SegmentedToggle
+            voice="sentence"
             :model-value="effectiveLayout"
             :options="layoutOptions.map(option => ({ ...option, disabled: option.value === 'folders' && status === 'removed' }))"
             :label="$t('Rodinys')"
