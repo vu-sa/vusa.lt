@@ -111,5 +111,6 @@ test('the public institution page carries the meeting scope for agenda statuses'
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('currentYearMeetings.meetings.0.requires_student_perspective', false)
+            ->where('currentYearMeetings.meetings.0.outcome_summary.vote_alignment_status', 'neutral')
             ->missing('currentYearMeetings.meetings.0.completion_status'));
 });

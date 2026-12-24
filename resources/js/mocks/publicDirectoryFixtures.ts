@@ -509,7 +509,13 @@ const academicYear = (year: number) => `${year}-${year + 1}`;
 const yearGroup = (year: number, meetings: Array<Omit<typeof meeting, 'end_time'> & { end_time: string | null }>) => ({
   year_key: academicYear(year),
   year_label: `${academicYear(year)} mokslo metai`,
-  meetings: meetings.map(row => ({ ...row, requires_student_perspective: true })),
+  meetings: meetings.map(row => ({
+    ...row,
+    requires_student_perspective: true,
+    outcome_summary: row.agenda_items.length
+      ? { vote_alignment_status: 'mixed', outcome_positive: 1, outcome_negative: 1, outcome_neutral: 0 }
+      : { vote_alignment_status: 'neutral', outcome_positive: 0, outcome_negative: 0, outcome_neutral: 0 },
+  })),
 });
 
 const currentMeeting = meetingDay >= `${academicStart}-09-01`

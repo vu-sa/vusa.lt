@@ -179,6 +179,7 @@ class AgendaItemPresenter
     {
         return [
             ...Arr::only($meeting->toArray(), ['id', 'title', 'description', 'type', 'start_time', 'end_time', 'requires_student_perspective']),
+            'outcome_summary' => Arr::only($meeting->outcomeSummary(), ['vote_alignment_status', 'outcome_positive', 'outcome_negative', 'outcome_neutral']),
             'agenda_items' => $meeting->agendaItems->map(fn (AgendaItem $item): array => self::publicItem($item))->all(),
         ];
     }
