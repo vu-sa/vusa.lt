@@ -52,7 +52,7 @@ describe('ChartPanel', () => {
 });
 
 describe('MeetingRhythm', () => {
-  const row = { key: '1', label: 'Taryba', size: 2, meetings: [{ date: '2026-07-01', filled: true }, { date: '2026-07-08', filled: false }, { date: '2026-07-14', filled: null }] };
+  const row = { key: '1', label: 'Taryba', size: 2, meetings: [{ date: '2026-07-01', tone: 'a' as const, note: '' }, { date: '2026-07-08', tone: 'b' as const, note: '' }, { date: '2026-07-11', tone: 'a' as const, note: '' }] };
   const period = { from: '2026-07-01', to: '2026-07-21', label: 'Posėdžiai' };
 
   it('draws one cell per started week and only leaves weeks without meetings pale', () => {
@@ -62,9 +62,11 @@ describe('MeetingRhythm', () => {
     expect(fills[2]).not.toBe(fills[1]);
   });
 
-  it('draws only a known unfinished meeting hollow', () => {
-    const wrapper = mount(MeetingRhythm, { props: { rows: [row], ...period } });
-    expect(wrapper.findAll('circle').map(dot => dot.attributes('style')?.includes('--card'))).toEqual([false, true, false]);
+  it('counts the longest break, the one since the last meeting included', () => {
+    const gapOf = (to: string) => mount(MeetingRhythm, { props: { rows: [row], ...period, to } }).get('[data-longest-gap]').attributes('data-longest-gap');
+
+    expect(gapOf('2026-07-12')).toBe('7');
+    expect(gapOf('2026-07-21')).toBe('10');
   });
 });
 

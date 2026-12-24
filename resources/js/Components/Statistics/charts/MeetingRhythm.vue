@@ -22,10 +22,10 @@
           <line v-if="row.meetings.length > 1" :x1="dayX(row.meetings[0]!)" :x2="dayX(row.meetings.at(-1)!)" :y1="ROW / 2" :y2="ROW / 2" class="stroke-muted-foreground/50" />
           <text v-if="row.meetings.length === 0" :x="labelWidth" :y="ROW / 2" dominant-baseline="central" class="fill-muted-foreground text-[11px]">{{ $t('charts.no_meetings') }}</text>
           <g v-for="(meeting, at) in row.meetings" :key="at" v-on="mark(row.label, meetingNote(meeting))">
-            <circle v-if="meeting.filled !== false" :cx="dayX(meeting)" :cy="ROW / 2" r="5" stroke-width="1.5" style="fill: var(--foreground); stroke: var(--foreground)" />
-            <circle v-else :cx="dayX(meeting)" :cy="ROW / 2" r="5" stroke-width="1.75" style="fill: var(--card); stroke: var(--foreground)" />
+            <circle :cx="dayX(meeting)" :cy="ROW / 2" r="5" :style="plotStyle(meeting.tone)" />
           </g>
         </template>
+        <text v-if="!heat && row.meetings.length > 0" :x="width - COUNT" :y="ROW / 2" text-anchor="end" dominant-baseline="central" class="fill-muted-foreground text-[12px] tabular-nums" :data-longest-gap="longestGap(row)">{{ $t('charts.days', { count: String(longestGap(row)) }) }}</text>
         <text :x="width" :y="ROW / 2" text-anchor="end" dominant-baseline="central" class="fill-foreground text-[12px] font-semibold tabular-nums">{{ row.meetings.length }}</text>
       </g>
     </svg>
@@ -42,16 +42,19 @@ import { useDateFormatter } from '@/Composables/useDateFormatter';
 
 import StatisticsTooltip from '../StatisticsTooltip.vue';
 
+import { plotStyle, type PlotTone } from './plotTones';
 import { useMarkTooltip } from './useMarkTooltip';
 
-export interface RhythmMeeting { date: string; filled: boolean | null }
+export interface RhythmMeeting { date: string; tone: PlotTone; note: string }
 export interface RhythmRow { key: string; label: string; size: number; meetings: RhythmMeeting[] }
 
-/** When meetings happened: a darker week had more of them (`heat`), or a dot each with the silence between them visible. */
+/** When meetings happened: a darker week had more of them (`heat`), or a dot each, with the longest silence counted beside them. */
 const props = defineProps<{ rows: RhythmRow[]; from: string; to: string; heat?: 'size' | 'count'; label: string }>();
 
 const ROW = 24;
 const top = 22;
+const COUNT = 34;
+const GAP = 44;
 const DAY = 86400000;
 const { formatMonthAbbr } = useDateFormatter();
 const start = computed(() => Date.parse(props.from));
@@ -73,22 +76,30 @@ const months = computed(() => {
 const root = ref<HTMLElement>();
 const { width: measured } = useElementSize(root);
 const width = computed(() => Math.max(240, measured.value));
-const labelWidth = computed(() => (props.heat ? 60 : width.value < 560 ? 112 : width.value < 900 ? 230 : 330));
-const step = computed(() => (width.value - labelWidth.value - 30) / weeks.value);
+const LETTER = 6.6;
+/** As wide as the longest name, so short names leave the room to the dates. */
+const labelWidth = computed(() => (props.heat ? 60 : Math.min(330, width.value * 0.38, Math.max(0, ...props.rows.map(row => row.label.length)) * LETTER + 16)));
+const step = computed(() => (width.value - labelWidth.value - (props.heat ? 30 : COUNT + GAP)) / weeks.value);
 const x = (week: number) => labelWidth.value + week * step.value;
 const shownMonths = computed(() => (step.value < 8 ? months.value.filter((_, index) => index % 2 === 0) : months.value));
 const dayX = (meeting: RhythmMeeting) => x((dayOf(meeting.date) + 0.5) / 7);
 const { tooltip, mark } = useMarkTooltip();
 
 const weekNote = (row: RhythmRow, week: number) => $t('charts.week_note', { date: weekStart(week), meetings: String(countIn(row, week)), institutions: String(row.size) });
-const meetingNote = (meeting: RhythmMeeting) => (meeting.filled === null ? meeting.date : `${meeting.date} · ${$t(meeting.filled ? 'charts.filled' : 'charts.not_filled')}`);
+const meetingNote = (meeting: RhythmMeeting) => `${meeting.date.slice(0, 10)} · ${meeting.note}`;
+/** Between two meetings, or since the last one. */
+function longestGap(row: RhythmRow): number {
+  const days = [...row.meetings.map(meeting => dayOf(meeting.date)), dayOf(props.to)];
+
+  return Math.max(0, ...days.slice(1).map((day, index) => day - days[index]!));
+}
 const countIn = (row: RhythmRow, week: number) => row.meetings.filter(meeting => Math.floor(dayOf(meeting.date) / 7) === week).length;
 const strength = (row: RhythmRow, week: number) => (props.heat === 'size' ? countIn(row, week) / Math.max(1, row.size) : countIn(row, week));
 const busiest = computed(() => Math.max(0.01, ...props.rows.flatMap(row => Array.from({ length: weeks.value }, (_, week) => strength(row, week)))));
 const heatFill = (count: number) => (count === 0 ? 'color-mix(in oklab, var(--foreground) 5%, var(--card))' : `color-mix(in oklab, var(--foreground) ${Math.round(25 + (count / busiest.value) * 75)}%, var(--card))`);
 
 function shorten(label: string): string {
-  const room = Math.floor(labelWidth.value / 6.6);
+  const room = Math.floor(labelWidth.value / LETTER);
 
   return label.length > room ? `${label.slice(0, room - 1).trimEnd()}…` : label;
 }

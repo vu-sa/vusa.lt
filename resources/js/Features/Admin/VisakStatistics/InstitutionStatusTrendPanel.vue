@@ -5,39 +5,43 @@
     :views
     :table
   >
-    <template #actions>
-      <StatisticsModeSwitch
-        data-export="hide"
-        :options="historyRangeOptions.map(option => ({ id: String(option), label: $t('visak.institution_summary.trend_range_days', { days: String(option) }), active: historyDays === option }))"
-        :label="$t('visak.overview.trend.title')"
-        test-id-prefix="trend-range"
-        @toggle="id => historyDays = Number(id)"
-      />
-    </template>
-
     <template #default="{ view }">
-      <StateShift v-if="view === 'shift' && shift" :rows="shift.rows" :from="shift.from" :to="shift.to" />
-      <InstitutionStatusTrendChart
-        v-else
-        :data="points"
-        :missing-dates="statusHistory.missingDates.value"
-        :days="historyDays"
-        :loading="statusHistory.isFetching.value"
-        :baseline-date="statusHistory.baselineDate.value"
-        hide-range-controls
-        summary-placement="top"
-        @update:days="historyDays = $event"
-      />
-      <p v-if="statusHistory.pending.value" class="mt-2 text-sm text-muted-foreground" role="status">
-        {{ $t('metrics.history.pending') }}
-      </p>
       <StatisticsLoadState v-if="statusHistory.error.value" failed @retry="loadHistory" />
+      <template v-else>
+        <p v-if="sentence" class="text-sm text-foreground" data-testid="trend-sentence">
+          {{ sentence }}
+        </p>
+        <StateShift v-if="view === 'shift' && shift" :rows="shift.rows" :from="shift.from" :to="shift.to" />
+        <InstitutionStatusTrendChart
+          v-else
+          :data="points"
+          :missing-dates="statusHistory.missingDates.value"
+          :loading="statusHistory.isFetching.value"
+          :baseline-date="statusHistory.baselineDate.value"
+        />
+      </template>
     </template>
 
-    <template v-if="!canScopeStatusHistoryByType && hasTypeFilter" #footer>
-      <p data-testid="trend-all-types-note">
-        {{ $t('visak.statistics.trend_all_types_note') }}
-      </p>
+    <template #footer>
+      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <div class="flex max-w-prose flex-col gap-1">
+          <p v-if="statusHistory.pending.value" class="text-foreground" role="status">
+            {{ $t('metrics.history.pending') }}
+          </p>
+          <p>
+            {{ $t('visak.statistics.panels.status.how') }}
+            <template v-if="points.some(point => point.reconstructed)">
+              {{ $t('visak.statistics.panels.status.rebuilt') }}
+            </template>
+          </p>
+          <p v-if="!canScopeStatusHistoryByType && typeIds.length > 0" data-testid="trend-all-types-note">
+            {{ $t('visak.statistics.trend_all_types_note') }}
+          </p>
+        </div>
+        <a :href="guideHref" class="inline-flex items-center font-medium text-foreground underline underline-offset-4 pointer-coarse:min-h-11" data-export="hide">
+          {{ $t('visak.institution_summary.trend_guide') }}
+        </a>
+      </div>
     </template>
   </ChartPanel>
 </template>
@@ -45,33 +49,40 @@
 <script setup lang="ts">
 import { ChartArea } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 
-import StatisticsModeSwitch from '@/Components/Statistics/StatisticsModeSwitch.vue';
-import StateShift from '@/Components/Statistics/charts/StateShift.vue';
 import ChartPanel from '@/Components/Statistics/ChartPanel.vue';
+import StateShift from '@/Components/Statistics/charts/StateShift.vue';
+import { useDocsHref } from '@/Composables/useDocsHref';
 import { formatRecordDate } from '@/Utils/dateTime';
 
 import InstitutionStatusTrendChart from './InstitutionStatusTrendChart.vue';
 import StatisticsLoadState from './StatisticsLoadState.vue';
 import { activityStateOrder, activityStates } from './periodStates';
 import { statusShift } from './statisticsViews';
+import { summarizeStatusTrend } from './statusTrend';
 import { useTenantStatusHistory } from './useTenantStatusHistory';
 
 const props = defineProps<{
   tenantIds: string[];
   typeIds: string[];
+  /** The page's period; `to` is never later than today. */
+  from: string;
+  to: string;
   canScopeStatusHistoryByType?: boolean;
 }>();
 
-const hasTypeFilter = computed(() => props.typeIds.length > 0);
-
-const historyRangeOptions = [30, 90, 180] as const;
-const historyDays = ref(90);
+const guideHref = useDocsHref('/visak/apzvalga#busenos');
 const statusHistory = useTenantStatusHistory();
 const historyTypeKeys = computed(() => (props.canScopeStatusHistoryByType ? props.typeIds : []));
-
 const points = computed(() => statusHistory.data.value ?? []);
+
+const sentence = computed(() => {
+  const trend = summarizeStatusTrend(points.value);
+  const values = { from: String(trend?.from), to: String(trend?.to), start: formatRecordDate(points.value[0]?.date) ?? '' };
+
+  return trend ? $t(`visak.statistics.panels.status.${trend.direction}`, values) : null;
+});
 
 const shift = computed(() => {
   const ends = statusShift(points.value);
@@ -98,14 +109,11 @@ const table = computed(() => [
 ]);
 
 function loadHistory(): void {
-  if (props.tenantIds.length > 0) {
-    void statusHistory.load(props.tenantIds, historyDays.value, false, historyTypeKeys.value);
+  // A term that has not started yet has no history to ask for.
+  if (props.tenantIds.length > 0 && props.from <= props.to) {
+    void statusHistory.load(props.tenantIds, props.from, props.to, false, historyTypeKeys.value);
   }
 }
 
-watch(
-  () => [props.tenantIds.join(','), historyDays.value, historyTypeKeys.value.join(',')] as const,
-  loadHistory,
-  { immediate: true },
-);
+watch(() => [props.tenantIds.join(','), props.from, props.to, historyTypeKeys.value.join(',')], loadHistory, { immediate: true });
 </script>

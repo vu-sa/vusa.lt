@@ -1,11 +1,11 @@
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
-import { allUnitIds, comparisonFor, oneUnitId, recordsFor, statisticsFor, statusHistoryFor } from '@/mocks/statisticsFixtures';
+import { allUnitIds, comparisonFor, oneUnitId, recordsFor, statisticsFor, statisticsRoutes } from '@/mocks/statisticsFixtures';
 import { sheetForm } from '@/mocks/formStory';
 
 import InstitutionCoveragePanels from './InstitutionCoveragePanels.vue';
-import InstitutionStatusTrendChart from './InstitutionStatusTrendChart.vue';
+import InstitutionStatusTrendPanel from './InstitutionStatusTrendPanel.vue';
 import MeetingRhythmPanel from './MeetingRhythmPanel.vue';
 import SeatsPanel from './SeatsPanel.vue';
 import { statisticsRows, voteCounts } from './statisticsViews';
@@ -69,9 +69,10 @@ export const Coverage = meta.story(panel(InstitutionCoveragePanels, units => ({ 
 export const CoverageOneUnit = Coverage.extend({ args: { units: 'One unit' } });
 
 export const StatusTrend = meta.story({
-  render: args => ({
-    components: { InstitutionStatusTrendChart },
-    setup: () => ({ args, points: (units: Units) => statusHistoryFor(selections[units]).points }),
-    template: '<div class="max-w-5xl p-6"><InstitutionStatusTrendChart :key="args.units" :data="points(args.units)" :days="90" hide-range-controls /></div>',
+  ...panel(InstitutionStatusTrendPanel, (units) => {
+    const { from, to } = recordsFor(units).period;
+
+    return { tenantIds: units.map(String), typeIds: [], from, to, canScopeStatusHistoryByType: true };
   }),
+  parameters: { apiRoutes: statisticsRoutes() },
 });

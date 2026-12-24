@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 
 import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
 
@@ -254,17 +254,22 @@ describe('StatisticsFilterBar', () => {
     canClear: true,
   };
 
-  it('keeps every filter open and asks for the semester and units the index way', async () => {
-    const wrapper = mount(StatisticsFilterBar, { props });
+  it('says what is filtered and changes the term and semester in one popover', async () => {
+    const wrapper = mount(StatisticsFilterBar, { props, attachTo: document.body });
 
-    expect(wrapper.get('[data-testid="statistics-cadence-trigger"]').text()).toContain('2026–2027');
+    expect(wrapper.get('[data-testid="statistics-period-trigger"]').text()).toContain('2026–2027');
     expect(wrapper.get('[data-testid="statistics-tenants-trigger"]').text()).toContain('1');
     expect(wrapper.get('[data-testid="statistics-types-trigger"]').text()).toContain('1');
-    await wrapper.get('[data-filter-id="spring"]').trigger('click');
     await wrapper.get('[data-testid="statistics-clear"]').trigger('click');
+    await wrapper.get('[data-testid="statistics-period-trigger"]').trigger('click');
+    await flushPromises();
+    document.querySelector<HTMLElement>('[data-value="spring"]')?.click();
+    document.querySelector<HTMLElement>('[data-value="c0"]')?.click();
 
     expect(wrapper.emitted('part')).toEqual([['spring']]);
+    expect(wrapper.emitted('cadence')).toEqual([['c0']]);
     expect(wrapper.emitted('clear')).toHaveLength(1);
+    wrapper.unmount();
   });
 });
 

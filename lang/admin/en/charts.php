@@ -17,6 +17,7 @@ return [
     'below_average' => ':points pts below average',
     'no_data' => 'no data',
     'unchanged' => 'no change',
+    'days' => ':count d.',
     'free_seat' => 'Free seat',
     'seats_filled_of' => 'of :total seats filled',
     'no_meetings' => 'no meetings recorded',

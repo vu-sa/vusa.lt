@@ -68,6 +68,35 @@ describe('FacetPopover', () => {
     wrapper.unmount();
   });
 
+  it('collects a draft and hands it over once, on closing', async () => {
+    const wrapper = await open({ draft: true, selected: ['0', '1', '2'] });
+    const content = () => document.querySelector('[data-slot="facet-popover-content"]')!;
+    content().querySelector<HTMLButtonElement>('[data-slot="facet-popover-clear"]')?.click();
+    await flushPromises();
+    expect(content().textContent).toContain('search.facet_none_is_all');
+    content().querySelector<HTMLButtonElement>('[data-value="1"]')?.click();
+    await flushPromises();
+    expect(wrapper.emitted('apply')).toBeUndefined();
+
+    await wrapper.get('[data-slot="facet-popover-trigger"]').trigger('click');
+    expect(wrapper.emitted('apply')).toEqual([[['1']]]);
+    expect(wrapper.emitted('toggle')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('picks only one row and closes, and says nothing when a draft did not change', async () => {
+    const wrapper = await open({ draft: true, selected: ['0', '1', '2'] });
+    document.querySelector<HTMLButtonElement>('[data-only="2"]')?.click();
+    await flushPromises();
+    expect(wrapper.emitted('apply')).toEqual([[['2']]]);
+
+    await wrapper.setProps({ selected: ['2'] });
+    await wrapper.get('[data-slot="facet-popover-trigger"]').trigger('click');
+    await wrapper.get('[data-slot="facet-popover-trigger"]').trigger('click');
+    expect(wrapper.emitted('apply')).toHaveLength(1);
+    wrapper.unmount();
+  });
+
   it('closes after a radio pick', async () => {
     const wrapper = await open({ mode: 'radio' });
     document.querySelector<HTMLButtonElement>('[data-slot="facet-popover-content"] [data-value="2"]')?.click();

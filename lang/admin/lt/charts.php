@@ -17,6 +17,7 @@ return [
     'below_average' => ':points p. žemiau vidurkio',
     'no_data' => 'duomenų nėra',
     'unchanged' => 'be pokyčio',
+    'days' => ':count d.',
     'free_seat' => 'Laisva vieta',
     'seats_filled_of' => 'iš :total vietų užimta',
     'no_meetings' => 'posėdžių neužfiksuota',

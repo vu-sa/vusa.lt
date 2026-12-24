@@ -414,8 +414,8 @@ export const unitRates = (tenantId: number): UnitRates => ratesOf(unitInstitutio
 export const previousUnitRates = (tenantId: number): UnitRates => ratesOf(previousByUnit.get(tenantId) ?? [], true);
 export const averageRates: UnitRates = ratesOf(allUnitIds.flatMap(unitInstitutions));
 
-/** A quarter of daily tallies that drift from many overdue institutions to fewer. */
-export function statusHistoryFor(unitIds: number[] = allUnitIds, days = 90): InstitutionStatusHistory {
+/** The period's daily tallies, drifting from many overdue institutions to fewer. */
+export function statusHistoryFor(unitIds: number[] = allUnitIds, days = 173): InstitutionStatusHistory {
   const all = sum(unitIds.map(id => unitInstitutions(id).length));
   const random = randomFrom(all + days);
   const end = new Date('2026-12-20T12:00:00Z');

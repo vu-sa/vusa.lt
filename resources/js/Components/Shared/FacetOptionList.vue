@@ -22,48 +22,57 @@
       :aria-label="label"
       :class="['divide-y divide-border/50', !unbounded && 'max-h-72 overflow-y-auto overscroll-contain']"
     >
-      <button
-        v-for="option in values"
-        :key="option.value"
-        type="button"
-        :role="mode"
-        :aria-checked="isSelected(option.value)"
-        :class="[
-          'flex min-h-10 w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors hover:bg-secondary/60 pointer-coarse:min-h-11',
-          'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-        ]"
-        :data-value="option.value"
-        @click="emit('toggle', String(option.value))"
-      >
-        <span
-          class="flex min-w-0 items-center gap-1.5"
-          :style="option.depth && !term ? { paddingInlineStart: `${option.depth}rem` } : undefined"
+      <div v-for="option in values" :key="option.value" class="flex items-stretch">
+        <button
+          type="button"
+          :role="mode"
+          :aria-checked="isSelected(option.value)"
+          :class="[
+            'flex min-h-10 min-w-0 flex-1 items-center justify-between gap-3 px-3 py-2 text-left transition-colors hover:bg-secondary/60 pointer-coarse:min-h-11',
+            'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+          ]"
+          :data-value="option.value"
+          @click="emit('toggle', String(option.value))"
         >
-          <Star v-if="option.starred" class="size-3 shrink-0 fill-current text-brand" aria-hidden="true" />
-          <span :class="['truncate text-sm text-foreground', isSelected(option.value) ? 'font-semibold' : 'font-medium']">
-            {{ displayLabel(option.label) }}
-          </span>
-        </span>
-
-        <span class="flex shrink-0 items-center gap-2.5">
-          <span v-if="showCounts" class="font-mono text-xs tabular-nums text-muted-foreground" data-slot="facet-option-count">
-            {{ option.count ?? '–' }}
-          </span>
           <span
-            v-if="mode === 'checkbox'"
-            :class="[
-              'flex size-5 shrink-0 items-center justify-center border-2 transition-colors',
-              isSelected(option.value) ? 'border-brand-fill bg-brand-fill text-brand-foreground' : 'border-border',
-            ]"
-            aria-hidden="true"
+            class="flex min-w-0 items-center gap-1.5"
+            :style="option.depth && !term ? { paddingInlineStart: `${option.depth}rem` } : undefined"
           >
-            <Check v-if="isSelected(option.value)" class="size-3.5" :stroke-width="3" />
+            <Star v-if="option.starred" class="size-3 shrink-0 fill-current text-brand" aria-hidden="true" />
+            <span :class="['truncate text-sm text-foreground', isSelected(option.value) ? 'font-semibold' : 'font-medium']">
+              {{ displayLabel(option.label) }}
+            </span>
           </span>
-          <span v-else class="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
-            <Check v-if="isSelected(option.value)" class="size-4 text-brand" :stroke-width="3" />
+
+          <span class="flex shrink-0 items-center gap-2.5">
+            <span v-if="showCounts" class="font-mono text-xs tabular-nums text-muted-foreground" data-slot="facet-option-count">
+              {{ option.count ?? '–' }}
+            </span>
+            <span
+              v-if="mode === 'checkbox'"
+              :class="[
+                'flex size-5 shrink-0 items-center justify-center border-2 transition-colors',
+                isSelected(option.value) ? 'border-brand-fill bg-brand-fill text-brand-foreground' : 'border-border',
+              ]"
+              aria-hidden="true"
+            >
+              <Check v-if="isSelected(option.value)" class="size-3.5" :stroke-width="3" />
+            </span>
+            <span v-else class="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
+              <Check v-if="isSelected(option.value)" class="size-4 text-brand" :stroke-width="3" />
+            </span>
           </span>
-        </span>
-      </button>
+        </button>
+        <button
+          v-if="only"
+          type="button"
+          class="shrink-0 px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          :data-only="option.value"
+          @click="emit('only', String(option.value))"
+        >
+          {{ $t('search.facet_only') }} <span class="sr-only">{{ displayLabel(option.label) }}</span>
+        </button>
+      </div>
     </div>
     <p v-else class="p-4 text-center text-xs text-muted-foreground">
       {{ $t('Parinkčių nerasta') }}
@@ -104,6 +113,8 @@ const props = withDefaults(defineProps<{
   capitalize?: boolean;
   /** Grows with its options instead of scrolling inside a fixed height, for a sheet that scrolls itself. */
   unbounded?: boolean;
+  /** Adds „Tik šis“ to every row, which emits `only`. */
+  only?: boolean;
 }>(), {
   label: undefined,
   field: undefined,
@@ -113,6 +124,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   toggle: [value: string];
+  only: [value: string];
 }>();
 
 const { term, values, loading, failed } = useFacetOptions(() => props.field, () => props.options, () => props.selected);

@@ -1,25 +1,38 @@
 <template>
-  <!-- The index pages' filter vocabulary, kept open: three filters fit, and hiding them would hide which period the numbers are for. -->
-  <div class="flex flex-wrap items-center gap-2 border-y border-border py-3" data-slot="statistics-filters">
-    <CollectionQuickFilters :filters="partFilters" @toggle="id => emit('part', id as PeriodPart)" />
-
-    <span class="mx-1 hidden h-6 w-px bg-border sm:block" aria-hidden="true" />
-
+  <div class="flex flex-wrap items-center gap-2" data-slot="statistics-filters">
     <FacetPopover
-      :label="$t('visak.statistics.cadence')"
+      :label="$t('visak.statistics.period')"
       :options="cadenceOptions"
-      :selected="cadenceId ? [cadenceId] : []"
+      :selected="[]"
       mode="radio"
       voice="sentence"
-      :active="false"
+      :active="part !== 'whole'"
       content-class="w-64 sm:w-64"
-      data-testid="statistics-cadence-trigger"
-      @toggle="id => emit('cadence', id)"
+      data-testid="statistics-period-trigger"
     >
       <template #trigger>
-        <span class="text-muted-foreground">{{ $t('visak.statistics.cadence') }}</span>
-        <span class="font-semibold tabular-nums">{{ cadenceLabel }}</span>
+        <span class="truncate font-semibold tabular-nums">{{ cadenceLabel }}</span>
+        <span v-if="cadenceId">{{ $t(`visak.statistics.part.${part}`) }}</span>
       </template>
+
+      <FacetOptionList
+        :options="cadenceOptions"
+        :selected="cadenceId ? [cadenceId] : []"
+        mode="radio"
+        :label="$t('visak.statistics.cadence')"
+        data-testid="statistics-cadence-options"
+        @toggle="id => emit('cadence', id)"
+      />
+      <div v-if="cadenceId" class="border-t border-border">
+        <FacetOptionList
+          :options="partOptions"
+          :selected="[part]"
+          mode="radio"
+          :label="$t('visak.statistics.semester')"
+          data-testid="statistics-part-options"
+          @toggle="id => emit('part', id as PeriodPart)"
+        />
+      </div>
     </FacetPopover>
 
     <FacetPopover
@@ -29,10 +42,10 @@
       :selected="shownTenantIds"
       :count="filteredTenantIds.length"
       select-all
+      draft
       voice="sentence"
       data-testid="statistics-tenants-trigger"
-      @toggle="id => emit('toggleTenant', Number(id))"
-      @select-all="emit('allTenants')"
+      @apply="ids => emit('tenants', ids.map(Number))"
     />
 
     <FacetPopover
@@ -42,22 +55,14 @@
       :selected="shownTypeIds"
       :count="filteredTypeIds.length"
       select-all
+      draft
       voice="sentence"
       data-testid="statistics-types-trigger"
-      @toggle="id => emit('toggleType', Number(id))"
-      @select-all="emit('allTypes')"
+      @apply="ids => emit('types', ids.map(Number))"
     />
 
-    <Button
-      v-if="canClear"
-      variant="ghost"
-      size="sm"
-      voice="sentence"
-      class="sm:ml-auto"
-      data-testid="statistics-clear"
-      @click="emit('clear')"
-    >
-      {{ $t('Išvalyti visus') }}
+    <Button v-if="canClear" variant="ghost" size="sm" voice="sentence" data-testid="statistics-clear" @click="emit('clear')">
+      {{ $t('Išvalyti') }}
     </Button>
   </div>
 </template>
@@ -66,9 +71,7 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
-import type { CollectionQuickFilter } from '@/Components/Collection/types';
-import type { FacetListOption } from '@/Components/Shared/FacetOptionList.vue';
+import FacetOptionList, { type FacetListOption } from '@/Components/Shared/FacetOptionList.vue';
 import FacetPopover from '@/Components/Shared/FacetPopover.vue';
 import { Button } from '@/Components/ui/button';
 
@@ -79,7 +82,7 @@ const props = defineProps<{
   cadenceId: string | null;
   part: PeriodPart;
   tenants: Array<{ id: number; shortname: string }>;
-  /** Empty means every unit, as on the index pages: nothing ticked is no filter. */
+  /** Empty means every unit. */
   filteredTenantIds: number[];
   types: Array<{ id: number; title: string }>;
   /** Empty means every type. */
@@ -90,28 +93,19 @@ const props = defineProps<{
 const emit = defineEmits<{
   part: [part: PeriodPart];
   cadence: [id: string];
-  toggleTenant: [id: number];
-  toggleType: [id: number];
-  allTenants: [];
-  allTypes: [];
+  /** Every ticked unit; none and all both mean no filter. */
+  tenants: [ids: number[]];
+  types: [ids: number[]];
   clear: [];
 }>();
 
-const partFilters = computed<CollectionQuickFilter[]>(() => (['whole', 'autumn', 'spring'] as const).map(part => ({
-  id: part,
-  label: $t(`visak.statistics.part.${part}`),
-  active: props.part === part,
-})));
-
+const partOptions = computed<FacetListOption[]>(() => (['whole', 'autumn', 'spring'] as const).map(part => ({ value: part, label: $t(`visak.statistics.part.${part}`) })));
 const cadenceLabel = computed(() => props.cadences.find(cadence => cadence.id === props.cadenceId)?.label ?? $t('visak.statistics.last_12_months'));
-
 const cadenceOptions = computed<FacetListOption[]>(() => props.cadences.map(cadence => ({ value: cadence.id, label: cadence.label })));
-
 const tenantOptions = computed<FacetListOption[]>(() => props.tenants.map(tenant => ({ value: String(tenant.id), label: tenant.shortname })));
-
 const typeOptions = computed<FacetListOption[]>(() => props.types.map(type => ({ value: String(type.id), label: type.title })));
 
-/** No filter means every unit and type, so all of them show ticked and unticking one narrows. */
+/** No filter means every unit and type, so all of them show ticked. */
 const shownTenantIds = computed(() => (props.filteredTenantIds.length > 0 ? props.filteredTenantIds.map(String) : tenantOptions.value.map(option => option.value)));
 const shownTypeIds = computed(() => (props.filteredTypeIds.length > 0 ? props.filteredTypeIds.map(String) : typeOptions.value.map(option => option.value)));
 </script>
