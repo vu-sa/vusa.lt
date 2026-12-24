@@ -108,17 +108,6 @@
             @toggle="searchController.toggleType"
             @clear="clearTypes"
           />
-
-          <!-- Clear all button within filter bar -->
-          <button
-            v-if="hasActiveFilters"
-            type="button"
-            class="h-9 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-brand transition-colors inline-flex items-center gap-1"
-            @click="clearAllFilters"
-          >
-            <IFluentDismiss16Regular class="size-3.5" />
-            <span>{{ $t('Išvalyti visus') }}</span>
-          </button>
         </div>
 
         <!-- Active Filter Tags -->
