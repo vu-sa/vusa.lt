@@ -36,7 +36,7 @@
       :required="!form.title[otherLocale].trim()"
       :error="form.errors[`title.${activeLocale}`]"
     >
-      <Input id="goal-title" v-model="form.title[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
+      <Input id="goal-title" v-model="form.title[activeLocale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -45,7 +45,7 @@
       :hint="$t('goals.form.expected_result_hint')"
       :error="form.errors[`expected_result.${activeLocale}`]"
     >
-      <Textarea id="goal-expected-result" v-model="form.expected_result[activeLocale]" rows="2" :class="fieldSurfaceClass" />
+      <Textarea id="goal-expected-result" v-model="form.expected_result[activeLocale]" rows="2" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -148,7 +148,6 @@ import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Badge } from '@/Components/ui/badge';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';

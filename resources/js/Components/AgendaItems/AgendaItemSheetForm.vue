@@ -20,7 +20,7 @@
         id="agenda-item-title"
         v-model="draft.title[locale]"
         rows="2"
-        :class="['min-h-11 text-base', fieldSurfaceClass]"
+        class="text-base"
         :placeholder="locale === 'en' ? $t('meetings.agenda.title_placeholder_en') : $t('Darbotvarkės klausimo pavadinimas')"
       />
     </FormFieldWrapper>
@@ -71,7 +71,6 @@
         id="agenda-item-description"
         v-model="draft.description[locale]"
         rows="5"
-        :class="fieldSurfaceClass"
       />
     </FormFieldWrapper>
 
@@ -85,7 +84,6 @@
         id="agenda-item-student-position"
         v-model="draft.student_position[locale]"
         rows="5"
-        :class="fieldSurfaceClass"
       />
     </FormFieldWrapper>
 
@@ -120,7 +118,7 @@
         :hint="$t('meetings.privacy.public_title_hint')"
         :error="form.errors[`public_title.${locale}`]"
       >
-        <Input id="agenda-item-public-title" v-model="draft.public_title[locale]" maxlength="200" :class="fieldSurfaceClass" />
+        <Input id="agenda-item-public-title" v-model="draft.public_title[locale]" maxlength="200" />
       </FormFieldWrapper>
       <div v-if="draft.is_private" class="border-l-2 border-border pl-3 text-sm" data-testid="agenda-item-public-preview">
         <p class="text-xs text-muted-foreground">
@@ -157,7 +155,6 @@ import { FormSegmentedControl, SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Textarea } from '@/Components/ui/textarea';
 import { TimePicker, type TimeValue } from '@/Components/ui/time-picker';
 import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';

@@ -32,7 +32,6 @@
           v-model="form.text"
           type="text"
           :placeholder="$t('Įrašyti tekstą...')"
-          :class="['h-11', fieldSurfaceClass]"
         />
       </FormFieldWrapper>
 
@@ -61,7 +60,6 @@
             v-model="form.link"
             type="text"
             :placeholder="$t('Nuoroda...')"
-            :class="['h-11', fieldSurfaceClass]"
           />
           <Button
             v-if="form.link"
@@ -141,7 +139,6 @@ import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormCheckboxRow, FormDangerZone, FormPanel, FormSegmentedControl, StatusBadge, type FormSegmentOption } from '@/Components/Patterns';
 import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 import { safeHref } from '@/Utils/safeHref';

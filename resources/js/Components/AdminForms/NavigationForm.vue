@@ -27,7 +27,7 @@
     <!-- §1 Basics -->
     <div class="space-y-4">
       <FormFieldWrapper id="name" :label="$t('navigation.form.name')" :required="!isNameless" :error="form.errors.name">
-        <Input id="name" v-model="form.name" type="text" :disabled="isNameless" :class="['h-11', fieldSurfaceClass]" />
+        <Input id="name" v-model="form.name" type="text" :disabled="isNameless" />
       </FormFieldWrapper>
 
       <template v-if="!isNameless">
@@ -36,7 +36,7 @@
         <FormFieldWrapper id="url" :label="$t('navigation.form.url')" :required="!isFooterRoot" :error="form.errors.url"
           :hint="isFooterRoot ? $t('navigation.form.footer_category_url_hint') : $t('navigation.form.link_target_manual')">
           <div class="flex gap-1.5">
-            <Input id="url" v-model="form.url" type="text" :class="['h-11', fieldSurfaceClass]" />
+            <Input id="url" v-model="form.url" type="text" />
             <Button v-if="openableUrl" variant="outline" size="icon" as="a" :href="openableUrl" target="_blank" rel="noopener noreferrer" :aria-label="$t('Atidaryti')" class="size-11 shrink-0">
               <ExternalLink class="size-4" />
             </Button>
@@ -85,11 +85,11 @@
                  eyebrow or a call to action, and a link with no image has no card at all. -->
             <template v-if="imageRender === 'card'">
               <FormFieldWrapper id="eyebrow" :label="$t('navigation.form.eyebrow')" :hint="$t('navigation.form.eyebrow_hint')">
-                <Input id="eyebrow" v-model="form.extra_attributes.eyebrow" type="text" :class="['h-11', fieldSurfaceClass]" />
+                <Input id="eyebrow" v-model="form.extra_attributes.eyebrow" type="text" />
               </FormFieldWrapper>
 
               <FormFieldWrapper id="cta" :label="$t('navigation.form.cta')" :hint="$t('navigation.form.cta_hint')">
-                <Input id="cta" v-model="form.extra_attributes.cta" type="text" :class="['h-11', fieldSurfaceClass]" />
+                <Input id="cta" v-model="form.extra_attributes.cta" type="text" />
               </FormFieldWrapper>
 
               <FormFieldWrapper id="image_height" :label="$t('navigation.form.image_height')" :hint="$t('navigation.form.image_height_hint')">
@@ -172,12 +172,12 @@
           </FormFieldWrapper>
 
           <FormFieldWrapper id="description" :label="$t('navigation.form.description')">
-            <Textarea id="description" v-model="form.extra_attributes.description" :class="fieldSurfaceClass" />
+            <Textarea id="description" v-model="form.extra_attributes.description" />
           </FormFieldWrapper>
 
           <div class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
             <FormFieldWrapper id="small_text" :label="$t('navigation.form.small_text')">
-              <Input id="small_text" v-model="form.extra_attributes.small_text" type="text" :class="['h-11', fieldSurfaceClass]" />
+              <Input id="small_text" v-model="form.extra_attributes.small_text" type="text" />
             </FormFieldWrapper>
             <FormFieldWrapper id="badge_variant" :label="$t('navigation.form.badge_variant')">
               <ToggleGroup v-model="badgeVariant" type="single" class="justify-start">
@@ -292,7 +292,6 @@ import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { ButtonGroup } from '@/Components/ui/button-group';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { SingleSelect } from '@/Components/ui/single-select';
 import { Textarea } from '@/Components/ui/textarea';

@@ -13,7 +13,7 @@
     @submit="handleSubmit"
   >
     <FormFieldWrapper id="form-field-label" :label="$t('forms.fields.name')" required>
-      <Input id="form-field-label" v-model="model.label[locale]" :class="fieldSurfaceClass" data-testid="form-field-label" />
+      <Input id="form-field-label" v-model="model.label[locale]" data-testid="form-field-label" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="form-field-description" :label="$t('Trumpas paaiškinimas')">
@@ -43,10 +43,10 @@
           <template #item="{ item, index }">
             <div class="flex flex-row items-center gap-2">
               <FormFieldWrapper :id="`option-value-${index}`" :label="$t('Reikšmė')" required>
-                <Input :id="`option-value-${index}`" :model-value="item.value ?? undefined" :disabled="item.locked" :class="fieldSurfaceClass" @update:model-value="item.value = $event" />
+                <Input :id="`option-value-${index}`" :model-value="item.value ?? undefined" :disabled="item.locked" @update:model-value="item.value = $event" />
               </FormFieldWrapper>
               <FormFieldWrapper :id="`option-label-${index}`" :label="$t('Pavadinimas')" required>
-                <Input :id="`option-label-${index}`" v-model="item.label[locale]" :class="fieldSurfaceClass" />
+                <Input :id="`option-label-${index}`" v-model="item.label[locale]" />
               </FormFieldWrapper>
             </div>
           </template>
@@ -86,11 +86,11 @@
     </FormFieldWrapper>
 
     <FormFieldWrapper id="default_value" :label="$t('Automatiškai įrašomas atsakymas')">
-      <Input id="default_value" v-model="model.default_value[locale]" :class="fieldSurfaceClass" />
+      <Input id="default_value" v-model="model.default_value[locale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="placeholder" :label="$t('Pagalbinis tekstas laukelyje')">
-      <Input id="placeholder" v-model="model.placeholder[locale]" :class="fieldSurfaceClass" />
+      <Input id="placeholder" v-model="model.placeholder[locale]" />
     </FormFieldWrapper>
   </SheetForm>
 </template>
@@ -105,7 +105,6 @@ import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';

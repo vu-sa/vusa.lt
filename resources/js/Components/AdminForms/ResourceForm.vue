@@ -31,7 +31,6 @@
         id="resource-name"
         v-model="form.name[activeLocale]"
         :placeholder="RESOURCE_PLACEHOLDERS.title[activeLocale]"
-        :class="['h-11', fieldSurfaceClass]"
       />
     </FormFieldWrapper>
 
@@ -46,7 +45,6 @@
         v-model="form.description[activeLocale]"
         rows="4"
         :placeholder="RESOURCE_PLACEHOLDERS.description[activeLocale]"
-        :class="fieldSurfaceClass"
       />
     </FormFieldWrapper>
 
@@ -203,7 +201,6 @@ import { ConfirmDialog, FormPanel } from '@/Components/Patterns';
 import ResourceBookingRow, { type ResourceBooking } from '@/Components/Reservations/ResourceBookingRow.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';

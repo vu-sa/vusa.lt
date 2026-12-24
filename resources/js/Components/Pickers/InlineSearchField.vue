@@ -2,7 +2,7 @@
   <div class="space-y-1.5" data-slot="inline-search-field">
     <Label v-if="label" :for="inputId" class="text-sm font-medium">{{ label }}</Label>
 
-    <div v-if="selected" class="flex items-center justify-between gap-3 border border-border bg-card p-2.5" :data-testid="selectedTestId">
+    <div v-if="selected" class="flex items-center justify-between gap-3 rounded-md border border-border bg-field p-2.5" :data-testid="selectedTestId">
       <slot name="selected" :hit="selected">
         <SearchHitRow :hit="selected" trailing="none" />
       </slot>

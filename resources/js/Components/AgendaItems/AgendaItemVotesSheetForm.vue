@@ -77,7 +77,6 @@
             :id="`manage-vote-title-${vote.source}`"
             v-model="vote.title[locale]"
             maxlength="200"
-            :class="['h-11', fieldSurfaceClass]"
           />
         </FormFieldWrapper>
         <FormFieldWrapper :id="`manage-vote-note-${vote.source}`" :label="$t('meetings.item.vote_note')">
@@ -86,7 +85,6 @@
             v-model="vote.note[locale]"
             rows="2"
             maxlength="2000"
-            :class="fieldSurfaceClass"
           />
         </FormFieldWrapper>
       </li>
@@ -103,7 +101,6 @@ import { ChevronDown, ChevronUp, Star, Trash2 } from '@lucide/vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
 import type { AgendaItemFormData, TranslatedField } from '@/Composables/useAgendaItemAutosave';

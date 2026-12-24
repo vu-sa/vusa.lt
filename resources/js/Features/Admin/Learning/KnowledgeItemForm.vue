@@ -27,7 +27,7 @@
       :error="form.errors[`title.${activeLocale}`] || form.errors.title"
       :required="activeLocale === 'lt'"
     >
-      <Input id="step-title" v-model="form.title[activeLocale]" :class="['h-11', fieldSurfaceClass]" data-testid="step-title" />
+      <Input id="step-title" v-model="form.title[activeLocale]" data-testid="step-title" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -36,7 +36,7 @@
       :hint="$t('learning_library.fields.abbreviation_hint')"
       :error="form.errors[`abbreviation.${activeLocale}`]"
     >
-      <Input id="article-abbreviation" v-model="form.abbreviation[activeLocale]" maxlength="32" :class="['h-11 max-w-48', fieldSurfaceClass]" data-testid="article-abbreviation" />
+      <Input id="article-abbreviation" v-model="form.abbreviation[activeLocale]" maxlength="32" class="max-w-48" data-testid="article-abbreviation" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -144,7 +144,6 @@ import { ConfirmDialog, FormCheckboxRow, FormPanel, FormSegmentedControl } from 
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { createWikiLinkExtension } from '@/Features/Admin/Knowledge/wikiLinkExtension';

@@ -43,7 +43,6 @@
           id="problem-title"
           v-model="form.title[activeLocale]"
           :placeholder="capitalize($tChoice('entities.problem.title', 1))"
-          :class="['h-11', fieldSurfaceClass]"
         />
       </FormFieldWrapper>
     </div>
@@ -124,7 +123,7 @@
             required
             :error="form.errors.occurred_at"
           >
-            <Input id="problem-occurred-at" v-model="form.occurred_at" type="date" :class="fieldSurfaceClass" />
+            <Input id="problem-occurred-at" v-model="form.occurred_at" type="date" />
           </FormFieldWrapper>
 
           <FormFieldWrapper
@@ -132,7 +131,7 @@
             :label="capitalize($tChoice('entities.problem.resolved_at', 1))"
             :error="form.errors.resolved_at"
           >
-            <Input id="problem-resolved-at" v-model="form.resolved_at" type="date" :class="fieldSurfaceClass" />
+            <Input id="problem-resolved-at" v-model="form.resolved_at" type="date" />
           </FormFieldWrapper>
         </div>
       </FormPanel>
@@ -179,9 +178,8 @@
               <Button
                 id="problem-institutions"
                 type="button"
-                variant="outline"
-                voice="sentence"
-                :class="['w-full justify-between font-normal', fieldSurfaceClass]"
+                variant="field"
+                class="w-full"
               >
                 <span class="truncate" :class="{ 'text-muted-foreground': selectedInstitutionHits.length === 0 }">
                   {{ selectedInstitutionLabel }}
@@ -221,7 +219,6 @@ import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import { CollectionSelectDialog } from '@/Components/Pickers';

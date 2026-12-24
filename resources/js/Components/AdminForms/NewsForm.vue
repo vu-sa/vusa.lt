@@ -41,7 +41,6 @@
         v-model="form.title"
         type="text"
         :placeholder="$t('Įrašyti pavadinimą...')"
-        :class="['h-11', fieldSurfaceClass]"
         @change="form.validate('title')"
       />
     </FormFieldWrapper>
@@ -155,7 +154,6 @@
         v-model="imageAuthor"
         type="text"
         :placeholder="$t('Žmogus arba organizacija...')"
-        :class="['h-11', fieldSurfaceClass]"
       />
     </FormFieldWrapper>
 
@@ -240,7 +238,6 @@ import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormCheckboxRow, FormDangerZone, FormPanel, StatusBadge } from '@/Components/Patterns';
 import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { OrderedListInput } from '@/Components/ui/ordered-list-input';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';

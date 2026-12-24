@@ -30,7 +30,7 @@
         id="agenda-paste"
         v-model="pasted"
         rows="10"
-        :class="['min-h-48 font-normal', fieldSurfaceClass]"
+        class="min-h-48 font-normal"
         placeholder="1. 10.00–10.30 …"
       />
     </FormFieldWrapper>
@@ -91,7 +91,6 @@ import { ClipboardPaste, History, ListPlus } from '@lucide/vue';
 import AgendaItemsEditor from '@/Components/ActionWindow/AgendaItemsEditor.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { Textarea } from '@/Components/ui/textarea';
 import { formatDate } from '@/Utils/dateTime';

@@ -42,9 +42,8 @@
           <Button
             id="other_lang"
             type="button"
-            variant="outline"
-            voice="plain"
-            :class="['h-11 w-full justify-between font-normal hover:bg-secondary/80', fieldSurfaceClass]"
+            variant="field"
+            class="w-full"
           >
             <span class="truncate" :class="{ 'text-muted-foreground': !selected }">
               {{ selected ? selected.title : `-- ${$t('Nepasirinkta')} --` }}
@@ -109,7 +108,6 @@ import { ConfirmDialog } from '@/Components/Patterns';
 import { FormPanel, FormSegmentedControl, type FormSegmentOption } from '@/Components/Patterns';
 import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { CollectionSelectDialog } from '@/Components/Pickers';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 

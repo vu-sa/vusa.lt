@@ -26,7 +26,6 @@
           v-model="form.name"
           type="text"
           :placeholder="$t('forms.placeholders.enter_title')"
-          :class="['h-11', fieldSurfaceClass]"
         />
       </FormFieldWrapper>
     </div>
@@ -50,7 +49,6 @@ import { trans as $t } from 'laravel-vue-i18n';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormDangerZone } from '@/Components/Patterns';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 
 const props = withDefaults(defineProps<{

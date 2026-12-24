@@ -25,7 +25,7 @@
         :required="activeLocale === 'lt'"
         :error="form.errors[`title.${activeLocale}`]"
       >
-        <Input id="title" v-model="form.title[activeLocale]" :class="fieldSurfaceClass" :placeholder="$t('responsibilities.form.title_example')" />
+        <Input id="title" v-model="form.title[activeLocale]" :placeholder="$t('responsibilities.form.title_example')" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -34,7 +34,7 @@
         :hint="$t('responsibilities.form.description_hint')"
         :error="form.errors[`description.${activeLocale}`]"
       >
-        <Textarea id="description" v-model="form.description[activeLocale]" rows="4" :class="fieldSurfaceClass" />
+        <Textarea id="description" v-model="form.description[activeLocale]" rows="4" />
       </FormFieldWrapper>
 
       <p v-if="responsibility.purpose_label" class="text-xs text-muted-foreground">
@@ -50,7 +50,6 @@ import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
 import { ModelEnum } from '@/Types/enums';

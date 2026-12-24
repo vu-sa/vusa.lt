@@ -68,7 +68,6 @@
       <Textarea
         id="meeting-description"
         v-model="form.description[locale]"
-        :class="fieldSurfaceClass"
         maxlength="1000"
         rows="5"
       />
@@ -86,7 +85,6 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import { meetingTypeIcons } from '@/Components/Meetings/meetingTypeIcons';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { DatePicker, DateTimePicker } from '@/Components/ui/date-picker';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';

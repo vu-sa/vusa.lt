@@ -24,7 +24,6 @@
         id="title"
         v-model="form.title"
         :placeholder="$t('Trumpai nusakyk problemą ar idėją...')"
-        :class="['h-11', fieldSurfaceClass]"
       />
     </FormFieldWrapper>
 
@@ -34,7 +33,6 @@
         v-model="form.description"
         rows="5"
         :placeholder="$t('Išsamiai aprašyk, kas nutiko, kaip atkartoti problemą arba ką siūlai patobulinti...')"
-        :class="fieldSurfaceClass"
       />
     </FormFieldWrapper>
 
@@ -44,7 +42,6 @@
         v-model="form.context_url"
         type="url"
         placeholder="https://vusa.lt/..."
-        :class="['h-11', fieldSurfaceClass]"
       />
     </FormFieldWrapper>
 
@@ -284,7 +281,6 @@ import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';

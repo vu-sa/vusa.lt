@@ -70,7 +70,6 @@
         v-model="form.title[activeLocale]"
         type="text"
         :placeholder="$t('Įrašyti renginio pavadinimą...')"
-        :class="['h-11', fieldSurfaceClass]"
         :disabled="readOnly"
         @change="form.validate(`title.${activeLocale}`)"
       />
@@ -200,7 +199,6 @@
         v-model="form.location[activeLocale]"
         type="text"
         :placeholder="$t('pvz. Universiteto g. 3, Vilnius arba Teatro salė')"
-        :class="['h-11', fieldSurfaceClass]"
         :disabled="readOnly"
       />
     </FormFieldWrapper>
@@ -245,7 +243,6 @@
         v-model="form.cto_url[activeLocale]"
         type="url"
         placeholder="https://..."
-        :class="['h-11', fieldSurfaceClass]"
         :disabled="readOnly"
       />
     </FormFieldWrapper>
@@ -266,7 +263,6 @@
           type="url"
           :disabled="readOnly"
           placeholder="https://www.facebook.com/events/..."
-          :class="['h-11', fieldSurfaceClass]"
           @change="form.validate('facebook_url')"
         />
       </div>
@@ -358,7 +354,6 @@
             v-model="form.organizer[activeLocale]"
             type="text"
             :placeholder="defaultOrganizer"
-            :class="['h-11', fieldSurfaceClass]"
             :disabled="readOnly"
           />
         </FormFieldWrapper>
@@ -437,7 +432,6 @@ import { guessEventTypeSlug } from '@/Utils/eventTypeFromTitle';
 import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
 import { generateSlug } from '@/Utils/String';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { DateTimePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';

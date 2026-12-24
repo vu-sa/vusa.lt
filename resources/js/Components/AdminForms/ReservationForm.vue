@@ -33,7 +33,6 @@
         id="reservation-name"
         v-model="form.name"
         :placeholder="RESERVATION_PLACEHOLDERS.name[$page.props.app.locale]"
-        :class="['h-11', fieldSurfaceClass]"
       />
     </FormFieldWrapper>
 
@@ -49,7 +48,6 @@
         v-model="form.description"
         rows="3"
         :placeholder="RESERVATION_PLACEHOLDERS.description[$page.props.app.locale]"
-        :class="fieldSurfaceClass"
       />
     </FormFieldWrapper>
 
@@ -91,7 +89,7 @@
         <p v-if="items.length === 0" class="border border-dashed border-border p-4 text-sm text-muted-foreground">
           {{ $t('reservations.cart.empty_checkout') }}
         </p>
-        <ul v-else :class="['divide-y divide-border border border-border px-3', fieldSurfaceClass]" data-testid="selected-resources">
+        <ul v-else class="divide-y divide-border rounded-md border border-border bg-field px-3" data-testid="selected-resources">
           <ReservationCartItemRow v-for="item in items" :key="item.resource_id" :item />
         </ul>
         <p v-for="message in resourceErrors" :key="message" class="text-xs text-destructive">
@@ -197,7 +195,6 @@ import type { ReservationCart } from '@/Components/Reservations/types';
 import { useReservationCart } from '@/Components/Reservations/useReservationCart';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';

@@ -33,7 +33,7 @@
         required
         :error="form.errors[`name.${activeLocale}`]"
       >
-        <Input id="institution-name" v-model="form.name[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
+        <Input id="institution-name" v-model="form.name[activeLocale]" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -42,7 +42,7 @@
         :hint="$t('Trumpas pavadinimas rodomas, kai vietos mažai.')"
         :error="form.errors[`short_name.${activeLocale}`]"
       >
-        <Input id="institution-short-name" v-model="form.short_name[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
+        <Input id="institution-short-name" v-model="form.short_name[activeLocale]" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -75,7 +75,7 @@
           :label="$t('Adresas')"
           :hint="$t('Matoma vusa.lt')"
         >
-          <Input id="institution-address" v-model="form.address[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
+          <Input id="institution-address" v-model="form.address[activeLocale]" />
         </FormFieldWrapper>
 
         <FormFieldWrapper
@@ -83,28 +83,28 @@
           :label="$t('Darbo laikas')"
           :hint="$t('Matoma vusa.lt')"
         >
-          <Textarea id="institution-hours" v-model="form.working_hours[activeLocale]" rows="3" :class="fieldSurfaceClass" />
+          <Textarea id="institution-hours" v-model="form.working_hours[activeLocale]" rows="3" />
         </FormFieldWrapper>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormFieldWrapper id="institution-email" :label="$t('El. paštas')" :hint="$t('Matoma vusa.lt')" :error="form.errors.email">
-            <Input id="institution-email" v-model="form.email" type="email" placeholder="info@vusa.lt" :class="['h-11', fieldSurfaceClass]" />
+            <Input id="institution-email" v-model="form.email" type="email" placeholder="info@vusa.lt" />
           </FormFieldWrapper>
 
           <FormFieldWrapper id="institution-phone" :label="$t('Telefonas')" :hint="$t('Matoma vusa.lt')">
-            <Input id="institution-phone" v-model="form.phone" type="tel" placeholder="+370…" :class="['h-11', fieldSurfaceClass]" />
+            <Input id="institution-phone" v-model="form.phone" type="tel" placeholder="+370…" />
           </FormFieldWrapper>
 
           <FormFieldWrapper id="institution-website" :label="$t('Svetainė')" :hint="$t('Matoma vusa.lt')" :error="form.errors.website">
-            <Input id="institution-website" v-model="form.website" type="url" placeholder="https://…" :class="['h-11', fieldSurfaceClass]" />
+            <Input id="institution-website" v-model="form.website" type="url" placeholder="https://…" />
           </FormFieldWrapper>
 
           <FormFieldWrapper id="institution-facebook" :label="$t('Facebook')" :hint="$t('Matoma vusa.lt')">
-            <Input id="institution-facebook" v-model="form.facebook_url" type="url" placeholder="facebook.com/…" :class="['h-11', fieldSurfaceClass]" />
+            <Input id="institution-facebook" v-model="form.facebook_url" type="url" placeholder="facebook.com/…" />
           </FormFieldWrapper>
 
           <FormFieldWrapper id="institution-instagram" :label="$t('Instagram')" :hint="$t('Matoma vusa.lt')">
-            <Input id="institution-instagram" v-model="form.instagram_url" type="url" placeholder="instagram.com/…" :class="['h-11', fieldSurfaceClass]" />
+            <Input id="institution-instagram" v-model="form.instagram_url" type="url" placeholder="instagram.com/…" />
           </FormFieldWrapper>
         </div>
       </div>
@@ -263,7 +263,7 @@
         :hint="$t('Mažosios raidės, skaičiai ir brūkšneliai. Palik tuščią – sukursime iš pavadinimo.')"
         :error="form.errors.alias"
       >
-        <Input id="institution-alias" v-model="form.alias" type="text" :class="fieldSurfaceClass" />
+        <Input id="institution-alias" v-model="form.alias" type="text" />
         <PermalinkPreviewHint
           v-if="!form.alias"
           :preview="aliasPreview.preview.value"
@@ -284,7 +284,7 @@
             :min="1"
             :max="365"
             placeholder="30"
-            :class="['w-24', fieldSurfaceClass]"
+            class="w-24"
           />
           <span class="text-sm text-muted-foreground">{{ $t('dienų') }}</span>
         </div>
@@ -325,7 +325,6 @@ import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
 import { MultiSelect } from '@/Components/ui/multi-select';

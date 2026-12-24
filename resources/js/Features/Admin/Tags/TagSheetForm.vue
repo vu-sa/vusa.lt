@@ -20,7 +20,7 @@
       required
       :error="form.errors[`name.${locale}`] ?? form.errors.name"
     >
-      <Input id="tag-name" v-model="form.name[locale]" :class="fieldSurfaceClass" />
+      <Input id="tag-name" v-model="form.name[locale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -33,7 +33,6 @@
         id="tag-alias"
         :model-value="form.alias ?? ''"
         :placeholder="$t('Pvz: stipendijos')"
-        :class="fieldSurfaceClass"
         @update:model-value="value => form.alias = String(value) || null"
       />
     </FormFieldWrapper>
@@ -125,7 +124,6 @@ import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { useApi } from '@/Composables/useApi';
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';

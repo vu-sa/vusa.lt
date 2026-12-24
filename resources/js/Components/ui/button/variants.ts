@@ -17,6 +17,8 @@ const buttonVariantClasses = cva(
         'default': 'bg-primary text-primary-foreground hover:bg-[color-mix(in_oklab,var(--primary)_var(--button-hover-mix),var(--button-fill-tint))] active:bg-[color-mix(in_oklab,var(--primary)_var(--button-active-mix),var(--button-fill-tint))]',
         'brand': 'bg-brand-fill text-brand-foreground hover:bg-[color-mix(in_oklab,var(--brand-fill)_var(--button-hover-mix),var(--button-fill-tint))] active:bg-[color-mix(in_oklab,var(--brand-fill)_var(--button-active-mix),var(--button-fill-tint))] focus-visible:ring-brand/30',
         'outline': 'border border-(--button-outline-border) bg-(--button-outline-fill) text-foreground hover:border-(--button-outline-hover-border) hover:bg-(--button-outline-hover-fill) hover:text-(--button-outline-hover-text) aria-expanded:border-(--button-outline-hover-border) aria-expanded:bg-(--button-outline-hover-fill) aria-expanded:text-(--button-outline-hover-text) active:bg-(--button-outline-active-fill) [[data-surface=admin]_&]:backdrop-blur-sm',
+        // A picker's trigger: a button that reads as the field it fills.
+        'field': 'border border-border bg-field text-foreground hover:border-foreground/30 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20',
         'secondary': 'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_var(--button-hover-mix),var(--button-fill-tint))] active:bg-[color-mix(in_oklab,var(--secondary)_var(--button-active-mix),var(--button-fill-tint))]',
         // A translucent ink tint, not an opaque paper fill, so hover sits naturally on white paper and tinted skies alike.
         'ghost': 'text-foreground hover:bg-foreground/[0.07] hover:backdrop-blur-sm active:bg-foreground/[0.12] aria-expanded:bg-foreground/[0.07] aria-expanded:backdrop-blur-sm',
@@ -48,6 +50,7 @@ const buttonVariantClasses = cva(
     compoundVariants: [
       // Grows past 40px only when a label wraps (e.g. two-column grids on phones).
       { voice: 'sentence', size: 'default', class: 'h-auto min-h-10 py-2 text-sm pointer-coarse:min-h-11' },
+      { variant: 'field', size: 'default', class: 'h-11 justify-between px-3.5 text-sm font-normal' },
     ],
     defaultVariants: {
       variant: 'default',
@@ -64,7 +67,7 @@ export function buttonVariants(options: ButtonVariants = {}): string {
   if (options.variant === 'brand') {
     defaultVoice = 'brand';
   }
-  else if (options.variant === 'link') {
+  else if (options.variant === 'link' || options.variant === 'field') {
     defaultVoice = 'plain';
   }
 

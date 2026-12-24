@@ -46,7 +46,7 @@
               v-model="queries[locale]"
               type="text"
               :placeholder="$t('learning_library.source.search_placeholder')"
-              :class="['pl-9', fieldSurfaceClass]"
+              class="pl-9"
               :data-testid="`document-search-input-${locale}`"
               @focus="search(locale)"
               @input="onInput(locale, $event)"
@@ -70,6 +70,7 @@
               :key="doc.id"
               type="button"
               role="option"
+              :aria-selected="selected[locale]?.id === doc.id"
               class="flex min-h-11 w-full items-center justify-between gap-2 border-b border-border px-3 py-2 text-left text-sm last:border-b-0 hover:bg-accent"
               :data-testid="`document-hit-${locale}-${doc.id}`"
               @click="selectDocument(locale, doc)"
@@ -99,7 +100,6 @@
           v-model="sources[locale].url"
           type="url"
           inputmode="url"
-          :class="fieldSurfaceClass"
           :placeholder="$t('learning_library.source.url_placeholder')"
           :data-testid="`source-url-${locale}`"
         />
@@ -120,7 +120,6 @@ import { apiRequest } from '@/Composables/apiRequest';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { FormSegmentedControl, StatusBadge, type FormSegmentOption } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { documentStatuses } from '@/Constants/statusIcons';
 import { DocumentStatus } from '@/Types/enums';

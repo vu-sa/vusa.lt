@@ -27,6 +27,12 @@ describe('buttonVariants', () => {
     expect(classes).toEqual(expect.arrayContaining(['min-h-10', 'h-auto', 'text-sm', 'normal-case', 'pointer-coarse:min-h-11']));
   });
 
+  it('makes a picker trigger read as a field', () => {
+    const classes = buttonVariants({ variant: 'field' }).split(' ');
+
+    expect(classes).toEqual(expect.arrayContaining(['bg-field', 'h-11', 'justify-between', 'font-normal', 'normal-case']));
+  });
+
   it('leaves an explicit size alone', () => {
     expect(buttonVariants({ voice: 'sentence', size: 'sm' })).not.toContain('min-h-10');
     expect(buttonVariants({ variant: 'brand' })).not.toContain('min-h-10');

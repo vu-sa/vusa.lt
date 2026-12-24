@@ -15,7 +15,7 @@
     @submit="submit"
   >
     <FormFieldWrapper id="step-title" :label="capitalize($t('entities.step.title'))" required :error="form.errors[`title.${locale}`]">
-      <Input id="step-title" v-model="form.title[locale]" :class="fieldSurfaceClass" />
+      <Input id="step-title" v-model="form.title[locale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="step-happened-on" :label="capitalize($t('entities.step.happened_on'))" required :error="form.errors.happened_on">
@@ -33,7 +33,7 @@
         @confirm="hits => (performerHits = hits)"
       >
         <template #trigger>
-          <Button id="step-performers" type="button" variant="outline" voice="sentence" :class="['h-11 w-full justify-between font-normal', fieldSurfaceClass]">
+          <Button id="step-performers" type="button" variant="field" class="w-full">
             <span class="truncate" :class="{ 'text-muted-foreground': !performerHits.length }">
               {{ performerHits.length ? performerHits.map(hit => hit.title).join(', ') : $t('goals.steps.pick_people') }}
             </span>
@@ -44,7 +44,7 @@
     </FormFieldWrapper>
 
     <FormFieldWrapper id="step-description" :label="capitalize($t('entities.step.description'))">
-      <Textarea id="step-description" v-model="form.description[locale]" rows="3" :class="fieldSurfaceClass" />
+      <Textarea id="step-description" v-model="form.description[locale]" rows="3" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="step-reference" :label="$t('goals.steps.reference')" :error="form.errors.agenda_item_id || form.errors.document_id">
@@ -58,7 +58,7 @@
           @confirm="hits => setReference(hits[0] ?? null)"
         >
           <template #trigger>
-            <Button id="step-reference" type="button" variant="outline" voice="sentence" :class="['h-11 min-w-0 flex-1 justify-between font-normal', fieldSurfaceClass]">
+            <Button id="step-reference" type="button" variant="field" class="min-w-0 flex-1">
               <span class="truncate" :class="{ 'text-muted-foreground': !referenceLabel }">
                 {{ referenceLabel || $t('goals.steps.pick_reference') }}
               </span>
@@ -73,7 +73,7 @@
     </FormFieldWrapper>
 
     <FormFieldWrapper id="step-url" :label="$t('goals.steps.url')" :error="form.errors.url">
-      <Input id="step-url" v-model="form.url" type="url" inputmode="url" placeholder="https://" :class="fieldSurfaceClass" />
+      <Input id="step-url" v-model="form.url" type="url" inputmode="url" placeholder="https://" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -108,7 +108,6 @@ import { capitalize, computed, ref, toRaw, watch } from 'vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';

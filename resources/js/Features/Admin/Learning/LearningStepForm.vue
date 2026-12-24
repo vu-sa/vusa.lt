@@ -40,7 +40,6 @@
         <Input
           id="step-title"
           v-model="form.title[activeLocale]"
-          :class="['h-11', fieldSurfaceClass]"
           data-testid="step-title"
         />
       </FormFieldWrapper>
@@ -83,7 +82,6 @@
             maxlength="60"
             :aria-label="$t('learning_library.fields.action_label')"
             :placeholder="$t('learning_library.fields.action_label')"
-            :class="['h-11', fieldSurfaceClass]"
             data-testid="step-action-label"
           />
           <Input
@@ -92,7 +90,6 @@
             inputmode="url"
             :aria-label="$t('learning_library.fields.action_url')"
             :placeholder="$t('learning_library.fields.action_url_hint')"
-            :class="['h-11', fieldSurfaceClass]"
             data-testid="step-action-url"
           />
         </div>
@@ -129,7 +126,7 @@
             v-model.number="form.order"
             type="number"
             min="0"
-            :class="['max-w-32', fieldSurfaceClass]"
+            class="max-w-32"
             data-testid="step-order"
           />
         </FormFieldWrapper>
@@ -186,7 +183,6 @@ import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { createWikiLinkExtension } from '@/Features/Admin/Knowledge/wikiLinkExtension';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { LearningAudienceType, LearningStage, LearningStepKind, ModelEnum } from '@/Types/enums';

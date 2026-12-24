@@ -33,7 +33,6 @@
           v-model="form.title"
           type="text"
           :placeholder="$t('forms.placeholders.enter_title')"
-          :class="['h-11', fieldSurfaceClass]"
         />
       </FormFieldWrapper>
 
@@ -49,7 +48,6 @@
             v-model="form.link_url"
             type="text"
             placeholder="https://vu.lt"
-            :class="['h-11', fieldSurfaceClass]"
           />
           <Button
             v-if="form.link_url"
@@ -112,7 +110,6 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormDangerZone, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { contentStatuses, type StatusPresentation } from '@/Constants/statusIcons';

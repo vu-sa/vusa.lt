@@ -31,7 +31,6 @@
           id="title"
           v-model="form.title[activeLocale]"
           :placeholder="$t(`types.${typeKind}.example`)"
-          :class="['h-11', fieldSurfaceClass]"
         />
       </FormFieldWrapper>
 
@@ -45,7 +44,6 @@
           id="short_name"
           v-model="form.short_name[activeLocale]"
           placeholder="SPK"
-          :class="['h-11', fieldSurfaceClass]"
         />
       </FormFieldWrapper>
 
@@ -124,7 +122,7 @@
         :hint="$t('forms.helpers.technical_slug_hint')"
         :error="form.errors.slug"
       >
-        <Input id="slug" v-model="form.slug" type="text" placeholder="pvz.: turinio-tipas" :class="fieldSurfaceClass" />
+        <Input id="slug" v-model="form.slug" type="text" placeholder="pvz.: turinio-tipas" />
       </FormFieldWrapper>
     </template>
   </FormPage>
@@ -138,7 +136,6 @@ import { computed, onMounted, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import FormSegmentedControl from '@/Components/Patterns/FormSegmentedControl.vue';
 import { NumberField } from '@/Components/ui/number-field';

@@ -66,11 +66,5 @@ export const searchFieldClass = [
   'placeholder:text-muted-foreground/70 transition-colors focus:border-brand focus:outline-none',
 ].join(' ');
 
-/** A text field, select or picker trigger on a form's tinted canvas; add `h-11` for single-line controls. */
-export const fieldSurfaceClass = [
-  'border-border bg-field transition-colors',
-  'focus:border-brand focus:ring-2 focus:ring-brand/20',
-].join(' ');
-
 export type ControlVariants = VariantProps<typeof controlVariants>;
 export type SegmentVariants = VariantProps<typeof segmentVariants>;

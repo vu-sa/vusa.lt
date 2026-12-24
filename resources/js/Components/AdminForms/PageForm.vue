@@ -41,7 +41,6 @@
         v-model="form.title"
         type="text"
         :placeholder="$t('pvz. Socialinės stipendijos')"
-        :class="['h-11', fieldSurfaceClass]"
         @change="form.validate('title')"
       />
     </FormFieldWrapper>
@@ -84,7 +83,6 @@
         v-model="form.meta_description"
         :placeholder="$t('Vienas ar du sakiniai apie puslapio turinį…')"
         rows="2"
-        :class="fieldSurfaceClass"
       />
       <details class="group">
         <summary
@@ -191,9 +189,8 @@
               <Button
                 id="parent_page"
                 type="button"
-                variant="outline"
-                voice="plain"
-                :class="['h-11 w-full justify-between font-normal hover:bg-secondary/80', fieldSurfaceClass]"
+                variant="field"
+                class="w-full"
               >
                 <span class="truncate" :class="{ 'text-muted-foreground': !form.parent_id }">
                   {{ selectedParentLabel }}
@@ -300,7 +297,6 @@ import { FormCheckboxRow, FormDangerZone, FormPanel, StatusBadge } from '@/Compo
 import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { contentStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';

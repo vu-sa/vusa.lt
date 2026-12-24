@@ -31,7 +31,7 @@
         required
         :error="form.errors[`name.${activeLocale}`]"
       >
-        <Input id="name" v-model="form.name[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
+        <Input id="name" v-model="form.name[activeLocale]" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -39,7 +39,7 @@
         :label="$t('forms.fields.description')"
         :error="form.errors[`description.${activeLocale}`]"
       >
-        <Textarea id="description" v-model="form.description[activeLocale]" :class="fieldSurfaceClass" />
+        <Textarea id="description" v-model="form.description[activeLocale]" />
       </FormFieldWrapper>
     </div>
 
@@ -70,7 +70,7 @@
             required
             :error="form.errors[`courses.${index}.name.${activeLocale}`]"
           >
-            <Input :id="`course-name-${index}`" v-model="course.name[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
+            <Input :id="`course-name-${index}`" v-model="course.name[activeLocale]" />
           </FormFieldWrapper>
 
           <div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]">
@@ -84,11 +84,11 @@
             </FormFieldWrapper>
 
             <FormFieldWrapper :id="`course-credits-${index}`" :label="$t('Kreditai')">
-              <Input :id="`course-credits-${index}`" v-model="course.credits" type="number" min="0" step="0.5" :class="fieldSurfaceClass" />
+              <Input :id="`course-credits-${index}`" v-model="course.credits" type="number" min="0" step="0.5" />
             </FormFieldWrapper>
 
             <FormFieldWrapper :id="`course-order-${index}`" :label="$t('Eilės nr.')">
-              <Input :id="`course-order-${index}`" v-model="course.order" type="number" min="0" :class="fieldSurfaceClass" />
+              <Input :id="`course-order-${index}`" v-model="course.order" type="number" min="0" />
             </FormFieldWrapper>
 
             <FormFieldWrapper :id="`course-visible-${index}`" :label="$t('Matomas')">
@@ -141,11 +141,11 @@
             :label="$t('Dėstytojas')"
             required
           >
-            <Input :id="`review-lecturer-${index}`" v-model="review.lecturer[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
+            <Input :id="`review-lecturer-${index}`" v-model="review.lecturer[activeLocale]" />
           </FormFieldWrapper>
 
           <FormFieldWrapper :id="`review-comment-${index}`" :label="$t('Komentaras')">
-            <Textarea :id="`review-comment-${index}`" v-model="review.comment[activeLocale]" :class="fieldSurfaceClass" />
+            <Textarea :id="`review-comment-${index}`" v-model="review.comment[activeLocale]" />
           </FormFieldWrapper>
 
           <FormFieldWrapper :id="`review-visible-${index}`" :label="$t('Matomas')">
@@ -184,7 +184,7 @@
         />
 
         <FormFieldWrapper id="order" :label="$t('Eilės nr.')" :error="form.errors.order">
-          <Input id="order" v-model.number="form.order" type="number" min="0" :class="fieldSurfaceClass" />
+          <Input id="order" v-model.number="form.order" type="number" min="0" />
         </FormFieldWrapper>
       </FormPanel>
     </template>
@@ -214,7 +214,6 @@ import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patte
 import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Checkbox } from '@/Components/ui/checkbox';
