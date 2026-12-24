@@ -12,15 +12,25 @@ const meta = preview.meta({
   title: 'Admin/Patterns/SegmentedToggle',
   component: SegmentedToggle as unknown as ConcreteComponent,
   globals: { surface: 'admin' },
+  argTypes: {
+    modelValue: { control: 'inline-radio', options: ['rows', 'table', 'preview'] },
+    iconOnly: { control: 'boolean' },
+    voice: { control: 'inline-radio', options: ['brand', 'sentence'] },
+    label: { control: 'text' },
+  },
   args: {
     modelValue: 'rows',
     label: 'Rodinys',
     iconOnly: true,
+    voice: 'brand',
     options: [
       { value: 'rows', label: 'Eilutės', icon: List },
       { value: 'table', label: 'Lentelė', icon: Table },
       { value: 'preview', label: 'Peržiūra', icon: PanelRight },
     ],
+  },
+  parameters: {
+    controls: { include: ['modelValue', 'iconOnly', 'voice', 'label'] },
   },
   render: (args) => {
     const [, updateArgs] = useArgs();
@@ -51,6 +61,9 @@ export const Icons = meta.story({
 });
 
 export const Labels = meta.story({
+  argTypes: {
+    modelValue: { control: 'inline-radio', options: ['folders', 'flat'] },
+  },
   args: {
     modelValue: 'folders',
     iconOnly: false,

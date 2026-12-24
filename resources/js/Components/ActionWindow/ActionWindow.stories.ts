@@ -1,5 +1,6 @@
 import { CalendarDays, CalendarSearch, History, Landmark } from '@lucide/vue';
 import type { Decorator } from '@storybook/vue3-vite';
+import { useArgs } from 'storybook/preview-api';
 
 import preview from '#storybook/preview';
 import { defaultPageProps } from '@/mocks/defaultPageProps';
@@ -8,6 +9,7 @@ import { phoneStory } from '@/mocks/phoneStory';
 import { withPageProps } from '@/mocks/withPageProps';
 import { createActionWindowProvider } from '@/Composables/useActionWindow';
 import { Button } from '@/Components/ui/button';
+import type { StatusRole } from '@/Constants/statuses';
 import { ModelEnum } from '@/Types/enums';
 
 import ActionChoiceButton from './ActionChoiceButton.vue';
@@ -122,4 +124,82 @@ export const OpenPhone = Open.extend({ ...phoneStory });
 export const ReviewDarkCheck = Review.extend({
   tags: ['dark-check'],
   globals: { theme: 'dark' },
+});
+
+/** Live screen and choice controls; click the first choice to toggle `selected`. */
+export const Playground = meta.type<{
+  args: {
+    title: string;
+    subtitle: string;
+    centered: boolean;
+    tone: StatusRole;
+    indicator: 'chevron' | 'check';
+    selected: boolean;
+    disabled: boolean;
+  };
+}>().story({
+  decorators: [inWindow(2)],
+  argTypes: {
+    title: { control: 'text' },
+    subtitle: { control: 'text' },
+    centered: { control: 'boolean' },
+    tone: { control: 'select', options: ['neutral', 'info', 'progress', 'attention', 'success', 'danger'] },
+    indicator: { control: 'inline-radio', options: ['chevron', 'check'] },
+    selected: { control: 'boolean' },
+    disabled: { control: 'boolean' },
+  },
+  args: {
+    title: 'Kuriai institucijai?',
+    subtitle: 'Rodomos institucijos, kuriose eini pareigas.',
+    centered: false,
+    tone: 'info',
+    indicator: 'check',
+    selected: true,
+    disabled: false,
+  },
+  parameters: {
+    controls: { include: ['title', 'subtitle', 'centered', 'tone', 'indicator', 'selected', 'disabled'] },
+  },
+  render: (args) => {
+    const [, updateArgs] = useArgs();
+
+    return {
+      components: { ActionChoiceButton, ActionChoiceList, ActionWindowScreen },
+      setup() {
+        function toggleSelected(): void {
+          const selected = !args.selected;
+          args.selected = selected;
+          updateArgs({ selected });
+        }
+
+        return { args, Landmark, toggleSelected };
+      },
+      template: `
+        <ActionWindowScreen
+          :title="args.title"
+          :subtitle="args.subtitle || undefined"
+          :centered="args.centered"
+        >
+          <ActionChoiceList>
+            <ActionChoiceButton
+              title="VU MIF studentų atstovybė"
+              description="Artimiausias posėdis rugsėjo 24 d."
+              :icon="Landmark"
+              :tone="args.tone"
+              :indicator="args.indicator"
+              :selected="args.selected"
+              :disabled="args.disabled"
+              @click="toggleSelected"
+            />
+            <ActionChoiceButton
+              title="VU FLF studentų atstovybė"
+              description="Paskutinis posėdis 2026 m. rugsėjo 2 d."
+              :icon="Landmark"
+              :indicator="args.indicator"
+            />
+          </ActionChoiceList>
+        </ActionWindowScreen>
+      `,
+    };
+  },
 });

@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { useArgs } from 'storybook/preview-api';
 
 import preview from '#storybook/preview';
 import { formStage } from '@/mocks/formStory';
@@ -12,18 +12,34 @@ const meta = preview.type<{ args: { points: string[] } }>().meta({
   component: HighlightsInput as new () => { $props: { points?: string[] } },
   globals: { surface: 'admin' },
   decorators: [formStage()],
+  argTypes: {
+    points: { control: 'object' },
+  },
   args: { points: [] },
-  render: args => ({
-    components: { FormFieldWrapper, HighlightsInput },
-    setup: () => ({ points: ref(args.points) }),
-    template: `
-      <div class="max-w-2xl p-4 sm:p-6">
-        <FormFieldWrapper id="highlights" label="Svarbiausi punktai" :char-count="points.length" :max-length="3">
-          <HighlightsInput v-model="points" />
-        </FormFieldWrapper>
-      </div>
-    `,
-  }),
+  parameters: { controls: { include: ['points'] } },
+  render: (args) => {
+    const [, updateArgs] = useArgs();
+
+    return {
+      components: { FormFieldWrapper, HighlightsInput },
+      setup() {
+        function update(points: string[] | null | undefined): void {
+          const next = points ?? [];
+          args.points = next;
+          updateArgs({ points: next });
+        }
+
+        return { args, update };
+      },
+      template: `
+        <div class="max-w-2xl p-4 sm:p-6">
+          <FormFieldWrapper id="highlights" label="Svarbiausi punktai" :char-count="args.points.length" :max-length="3">
+            <HighlightsInput :model-value="args.points" @update:model-value="update" />
+          </FormFieldWrapper>
+        </div>
+      `,
+    };
+  },
 });
 
 export default meta;

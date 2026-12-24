@@ -11,7 +11,28 @@ const meta = preview.meta({
   component: CommentComposer,
   globals: { surface: 'admin' },
   decorators: [formStage(), () => ({ template: '<div class="max-w-2xl p-6"><story /></div>' })],
-  args: { mentionables: people },
+  argTypes: {
+    placeholder: { control: 'text' },
+    submitLabel: { control: 'text' },
+    submitting: { control: 'boolean' },
+    collapsible: { control: 'boolean' },
+    images: { control: 'boolean' },
+    showCancel: { control: 'boolean' },
+  },
+  args: {
+    mentionables: people,
+    placeholder: '',
+    submitLabel: '',
+    submitting: false,
+    collapsible: false,
+    images: false,
+    showCancel: false,
+  },
+  parameters: {
+    controls: {
+      include: ['placeholder', 'submitLabel', 'submitting', 'collapsible', 'images', 'showCancel'],
+    },
+  },
 });
 
 export default meta;
