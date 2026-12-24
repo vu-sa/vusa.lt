@@ -113,16 +113,18 @@
     </div>
 
     <!-- Messages stand outside the list: a listbox may hold only its options. -->
-    <div v-if="isEmpty" class="py-14 text-center max-sm:flex-1">
-      <div class="mx-auto mb-4 flex size-12 items-center justify-center border border-border bg-secondary">
-        <SearchX class="size-6 text-muted-foreground" />
+    <div role="status">
+      <div v-if="isEmpty" class="py-14 text-center max-sm:flex-1">
+        <div class="mx-auto mb-4 flex size-12 items-center justify-center border border-border bg-secondary">
+          <SearchX class="size-6 text-muted-foreground" />
+        </div>
+        <p class="text-sm font-medium text-foreground">
+          {{ $t('Rezultatų nerasta') }}
+        </p>
+        <p class="mt-1 text-xs text-muted-foreground">
+          {{ $t('Pabandyk kitą paieškos frazę') }}
+        </p>
       </div>
-      <p class="text-sm font-medium text-foreground">
-        {{ $t('Rezultatų nerasta') }}
-      </p>
-      <p class="mt-1 text-xs text-muted-foreground">
-        {{ $t('Pabandyk kitą paieškos frazę') }}
-      </p>
     </div>
 
     <!-- Footer with keyboard hints -->

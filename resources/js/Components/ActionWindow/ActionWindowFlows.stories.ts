@@ -25,7 +25,7 @@ const meta = preview.type<{ args: Args }>().meta({
   parameters: { a11y: { test: 'error' }, docs: { story: { inline: false, height: '640px' } } },
   argTypes: {
     flow: { control: 'select', options: ['meeting.create', 'check-in', 'meeting.complete', 'institution.report', 'activity.request'] },
-    knownInstitution: { control: 'boolean', description: 'Opened from an institution, so the first step is skipped' },
+    knownInstitution: { control: 'boolean', description: 'Opened from an institution: skips the first step of a meeting, a check-in or a report' },
   },
   args: { flow: 'meeting.create', knownInstitution: false },
   render: args => ({
@@ -51,6 +51,7 @@ const choose = async (name: RegExp) => userEvent.click(await screen.findByRole('
 
 /** Walks every step up to the review. */
 export const NewMeeting = meta.story({
+  parameters: { controls: { disable: true } },
   play: async (context) => {
     if (inDocsFrame()) return;
 
@@ -73,4 +74,4 @@ export const ReportActivity = meta.story({ args: { flow: 'institution.report', k
 
 export const AskRepresentatives = meta.story({ args: { flow: 'activity.request' }, play: openOverlay });
 
-export const NewMeetingPhone = NewMeeting.extend({ ...phoneStory });
+export const NewMeetingPhone = NewMeeting.extend({ ...phoneStory, parameters: { ...phoneStory.parameters, controls: { disable: true } } });

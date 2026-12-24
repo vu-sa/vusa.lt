@@ -21,10 +21,9 @@ const meta = preview.meta({
   globals: { surface: 'admin' },
   parameters: {
     a11y: { test: 'error' },
-    controls: { include: ['collection', 'multiple', 'title', 'description', 'confirmLabel', 'allowEmpty'] },
+    controls: { include: ['multiple', 'title', 'description', 'confirmLabel', 'allowEmpty'] },
     docs: { story: { inline: false, height: '640px' } },
   },
-  argTypes: { collection: { control: 'select', options: ['institutions', 'duties', 'meetings'] } },
   args: { open: false, collection: 'institutions', multiple: false, title: 'Pasirink instituciją', allowEmpty: false },
 });
 

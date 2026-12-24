@@ -51,7 +51,7 @@ export const Details = meta.story({
     setup: () => ({ task: states.Overdue }),
     template: `
       <OverlayTrigger label="Atidaryti užduotį" v-slot="{ open, setOpen }">
-        <TaskDetailDialog :open :task @update:open="setOpen" />
+        <TaskDetailDialog :open :task @close="setOpen(false)" />
       </OverlayTrigger>`,
   }),
   play: openOverlay,

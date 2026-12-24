@@ -1,4 +1,5 @@
-import { ref, type Component } from 'vue';
+import { useManualRefHistory } from '@vueuse/core';
+import { reactive, ref, watch, type Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { content, longContent } from '@/mocks/formFixtures';
@@ -22,11 +23,15 @@ const meta = preview.type<{ args: { document: keyof typeof documents } }>().meta
   render: args => ({
     components: { OverlayTrigger, RCFullscreenEditor },
     setup() {
-      const contents = ref();
-      const history = { commit: () => {}, undo: () => {}, redo: () => {}, canUndo: false, canRedo: false };
+      const contents = ref<unknown[]>([]);
+      const { commit, undo, redo, canUndo, canRedo, clear } = useManualRefHistory(contents, { clone: true });
+      const history = reactive({ commit, undo, redo, canUndo, canRedo });
       const load = () => {
         contents.value = structuredClone(documents[args.document]);
+        commit();
+        clear();
       };
+      watch(() => args.document, load);
 
       return { contents, history, load };
     },

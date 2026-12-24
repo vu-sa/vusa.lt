@@ -7,7 +7,7 @@ import { phoneStory } from '@/mocks/phoneStory';
 import { renderPage } from '@/mocks/renderPage';
 import type { InstitutionScope } from '@/Types/enums';
 
-import { at } from './recordPageFixtures';
+import { at, dayAt } from './recordPageFixtures';
 import ShowAdminHome from './ShowAdminHome.vue';
 
 type State = 'busy' | 'new';
@@ -33,10 +33,20 @@ const busyMember = () => ({
   ...newMember,
   activeActivityRequests: {
     total: 1,
-    data: [{ id: 'request-1', institution_name: 'MIF taryba', campaign_type: 'activity_confirmation', period_start: at(-64), period_end: at(0), expires_at: at(6), answer_url: '#', incomplete_meetings_count: null }],
+    data: [{ id: 'request-1', institution_name: 'MIF taryba', campaign_type: 'activity_confirmation', period_start: dayAt(-64), period_end: dayAt(0), expires_at: at(6), answer_url: '#', incomplete_meetings_count: null }],
   },
   taskStats: { total: 5, overdue: 1, dueSoon: 2 },
-  upcomingTasks: taskRows.slice(0, 3),
+  upcomingTasks: taskRows.slice(0, 3).map(({ id, name, due_date, is_overdue, taskable, taskable_type, taskable_id, action_type }) => ({
+    id,
+    name,
+    due_date,
+    has_timed_deadline: false,
+    is_overdue,
+    taskable_type,
+    taskable_id,
+    taskable: taskable && { id: String(taskable.id), name: taskable.name },
+    action_type,
+  })),
   upcomingMeetings: [
     { id: 'meeting-3', title: 'VU SA MIF posėdis', start_time: at(5), institution_name: 'VU SA MIF', institution_id: 'inst-8', tenant_id: 3, institution_is_active: true, is_followed: false },
     { id: 'meeting-4', title: 'VU Senato posėdis', start_time: at(11), institution_name: 'VU Senatas', institution_id: 'inst-2', tenant_id: 1, institution_is_active: true, is_followed: true },
@@ -56,7 +66,7 @@ const busyMember = () => ({
     { type: 'meeting', id: 'meeting-1', title: 'MIF tarybos posėdis', href: '/mano/meetings/meeting-1', changed_at: at(-0.1) },
     { type: 'institution', id: 'inst-1', title: 'MIF taryba', href: '/mano/institutions/inst-1', governance_scope: 'vu' as `${InstitutionScope}`, changed_at: at(-2) },
   ],
-  followedInstitutions: { items: [{ id: 'inst-2', name: 'VU Senatas', is_active: true, activity_status: 'healthy' }], total: 1 },
+  followedInstitutions: { items: [{ id: 'inst-2', name: 'VU Senatas', is_active: true, governance_scope: 'vu', activity_status: 'healthy' }], total: 1 },
   reservationDraft: { name: 'Pirmakursių stovykla', count: 3, start_time: Date.parse(at(8)), end_time: Date.parse(at(10)) },
 });
 

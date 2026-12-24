@@ -18,9 +18,9 @@ const valuesOf = (value: unknown): string[] => (Array.isArray(value) ? value : [
   .filter(item => item !== null && item !== undefined && item !== '')
   .map(String);
 
-/** `[a,b]`, `` [`a, b`] `` or a bare value; back-quotes protect commas. */
-const listItems = (list: string): string[] => [...list.replace(/^\[|\]$/g, '').matchAll(/`([^`]*)`|([^,]+)/g)]
-  .map(([, quoted, bare]) => (quoted ?? bare ?? '').trim())
+/** `[a,b]`, `` [`a, b`] `` or a bare value; quotes protect commas, as `quoteFilterValue()` writes them. */
+const listItems = (list: string): string[] => [...list.replace(/^\[|\]$/g, '').matchAll(/`((?:\\.|[^`\\])*)`|"([^"]*)"|([^,]+)/g)]
+  .map(([, escaped, quoted, bare]) => (escaped?.replace(/\\(.)/g, '$1') ?? quoted ?? bare ?? '').trim())
   .filter(Boolean);
 
 function matchesClause(document: SearchDocument, clause: string): boolean {
@@ -46,19 +46,23 @@ function matchesClause(document: SearchDocument, clause: string): boolean {
   return operator === '!=' ? !found : found;
 }
 
-/** Splits on `separator` outside back-quotes, brackets and parentheses. */
+/** Splits on `separator` outside quotes, brackets and parentheses. */
 function splitOutside(filter: string, separator: '&&' | '||'): string[] {
   const parts = [''];
   let depth = 0;
-  let quoted = false;
+  let quote = '';
 
   for (let index = 0; index < filter.length; index++) {
     const character = filter[index]!;
-    if (character === '`') quoted = !quoted;
-    else if (!quoted && '(['.includes(character)) depth++;
-    else if (!quoted && ')]'.includes(character)) depth--;
+    if (quote && character === '\\') {
+      parts[parts.length - 1] += character + (filter[++index] ?? '');
+      continue;
+    }
+    if (quote ? character === quote : '`"'.includes(character)) quote = quote ? '' : character;
+    else if (!quote && '(['.includes(character)) depth++;
+    else if (!quote && ')]'.includes(character)) depth--;
 
-    if (!quoted && depth === 0 && filter.startsWith(separator, index)) {
+    if (!quote && depth === 0 && filter.startsWith(separator, index)) {
       parts.push('');
       index++;
     }

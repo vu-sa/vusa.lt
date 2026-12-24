@@ -50,7 +50,8 @@ const institution = (id: string, name: string, status: InstitutionActivityStatus
   is_internal: isInternal,
   meeting_pattern: { weekday: 2, time: '18:00' },
   activity_status: status,
-  check_in_from: status.last_meeting_at?.slice(0, 10) ?? null,
+  // `ResolveCheckInStarts`: the day after the last meeting.
+  check_in_from: status.last_meeting_at ? new Date(Date.parse(status.last_meeting_at) + 86_400_000).toISOString().slice(0, 10) : null,
   check_in_from_reason: status.last_meeting_at ? 'last_meeting' : null,
 });
 
@@ -86,8 +87,14 @@ const candidates = institutions.slice(0, 2).map(({ id, name, tenant_shortname, t
 
 const askable = candidates.map((candidate, index) => ({ candidate, person: people[index % people.length]! }));
 
-const preview = ({ institution_ids: ids = [] }: { institution_ids?: string[] }): { data: ActivityPreviewEntry[] } => ({
-  data: askable.filter(({ candidate }) => ids.includes(candidate.id)).map(({ candidate, person }) => ({
+interface PreviewRequest {
+  institution_ids?: string[];
+  recipients?: Array<{ institution_id: string; user_id: string }>;
+}
+
+const preview = ({ institution_ids: ids = [], recipients }: PreviewRequest): { data: ActivityPreviewEntry[] } => ({
+  data: askable.filter(({ candidate, person }) => ids.includes(candidate.id)
+    && (!recipients || recipients.some(pair => pair.institution_id === candidate.id && pair.user_id === person.id))).map(({ candidate, person }) => ({
     institution: { id: candidate.id, name: candidate.name },
     activity_status: candidate.activity_status,
     recipients: [{ id: person.id, name: person.name, period_start: dayAt(-60), period_end: dayAt(0), delivery_mode: 'immediate', skip_reason: null, incomplete_meetings: [] }],
@@ -104,6 +111,8 @@ export const actionWindowRoutes: ApiRoutes = {
   'activityRequests.preview': preview,
   'recordAbilities': { data: Object.fromEntries(institutions.map(({ id }) => [id, { recordMeeting: true, reportActivity: true }])) },
 };
+
+const assignees = (index: number) => people.slice(index, index + 1).map(({ id, name }) => ({ id, name, profile_photo_path: null }));
 
 export const taskRow = (id: string, name: string, task: Partial<TaskDisplayData> = {}): TaskDisplayData & { updated_at: string } => ({
   id,
@@ -124,7 +133,7 @@ export const taskRow = (id: string, name: string, task: Partial<TaskDisplayData>
   taskable: { id: 'inst-1', name: 'MIF taryba', type: 'institution' },
   taskable_type: 'institution',
   taskable_id: 'inst-1',
-  users: people.slice(0, 1).map(({ id: userId, name: userName }) => ({ id: userId, name: userName, profile_photo_path: null })),
+  users: assignees(0),
   ...task,
 });
 
@@ -135,9 +144,9 @@ const automatic = { can_be_manually_completed: false, can_delete: false };
 export const taskRows = [
   taskRow('task-1', 'Įkelti protokolą', { ...onMeeting, due_date: at(-6), is_overdue: true, description: 'Protokolą atsiųs fakulteto administracija.' }),
   taskRow('task-2', 'Užpildyti darbotvarkę', { ...onMeeting, ...automatic, action_type: TaskActionType.AgendaCompletion, due_date: at(1), progress: { current: 2, total: 5, percentage: 40 } }),
-  taskRow('task-3', 'Pranešti apie institucijos posėdžius', { ...automatic, action_type: TaskActionType.PeriodicityGap, due_date: at(3), metadata: { effective_days_since_activity: 64 } }),
-  taskRow('task-4', 'Grąžinti daiktus', { ...onReservation, ...automatic, action_type: TaskActionType.Return, due_date: at(9), progress: { current: 1, total: 3, percentage: 33 } }),
-  taskRow('task-5', 'Suderinti atstovų poziciją su kuratoriais', { due_date: at(12) }),
+  taskRow('task-3', 'Pranešti apie institucijos posėdžius', { ...automatic, users: assignees(1), action_type: TaskActionType.PeriodicityGap, due_date: at(3), metadata: { effective_days_since_activity: 64 } }),
+  taskRow('task-4', 'Grąžinti daiktus', { ...onReservation, ...automatic, users: assignees(1), action_type: TaskActionType.Return, due_date: at(9), progress: { current: 1, total: 3, percentage: 33 } }),
+  taskRow('task-5', 'Suderinti atstovų poziciją su kuratoriais', { users: assignees(1), due_date: at(12) }),
 ];
 
 export const completedTask = taskRow('task-6', 'Paruošti semestro ataskaitą', { due_date: at(-20), completed_at: at(-22) });

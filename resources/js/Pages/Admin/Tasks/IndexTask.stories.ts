@@ -4,6 +4,7 @@ import type { Component } from 'vue';
 import preview from '#storybook/preview';
 import { adminPage } from '@/mocks/adminPageStory';
 import { actionWindowRoutes, completedTask, taskRows } from '@/mocks/adminToolFixtures';
+import { people } from '@/mocks/formFixtures';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import { renderPage } from '@/mocks/renderPage';
@@ -21,12 +22,17 @@ const everyTask = [...taskRows, completedTask];
 const listing = (state: Args['state']) => (_request: unknown, url: URL) => {
   const query = url.searchParams;
   const completion = query.get('completion') ?? 'pending';
+  const wanted = (field: string) => [...query.getAll(field), ...query.getAll(`${field}[]`)];
+  const isWanted = (field: string, value?: string | null) => wanted(field).length === 0 || wanted(field).includes(value ?? '');
   const search = (query.get('search') ?? '').toLocaleLowerCase('lt');
   const items = state === 'empty'
     ? []
     : everyTask.filter(task => (completion === 'all' || Boolean(task.completed_at) === (completion === 'completed'))
       && (query.get('overdue') !== '1' || task.is_overdue)
       && (query.get('auto') !== '1' || !task.can_be_manually_completed)
+      && (query.get('assigned') !== 'me' || task.users?.[0]?.id === people[0]?.id)
+      && isWanted('action_type', task.action_type)
+      && isWanted('taskable_type', task.taskable_type)
       && task.name.toLocaleLowerCase('lt').includes(search));
 
   return { data: { items, total: items.length, current_page: 1, last_page: 1, per_page: 20 } };
