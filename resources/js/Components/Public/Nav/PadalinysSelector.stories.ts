@@ -45,7 +45,7 @@ const meta = preview.meta({
   render: args => ({
     components: { PadalinysSelector },
     setup: () => ({ args }),
-    template: '<div class="p-6"><PadalinysSelector :size="args.size" :main-tenant-label="args.mainTenantLabel" /></div>',
+    template: '<div class="p-6"><PadalinysSelector :key="args.mainTenantLabel" :size="args.size" :main-tenant-label="args.mainTenantLabel" /></div>',
   }),
 });
 

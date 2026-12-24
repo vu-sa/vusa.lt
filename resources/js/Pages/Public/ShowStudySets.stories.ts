@@ -1,18 +1,23 @@
 import { expect, userEvent, within } from 'storybook/test';
-import type { Component } from 'vue';
+import { computed, defineComponent, h, onBeforeUnmount, type Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
+import { trackPageAddress } from '@/mocks/pageAddress';
 import { phoneStory } from '@/mocks/phoneStory';
 import { studySetsByTenant, studySetTenants } from '@/mocks/publicContentFixtures';
 import { publicPage } from '@/mocks/publicPageStory';
-import { renderPage } from '@/mocks/renderPage';
 
 import ShowStudySets from './ShowStudySets.vue';
 
 type State = 'faculty' | 'none';
 
-const pageConfig = publicPage({ component: 'Public/ShowStudySets' });
+const MIF_TENANT_ID = '3';
+
+const pageConfig = publicPage({
+  component: 'Public/ShowStudySets',
+  pageProps: { tenantSwitchTarget: 'same-page' },
+});
 
 /** Individual study sets grouped by faculty with client-side search, semester filter and course reviews. */
 const meta = preview.type<{ args: { state: State } }>().meta({
@@ -28,11 +33,27 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     ...pageConfig.parameters,
     controls: { include: ['state'] },
   },
-  render: renderPage<{ state: State }>(ShowStudySets, {
-    props: ({ state }) => ({
-      tenants: studySetTenants,
-      studySetsByTenant: state === 'none' ? {} : studySetsByTenant,
-    }),
+  render: args => ({
+    setup() {
+      const key = computed(() => args.state);
+      const clearAddress = trackPageAddress();
+      onBeforeUnmount(clearAddress);
+
+      const Page = defineComponent({
+        setup() {
+          const url = new URL(window.location.href);
+          url.searchParams.set('faculty', MIF_TENANT_ID);
+          window.history.replaceState(window.history.state, '', url.toString());
+
+          return () => h(ShowStudySets, {
+            tenants: studySetTenants,
+            studySetsByTenant: args.state === 'none' ? {} : studySetsByTenant,
+          });
+        },
+      });
+
+      return () => h(Page, { key: key.value });
+    },
   }),
 });
 

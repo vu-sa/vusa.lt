@@ -2,7 +2,12 @@ import { computed, defineComponent, h, onBeforeUnmount, type Component } from 'v
 
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
-import { registrationFieldErrors, registrationForm, stubFormErrors } from '@/mocks/publicContentFixtures';
+import {
+  REGISTRATION_PREFILLED_INSTITUTION_ID,
+  registrationFieldErrors,
+  registrationForm,
+  stubFormErrors,
+} from '@/mocks/publicContentFixtures';
 import { publicPage } from '@/mocks/publicPageStory';
 
 import RegistrationPage from './RegistrationPage.vue';
@@ -32,7 +37,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
         setup() {
           const url = new URL(window.location.href);
           if (args.state === 'prefilled') {
-            url.searchParams.set('institution', 'inst-mif-taryba');
+            url.searchParams.set('institution', REGISTRATION_PREFILLED_INSTITUTION_ID);
           }
           else {
             url.searchParams.delete('institution');

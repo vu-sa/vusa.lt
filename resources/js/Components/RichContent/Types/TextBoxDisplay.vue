@@ -51,7 +51,7 @@
         <Textarea
           v-model="http.text"
           :placeholder
-          :aria-label="placeholder"
+          :aria-label="placeholder || $t('rich-content.text_box_label')"
           :disabled="editable || http.processing"
           :maxlength="MAX_LENGTH"
           class="min-h-28"

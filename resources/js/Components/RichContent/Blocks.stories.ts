@@ -2,6 +2,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import { computed, onBeforeUnmount } from 'vue';
 
 import preview from '#storybook/preview';
+import { trans } from '@/mocks/i18n';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { stubHttpFailure } from '@/mocks/publicContentFixtures';
 import { withPageProps } from '@/mocks/withPageProps';
@@ -205,6 +206,37 @@ export const TextBoxFailed = meta.story({
     await userEvent.type(await canvas.findByPlaceholderText('Įrašyk savo pasiūlymą...'), 'Siūlau pratęsti skaityklos darbo laiką per sesiją.');
     await userEvent.click(await canvas.findByRole('button', { name: 'Pateikti' }));
     await expect(await canvas.findByText('Atsakymo pateikti nepavyko. Bandyk dar kartą.')).toBeVisible();
+  },
+});
+
+/** Text box with no placeholder falls back to its localized accessible label. */
+export const TextBoxWithoutPlaceholder = meta.story({
+  parameters: {
+    controls: { disable: true, include: [] },
+    docs: { story: { inline: false, height: '280px' } },
+  },
+  render: () => ({
+    components: { BlockPreviewRenderer },
+    setup() {
+      const sample = contentSamples['text-box']!();
+      localStorage.removeItem('text_box_submitted_903');
+      const options = Object.fromEntries(Object.entries(sample.options ?? {}).filter(([key]) => key !== 'placeholder'));
+      const element = { id: 903, type: 'text-box', json_content: sample.json_content, options };
+
+      return { element };
+    },
+    template: `
+      <div class="rc-canvas" style="--rc-measure: 44rem">
+        <BlockPreviewRenderer :element="element" />
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const textbox = await within(canvasElement).findByRole('textbox', { name: trans('rich-content.text_box_label') });
+    await expect(textbox).toBeVisible();
+    await expect(textbox).toHaveAttribute('placeholder', '');
   },
 });
 

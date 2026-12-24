@@ -8,6 +8,7 @@ import {
   longTitleContentPage,
   wideContentPage,
 } from '@/mocks/publicContentFixtures';
+import { publicPageProps } from '@/mocks/publicPageProps';
 import { publicPage } from '@/mocks/publicPageStory';
 import { renderPage } from '@/mocks/renderPage';
 
@@ -15,7 +16,25 @@ import ContentPage from './ContentPage.vue';
 
 type State = 'default' | 'fullWidth' | 'longTitle';
 
-const pageConfig = publicPage({ component: 'Public/ContentPage' });
+const SUPPORT_NAV_ITEM_ID = 22;
+
+const contentPageNavigation = publicPageProps().mainNavigation.map(item =>
+  item.name === 'Studijos ir mokslas'
+    ? {
+        ...item,
+        id: 20,
+        parent_id: 0,
+        links: item.links.map(column => column.map(link =>
+          link.url === '/lt/finansine-parama'
+            ? { ...link, id: SUPPORT_NAV_ITEM_ID, parent_id: 20 }
+            : link)),
+      }
+    : item);
+
+const pageConfig = publicPage({
+  component: 'Public/ContentPage',
+  pageProps: { mainNavigation: contentPageNavigation },
+});
 
 /** Published content page with masthead, table of contents rail, child links and update footer. */
 const meta = preview.type<{ args: { state: State } }>().meta({
@@ -33,7 +52,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   },
   render: renderPage<{ state: State }>(ContentPage, {
     props: ({ state }) => ({
-      navigationItemId: 0,
+      navigationItemId: state === 'default' ? SUPPORT_NAV_ITEM_ID : null,
       page: state === 'fullWidth'
         ? wideContentPage
         : state === 'longTitle'

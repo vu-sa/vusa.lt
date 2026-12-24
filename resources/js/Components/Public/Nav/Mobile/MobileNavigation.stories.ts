@@ -46,7 +46,7 @@ export const Open = meta.story({
   },
 });
 
-/** Opens a section accordion, verifies its links appear, then collapses it back. */
+/** Opens a section accordion and leaves its links visible. */
 export const SectionExpanded = meta.story({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) return;
@@ -58,6 +58,20 @@ export const SectionExpanded = meta.story({
 
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect(await body.findByRole('link', { name: /Kas yra VU SA\?/ })).toBeVisible();
+  },
+});
+
+/** Opens a section accordion and collapses it back to the root menu. */
+export const SectionCollapsed = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Meniu' }));
+    const body = within(document.body);
+    const trigger = await body.findByRole('button', { name: 'VU SA' });
+    await userEvent.click(trigger);
+
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
     await userEvent.click(trigger);
     await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
