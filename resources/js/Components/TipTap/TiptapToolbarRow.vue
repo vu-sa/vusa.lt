@@ -7,14 +7,17 @@
     <div
       ref="row"
       :class="[
-        'flex min-w-0 flex-1 flex-nowrap items-center gap-0.5 overflow-x-auto p-1 u-scrollbar-thin',
+        'min-w-0 flex-1 overflow-x-auto p-1 u-scrollbar-thin',
         hasMore && 'mask-r-from-[calc(100%-2rem)]',
       ]"
       data-testid="tiptap-toolbar-row"
     >
-      <slot />
+      <!-- Same height as the end tools, so both line up whatever the row holds and when it scrolls. -->
+      <div class="flex min-h-9 w-max min-w-full items-center gap-0.5">
+        <slot />
+      </div>
     </div>
-    <div v-if="$slots.end" class="flex h-11 shrink-0 items-center gap-0.5 p-1">
+    <div v-if="$slots.end" class="flex min-h-11 shrink-0 items-center gap-0.5 p-1">
       <slot name="end" />
     </div>
   </div>
