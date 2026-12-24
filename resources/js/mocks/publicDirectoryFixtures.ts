@@ -39,7 +39,7 @@ const unit = { id: 3, alias: 'mif', shortname: 'VU SA MIF', fullname: 'VU SA Mat
 const publishedAt = '2025-02-11T09:00:00Z';
 const newsPhoto = image(1);
 export const articleTranslationUrl = '/en/news/open-study-workshops';
-const articleUrl = '/lt/naujienos/atviros-studiju-dirbtuves';
+const articleUrl = '/lt/naujiena/atviros-studiju-dirbtuves';
 
 export const article = {
   id: 21,
@@ -112,7 +112,7 @@ export const relatedArticles = [{
   image_media: image(2),
   permalink: 'pokalbis-su-atstovu',
   publish_time: '2025-02-04T09:00:00Z',
-  url: '/lt/naujienos/pokalbis-su-atstovu',
+  url: '/lt/naujiena/pokalbis-su-atstovu',
 }];
 
 const workshop = { id: 1, name: 'Dirbtuvės' };
@@ -123,6 +123,9 @@ function event(id: number, title: string, start: number, end: number, options: {
   description: string;
   type: typeof workshop;
   photo?: ImageData;
+  gallery?: ImageData[];
+  heroStyle?: 'card' | 'split' | 'minimal';
+  facebookUrl?: string;
   remote?: boolean;
   allDay?: boolean;
   callToAction?: string;
@@ -135,6 +138,7 @@ function event(id: number, title: string, start: number, end: number, options: {
   const ctoUrl = options.callToAction ?? null;
   const location = options.remote ? null : 'Studentų erdvė, 204 auditorija';
   const picture = options.photo ?? null;
+  const gallery = options.gallery ?? [];
   const publicUrl = `/lt/kalendorius/${todayIso(startsAt).slice(0, 4)}/${permalink}`;
   const record = {
     id,
@@ -143,7 +147,6 @@ function event(id: number, title: string, start: number, end: number, options: {
     description: options.description,
     date: vilniusClock.format(startsAt),
     end_date: vilniusClock.format(endsAt),
-    lang: 'lt',
     tenant_id: tenant.id,
     tenant,
     event_type_id: options.type.id,
@@ -155,13 +158,14 @@ function event(id: number, title: string, start: number, end: number, options: {
     location,
     organizer: null,
     cto_url: ctoUrl,
-    facebook_url: null,
+    facebook_url: options.facebookUrl ?? null,
+    hero_style: options.heroStyle ?? 'card',
     meeting_id: options.meetingId ?? null,
     main_image_url: picture?.url ?? null,
     main_image_media: picture,
     main_image_focal_point: picture?.focal_point ?? null,
-    images: [],
-    images_media: [],
+    images: gallery.map((photo, index) => ({ id: id * 10 + index, original_url: photo.url })),
+    images_media: gallery,
   };
 
   return {
@@ -177,7 +181,7 @@ function event(id: number, title: string, start: number, end: number, options: {
       end_date: seconds(endsAt),
       ends_at: seconds(endsAt),
       year: Number(todayIso(startsAt).slice(0, 4)),
-      lang: record.lang,
+      lang: 'lt',
       tenant_id: tenant.id,
       tenant_ids: [tenant.id],
       tenant_name: tenant.fullname,
@@ -189,9 +193,9 @@ function event(id: number, title: string, start: number, end: number, options: {
       is_all_day: record.is_all_day,
       is_remote: record.is_remote,
       is_international: false,
-      main_image_url: picture?.url ?? null,
-      main_image_display_url: picture?.url ?? null,
-      facebook_url: null,
+      main_image_url: record.main_image_url,
+      main_image_display_url: record.main_image_url,
+      facebook_url: record.facebook_url,
       cto_url: ctoUrl,
       public_url: publicUrl,
       created_at: seconds(new Date(publishedAt)),
@@ -221,11 +225,15 @@ export const calendarEvents = {
   multiDay: event(44, 'Studijų pradžios savaitgalis', 120, 168, {
     type: workshop,
     photo: image(5),
+    gallery: [image(1), image(2)],
+    heroStyle: 'split',
+    facebookUrl: 'https://www.facebook.com/events/440044',
     allDay: true,
     description: '<p>Per tris dienas susipažinsi su studijų draugais ir išbandysi darbą komandose.</p>',
   }),
   noImage: event(45, 'Konsultacija dėl pasirenkamųjų dalykų', 96, 97, {
     type: discussion,
+    heroStyle: 'minimal',
     description: '<p>Ateik su savo klausimais apie pasirenkamuosius dalykus ir individualų studijų planą.</p>',
   }),
   meetingLinked: event(46, 'Studijų kokybės tarybos posėdis', -72, -70, {
@@ -356,6 +364,7 @@ export const curatorSections: CuratorSection[] = [{
 export const dutyTypeTabs = [
   { label: 'Visi', slug: 'all', href: '/lt/kontaktai/mif' },
   { label: 'Kuratoriai', slug: 'kuratoriai', href: '/lt/kontaktai/kuratoriai' },
+  { label: 'Valdyba', slug: 'valdyba', href: '/lt/kontaktai/valdyba' },
 ];
 
 const representatives = [
@@ -366,17 +375,22 @@ const representatives = [
 ];
 
 export const repInstitution = {
-  ...unitOffice,
   id: 'duomenu-analitikos-komitetas',
   alias: 'duomenu-analitikos-komitetas',
   name: 'Duomenų analitikos ir skaitmeninių metodų studijų programų komitetas',
   description: '<p>Komitetui gali pasiūlyti pakeitimų dėl studijų dalykų turinio, tvarkaraščio ir atsiskaitymų.</p>',
-  types: [committeeType],
+  tenant_id: unit.id,
+  tenant: { id: unit.id, alias: unit.alias, shortname: unit.shortname, type: unit.type },
+  is_active: 1,
   image_url: null,
   image_media: null,
+  logo_url: null,
   email: null,
+  phone: null,
+  website: null,
+  facebook_url: null,
+  instagram_url: null,
   address: null,
-  working_hours: null,
   representatives,
 };
 
@@ -385,13 +399,12 @@ const council = {
   id: 'studiju-kokybes-taryba',
   alias: 'studiju-kokybes-taryba',
   name: 'Studijų kokybės taryba',
-  tenant: central,
+  tenant: { id: central.id, alias: central.alias, shortname: central.shortname, type: central.type },
   tenant_id: central.id,
-  types: [councilType],
   representatives: representatives.slice(1, 3),
 };
 
-export const representativeTypes = [
+const unitRepresentativeTypes = [
   {
     ...committeeType,
     institutions: [
@@ -406,16 +419,24 @@ export const representativeTypes = [
       id: 'mif-studiju-taryba',
       alias: 'mif-studiju-taryba',
       name: 'Fakulteto studijų taryba',
-      tenant: unit,
+      tenant: repInstitution.tenant,
       tenant_id: unit.id,
       representatives: representatives.slice(2),
     }],
   },
 ];
 
+export const representativeTypes = unitRepresentativeTypes.map(type => ({
+  ...type,
+  institutions: type.institutions.map(({ tenant: { id, alias }, ...institution }) => ({
+    ...institution,
+    tenant: { id, alias },
+  })),
+}));
+
 export const allRepresentativeTypes = [
-  representativeTypes[0]!,
-  { ...councilType, institutions: [council, ...representativeTypes[1]!.institutions] },
+  unitRepresentativeTypes[0]!,
+  { ...councilType, institutions: [council, ...unitRepresentativeTypes[1]!.institutions] },
 ];
 
 export const longInstitutionDescription = [
@@ -437,10 +458,12 @@ export const meeting = {
   type: 'in-person',
   start_time: at(-72).toISOString(),
   end_time: at(-70).toISOString(),
+  requires_student_perspective: true,
   agenda_items: [
-    { id: 'datos', meeting_id: meetingId, order: 1, title: 'Atsiskaitymų datų skelbimas', type: 'voting', description: '<p>Siūloma datas skelbti pirmąją semestro savaitę.</p>', student_position: 'Studentų atstovai pasiūlymui pritarė.', brought_by_students: true, start_time: null, end_time: null, main_vote: mainVote, votes: [mainVote], is_private: false },
-    { id: 'terminas', meeting_id: meetingId, order: 2, title: 'Terminas pastaboms apie dalykus', type: 'voting', description: '<p>Siūlyta skirti papildomą savaitę pastaboms pateikti.</p>', student_position: 'Studentų atstovai prašė ilgesnio termino.', brought_by_students: true, start_time: null, end_time: null, main_vote: secondVote, votes: [secondVote], is_private: false },
-    { id: 'erdves', meeting_id: meetingId, order: 3, title: 'Grupinio darbo erdvių apžvalga', type: 'informational', description: '<p>Pristatytos trys grupėms pritaikytos auditorijos.</p>', student_position: null, brought_by_students: false, start_time: null, end_time: null, main_vote: null, votes: [], is_private: false },
+    { id: 'datos', meeting_id: meetingId, order: 1, title: 'Atsiskaitymų datų skelbimas', type: 'voting', description: 'Siūloma datas skelbti pirmąją semestro savaitę.', student_position: 'Studentų atstovai pasiūlymui pritarė.', brought_by_students: true, start_time: null, end_time: null, main_vote: mainVote, votes: [mainVote], is_private: false },
+    { id: 'terminas', meeting_id: meetingId, order: 2, title: 'Terminas pastaboms apie dalykus', type: 'voting', description: 'Siūlyta skirti papildomą savaitę pastaboms pateikti.', student_position: 'Studentų atstovai prašė ilgesnio termino.', brought_by_students: true, start_time: null, end_time: null, main_vote: secondVote, votes: [secondVote], is_private: false },
+    { id: 'erdves', meeting_id: meetingId, order: 3, title: 'Grupinio darbo erdvių apžvalga', type: 'informational', description: 'Pristatytos trys grupėms pritaikytos auditorijos.', student_position: null, brought_by_students: false, start_time: null, end_time: null, main_vote: null, votes: [], is_private: false },
+    { id: 'uzdaras-klausimas', order: 4, title: 'Neviešas klausimas', is_private: true, is_redacted: true },
   ],
 };
 
@@ -450,10 +473,10 @@ export const nextMeeting = { id: 'kitas-posedis', start_time: at(24 * 28).toISOS
 export const meetingRepresentatives = representatives.slice(0, 2).map(person => ({ id: person.id, name: person.name, profile_photo_path: person.photo }));
 
 const meetingDay = todayIso(new Date(meeting.start_time));
-const documentId = 'nutarimas-del-datu';
+const documentId = 61;
 export const meetingDocuments = [
   { id: documentId, title: 'Nutarimas dėl atsiskaitymų datų', content_type: 'Nutarimas', document_date: meetingDay, anonymous_url: '/lt/dokumentai/nutarimas-del-datu', language: 'Lietuvių', language_code: 'lt' },
-  { id: 'tarybos-protokolas', title: 'Studijų kokybės tarybos posėdžio protokolas', content_type: 'Protokolas', document_date: meetingDay, anonymous_url: '/lt/dokumentai/tarybos-protokolas', language: 'Lietuvių', language_code: 'lt' },
+  { id: 62, title: 'Studijų kokybės tarybos posėdžio protokolas', content_type: 'Protokolas', document_date: meetingDay, anonymous_url: '/lt/dokumentai/tarybos-protokolas', language: 'Lietuvių', language_code: 'lt' },
 ];
 
 export const calendarMeeting = {
@@ -472,6 +495,12 @@ export const previousMeetingEvent = {
   title: 'Ankstesnis Studijų kokybės tarybos posėdis',
   date: vilniusClock.format(new Date(previousMeeting.start_time)),
   public_url: `/lt/kalendorius/${todayIso(new Date(previousMeeting.start_time)).slice(0, 4)}/renginys-39`,
+};
+export const nextMeetingEvent = {
+  id: 47,
+  title: 'Kitas Studijų kokybės tarybos posėdis',
+  date: vilniusClock.format(new Date(nextMeeting.start_time)),
+  public_url: `/lt/kalendorius/${todayIso(new Date(nextMeeting.start_time)).slice(0, 4)}/renginys-47`,
 };
 
 const calendarYear = todayIso().split('-').map(Number);
@@ -498,8 +527,25 @@ export const earlierYearMeetings = [yearGroup(academicStart - 1, [{
 
 const calendarSearch = Object.values(calendarEvents).map(({ search }) => search);
 
-const institutionSearch = [unitOffice, repInstitution, council, categoryInstitutions[1]!].map((institution) => {
+const institutionSearch = [
+  unitOffice,
+  { ...repInstitution, types: [committeeType] },
+  { ...council, types: [councilType] },
+  categoryInstitutions[1]!,
+].map((institution) => {
   const people = 'representatives' in institution ? institution.representatives ?? [] : [];
+  const contacts = people.map(person => ({
+    id: person.id,
+    name: person.name,
+    duty_id: 'studentu-atstovas',
+    duty_name: 'Studentų atstovas',
+    email: person.email,
+    profile_photo_path: person.photo,
+    profile_photo_focal_point: person.focal_point,
+    additional_photo: null,
+    additional_photo_focal_point: null,
+  }));
+  const activeDutyCount = new Set(contacts.map(contact => contact.duty_id)).size;
   return {
     id: institution.id,
     title: institution.name,
@@ -512,11 +558,19 @@ const institutionSearch = [unitOffice, repInstitution, council, categoryInstitut
     phone: institution.phone,
     website: institution.website,
     address_lt: institution.address,
-    description_lt: plain(institution.description),
+    address_en: null,
+    description_lt: plain(institution.description) || null,
+    description_en: null,
     image_url: institution.image_url,
     image_display_url: institution.image_media?.url ?? null,
+    image_srcset: institution.image_media?.srcset ?? null,
+    image_width: institution.image_media?.width ?? null,
+    image_height: institution.image_media?.height ?? null,
+    image_focal_point: institution.image_media?.focal_point ?? null,
     logo_url: institution.logo_url,
     has_logo: Boolean(institution.logo_url),
+    facebook_url: institution.facebook_url,
+    instagram_url: institution.instagram_url,
     tenant_id: institution.tenant.id,
     tenant_shortname: institution.tenant.shortname,
     tenant_alias: institution.tenant.alias,
@@ -527,20 +581,12 @@ const institutionSearch = [unitOffice, repInstitution, council, categoryInstitut
     type_titles_en: [],
     is_student_representation: 'representatives' in institution,
     current_user_names: people.map(person => person.name),
-    contacts: people.map(person => ({
-      id: person.id,
-      name: person.name,
-      duty_id: duty.id,
-      duty_name: 'Studentų atstovas',
-      email: person.email,
-      profile_photo_path: person.photo,
-      profile_photo_focal_point: person.focal_point,
-      additional_photo: null,
-      additional_photo_focal_point: null,
-    })),
-    has_contacts: people.length > 0,
-    duties_count: people.length,
+    contacts,
+    has_contacts: activeDutyCount > 0,
+    duties_count: activeDutyCount,
     display_priority: 0,
+    created_at: seconds(new Date(publishedAt)),
+    updated_at: seconds(new Date(publishedAt)),
   };
 });
 
@@ -573,13 +619,15 @@ const meetingSearch = [{
 export const documentTypes = ['Nutarimas', 'Protokolas', 'Aprašas'];
 const documentRows = [
   ...meetingDocuments,
-  { id: 'studiju-tvarkos-aprasas', title: 'Individualaus studijų plano aprašas', content_type: 'Aprašas', document_date: '2025-01-15', anonymous_url: '/lt/dokumentai/individualaus-studiju-plano-aprasas', language: 'Lietuvių', language_code: 'lt' },
+  { id: 63, title: 'Individualaus studijų plano aprašas', content_type: 'Aprašas', document_date: '2025-01-15', anonymous_url: '/lt/dokumentai/individualaus-studiju-plano-aprasas', language: 'Lietuvių', language_code: 'lt' },
+  { id: 64, title: 'Ankstesnis konsultacijų tvarkos aprašas', content_type: 'Aprašas', document_date: '2024-01-15', anonymous_url: '/lt/dokumentai/ankstesnis-konsultaciju-tvarkos-aprasas', language: 'Lietuvių', language_code: 'lt' },
 ];
 
 const documentSearch = documentRows.map((document, index) => ({
   ...document,
-  name: `${document.id}.pdf`,
-  summary: ['Nustatyta, kada studentai turi gauti atsiskaitymų tvarkaraštį.', 'Tarybos svarstymai dėl studijų krūvio ir atsiskaitymų.', 'Sužinok, kada gali kreiptis dėl individualaus studijų plano.'][index],
+  id: String(document.id),
+  name: `${document.title}${document.id === 64 ? '.url' : '.pdf'}`,
+  summary: ['Nustatyta, kada studentai turi gauti atsiskaitymų tvarkaraštį.', 'Tarybos svarstymai dėl studijų krūvio ir atsiskaitymų.', 'Sužinok, kada gali kreiptis dėl individualaus studijų plano.', 'Ankstesnė fakulteto konsultacijų tvarka.'][index],
   document_date: seconds(new Date(document.document_date)),
   document_date_formatted: document.document_date,
   document_year: document.document_date.slice(0, 4),
@@ -588,7 +636,7 @@ const documentSearch = documentRows.map((document, index) => ({
   institution_name_en: null,
   tenant_shortname: central.shortname,
   is_active: true,
-  is_in_effect: index === 2 ? true : null,
+  is_in_effect: index < 2 ? null : index === 2,
   share_url: document.anonymous_url,
   link_url: null,
   created_at: seconds(new Date(document.document_date)),
@@ -659,22 +707,23 @@ function sortDocuments(documents: SearchDocument[], sortBy = '') {
 }
 
 export function directorySearchRoutes(collection: PublicCollection | 'all', loading = false): ApiRoutes {
+  if (loading) return publicSearchRoutes('pending');
+
   const documents: Partial<Record<PublicCollection, SearchDocument[]>> = collection === 'all'
     ? collections
     : { [collection]: collections[collection] };
-  const routes = publicSearchRoutes(documents);
+  const answer = (params: DirectorySearchParams) => answerSearch(
+    sortDocuments(documents[params.collection as PublicCollection] ?? [], params.sort_by),
+    { ...params, filter_by: params.filter_by?.replace(/"([^"]+)"/g, '`$1`') },
+  );
   return {
-    ...routes,
-    'multi_search': loading
-      ? 'pending'
-      : ({ searches = [] }: { searches?: DirectorySearchParams[] }) => ({
-          results: searches.map(params => answerSearch(
-            sortDocuments(documents[params.collection as PublicCollection] ?? [], params.sort_by),
-            { ...params, filter_by: params.filter_by?.replace(/"([^"]+)"/g, '`$1`') },
-          )),
-        }),
+    '/documents/search': (_request, url) => answer({
+      ...Object.fromEntries(url.searchParams),
+      collection: /\/collections\/([^/]+)\//.exec(url.pathname)?.[1],
+    }),
+    'multi_search': ({ searches = [] }: { searches?: DirectorySearchParams[] }) => ({ results: searches.map(answer) }),
     '/mock/api.v1.documents.recommendations': (_request, url) => ({
-      data: { ids: ['', '*', 'atsiskaitymų datos'].includes(url.searchParams.get('q') ?? '') ? [documentId] : [] },
+      data: { ids: ['', '*', 'atsiskaitymų datos'].includes(url.searchParams.get('q') ?? '') ? [String(documentId)] : [] },
     }),
   };
 }

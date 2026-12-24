@@ -26,7 +26,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   args: { state: 'results' },
   render: withDirectorySettings(
     renderPage<{ state: State }>(ShowDocuments, {
-      props: () => ({ allContentTypes: documentTypes, importantContentTypes, hasDocumentRecommendations: true }),
+      props: () => ({ allContentTypes: documentTypes, importantContentTypes }),
       apiRoutes: ({ state }) => directorySearchRoutes(DOCUMENT_COLLECTION, state === 'loading'),
     }),
     ({ state }) => ({
