@@ -57,7 +57,8 @@ const props = defineProps<{
 
 const root = ref<HTMLElement | null>(null);
 const list = computed(() => root.value?.querySelector('ul') ?? null);
-const sortableOptions = { handle: '.handle', forceFallback: true, animation: 100, watchElement: true, disabled: props.disabled };
+// The list's backdrop blur would trap and clip the dragged copy, so it goes on the body.
+const sortableOptions = { handle: '.handle', forceFallback: true, fallbackOnBody: true, animation: 100, watchElement: true, disabled: props.disabled };
 const sortable = useMotionAwareSortable<T>(list, items, sortableOptions);
 watch([() => props.disabled, list], () => sortable.option('disabled', Boolean(props.disabled)), { flush: 'post' });
 

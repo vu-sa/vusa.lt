@@ -22,7 +22,7 @@
         :class="[
           action === labelledAction ? rowActionLabelledClass : rowActionIconClass,
           (action.disabled || action.loading) && 'pointer-events-none opacity-50',
-          action.destructive && 'hover:border-destructive hover:text-destructive',
+          action.destructive && 'hover:border-destructive hover:bg-destructive/5 hover:text-destructive',
           stacked && 'max-w-64',
         ]"
         @click="event => activate(action, event)"

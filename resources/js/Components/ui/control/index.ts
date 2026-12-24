@@ -23,8 +23,8 @@ export const controlVariants = cva(
         sentence: 'normal-case tracking-normal',
       },
       active: {
-        true: 'border-brand bg-brand/5 text-brand backdrop-blur-sm hover:bg-brand/10',
-        false: 'u-control text-foreground',
+        true: 'border-brand bg-brand/5 text-brand [backdrop-filter:var(--surface-blur)] hover:bg-brand/10',
+        false: 'u-control text-foreground [--button-outline-fill:var(--control-fill)]',
       },
     },
     compoundVariants: [
@@ -43,7 +43,7 @@ export const controlVariants = cva(
 export const controlCountClass = 'flex h-4 min-w-4 items-center justify-center rounded-xs bg-brand-fill px-1 font-mono text-[0.625rem] leading-none text-brand-foreground';
 
 /** A segmented toggle (view modes): one hairline frame, the chosen segment is brand-filled. */
-export const segmentGroupClass = 'inline-flex h-11 shrink-0 rounded-md border u-control-ground p-0.5 pointer-coarse:h-12';
+export const segmentGroupClass = 'inline-flex h-11 shrink-0 rounded-md border u-control-ground p-0.5 [--button-outline-fill:var(--control-fill)] pointer-coarse:h-12';
 
 export const segmentVariants = cva(
   [

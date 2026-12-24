@@ -7,10 +7,10 @@ export { default as AlertTitle } from './AlertTitle.vue';
 /** The box of a message by tone, shared with `Patterns/RecordAlert`. */
 export const noticeToneClass = {
   neutral: 'u-panel',
-  info: 'border-status-info-border bg-status-info-surface/75 backdrop-blur-sm [.a11y-contrast_&]:bg-status-info-surface',
-  attention: 'border-status-attention-border bg-status-attention-surface/75 backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface',
-  success: 'border-status-success-border bg-status-success-surface/75 backdrop-blur-sm [.a11y-contrast_&]:bg-status-success-surface',
-  danger: 'border-status-danger-border bg-status-danger-surface/75 backdrop-blur-sm [.a11y-contrast_&]:bg-status-danger-surface',
+  info: 'border-status-info-border bg-status-info-surface/75 [backdrop-filter:var(--surface-blur)] [.a11y-contrast_&]:bg-status-info-surface',
+  attention: 'border-status-attention-border bg-status-attention-surface/75 [backdrop-filter:var(--surface-blur)] [.a11y-contrast_&]:bg-status-attention-surface',
+  success: 'border-status-success-border bg-status-success-surface/75 [backdrop-filter:var(--surface-blur)] [.a11y-contrast_&]:bg-status-success-surface',
+  danger: 'border-status-danger-border bg-status-danger-surface/75 [backdrop-filter:var(--surface-blur)] [.a11y-contrast_&]:bg-status-danger-surface',
 } as const;
 
 export const alertVariants = cva(

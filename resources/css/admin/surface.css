@@ -191,6 +191,7 @@ html[data-surface="admin"] #nprogress .peg {
   --button-hover-mix: 90%;
   --button-active-mix: 90%;
   --button-outline-fill: transparent;
+  --control-fill: var(--background);
   --button-outline-border: var(--border);
   --button-outline-hover-fill: transparent;
   --button-outline-hover-border: var(--brand);
@@ -208,6 +209,7 @@ html[data-surface="admin"] #nprogress .peg {
   --button-hover-mix: 86%;
   --button-active-mix: 76%;
   --button-outline-fill: color-mix(in oklab, var(--card) 25%, transparent);
+  --control-fill: color-mix(in oklab, var(--card) 25%, transparent);
   --button-outline-border: color-mix(in oklab, var(--foreground) 16%, transparent);
   --button-outline-hover-fill: color-mix(in oklab, var(--foreground) 7%, transparent);
   --button-outline-hover-border: color-mix(in oklab, var(--foreground) 38%, transparent);
@@ -219,6 +221,7 @@ html[data-surface="admin"] #nprogress .peg {
 
 html.a11y-contrast[data-surface="admin"] {
   --button-outline-fill: var(--background);
+  --control-fill: var(--background);
   --panel: var(--card);
   --surface-blur: none;
 }
@@ -234,6 +237,7 @@ html.a11y-contrast[data-surface="admin"] {
   --button-hover-mix: 90%;
   --button-active-mix: 90%;
   --button-outline-fill: transparent;
+  --control-fill: var(--background);
   --button-outline-border: var(--border);
   --button-outline-hover-fill: transparent;
   --button-outline-hover-border: var(--brand);
