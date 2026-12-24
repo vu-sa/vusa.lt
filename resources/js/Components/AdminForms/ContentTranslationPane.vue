@@ -6,7 +6,7 @@
       <label class="flex min-h-11 items-center gap-2 text-sm">
         <Checkbox :model-value="published" @update:model-value="setPublished(Boolean($event))" />{{ kind === 'news' && status === contentStatuses.scheduled ? $t('Suplanuota') : $t('editor.published') }}
       </label>
-      <DateTimePicker v-if="kind === 'news'" v-model="publishTimeDate" variant="popover" clearable :placeholder="$t('editor.publish_time')" />
+      <DateTimePicker v-if="kind === 'news'" v-model="publishTimeDate" clearable :placeholder="$t('editor.publish_time')" :aria-label="$t('editor.publish_time')" />
       <p v-if="kind === 'news' && published && status !== contentStatuses.published" class="w-full text-xs text-muted-foreground">
         {{ publishTimeDate
           ? $t('Naujiena taps vieša :date. Nuo tada veiks ir jos nuoroda.', { date: formatDateTime(publishTimeDate) })

@@ -1,5 +1,5 @@
 <template>
-  <RangeCalendarHeadCell :class="cn('w-9 text-[0.8rem] font-normal text-muted-foreground', props.class)" v-bind="forwardedProps">
+  <RangeCalendarHeadCell :class="cn(calendarHeadCellClass, props.class)" v-bind="forwardedProps">
     <slot />
   </RangeCalendarHeadCell>
 </template>
@@ -11,6 +11,7 @@ import { reactiveOmit } from '@vueuse/core';
 import { RangeCalendarHeadCell, useForwardProps } from 'reka-ui';
 
 import { cn } from '@/Utils/Shadcn/utils';
+import { calendarHeadCellClass } from '@/Components/ui/calendar';
 
 const props = defineProps<RangeCalendarHeadCellProps & { class?: HTMLAttributes['class'] }>();
 

@@ -9,6 +9,7 @@ paths:
   - 'resources/js/Components/ui/native-select/**'
   - 'resources/js/Components/ui/date-picker/**'
   - 'resources/js/Components/ui/time-picker/**'
+  - 'resources/js/Components/ui/picker-field/**'
 ---
 
 # Pickers
@@ -40,7 +41,9 @@ Institution and duty types are a `parent_id` tree, so every type picker uses `Co
 
 ## Pickers: native where the OS is better, one picker per data kind
 Extends the picker rules above.
-- Dates, times and ranges use the shared pickers. `DatePicker` (and `DateTimePicker` `variant="inline"`) supports desktop typing and native `<input type="date">` on coarse pointers via `useCoarsePointer`; `DateRangePicker` uses native date fields on coarse pointers and a calendar on desktop; popover `DateTimePicker` pairs a calendar-only date selector with the adaptive `TimePicker` (native `<input type="time">` on coarse pointers, typed input on desktop). A moment (date + time: publish time, reservation start/end) is one `DateTimePicker` with `variant="popover"` — calendar, time and „Dabar“ in one trigger, as in `ContentPublishPanel`; a date alone uses `DatePicker`, a time alone `TimePicker`. Calendars start on Monday (the `ui/calendar` and `ui/range-calendar` default).
+- Dates, times and ranges use the shared pickers: `DatePicker`, `DateTimePicker` (one moment: publish time, reservation start), `TimePicker` and `DateRangePicker`. All wear `ui/picker-field`'s `PickerField` (icon left, clear right, picker below), so change the look there, never in one picker. The `vue/no-restricted-static-attribute` lint blocks `type="date"` and `type="time"`.
+- On desktop a value is typed or picked from the icon (`Alt+↓`); a range is only picked. On coarse pointers (`useCoarsePointer`) a day and a time use the phone's own picker, and a moment opens the calendar with a native time below. Calendars start on Monday (the `ui/calendar` and `ui/range-calendar` default) and share `CalendarNav`.
+- `DatePicker` emits noon UTC; `toIsoDay()` turns it into `YYYY-MM-DD`. `parseTimeValue()` / `formatTimeValue()` bridge `HH:MM` strings.
 - Meeting dates near today offer preset chips first (Šiandien · Vakar · Kita data…), as in the ActionWindow `MeetingWhenScreen`. Reservation periods do not.
 - Several of many → `MultiSelect` chips; tags → `TagMultiSelect`.
 - One picker per data kind, so never a second date picker. The trigger shows readable text plus context, never an id. Optional fields get "Išvalyti". Lithuanian locale: Monday first, 24h.

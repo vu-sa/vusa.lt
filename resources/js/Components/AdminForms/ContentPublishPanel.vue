@@ -21,7 +21,6 @@
     >
       <DateTimePicker
         v-model="publishTimeDate"
-        variant="popover"
         :clearable
         :disabled
         :placeholder="$t('Pasirinkti paskelbimo laiką...')"

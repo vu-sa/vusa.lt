@@ -50,7 +50,7 @@ Before planning or editing, check every row for a glob matching the file's path 
 | resources/css/components/turtle-loader.css, resources/views/turtle-loader.blade.php, resources/js/admin.ts, resources/js/public.ts, resources/views/app.blade.php | .ai/rules/page-loader.md |
 | app/Services/**/*Presenter.php, app/Http/Resources/**, app/Http/Controllers/**, resources/js/Pages/** | .ai/rules/payloads.md |
 | app/Support/Permissions/**, app/Services/Permissions/PermissionMatrixPresenter.php, app/Policies/**, app/Enums/ModelEnum.php, app/Actions/Permissions/**, app/Console/Commands/*Permissions.php, database/seeders/ModelPermissionSeeder.php, resources/js/Features/Admin/PermissionMatrix/** | .ai/rules/permissions.md |
-| resources/js/Components/AdminForms/**, resources/js/Components/RichContent/**, resources/js/Components/Pickers/**, resources/js/Components/Search/**, resources/js/Components/ui/single-select/**, resources/js/Pages/Admin/**, resources/js/Components/ui/native-select/**, resources/js/Components/ui/date-picker/**, resources/js/Components/ui/time-picker/** | .ai/rules/pickers.md |
+| resources/js/Components/AdminForms/**, resources/js/Components/RichContent/**, resources/js/Components/Pickers/**, resources/js/Components/Search/**, resources/js/Components/ui/single-select/**, resources/js/Pages/Admin/**, resources/js/Components/ui/native-select/**, resources/js/Components/ui/date-picker/**, resources/js/Components/ui/time-picker/**, resources/js/Components/ui/picker-field/** | .ai/rules/pickers.md |
 | app/Providers/** | .ai/rules/providers.md |
 | app/Http/Controllers/Public/**, app/Http/Controllers/PublicController.php, app/Providers/AppServiceProvider.php | .ai/rules/public-head.md |
 | resources/js/**/Public/** | .ai/rules/public.md |

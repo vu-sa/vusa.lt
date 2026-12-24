@@ -208,7 +208,7 @@
           <DateTimePicker
             id="form-publish-time"
             v-model="publishTimeDate"
-            :placeholder="$t('forms.placeholders.date')"
+            clearable
             @change="onPublishTimeChange"
           />
         </FormFieldWrapper>

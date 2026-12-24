@@ -86,8 +86,8 @@
           :invalid="form.invalid('date')"
         >
           <DateTimePicker
+            id="date"
             v-model="startDate"
-            variant="popover"
             :disabled="readOnly || isTimingLocked"
             @update:model-value="form.validate('date')"
           />
@@ -99,14 +99,12 @@
           :label="$t('Renginio pabaiga')"
           :error="form.errors.end_date"
         >
-          <div ref="endDateField">
-            <DateTimePicker
-              v-model="endDate"
-              variant="popover"
-              clearable
-              :disabled="readOnly || isTimingLocked"
-            />
-          </div>
+          <DateTimePicker
+            id="end_date"
+            v-model="endDate"
+            clearable
+            :disabled="readOnly || isTimingLocked"
+          />
         </FormFieldWrapper>
         <!-- Clears the start date's label and matches its height, so the two line up. -->
         <div v-else-if="!readOnly && !isTimingLocked" class="flex items-start sm:mt-7">
@@ -708,7 +706,6 @@ const showFacebookUrl = computed(() => isShown('facebook_url'));
 
 const showMeetingPicker = computed(() => isCreate.value && isShown('meeting_id'));
 
-const endDateField = useTemplateRef<HTMLElement>('endDateField');
 const galleryField = useTemplateRef<HTMLElement>('galleryField');
 
 async function reveal(field: OptionalField): Promise<void> {
@@ -719,7 +716,7 @@ async function reveal(field: OptionalField): Promise<void> {
 
   revealed.value.push(field);
   await nextTick();
-  const containers: Partial<Record<OptionalField, HTMLElement | null>> = { end_date: endDateField.value, images: galleryField.value };
+  const containers: Partial<Record<OptionalField, HTMLElement | null>> = { images: galleryField.value };
   const container = containers[field];
   (container ? container.querySelector<HTMLElement>('button, [tabindex="0"]') : document.getElementById(field))?.focus();
   if (field === 'meeting_id') {

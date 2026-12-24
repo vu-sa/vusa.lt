@@ -33,6 +33,7 @@ const stubs = {
     `,
   },
   Popover: { props: ['open'], emits: ['update:open'], template: '<div @click="$emit(\'update:open\', !open)"><slot /></div>' },
+  PopoverAnchor: { template: '<div><slot /></div>' },
   PopoverTrigger: { template: '<div><slot /></div>' },
   PopoverContent: { template: '<div v-if="$parent?.$props.open" data-testid="vacancy-hint"><slot /></div>' },
   ConfirmDialog: ConfirmStub,

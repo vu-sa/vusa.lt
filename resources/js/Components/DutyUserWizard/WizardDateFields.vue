@@ -9,7 +9,7 @@
         :model-value="startDate"
         :locale
         :aria-invalid="invalid"
-        @update:model-value="date => emit('update:startDate', iso(date))"
+        @update:model-value="date => emit('update:startDate', toIsoDay(date))"
       />
     </div>
     <div class="min-w-0 space-y-1">
@@ -21,7 +21,7 @@
         :locale
         :aria-invalid="invalid"
         clearable
-        @update:model-value="date => emit('update:endDate', iso(date) ?? null)"
+        @update:model-value="date => emit('update:endDate', toIsoDay(date) ?? null)"
       />
     </div>
   </div>
@@ -34,6 +34,7 @@ import { computed } from 'vue';
 
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
+import { toIsoDay } from '@/Utils/dateTime';
 
 defineProps<{
   idPrefix: string;
@@ -48,6 +49,4 @@ const emit = defineEmits<{
 }>();
 
 const locale = computed(() => usePage().props.app?.locale);
-// The picker speaks UTC-noon Dates.
-const iso = (date?: Date) => date?.toISOString().slice(0, 10);
 </script>

@@ -1935,5 +1935,10 @@
   "pvz. MIF": "e.g. MIF",
   "pvz. Paruošti posėdžio medžiagą": "e.g. Prepare the meeting materials",
   "Pasirink datą": "Select a date",
-  "Mėnuo ir diena, pvz., 07-01.": "Month and day, e.g. 07-01."
+  "Mėnuo ir diena, pvz., 07-01.": "Month and day, e.g. 07-01.",
+  "Pasirinkti datą": "Choose a date",
+  "Pasirinkti laiką": "Choose a time",
+  "Pasirinkti datą ir laiką": "Choose a date and time",
+  "Laikotarpio pradžia": "Start of the period",
+  "Laikotarpio pabaiga": "End of the period"
 }

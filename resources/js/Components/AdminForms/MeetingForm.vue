@@ -39,7 +39,6 @@
       <DateTimePicker
         v-else
         id="meeting-start-time"
-        variant="popover"
         :model-value="form.start_time"
         :hour-range="[7, 22]"
         :minute-step="5"

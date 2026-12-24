@@ -1,75 +1,49 @@
 <template>
-  <Input
-    v-if="isCoarsePointer"
+  <PickerField
     v-bind="$attrs"
     :id
-    :model-value="dateValue"
-    type="date"
-    :min="minDateValue"
-    :max="maxDateValue"
+    v-model:open="open"
+    :icon="CalendarIcon"
+    :mode="isCoarsePointer ? 'native' : 'type'"
+    :text
+    :placeholder="placeholder ?? 'YYYY-MM-DD'"
+    :min="isCoarsePointer && minDate ? formatDay(minDate) : undefined"
+    :max="isCoarsePointer && maxDate ? formatDay(maxDate) : undefined"
     :size
+    :clearable
     :disabled
+    :open-label="$t('Pasirinkti datą')"
+    :inputmode="isCoarsePointer ? undefined : 'numeric'"
+    autocomplete="off"
     :class="props.class"
-    @update:model-value="updateFromNativeInput"
-    @blur="emit('blur')"
-  />
-  <div v-else :class="cn('flex w-full items-center gap-2', props.class)">
-    <Input
-      v-bind="$attrs"
-      :id
-      :model-value="inputValue"
-      inputmode="numeric"
-      :placeholder="placeholder ?? 'YYYY-MM-DD'"
-      :size
-      :disabled
-      @update:model-value="updateFromInput"
-      @blur="onInputBlur"
+    @input="onInput"
+    @blur="onBlur"
+    @commit="commit"
+    @clear="clear"
+  >
+    <Calendar
+      :model-value="day"
+      initial-focus
+      :locale
+      :min-value="minDate"
+      :max-value="maxDate"
+      @update:model-value="pick"
     />
-    <Popover @close="emit('blur')">
-      <PopoverTrigger as-child>
-        <Button type="button" variant="outline" :size="buttonSize" class="shrink-0" :disabled :aria-label="$t('Pasirinkti datą')">
-          <CalendarIcon class="size-4" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent class="w-auto p-0" align="end">
-        <Calendar
-          :model-value="calendarValue"
-          initial-focus
-          :locale
-          :week-starts-on="1"
-          :min-date
-          :max-date
-          @update:model-value="updateFromCalendar"
-        />
-      </PopoverContent>
-    </Popover>
-    <Button
-      v-if="clearable && calendarValue"
-      type="button"
-      variant="ghost"
-      :size="buttonSize"
-      class="shrink-0"
-      :disabled
-      :aria-label="$t('Išvalyti')"
-      @click="clear"
-    >
-      <X class="size-4" />
-    </Button>
-  </div>
+  </PickerField>
 </template>
 
 <script setup lang="ts">
 import { CalendarDate, type DateValue } from '@internationalized/date';
-import { Calendar as CalendarIcon, X } from '@lucide/vue';
-import { computed, ref, watch, type HTMLAttributes } from 'vue';
+import { Calendar as CalendarIcon } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { computed, ref, watch, type HTMLAttributes } from 'vue';
 
-import { cn } from '@/Utils/Shadcn/utils';
-import { Button } from '@/Components/ui/button';
 import { Calendar } from '@/Components/ui/calendar';
-import { Input } from '@/Components/ui/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
+import type { InputVariants } from '@/Components/ui/input';
+import { PickerField } from '@/Components/ui/picker-field';
 import { useCoarsePointer } from '@/Composables/useCoarsePointer';
+
+import { formatDay, parseDay } from './dateText';
 
 defineOptions({ inheritAttrs: false });
 
@@ -82,110 +56,86 @@ const props = defineProps<{
   locale?: string;
   disabled?: boolean;
   clearable?: boolean;
-  /** Matches `ui/input` sizes; the calendar and clear buttons follow so the row stays one height. */
-  size?: 'default' | 'sm';
+  size?: InputVariants['size'];
   class?: HTMLAttributes['class'];
 }>();
 
-// Define component events
 const emit = defineEmits<{
+  /** Noon UTC on the chosen day; `toIsoDay()` turns it into `YYYY-MM-DD`. */
   (e: 'update:modelValue', value: Date | undefined): void;
   (e: 'change', value: Date | undefined): void;
   (e: 'blur'): void;
 }>();
 
 const isCoarsePointer = useCoarsePointer();
+const open = ref(false);
 
-const calendarValue = computed<CalendarDate | undefined>(() => {
-  if (props.modelValue instanceof Date) {
-    return new CalendarDate(props.modelValue.getUTCFullYear(), props.modelValue.getUTCMonth() + 1, props.modelValue.getUTCDate());
+const day = computed<CalendarDate | undefined>(() => {
+  const { modelValue: value } = props;
+
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? undefined : new CalendarDate(value.getUTCFullYear(), value.getUTCMonth() + 1, value.getUTCDate());
   }
 
-  if (typeof props.modelValue === 'string') {
-    return parseDate(props.modelValue);
+  if (typeof value === 'string') {
+    return parseDay(value);
   }
 
-  if (props.modelValue && typeof props.modelValue.toDate === 'function') {
-    return new CalendarDate(props.modelValue.year, props.modelValue.month, props.modelValue.day);
-  }
-
-  return undefined;
+  return value ? new CalendarDate(value.year, value.month, value.day) : undefined;
 });
 
-const dateValue = computed(() => calendarValue.value ? formatDate(calendarValue.value) : '');
-const inputValue = ref('');
+const savedText = computed(() => (day.value ? formatDay(day.value) : ''));
+const text = ref('');
 
-watch(dateValue, (value) => {
-  inputValue.value = value;
+watch(savedText, (value) => {
+  text.value = value;
 }, { immediate: true });
 
-const minDateValue = computed(() => props.minDate ? formatDate(props.minDate) : undefined);
-const maxDateValue = computed(() => props.maxDate ? formatDate(props.maxDate) : undefined);
-
-function parseDate(value: string): CalendarDate | undefined {
-  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!match) {
-    return undefined;
-  }
-
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(Date.UTC(year, month - 1, day));
-
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
-    return undefined;
-  }
-
-  return new CalendarDate(year, month, day);
-}
-
-function formatDate(value: DateValue): string {
-  return `${value.year}-${String(value.month).padStart(2, '0')}-${String(value.day).padStart(2, '0')}`;
-}
-
-function emitDate(value: CalendarDate | undefined): void {
+function emitDay(value: DateValue | undefined): void {
   const date = value ? new Date(Date.UTC(value.year, value.month - 1, value.day, 12)) : undefined;
   emit('update:modelValue', date);
   emit('change', date);
 }
 
-function updateFromInput(value: string | number): void {
-  inputValue.value = String(value);
+function onInput(event: Event): void {
+  text.value = (event.target as HTMLInputElement).value;
 
-  if (/^\d{4}-\d{2}-\d{2}$/.test(inputValue.value)) {
-    const date = parseDate(inputValue.value);
+  if (isCoarsePointer.value) {
+    emitDay(parseDay(text.value));
+    return;
+  }
 
-    if (date) {
-      emitDate(date);
-    }
+  const typed = /^\d{4}-\d{2}-\d{2}$/.test(text.value) ? parseDay(text.value) : undefined;
+  if (typed) {
+    emitDay(typed);
   }
 }
 
-function onInputBlur(): void {
-  if (inputValue.value === '') {
-    emitDate(undefined);
+function commit(): void {
+  if (text.value === '' && day.value) {
+    emitDay(undefined);
   }
   else {
-    inputValue.value = dateValue.value;
+    text.value = savedText.value;
   }
+}
 
+function onBlur(): void {
+  commit();
   emit('blur');
 }
 
-function updateFromNativeInput(value: string | number): void {
-  emitDate(parseDate(String(value)));
-}
-
-function updateFromCalendar(value: DateValue | undefined): void {
-  inputValue.value = value ? formatDate(value) : '';
-  emitDate(value ? new CalendarDate(value.year, value.month, value.day) : undefined);
+function pick(value: DateValue | undefined): void {
+  // Choosing the current day again deselects it in reka; here it only closes the calendar.
+  if (value) {
+    text.value = formatDay(value);
+    emitDay(value);
+  }
+  open.value = false;
 }
 
 function clear(): void {
-  inputValue.value = '';
-  emitDate(undefined);
+  text.value = '';
+  emitDay(undefined);
 }
-
-const buttonSize = computed(() => (props.size === 'sm' ? 'icon' : 'icon-lg'));
 </script>

@@ -1,6 +1,6 @@
 <template>
   <RangeCalendarCell
-    :class="cn('relative h-9 w-9 p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([data-selected])]:bg-secondary [&:has([data-selected][data-outside-view])]:bg-secondary/50', props.class)"
+    :class="cn('relative p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([data-selected])]:bg-secondary [&:has([data-selected][data-outside-view])]:bg-secondary/50', props.class)"
     v-bind="forwardedProps"
   >
     <slot />

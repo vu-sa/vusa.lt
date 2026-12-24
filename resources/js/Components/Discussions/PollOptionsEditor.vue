@@ -55,11 +55,11 @@
         <span class="shrink-0 text-xs text-muted-foreground">{{ $t('discussions.poll.closes_at') }}</span>
         <DateTimePicker
           v-model="closesAt"
-          variant="popover"
           clearable
           :placeholder="$t('discussions.poll.never_closes')"
           :min-date="minCloseDate"
           class="min-w-0"
+          :aria-label="$t('discussions.poll.closes_at')"
           data-testid="poll-closes-at"
         />
       </div>

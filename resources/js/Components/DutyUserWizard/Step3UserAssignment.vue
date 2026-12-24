@@ -73,7 +73,7 @@
         </Button>
         <div class="w-44 space-y-1">
           <Label :for="`${uid}-bulk-end`" class="text-xs text-muted-foreground">{{ $t('Paskutinė diena') }}</Label>
-          <DatePicker :id="`${uid}-bulk-end`" size="sm" :model-value="bulkEnd" :locale @update:model-value="date => bulkEnd = iso(date) ?? bulkEnd" />
+          <DatePicker :id="`${uid}-bulk-end`" size="sm" :model-value="bulkEnd" :locale @update:model-value="date => bulkEnd = toIsoDay(date) ?? bulkEnd" />
         </div>
         <Button type="button" size="sm" voice="sentence" class="u-touch" :disabled="selectedIds.length === 0" @click="endSelected">
           <CalendarCheck class="size-4" />
@@ -169,7 +169,7 @@ import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
 import { apiRequest } from '@/Composables/useApi';
 import { emptyStudyDetails, type DutyCadenceDates, type useDutyUserWizard, type UserChange } from '@/Composables/useDutyUserWizard';
-import { formatDate, todayIso } from '@/Utils/dateTime';
+import { formatDate, todayIso, toIsoDay } from '@/Utils/dateTime';
 
 import AddedPersonCard from './AddedPersonCard.vue';
 import CurrentHolderRow from './CurrentHolderRow.vue';
@@ -187,7 +187,6 @@ const uid = useId();
 const page = usePage();
 const locale = computed(() => page.props.app?.locale);
 const countClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
-const iso = (date?: Date) => date?.toISOString().slice(0, 10);
 
 const loadingCadences = ref(false);
 const isLoadingStepData = loadingCadences;

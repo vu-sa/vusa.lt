@@ -40,23 +40,23 @@
         <!-- TimePicker, not <input type="time">: the native control shows AM/PM in an English browser. -->
         <TimePicker
           id="agenda-item-start-time"
-          :model-value="toTimeValue(draft.start_time)"
+          :model-value="parseTimeValue(draft.start_time)"
           :minute-step="15"
           :suggest-from="startSuggestionsFrom"
           clearable
           class="h-11 w-32 text-sm"
           :aria-label="$t('Kada klausimas pradedamas svarstyti')"
-          @update:model-value="(value) => draft.start_time = toTimeString(value)"
+          @update:model-value="(value) => draft.start_time = formatTimeValue(value) || null"
         />
         <span class="text-muted-foreground" aria-hidden="true">–</span>
         <TimePicker
-          :model-value="toTimeValue(draft.end_time)"
+          :model-value="parseTimeValue(draft.end_time)"
           :minute-step="15"
-          :suggest-from="toTimeValue(draft.start_time) ?? startSuggestionsFrom"
+          :suggest-from="parseTimeValue(draft.start_time) ?? startSuggestionsFrom"
           clearable
           class="h-11 w-32 text-sm"
           :aria-label="$t('Kada klausimo svarstymas baigiamas')"
-          @update:model-value="(value) => draft.end_time = toTimeString(value)"
+          @update:model-value="(value) => draft.end_time = formatTimeValue(value) || null"
         />
       </div>
     </FormFieldWrapper>
@@ -156,7 +156,7 @@ import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
-import { TimePicker, type TimeValue } from '@/Components/ui/time-picker';
+import { formatTimeValue, parseTimeValue, TimePicker, type TimeValue } from '@/Components/ui/time-picker';
 import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
@@ -254,22 +254,9 @@ const missingLocaleCounts = computed(() => ({
 const titleError = computed(() => props.form.errors[`title.${locale.value}` as keyof typeof props.form.errors]
   ?? props.form.errors.title);
 
-/** The form holds `HH:MM` strings; TimePicker speaks {hour, minute}. */
-const toTimeValue = (value: string | null): TimeValue | undefined => {
-  if (!value) return undefined;
-  const [hour, minute] = value.split(':');
-
-  return { hour: Number(hour), minute: Number(minute) };
-};
-
 // Items are discussed during the meeting, so the list opens there rather than at midnight.
 const startSuggestionsFrom = computed<TimeValue>(() =>
-  toTimeValue(props.defaultStartTime) ?? toTimeValue(props.meetingStartTime) ?? { hour: 8, minute: 0 });
-
-const toTimeString = (value: TimeValue | undefined): string | null =>
-  value
-    ? `${String(value.hour).padStart(2, '0')}:${String(value.minute).padStart(2, '0')}`
-    : null;
+  parseTimeValue(props.defaultStartTime) ?? parseTimeValue(props.meetingStartTime) ?? { hour: 8, minute: 0 });
 
 const publicHint = computed(() => (draft.is_private ? $t('meetings.privacy.internal_only') : props.isPublic ? $t('meetings.record.visible_public') : undefined));
 

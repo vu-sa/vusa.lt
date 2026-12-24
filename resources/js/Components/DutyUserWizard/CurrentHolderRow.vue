@@ -54,7 +54,7 @@
             size="sm"
             :model-value="removal.endDate"
             :locale
-            @update:model-value="date => wizard.updateUserChange(user.id, { endDate: date?.toISOString().slice(0, 10) ?? null })"
+            @update:model-value="date => wizard.updateUserChange(user.id, { endDate: toIsoDay(date) ?? null })"
           />
           <Button v-if="!successor" type="button" variant="ghost" size="icon" class="u-touch size-9 shrink-0" :aria-label="$t('Palikti pareigose')" :title="$t('Palikti pareigose')" @click="wizard.removeUserChange(user.id)">
             <Undo2 class="size-4" />
@@ -89,7 +89,7 @@ import { Checkbox } from '@/Components/ui/checkbox';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
 import type { TermNote, useDutyUserWizard, UserChange } from '@/Composables/useDutyUserWizard';
-import { formatDate, todayIso } from '@/Utils/dateTime';
+import { formatDate, todayIso, toIsoDay } from '@/Utils/dateTime';
 
 import AddedPersonCard from './AddedPersonCard.vue';
 import PersonPicker, { type PickedPerson } from './PersonPicker.vue';
