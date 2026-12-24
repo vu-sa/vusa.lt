@@ -36,7 +36,7 @@
         {{ fact.label }}
       </dt>
 
-      <dd :class="['min-w-0 font-medium leading-snug break-words text-foreground', density === 'compact' ? 'text-[13px]' : 'text-sm md:mt-1.5']">
+      <dd :class="['min-w-0 font-medium leading-snug break-words text-foreground', density === 'compact' ? 'text-[13px]' : 'text-sm md:mt-1']">
         <slot :name="`fact-${fact.key}`" :fact>
           <span v-if="density === 'compact'" class="flex items-center gap-2">
             <component :is="fact.status?.icon ?? fact.icon" v-if="fact.status || fact.icon" :class="['size-4 shrink-0', fact.status ? statusRoleParts[fact.status.role].text : 'text-muted-foreground']" aria-hidden="true" />
@@ -67,10 +67,10 @@
           <span v-else>{{ fact.value }}</span>
           <template v-if="density === 'default'">
             <!-- A status names the state; its value (when it happened) still has to be readable. -->
-            <span v-if="fact.status && fact.value != null" class="block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-value">
+            <span v-if="fact.status && fact.value != null" class="mt-0.5 block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-value">
               {{ fact.value }}
             </span>
-            <span v-if="fact.detail" class="block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-detail">
+            <span v-if="fact.detail" class="mt-0.5 block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-detail">
               {{ fact.detail }}
             </span>
           </template>
