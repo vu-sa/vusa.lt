@@ -12,7 +12,6 @@
       type="button"
       class="flex min-w-0 flex-col text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
       :aria-pressed="selectionMode ? undefined : (checked || selected)"
-      :aria-label="item.name"
       @click="$emit('click', $event)"
       @dblclick="$emit('dblclick')"
     >

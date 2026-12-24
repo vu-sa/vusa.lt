@@ -124,15 +124,15 @@
     >
       <Button variant="outline" voice="sentence" size="sm" @click="starChecked">
         <Star class="size-4" aria-hidden="true" />
-        <span class="hidden sm:inline">{{ $t('files.ui.star') }}</span>
+        <span class="max-sm:sr-only">{{ $t('files.ui.star') }}</span>
       </Button>
       <Button variant="outline" voice="sentence" size="sm" @click="downloadChecked">
         <Download class="size-4" aria-hidden="true" />
-        <span class="hidden sm:inline">{{ $t('files.ui.download') }}</span>
+        <span class="max-sm:sr-only">{{ $t('files.ui.download') }}</span>
       </Button>
       <Button v-if="abilities.update" variant="outline" voice="sentence" size="sm" @click="moveTarget = [...checked]">
         <FolderInput class="size-4" aria-hidden="true" />
-        <span class="hidden sm:inline">{{ $t('files.ui.move') }}</span>
+        <span class="max-sm:sr-only">{{ $t('files.ui.move') }}</span>
       </Button>
       <Button
         v-if="abilities.delete"
@@ -143,7 +143,7 @@
         @click="pendingDelete = { kind: 'files', paths: [...checked] }"
       >
         <Trash2 class="size-4" aria-hidden="true" />
-        <span class="hidden sm:inline">{{ $t('files.ui.delete') }}</span>
+        <span class="max-sm:sr-only">{{ $t('files.ui.delete') }}</span>
       </Button>
     </CollectionSelectionBar>
 
@@ -204,7 +204,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
@@ -213,6 +213,7 @@ import { ArrowLeft, Download, FolderInput, Star, Trash2 } from '@lucide/vue';
 import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
 import FileUploadArea from '@/Components/FileUpload/FileUploadArea.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
+import { EMPTY_STATE_HEADING_KEY } from '@/Components/Patterns/emptyState';
 import TopProgressBar from '@/Components/Patterns/TopProgressBar.vue';
 import { Button } from '@/Components/ui/button';
 import { SessionExpiredError } from '@/Composables/apiRequest';
@@ -265,6 +266,8 @@ const props = withDefaults(defineProps<{
   abilities: () => ({ upload: true, createDirectory: true, deleteDirectory: true, update: true, delete: true }),
   initialState: () => ({}),
 });
+
+provide(EMPTY_STATE_HEADING_KEY, 'h2');
 
 const emit = defineEmits<{
   back: [];

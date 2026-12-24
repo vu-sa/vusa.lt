@@ -129,7 +129,7 @@ describe('FileManager', () => {
     });
     const wrapper = mountManager();
 
-    await wrapper.findAll('[data-slot="file-item"] button[aria-label="report.pdf"]')[0].trigger('click');
+    await wrapper.findAll('[data-slot="file-item"] button').find(button => button.text().includes('report.pdf'))!.trigger('click');
     expect(wrapper.findComponent({ name: 'FilePropertiesDrawer' }).props('file')).toMatchObject({ name: 'report.pdf' });
 
     respondToUsageScan([usageOf('public/files/report.pdf')]);
@@ -146,7 +146,7 @@ describe('FileManager', () => {
   it('keeps file delete locked until the usage check has run', async () => {
     const wrapper = mountManager();
 
-    await wrapper.findAll('[data-slot="file-item"] button[aria-label="report.pdf"]')[0].trigger('click');
+    await wrapper.findAll('[data-slot="file-item"] button').find(button => button.text().includes('report.pdf'))!.trigger('click');
     wrapper.findComponent({ name: 'FilePropertiesDrawer' }).vm.$emit('delete');
     await wrapper.vm.$nextTick();
 

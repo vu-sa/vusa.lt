@@ -6,7 +6,7 @@
              but are muted so it is obvious they are not this administrator's to act on. -->
         <Tooltip v-if="isForeign(resource)">
           <TooltipTrigger as-child>
-            <Badge variant="outline" size="tiny" class="cursor-help text-muted-foreground opacity-60">
+            <Badge variant="outline" size="tiny" class="cursor-help border-dashed text-muted-foreground">
               <ResourceLabel :item="resource" />
             </Badge>
           </TooltipTrigger>

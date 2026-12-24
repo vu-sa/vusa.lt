@@ -281,6 +281,11 @@ html.a11y-contrast[data-surface="admin"] {
   --radius: 0rem;
 }
 
+/* vue-sonner's own light red is 4.34:1 on its pale ground. */
+html[data-surface="admin"] [data-sonner-toaster][data-sonner-theme='light'] {
+  --error-text: hsl(360, 100%, 38%);
+}
+
 html[data-surface="admin"] [data-sonner-toast][data-styled='true'] {
   border-radius: var(--radius-md);
 }

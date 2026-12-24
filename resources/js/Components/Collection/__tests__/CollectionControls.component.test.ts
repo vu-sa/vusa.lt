@@ -76,7 +76,7 @@ describe('collection controls', () => {
 
     const closedWithFilters = toggleOf(false, 2);
     expect(closedWithFilters.classes()).not.toContain('border-brand');
-    expect(closedWithFilters.attributes('aria-label')).toBe('Filtrai');
+    expect(closedWithFilters.text()).toContain('Filtrai');
     expect(closedWithFilters.text()).toContain('2');
 
     expect(toggleOf(true, 0).classes()).toContain('border-brand');

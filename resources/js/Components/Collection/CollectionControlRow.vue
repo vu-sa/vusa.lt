@@ -23,7 +23,6 @@
           voice="sentence"
           class="max-md:px-3"
           label-class="sr-only md:not-sr-only"
-          :aria-label="$t('Filtrai')"
           data-slot="collection-filters-toggle"
           @toggle="spotlight && dismiss(); emit('toggleFilters')"
         >
