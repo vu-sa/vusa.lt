@@ -40,9 +40,9 @@
       :data-unstaffed="unstaffed || undefined"
     />
     <g v-if="!unstaffed && (square.unrepresented > 0 || square.vacantSeats)" data-vacancy-mark>
-      <!-- The gap keeps the amber apart from any colour under it. -->
+      <!-- The gap keeps the mark apart from the colour under it; among status colours the mark is ink, since orange is one of them. -->
       <path :d="`M ${size - cornerSize - 2.5} -1 H ${size + 1} V ${cornerSize + 2.5} Z`" class="fill-card" />
-      <path :d="`M ${size - cornerSize} -0.5 H ${size - radius} Q ${size + 0.5} -0.5 ${size + 0.5} ${radius} V ${cornerSize} Z`" class="fill-status-attention" />
+      <path :d="`M ${size - cornerSize} -0.5 H ${size - radius} Q ${size + 0.5} -0.5 ${size + 0.5} ${radius} V ${cornerSize} Z`" :class="colorMode === 'status' ? 'fill-foreground' : 'fill-status-attention'" />
     </g>
     <text
       v-if="showFigure && figure !== null"
@@ -60,7 +60,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { chartTones, statusTones } from '@/Components/Statistics/chartTones';
+import { chartTones } from '@/Components/Statistics/chartTones';
 
 import { squareFigure, squarePresentation, type UnitSquareModel } from './statisticsLayout';
 import type { GridColorMode } from './types';
@@ -88,7 +88,7 @@ const emit = defineEmits<{
 const unstaffed = computed(() => props.square.unrepresented === props.square.bodies);
 const figure = computed(() => squareFigure(props.square));
 const showFigure = computed(() => props.size >= 20);
-const tone = computed(() => (props.colorMode === 'status' ? statusTones : chartTones)[squarePresentation(props.square, props.colorMode).role]);
+const tone = computed(() => chartTones[squarePresentation(props.square, props.colorMode).role]);
 const radius = computed(() => (props.size >= 20 ? 3 : 2));
 const stackOffset = computed(() => (props.size >= 30 ? 3 : 2.5));
 const cornerSize = computed(() => (props.size >= 30 ? 10 : (props.size >= 20 ? 9 : 5.5)));

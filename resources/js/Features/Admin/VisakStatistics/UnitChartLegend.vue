@@ -18,7 +18,7 @@
       <svg class="size-3.5" viewBox="0 0 14 14" aria-hidden="true">
         <rect x="1" y="1" width="12" height="12" rx="2" class="fill-secondary stroke-muted-foreground/50" />
         <path d="M4 0H14V10Z" class="fill-card" />
-        <path d="M6.5 0.5H12Q13.5 0.5 13.5 2V7.5Z" class="fill-status-attention" />
+        <path d="M6.5 0.5H12Q13.5 0.5 13.5 2V7.5Z" :class="colorMode === 'status' ? 'fill-foreground' : 'fill-status-attention'" />
       </svg>
       {{ $t('visak.statistics.vacancy.some_vacant') }}
     </li>
@@ -34,7 +34,6 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import ChartLegend from '@/Components/Statistics/ChartLegend.vue';
-import { statusTones } from '@/Components/Statistics/chartTones';
 
 import { activityStateOrder, activityStates, periodStateOrder, periodStates } from './periodStates';
 import type { ChartLegendItem, GridColorMode } from './types';
@@ -49,7 +48,7 @@ const stateItems = computed<ChartLegendItem[]>(() => (props.colorMode === 'statu
   ? activityStateOrder.map(state => ({
       key: state,
       label: $t(activityStates[state].labelKey),
-      swatchClass: statusTones[activityStates[state].role].swatch,
+      tone: activityStates[state].role,
     }))
   : periodStateOrder.map(state => ({
       key: state,
