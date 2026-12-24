@@ -87,14 +87,13 @@ describe('termSteps', () => {
 
   it('compares with the last term only when it had meetings', () => {
     const story = storyOf([[body('a', 1)]], [meeting('1', ['a']), meeting('2', ['a'])]);
-    const whole = (count: number | null) => termSteps(story, 'X', undefined, count === null ? null : { label: '2025–2026', meetings_count: count } as StatisticsComparison['previous'])
-      .find(step => step.scene === 'whole')?.text;
+    const change = (count: number | null) => termSteps(story, 'X', undefined, count === null ? null : { label: '2025–2026', meetings_count: count } as StatisticsComparison['previous'])
+      .find(step => step.scene === 'whole')?.change;
 
-    expect(whole(1)).toContain('term.whole.more');
-    expect(whole(4)).toContain('term.whole.fewer');
-    expect(whole(2)).toContain('term.whole.same');
-    expect(whole(0)).not.toMatch(/whole\.(more|fewer|same)/);
-    expect(whole(null)).not.toMatch(/whole\.(more|fewer|same)/);
+    expect(change(1)).toEqual({ by: 100, unit: '%' });
+    expect(change(4)).toEqual({ by: -50, unit: '%' });
+    expect(change(0)).toBeUndefined();
+    expect(change(null)).toBeUndefined();
   });
 
   it('compares units only when at least two have enough votes', () => {

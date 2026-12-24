@@ -382,14 +382,16 @@ describe('statistics charts', () => {
 
     expect(wrapper.getComponent(OverviewNumbers).props('numbers').map(({ key, value }) => [key, value]))
       .toEqual([['meetings', 7], ['institutions', '67%'], ['aligned', '77%'], ['coverage', '75%']]);
-    expect(wrapper.getComponent(OverviewNumbers).props('numbers').map(({ change }) => change?.direction)).toEqual(['up', 'up', 'up', 'up']);
+    expect(wrapper.getComponent(OverviewNumbers).props('numbers').map(({ change }) => (change?.by ?? 0) > 0)).toEqual([true, true, true, true]);
     expect(wrapper.findComponent(RateProfile).exists()).toBe(false);
 
     const grid = wrapper.getComponent(TenantTypeGrid);
     expect(grid.props('columns').map(({ id, perBody }) => [id, perBody])).toEqual([[11, false], [12, true]]);
     expect(wrapper.find('[data-testid="tenants-without-institutions"]').exists()).toBe(true);
 
-    // The per-body panel starts collapsed and opens when jumped to from the grid.
+    // The per-body panel starts open, and a jump from the grid opens it again once collapsed.
+    expect(wrapper.findComponent(InstitutionUnitChart).exists()).toBe(true);
+    await wrapper.get('[data-multi-type="12"] [data-slot="statistics-panel-toggle"]').trigger('click');
     expect(wrapper.findComponent(InstitutionUnitChart).exists()).toBe(false);
     grid.vm.$emit('jumpMulti', '12');
     await nextTick();
@@ -417,7 +419,7 @@ describe('statistics charts', () => {
     expect(meetings.getComponent(MeetingRhythm).props('rows').map(({ key }) => key)).toEqual(['council', 'committee', 'vacant']);
     expect(meetings.getComponent(StateClusters).props('groups').map(({ key, figure }) => [key, figure])).toEqual([['council', '10 / 13']]);
 
-    const fill = new URL(meetings.get('[data-testid="votes-fill"]').attributes('href') ?? '', 'https://www.vusa.test');
+    const fill = new URL(meetings.get('[data-testid="votes-open"]').attributes('href') ?? '', 'https://www.vusa.test');
     expect(Object.fromEntries(fill.searchParams)).toEqual({ completion_status: 'incomplete', tenant_shortnames: 'VU SA IF' });
   });
 
@@ -426,7 +428,7 @@ describe('statistics charts', () => {
 
     const aligned = mountPage({ selectedTenantIds: [1] }, 'ready', few).getComponent(RateProfile).props('rates')[1];
     expect(aligned?.value).toBeNull();
-    expect(aligned?.note).toBeTruthy();
+    expect(aligned?.instead).toBe('3 / 7');
     expect(mountPage({}, 'ready', few).getComponent(OverviewNumbers).props('numbers')[2]).toMatchObject({ value: '3 / 7', change: undefined });
 
     setPageQuery('?view=posedziai');

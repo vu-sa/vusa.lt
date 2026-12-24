@@ -3,7 +3,6 @@
     :eyebrow="$t('shell.workspaces.svetaine.title')"
     :title="$t('svetaine.overview.title')"
     :head-title="`${$t('shell.workspaces.svetaine.title')} · ${$t('svetaine.overview.title')}`"
-    :lead="$t('svetaine.overview.lead')"
   >
     <template v-if="tenants.length > 1" #actions>
       <NativeSelect
@@ -22,15 +21,17 @@
 
     <section v-if="tenants.length > 0" id="lankomumas" aria-labelledby="lankomumas-heading" class="flex min-w-0 flex-col gap-6 lg:gap-8">
       <header class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-border pb-2" data-slot="statistics-chapter-heading">
-        <div class="flex min-w-0 flex-col gap-1">
+        <div class="flex min-w-0 items-center gap-2">
           <h2 id="lankomumas-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
             {{ $t('svetaine.overview.traffic.title') }}
           </h2>
-          <p class="text-sm text-muted-foreground">
-            <span v-if="tenants.length === 1">{{ tenants[0]?.shortname }}. </span>
-            <span v-if="analytics?.hostname">{{ $t('analytics.hostname_hint', { hostname: analytics.hostname }) }}. </span>
-            {{ $t('analytics.since_notice') }}
-          </p>
+          <span v-if="tenants.length === 1" class="text-sm text-muted-foreground">{{ tenants[0]?.shortname }}</span>
+          <InfoHint :title="$t('svetaine.overview.traffic.title')">
+            <p v-if="analytics?.hostname">
+              {{ $t('analytics.hostname_hint', { hostname: analytics.hostname }) }}
+            </p>
+            <p>{{ $t('analytics.since_notice') }}</p>
+          </InfoHint>
         </div>
         <StatisticsModeSwitch
           :options="periodOptions"
@@ -82,6 +83,7 @@ import { averageVisitSeconds, formatDuration, oneTimeVisitShare } from '@/Compon
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import WorkspaceSectionTiles from '@/Components/Overview/WorkspaceSectionTiles.vue';
 import { EmptyState } from '@/Components/Patterns';
+import InfoHint from '@/Components/Patterns/InfoHint.vue';
 import StatisticsModeSwitch from '@/Components/Statistics/StatisticsModeSwitch.vue';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Skeleton } from '@/Components/ui/skeleton';

@@ -4,7 +4,6 @@
     eyebrow="ViSAK"
     :title="$t('visak.overview.title')"
     :head-title="`ViSAK · ${$t('visak.overview.title')}`"
-    :lead="$t('visak.overview.lead')"
   >
     <template v-if="timelineFilters.availableTenantsUser.value.length > 1 || canViewTenantOverview" #actions>
       <TenantScopeSelector

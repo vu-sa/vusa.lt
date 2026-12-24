@@ -140,7 +140,7 @@ it('fits the Padaliniai representative indicators on phone, tablet and desktop',
     docsScreenshot($page, 'visak-atstovu-aktyvumas', selector: '[data-slot=representative-activity]');
 
     $page->script("document.querySelector('[data-slot=representative-metrics]').scrollIntoView()");
-    waitForInertiaRender($page, '[data-testid=tenant-rep-metrics-table]');
+    waitForInertiaRender($page, '[data-slot=tenant-rep-metrics] details');
     docsScreenshot($page, 'visak-atstovu-rodikliai');
 
     $representative = User::query()->firstWhere('email', DocsSeeder::REPRESENTATIVE_EMAIL);
@@ -206,7 +206,7 @@ it('renders the ViSAK statistics charts consistently across viewports and themes
         })()
         JS);
 
-    // Each tab shows its own charts under the filters, which stay stuck under the chrome with the tabs.
+    // Each tab shows its own charts under the filters, which stay stuck with the tabs, a small gap under the chrome.
     $page->resize(1440, 900);
     $page->script("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))");
     $page->click('[data-tab=posedziai]');
@@ -220,7 +220,7 @@ it('renders the ViSAK statistics charts consistently across viewports and themes
             area.scrollTop = area.scrollHeight;
             await new Promise(resolve => setTimeout(resolve, 300));
             const chrome = area.getBoundingClientRect().top + parseFloat(getComputedStyle(area).getPropertyValue('--shell-chrome-height'));
-            return Math.abs(document.querySelector('[data-slot=page-tabs] [role=tablist]').parentElement.getBoundingClientRect().top - chrome) <= 1;
+            return Math.abs(document.querySelector('[data-slot=page-tabs] [role=tablist]').parentElement.getBoundingClientRect().top - chrome - 8) <= 1;
         })()
         JS);
 

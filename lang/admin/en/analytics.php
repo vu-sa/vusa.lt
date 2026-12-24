@@ -44,7 +44,7 @@ return [
     'sources' => [
         'leading' => 'Mostly from: :group (:share%)',
         'title' => 'Where visitors come from',
-        'empty' => 'No source data yet.',
+        'empty' => 'No data',
         'referrers' => 'Referring sites',
         'groups' => [
             'social' => 'Social media',

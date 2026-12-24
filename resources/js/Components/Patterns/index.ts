@@ -10,6 +10,8 @@
  * "what do I reach for" decision table.
  */
 
+export { default as ChangeMark } from './ChangeMark.vue';
+export { default as InfoHint } from './InfoHint.vue';
 export { default as DateBadge } from './DateBadge.vue';
 export { default as EntityLinkCard } from './EntityLinkCard.vue';
 export { default as NavigationTiles } from './NavigationTiles.vue';

@@ -99,9 +99,6 @@ describe('ShowSvetaine traffic section', () => {
     expect(wrapper.get('[data-testid="traffic-trend"]').text()).toContain('svetaine.overview.traffic.up');
     expect(wrapper.text()).toContain('/lt');
     expect(wrapper.text()).toContain('80');
-    // The hostname hint is only rendered once a hostname came back. Its placeholder is not
-    // interpolated here because translations are not loaded in the test environment.
-    expect(wrapper.text()).toContain('analytics.hostname_hint');
   });
 
   it('links a top page to its editor only when the server sent an edit url', async () => {
@@ -140,15 +137,13 @@ describe('ShowSvetaine traffic section', () => {
     expect(viewsFor('12m')).not.toContain('analytics.views.calendar');
   });
 
-  it('always states when data collection started, whatever the fetch state', () => {
+  it('explains where the data comes from behind the hint, whatever the fetch state', () => {
     mockController.isFetching.value = true;
-
-    expect(mountPage().text()).toContain('analytics.since_notice');
+    expect(mountPage().find('#lankomumas [data-slot="info-hint"]').exists()).toBe(true);
 
     mockController.isFetching.value = false;
     mockController.data.value = availableOverview;
-
-    expect(mountPage().text()).toContain('analytics.since_notice');
+    expect(mountPage().find('#lankomumas [data-slot="info-hint"]').exists()).toBe(true);
   });
 
   it('shows an unavailable state instead of breaking when umami is unreachable', () => {

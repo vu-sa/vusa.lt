@@ -1,11 +1,16 @@
 <template>
   <ChartPanel v-if="total > 0" :title="$t('visak.statistics.panels.votes.title')" :icon="Scale" :views :table :summary data-testid="votes-panel">
     <template #default="{ view }">
-      <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground">
-        <span class="text-2xl leading-none font-semibold text-foreground">{{ rate === null ? `${counts.good} / ${total}` : `${rate}%` }}</span>
-        <span>{{ $t(rate === null ? 'visak.statistics.panels.votes.headline_few' : 'visak.statistics.panels.votes.headline') }}</span>
-        <span v-if="counts.open > 0" class="text-foreground" data-testid="votes-open">· {{ $t('visak.statistics.panels.votes.headline_open', { open: String(counts.open), total: String(total) }) }}</span>
-      </p>
+      <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+        <p class="flex items-baseline gap-1.5">
+          <span class="text-2xl leading-none font-semibold tabular-nums">{{ rate === null ? `${counts.good} / ${total}` : `${rate}%` }}</span>
+          <ChangeMark v-if="rate !== null && previous?.rates.aligned != null" :by="rate - Math.round(previous.rates.aligned)" :against="previous.label" />
+        </p>
+        <Link v-if="counts.open > 0" :href="fillHref" class="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:underline pointer-coarse:min-h-11" data-testid="votes-open">
+          {{ $t('visak.statistics.panels.votes.open') }} <span class="font-semibold text-foreground tabular-nums">{{ counts.open }}</span>
+          <ChevronRight class="size-4" aria-hidden="true" />
+        </Link>
+      </div>
 
       <UnitLine v-if="view === 'compare'" :units="units.placed" :average :label="$t('visak.statistics.panels.votes.title')" @select="emit('selectUnit', Number($event))" />
       <template v-else-if="view === 'change'">
@@ -19,20 +24,18 @@
         <StateClusters :groups square :wide="single" :size="single ? 20 : 13" :label="$t('visak.statistics.panels.votes.each')" />
         <ShowAllRows v-if="long" v-model="expanded" :total="voting.length" />
       </template>
-
-      <p v-if="view !== 'each' && units.few.length > 0" class="text-xs text-muted-foreground" data-testid="votes-few">
-        {{ $t('visak.statistics.panels.votes.few', { min: String(MIN_VOTES), units: fewUnits }) }}
+    </template>
+    <template #info>
+      <p>{{ $t('visak.statistics.panels.votes.about') }}</p>
+      <p v-if="counts.open > 0">
+        {{ $t('visak.statistics.panels.votes.open_note') }}
       </p>
     </template>
-    <template v-if="counts.open > 0" #footer>
-      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <p class="max-w-prose">
-          {{ $t('visak.statistics.panels.votes.open_note') }}
-        </p>
-        <Link :href="fillHref" class="inline-flex items-center font-medium text-foreground underline underline-offset-4 pointer-coarse:min-h-11" data-export="hide" data-testid="votes-fill">
-          {{ $t('visak.statistics.panels.votes.fill') }}
-        </Link>
-      </div>
+    <!-- A unit missing from the line would otherwise look like it never voted. -->
+    <template v-if="!single && units.few.length > 0" #footer>
+      <p data-testid="votes-few">
+        {{ $t('visak.statistics.panels.votes.few', { min: String(MIN_VOTES), units: fewUnits }) }}
+      </p>
     </template>
   </ChartPanel>
   <StatisticsPanel v-else :title="$t('visak.statistics.panels.votes.title')" :icon="Scale">
@@ -44,10 +47,11 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Scale } from '@lucide/vue';
+import { ChevronRight, Scale } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, toRef } from 'vue';
 
+import ChangeMark from '@/Components/Patterns/ChangeMark.vue';
 import ChangeLines from '@/Components/Statistics/charts/ChangeLines.vue';
 import StateClusters from '@/Components/Statistics/charts/StateClusters.vue';
 import StateKey from '@/Components/Statistics/charts/StateKey.vue';
@@ -79,7 +83,7 @@ const total = computed(() => votesTotal(counts.value));
 const rate = computed(() => voteRate(counts.value));
 const units = computed(() => unitRates(props.rows));
 const changes = computed(() => unitChanges(props.rows, props.previous));
-const fewUnits = computed(() => units.value.few.map(unit => `${unit.label} (${unit.counts.good} / ${votesTotal(unit.counts)})`).join(', '));
+const fewUnits = computed(() => units.value.few.map(unit => `${unit.label} ${unit.counts.good} / ${votesTotal(unit.counts)}`).join(' · '));
 
 const views = computed(() => [
   ...(props.single || units.value.placed.length === 0 ? [] : [{ id: 'compare', label: $t('visak.statistics.panels.votes.compare') }]),

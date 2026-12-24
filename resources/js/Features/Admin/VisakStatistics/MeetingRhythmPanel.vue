@@ -7,9 +7,6 @@
             <span class="size-2.5 rounded-full" :style="{ background: `var(--plot-${item.tone})` }" aria-hidden="true" /> {{ item.label }}
           </li>
         </ul>
-        <p class="text-sm text-muted-foreground">
-          {{ $t(single ? 'visak.statistics.panels.rhythm.dot_note' : 'visak.statistics.panels.rhythm.heat_note') }}
-        </p>
         <MeetingRhythm :rows="rhythm" :from="period.from" :to="period.to" :heat="single ? undefined : 'size'" :label="$t('visak.statistics.panels.rhythm.title')" />
         <ShowAllRows v-if="long" v-model="expanded" :total="rows.length" />
       </template>
@@ -22,23 +19,18 @@
         </li>
       </ul>
     </template>
-    <template v-if="statistics" #footer>
-      <p v-if="statistics.timeliness.totals.total > 0">
-        {{ $t('visak.statistics.quality.timeliness_summary', {
-          within_week: String(statistics.timeliness.totals.within_week),
-          total: String(statistics.timeliness.totals.total),
-          pct: String(Math.round((statistics.timeliness.totals.within_week / statistics.timeliness.totals.total) * 100)),
-        }) }}
-      </p>
-      <p v-if="statistics.activity_requests.totals.total > 0">
-        {{ $t('visak.statistics.toggle.requests') }}
-        {{ $t('visak.statistics.quality.requests_summary', {
-          total: String(statistics.activity_requests.totals.total),
-          answered: String(statistics.activity_requests.totals.answered),
-          resolved: String(statistics.activity_requests.totals.resolved),
-          expired: String(statistics.activity_requests.totals.expired),
-        }) }}
-      </p>
+    <template #info>
+      <p>{{ $t(single ? 'visak.statistics.panels.rhythm.dot_note' : 'visak.statistics.panels.rhythm.heat_note') }}</p>
+    </template>
+    <template v-if="recording.length > 0" #footer>
+      <dl class="flex flex-wrap gap-x-6 gap-y-1">
+        <div v-for="fact in recording" :key="fact.key" class="flex gap-1.5">
+          <dt>{{ fact.label }}</dt>
+          <dd class="font-semibold text-foreground tabular-nums">
+            {{ fact.value }}
+          </dd>
+        </div>
+      </dl>
     </template>
   </ChartPanel>
 </template>
@@ -66,6 +58,16 @@ const props = defineProps<{
   /** Recording speed and activity requests, for the footer; it may arrive later than the chart. */
   statistics?: StatisticsMeetings;
 }>();
+
+const recording = computed(() => {
+  const week = props.statistics?.timeliness.totals;
+  const requests = props.statistics?.activity_requests.totals;
+
+  return [
+    ...(week?.total ? [{ key: 'week', label: $t('visak.statistics.quality.within_week'), value: `${Math.round((week.within_week / week.total) * 100)}%` }] : []),
+    ...(requests?.total ? [{ key: 'requests', label: $t('visak.statistics.quality.requests'), value: `${requests.answered + requests.resolved} / ${requests.total}` }] : []),
+  ];
+});
 
 const { shown, long, expanded } = useShownRows(toRef(props, 'rows'), toRef(props, 'single'));
 

@@ -2,6 +2,8 @@
   <div ref="root" class="min-w-0">
     <svg :width :height="top + rows.length * ROW + 4" class="block" role="img" :aria-label="label">
       <text v-for="month in shownMonths" :key="month.label" :x="x(month.week)" y="12" class="fill-muted-foreground text-[11px]">{{ month.label }}</text>
+      <text v-if="!heat" :x="width - COUNT" y="12" text-anchor="end" class="fill-muted-foreground text-[11px]">{{ $t('charts.longest_gap') }}</text>
+      <text :x="width" y="12" text-anchor="end" class="fill-muted-foreground text-[11px]">{{ $t('charts.in_total') }}</text>
       <g v-for="(row, index) in rows" :key="row.key" :transform="`translate(0, ${top + index * ROW})`">
         <line :x1="0" :x2="width" :y1="ROW" :y2="ROW" class="stroke-border/60" />
         <text x="0" :y="ROW / 2" dominant-baseline="central" class="fill-foreground text-[12px]">{{ shorten(row.label) }}</text>
@@ -53,8 +55,8 @@ const props = defineProps<{ rows: RhythmRow[]; from: string; to: string; heat?: 
 
 const ROW = 24;
 const top = 22;
-const COUNT = 34;
-const GAP = 44;
+const COUNT = 48;
+const GAP = 60;
 const DAY = 86400000;
 const { formatMonthAbbr } = useDateFormatter();
 const start = computed(() => Date.parse(props.from));
@@ -79,7 +81,7 @@ const width = computed(() => Math.max(240, measured.value));
 const LETTER = 6.6;
 /** As wide as the longest name, so short names leave the room to the dates. */
 const labelWidth = computed(() => (props.heat ? 60 : Math.min(330, width.value * 0.38, Math.max(0, ...props.rows.map(row => row.label.length)) * LETTER + 16)));
-const step = computed(() => (width.value - labelWidth.value - (props.heat ? 30 : COUNT + GAP)) / weeks.value);
+const step = computed(() => (width.value - labelWidth.value - COUNT - (props.heat ? 0 : GAP)) / weeks.value);
 const x = (week: number) => labelWidth.value + week * step.value;
 const shownMonths = computed(() => (step.value < 8 ? months.value.filter((_, index) => index % 2 === 0) : months.value));
 const dayX = (meeting: RhythmMeeting) => x((dayOf(meeting.date) + 0.5) / 7);

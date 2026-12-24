@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'counts' => 'Count',
+    'about' => 'Explanation: :title',
+    'more_by' => ':count more',
+    'fewer_by' => ':count fewer',
+    'longest_gap' => 'Gap',
+    'in_total' => 'Total',
     'view_of' => 'View: :title',
     'download_of' => 'Download: :title',
     'picture' => 'Picture (PNG)',
@@ -12,10 +18,6 @@ return [
     'this_term' => 'this term',
     'last_term' => 'last term',
     'unit_average' => 'unit average',
-    'at_average' => 'same as average',
-    'above_average' => ':points pts above average',
-    'below_average' => ':points pts below average',
-    'no_data' => 'no data',
     'unchanged' => 'no change',
     'days' => ':count d.',
     'free_seat' => 'Free seat',

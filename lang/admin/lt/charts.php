@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'counts' => 'Skaičius',
+    'about' => 'Paaiškinimas: :title',
+    'more_by' => ':count daugiau',
+    'fewer_by' => ':count mažiau',
+    'longest_gap' => 'Pertrauka',
+    'in_total' => 'Iš viso',
     'view_of' => 'Rodinys: :title',
     'download_of' => 'Atsisiųsti: :title',
     'picture' => 'Paveikslėlis (PNG)',
@@ -12,10 +18,6 @@ return [
     'this_term' => 'ši kadencija',
     'last_term' => 'praėjusi kadencija',
     'unit_average' => 'padalinių vidurkis',
-    'at_average' => 'kaip vidurkis',
-    'above_average' => ':points p. virš vidurkio',
-    'below_average' => ':points p. žemiau vidurkio',
-    'no_data' => 'duomenų nėra',
     'unchanged' => 'be pokyčio',
     'days' => ':count d.',
     'free_seat' => 'Laisva vieta',

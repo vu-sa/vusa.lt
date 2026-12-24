@@ -36,6 +36,10 @@
       </div>
     </template>
 
+    <template v-if="$slots.info" #info>
+      <slot name="info" />
+    </template>
+
     <div class="flex min-w-0 flex-col gap-4">
       <div v-if="current === 'table'" class="overflow-x-auto" tabindex="0" role="region" :aria-label="title">
         <table class="w-full text-sm tabular-nums">

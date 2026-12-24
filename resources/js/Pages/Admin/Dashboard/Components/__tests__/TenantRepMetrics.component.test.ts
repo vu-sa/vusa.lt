@@ -22,7 +22,7 @@ describe('TenantRepMetrics', () => {
   it('puts each metric beside the comparison term with the counted figures', () => {
     const wrapper = mount(TenantRepMetrics, { props: { data, loading: false } });
 
-    expect(rates(wrapper).map(({ key, value, before, average, note }) => [key, value, before, average, note])).toEqual([
+    expect(rates(wrapper).map(({ key, value, before, average, counts }) => [key, value, before, average, counts])).toEqual([
       ['recorded_within_week', 96, 91.9, null, '24 / 25'],
       ['task_completion', 60, 67.2, null, '6 / 10'],
       ['agenda_completion', null, 27, null, undefined],
@@ -53,9 +53,9 @@ describe('TenantRepMetrics', () => {
     };
     const wrapper = mount(TenantRepMetrics, { props: { data: withTrend, loading: false } });
 
-    expect(rates(wrapper).map(rate => rate.note)).toEqual(['24 / 25 · metrics.trend.points', '6 / 10 · metrics.trend.points', undefined]);
+    expect(rates(wrapper).map(rate => rate.change?.by)).toEqual([6, -6.5, undefined]);
 
     const young = mount(TenantRepMetrics, { props: { data: { ...withTrend, trendSince: null }, loading: false } });
-    expect(rates(young)[0]?.note).toBe('24 / 25');
+    expect(rates(young)[0]?.change).toBeNull();
   });
 });

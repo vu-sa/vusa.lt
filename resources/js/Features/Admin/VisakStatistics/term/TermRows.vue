@@ -23,7 +23,7 @@
 
         <div class="relative h-full min-w-0 flex-1">
           <div :class="['absolute inset-0', FADE, layerOpacity]">
-            <!-- Out of the tab order: the arrows beside the open meeting step through the same ones. -->
+            <!-- Out of the tab order: the open meeting's arrows step through the same ones. -->
             <button
               v-for="meeting in row.meetings"
               :key="meeting.key"
@@ -35,6 +35,7 @@
                 'absolute rounded-full transition-[scale,opacity] duration-300 enabled:cursor-pointer enabled:hover:scale-125 motion-reduce:transition-none',
                 picked === meeting.key && scene === 'ended' ? 'outline-2 outline-offset-1 outline-foreground' : '',
               ]"
+              :data-meeting="meeting.key"
               :data-ending="meeting.ending"
               :style="dot(meeting)"
               v-on="mark(meeting.institution, meetingNote(meeting))"
@@ -56,7 +57,7 @@
                 </span>
               </template>
               <span v-else-if="silentIn(row) > 0" class="flex items-center gap-2 rounded-sm bg-card pl-2 tabular-nums">
-                <span class="font-semibold">{{ $t(`visak.statistics.term.silent.${track > 420 ? 'row' : 'row_short'}`, { count: String(silentIn(row)), total: String(row.institutions.length) }) }}</span>
+                <span class="font-semibold">{{ silentIn(row) }} / {{ row.institutions.length }}</span>
                 <span class="flex h-2 w-14 overflow-hidden rounded-xs bg-muted sm:w-24"><span class="bg-status-attention" :style="{ width: `${(silentIn(row) / row.institutions.length) * 100}%` }" /></span>
               </span>
             </div>
@@ -76,7 +77,7 @@
     <div v-if="scene === 'compare' && average !== null" class="pointer-events-none absolute border-l-2 border-dashed border-foreground/60" :style="{ left: `${labelWidth + (track - VALUE) * (average / 100)}px`, top: `${HEAD - 6}px`, height: `${rowsHeight + 6}px` }" data-testid="term-average">
       <span class="absolute bottom-full right-1 whitespace-nowrap text-muted-foreground">{{ $t('charts.average_value', { value: String(average) }) }}</span>
     </div>
-    <StatisticsTooltip v-bind="tooltip" />
+    <StatisticsTooltip v-if="!picked" v-bind="tooltip" />
   </div>
 </template>
 

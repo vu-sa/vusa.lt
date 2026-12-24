@@ -3,7 +3,6 @@
 return [
     'overview' => [
         'title' => 'Apžvalga',
-        'lead' => 'Kas paruošta skelbimui ir kaip svetainę lanko žmonės.',
         'tenant' => 'Padalinys',
         'period' => 'Laikotarpis',
         'numbers' => [

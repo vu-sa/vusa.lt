@@ -24,12 +24,12 @@
     />
 
     <PageTabs v-else :model-value="view" :tabs :label="$t('visak.statistics.tabs.label')" @update:model-value="showView">
-      <template #above>
-        <StatisticsFilterBar v-if="isAtLeastMd" v-bind="filterBar" class="pt-3 pb-1" />
+      <template #filters>
+        <StatisticsFilterBar v-if="isAtLeastMd" v-bind="filterBar" />
         <button
           v-else
           type="button"
-          :class="[controlVariants({ size: 'sm', active: activeFilterCount > 0, voice: 'sentence' }), 'mt-2 w-full justify-start']"
+          :class="[controlVariants({ size: 'sm', active: activeFilterCount > 0, voice: 'sentence' }), 'w-full justify-start']"
           aria-haspopup="dialog"
           :aria-expanded="sheetOpen"
           data-testid="statistics-filters-open"
@@ -45,7 +45,23 @@
         <template v-if="view === 'apzvalga'">
           <StatisticsLoadState v-if="!comparison || !records || (!singleUnit && !overview)" :failed="comparisonFailed || recordsFailed || overviewFailed" @retry="retryComparison(); retryRecords(); retryOverview()" />
           <UnitProfilePanel v-else-if="singleUnit" :comparison :votes="voteCounts(records.meetings)" />
-          <OverviewNumbers v-else :numbers flush :footnote="comparisonNote" />
+          <OverviewNumbers v-else :numbers flush :against="comparison.previous?.label" :info-title="$t('visak.statistics.tabs.overview')">
+            <template #info>
+              <dl class="space-y-1">
+                <div v-for="count in counts" :key="count.key" class="flex justify-between gap-4">
+                  <dt class="text-muted-foreground">
+                    {{ count.label }}
+                  </dt>
+                  <dd class="shrink-0 font-medium tabular-nums">
+                    {{ count.value }}
+                  </dd>
+                </div>
+              </dl>
+              <p v-if="comparisonNote">
+                {{ comparisonNote }}
+              </p>
+            </template>
+          </OverviewNumbers>
 
           <InstitutionCoveragePanels v-if="coverage?.totals.institutions_total" :statistics="coverage" />
           <EmptyState v-else-if="coverage" :icon="ChartColumn" :title="$t('visak.statistics.empty_coverage')" />
@@ -145,7 +161,7 @@ import StatisticsFilterBar, { type PeriodPart } from '@/Features/Admin/VisakStat
 import StatisticsLoadState from '@/Features/Admin/VisakStatistics/StatisticsLoadState.vue';
 import UnitProfilePanel from '@/Features/Admin/VisakStatistics/UnitProfilePanel.vue';
 import VotesPanel from '@/Features/Admin/VisakStatistics/VotesPanel.vue';
-import { statisticsNumbers } from '@/Features/Admin/VisakStatistics/statisticsNumbers';
+import { statisticsCounts, statisticsNumbers } from '@/Features/Admin/VisakStatistics/statisticsNumbers';
 import { statisticsRows, voteCounts } from '@/Features/Admin/VisakStatistics/statisticsViews';
 import TermStory from '@/Features/Admin/VisakStatistics/term/TermStory.vue';
 import { unitProfile } from '@/Features/Admin/VisakStatistics/unitProfile';
@@ -357,6 +373,7 @@ const numbers = computed(() => (overview.value && comparison.value && records.va
       duties: route('duties.index', overview.value.totals.duties_vacant > 0 ? { data_quality: 'vacant' } : {}),
     })
   : []));
+const counts = computed(() => (overview.value && records.value ? statisticsCounts(overview.value.totals, voteCounts(records.value.meetings)) : []));
 const comparisonNote = computed(() => (comparison.value?.previous ? $t('visak.statistics.numbers.compared', { term: comparison.value.previous.label }) : undefined));
 
 const mounted = ref(false);

@@ -1,5 +1,5 @@
 <template>
-  <div :class="flush ? undefined : 'border-t border-border pt-4'" data-slot="overview-numbers">
+  <div :class="['relative', flush ? '' : 'border-t border-border pt-4']" data-slot="overview-numbers">
     <ul :class="['grid grid-cols-2 gap-x-6 gap-y-4', twoColumns ? 'lg:grid-cols-2' : 'lg:grid-cols-4']">
       <li v-for="number in numbers" :key="number.key">
         <component
@@ -11,68 +11,53 @@
           ]"
           :data-number="number.key"
         >
-          <span :class="['text-3xl font-semibold tabular-nums leading-none', toneClass(number)]">
-            {{ number.value }}
+          <span class="flex items-baseline gap-1.5">
+            <span :class="['text-3xl font-semibold tabular-nums leading-none', toneClass(number)]">{{ number.value }}</span>
+            <ChangeMark v-if="number.change" :by="number.change.by" :unit="number.change.unit" :against />
           </span>
           <span class="text-sm text-muted-foreground group-hover:text-foreground">
             {{ number.label }}
           </span>
-          <span v-if="hasDetails" class="min-h-4 text-xs text-muted-foreground tabular-nums">
-            {{ number.detail }}
-          </span>
-          <span v-if="number.change" class="mt-0.5 inline-flex items-center gap-1 text-sm font-medium text-foreground tabular-nums" data-slot="number-change">
-            <component :is="changeIcons[number.change.direction]" class="size-3.5 shrink-0" aria-hidden="true" />
-            {{ number.change.text }}
-          </span>
         </component>
       </li>
     </ul>
-    <p v-if="footnote" class="mt-4 text-xs text-muted-foreground" data-slot="numbers-footnote">
-      {{ footnote }}
-    </p>
+    <div v-if="$slots.info" class="absolute -top-1 right-0">
+      <InfoHint :title="infoTitle ?? ''">
+        <slot name="info" />
+      </InfoHint>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ArrowDown, ArrowRight, ArrowUp } from '@lucide/vue';
-import { computed } from 'vue';
 
+import ChangeMark from '@/Components/Patterns/ChangeMark.vue';
+import InfoHint from '@/Components/Patterns/InfoHint.vue';
 import type { StatusRole } from '@/Constants/statuses';
-
-export interface OverviewNumberChange {
-  direction: 'up' | 'down' | 'flat';
-  /** Says the direction in words too, e.g. „8 p. daugiau“. */
-  text: string;
-}
 
 export interface OverviewNumberItem {
   key: string;
   label: string;
   value: number | string;
-  /** The counts behind a rate, e.g. „153 iš 227“. */
-  detail?: string;
-  /** Against what `footnote` names. */
-  change?: OverviewNumberChange;
+  /** Drawn as an arrow and a number beside the value. */
+  change?: { by: number; unit?: string };
   /** Every number is a link to the corresponding detail. */
   href: string;
   /** Only lit while the number is non-zero: a healthy zero is not painted. */
   tone?: StatusRole;
 }
 
-const props = defineProps<{
+defineProps<{
   numbers: OverviewNumberItem[];
   twoColumns?: boolean;
   /** Without the rule above, right under tabs that already draw one. */
   flush?: boolean;
-  /** Said once under the row, e.g. what the changes compare with. */
-  footnote?: string;
+  /** What the changes compare with, for hover and screen readers. */
+  against?: string;
+  /** Names the `info` slot's button. */
+  infoTitle?: string;
 }>();
-
-/** Kept for every number once one has it, so the changes line up. */
-const hasDetails = computed(() => props.numbers.some(number => number.detail));
-
-const changeIcons = { up: ArrowUp, down: ArrowDown, flat: ArrowRight };
 
 const toneClasses: Record<StatusRole, string> = {
   neutral: 'text-status-neutral',

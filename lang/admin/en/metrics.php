@@ -46,7 +46,6 @@ return [
         'down' => 'Down',
         'flat' => 'No change',
         'legend' => 'Change since :date (pp)',
-        'points' => ':delta pp',
         'since' => 'Was :value on :date',
     ],
     'status' => [
@@ -114,7 +113,7 @@ return [
     'history' => [
         'flow_period' => 'Changes: :from – :until',
         'baseline_end' => 'Comparison term ends',
-        'pending' => 'Missing days are being reconstructed. Gaps are shown until all selected units are ready.',
+        'pending' => 'Restoring missing days…',
         'error' => 'Could not load the statistics. Reload the page to try again.',
         'inspect' => 'Daily institution counts. Use left and right arrow keys to inspect a day.',
         'total' => ':count institutions in total',

@@ -67,7 +67,6 @@ const icons: Record<string, Component> = {
 
 const rates = computed<Rate[]>(() => (props.data?.metrics ?? []).map((metric) => {
   const trend = props.data?.trendSince ? repMetricTrend(metric) : null;
-  const change = trend && trend.direction !== 'flat' ? $t('metrics.trend.points', { delta: `${trend.delta > 0 ? '+' : '−'}${Math.abs(trend.delta)}` }) : null;
 
   return {
     key: metric.key,
@@ -76,7 +75,8 @@ const rates = computed<Rate[]>(() => (props.data?.metrics ?? []).map((metric) =>
     value: metric.now,
     before: metric.baseline,
     average: null,
-    note: metric.whole > 0 ? [`${metric.part} / ${metric.whole}`, change].filter(Boolean).join(' · ') : undefined,
+    counts: metric.whole > 0 ? `${metric.part} / ${metric.whole}` : undefined,
+    change: trend && trend.direction !== 'flat' && props.data?.trendSince ? { by: trend.delta, against: formatDate(props.data.trendSince) ?? '' } : null,
   };
 }));
 

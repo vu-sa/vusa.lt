@@ -18,13 +18,12 @@ export function unitProfile({ rates, averages, previous }: StatisticsComparison,
     return {
       key,
       label: $t(`visak.statistics.panels.profile.${key}`),
-      hint: $t(`visak.statistics.panels.profile.${key}_hint`),
       icon: icons[key],
       value: few ? null : rates[key],
       // Login history isn't kept, so there is no past value to show.
       before: key === 'active' ? null : previous?.rates[key] ?? null,
       average: averages.rates[key],
-      note: few ? $t('visak.statistics.panels.profile.few_votes', { good: String(votes.good), total: String(total) }) : undefined,
+      instead: few ? `${votes.good} / ${total}` : undefined,
     };
   });
 }

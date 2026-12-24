@@ -1,15 +1,18 @@
 <template>
-  <article class="w-full max-w-md rounded-lg border border-border bg-card p-4 sm:p-5">
-    <p class="text-xs text-muted-foreground">
-      {{ formatRecordDate(meeting.date) }}<template v-if="meeting.format">
-        · {{ $t(`visak.statistics.formats.${meeting.format}`) }}
-      </template>
-    </p>
+  <article class="max-h-(--reka-popover-content-available-height) overflow-y-auto p-4">
+    <div class="flex items-center justify-between gap-2">
+      <p class="text-xs text-muted-foreground">
+        {{ formatRecordDate(meeting.date) }}<template v-if="meeting.format">
+          · {{ $t(`visak.statistics.formats.${meeting.format}`) }}
+        </template>
+      </p>
+      <span class="flex shrink-0 gap-1"><slot /></span>
+    </div>
     <h3 class="text-base font-semibold">
       {{ meeting.institution }}
     </h3>
     <ol class="mt-3 divide-y divide-border">
-      <li v-for="(item, index) in items" :key="index" class="flex animate-in items-center gap-3 py-2.5 fill-mode-backwards fade-in slide-in-from-left-2 duration-500 motion-reduce:animate-none" :style="{ animationDelay: `${400 + index * 220}ms` }">
+      <li v-for="(item, index) in items" :key="index" class="flex animate-in items-center gap-3 py-2.5 fill-mode-backwards fade-in slide-in-from-left-2 duration-500 motion-reduce:animate-none" :style="{ animationDelay: `${index * 80}ms` }">
         <svg v-if="item.state" viewBox="-7 -7 14 14" class="size-5.5 shrink-0" aria-hidden="true"><StateMark :state="item.state" square :size="13" /></svg>
         <MessagesSquare v-else class="size-5.5 shrink-0 p-0.5 text-muted-foreground" aria-hidden="true" />
         <span class="min-w-0">

@@ -1,14 +1,14 @@
 <template>
   <div class="min-w-0">
     <ul class="divide-y divide-border">
-      <li v-for="rate in rates" :key="rate.key" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 sm:gap-y-2 sm:py-3 sm:grid-cols-[13rem_minmax(0,1fr)_9.5rem]" v-on="mark(rate.label, percent(rate.value), details(rate))">
+      <li v-for="rate in rates" :key="rate.key" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 sm:gap-y-2 sm:py-3 sm:grid-cols-[15rem_minmax(0,1fr)_6rem]" v-on="mark(rate.label, percent(rate.value), details(rate))">
         <span class="flex items-center gap-3">
           <span class="flex size-8 shrink-0 sm:size-9 items-center justify-center rounded-md bg-secondary"><component :is="rate.icon" class="size-4.5" aria-hidden="true" /></span>
-          <span class="min-w-0"><span class="block text-sm font-semibold">{{ rate.label }}</span><span v-if="rate.hint" class="hidden text-xs text-muted-foreground sm:block">{{ rate.hint }}</span></span>
+          <span class="min-w-0 text-sm font-semibold">{{ rate.label }}</span>
         </span>
-        <span class="text-right sm:order-3">
-          <span class="text-xl leading-none font-semibold">{{ percent(rate.value) }}</span>
-          <span class="block text-xs text-muted-foreground">{{ distance(rate) }}</span>
+        <span class="flex items-baseline justify-end gap-1.5 sm:order-3">
+          <span class="text-xl leading-none font-semibold tabular-nums">{{ rate.instead ?? percent(rate.value) }}</span>
+          <ChangeMark :by="changeOf(rate)?.by" :against="changeOf(rate)?.against" />
         </span>
         <div class="relative col-span-2 mx-2 h-5 sm:h-7 sm:order-2 sm:col-span-1" aria-hidden="true">
           <span class="absolute inset-x-0 top-1/2 h-px bg-border" />
@@ -38,11 +38,13 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import type { Component } from 'vue';
 
+import ChangeMark from '@/Components/Patterns/ChangeMark.vue';
+
 import StatisticsTooltip from '../StatisticsTooltip.vue';
 
 import { useMarkTooltip } from './useMarkTooltip';
 
-export interface Rate { key: string; label: string; hint?: string; icon: Component; value: number | null; before: number | null; average: number | null; /** Stands in for the distance when a percentage would mislead. */ note?: string }
+export interface Rate { key: string; label: string; icon: Component; value: number | null; before: number | null; average: number | null; /** Stands in for the percentage when it would mislead. */ instead?: string; /** The counts behind the percentage, for hover. */ counts?: string; /** Replaces the change since `before`. */ change?: { by: number; against: string } | null }
 
 /** One unit's whole term in one view: where it is, where it was, and where units usually are. */
 const props = defineProps<{ rates: Rate[]; beforeLabel?: string }>();
@@ -50,16 +52,14 @@ const props = defineProps<{ rates: Rate[]; beforeLabel?: string }>();
 const { tooltip, mark } = useMarkTooltip();
 const percent = (value: number | null) => (value === null ? '–' : `${value}%`);
 
-function distance({ value, average, note }: Rate): string {
-  if (note) return note;
-  if (value === null) return $t('charts.no_data');
-  if (average === null) return '';
-  if (value === average) return $t('charts.at_average');
+function changeOf(rate: Rate): Rate['change'] {
+  if (rate.change !== undefined) return rate.change;
 
-  return $t(value > average ? 'charts.above_average' : 'charts.below_average', { points: String(Math.abs(value - average)) });
+  return rate.value === null || rate.before === null ? null : { by: rate.value - rate.before, against: props.beforeLabel ?? $t('charts.last_term') };
 }
 
 const details = (rate: Rate) => [
+  ...(rate.counts ? [{ key: 'counts', label: $t('charts.counts'), value: rate.counts }] : []),
   ...(rate.average === null ? [] : [{ key: 'average', label: $t('charts.unit_average'), value: percent(rate.average) }]),
   ...(rate.before === null ? [] : [{ key: 'before', label: props.beforeLabel ?? $t('charts.last_term'), value: percent(rate.before) }]),
 ];

@@ -57,7 +57,7 @@
 
       <template v-if="tenantsWithoutInstitutions.length" #footer>
         <p data-testid="tenants-without-institutions">
-          {{ $t('visak.statistics.tenants_without_institutions', { tenants: tenantsWithoutInstitutions.map(tenant => tenant.shortname).join(', ') }) }}
+          {{ $t('visak.statistics.tenants_without_institutions', { tenants: tenantsWithoutInstitutions.map(tenant => tenant.shortname).join(' · ') }) }}
         </p>
       </template>
     </StatisticsPanel>
@@ -67,10 +67,10 @@
       :key="multiKey(column)"
       :title="column.title"
       :icon="Grid3x3"
-      :headline="multiHeadline(column)"
+      :headline="collapsedTypes[multiKey(column)] ? multiHeadline(column) : undefined"
       :summary="multiSummary(column)"
       collapsible
-      :open="Boolean(expandedMultiTypes[multiKey(column)])"
+      :open="!collapsedTypes[multiKey(column)]"
       :data-multi-type="multiKey(column)"
       @update:open="value => setMultiOpen(multiKey(column), value)"
     >
@@ -135,15 +135,15 @@ const typeRows = computed<UnitChartRow[]>(() => columns.value.grid.map(column =>
 })));
 
 const root = ref<HTMLElement>();
-const expandedMultiTypes = reactive<Record<string, boolean>>({});
+const collapsedTypes = reactive<Record<string, boolean>>({});
 const multiKey = (column: StatisticsColumn) => String(column.id ?? 'other');
 
 function setMultiOpen(key: string, open: boolean): void {
-  expandedMultiTypes[key] = open;
+  collapsedTypes[key] = !open;
 }
 
 async function expandAndScrollMulti(typeKey: string): Promise<void> {
-  expandedMultiTypes[typeKey] = true;
+  collapsedTypes[typeKey] = false;
   await nextTick();
   root.value?.querySelector(`[data-multi-type="${typeKey}"]`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
 }

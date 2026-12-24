@@ -46,7 +46,6 @@ return [
         'down' => 'Mažiau',
         'flat' => 'Nepakito',
         'legend' => 'Pokytis nuo :date (p. p.)',
-        'points' => ':delta p. p.',
         'since' => 'Nuo :date buvo :value',
     ],
     'status' => [
@@ -114,7 +113,7 @@ return [
     'history' => [
         'flow_period' => 'Pokyčiai: :from – :until',
         'baseline_end' => 'Palyginimo kadencijos pabaiga',
-        'pending' => 'Trūkstamos dienos atkuriamos. Kol paruošti ne visi pasirinkti padaliniai, grafike paliekami tarpai.',
+        'pending' => 'Atkuriamos trūkstamos dienos…',
         'error' => 'Rodiklių įkelti nepavyko. Pabandyk iš naujo įkelti puslapį.',
         'inspect' => 'Institucijų skaičiai kiekvieną dieną. Dieną pasirink rodyklėmis į kairę arba į dešinę.',
         'total' => 'Iš viso :count institucijų',

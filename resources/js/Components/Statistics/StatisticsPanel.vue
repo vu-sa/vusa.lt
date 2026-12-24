@@ -17,6 +17,9 @@
         >
           {{ badge }}
         </span>
+        <InfoHint v-if="$slots.info" :title>
+          <slot name="info" />
+        </InfoHint>
       </div>
 
       <div v-if="$slots.actions || collapsible" class="flex max-w-full flex-wrap items-center gap-2 sm:justify-end">
@@ -80,6 +83,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, type Component, type HTMLAttributes } from 'vue';
 
 import OverviewChart from '@/Components/Overview/OverviewChart.vue';
+import InfoHint from '@/Components/Patterns/InfoHint.vue';
 import { Button } from '@/Components/ui/button';
 
 import { chartTones } from './chartTones';
@@ -95,6 +99,7 @@ const props = withDefaults(defineProps<{
   headlineTone?: ChartTone;
   /** The chart's message in words (O17): for screen readers, and shown only while the panel is collapsed. */
   summary?: string;
+  /** Only context without which the figures would be misread, in a few words; explanations go in the `info` slot. */
   footnote?: string;
   collapsible?: boolean;
   startCollapsed?: boolean;

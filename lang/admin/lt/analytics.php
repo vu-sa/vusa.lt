@@ -44,7 +44,7 @@ return [
     'sources' => [
         'leading' => 'Daugiausia iš: :group (:share%)',
         'title' => 'Iš kur ateina lankytojai',
-        'empty' => 'Šaltinių duomenų dar nėra.',
+        'empty' => 'Duomenų nėra',
         'referrers' => 'Svetainės, iš kurių atėjo',
         'groups' => [
             'social' => 'Socialiniai tinklai',

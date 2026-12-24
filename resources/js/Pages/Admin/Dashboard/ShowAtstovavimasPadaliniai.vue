@@ -3,7 +3,7 @@
     eyebrow="ViSAK"
     :title="$t('visak.tenant_overview.title')"
     :head-title="`ViSAK · ${$t('visak.tenant_overview.title')}`"
-    :lead="$t(hasStats ? 'visak.tenant_overview.lead' : 'visak.tenant_overview.lead_public')"
+    :lead="hasStats ? undefined : $t('visak.tenant_overview.lead_public')"
   >
     <template v-if="hasStats" #actions>
       <div class="flex flex-wrap items-center gap-3">

@@ -11,9 +11,15 @@ const forUnits = (selected: number[], visible?: number[]) => ({
   parameters: { apiRoutes: statisticsRoutes(selected) },
 });
 
-/** The admin shell scrolls inside itself under its chrome, which the sticky filters and the story depend on. */
+/** `AdminShell`'s scroll area, chrome and page spacing. It has no ground of its own, so the winter background shows. */
 const insideShell = () => ({
-  template: '<div data-slot="admin-scroll-area" tabindex="0" class="fixed inset-0 overflow-auto bg-background px-4 [--shell-chrome-height:64px] sm:px-6"><div class="fixed inset-x-0 top-0 z-40 h-16 border-b border-border bg-background" /><div class="pt-16"><story /></div></div>',
+  template: `
+    <div data-slot="admin-scroll-area" tabindex="0" class="fixed inset-0 overflow-auto [--shell-chrome-height:64px]">
+      <div class="u-shell-chrome fixed inset-x-0 top-0 z-40 h-16 border-b border-(--border-opaque)" />
+      <div class="pt-(--shell-chrome-height)">
+        <div class="mx-auto w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 md:pt-6 md:pb-32 lg:px-8"><story /></div>
+      </div>
+    </div>`,
 });
 
 const pagePath = '/mano/dashboard/atstovavimas/statistika';

@@ -1,14 +1,14 @@
 <template>
   <!-- The band sticks for as long as this wrapper lasts, so the open tab lives inside it. -->
-  <div class="min-w-0" :style="{ '--page-band-height': `${Math.round(height)}px` }" data-slot="page-tabs">
+  <div class="min-w-0" :style="{ '--page-band-height': `${Math.round(height) + GAP}px` }" data-slot="page-tabs">
     <div ref="anchor" aria-hidden="true" />
-    <div ref="band" :class="[STICKY_UNDER_CHROME_CLASS, 'bg-background/80 shadow-[inset_0_-1px_var(--border)] backdrop-blur-md']">
-      <slot name="above" />
+    <!-- One box in place and stuck alike; stuck, it floats with a gap under the chrome. -->
+    <div ref="band" class="sticky top-[calc(var(--shell-chrome-height,0px)+0.5rem)] z-30 u-panel flex flex-wrap items-center justify-between gap-x-4 px-1 max-md:-mx-2 sm:px-2 [.a11y-contrast_&]:backdrop-blur-none">
       <div
         ref="tabList"
         role="tablist"
         :aria-label="label"
-        class="flex overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        class="flex min-w-0 max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <button
           v-for="tab in tabs"
@@ -32,6 +32,9 @@
           {{ tab.label }}
         </button>
       </div>
+      <div v-if="$slots.filters" class="min-w-0 py-1.5 max-md:w-full max-md:px-1">
+        <slot name="filters" />
+      </div>
     </div>
 
     <div :id="`${id}-panel`" role="tabpanel" :aria-labelledby="`${id}-tab-${modelValue}`" class="pt-6 lg:pt-8">
@@ -47,9 +50,10 @@
 import { useElementSize } from '@vueuse/core';
 import { nextTick, ref, useId, watch, type Component } from 'vue';
 
-import { STICKY_UNDER_CHROME_CLASS } from './sectionSpacing';
+/** The gap under the chrome (0.5rem). */
+const GAP = 8;
 
-/** Tabs for a page that is not a record, with room above them for what applies to every tab. */
+/** Tabs for a page that is not a record, in one bar with what applies to every tab. */
 const props = defineProps<{
   modelValue: Tab;
   tabs: Array<{ value: Tab; label: string; icon?: Component }>;
@@ -60,8 +64,8 @@ const props = defineProps<{
 const emit = defineEmits<{ 'update:modelValue': [value: Tab] }>();
 
 defineSlots<{
-  /** Sticks with the tabs, e.g. filters that apply to all of them. */
-  above?: () => unknown;
+  /** Beside the tabs, or under them when they don't fit: what applies to all of them. */
+  filters?: () => unknown;
   default: () => unknown;
 }>();
 
@@ -76,7 +80,7 @@ function reveal(): void {
   const area = anchor.value?.closest<HTMLElement>('[data-slot="admin-scroll-area"]');
   if (anchor.value && area) {
     const chrome = Number.parseFloat(getComputedStyle(area).getPropertyValue('--shell-chrome-height')) || 0;
-    const top = area.scrollTop + anchor.value.getBoundingClientRect().top - area.getBoundingClientRect().top - chrome;
+    const top = area.scrollTop + anchor.value.getBoundingClientRect().top - area.getBoundingClientRect().top - chrome - GAP;
     area.scrollTop = Math.min(area.scrollTop, top);
   }
 
