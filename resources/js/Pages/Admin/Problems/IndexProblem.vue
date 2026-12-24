@@ -81,7 +81,7 @@
 
       <div v-else-if="column.key === 'categories'" class="flex flex-wrap gap-1">
         <template v-if="item.categories?.length">
-          <Badge v-for="cat in item.categories.slice(0, 2)" :key="cat.id" variant="secondary" class="text-xs">
+          <Badge v-for="cat in item.categories.slice(0, 2)" :key="cat.id" variant="secondary">
             {{ cat.name }}
           </Badge>
           <span v-if="item.categories.length > 2" class="text-xs text-muted-foreground">

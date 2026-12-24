@@ -91,7 +91,7 @@
           <span class="truncate" :class="[isStructural && 'italic text-muted-foreground']">
             {{ displayName }}
           </span>
-          <Badge v-if="link.extra_attributes?.small_text" :variant="link.extra_attributes.badge_variant ?? 'rose'" size="tiny">
+          <Badge v-if="link.extra_attributes?.small_text" :variant="link.extra_attributes.badge_variant ?? 'rose'">
             {{ link.extra_attributes.small_text }}
           </Badge>
           <Star v-if="link.extra_attributes?.featured" class="size-3 shrink-0 fill-status-warning text-status-warning" />

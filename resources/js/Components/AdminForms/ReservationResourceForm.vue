@@ -38,7 +38,7 @@
                 {{ selectedResource?.name ?? `${$t('Pasirink')}...` }}
               </span>
               <span class="flex shrink-0 items-center gap-2">
-                <Badge v-if="selectedResource?.tenant?.shortname" variant="outline" class="text-xs">
+                <Badge v-if="selectedResource?.tenant?.shortname" variant="secondary">
                   {{ selectedResource.tenant.shortname }}
                 </Badge>
                 <ChevronsUpDown class="size-4 opacity-50" />

@@ -20,17 +20,17 @@
 
         <span v-if="hit.aside" class="shrink-0 text-xs tabular-nums text-muted-foreground" data-slot="search-hit-aside">{{ hit.aside }}</span>
 
-        <Badge v-if="hit.isRecent" variant="outline" class="shrink-0 text-xs font-medium" :title="$t('Neseniai žiūrėtas')">
+        <Badge v-if="hit.isRecent" variant="outline" class="shrink-0" :title="$t('Neseniai žiūrėtas')">
           <Clock class="size-3.5" aria-hidden="true" />
           {{ $t('Neseniai') }}
         </Badge>
 
-        <Badge v-if="hit.isRelated" variant="outline" class="shrink-0 text-xs font-medium" :title="$t('Iš susijusios institucijos')">
+        <Badge v-if="hit.isRelated" variant="outline" class="shrink-0" :title="$t('Iš susijusios institucijos')">
           <LinkIcon class="size-3.5" aria-hidden="true" />
           {{ $t('Susiję') }}
         </Badge>
 
-        <Badge v-if="hit.contextBadge" variant="outline" class="shrink-0 text-xs font-medium">
+        <Badge v-if="hit.contextBadge" variant="outline" class="shrink-0">
           {{ hit.contextBadge }}
         </Badge>
 

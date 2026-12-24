@@ -16,13 +16,13 @@
               {{ $t('forms.duty_duplicate.no_holder') }}
             </span>
 
-            <Badge v-if="match.reason === 'same_institution_exact'" variant="destructive" class="text-xs">
+            <Badge v-if="match.reason === 'same_institution_exact'" variant="destructive">
               {{ $t('forms.duty_duplicate.reason_exact') }}
             </Badge>
-            <Badge v-else-if="match.reason === 'former_name'" variant="outline" class="text-xs">
+            <Badge v-else-if="match.reason === 'former_name'" variant="outline">
               {{ $t('forms.duty_duplicate.reason_former_name') }}
             </Badge>
-            <Badge v-if="match.is_active === false" variant="outline" class="text-xs" data-testid="duplicate-inactive">
+            <Badge v-if="match.is_active === false" variant="outline" data-testid="duplicate-inactive">
               {{ $t('Nebeveikianti') }}
             </Badge>
 
@@ -75,10 +75,10 @@
           </a>
           <span v-else class="font-medium"><InflectedDutyName :name="match.name" /></span>
           <span v-if="match.institution_name" class="text-muted-foreground">· {{ match.institution_name }}</span>
-          <Badge v-if="match.reason === 'former_name'" variant="outline" class="text-xs">
+          <Badge v-if="match.reason === 'former_name'" variant="outline">
             {{ $t('forms.duty_duplicate.reason_former_name') }}
           </Badge>
-          <Badge v-if="match.is_active === false" variant="outline" class="text-xs">
+          <Badge v-if="match.is_active === false" variant="outline">
             {{ $t('Nebeveikianti') }}
           </Badge>
         </li>

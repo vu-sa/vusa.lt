@@ -55,9 +55,9 @@
               {{ [grant.institution?.name, grant.tenant].filter(Boolean).join(' · ') }}
               · {{ $tChoice('responsibilities.grants.holders', grant.holders_count, { count: grant.holders_count }) }}
             </span>
-            <span v-if="grant.scope_name" class="mt-1 inline-flex border border-border px-1.5 py-0.5 text-xs text-foreground">
+            <Badge v-if="grant.scope_name" variant="outline" class="mt-1">
               {{ $t(`responsibilities.scopes.${grant.scope_type}`) }} · {{ grant.scope_name }}
-            </span>
+            </Badge>
             <span v-if="grant.missing_permissions.length" class="mt-1 flex items-start gap-1.5 text-xs text-status-attention">
               <TriangleAlert class="mt-px size-3.5 shrink-0" aria-hidden="true" />
               {{ $t('responsibilities.grants.missing', { permissions: grant.missing_permissions.map(permissionLabel).join(', ') }) }}
@@ -259,6 +259,7 @@ import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { ConfirmDialog, FormSegmentedControl, OverviewSection, SectionHeaderAction, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
+import { Badge } from '@/Components/ui/badge';
 import { SingleSelect } from '@/Components/ui/single-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import DutySearchField, { type DutyHit } from '@/Features/Admin/Occupancy/DutySearchField.vue';

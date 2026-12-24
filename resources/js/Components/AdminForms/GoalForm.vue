@@ -20,7 +20,7 @@
   >
     <template #title-status>
       <StatusBadge v-if="isEditing" :status="goalStatuses[goal?.status as GoalStatus]" />
-      <Badge variant="outline" class="text-xs">
+      <Badge variant="outline">
         {{ $t('goals.experimental') }}
       </Badge>
     </template>

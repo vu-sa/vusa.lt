@@ -67,15 +67,13 @@
                   <Badge
                     v-if="type.isNew"
                     variant="success"
-                    size="tiny"
                   >
                     {{ $t('rich-content.new_badge') }}
                   </Badge>
                   <Badge
                     v-if="type.inlineEditable"
                     variant="outline"
-                    size="tiny"
-                    class="shrink-0 gap-1 font-normal"
+                    class="shrink-0 gap-1"
                     :title="$t('rich-content.fullscreen_editable_hint')"
                   >
                     <Maximize2 class="size-3 shrink-0" />
@@ -143,15 +141,13 @@
                 <Badge
                   v-if="previewedContentType.isNew"
                   variant="success"
-                  size="tiny"
                 >
                   {{ $t('rich-content.new_badge') }}
                 </Badge>
                 <Badge
                   v-if="previewedContentType.inlineEditable"
                   variant="outline"
-                  size="tiny"
-                  class="shrink-0 gap-1 font-normal"
+                  class="shrink-0 gap-1"
                   :title="$t('rich-content.fullscreen_editable_hint')"
                 >
                   <Maximize2 class="size-3 shrink-0" />

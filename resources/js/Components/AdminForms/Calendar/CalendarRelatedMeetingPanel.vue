@@ -12,9 +12,9 @@
           <!-- Keeps the arrow from wrapping onto a line of its own. -->
           <span class="whitespace-nowrap">{{ titleWords.at(-1) }}<ArrowUpRight class="ml-1 inline size-3.5 text-muted-foreground group-hover:text-brand" aria-hidden="true" /></span>
         </a>
-        <span v-if="meeting.trashed" class="border border-destructive/30 bg-destructive/10 px-1.5 py-0.5 text-xs font-semibold text-destructive">
+        <Badge v-if="meeting.trashed" variant="destructive">
           {{ $t('meetings.announce.form_alert_trashed') }}
-        </span>
+        </Badge>
       </div>
 
       <p v-if="meeting.is_joint" class="text-muted-foreground">
@@ -40,6 +40,7 @@ import { ArrowUpRight, CalendarClock } from '@lucide/vue';
 
 import { meetingRecordTitle } from '@/Components/Meetings/meetingRecordTitle';
 import { FormCallout, FormPanel } from '@/Components/Patterns';
+import { Badge } from '@/Components/ui/badge';
 
 export interface CalendarRelatedMeeting {
   id: string;

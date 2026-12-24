@@ -5,13 +5,11 @@
       :key="itemKey(item)"
       :text="itemLabel(item)"
       variant="outline"
-      class="text-xs"
     />
     <TruncatedBadge
       v-if="overflowCount > 0"
       :text="`+${overflowCount}`"
       variant="secondary"
-      class="text-xs"
     />
   </div>
 </template>

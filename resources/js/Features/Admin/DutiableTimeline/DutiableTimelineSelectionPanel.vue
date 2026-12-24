@@ -113,10 +113,10 @@
           <Link :href="route('users.show', row.holder_id)" class="truncate text-sm font-semibold hover:underline">
             {{ row.holder_name }}
           </Link>
-          <Badge v-if="row.tenant_shortname" variant="secondary" class="shrink-0 text-xs">
+          <Badge v-if="row.tenant_shortname" variant="secondary" class="shrink-0">
             {{ row.tenant_shortname }}
           </Badge>
-          <Badge v-if="row.is_derived" variant="outline" class="shrink-0 text-xs">
+          <Badge v-if="row.is_derived" variant="outline" class="shrink-0">
             {{ $t('dutiables.timeline.inspector.ex_officio') }}
           </Badge>
           <DutiableExtrasBadge v-if="row.extras" :extras="row.extras" />

@@ -16,7 +16,7 @@
 
           <code class="bg-secondary px-1 py-0.5 text-xs text-foreground">{{ match.email ?? match.email_masked }}</code>
 
-          <Badge v-if="match.reason === 'email'" variant="destructive" class="text-xs">
+          <Badge v-if="match.reason === 'email'" variant="destructive">
             {{ $t('users.duplicate_reason_email') }}
           </Badge>
 

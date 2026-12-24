@@ -115,7 +115,7 @@
                 <Badge
                   variant="secondary"
                   data-slot="group-row-count"
-                  class="ml-auto shrink-0 px-1 py-0 text-xs font-normal"
+                  class="ml-auto shrink-0"
                 >
                   {{ groupSummaries.get(lane.key)!.count }}
                 </Badge>

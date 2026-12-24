@@ -49,39 +49,35 @@
           :class="['min-w-0 flex flex-col gap-2', hasAnswerAction ? 'col-span-2 @min-[34rem]:col-span-1' : 'col-span-2']"
         >
           <div v-if="request.institution" class="flex flex-wrap items-center gap-1.5" data-slot="activity-request-period">
-            <Badge variant="secondary" voice="sentence" class="gap-1.5 py-0.5 text-xs leading-4 font-medium">
-              <component :is="request.campaign_type === 'missing_meetings' ? ListChecks : MailQuestion" class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Badge variant="secondary">
+              <component :is="request.campaign_type === 'missing_meetings' ? ListChecks : MailQuestion" class="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>{{ $t(`activity_requests.campaigns.${request.campaign_type}`) }}</span>
             </Badge>
-            <span class="inline-flex items-center gap-1.5 rounded-sm border border-border/80 bg-background px-2 py-0.5 text-xs leading-4 font-medium text-foreground tabular-nums">
-              <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Badge variant="outline" class="tabular-nums">
+              <CalendarRange class="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>{{ period }}</span>
-            </span>
-            <span
+            </Badge>
+            <Badge
               v-if="request.status === 'pending' && request.incomplete_meetings_count !== null && request.incomplete_meetings_count !== undefined"
-              :class="[
-                'inline-flex items-center rounded-sm border px-2 py-0.5 text-xs leading-4 font-medium',
-                request.incomplete_meetings_count > 0
-                  ? 'border-status-attention-border bg-status-attention-surface/40 text-status-attention'
-                  : 'border-status-success-border bg-status-success-surface/40 text-status-success',
-              ]"
+              :variant="request.incomplete_meetings_count > 0 ? 'warning' : 'success'"
               data-slot="activity-request-progress"
             >
               {{ request.incomplete_meetings_count > 0
                 ? $t('activity_requests.complete_locked_badge', { count: String(request.incomplete_meetings_count) })
                 : $t('activity_requests.ready_to_confirm') }}
-            </span>
+            </Badge>
           </div>
 
-          <p
+          <Badge
             v-if="!request.institution && !periodInHeader"
-            class="inline-flex w-fit items-center gap-1.5 rounded-sm border border-border/80 bg-background px-2 py-0.5 text-xs leading-4 font-medium text-foreground tabular-nums"
+            variant="outline"
+            class="tabular-nums"
             data-slot="activity-request-period"
           >
-            <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <CalendarRange class="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span class="sr-only">{{ $t('activity_requests.history.period') }}: </span>
             <span>{{ period }}</span>
-          </p>
+          </Badge>
 
           <div
             v-if="hasOutcomeLine"

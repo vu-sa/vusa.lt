@@ -6,9 +6,9 @@
         <span v-if="findings.length > 0">({{ findings.length }})</span>
       </p>
       <span class="flex shrink-0 gap-1">
-        <Badge v-if="counts.error > 0" variant="destructive" class="text-xs">{{ counts.error }}</Badge>
-        <Badge v-if="counts.warning > 0" variant="warning" class="text-xs">{{ counts.warning }}</Badge>
-        <Badge v-if="counts.info > 0" variant="outline" class="text-xs">{{ counts.info }}</Badge>
+        <Badge v-if="counts.error > 0" variant="destructive">{{ counts.error }}</Badge>
+        <Badge v-if="counts.warning > 0" variant="warning">{{ counts.warning }}</Badge>
+        <Badge v-if="counts.info > 0" variant="outline">{{ counts.info }}</Badge>
       </span>
     </div>
     <p v-if="findings.length === 0" class="py-4 text-center text-xs text-muted-foreground">

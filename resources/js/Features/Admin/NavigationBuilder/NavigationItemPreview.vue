@@ -1,7 +1,7 @@
 <template>
   <FormPanel :title="$t('Peržiūra')" :icon="Eye" flush data-testid="navigation-item-preview">
     <template #action>
-      <Badge v-if="!item.is_active" variant="secondary" size="tiny">
+      <Badge v-if="!item.is_active" variant="secondary">
         {{ $t('navigation.form.preview_hidden') }}
       </Badge>
     </template>

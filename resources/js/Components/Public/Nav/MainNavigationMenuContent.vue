@@ -59,7 +59,7 @@
               <p :class="['inline-flex items-center gap-1.5 text-balance font-bold uppercase leading-tight text-white', isCompactCard(links) ? 'text-sm' : 'text-lg']">
                 <span class="[.a11y-underline_&]:underline [.a11y-underline_&]:underline-offset-2">{{ link.name }}</span>
                 <IFluentOpen16Regular v-if="link.new_tab" class="size-3.5 opacity-80" aria-hidden="true" />
-                <Badge v-if="link.small_text" :variant="link.badge_variant ?? 'rose'" class="ml-1 px-2 py-0 text-2xs">
+                <Badge v-if="link.small_text" :variant="link.badge_variant ?? 'rose'" class="ml-1">
                   {{ link.small_text }}
                 </Badge>
               </p>
@@ -104,7 +104,7 @@
                     class="size-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100"
                     aria-hidden="true"
                   />
-                  <Badge v-if="link.small_text" :variant="link.badge_variant ?? 'rose'" class="ml-1 px-2 py-0 text-2xs">
+                  <Badge v-if="link.small_text" :variant="link.badge_variant ?? 'rose'" class="ml-1">
                     {{ link.small_text }}
                   </Badge>
                 </div>

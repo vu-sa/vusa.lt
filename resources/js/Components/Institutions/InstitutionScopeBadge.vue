@@ -7,7 +7,7 @@
   <Badge
     data-slot="institution-scope-badge"
     variant="outline"
-    :class="cn('gap-1 text-xs', institutionScopeTextClass(scope), scope === InstitutionScope.Vusa
+    :class="cn(institutionScopeTextClass(scope), scope === InstitutionScope.Vusa
       ? 'border-brand/40 bg-brand/5'
       : 'border-university/40 bg-university/10', props.class)"
     :title="$t('forms.helpers.governance_scope_hint')"

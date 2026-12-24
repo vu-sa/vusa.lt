@@ -6,7 +6,7 @@
              but are muted so it is obvious they are not this administrator's to act on. -->
         <Tooltip v-if="isForeign(resource)">
           <TooltipTrigger as-child>
-            <Badge variant="outline" size="tiny" class="cursor-help border-dashed text-muted-foreground">
+            <Badge variant="outline" class="cursor-help border-dashed text-muted-foreground">
               <ResourceLabel :item="resource" />
             </Badge>
           </TooltipTrigger>
@@ -14,14 +14,14 @@
             {{ $t('reservations.dashboard.not_yours', { tenant: resource.tenant?.shortname ?? '—' }) }}
           </TooltipContent>
         </Tooltip>
-        <Badge v-else variant="secondary" size="tiny">
+        <Badge v-else variant="secondary">
           <ResourceLabel :item="resource" />
         </Badge>
       </template>
 
       <Tooltip v-if="hidden.length > 0">
         <TooltipTrigger as-child>
-          <Badge variant="outline" size="tiny" class="cursor-help text-muted-foreground">
+          <Badge variant="outline" class="cursor-help text-muted-foreground">
             +{{ hidden.length }}
           </Badge>
         </TooltipTrigger>

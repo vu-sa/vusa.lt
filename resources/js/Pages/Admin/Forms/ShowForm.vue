@@ -48,7 +48,7 @@
                 <h4 class="text-sm font-semibold text-foreground">
                   {{ field.label }}
                 </h4>
-                <Badge v-if="field.is_required" variant="destructive" class="text-2xs">
+                <Badge v-if="field.is_required" variant="destructive">
                   {{ $t('Privalomas') }}
                 </Badge>
               </div>
@@ -56,7 +56,7 @@
                 {{ field.description }}
               </p>
             </div>
-            <Badge variant="outline" class="shrink-0 text-xs">
+            <Badge variant="outline" class="shrink-0">
               {{ fieldTypeLabel(field.type) }}
             </Badge>
           </div>

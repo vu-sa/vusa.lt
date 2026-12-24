@@ -18,7 +18,7 @@
               {{ anchorFor(side)!.title ?? $t('cadences.fields.anchor_untitled') }}
             </span>
             <!-- Only when the sitting belongs to another body: for its own, the name is noise. -->
-            <Badge v-if="foreignInstitution(anchorFor(side)!)" variant="outline" class="shrink-0 text-2xs font-normal">
+            <Badge v-if="foreignInstitution(anchorFor(side)!)" variant="outline" class="shrink-0">
               {{ foreignInstitution(anchorFor(side)!) }}
             </Badge>
             <Button

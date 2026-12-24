@@ -8,10 +8,10 @@
         </h3>
       </div>
       <div class="flex shrink-0 items-center gap-1.5">
-        <span class="inline-flex items-center gap-1 rounded-md border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-xs font-semibold text-status-attention">
-          <Lock class="h-3 w-3" />
+        <Badge variant="warning">
+          <Lock class="size-3" />
           {{ $t('PRIVATU') }}
-        </span>
+        </Badge>
         <Button v-if="!notes.loadFailed.value && !notes.recoveredDraft.value" variant="ghost" size="icon" class="h-7 w-7" :title="$t('Atverti didesnį langą')" @click="expanded = true">
           <Maximize2 class="h-4 w-4" />
         </Button>
@@ -117,10 +117,10 @@
           <DialogTitle class="flex flex-wrap items-center gap-2">
             <Users class="h-4 w-4" />
             {{ $t('Atstovų pastabos') }}
-            <span class="inline-flex items-center gap-1 border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-xs font-semibold text-status-attention">
-              <Lock class="h-3 w-3" />
+            <Badge variant="warning">
+              <Lock class="size-3" />
               {{ $t('PRIVATU') }}
-            </span>
+            </Badge>
           </DialogTitle>
         </DialogHeader>
 
@@ -169,6 +169,7 @@ import { Lock, Maximize2, NotebookPen } from '@lucide/vue';
 import { formatDateTime } from '@/Utils/dateTime';
 import SaveStatusChip from '@/Components/AgendaItems/NotesSaveStatusChip.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { useAgendaItemNotes } from '@/Composables/useAgendaItemNotes';

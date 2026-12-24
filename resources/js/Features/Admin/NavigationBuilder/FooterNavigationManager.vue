@@ -10,10 +10,10 @@
           <span class="min-w-0 flex-1 truncate text-sm font-semibold" :class="[!column.is_active && 'text-muted-foreground']">
             {{ column.name || `#${column.id}` }}
           </span>
-          <Badge v-if="!column.url || column.url === '#'" variant="secondary" size="tiny">
+          <Badge v-if="!column.url || column.url === '#'" variant="secondary">
             {{ $t('navigation.builder.footer_column_text_only') }}
           </Badge>
-          <Badge v-if="!column.is_active" variant="secondary" size="tiny">
+          <Badge v-if="!column.is_active" variant="secondary">
             {{ $t('navigation.builder.inactive') }}
           </Badge>
 

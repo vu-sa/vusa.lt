@@ -12,7 +12,7 @@
           <DropdownMenuItem v-for="type in quickAddTypes" :key="type.value" @click="$emit('insert', type.value)">
             <component :is="type.icon" class="mr-2 h-4 w-4" />
             {{ $t(type.label) }}
-            <Badge v-if="type.isNew" variant="success" size="tiny" class="ml-auto">
+            <Badge v-if="type.isNew" variant="success" class="ml-auto">
               {{ $t('rich-content.new_badge') }}
             </Badge>
           </DropdownMenuItem>

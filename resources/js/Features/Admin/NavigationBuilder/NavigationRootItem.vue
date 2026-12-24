@@ -5,7 +5,7 @@
         <GripVertical class="size-4" />
       </button>
       <span class="text-base font-semibold" :class="[!root.is_active && 'text-muted-foreground']">{{ rootName }}</span>
-      <Badge v-if="!root.is_active" variant="secondary" size="tiny">
+      <Badge v-if="!root.is_active" variant="secondary">
         {{ $t('navigation.builder.inactive') }}
       </Badge>
 

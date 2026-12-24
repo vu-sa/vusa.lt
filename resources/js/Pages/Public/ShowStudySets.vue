@@ -139,13 +139,13 @@
                 <p v-if="set.description" class="mt-1.5 text-sm text-muted-foreground">
                   {{ set.description }}
                 </p>
-                <Badge v-if="searchAllFaculties && set._tenantLabel" variant="outline" class="mt-2 text-xs font-normal text-brand border-brand/30">
+                <Badge v-if="searchAllFaculties && set._tenantLabel" variant="outline" class="mt-2 text-brand border-brand/30">
                   <IFluentHatGraduation16Regular class="size-3 mr-1" />
                   {{ set._tenantLabel }}
                 </Badge>
               </div>
               <div class="flex shrink-0 items-center gap-2">
-                <Badge variant="outline" class="tabular-nums text-xs text-muted-foreground">
+                <Badge variant="outline" class="tabular-nums text-muted-foreground">
                   {{ $tChoice('studySets.course_count', set.courses.length, { count: String(set.courses.length) }) }}
                 </Badge>
                 <Badge variant="secondary" class="tabular-nums">
@@ -185,7 +185,6 @@
                       <td class="py-3 pr-4">
                         <Badge
                           variant="outline"
-                          class="text-xs"
                         >
                           {{ course.semester === 'autumn' ? $t('studySets.autumn') : $t('studySets.spring') }}
                         </Badge>

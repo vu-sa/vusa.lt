@@ -123,29 +123,26 @@ export const BadgePlayground = meta.type<{
   args: {
     label: string;
     variant: NonNullable<BadgeVariants['variant']>;
-    size: NonNullable<BadgeVariants['size']>;
     voice: NonNullable<BadgeVariants['voice']>;
   };
 }>().story({
   argTypes: {
     label: { control: 'text' },
     variant: { control: 'select', options: BADGE_VARIANTS },
-    size: { control: 'inline-radio', options: ['default', 'tiny'] },
     voice: { control: 'inline-radio', options: ['sentence', 'brand'] },
   },
   args: {
     label: 'VU SA MIF',
     variant: 'secondary',
-    size: 'default',
     voice: 'sentence',
   },
   parameters: {
-    controls: { include: ['label', 'variant', 'size', 'voice'] },
+    controls: { include: ['label', 'variant', 'voice'] },
   },
   render: args => ({
     components: { Badge },
     setup: () => ({ args }),
-    template: '<Badge :variant="args.variant" :size="args.size" :voice="args.voice">{{ args.label }}</Badge>',
+    template: '<Badge :variant="args.variant" :voice="args.voice">{{ args.label }}</Badge>',
   }),
 });
 
@@ -194,7 +191,7 @@ export const AllButtons = meta.story({
   }),
 });
 
-/** Fixed overview of semantic and content-authored badges in both sizes and voices. */
+/** Fixed overview of semantic and content-authored badges. When to use which: `Admin/Design tokens/Tags`. */
 export const AllBadges = meta.story({
   parameters: { controls: { disable: true, include: [] } },
   render: () => ({
@@ -203,16 +200,9 @@ export const AllBadges = meta.story({
     template: `
       <div class="flex max-w-2xl flex-col gap-5">
         <section class="flex flex-col gap-2">
-          <h2 class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Įprastas dydis · sakinio registras</h2>
+          <h2 class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Žymos</h2>
           <div class="flex flex-wrap gap-2">
             <Badge v-for="variant in variants" :key="variant" :variant>{{ variant }}</Badge>
-          </div>
-        </section>
-
-        <section class="flex flex-col gap-2">
-          <h2 class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Mažas dydis · didžiosios raidės</h2>
-          <div class="flex flex-wrap gap-2">
-            <Badge v-for="variant in variants" :key="variant" :variant size="tiny" voice="brand">{{ variant }}</Badge>
           </div>
         </section>
       </div>

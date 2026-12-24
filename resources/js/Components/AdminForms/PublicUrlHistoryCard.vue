@@ -7,9 +7,9 @@
         class="flex items-center justify-between gap-3 px-3 py-2 text-xs"
       >
         <div class="flex items-center gap-2 min-w-0">
-          <span class="rounded-sm border border-border bg-(--inset) px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <Badge variant="outline">
             {{ row.locale.toUpperCase() }}
-          </span>
+          </Badge>
           <a
             v-if="!linksInactive"
             :href="row.url"
@@ -56,6 +56,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Trash2 } from '@lucide/vue';
 
 import { ConfirmDialog, FieldHistoryDisclosure } from '@/Components/Patterns';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 
 export interface PublicUrlRow {

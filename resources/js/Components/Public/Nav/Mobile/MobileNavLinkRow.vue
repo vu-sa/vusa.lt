@@ -27,7 +27,7 @@
       <div class="inline-flex items-center gap-2">
         <span :class="link.type !== 'heading' && 'font-bold text-foreground'">{{ link.name }}</span>
         <IFluentOpen16Regular v-if="link.new_tab" class="size-3.5 opacity-60" aria-hidden="true" />
-        <Badge v-if="link.small_text" :variant="link.badge_variant ?? 'rose'" class="px-2 py-0 text-2xs">
+        <Badge v-if="link.small_text" :variant="link.badge_variant ?? 'rose'">
           {{ link.small_text }}
         </Badge>
       </div>

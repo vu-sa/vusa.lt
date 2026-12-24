@@ -9,7 +9,7 @@
     data-testid="agenda-item-goals"
   >
     <template #actions>
-      <Badge variant="outline" class="text-xs font-normal">
+      <Badge variant="outline">
         {{ $t('goals.experimental') }}
       </Badge>
       <SectionHeaderAction

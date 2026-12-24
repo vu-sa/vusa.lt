@@ -122,7 +122,7 @@
                 :data-testid="`badge-${option.value}`"
                 @click="badgeVariant = option.value"
               >
-                <Badge :variant="option.value" class="max-w-40 px-2 py-0 text-2xs">
+                <Badge :variant="option.value" class="max-w-40">
                   <span class="truncate">{{ form.extra_attributes.small_text }}</span>
                 </Badge>
               </button>

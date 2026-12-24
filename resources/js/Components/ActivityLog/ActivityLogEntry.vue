@@ -6,7 +6,7 @@
           <component :is="eventStyle.icon" class="h-3.5 w-3.5" :class="eventStyle.iconClass" />
         </div>
         <span class="text-sm font-medium">{{ $t(`activity.event.${entry.event}`) }}</span>
-        <Badge v-if="!entry.subject.is_root" variant="outline" size="tiny">
+        <Badge v-if="!entry.subject.is_root" variant="outline">
           {{ entry.subject.label }}
         </Badge>
       </div>

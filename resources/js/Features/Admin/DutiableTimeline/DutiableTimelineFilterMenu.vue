@@ -3,7 +3,7 @@
     <DropdownMenuTrigger as-child>
       <Button type="button" size="xs" variant="outline" class="pointer-coarse:min-h-11" :disabled="options.length === 0 && !$slots.extra">
         {{ label }}
-        <Badge v-if="modelValue.length > 0" variant="secondary" class="ml-1 text-xs">
+        <Badge v-if="modelValue.length > 0" variant="secondary" class="ml-1">
           {{ modelValue.length }}
         </Badge>
         <!-- Whatever the `extra` switches are set to. They persist between visits, so their
