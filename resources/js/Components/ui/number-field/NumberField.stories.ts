@@ -41,7 +41,7 @@ const meta = preview.meta({
       components: { FormFieldWrapper, NumberField },
       setup() {
         function update(modelValue: number | null): void {
-          args.modelValue = modelValue;
+          Object.assign(args, { modelValue });
           updateArgs({ modelValue });
         }
 

@@ -58,7 +58,7 @@ export const TypedConfirmation = meta.story({
 
     await openOverlay(context);
     const dialog = within(await screen.findByRole('alertdialog'));
-    const confirmButton = dialog.getByTestId('confirm-dialog-action');
+    const confirmButton = dialog.getByRole('button', { name: 'Ištrinti visam laikui' });
     const input = dialog.getByRole('textbox');
 
     await expect(confirmButton).toBeDisabled();

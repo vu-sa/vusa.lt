@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 import preview from '#storybook/preview';
 import SiteFooter from '@/Components/Public/FullWidth/SiteFooter.vue';
 import MainNavigationMenuContent from '@/Components/Public/Nav/MainNavigationMenuContent.vue';
@@ -21,7 +23,7 @@ import MainNavigation from './MainNavigation.vue';
  */
 const meta = preview.meta({
   title: 'Public/Chrome/Header and footer',
-  component: MainNavigation,
+  component: MainNavigation as Component,
   subcomponents: { SecondMenu, MainNavigationMenuContent, PublicBreadcrumbs, SiteFooter },
   globals: { surface: 'public' },
   decorators: [withPageProps(publicPageProps())],
