@@ -54,8 +54,7 @@ return [
     // Full-screen editor (Editor/Fullscreen/*)
     'fullscreen_editor' => 'Redaguoti per visą ekraną',
     'edit_content' => 'Redaguoti turinį',
-    'content_empty' => 'Tuščias',
-    'content_empty_description' => 'Turinio blokų dar nėra. Spustelėk mygtuką, norėdami pradėti kurti turinį.',
+    'add_content' => 'Pridėti turinį',
     'blocks_count' => ':count blokas|:count blokai|:count blokų',
     'close_fullscreen_editor' => 'Uždaryti',
     'fullscreen_badge' => 'Visas ekranas',
@@ -377,8 +376,8 @@ return [
     'no_icon' => 'Be ikonos',
     // Collapsed block summaries
     'summary_no_title' => '(be pavadinimo)',
-    'summary_images' => '{1} nuotrauka|[2,9] nuotraukos|[10,20] nuotraukų|{21} nuotrauka|[22,29] nuotraukos|[30,30] nuotraukų|{31} nuotrauka|[32,39] nuotraukos|[40,*] nuotraukų',
-    'summary_rows' => '{1} eilutė|[2,9] eilutės|[10,20] eilučių|{21} eilutė|[22,29] eilutės|[30,30] eilučių|{31} eilutė|[32,39] eilutės|[40,*] eilučių',
+    'summary_images' => '{0} :count nuotraukų|{1} :count nuotrauka|[2,9] :count nuotraukos|[10,20] :count nuotraukų|{21} :count nuotrauka|[22,29] :count nuotraukos|[30,30] :count nuotraukų|{31} :count nuotrauka|[32,39] :count nuotraukos|[40,*] :count nuotraukų',
+    'summary_rows' => '{0} :count eilučių|{1} :count eilutė|[2,9] :count eilutės|[10,20] :count eilučių|{21} :count eilutė|[22,29] :count eilutės|[30,30] :count eilučių|{31} :count eilutė|[32,39] :count eilutės|[40,*] :count eilučių',
     // Editor chrome
     'collapse_all' => 'Suskleisti visus',
     'expand_all' => 'Išskleisti visus',

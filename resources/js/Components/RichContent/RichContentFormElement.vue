@@ -1,5 +1,5 @@
 <template>
-  <div class="rich-content-form-element mb-6">
+  <div class="rich-content-form-element">
     <Suspense>
       <RichContentEditor v-model:contents="contentParts" :tenant-id @save="$emit('save')" />
       <template #fallback>

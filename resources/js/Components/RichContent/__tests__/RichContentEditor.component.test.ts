@@ -8,7 +8,7 @@ import RichContentEditor from '../RichContentEditor.vue';
 const stubs = {
   ...commonStubs,
   RCFullscreenEditor: {
-    props: ['contents', 'tenantId', 'history'],
+    props: ['contents', 'tenantId', 'history', 'initialBlockKey'],
     emits: ['update:contents', 'close'],
     template: '<div class="fullscreen-editor-stub" />',
   },
@@ -32,19 +32,36 @@ function mountEditor(contents: ReturnType<typeof makeParts>) {
 }
 
 describe('RichContentEditor', () => {
-  it('renders a launcher card with the block count and block summary chips', () => {
+  it('lists every block with what it says', () => {
     const wrapper = mountEditor(makeParts(2));
+    const rows = wrapper.findAll('[data-testid="content-overview-block"]');
+
     expect(wrapper.find('.fullscreen-editor-stub').exists()).toBe(false);
-    expect(wrapper.text()).toContain('rich-content.blocks_count');
-    // Two block badges rendered
-    expect(wrapper.findAll('.max-w-\\[14rem\\]')).toHaveLength(2);
+    expect(rows.map(row => row.text())).toEqual([expect.stringContaining('Block 1'), expect.stringContaining('Block 2')]);
   });
 
-  it('renders an empty state when contents array is empty', () => {
+  it('lists the headings of a text block once', () => {
+    const heading = (level: number, text: string) => ({ type: 'heading', attrs: { level, id: text }, content: [{ type: 'text', text }] });
+    const wrapper = mountEditor([{ id: 1, type: 'tiptap', json_content: { type: 'doc', content: [heading(2, 'Kas gali gauti'), heading(3, 'Terminai')] }, options: {} }] as never);
+
+    expect(wrapper.findAll('[data-testid="content-overview-block"] li').map(item => item.text())).toEqual(['Kas gali gauti', 'Terminai']);
+    expect(wrapper.find('[data-testid="content-overview-block"] .truncate').text()).toBe('Kas gali gauti');
+  });
+
+  it('offers to add content when there is none', async () => {
     const wrapper = mountEditor([]);
-    expect(wrapper.text()).toContain('rich-content.content_empty');
-    expect(wrapper.text()).toContain('rich-content.content_empty_description');
-    expect(wrapper.findAll('.max-w-\\[14rem\\]')).toHaveLength(0);
+
+    expect(wrapper.find('[data-testid="content-overview"]').exists()).toBe(false);
+    await wrapper.get('[data-slot="fill-action-button"]').trigger('click');
+    expect(wrapper.find('.fullscreen-editor-stub').exists()).toBe(true);
+  });
+
+  it('opens the full-screen editor at the block being edited', async () => {
+    const wrapper = mountEditor(makeParts(3));
+
+    await wrapper.findAll('[data-testid="content-overview-block"] button')[1]!.trigger('click');
+
+    expect(wrapper.getComponent(stubs['RCFullscreenEditor']).props('initialBlockKey')).toBe('2');
   });
 
   it('clicking the edit button opens RCFullscreenEditor', async () => {

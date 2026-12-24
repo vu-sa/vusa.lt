@@ -54,8 +54,7 @@ return [
     // Full-screen editor (Editor/Fullscreen/*)
     'fullscreen_editor' => 'Full-screen editor',
     'edit_content' => 'Edit content',
-    'content_empty' => 'Empty',
-    'content_empty_description' => 'No content blocks yet. Click the button to start creating content.',
+    'add_content' => 'Add content',
     'blocks_count' => ':count block|:count blocks',
     'close_fullscreen_editor' => 'Close',
     'fullscreen_badge' => 'Full screen',
@@ -377,8 +376,8 @@ return [
     'no_icon' => 'No icon',
     // Collapsed block summaries
     'summary_no_title' => '(untitled)',
-    'summary_images' => '{1} photo|[2,*] photos',
-    'summary_rows' => '{1} row|[2,*] rows',
+    'summary_images' => '{0} :count photos|{1} :count photo|[2,*] :count photos',
+    'summary_rows' => '{0} :count rows|{1} :count row|[2,*] :count rows',
     // Editor chrome
     'collapse_all' => 'Collapse all',
     'expand_all' => 'Expand all',

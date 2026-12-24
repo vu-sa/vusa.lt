@@ -73,7 +73,7 @@
               {{ anchor.title }}
             </Button>
           </nav>
-          <div ref="scrollRoot" data-rc-fullscreen-scroll class="rc-host min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div ref="scrollRoot" data-rc-fullscreen-scroll class="rc-host min-h-0 flex-1 scroll-pt-16 overflow-y-auto overscroll-contain">
             <main ref="canvasRef" class="rc-canvas mx-auto py-20 md:py-28" style="--rc-measure: 44rem">
               <RCFullscreenCanvasGroup v-for="group in groups" :key="getBlockKey(group.element)" v-model:contents="contents" :group :resolved="resolvedByBlockKey" :bands="bandMap" :preview="isPreviewing" @insert="insertAt" @more="openInsertMenuAt" @move="moveBlock" @remove="removeAt" @form="sideBySideContent = $event" />
 
@@ -121,6 +121,7 @@
 <script setup lang="ts">
 import { computed, inject, provide, ref, watch } from 'vue';
 import { Eye, ListTree, Pencil, Redo2, Save, Undo2, X } from '@lucide/vue';
+import { useEventListener, useResizeObserver, useTimeoutFn } from '@vueuse/core';
 import { moveArrayElement } from '@vueuse/integrations/useSortable';
 import { trans as $t } from 'laravel-vue-i18n';
 
@@ -152,6 +153,8 @@ import { ACTIVE_HOTSPOT_KEY, useActiveHotspot } from './useActiveHotspot';
 const props = defineProps<{
   tenantId?: number | null;
   embedded?: boolean;
+  /** Opens at this block instead of the top. */
+  initialBlockKey?: string;
   /** Structural history stays separate from each text editor's undo history. */
   history: {
     commit: () => void;
@@ -198,13 +201,38 @@ function getBlockKey(content: ContentPart): string {
 
 const bandMap = computed<Map<ContentPart, BandResolution>>(() => resolveBands(contents.value ?? []));
 
+function findBlock(blockKey: string): HTMLElement | undefined {
+  return Array.from(canvasRef.value?.querySelectorAll<HTMLElement>('[data-rc-block-key]') ?? [])
+    .find(element => element.dataset.rcBlockKey === blockKey);
+}
+
 function scrollToBlock(blockKey: string): void {
   requestAnimationFrame(() => {
-    Array.from(canvasRef.value?.querySelectorAll<HTMLElement>('[data-rc-block-key]') ?? [])
-      .find(element => element.dataset.rcBlockKey === blockKey)
-      ?.scrollIntoView({ behavior: preferredScrollBehavior(), block: 'center' });
+    findBlock(blockKey)?.scrollIntoView({ behavior: preferredScrollBehavior(), block: 'center' });
   });
 }
+
+// Blocks above keep growing while images and lists load, so the target is held until things settle or the author acts.
+const openingAt = ref(props.initialBlockKey);
+const holdOpeningBlock = () => {
+  if (openingAt.value) findBlock(openingAt.value)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+};
+const releaseOpeningBlock = () => {
+  openingAt.value = undefined;
+};
+useResizeObserver(canvasRef, holdOpeningBlock);
+for (const event of ['wheel', 'pointerdown', 'touchstart', 'keydown'] as const) {
+  useEventListener(scrollRoot, event, releaseOpeningBlock, { passive: true });
+}
+watch(canvasRef, (canvas) => {
+  if (!canvas || !openingAt.value) return;
+  requestAnimationFrame(() => {
+    holdOpeningBlock();
+    findBlock(openingAt.value ?? '')?.querySelector<HTMLElement>('[contenteditable="true"]')?.focus({ preventScroll: true });
+  });
+  releaseLater();
+}, { flush: 'post' });
+const { start: releaseLater } = useTimeoutFn(releaseOpeningBlock, 2000, { immediate: false });
 
 function moveBlock(from: number, to: number): void {
   if (!contents.value || to < 0 || to >= contents.value.length) return;
