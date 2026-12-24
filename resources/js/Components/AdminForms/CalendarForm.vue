@@ -33,7 +33,7 @@
         target="_blank"
         rel="noopener noreferrer"
         :class="[
-          'inline-flex h-11 items-center gap-1.5 border border-border bg-background px-3',
+          'inline-flex h-11 items-center gap-1.5 rounded-md border border-border bg-field px-3',
           'text-xs font-semibold text-foreground transition-colors hover:border-brand hover:text-brand',
         ]"
         :title="$t('Peržiūrėti posėdį naujame lange')"

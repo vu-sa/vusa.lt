@@ -40,7 +40,6 @@
         label-field="label"
         value-field="id"
         :placeholder="$t('goals.agenda_item.pick')"
-        variant="surface"
       />
     </FormFieldWrapper>
   </SheetForm>

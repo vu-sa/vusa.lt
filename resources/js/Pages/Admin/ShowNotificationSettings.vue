@@ -34,7 +34,7 @@
     <p
       v-if="!pushAvailable"
       data-testid="push-unavailable"
-      class="flex items-start gap-2 border border-status-attention-border bg-status-attention-surface p-3 text-xs leading-snug text-status-attention"
+      class="flex items-start gap-2 rounded-md border border-status-attention-border bg-status-attention-surface p-3 text-xs leading-snug text-status-attention"
     >
       <Smartphone class="size-4 shrink-0" aria-hidden="true" />
       {{ $t('notifications.preferences.push_no_devices') }}

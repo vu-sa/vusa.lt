@@ -23,7 +23,6 @@ const stubs = {
     emits: ['submit'],
     template: '<form data-testid="form-page" :data-mode="mode" @submit.prevent="$emit(\'submit\')"><h1>{{ title }}</h1><slot /><slot name="aside" /><slot name="advanced" /><slot name="danger-zone" /></form>',
   },
-  FormSection: { props: ['title'], template: '<section :data-section="title"><slot /></section>' },
   TypeTreeMultiSelect: true,
   TiptapEditor: true,
   ImageUpload: true,
@@ -147,19 +146,16 @@ describe('InstitutionForm.vue', () => {
   it('keeps duties, terms and secretaries out of the form — they are managed on the record', () => {
     wrapper = mountForm();
 
-    const sections = wrapper.findAll('[data-section]').map(section => section.attributes('data-section'));
-
-    expect(sections).toEqual(['Kaip su ja susisiekti?']);
     expect(wrapper.text()).not.toContain('Pareigybės');
   });
 
   it('asks for contact details only for a body VU SA runs itself', () => {
     wrapper = mountForm();
-    expect(wrapper.find('[data-section="Kaip su ja susisiekti?"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="institution-contact-fields"]').exists()).toBe(true);
     wrapper.unmount();
 
     wrapper = mountForm({ institution: { ...institution, types: [2] } });
-    expect(wrapper.find('[data-section="Kaip su ja susisiekti?"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="institution-contact-fields"]').exists()).toBe(false);
   });
 
   it('hands the form to the page on submit', async () => {

@@ -34,4 +34,12 @@ export const Create = meta.story({
 
 export const WithDuties = meta.story();
 
+/** A body VU SA runs itself also has contacts, each marked as shown on vusa.lt. */
+export const WithContacts = meta.story({
+  args: {
+    institution: { id: 'inst-2', name: { lt: 'VU SA MIF', en: 'VU SR MIF' }, is_active: true, tenant_id: 1, types: [5] } as never,
+    institutionTypes: institutionTypes.map(type => ({ ...type, extra_attributes: { governance_scope: type.id === 5 ? 'vusa' : 'external' } })) as never,
+  },
+});
+
 export const Phone = WithDuties.extend({ ...phoneStory });

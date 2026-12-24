@@ -18,7 +18,6 @@
         label-field="label"
         value-field="id"
         :placeholder="$t('goals.problems.pick')"
-        variant="surface"
       />
     </FormFieldWrapper>
   </SheetForm>

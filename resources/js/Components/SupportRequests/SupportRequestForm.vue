@@ -48,21 +48,14 @@
       />
     </FormFieldWrapper>
 
-    <FormSection
-      :title="$t('Ekrano nuotraukos ir failai')"
-      :description="$t('Pridėk vaizdų, kurie padėtų greičiau suprasti pranešimą.')"
-    >
+    <FormFieldWrapper id="attachments" :label="$t('Ekrano nuotraukos ir failai')" :hint="$t('Iki 5 failų (JPG, PNG, WebP)')">
       <div class="space-y-3">
-        <p class="text-xs text-muted-foreground">
-          {{ $t('Iki 5 failų (JPG, PNG, WebP)') }}
-        </p>
-
         <div
           :class="[
             'relative flex min-h-11 flex-col items-center justify-center',
-            'border-2 border-dashed border-border',
-            'bg-muted/30 p-6 text-center select-none cursor-pointer transition-colors',
-            'hover:border-foreground/50 hover:bg-muted/60',
+            'rounded-md border border-dashed border-border',
+            'bg-card/40 backdrop-blur-sm p-6 text-center select-none cursor-pointer transition-colors',
+            'hover:border-foreground/40 hover:bg-card/70',
             { 'border-foreground bg-muted/60': isDragging },
           ]"
           role="button"
@@ -86,6 +79,7 @@
           </p>
         </div>
         <input
+          id="attachments"
           ref="fileInputRef"
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -147,7 +141,7 @@
           </div>
         </div>
       </div>
-    </FormSection>
+    </FormFieldWrapper>
 
     <template #aside>
       <FormPanel :title="$t('Klasifikacija')" :icon="Layers">
@@ -181,7 +175,7 @@
                 opt.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
                 form.visibility === opt.value
                   ? 'border-foreground bg-muted/50'
-                  : 'border-border bg-card hover:bg-muted/40 hover:border-muted-foreground/40',
+                  : 'border-border bg-field hover:bg-muted/40 hover:border-muted-foreground/40',
               ]"
             >
               <RadioGroupItem :id="`visibility-${opt.value}`" :value="opt.value" :disabled="opt.disabled" class="mt-0.5" />
@@ -230,7 +224,7 @@
             </p>
           </div>
 
-          <div class="border border-border bg-background p-3.5 space-y-2">
+          <div class="rounded-md border border-border bg-field p-3.5 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {{ $t('Nariai, kurie galės matyti ir komentuoti šį pranešimą') }}
@@ -286,7 +280,6 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import InvolvedUsersPicker from '@/Components/SupportRequests/InvolvedUsersPicker.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormSection } from '@/Components/Patterns';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import { Button } from '@/Components/ui/button';

@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col gap-2" data-slot="form-field">
-    <Label :for="expanded ? id : undefined" :class="cn('flex items-center gap-1.5 text-sm font-semibold text-muted-foreground', labelClass)">
+    <Label :for="expanded ? id : undefined" :class="cn('flex items-center gap-1.5 text-sm font-(--action-weight) text-foreground', labelClass)">
       {{ label ?? $t('Nuoroda') }}
     </Label>
 
@@ -51,7 +51,7 @@
     <div
       v-else
       :class="[
-        'flex min-h-11 items-stretch border border-border bg-field text-sm transition-colors',
+        'flex min-h-11 items-stretch rounded-md border border-border bg-field text-sm transition-colors',
         'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
         inputValidationClass,
       ]"

@@ -4,7 +4,7 @@
     :class="[
       `tiptap-editor--${preset}`,
       isFramed && [
-        'tiptap-editor--framed border border-border bg-field transition-colors',
+        'tiptap-editor--framed rounded-md border border-border bg-field transition-colors',
         'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
       ],
     ]"
@@ -28,7 +28,7 @@
       v-if="editor && showToolbar"
       :class="[
         'tiptap-toolbar flex flex-nowrap items-center gap-0.5 overflow-x-auto p-1',
-        isFramed ? 'border-b border-border bg-secondary/50' : 'border border-border bg-secondary/50',
+        isFramed ? 'rounded-t-md border-b border-border bg-secondary/50' : 'border border-border bg-secondary/50',
       ]"
       role="toolbar"
       :aria-label="$t('rich-content.toolbar')"

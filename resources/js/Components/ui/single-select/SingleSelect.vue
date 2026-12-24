@@ -11,7 +11,7 @@
       data-slot="select-trigger"
       :data-size="size"
       :class="cn(
-        singleSelectTriggerVariants({ variant, size }),
+        singleSelectTriggerVariants({ size }),
         disabled && 'opacity-50 cursor-not-allowed',
         (error || ariaInvalid === true || ariaInvalid === 'true') && 'border-destructive focus-within:border-destructive focus-within:ring-destructive/20',
         props.class,
@@ -111,13 +111,9 @@ import {
 } from '@/Components/ui/combobox';
 
 const singleSelectTriggerVariants = cva(
-  'relative flex w-full items-center gap-2 border transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50',
+  'relative flex w-full items-center gap-2 rounded-md border border-border bg-field focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50',
   {
     variants: {
-      variant: {
-        default: 'border-border bg-background focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/40',
-        surface: 'border-border bg-field focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
-      },
       size: {
         default: 'h-11 px-3.5 text-sm',
         sm: 'h-9 px-3 text-xs md:text-sm',
@@ -125,7 +121,6 @@ const singleSelectTriggerVariants = cva(
       },
     },
     defaultVariants: {
-      variant: 'default',
       size: 'default',
     },
   },
@@ -160,8 +155,6 @@ const props = withDefaults(defineProps<{
   contentClass?: string;
   /** Additional classes for each dropdown item (both virtualized and standard rendering) */
   itemClass?: string;
-  /** Visual variant of the trigger */
-  variant?: 'default' | 'surface';
   /** Sizing of the trigger control */
   size?: 'default' | 'sm' | 'xs';
   class?: HTMLAttributes['class'];
@@ -177,7 +170,6 @@ const props = withDefaults(defineProps<{
   estimateSize: 40,
   contentClass: undefined,
   itemClass: undefined,
-  variant: 'default',
   size: 'default',
   ariaInvalid: undefined,
   class: undefined,

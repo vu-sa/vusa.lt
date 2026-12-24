@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { inputVariants } from '../index';
 
 describe('inputVariants', () => {
-  it('defaults to h-11 default size and default transparent border variant', () => {
+  it('defaults to h-11 default size and a border', () => {
     const classes = inputVariants({}).split(' ');
 
     expect(classes).toContain('h-11');
@@ -13,8 +13,8 @@ describe('inputVariants', () => {
     expect(classes).toContain('w-full');
   });
 
-  it('supports the surface variant for form canvases', () => {
-    const classes = inputVariants({ variant: 'surface' }).split(' ');
+  it('fills a field by default, wherever it stands', () => {
+    const classes = inputVariants({}).split(' ');
 
     expect(classes).toContain('bg-field');
     expect(classes).toContain('border-border');

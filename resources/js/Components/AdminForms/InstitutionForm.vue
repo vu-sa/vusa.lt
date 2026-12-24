@@ -52,67 +52,63 @@
       >
         <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
       </FormFieldWrapper>
+
+      <div v-if="showContactFields" class="space-y-4" data-testid="institution-contact-fields">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormFieldWrapper id="institution-image" :label="$t('Nuotrauka')" :hint="$t('Matoma vusa.lt')">
+            <ImageUpload
+              v-model:image="form.image_media"
+              mode="media"
+              cropper
+              :compress="false"
+              focal-point
+            />
+          </FormFieldWrapper>
+
+          <FormFieldWrapper id="institution-logo" :label="$t('Logotipas')" :hint="$t('Matoma vusa.lt')">
+            <ImageUpload v-model:image="form.logo_media" mode="media" cropper :compress="false" />
+          </FormFieldWrapper>
+        </div>
+
+        <FormFieldWrapper
+          id="institution-address"
+          :label="$t('Adresas')"
+          :hint="$t('Matoma vusa.lt')"
+        >
+          <Input id="institution-address" v-model="form.address[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
+        </FormFieldWrapper>
+
+        <FormFieldWrapper
+          id="institution-hours"
+          :label="$t('Darbo laikas')"
+          :hint="$t('Matoma vusa.lt')"
+        >
+          <Textarea id="institution-hours" v-model="form.working_hours[activeLocale]" rows="3" :class="fieldSurfaceClass" />
+        </FormFieldWrapper>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormFieldWrapper id="institution-email" :label="$t('El. paštas')" :hint="$t('Matoma vusa.lt')" :error="form.errors.email">
+            <Input id="institution-email" v-model="form.email" type="email" placeholder="info@vusa.lt" :class="['h-11', fieldSurfaceClass]" />
+          </FormFieldWrapper>
+
+          <FormFieldWrapper id="institution-phone" :label="$t('Telefonas')" :hint="$t('Matoma vusa.lt')">
+            <Input id="institution-phone" v-model="form.phone" type="tel" placeholder="+370…" :class="['h-11', fieldSurfaceClass]" />
+          </FormFieldWrapper>
+
+          <FormFieldWrapper id="institution-website" :label="$t('Svetainė')" :hint="$t('Matoma vusa.lt')" :error="form.errors.website">
+            <Input id="institution-website" v-model="form.website" type="url" placeholder="https://…" :class="['h-11', fieldSurfaceClass]" />
+          </FormFieldWrapper>
+
+          <FormFieldWrapper id="institution-facebook" :label="$t('Facebook')" :hint="$t('Matoma vusa.lt')">
+            <Input id="institution-facebook" v-model="form.facebook_url" type="url" placeholder="facebook.com/…" :class="['h-11', fieldSurfaceClass]" />
+          </FormFieldWrapper>
+
+          <FormFieldWrapper id="institution-instagram" :label="$t('Instagram')" :hint="$t('Matoma vusa.lt')">
+            <Input id="institution-instagram" v-model="form.instagram_url" type="url" placeholder="instagram.com/…" :class="['h-11', fieldSurfaceClass]" />
+          </FormFieldWrapper>
+        </div>
+      </div>
     </div>
-
-    <FormSection
-      v-if="showContactFields"
-      :title="$t('Kaip su ja susisiekti?')"
-      :description="$t('Nuotrauka, logotipas ir kontaktai rodomi institucijos puslapyje vusa.lt.')"
-      :badge="$t('Matoma vusa.lt')"
-      public-marker
-    >
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormFieldWrapper id="institution-image" :label="$t('Nuotrauka')">
-          <ImageUpload
-            v-model:image="form.image_media"
-            mode="media"
-            cropper
-            :compress="false"
-            focal-point
-          />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper id="institution-logo" :label="$t('Logotipas')">
-          <ImageUpload v-model:image="form.logo_media" mode="media" cropper :compress="false" />
-        </FormFieldWrapper>
-      </div>
-
-      <FormFieldWrapper
-        id="institution-address"
-        :label="$t('Adresas')"
-      >
-        <Input id="institution-address" v-model="form.address[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
-      </FormFieldWrapper>
-
-      <FormFieldWrapper
-        id="institution-hours"
-        :label="$t('Darbo laikas')"
-      >
-        <Textarea id="institution-hours" v-model="form.working_hours[activeLocale]" rows="3" :class="fieldSurfaceClass" />
-      </FormFieldWrapper>
-
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormFieldWrapper id="institution-email" :label="$t('El. paštas')" :error="form.errors.email">
-          <Input id="institution-email" v-model="form.email" type="email" placeholder="info@vusa.lt" :class="['h-11', fieldSurfaceClass]" />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper id="institution-phone" :label="$t('Telefonas')">
-          <Input id="institution-phone" v-model="form.phone" type="tel" placeholder="+370…" :class="['h-11', fieldSurfaceClass]" />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper id="institution-website" :label="$t('Svetainė')" :error="form.errors.website">
-          <Input id="institution-website" v-model="form.website" type="url" placeholder="https://…" :class="['h-11', fieldSurfaceClass]" />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper id="institution-facebook" :label="$t('Facebook')">
-          <Input id="institution-facebook" v-model="form.facebook_url" type="url" placeholder="facebook.com/…" :class="['h-11', fieldSurfaceClass]" />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper id="institution-instagram" :label="$t('Instagram')">
-          <Input id="institution-instagram" v-model="form.instagram_url" type="url" placeholder="instagram.com/…" :class="['h-11', fieldSurfaceClass]" />
-        </FormFieldWrapper>
-      </div>
-    </FormSection>
 
     <template #aside>
       <FormPanel :title="$t('Būsena ir padalinys')" :icon="Building2">
@@ -325,7 +321,6 @@ import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormDangerZone from '@/Components/Patterns/FormDangerZone.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
-import FormSection from '@/Components/Patterns/FormSection.vue';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';

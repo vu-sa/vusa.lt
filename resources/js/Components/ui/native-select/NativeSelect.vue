@@ -21,7 +21,7 @@
       :aria-label
       :aria-invalid="ariaInvalid ?? !!error"
       :class="cn(
-        'w-full appearance-none border border-border bg-field transition-colors',
+        'w-full appearance-none rounded-md border border-border bg-field transition-colors',
         showingPlaceholder ? 'text-muted-foreground' : 'text-foreground',
         'focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20',
         'disabled:cursor-not-allowed disabled:opacity-50',

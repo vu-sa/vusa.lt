@@ -3,7 +3,7 @@
     <Suspense>
       <RichContentEditor v-model:contents="contentParts" :tenant-id @save="$emit('save')" />
       <template #fallback>
-        <div class="space-y-4 border border-border bg-background p-4">
+        <div class="space-y-4 rounded-md border border-border bg-field p-4">
           <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
             <Loader2 class="size-4 animate-spin text-brand" />
             {{ $t('Užkraunamas turinio redaktorius...') }}

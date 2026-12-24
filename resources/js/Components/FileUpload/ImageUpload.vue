@@ -19,7 +19,7 @@
         <div
           v-if="hasContent"
           :class="[
-            'group @container/preview relative w-full overflow-hidden border border-border bg-secondary/30',
+            'group @container/preview relative w-full overflow-hidden rounded-md border border-border bg-secondary/30',
             previewAspect === '4/3'
               ? (fullWidth ? 'aspect-[4/3] w-full' : 'aspect-[4/3] max-w-sm')
               : (fullWidth ? 'aspect-video w-full' : 'aspect-video max-w-xs'),

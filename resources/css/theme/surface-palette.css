@@ -38,8 +38,9 @@
   --destructive: oklch(0.55 0.19 27);
   --border: oklch(0.8975 0.0065 80);
   --input: oklch(0.8 0.009 78);
-  /* A form field's fill: halfway between the page and a sheet, so it stands apart from both. */
-  --field: oklch(0.98 0.0045 85);
+  /* A form field's fill, between the page and a sheet so it stands apart from both. Translucent for
+     patterned grounds; `bg-field` adds the blur. */
+  --field: oklch(0.98 0.0045 85 / 70%);
   --ring: oklch(0.48 0.18 25);
 
   /* Light mode's `--border` is already fully opaque, so it renders identically regardless of
@@ -72,7 +73,7 @@
   --destructive: oklch(0.62 0.2 27);
   --border: oklch(1 0 0 / 14%);
   --input: oklch(1 0 0 / 16%);
-  --field: oklch(0.165 0.005 70);
+  --field: oklch(0.18 0.005 70 / 65%);
   --ring: oklch(0.82 0.152 72);
 
   /* An opaque flattening of `--border`'s 14%-white-over-background recipe. `--border` itself is
@@ -85,3 +86,24 @@
   --border-opaque: color-mix(in oklab, white 14%, var(--background));
 }
 
+/* Overlays are lighter than the dark page, so the fields on them step up too. */
+.dark :is(
+  [data-slot='sheet-form'],
+  [data-slot='sheet-content'],
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='popover-content']
+) {
+  --field: oklch(0.21 0.005 70 / 65%);
+}
+
+/* A field's glass in one utility, so no field can take the fill without the blur. */
+@utility bg-field {
+  background-color: var(--field);
+  backdrop-filter: blur(8px);
+
+  .a11y-contrast & {
+    background-color: var(--card);
+    backdrop-filter: none;
+  }
+}

@@ -117,7 +117,7 @@
       ref="summary"
       role="alert"
       tabindex="-1"
-      class="mt-8 border border-status-danger-border bg-status-danger-surface p-4 text-status-danger outline-none"
+      class="mt-8 rounded-md border border-status-danger/20 bg-status-danger-surface/75 p-4 text-status-danger outline-none backdrop-blur-sm [.a11y-contrast_&]:bg-status-danger-surface [.a11y-contrast_&]:backdrop-blur-none"
       data-testid="form-page-errors"
     >
       <p class="text-sm font-semibold">

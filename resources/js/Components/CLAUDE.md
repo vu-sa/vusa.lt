@@ -202,8 +202,8 @@ Relations with their own lifecycle do **not** belong in it.
 
 `SheetForm` is the same idea over a collection or record, with the same `v-model:locale` opt-in when two or more fields translate (one translatable field takes `FormLocaleSwitch compact` in its `#label-end` instead): a right sheet, a bottom sheet below `md`, a
 `#danger-zone` in the body (never the footer), and a `dirty` prop that makes Esc, the overlay and
-Atšaukti ask before discarding. `FormSection` groups fields under a question heading with an optional
-"Matoma vusa.lt" marker. `ConfirmDialog` is the one confirmation: name the result on the button
+Atšaukti ask before discarding. `FormSection` titles only a part that works on its own (a list of courses, a password change);
+what a reader should know about a field goes in its `hint`. `ConfirmDialog` is the one confirmation: name the result on the button
 ("Užbaigti pareigas", "Ištrinti"), never a native `confirm()`.
 
 ## RecordPage

@@ -173,29 +173,10 @@ html[data-surface="admin"] #nprogress .peg {
 }
 
 
-/* A dark sheet is lighter than the dark page, so its fields step up with it. */
-.dark [data-slot="sheet-form"] {
-  --field: oklch(0.195 0.005 70);
-}
-
-/* Fields in FormPage and SheetForm: one fill (`--field`), 44px, and a brand hairline on focus.
-   Unlayered on purpose — it must beat the ui/* utilities (`bg-transparent`,
-   `data-[size=default]:h-9`) — and scoped so dialogs and filters keep density. */
-:is([data-slot="form-page"], [data-slot="sheet-form"]) :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="textarea"]) {
-  background-color: var(--field);
-  box-shadow: none;
-}
-
+/* Fields in FormPage and SheetForm are 44px tall. Unlayered on purpose, to beat the ui/* size
+   utilities, and scoped so dialogs and filters keep density. */
 :is([data-slot="form-page"], [data-slot="sheet-form"]) :is([data-slot="input"], [data-slot="select-trigger"][data-size="default"]) {
   min-block-size: 2.75rem;
-}
-
-:is([data-slot="form-page"], [data-slot="sheet-form"]) :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="textarea"]):focus-visible:not([aria-invalid="true"]) {
-  border-color: var(--brand);
-}
-
-:is([data-slot="form-page"], [data-slot="sheet-form"]) [data-slot="select-trigger"]:focus-within:not([aria-invalid="true"]) {
-  border-color: var(--brand);
 }
 
 /* Action and caps-label weight per surface: public keeps its bold poster voice, admin speaks

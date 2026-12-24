@@ -16,7 +16,6 @@
             v-if="badge"
             class="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-0.5 text-xs font-medium text-muted-foreground"
           >
-            <Globe v-if="publicMarker" class="size-3" />
             {{ badge }}
           </span>
         </div>
@@ -34,14 +33,12 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { Globe } from '@lucide/vue';
 import { useId } from 'vue';
 
 withDefaults(defineProps<{
   title: string;
   description?: string;
   badge?: string;
-  publicMarker?: boolean;
   missingCount?: number;
 }>(), {
   description: undefined,

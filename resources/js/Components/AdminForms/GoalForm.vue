@@ -106,7 +106,6 @@
             label-field="label"
             value-field="id"
             :placeholder="$t('goals.form.no_duty')"
-            variant="surface"
           />
         </FormFieldWrapper>
 

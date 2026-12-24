@@ -12,8 +12,8 @@ describe('selectTriggerVariants', () => {
     expect(classes).not.toContain('border-input');
   });
 
-  it('supports the surface variant for form canvases', () => {
-    const classes = selectTriggerVariants({ variant: 'surface' }).split(' ');
+  it('fills a field by default, wherever it stands', () => {
+    const classes = selectTriggerVariants({}).split(' ');
 
     expect(classes).toContain('bg-field');
     expect(classes).toContain('border-border');

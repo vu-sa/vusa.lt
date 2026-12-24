@@ -2,7 +2,7 @@ import type { VariantProps } from 'class-variance-authority';
 import { cva } from 'class-variance-authority';
 
 export const uploadVariants = cva(
-  'relative flex flex-col items-center justify-center border border-dashed transition-colors',
+  'relative flex flex-col items-center justify-center rounded-md border border-dashed transition-colors',
   {
     variants: {
       variant: {

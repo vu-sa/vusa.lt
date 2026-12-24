@@ -24,7 +24,7 @@ paths:
 - `theme/season-tokens.css` — winter-season colour tokens and `@theme inline` season aliases
 - `base/reset.css` — Tailwind v3 border-color compat, base h1-h4, .icon-inline, base layer
 - `base/view-transitions.css` — View Transitions API rules
-- `admin/surface.css` — admin-only rules (table numerals, progress bar, form-page fields, radius scale, weight variables)
+- `admin/surface.css` — admin-only rules (table numerals, progress bar, form field height, radius scale, weight variables)
 - `public/surface.css` — reader preferences, toasts and reduced motion (all pages)
 - `public/typography.css` — .typography, .rc-prose(-editing), .rc-lead, .rc-h-*, .rc-tag-*
 - `public/canvas.css` — .band-masthead, .rc-canvas grid, .rc-shell/.rc-aside, .rc-viewport

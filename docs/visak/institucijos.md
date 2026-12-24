@@ -170,8 +170,8 @@ visa institucija laikoma išorine.
 
 Rūšis lemia, ką rodo ir ko reikalauja kiti puslapiai:
 
-- VU SA dariniams forma siūlo **kontaktų** skiltį (adresas, darbo laikas, el. paštas, socialiniai
-  tinklai). Ji pažymėta „Matoma vusa.lt“, nes rodoma viešame institucijos puslapyje.
+- VU SA dariniams forma siūlo **kontaktų** laukus (adresas, darbo laikas, el. paštas, socialiniai
+  tinklai). Po kiekvienu lauku nurodyta „Matoma vusa.lt“, nes jie rodomi viešame institucijos puslapyje.
 - Viešoje padalinių kontaktų kategorijoje kortelė rodo institucijos nuotrauką, jei ji įkelta;
   jei nuotraukos nėra, rodomas logotipas.
 - VU SA darinių posėdžiuose studentų pozicijos žymėti nereikia (žr.

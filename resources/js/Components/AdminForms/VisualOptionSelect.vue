@@ -10,8 +10,8 @@
         :class="[
           option.value === modelValue
             ? 'border-brand bg-brand/5 ring-1 ring-brand text-foreground'
-            : 'border-border bg-background hover:border-foreground/30 hover:bg-secondary/40 text-foreground',
-          (disabled || option.disabled) && 'cursor-not-allowed opacity-40 hover:border-border hover:bg-background',
+            : 'border-border bg-field hover:border-foreground/30 hover:bg-secondary/40 text-foreground',
+          (disabled || option.disabled) && 'cursor-not-allowed opacity-40 hover:border-border',
         ]"
         @click="!disabled && !option.disabled && $emit('update:modelValue', option.value)"
       >
