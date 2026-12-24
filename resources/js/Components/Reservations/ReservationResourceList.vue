@@ -43,14 +43,8 @@
             >
               <span>{{ $t('reservations.record.unit_managers') }}:</span>
               <ul class="flex flex-wrap items-center gap-x-3 gap-y-1 text-foreground">
-                <li v-for="manager in group.managers" :key="manager.id" class="inline-flex items-center gap-1.5">
-                  <UserAvatar :user="manager" size="xxs" class="shrink-0" />
-                  <a
-                    v-if="manager.email"
-                    :href="`mailto:${manager.email}`"
-                    class="inline-flex items-center underline decoration-border underline-offset-4 hover:text-brand hover:decoration-brand pointer-coarse:min-h-11"
-                  >{{ manager.name }}</a>
-                  <span v-else>{{ manager.name }}</span>
+                <li v-for="manager in group.managers" :key="manager.id" class="inline-flex">
+                  <UserPopover :user="manager" size="xxs" pressable />
                 </li>
               </ul>
             </div>
@@ -74,11 +68,14 @@
               :custom-period="hasCustomPeriod(resource) ? formatCustomPeriod(resource.pivot.start_time!, resource.pivot.end_time!) : null"
               :overbooked="isOverbooked(resource)"
               @select="key => selectResourceAction(resource, key)"
+              @open-photo="event => lightbox?.open(photos.findIndex(photo => photo.id === resource.pivot.id), event)"
             />
           </ReservationStepGroup>
         </div>
       </section>
     </div>
+
+    <PhotoLightbox ref="lightbox" :images="photos" />
 
     <ReservationDecisionDialog
       v-model:open="decisionOpen"
@@ -99,16 +96,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Pencil, Trash2 } from '@lucide/vue';
 
-import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { ResourceIcon } from '@/Components/icons';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { PANEL_CLASS } from '@/Components/Patterns/panel';
+import PhotoLightbox from '@/Components/Shared/PhotoLightbox.vue';
 import {
   getLendablePivotIds,
   getPrimaryAction,
@@ -249,6 +247,16 @@ const groupedResources = computed<UnitGroup[]>(() => {
   // Sort the administrator's own units first without scrambling relative order within each bucket.
   return groups.sort((a, b) => Number(b.hasApprovable) - Number(a.hasApprovable));
 });
+
+const lightbox = useTemplateRef<InstanceType<typeof PhotoLightbox>>('lightbox');
+
+/** Every photo in the order the rows stand, so the arrows walk through the reservation. */
+const photos = computed(() => groupedResources.value.flatMap(group => group.steps.flatMap(step => step.resources))
+  .flatMap(({ pivot, name, image_url, photo_url }) => {
+    const src = photo_url ?? image_url;
+
+    return src ? [{ id: pivot.id, src, title: name, alt: name }] : [];
+  }));
 
 const isEditable = (resource: ListResource) => resource.pivot.state === 'created';
 

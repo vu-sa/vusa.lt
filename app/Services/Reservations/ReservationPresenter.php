@@ -97,7 +97,7 @@ final class ReservationPresenter
      *     resources: list<array{
      *         id: string, name: string, image_url: string|null, photo_url: string|null, location: string|null, identifier: string|null, capacity: int,
      *         tenant: array{id: int, shortname: string},
-     *         managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
+     *         managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null, phone: string|null}>,
      *         lowestCapacityAtDateTimeRange: int,
      *         can_edit: bool,
      *         pivot: array{
@@ -309,7 +309,7 @@ final class ReservationPresenter
      * @return array{
      *     id: string, name: string, image_url: string|null, photo_url: string|null, location: string|null, identifier: string|null, capacity: int,
      *     tenant: array{id: int, shortname: string},
-     *     managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
+     *     managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null, phone: string|null}>,
      *     lowestCapacityAtDateTimeRange: int,
      *     can_edit: bool,
      *     pivot: array{
@@ -351,7 +351,7 @@ final class ReservationPresenter
                 'id' => (int) $resource->tenant->id,
                 'shortname' => (string) $resource->tenant->shortname,
             ],
-            'managers' => ResourcePresenter::managers($resource),
+            'managers' => ResourcePresenter::managers($resource, withPhone: true),
             'lowestCapacityAtDateTimeRange' => $lowestCapacity,
             // Per resource: `resources.update.padalinys` is tenant-scoped, so one flag would be wrong.
             'can_edit' => $user->can('update', $resource),

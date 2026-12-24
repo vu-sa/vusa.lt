@@ -11,7 +11,8 @@
         <span
           :class="[
             'flex size-8 shrink-0 items-center justify-center rounded-md border',
-            countOf(state) > 0 ? 'border-foreground/25 bg-foreground/[0.07] text-foreground' : 'border-border text-muted-foreground/70',
+            countOf(state) > 0 ? statusRoleClasses[reservationResourceStatuses[state].role] : 'border-border text-muted-foreground/70',
+            countOf(state) > 0 && 'max-sm:border-border max-sm:bg-transparent',
           ]"
         >
           <component :is="reservationResourceStatuses[state].icon" class="size-4" aria-hidden="true" />
@@ -44,12 +45,12 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import { reservationResourceStatuses } from '@/Constants/statusIcons';
+import { reservationResourceStatuses, statusRoleClasses } from '@/Constants/statusIcons';
 import type { ReservationResourceState, ReservationStateCount } from '@/Utils/ReservationStatus';
 
 const PATH = ['created', 'reserved', 'lent', 'returned'] as const;
 
-/** The four steps in order and how many items are at each. In ink: the groups below carry the status colours. */
+/** The four steps in order and how many items are at each. On a phone only the icon is coloured: the step headings stand right below. */
 const props = defineProps<{ states: ReservationStateCount[] }>();
 
 const countOf = (state: ReservationResourceState) => props.states.find(entry => entry.state === state)?.count ?? 0;

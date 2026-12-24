@@ -175,10 +175,10 @@ Rezervacijos puslapyje (`/mano/reservations/{id}`) svarbiausia informacija patei
 
 - **Aprašymas** – kam reikia išteklių, parašyta iškart po pavadinimu.
 - **Rezervacijos eiga** – virš išteklių matyti keturi žingsniai (pateikta → rezervuota → paskolinta → grąžinta) ir kiek išteklių yra prie kiekvieno. Atmesti ir atšaukti ištekliai suskaičiuojami atskirai.
-- **Ištekliai pagal padalinį** – kiekvieno padalinio viršuje vieną kartą rodomi **Atsakingi** su nuotraukomis.
+- **Ištekliai pagal padalinį** – kiekvieno padalinio viršuje vieną kartą rodomi **Atsakingi**. Užvedus pelę ar paspaudus vardą, matyti el. paštas ir telefono numeris.
 - **Ištekliai pagal kitą žingsnį** – padalinio ištekliai sugrupuoti pagal tai, ko laukia, pvz., **Laukia patvirtinimo**, **Paruošta atsiimti**, **Paskolinta**, o šalia parašyta atsiėmimo ar grąžinimo data. Atskiras laikotarpis rodomas tik tada, kai jis skiriasi nuo visos rezervacijos laikotarpio.
 - **Veiksmai** – prie kiekvieno ištekliaus matyti vienas mygtukas, pvz., **Tvirtinti**, o kiti veiksmai yra meniu „…“. Kai tą patį veiksmą galima atlikti su keliais ištekliais iš karto, bendras mygtukas su jų skaičiumi rodomas puslapio viršuje arba prie žingsnio.
-- **Nuotrauka** – paspaudus ištekliaus nuotrauką, ji atsiveria didelė.
+- **Nuotrauka** – paspaudus ištekliaus nuotrauką, ji atsiveria didelė, o rodyklėmis galima peržiūrėti ir kitų išteklių nuotraukas.
 - **Informacija** – šoniniame skydelyje rodomas bendras laikotarpis, pateikimo data ir **Rezervacijos dalyviai** su el. paštu bei telefono numeriu. Išteklių pridėjimas ar redagavimas ir dalyvių pridėjimas atveriami šoniniame lange.
 - **Įspėjimai** – jei rezervacijos laikas pasibaigęs, o dalis išteklių neuždaryti, puslapio viršuje rodomas vienas bendras vėlavimo pranešimas.
 

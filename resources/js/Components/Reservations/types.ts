@@ -89,7 +89,7 @@ export interface ReservationRecordResource extends ReservationResource {
   identifier: string | null;
   capacity: number;
   tenant: { id: number; shortname: string } | null;
-  managers: ResourceManager[];
+  managers: (ResourceManager & { phone: string | null })[];
   lowestCapacityAtDateTimeRange: number;
   can_edit: boolean;
   pivot: ReservationPivot & {

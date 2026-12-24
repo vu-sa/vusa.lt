@@ -1,16 +1,16 @@
 <template>
   <li class="px-4 py-3 transition-colors hover:bg-foreground/[0.04]" data-slot="reservation-resource-row">
     <div class="flex items-start gap-3">
-      <ResourcePhotoDialog v-if="resource.image_url" :url="resource.photo_url ?? resource.image_url" :name="resource.name">
-        <button
-          type="button"
-          class="relative shrink-0 cursor-zoom-in rounded-md after:absolute after:-inset-0.5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          :aria-label="`${$t('Padidinti nuotrauką')}: ${resource.name}`"
-          data-testid="open-photo"
-        >
-          <ResourceThumb :url="resource.image_url" />
-        </button>
-      </ResourcePhotoDialog>
+      <button
+        v-if="resource.image_url"
+        type="button"
+        class="relative shrink-0 cursor-zoom-in rounded-md after:absolute after:-inset-0.5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        :aria-label="`${$t('Padidinti nuotrauką')}: ${resource.name}`"
+        data-testid="open-photo"
+        @click="emit('openPhoto', $event)"
+      >
+        <ResourceThumb :url="resource.image_url" />
+      </button>
       <ResourceThumb v-else />
 
       <div class="flex min-h-10 min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -111,20 +111,19 @@ import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { formatDateTime } from '@/Utils/dateTime';
 import type { ReservationResource } from '@/Utils/ReservationStatus';
 
-import ResourcePhotoDialog from './ResourcePhotoDialog.vue';
 import ResourceThumb from './ResourceThumb.vue';
 import type { ReservationRecordApproval } from './types';
 import { useReservationStepLabel } from './useReservationStepLabel';
 
 const props = defineProps<{
-  resource: ReservationResource & { location?: string | null; photo_url?: string | null; pivot: { approvals?: Partial<ReservationRecordApproval>[] } };
+  resource: ReservationResource & { location?: string | null; pivot: { approvals?: Partial<ReservationRecordApproval>[] } };
   actions: AdminRecordAction[];
   /** The item's own period, when it differs from the reservation's. */
   customPeriod?: string | null;
   overbooked?: boolean;
 }>();
 
-const emit = defineEmits<{ select: [key: string] }>();
+const emit = defineEmits<{ select: [key: string]; openPhoto: [event: MouseEvent] }>();
 
 const { shortDate } = useReservationStepLabel();
 

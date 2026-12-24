@@ -269,8 +269,21 @@ export const Photo = meta.story({
     }
 
     await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Padidinti nuotrauką: Projektorius' }));
-    const dialog = await dialogIsOpen();
-    await expect(dialog.getByRole('img', { name: 'Projektorius' })).toBeVisible();
+    await waitFor(() => expect(document.querySelector('.vel-img')).toBeVisible());
+    await expect(screen.getByRole('button', { name: 'Uždaryti' })).toHaveFocus();
+  },
+});
+
+export const ManagerContacts = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: /Rūta Rutkauskaitė/ }));
+    const card = await dialogIsOpen();
+    await expect(card.getByRole('link', { name: '+37060000000' })).toBeVisible();
+    await expect(card.getByRole('link', { name: 'administratorius@vusa.lt' })).toBeVisible();
   },
 });
 

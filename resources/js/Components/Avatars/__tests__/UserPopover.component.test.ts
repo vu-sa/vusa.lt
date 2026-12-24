@@ -58,6 +58,7 @@ interface MountPopoverProps {
   showName?: boolean;
   size?: number | AvatarSize;
   clickable?: boolean;
+  pressable?: boolean;
   photoOverride?: { path: string; focalPoint?: string };
 }
 
@@ -150,6 +151,21 @@ describe('UserPopover', () => {
     const wrapper = mountPopover({ user: makeUser({ id: undefined }) });
 
     expect(wrapper.find('[data-testid="inertia-link"]').exists()).toBe(false);
+  });
+
+  it('opens the contacts on a press when pressable, without an empty photo', async () => {
+    const wrapper = mount(UserPopover, {
+      props: { user: makeUser({ email: 'jonas@vusa.lt', phone: '+37060000000' }), size: 'xxs', pressable: true },
+      attachTo: document.body,
+    });
+
+    expect(document.querySelector('a[href^="tel:"]')).toBeNull();
+    await wrapper.get('button').trigger('click');
+
+    await vi.waitFor(() => expect(document.querySelector('a[href="tel:+37060000000"]')).not.toBeNull());
+    expect(document.querySelector('a[href="mailto:jonas@vusa.lt"]')).not.toBeNull();
+    expect(document.querySelector('[data-slot="popover-content"]')!.textContent).not.toContain('JJ');
+    wrapper.unmount();
   });
 
   it('allows explicit opt-out with clickable=false in admin context', () => {

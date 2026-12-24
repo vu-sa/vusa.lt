@@ -13,7 +13,8 @@ vi.stubGlobal('route', (name?: string, params?: Record<string, unknown>) =>
 
 const stubs = {
   ...commonStubs,
-  ResourcePhotoDialog: { props: ['url', 'name'], template: '<div :data-photo="url"><slot /></div>' },
+  UserPopover: { props: ['user', 'pressable'], template: '<button data-stub="manager">{{ user.name }} {{ user.phone }}</button>' },
+  VueEasyLightbox: { props: ['index', 'visible', 'imgs'], template: '<div v-if="visible" data-testid="lightbox" :data-src="imgs[index].src" />' },
   ReservationDecisionDialog: {
     props: ['open', 'decision', 'targets'],
     template: '<div data-testid="decision-dialog" :data-open="open" :data-decision="decision" :data-pivots="targets.flatMap(t => t.resources.map(r => r.pivot.id)).join(\',\')" />',
@@ -92,7 +93,7 @@ describe('ReservationResourceList', () => {
     expect(wrapper.text()).toContain('Ištekliai dar nepridėti');
   });
 
-  it('gathers items under the step they wait for, with their photos', () => {
+  it('gathers items under the step they wait for, with photos that open full size', async () => {
     const withPhoto = { ...item('1', 'created'), image_url: '/img/speaker.jpg', photo_url: '/img/speaker-full.jpg' };
     const withoutPhoto = item('2', 'lent');
     const wrapper = mountList([withPhoto, withoutPhoto]);
@@ -101,7 +102,10 @@ describe('ReservationResourceList', () => {
 
     expect(steps).toEqual(['approve', 'takeBack']);
     expect(wrapper.find('img[src="/img/speaker.jpg"]').exists()).toBe(true);
-    expect(wrapper.findAll('[data-photo]').map(photo => photo.attributes('data-photo'))).toEqual(['/img/speaker-full.jpg']);
+    expect(wrapper.findAll('[data-testid="open-photo"]')).toHaveLength(1);
+
+    await wrapper.get('[data-testid="open-photo"]').trigger('click');
+    expect(wrapper.get('[data-testid="lightbox"]').attributes('data-src')).toBe('/img/speaker-full.jpg');
   });
 
   it('groups items by unit, lists managers once per unit, and puts manageable units first', () => {
@@ -126,7 +130,7 @@ describe('ReservationResourceList', () => {
 
     expect(groups).toHaveLength(2);
     expect(groups[0]!.text()).toContain('MIF');
-    expect(groups[0]!.findAll('[data-slot="resource-managers"] a')).toHaveLength(1);
+    expect(groups[0]!.findAll('[data-slot="resource-managers"] [data-stub="manager"]')).toHaveLength(1);
     expect(groups[0]!.find('[data-testid="group-action"]').text()).toContain('(2)');
     expect(groups[1]!.text()).toContain('CHGF');
     expect(groups[1]!.find('[data-slot="foreign-unit-note"]').exists()).toBe(true);

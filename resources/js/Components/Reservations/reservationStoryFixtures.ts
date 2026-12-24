@@ -198,7 +198,7 @@ export function reservationRecord(input: RecordInput, viewer: ReservationViewer)
       identifier: null,
       capacity: 5,
       tenant,
-      managers: [{ ...person(manager), email: 'administratorius@vusa.lt' }],
+      managers: [{ ...person(manager), email: 'administratorius@vusa.lt', phone: '+37060000000' }],
       lowestCapacityAtDateTimeRange: free,
       can_edit: managed,
       pivot: {
