@@ -1,6 +1,6 @@
 import { ListPlus } from '@lucide/vue';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { ref, type ConcreteComponent } from 'vue';
+import { ref, watch, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
@@ -41,6 +41,7 @@ const meta = preview.type<{ args: DynamicListStoryArgs }>().meta({
     emptyText: { control: 'text' },
     addFirstText: { control: 'text' },
     addText: { control: 'text' },
+    initialCount: { control: { type: 'range', min: 0, max: 3 }, description: 'Zero shows the empty state' },
   },
   args: {
     compact: false,
@@ -52,12 +53,15 @@ const meta = preview.type<{ args: DynamicListStoryArgs }>().meta({
     initialCount: 2,
   },
   parameters: {
-    controls: { include: ['compact', 'allowEmpty', 'max', 'emptyText', 'addFirstText', 'addText'] },
+    controls: { include: ['compact', 'allowEmpty', 'max', 'emptyText', 'addFirstText', 'addText', 'initialCount'] },
   },
   render: args => ({
     components: { DynamicListInput: DynamicListInput as unknown as ConcreteComponent, Input },
     setup() {
       const items = ref<AgendaPoint[]>(seedItems(args.initialCount));
+      watch(() => args.initialCount, (count) => {
+        items.value = seedItems(count);
+      });
       const createItem = (): AgendaPoint => ({ title: '' });
 
       return { args, items, createItem, ListPlus };

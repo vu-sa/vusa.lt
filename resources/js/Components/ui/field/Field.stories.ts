@@ -54,7 +54,7 @@ const meta = preview.type<{ args: FieldStoryArgs }>().meta({
     disabled: { control: 'boolean' },
     label: { control: 'text' },
     description: { control: 'text' },
-    error: { control: 'text' },
+    error: { control: 'text', if: { arg: 'invalid' } },
   },
   args: {
     orientation: 'vertical',
