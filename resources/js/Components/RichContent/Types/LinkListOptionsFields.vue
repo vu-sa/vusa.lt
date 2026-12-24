@@ -195,7 +195,7 @@
               <span class="truncate" :class="{ 'text-muted-foreground': pinnedSnapshot.length === 0 }">
                 {{ pinnedSummary }}
               </span>
-              <IFluentChevronDown24Regular class="size-4 opacity-50" />
+              <IFluentChevronUpDown24Regular class="size-4 opacity-50" />
             </Button>
           </template>
         </CollectionSelectDialog>

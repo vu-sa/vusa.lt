@@ -47,7 +47,7 @@
           <span class="truncate" :class="{ 'text-muted-foreground': !otherName }">
             {{ otherName || $t('Pasirinkti instituciją…') }}
           </span>
-          <ChevronDown class="size-4 opacity-50" aria-hidden="true" />
+          <ChevronsUpDown class="size-4 opacity-50" aria-hidden="true" />
         </Button>
         <TypeTreeSelect
           v-else
@@ -111,7 +111,7 @@
 import { computed, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowLeft, ChevronDown } from '@lucide/vue';
+import { ArrowLeft, ChevronsUpDown } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { FormCheckboxRow, SheetForm } from '@/Components/Patterns';

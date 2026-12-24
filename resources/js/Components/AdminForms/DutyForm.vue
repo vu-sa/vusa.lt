@@ -115,7 +115,7 @@
                 >
                   {{ selectedInstitution.tenant.shortname }}
                 </span>
-                <ChevronDown class="size-4 opacity-50" />
+                <ChevronsUpDown class="size-4 opacity-50" />
               </span>
             </Button>
           </template>
@@ -249,7 +249,7 @@
                   >
                     {{ selectedExOfficioDuties.length }}
                   </span>
-                  <ChevronDown class="size-4 opacity-50" />
+                  <ChevronsUpDown class="size-4 opacity-50" />
                 </span>
               </Button>
             </template>
@@ -319,7 +319,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Building2, ChevronDown, History, Plus, SlidersHorizontal, Users } from '@lucide/vue';
+import { Building2, ChevronsUpDown, History, Plus, SlidersHorizontal, Users } from '@lucide/vue';
 
 import { operatingStatuses } from '@/Constants/statusIcons';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';

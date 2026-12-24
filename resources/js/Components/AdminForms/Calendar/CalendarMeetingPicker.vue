@@ -25,7 +25,7 @@
             <span class="truncate" :title="title ?? undefined" :class="{ 'text-muted-foreground': !selected }">
               {{ selected ? title : $t('Pasirink posėdį') }}
             </span>
-            <ChevronDown class="size-4 opacity-50" aria-hidden="true" />
+            <ChevronsUpDown class="size-4 opacity-50" aria-hidden="true" />
           </Button>
         </template>
       </CollectionSelectDialog>
@@ -40,7 +40,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { CalendarClock, ChevronDown } from '@lucide/vue';
+import { CalendarClock, ChevronsUpDown } from '@lucide/vue';
 
 import { meetingRecordTitle } from '@/Components/Meetings/meetingRecordTitle';
 import { titleWithoutGeneratedDate } from '@/Components/Meetings/meetingTitle';

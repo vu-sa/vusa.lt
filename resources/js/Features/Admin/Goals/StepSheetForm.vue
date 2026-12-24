@@ -37,7 +37,7 @@
             <span class="truncate" :class="{ 'text-muted-foreground': !performerHits.length }">
               {{ performerHits.length ? performerHits.map(hit => hit.title).join(', ') : $t('goals.steps.pick_people') }}
             </span>
-            <Users class="size-4 shrink-0 opacity-50" aria-hidden="true" />
+            <ChevronsUpDown class="size-4 shrink-0 opacity-50" aria-hidden="true" />
           </Button>
         </template>
       </MultiCollectionSelectDialog>
@@ -62,7 +62,7 @@
               <span class="truncate" :class="{ 'text-muted-foreground': !referenceLabel }">
                 {{ referenceLabel || $t('goals.steps.pick_reference') }}
               </span>
-              <Link2 class="size-4 shrink-0 opacity-50" aria-hidden="true" />
+              <ChevronsUpDown class="size-4 shrink-0 opacity-50" aria-hidden="true" />
             </Button>
           </template>
         </MultiCollectionSelectDialog>
@@ -102,7 +102,7 @@
 <script setup lang="ts">
 import { useForm, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Link2, Users, X } from '@lucide/vue';
+import { ChevronsUpDown, X } from '@lucide/vue';
 import { capitalize, computed, ref, toRaw, watch } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';

@@ -18,7 +18,7 @@
             <span class="truncate" :class="{ 'text-muted-foreground': !content.snapshot.name }">
               {{ content.snapshot.name || $t('rich-content.select_person') }}
             </span>
-            <IFluentChevronDown24Regular class="size-4 opacity-50" />
+            <IFluentChevronUpDown24Regular class="size-4 opacity-50" />
           </Button>
         </template>
       </CollectionSelectDialog>

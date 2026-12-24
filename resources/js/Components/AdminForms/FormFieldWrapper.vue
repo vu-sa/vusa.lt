@@ -42,7 +42,7 @@
 
     <slot :control-attrs />
 
-    <p v-if="hint" :id="hintId" class="max-w-prose text-xs leading-snug text-pretty text-muted-foreground">
+    <p v-if="hint" :id="hintId" class="text-xs leading-snug text-pretty text-muted-foreground">
       {{ hint }}
     </p>
     <p v-if="error" :id="errorId" class="text-xs text-destructive">

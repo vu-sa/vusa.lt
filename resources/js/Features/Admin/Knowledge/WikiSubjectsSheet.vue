@@ -31,7 +31,7 @@
         <template #trigger>
           <Button type="button" variant="field" class="w-full" data-testid="wiki-subject-institution">
             <span class="truncate text-muted-foreground">{{ $t('Pasirinkti instituciją…') }}</span>
-            <ChevronDown class="size-4 opacity-50" aria-hidden="true" />
+            <ChevronsUpDown class="size-4 opacity-50" aria-hidden="true" />
           </Button>
         </template>
       </InstitutionSelectDialog>
@@ -48,7 +48,7 @@
 import { computed, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronDown, X } from '@lucide/vue';
+import { ChevronsUpDown, X } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';

@@ -16,7 +16,7 @@
     />
     <span class="flex flex-col gap-0.5">
       <span :class="['text-sm leading-5 font-semibold text-foreground', disabled && 'opacity-60']">{{ label }}</span>
-      <span v-if="hint" class="max-w-prose text-xs leading-snug text-pretty text-muted-foreground">{{ hint }}</span>
+      <span v-if="hint" class="text-xs leading-snug text-pretty text-muted-foreground">{{ hint }}</span>
     </span>
   </label>
 </template>

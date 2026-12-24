@@ -48,7 +48,7 @@
             <span class="truncate" :class="{ 'text-muted-foreground': !selected }">
               {{ selected ? selected.title : `-- ${$t('Nepasirinkta')} --` }}
             </span>
-            <ChevronDown class="size-4 opacity-50" />
+            <ChevronsUpDown class="size-4 opacity-50" />
           </Button>
         </template>
       </CollectionSelectDialog>
@@ -97,7 +97,7 @@
 import { computed, inject, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpRight, ChevronDown, Columns2, Languages, Plus } from '@lucide/vue';
+import { ArrowUpRight, ChevronsUpDown, Columns2, Languages, Plus } from '@lucide/vue';
 
 import { apiRequest } from '@/Composables/apiRequest';
 import { contentEditorRequestError } from '@/Composables/useContentEditor';

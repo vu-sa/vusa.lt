@@ -38,7 +38,7 @@
               <template #trigger>
                 <Button type="button" variant="field" class="w-full">
                   <span class="truncate text-muted-foreground">{{ $t('navigation.form.link_pick') }}</span>
-                  <Search class="size-4 opacity-50" />
+                  <ChevronsUpDown class="size-4 opacity-50" />
                 </Button>
               </template>
             </MultiCollectionSelectDialog>
@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { CircleSlash, ExternalLink, Globe, Link2, Loader2, Search, TriangleAlert } from '@lucide/vue';
+import { ChevronsUpDown, CircleSlash, ExternalLink, Globe, Link2, Loader2, TriangleAlert } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, watch, type Component } from 'vue';

@@ -52,7 +52,7 @@
       </Button>
     </div>
 
-    <p v-if="hint" class="max-w-prose text-xs leading-snug text-pretty text-muted-foreground">
+    <p v-if="hint" class="text-xs leading-snug text-pretty text-muted-foreground">
       {{ hint }}
     </p>
 

@@ -78,7 +78,7 @@
                 <span class="truncate" :class="{ 'text-muted-foreground': !snapshot?.name }">
                   {{ snapshot?.name || $t('rich-content.select_person') }}
                 </span>
-                <IFluentChevronDown24Regular class="size-4 opacity-50" />
+                <IFluentChevronUpDown24Regular class="size-4 opacity-50" />
               </Button>
             </template>
           </CollectionSelectDialog>
@@ -108,7 +108,7 @@ import { ACTIVE_HOTSPOT_KEY } from '../Editor/Fullscreen/useActiveHotspot';
 import { useUserAttributionLookup } from '../composables/useUserAttributionLookup';
 import type { BandResolution } from '../bandLayout';
 
-import IFluentChevronDown24Regular from '~icons/fluent/chevron-down24-regular';
+import IFluentChevronUpDown24Regular from '~icons/fluent/chevron-up-down24-regular';
 
 // Lazy-loaded: only mounts while the quote field is claimed in the full-screen editor.
 const TiptapEditor = defineAsyncComponent(() => import('@/Components/TipTap/TiptapEditor.vue'));

@@ -176,7 +176,7 @@
                 <span class="truncate" :class="{ 'text-muted-foreground': !form.parent_id }">
                   {{ selectedParentLabel }}
                 </span>
-                <ChevronDown class="size-4 opacity-50" />
+                <ChevronsUpDown class="size-4 opacity-50" />
               </Button>
             </template>
           </CollectionSelectDialog>
@@ -263,7 +263,7 @@
 import { provide, computed, ref, h, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { AlertTriangle, ChevronDown, LayoutTemplate, ListTree } from '@lucide/vue';
+import { AlertTriangle, ChevronsUpDown, LayoutTemplate, ListTree } from '@lucide/vue';
 
 import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
 import { useContentEditor } from '@/Composables/useContentEditor';

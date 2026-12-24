@@ -33,6 +33,8 @@ Pick by option count, plain-text vs rich formatting, and whether records are sea
 
 5. **`CollectionSelectDialog` / `MultiCollectionSelectDialog`** (`resources/js/Components/Pickers/`): Multi- or single-record selection backed by Typesense/Scout search across full search-indexed collections (news, pages, institutions, calendar events). Import the dialogs, `normalizeHit()` and `NormalizedSearchHit` from `@/Components/Pickers` in entity components. `Components/Search` composes entity previews in its registry.
 
+A `variant="field"` trigger that opens a search dialog ends in `ChevronsUpDown`; dropdowns and popovers keep `ChevronDown`, so the two are told apart before clicking.
+
 Small, non-searchable lookup lists (e.g. `EventType`, ~7 rows total, no `tenant_id`) are either shared via `HandleInertiaRequests::shareOnce()` on admin routes (e.g. `eventTypes`, returning `[]` outside admin and read with `usePage().props.eventTypes`), or passed directly as page-specific props from whichever controller needs them (such as public calendar filters' `allEventTypes`). `EventType::name` is Spatie-translatable: the shared `eventTypes` catalog and public filter props serialize to current-locale **strings**, whereas the admin event-type management page (and its API endpoint) sends full translation maps via `toFullArray()`.
 
 For multi-tagging and topic assignment, use `TagMultiSelect.vue` with polymorphic `taggables`.
