@@ -22,6 +22,13 @@ export function setCurrentRoute(name?: string, params: RouteParams = {}): void {
   currentRoute = { name, params };
 }
 
+/** Ziggy's own matching: `news.*` covers every route under it. */
+function isCurrentRoute(asked: string): boolean {
+  const pattern = asked.split('*').map(part => part.replaceAll('.', '\\.')).join('.*');
+
+  return currentRoute.name !== undefined && new RegExp(`^${pattern}$`).test(currentRoute.name);
+}
+
 /**
  * Mock route function that returns predictable URLs.
  *
@@ -35,7 +42,7 @@ export function route(name: string, params?: RouteParams, absolute?: boolean): s
 export function route(name?: string, params: RouteParams = {}, absolute = true): string | RouteRouter {
   if (name === undefined) {
     return {
-      current: (asked?: string) => (asked === undefined ? currentRoute.name : asked === currentRoute.name),
+      current: (asked?: string) => (asked === undefined ? currentRoute.name : isCurrentRoute(asked)),
       params: currentRoute.params,
     };
   }

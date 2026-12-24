@@ -40,7 +40,7 @@ const paginated = (data: typeof articles) => ({ data, current_page: 1, last_page
 
 /** The archive opens with the server's list, then searches and filters in the browser. */
 const meta = preview.type<{ args: { state: State } }>().meta({
-  ...publicPage({ component: 'Public/NewsArchive' }),
+  ...publicPage({ component: 'Public/NewsArchive', path: 'lt/naujienos', otherLangURL: '/en/news', pageProps: { tenantSwitchTarget: 'same-page' } }),
   title: 'Public/News/Archive',
   component: NewsArchive,
   globals: { surface: 'public' },
