@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Laravel\Scout\Searchable;
 use Staudenmeir\EloquentHasManyDeep\HasManyDeep;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
@@ -168,6 +169,15 @@ class Tenant extends Model
     public function isMain(): bool
     {
         return $this->type === TenantType::Pagrindinis;
+    }
+
+    /** Records the database would delete along with the tenant instead of refusing, trashed ones included. */
+    public function ownsCascadingRecords(): bool
+    {
+        return array_any(
+            ['forms', 'goals', 'knowledge_items', 'knowledge_sections', 'mailing_lists', 'problems', 'study_sets'],
+            fn (string $table): bool => DB::table($table)->where('tenant_id', $this->id)->exists(),
+        );
     }
 
     public function banners(): HasMany

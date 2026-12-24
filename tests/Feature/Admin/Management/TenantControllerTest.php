@@ -3,6 +3,7 @@
 use App\Enums\TenantType;
 use App\Models\Content;
 use App\Models\Institution;
+use App\Models\Problem;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -82,14 +83,14 @@ describe('authorized access', function (): void {
             ->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->component('Admin/People/CreateTenant'));
     });
 
-    test('the edit page carries the tenant and allows deleting only a PKP', function (TenantType $type, bool $canDelete): void {
+    test('the edit page carries the tenant and lets a super admin delete any type', function (TenantType $type): void {
         $institution = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => 'Padalinio institucija', 'en' => 'Unit institution']]);
         $this->tenant->update(['type' => $type, 'primary_institution_id' => $institution->id]);
 
         asUser($this->admin)->get(route('tenants.edit', $this->tenant))
             ->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Admin/People/EditTenant')
-            ->where('canDelete', $canDelete)
+            ->where('canDelete', true)
             ->whereType('tenant.id', 'integer')
             ->whereType('tenant.goals_enabled', 'boolean')
             ->whereType('tenant.shortname_vu', ['string', 'null'])
@@ -98,7 +99,7 @@ describe('authorized access', function (): void {
             ->where('tenant.primary_institution.name', 'Padalinio institucija')
             ->where('tenant.primary_institution.tenant.id', $this->tenant->id)
             );
-    })->with([[TenantType::Padalinys, false], [TenantType::Pkp, true]]);
+    })->with([[TenantType::Padalinys], [TenantType::Pkp]]);
 
     test('can store tenant', function (): void {
         $tenantData = [
@@ -171,8 +172,8 @@ describe('authorized access', function (): void {
         ]);
     });
 
-    test('can delete tenant', function (): void {
-        $tenant = Tenant::factory()->create();
+    test('can delete an empty tenant of any type', function (TenantType $type): void {
+        $tenant = Tenant::factory()->create(['type' => $type]);
 
         $response = asUser($this->admin)->delete(route('tenants.destroy', $tenant));
 
@@ -181,6 +182,18 @@ describe('authorized access', function (): void {
         $this->assertDatabaseMissing('tenants', [
             'id' => $tenant->id,
         ]);
+    })->with([[TenantType::Padalinys], [TenantType::Pkp]]);
+
+    test('keeps a tenant whose records the database would delete with it, even from the trash', function (): void {
+        $tenant = Tenant::factory()->create();
+        $problem = Problem::factory()->for($tenant)->create();
+        $problem->delete();
+
+        asUser($this->admin)->from(route('tenants.index'))->delete(route('tenants.destroy', $tenant))
+            ->assertRedirect(route('tenants.index'))
+            ->assertSessionHas('error', __('messages.tenant.has_records'));
+        $this->assertModelExists($tenant);
+        $this->assertSoftDeleted($problem);
     });
 
     test('explains why a tenant with its own institution cannot be deleted', function (): void {

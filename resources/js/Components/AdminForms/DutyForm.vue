@@ -161,9 +161,6 @@
       <FormPanel
         :title="$t('Nustatymai')"
         :icon="Building2"
-        collapsible
-        :open="true"
-        :invalid="Boolean(form.errors.is_active || form.errors.types || form.errors.contacts_grouping)"
       >
         <ActivityStatusField
           v-if="isEditing"

@@ -94,7 +94,14 @@
     </div>
 
     <template #aside>
-      <FormPanel :title="$t('Nustatymai')" :icon="Settings2">
+      <FormPanel
+        :title="$t('Nustatymai')"
+        :icon="Settings2"
+        collapsible
+        :open="true"
+        :summary="form.alias"
+        :invalid="Boolean(form.errors.type || form.errors.alias)"
+      >
         <FormFieldWrapper
           id="tenant-type"
           :label="$t('forms.fields.type_label')"

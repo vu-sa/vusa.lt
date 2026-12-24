@@ -84,6 +84,10 @@
       <FormPanel
         :title="$t('Studijų programos komitetai')"
         :icon="Landmark"
+        collapsible
+        :open="true"
+        :summary="form.committees.map(({ name }) => name).join(', ')"
+        :invalid="Boolean(committeesError)"
         data-testid="study-program-committees"
       >
         <FormFieldWrapper id="committee_ids" :label="$t('Komitetai')" :hint="$t('Jų gali būti keli.')" :error="committeesError">

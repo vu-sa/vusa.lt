@@ -124,13 +124,7 @@
     </div>
 
     <template #aside>
-      <FormPanel
-        :title="$t('Padalinys ir tipas')"
-        :icon="Building2"
-        collapsible
-        :open="true"
-        :invalid="Boolean(form.errors.is_active || form.errors.tenant_id || form.errors.types || studyProgramsError)"
-      >
+      <FormPanel :title="$t('Padalinys ir tipas')" :icon="Building2">
         <ActivityStatusField
           id="institution-active"
           v-model="isActive"

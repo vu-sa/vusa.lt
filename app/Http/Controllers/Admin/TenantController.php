@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Tenants\CreateTenant;
 use App\Enums\LocaleEnum;
-use App\Enums\TenantType;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\EditTenantMainPageRequest;
 use App\Http\Requests\IndexTenantRequest;
@@ -59,8 +58,7 @@ class TenantController extends AdminController
     {
         return Inertia::render('Admin/People/EditTenant', [
             'tenant' => TenantPresenter::forEdit($tenant),
-            // Super admins skip TenantPolicy, which allows deleting only a PKP.
-            'canDelete' => $tenant->type === TenantType::Pkp && $request->user()->can('delete', $tenant),
+            'canDelete' => $request->user()->can('delete', $tenant),
         ]);
     }
 
@@ -83,6 +81,10 @@ class TenantController extends AdminController
     #[Authorize('delete', 'tenant')]
     public function destroy(Tenant $tenant)
     {
+        if ($tenant->ownsCascadingRecords()) {
+            return back()->with('error', __('messages.tenant.has_records'));
+        }
+
         try {
             DB::transaction(fn () => $tenant->delete());
         } catch (QueryException $e) {

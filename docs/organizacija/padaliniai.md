@@ -110,12 +110,9 @@ Kiekvieno padalinio subdomenas turi savo pagrindinį reprezentacinį puslapį. J
 
 ### Padalinio šalinimas {#trynimas}
 
-Padalinio ištrynimas yra griežtai apribotas saugumo taisyklėmis:
-
-- Veiksmų meniu **Ištrinti** rodomas tik Superadministratoriui.
-- **Galima ištrinti tik PKP tipo padalinius.**
-- Padalinio, kuriam dar priklauso institucijų, naujienų, puslapių ar kitų įrašų, ištrinti negalima. Pirmiausia juos perkelk kitam padaliniui arba ištrink visam laikui.
-- Fakultetinių padalinių ir Centrinio biuro ištrinti **negalima** – bandymą ištrinti sistema automatiškai atmeta, nes tai pažeistų su padaliniu susietų studentų atstovavimo istoriją, pareigybes ir dokumentus.
+- **Ištrinti** mato tik Superadministratorius: padalinių sąrašo veiksmų meniu ir padalinio puslapio apačioje.
+- Ištrinti galima bet kurio tipo padalinį, jei jis tuščias.
+- Padalinio, kuriam dar priklauso institucijų, naujienų, puslapių, formų, problemų ar kitų įrašų, ištrinti negalima, net jei jie šiukšlinėje. Pirmiausia juos perkelk kitam padaliniui arba ištrink visam laikui.
 
 ## Kas ką gali {#teises}
 
@@ -125,7 +122,7 @@ Padalinio ištrynimas yra griežtai apribotas saugumo taisyklėmis:
 | Sukurti naują padalinį | – | – | – | ✓ |
 | Redaguoti padalinio nustatymus | – | – | – | ✓ |
 | Redaguoti padalinio pagrindinį puslapį | – | ✓, tik savo padalinio | ✓, visų padalinių | ✓ |
-| Ištrinti PKP padalinį | – | – | – | ✓ |
+| Ištrinti tuščią padalinį | – | – | – | ✓ |
 | Ištrinti VU SA padalinį | – | – | – | – (blokuojama) |
 
 ::: warning Padalinių administravimas yra centralizuotas

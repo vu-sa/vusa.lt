@@ -63,7 +63,14 @@
       </FormFieldWrapper>
     </div>
 
-    <FormPanel :title="$t('Kontaktai')" :description="$t('users.form.contacts_hint')" :icon="Contact">
+    <FormPanel
+      :title="$t('Kontaktai')"
+      :description="$t('users.form.contacts_hint')"
+      :icon="Contact"
+      collapsible
+      :open="true"
+      :invalid="Boolean(form.errors.email || form.errors.phone || form.errors.facebook_url)"
+    >
       <FormFieldWrapper
         id="user-email"
         :label="$t('El. paštas')"
@@ -141,6 +148,9 @@
       <FormPanel
         :title="$t('Kreipinys ir įvardžiai')"
         :icon="UserCheck"
+        collapsible
+        :open="true"
+        :invalid="Boolean(form.errors.pronouns || form.errors['pronouns.lt'] || form.errors['pronouns.en'])"
       >
         <FormFieldWrapper
           id="user-pronouns"
