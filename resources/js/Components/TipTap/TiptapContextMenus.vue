@@ -53,7 +53,7 @@
 
   <!-- Cursor in a table: its tools, anchored above the table rather than the caret. -->
   <BubbleMenu
-    v-if="editor.schema.nodes.table"
+    v-if="editor.schema.nodes.table && !hideTableMenu"
     :class="textBubbleClass"
     :editor
     plugin-key="tableBubbleMenu"
@@ -64,31 +64,7 @@
     data-testid="tiptap-table-bubble"
     @mousedown.prevent
   >
-    <TiptapToolButton :label="$t('rich-content.table_toggle_header')" @click="editor.chain().focus().toggleHeaderRow().run()">
-      <IFluentTableFreezeRow24Regular />
-    </TiptapToolButton>
-    <TiptapToolButton :label="$t('rich-content.table_add_row')" @click="editor.chain().focus().addRowAfter().run()">
-      <IFluentTableInsertRow24Regular />
-    </TiptapToolButton>
-    <TiptapToolButton :label="$t('rich-content.table_add_column')" @click="editor.chain().focus().addColumnAfter().run()">
-      <IFluentTableInsertColumn24Regular />
-    </TiptapToolButton>
-    <TiptapToolButton v-if="editor.can().mergeCells()" :label="$t('rich-content.table_merge_cells')" @click="editor.chain().focus().mergeCells().run()">
-      <IFluentTableCellsMerge24Regular />
-    </TiptapToolButton>
-    <TiptapToolButton v-if="editor.can().splitCell()" :label="$t('rich-content.table_split_cell')" @click="editor.chain().focus().splitCell().run()">
-      <IFluentTableCellsSplit24Regular />
-    </TiptapToolButton>
-    <Separator orientation="vertical" class="mx-0.5 h-5" />
-    <TiptapToolButton :label="$t('rich-content.table_delete_row')" @click="editor.chain().focus().deleteRow().run()">
-      <IFluentTableDeleteRow24Regular />
-    </TiptapToolButton>
-    <TiptapToolButton :label="$t('rich-content.table_delete_column')" @click="editor.chain().focus().deleteColumn().run()">
-      <IFluentTableDeleteColumn24Regular />
-    </TiptapToolButton>
-    <TiptapToolButton :label="$t('rich-content.table_delete')" class="text-destructive hover:text-destructive" @click="editor.chain().focus().deleteTable().run()">
-      <IFluentDelete20Regular />
-    </TiptapToolButton>
+    <TiptapTableTools :editor />
   </BubbleMenu>
 
   <TiptapImageMenu v-if="imageMenu" :editor />
@@ -116,6 +92,7 @@ import { Separator } from '@/Components/ui/separator';
 import TiptapFormattingButtons from './TiptapFormattingButtons.vue';
 import TiptapImageMenu from './TiptapImageMenu.vue';
 import TiptapLinkButton from './TiptapLinkButton.vue';
+import TiptapTableTools from './TiptapTableTools.vue';
 import TiptapToolButton from './TiptapToolButton.vue';
 import { useTiptapCommands } from './composables/useTiptapCommands';
 import { linkTargetProvider } from './linkTargets';
@@ -128,23 +105,17 @@ import {
   textBubbleOffset,
 } from './bubbleMenuVisibility';
 
-import IFluentDelete20Regular from '~icons/fluent/delete20-regular';
 import IFluentEdit20Regular from '~icons/fluent/edit20-regular';
 import IFluentLinkDismiss20Regular from '~icons/fluent/link-dismiss20-regular';
 import IFluentOpen16Regular from '~icons/fluent/open16-regular';
-import IFluentTableCellsMerge24Regular from '~icons/fluent/table-cells-merge24-regular';
-import IFluentTableCellsSplit24Regular from '~icons/fluent/table-cells-split24-regular';
-import IFluentTableDeleteColumn24Regular from '~icons/fluent/table-delete-column24-regular';
-import IFluentTableDeleteRow24Regular from '~icons/fluent/table-delete-row24-regular';
-import IFluentTableFreezeRow24Regular from '~icons/fluent/table-freeze-row24-regular';
-import IFluentTableInsertColumn24Regular from '~icons/fluent/table-insert-column24-regular';
-import IFluentTableInsertRow24Regular from '~icons/fluent/table-insert-row24-regular';
 
 const props = withDefaults(defineProps<{
   editor: Editor;
   /** Off wherever a toolbar already offers the same marks: one place for each tool. */
   textBubble?: boolean;
   imageMenu?: boolean;
+  /** Where the canvas toolbar shows the table tools itself, in the spot this menu would cover. */
+  hideTableMenu?: boolean;
   showBold?: boolean;
   disableLinks?: boolean;
   /** Only wiki links: the dialog shows just its Wiki tab. */
@@ -155,6 +126,7 @@ const props = withDefaults(defineProps<{
   // eslint-disable-next-line vue/no-boolean-default -- most editors want the selection bubble.
   textBubble: true,
   imageMenu: false,
+  hideTableMenu: false,
   // eslint-disable-next-line vue/no-boolean-default -- true for every caller but a bold-styled field.
   showBold: true,
   disableLinks: false,

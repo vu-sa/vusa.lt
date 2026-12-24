@@ -10,7 +10,7 @@
         :container-ref
       />
 
-      <TiptapContextMenus v-if="editor" :editor :text-bubble="false" image-menu button-links />
+      <TiptapContextMenus v-if="editor" :editor :text-bubble="false" hide-table-menu image-menu button-links />
       <TiptapInsertDialogs v-if="editor" ref="insertDialogs" :editor />
 
       <EditorContent :editor="editor ?? undefined" />

@@ -169,9 +169,10 @@
     @apply decoration-2;
   }
 
-  /* "Show as button" in the link dialog. Mirrors `Button variant="brand"`; stored HTML cannot use the component. */
+  /* "Show as button" in the link dialog. Mirrors `Button variant="brand"`; stored HTML cannot use the component.
+     Always square: it is public content, also while it is written in admin. */
   a.rc-button {
-    @apply my-1 inline-flex min-h-11 items-center justify-center rounded-md bg-brand-fill px-5 py-2 text-xs font-(--label-weight) uppercase leading-tight tracking-wide text-brand-foreground no-underline transition-colors;
+    @apply my-1 inline-flex min-h-11 items-center justify-center rounded-none bg-brand-fill px-5 py-2 text-xs font-(--label-weight) uppercase leading-tight tracking-wide text-brand-foreground no-underline transition-colors;
   }
 
   a.rc-button:is(:hover, :focus-visible) {

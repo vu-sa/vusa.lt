@@ -71,6 +71,7 @@
       </template>
 
       <template v-if="hasMoreMenu" #end>
+        <TiptapMoreMenu :editor :tools show-history />
         <div class="hidden items-center gap-0.5 sm:flex">
           <TiptapToolButton
             :label="$t('rich-content.undo')"
@@ -87,7 +88,6 @@
             <Redo2 />
           </TiptapToolButton>
         </div>
-        <TiptapMoreMenu :editor :tools show-history />
       </template>
     </TiptapToolbarRow>
 
