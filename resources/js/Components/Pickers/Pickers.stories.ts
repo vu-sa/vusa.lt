@@ -40,9 +40,11 @@ export const SeveralRecords = meta.story({
     if (inDocsFrame()) return;
 
     await openOverlay(context);
-    await userEvent.click((await screen.findAllByText('MIF taryba'))[0]!);
+    await userEvent.click((await screen.findAllByRole('checkbox'))[0]!);
+    await expect(await screen.findByText(/^1 pasirinkt/)).toBeVisible();
     await userEvent.type(screen.getByRole('searchbox'), 'istorijos');
-    await expect(await screen.findByText('Istorijos SPK')).toBeVisible();
+    await expect((await screen.findAllByText('Istorijos SPK'))[0]).toBeVisible();
+    await expect(screen.getByText(/^1 pasirinkt/)).toBeVisible();
   },
 });
 

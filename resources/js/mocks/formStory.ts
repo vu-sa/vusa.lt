@@ -5,7 +5,7 @@ import { defineComponent, onBeforeUnmount } from 'vue';
 import ShellTopBar from '@/Components/Layouts/Shell/ShellTopBar.vue';
 import { createActionWindowProvider } from '@/Composables/useActionWindow';
 import { createShellFocusProvider, SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID } from '@/Composables/useShellFocus';
-import { globalProgress } from '@/Composables/useTutorialProgress';
+import { globalProgress, initProgress } from '@/Composables/useTutorialProgress';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { clearAdminSearchSession } from '@/Search/admin/searchSession';
 
@@ -54,6 +54,8 @@ export const formStage = ({ pageProps = {}, apiData, apiRoutes }: FormStageOptio
       indexedDB.deleteDatabase('vusa-content-editor');
       createUIPreferencesProvider();
       createActionWindowProvider();
+      // First, or the welcome tour reads its progress from the page props later and starts over the story.
+      initProgress();
       globalProgress.value = everySpotlightDismissed;
 
       onBeforeUnmount(() => {
