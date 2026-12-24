@@ -193,6 +193,7 @@ export function reservationRecord(input: RecordInput, viewer: ReservationViewer)
       id: `resource-${index}`,
       name: item.name,
       image_url: photoOf(item.name),
+      photo_url: photoOf(item.name),
       location,
       identifier: null,
       capacity: 5,

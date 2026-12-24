@@ -11,27 +11,19 @@
     </template>
 
     <template v-if="resource.image_url" #media>
-      <Dialog v-if="allowImageLightbox">
-        <DialogTrigger as-child>
-          <button
-            type="button"
-            class="relative size-20 overflow-hidden rounded-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-24"
-            :aria-label="$t('Padidinti nuotrauką')"
-          >
-            <img :src="resource.image_url" :alt="name" class="size-full object-cover">
-            <!-- Always visible: a hover-only hint would hide the lightbox from touch users. -->
-            <span class="absolute right-0 bottom-0 flex size-6 items-center justify-center bg-background/90 text-foreground">
-              <Expand class="size-3.5" aria-hidden="true" />
-            </span>
-          </button>
-        </DialogTrigger>
-        <DialogContent close-at="corner" class="max-w-3xl p-2">
-          <DialogTitle class="sr-only">
-            {{ name }}
-          </DialogTitle>
-          <img :src="resource.image_url" :alt="name" class="max-h-[80vh] w-full object-contain">
-        </DialogContent>
-      </Dialog>
+      <ResourcePhotoDialog v-if="allowImageLightbox" :url="resource.image_url" :name>
+        <button
+          type="button"
+          class="relative size-20 overflow-hidden rounded-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-24"
+          :aria-label="$t('Padidinti nuotrauką')"
+        >
+          <img :src="resource.image_url" :alt="name" class="size-full object-cover">
+          <!-- Always visible: a hover-only hint would hide the lightbox from touch users. -->
+          <span class="absolute right-0 bottom-0 flex size-6 items-center justify-center bg-background/90 text-foreground">
+            <Expand class="size-3.5" aria-hidden="true" />
+          </span>
+        </button>
+      </ResourcePhotoDialog>
       <div v-else class="size-20 overflow-hidden rounded-md border border-border bg-muted">
         <img :src="resource.image_url" :alt="name" class="size-full object-cover">
       </div>
@@ -152,13 +144,13 @@ import ResourceManagers from '@/Components/Reservations/ResourceManagers.vue';
 import { PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge } from '@/Components/Patterns';
 import ReservationResourceStateTag from '@/Components/Reservations/ReservationResourceStateTag.vue';
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/Components/ui/dialog';
 import { usePreviewApi } from '@/Composables/usePreviewApi';
 import { notReservableStatus } from '@/Constants/statusIcons';
 import type { ResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import type { ResourceSearchResult } from '@/Search/core/types';
 import { formatDateTime } from '@/Utils/dateTime';
 
+import ResourcePhotoDialog from './ResourcePhotoDialog.vue';
 import type { ReservationAvailabilityRow, ResourceManager } from './types';
 
 interface ResourcePreviewData {

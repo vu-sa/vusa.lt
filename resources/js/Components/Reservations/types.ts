@@ -83,6 +83,8 @@ export interface ReservationRecordApproval {
 
 export interface ReservationRecordResource extends ReservationResource {
   image_url: string | null;
+  /** The photo at full size, for the lightbox. */
+  photo_url: string | null;
   location: string | null;
   identifier: string | null;
   capacity: number;

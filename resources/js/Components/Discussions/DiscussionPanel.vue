@@ -21,7 +21,7 @@
     </header>
 
     <div class="flex items-start gap-3">
-      <div v-if="currentUser" class="mt-1 hidden shrink-0 sm:block">
+      <div v-if="currentUser" class="mt-1.75 hidden shrink-0 sm:block">
         <UserAvatar :user="currentUser" :size="32" />
       </div>
       <CommentComposer
@@ -46,7 +46,7 @@
         v-else
         type="text"
         data-testid="composer-launcher"
-        :aria-label="launcherText || $t('Parašyk komentarą…')"
+        :aria-label="launcherText"
         :placeholder="launcherText"
         class="min-w-0 flex-1 rounded-md border border-border bg-field px-3.5 py-2.5 text-base leading-[1.65] text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 sm:text-[0.9375rem]"
         @focus="composerOpen = true"
@@ -201,7 +201,7 @@ const resolvedTitle = computed(() => props.title ?? (layout.value === 'topics' ?
 const composerPlaceholder = computed(() => (layout.value === 'topics'
   ? $t('discussions.topics_placeholder')
   : undefined));
-const launcherText = computed(() => (loading.value ? '' : composerPlaceholder.value ?? $t('Parašyk komentarą…')));
+const launcherText = computed(() => composerPlaceholder.value ?? $t('Parašyk komentarą…'));
 
 const emptyText = computed(() => {
   if (layout.value === 'topics') return $t('discussions.empty_topics');

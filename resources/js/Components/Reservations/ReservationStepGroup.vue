@@ -1,27 +1,28 @@
 <template>
   <section data-slot="reservation-step-group" :data-step="group.key">
-    <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 pt-3 pb-1">
-      <h4 class="flex items-center gap-1.5 text-sm font-semibold">
-        <StatusText :status />
-        <span v-if="group.resources.length > 1" class="text-muted-foreground tabular-nums">{{ group.resources.length }}</span>
-      </h4>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <p v-if="due" :class="['text-xs tabular-nums', isSoon ? 'font-medium text-status-attention' : 'text-muted-foreground']" data-slot="step-due">
+    <header class="flex items-center justify-between gap-3 px-4 pt-3.5 pb-1">
+      <!-- On a phone the date belongs under its heading, so it never drifts towards the first item. -->
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <h4 class="flex items-center gap-1.5 text-sm font-semibold">
+          <StatusText :status />
+          <span v-if="group.resources.length > 1" class="text-muted-foreground tabular-nums">{{ group.resources.length }}</span>
+        </h4>
+        <p v-if="due" :class="['text-xs tabular-nums', isSoon ? 'text-foreground' : 'text-muted-foreground']" data-slot="step-due">
           {{ due }}
         </p>
-        <Button
-          v-if="action"
-          variant="outline"
-          size="sm"
-          voice="sentence"
-          class="pointer-coarse:h-11"
-          data-testid="group-action"
-          @click="emit('decide', action.decision)"
-        >
-          <CheckCheck class="size-3.5" aria-hidden="true" />
-          {{ action.label }}
-        </Button>
       </div>
+      <Button
+        v-if="action"
+        variant="outline"
+        size="sm"
+        voice="sentence"
+        class="shrink-0 pointer-coarse:h-11"
+        data-testid="group-action"
+        @click="emit('decide', action.decision)"
+      >
+        <CheckCheck class="size-3.5" aria-hidden="true" />
+        {{ action.label }}
+      </Button>
     </header>
     <ul>
       <slot />

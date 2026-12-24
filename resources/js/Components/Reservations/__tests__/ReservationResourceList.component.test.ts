@@ -13,6 +13,7 @@ vi.stubGlobal('route', (name?: string, params?: Record<string, unknown>) =>
 
 const stubs = {
   ...commonStubs,
+  ResourcePhotoDialog: { props: ['url', 'name'], template: '<div :data-photo="url"><slot /></div>' },
   ReservationDecisionDialog: {
     props: ['open', 'decision', 'targets'],
     template: '<div data-testid="decision-dialog" :data-open="open" :data-decision="decision" :data-pivots="targets.flatMap(t => t.resources.map(r => r.pivot.id)).join(\',\')" />',
@@ -92,7 +93,7 @@ describe('ReservationResourceList', () => {
   });
 
   it('gathers items under the step they wait for, with their photos', () => {
-    const withPhoto = { ...item('1', 'created'), image_url: '/img/speaker.jpg' };
+    const withPhoto = { ...item('1', 'created'), image_url: '/img/speaker.jpg', photo_url: '/img/speaker-full.jpg' };
     const withoutPhoto = item('2', 'lent');
     const wrapper = mountList([withPhoto, withoutPhoto]);
 
@@ -100,6 +101,7 @@ describe('ReservationResourceList', () => {
 
     expect(steps).toEqual(['approve', 'takeBack']);
     expect(wrapper.find('img[src="/img/speaker.jpg"]').exists()).toBe(true);
+    expect(wrapper.findAll('[data-photo]').map(photo => photo.attributes('data-photo'))).toEqual(['/img/speaker-full.jpg']);
   });
 
   it('groups items by unit, lists managers once per unit, and puts manageable units first', () => {
@@ -152,8 +154,7 @@ describe('ReservationResourceList', () => {
     const wrapper = mountList([item('1', 'created', { approvable: true }), item('2', 'created', { approvable: true })]);
 
     await wrapper.findAll('[data-slot="reservation-resource-row"]')[1]!
-      .findAll('[data-testid="dropdown-menu-content"] button')
-      .find(button => button.text().includes('reservations.actions.approve'))!.trigger('click');
+      .get('[data-action="approved"]').trigger('click');
 
     const dialog = wrapper.find('[data-testid="decision-dialog"]');
     expect(dialog.attributes('data-open')).toBe('true');
@@ -261,34 +262,46 @@ describe('ReservationResourceList', () => {
     expect(wrapper.get('[data-testid="group-action"]').text()).toContain('(2)');
   });
 
-  describe('offers each action once', () => {
+  describe('always shows one action on a row', () => {
     const rowButton = '[data-collection-row-action="primary"]';
     const two = () => [item('1', 'created', { approvable: true }), item('2', 'created', { approvable: true })];
 
-    it('on the item, when its step holds nothing else', () => {
+    it('its own, when its step holds nothing else', () => {
       const wrapper = mountList([item('1', 'created', { approvable: true }), item('2', 'lent', { approvable: true })]);
 
       expect(wrapper.findAll(rowButton)).toHaveLength(2);
       expect(wrapper.find('[data-testid="group-action"]').exists()).toBe(false);
     });
 
-    it('on the step, when it holds several', () => {
+    it('its own beside the shared one, when its step holds several', () => {
       const wrapper = mountList(two());
 
-      expect(wrapper.findAll(rowButton)).toHaveLength(0);
+      expect(wrapper.findAll(rowButton).map(button => button.attributes('data-action'))).toEqual(['approved', 'approved']);
       expect(wrapper.findAll('[data-testid="group-action"]')).toHaveLength(1);
     });
 
-    it('only in the page header, when that covers the items', () => {
+    it('its own, while the header covers the shared one', () => {
       const wrapper = mountList(two(), { coveredPivotIds: [['1', '2', '3']] });
 
-      expect(wrapper.findAll(rowButton)).toHaveLength(0);
+      expect(wrapper.findAll(rowButton)).toHaveLength(2);
       expect(wrapper.find('[data-testid="group-action"]').exists()).toBe(false);
-      expect(wrapper.text()).toContain('reservations.actions.approve');
+    });
+
+    it('editing, when the page already offers the only item\'s step', () => {
+      const wrapper = mountList([item('1', 'created', { approvable: true })], { coveredPivotIds: [['1']] });
+
+      expect(wrapper.findAll(rowButton).map(button => button.attributes('data-action'))).toEqual(['edit']);
+      expect(wrapper.get('[data-testid="dropdown-menu-content"]').text()).toContain('reservations.actions.approve');
+    });
+
+    it('never a destructive one', () => {
+      const wrapper = mountList([item('1', 'reserved', { cancellable: true })], { canEdit: false });
+
+      expect(wrapper.findAll(rowButton)).toHaveLength(0);
     });
   });
 
-  it('keeps a plain decision history in the menu and opens it under the item', async () => {
+  it('offers a plain decision history as the row\'s action and opens it under the item', async () => {
     const wrapper = mountList([item('1', 'reserved', {}, {
       approvals: [{ id: 'a1', decision: 'approved', notes: null, reverted_at: null, created_at: '2026-09-20T09:00:00Z', user: { id: 'u1', name: 'Ona' }, reverted_by: null }],
     })]);

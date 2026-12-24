@@ -2,6 +2,7 @@
   <div data-slot="reservation-resource-list">
     <EmptyState
       v-if="resources.length === 0"
+      :class="PANEL_CLASS"
       :title="$t('Ištekliai dar nepridėti')"
       :description="$t('Pridėk išteklių, kuriuos šiai rezervacijai reikia paimti.')"
       :icon="ResourceIcon"
@@ -13,7 +14,7 @@
       <section
         v-for="group in groupedResources"
         :key="group.key"
-        class="overflow-hidden rounded-md border border-border"
+        :class="PANEL_CLASS"
         data-slot="reservation-unit-group"
         :data-unit-approvable="group.hasApprovable || undefined"
       >
@@ -56,7 +57,7 @@
           </div>
         </header>
 
-        <div class="u-panel-ground divide-y divide-border/60 pb-1">
+        <div class="divide-y divide-border/60">
           <ReservationStepGroup
             v-for="step in group.steps"
             :key="step.key"
@@ -69,7 +70,7 @@
               v-for="resource in step.resources"
               :key="resource.pivot.id"
               :resource
-              :actions="resourceActions(resource, step.resources.length > 1 || step.isCovered)"
+              :actions="resourceActions(resource, step.isRepeated)"
               :custom-period="hasCustomPeriod(resource) ? formatCustomPeriod(resource.pivot.start_time!, resource.pivot.end_time!) : null"
               :overbooked="isOverbooked(resource)"
               @select="key => selectResourceAction(resource, key)"
@@ -107,6 +108,7 @@ import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { ResourceIcon } from '@/Components/icons';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
+import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import {
   getLendablePivotIds,
   getPrimaryAction,
@@ -127,6 +129,7 @@ import type { ResourceManagerContact } from './ResourceManagers.vue';
 /** Accepts the full record resource shape as well as minimal fixtures in component tests. */
 type ListResource = DashboardReservation['resources'][number] & {
   image_url?: string | null;
+  photo_url?: string | null;
   location?: string | null;
   pivot: { approvals?: Partial<ReservationRecordApproval>[] };
   lowestCapacityAtDateTimeRange?: number | null;
@@ -170,10 +173,11 @@ const isMine = computed(() => Boolean(props.canEdit) && !viewerManagesAny.value)
 interface UnitStep extends StepGroup<ListResource> {
   target: DashboardReservation;
   action: { label: string; decision: ReservationDecision } | null;
-  isCovered: boolean;
+  /** The page's own button already does exactly what this step's only item would offer. */
+  isRepeated: boolean;
 }
 
-/** Several items share one button; a single item carries its own. */
+/** Every item carries its own button; several at one step also share one. */
 function unitStep(step: StepGroup<ListResource>): UnitStep {
   const pivotIds = new Set(step.resources.map(item => String(item.pivot.id)));
   const target = { ...props.target, resources: props.target.resources.filter(item => pivotIds.has(String(item.pivot.id))) };
@@ -185,7 +189,7 @@ function unitStep(step: StepGroup<ListResource>): UnitStep {
   return {
     ...step,
     target,
-    isCovered,
+    isRepeated: isCovered && actionIds.length === 1,
     action: actionIds.length > 1 && !isCovered
       ? { label: `${verb} (${actionIds.length})`, decision: primary?.decision ?? 'lent' }
       : null,
@@ -319,7 +323,7 @@ const remove = () => {
   });
 };
 
-/** `folded` keeps the step's action in the menu, for an item whose group or page already has the button. */
+/** `folded` keeps the step's action in the menu, where the page already offers exactly that. */
 function resourceActions(resource: ListResource, folded: boolean): AdminRecordAction[] {
   const itemTarget = rowTarget(resource);
   const hasWorkflowPrimary = Boolean(getPrimaryAction(itemTarget)) || getLendablePivotIds(itemTarget).length > 0;
@@ -328,7 +332,7 @@ function resourceActions(resource: ListResource, folded: boolean): AdminRecordAc
     ...reservationRowActions(itemTarget, false, { includeOpen: false, includeResolve: true })
       .map(action => (folded ? { ...action, primary: false, menuOnly: true } : action)),
     ...(props.canEdit && isEditable(resource)
-      ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: hasWorkflowPrimary }]
+      ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: hasWorkflowPrimary && !folded }]
       : []),
     ...(props.canEdit && isRemovable(resource)
       ? [{ key: 'remove', label: $t('Pašalinti'), icon: Trash2, destructive: true, menuOnly: true }]

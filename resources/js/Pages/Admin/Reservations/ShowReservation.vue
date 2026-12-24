@@ -57,43 +57,29 @@
 
       <template #content>
         <div class="space-y-8">
-          <OverviewSection
-            v-if="reservation.description?.trim()"
-            variant="home"
-            :title="$t('reservations.record.purpose')"
-            :icon="FileText"
-            data-slot="reservation-description"
-          >
-            <p class="max-w-prose whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-              {{ reservation.description }}
-            </p>
-          </OverviewSection>
+          <section v-if="reservation.description?.trim()" :aria-label="$t('reservations.record.purpose')" data-slot="reservation-description">
+            <p class="max-w-prose whitespace-pre-wrap text-base leading-relaxed text-foreground" v-text="reservation.description.trim()" />
+          </section>
 
-          <OverviewSection
-            variant="home"
-            content-ruled
-            :title="capitalize($tChoice('entities.resource.model', 2))"
-            :icon="ResourceIcon"
-            :count="reservation.resources.length"
-          >
-            <template v-if="resourceTenants.length > 1" #actions>
-              <div class="flex flex-wrap items-center gap-1.5" role="group" :aria-label="$t('reservations.dashboard.filters.tenant')" data-testid="tenant-filter">
-                <button
-                  v-for="option in tenantFilterOptions"
-                  :key="option.value"
-                  type="button"
-                  :class="controlVariants({ size: 'sm', active: tenantFilter === option.value, voice: 'sentence' })"
-                  :aria-pressed="tenantFilter === option.value"
-                  :data-tenant-filter="option.value"
-                  @click="tenantFilter = option.value"
-                >
-                  {{ option.label }}
-                </button>
-              </div>
-            </template>
-
-            <ReservationProgress :states="reservationStates" class="pb-1" />
-            <div v-if="hasNoResourcesForTenant" class="flex flex-col items-center gap-3 border border-border py-8" data-testid="filtered-out">
+          <section class="space-y-4" aria-labelledby="reservation-items-heading">
+            <h2 id="reservation-items-heading" class="sr-only">
+              {{ capitalize($tChoice('entities.resource.model', 2)) }}
+            </h2>
+            <ReservationProgress :states="reservationStates" />
+            <div v-if="resourceTenants.length > 1" class="flex flex-wrap items-center gap-1.5" role="group" :aria-label="$t('reservations.dashboard.filters.tenant')" data-testid="tenant-filter">
+              <button
+                v-for="option in tenantFilterOptions"
+                :key="option.value"
+                type="button"
+                :class="controlVariants({ size: 'sm', active: tenantFilter === option.value, voice: 'sentence' })"
+                :aria-pressed="tenantFilter === option.value"
+                :data-tenant-filter="option.value"
+                @click="tenantFilter = option.value"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+            <div v-if="hasNoResourcesForTenant" class="flex flex-col items-center gap-3 u-panel py-8" data-testid="filtered-out">
               <p class="text-sm text-muted-foreground">
                 {{ $t('reservations.show.no_resources_for_tenant') }}
               </p>
@@ -112,7 +98,7 @@
               @add-resource="handleAddResource"
               @edit="editReservationResource"
             />
-          </OverviewSection>
+          </section>
         </div>
       </template>
 
@@ -201,7 +187,6 @@ import {
   Ban,
   Calendar,
   CheckCheck,
-  FileText,
   Link2,
   PackageCheck,
   Plus,
@@ -214,9 +199,8 @@ import { toast } from 'vue-sonner';
 
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import ReservationResourceForm from '@/Components/AdminForms/ReservationResourceForm.vue';
-import { ResourceIcon } from '@/Components/icons';
 import RecordPage, { type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
-import { ConfirmDialog, OverviewSection, RecordAlert, SheetForm } from '@/Components/Patterns';
+import { ConfirmDialog, RecordAlert, SheetForm } from '@/Components/Patterns';
 import PeopleSearchField from '@/Components/Pickers/PeopleSearchField.vue';
 import type { MemberHit } from '@/Components/Pickers/UserSearchField.vue';
 import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';

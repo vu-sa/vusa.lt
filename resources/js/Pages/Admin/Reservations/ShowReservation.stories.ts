@@ -101,11 +101,29 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowReservation, {
     states: Object.fromEntries(Object.entries(SCENARIOS).map(([key, { label }]) => [key, label])),
     viewers: Object.fromEntries(Object.entries(RESERVATION_VIEWERS).map(([key, { label }]) => [key, label])),
-    props: (args, title) => ({
-      ...reservationRecord({ name: title('Žurnalistų Advento vakaras'), ...SCENARIOS[args.state as keyof typeof SCENARIOS] }, args.access as ReservationViewer),
-      allResources: [],
-    }),
+    props: (args, title) => {
+      const record = reservationRecord({ name: title('Žurnalistų Advento vakaras'), ...SCENARIOS[args.state as keyof typeof SCENARIOS] }, args.access as ReservationViewer);
+
+      return {
+        ...record,
+        allResources: record.reservation.resources.map(({ id, name, capacity, tenant }) => ({
+          id,
+          name,
+          capacity,
+          tenant,
+          is_reservable: true,
+          lowestCapacityAtDateTimeRange: capacity,
+        })),
+      };
+    },
   }),
+  // The item form waits for the resources free in its period.
+  beforeEach: () => {
+    mocked(router.reload).mockImplementation((options?: { onSuccess?: (page: never) => void }) => {
+      options?.onSuccess?.(undefined as never);
+      return Promise.resolve();
+    });
+  },
   title: 'Admin/Record pages/Reservation',
   component: ShowReservation,
   tags: ['record-page', '!autodocs'],
@@ -220,13 +238,6 @@ export const FilteredByUnit = meta.story({
 
 export const AddItem = meta.story({
   args: { state: 'empty' },
-  beforeEach: () => {
-    // The form waits for the resources free in its period.
-    mocked(router.reload).mockImplementation((options?: { onSuccess?: (page: never) => void }) => {
-      options?.onSuccess?.(undefined as never);
-      return Promise.resolve();
-    });
-  },
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) {
       return;
@@ -234,6 +245,32 @@ export const AddItem = meta.story({
 
     await userEvent.click((await within(canvasElement).findAllByRole('button', { name: 'Pridėti išteklių' }))[0]!);
     await dialogIsOpen();
+  },
+});
+
+export const EditItem = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    const row = canvasElement.querySelector<HTMLElement>('[data-slot="reservation-resource-row"]')!;
+    await userEvent.click(within(row).getByRole('button', { name: 'Daugiau veiksmų' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Redaguoti' }));
+    const dialog = await dialogIsOpen();
+    await expect(dialog.getByText('Projektorius')).toBeVisible();
+  },
+});
+
+export const Photo = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Padidinti nuotrauką: Projektorius' }));
+    const dialog = await dialogIsOpen();
+    await expect(dialog.getByRole('img', { name: 'Projektorius' })).toBeVisible();
   },
 });
 
@@ -261,3 +298,5 @@ export const Delete = meta.story({
 });
 
 export const Phone = meta.story({ args: { state: 'mixed' }, ...phoneStory });
+
+export const DarkCheck = meta.story({ args: { state: 'mixed' }, tags: ['dark-check'], globals: { theme: 'dark' } });

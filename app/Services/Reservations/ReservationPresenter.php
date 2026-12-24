@@ -95,7 +95,7 @@ final class ReservationPresenter
      *     start_time: string, end_time: string, created_at: string, updated_at: string,
      *     users: list<array{id: string, name: string, email: string|null, phone: string|null, profile_photo_path: string|null}>,
      *     resources: list<array{
-     *         id: string, name: string, image_url: string|null, location: string|null, identifier: string|null, capacity: int,
+     *         id: string, name: string, image_url: string|null, photo_url: string|null, location: string|null, identifier: string|null, capacity: int,
      *         tenant: array{id: int, shortname: string},
      *         managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
      *         lowestCapacityAtDateTimeRange: int,
@@ -307,7 +307,7 @@ final class ReservationPresenter
     /**
      * @param  Collection<int, int|string>  $managedTenantIds
      * @return array{
-     *     id: string, name: string, image_url: string|null, location: string|null, identifier: string|null, capacity: int,
+     *     id: string, name: string, image_url: string|null, photo_url: string|null, location: string|null, identifier: string|null, capacity: int,
      *     tenant: array{id: int, shortname: string},
      *     managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
      *     lowestCapacityAtDateTimeRange: int,
@@ -337,10 +337,13 @@ final class ReservationPresenter
         $pivot = $resource->pivot;
         $flags = self::pivotFlags($pivot, $resource, $managedTenantIds, $isParticipant);
 
+        $image = $resource->imageData('images');
+
         return [
             'id' => (string) $resource->id,
             'name' => (string) $resource->name,
-            'image_url' => $resource->imageData('images')['thumb'] ?? null,
+            'image_url' => $image['thumb'] ?? null,
+            'photo_url' => $image['url'] ?? null,
             'location' => $resource->location,
             'identifier' => $resource->identifier,
             'capacity' => (int) $resource->capacity,

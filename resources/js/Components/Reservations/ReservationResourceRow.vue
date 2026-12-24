@@ -1,7 +1,17 @@
 <template>
   <li class="px-4 py-3 transition-colors hover:bg-foreground/[0.04]" data-slot="reservation-resource-row">
     <div class="flex items-start gap-3">
-      <ResourceThumb :url="resource.image_url" />
+      <ResourcePhotoDialog v-if="resource.image_url" :url="resource.photo_url ?? resource.image_url" :name="resource.name">
+        <button
+          type="button"
+          class="relative shrink-0 cursor-zoom-in rounded-md after:absolute after:-inset-0.5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          :aria-label="`${$t('Padidinti nuotrauką')}: ${resource.name}`"
+          data-testid="open-photo"
+        >
+          <ResourceThumb :url="resource.image_url" />
+        </button>
+      </ResourcePhotoDialog>
+      <ResourceThumb v-else />
 
       <div class="flex min-h-10 min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div class="min-w-0 grow basis-44 space-y-0.5">
@@ -101,12 +111,13 @@ import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { formatDateTime } from '@/Utils/dateTime';
 import type { ReservationResource } from '@/Utils/ReservationStatus';
 
+import ResourcePhotoDialog from './ResourcePhotoDialog.vue';
 import ResourceThumb from './ResourceThumb.vue';
 import type { ReservationRecordApproval } from './types';
 import { useReservationStepLabel } from './useReservationStepLabel';
 
 const props = defineProps<{
-  resource: ReservationResource & { location?: string | null; pivot: { approvals?: Partial<ReservationRecordApproval>[] } };
+  resource: ReservationResource & { location?: string | null; photo_url?: string | null; pivot: { approvals?: Partial<ReservationRecordApproval>[] } };
   actions: AdminRecordAction[];
   /** The item's own period, when it differs from the reservation's. */
   customPeriod?: string | null;
@@ -136,12 +147,23 @@ const showsHistoryButton = computed(() =>
 const hasDetails = computed(() =>
   Boolean(outcome.value || props.resource.location || props.customPeriod || props.overbooked || showsHistoryButton.value));
 
-const menu = computed<AdminRecordAction[]>(() => [
-  ...props.actions,
-  ...(approvals.value.length > 0 && !showsHistoryButton.value
-    ? [{ key: 'history', label: $t('Sprendimų istorija'), icon: History, menuOnly: true }]
-    : []),
-]);
+/** A row always shows one action: its step's, else editing, else its history or another harmless one. */
+const menu = computed<AdminRecordAction[]>(() => {
+  const actions: AdminRecordAction[] = [
+    ...props.actions,
+    ...(approvals.value.length > 0 && !showsHistoryButton.value
+      ? [{ key: 'history', label: $t('Sprendimų istorija'), icon: History, menuOnly: true }]
+      : []),
+  ];
+
+  if (actions.some(action => action.primary || (action.role === 'edit' && !action.menuOnly))) {
+    return actions;
+  }
+
+  const shown = actions.find(action => action.key === 'history') ?? actions.find(action => !action.destructive);
+
+  return actions.map(action => (action === shown ? { ...action, primary: true, menuOnly: false } : action));
+});
 
 function select(key: string): void {
   if (key === 'history') {
