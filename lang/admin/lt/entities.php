@@ -105,6 +105,36 @@ return [
     'form' => [
         'model' => '{1} forma|[2,9] formos|[10,*] formų',
         'gender' => 'f',
+        'path' => 'nuoroda',
+    ],
+    'formField' => [
+        'model' => '{1} formos laukas|[2,9] formos laukai|[10,*] formos laukų',
+        'gender' => 'm',
+        'label' => 'pavadinimas',
+        'type' => 'tipas',
+        'subtype' => 'subtipas',
+        'options' => 'reikšmės',
+        'is_required' => 'privalomas?',
+        'default_value' => 'automatiškai įrašomas atsakymas',
+        'placeholder' => 'pagalbinis tekstas laukelyje',
+        'use_model_options' => 'sistemos modelio reikšmės?',
+        'option_source' => 'duomenų šaltinis',
+        'type_options' => [
+            'string' => 'Tekstas',
+            'boolean' => 'Taip / Ne',
+            'enum' => 'Pasirinkimas',
+            'number' => 'Skaičius',
+            'date' => 'Data',
+        ],
+        'subtype_options' => [
+            'name' => 'Vardas',
+            'email' => 'El. paštas',
+            'textarea' => 'Ilgo teksto laukas',
+        ],
+        'option_source_options' => [
+            'tenant' => 'Padalinys',
+            'institution' => 'Institucija',
+        ],
     ],
     'role' => [
         'model' => '{1} atsakomybė|[2,9] atsakomybės|[10,*] atsakomybių',
@@ -124,10 +154,47 @@ return [
         'model' => '{1} studijų programa|[2,9] studijų programos|[10,*] studijų programų',
         'gender' => 'f',
         'institutions' => 'studijų programos komitetai',
+        'degree' => 'laipsnis',
+        'languages' => 'dėstymo kalba',
+        'state_code' => 'valstybinis kodas',
+        'retired_at' => 'nebesiūloma nuo',
+        'degree_options' => [
+            'BA' => 'Bakalauras',
+            'MA' => 'Magistras',
+            'PHD' => 'Daktaras',
+            'INTEGRATED_STUDIES' => 'Vientisosios studijos',
+            'PROFESSIONAL_PEDAGOGY' => 'Profesinės pedagogikos studijos',
+            'OTHER' => 'Kita',
+        ],
+        'languages_options' => [
+            'lt' => 'Lietuvių',
+            'en' => 'Anglų',
+            'other' => 'Kita',
+        ],
     ],
     'studySet' => [
         'model' => '{1} individualių studijų komplektas|[2,9] individualių studijų komplektai|[10,*] individualių studijų komplektų',
         'gender' => 'm',
+        'is_visible' => 'matomas?',
+    ],
+    'lecturerReview' => [
+        'model' => '{1} dėstytojo atsiliepimas|[2,9] dėstytojų atsiliepimai|[10,*] dėstytojų atsiliepimų',
+        'gender' => 'm',
+        'lecturer' => 'dėstytojas',
+        'comment' => 'komentaras',
+        'study_set_course' => 'dalykas',
+        'is_visible' => 'matomas?',
+    ],
+    'studySetCourse' => [
+        'model' => '{1} dalykas|[2,9] dalykai|[10,*] dalykų',
+        'gender' => 'm',
+        'semester' => 'semestras',
+        'credits' => 'kreditai',
+        'is_visible' => 'matomas?',
+        'semester_options' => [
+            'autumn' => 'Rudens',
+            'spring' => 'Pavasario',
+        ],
     ],
     'institution' => [
         'model' => '{1} institucija|[2,9] institucijos|[10,*] institucijų',
@@ -170,6 +237,10 @@ return [
     'resource' => [
         'model' => '{1} išteklius|[2,9] ištekliai|[10,*] išteklių',
         'gender' => 'm',
+        'identifier' => 'identifikacinis kodas',
+        'capacity' => 'kiekis',
+        'is_reservable' => 'ar rezervuojamas?',
+        'resource_category' => 'kategorija',
     ],
     'problemCategory' => [
         'model' => '{1} problemų kategorija|[2,9] problemų kategorijos|[10,*] problemų kategorijų',
@@ -194,6 +265,11 @@ return [
     'quickLink' => [
         'model' => '{1} greitoji nuoroda|[2,9] greitosios nuorodos|[10,*] greitųjų nuorodų',
         'gender' => 'f',
+        'link' => 'nuoroda',
+        'text' => 'mygtuko tekstas',
+        'icon' => 'ikona',
+        'is_important' => 'svarbi nuoroda?',
+        'is_active' => 'aktyvi?',
     ],
     'navigation' => [
         'model' => '{1} navigacijos elementas|[2,9] navigacijos elementai|[10,*] navigacijos elementų',

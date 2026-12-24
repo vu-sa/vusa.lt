@@ -101,6 +101,36 @@ return [
     'form' => [
         'model' => '{1} form|[2,*] forms',
         'gender' => 'f',
+        'path' => 'link',
+    ],
+    'formField' => [
+        'model' => '{1} form field|[2,*] form fields',
+        'gender' => 'm',
+        'label' => 'name',
+        'type' => 'type',
+        'subtype' => 'subtype',
+        'options' => 'options',
+        'is_required' => 'required?',
+        'default_value' => 'prefilled answer',
+        'placeholder' => 'placeholder text',
+        'use_model_options' => 'system model values?',
+        'option_source' => 'data source',
+        'type_options' => [
+            'string' => 'Text',
+            'boolean' => 'Yes / No',
+            'enum' => 'Choice',
+            'number' => 'Number',
+            'date' => 'Date',
+        ],
+        'subtype_options' => [
+            'name' => 'Name',
+            'email' => 'Email',
+            'textarea' => 'Long text field',
+        ],
+        'option_source_options' => [
+            'tenant' => 'Unit',
+            'institution' => 'Institution',
+        ],
     ],
     'role' => [
         'model' => '{1} responsibility|[2,*] responsibilities',
@@ -120,10 +150,47 @@ return [
         'model' => '{1} study programme|[2,*] study programmes',
         'gender' => 'f',
         'institutions' => 'study programme committees',
+        'degree' => 'degree',
+        'languages' => 'language of instruction',
+        'state_code' => 'state code',
+        'retired_at' => 'no longer offered since',
+        'degree_options' => [
+            'BA' => 'Bachelor\'s',
+            'MA' => 'Master\'s',
+            'PHD' => 'PhD',
+            'INTEGRATED_STUDIES' => 'Integrated studies',
+            'PROFESSIONAL_PEDAGOGY' => 'Professional pedagogy',
+            'OTHER' => 'Other',
+        ],
+        'languages_options' => [
+            'lt' => 'Lithuanian',
+            'en' => 'English',
+            'other' => 'Other',
+        ],
     ],
     'studySet' => [
         'model' => '{1} individual study set|[2,*] individual study sets',
         'gender' => 'm',
+        'is_visible' => 'visible?',
+    ],
+    'lecturerReview' => [
+        'model' => '{1} lecturer review|[2,*] lecturer reviews',
+        'gender' => 'm',
+        'lecturer' => 'lecturer',
+        'comment' => 'comment',
+        'study_set_course' => 'course',
+        'is_visible' => 'visible?',
+    ],
+    'studySetCourse' => [
+        'model' => '{1} course|[2,*] courses',
+        'gender' => 'm',
+        'semester' => 'semester',
+        'credits' => 'credits',
+        'is_visible' => 'visible?',
+        'semester_options' => [
+            'autumn' => 'Autumn',
+            'spring' => 'Spring',
+        ],
     ],
     'institution' => [
         'model' => '{1} institution|[2,*] institutions',
@@ -166,6 +233,10 @@ return [
     'resource' => [
         'model' => '{1} resource|[2,*] resources',
         'gender' => 'm',
+        'identifier' => 'identifier',
+        'capacity' => 'quantity',
+        'is_reservable' => 'reservable?',
+        'resource_category' => 'category',
     ],
     'problemCategory' => [
         'model' => '{1} problem category|[2,*] problem categories',
@@ -190,6 +261,11 @@ return [
     'quickLink' => [
         'model' => '{1} quick link|[2,*] quick links',
         'gender' => 'f',
+        'link' => 'link',
+        'text' => 'button text',
+        'icon' => 'icon',
+        'is_important' => 'important link?',
+        'is_active' => 'active?',
     ],
     'navigation' => [
         'model' => '{1} navigation item|[2,*] navigation items',

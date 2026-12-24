@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Traits\HasTranslations;
+use App\Models\Traits\LogsModelActivity;
 use Database\Factories\StudySetCourseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property string $id
@@ -50,9 +52,17 @@ use Illuminate\Support\Carbon;
 class StudySetCourse extends Model
 {
     /** @use HasFactory<StudySetCourseFactory> */
-    use HasFactory, HasTranslations, HasUlids;
+    use HasFactory, HasTranslations, HasUlids, LogsModelActivity;
 
     public $translatable = ['name'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        // Raw values keep both languages, so an English-only edit is logged too.
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable)
+            // Adding or moving one row renumbers the rest, which would bury the real change.
+            ->dontLogIfAttributesChangedOnly([...config('activitylog.default_except_attributes', []), 'order']);
+    }
 
     #[\Override]
     protected function casts(): array

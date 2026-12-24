@@ -10,6 +10,7 @@ use App\Models\Pivots\ReservationResource;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasTranslations;
+use App\Models\Traits\LogsModelActivity;
 use App\Services\ResourceCapacityCalculator;
 use App\Services\Typesense\SearchText;
 use App\ValueObjects\TimeRange;
@@ -26,6 +27,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
+use Spatie\Activitylog\Support\LogOptions;
 use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -75,7 +77,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 ])]
 class Resource extends Model implements GuardsForceDelete, ImageMediaOwner
 {
-    use GuardsForceDeleteWhenReferenced, HasFactory, HasImageMedia, HasTranslations, HasUlids, Searchable, SoftDeletes;
+    use GuardsForceDeleteWhenReferenced, HasFactory, HasImageMedia, HasTranslations, HasUlids, LogsModelActivity, Searchable, SoftDeletes;
 
     #[\Override]
     protected function casts(): array
@@ -90,6 +92,14 @@ class Resource extends Model implements GuardsForceDelete, ImageMediaOwner
     }
 
     public $translatable = ['name', 'description'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        // Raw values keep both languages, so an English-only edit is logged too.
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable)
+            // Fillable for uploads, but a relation rather than a column.
+            ->logExcept(['media']);
+    }
 
     /**
      * Get the name of the index associated with the model.

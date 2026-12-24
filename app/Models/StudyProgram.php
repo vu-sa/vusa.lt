@@ -8,6 +8,7 @@ use App\Enums\StudyLanguage;
 use App\Models\Pivots\Dutiable;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasTranslations;
+use App\Models\Traits\LogsModelActivity;
 use App\Models\Traits\LogsRelationshipChanges;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property \Illuminate\Support\Collection<int, StudyLanguage>|null $languages
@@ -66,9 +68,15 @@ use Illuminate\Support\Carbon;
 ])]
 class StudyProgram extends Model implements GuardsForceDelete
 {
-    use GuardsForceDeleteWhenReferenced, HasFactory, HasTranslations, HasUlids, LogsRelationshipChanges, SoftDeletes;
+    use GuardsForceDeleteWhenReferenced, HasFactory, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, SoftDeletes;
 
     public $translatable = ['name'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        // Raw values keep both languages, so an English-only edit is logged too.
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable);
+    }
 
     protected function casts(): array
     {

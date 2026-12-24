@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\LogsModelActivity;
 use App\Support\PublicCacheTags;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -39,7 +40,7 @@ use Laravel\Scout\Searchable;
 #[Unguarded]
 class QuickLink extends Model
 {
-    use HasFactory, Searchable, SoftDeletes;
+    use HasFactory, LogsModelActivity, Searchable, SoftDeletes;
 
     #[\Override]
     protected static function booted()

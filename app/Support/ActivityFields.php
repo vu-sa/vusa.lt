@@ -8,12 +8,20 @@ use App\Models\ContentPart;
 use App\Models\Document;
 use App\Models\Duty;
 use App\Models\EventType;
+use App\Models\Form;
+use App\Models\FormField;
 use App\Models\Institution;
+use App\Models\LecturerReview;
 use App\Models\Meeting;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Problem;
+use App\Models\Resource;
+use App\Models\ResourceCategory;
 use App\Models\Role;
+use App\Models\StudyProgram;
+use App\Models\StudySet;
+use App\Models\StudySetCourse;
 use App\Models\Tenant;
 use App\Models\User;
 
@@ -57,6 +65,18 @@ class ActivityFields
             'content_summary' => 'diff',
             'options' => 'json',
         ],
+        Resource::class => ['description' => 'diff'],
+        StudyProgram::class => ['degree' => 'enum', 'languages' => 'enum'],
+        StudySet::class => ['description' => 'diff'],
+        StudySetCourse::class => ['semester' => 'enum'],
+        LecturerReview::class => ['comment' => 'diff'],
+        Form::class => ['description' => 'diff'],
+        FormField::class => [
+            'description' => 'diff',
+            'type' => 'enum',
+            'subtype' => 'enum',
+            'options' => 'rich',
+        ],
     ];
 
     /**
@@ -72,6 +92,8 @@ class ActivityFields
     public const DIFF_HTML_SOURCED = [
         Problem::class => ['description', 'solution', 'steps_taken'],
         Calendar::class => ['description'],
+        Form::class => ['description'],
+        FormField::class => ['description'],
     ];
 
     /**
@@ -100,6 +122,12 @@ class ActivityFields
         Calendar::class => [
             'event_type_id' => [EventType::class, 'name'],
             'meeting_id' => [Meeting::class, 'title'],
+        ],
+        Resource::class => [
+            'resource_category_id' => [ResourceCategory::class, 'name'],
+        ],
+        LecturerReview::class => [
+            'study_set_course_id' => [StudySetCourse::class, 'name'],
         ],
     ];
 
