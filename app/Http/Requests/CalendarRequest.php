@@ -15,6 +15,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class CalendarRequest extends FormRequest
@@ -37,7 +38,7 @@ class CalendarRequest extends FormRequest
     {
         $rules = [
             'title.lt' => 'required|string',
-            'title.en' => 'nullable|string',
+            'title.en' => [Rule::requiredIf($this->boolean('is_international')), 'nullable', 'string'],
             'permalink.lt' => [
                 'required', 'string', 'max:255',
                 fn (string $attribute, mixed $value, Closure $fail) => $this->assertPermalinkAvailable('lt', (string) $value, $fail),
@@ -47,7 +48,13 @@ class CalendarRequest extends FormRequest
                 fn (string $attribute, mixed $value, Closure $fail) => $this->assertPermalinkAvailable('en', (string) $value, $fail),
             ],
             'description.lt' => 'nullable|string',
-            'description.en' => 'nullable|string',
+            'description.en' => $this->needsEnglishDescription()
+                ? ['required', 'string', function (string $attribute, mixed $value, Closure $fail): void {
+                    if (! $this->hasVisibleContent($value)) {
+                        $fail(__('validation.event_description_en'));
+                    }
+                }]
+                : 'nullable|string',
             'location.lt' => 'nullable|string',
             'location.en' => 'nullable|string',
             'is_remote' => 'boolean',
@@ -90,7 +97,24 @@ class CalendarRequest extends FormRequest
     #[\Override]
     public function messages(): array
     {
-        return $this->imageValidationMessages();
+        return [
+            ...$this->imageValidationMessages(),
+            'title.en.required' => __('validation.event_title_en'),
+            'description.en.required' => __('validation.event_description_en'),
+        ];
+    }
+
+    /** An event for all students is also shown on the English site. */
+    private function needsEnglishDescription(): bool
+    {
+        return $this->boolean('is_international') && $this->hasVisibleContent($this->input('description.lt'));
+    }
+
+    /** An emptied editor still submits `<p></p>`. */
+    private function hasVisibleContent(mixed $html): bool
+    {
+        return is_string($html)
+            && filled(Str::squish(html_entity_decode(strip_tags($html, '<img><iframe>'), ENT_QUOTES | ENT_HTML5)));
     }
 
     private function assertPermalinkAvailable(string $locale, string $value, Closure $fail): void

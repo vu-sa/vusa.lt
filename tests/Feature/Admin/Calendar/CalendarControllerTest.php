@@ -490,6 +490,37 @@ describe('validation', function (): void {
         expect($event->fresh()->getTranslation('permalink', 'en'))->toBe('freshers-camp-2');
     });
 
+    test('requires English texts for an event for all students', function (array $event, array $errors): void {
+        $response = asUser($this->calendarManager)->post(route('calendar.store'), [
+            'title' => ['lt' => 'Test renginys', 'en' => ''],
+            'date' => '2026-06-01',
+            'tenant_id' => $this->tenant->id,
+            'is_international' => true,
+            ...$event,
+        ]);
+
+        $errors === [] ? $response->assertSessionHasNoErrors() : $response->assertSessionHasErrors($errors);
+    })->with([
+        'no English title' => [[], ['title.en']],
+        'only a Lithuanian description' => [
+            ['title' => ['lt' => 'A', 'en' => 'B'], 'description' => ['lt' => '<p>Tekstas</p>', 'en' => '']],
+            ['description.en'],
+        ],
+        'an emptied English description' => [
+            ['title' => ['lt' => 'A', 'en' => 'B'], 'description' => ['lt' => '<p>Tekstas</p>', 'en' => '<p>&nbsp;</p>']],
+            ['description.en'],
+        ],
+        'no description at all' => [
+            ['title' => ['lt' => 'A', 'en' => 'B'], 'description' => ['lt' => '<p></p>', 'en' => '']],
+            [],
+        ],
+        'both languages' => [
+            ['title' => ['lt' => 'A', 'en' => 'B'], 'description' => ['lt' => '<p>Tekstas</p>', 'en' => '<p>Text</p>']],
+            [],
+        ],
+        'Lithuanian only' => [['is_international' => false], []],
+    ]);
+
     test('accepts only a Facebook address as the Facebook link', function (): void {
         $payload = [
             'title' => ['lt' => 'Test renginys', 'en' => ''],

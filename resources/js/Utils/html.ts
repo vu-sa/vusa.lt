@@ -6,3 +6,8 @@ export function stripHtml(html?: string | null): string {
   template.content.querySelectorAll('script,style').forEach(element => element.remove());
   return template.content.textContent ?? '';
 }
+
+/** Whether a reader would see anything: an emptied editor still holds `<p></p>`. */
+export function hasVisibleContent(html?: string | null): boolean {
+  return /<(?:img|iframe)\b/i.test(html ?? '') || stripHtml(html).trim() !== '';
+}

@@ -309,6 +309,17 @@ describe('FormPage.vue', () => {
       target.remove();
     });
 
+    it('switches to the language of the field a message is about', async () => {
+      const wrapper = mount(FormPage, {
+        props: { title: 'Forma', locale: 'lt', availableLocales: ['lt', 'en'], errors: { 'title.en': 'Įrašyk pavadinimą anglų kalba' } },
+        global: { stubs },
+      });
+
+      await wrapper.find('[data-testid="form-page-errors"] button').trigger('click');
+
+      expect(wrapper.emitted('update:locale')).toEqual([['en']]);
+    });
+
     it('brings the summary into view and focuses it when errors first appear', async () => {
       const wrapper = mount(FormPage, { props: { title: 'Forma' }, global: { stubs }, attachTo: document.body });
       await nextTick(); // the shortcut listener attaches once the form ref is set

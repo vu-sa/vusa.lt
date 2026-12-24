@@ -254,12 +254,15 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
     expect(wrapper.findComponent({ name: 'FormPage' }).props('availableLocales')).toEqual(['lt', 'en']);
   });
 
-  it('tracks missing translations per locale in missingLocaleCounts', async () => {
-    wrapper = createEditWrapper({ id: 5, title: { lt: 'Renginys', en: '' } });
-    const vm = wrapper.vm as unknown as { missingLocaleCounts: { lt: number; en: number } };
+  it.each([
+    ['an LT-only event', { is_international: false, title: { lt: 'A', en: '' } }, 0],
+    ['no English title', { is_international: true, title: { lt: 'A', en: '' } }, 1],
+    ['no English description', { is_international: true, title: { lt: 'A', en: 'B' }, description: { lt: '<p>Tekstas</p>', en: '<p></p>' } }, 1],
+    ['an emptied Lithuanian description', { is_international: true, title: { lt: 'A', en: 'B' }, description: { lt: '<p></p>', en: '' } }, 0],
+  ])('counts the English texts an event still needs: %s', (_, calendar, missing) => {
+    wrapper = createEditWrapper({ id: 5, ...calendar } as unknown as Partial<CalendarEventForm> & { id: number });
 
-    expect(vm.missingLocaleCounts.lt).toBe(0);
-    expect(vm.missingLocaleCounts.en).toBe(1);
+    expect((wrapper.vm as unknown as { missingLocaleCounts: { en: number } }).missingLocaleCounts.en).toBe(missing);
   });
 
   it('follows the typed title in the heading but keeps the saved one in the bar', async () => {
@@ -656,14 +659,14 @@ describe('CalendarForm.vue — optional fields', () => {
   it.each([
     [{ is_draft: false, is_international: false }, 'Renginys rodomas tik lietuviškos svetainės kalendoriuje.', null],
     [{ is_draft: true, is_international: false }, 'bus rodomas tik lietuviškos svetainės kalendoriuje.', null],
-    [{ is_draft: false, is_international: true, permalink: { lt: 'a', en: 'b' } }, 'Renginys rodomas lietuviškos ir angliškos svetainės', null],
-    [{ is_draft: false, is_international: true, permalink: { lt: 'a', en: '' } }, 'Renginys rodomas lietuviškos ir angliškos svetainės', 'Kad turėtų anglišką puslapį'],
+    [{ is_draft: false, is_international: true, title: { lt: 'A', en: 'B' } }, 'Renginys rodomas lietuviškos ir angliškos svetainės', null],
+    [{ is_draft: false, is_international: true, title: { lt: 'A', en: '' } }, 'Renginys rodomas lietuviškos ir angliškos svetainės', 'Įrašyk pavadinimą anglų kalba'],
   ])('says where the event appears for %j', (calendar, where, englishNote) => {
     wrapper = createWrapper(calendar);
     const { statusCallout } = wrapper.vm as unknown as { statusCallout: string };
 
     expect(statusCallout).toContain(where);
-    expect(statusCallout.includes('Kad turėtų anglišką puslapį')).toBe(englishNote !== null);
+    expect(statusCallout.includes('Įrašyk pavadinimą anglų kalba')).toBe(englishNote !== null);
   });
 
   it.each([

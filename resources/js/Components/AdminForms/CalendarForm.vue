@@ -55,7 +55,7 @@
     <FormFieldWrapper
       id="title"
       :label="$t('forms.fields.title')"
-      :required="activeLocale === 'lt'"
+      :required="activeLocale === 'lt' || form.is_international"
       :char-count="form.title?.[activeLocale]?.length || 0"
       :error="form.errors[`title.${activeLocale}`]"
       :validating="form.validating"
@@ -152,7 +152,6 @@
       v-if="!readOnly || existingMainImageUrl"
       id="main_image_media"
       :label="$t('Pagrindinė nuotrauka')"
-      :hint="$t('Rodoma renginio kortelėje ir viršuje')"
       :error="form.errors['main_image_media.id']"
     >
       <ImageUpload
@@ -215,6 +214,8 @@
     <FormFieldWrapper
       id="description"
       :label="$t('Aprašymas')"
+      :required="activeLocale === 'en' && needsEnglishDescription"
+      :error="form.errors[`description.${activeLocale}`]"
     >
       <template v-if="readOnly">
         <!-- v-html: sanitized on write (Calendar::sanitizedHtmlTranslations) -->
@@ -222,6 +223,7 @@
       </template>
       <TiptapEditor
         v-else
+        id="description"
         :key="activeLocale"
         v-model="form.description[activeLocale]"
         tools="description"
@@ -427,6 +429,7 @@ import {
 } from '@/Components/Patterns';
 import { fromNaiveDateTimeString, getZonedParts, isSameDay, parseDate, toNaiveDateTimeString } from '@/Utils/dateTime';
 import { guessEventTypeSlug } from '@/Utils/eventTypeFromTitle';
+import { hasVisibleContent } from '@/Utils/html';
 import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
 import { generateSlug } from '@/Utils/String';
 import { Button } from '@/Components/ui/button';
@@ -497,6 +500,8 @@ const activeLocale = ref<'lt' | 'en'>('lt');
 const fieldIds: Record<string, string> = {
   'title.lt': 'title',
   'title.en': 'title',
+  'description.lt': 'description',
+  'description.en': 'description',
   'tenant_id': 'tenant',
   'date': 'date',
   'end_date': 'end_date',
@@ -751,10 +756,24 @@ const placeOptions = computed<FormSegmentOption<boolean>[]>(() => [
   { value: true, label: $t('Nuotoliniu'), icon: Video, testId: 'remote' },
 ]);
 
+// An event for all students is also on the English site, so it needs English texts; the server requires the same.
+const needsEnglishDescription = computed(() => form.is_international && hasVisibleContent(form.description?.lt));
+
 const missingLocaleCounts = computed(() => ({
   lt: !form.title?.lt ? 1 : 0,
-  en: !form.title?.en ? 1 : 0,
+  en: [
+    form.is_international && !form.title?.en,
+    needsEnglishDescription.value && !hasVisibleContent(form.description?.en),
+  ].filter(Boolean).length,
 }));
+
+watch(() => form.is_international, (isInternational) => {
+  if (!isInternational) {
+    form.clearErrors('title.en', 'description.en');
+  }
+});
+
+watch(() => form.description?.en, () => form.clearErrors('description.en'));
 
 const calendarTitle = computed(() =>
   form.title?.[activeLocale.value] || form.title?.lt || form.title?.en || '');
@@ -824,10 +843,9 @@ const statusCallout = computed(() => {
     ? $t('Juodraštį matai tik sistemoje. Paskelbtas renginys bus rodomas lietuviškos ir angliškos svetainės kalendoriuose.')
     : $t('Renginys rodomas lietuviškos ir angliškos svetainės kalendoriuose.');
 
-  // The server gives an event its English address once it has an English title.
-  return form.permalink?.en || form.title?.en
+  return missingLocaleCounts.value.en === 0
     ? visibility
-    : `${visibility} ${$t('Kad turėtų anglišką puslapį, įrašyk pavadinimą anglų kalba.')}`;
+    : `${visibility} ${$t('Įrašyk pavadinimą anglų kalba, o jei yra lietuviškas aprašymas – ir jį.')}`;
 });
 
 const heroStyleOptions = calendarHeroStyleOptions();

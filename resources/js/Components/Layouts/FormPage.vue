@@ -350,7 +350,8 @@ const SaveState: FunctionalComponent<{ state: SaveStateKind }> = ({ state }) => 
   return h('span', {
     'class': [
       'flex items-center gap-1.5 text-xs',
-      state === 'dirty' ? 'text-status-attention' : 'text-muted-foreground',
+      // The dot carries the colour: orange text would be too faint on the bar's winter glass.
+      state === 'dirty' ? 'text-foreground' : 'text-muted-foreground',
     ],
     'role': 'status',
     'aria-live': 'polite',
@@ -375,13 +376,22 @@ const hasErrors = computed(() => {
 const formId = `form-page-${useId()}`;
 const summary = ref<HTMLElement | null>(null);
 
-const focusField = (key: string) => {
+const focusField = async (key: string) => {
+  // `title.en` has a field only while the form shows English.
+  const keyLocale = props.availableLocales.find(locale => key.endsWith(`.${locale}`));
+  if (keyLocale && keyLocale !== props.locale) {
+    setLocale(keyLocale);
+    await nextTick();
+    await nextTick();
+  }
+
   const id = props.fieldIds[key] ?? key;
   const field = document.getElementById(id) ?? document.querySelector<HTMLElement>(`[name="${CSS.escape(key)}"]`);
 
   if (field) {
     field.scrollIntoView({ block: 'center' });
-    field.focus({ preventScroll: true });
+    // A rich text editor is a box around the element that takes the focus.
+    (field.querySelector<HTMLElement>('[contenteditable="true"]') ?? field).focus({ preventScroll: true });
   }
 };
 

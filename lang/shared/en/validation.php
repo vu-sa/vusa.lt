@@ -50,6 +50,8 @@ return [
     'email' => 'The :attribute must be a valid email address.',
     'ends_with' => 'The :attribute must end with one of the following: :values.',
     'enum' => 'The selected :attribute is invalid.',
+    'event_description_en' => 'Add the description in English too: the event is for all students.',
+    'event_title_en' => 'Add an English title: the event is for all students.',
     'exists' => 'The selected :attribute is invalid.',
     'facebook_url' => 'Paste the full Facebook link, e.g. https://www.facebook.com/events/123.',
     'file' => 'The :attribute must be a file.',
