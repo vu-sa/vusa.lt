@@ -10,6 +10,7 @@ const states = {
   results: collectionStates.results,
   loading: collectionStates.loading,
   empty: collectionStates.empty,
+  noMatch: collectionStates.noMatch,
   reader: collectionStates.reader,
 };
 
@@ -31,6 +32,9 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     routes: state => ({
       ...searchCollection('resources', resourceRows, state),
       ...resourceAvailability,
+      '/mock/api.v1.admin.resources.preview': {
+        data: { upcoming_reservations: [], previous_reservations: [], managers: [] },
+      },
     }),
   }),
   title: 'Admin/Collections/Reservations/Resources',
@@ -42,6 +46,7 @@ export default meta;
 
 export const Default = meta.story();
 export const Loading = meta.story({ args: { state: 'loading' } });
-export const NoMatch = meta.story({ args: { state: 'empty' } });
+export const Empty = meta.story({ args: { state: 'empty' } });
+export const NoMatch = meta.story({ args: { state: 'noMatch' } });
 export const Reader = meta.story({ args: { state: 'reader' } });
 export const Phone = meta.story({ ...phoneStory });

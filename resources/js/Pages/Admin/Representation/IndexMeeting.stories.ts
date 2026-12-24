@@ -17,6 +17,7 @@ import IndexMeeting from './IndexMeeting.vue';
 const states = {
   results: collectionStates.results,
   empty: collectionStates.empty,
+  noMatch: collectionStates.noMatch,
   reader: collectionStates.reader,
   loading: collectionStates.loading,
   trash: collectionStates.trash,
@@ -32,8 +33,9 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     entity: 'meeting',
     states,
     initial: 'results',
+    trashRows: meetingTrash,
     props: state => ({
-      ...tenantScope,
+      defaultTenantShortnames: state === 'lag' || state === 'empty' ? [] : tenantScope.defaultTenantShortnames,
       deletedCount: meetingTrash.length,
       recentlyChanged: state === 'lag' ? [recentMeeting] : [],
     }),
@@ -48,7 +50,8 @@ export default meta;
 
 export const Default = meta.story();
 export const Loading = meta.story({ args: { state: 'loading' } });
-export const NoMatch = meta.story({ args: { state: 'empty' } });
+export const Empty = meta.story({ args: { state: 'empty' } });
+export const NoMatch = meta.story({ args: { state: 'noMatch' } });
 export const Trash = meta.story({ args: { state: 'trash' } });
 export const Reader = meta.story({ args: { state: 'reader' } });
 export const SearchLag = meta.story({ args: { state: 'lag' } });

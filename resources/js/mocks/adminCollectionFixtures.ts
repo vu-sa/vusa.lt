@@ -36,7 +36,8 @@ export const noMatchQuery = { q: 'žvaigždėlapis', search: 'žvaigždėlapis' 
 export const collectionStates = {
   results: 'Sąrašas',
   loading: 'Įkeliama',
-  empty: 'Nėra atitikmenų',
+  empty: 'Tuščias sąrašas',
+  noMatch: 'Nėra atitikmenų',
   reader: 'Skaitytojas',
   trash: 'Šiukšlinė',
 };
@@ -49,6 +50,7 @@ interface CollectionOptions<State extends string> {
   initial: NoInfer<State>;
   props: (state: State) => Record<string, unknown>;
   routes?: (state: State) => ApiRoutes;
+  trashRows?: readonly TrashRow[];
   query?: (state: State) => Record<string, string | undefined>;
   readOnly?: (state: State) => boolean;
   rememberedSort?: string;
@@ -90,7 +92,7 @@ export function resetCollectionState(collection: string) {
 }
 
 export function collectionStory<State extends string>(page: Component, options: CollectionOptions<State>) {
-  const { routeName, collection, entity, states, initial, props, routes, query, sharedProps, rememberedSort, readOnly = state => state === 'reader' } = options;
+  const { routeName, collection, entity, states, initial, props, routes, trashRows = [], query, sharedProps, rememberedSort, readOnly = state => state === 'reader' } = options;
   const current = shallowRef<State>(initial);
   const reader = computed(() => readOnly(current.value));
   const member = computed(() => current.value === 'member');
@@ -130,7 +132,7 @@ export function collectionStory<State extends string>(page: Component, options: 
       const state = storyState as State;
       current.value = state;
       const setQuery = resetCollectionState(collection);
-      setQuery(query?.(state) ?? (state === 'trash' ? trashQuery : state === 'empty' ? noMatchQuery : {}));
+      setQuery(query?.(state) ?? (state === 'trash' ? trashQuery : state === 'noMatch' ? noMatchQuery : {}));
 
       // Database lists fetch over their initial Inertia rows when restoring a remembered sort.
       if (state === 'loading' && rememberedSort) {
@@ -166,6 +168,16 @@ export function collectionStory<State extends string>(page: Component, options: 
       apiRoutes: ({ state }) => ({
         ...routes?.(state),
         ...recordAbilities(readOnly(state)),
+        '/mock/api.v1.admin.trash.abilities': (_, url) => {
+          const ids = new Set((url.searchParams.get('ids') ?? '').split(','));
+          const eligible = readOnly(state) ? [] : trashRows.filter(row => ids.has(String(row.id)));
+          return {
+            data: Object.fromEntries(eligible.map(row => [row.id, {
+              restore: true,
+              forceDelete: row.force_delete_blocked_reason == null,
+            }])),
+          };
+        },
         ...analyticsRoutes,
         '/mock/api.v1.admin.analytics.views': (_, url) => ({
           data: {
@@ -198,28 +210,32 @@ export function searchCollection(
   state: string,
   trash: DatabaseRow[] = [],
 ): ApiRoutes {
+  const hits = state === 'empty' ? [] : rows;
   return {
-    ...multiSearchRoutes({ [collection]: rows }),
+    ...multiSearchRoutes({ [collection]: hits }),
     'multi_search': state === 'loading'
       ? 'pending'
       : ({ searches = [] }: { searches?: SearchParams[] }) => ({
-          results: searches.map(params => answerSearch(rows, {
+          results: searches.map(params => answerSearch(hits, {
             ...params,
             query_by: getCollectionFacetConfig(collection)?.queryBy ?? params.query_by,
           })),
         }),
     '/mock/api.v1.admin.trash.index': (_, url) => databaseAnswer(trash, url),
-    '/mock/api.v1.admin.trash.abilities': (_, url) => ({
-      data: Object.fromEntries((url.searchParams.get('ids') ?? '').split(',').filter(Boolean).map(id => [id, { restore: true, forceDelete: true }])),
-    }),
   };
 }
 
-export const trashed = <Row extends object>(row: Row) => ({
+interface TrashRow {
+  id: string | number;
+  force_delete_blocked_reason?: string | null;
+}
+
+const trashAbilities = { restore: true, forceDelete: true };
+
+const trashed = <Row extends object>(row: Row) => ({
   ...row,
   deleted_at: at(-3),
   force_delete_blocked_reason: null,
-  abilities: { restore: true, forceDelete: true },
 });
 
 export function paginated<Row>(data: Row[]) {
@@ -309,7 +325,7 @@ export const newsRows = [
   news('news-2', 'Kviečiame į užrašų mainus', 'uzrasu-mainai', 6, false, 2),
   news('news-3', 'Rengiame studijų įgūdžių savaitę', 'studiju-igudziu-savaite', -1, true, 3),
 ];
-export const newsTrash = [trashed(news('news-4', 'Pavasario pažintinis žygis', 'pavasario-zygis', -100, false, 4))];
+export const newsTrash = [trashed({ ...news('news-4', 'Pavasario pažintinis žygis', 'pavasario-zygis', -100, false, 4), abilities: trashAbilities })];
 
 function sitePage(id: string, title: string, permalink: string, is_active: boolean) {
   return { ...indexed, ...tenantSearch, id, title, permalink, is_active, lang: 'lt', tag_names: [], meta_description: 'Sužinok, kur kreiptis ir ką pasiruošti.' };
@@ -319,7 +335,7 @@ export const pageRows = [
   sitePage('page-1', 'Akademinių atostogų gidas', 'akademines-atostogos', true),
   sitePage('page-2', 'Klausimai prieš pirmą sesiją', 'pirma-sesija', false),
 ];
-export const pageTrash = [trashed(sitePage('page-3', 'Senasis bibliotekų žemėlapis', 'biblioteku-zemelapis', false))];
+export const pageTrash = [trashed({ ...sitePage('page-3', 'Senasis bibliotekų žemėlapis', 'biblioteku-zemelapis', false), abilities: trashAbilities })];
 
 function banner(id: number, title: string, link_url: string, is_active: number) {
   return { ...stamps, id, title, link_url, is_active, order: id, tenant_id: tenant.id, tenant, lang: 'lt', image_url: image(id), deleted_at: null };
@@ -342,25 +358,29 @@ export const quickLinkRows = [
 ];
 export const quickLinkTrash = [trashed(quickLink(4, 'Užpildyk skaityklos apklausą', '/lt/skaityklos-apklausa', false, false))];
 
-const eventType = { id: 1, name: { lt: 'Dirbtuvės', en: 'Workshops' }, slug: 'dirbtuves' };
+const eventType = { id: 1, name: 'Dirbtuvės', slug: 'dirbtuves' };
 export const eventTypes = [eventType];
+const dateTime = (iso: string, length: 16 | 19 = 16) => iso.slice(0, length).replace('T', ' ');
+
 function event(id: number, title: string, slug: string, days: number, is_draft: boolean, typed: boolean) {
   return {
-    ...stamps,
+    created_at: dateTime(stamps.created_at, 19),
+    updated_at: dateTime(stamps.updated_at, 19),
     id,
     title: { lt: title, en: '' },
     permalink: { lt: slug, en: '' },
     description: { lt: 'Atsinešk užrašus, kuriuos norėtum aptarti.', en: '' },
     location: { lt: 'Mažoji skaitykla', en: '' },
     organizer: { lt: tenant.shortname, en: '' },
-    date: at(days),
-    end_date: at(days, 2),
+    date: dateTime(at(days)),
+    end_date: dateTime(at(days, 2)),
     is_remote: false,
     is_all_day: false,
     is_international: false,
     is_draft,
     hero_style: 'card',
     main_image_url: image(id),
+    main_image_media: null,
     tenant_id: tenant.id,
     tenant,
     event_type_id: typed ? eventType.id : null,
@@ -420,16 +440,34 @@ const institutionContext = {
   tenant_shortnames: [tenant.shortname],
 };
 
+function meetingOutcome(status: 'complete' | 'incomplete' | 'no_items') {
+  const complete = status === 'complete';
+  return {
+    completion_status: status,
+    vote_alignment_status: complete ? 'all_match' : 'neutral',
+    outcome_aligned: complete ? 2 : 0,
+    outcome_misaligned: 0,
+    outcome_mixed: 0,
+    outcome_unknown: status === 'incomplete' ? 1 : 0,
+    outcome_positive: 0,
+    outcome_negative: 0,
+    outcome_neutral: 0,
+    outcome_discussed: status === 'no_items' ? 0 : 1,
+    outcome_deferred: status === 'incomplete' ? 1 : 0,
+  };
+}
+
 function meeting(id: string, title: string, days: number, status: 'complete' | 'incomplete' | 'no_items', type: string) {
   const date = new Date(at(days));
   return {
     ...indexed,
     ...institutionContext,
+    ...meetingOutcome(status),
     id,
     title,
     type,
     start_time: seconds(date.toISOString()),
-    start_time_formatted: date.toISOString().slice(0, 16).replace('T', ' '),
+    start_time_formatted: dateTime(date.toISOString()),
     year: date.getFullYear(),
     month: date.getMonth() + 1,
     institution_names: [institutionContext.institution_name_lt],
@@ -437,10 +475,7 @@ function meeting(id: string, title: string, days: number, status: 'complete' | '
     institution_type_title: 'Studentų atstovų institucija',
     inactive_institution_ids: [],
     agenda_items_count: status === 'no_items' ? 0 : 3,
-    votes_count: status === 'complete' ? 2 : 0,
-    completion_status: status,
-    outcome_aligned: status === 'complete' ? 2 : 0,
-    outcome_discussed: status === 'complete' ? 1 : 0,
+    votes_count: status === 'complete' ? 2 : status === 'incomplete' ? 1 : 0,
     is_recent: true,
     user_names: [],
   };
@@ -451,8 +486,22 @@ export const meetingRows = [
   meeting('meeting-2', 'Diskusija dėl grupinio darbo erdvių', -3, 'incomplete', 'remote'),
   meeting('meeting-3', 'Bibliotekų tarybos posėdis', 6, 'no_items', 'in-person'),
 ];
-export const recentMeeting = meeting('meeting-4', 'Papildomos skaityklos aptarimas', -1, 'incomplete', 'email');
-export const meetingTrash = [trashed(meeting('meeting-5', 'Pakartotinis darbo grupės susitikimas', -22, 'no_items', 'remote'))];
+export const recentMeeting = {
+  ...meetingOutcome('incomplete'),
+  id: 'meeting-4',
+  title: 'Papildomos skaityklos aptarimas',
+  start_time: instant(-1),
+  type: 'email',
+  institution_ids: institutionContext.institution_ids,
+  institution_name_lt: institutionContext.institution_name_lt,
+  institution_name_en: '',
+  tenant_shortname: tenant.shortname,
+  agenda_items_count: 3,
+};
+export const meetingTrash = [trashed({
+  ...meeting('meeting-5', 'Pakartotinis darbo grupės susitikimas', -22, 'no_items', 'remote'),
+  abilities: trashAbilities,
+})];
 
 const agendaTypes = [
   ['Ilgesnis skaityklos darbo laikas', 'voting'],
@@ -477,8 +526,15 @@ export const agendaRows = agendaTypes.map(([title, type], index) => {
     meeting_id: parent.id,
     meeting_title: parent.title,
     meeting_start_time: parent.start_time,
+    meeting_start_time_formatted: parent.start_time_formatted,
     meeting_year: parent.year,
     meeting_month: parent.month,
+    description: voted ? 'Svarstėme, kaip pratęsti skaityklos darbo laiką per sesiją.' : '',
+    student_vote: voted ? 'positive' : null,
+    decision: voted ? 'positive' : null,
+    student_benefit: voted ? 'positive' : null,
+    is_consensus: false,
+    vote_alignment_status: voted ? 'match' : 'neutral',
     student_position: voted ? 'Skaitykla turėtų dirbti ilgiau per sesiją.' : null,
     has_student_position: voted,
     votes_count: voted ? 1 : 0,
@@ -509,9 +565,17 @@ function resource(id: string, name_lt: string, category: string, capacity: numbe
   };
 }
 
+const facultyTenant = { id: 3, shortname: 'VU SA MIF' };
+
 export const resourceRows = [
   resource('resource-1', 'Nešiojamas projektorius', 'Vaizdo technika', 2, true, 1),
-  resource('resource-2', 'Belaidis mikrofonas', 'Garso technika', 4, true, 2),
+  {
+    ...resource('resource-2', 'Belaidis mikrofonas', 'Garso technika', 4, true, 2),
+    tenant_id: facultyTenant.id,
+    tenant_ids: [facultyTenant.id],
+    tenant_name: 'VU SA Matematikos ir informatikos fakultete',
+    tenant_shortname: facultyTenant.shortname,
+  },
   resource('resource-3', 'Skaityklos spausdintuvas', 'Biuro technika', 1, false, 3),
 ];
 
@@ -545,6 +609,7 @@ const pivotStatuses = {
 function reservation(id: string, name: string, days: number, states: ReservationState[], manager: boolean, canRemove = true): ReservationTableRow {
   const start_time = at(days);
   const end_time = at(days, 3);
+  const isParticipant = !manager || id === 'reservation-1';
   return {
     ...stamps,
     id,
@@ -552,15 +617,15 @@ function reservation(id: string, name: string, days: number, states: Reservation
     start_time,
     end_time,
     description: 'Įrangą naudosime atviroje skaityklos popietėje.',
-    users: [manager && id !== 'reservation-1' ? secondParticipant : participant],
+    users: [isParticipant ? participant : secondParticipant],
     merge: { keep: manager, remove: manager && canRemove },
     resources: states.map((state, index) => {
-      const row = resourceRows[id === 'reservation-2' ? 1 : index]!;
-      const canManage = manager && (id !== 'reservation-1' || index === 0);
+      const row = resourceRows[index]!;
+      const canManage = manager && row.tenant_id === tenant.id;
       return {
         id: row.id,
         name: row.name_lt,
-        tenant: { id: tenant.id, shortname: tenant.shortname },
+        tenant: { id: row.tenant_id, shortname: row.tenant_shortname },
         pivot: {
           id: Number(id.slice(-1)) * 10 + index,
           reservation_id: id,
@@ -574,8 +639,8 @@ function reservation(id: string, name: string, days: number, states: Reservation
           state_properties: pivotStatuses[state],
           approvable: canManage,
           backtrackable: canManage && ['reserved', 'lent', 'returned'].includes(state),
-          cancellable: !manager && (state === 'created' || state === 'reserved'),
-          lendable: !manager && state === 'reserved',
+          cancellable: isParticipant && (state === 'created' || state === 'reserved'),
+          lendable: isParticipant && !canManage && state === 'reserved',
         },
       };
     }),
@@ -594,6 +659,7 @@ export const reservationRows = (manager: boolean) => [
   reservation('reservation-4', 'Skaitytojų susitikimo įranga', -10, ['returned'], manager),
   reservation('reservation-5', 'Įranga atšauktai diskusijai', -12, ['cancelled'], manager),
   reservation('reservation-6', 'Seminaro projektorius', -15, ['rejected'], manager),
+  reservation('reservation-7', 'Pavasario skaitymų projektorius', -20, ['reserved'], manager),
 ];
 
 export const cartFixture: ReservationCart = {
@@ -609,7 +675,7 @@ export const cartFixture: ReservationCart = {
     id: index + 1,
     resource_id: row.id,
     name: row.name_lt,
-    tenant_shortname: tenant.shortname,
+    tenant_shortname: row.tenant_shortname,
     image_url: row.image_url,
     capacity: row.capacity,
     quantity: index + 1,
@@ -708,7 +774,9 @@ const protocolTitle = 'Skaityklų darbo grupės protokolas';
 const date = '2025-11-18';
 export const documentRows = [{
   ...indexed,
-  ...institutionContext,
+  institution_id: institutionContext.institution_id,
+  institution_name_lt: institutionContext.institution_name_lt,
+  institution_name_en: '',
   id: '41',
   title: protocolTitle,
   summary: 'Susitarėme pratęsti skaityklos darbo laiką per sesiją.',
@@ -717,7 +785,7 @@ export const documentRows = [{
   language: 'Lietuvių',
   language_code: 'lt',
   content_type: 'Protokolas',
-  content_type_category: 'Protokolas',
+  content_type_category: 'Kita',
   document_date: seconds(stamps.created_at),
   document_year: '2025',
   document_date_formatted: date,
@@ -744,31 +812,41 @@ const folderFiles = [
   can: { update: true },
 }));
 
-export const documentFolderRoutes: ApiRoutes = {
-  '/mock/api.v1.admin.documents.folder': (_, url) => {
-    const path = url.searchParams.get('path') ?? documentFolder;
-    const show = url.searchParams.get('show');
-    const type = url.searchParams.get('content_type');
-    const search = (url.searchParams.get('search') ?? '').toLocaleLowerCase('lt');
-    const flat = url.searchParams.get('flat') === '1';
-    const files = folderFiles.filter(row =>
-      (row.sharepoint_path === path || ((flat || search) && (!path || row.sharepoint_path.startsWith(`${path}/`))))
-      && (!show || row.status === show) && (!type || row.content_type === type)
-      && row.title.toLocaleLowerCase('lt').includes(search));
-    const segments = path.split('/').filter(Boolean);
-    return {
-      data: {
-        path,
-        breadcrumbs: segments.map((name, index) => ({ name, path: segments.slice(0, index + 1).join('/') })),
-        files,
-        folders: flat || search
-          ? []
-          : path === documentFolder
-            ? [{ name: 'Ankstesnės redakcijos', path: `${documentFolder}/Ankstesnės redakcijos`, counts: { published: 0, pending: 0, hidden: 1 } }]
-            : path === '' ? [{ name: documentFolder, path: documentFolder, counts: { published: 1, pending: 1, hidden: 1 } }] : [],
-        next_offset: null,
-        content_types: search ? [] : ['Protokolas', 'Atmintinė'],
-      },
-    };
-  },
-};
+export function documentFolderRoutes(state: 'ready' | 'pending' | 'removed'): ApiRoutes {
+  const endpoint = '/mock/api.v1.admin.documents.folder';
+  if (state === 'pending') return { [endpoint]: 'pending' };
+
+  const removed = { ...folderFiles[2]!, removed_from_sharepoint_at: at(-3) };
+  const rows = state === 'removed' ? folderFiles.slice(0, -1) : folderFiles;
+
+  return {
+    [endpoint]: (_, url) => {
+      const path = url.searchParams.get('path') ?? documentFolder;
+      const show = url.searchParams.get('show');
+      const type = url.searchParams.get('content_type');
+      const search = (url.searchParams.get('search') ?? '').toLocaleLowerCase('lt');
+      const flat = url.searchParams.get('flat') === '1';
+      const scopedRows = show === 'removed' ? (state === 'removed' ? [removed] : []) : rows;
+      const files = scopedRows.filter(row =>
+        (show === 'removed' || row.sharepoint_path === path || ((flat || search) && (!path || row.sharepoint_path.startsWith(`${path}/`))))
+        && (!show || show === 'all' || show === 'removed' || row.status === show)
+        && (!type || row.content_type === type)
+        && [row.title, row.name].some(value => value.toLocaleLowerCase('lt').includes(search)));
+      const segments = path.split('/').filter(Boolean);
+      return {
+        data: {
+          path,
+          breadcrumbs: segments.map((name, index) => ({ name, path: segments.slice(0, index + 1).join('/') })),
+          files,
+          folders: flat || search || show === 'removed'
+            ? []
+            : path === documentFolder
+              ? [{ name: 'Ankstesnės redakcijos', path: `${documentFolder}/Ankstesnės redakcijos`, counts: { published: 0, pending: 0, hidden: 1 } }]
+              : path === '' ? [{ name: documentFolder, path: documentFolder, counts: { published: 1, pending: 1, hidden: 1 } }] : [],
+          next_offset: null,
+          content_types: search ? [] : ['Protokolas', 'Atmintinė'],
+        },
+      };
+    },
+  };
+}

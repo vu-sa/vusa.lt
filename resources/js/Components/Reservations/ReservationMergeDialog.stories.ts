@@ -3,9 +3,10 @@ import { expect, screen, userEvent, within } from 'storybook/test';
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
-import { mergePreviewRoutes, mergeRecords } from '@/mocks/adminCollectionFixtures';
+import { mergePreviewRoutes, mergeRecords, reservationRows } from '@/mocks/adminCollectionFixtures';
 import { formStage } from '@/mocks/formStory';
 import { inDocsFrame, openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
+import { phoneStory } from '@/mocks/phoneStory';
 
 import ReservationMergeDialog from './ReservationMergeDialog.vue';
 
@@ -14,7 +15,7 @@ const meta = preview.meta({
   component: ReservationMergeDialog as Component,
   globals: { surface: 'admin' },
   decorators: [formStage({ apiRoutes: mergePreviewRoutes })],
-  parameters: { controls: { include: [] } },
+  parameters: { controls: { include: [] }, docs: { story: { inline: false, height: '240px' } } },
   args: { records: mergeRecords, keepableIds: [mergeRecords[0]!.id] },
   render: args => ({
     components: { OverlayTrigger, ReservationMergeDialog },
@@ -47,3 +48,51 @@ export const Blocked = meta.story({
   args: { keepableIds: [] },
   play: openOverlay,
 });
+
+const target = reservationRows(true)[0]!;
+const candidate = {
+  id: target.id,
+  label: target.name,
+  context: `${target.start_time.slice(0, 10)} – ${target.end_time.slice(0, 10)}`,
+};
+
+export const CandidateSearch = meta.story({
+  args: { records: mergeRecords.slice(1), keepableIds: [] },
+  parameters: {
+    apiRoutes: {
+      '/mock/api.v1.admin.mergeCandidates.index': (_: unknown, url: URL) => {
+        const query = url.searchParams.get('query')?.toLocaleLowerCase('lt');
+        return { data: query && candidate.label.toLocaleLowerCase('lt').includes(query) ? [candidate] : [] };
+      },
+    },
+  },
+  play: async (context) => {
+    if (inDocsFrame()) return;
+
+    await openOverlay(context);
+    const dialog = within(await screen.findByRole('dialog'));
+    const search = await dialog.findByPlaceholderText(trans('Ieškoti pagal pavadinimą'));
+    await userEvent.type(search, 'Skaityklos');
+    await userEvent.click(await dialog.findByRole('button', { name: new RegExp(`^${candidate.label}`) }));
+    await expect(await dialog.findByRole('textbox', { name: trans('reservations.merge.description') })).toBeVisible();
+  },
+});
+
+export const Loading = meta.story({
+  parameters: { apiRoutes: { '/mock/api.v1.admin.reservations.mergePreview': 'pending' } },
+  play: openOverlay,
+});
+
+export const PreviewError = meta.story({
+  parameters: {
+    apiRoutes: {
+      '/mock/api.v1.admin.reservations.mergePreview': {
+        httpStatus: 422,
+        message: 'Rezervacijos pasikeitė. Atnaujink sąrašą ir bandyk dar kartą.',
+      },
+    },
+  },
+  play: openOverlay,
+});
+
+export const Phone = meta.story({ ...phoneStory, play: openOverlay });
