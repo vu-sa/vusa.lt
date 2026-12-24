@@ -131,8 +131,6 @@ const statistics: StatisticsCoverage & StatisticsMeetings = {
     totals: { answered: 2, resolved: 1, pending: 1, expired: 0, total: 4 },
     by_tenant: [{ tenant_id: 1, shortname: 'VU SA IF', answered: 2, resolved: 1, pending: 1, expired: 0, total: 4 }],
   },
-  // Every unit the reader may see: the average line, unlike the selection's own 71% and 80%.
-  benchmark: { timeliness: { within_week: 5, late: 5, total: 10 }, representatives: null },
 };
 
 const votes = { aligned: 10, misaligned: 1, mixed: 0, neutral: 0, unknown: 2 };
@@ -167,7 +165,6 @@ function mountPage(props: Partial<PageProps> = {}, state: 'ready' | 'loading' | 
     period,
     totals: state === 'empty' ? { ...totals, institutions_total: 0 } : totals,
     tenants: tenants.map(tenant => ({ ...tenant, institutions_total: tenant.institutions.length })),
-    benchmark: { timeliness: null, representatives: { ...representatives, total: 10, active_last_30_days: 3 } },
   };
   vi.mocked(useStatisticsDataset).mockImplementation((group) => {
     const datasets = {

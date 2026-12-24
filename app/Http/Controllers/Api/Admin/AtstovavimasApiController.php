@@ -73,15 +73,9 @@ class AtstovavimasApiController extends ApiController
             'meetings' => TenantStatisticsPresenter::meetings($statistics),
         };
 
-        // A narrowed selection is measured against every unit the reader may see; an empty selection is all of them.
-        $everyUnit = $group === 'coverage' || count($tenantIds) === $this->settings->getVisibleTenantIds($user)->count()
-            ? $statistics
-            : GetTenantMeetingStatistics::execute($user, [], $from, $to, $typeIds, $group);
-
         return $this->jsonSuccess([
             'period' => $period,
             ...$data,
-            'benchmark' => TenantStatisticsPresenter::benchmark($group, $everyUnit),
         ])
             ->header('Cache-Control', 'private, no-store');
     }

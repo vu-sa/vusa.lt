@@ -4,8 +4,6 @@ import { defineComponent, h, nextTick, ref } from 'vue';
 
 import { apiRequest, type ApiResult } from '@/Composables/useApi';
 
-import DonutShareChart from '../DonutShareChart.vue';
-import MeetingFormatsPanel from '../MeetingFormatsPanel.vue';
 import type { StatisticsMeetings } from '../types';
 import { useStatisticsDataset, type StatisticsQuery } from '../useStatisticsDataset';
 
@@ -24,31 +22,30 @@ function meetings(total: number): StatisticsMeetings {
     outcomes: { totals: { aligned: 0, misaligned: 0, mixed: 0, neutral: 0, unknown: 0, discussed: 0, deferred: 0 }, by_tenant: [], by_type: [] },
     timeliness: { totals: { within_week: 0, late: 0, total: 0 }, by_tenant: [] },
     activity_requests: { totals: { answered: 0, resolved: 0, pending: 0, expired: 0, total: 0 }, by_tenant: [] },
-    benchmark: { timeliness: null, representatives: null },
   };
 }
 
-function mountPanel() {
+function mountReader() {
   const enabled = ref(false);
   const filters = ref<StatisticsQuery>({ tenant_ids: [1] });
   const host = defineComponent({
     setup() {
       const { data, failed, retry } = useStatisticsDataset('meetings', filters, enabled);
       return () => [
-        ...(data.value ? [h(MeetingFormatsPanel, { statistics: data.value }), h(MeetingFormatsPanel, { statistics: data.value })] : []),
+        h('output', data.value?.total_meetings),
         ...(failed.value ? [h('button', { onClick: retry }, 'Retry')] : []),
       ];
     },
   });
-  return { wrapper: mount(host, { global: { stubs: { DonutShareChart: true } } }), enabled, filters };
+  return { wrapper: mount(host), enabled, filters };
 }
 
-describe('standalone meeting formats', () => {
+describe('useStatisticsDataset', () => {
   beforeEach(() => vi.mocked(apiRequest).mockReset());
 
-  it('fetches just the meetings group on demand and shares it between panels', async () => {
+  it('fetches just its own group, once it is needed', async () => {
     vi.mocked(apiRequest).mockResolvedValue(response(meetings(4)));
-    const { wrapper, enabled } = mountPanel();
+    const { wrapper, enabled } = mountReader();
     expect(apiRequest).not.toHaveBeenCalled();
 
     enabled.value = true;
@@ -58,8 +55,7 @@ describe('standalone meeting formats', () => {
       expect.stringContaining('/mocked-route/api.v1.admin.visak.statistics?group=meetings'),
       { signal: expect.any(AbortSignal) },
     );
-    expect(wrapper.findAllComponents(DonutShareChart)).toHaveLength(2);
-    expect(wrapper.getComponent(DonutShareChart).props('segments')[0]?.value).toBe(4);
+    expect(wrapper.get('output').text()).toBe('4');
     wrapper.unmount();
   });
 
@@ -72,7 +68,7 @@ describe('standalone meeting formats', () => {
       .mockResolvedValueOnce(response(null))
       .mockResolvedValueOnce(response(meetings(2)));
 
-    const { wrapper, enabled, filters } = mountPanel();
+    const { wrapper, enabled, filters } = mountReader();
     enabled.value = true;
     await nextTick();
     filters.value = { tenant_ids: [2] };
@@ -81,11 +77,11 @@ describe('standalone meeting formats', () => {
 
     finishOld(response(meetings(9)));
     await flushPromises();
-    expect(wrapper.findComponent(DonutShareChart).exists()).toBe(false);
+    expect(wrapper.get('output').text()).toBe('');
 
     await wrapper.get('button').trigger('click');
     await flushPromises();
-    expect(wrapper.getComponent(DonutShareChart).props('segments')[0]?.value).toBe(2);
+    expect(wrapper.get('output').text()).toBe('2');
     wrapper.unmount();
   });
 });

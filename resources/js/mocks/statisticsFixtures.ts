@@ -344,7 +344,6 @@ export interface StatisticsDatasets {
 /** What the three statistics endpoints answer for the picked units. */
 export function statisticsFor(unitIds: number[] = allUnitIds): StatisticsDatasets {
   const institutions = unitIds.flatMap(unitInstitutions);
-  const everyInstitution = allUnitIds.flatMap(unitInstitutions);
   const tenants = unitIds.map(tenantRow);
   const totals = { ...countsOf(institutions), joint_meetings_count: 0, representatives: representativesOf(institutions) };
   const byTenant = <T>(value: (institutions: FixtureInstitution[]) => T) => unitIds.map(id => ({ tenant_id: id, shortname: unitShortname(id), ...value(unitInstitutions(id)) }));
@@ -359,7 +358,6 @@ export function statisticsFor(unitIds: number[] = allUnitIds): StatisticsDataset
       period: statisticsPeriod,
       totals,
       tenants: tenants.map(({ id, shortname, duties_total, duties_vacant, representatives, institutions: rows }) => ({ id, shortname, duties_total, duties_vacant, representatives, institutions_total: rows.length })),
-      benchmark: { representatives: representativesOf(everyInstitution), timeliness: null },
     },
     coverage: { period: statisticsPeriod, types: statisticsTypes, tenants, totals },
     meetings: {
@@ -381,7 +379,6 @@ export function statisticsFor(unitIds: number[] = allUnitIds): StatisticsDataset
       outcomes: { totals: outcomesOf(institutions), by_tenant: byTenant(outcomesOf), by_type: byType(outcomesOf) },
       timeliness: { totals: timelinessOf(institutions), by_tenant: byTenant(timelinessOf) },
       activity_requests: { totals: requestsOf(institutions), by_tenant: byTenant(requestsOf) },
-      benchmark: { representatives: null, timeliness: timelinessOf(everyInstitution) },
     },
   };
 }
@@ -454,7 +451,7 @@ export function statusHistoryFor(unitIds: number[] = allUnitIds, days = 90): Ins
   };
 }
 
-function recordsFor(unitIds: number[]): StatisticsRecords {
+export function recordsFor(unitIds: number[]): StatisticsRecords {
   return {
     period: statisticsPeriod,
     meetings: unitIds.flatMap(unitInstitutions).flatMap(institution => institution.meetings.map((meeting, index) => {
@@ -473,7 +470,7 @@ function recordsFor(unitIds: number[]): StatisticsRecords {
   };
 }
 
-function comparisonFor(unitIds: number[]): StatisticsComparison {
+export function comparisonFor(unitIds: number[]): StatisticsComparison {
   const before = (ids: number[]) => ids.flatMap(id => previousByUnit.get(id) ?? []);
   const { met, aligned, timely, filled } = ratesOf(before(unitIds), true);
 
