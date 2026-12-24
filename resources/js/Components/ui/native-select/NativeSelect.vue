@@ -24,7 +24,7 @@
         'w-full appearance-none rounded-md border border-border bg-field transition-[color,background-color,border-color,box-shadow]',
         showingPlaceholder ? 'text-muted-foreground' : 'text-foreground',
         'focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'disabled:u-field-disabled',
         size === 'sm'
           ? ['h-8 text-xs pr-8 pointer-coarse:min-h-11', icon ? 'pl-8' : 'px-2.5']
           : ['h-11 text-sm pr-9 pointer-coarse:min-h-11', icon ? 'pl-9' : 'px-3'],

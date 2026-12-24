@@ -12,7 +12,7 @@
       :data-size="size"
       :class="cn(
         singleSelectTriggerVariants({ size }),
-        disabled && 'opacity-50 cursor-not-allowed',
+        disabled && 'u-field-disabled',
         (error || ariaInvalid === true || ariaInvalid === 'true') && 'border-destructive focus-within:border-destructive focus-within:ring-destructive/20',
         props.class,
       )"
@@ -111,7 +111,7 @@ import {
 } from '@/Components/ui/combobox';
 
 const singleSelectTriggerVariants = cva(
-  'relative flex w-full items-center gap-2 rounded-md border border-border bg-field focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-[color,background-color,border-color,box-shadow] outline-none disabled:cursor-not-allowed disabled:opacity-50',
+  'relative flex w-full items-center gap-2 rounded-md border border-border bg-field focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-[color,background-color,border-color,box-shadow] outline-none',
   {
     variants: {
       size: {

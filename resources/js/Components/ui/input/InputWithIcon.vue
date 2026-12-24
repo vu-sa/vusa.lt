@@ -1,5 +1,5 @@
 <template>
-  <div class="relative">
+  <div class="relative has-disabled:[&>svg]:opacity-50">
     <!-- z-1: the field's blur would otherwise paint over the icon. -->
     <component
       :is="icon"

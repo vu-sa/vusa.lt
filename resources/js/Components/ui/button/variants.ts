@@ -18,7 +18,7 @@ const buttonVariantClasses = cva(
         'brand': 'bg-brand-fill text-brand-foreground hover:bg-[color-mix(in_oklab,var(--brand-fill)_var(--button-hover-mix),var(--button-fill-tint))] active:bg-[color-mix(in_oklab,var(--brand-fill)_var(--button-active-mix),var(--button-fill-tint))] focus-visible:ring-brand/30',
         'outline': 'border u-control text-foreground',
         // A picker's trigger: a button that reads as the field it fills.
-        'field': 'transition-[color,background-color,border-color,box-shadow] border border-border bg-field text-foreground hover:border-foreground/30 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 data-[state=open]:border-brand data-[state=open]:ring-2 data-[state=open]:ring-brand/20',
+        'field': 'disabled:opacity-100 disabled:u-field-disabled transition-[color,background-color,border-color,box-shadow] border border-border bg-field text-foreground hover:border-foreground/30 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 data-[state=open]:border-brand data-[state=open]:ring-2 data-[state=open]:ring-brand/20',
         'secondary': 'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_var(--button-hover-mix),var(--button-fill-tint))] active:bg-[color-mix(in_oklab,var(--secondary)_var(--button-active-mix),var(--button-fill-tint))]',
         // A translucent ink tint, not an opaque paper fill, so hover sits naturally on white paper and tinted skies alike.
         'ghost': 'text-foreground hover:bg-foreground/[0.07] hover:backdrop-blur-sm active:bg-foreground/[0.12] aria-expanded:bg-foreground/[0.07] aria-expanded:backdrop-blur-sm',

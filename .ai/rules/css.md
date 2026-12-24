@@ -19,6 +19,7 @@ paths:
 ## Named surfaces: pick by what the element is
 Utilities in `theme/surface-palette.css`, values per site in `admin/surface.css`; blur and the solid high-contrast version are built in. Never a one-off fill such as `bg-card/60` or `bg-secondary/40`. All of them side by side: the `Admin/Surfaces` story.
 - `bg-field`: typed or picked in. `u-control`: pressed (outline button, filter, sort, chip, row action); `u-control-ground` for a toggle's frame. `u-panel`: a box on the page (`PANEL_CLASS` clips it, `u-panel-ground` is its glass alone). `u-inset`: a quiet area inside a box or overlay. Messages: `Alert` variants or `RecordAlert`, both on `noticeToneClass`. Menus, sheets and the selection bar stay solid `bg-popover`.
+- A disabled field takes `u-field-disabled`, which dims its content. `opacity-50` on the field would fade its blur too.
 - Corners in admin: boxes `rounded-lg`, controls `rounded-md`, tags `rounded-sm`.
 - Red or amber means on or primary. Admin hover is neutral; the public site hovers in brand through `--button-outline-hover-*`.
 - Blur puts an element on its own layer: an icon placed before a field needs `z-1`, and a `position: fixed` child is trapped inside.

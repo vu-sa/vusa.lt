@@ -119,6 +119,24 @@ html.a11y-contrast {
   }
 }
 
+/* A disabled field. Dims what is in it, never the field: opacity on the field itself also fades its
+   blur, and the sharp ground behind shows through. */
+@utility u-field-disabled {
+  cursor: not-allowed;
+
+  &:is(input, select, textarea) {
+    color: color-mix(in oklab, var(--foreground) 50%, transparent);
+
+    &::placeholder {
+      opacity: 0.5;
+    }
+  }
+
+  & > :not(option) {
+    opacity: 0.5;
+  }
+}
+
 /* The ground of a control group that does not itself react, such as a toggle's frame. */
 @utility u-control-ground {
   border-color: var(--button-outline-border);

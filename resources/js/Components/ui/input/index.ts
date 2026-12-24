@@ -10,7 +10,7 @@ export const inputVariants = cva(
     'w-full min-w-0 rounded-md border transition-[color,background-color,border-color,box-shadow] outline-none',
     'file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground',
     'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground',
-    'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+    'disabled:pointer-events-none disabled:u-field-disabled',
     'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
   ],
   {
