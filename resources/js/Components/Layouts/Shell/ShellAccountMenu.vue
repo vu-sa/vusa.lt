@@ -6,11 +6,11 @@
         voice="plain"
         data-slot="account-menu-trigger"
         class="u-touch h-8 gap-2 pl-3 pr-2.5 transition-colors focus-visible:bg-foreground/[0.07]"
-        :aria-label="user?.name ? `${user.name}, ${$t('shell.chrome.account')}` : $t('shell.chrome.account')"
       >
-        <span class="relative inline-flex">
+        <span class="sr-only">{{ user?.name ? `${user.name}, ${$t('shell.chrome.account')}` : $t('shell.chrome.account') }}</span>
+        <span class="relative inline-flex" aria-hidden="true">
           <Avatar class="size-7">
-            <AvatarImage v-if="user?.profile_photo_path" :src="user.profile_photo_path" :alt="user.name" />
+            <AvatarImage v-if="user?.profile_photo_path" :src="user.profile_photo_path" alt="" />
             <AvatarFallback class="border border-border bg-secondary text-xs font-semibold text-foreground">
               {{ initials(user?.name) }}
             </AvatarFallback>
@@ -18,7 +18,7 @@
           <!-- Your own ornament shows here below the 32px other avatars need. -->
           <SeasonAvatarBadge v-if="decorationsOn && user?.id" :user-id="String(user.id)" :size="28" />
         </span>
-        <span class="hidden max-w-28 truncate text-xs font-semibold text-foreground lg:inline">{{ user?.name }}</span>
+        <span class="hidden max-w-28 truncate text-xs font-semibold text-foreground lg:inline" aria-hidden="true">{{ user?.name }}</span>
         <ChevronDown
           class="hidden size-3.5 text-muted-foreground transition-transform duration-200 lg:inline"
           :class="{ 'rotate-180': isOpen }"
