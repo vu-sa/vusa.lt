@@ -56,22 +56,13 @@ describe('SearchHitRow', () => {
     expect(wrapper.find('[data-field="name"]').exists()).toBe(false);
     expect(wrapper.get('[data-field="current_duty_names"] mark').text()).toBe('Prezidentė');
   });
-  it('shows context separately from status and names its quick actions', async () => {
+  it('shows context separately from status', () => {
     const wrapper = mount(SearchHitRow, {
-      props: { hit, showActions: true },
+      props: { hit },
       global: { stubs: { EntityTypeMark: true } },
     });
 
     expect(wrapper.text()).toContain('MIF');
     expect(wrapper.text()).toContain('Ištrintas');
-
-    const view = wrapper.get('button[aria-label="Peržiūrėti"]');
-    const edit = wrapper.get('button[aria-label="Redaguoti"]');
-
-    await view.trigger('click');
-    await edit.trigger('click');
-
-    expect(wrapper.emitted('view')).toHaveLength(1);
-    expect(wrapper.emitted('edit')).toHaveLength(1);
   });
 });

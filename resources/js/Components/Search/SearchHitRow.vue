@@ -53,31 +53,8 @@
       </div>
     </div>
 
-    <div v-if="showActions" class="flex shrink-0 items-center gap-1">
-      <button
-        v-if="hit.viewHref"
-        type="button"
-        :class="quickActionClasses"
-        :title="$t('Peržiūrėti')"
-        :aria-label="$t('Peržiūrėti')"
-        @click.stop="$emit('view')"
-      >
-        <Eye class="size-4" />
-      </button>
-      <button
-        v-if="hit.editHref"
-        type="button"
-        :class="quickActionClasses"
-        :title="$t('Redaguoti')"
-        :aria-label="$t('Redaguoti')"
-        @click.stop="$emit('edit')"
-      >
-        <Pencil class="size-4" />
-      </button>
-    </div>
-
     <ChevronRight
-      v-else-if="trailing === 'chevron'"
+      v-if="trailing === 'chevron'"
       :class="[
         'size-4 shrink-0 transition-opacity',
         selected ? 'text-brand opacity-100' : 'text-muted-foreground/50 opacity-0 group-hover:opacity-100',
@@ -88,7 +65,7 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronRight, Link as LinkIcon, Clock, Eye, Pencil } from '@lucide/vue';
+import { ChevronRight, Link as LinkIcon, Clock } from '@lucide/vue';
 import { computed } from 'vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
@@ -105,8 +82,6 @@ const props = withDefaults(defineProps<{
   hit: NormalizedSearchHit;
   selected?: boolean;
   trailing?: 'chevron' | 'none';
-  /** Renders View/Edit icon buttons instead of the chevron (command palette rows). */
-  showActions?: boolean;
   /** Names the record type on the context line, for lists that mix collections. */
   showType?: boolean;
 }>(), {
@@ -119,15 +94,4 @@ const typeLabel = computed(() => {
   const label = labels?.one ?? getEntityTypeDefinition(entityType)?.label;
   return label ? $t(label) : undefined;
 });
-
-defineEmits<{
-  view: [];
-  edit: [];
-}>();
-
-const quickActionClasses = [
-  'flex size-9 items-center justify-center text-muted-foreground opacity-100 transition-colors',
-  'hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
-  'pointer-coarse:size-11 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100',
-];
 </script>

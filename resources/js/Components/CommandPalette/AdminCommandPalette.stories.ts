@@ -1,4 +1,4 @@
-import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { adminPage } from '@/mocks/adminPageStory';
@@ -30,9 +30,6 @@ const meta = preview.meta({
 
 export default meta;
 
-/** TODO: pin, view and edit buttons sit inside the options, where screen readers cannot reach them; the rows need another structure. */
-const buttonsInOptions = { a11y: { config: { rules: [{ id: 'nested-interactive', enabled: false }] } } };
-
 const openPalette = async () => {
   const trigger = await screen.findAllByRole('button', { name: /Ieškoti|Paieška/ });
   await userEvent.click(trigger.find(button => button.offsetParent !== null)!);
@@ -41,7 +38,6 @@ const openPalette = async () => {
 };
 
 export const Opened = meta.story({
-  parameters: buttonsInOptions,
   play: async () => {
     if (inDocsFrame()) return;
 
@@ -52,13 +48,30 @@ export const Opened = meta.story({
 });
 
 export const Results = meta.story({
-  parameters: buttonsInOptions,
   play: async () => {
     if (inDocsFrame()) return;
 
     await openPalette();
     await userEvent.keyboard('taryb');
     await expect((await screen.findAllByText(/IF taryba/))[0]).toBeVisible();
+  },
+});
+
+/** Arrow right reaches a row's own buttons, and pressing one does not open the row. */
+export const PinByKeyboard = meta.story({
+  play: async () => {
+    if (inDocsFrame()) return;
+
+    const dialog = await openPalette();
+    const pin = (await within(dialog).findAllByRole('button', { name: 'Prisegti' }))[0]!;
+    pin.closest<HTMLElement>('[role="row"]')!.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(pin).toHaveFocus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(pin.closest('[role="row"]')).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight} ');
+    const unpin = (await within(dialog).findAllByRole('button', { name: 'Atsegti' }))[0];
+    await waitFor(() => expect(unpin).toBeVisible());
   },
 });
 
@@ -72,4 +85,4 @@ export const NothingFound = meta.story({
   },
 });
 
-export const ResultsPhone = Results.extend({ ...phoneStory, parameters: { ...phoneStory.parameters, ...buttonsInOptions } });
+export const ResultsPhone = Results.extend({ ...phoneStory });
