@@ -58,6 +58,7 @@
         :disabled="false"
         :view-url="fullPageUrl"
         :changed="permalinkChanged"
+        :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šį puslapį')"
         :validating="form.validating"
         :valid="form.valid('permalink')"
         :invalid="form.invalid('permalink')"

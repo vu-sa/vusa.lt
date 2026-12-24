@@ -61,10 +61,10 @@
       {{ explanation }}
     </p>
 
-    <Alert v-if="changed && keepOldUrl !== undefined" variant="attention" class="py-0">
+    <Alert v-if="changed && keepOldUrlLabel" variant="attention" class="py-0">
       <Label class="col-span-full flex min-h-11 items-center gap-2.5 leading-snug font-normal">
         <Checkbox v-model="keepOldUrl" data-testid="keep-old-url" />
-        {{ $t('Sena nuoroda ir toliau nukreips čia') }}
+        {{ keepOldUrlLabel }}
       </Label>
     </Alert>
   </div>
@@ -95,6 +95,8 @@ const props = withDefaults(defineProps<{
   labelClass?: string;
   /** The address differs from the saved one, so there is no page behind it to open yet. */
   changed?: boolean;
+  /** Names the record the old address leads to; left out where old addresses always stop working. */
+  keepOldUrlLabel?: string;
   /** Mirrors FormFieldWrapper validation wiring. */
   validating?: boolean;
   valid?: boolean;
@@ -105,6 +107,7 @@ const props = withDefaults(defineProps<{
   permalink: undefined,
   viewUrl: undefined,
   explanation: undefined,
+  keepOldUrlLabel: undefined,
   label: undefined,
   labelClass: undefined,
   hint: undefined,
@@ -115,8 +118,8 @@ const emit = defineEmits<{
   (e: 'change', value: unknown): void;
 }>();
 
-/** Whether a changed address leaves a redirect behind; left out where old addresses always stop working. */
-const keepOldUrl = defineModel<boolean | undefined>('keepOldUrl', { default: undefined });
+/** Whether a changed address leaves a redirect behind. */
+const keepOldUrl = defineModel<boolean>('keepOldUrl', { default: true });
 
 const copied = ref(false);
 const { copy } = useClipboard();

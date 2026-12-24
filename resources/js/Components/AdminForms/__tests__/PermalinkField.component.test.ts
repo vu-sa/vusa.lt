@@ -74,12 +74,13 @@ describe('PermalinkField.vue', () => {
   });
 
   it('asks about the old address only once it has changed', async () => {
-    wrapper = createWrapper({ keepOldUrl: true });
+    wrapper = createWrapper({ keepOldUrl: true, keepOldUrlLabel: 'Sena nuoroda nukreips į renginį' });
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
 
     await wrapper.setProps({ changed: true });
     const checkbox = wrapper.get('[data-testid="keep-old-url"]');
     expect(checkbox.attributes('aria-checked')).toBe('true');
+    expect(wrapper.get('[role="alert"]').text()).toBe('Sena nuoroda nukreips į renginį');
 
     await checkbox.trigger('click');
     expect(wrapper.emitted('update:keepOldUrl')).toEqual([[false]]);

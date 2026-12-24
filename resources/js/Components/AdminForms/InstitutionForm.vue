@@ -241,6 +241,7 @@
           :disabled="aliasPinned"
           :explanation="$t('Padalinio ir centrinio biuro nuorodos nekeičiamos.')"
           :changed="aliasChanged"
+          :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šią instituciją')"
           :invalid="Boolean(form.errors.alias)"
           @update:permalink="form.alias = $event"
         />

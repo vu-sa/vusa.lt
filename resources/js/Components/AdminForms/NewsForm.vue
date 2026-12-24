@@ -57,6 +57,7 @@
         :base-url="newsBaseUrl"
         :view-url="publicNewsUrl"
         :changed="permalinkChanged"
+        :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šią naujieną')"
         :validating="form.validating"
         :valid="form.valid('permalink')"
         :invalid="form.invalid('permalink')"

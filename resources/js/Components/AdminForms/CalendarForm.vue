@@ -134,6 +134,7 @@
         :view-url="publicCalendarUrl"
         :disabled="readOnly"
         :changed="permalinkChanged"
+        :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šį renginį')"
         :validating="form.validating"
         :valid="form.valid(`permalink.${activeLocale}`)"
         :invalid="form.invalid(`permalink.${activeLocale}`) || Boolean(form.errors[`permalink.${activeLocale}`])"
