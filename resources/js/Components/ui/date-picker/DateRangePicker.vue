@@ -101,7 +101,7 @@ const displayText = computed(() => {
     }
     return formatFn.format(internalValue.value.start.toDate(getLocalTimeZone()));
   }
-  return props.placeholder || $t('Pick a date range');
+  return props.placeholder || $t('Pasirinkti laikotarpį');
 });
 
 // Handle closing popover (for blur event)

@@ -3,6 +3,7 @@
     v-slot="{ grid, weekDays }"
     :class="cn('p-3', props.class)"
     v-bind="forwarded"
+    :locale="calendarLocale"
   >
     <RangeCalendarHeader>
       <RangeCalendarPrevButton />
@@ -44,6 +45,8 @@
 import type { RangeCalendarRootEmits, RangeCalendarRootProps } from 'reka-ui';
 import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
+import { getActiveLanguage } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 import { RangeCalendarRoot, useForwardPropsEmits } from 'reka-ui';
 
 import { cn } from '@/Utils/Shadcn/utils';
@@ -54,9 +57,13 @@ import { RangeCalendarCell, RangeCalendarCellTrigger, RangeCalendarGrid, RangeCa
 const props = withDefaults(defineProps<RangeCalendarRootProps & { class?: HTMLAttributes['class'] }>(), {
   class: undefined,
   weekStartsOn: 1,
+  weekdayFormat: 'short',
 });
 
 const emits = defineEmits<RangeCalendarRootEmits>();
+
+// reka falls back to English, whatever the interface language.
+const calendarLocale = computed(() => props.locale ?? getActiveLanguage());
 
 const delegatedProps = reactiveOmit(props, 'class');
 
