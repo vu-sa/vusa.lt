@@ -127,7 +127,7 @@ describe.each(cases)('$prefix row actions', (testCase) => {
       ...(testCase.domainType ? ['open'] : []),
       'edit',
       ...(testCase.duplicate && allowed ? ['duplicate'] : []),
-      ...(!testCase.banner && (allowed || testCase.model === 'quickLink') ? ['delete'] : []),
+      ...(!testCase.banner && allowed ? ['delete'] : []),
     ]);
   });
 

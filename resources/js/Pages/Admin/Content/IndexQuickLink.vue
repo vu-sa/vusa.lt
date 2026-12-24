@@ -233,6 +233,7 @@ const rowAbilities = useRowAbilities('quickLinks', () => isTrash ? [] : source.i
 const actions = useCollectionRecordActions({
   source,
   canEdit: item => rowAbilities.can(item.id, 'update'),
+  canDelete: item => rowAbilities.can(item.id, 'delete'),
   routePrefix: 'quickLinks',
   canForceDelete: () => canForceDelete.value,
 });
