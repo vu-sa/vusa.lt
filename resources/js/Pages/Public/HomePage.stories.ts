@@ -11,41 +11,35 @@ import {
 } from '@/mocks/publicContentFixtures';
 import { publicTenants } from '@/mocks/publicPageProps';
 import { publicPage } from '@/mocks/publicPageStory';
-import { renderPage } from '@/mocks/renderPage';
 
 import HomePage from './HomePage.vue';
 
-type State = 'central' | 'unit';
+interface HomeArgs {
+  heading: string;
+  content: typeof homeContent | typeof unitHomeContent;
+  resolvedParts: Record<number, unknown>;
+}
 
-const page = publicPage({ component: 'Public/HomePage' });
+const page = publicPage({
+  component: 'Public/HomePage',
+  pageProps: { tenantSwitchTarget: 'same-page' },
+});
 
 /** Public homepage composed through `RichContentParser` inside the real `PublicLayout`. */
-const meta = preview.type<{ args: { state: State } }>().meta({
+const meta = preview.type<{ args: HomeArgs }>().meta({
   ...page,
   title: 'Public/Pages/Home',
   component: HomePage as Component,
   globals: { surface: 'public' },
-  argTypes: {
-    state: { control: 'inline-radio', options: ['central', 'unit'] },
+  args: {
+    heading: 'Vilniaus universiteto Studentų atstovybė',
+    content: homeContent,
+    resolvedParts: homeResolvedParts,
   },
-  args: { state: 'central' },
   parameters: {
     ...page.parameters,
-    controls: { include: ['state'] },
+    controls: { disable: true, include: [] },
   },
-  render: renderPage<{ state: State }>(HomePage, {
-    props: ({ state }) => (state === 'unit'
-      ? {
-          heading: 'Vilniaus universiteto Studentų atstovybė Matematikos ir informatikos fakultete',
-          content: unitHomeContent,
-          resolvedParts: unitHomeResolvedParts,
-        }
-      : {
-          heading: 'Vilniaus universiteto Studentų atstovybė',
-          content: homeContent,
-          resolvedParts: homeResolvedParts,
-        }),
-  }),
 });
 
 export default meta;
@@ -53,7 +47,11 @@ export default meta;
 export const Central = meta.story();
 
 export const UnitSite = meta.story({
-  args: { state: 'unit' },
+  args: {
+    heading: 'Vilniaus universiteto Studentų atstovybė Matematikos ir informatikos fakultete',
+    content: unitHomeContent,
+    resolvedParts: unitHomeResolvedParts,
+  },
   parameters: { tenant: 'unit' },
 });
 
