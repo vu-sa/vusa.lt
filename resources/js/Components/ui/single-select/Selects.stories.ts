@@ -89,7 +89,7 @@ export const Single = meta.type<{
   render: args => ({
     components: { FormFieldWrapper, SingleSelect: SingleSelect as unknown as ConcreteComponent },
     setup() {
-      const selected = ref<SelectOption | null>(shortOptions[11] ?? null);
+      const selected = ref<SelectOption | null>(null);
       const options = computed(() => args.manyOptions ? manyOptions : shortOptions);
 
       return { args, selected, options };

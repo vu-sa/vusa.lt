@@ -2,9 +2,10 @@
   <div v-if="agendaItems && agendaItems.length > 0" class="flex items-center gap-1.5">
     <TooltipProvider>
       <Tooltip v-for="item in agendaItems" :key="item.id">
-        <TooltipTrigger>
+        <!-- A span: these stand inside a card that is itself a link. -->
+        <TooltipTrigger as="span">
           <span
-            class="size-2.5"
+            class="block size-2.5"
             :class="getStatusMeta(item).dotClass"
             aria-hidden="true"
           />
