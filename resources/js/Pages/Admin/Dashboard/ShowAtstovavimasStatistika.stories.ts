@@ -43,4 +43,23 @@ export const OneUnitOnPhone = meta.story({
   parameters: { ...phoneStory.parameters, apiRoutes: statisticsRoutes([oneUnitId]) },
 });
 
+/** The admin shell scrolls inside itself under its chrome, which the sticky picture depends on. */
+const insideShell = () => ({
+  template: '<div data-slot="admin-scroll-area" tabindex="0" class="fixed inset-0 overflow-auto bg-background px-4 [--shell-chrome-height:4rem] sm:px-6"><div class="fixed inset-x-0 top-0 z-40 h-16 border-b border-border bg-background" /><div class="pt-16"><story /></div></div>',
+});
+
+const story = { pageUrl: '/mano/dashboard/atstovavimas/statistika?view=eiga' };
+
+/** The „Kadencijos eiga“ tab: the same data, read step by step while scrolling. */
+export const TermAllUnits = meta.story({ decorators: [insideShell], parameters: story });
+
+export const TermOneUnit = meta.story({ decorators: [insideShell], args: statisticsPageProps([oneUnitId], [oneUnitId]), parameters: { ...story, apiRoutes: statisticsRoutes([oneUnitId]) } });
+
+export const TermOneUnitOnPhone = meta.story({
+  ...phoneStory,
+  decorators: [insideShell],
+  args: statisticsPageProps([oneUnitId], [oneUnitId]),
+  parameters: { ...phoneStory.parameters, ...story, apiRoutes: statisticsRoutes([oneUnitId]) },
+});
+
 export const DarkCheck = meta.story({ tags: ['dark-check'], globals: { theme: 'dark' } });

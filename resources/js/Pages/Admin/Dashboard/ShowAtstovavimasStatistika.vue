@@ -14,7 +14,20 @@
       </Button>
     </template>
 
-    <StatisticsFilterBar v-if="canViewStatistics" v-bind="filterBar" />
+    <div v-if="canViewStatistics" class="flex flex-col gap-4">
+      <SegmentedToggle
+        :model-value="view"
+        class="self-start"
+        voice="sentence"
+        :label="$t('visak.statistics.term.view')"
+        :options="[
+          { value: 'numbers', label: $t('visak.statistics.term.numbers'), icon: ChartColumn, testId: 'statistics-view-numbers' },
+          { value: 'eiga', label: $t('visak.statistics.term.tab'), icon: Route, testId: 'statistics-view-term' },
+        ]"
+        @update:model-value="showView"
+      />
+      <StatisticsFilterBar v-bind="filterBar" />
+    </div>
 
     <EmptyState
       v-if="!canViewStatistics"
@@ -24,6 +37,31 @@
       :description="$t('visak.statistics.no_access_description')"
       data-testid="statistics-no-access"
     />
+
+    <template v-else-if="view === 'eiga'">
+      <StatisticsLoadState v-if="!coverage || !records || !comparison" :failed="coverageFailed || recordsFailed || comparisonFailed" @retry="retryCoverage(); retryRecords(); retryComparison()" />
+      <EmptyState
+        v-else-if="records.meetings.length === 0"
+        :icon="ChartColumn"
+        :title="$t('visak.statistics.empty_title')"
+        :description="$t('visak.statistics.empty_description')"
+      />
+      <TermStory
+        v-else
+        :key="JSON.stringify(datasetFilters)"
+        :name="storyName"
+        :rows
+        :records="records.meetings"
+        :coverage
+        :single="singleUnit"
+        :period="records.period"
+        :rates="unitProfile(comparison, voteCounts(records.meetings))"
+        :average="comparison.averages.rates.aligned"
+        :tenant-ids="selectedTenantIds"
+        :fill-href
+        @close="showView('numbers')"
+      />
+    </template>
 
     <template v-else>
       <template v-if="singleUnit">
@@ -112,7 +150,7 @@
     </template>
 
     <!-- Chapter 4: Rolling Status Trend -->
-    <section v-if="canViewStatistics" id="tendencija" ref="trendAnchor" aria-labelledby="tendencija-heading" :class="CHAPTER_CLASS">
+    <section v-if="canViewStatistics && view === 'numbers'" id="tendencija" ref="trendAnchor" aria-labelledby="tendencija-heading" :class="CHAPTER_CLASS">
       <header class="flex items-baseline justify-between gap-4 border-b border-border pb-2" data-slot="statistics-chapter-heading">
         <h2 id="tendencija-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
           {{ $t('visak.statistics.chapters.trend') }}
@@ -146,7 +184,7 @@
 
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
-import { ChartColumn, Download, SlidersHorizontal } from '@lucide/vue';
+import { ChartColumn, Download, Route, SlidersHorizontal } from '@lucide/vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onMounted, ref, watch, type Ref } from 'vue';
@@ -159,6 +197,7 @@ import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import OverviewChapterNav, { type OverviewChapter } from '@/Components/Patterns/OverviewChapterNav.vue';
 import { Button } from '@/Components/ui/button';
 import { controlCountClass } from '@/Components/ui/control';
+import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import InstitutionCoveragePanels from '@/Features/Admin/VisakStatistics/InstitutionCoveragePanels.vue';
 import InstitutionStatusTrendPanel from '@/Features/Admin/VisakStatistics/InstitutionStatusTrendPanel.vue';
@@ -170,6 +209,8 @@ import UnitProfilePanel from '@/Features/Admin/VisakStatistics/UnitProfilePanel.
 import VotesPanel from '@/Features/Admin/VisakStatistics/VotesPanel.vue';
 import { filledDuties } from '@/Features/Admin/VisakStatistics/statisticsLayout';
 import { statisticsRows, voteCounts } from '@/Features/Admin/VisakStatistics/statisticsViews';
+import TermStory from '@/Features/Admin/VisakStatistics/term/TermStory.vue';
+import { unitProfile } from '@/Features/Admin/VisakStatistics/unitProfile';
 import type { StatisticsPeriod, StatisticsType } from '@/Features/Admin/VisakStatistics/types';
 import { useStatisticsDataset, type StatisticsQuery } from '@/Features/Admin/VisakStatistics/useStatisticsDataset';
 import { formatRecordDate } from '@/Utils/dateTime';
@@ -242,6 +283,8 @@ const periodPart = computed<PeriodPart>(() => {
 const singleUnit = computed(() => props.selectedTenantIds.length === 1);
 const unitName = computed(() => (singleUnit.value ? props.tenantOptions.find(tenant => Number(tenant.id) === props.selectedTenantIds[0])?.shortname : undefined));
 
+const storyName = computed(() => unitName.value ?? $t(filteredTenantIds.value.length > 0 ? 'visak.statistics.term.some_units' : 'visak.statistics.term.all_units'));
+
 const periodLead = computed(() => {
   const period = $t('visak.statistics.lead', { from: formatRecordDate(props.period.from), to: formatRecordDate(props.period.to) });
 
@@ -266,7 +309,24 @@ function query(overrides: StatisticsQuery = {}): Record<string, string | number[
   return Object.fromEntries(Object.entries(merged).filter((entry): entry is [string, string | number[]] => entry[1] !== undefined));
 }
 
-function visit(params: Record<string, string | number[]>): void {
+type StatisticsView = 'numbers' | 'eiga';
+
+const view = computed<StatisticsView>(() => (requestedParam('view') === 'eiga' ? 'eiga' : 'numbers'));
+
+/** Both views read the same data, so changing them is only a history entry. */
+function showView(next: StatisticsView): void {
+  const url = new URL(page.url, window.location.origin);
+  if (next === 'numbers') {
+    url.searchParams.delete('view');
+  }
+  else {
+    url.searchParams.set('view', next);
+  }
+  router.push({ url: `${url.pathname}${url.search}`, preserveState: true });
+}
+
+function visit(filters: Record<string, string | number[]>): void {
+  const params = view.value === 'numbers' ? filters : { ...filters, view: view.value };
   // Filters also change from the band stuck over the charts; the reader stays where they were.
   router.get(route('dashboard.atstovavimas.statistika'), params, {
     preserveState: true,
@@ -424,8 +484,9 @@ const datasetFilters = computed<StatisticsQuery>((previous) => {
   return JSON.stringify(previous) === JSON.stringify(current) ? previous! : current;
 });
 
-const coverageNeeded = computed(() => coverageEnabled.value || meetingsEnabled.value || peopleEnabled.value);
-const recordsNeeded = computed(() => meetingsEnabled.value || (overviewEnabled.value && singleUnit.value));
+const storyEnabled = computed(() => overviewEnabled.value && view.value === 'eiga');
+const coverageNeeded = computed(() => storyEnabled.value || coverageEnabled.value || meetingsEnabled.value || peopleEnabled.value);
+const recordsNeeded = computed(() => storyEnabled.value || meetingsEnabled.value || (overviewEnabled.value && singleUnit.value));
 
 const { data: overview, failed: overviewFailed, retry: retryOverview } = useStatisticsDataset('overview', datasetFilters, overviewEnabled);
 const { data: coverage, failed: coverageFailed, retry: retryCoverage } = useStatisticsDataset('coverage', datasetFilters, coverageNeeded);

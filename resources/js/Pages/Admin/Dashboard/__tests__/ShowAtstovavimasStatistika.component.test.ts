@@ -8,6 +8,7 @@ import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import OverviewNumbers from '@/Components/Overview/OverviewNumbers.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import OverviewChapterNav from '@/Components/Patterns/OverviewChapterNav.vue';
+import TermStory from '@/Features/Admin/VisakStatistics/term/TermStory.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import InstitutionStatusTrendChart from '@/Features/Admin/VisakStatistics/InstitutionStatusTrendChart.vue';
 import InstitutionUnitChart from '@/Features/Admin/VisakStatistics/InstitutionUnitChart.vue';
@@ -415,6 +416,21 @@ describe('statistics charts', () => {
     const aligned = mountPage({ selectedTenantIds: [1] }, 'ready', few).getComponent(RateProfile).props('rates')[1];
     expect(aligned?.value).toBeNull();
     expect(aligned?.note).toBeTruthy();
+  });
+
+  it('tells the term from the same filters in its own tab, which filtering keeps', async () => {
+    setPageQuery('?view=eiga');
+    const wrapper = mountPage({ selectedTenantIds: [1] });
+    const story = wrapper.getComponent(TermStory);
+
+    expect(story.props()).toMatchObject({ name: 'VU SA IF', single: true, average: 70, tenantIds: [1], records: records.meetings });
+    expect(wrapper.findComponent(RateProfile).exists()).toBe(false);
+
+    wrapper.getComponent(StatisticsFilterBar).vm.$emit('part', 'autumn');
+    expect(vi.mocked(router.get).mock.lastCall?.[1]).toMatchObject({ view: 'eiga' });
+
+    story.vm.$emit('close');
+    expect(router.push).toHaveBeenLastCalledWith({ url: pagePath, preserveState: true });
   });
 
   it('reloads history with selectedTypeIds when allowed and shows a note when unit-scoped', async () => {

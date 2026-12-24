@@ -28,7 +28,7 @@ const everySpotlightDismissed = new Proxy<Record<string, string>>({}, { get: () 
 export const formStage = ({ pageProps = {}, apiData, apiRoutes }: FormStageOptions = {}): Decorator => (_story, { parameters }) => {
   const FormStage = defineComponent({
     setup(_, { slots }) {
-      usePage.mockImplementation(() => ({ url: '/mano', props: { ...defaultPageProps(), ...pageProps } }));
+      usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? '/mano', props: { ...defaultPageProps(), ...pageProps } }));
       const fetchSpy = stubApi(apiData, { ...analyticsRoutes, ...apiRoutes, ...parameters.apiRoutes });
       // The search setup outlives a story, so one without search would leave the next without access.
       clearAdminSearchSession();

@@ -494,6 +494,13 @@ function comparisonFor(unitIds: number[]): StatisticsComparison {
   };
 }
 
+const agendaItems = [
+  { id: '1', title: 'Pavasario semestro tvarkaraščiai', type: 'voting', votes: [{ decision: 'positive', student_vote: 'positive', is_consensus: false }] },
+  { id: '2', title: 'Baigiamųjų darbų gynimo tvarka', type: 'voting', votes: [{ decision: 'positive', student_vote: 'negative', is_consensus: false }] },
+  { id: '3', title: 'Studentų apklausos rezultatai', type: 'informational', votes: [] },
+  { id: '4', title: 'Pasirenkamųjų dalykų sąrašas', type: 'voting', votes: [] },
+];
+
 /** The ViSAK statistics page's requests, answered for the picked units. */
 export function statisticsRoutes(unitIds: number[] = allUnitIds): ApiRoutes {
   const datasets = statisticsFor(unitIds);
@@ -505,6 +512,7 @@ export function statisticsRoutes(unitIds: number[] = allUnitIds): ApiRoutes {
     'visak.statistics?group=records': { data: recordsFor(unitIds) },
     'visak.statistics?group=comparison': { data: comparisonFor(unitIds) },
     'visak.timeline.history': { data: statusHistoryFor(unitIds) },
+    'atstovavimas.meetings.agenda': { data: { agenda_items: agendaItems, agenda_items_count: agendaItems.length } },
   };
 }
 
