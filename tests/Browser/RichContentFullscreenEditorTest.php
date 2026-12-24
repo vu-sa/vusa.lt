@@ -194,7 +194,7 @@ it('shows the published hero without editing affordances in full-screen preview 
     $page->click('button:has-text("Redaguoti turinį")');
     waitForInertiaRender($page, '[data-rc-interactive]');
 
-    $page->click('button[title="Peržiūrėti"][aria-pressed="false"]');
+    $page->click('[data-testid="fullscreen-toolbar"] [role="radio"]:has-text("Peržiūra")');
     $page->page()->unstrict(
         fn (Pest\Browser\Playwright\Page $playwrightPage) => $playwrightPage->waitForSelector(
             '[data-rc-interactive]',

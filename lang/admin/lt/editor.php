@@ -25,6 +25,7 @@ return [
     'resolve_conflict' => 'Peržiūrėti dabartinę versiją',
     'uploading' => 'Įkeliamas :name…',
     'upload_failed' => 'Nepavyko įkelti failo',
+    'headings' => 'Antraštės',
     'outline' => 'Turinio struktūra',
     'redo' => 'Pakartoti',
     'outline_hint' => 'Redaguodamas turinį pereik prie antraštės, skyriaus ar bloko.',

@@ -25,6 +25,7 @@ return [
     'resolve_conflict' => 'Review current version',
     'uploading' => 'Uploading :name…',
     'upload_failed' => 'File upload failed',
+    'headings' => 'Headings',
     'outline' => 'Outline',
     'redo' => 'Redo',
     'outline_hint' => 'Jump to a heading, section, or block while editing rich content.',
