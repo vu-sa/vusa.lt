@@ -30,7 +30,6 @@ export { default as PageTitleBand } from './PageTitleBand.vue';
 export { default as ReadingSizeControl } from './ReadingSizeControl.vue';
 export { default as SectionBand } from './SectionBand.vue';
 export { default as ShareButton } from './ShareButton.vue';
-export { default as StatCell } from './StatCell.vue';
 export { default as PublicFilterPopover, type FilterOption } from './PublicFilterPopover.vue';
 export { default as PublicSearchInput } from './PublicSearchInput.vue';
 export { default as PublicSortMenu, type PublicSortOption } from './PublicSortMenu.vue';

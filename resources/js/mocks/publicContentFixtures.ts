@@ -625,8 +625,8 @@ const topicEvent1Date = at(4, 15);
 const topicEvent2Date = at(9, 13);
 
 export const topicEvents = [
-  { id: 201, title: 'Atvira diskusija apie studijų kokybę', date: topicEvent1Date, tenant_name: 'VU SA', public_url: calendarUrl(topicEvent1Date, 'atvira-diskusija') },
-  { id: 202, title: 'Individualių studijų mugė fakultete', date: topicEvent2Date, tenant_name: 'VU SA MIF', public_url: calendarUrl(topicEvent2Date, 'studiju-muge') },
+  { id: 201, title: 'Atvira diskusija apie studijų kokybę', date: topicEvent1Date, end_date: null, is_all_day: false, location: 'VU Centriniai rūmai', tenant_name: 'VU SA', public_url: calendarUrl(topicEvent1Date, 'atvira-diskusija') },
+  { id: 202, title: 'Individualių studijų mugė fakultete', date: topicEvent2Date, end_date: null, is_all_day: true, location: null, tenant_name: 'VU SA MIF', public_url: calendarUrl(topicEvent2Date, 'studiju-muge') },
 ];
 
 const filfStudySetTenant = { id: 4, shortname: 'VU SA FilF', alias: 'filf', shortname_vu: 'FilF' };

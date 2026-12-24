@@ -6,7 +6,7 @@
     <MediaImage
       v-if="hasImage"
       :image :src :alt :sizes :eager :focal-point
-      :class="cn('absolute inset-0 size-full object-cover', grayscale && 'grayscale', hoverZoom && 'transition-transform duration-400 group-hover:scale-103')"
+      :class="cn('absolute inset-0 size-full object-cover', hoverZoom && 'transition-transform duration-400 group-hover:scale-103')"
     />
     <div v-else-if="$slots.fallback" class="absolute inset-0 flex items-center justify-center">
       <slot name="fallback" />
@@ -34,13 +34,12 @@ const props = withDefaults(defineProps<{
   src?: string;
   alt?: string;
   ratio?: '16/10' | '16/9' | '4/3' | '3/2';
-  grayscale?: boolean;
   scrim?: boolean;
   eager?: boolean;
   hoverZoom?: boolean;
   focalPoint?: string | null;
   class?: HTMLAttributes['class'];
-}>(), { image: null, sizes: '100vw', src: undefined, alt: '', ratio: '16/10', grayscale: true, focalPoint: null, class: undefined });
+}>(), { image: null, sizes: '100vw', src: undefined, alt: '', ratio: '16/10', focalPoint: null, class: undefined });
 
 const hasImage = computed(() => !!(props.image?.url || props.src));
 
