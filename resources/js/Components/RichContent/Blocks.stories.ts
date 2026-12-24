@@ -1,6 +1,9 @@
-import { computed } from 'vue';
+import { expect, userEvent, within } from 'storybook/test';
+import { computed, onBeforeUnmount } from 'vue';
 
 import preview from '#storybook/preview';
+import { inDocsFrame } from '@/mocks/overlayStory';
+import { stubHttpFailure } from '@/mocks/publicContentFixtures';
 import { withPageProps } from '@/mocks/withPageProps';
 
 import BlockPreviewRenderer from './Editor/BlockPreviewRenderer.vue';
@@ -120,6 +123,89 @@ export const EventListCards = meta.story({
       resolved: { ...resolved, groups: [], items: resolved.groups.flatMap(group => group.items) },
     };
   })()),
+});
+
+export const EventListEmpty = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
+  render: () => renderBlock('event-list', {
+    resolved: { type: 'event-list', groups: [], items: [], meta: { total: 0, truncated: false, style: 'cards' } },
+  }),
+});
+
+export const InstitutionListEmpty = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
+  render: () => renderBlock('institution-list', {
+    resolved: { type: 'institution-list', items: [], meta: { total: 0 } },
+  }),
+});
+
+export const InstitutionListUnresolved = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
+  render: () => renderBlock('institution-list', { resolved: undefined }),
+});
+
+/** Already-submitted text box read from visitor storage after mount. */
+export const TextBoxSubmitted = meta.story({
+  parameters: {
+    controls: { disable: true, include: [] },
+    docs: { story: { inline: false, height: '240px' } },
+  },
+  render: () => ({
+    components: { BlockPreviewRenderer },
+    setup() {
+      const sample = contentSamples['text-box']!();
+      const storageKey = 'text_box_submitted_901';
+      localStorage.setItem(storageKey, '1');
+      onBeforeUnmount(() => {
+        localStorage.removeItem(storageKey);
+      });
+
+      const element = { id: 901, type: 'text-box', json_content: sample.json_content, options: sample.options ?? null };
+
+      return { element };
+    },
+    template: `
+      <div class="rc-canvas" style="--rc-measure: 44rem">
+        <BlockPreviewRenderer :element="element" />
+      </div>
+    `,
+  }),
+});
+
+/** Failed text box submission showing the error copy returned on an HTTP exception. */
+export const TextBoxFailed = meta.story({
+  parameters: {
+    controls: { disable: true, include: [] },
+    docs: { story: { inline: false, height: '320px' } },
+  },
+  render: () => ({
+    components: { BlockPreviewRenderer },
+    setup() {
+      const sample = contentSamples['text-box']!();
+      localStorage.removeItem('text_box_submitted_902');
+      const restoreHttp = stubHttpFailure();
+      onBeforeUnmount(() => {
+        restoreHttp();
+      });
+
+      const element = { id: 902, type: 'text-box', json_content: sample.json_content, options: sample.options ?? null };
+
+      return { element };
+    },
+    template: `
+      <div class="rc-canvas" style="--rc-measure: 44rem">
+        <BlockPreviewRenderer :element="element" />
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await userEvent.type(await canvas.findByPlaceholderText('Įrašyk savo pasiūlymą...'), 'Siūlau pratęsti skaityklos darbo laiką per sesiją.');
+    await userEvent.click(await canvas.findByRole('button', { name: 'Pateikti' }));
+    await expect(await canvas.findByText('An error occurred. Please try again.')).toBeVisible();
+  },
 });
 
 /** Panelled `content-grid` with 1px hairline dividers instead of boxed cards. */
