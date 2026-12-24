@@ -274,18 +274,18 @@ function formatDocDate(timestamp?: number | null): string {
 const asList = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 
 const quickFilters = computed<CollectionQuickFilter[]>(() => {
-  const chosenCategories = asList(source?.filters.value.content_type_category);
+  const chosenCategories = asList(source?.filters.value.content_type);
 
   return (props.importantContentTypes || []).map(type => ({
     id: `ct_${type}`,
-    label: quickFilterLabel(type, source?.facets?.value.find(facet => facet.field === 'content_type_category')?.values.find(value => value.value === type)?.count ?? 0),
+    label: quickFilterLabel(type, source?.facets?.value.find(facet => facet.field === 'content_type')?.values.find(value => value.value === type)?.count ?? 0),
     active: chosenCategories.includes(type),
   }));
 });
 
 function toggleQuickFilter(id: string): void {
   if (id.startsWith('ct_')) {
-    source?.toggleFilter('content_type_category', id.replace('ct_', ''));
+    source?.toggleFilter('content_type', id.replace('ct_', ''));
   }
 }
 

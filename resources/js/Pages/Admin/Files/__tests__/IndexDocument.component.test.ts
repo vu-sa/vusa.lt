@@ -8,12 +8,13 @@ import type { DocumentSearchResult } from '@/Search/core/types';
 import IndexDocument from '../IndexDocument.vue';
 
 const abilityState = vi.hoisted(() => ({ allowed: true }));
+const toggleFilter = vi.hoisted(() => vi.fn());
 vi.mock('@/Composables/useRowAbilities', () => ({ useRowAbilities: () => ({ can: () => abilityState.allowed, invalidate: vi.fn() }) }));
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/useAdminNavigation', () => ({ useAdminNavigation: () => ({ activeWorkspace: ref(null) }) }));
 vi.mock('@/Composables/useCollectionSource', () => ({
-  useTypesenseCollectionSource: () => ({ filters: ref({}) }),
+  useTypesenseCollectionSource: () => ({ filters: ref({}), facets: ref([{ field: 'content_type', values: [{ value: 'Protokolas', count: 3 }] }]), toggleFilter }),
 }));
 
 function actionsFor(anonymousUrl: string | null, allowed = true): AdminRecordAction[] {
@@ -51,6 +52,23 @@ describe('document collection actions', () => {
     expect(actions[0]).toMatchObject({ key: 'edit', role: 'edit', primary: true });
     expect(actions[1]).toMatchObject({ key: 'open', menuOnly: true, external: true, href: 'https://example.com/file' });
     expect(actions[2]).toMatchObject({ key: 'refresh' });
+  });
+
+  it('filters by the document type itself, which is what the settings list', () => {
+    const wrapper = mount(IndexDocument, {
+      props: {
+        importantContentTypes: ['Protokolas'],
+        defaultTenantShortnames: [],
+        discovery: null,
+        abilities: { create: false, update: false, updateTenantShortnames: [], updateInstitutionIds: [] },
+      },
+      global: { stubs: { CollectionPage: { name: 'CollectionPage', props: ['quickFilters'], emits: ['quickFilter'], template: '<div />' }, ConfirmDialog: true } },
+    });
+    const page = wrapper.findComponent({ name: 'CollectionPage' });
+    expect(page.props('quickFilters')[0].label).toContain('3');
+    page.vm.$emit('quickFilter', 'ct_Protokolas');
+    expect(toggleFilter).toHaveBeenCalledWith('content_type', 'Protokolas');
+    wrapper.unmount();
   });
 
   it('offers only the external file to read-only users', () => {
