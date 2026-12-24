@@ -19,7 +19,7 @@ interface RecordHeaderArgs {
 
 /** Building blocks for `RecordPage` headers: contextual alerts, next actions, and status menus. */
 const meta = preview.type<{ args: RecordHeaderArgs }>().meta({
-  title: 'Admin/Patterns/RecordHeaderParts',
+  title: 'Admin/Patterns/Record header',
   component: RecordAlert,
   subcomponents: { RecordNextActions, RecordStatusMenu },
   globals: { surface: 'admin' },

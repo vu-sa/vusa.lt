@@ -16,6 +16,39 @@ const meta = preview.meta({
 
 export default meta;
 
+interface PickerArgs {
+  clearable: boolean;
+  minuteStep: number;
+  disabled: boolean;
+}
+
+/** The three pickers with the settings a form chooses. */
+export const Playground = meta.type<{ args: PickerArgs }>().story({
+  parameters: { controls: { include: ['clearable', 'minuteStep', 'disabled'] } },
+  argTypes: {
+    clearable: { control: 'boolean' },
+    minuteStep: { control: 'inline-radio', options: [5, 10, 15, 30] },
+    disabled: { control: 'boolean' },
+  },
+  args: { clearable: true, minuteStep: 15, disabled: false },
+  render: args => ({
+    components: { DatePicker, DateTimePicker, TimePicker },
+    setup: () => ({
+      args,
+      date: ref(new Date(Date.UTC(2026, 8, 19, 12))),
+      dateTime: ref(new Date(2026, 8, 19, 18, 0)),
+      time: ref({ hour: 18, minute: 0 }),
+    }),
+    template: `
+      <div class="grid max-w-xl gap-4 p-6">
+        <DatePicker v-model="date" aria-label="Diena" :clearable="args.clearable" :disabled="args.disabled" />
+        <TimePicker v-model="time" aria-label="Laikas" :clearable="args.clearable" :minute-step="args.minuteStep" :disabled="args.disabled" />
+        <DateTimePicker v-model="dateTime" aria-label="Diena ir laikas" :minute-step="args.minuteStep" :disabled="args.disabled" />
+      </div>
+    `,
+  }),
+});
+
 const components = { DatePicker, DateRangePicker, DateTimePicker, FormFieldWrapper, TimePicker };
 
 export const Pickers = meta.story({

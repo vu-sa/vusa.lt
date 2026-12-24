@@ -125,6 +125,8 @@ export default defineConfig({
         ],
         resolve: {
           alias: {
+            // Before `@`, as in .storybook/main.ts: a story must not open the real websocket.
+            '@/echo': path.resolve(__dirname, 'resources/js/mocks/echo.ts'),
             ...alias,
             '#storybook/preview': path.resolve(__dirname, '.storybook/preview.ts'),
             '@/mocks/inertia': path.resolve(__dirname, 'resources/js/mocks/inertia.mock.ts'),

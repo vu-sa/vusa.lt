@@ -8,7 +8,7 @@ import RegistrationForm from './RegistrationForm.vue';
 /** Form visitors fill in on a public page. */
 const meta = preview.meta({
   ...sheetForm(),
-  title: 'Public/Registration form',
+  title: 'Public/Registrations/Form',
   component: RegistrationForm,
   globals: { surface: 'public' },
   args: {

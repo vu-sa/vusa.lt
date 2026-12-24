@@ -15,7 +15,7 @@ import { Input } from '@/Components/ui/input';
  * notice tone for a message, `bg-popover` for what floats. Values live in `admin/surface.css`.
  */
 const meta = preview.meta({
-  title: 'Admin/Surfaces',
+  title: 'Admin/Surface',
   globals: { surface: 'admin' },
   parameters: { controls: { disable: true } },
   render: () => ({
@@ -78,3 +78,16 @@ export const Plain = meta.story({
 });
 
 export const Winter = meta.story({ globals: { background: 'winter' } });
+
+/** Rows in a list are separated by hairlines, not boxes. */
+export const Hairlines = meta.story({
+  render: () => ({
+    template: `
+      <div class="divide-y divide-border border-y border-border">
+        <div class="p-3 text-sm">Pirma eilutė</div>
+        <div class="p-3 text-sm">Antra eilutė</div>
+        <div class="p-3 text-sm">Trečia eilutė</div>
+      </div>
+    `,
+  }),
+});

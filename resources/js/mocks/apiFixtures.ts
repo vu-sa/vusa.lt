@@ -5,6 +5,7 @@ import type { ContentAnalyticsData } from '@/Types/api.d';
 
 import type { ApiRoutes } from './emptyApi';
 import { cadences, people, topics } from './formFixtures';
+import { facetCounts, type SearchParams } from './searchAnswer';
 
 const dailyViews = [64, 118, 87, 52, 41, 36, 29, 33, 58, 47, 31, 26, 22, 19];
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
@@ -111,7 +112,7 @@ export function multiSearchRoutes(collections: Record<string, Array<Record<strin
     isSuperAdmin: true,
   };
 
-  const answer = ({ collection = '', q = '*', per_page, filter_by = '' }: { collection?: string; q?: string; per_page?: number; filter_by?: string }) => {
+  const answer = ({ collection = '', q = '*', per_page, filter_by = '', facet_by, facet_query }: SearchParams) => {
     const lang = /\blang:=\W*(\w+)/.exec(filter_by)?.[1];
     const documents = (collections[collection] ?? [])
       .filter(document => (!lang || document.lang === lang) && matchesFilter(document, filter_by));
@@ -119,9 +120,9 @@ export function multiSearchRoutes(collections: Record<string, Array<Record<strin
     const hits = needle === '' || needle === '*'
       ? documents
       : documents.filter(document => searchableText(document).includes(needle));
-    const limited = per_page ? hits.slice(0, per_page) : hits;
+    const limited = per_page ? hits.slice(0, Number(per_page)) : hits;
 
-    return { hits: limited.map(document => ({ document })), found: hits.length, page: 1, facet_counts: [] };
+    return { hits: limited.map(document => ({ document })), found: hits.length, page: 1, facet_counts: facetCounts(hits, facet_by, facet_query) };
   };
 
   return {

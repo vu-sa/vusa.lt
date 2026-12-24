@@ -13,7 +13,7 @@ Every story lives under one of three top-level roots ordered by `storySorts` in 
 | Root | Surface pin (`globals`) | What belongs here |
 |---|---|---|
 | `Shared/` | *(none by default)* | `Brand/*`, `Shared/*` (`StartFmPlayer`) |
-| `Public/` | `globals: { surface: 'public' }` | `Public/Design tokens`, `Public/Base/*`, `Public/Chrome`, `Public/Blocks/*`, `Public/News`, public features |
+| `Public/` | `globals: { surface: 'public' }` | `Public/Design tokens`, `Public/Base/*`, `Public/Chrome/*`, `Public/Pages/*` (home, content page, topic), one group per subject (`News`, `Calendar`, `Contacts`, `Meetings`, `Goals`, `Registrations`, `Search`) holding its pages and parts, `Public/Blocks/*` |
 | `Admin/` | `globals: { surface: 'admin' }` | `Admin/Design tokens`, `Admin/Surface`, `Admin/Shell`, `Admin/Pages/*` (home, overview, login), `Admin/Collections/*`, `Admin/Action window`, `Admin/Patterns/*`, `Admin/Forms/*`, `Admin/Text editors/*`, `Admin/Statistics/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Seasons/*` |
 
 Inside `Admin/`, file a story by page type first and subject second: a list page goes in `Collections/<subject>`, a form or sheet in `Forms/<subject>`, a record in `Record pages`. `Forms/Building blocks` holds the parts forms are made of; `Text editors` holds every rich text editor, so they can be compared; `Statistics` holds every chart, statistics page and embedded statistics card, on `@/mocks/statisticsFixtures`; `Patterns` holds only parts shared across page types.
@@ -52,6 +52,7 @@ Rules for Docs and Controls:
 - **Set `component:`** whenever the story shows a Vue component (token sheets and Blade markup have none), and `subcomponents:` for multi-part groups, so Storybook 11's server-side `vue-component-meta` docgen generates accurate Props, Events, and Slots tables.
 - **Bind `args` instead of hardcoding `render: () => ...`.** Prefer default rendering (no `render` needed) or `render: args => ({ ... })` with layout wrappers in `decorators` so Controls update the story live.
 - **The winter background is a toolbar switch** (`background` global: `plain`, `winter`, `snow`) on every `Admin/` story, drawn by `resources/js/mocks/WinterBackdrop.ts`. Don't add it to a story; pin `globals: { background: 'plain' }` where a story draws its own sky.
+- **Narrow the controls with `parameters.controls.include`** to what a person would turn: selects or radios for variants, booleans for switches, text for labels. Callbacks, icons and raw data stay out. A story that keeps its own copy of an arg needs `useArgs`, as in `SegmentedToggle.stories.ts`, or its control does nothing.
 - **Don't duplicate stories just for dark mode.** Humans switch dark mode via the Theme toolbar. If a story needs an automated dark-mode axe contrast check in `npm run test:storybook`, tag it `tags: ['dark-check']` (hidden from sidebar and Docs, still executed by Vitest).
 - **Tag seasonal stories `tags: ['seasonal']`.** `.storybook/main.ts` excludes `seasonal` from the default sidebar filter so Advent stories stay tested and one click away without crowding daily work.
 - **Use the project viewports** (`phone`, `tablet`, `laptop`, `desktop` — 390 / 820 / 1180 / 1440px): `globals: { viewport: { value: 'phone', isRotated: false } }`, never the deprecated `parameters.viewport.defaultViewport`. For a phone story spread `...phoneStory` from `@/mocks/phoneStory`: Docs pages ignore the viewport, so it renders there in a phone-wide iframe.
@@ -64,6 +65,14 @@ Rules for Docs and Controls:
 - Stories with different `apiRoutes` need frames (`docs: { story: { inline: false, height } }`): inline ones share one `fetch`, so the last story mounted answers for all. `ContentAnalyticsCard.stories.ts` does this.
 - Docs pages with framed stories are widened, and a `pageForm()` frame is laid out at 1152px or more and scaled down to fit (`desktopFrame`), so asides stay beside the form without sideways scrolling.
 - Take units, types, people and tags from `@/mocks/formFixtures`.
+
+## Whole pages
+
+- Spread `...publicPage()` (`@/mocks/publicPageStory`) or `...adminPage({ routeName })` (`@/mocks/adminPageStory`): the real `PublicLayout` or `AdminLayout`, page props, answered requests and framed Docs. `publicStage()` gives a public part the same without the layout.
+- Render with `renderPage(Page, { props, apiRoutes })` from `@/mocks/renderPage` and one `state` arg, so a control switches between results, loading and empty. `NewsArchive.stories.ts` is the reference.
+- `publicSearchRoutes({ public_news: [...] })` answers the public search with filters, facets, highlights and pages; `'pending'` and `'failed'` give the other states. `multiSearchRoutes()` does it for admin.
+- Story parameters: `pageProps`, `apiRoutes`, `pageUrl`, `inertia: { deferred, infiniteScroll }` for loading states, and on public pages `tenant` and `consentUndecided`.
+- Take prop shapes from the controller, never from a test's mock. Dates that must stay upcoming or overdue are relative to now (`at()` in `Pages/Admin/recordPageFixtures.ts`).
 
 ## Accessibility
 
@@ -90,7 +99,8 @@ Mocks live in `resources/js/mocks/` — **not** in `.storybook/mocks/`: <!-- ref
 - `withPageProps.ts` — `withPageProps(props)` decorator for per-story `$page.props` overrides across Canvas, Docs, and Vitest
 - `emptyApi.ts` — `stubApi(data?)` answers every `fetch`, with an empty list by default
 - `i18n.ts` — `trans`, `transChoice`, `$t`, `getActiveLanguage`, `loadLanguageAsync`, `i18nVue` (real translations from `lang/*.json`; only the `lt` catalogue, so stories render in Lithuanian). Export anything new a component imports from `laravel-vue-i18n` here, or its story fails to resolve
-- `route.ts` — `route()` returning predictable mock URLs
+- `route.ts` — `route()` returning predictable mock URLs; `setCurrentRoute()` names the page a story stands on
+- `echo.ts` — replaces `@/echo`, so no story opens the websocket
 
 `.storybook/main.ts` and `vitest.config.ts` both alias `@inertiajs/vue3` → `resources/js/mocks/inertia.storybook.ts` and `laravel-vue-i18n` → `resources/js/mocks/i18n.ts`. The i18n alias is what renders real copy: `import { trans as $t }` shadows the global `$t`, so without it stories show raw keys. Use `decorators: [withPageProps({ ... })]` for page props; the mock is shared, so on a Docs page the last rendered story's props win.
 

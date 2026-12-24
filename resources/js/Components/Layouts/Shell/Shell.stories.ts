@@ -1,6 +1,7 @@
 import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
+import { adminPage, representativeWorkspaces } from '@/mocks/adminPageStory';
 import { openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import { defaultPageProps } from '@/mocks/defaultPageProps';
@@ -121,3 +122,22 @@ export const TaskCountPending = meta.story({ ...phoneBar, decorators: [taskCount
 
 /** One late task turns the count `danger` and adds an icon, so colour is not the only cue. */
 export const TaskCountOverdue = meta.story({ ...phoneBar, decorators: [taskCount(1)], render: bottomBar });
+
+const wholePage = {
+  ...adminPage({ routeName: 'meetings.index' }),
+  render: () => ({ template: '<h1 class="u-display text-2xl">Posėdžiai</h1>' }),
+};
+
+/** The whole shell around a page, with every workspace. */
+export const WholeShell = meta.story(wholePage);
+
+/** The same page for a student representative on a phone. */
+export const WholeShellPhone = meta.story({
+  ...wholePage,
+  globals: phoneStory.globals,
+  parameters: {
+    ...wholePage.parameters,
+    ...phoneStory.parameters,
+    pageProps: { adminNavigation: { workspaces: representativeWorkspaces } },
+  },
+});

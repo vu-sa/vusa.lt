@@ -11,7 +11,7 @@ import NewsArticleLayout from '../NewsArticleLayout.vue';
  * What is deliberately NOT covered here: whether the masthead's ground actually resolves to the
  * warm tint in light and `--ink` in dark, and whether the near-white headline is legible on it.
  * jsdom has no CSS cascade, so a `.band-masthead` / `dark:` assertion would only be re-reading
- * the class name back. That check lives in Storybook (Public/News) and in the browser test.
+ * the class name back. That check lives in Storybook (Public/News/Article layout) and in the browser test.
  */
 const article = {
   id: 7,

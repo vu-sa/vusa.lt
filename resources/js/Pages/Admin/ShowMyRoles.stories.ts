@@ -6,7 +6,7 @@ import ShowMyRoles from './ShowMyRoles.vue';
 
 /** Full "Mano atsakomybės ir pareigybės" page showing active, upcoming, ended duties and access history. */
 const meta = preview.meta({
-  title: 'Admin/Features/ShowMyRoles',
+  title: 'Admin/Pages/My roles',
   component: ShowMyRoles,
   tags: ['!autodocs'],
   globals: { surface: 'admin' },

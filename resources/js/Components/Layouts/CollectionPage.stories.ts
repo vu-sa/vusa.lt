@@ -108,7 +108,7 @@ const inView = (view: CollectionViewMode, shownColumns = columns) => () => ({
 
 /** The whole index page: title and actions, quick filters, one row of controls, then the results. */
 const meta = preview.meta({
-  title: 'Admin/Collections/CollectionPage',
+  title: 'Admin/Collections/Page layout',
   component: CollectionPage as unknown as ConcreteComponent,
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },

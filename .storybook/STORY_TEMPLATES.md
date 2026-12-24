@@ -70,6 +70,23 @@ export const Interactive = meta.story({
 });
 ```
 
+## Whole Page with a State Control
+
+```typescript
+const meta = preview.type<{ args: { state: 'results' | 'loading' | 'empty' } }>().meta({
+  ...publicPage({ component: 'Public/MyPage' }), // or adminPage({ routeName: 'news.index' })
+  title: 'Public/Pages/My page', // <!-- ref-ignore -->
+  component: MyPage,
+  globals: { surface: 'public' },
+  argTypes: { state: { control: 'inline-radio', options: ['results', 'loading', 'empty'] } },
+  args: { state: 'results' },
+  render: renderPage<{ state: string }>(MyPage, {
+    props: ({ state }) => ({ items: state === 'results' ? items : [] }),
+    apiRoutes: ({ state }) => publicSearchRoutes(state === 'loading' ? 'pending' : { public_news: documents }),
+  }),
+});
+```
+
 ## Multi-Component Group with Story-Only Controls & Dark A11y Check
 
 ```typescript

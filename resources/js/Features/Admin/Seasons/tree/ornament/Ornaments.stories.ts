@@ -14,7 +14,7 @@ import { LOGO_KINDS, OPEN_LOGO_KINDS, ORNAMENT_CATEGORIES } from './types';
 
 /** Advent ornament collection: open roster, calendar doors, logo cutouts, materials, and earned looks. */
 const meta = preview.meta({
-  title: 'Admin/Seasons/Eglutė/Žaisliukai',
+  title: 'Admin/Seasons/Ornaments',
   component: OrnamentPreview,
   subcomponents: { TreeOrnament, OrnamentCard },
   tags: ['seasonal'],

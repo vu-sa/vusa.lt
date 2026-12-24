@@ -21,7 +21,7 @@ interface FormStageOptions {
   pageProps?: Record<string, unknown>;
   /** What every request the form makes answers with; an empty list by default. */
   apiData?: unknown;
-  /** Answers for particular requests, by part of the URL; `parameters.apiRoutes` adds a story's own. */
+  /** Answers for particular requests, by part of the URL; `parameters.apiRoutes` adds a story's own, as `parameters.pageProps` does for props. */
   apiRoutes?: ApiRoutes;
 }
 
@@ -46,7 +46,7 @@ function mergeRoutes(...layers: Array<ApiRoutes | undefined>): ApiRoutes {
 export const formStage = ({ pageProps = {}, apiData, apiRoutes }: FormStageOptions = {}): Decorator => (_story, { parameters }) => {
   const FormStage = defineComponent({
     setup(_, { slots }) {
-      usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? '/mano', props: { ...defaultPageProps(), ...pageProps } }));
+      usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? '/mano', props: { ...defaultPageProps(), ...pageProps, ...parameters.pageProps } }));
       const fetchSpy = stubApi(apiData, mergeRoutes(parameters.apiRoutes, apiRoutes, analyticsRoutes, editorRoutes, defaultHistory, peopleRoutes));
       // The search setup outlives a story, so one without search would leave the next without access.
       clearAdminSearchSession();

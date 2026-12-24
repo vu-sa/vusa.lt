@@ -9,6 +9,19 @@ export interface RouteParams {
   [key: string]: string | number | boolean | undefined;
 }
 
+/** What Ziggy's argument-less `route()` answers with. */
+interface RouteRouter {
+  current: (name?: string) => string | undefined | boolean;
+  params: RouteParams;
+}
+
+let currentRoute: { name?: string; params: RouteParams } = { params: {} };
+
+/** The page a story stands on, so the shell lights its tab; without a name the shell opens its first workspace. */
+export function setCurrentRoute(name?: string, params: RouteParams = {}): void {
+  currentRoute = { name, params };
+}
+
 /**
  * Mock route function that returns predictable URLs.
  *
@@ -17,7 +30,16 @@ export interface RouteParams {
  * @param absolute - Whether to return an absolute URL (default: true)
  * @returns A mock URL like 'http://localhost:8000/mock/documents.index?id=1'
  */
-export function route(name: string, params: RouteParams = {}, absolute = true): string {
+export function route(): RouteRouter;
+export function route(name: string, params?: RouteParams, absolute?: boolean): string;
+export function route(name?: string, params: RouteParams = {}, absolute = true): string | RouteRouter {
+  if (name === undefined) {
+    return {
+      current: (asked?: string) => (asked === undefined ? currentRoute.name : asked === currentRoute.name),
+      params: currentRoute.params,
+    };
+  }
+
   const baseUrl = absolute ? 'http://localhost:8000' : '';
 
   // Build query string from params for visibility in stories

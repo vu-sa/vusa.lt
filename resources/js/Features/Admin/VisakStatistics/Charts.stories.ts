@@ -19,6 +19,8 @@ type Units = keyof typeof selections;
 const meta = preview.type<{ args: { units: Units } }>().meta({
   ...sheetForm(),
   title: 'Admin/Statistics/Charts',
+  component: UnitProfilePanel as Component,
+  subcomponents: { VotesPanel, MeetingRhythmPanel, SeatsPanel, InstitutionCoveragePanels, InstitutionStatusTrendPanel },
   globals: { surface: 'admin' },
   args: { units: 'All units' },
   argTypes: { units: { control: 'inline-radio', options: Object.keys(selections) } },

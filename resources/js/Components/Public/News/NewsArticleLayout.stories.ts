@@ -113,7 +113,7 @@ interface ArticleStoryArgs {
  * related grid) plus `NewsCard` at both `lg` and `sm` sizes.
  */
 const meta = preview.type<{ args: ArticleStoryArgs }>().meta({
-  title: 'Public/News',
+  title: 'Public/News/Article layout',
   component: NewsArticleLayout,
   subcomponents: { NewsCard },
   globals: { surface: 'public' },

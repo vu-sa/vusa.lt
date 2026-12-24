@@ -48,7 +48,7 @@ function pageProps({ manages, approve = [], handOver = [], takeBack = [], close 
 
 /** The Rezervacijos overview, rendered through its page for each kind of visitor. */
 const meta = preview.type<{ args: PageArgs }>().meta({
-  title: 'Admin/Features/Reservations/Overview page',
+  title: 'Admin/Pages/Reservations',
   component: ShowReservations as unknown as new () => { $props: PageArgs },
   tags: ['!autodocs'],
   globals: { surface: 'admin' },

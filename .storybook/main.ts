@@ -52,9 +52,9 @@ export default defineMain({
       'Shared',
       ['Brand', '*'],
       'Public',
-      ['Design tokens', 'Base', 'Chrome', 'Blocks', 'News', '*'],
+      ['Design tokens', 'Base', 'Chrome', 'Pages', 'News', 'Calendar', 'Contacts', 'Meetings', 'Goals', 'Registrations', 'Search', 'Blocks', '*'],
       'Admin',
-      ['Design tokens', 'Surfaces', 'Shell', 'Pages', 'Collections', 'Action window', 'Patterns', 'Forms', ['Building blocks', 'Types and categories', 'Content', 'People', 'Representation', 'Reservations', 'Learning', 'Other', 'Settings'], 'Text editors', 'Statistics', ['Pages', 'Embedded', 'Representation metrics', 'Charts', 'Building blocks', 'Style options'], 'Features', 'Record pages', 'Seasons', '*'],
+      ['Design tokens', 'Surface', 'Shell', 'Pages', 'Collections', 'Action window', 'Patterns', 'Forms', ['Building blocks', 'Types and categories', 'Content', 'People', 'Representation', 'Reservations', 'Learning', 'Other', 'Settings'], 'Text editors', 'Statistics', ['Pages', 'Embedded', 'Representation metrics', 'Charts', 'Building blocks', 'Style options'], 'Features', 'Record pages', 'Seasons', '*'],
     ],
   }],
   typescript: {
@@ -71,6 +71,8 @@ export default defineMain({
     const merged = mergeConfig(config, {
       resolve: {
         alias: {
+          // Before `@`, which would match it first: a story must not open the real websocket.
+          '@/echo': path.resolve(projectRoot, 'resources/js/mocks/echo.ts'),
           '@': path.resolve(projectRoot, 'resources/js'),
           '#storybook/preview': path.resolve(projectRoot, '.storybook/preview.ts'),
           'ziggy-js': path.resolve(projectRoot, 'vendor/tightenco/ziggy/dist'),

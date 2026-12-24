@@ -8,7 +8,7 @@ import CalendarSyncModal from './CalendarSyncModal.vue';
 
 /** How to subscribe to the event calendar from Google Calendar or Outlook. */
 const meta = preview.meta({
-  title: 'Public/CalendarSyncModal',
+  title: 'Public/Calendar/Sync',
   component: CalendarSyncModal,
   globals: { surface: 'public' },
   args: { showModal: false },
