@@ -47,7 +47,7 @@
 
     <Field>
       <FieldLabel>{{ $t('rich-content.person_quote_quote') }}</FieldLabel>
-      <TiptapEditor v-model="quote" preset="minimal" prose-style />
+      <TiptapEditor v-model="quote" preset="minimal" prose-style framed />
     </Field>
 
     <label class="flex items-center gap-2 text-sm">

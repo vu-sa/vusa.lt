@@ -1,6 +1,6 @@
 <template>
   <div
-    class="tiptap-editor"
+    class="tiptap-editor relative focus-within:z-20"
     :class="[
       `tiptap-editor--${preset}`,
       isFramed && [
@@ -96,15 +96,33 @@
     </div>
 
     <div
+      ref="contentBox"
+      :style="draggedHeight === null ? undefined : { height: `${draggedHeight}px`, maxHeight: 'none' }"
       :class="[
         // The editable fills the box, so a click below the last line still lands in it.
         'tiptap-content flex flex-col [&_.ProseMirror]:grow',
-        isResizable ? 'min-h-48 resize-y overflow-auto' : 'overflow-hidden',
-        isFramed ? '' : 'border border-border bg-field',
+        isFramed ? '' : 'rounded-md border border-border bg-field',
+        { 'min-h-48': isMultiLine },
         { 'tiptap-content--prose': proseStyle },
       ]"
     >
       <EditorContent :editor class="flex shrink-0 grow flex-col" />
+    </div>
+
+    <!-- A strip of its own: the writing area would cover the browser's corner grip, which also ignores touch. -->
+    <div
+      v-if="isResizable"
+      class="flex h-4 shrink-0 cursor-ns-resize touch-none items-center justify-center rounded-b-md transition-colors hover:bg-foreground/5"
+      aria-hidden="true"
+      :title="$t('rich-content.resize')"
+      data-testid="tiptap-resize"
+      @mousedown.prevent
+      @pointerdown="startResize"
+      @pointermove="resize"
+      @pointerup="resizeStart = null"
+      @pointercancel="resizeStart = null"
+    >
+      <span class="h-0.5 w-8 rounded-sm bg-foreground/25" />
     </div>
   </div>
 </template>
@@ -177,8 +195,8 @@ const props = withDefaults(defineProps<{
   /** Feature extensions (e.g. wiki links); read once when the editor is created. */
   extensions?: AnyExtension[];
   /**
-   * Let the writer drag the field taller, like a textarea. Defaults on for framed multi-line
-   * editors (form description fields); one-line `marks` fields stay fixed.
+   * Let the writer drag the field taller, like a textarea. Defaults on for framed form
+   * fields; editors on the page itself grow with their text.
    */
   resizable?: boolean;
 }>(), {
@@ -202,7 +220,23 @@ const contextMenus = useTemplateRef<InstanceType<typeof TiptapContextMenus>>('co
 
 const showToolbar = computed(() => props.toolbar !== 'bubble' && props.preset !== 'minimal');
 const isFramed = computed(() => props.framed ?? showToolbar.value);
-const isResizable = computed(() => props.resizable ?? (isFramed.value && props.preset !== 'marks'));
+const isResizable = computed(() => props.resizable ?? isFramed.value);
+const isMultiLine = computed(() => isFramed.value && (props.preset === 'compact' || props.preset === 'full'));
+
+const contentBox = useTemplateRef<HTMLElement>('contentBox');
+const draggedHeight = ref<number | null>(null);
+const resizeStart = ref<{ y: number; height: number } | null>(null);
+
+function startResize(event: PointerEvent): void {
+  (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  resizeStart.value = { y: event.clientY, height: contentBox.value?.offsetHeight ?? 0 };
+}
+
+function resize(event: PointerEvent): void {
+  if (resizeStart.value) {
+    draggedHeight.value = Math.max(80, resizeStart.value.height + event.clientY - resizeStart.value.y);
+  }
+}
 const tools = computed(() => toolsFor(props.tools ?? profileForPreset(props.preset), { disableTables: props.disableTables }));
 const hasMoreMenu = computed(() => {
   const t = tools.value;

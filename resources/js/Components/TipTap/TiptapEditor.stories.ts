@@ -69,7 +69,7 @@ export const GridColumn = meta.story({
 
 /** Person quote block: no toolbar. */
 export const Quote = meta.story({
-  args: { modelValue: shortHtml, preset: 'minimal', proseStyle: true },
+  args: { modelValue: shortHtml, preset: 'minimal', proseStyle: true, framed: true },
 });
 
 /** Hero, carousel and process step text, edited on the page itself: tools appear beside a selection. */

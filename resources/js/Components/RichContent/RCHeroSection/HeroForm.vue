@@ -44,11 +44,11 @@
             </Field>
             <Field>
               <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
-              <TiptapEditor v-model="json_content.title" preset="marks" toolbar="bubble" :show-bold="false" html />
+              <TiptapEditor v-model="json_content.title" preset="marks" toolbar="bubble" framed :show-bold="false" html />
             </Field>
             <Field v-if="options.variant !== 'banner'">
               <FieldLabel>{{ $t('rich-content.description') }}</FieldLabel>
-              <TiptapEditor v-model="json_content.description" preset="marks" toolbar="bubble" html :placeholder="$t('rich-content.enter_description')" />
+              <TiptapEditor v-model="json_content.description" preset="marks" toolbar="bubble" framed html :placeholder="$t('rich-content.enter_description')" />
             </Field>
             <div v-if="options.variant === 'split' || !options.variant" class="flex items-center gap-3">
               <Switch v-model="options.textLeft" />

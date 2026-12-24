@@ -21,6 +21,11 @@
   margin: 0.4rem 0;
 }
 
+/* On a page this margin merges with the gap above the block; inside a field it is just empty space. */
+.tiptap-editor--framed .rc-prose-editing > :first-child {
+  margin-block-start: 0;
+}
+
 /* Lists */
 .tiptap ul {
   list-style-type: disc;

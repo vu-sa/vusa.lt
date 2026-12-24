@@ -27,3 +27,8 @@ export function shouldShowLinkBubbleMenu({ editor, from, to }: BubbleMenuContext
 export function shouldShowTableBubbleMenu({ editor, from, to }: BubbleMenuContext): boolean {
   return editor.isFocused && !editor.isActive('image') && from === to && !editor.isActive('link') && editor.isActive('table');
 }
+
+/** Outside the editor's scroll box, which would clip the menu, but still inside the editor so moving focus to it is not a blur. */
+export function bubbleMenuParent(editor: Editor): HTMLElement {
+  return editor.view.dom.closest<HTMLElement>('.tiptap-editor') ?? editor.view.dom.parentElement ?? document.body;
+}

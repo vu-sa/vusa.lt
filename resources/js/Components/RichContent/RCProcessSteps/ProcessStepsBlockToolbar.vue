@@ -133,6 +133,7 @@
               :model-value="steps[editingStepIndex].title ?? ''"
               preset="marks"
               toolbar="bubble"
+              framed
               html
               :placeholder="$t('rich-content.enter_step_title')"
               @update:model-value="updateEditingStep({ title: String($event ?? '') })"
@@ -144,6 +145,7 @@
               :model-value="steps[editingStepIndex].text ?? ''"
               preset="marks"
               toolbar="bubble"
+              framed
               html
               :placeholder="$t('rich-content.enter_step_text')"
               @update:model-value="updateEditingStep({ text: String($event ?? '') })"

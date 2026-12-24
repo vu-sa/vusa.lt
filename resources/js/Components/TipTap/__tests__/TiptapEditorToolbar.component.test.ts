@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { Extension } from '@tiptap/core';
@@ -26,12 +26,27 @@ describe('TiptapEditor field toolbar', () => {
     expect(wrapper.find('[data-testid="tiptap-format-underline"]').classes()).toContain('size-8');
   });
 
-  it('lets a framed description field be dragged taller, but keeps a one-line marks field fixed', async () => {
-    const description = await mountEditor({ tools: 'description', html: true });
-    expect(description.find('.tiptap-content').classes()).toContain('resize-y');
+  it('lets a form field be dragged taller than its usual maximum', async () => {
+    const wrapper = await mountEditor({ tools: 'description', html: true });
+    const strip = wrapper.get('[data-testid="tiptap-resize"]');
+    (strip.element as HTMLElement).setPointerCapture = vi.fn();
+    const drag = (type: string, clientY: number) =>
+      strip.element.dispatchEvent(new MouseEvent(type, { clientY, bubbles: true }));
 
-    const marks = await mountEditor({ preset: 'marks', disableLinks: true });
-    expect(marks.find('.tiptap-content').classes()).not.toContain('resize-y');
+    drag('pointerdown', 100);
+    drag('pointermove', 700);
+    drag('pointerup', 700);
+    drag('pointermove', 900);
+    await nextTick();
+
+    expect(wrapper.get('.tiptap-content').attributes('style')).toContain('height: 600px');
+    expect(wrapper.get('.tiptap-content').attributes('style')).toContain('max-height: none');
+  });
+
+  it('does not offer resizing for text edited on the page itself', async () => {
+    const wrapper = await mountEditor({ preset: 'marks', toolbar: 'bubble' });
+
+    expect(wrapper.find('[data-testid="tiptap-resize"]').exists()).toBe(false);
   });
 
   it('keeps short marks-only fields to bold, italic and underline', async () => {

@@ -140,7 +140,7 @@
           <SaveStatusChip :status="notes.saveStatus.value" />
         </div>
 
-        <div class="max-h-[60vh] min-h-64 overflow-y-auto border border-border bg-background">
+        <div class="max-h-[60vh] min-h-64 overflow-y-auto rounded-md border border-border bg-background">
           <AgendaItemNotesEditor
             v-if="expanded"
             :doc="notes.doc"

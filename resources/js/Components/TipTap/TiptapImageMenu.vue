@@ -11,7 +11,8 @@
     plugin-key="imageBubbleMenu"
     :should-show="shouldShowImageBubbleMenu"
     :options="menuPosition"
-    class="flex items-center gap-1 rounded-lg border bg-white p-1 shadow-md dark:border-zinc-700 dark:bg-zinc-900"
+    :append-to="() => bubbleMenuParent(editor!)"
+    class="z-50 flex items-center gap-1 rounded-md border border-border bg-popover p-1 shadow-md"
   >
     <ButtonGroup>
       <Button v-for="option in alignments" :key="option.value" size="sm" class="h-8 w-8 p-0"
@@ -78,7 +79,7 @@ import {
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
 
-import { shouldShowImageBubbleMenu } from './bubbleMenuVisibility';
+import { bubbleMenuParent, shouldShowImageBubbleMenu } from './bubbleMenuVisibility';
 import { useTiptapImageControls, type ImageAlignment, type ImageSizePreset } from './composables/useTiptapImageControls';
 import ImageAccessibilityDialog from './ImageAccessibilityDialog.vue';
 

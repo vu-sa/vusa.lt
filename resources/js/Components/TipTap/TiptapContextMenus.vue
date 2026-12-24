@@ -7,6 +7,7 @@
     plugin-key="textBubbleMenu"
     :should-show="shouldShowTextBubbleMenu"
     :options="{ placement: 'top', offset: 8 }"
+    :append-to="menuParent"
     data-testid="tiptap-text-bubble"
     @mousedown.prevent
   >
@@ -27,6 +28,7 @@
     plugin-key="linkBubbleMenu"
     :should-show="shouldShowLinkBubbleMenu"
     :options="{ placement: 'bottom', offset: 8 }"
+    :append-to="menuParent"
     data-testid="tiptap-link-bubble"
     @mousedown.prevent
   >
@@ -58,6 +60,7 @@
     :should-show="shouldShowTableBubbleMenu"
     :get-referenced-virtual-element="tableReference"
     :options="{ placement: 'top-start', offset: 8 }"
+    :append-to="menuParent"
     data-testid="tiptap-table-bubble"
     @mousedown.prevent
   >
@@ -115,6 +118,7 @@ import TiptapToolButton from './TiptapToolButton.vue';
 import { useTiptapCommands } from './composables/useTiptapCommands';
 import { linkTargetProvider } from './linkTargets';
 import {
+  bubbleMenuParent,
   shouldShowLinkBubbleMenu,
   shouldShowTableBubbleMenu,
   shouldShowTextBubbleMenu,
@@ -152,7 +156,9 @@ const props = withDefaults(defineProps<{
   wikiOnly: false,
 });
 
-const bubbleClass = 'flex items-center gap-0.5 border border-border bg-background p-1 text-foreground shadow-md';
+const bubbleClass = 'z-50 flex items-center gap-0.5 border border-border rounded-md bg-popover p-1 text-foreground shadow-md';
+
+const menuParent = () => bubbleMenuParent(props.editor);
 
 const commands = useTiptapCommands(() => props.editor);
 const linkDialog = useTemplateRef<InstanceType<typeof TiptapLinkButton>>('linkDialog');

@@ -17,7 +17,7 @@ const setups = [
   { label: 'Žinyno santrauka', use: 'Žinyno straipsnis', content: 'short', props: { preset: 'marks', wikiLinksOnly: true, maxCharacters: 200, html: true }, wiki: true },
   { label: 'Puslapio turinys', use: 'Teksto, kortelės ir išskleidžiamas blokas', content: 'doc', props: { preset: 'full', proseStyle: true } },
   { label: 'Tinklelio stulpelis', use: 'Turinio tinklelis, „Spotify“ blokas', content: 'doc', props: { preset: 'compact' } },
-  { label: 'Citata', use: 'Asmens citatos blokas', content: 'short', props: { preset: 'minimal', proseStyle: true, html: true } },
+  { label: 'Citata', use: 'Asmens citatos blokas', content: 'short', props: { preset: 'minimal', proseStyle: true, framed: true, html: true } },
   { label: 'Tekstas puslapyje', use: 'Didžioji antraštė, karuselės, žingsniai', content: 'short', props: { preset: 'marks', toolbar: 'bubble', html: true } },
 ];
 

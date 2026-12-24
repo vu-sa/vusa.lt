@@ -70,7 +70,7 @@ function initEditor(): void {
       },
     },
     extensions: createFullExtensions({
-      placeholder: $t('rich-content.enter_text'),
+      placeholder: $t('rich-content.text_placeholder'),
       onFileDrop: handleFileDrop,
       onFilePaste: handleFilePaste,
     }),

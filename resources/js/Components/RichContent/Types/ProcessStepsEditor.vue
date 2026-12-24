@@ -37,6 +37,7 @@
               :model-value="item.title ?? ''"
               preset="marks"
               toolbar="bubble"
+              framed
               html
               :placeholder="$t('rich-content.enter_step_title')"
               @update:model-value="update({ ...item, title: String($event ?? '') })"
@@ -48,6 +49,7 @@
               :model-value="item.text ?? ''"
               preset="marks"
               toolbar="bubble"
+              framed
               html
               :placeholder="$t('rich-content.enter_step_text')"
               @update:model-value="update({ ...item, text: String($event ?? '') })"
