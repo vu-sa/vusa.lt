@@ -66,6 +66,7 @@
       </div>
     </template>
     <template #after-hits>
+      <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/interactive-supports-focus -- an option of the combobox, whose focus stays in the input -->
       <li
         v-if="allowCreate && !isFetching"
         role="option"

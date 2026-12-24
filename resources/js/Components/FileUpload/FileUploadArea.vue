@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-4">
-    <!-- Upload Area -->
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- dropping is extra; the file input inside takes keyboard and click -->
     <div
       :class="[
         'relative border-2 border-dashed rounded-lg p-8 text-center transition-colors',

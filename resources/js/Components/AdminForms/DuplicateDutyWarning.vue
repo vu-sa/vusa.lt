@@ -63,6 +63,7 @@
       </p>
       <ul class="mt-1.5 space-y-1">
         <li v-for="match in sameTenant" :key="match.id" class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <!-- eslint-disable-next-line vuejs-accessibility/anchor-has-content -- InflectedDutyName renders the name -->
           <a
             v-if="match.can_view || match.can_manage"
             :href="route('duties.show', match.id)"

@@ -125,8 +125,7 @@ function legacyUtility(value) {
   return value.split(/\s+/).map(token => token.replace(/^!/, '').split(':').at(-1)).find(token =>
     rawHuePattern.test(token)
     || (/^rounded(?:-|$)/.test(token) && !radiusScalePattern.test(token))
-    || /^(?:shadow|drop-shadow)(?:-(?!none$)[\w-]+)?$/.test(token),
-  );
+    || /^(?:shadow|drop-shadow)(?:-(?!none$)[\w-]+)?$/.test(token));
 }
 
 /** A see-through fill picked by hand. From 80% up it is a veil over a photo or a sticky bar. */
@@ -582,7 +581,10 @@ export default tseslint.config(
   {
     files: ['resources/js/**/*.{vue,ts,tsx,js,jsx}'],
     ignores: [
-      '**/__tests__/**', '**/*.{test,spec,stories}.{ts,tsx,js,jsx}', 'resources/js/tests/**', 'resources/js/mocks/**',
+      '**/__tests__/**',
+      '**/*.{test,spec,stories}.{ts,tsx,js,jsx}',
+      'resources/js/tests/**',
+      'resources/js/mocks/**',
       'resources/js/Composables/apiRequest.ts',
       'resources/js/Composables/useApi.ts',
       // Typesense, external Iconify, a static docs file and XHR upload progress.
@@ -594,20 +596,14 @@ export default tseslint.config(
       'resources/js/Components/ui/upload/Upload.vue',
     ],
     rules: {
-      'no-restricted-globals': ['error',
-        { name: 'fetch', message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").' },
-        { name: 'XMLHttpRequest', message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").' },
-      ],
-      'no-restricted-syntax': ['error',
-        {
-          selector: 'ImportDeclaration[source.value=\'@vueuse/core\'] > ImportSpecifier[imported.name=\'useFetch\']',
-          message: 'Use useApi / apiRequest from @/Composables/useApi (AGENTS.md "Routes & API").',
-        },
-        {
-          selector: 'MemberExpression[object.name=/^(window|globalThis|self)$/][property.name=/^(fetch|XMLHttpRequest)$/]',
-          message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").',
-        },
-      ],
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").' }, { name: 'XMLHttpRequest', message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").' }],
+      'no-restricted-syntax': ['error', {
+        selector: 'ImportDeclaration[source.value=\'@vueuse/core\'] > ImportSpecifier[imported.name=\'useFetch\']',
+        message: 'Use useApi / apiRequest from @/Composables/useApi (AGENTS.md "Routes & API").',
+      }, {
+        selector: 'MemberExpression[object.name=/^(window|globalThis|self)$/][property.name=/^(fetch|XMLHttpRequest)$/]',
+        message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").',
+      }],
     },
   },
 
