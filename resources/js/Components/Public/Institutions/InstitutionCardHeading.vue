@@ -10,23 +10,26 @@
         <span>{{ part }}</span>
       </template>
     </p>
-    <h3 class="text-pretty break-words text-2xl font-bold leading-tight tracking-tight text-foreground transition-colors group-hover:text-brand">
+    <component :is="headingTag" class="text-pretty break-words text-2xl font-bold leading-tight tracking-tight text-foreground transition-colors group-hover:text-brand">
       <SmartLink
         :href
         class="plain outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-brand"
       >
         {{ title }}
       </SmartLink>
-    </h3>
+    </component>
   </div>
 </template>
 
 <script setup lang="ts">
 import SmartLink from '@/Components/Public/SmartLink.vue';
 
-defineProps<{
+withDefaults(defineProps<{
   eyebrow: string[];
   href: string;
   title: string;
-}>();
+  headingTag?: 'h2' | 'h3';
+}>(), {
+  headingTag: 'h3',
+});
 </script>

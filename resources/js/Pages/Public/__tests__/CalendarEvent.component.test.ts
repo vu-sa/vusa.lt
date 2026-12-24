@@ -148,7 +148,7 @@ describe('Public/CalendarEvent.vue', () => {
   it('puts the event details before the description on mobile', () => {
     const wrapper = mountPage();
 
-    const main = wrapper.find('main');
+    const main = wrapper.find('.order-last');
     const aside = wrapper.find('aside');
 
     expect(main.exists()).toBe(true);

@@ -63,6 +63,7 @@
 
         <nav
           v-if="previousMeeting || nextMeeting"
+          :aria-label="$t('Kiti posėdžiai')"
           class="flex items-center justify-between gap-4 border-t border-border pt-6"
         >
           <InertiaLink v-if="previousMeeting" :href="meetingUrl(previousMeeting.id)" class="group flex items-center gap-3">

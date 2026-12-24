@@ -28,7 +28,7 @@
     </MediaFrame>
 
     <div class="flex flex-1 flex-col p-5">
-      <InstitutionCardHeading :eyebrow :href="url" :title="String(institution.name || '')" />
+      <InstitutionCardHeading :heading-tag :eyebrow :href="url" :title="String(institution.name || '')" />
 
       <InstitutionCardDescription :text="description" />
 
@@ -105,6 +105,7 @@ const props = defineProps<{
   href?: string | null;
   /** Types the page already names; left out of the card's label. */
   omitTypeSlugs?: string[];
+  headingTag?: 'h2' | 'h3';
 }>();
 
 const card = computed(() => props.institution as InstitutionCardData);

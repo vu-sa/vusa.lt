@@ -11,80 +11,72 @@
     <!-- Facts list -->
     <dl class="divide-y divide-border">
       <!-- When -->
-      <div class="flex items-start gap-3 px-5 py-4">
-        <IFluentCalendarLtr20Regular class="mt-0.5 size-4 shrink-0 text-brand" />
-        <div class="min-w-0">
-          <dt class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-            {{ $t('Data') }}
-          </dt>
-          <dd class="mt-0.5 text-sm font-semibold text-foreground">
-            {{ dateSpan.primary }}
-          </dd>
-          <dd v-if="dateSpan.secondary" class="mt-0.5 text-xs text-muted-foreground">
-            {{ dateSpan.secondary }}
-          </dd>
-        </div>
+      <div class="relative py-4 pr-5 pl-12">
+        <dt class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          <IFluentCalendarLtr20Regular class="absolute top-4.5 left-5 size-4 text-brand" />
+          {{ $t('Data') }}
+        </dt>
+        <dd class="mt-0.5 text-sm font-semibold text-foreground">
+          {{ dateSpan.primary }}
+        </dd>
+        <dd v-if="dateSpan.secondary" class="mt-0.5 text-xs text-muted-foreground">
+          {{ dateSpan.secondary }}
+        </dd>
       </div>
 
       <!-- Where -->
-      <div v-if="event.is_remote" class="flex items-start gap-3 px-5 py-4">
-        <IFluentGlobe20Regular class="mt-0.5 size-4 shrink-0 text-brand" />
-        <div class="min-w-0">
-          <dt class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-            {{ $t('Vieta') }}
-          </dt>
-          <dd class="mt-0.5 text-sm font-semibold text-foreground">
-            {{ $t('Nuotolinis renginys') }}
-          </dd>
-          <dd v-if="joinUrl" class="mt-2">
-            <a
-              :href="safeHref(joinUrl)"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand hover:underline"
-            >
-              <IFluentOpen20Regular class="size-3.5" />
-              {{ $t('Prisijungti') }}
-            </a>
-          </dd>
-        </div>
+      <div v-if="event.is_remote" class="relative py-4 pr-5 pl-12">
+        <dt class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          <IFluentGlobe20Regular class="absolute top-4.5 left-5 size-4 text-brand" />
+          {{ $t('Vieta') }}
+        </dt>
+        <dd class="mt-0.5 text-sm font-semibold text-foreground">
+          {{ $t('Nuotolinis renginys') }}
+        </dd>
+        <dd v-if="joinUrl" class="mt-2">
+          <a
+            :href="safeHref(joinUrl)"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand hover:underline"
+          >
+            <IFluentOpen20Regular class="size-3.5" />
+            {{ $t('Prisijungti') }}
+          </a>
+        </dd>
       </div>
 
-      <div v-else-if="location" class="flex items-start gap-3 px-5 py-4">
-        <IFluentLocation20Regular class="mt-0.5 size-4 shrink-0 text-brand" />
-        <div class="min-w-0 flex-1">
-          <dt class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-            {{ $t('Vieta') }}
-          </dt>
-          <dd class="mt-0.5 text-sm font-semibold text-foreground">
-            {{ location }}
-          </dd>
+      <div v-else-if="location" class="relative py-4 pr-5 pl-12">
+        <dt class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          <IFluentLocation20Regular class="absolute top-4.5 left-5 size-4 text-brand" />
+          {{ $t('Vieta') }}
+        </dt>
+        <dd class="mt-0.5 text-sm font-semibold text-foreground">
+          {{ location }}
+        </dd>
 
-          <dd class="mt-2">
-            <a
-              :href="googleMapsUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand hover:underline"
-            >
-              <IFluentOpen20Regular class="size-3.5" />
-              {{ $t('Žiūrėti žemėlapyje') }}
-            </a>
-          </dd>
-        </div>
+        <dd class="mt-2">
+          <a
+            :href="googleMapsUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand hover:underline"
+          >
+            <IFluentOpen20Regular class="size-3.5" />
+            {{ $t('Žiūrėti žemėlapyje') }}
+          </a>
+        </dd>
       </div>
 
       <!-- Who -->
-      <div v-if="organizer" class="flex items-start gap-3 px-5 py-4">
-        <IFluentPeopleTeam20Regular class="mt-0.5 size-4 shrink-0 text-brand" />
-        <div class="min-w-0">
-          <dt class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-            {{ $t('Organizatorius') }}
-          </dt>
-          <dd class="mt-0.5 text-sm font-semibold text-foreground">
-            {{ organizer }}
-          </dd>
-        </div>
+      <div v-if="organizer" class="relative py-4 pr-5 pl-12">
+        <dt class="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          <IFluentPeopleTeam20Regular class="absolute top-4.5 left-5 size-4 text-brand" />
+          {{ $t('Organizatorius') }}
+        </dt>
+        <dd class="mt-0.5 text-sm font-semibold text-foreground">
+          {{ organizer }}
+        </dd>
       </div>
     </dl>
 

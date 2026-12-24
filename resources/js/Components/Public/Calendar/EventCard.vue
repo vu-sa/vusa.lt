@@ -1,7 +1,6 @@
 <template>
   <article
     class="group flex flex-col transition-colors"
-    :class="{ 'opacity-75': variant === 'past' }"
     data-slot="event-card"
   >
     <component
@@ -26,6 +25,7 @@
       <img
         v-if="imageUrl && !imageLoadError"
         class="size-full object-cover transition-transform duration-400 group-hover:scale-103"
+        :class="{ 'opacity-75': variant === 'past' }"
         :src="imageUrl"
         :srcset="mainImageSrcset"
         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -77,13 +77,13 @@
     <!-- Content -->
     <div v-if="variant !== 'compact'" class="flex flex-1 flex-col pt-4">
       <!-- Title -->
-      <h3 class="text-pretty text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
+      <h2 class="text-pretty text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
         <component :is="useInertia ? Link : 'a'" :href="eventHref">
           <SearchMatch v-if="titleMatch" :match="titleMatch" /><template v-else>
             {{ eventTitle }}
           </template>
         </component>
-      </h3>
+      </h2>
 
       <!-- Metadata -->
       <div class="mt-2 flex flex-col gap-1 text-sm text-muted-foreground">

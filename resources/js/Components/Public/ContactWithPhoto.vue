@@ -39,10 +39,10 @@
           >
             <span class="min-w-0">
               <span class="relative min-w-0">{{ inflectedDutyName(duty) }}</span>
-              <span v-if="duty.contact_tenant" data-testid="contact-duty-tenant" class="text-muted-foreground/70">
+              <span v-if="duty.contact_tenant" data-testid="contact-duty-tenant" class="text-muted-foreground">
                 · {{ duty.contact_tenant }}
               </span>
-              <span v-if="showAdditionalInfo(duty)" class="text-muted-foreground/70">
+              <span v-if="showAdditionalInfo(duty)" class="text-muted-foreground">
                 {{ ` ${showAdditionalInfo(duty)}` }}
               </span>
               <span
@@ -84,6 +84,7 @@
                   ]"
                 >
                   +{{ shownContactEmail.length - 1 }}
+                  <span class="sr-only">{{ $t('Kiti el. pašto adresai') }}</span>
                 </button>
               </PopoverTrigger>
               <PopoverContent align="start" class="w-auto max-w-xs p-3">

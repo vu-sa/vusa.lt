@@ -20,7 +20,7 @@
       <!-- Two Column Layout: 20rem sidebar matches v0 reference (.design-reference/v0/app/renginiai/[slug]/page.tsx) -->
       <div class="grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-14">
         <!-- Main Content -->
-        <main class="order-last min-w-0 space-y-10 lg:order-none">
+        <div class="order-last min-w-0 space-y-10 lg:order-none">
           <!-- Description / Rich Content -->
           <!-- v-html: sanitized on write (Calendar::sanitizedHtmlTranslations) -->
           <article
@@ -54,6 +54,7 @@
             <!-- Sibling announcements for the same institution -->
             <nav
               v-if="previousMeetingEvent || nextMeetingEvent"
+              :aria-label="$t('Kiti posėdžiai')"
               class="mt-6 flex items-center justify-between gap-4 border-t border-border pt-4"
             >
               <Link
@@ -129,7 +130,7 @@
               <span>{{ $t('Dalintis') }}</span>
             </Button>
           </div>
-        </main>
+        </div>
 
         <!-- Sidebar. Ordered first on a phone: when the event is (and where) is what a
            visitor came for, and below a long description it was never seen. -->

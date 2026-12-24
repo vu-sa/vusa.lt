@@ -6,7 +6,9 @@
           <span
             class="size-2.5"
             :class="getStatusMeta(item).dotClass"
+            aria-hidden="true"
           />
+          <span class="sr-only">{{ item.order }}. {{ item.title }}: {{ getStatusMeta(item).label }}</span>
         </TooltipTrigger>
         <TooltipContent class="max-w-xs">
           <p class="font-medium text-xs mb-1">

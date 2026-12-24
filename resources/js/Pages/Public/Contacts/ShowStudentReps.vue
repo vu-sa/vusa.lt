@@ -165,9 +165,9 @@
         class="mt-8 border border-border bg-card p-12 text-center"
       >
         <div class="mx-auto max-w-md space-y-3">
-          <h3 class="text-base font-bold text-foreground">
+          <h2 class="text-base font-bold text-foreground">
             {{ $t('Rezultatų nerasta') }}
-          </h3>
+          </h2>
           <p class="text-sm text-muted-foreground">
             {{ $t('Pabandykite pakeisti paieškos užklausą.') }}
           </p>
