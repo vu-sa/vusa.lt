@@ -6,6 +6,7 @@ use App\Enums\MeetingType;
 use App\Models\Institution;
 use App\Models\InstitutionActivityRequest;
 use App\Models\Meeting;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  * @phpstan-type TypeMeetingRow array{type_id: int|null, title: string, total: int, complete: int, incomplete: int, no_items: int, unavailable: int, in_person: int, remote: int, email: int, unset: int}
  * @phpstan-type TenantFormatRow array{tenant_id: int, shortname: string, in_person: int, remote: int, email: int, unset: int, total: int}
  * @phpstan-type OutcomeCounts array{aligned: int, misaligned: int, mixed: int, neutral: int, unknown: int, discussed: int, deferred: int}
+ * @phpstan-type FormatCounts array{in_person: int, remote: int, email: int, unset: int}
+ * @phpstan-type MeetingRecord array{id: string|null, date: string, format: 'in_person'|'remote'|'email'|null, institution_ids: list<string>, filled: bool|null, votes: array{aligned: int, mixed: int, neutral: int, misaligned: int, unknown: int}, discussed: int}
  * @phpstan-type TenantOutcomeRow array{tenant_id: int, shortname: string, aligned: int, misaligned: int, mixed: int, neutral: int, unknown: int, discussed: int, deferred: int}
  * @phpstan-type TypeOutcomeRow array{type_id: int|null, title: string, aligned: int, misaligned: int, mixed: int, neutral: int, unknown: int, discussed: int, deferred: int}
  * @phpstan-type TimelinessCounts array{within_week: int, late: int, total: int}
@@ -29,6 +32,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  *     total_distinct_meetings: int,
  *     joint_meetings_count: int,
  *     meetings_by_type: list<TypeMeetingRow>,
+ *     format_totals: FormatCounts,
  *     formats_by_tenant: list<TenantFormatRow>,
  *     outcomes: array{totals: OutcomeCounts, by_tenant: list<TenantOutcomeRow>, by_type: list<TypeOutcomeRow>},
  *     timeliness: array{totals: TimelinessCounts, by_tenant: list<TenantTimelinessRow>},
@@ -40,6 +44,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  *     cell_counts: array<string, int>,
  *     joint_meetings: int,
  *     by_type: array<string, TypeMeetingRow>,
+ *     format_totals: FormatCounts,
  *     formats_by_tenant: array<int, TenantFormatRow>,
  *     outcome_totals: OutcomeCounts,
  *     outcomes_by_tenant: array<int, TenantOutcomeRow>,
@@ -68,6 +73,7 @@ class BuildStatisticsMeetingAnalytics
         CarbonImmutable $to,
         CarbonImmutable $asOf,
         bool $includeDetails = true,
+        bool $includeActivityRequests = true,
     ): array {
         $otherTitle = (string) __('visak.statistics.other_type');
         $typeTitles = self::typeTitles($institutions, $institutionColumnIds, $columns, $otherTitle);
@@ -81,7 +87,9 @@ class BuildStatisticsMeetingAnalytics
         }
 
         /** @var MeetingState $state the accumulators only add to the counters emptyState() laid out */
-        $requests = $includeDetails ? self::activityRequests($institutions, $tenantShortnames, $from, $to, $asOf) : null;
+        $requests = $includeDetails && $includeActivityRequests
+            ? self::activityRequests($institutions, $tenantShortnames, $from, $to, $asOf)
+            : null;
 
         return [
             'institution_meeting_counts' => $state['institution_counts'],
@@ -90,6 +98,7 @@ class BuildStatisticsMeetingAnalytics
             'total_distinct_meetings' => $meetings->count(),
             'joint_meetings_count' => $state['joint_meetings'],
             'meetings_by_type' => self::sortByTotalAndTitle(array_values($state['by_type'])),
+            'format_totals' => $state['format_totals'],
             'formats_by_tenant' => self::sortByShortname(array_values($state['formats_by_tenant'])),
             'outcomes' => [
                 'totals' => $state['outcome_totals'],
@@ -102,6 +111,44 @@ class BuildStatisticsMeetingAnalytics
             ],
             'activity_requests' => $requests ?? ['totals' => ['answered' => 0, 'resolved' => 0, 'pending' => 0, 'expired' => 0, 'total' => 0], 'by_tenant' => []],
         ];
+    }
+
+    /**
+     * @param  list<string>  $institutionIds
+     * @return list<MeetingRecord>
+     */
+    public static function records(User $actor, array $institutionIds, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $meetings = self::loadMeetings($institutionIds, $from, $to, includeDetails: true);
+        if (! $actor->isSuperAdmin()) {
+            $meetings->load('tenants');
+            Meeting::preloadMembershipAtMeetingTime($actor, $meetings);
+        }
+
+        $selection = array_fill_keys($institutionIds, true);
+        $records = [];
+        foreach ($meetings->sortBy([['start_time', 'asc'], ['id', 'asc']]) as $meeting) {
+            $outcome = $meeting->outcomeSummary();
+            $counts = self::outcomeCounts($outcome);
+            $format = self::formatKey($meeting->type);
+            $records[] = [
+                'id' => $actor->can('view', $meeting) ? $meeting->id : null,
+                'date' => $meeting->start_time->copy()->setTimezone('Europe/Vilnius')->toDateString(),
+                'format' => $format === 'unset' ? null : $format,
+                'institution_ids' => $meeting->institutions->filter(fn (Institution $institution) => isset($selection[$institution->id]))->values()->modelKeys(),
+                'filled' => $outcome['completion_status'] === null ? null : $outcome['completion_status'] === 'complete',
+                'votes' => [
+                    'aligned' => $counts['aligned'],
+                    'mixed' => $counts['mixed'],
+                    'neutral' => $counts['neutral'],
+                    'misaligned' => $counts['misaligned'],
+                    'unknown' => $counts['unknown'],
+                ],
+                'discussed' => $counts['discussed'],
+            ];
+        }
+
+        return $records;
     }
 
     /**
@@ -217,6 +264,7 @@ class BuildStatisticsMeetingAnalytics
             'cell_counts' => [],
             'joint_meetings' => 0,
             'by_type' => $byType,
+            'format_totals' => self::emptyFormats(),
             'formats_by_tenant' => $formatsByTenant,
             'outcome_totals' => self::emptyOutcome(),
             'outcomes_by_tenant' => $outcomesByTenant,
@@ -286,11 +334,13 @@ class BuildStatisticsMeetingAnalytics
     private static function accumulateMeetingDetails(array &$state, Meeting $meeting, array $tenantIds, array $typeKeys): void
     {
         $outcome = $meeting->outcomeSummary();
+        $counts = self::outcomeCounts($outcome);
         $completionKey = $outcome['completion_status'] ?? 'unavailable';
         $formatKey = self::formatKey($meeting->type);
         $isTimely = $meeting->created_at->lte($meeting->start_time->copy()->addDays(self::TIMELY_DAYS));
 
-        self::addOutcome($state['outcome_totals'], $outcome);
+        $state['format_totals'][$formatKey]++;
+        self::addOutcome($state['outcome_totals'], $counts);
         $state['timeliness_totals']['total']++;
         $state['timeliness_totals'][$isTimely ? 'within_week' : 'late']++;
 
@@ -298,7 +348,7 @@ class BuildStatisticsMeetingAnalytics
             if (isset($state['formats_by_tenant'][$tenantId])) {
                 $state['formats_by_tenant'][$tenantId][$formatKey]++;
                 $state['formats_by_tenant'][$tenantId]['total']++;
-                self::addOutcome($state['outcomes_by_tenant'][$tenantId], $outcome);
+                self::addOutcome($state['outcomes_by_tenant'][$tenantId], $counts);
                 $state['timeliness_by_tenant'][$tenantId]['total']++;
                 $state['timeliness_by_tenant'][$tenantId][$isTimely ? 'within_week' : 'late']++;
             }
@@ -309,7 +359,7 @@ class BuildStatisticsMeetingAnalytics
                 $state['by_type'][$typeKey]['total']++;
                 $state['by_type'][$typeKey][$completionKey]++;
                 $state['by_type'][$typeKey][$formatKey]++;
-                self::addOutcome($state['outcomes_by_type'][$typeKey], $outcome);
+                self::addOutcome($state['outcomes_by_type'][$typeKey], $counts);
             }
         }
     }
@@ -391,17 +441,38 @@ class BuildStatisticsMeetingAnalytics
         return ['aligned' => 0, 'misaligned' => 0, 'mixed' => 0, 'neutral' => 0, 'unknown' => 0, 'discussed' => 0, 'deferred' => 0];
     }
 
+    /** @return FormatCounts */
+    public static function emptyFormats(): array
+    {
+        return ['in_person' => 0, 'remote' => 0, 'email' => 0, 'unset' => 0];
+    }
+
+    /**
+     * @param  array<string, int|string|null>  $summary
+     * @return OutcomeCounts
+     */
+    private static function outcomeCounts(array $summary): array
+    {
+        $counts = self::emptyOutcome();
+        foreach (array_keys($counts) as $key) {
+            $counts[$key] = (int) ($summary["outcome_{$key}"] ?? 0);
+        }
+
+        return $counts;
+    }
+
     /**
      * @param  array<string, mixed>  $target
-     * @param  array<string, mixed>  $summary
+     * @param  OutcomeCounts  $counts
      */
-    private static function addOutcome(array &$target, array $summary): void
+    private static function addOutcome(array &$target, array $counts): void
     {
-        foreach (['aligned', 'misaligned', 'mixed', 'neutral', 'unknown', 'discussed', 'deferred'] as $key) {
-            $target[$key] += (int) ($summary["outcome_{$key}"] ?? 0);
+        foreach ($counts as $key => $count) {
+            $target[$key] += $count;
         }
     }
 
+    /** @return 'in_person'|'remote'|'email'|'unset' */
     private static function formatKey(MeetingType|string|null $type): string
     {
         $value = $type instanceof MeetingType ? $type->value : (string) $type;

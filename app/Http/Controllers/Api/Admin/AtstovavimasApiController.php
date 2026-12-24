@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Actions\ActivityRequests\GetOpenActivityRequestSpans;
+use App\Actions\Visak\CalculateStatisticsRates;
+use App\Actions\Visak\GetPreviousTermStatistics;
 use App\Actions\Visak\GetTenantMeetingStatistics;
+use App\Actions\Visak\GetUnitAverages;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\AtstovavimasGanttMembersRequest;
 use App\Http\Requests\Api\Admin\AtstovavimasGanttRequest;
@@ -36,7 +39,7 @@ class AtstovavimasApiController extends ApiController
     ) {}
 
     /**
-     * @param  'overview'|'coverage'|'meetings'  $group  constrained by the route
+     * @param  'overview'|'coverage'|'meetings'|'records'|'comparison'  $group  constrained by the route
      */
     #[Authorize('viewAny', Meeting::class)]
     public function statistics(VisakStatisticsRequest $request, string $group): JsonResponse
@@ -44,7 +47,25 @@ class AtstovavimasApiController extends ApiController
         $user = $this->requireAuth($request);
         $tenantIds = $request->authorizedTenantIds($this->settings);
         ['cadence' => $cadence, 'from' => $from, 'to' => $to] = $request->period();
-        $statistics = GetTenantMeetingStatistics::execute($user, $tenantIds, $from, $to, $request->typeIds(), $group);
+        $typeIds = $request->typeIds();
+        $period = TenantStatisticsPresenter::period($cadence, $from, $to);
+
+        if ($group === 'records') {
+            return $this->jsonSuccess([
+                'period' => $period,
+                'meetings' => GetTenantMeetingStatistics::records($user, $tenantIds, $from, $to, $typeIds),
+            ])->header('Cache-Control', 'private, no-store');
+        }
+
+        $statistics = GetTenantMeetingStatistics::execute($user, $tenantIds, $from, $to, $typeIds, $group);
+        if ($group === 'comparison') {
+            return $this->jsonSuccess([
+                'period' => $period,
+                'rates' => CalculateStatisticsRates::execute($statistics),
+                'averages' => GetUnitAverages::execute($cadence, $from, $to, $typeIds),
+                'previous' => GetPreviousTermStatistics::execute($user, $tenantIds, $cadence, $from, $to, $typeIds),
+            ])->header('Cache-Control', 'private, no-store');
+        }
 
         $data = match ($group) {
             'overview' => TenantStatisticsPresenter::overview($statistics),
@@ -55,10 +76,10 @@ class AtstovavimasApiController extends ApiController
         // A narrowed selection is measured against every unit the reader may see; an empty selection is all of them.
         $everyUnit = $group === 'coverage' || count($tenantIds) === $this->settings->getVisibleTenantIds($user)->count()
             ? $statistics
-            : GetTenantMeetingStatistics::execute($user, [], $from, $to, $request->typeIds(), $group);
+            : GetTenantMeetingStatistics::execute($user, [], $from, $to, $typeIds, $group);
 
         return $this->jsonSuccess([
-            'period' => TenantStatisticsPresenter::period($cadence, $from, $to),
+            'period' => $period,
             ...$data,
             'benchmark' => TenantStatisticsPresenter::benchmark($group, $everyUnit),
         ])
