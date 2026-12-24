@@ -132,12 +132,12 @@ class AtstovavimasApiController extends ApiController
         $typeIds = $request->institutionTypeIds();
         $this->settings->authorizeInstitutionSelection($user, $tenantIds, $typeIds !== []);
         sort($tenantIds);
-        $days = (int) $request->validated('days', 90);
-        $refresh = $request->boolean('refresh');
+        ['from' => $from, 'to' => $to] = $request->period();
+        $refresh = $request->safe()->boolean('refresh');
 
         return $this->jsonSuccess($typeIds === []
-            ? $this->dashboardService->tenantStatusHistory($tenantIds, $days, $refresh)
-            : $snapshots->historyForTypes($tenantIds, $typeIds, $days, $refresh));
+            ? $this->dashboardService->tenantStatusHistory($tenantIds, $from, $to, $refresh)
+            : $snapshots->historyForTypes($tenantIds, $typeIds, $from, $to, $refresh));
     }
 
     public function repMetrics(AtstovavimasInstitutionScopeRequest $request): JsonResponse
