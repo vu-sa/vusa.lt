@@ -6,26 +6,13 @@
     <svg ref="svgRef" class="size-full cursor-grab active:cursor-grabbing" />
 
     <!-- Mode toggle -->
-    <div
-      v-if="hasTypeMode"
-      class="absolute left-3 top-3 flex gap-0.5 rounded-lg border bg-background/90 p-1 text-xs font-medium shadow-sm backdrop-blur"
-    >
-      <button
-        type="button"
-        class="rounded-md px-2.5 py-1 transition-colors"
-        :class="mode === 'institutions' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent'"
-        @click="setMode('institutions')"
-      >
-        {{ $t('Institucijos') }}
-      </button>
-      <button
-        type="button"
-        class="rounded-md px-2.5 py-1 transition-colors"
-        :class="mode === 'types' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent'"
-        @click="setMode('types')"
-      >
-        {{ $t('Tipai') }}
-      </button>
+    <div v-if="hasTypeMode" class="absolute left-3 top-3">
+      <SegmentedToggle
+        :model-value="mode"
+        :options="modeOptions"
+        :label="$t('Rodinys')"
+        @update:model-value="setMode"
+      />
     </div>
 
     <!-- Zoom controls -->
@@ -33,7 +20,7 @@
       <button
         type="button"
         :title="$t('Priartinti')"
-        class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent"
+        class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground backdrop-blur transition-colors hover:bg-accent"
         @click="zoomBy(1.3)"
       >
         <Plus class="size-4" />
@@ -41,7 +28,7 @@
       <button
         type="button"
         :title="$t('Atitolinti')"
-        class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent"
+        class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground backdrop-blur transition-colors hover:bg-accent"
         @click="zoomBy(1 / 1.3)"
       >
         <Minus class="size-4" />
@@ -49,7 +36,7 @@
       <button
         type="button"
         :title="$t('Atstatyti vaizdą')"
-        class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent"
+        class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground backdrop-blur transition-colors hover:bg-accent"
         @click="resetZoom"
       >
         <Maximize class="size-4" />
@@ -57,7 +44,7 @@
     </div>
 
     <!-- Legend -->
-    <div class="absolute bottom-3 left-3 rounded-lg border bg-background/90 p-3 text-xs shadow-sm backdrop-blur">
+    <div class="absolute bottom-3 left-3 rounded-lg border bg-background/90 p-3 text-xs backdrop-blur">
       <p class="mb-1.5 font-semibold text-muted-foreground">
         {{ $t(legendTitle) }}
       </p>
@@ -118,6 +105,7 @@ import {
 import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowLeftRight, ArrowRight, Maximize, Minus, Plus } from '@lucide/vue';
 
+import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
@@ -173,6 +161,10 @@ const svgRef = ref<SVGSVGElement | null>(null);
 /** 'institutions' shows concrete institutions; 'types' shows the type-to-type relations. */
 const mode = ref<GraphMode>('institutions');
 const hasTypeMode = computed(() => (props.types?.length ?? 0) > 0);
+const modeOptions = computed(() => [
+  { value: 'institutions' as const, label: $t('Institucijos') },
+  { value: 'types' as const, label: $t('Tipai') },
+]);
 
 const activeNodesRaw = computed(() => (mode.value === 'types' ? (props.types ?? []) : props.institutions));
 const activeEdgesRaw = computed(() => (mode.value === 'types' ? (props.typeRelationships ?? []) : props.institutionRelationships));

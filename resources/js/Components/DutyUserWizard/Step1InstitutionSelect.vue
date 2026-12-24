@@ -2,9 +2,9 @@
   <div class="space-y-6">
     <!-- Create Institution Form -->
     <Transition name="fade" mode="out-in">
-      <div v-if="showCreateForm" class="space-y-6 border border-border bg-card p-4 sm:p-6">
+      <div v-if="showCreateForm" class="space-y-6 u-panel p-4 sm:p-6">
         <div class="flex items-center gap-3 border-b border-border pb-4">
-          <div class="flex size-9 items-center justify-center border border-border bg-muted">
+          <div class="flex size-9 items-center justify-center rounded-md border border-border bg-muted">
             <Building2 class="size-4 text-foreground" />
           </div>
           <div>
@@ -68,7 +68,7 @@
                 class="inline-flex items-center px-3 py-1.5 text-xs font-semibold border transition-colors"
                 :class="http.types.includes(String(type.id))
                   ? 'border-brand-fill bg-brand-fill text-brand-foreground'
-                  : 'border-border bg-background hover:bg-accent text-foreground'"
+                  : 'u-control text-foreground'"
                 @click="toggleType(String(type.id))"
               >
                 {{ type.title }}
@@ -138,23 +138,10 @@
       <!-- Institution List -->
       <div v-else class="space-y-5">
         <!-- Search input -->
-        <div class="relative">
-          <Search class="absolute z-1 left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-          <Input
-            v-model="searchQuery"
-            :placeholder="$t('Ieškoti institucijos...')"
-            class="pl-9 pr-9 h-10"
-          />
-          <Button
-            v-if="searchQuery"
-            variant="ghost"
-            size="icon"
-            class="absolute right-1 top-1/2 -translate-y-1/2 size-8"
-            @click="clearSearch"
-          >
-            <X class="size-3.5" />
-          </Button>
-        </div>
+        <SearchField
+          v-model="searchQuery"
+          :placeholder="$t('Ieškoti institucijos...')"
+        />
 
         <!-- Results list -->
         <ScrollArea class="h-[360px] sm:h-[400px] pr-2">
@@ -216,7 +203,7 @@
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {{ $t('Visos institucijos') }}
                 </h3>
-                <span class="inline-flex items-center border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                <span class="inline-flex items-center rounded-sm border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
                   {{ filteredOtherInstitutions.length }}
                 </span>
               </div>
@@ -226,11 +213,11 @@
                   v-for="institution in filteredOtherInstitutions"
                   :key="institution.id"
                   type="button"
-                  class="group w-full text-left border border-border bg-card p-3.5 sm:p-4 transition-colors hover:border-foreground/30 hover:bg-muted/40 pointer-coarse:py-4"
+                  class="group w-full text-left u-panel p-3.5 sm:p-4 transition-colors hover:border-foreground/30 hover:bg-foreground/[0.05] pointer-coarse:py-4"
                   @click="selectInstitution(institution)"
                 >
                   <div class="flex items-center gap-3.5">
-                    <div class="size-11 border border-border bg-muted flex items-center justify-center shrink-0">
+                    <div class="size-11 rounded-md border border-border bg-muted flex items-center justify-center shrink-0">
                       <img
                         v-if="institution.logo_url"
                         :src="institution.logo_url"
@@ -295,11 +282,9 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { usePage, useHttp } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
 import {
-  Search,
   Building2,
   ChevronRight,
   Users,
-  X,
   AlertTriangle,
   Plus,
   ChevronDown,
@@ -307,6 +292,7 @@ import {
 } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';

@@ -3,7 +3,7 @@
   <div
     role="radiogroup"
     :aria-label="label"
-    class="inline-flex h-9 max-w-full shrink-0 overflow-x-auto rounded-md border border-border bg-background p-0.5 [scrollbar-width:none] pointer-coarse:h-11"
+    class="inline-flex h-9 max-w-full shrink-0 overflow-x-auto rounded-md border u-control-ground p-0.5 [scrollbar-width:none] pointer-coarse:h-11"
     data-slot="statistics-mode-switch"
   >
     <button

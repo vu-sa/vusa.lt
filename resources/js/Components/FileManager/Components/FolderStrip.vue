@@ -14,12 +14,12 @@
           </Button>
         </CollapsibleTrigger>
 
-        <Input
+        <SearchField
           v-if="isOpen && directories.length > FILTER_THRESHOLD"
           v-model="filter"
-          class="h-9 w-full sm:w-56"
+          size="sm"
+          class="w-full sm:w-56"
           :placeholder="$t('files.ui.filter_folders')"
-          :aria-label="$t('files.ui.filter_folders')"
         />
       </div>
 
@@ -76,8 +76,8 @@ import { useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronRight, Folder } from '@lucide/vue';
 
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 
 import type { DirectoryEntry, ItemAction } from '../types';

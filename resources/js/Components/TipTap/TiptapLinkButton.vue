@@ -42,7 +42,12 @@
           </div>
           <div class="space-y-2">
             <Label for="wiki-link-search">{{ $t('rich-content.link_wiki_target') }}</Label>
-            <Input id="wiki-link-search" v-model="wikiQuery" type="search" :placeholder="$t('rich-content.link_wiki_search')" data-testid="wiki-link-search" />
+            <SearchField
+              id="wiki-link-search"
+              v-model="wikiQuery"
+              :placeholder="$t('rich-content.link_wiki_search')"
+              data-testid="wiki-link-search"
+            />
             <ul class="max-h-64 divide-y divide-border overflow-y-auto border border-border" role="listbox" :aria-label="$t('rich-content.link_wiki_target')">
               <li v-for="option in wikiOptions" :key="option.id">
                 <button
@@ -137,6 +142,7 @@ import { computed, ref, shallowRef } from 'vue';
 import type { Editor } from '@tiptap/core';
 import { trans as $t } from 'laravel-vue-i18n';
 
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';

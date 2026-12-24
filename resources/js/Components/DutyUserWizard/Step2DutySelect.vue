@@ -1,8 +1,8 @@
 <template>
   <div class="space-y-6">
     <!-- Selected institution header -->
-    <div v-if="!curatorGroup" class="flex items-center gap-3 p-3.5 sm:p-4 border border-border bg-muted/40">
-      <div class="flex size-9 items-center justify-center border border-border bg-background shrink-0">
+    <div v-if="!curatorGroup" class="flex items-center gap-3 p-3.5 sm:p-4 border border-border u-inset">
+      <div class="flex size-9 items-center justify-center rounded-md border border-border bg-background shrink-0">
         <InstitutionIcon class="size-4 text-foreground" />
       </div>
       <div class="flex-1 min-w-0">
@@ -87,7 +87,7 @@
               class="inline-flex items-center px-3 py-1.5 text-xs font-semibold border transition-colors"
               :class="http.types.includes(String(type.id))
                 ? 'border-brand-fill bg-brand-fill text-brand-foreground'
-                : 'border-border bg-background hover:bg-accent text-foreground'"
+                : 'u-control text-foreground'"
               @click="toggleType(String(type.id))"
             >
               {{ type.title }}
@@ -158,23 +158,10 @@
     <!-- Regular duty selection view -->
     <template v-else>
       <!-- Search input -->
-      <div class="relative">
-        <Search class="absolute z-1 left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-        <Input
-          v-model="searchQuery"
-          :placeholder="$t('Ieškoti pareigybės...')"
-          class="pl-9 pr-9 h-10"
-        />
-        <Button
-          v-if="searchQuery"
-          variant="ghost"
-          size="icon"
-          class="absolute right-1 top-1/2 -translate-y-1/2 size-8"
-          @click="clearSearch"
-        >
-          <X class="size-3.5" />
-        </Button>
-      </div>
+      <SearchField
+        v-model="searchQuery"
+        :placeholder="$t('Ieškoti pareigybės...')"
+      />
 
       <!-- Create duty button -->
       <Button
@@ -194,13 +181,13 @@
             v-for="duty in sortedDuties"
             :key="duty.id"
             type="button"
-            class="group w-full text-left border border-border bg-card p-3.5 sm:p-4 transition-colors hover:border-foreground/30 hover:bg-muted/40 pointer-coarse:py-4"
+            class="group w-full text-left u-panel p-3.5 sm:p-4 transition-colors hover:border-foreground/30 hover:bg-foreground/[0.05] pointer-coarse:py-4"
             @click="selectDuty(duty)"
           >
             <div class="flex items-start gap-3.5">
               <!-- Icon plate -->
               <div
-                class="size-10 flex items-center justify-center border border-border bg-muted text-muted-foreground shrink-0 transition-colors"
+                class="size-10 flex items-center justify-center rounded-md border border-border bg-muted text-muted-foreground shrink-0 transition-colors"
                 :class="{
                   'border-status-attention-border bg-status-attention-surface text-status-attention': isEmptyDuty(duty),
                 }"
@@ -289,16 +276,15 @@ import { usePage, useHttp } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
-  Search,
   Users,
   ChevronRight,
-  X,
   Edit3,
   Plus,
   ChevronDown,
   Loader2,
 } from '@lucide/vue';
 
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
 import { ScrollArea } from '@/Components/ui/scroll-area';

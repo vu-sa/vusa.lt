@@ -153,7 +153,7 @@
       {{ $t('Įkeliama…') }}
     </p>
     <template v-else>
-      <Input v-model="modelSearch" :placeholder="$t('Ieškoti')" />
+      <SearchField v-model="modelSearch" :placeholder="$t('Ieškoti')" />
       <div class="space-y-1">
         <label v-for="model in filteredModelOptions.filter(option => option.can_change !== false)" :key="model.id" class="flex min-h-11 items-center gap-3 border-b border-border py-2 text-sm">
           <Checkbox :model-value="modelIds.includes(model.id)" @update:model-value="checked => toggleModel(model.id, Boolean(checked))" />
@@ -179,9 +179,9 @@ import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, SheetForm } from '@/Components/Patterns';
 import { RelationshipLinkList, type RelationKindOption, type RelationshipLinkRow, type RelationshipTypeOption } from '@/Components/Relationships';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { Input } from '@/Components/ui/input';
 import { ModelEnum } from '@/Types/enums';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 

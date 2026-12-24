@@ -23,7 +23,7 @@
           type="button"
           variant="outline"
           size="sm"
-          class="mt-1 border-white/20 bg-ink/60 text-white backdrop-blur hover:bg-ink hover:text-white"
+          class="mt-1 border-white/20 bg-ink/60 text-white backdrop-blur hover:border-white/40 hover:bg-ink hover:text-white active:bg-ink"
           data-rc-interactive
           @click="hotspots?.openPopover(imageHotspotId)"
         >

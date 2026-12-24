@@ -3,30 +3,22 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel>{{ $t('rich-content.event_list_mode') }}</FieldLabel>
-        <ToggleGroup :model-value="options.mode" type="single" class="justify-start"
-          @update:model-value="(v) => v && patchOptions({ mode: v as EventList['options']['mode'] })">
-          <ToggleGroupItem value="upcoming">
-            {{ $t('rich-content.event_list_mode_upcoming') }}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="range">
-            {{ $t('rich-content.event_list_mode_range') }}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="year">
-            {{ $t('rich-content.event_list_mode_year') }}
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <FormSegmentedControl
+          :model-value="options.mode ?? 'upcoming'"
+          :options="modeOptions"
+          :label="$t('rich-content.event_list_mode')"
+          stack-when-narrow
+          @update:model-value="v => patchOptions({ mode: v })"
+        />
       </Field>
       <Field>
         <FieldLabel>{{ $t('rich-content.style') }}</FieldLabel>
-        <ToggleGroup :model-value="options.style" type="single" class="justify-start"
-          @update:model-value="(v) => v && patchOptions({ style: v as EventList['options']['style'] })">
-          <ToggleGroupItem value="cards">
-            {{ $t('rich-content.event_list_style_cards') }}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="list">
-            {{ $t('rich-content.event_list_style_list') }}
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <FormSegmentedControl
+          :model-value="options.style ?? 'cards'"
+          :options="styleOptions"
+          :label="$t('rich-content.style')"
+          @update:model-value="v => patchOptions({ style: v })"
+        />
       </Field>
     </div>
 
@@ -67,41 +59,33 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel>{{ $t('rich-content.tenant_scope') }}</FieldLabel>
-        <ToggleGroup :model-value="tenantScopeToggle" type="single" class="justify-start" @update:model-value="onTenantScopeChange">
-          <ToggleGroupItem value="current">
-            {{ $t('rich-content.tenant_scope_current') }}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="all">
-            {{ $t('rich-content.tenant_scope_all') }}
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <FormSegmentedControl
+          :model-value="tenantScopeToggle"
+          :options="tenantScopeOptions"
+          :label="$t('rich-content.tenant_scope')"
+          @update:model-value="onTenantScopeChange"
+        />
       </Field>
       <Field>
         <FieldLabel>{{ $t('rich-content.group_by') }}</FieldLabel>
-        <ToggleGroup :model-value="options.groupBy" type="single" class="justify-start"
-          @update:model-value="(v) => v && patchOptions({ groupBy: v as EventList['options']['groupBy'] })">
-          <ToggleGroupItem value="none">
-            {{ $t('rich-content.group_by_none') }}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="tenant">
-            {{ $t('rich-content.group_by_tenant') }}
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <FormSegmentedControl
+          :model-value="options.groupBy ?? 'none'"
+          :options="groupByOptions"
+          :label="$t('rich-content.group_by')"
+          @update:model-value="v => patchOptions({ groupBy: v })"
+        />
       </Field>
     </div>
 
     <template v-if="options.groupBy === 'tenant'">
       <Field>
         <FieldLabel>{{ $t('rich-content.tenant_label_style') }}</FieldLabel>
-        <ToggleGroup :model-value="options.tenantLabelStyle ?? 'full'" type="single" class="justify-start"
-          @update:model-value="(value) => { if (value) patchOptions({ tenantLabelStyle: value as 'full' | 'faculty' }); }">
-          <ToggleGroupItem value="full">
-            {{ $t('rich-content.tenant_label_style_full') }}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="faculty">
-            {{ $t('rich-content.tenant_label_style_faculty') }}
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <FormSegmentedControl
+          :model-value="options.tenantLabelStyle ?? 'full'"
+          :options="tenantLabelStyleOptions"
+          :label="$t('rich-content.tenant_label_style')"
+          @update:model-value="v => patchOptions({ tenantLabelStyle: v })"
+        />
         <p class="text-xs text-zinc-500 dark:text-zinc-400">
           {{ $t('rich-content.tenant_label_style_hint') }}
         </p>
@@ -128,10 +112,10 @@ import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import type { EventList } from '@/Types/contentParts';
+import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
 import { NumberField } from '@/Components/ui/number-field';
-import { ToggleGroup, ToggleGroupItem } from '@/Components/ui/toggle-group';
 
 import RCEventTypeSelect from '../Editor/RCEventTypeSelect.vue';
 
@@ -147,7 +131,33 @@ function patchOptions(patch: Partial<EventList['options']>): void {
   options.value = { ...options.value, ...patch };
 }
 
-const tenantScopeToggle = computed(() => (options.value.tenantScope === 'all' ? 'all' : 'current'));
+const modeOptions = computed<FormSegmentOption<NonNullable<EventList['options']['mode']>>[]>(() => [
+  { value: 'upcoming', label: $t('rich-content.event_list_mode_upcoming') },
+  { value: 'range', label: $t('rich-content.event_list_mode_range') },
+  { value: 'year', label: $t('rich-content.event_list_mode_year') },
+]);
+
+const styleOptions = computed<FormSegmentOption<NonNullable<EventList['options']['style']>>[]>(() => [
+  { value: 'cards', label: $t('rich-content.event_list_style_cards') },
+  { value: 'list', label: $t('rich-content.event_list_style_list') },
+]);
+
+const tenantScopeOptions = computed<FormSegmentOption<'current' | 'all'>[]>(() => [
+  { value: 'current', label: $t('rich-content.tenant_scope_current') },
+  { value: 'all', label: $t('rich-content.tenant_scope_all') },
+]);
+
+const groupByOptions = computed<FormSegmentOption<NonNullable<EventList['options']['groupBy']>>[]>(() => [
+  { value: 'none', label: $t('rich-content.group_by_none') },
+  { value: 'tenant', label: $t('rich-content.group_by_tenant') },
+]);
+
+const tenantLabelStyleOptions = computed<FormSegmentOption<'full' | 'faculty'>[]>(() => [
+  { value: 'full', label: $t('rich-content.tenant_label_style_full') },
+  { value: 'faculty', label: $t('rich-content.tenant_label_style_faculty') },
+]);
+
+const tenantScopeToggle = computed<'current' | 'all'>(() => (options.value.tenantScope === 'all' ? 'all' : 'current'));
 
 function onTenantScopeChange(value: unknown) {
   patchOptions({ tenantScope: value === 'all' ? 'all' : 'current' });

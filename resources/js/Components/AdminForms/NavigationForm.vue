@@ -93,65 +93,45 @@
               </FormFieldWrapper>
 
               <FormFieldWrapper id="image_height" :label="$t('navigation.form.image_height')" :hint="$t('navigation.form.image_height_hint')">
-                <ToggleGroup v-model="imageHeight" type="single" class="justify-start">
-                  <ToggleGroupItem value="short">
-                    {{ $t('navigation.form.image_height_short') }}
-                  </ToggleGroupItem>
-                  <ToggleGroupItem value="tall">
-                    {{ $t('navigation.form.image_height_tall') }}
-                  </ToggleGroupItem>
-                </ToggleGroup>
+                <FormSegmentedControl
+                  v-model="imageHeight"
+                  :options="imageHeightOptions"
+                  :label="$t('navigation.form.image_height')"
+                />
               </FormFieldWrapper>
             </template>
 
             <FormFieldWrapper id="image_render" :label="$t('navigation.form.image_render')">
-              <ToggleGroup v-model="imageRender" type="single" class="justify-start">
-                <ToggleGroupItem value="card">
-                  {{ $t('navigation.form.image_render_card') }}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="thumbnail">
-                  {{ $t('navigation.form.image_render_thumbnail') }}
-                </ToggleGroupItem>
-              </ToggleGroup>
+              <FormSegmentedControl
+                v-model="imageRender"
+                :options="imageRenderOptions"
+                :label="$t('navigation.form.image_render')"
+              />
             </FormFieldWrapper>
 
             <FormFieldWrapper id="image_overlay" :label="$t('navigation.form.image_overlay')">
-              <ToggleGroup v-model="imageOverlay" type="single" class="justify-start">
-                <ToggleGroupItem value="none">
-                  {{ $t('navigation.form.image_overlay_none') }}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="light">
-                  {{ $t('navigation.form.image_overlay_light') }}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="medium">
-                  {{ $t('navigation.form.image_overlay_medium') }}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="heavy">
-                  {{ $t('navigation.form.image_overlay_heavy') }}
-                </ToggleGroupItem>
-              </ToggleGroup>
+              <FormSegmentedControl
+                v-model="imageOverlay"
+                :options="imageOverlayOptions"
+                :label="$t('navigation.form.image_overlay')"
+                stack-when-narrow
+              />
             </FormFieldWrapper>
 
             <FormFieldWrapper id="image_blur" :label="$t('navigation.form.image_blur')">
-              <ToggleGroup v-model="imageBlur" type="single" class="justify-start">
-                <ToggleGroupItem v-for="blur in [0, 2, 4, 8]" :key="blur" :value="String(blur)">
-                  {{ blur }}px
-                </ToggleGroupItem>
-              </ToggleGroup>
+              <FormSegmentedControl
+                v-model="imageBlur"
+                :options="imageBlurOptions"
+                :label="$t('navigation.form.image_blur')"
+              />
             </FormFieldWrapper>
 
             <FormFieldWrapper id="image_gradient" :label="$t('navigation.form.image_gradient')">
-              <ToggleGroup v-model="imageGradient" type="single" class="justify-start">
-                <ToggleGroupItem value="none">
-                  {{ $t('navigation.form.image_gradient_none') }}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="bottom">
-                  {{ $t('navigation.form.image_gradient_bottom') }}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="full">
-                  {{ $t('navigation.form.image_gradient_full') }}
-                </ToggleGroupItem>
-              </ToggleGroup>
+              <FormSegmentedControl
+                v-model="imageGradient"
+                :options="imageGradientOptions"
+                :label="$t('navigation.form.image_gradient')"
+              />
             </FormFieldWrapper>
           </template>
         </CollapsibleContent>
@@ -180,13 +160,19 @@
               <Input id="small_text" v-model="form.extra_attributes.small_text" type="text" />
             </FormFieldWrapper>
             <FormFieldWrapper id="badge_variant" :label="$t('navigation.form.badge_variant')">
-              <ToggleGroup v-model="badgeVariant" type="single" class="justify-start">
-                <ToggleGroupItem v-for="variant in badgeVariantOptions" :key="variant" :value="variant">
-                  <Badge :variant size="tiny">
-                    {{ form.extra_attributes.small_text || variant }}
+              <FormSegmentedControl
+                v-model="badgeVariant"
+                :options="badgeVariantSegmentOptions"
+                :label="$t('navigation.form.badge_variant')"
+                stack-when-narrow
+                class="[&>button>span:empty]:hidden"
+              >
+                <template #option="{ option }">
+                  <Badge :variant="option.value" size="tiny">
+                    {{ form.extra_attributes.small_text || option.value }}
                   </Badge>
-                </ToggleGroupItem>
-              </ToggleGroup>
+                </template>
+              </FormSegmentedControl>
             </FormFieldWrapper>
           </div>
         </template>
@@ -295,7 +281,6 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Component
 import { Input } from '@/Components/ui/input';
 import { SingleSelect } from '@/Components/ui/single-select';
 import { Textarea } from '@/Components/ui/textarea';
-import { ToggleGroup, ToggleGroupItem } from '@/Components/ui/toggle-group';
 import FocalPointPicker from '@/Components/ui/upload/FocalPointPicker.vue';
 import { bannerStatuses } from '@/Constants/statusIcons';
 import { safeHref } from '@/Utils/safeHref';
@@ -413,12 +398,51 @@ const columnOptions: FormSegmentOption<number>[] = [
   { value: 3, label: '3' },
 ];
 
-const badgeVariantOptions = ['default', 'secondary', 'outline', 'destructive'];
+const badgeVariantOptions = ['default', 'secondary', 'outline', 'destructive'] as const;
+type BadgeVariantOption = (typeof badgeVariantOptions)[number];
 
-const badgeVariant = computed({
-  get: () => form.extra_attributes.badge_variant ?? 'default',
-  set: (val: string) => { form.extra_attributes.badge_variant = val; },
+const badgeVariantSegmentOptions: FormSegmentOption<BadgeVariantOption>[] = badgeVariantOptions.map(variant => ({
+  value: variant,
+  label: '',
+}));
+
+const badgeVariant = computed<BadgeVariantOption>({
+  get: () => {
+    const raw = form.extra_attributes.badge_variant;
+    return badgeVariantOptions.includes(raw as BadgeVariantOption) ? (raw as BadgeVariantOption) : 'default';
+  },
+  set: (val: BadgeVariantOption) => { form.extra_attributes.badge_variant = val; },
 });
+
+const imageHeightOptions = computed<FormSegmentOption<string>[]>(() => [
+  { value: 'short', label: $t('navigation.form.image_height_short') },
+  { value: 'tall', label: $t('navigation.form.image_height_tall') },
+]);
+
+const imageRenderOptions = computed<FormSegmentOption<string>[]>(() => [
+  { value: 'card', label: $t('navigation.form.image_render_card') },
+  { value: 'thumbnail', label: $t('navigation.form.image_render_thumbnail') },
+]);
+
+const imageOverlayOptions = computed<FormSegmentOption<string>[]>(() => [
+  { value: 'none', label: $t('navigation.form.image_overlay_none') },
+  { value: 'light', label: $t('navigation.form.image_overlay_light') },
+  { value: 'medium', label: $t('navigation.form.image_overlay_medium') },
+  { value: 'heavy', label: $t('navigation.form.image_overlay_heavy') },
+]);
+
+const imageBlurOptions: FormSegmentOption<number>[] = [
+  { value: 0, label: '0px' },
+  { value: 2, label: '2px' },
+  { value: 4, label: '4px' },
+  { value: 8, label: '8px' },
+];
+
+const imageGradientOptions = computed<FormSegmentOption<string>[]>(() => [
+  { value: 'none', label: $t('navigation.form.image_gradient_none') },
+  { value: 'bottom', label: $t('navigation.form.image_gradient_bottom') },
+  { value: 'full', label: $t('navigation.form.image_gradient_full') },
+]);
 
 const imageSectionOpen = ref(Boolean(form.extra_attributes?.image));
 const advancedOpen = ref(false);
@@ -450,9 +474,9 @@ const imageOverlay = computed({
   set: (val: string) => { form.extra_attributes.image_overlay = val; },
 });
 
-const imageBlur = computed({
-  get: () => String(form.extra_attributes.image_blur ?? '0'),
-  set: (val: string) => { form.extra_attributes.image_blur = Number(val); },
+const imageBlur = computed<number>({
+  get: () => Number(form.extra_attributes.image_blur ?? 0),
+  set: (val: number) => { form.extra_attributes.image_blur = val; },
 });
 
 const imageGradient = computed({

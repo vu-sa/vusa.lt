@@ -4,7 +4,7 @@
     :subtitle="$t('action_window.activity_request.people.subtitle')"
   >
     <div class="space-y-2 pb-3">
-      <Input v-model="query" :placeholder="$t('action_window.activity_request.people.search')" />
+      <SearchField v-model="query" :placeholder="$t('action_window.activity_request.people.search')" />
       <ActivityRequestFilters :institutions="allInstitutions" />
       <p
         class="text-right text-xs text-muted-foreground tabular-nums"
@@ -60,9 +60,9 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import { useActionWindow, useScreenState, type ActionWindowPersonRef } from '@/Composables/useActionWindow';
 import { useApi } from '@/Composables/useApi';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
 import { Skeleton } from '@/Components/ui/skeleton';
 
 import ActionChoiceButton from '../ActionChoiceButton.vue';

@@ -3,30 +3,22 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel>{{ $t('rich-content.link_list_source') }}</FieldLabel>
-        <ToggleGroup :model-value="options.source" type="single" class="justify-start flex-wrap"
-          @update:model-value="(v) => v && patchOptions({ source: v as LinkList['options']['source'] })">
-          <ToggleGroupItem value="news">
-            {{ $t('rich-content.link_list_source_news') }}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="pages">
-            {{ $t('rich-content.link_list_source_pages') }}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="manual">
-            {{ $t('rich-content.link_list_source_manual') }}
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <FormSegmentedControl
+          :model-value="options.source ?? 'news'"
+          :options="sourceOptions"
+          :label="$t('rich-content.link_list_source')"
+          stack-when-narrow
+          @update:model-value="v => patchOptions({ source: v })"
+        />
       </Field>
       <Field>
         <FieldLabel>{{ $t('rich-content.style') }}</FieldLabel>
-        <ToggleGroup :model-value="options.style" type="single" class="justify-start"
-          @update:model-value="(v) => v && patchOptions({ style: v as LinkList['options']['style'] })">
-          <ToggleGroupItem value="photo">
-            {{ $t('rich-content.link_list_style_photo') }}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="compact">
-            {{ $t('rich-content.link_list_style_compact') }}
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <FormSegmentedControl
+          :model-value="options.style ?? 'photo'"
+          :options="styleOptions"
+          :label="$t('rich-content.style')"
+          @update:model-value="v => patchOptions({ style: v })"
+        />
       </Field>
     </div>
 
@@ -173,15 +165,12 @@
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field>
           <FieldLabel>{{ $t('rich-content.link_list_mode') }}</FieldLabel>
-          <ToggleGroup :model-value="options.mode" type="single" class="justify-start"
-            @update:model-value="(v) => v && patchOptions({ mode: v as LinkList['options']['mode'] })">
-            <ToggleGroupItem value="latest">
-              {{ $t('rich-content.link_list_mode_latest') }}
-            </ToggleGroupItem>
-            <ToggleGroupItem value="specific">
-              {{ $t('rich-content.link_list_mode_specific') }}
-            </ToggleGroupItem>
-          </ToggleGroup>
+          <FormSegmentedControl
+            :model-value="options.mode ?? 'latest'"
+            :options="modeOptions"
+            :label="$t('rich-content.link_list_mode')"
+            @update:model-value="v => patchOptions({ mode: v })"
+          />
         </Field>
         <Field>
           <FieldLabel>{{ $t('rich-content.limit') }}</FieldLabel>
@@ -218,14 +207,12 @@
 
       <Field>
         <FieldLabel>{{ $t('rich-content.tenant_scope') }}</FieldLabel>
-        <ToggleGroup :model-value="tenantScopeToggle" type="single" class="justify-start" @update:model-value="onTenantScopeChange">
-          <ToggleGroupItem value="current">
-            {{ $t('rich-content.tenant_scope_current') }}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="all">
-            {{ $t('rich-content.tenant_scope_all') }}
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <FormSegmentedControl
+          :model-value="tenantScopeToggle"
+          :options="tenantScopeOptions"
+          :label="$t('rich-content.tenant_scope')"
+          @update:model-value="onTenantScopeChange"
+        />
       </Field>
     </template>
 
@@ -304,6 +291,7 @@ import { computed, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import type { LinkList } from '@/Types/contentParts';
+import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
 import CollectionSelectDialog from '@/Components/Pickers/CollectionSelectDialog.vue';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
@@ -312,7 +300,6 @@ import { Button } from '@/Components/ui/button';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
 import { NumberField } from '@/Components/ui/number-field';
-import { ToggleGroup, ToggleGroupItem } from '@/Components/ui/toggle-group';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import ImageSelector from '@/Components/TipTap/ImageSelector.vue';
 
@@ -455,7 +442,28 @@ function onConfirm(hits: NormalizedSearchHit[]) {
   }
 }
 
-const tenantScopeToggle = computed(() => (options.value.tenantScope === 'all' ? 'all' : 'current'));
+const sourceOptions = computed<FormSegmentOption<NonNullable<LinkList['options']['source']>>[]>(() => [
+  { value: 'news', label: $t('rich-content.link_list_source_news') },
+  { value: 'pages', label: $t('rich-content.link_list_source_pages') },
+  { value: 'manual', label: $t('rich-content.link_list_source_manual') },
+]);
+
+const styleOptions = computed<FormSegmentOption<NonNullable<LinkList['options']['style']>>[]>(() => [
+  { value: 'photo', label: $t('rich-content.link_list_style_photo') },
+  { value: 'compact', label: $t('rich-content.link_list_style_compact') },
+]);
+
+const modeOptions = computed<FormSegmentOption<NonNullable<LinkList['options']['mode']>>[]>(() => [
+  { value: 'latest', label: $t('rich-content.link_list_mode_latest') },
+  { value: 'specific', label: $t('rich-content.link_list_mode_specific') },
+]);
+
+const tenantScopeOptions = computed<FormSegmentOption<'current' | 'all'>[]>(() => [
+  { value: 'current', label: $t('rich-content.tenant_scope_current') },
+  { value: 'all', label: $t('rich-content.tenant_scope_all') },
+]);
+
+const tenantScopeToggle = computed<'current' | 'all'>(() => (options.value.tenantScope === 'all' ? 'all' : 'current'));
 
 function onTenantScopeChange(value: unknown) {
   patchOptions({ tenantScope: value === 'all' ? 'all' : 'current' });

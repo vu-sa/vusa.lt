@@ -23,6 +23,7 @@
         :aria-label="iconOnly ? option.label : undefined"
         :title="iconOnly ? option.label : undefined"
         :disabled="option.disabled"
+        :data-testid="option.testId"
         :class="cn(
           segmentVariants(),
           'relative disabled:pointer-events-none disabled:opacity-50',
@@ -49,7 +50,7 @@ import { segmentGroupClass, segmentVariants } from './index';
 /** Switches how the same content is shown. Segments are equally wide, so the fill can slide between them. */
 const props = defineProps<{
   modelValue: T;
-  options: { value: T; label: string; icon?: Component; disabled?: boolean }[];
+  options: { value: T; label: string; icon?: Component; disabled?: boolean; testId?: string }[];
   label: string;
   iconOnly?: boolean;
 }>();

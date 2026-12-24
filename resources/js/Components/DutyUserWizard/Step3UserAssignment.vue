@@ -67,7 +67,7 @@
         </Link>.
       </p>
 
-      <div v-if="selecting" class="flex flex-wrap items-end gap-3 rounded-md border border-border bg-secondary/40 p-3" data-testid="wizard-bulk-end">
+      <div v-if="selecting" class="flex flex-wrap items-end gap-3 border border-border u-inset p-3" data-testid="wizard-bulk-end">
         <Button type="button" variant="outline" size="sm" voice="sentence" class="u-touch" @click="toggleAll">
           {{ allSelected ? $t('Nuimti visus') : $t('Pažymėti visus') }}
         </Button>
@@ -81,10 +81,12 @@
         </Button>
       </div>
 
-      <div v-if="currentUsers.length > FILTER_FROM" class="relative">
-        <Search class="pointer-events-none absolute z-1 top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <Input v-model="holderFilter" class="pl-9" :placeholder="$t('Rasti sąraše')" :aria-label="$t('Rasti sąraše')" data-testid="wizard-holder-filter" />
-      </div>
+      <SearchField
+        v-if="currentUsers.length > FILTER_FROM"
+        v-model="holderFilter"
+        :placeholder="$t('Rasti sąraše')"
+        data-testid="wizard-holder-filter"
+      />
 
       <CollectionRowList v-if="shownHolders.length" :items="shownHolders" :item-key="user => user.id" :row-hover="() => false" frame="box">
         <template #default="{ item: user }">
@@ -137,7 +139,7 @@
       </CollectionRowList>
 
       <template v-if="!quotaReached">
-        <div v-if="adding || !currentUsers.length" class="rounded-md border border-border bg-secondary/40 p-3" data-testid="wizard-add-person">
+        <div v-if="adding || !currentUsers.length" class="border border-border u-inset p-3" data-testid="wizard-add-person">
           <PersonPicker :label="$t('Pridėti narį')" :taken-ids @pick="addPerson" />
         </div>
         <FillActionButton v-else :icon="UserPlus" :label="$t('Pridėti narį')" @click="adding = true" />
@@ -154,16 +156,16 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { CalendarCheck, ListChecks, Loader2, PenLine, Search, TriangleAlert, UserPlus, X } from '@lucide/vue';
+import { CalendarCheck, ListChecks, Loader2, PenLine, TriangleAlert, UserPlus, X } from '@lucide/vue';
 import { computed, inject, ref, useId, watch } from 'vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
-import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { apiRequest } from '@/Composables/useApi';
 import { emptyStudyDetails, type DutyCadenceDates, type useDutyUserWizard, type UserChange } from '@/Composables/useDutyUserWizard';
@@ -184,7 +186,7 @@ const { currentUsers, quotaReached } = wizard;
 const uid = useId();
 const page = usePage();
 const locale = computed(() => page.props.app?.locale);
-const countClass = 'border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
+const countClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
 const iso = (date?: Date) => date?.toISOString().slice(0, 10);
 
 const loadingCadences = ref(false);

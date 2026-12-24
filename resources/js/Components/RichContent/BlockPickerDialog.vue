@@ -42,10 +42,9 @@
         <!-- Type list -->
         <div :class="mobilePreviewOpen ? 'hidden md:flex' : ''" class="flex min-h-0 min-w-0 flex-1 flex-col md:w-72 md:flex-none md:border-r md:border-border">
           <div class="border-b border-border p-2">
-            <Input
+            <SearchField
               v-model="searchTerm"
-              type="search"
-              :aria-label="$t('rich-content.search_content_types')"
+              size="sm"
               :placeholder="$t('rich-content.search_content_types')"
             />
           </div>
@@ -178,10 +177,10 @@ import { computed, ref, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowLeft, Maximize2, X } from '@lucide/vue';
 
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-import { Input } from '@/Components/ui/input';
 import { dockedDialogClass, SheetHandle } from '@/Components/ui/sheet';
 import { useIsMobile } from '@/Composables/useIsMobile';
 

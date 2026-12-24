@@ -1,12 +1,11 @@
 <template>
   <div class="space-y-4">
     <div class="flex gap-2">
-      <Input
+      <SearchField
         v-model="search"
         data-admin-collection-search
         :placeholder="$t('tables.search_placeholder')"
-        :aria-label="$t('tables.search_placeholder')"
-        class="max-w-sm"
+        class="w-full max-w-sm"
       />
       <DataTableFilter
         v-for="field in choiceFields"
@@ -90,7 +89,7 @@
         </Table>
       </div>
 
-      <div v-if="table.getPageCount() > 1" class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-secondary/20 px-4 py-2.5">
+      <div v-if="table.getPageCount() > 1" class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-(--inset) px-4 py-2.5">
         <div class="text-xs text-muted-foreground shrink-0 tabular-nums">
           {{ pagination.pageIndex * pagination.pageSize + 1 }}
           –
@@ -145,7 +144,7 @@
             <div
               v-for="field in displayFields"
               :key="field.key"
-              class="border border-border bg-secondary/40 p-3"
+              class="border border-border u-inset p-3"
             >
               <div class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 {{ field.title }}
@@ -184,11 +183,11 @@ import {
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, ref, watch, type Ref } from 'vue';
 
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { DateCell, TruncatedText } from '@/Components/ui/data-table/cells';
 import DataTableFilter from '@/Components/ui/data-table/DataTableFilter.vue';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-import { Input } from '@/Components/ui/input';
 import {
   Pagination,
   PaginationContent,

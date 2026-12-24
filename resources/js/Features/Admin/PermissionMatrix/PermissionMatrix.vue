@@ -1,20 +1,15 @@
 <template>
   <div class="space-y-5" data-slot="permission-matrix">
     <div class="flex flex-wrap items-center gap-2">
-      <div class="relative min-w-56 flex-1 sm:max-w-xs">
-        <Search class="pointer-events-none absolute z-1 top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <Input
-          v-model="search"
-          type="search"
-          :placeholder="$t('responsibilities.matrix.search')"
-          :aria-label="$t('responsibilities.matrix.search')"
-          class="pl-9"
-          data-testid="matrix-search"
-        />
-      </div>
+      <SearchField
+        v-model="search"
+        :placeholder="$t('responsibilities.matrix.search')"
+        class="min-w-56 flex-1 sm:max-w-xs"
+        data-testid="matrix-search"
+      />
       <button
         type="button"
-        :class="controlVariants({ active: onlyGranted, voice: 'sentence' })"
+        :class="controlVariants({ size: 'sm', active: onlyGranted, voice: 'sentence' })"
         :aria-pressed="onlyGranted"
         data-testid="matrix-only-granted"
         @click="onlyGranted = !onlyGranted"
@@ -27,7 +22,7 @@
         v-show="areaHasRows(area)"
         :key="area"
         type="button"
-        :class="controlVariants({ active: activeArea === area, voice: 'sentence' })"
+        :class="controlVariants({ size: 'sm', active: activeArea === area, voice: 'sentence' })"
         :aria-pressed="activeArea === area"
         @click="activeArea = activeArea === area ? null : area"
       >
@@ -161,11 +156,11 @@
 <script setup lang="ts">
 import { computed, ref, toRef } from 'vue';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Lock, Search } from '@lucide/vue';
+import { Lock } from '@lucide/vue';
 
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { controlCountClass, controlVariants } from '@/Components/ui/control';
-import { Input } from '@/Components/ui/input';
 
 import PermissionCell from './PermissionCell.vue';
 import { ABILITIES, abilityLabel, permissionLabel, resourceIcon, resourceLabel } from './permissionLabels';

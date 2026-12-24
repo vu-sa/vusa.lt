@@ -37,17 +37,11 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div class="relative min-w-0 flex-1 basis-64">
-          <Search class="pointer-events-none absolute z-1 top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <input
-            v-model="search"
-            type="search"
-            :placeholder="$t('Ieškoti šiame aplanke...')"
-            :aria-label="$t('Ieškoti šiame aplanke...')"
-            autocomplete="off"
-            :class="[searchFieldClass, 'bg-secondary/40 text-base md:text-sm']"
-          >
-        </div>
+        <SearchField
+          v-model="search"
+          :placeholder="$t('Ieškoti šiame aplanke...')"
+          class="flex-1 basis-64"
+        />
         <Select v-if="contentTypes.length > 0" :model-value="contentType ?? ALL_TYPES" @update:model-value="setContentType">
           <SelectTrigger class="w-full sm:w-56" :aria-label="$t('Rūšis')">
             <SelectValue />
@@ -337,7 +331,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { refDebounced, useElementSize, useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { CircleX, ChevronRight, Eye, EyeOff, Folder, FolderTree, List, Search, Trash2, TriangleAlert } from '@lucide/vue';
+import { CircleX, ChevronRight, Eye, EyeOff, Folder, FolderTree, List, Trash2, TriangleAlert } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { apiRequest } from '@/Composables/apiRequest';
@@ -352,9 +346,9 @@ import type { CollectionQuickFilter } from '@/Components/Collection/types';
 import { DocumentIcon } from '@/Components/icons';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { CollectionSkeleton, ConfirmDialog, EmptyState, TopProgressBar } from '@/Components/Patterns';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { searchFieldClass } from '@/Components/ui/control';
 import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';

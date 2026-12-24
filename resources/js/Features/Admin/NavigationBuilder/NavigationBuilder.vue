@@ -3,16 +3,12 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2">
         <Label class="text-sm text-muted-foreground">{{ $t('navigation.builder.lang_switch') }}</Label>
-        <ToggleGroup type="single" size="sm" :model-value="lang" @update:model-value="val => val && $emit('update:lang', val as 'lt' | 'en')">
-          <ToggleGroupItem value="lt" class="gap-1.5">
-            <img src="https://hatscripts.github.io/circle-flags/flags/lt.svg" class="h-3.5 w-3.5" alt="">
-            LT
-          </ToggleGroupItem>
-          <ToggleGroupItem value="en" class="gap-1.5">
-            <img src="https://hatscripts.github.io/circle-flags/flags/gb.svg" class="h-3.5 w-3.5" alt="">
-            EN
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <SegmentedToggle
+          :model-value="lang"
+          :options="langOptions"
+          :label="$t('navigation.builder.lang_switch')"
+          @update:model-value="val => $emit('update:lang', val)"
+        />
       </div>
 
       <div class="flex items-center gap-3">
@@ -22,23 +18,18 @@
           <template v-else-if="saveState === 'error'">{{ $t('navigation.builder.save_failed') }}</template>
         </span>
 
-        <ToggleGroup type="single" size="sm" :model-value="mode" @update:model-value="val => val && (mode = val as 'edit' | 'preview')">
-          <ToggleGroupItem value="edit" class="gap-1.5">
-            <Pencil class="size-3.5" />
-            {{ $t('navigation.builder.edit_mode') }}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="preview" class="gap-1.5">
-            <Eye class="size-3.5" />
-            {{ $t('navigation.builder.preview_mode') }}
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <SegmentedToggle
+          v-model="mode"
+          :options="modeOptions"
+          :label="$t('Rodinys')"
+        />
       </div>
     </div>
 
-    <Alert v-if="driftMessage" class="mb-4 border-status-info/20 bg-status-info/10 text-foreground">
+    <Alert v-if="driftMessage" variant="info" class="mb-4">
       <AlertDescription class="flex flex-wrap items-center justify-between gap-2 text-sm">
         {{ driftMessage }}
-        <Button variant="outline" size="sm" class="bg-background hover:bg-muted" @click="$emit('update:lang', otherLang)">
+        <Button variant="outline" size="sm" @click="$emit('update:lang', otherLang)">
           {{ $t('navigation.builder.drift_jump', { lang: otherLang.toUpperCase() }) }}
         </Button>
       </AlertDescription>
@@ -71,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, toRaw, reactive, onBeforeUnmount } from 'vue';
+import { computed, h, ref, watch, toRaw, reactive, onBeforeUnmount } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Link, router } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
@@ -79,9 +70,10 @@ import { Eye, Pencil, Plus } from '@lucide/vue';
 
 import { withOptimisticRollback } from '@/Composables/useOptimisticVisit';
 import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
+import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Button } from '@/Components/ui/button';
+import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import { Label } from '@/Components/ui/label';
-import { ToggleGroup, ToggleGroupItem } from '@/Components/ui/toggle-group';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 
 import type { AdminNavigationLink, AdminNavigationRoot, TranslationSummary } from './types';
@@ -97,6 +89,19 @@ const props = defineProps<{
 defineEmits<(event: 'update:lang', lang: 'lt' | 'en') => void>();
 
 const mode = ref<'edit' | 'preview'>('edit');
+
+const LtFlag = () => h(LocaleFlag, { locale: 'lt' });
+const EnFlag = () => h(LocaleFlag, { locale: 'en' });
+
+const langOptions = [
+  { value: 'lt' as const, label: 'LT', icon: LtFlag },
+  { value: 'en' as const, label: 'EN', icon: EnFlag },
+];
+
+const modeOptions = computed(() => [
+  { value: 'edit' as const, label: $t('navigation.builder.edit_mode'), icon: Pencil },
+  { value: 'preview' as const, label: $t('navigation.builder.preview_mode'), icon: Eye },
+]);
 const rootsEl = ref<HTMLElement | null>(null);
 const saveState = ref<'idle' | 'saving' | 'saved' | 'error'>('idle');
 

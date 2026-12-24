@@ -36,7 +36,7 @@
       <Button
         variant="outline"
         size="sm"
-        class="shrink-0 bg-background hover:bg-muted"
+        class="shrink-0"
         @click="handleShowDeletedChange(false)"
       >
         {{ $t('trash.exit_trash_view') }}

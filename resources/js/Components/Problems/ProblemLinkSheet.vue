@@ -7,11 +7,10 @@
       </SheetHeader>
 
       <div class="border-b border-border px-6 py-3">
-        <Input
+        <SearchField
           v-model="term"
-          type="search"
+          :loading="isFetching"
           :placeholder="$t('Ieškoti problemų…')"
-          :aria-label="$t('Ieškoti problemų…')"
           data-testid="problem-link-search"
         />
       </div>
@@ -52,7 +51,7 @@ import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 import { StatusBadge } from '@/Components/Patterns';
-import { Input } from '@/Components/ui/input';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { useApi } from '@/Composables/useApi';
 import { problemStatuses, type ProblemStatus } from '@/Constants/statusIcons';
