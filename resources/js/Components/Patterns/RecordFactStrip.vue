@@ -32,7 +32,7 @@
       :data-fact="fact.key"
       :data-status-role="fact.status?.role ?? fact.tone"
     >
-      <dt :class="density === 'compact' ? 'sr-only' : ['text-2xs u-caps md:leading-none', fact.labelClass ?? 'text-muted-foreground']">
+      <dt :class="density === 'compact' ? 'sr-only' : 'text-2xs u-caps text-muted-foreground md:leading-none'">
         {{ fact.label }}
       </dt>
 
@@ -104,10 +104,6 @@ export interface RecordFact {
   tone?: StatusRole;
   /** Renders as plain inline text in a compact strip — no card border or surface. */
   plain?: boolean;
-  /** An identity tint, e.g. whose organ an institution is. */
-  surfaceClass?: string;
-  borderClass?: string;
-  labelClass?: string;
   href?: string;
   /** Opens in a new tab (e.g. the public page); internal hrefs are Inertia visits. */
   external?: boolean;
@@ -155,7 +151,7 @@ const surfaceOf = (fact: RecordFact) => {
   return role
     ? [statusRoleFrostedSurface[role], statusRoleParts[role].border]
     : props.density === 'compact'
-      ? [fact.surfaceClass ?? 'u-panel-ground', fact.borderClass ?? 'border-border/80']
-      : [fact.surfaceClass ?? 'md:u-panel-ground', fact.borderClass ?? 'md:border-border/80'];
+      ? 'u-panel-ground border-border/80'
+      : 'md:u-panel-ground md:border-border/80';
 };
 </script>

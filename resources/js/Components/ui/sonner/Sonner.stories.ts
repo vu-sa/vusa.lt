@@ -109,7 +109,7 @@ const meta = preview.type<{ args: SonnerStoryArgs }>().meta({
           <Button type="button" variant="outline" @click="showInfo">Informacija</Button>
           <Button type="button" variant="warning" @click="showWarning">Įspėjimas</Button>
           <Button type="button" variant="destructive-outline" @click="showError">Klaida</Button>
-          <Button type="button" variant="secondary" @click="showWithAction">Su veiksmu</Button>
+          <Button type="button" variant="outline" @click="showWithAction">Su veiksmu</Button>
           <Button type="button" variant="outline" @click="showLongText">Ilgas tekstas</Button>
           <Button type="button" variant="ghost" @click="dismissAll">Išvalyti visus</Button>
         </div>

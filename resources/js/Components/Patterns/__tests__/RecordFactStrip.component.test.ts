@@ -44,17 +44,16 @@ describe('RecordFactStrip', () => {
     expect(fact.get('[data-slot="fact-value"]').text()).toBe('prieš 2 d.');
   });
 
-  it('forwards custom #fact-<key> slots and label colours, and renders unsafe URLs as plain text', () => {
+  it('forwards custom #fact-<key> slots and renders unsafe URLs as plain text', () => {
     const wrapper = mountStrip(
       [
-        { key: 'people', label: 'Nariai', labelClass: 'text-brand' },
+        { key: 'people', label: 'Nariai' },
         { key: 'profile', label: 'Profilis', value: 'Facebook', href: 'java\tscript:void(0)', external: true },
       ],
       { 'fact-people': '<span data-testid="custom-people">2 nariai</span>' },
     );
 
     expect(wrapper.get('[data-fact="people"] [data-testid="custom-people"]').text()).toBe('2 nariai');
-    expect(wrapper.get('[data-fact="people"] dt').classes()).toContain('text-brand');
     expect(wrapper.get('[data-fact="profile"]').text()).toContain('Facebook');
     expect(wrapper.find('a[href*="script"]').exists()).toBe(false);
   });

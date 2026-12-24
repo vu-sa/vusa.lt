@@ -12,7 +12,7 @@
           {{ $t('trash.type_to_confirm') }}
           <code class="bg-muted px-1.5 py-0.5 font-mono break-all text-foreground select-all">{{ typedConfirmationTarget }}</code>
         </p>
-        <Label :for="typedConfirmationId">{{ $t('trash.confirmation_label') }}</Label>
+        <Label :for="typedConfirmationId" class="mt-2">{{ $t('trash.confirmation_label') }}</Label>
         <Input
           :id="typedConfirmationId"
           v-model="typedConfirmation"
