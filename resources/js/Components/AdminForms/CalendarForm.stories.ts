@@ -1,6 +1,7 @@
 import { expect, screen, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview';
+import { eventAddressHistory, eventHistory, meetingEventHistory } from '@/mocks/activityFixtures';
 import { eventTypes, tags, tenants, text, timestamps } from '@/mocks/formFixtures';
 import { meetingRoutes } from '@/mocks/apiFixtures';
 import { pageForm } from '@/mocks/formStory';
@@ -31,7 +32,7 @@ const event = {
 
 /** Calendar event: rarely changed settings are collapsed panels in the aside. */
 const meta = preview.meta({
-  ...pageForm({ apiRoutes: meetingRoutes }),
+  ...pageForm({ apiRoutes: { ...meetingRoutes, ...eventHistory } }),
   title: 'Admin/Forms/Content/Calendar event',
   component: CalendarForm,
   globals: { surface: 'admin' },
@@ -110,6 +111,14 @@ export const CreateLinkingMeeting = CreateWithTitle.extend({
 
 export const Edit = meta.story();
 
+/** Every kind of change an event's history shows. */
+export const EditHistory = Edit.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Pakeitimų istorija' }));
+    await expect(await screen.findByText('renginio vaizdas')).toBeInTheDocument();
+  },
+});
+
 /** A changed address has nothing to open yet; the checkbox decides whether the old one keeps redirecting. */
 export const EditChangedAddress = Edit.extend({
   play: async ({ canvas, userEvent }) => {
@@ -123,6 +132,7 @@ export const EditChangedAddress = Edit.extend({
 
 /** Addresses the event had before; each still redirects until it is deleted. */
 export const EditWithPreviousAddresses = Edit.extend({
+  parameters: { apiRoutes: eventAddressHistory },
   args: {
     calendar: {
       ...event,
@@ -134,14 +144,15 @@ export const EditWithPreviousAddresses = Edit.extend({
       legacy_date_urls: { lt: 'https://www.vusa.lt/lt/kalendorius/2026/08/25/pirmakursiu-stovykla', en: null },
     } as never,
   },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByText(/Ankstesni vieši adresai/));
-    await expect(await canvas.findByText(/first-year-camp/)).toBeVisible();
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText(/Ankstesni vieši adresai/)).toBeVisible();
+    await expect(canvas.getByText(/first-year-camp/)).not.toBeVisible();
   },
 });
 
 /** The public announcement of a meeting: its date follows the meeting. */
 export const MeetingAnnouncement = Edit.extend({
+  parameters: { apiRoutes: meetingEventHistory },
   args: {
     calendar: {
       ...event,

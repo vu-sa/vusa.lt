@@ -1,4 +1,7 @@
+import { expect, screen } from 'storybook/test';
+
 import preview from '#storybook/preview';
+import { bannerHistory } from '@/mocks/activityFixtures';
 import { formImage, timestamps } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
 
@@ -6,7 +9,7 @@ import BannerForm from './BannerForm.vue';
 
 /** Banner shown on public pages. */
 const meta = preview.meta({
-  ...pageForm(),
+  ...pageForm({ apiRoutes: bannerHistory }),
   title: 'Admin/Forms/Content/Banner',
   component: BannerForm,
   globals: { surface: 'admin' },
@@ -27,3 +30,10 @@ export const Create = meta.story({
 });
 
 export const Edit = meta.story();
+
+export const EditHistory = Edit.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Pakeitimų istorija' }));
+    await expect(await screen.findByText('https://www.vusa.lt/nariai')).toBeInTheDocument();
+  },
+});

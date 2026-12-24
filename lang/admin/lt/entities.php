@@ -82,6 +82,21 @@ return [
     'calendar' => [
         'model' => '{1} renginys|[2,9] renginiai|[10,*] renginių',
         'gender' => 'm',
+        'is_draft' => 'juodraštis?',
+        'is_international' => 'visiems studentams?',
+        'is_remote' => 'nuotolinis?',
+        'is_all_day' => 'visos dienos?',
+        'date' => 'pradžia',
+        'end_date' => 'pabaiga',
+        'cto_url' => 'renginio nuoroda',
+        'hero_style' => 'renginio vaizdas',
+        'main_image_focal_point' => 'nuotraukos fokuso taškas',
+        'meeting' => 'posėdis',
+        'hero_style_options' => [
+            'card' => 'Didelė kortelė',
+            'split' => 'Nuotrauka šalia',
+            'minimal' => 'Minimalus',
+        ],
     ],
     'eventType' => [
         'model' => '{1} renginio tipas|[2,9] renginio tipai|[10,*] renginio tipų',

@@ -78,6 +78,21 @@ return [
     'calendar' => [
         'model' => '{1} event|[2,*] events',
         'gender' => 'm',
+        'is_draft' => 'draft?',
+        'is_international' => 'for all students?',
+        'is_remote' => 'remote?',
+        'is_all_day' => 'all day?',
+        'date' => 'start',
+        'end_date' => 'end',
+        'cto_url' => 'event link',
+        'hero_style' => 'header style',
+        'main_image_focal_point' => 'image focal point',
+        'meeting' => 'meeting',
+        'hero_style_options' => [
+            'card' => 'Large card',
+            'split' => 'Image beside',
+            'minimal' => 'Minimal',
+        ],
     ],
     'eventType' => [
         'model' => '{1} event type|[2,*] event types',

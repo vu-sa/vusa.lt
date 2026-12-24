@@ -18,18 +18,18 @@ interface FormStageOptions {
   pageProps?: Record<string, unknown>;
   /** What every request the form makes answers with; an empty list by default. */
   apiData?: unknown;
-  /** Answers for particular requests, by part of the URL. */
+  /** Answers for particular requests, by part of the URL; `parameters.apiRoutes` adds a story's own. */
   apiRoutes?: ApiRoutes;
 }
 
 const everySpotlightDismissed = new Proxy<Record<string, string>>({}, { get: () => 'dismissed' });
 
 /** What the admin shell gives a form: page props, its providers, answered requests and no "new feature" frames. */
-export function formStage({ pageProps = {}, apiData, apiRoutes }: FormStageOptions = {}): Decorator {
+export const formStage = ({ pageProps = {}, apiData, apiRoutes }: FormStageOptions = {}): Decorator => (_story, { parameters }) => {
   const FormStage = defineComponent({
     setup(_, { slots }) {
       usePage.mockImplementation(() => ({ url: '/mano', props: { ...defaultPageProps(), ...pageProps } }));
-      const fetchSpy = stubApi(apiData, { ...analyticsRoutes, ...apiRoutes });
+      const fetchSpy = stubApi(apiData, { ...analyticsRoutes, ...apiRoutes, ...parameters.apiRoutes });
       // The search setup outlives a story, so one without search would leave the next without access.
       clearAdminSearchSession();
       createUIPreferencesProvider();
@@ -45,8 +45,8 @@ export function formStage({ pageProps = {}, apiData, apiRoutes }: FormStageOptio
     },
   });
 
-  return () => ({ components: { FormStage }, template: '<FormStage><story /></FormStage>' });
-}
+  return { components: { FormStage }, template: '<FormStage><story /></FormStage>' };
+};
 
 /** The admin shell around a page: a form's bar goes into the real top bar, its save button to the phone's bottom edge. */
 const FormShell = defineComponent({

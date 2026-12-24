@@ -12,7 +12,7 @@
       </div>
       <div class="shrink-0">
         <UserPopover v-if="entry.causer" :size="18" show-name :user="entry.causer" />
-        <span v-else class="text-xs text-zinc-400 dark:text-zinc-500">{{ $t('activity.system') }}</span>
+        <span v-else class="text-xs text-muted-foreground">{{ $t('activity.system') }}</span>
       </div>
     </div>
 
@@ -24,7 +24,7 @@
       <ActivityRelationChange :change="entry.relation_change" />
     </div>
 
-    <p :title="entry.created_at ?? undefined" class="ml-8 text-xs text-zinc-400 dark:text-zinc-500">
+    <p :title="entry.created_at ?? undefined" class="ml-8 text-xs text-muted-foreground">
       {{ relativeTime }}
     </p>
   </div>
