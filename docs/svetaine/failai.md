@@ -86,7 +86,7 @@ Svetainė parenka nuotraukos dydį pagal ekraną. Jei anksčiau įkelta nuotrauk
 
 <ChangelogNote date="2026-10-18" title="Patogesnė failų tvarkyklė">
 
-Aplankų medis lieka matomas slenkant, failų tipų filtras rodo plėtinius, o lentelėje matomos miniatiūros.
+Aplankų medis lieka matomas slenkant, failų tipų filtras rodo plėtinius, o lentelėje matomos miniatiūros. PDF failų miniatiūroje rodomas pirmasis puslapis.
 
 </ChangelogNote>
 

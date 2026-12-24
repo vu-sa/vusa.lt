@@ -40,9 +40,13 @@ export function isThumbnailable(nameOrPath: string): boolean {
   return THUMBNAILABLE_EXTENSIONS.includes(getFileExtension(nameOrPath));
 }
 
-/** A resized copy when the server can make one, otherwise the original. */
+export function isPdf(nameOrPath: string): boolean {
+  return getFileKind(nameOrPath) === 'pdf';
+}
+
+/** A resized copy (a PDF's first page) when the server can make one, otherwise the original. */
 export function imageSrc(path: string, width: 160 | 320 | 640 | 1600 | 2400): string {
-  return isThumbnailable(path)
+  return isThumbnailable(path) || isPdf(path)
     ? route('api.v1.admin.files.thumbnail', { path, w: width })
     : publicUrl(path);
 }

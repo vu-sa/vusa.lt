@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\FileStorageService;
+use App\Services\Media\PdfFirstPageRenderer;
 use App\Services\ModelAuthorizer;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -299,10 +300,39 @@ describe('thumbnails', function (): void {
         expect(Storage::files('thumbnails'))->toHaveCount(1);
     });
 
-    test('a non-image is not thumbnailed', function (): void {
+    test('a file that is neither an image nor a PDF is not thumbnailed', function (): void {
+        Storage::put($this->allowedPath.'/notes.txt', 'notes');
+
         asUser($this->fileManager)
-            ->get(route('api.v1.admin.files.thumbnail', ['path' => $this->allowedPath.'/document.pdf']))
+            ->get(route('api.v1.admin.files.thumbnail', ['path' => $this->allowedPath.'/notes.txt']))
             ->assertNotFound();
+    });
+
+    test('a PDF is served as an image of its first page, drawn once', function (): void {
+        $png = Image::createImage(849, 1200)->encodeUsingFileExtension('png')->toString();
+        $this->mock(PdfFirstPageRenderer::class)->shouldReceive('render')->once()->andReturn($png);
+        $url = route('api.v1.admin.files.thumbnail', ['path' => $this->allowedPath.'/document.pdf']);
+
+        $response = asUser($this->fileManager)->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp');
+        expect(Image::decodeBinary($response->streamedContent())->width())->toBe(320);
+
+        asUser($this->fileManager)->get($url)->assertOk();
+    });
+
+    test('a broken PDF has no thumbnail and is not drawn again on the next visit', function (): void {
+        $this->mock(PdfFirstPageRenderer::class)->shouldReceive('render')->once()->andThrow(new RuntimeException('broken'));
+        $url = route('api.v1.admin.files.thumbnail', ['path' => $this->allowedPath.'/document.pdf']);
+
+        asUser($this->fileManager)->get($url)->assertNotFound();
+        asUser($this->fileManager)->get($url)->assertNotFound();
+    });
+
+    test('a PDF without pdftoppm has no thumbnail, but is tried again later', function (): void {
+        $this->mock(PdfFirstPageRenderer::class)->shouldReceive('render')->twice()->andReturn(null);
+        $url = route('api.v1.admin.files.thumbnail', ['path' => $this->allowedPath.'/document.pdf']);
+
+        asUser($this->fileManager)->get($url)->assertNotFound();
+        asUser($this->fileManager)->get($url)->assertNotFound();
     });
 
     test('a directory the user cannot view is refused', function (): void {

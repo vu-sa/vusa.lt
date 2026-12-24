@@ -102,7 +102,7 @@ class FileApiController extends ApiController
 
         $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 
-        if (! in_array($extension, self::THUMBNAILABLE_EXTENSIONS, true) || ! Storage::exists($path)) {
+        if (! in_array($extension, [...self::THUMBNAILABLE_EXTENSIONS, 'pdf'], true) || ! Storage::exists($path)) {
             abort(404);
         }
 
@@ -112,13 +112,19 @@ class FileApiController extends ApiController
             $width = 320;
         }
 
-        return $this->respondWithThumbnail($path, $width);
+        $cache = app(ResizedImageCache::class);
+        $thumbnail = $extension === 'pdf' ? $cache->pdfPath($path, $width, 75) : $cache->path($path, $width, 75);
+
+        // The file manager shows the type icon instead.
+        abort_if($thumbnail === null, 404);
+
+        return $this->respondWithThumbnail($thumbnail);
     }
 
-    private function respondWithThumbnail(string $path, int $width): BinaryFileResponse
+    private function respondWithThumbnail(string $thumbnail): BinaryFileResponse
     {
         return response()
-            ->file(app(ResizedImageCache::class)->path($path, $width, 75), ['Content-Type' => 'image/webp'])
+            ->file($thumbnail, ['Content-Type' => 'image/webp'])
             ->setMaxAge(31536000)
             ->setPrivate();
     }

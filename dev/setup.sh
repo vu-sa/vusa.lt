@@ -70,6 +70,10 @@ if [ -f bootstrap/cache/config.php ] && { [ "$needs_app_key" = true ] || [ "$nee
     sail artisan config:clear
 fi
 
+# Sail's image has no pdftoppm, which draws the PDF thumbnails; recreating the container drops it.
+sail exec -T -u root laravel.test sh -c 'command -v pdftoppm >/dev/null || { apt-get update -q && apt-get install -y -q --no-install-recommends poppler-utils; }' ||
+    printf '%s\n' 'Could not install poppler-utils; PDF files will show an icon instead of a thumbnail.' >&2
+
 sail composer install --no-interaction
 
 if [ "$needs_app_key" = true ]; then

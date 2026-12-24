@@ -723,12 +723,16 @@ export const fileRows: FileEntry[] = [
 
 export const fileAbilities = (edit: boolean) => ({ upload: edit, createDirectory: edit, deleteDirectory: edit, update: edit, delete: edit });
 
+const pdfFirstPage = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297"><path fill="#fff" d="M0 0h210v297H0z"/><path fill="#222" d="M45 30h120v8H45z"/><path fill="#999" d="M25 60h160v4H25zm0 12h160v4H25zm0 12h130v4H25zm0 24h160v4H25zm0 12h160v4H25zm0 12h90v4H25z"/></svg>')}`;
+
 export function localFileThumbnails() {
   const browser = window as unknown as { route: typeof mockRoute };
   const original = browser.route;
   browser.route = ((name?: string, params?: Parameters<typeof mockRoute>[1], absolute?: boolean) =>
     name === 'api.v1.admin.files.thumbnail'
-      ? fileRows.find(file => typeof params?.path === 'string' && params.path.endsWith(`/${file.name}`))?.url ?? image(4)
+      ? String(params?.path).endsWith('.pdf')
+        ? pdfFirstPage
+        : fileRows.find(file => typeof params?.path === 'string' && params.path.endsWith(`/${file.name}`))?.url ?? image(4)
       : name === undefined ? original() : original(name, params, absolute)) as typeof mockRoute;
   onBeforeUnmount(() => {
     browser.route = original;
