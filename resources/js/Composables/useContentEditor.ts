@@ -46,15 +46,16 @@ export function editorSnapshot(data: Record<string, unknown>): ContentEditorData
   return JSON.parse(JSON.stringify(Object.fromEntries(fields.filter(key => key in data).map(key => [key, data[key]]))));
 }
 
-const isBlank = (value: unknown) => value === null || value === undefined || value === '';
+const isBlank = (value: unknown) => value === null || value === undefined || value === ''
+  || (typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0);
 
 function ordered(item: unknown): unknown {
   if (Array.isArray(item)) return item.map(ordered);
   if (item === null || typeof item !== 'object') return item;
   return Object.fromEntries(Object.entries(item)
+    .map(([key, child]) => [key, ordered(child)] as const)
     .filter(([, child]) => !isBlank(child))
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, child]) => [key, ordered(child)]));
+    .sort(([a], [b]) => a.localeCompare(b)));
 }
 
 /** What an author would call the same content: key order, block keys, finished image conversions and null against '' do not count. */
@@ -82,6 +83,13 @@ export function changedFields(a: Record<string, unknown>, b: Record<string, unkn
   // A new record's publish time is the moment its form opened, so it always differs.
   const ignored = left.id && right.id ? ['id'] : ['id', 'publish_time'];
   return Object.keys({ ...left, ...right }).filter(key => !ignored.includes(key) && JSON.stringify(left[key]) !== JSON.stringify(right[key]));
+}
+
+function withHighlightsHtml(copy: RecoveryCopy): RecoveryCopy {
+  const highlights = copy.snapshot.highlights as string[] | null | undefined;
+  if (copy.highlights_html || !highlights?.length) return copy;
+  const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return { ...copy, snapshot: { ...copy.snapshot, highlights: highlights.map(escape) } };
 }
 
 export interface EditorCopy extends RecoveryCopy {
@@ -139,6 +147,7 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
   const restored = ref<{ updated_at: string; fields: string[] } | null>(null);
   const ready = ref(false);
   const revision = ref(0);
+  let draftId: number | undefined;
   const status = ref<'idle' | 'local' | 'syncing' | 'synced' | 'offline' | 'conflict' | 'unavailable'>('idle');
   /** The latest edits survive closing the page. */
   const copyKept = computed(() => ['local', 'syncing', 'synced'].includes(status.value));
@@ -163,10 +172,34 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     savedRecord.value = data;
   }
 
+  const liveCopy = (): EditorCopy => ({ snapshot: snapshot(), updated_at: new Date().toISOString(), source: 'local' });
+
+  function followDraft(draft?: { id?: number; revision?: number } | null) {
+    revision.value = draft?.revision ?? 0;
+    draftId = draft?.id;
+  }
+
+  /** Another device changed the server copy: the live edits stay a choice beside it. */
+  function askAboutServerCopy(server?: (RecoveryCopy & { id?: number }) | null) {
+    copies.value = [
+      ...(dirty() ? [liveCopy()] : []),
+      ...(server?.snapshot ? [{ ...server, source: 'server' as const }] : []),
+    ];
+    followDraft(server);
+    ready.value = copies.value.length === 0;
+    status.value = 'conflict';
+  }
+
   async function localBackup() {
-    if (!ready.value || !dirty()) return;
+    if (!ready.value) return;
     try {
-      await recoveryStorage(storageKey, 'put', { snapshot: snapshot(), updated_at: new Date().toISOString(), revision: revision.value });
+      if (!dirty()) {
+        // Edits undone by hand must not come back the next time the form opens.
+        await recoveryStorage(storageKey, 'delete');
+        if (status.value === 'local') status.value = 'idle';
+        return;
+      }
+      await recoveryStorage(storageKey, 'put', { snapshot: snapshot(), updated_at: new Date().toISOString(), revision: revision.value, draft_id: draftId, highlights_html: true });
       if (status.value !== 'conflict') status.value = 'local';
     }
     catch {
@@ -182,28 +215,47 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     return pendingSync;
   }
 
+  /** Removes the server copy once the form matches the saved version again. */
+  async function retireServerCopy() {
+    if (revision.value === 0) return;
+    const result = await apiRequest(draftUrl, { method: 'DELETE', body: { revision: revision.value } });
+    if (result.status === 409 && result.body !== null) askAboutServerCopy((result.body as { data?: RecoveryCopy | null }).data);
+    else if (result.ok && result.body !== null) {
+      followDraft();
+      restored.value = null;
+      status.value = 'idle';
+      if (dirty()) serverTimer = setTimeout(sync, 2000);
+    }
+    else status.value = 'offline';
+  }
+
   async function performSync() {
-    if (disposed || !ready.value || syncing || form.processing || !dirty() || status.value === 'conflict') return;
+    if (disposed || !ready.value || syncing || form.processing || status.value === 'conflict') return;
     syncing = true;
+    if (!dirty()) {
+      try {
+        await retireServerCopy();
+      }
+      catch {
+        status.value = 'offline';
+      }
+      finally {
+        syncing = false;
+      }
+      return;
+    }
     status.value = 'syncing';
     const sent = snapshot();
     try {
-      const result = await apiRequest<RecoveryCopy & { revision: number }>(draftUrl, {
+      const result = await apiRequest<RecoveryCopy & { id?: number; revision: number }>(draftUrl, {
         method: 'PUT',
         body: { snapshot: sent, revision: revision.value },
       });
       if (result.status === 409 && result.body !== null) {
-        const server = (result.body as { data?: RecoveryCopy | null }).data;
-        copies.value = [
-          { snapshot: snapshot(), updated_at: new Date().toISOString(), source: 'local' },
-          ...(server?.snapshot ? [{ ...server, source: 'server' as const }] : []),
-        ];
-        revision.value = server?.revision ?? 0;
-        ready.value = false;
-        status.value = 'conflict';
+        askAboutServerCopy((result.body as { data?: RecoveryCopy | null }).data);
       }
       else if (result.ok && result.data) {
-        revision.value = result.data.revision;
+        followDraft(result.data);
         status.value = 'synced';
         if (JSON.stringify(sent) !== JSON.stringify(snapshot())) serverTimer = setTimeout(sync, 2000);
       }
@@ -256,11 +308,15 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
 
   /** Drops the author's unsaved changes and returns to the saved version. */
   async function discard() {
+    if (form.processing) return;
     clearTimeout(localTimer);
     clearTimeout(serverTimer);
-    await pendingSync;
+    const asked = copies.value.length;
     const wasReady = ready.value;
     ready.value = false;
+    await pendingSync;
+    // The pending autosave met a newer server copy, which the author has not seen yet.
+    if (!asked && copies.value.length) return;
     try {
       const result = await apiRequest(draftUrl, { method: 'DELETE', body: { revision: revision.value } });
       if (!result.ok || result.body === null) {
@@ -276,7 +332,7 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
         form.defaults(JSON.parse(baseline));
       }
       fill(JSON.parse(baseline));
-      revision.value = 0;
+      followDraft();
       restored.value = null;
       ready.value = true;
       status.value = 'idle';
@@ -349,14 +405,10 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
         try {
           const cleanup = await apiRequest(draftUrl, { method: 'DELETE', body: { revision: revision.value } });
           if (cleanup.status === 409 && cleanup.body !== null) {
-            const server = (cleanup.body as { data?: RecoveryCopy | null }).data;
-            copies.value = server?.snapshot ? [{ ...server, source: 'server' }] : [];
-            revision.value = server?.revision ?? 0;
-            ready.value = copies.value.length === 0;
-            status.value = 'conflict';
+            askAboutServerCopy((cleanup.body as { data?: RecoveryCopy | null }).data);
           }
           else if (cleanup.ok && cleanup.body !== null) {
-            revision.value = 0;
+            followDraft();
             status.value = 'idle';
           }
           else status.value = 'offline';
@@ -414,7 +466,10 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
   }
 
   /** Continues the author's last unsaved changes, asking only when picking for them could lose something. */
-  async function offerCopies(local?: RecoveryCopy, server?: RecoveryCopy) {
+  async function offerCopies(local?: RecoveryCopy, server?: RecoveryCopy & { id?: number }) {
+    const typed = dirty() ? liveCopy() : undefined;
+    const createdId = !currentId.value && [local, server].map(copy => copy?.snapshot.id).find(Boolean);
+    if (createdId) await openCreatedRecord(createdId as number);
     const opened = JSON.parse(baseline) as ContentEditorData;
     const found: EditorCopy[] = [];
     if (local && !sameContent(local.snapshot, opened)) found.push({ ...local, source: 'local' });
@@ -422,8 +477,9 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     if (found.length === 2) {
       if (sameContent(local!.snapshot, server!.snapshot)) found.shift();
       // A device copy made on top of the server copy already contains it.
-      else if ((local!.revision ?? 0) >= (server!.revision ?? 0)) found.pop();
+      else if (local!.draft_id === server!.id && (local!.revision ?? 0) >= (server!.revision ?? 0)) found.pop();
     }
+    if (typed && found.length) found.unshift(typed);
     const outdated = Boolean(opened.id) && found.some(copy => copy.snapshot.content_version !== opened.content_version);
     if (outdated) {
       // Choosing a copy next to the saved version acknowledges that version.
@@ -436,6 +492,22 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     }
     copies.value = found;
     ready.value = found.length === 0;
+    if (ready.value) {
+      await localBackup();
+      void sync();
+    }
+  }
+
+  /** The first save went through while the author kept typing: "saved" now means that record, not the blank form. */
+  async function openCreatedRecord(id: number) {
+    try {
+      const result = await apiRequest<ContentEditorData>(route('api.v1.admin.contentEditor.show', { kind, record: id }));
+      if (!result.ok || !result.data?.id) return;
+      baseline = JSON.stringify(editorSnapshot(result.data));
+      savedRecord.value = JSON.parse(baseline);
+      form.defaults(JSON.parse(baseline));
+    }
+    catch { /* The copy still opens; only discarding falls back to the blank form. */ }
   }
 
   const unload = (event: BeforeUnloadEvent) => {
@@ -454,14 +526,15 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
         await recoveryStorage(storageKey, 'delete');
         local = undefined;
       }
+      if (local) local = withHighlightsHtml(local);
     }
     catch { status.value = 'unavailable'; }
-    let server: RecoveryCopy | undefined;
+    let server: (RecoveryCopy & { id?: number }) | undefined;
     try {
-      const result = await apiRequest<RecoveryCopy>(draftUrl);
+      const result = await apiRequest<RecoveryCopy & { id?: number }>(draftUrl);
       if (result.ok && result.body !== null) {
         server = result.data?.snapshot ? result.data : undefined;
-        revision.value = server?.revision ?? 0;
+        followDraft(server);
       }
       else status.value = 'offline';
     }
@@ -476,5 +549,6 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     window.removeEventListener('online', sync);
     window.removeEventListener('beforeunload', unload);
   });
-  return { copies, restored, copyKept, ready, status, saveError, recordConflict, restore, discard, save, loadCurrent, currentId, savedRecord, acknowledgePairing };
+  const saving = computed(() => form.processing);
+  return { copies, restored, copyKept, ready, saving, status, saveError, recordConflict, restore, discard, save, loadCurrent, currentId, savedRecord, acknowledgePairing };
 }

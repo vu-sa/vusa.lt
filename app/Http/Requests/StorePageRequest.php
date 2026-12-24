@@ -40,7 +40,7 @@ class StorePageRequest extends FormRequest
             'pairing_confirmation' => ['nullable', 'string', 'size:64'],
             'content.parts.*.key' => ['nullable', 'string', 'max:100'],
             'highlights' => ['nullable', 'array', 'max:3'],
-            'highlights.*' => ['nullable', 'string', 'max:2000'],
+            'highlights.*' => ['nullable', 'string', 'max:10000'],
             'meta_description' => ['nullable', 'string', 'max:500'],
             'title' => 'required|string|max:200',
             'lang' => ['required', new Enum(LocaleEnum::class)],

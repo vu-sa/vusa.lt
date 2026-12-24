@@ -241,9 +241,9 @@ it('edits paired languages independently in the comparison workspace', function 
     $page = loginAsAdmin($this->admin, "/mano/pages/{$this->page->id}/edit");
     waitForInertiaRender($page, 'button:has-text("Palyginti ir redaguoti")');
     $page->click('button:has-text("Palyginti ir redaguoti")');
-    waitForInertiaRender($page, '[data-testid=translation-pane-en] .tiptap[contenteditable=true]');
-    $page->page()->locator('[data-testid=translation-pane-lt] .tiptap[contenteditable=true]')->fill('LT updated');
-    $page->page()->locator('[data-testid=translation-pane-en] .tiptap[contenteditable=true]')->fill('EN updated');
+    waitForInertiaRender($page, '[data-testid=translation-pane-en] [data-rc-fullscreen-scroll] .tiptap[contenteditable=true]');
+    $page->page()->locator('[data-testid=translation-pane-lt] [data-rc-fullscreen-scroll] .tiptap[contenteditable=true]')->fill('LT updated');
+    $page->page()->locator('[data-testid=translation-pane-en] [data-rc-fullscreen-scroll] .tiptap[contenteditable=true]')->fill('EN updated');
     $page->click('[data-testid=translation-pane-en] [data-testid=fullscreen-save]');
     waitForInertiaRender($page, '[data-testid=translation-pane-en][data-save-state=saved]');
     expect($other->fresh()->content->parts->first()->json_content['content'][0]['content'][0]['text'])->toBe('EN updated')
@@ -312,7 +312,7 @@ it('starts a new language version blank and copies the source only on request', 
     $page = loginAsAdmin($this->admin, "/mano/pages/{$this->page->id}/edit");
     waitForInertiaRender($page, 'button:has-text("Sukurti versiją kita kalba")');
     $page->click('button:has-text("Sukurti versiją kita kalba")');
-    waitForInertiaRender($page, '[data-testid=translation-pane-en] .tiptap[contenteditable=true]');
+    waitForInertiaRender($page, '[data-testid=translation-pane-en] [data-rc-fullscreen-scroll] .tiptap[contenteditable=true]');
     $input = $page->page()->locator('[data-testid=translation-pane-en] input[data-slot=input]');
     expect($input->inputValue())->toBeEmpty()
         ->and($page->script('document.querySelector("[data-testid=translation-pane-en] [role=alert]") === null'))->toBeTrue()

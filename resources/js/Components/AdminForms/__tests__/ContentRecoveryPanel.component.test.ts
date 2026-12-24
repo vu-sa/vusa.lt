@@ -11,6 +11,7 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 function mountPanel(state: Record<string, unknown> = {}) {
   const editor = {
     status: ref('idle'),
+    saving: ref(false),
     saveError: ref(''),
     recordConflict: ref(false),
     restored: ref(null),

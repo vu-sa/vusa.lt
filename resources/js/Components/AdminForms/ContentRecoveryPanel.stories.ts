@@ -12,6 +12,7 @@ const copy = (source: string, updated_at: string, changes: Record<string, unknow
 const editor = (state: Record<string, unknown>) => ({
   ...Object.fromEntries(Object.entries({
     status: 'synced',
+    saving: false,
     saveError: '',
     recordConflict: false,
     restored: null,

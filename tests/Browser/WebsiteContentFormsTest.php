@@ -45,7 +45,7 @@ it('compares both language versions of a page side by side on a desktop', functi
     $page = loginAsAdmin($this->coordinator, "/mano/pages/{$lithuanian->id}/edit", 1440, 1000);
     waitForInertiaRender($page, 'button:has-text("Palyginti ir redaguoti")');
     $page->click('button:has-text("Palyginti ir redaguoti")');
-    waitForInertiaRender($page, '[data-testid=translation-pane-en] .tiptap[contenteditable=true]');
+    waitForInertiaRender($page, '[data-testid=translation-pane-en] [data-rc-fullscreen-scroll] .tiptap[contenteditable=true]');
 
     $panes = $page->script(<<<'JS'
     ['lt', 'en'].map(locale => {

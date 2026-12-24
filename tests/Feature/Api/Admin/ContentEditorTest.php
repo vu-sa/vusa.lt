@@ -147,7 +147,7 @@ test('resubmitting unchanged highlights preserves the editor version', function 
 
 test('private recovery applies the markup length limit to highlights', function (): void {
     $url = editorDraftUrl($this->page);
-    $highlights = ['<strong>'.str_repeat('a', 1983).'</strong>'];
+    $highlights = ['<strong>'.str_repeat('a', 9983).'</strong>'];
 
     $this->actingAs($this->admin)->putJson($url, ['revision' => 0, 'snapshot' => ['highlights' => $highlights]])
         ->assertOk()->assertJsonPath('data.snapshot.highlights', $highlights);

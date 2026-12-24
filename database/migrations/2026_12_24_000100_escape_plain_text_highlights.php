@@ -42,6 +42,33 @@ return new class extends Migration
                 });
         }
 
+        $this->convertDrafts($convert);
+
         Cache::tags(['pages'])->flush();
+    }
+
+    /** @param  callable(string): string  $convert */
+    private function convertDrafts(callable $convert): void
+    {
+        DB::table('content_editor_drafts')->select('id', 'snapshot')
+            ->chunkById(200, function (Collection $rows) use ($convert): void {
+                foreach ($rows as $row) {
+                    $snapshot = json_decode($row->snapshot, true);
+                    if (! is_array($snapshot['highlights'] ?? null)) {
+                        continue;
+                    }
+
+                    $highlights = $snapshot['highlights'];
+                    $snapshot['highlights'] = array_map(static fn (mixed $item): mixed => is_string($item) ? $convert($item) : $item, $highlights);
+                    if ($snapshot['highlights'] === $highlights) {
+                        continue;
+                    }
+
+                    DB::table('content_editor_drafts')->where('id', $row->id)->update([
+                        'snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+                        'updated_at' => DB::raw('updated_at'),
+                    ]);
+                }
+            });
     }
 };

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ContentEditorDraft;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Tenant;
@@ -51,4 +52,16 @@ test('the highlights migration skips malformed JSON', function (): void {
     $migration->down();
 
     expect($page->fresh()->getRawOriginal('highlights'))->toBe('{broken');
+});
+
+test('unsaved copies on the server are escaped with the records', function (): void {
+    $draft = ContentEditorDraft::create([
+        'user_id' => makeUser(Tenant::first())->id, 'kind' => 'pages', 'identity' => 'record-1', 'revision' => 3,
+        'snapshot' => ['title' => 'A & B', 'highlights' => ['<b>one</b> & two']],
+    ]);
+
+    (require database_path('migrations/2026_12_24_000100_escape_plain_text_highlights.php'))->up();
+
+    expect($draft->fresh()->snapshot)->toBe(['title' => 'A & B', 'highlights' => ['&lt;b&gt;one&lt;/b&gt; &amp; two']])
+        ->and($draft->fresh()->revision)->toBe(3);
 });

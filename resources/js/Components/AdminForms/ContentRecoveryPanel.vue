@@ -30,6 +30,7 @@
         size="sm"
         voice="sentence"
         class="pointer-coarse:h-11"
+        :disabled="editor.saving.value"
         data-testid="content-recovery-discard"
         @click="discardOpen = true"
       >
@@ -38,7 +39,7 @@
       <ul v-if="versions.length" class="w-full divide-y divide-status-attention-border border-t border-status-attention-border">
         <li
           v-for="(version, index) in versions"
-          :key="version.source"
+          :key="index"
           class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 last:pb-0"
         >
           <div class="min-w-0">
