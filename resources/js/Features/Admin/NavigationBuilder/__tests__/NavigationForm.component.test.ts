@@ -90,6 +90,11 @@ describe('NavigationForm.vue', () => {
 
     expect(wrapper.get('#name').attributes('disabled')).toBeUndefined();
     expect(wrapper.find('#url').exists()).toBe(false);
+
+    // A hidden address must not come back as an error nobody can see.
+    form.url = 'x'.repeat(600);
+    await wrapper.trigger('submit');
+    expect(form.url).toBe('#');
   });
 
   it('saves a blank address of a category as leading nowhere, but not of a link', async () => {

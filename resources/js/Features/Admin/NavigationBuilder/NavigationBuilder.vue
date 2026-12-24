@@ -69,7 +69,7 @@
 <script setup lang="ts">
 import { computed, h, nextTick, ref, watch, toRaw, reactive, onBeforeUnmount } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import { Eye, Pencil, Plus } from '@lucide/vue';
 
@@ -98,7 +98,7 @@ const props = defineProps<{
 defineEmits<(event: 'update:lang', lang: 'lt' | 'en') => void>();
 
 const createLinked = useCreateSheetLink(true);
-const editLinked = useSheetQueryLink('edit', Boolean(props.linkedRoot));
+const editLinked = useSheetQueryLink('edit', Boolean(props.linkedRoot) && /[?&]edit=/.test(usePage().url ?? ''));
 const rootSheetOpen = computed({
   get: () => createLinked.value || editLinked.value,
   set: (value: boolean) => {
@@ -109,7 +109,8 @@ const rootSheetOpen = computed({
 const editedRoot = ref<NavigationRootRecord | null>(props.linkedRoot ?? null);
 
 function openRootSheet(root: NavigationRootRecord | null): void {
-  editedRoot.value = root;
+  // A copy, so the sheet reloads values changed in the list since it was last open.
+  editedRoot.value = root && { ...toRaw(root) };
   rootSheetOpen.value = true;
 }
 

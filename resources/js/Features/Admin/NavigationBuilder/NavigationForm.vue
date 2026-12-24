@@ -331,7 +331,7 @@ const isUrlOptional = computed(() => isFooterRoot.value || isDivider.value || is
 
 function submit(): void {
   // The column is NOT NULL; `#` is what the menu reads as "leads nowhere".
-  if (!form.url?.trim() && isUrlOptional.value && !isFooterRoot.value) {
+  if (isDivider.value || isHeading.value || (!form.url?.trim() && isUrlOptional.value && !isFooterRoot.value)) {
     form.url = '#';
   }
   emit('submit:form', form);

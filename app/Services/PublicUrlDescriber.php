@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use TypeError;
 
 class PublicUrlDescriber
@@ -146,7 +147,13 @@ class PublicUrlDescriber
 
     private function matchRoute(string $url): ?Route
     {
-        $request = Request::create($url);
+        try {
+            $request = Request::create($url);
+        } catch (BadRequestException) {
+            // An app served from a bare IP address has no valid subdomains.
+            return null;
+        }
+
         $fallback = null;
 
         foreach ($this->router->getRoutes()->get('GET') as $route) {
@@ -201,7 +208,8 @@ class PublicUrlDescriber
             return null;
         }
 
-        return Calendar::query()->whereDate('date', sprintf('%04d-%02d-%02d', $year, $month, $day))->get()
+        // Matching a draft here would confirm a guessed title.
+        return Calendar::query()->where('is_draft', false)->whereDate('date', sprintf('%04d-%02d-%02d', $year, $month, $day))->get()
             ->first(fn (Calendar $event) => Str::slug($event->getTranslation('title', $locale)) === $route->parameter('slug'));
     }
 

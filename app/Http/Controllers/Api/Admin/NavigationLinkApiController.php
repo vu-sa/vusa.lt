@@ -12,11 +12,15 @@ use App\Models\News;
 use App\Models\Page;
 use App\Models\Tag;
 use App\Services\PublicUrlDescriber;
+use App\Services\PublicUrlService;
 use App\Support\LocalizedRouteSlugs;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 
 class NavigationLinkApiController extends ApiController
 {
+    public function __construct(private readonly PublicUrlService $publicUrls) {}
+
     /**
      * Resolve the public URL for a record picked in the navigation link
      * target selector, so the admin form never has to assemble Ziggy routes
@@ -57,11 +61,18 @@ class NavigationLinkApiController extends ApiController
         return $this->jsonSuccess($describer->describe($request->validated('url')));
     }
 
+    /** A draft's address gives away its title, so only someone who may see the draft gets it. */
+    private function mayLinkTo(?Model $record): bool
+    {
+        return $record !== null
+            && ($this->publicUrls->isPubliclyReachable($record) || request()->user()->can('view', $record));
+    }
+
     private function resolvePageUrl(int|string $id): ?string
     {
         $page = Page::query()->with('tenant:id,alias')->find($id);
 
-        if (! $page) {
+        if (! $this->mayLinkTo($page)) {
             return null;
         }
 
@@ -76,7 +87,7 @@ class NavigationLinkApiController extends ApiController
     {
         $news = News::query()->with('tenant:id,alias')->find($id);
 
-        if (! $news) {
+        if (! $this->mayLinkTo($news)) {
             return null;
         }
 
@@ -90,7 +101,7 @@ class NavigationLinkApiController extends ApiController
     {
         $calendar = Calendar::query()->find($id);
 
-        if (! $calendar) {
+        if (! $this->mayLinkTo($calendar)) {
             return null;
         }
 
@@ -104,7 +115,7 @@ class NavigationLinkApiController extends ApiController
     {
         $institution = Institution::query()->with('tenant:id,alias')->find($id);
 
-        if (! $institution) {
+        if (! $this->mayLinkTo($institution)) {
             return null;
         }
 

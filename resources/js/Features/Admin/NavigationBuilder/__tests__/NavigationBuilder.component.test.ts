@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
-import { router } from '@inertiajs/vue3';
+import { flushPromises, mount } from '@vue/test-utils';
+import { router, usePage } from '@inertiajs/vue3';
 
 import { commonStubs } from '@/tests/stubs';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -341,5 +341,39 @@ describe('NavigationBuilder.vue', () => {
 
     const links = wrapper.findAll('a');
     expect(links.some(a => a.attributes('href')?.includes('navigation.create'))).toBe(true);
+  });
+
+  it('opens the menu sheet for a new menu, an existing one and a linked one', async () => {
+    const sheet = () => wrapper.findComponent({ name: 'NavigationRootSheetForm' });
+    wrapper = createWrapper();
+    expect(sheet().props('open')).toBe(false);
+
+    await wrapper.get('[data-testid="add-root"]').trigger('click');
+    expect(sheet().props()).toMatchObject({ open: true, root: null });
+
+    await wrapper.get('[data-testid="edit-root"]').trigger('click');
+    expect(sheet().props()).toMatchObject({ open: true, root: { id: 1 } });
+    wrapper.unmount();
+
+    vi.mocked(usePage).mockReturnValue({ ...createMockPage(), url: '/mano/navigation?edit=7' } as never);
+    wrapper = createWrapper({ linkedRoot: makeRoot({ id: 7 }) });
+    expect(sheet().props()).toMatchObject({ open: true, root: { id: 7 } });
+    wrapper.unmount();
+
+    // Dismissed, then remounted by the header/footer tabs.
+    vi.mocked(usePage).mockReturnValue({ ...createMockPage(), url: '/mano/navigation' } as never);
+    wrapper = createWrapper({ linkedRoot: makeRoot({ id: 7 }) });
+    expect(sheet().props('open')).toBe(false);
+  });
+
+  it('takes over a menu saved in the sheet without saving the order again', async () => {
+    wrapper = createWrapper();
+    await wrapper.setProps({ roots: [makeRoot({ name: 'Studijos' }), makeRoot({ id: 2, name: 'Nauja' })] });
+    wrapper.findComponent({ name: 'NavigationRootSheetForm' }).vm.$emit('saved');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Studijos');
+    expect(wrapper.text()).toContain('Nauja');
+    expect(router.post).not.toHaveBeenCalled();
   });
 });

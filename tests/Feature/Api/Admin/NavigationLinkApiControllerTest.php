@@ -308,3 +308,14 @@ test('both lookup endpoints allow a quick-link-only tenant editor and deny an un
     asUser($unrelated)->postJson($resolve, ['collection' => 'pages', 'id' => $page->id])->assertForbidden();
     asUser($unrelated)->postJson($describe, ['url' => $page->publicUrl()])->assertForbidden();
 });
+
+test('a quick link editor gets no address of a draft in another unit', function (): void {
+    $editor = makeTenantUserWithRole('Komunikacijos koordinatorius', Tenant::query()->whereKeyNot(Tenant::main()->id)->first());
+    $draft = Page::factory()->for(Tenant::main())->create(['is_active' => false]);
+    $public = Page::factory()->for(Tenant::main())->create(['is_active' => true]);
+    $resolve = fn (Page $page) => asUser($editor)
+        ->postJson(route('api.v1.admin.navigation.resolveUrl'), ['collection' => 'pages', 'id' => $page->id]);
+
+    $resolve($draft)->assertNotFound();
+    $resolve($public)->assertOk();
+});

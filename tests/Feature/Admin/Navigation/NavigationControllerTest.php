@@ -496,6 +496,11 @@ describe('authorized access', function (): void {
         asUser($this->admin)
             ->post(route('navigation.store'), $data)
             ->assertSessionHasErrors(['extra_attributes.image' => trans('navigation.validation.image_required')]);
+
+        // An older item without one can still be hidden.
+        asUser($this->admin)
+            ->patch(route('navigation.update', $this->navigation), ['is_active' => false] + $data)
+            ->assertSessionHasNoErrors();
     });
 
     test('saves each badge colour', function (string $colour): void {
