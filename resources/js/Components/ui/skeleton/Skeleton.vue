@@ -1,7 +1,7 @@
 <template>
   <div
     data-slot="skeleton"
-    :class="cn('animate-pulse rounded-md bg-primary/10', props.class)"
+    :class="cn('animate-pulse rounded-md bg-primary/10 [backdrop-filter:var(--surface-blur)]', props.class)"
   />
 </template>
 

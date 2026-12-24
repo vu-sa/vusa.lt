@@ -22,7 +22,7 @@
     </div>
 
     <div class="max-md:u-panel md:flex md:flex-wrap md:gap-2.5" data-slot="record-skeleton-facts">
-      <div v-for="i in 4" :key="i" class="space-y-2 px-3.5 py-2.5 md:u-panel">
+      <div v-for="i in 4" :key="i" class="space-y-2 px-3.5 py-2.5 md:flex-1 md:basis-44 md:u-panel">
         <Skeleton class="h-2.5 w-14" />
         <Skeleton class="h-4 w-24" />
       </div>
