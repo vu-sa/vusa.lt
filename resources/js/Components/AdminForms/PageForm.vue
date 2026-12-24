@@ -8,6 +8,7 @@
     :processing="form.processing"
     :disabled="!editor.ready.value"
     :dirty="form.isDirty"
+    :dirty-note="editor.copyKept.value ? $t('editor.copy_kept') : undefined"
     :errors="form.errors"
     :field-ids
     :mode="isCreate ? 'create' : 'edit'"
@@ -23,7 +24,7 @@
       <StatusBadge :status="currentStatusPresentation" />
     </template>
 
-    <ContentRecoveryPanel :editor />
+    <ContentRecoveryPanel :editor :field-errors-listed="form.hasErrors" />
 
     <FormFieldWrapper
       id="title"
@@ -84,24 +85,6 @@
         :placeholder="$t('pvz. Kas gali gauti socialinę stipendiją ir kaip pateikti prašymą.')"
         rows="2"
       />
-      <details class="group">
-        <summary
-          :class="[
-            'u-touch inline-flex cursor-pointer items-center gap-1.5',
-            'text-xs font-semibold uppercase tracking-wide text-foreground/80 hover:text-foreground transition-colors select-none',
-          ]"
-        >
-          <ChevronDown class="size-3.5 transition-transform group-open:rotate-180" />
-          {{ $t('Kaip atrodys paieškoje') }}
-        </summary>
-        <SEOPreview
-          class="mt-3"
-          :title="form.title"
-          :description="form.meta_description"
-          :url="form.permalink"
-          :base-url="pageBaseUrl"
-        />
-      </details>
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -314,7 +297,6 @@ import RichContentFormElement from '../RichContent/RichContentFormElement.vue';
 import VisualOptionSelect from './VisualOptionSelect.vue';
 import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 import TagMultiSelect from './TagMultiSelect.vue';
-import SEOPreview from './SEOPreview.vue';
 import PublicUrlHistoryCard from './PublicUrlHistoryCard.vue';
 import PermalinkPreviewHint from './PermalinkPreviewHint.vue';
 import PermalinkField from './PermalinkField.vue';

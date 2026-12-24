@@ -71,6 +71,12 @@ export const useForm = fn((keyOrData: string | FormData = {}, rememberedData?: F
       const next = copy(defaults.value);
       Object.assign(form, keys.length ? Object.fromEntries(keys.map(key => [key, next[key]])) : next);
     }),
+    setError: fn((errors: string | Record<string, string>, message?: string) => {
+      form.errors = { ...form.errors as object, ...(typeof errors === 'string' ? { [errors]: message } : errors) };
+    }),
+    clearErrors: fn(() => {
+      form.errors = {};
+    }),
     validator: () => ({ validate: fn() }),
   });
 });

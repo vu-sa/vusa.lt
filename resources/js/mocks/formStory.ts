@@ -1,4 +1,5 @@
 import type { Decorator } from '@storybook/vue3-vite';
+import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import { defineComponent, onBeforeUnmount } from 'vue';
 
 import ShellTopBar from '@/Components/Layouts/Shell/ShellTopBar.vue';
@@ -9,9 +10,10 @@ import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { clearAdminSearchSession } from '@/Search/admin/searchSession';
 
 import { defaultHistory } from './activityFixtures';
-import { analyticsRoutes, editorDraftRoutes } from './apiFixtures';
+import { analyticsRoutes, editorRoutes } from './apiFixtures';
 import { defaultPageProps } from './defaultPageProps';
 import { type ApiRoutes, stubApi } from './emptyApi';
+import { inDocsFrame } from './overlayStory';
 import { usePage } from './inertia.storybook';
 
 interface FormStageOptions {
@@ -45,9 +47,11 @@ export const formStage = ({ pageProps = {}, apiData, apiRoutes }: FormStageOptio
   const FormStage = defineComponent({
     setup(_, { slots }) {
       usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? '/mano', props: { ...defaultPageProps(), ...pageProps } }));
-      const fetchSpy = stubApi(apiData, mergeRoutes(parameters.apiRoutes, apiRoutes, analyticsRoutes, editorDraftRoutes, defaultHistory));
+      const fetchSpy = stubApi(apiData, mergeRoutes(parameters.apiRoutes, apiRoutes, analyticsRoutes, editorRoutes, defaultHistory));
       // The search setup outlives a story, so one without search would leave the next without access.
       clearAdminSearchSession();
+      // Text typed into a story would otherwise come back as unsaved changes on the next visit.
+      indexedDB.deleteDatabase('vusa-content-editor');
       createUIPreferencesProvider();
       createActionWindowProvider();
       globalProgress.value = everySpotlightDismissed;
@@ -104,3 +108,14 @@ export const sheetForm = (options?: FormStageOptions) => ({
   parameters: { a11y: { test: 'error' as const } },
   decorators: [formStage(options)],
 });
+
+/** Presses the form's save button and waits for the answer to show. */
+export const submitForm = async () => {
+  if (inDocsFrame()) {
+    return;
+  }
+
+  await waitFor(() => expect(screen.getByTestId('form-page-save')).toBeEnabled());
+  await userEvent.click(screen.getByTestId('form-page-save'));
+  await screen.findByTestId('form-page-errors');
+};

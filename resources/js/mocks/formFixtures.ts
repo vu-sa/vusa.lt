@@ -1,5 +1,6 @@
 import type { EditableAgendaItemSource } from '@/Composables/useAgendaItemAutosave';
 import type { ImageData } from '@/Types/media';
+import { getContentSample } from '@/Components/RichContent/Types/samples';
 
 import { defaultPageProps } from './defaultPageProps';
 
@@ -92,4 +93,35 @@ export const content = {
     json_content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Socialinė stipendija skiriama kiekvieną semestrą. Prašymą pateik iki rugsėjo 30 d.' }] }] },
     options: null,
   }],
+};
+
+const heading = (level: number, title: string) => ({ type: 'heading', attrs: { level, id: title.toLowerCase().replaceAll(' ', '-') }, content: [{ type: 'text', text: title }] });
+const paragraph = (value: string) => ({ type: 'paragraph', content: [{ type: 'text', text: value }] });
+
+/** A long body: text with headings, then one of each common block. */
+export const longContent = {
+  id: 2,
+  parts: [
+    {
+      id: 1,
+      type: 'tiptap',
+      json_content: {
+        type: 'doc',
+        content: [
+          paragraph('Socialinė stipendija skiriama kiekvieną semestrą studentams, kuriems reikia finansinės paramos.'),
+          heading(2, 'Kas gali gauti stipendiją'),
+          paragraph('Stipendiją gali gauti pirmosios pakopos, vientisųjų studijų ir magistrantūros studentai.'),
+          heading(2, 'Kaip pateikti prašymą'),
+          heading(3, 'Reikalingi dokumentai'),
+          paragraph('Prašymą pateik Valstybinio studijų fondo sistemoje iki rugsėjo 30 d.'),
+        ],
+      },
+      options: null as Record<string, unknown> | null,
+    },
+    ...['shadcn-accordion', 'image-grid', 'shadcn-card', 'number-stat-section', 'process-steps', 'tiptap'].map((type, index) => {
+      const sample = getContentSample(type);
+
+      return { id: index + 2, type, json_content: sample?.json_content ?? {}, options: sample?.options ?? null };
+    }),
+  ].map((part, order) => ({ ...part, order })),
 };

@@ -247,6 +247,8 @@ const props = withDefaults(defineProps<{
   saveLabel?: string;
   processing?: boolean;
   dirty?: boolean;
+  /** Follows "Neišsaugota", e.g. that a private copy is kept. */
+  dirtyNote?: string;
   disabled?: boolean;
   errors?: Record<string, string>;
   /** Maps an error key (`name.lt`) to the id of the field it belongs to, when they differ. */
@@ -277,6 +279,7 @@ const props = withDefaults(defineProps<{
   backHref: undefined,
   backLabel: undefined,
   saveLabel: undefined,
+  dirtyNote: undefined,
   errors: () => ({}),
   fieldIds: () => ({}),
   mode: 'edit',
@@ -353,7 +356,7 @@ const saveState = computed<SaveStateKind | null>(() => {
 const SaveState: FunctionalComponent<{ state: SaveStateKind }> = ({ state }) => {
   const label = {
     saving: $t('Saugoma…'),
-    dirty: $t('Neišsaugota'),
+    dirty: [$t('Neišsaugota'), props.dirtyNote].filter(Boolean).join(' · '),
     saved: $t('Visi pakeitimai išsaugoti'),
   }[state];
 

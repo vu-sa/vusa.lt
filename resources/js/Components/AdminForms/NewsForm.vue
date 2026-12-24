@@ -9,6 +9,7 @@
     :processing="form.processing"
     :disabled="!editor.ready.value"
     :dirty="form.isDirty"
+    :dirty-note="editor.copyKept.value ? $t('editor.copy_kept') : undefined"
     :errors="form.errors"
     :field-ids
     :mode="isCreate ? 'create' : 'edit'"
@@ -23,7 +24,7 @@
       <StatusBadge :status="newsStatus(editor.savedRecord.value)" />
     </template>
 
-    <ContentRecoveryPanel :editor />
+    <ContentRecoveryPanel :editor :field-errors-listed="form.hasErrors" />
 
     <FormFieldWrapper
       id="title"
@@ -80,25 +81,7 @@
       :max-length="200"
       :error="form.errors.short"
     >
-      <TiptapEditor v-model="form.short" preset="marks" disable-links :max-characters="200" html framed />
-      <details class="group">
-        <summary
-          :class="[
-            'u-touch inline-flex cursor-pointer items-center gap-1.5',
-            'text-xs font-semibold uppercase tracking-wide text-foreground/80 hover:text-foreground transition-colors select-none',
-          ]"
-        >
-          <ChevronDown class="size-3.5 transition-transform group-open:rotate-180" />
-          {{ $t('Kaip atrodys paieškoje') }}
-        </summary>
-        <SEOPreview
-          class="mt-3"
-          :title="form.title"
-          :description="shortPlainText"
-          :url="form.permalink"
-          :base-url="newsBaseUrl"
-        />
-      </details>
+      <TiptapEditor v-model="form.short" preset="marks" disable-links :max-characters="200" html framed :placeholder="$t('pvz. Registracija vyksta iki rugsėjo 14 d., vietų skaičius ribotas.')" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="content" :label="$t('Turinys')">
@@ -230,7 +213,7 @@
 import { provide, computed, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronDown, LayoutTemplate, Tags } from '@lucide/vue';
+import { LayoutTemplate, Tags } from '@lucide/vue';
 
 import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
 import { useContentEditor } from '@/Composables/useContentEditor';
@@ -255,7 +238,6 @@ import RichContentFormElement from '../RichContent/RichContentFormElement.vue';
 
 import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 import TagMultiSelect from './TagMultiSelect.vue';
-import SEOPreview from './SEOPreview.vue';
 import PublicUrlHistoryCard from './PublicUrlHistoryCard.vue';
 import PermalinkPreviewHint from './PermalinkPreviewHint.vue';
 import PermalinkField from './PermalinkField.vue';

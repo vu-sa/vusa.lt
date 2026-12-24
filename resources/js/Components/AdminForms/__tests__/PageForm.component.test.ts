@@ -74,7 +74,6 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
               </div>
             `,
           },
-          SEOPreview: { template: '<div />' },
           OrderedListInput: { template: '<div />' },
           Collapsible: { template: '<div><slot /></div>' },
           CollapsibleContent: { template: '<div><slot /></div>' },

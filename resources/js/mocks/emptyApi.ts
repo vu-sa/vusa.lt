@@ -7,10 +7,11 @@ export const EMPTY_API_BODY = {
   meta: { capabilities: { layout: 'comments', topics: false, polls: true, images: false }, me: { duties: [], default_dutiable_id: null } },
 };
 
-type ApiAnswer = Record<string, unknown>;
+/** `httpStatus` turns the answer into a refusal, e.g. 422 with `errors`. */
+type ApiAnswer = Record<string, unknown> & { httpStatus?: number };
 
-/** Part of a URL → the body it answers with, a function that builds it from the request's JSON, or a request that hangs or fails. */
-export type ApiRoutes = Record<string, ApiAnswer | ((request: never) => ApiAnswer) | 'pending' | 'failed'>;
+/** Part of a URL → the body it answers with, a function that builds it from the request's JSON and URL, or a request that hangs or fails. */
+export type ApiRoutes = Record<string, ApiAnswer | ((request: never, url: URL) => ApiAnswer) | 'pending' | 'failed'>;
 
 /** Answers every request with `data`, or with the matching entry of `routes`; call `mockRestore()` on the result when the story unmounts. */
 export const stubApi = (data: unknown = EMPTY_API_BODY.data, routes: ApiRoutes = {}) => spyOn(window, 'fetch').mockImplementation((input, init) => {
@@ -22,10 +23,12 @@ export const stubApi = (data: unknown = EMPTY_API_BODY.data, routes: ApiRoutes =
   if (answer === 'failed') {
     return Promise.resolve(new Response(JSON.stringify({ success: false, message: 'Server error' }), { status: 500, headers: { 'Content-Type': 'application/json' } }));
   }
-  const body = typeof answer === 'function' ? answer(JSON.parse(String(init?.body ?? '{}')) as never) : answer;
+  const { httpStatus = 200, ...body } = (typeof answer === 'function'
+    ? answer(JSON.parse(String(init?.body ?? '{}')) as never, new URL(url, window.location.origin))
+    : answer) ?? {};
 
   return Promise.resolve(new Response(
-    JSON.stringify({ ...EMPTY_API_BODY, data, ...body }),
-    { status: 200, headers: { 'Content-Type': 'application/json' } },
+    JSON.stringify({ ...EMPTY_API_BODY, success: httpStatus < 400, data, ...body }),
+    { status: httpStatus, headers: { 'Content-Type': 'application/json' } },
   ));
 });

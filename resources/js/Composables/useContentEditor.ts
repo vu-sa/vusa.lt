@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { router, usePage, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { toast } from 'vue-sonner';
@@ -46,6 +46,49 @@ export function editorSnapshot(data: Record<string, unknown>): ContentEditorData
   return JSON.parse(JSON.stringify(Object.fromEntries(fields.filter(key => key in data).map(key => [key, data[key]]))));
 }
 
+const isBlank = (value: unknown) => value === null || value === undefined || value === '';
+
+function ordered(item: unknown): unknown {
+  if (Array.isArray(item)) return item.map(ordered);
+  if (item === null || typeof item !== 'object') return item;
+  return Object.fromEntries(Object.entries(item)
+    .filter(([, child]) => !isBlank(child))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, child]) => [key, ordered(child)]));
+}
+
+/** What an author would call the same content: key order, block keys, finished image conversions and null against '' do not count. */
+function comparable(value: Record<string, unknown>, ignored: string[] = []): Record<string, unknown> {
+  const copy = editorSnapshot(value);
+  for (const field of ['content_version', 'pairing_confirmation', ...ignored]) delete copy[field];
+  for (const field of ['featured_image_media', 'image_media']) {
+    const image = copy[field];
+    if (image && typeof image === 'object') {
+      const { id, focal_point, alt, author } = image as Record<string, unknown>;
+      copy[field] = { id, focal_point, alt, author };
+    }
+  }
+  if (!copy.highlights?.length) delete copy.highlights;
+  if (copy.content) copy.content.parts = copy.content.parts.map(part => ({ id: part.id, type: part.type, json_content: part.json_content, options: part.options }));
+  return ordered(copy) as Record<string, unknown>;
+}
+
+const sameContent = (a: Record<string, unknown>, b: Record<string, unknown>, ignored?: string[]) =>
+  JSON.stringify(comparable(a, ignored)) === JSON.stringify(comparable(b, ignored));
+
+/** The fields an author would recognise as different between two versions. */
+export function changedFields(a: Record<string, unknown>, b: Record<string, unknown>): string[] {
+  const [left, right] = [comparable(a), comparable(b)];
+  // A new record's publish time is the moment its form opened, so it always differs.
+  const ignored = left.id && right.id ? ['id'] : ['id', 'publish_time'];
+  return Object.keys({ ...left, ...right }).filter(key => !ignored.includes(key) && JSON.stringify(left[key]) !== JSON.stringify(right[key]));
+}
+
+export interface EditorCopy extends RecoveryCopy {
+  /** `saved` is the version everyone else sees now, offered beside the author's own copies. */
+  source: 'local' | 'server' | 'saved';
+}
+
 export function cloneTranslation(data: ContentEditorData): ContentEditorData {
   const copy = editorSnapshot(data);
   delete copy.id;
@@ -90,10 +133,15 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
   }
   const storageKey = `${userId}:${kind}:${identity}`;
   const draftUrl = route('api.v1.admin.contentEditor.drafts.update', { kind, identity });
-  const copies = ref<Array<RecoveryCopy & { source: 'local' | 'server' }>>([]);
+  /** Versions waiting for the author's choice; nothing can be saved until they pick one. */
+  const copies = ref<EditorCopy[]>([]);
+  /** The unsaved changes this form opened with, until they are saved or discarded. */
+  const restored = ref<{ updated_at: string; fields: string[] } | null>(null);
   const ready = ref(false);
   const revision = ref(0);
   const status = ref<'idle' | 'local' | 'syncing' | 'synced' | 'offline' | 'conflict' | 'unavailable'>('idle');
+  /** The latest edits survive closing the page. */
+  const copyKept = computed(() => ['local', 'syncing', 'synced'].includes(status.value));
   const saveError = ref('');
   const recordConflict = ref(false);
   let localTimer: ReturnType<typeof setTimeout> | undefined;
@@ -104,35 +152,10 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
   let baseline = JSON.stringify(editorSnapshot(form.data()));
   const savedRecord = ref(editorSnapshot(form.data()));
   const snapshot = () => editorSnapshot(form.data());
-  const dirty = () => JSON.stringify(snapshot()) !== baseline;
+  const dirty = () => !sameContent(snapshot(), JSON.parse(baseline));
 
   function acknowledgePairing(data: ContentEditorData) {
-    const comparable = (value: ContentEditorData) => {
-      const copy = editorSnapshot(value);
-      delete copy.other_lang_id;
-      delete copy.content_version;
-      delete copy.pairing_confirmation;
-      for (const field of ['featured_image_media', 'meta_description', 'short', 'image_media']) {
-        if (field in copy) copy[field] ??= '';
-      }
-      // Like content_version on the server: conversions finishing must not read as an edit.
-      for (const field of ['featured_image_media', 'image_media']) {
-        const image = copy[field];
-        if (image && typeof image === 'object') {
-          const { id, focal_point, alt, author } = image as Record<string, unknown>;
-          copy[field] = { id, focal_point, alt, author };
-        }
-      }
-      if ('highlights' in copy) copy.highlights ??= [];
-      if (copy.content) copy.content.parts = copy.content.parts.map(part => ({ id: part.id, type: part.type, json_content: part.json_content, options: part.options }));
-      const ordered = (item: unknown): unknown => Array.isArray(item)
-        ? item.map(ordered)
-        : item && typeof item === 'object'
-          ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b)).map(([key, child]) => [key, ordered(child)]))
-          : item;
-      return JSON.stringify(ordered(copy));
-    };
-    if (comparable(data) !== comparable(savedRecord.value)) return;
+    if (!sameContent(data, savedRecord.value, ['other_lang_id'])) return;
     const fields = { other_lang_id: data.other_lang_id, content_version: data.content_version };
     Object.assign(form, fields);
     form.defaults(fields as Partial<T>);
@@ -202,34 +225,65 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     serverTimer = setTimeout(sync, 2000);
   }, { deep: true });
 
-  async function restore(index: number) {
-    Object.assign(form, copies.value[index].snapshot);
+  function fill(data: ContentEditorData) {
+    // JSON drops undefined fields, so whatever the version lacks is cleared by hand.
+    const missing = Object.keys(snapshot()).filter(key => !(key in data));
+    Object.assign(form, Object.fromEntries(missing.map(key => [key, undefined])), JSON.parse(JSON.stringify(data)));
     currentId.value = form.data().id as number | undefined;
     form.clearErrors();
     saveError.value = '';
     recordConflict.value = false;
     copies.value = [];
+  }
+
+  async function continueWith(copy: EditorCopy) {
+    fill(copy.snapshot);
+    restored.value = { updated_at: copy.updated_at, fields: changedFields(copy.snapshot, JSON.parse(baseline)) };
     ready.value = true;
+    if (copy.source === 'server') {
+      status.value = 'synced';
+      return;
+    }
     status.value = 'local';
     await localBackup();
     void sync();
   }
 
+  async function restore(index: number) {
+    const copy = copies.value[index];
+    if (copy) await continueWith(copy);
+  }
+
+  /** Drops the author's unsaved changes and returns to the saved version. */
   async function discard() {
+    clearTimeout(localTimer);
+    clearTimeout(serverTimer);
+    await pendingSync;
+    const wasReady = ready.value;
+    ready.value = false;
     try {
       const result = await apiRequest(draftUrl, { method: 'DELETE', body: { revision: revision.value } });
       if (!result.ok || result.body === null) {
         status.value = 'offline';
+        ready.value = wasReady;
         return;
       }
       await recoveryStorage(storageKey, 'delete');
+      const saved = copies.value.find(copy => copy.source === 'saved')?.snapshot;
+      if (saved) {
+        baseline = JSON.stringify(editorSnapshot(saved));
+        savedRecord.value = JSON.parse(baseline);
+        form.defaults(JSON.parse(baseline));
+      }
+      fill(JSON.parse(baseline));
       revision.value = 0;
-      copies.value = [];
+      restored.value = null;
       ready.value = true;
       status.value = 'idle';
     }
     catch {
       status.value = 'offline';
+      ready.value = wasReady;
     }
   }
 
@@ -288,6 +342,7 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
       baseline = JSON.stringify(editorSnapshot(committed));
       currentId.value = saved.id;
       savedRecord.value = saved;
+      restored.value = null;
       toast.success($t('Išsaugota'));
       await options.onSaved?.(saved);
       if (unchanged) {
@@ -348,7 +403,7 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
         return;
       }
       const current = result.data;
-      copies.value = [{ snapshot: snapshot(), source: 'local', updated_at: new Date().toISOString() }, { snapshot: current, source: 'server', updated_at: current.updated_at }];
+      copies.value = [{ snapshot: snapshot(), source: 'local', updated_at: new Date().toISOString() }, { snapshot: editorSnapshot(current), source: 'saved', updated_at: current.updated_at }];
       ready.value = false;
       // Choosing a copy acknowledges this exact server version; the user's body is retained.
       Object.assign(form, { content_version: current.content_version });
@@ -356,6 +411,31 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
       recordConflict.value = false;
     }
     catch (error) { saveError.value = String(error); }
+  }
+
+  /** Continues the author's last unsaved changes, asking only when picking for them could lose something. */
+  async function offerCopies(local?: RecoveryCopy, server?: RecoveryCopy) {
+    const opened = JSON.parse(baseline) as ContentEditorData;
+    const found: EditorCopy[] = [];
+    if (local && !sameContent(local.snapshot, opened)) found.push({ ...local, source: 'local' });
+    if (server && !sameContent(server.snapshot, opened)) found.push({ ...server, source: 'server' });
+    if (found.length === 2) {
+      if (sameContent(local!.snapshot, server!.snapshot)) found.shift();
+      // A device copy made on top of the server copy already contains it.
+      else if ((local!.revision ?? 0) >= (server!.revision ?? 0)) found.pop();
+    }
+    const outdated = Boolean(opened.id) && found.some(copy => copy.snapshot.content_version !== opened.content_version);
+    if (outdated) {
+      // Choosing a copy next to the saved version acknowledges that version.
+      for (const copy of found) copy.snapshot = { ...copy.snapshot, content_version: opened.content_version };
+      found.push({ snapshot: opened, source: 'saved', updated_at: String(form.data().updated_at ?? '') });
+    }
+    if (found.length === 1) {
+      await continueWith(found[0]!);
+      return;
+    }
+    copies.value = found;
+    ready.value = found.length === 0;
   }
 
   const unload = (event: BeforeUnloadEvent) => {
@@ -380,15 +460,13 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     try {
       const result = await apiRequest<RecoveryCopy>(draftUrl);
       if (result.ok && result.body !== null) {
-        server = result.data ?? undefined;
+        server = result.data?.snapshot ? result.data : undefined;
         revision.value = server?.revision ?? 0;
       }
       else status.value = 'offline';
     }
     catch { status.value = 'offline'; }
-    if (local && JSON.stringify(local.snapshot) !== baseline) copies.value.push({ ...local, source: 'local' });
-    if (server && JSON.stringify(server.snapshot) !== baseline && JSON.stringify(server.snapshot) !== JSON.stringify(local?.snapshot)) copies.value.push({ ...server, source: 'server' });
-    ready.value = copies.value.length === 0;
+    await offerCopies(local, server);
   });
   onBeforeUnmount(() => {
     void localBackup();
@@ -398,5 +476,5 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
     window.removeEventListener('online', sync);
     window.removeEventListener('beforeunload', unload);
   });
-  return { copies, ready, status, saveError, recordConflict, restore, discard, save, loadCurrent, currentId, savedRecord, acknowledgePairing };
+  return { copies, restored, copyKept, ready, status, saveError, recordConflict, restore, discard, save, loadCurrent, currentId, savedRecord, acknowledgePairing };
 }

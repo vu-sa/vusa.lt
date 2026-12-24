@@ -29,13 +29,6 @@ export const contentAnalytics: ContentAnalyticsData = {
 /** The statistics card of a saved news item, page or event. */
 export const analyticsRoutes: ApiRoutes = { 'analytics.content': { data: contentAnalytics } };
 
-/** News and page drafts: none waiting to be recovered, and every autosave is accepted. */
-export const editorDraftRoutes: ApiRoutes = {
-  'contentEditor.drafts': ({ snapshot, revision = 0 }: { snapshot?: Record<string, unknown>; revision?: number }) => ({
-    data: snapshot ? { snapshot, revision: revision + 1, updated_at: new Date().toISOString() } : null,
-  }),
-};
-
 /** A working admin search over `documents`: it matches the typed text against each title and institution. */
 export function searchRoutes(collection: string, documents: Array<Record<string, unknown>>): ApiRoutes {
   const config: AdminSearchConfig = {
@@ -101,9 +94,10 @@ export function multiSearchRoutes(collections: Record<string, Array<Record<strin
 
   return {
     'admin.search.config': { data: config },
-    'multi_search': ({ searches = [] }: { searches?: Array<{ collection?: string; q?: string; per_page?: number }> }) => ({
-      results: searches.map(({ collection = '', q = '*', per_page }) => {
-        const documents = collections[collection] ?? [];
+    'multi_search': ({ searches = [] }: { searches?: Array<{ collection?: string; q?: string; per_page?: number; filter_by?: string }> }) => ({
+      results: searches.map(({ collection = '', q = '*', per_page, filter_by = '' }) => {
+        const lang = /\blang:=(\w+)/.exec(filter_by)?.[1];
+        const documents = (collections[collection] ?? []).filter(document => !lang || document.lang === lang);
         const needle = q.trim().toLocaleLowerCase('lt');
         const hits = needle === '' || needle === '*'
           ? documents
@@ -139,12 +133,12 @@ interface LinkUrlDescription {
   state: LinkState | null;
 }
 
-const pageRecord = (id: string, title: string, permalink: string, meta_description: string, created: string): LinkRecord => ({
+const pageRecord = (id: string, title: string, permalink: string, meta_description: string, created: string, lang: 'lt' | 'en' = 'lt'): LinkRecord => ({
   collection: 'pages',
   id,
   title,
-  url: `https://www.vusa.lt/lt/${permalink}`,
-  document: { id, title, permalink, meta_description, lang: 'lt', tenant_id: 1, tenant_name: 'VU SA', tenant_shortname: 'VU SA', is_active: true, created_at: unix(created) },
+  url: `https://www.vusa.lt/${lang}/${permalink}`,
+  document: { id, title, permalink, meta_description, lang, tenant_id: 1, tenant_name: 'VU SA', tenant_shortname: 'VU SA', is_active: true, created_at: unix(created) },
 });
 
 const newsRecord = (
@@ -154,11 +148,12 @@ const newsRecord = (
   short: string,
   published: string,
   tenant: { id: number; name: string; host: string } = { id: 1, name: 'VU SA', host: 'www.vusa.lt' },
+  lang: 'lt' | 'en' = 'lt',
 ): LinkRecord => ({
   collection: 'news',
   id,
   title,
-  url: `https://${tenant.host}/lt/naujiena/${permalink}`,
+  url: `https://${tenant.host}/${lang === 'lt' ? 'lt/naujiena' : 'en/news'}/${permalink}`,
   document: {
     id,
     title,
@@ -166,7 +161,7 @@ const newsRecord = (
     permalink,
     publish_time: unix(published),
     draft: false,
-    lang: 'lt',
+    lang,
     tenant_id: tenant.id,
     tenant_name: tenant.name,
     tenant_shortname: tenant.name,
@@ -249,9 +244,13 @@ const linkRecords: LinkRecord[] = [
   pageRecord('2', 'Socialinės stipendijos', 'socialines-stipendijos', 'Kam skiriamos socialinės stipendijos ir kaip pateikti prašymą.', '2026-02-14T10:00:00Z'),
   pageRecord('3', 'Studijų kokybė', 'studiju-kokybe', 'Kur kreiptis dėl studijų kokybės ar akademinių klausimų.', '2026-01-22T11:30:00Z'),
   { collection: 'pages', id: '4', title: 'Juodraštis', url: 'https://www.vusa.lt/lt/juodrastis', state: 'unpublished' },
+  pageRecord('11', 'Social grants', 'social-grants', 'Who can receive a social grant and how to apply.', '2026-02-15T10:00:00Z', 'en'),
+  pageRecord('12', 'Quality of studies', 'quality-of-studies', 'Where to turn with questions about your studies.', '2026-01-23T11:30:00Z', 'en'),
   newsRecord('1', 'Prasideda socialinių stipendijų prašymų teikimas', 'socialiniu-stipendiju-prasymai', 'Prašymus galima teikti per Valstybinio studijų fondo sistemą.', '2026-02-02T09:00:00Z'),
   newsRecord('2', 'Atviras kvietimas į VU SA mentorių programą', 'kvietimas-i-mentoriu-programa', 'Tapk pirmakursių kuratoriumi ir padėk jiems įsilieti į studijas.', '2026-03-04T10:30:00Z'),
   newsRecord('3', 'VU SA MIF studentų atstovų rinkimai', 'mif-atstovu-rinkimai', 'Kandidatų registracija atvira iki kovo 20 d.', '2026-03-10T08:00:00Z', { id: 3, name: 'VU SA MIF', host: 'mif.vusa.lt' }),
+  newsRecord('11', 'Applications for social grants are open', 'social-grant-applications', 'Apply through the State Studies Foundation.', '2026-02-02T09:30:00Z', undefined, 'en'),
+  newsRecord('12', 'Join the VU SR mentor programme', 'mentor-programme', 'Help first-year students settle in.', '2026-03-04T11:00:00Z', undefined, 'en'),
   calendarRecord('1', 'Pirmakursių stovykla', 'Freshers camp', 'pirmakursiu-stovykla', '2026-08-25T07:00:00Z', '2026-08-27T12:00:00Z'),
   calendarRecord('2', 'VU SA ataskaitinė-rinkiminė konferencija', 'VU SR Reporting and Election Conference', 'vu-sa-konferencija', '2026-05-16T07:00:00Z'),
   institutionRecord('institution-1', 'VU SA parlamentas', 'VU SR Parliament', 'Parlamentas', 'parlamentas', 'parlamentas@vusa.lt', 'Studentų atstovų institucija'),
@@ -347,6 +346,34 @@ export const linkRoutes: ApiRoutes = {
   },
   'navigation.describeUrl': ({ url }: { url?: string }) => ({ data: describeLinkUrl(url) }),
 };
+
+interface DraftRequest { snapshot?: Record<string, unknown>; revision?: number }
+
+/** What the news and page editor asks for: no waiting draft, autosaves and saves accepted, any language pairing allowed. */
+export const editorRoutes: ApiRoutes = {
+  'contentEditor.drafts': ({ snapshot, revision = 0 }: DraftRequest) => ({
+    data: snapshot ? { snapshot, revision: revision + 1, updated_at: new Date().toISOString() } : null,
+  }),
+  'contentEditor.pairing': () => ({ data: { token: 'story-token', confirmation_required: false, records: [] } }),
+  'contentEditor.show': (_request: unknown, url: URL) => {
+    const record = linkRecords.find(({ collection, id }) => collection === url.searchParams.get('kind') && id === url.searchParams.get('record'));
+
+    return record
+      ? { data: { ...record.document, id: Number(record.id), is_active: true, publish_time: '2026-02-02T09:30:00Z', highlights: [], tags: [], content: { parts: [] }, content_version: 'story', tenant: { id: 1, shortname: 'VU SA' } } }
+      : { httpStatus: 404, data: null };
+  },
+  ...Object.fromEntries(['news', 'pages'].flatMap(kind => ['store', 'update'].map(action => [
+    `contentEditor.${kind}.${action}`,
+    (request: Record<string, unknown>) => ({ data: { ...request, id: request.id ?? 99, permalink: request.permalink || 'nauja-nuoroda', content_version: 'story-saved' } }),
+  ]))),
+};
+
+/** The author's unsaved changes from last time, given what they changed on top of the record. */
+export const unsavedDraft = (record: object, changes: Record<string, unknown>): ApiRoutes => ({
+  'contentEditor.drafts': ({ snapshot, revision = 1 }: DraftRequest) => ({
+    data: { snapshot: snapshot ?? { ...record, ...changes }, revision: snapshot ? revision + 1 : 1, updated_at: snapshot ? new Date().toISOString() : '2026-12-24T12:16:00Z' },
+  }),
+});
 
 const meeting = (id: string, institution: string, date: string, title = 'Posėdis', extra: Record<string, unknown> = {}) => ({
   id,
