@@ -93,6 +93,8 @@ return [
         'title_placeholder_en' => 'Agenda item title',
     ],
     'announce' => [
+        'already_announced' => 'Šis posėdis jau turi kalendoriaus įrašą.',
+        'link_unavailable' => 'Šio posėdžio negali susieti. Pasirink kitą.',
         'external_not_allowed' => 'Kalendoriuje skelbiami tik VU SA darinių posėdžiai.',
         'explainer' => 'Kalendoriaus įrašas yra viešas posėdžio skelbimas. Kol jis yra juodraštis, posėdis lieka matomas tik viduje; paskelbus – darbotvarkė ir susieti dokumentai tampa matomi visiems.',
         'create_hint' => 'Sukuriamas juodraštis su posėdžio data ir padaliniu. Jį dar reikės paskelbti.',

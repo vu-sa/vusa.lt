@@ -183,6 +183,7 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
             },
             template: '<div />',
           },
+          Button: { template: '<slot />' },
           TagMultiSelect: {
             name: 'TagMultiSelect',
             template: '<div />',
@@ -745,5 +746,76 @@ describe('CalendarForm.vue — optional fields', () => {
     vm.endDate = undefined;
     expect(vm.form.date).toBeNull();
     expect(vm.form.end_date).toBeNull();
+  });
+});
+
+describe('CalendarForm.vue — a new event', () => {
+  let wrapper: ReturnType<typeof mount>;
+
+  interface FormVm {
+    form: { title: { lt: string }; date: string | null; end_date: string | null; meeting_id: string | null };
+    pickedMeeting: unknown;
+    showEndDate: boolean;
+    isTimingLocked: boolean;
+    reveal: (field: string) => Promise<void>;
+  }
+
+  beforeEach(() => {
+    wrapper = mount(CalendarForm, {
+      shallow: true,
+      global: {
+        stubs: {
+          FormPage: { name: 'FormPage', props: ['title', 'barTitle'], template: '<div><slot /><slot name="aside" /></div>' },
+          FormFieldWrapper: { props: ['id', 'label'], template: '<div :data-field="id" :data-label="label"><slot /></div>' },
+        },
+      },
+      props: {
+        calendar: { title: { lt: '', en: '' }, date: null, end_date: null } as unknown as CalendarEventForm,
+        eventTypes: [],
+        assignableTenants: [],
+        rememberKey: 'CreateCalendarNew',
+        submitUrl: '/mano/calendar',
+        submitMethod: 'post',
+      },
+    });
+  });
+
+  afterEach(() => wrapper.unmount());
+
+  it('names itself after the typed title', async () => {
+    const page = wrapper.findComponent({ name: 'FormPage' });
+    expect(page.props('title')).toBe('Naujas renginys');
+
+    (wrapper.vm as unknown as FormVm).form.title.lt = 'Pirmakursių stovykla';
+    await wrapper.vm.$nextTick();
+
+    expect(page.props('title')).toBe('Pirmakursių stovykla');
+    expect(page.props('barTitle')).toBe('Naujas renginys');
+  });
+
+  it('calls the date the event time until there is an end', async () => {
+    expect(wrapper.get('[data-field="date"]').attributes('data-label')).toBe('Renginio laikas');
+
+    await (wrapper.vm as unknown as FormVm).reveal('end_date');
+
+    expect(wrapper.get('[data-field="date"]').attributes('data-label')).toBe('Renginio pradžia');
+  });
+
+  it('takes the time from a chosen meeting and frees it once the meeting is removed', async () => {
+    const vm = wrapper.vm as unknown as FormVm;
+    await vm.reveal('end_date');
+
+    vm.pickedMeeting = { recordId: 'meeting-1', title: 'Parlamento posėdis', raw: { start_time_formatted: '2026-10-14 19:00' } };
+    await wrapper.vm.$nextTick();
+
+    expect(vm.form).toMatchObject({ meeting_id: 'meeting-1', date: '2026-10-14 19:00:00', end_date: null });
+    expect(vm.isTimingLocked).toBe(true);
+    expect(vm.showEndDate).toBe(false);
+
+    vm.pickedMeeting = null;
+    await wrapper.vm.$nextTick();
+
+    expect(vm.form.meeting_id).toBeNull();
+    expect(vm.isTimingLocked).toBe(false);
   });
 });

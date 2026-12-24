@@ -72,16 +72,16 @@ Sąraše (`/mano/calendar`) pateikiami visi tavo pasiekiami renginiai:
 Viršuje spausk **Naujas renginys** (arba eik adresu `/mano/calendar/create`):
 
 1. **Pavadinimas** – įrašyk renginio pavadinimą lietuviškai ir, jei reikia, angliškai.
-2. **Pagrindinė nuotrauka** – rodoma renginio kortelėje ir renginio puslapio viršuje.
-3. **Data ir laikas** – nurodyk pradžią. Jei renginys turi aiškią pabaigą, spausk **Pridėti pabaigą**: pasiūloma valanda po pradžios, o laiką gali pakeisti.
+2. **Renginio laikas** – nurodyk pradžią. Jei renginys turi aiškią pabaigą, spausk **Pridėti pabaigą**: pasiūloma valanda po pradžios, o laiką gali pakeisti.
+3. **Pagrindinė nuotrauka** – rodoma renginio kortelėje ir renginio puslapio viršuje.
 4. **Vieta** – pasirink **Vietoje** ir įrašyk adresą arba **Nuotoliniu**. Po vieta esančiame lauke **Renginio nuoroda** gali įrašyti registracijos formos, renginio puslapio arba nuotolinio prisijungimo nuorodą. Viešame puslapyje prie adreso rodoma nuoroda į „Google Maps“.
 5. **Aprašymas** – pateik programą, registracijos reikalavimus ir kitą svarbią informaciją.
-6. **Papildomi laukai** – formos apačioje atskirais mygtukais pridėk galerijos nuotraukų (gali pasirinkti kelias iš karto) ar Facebook nuorodą. Užpildyti laukai rodomi iškart.
+6. **Papildomi laukai** – formos apačioje atskirais mygtukais pridėk galerijos nuotraukų (gali pasirinkti kelias iš karto) ar Facebook nuorodą. Užpildyti laukai rodomi iškart. Jei gali kurti posėdžius, mygtuku **Susieti su posėdžiu** pasirink VU SA darinio posėdį: renginys perims jo laiką, o paskelbus renginį jo puslapyje bus rodoma posėdžio darbotvarkė.
 7. **Paskelbimas** – pasirink būseną, padalinį, renginio tipą ir auditoriją. Pasirinkus **Visi studentai**, renginys rodomas lietuviškos ir angliškos svetainės kalendoriuose, o pasirinkus **Tik LT** – tik lietuviškos. Kur renginys bus matomas, parašyta skilties apačioje. Anglišką puslapį renginys turi tik tada, kai įrašytas pavadinimas anglų kalba. Rašant pavadinimą tipas parenkamas pagal raktinius žodžius (pvz., „posėdis“, „mokymai“, „stovykla“), kol pats jo nepakeiti; automatiškai parinktas tipas pažymimas. Patikrink ir, jei reikia, parink kitą tipą arba **Be tipo** (jei reikia naujo tipo, jį sukuria centrinis biuras skiltyje [Renginių tipai](/svetaine/renginiu-tipai)).
 8. **Renginio nustatymai** ir **Papildomi nustatymai** – suskleistose skiltyse keičiamas organizatorius, žymos ir renginio vaizdas. Dabartiniai pasirinkimai matomi skilties antraštėje.
 9. Spausk **Išsaugoti**.
 
-Redaguojant renginį jo nuoroda rodoma viena eilute; spausk **Keisti**, kad ją pakeistum arba matytum ankstesnius viešus adresus.
+Redaguojant renginį jo nuorodą gali pakeisti lauke **Nuoroda**; po juo matomi ankstesni vieši adresai. Prie jau išsaugoto renginio įrašius pavadinimą anglų kalba, angliška nuoroda sukuriama automatiškai.
 
 <ChangelogNote date="2026-12-01" title="Trumpesnė renginio forma">
 

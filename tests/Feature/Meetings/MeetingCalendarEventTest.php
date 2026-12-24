@@ -314,3 +314,51 @@ test('meeting_id cannot be set through the ordinary calendar form', function ():
     expect($event->fresh()->getTranslation('title', 'lt'))->toBe('Pakeista')
         ->and($event->fresh()->meeting_id)->toBeNull();
 });
+
+describe('linking a meeting while creating an event', function (): void {
+    beforeEach(function (): void {
+        $this->payload = fn (Meeting $meeting): array => [
+            'title' => ['lt' => 'Parlamento posėdis', 'en' => ''],
+            'description' => ['lt' => 'Aprašymas', 'en' => ''],
+            'date' => '2020-01-01 10:00:00',
+            'end_date' => '2020-01-02 10:00:00',
+            'tenant_id' => $this->tenant->id,
+            'meeting_id' => $meeting->id,
+        ];
+    });
+
+    test('the event announces the meeting and takes its time', function (): void {
+        $this->meeting->update(['end_time' => $this->meeting->start_time->copy()->addHours(2)]);
+
+        asUser($this->admin)->post(route('calendar.store'), ($this->payload)($this->meeting))
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        $event = $this->meeting->fresh()->calendarEvent;
+
+        expect($event)->not->toBeNull()
+            ->and($event->date->equalTo($this->meeting->fresh()->start_time))->toBeTrue()
+            ->and($event->end_date->equalTo($this->meeting->fresh()->end_time))->toBeTrue();
+    });
+
+    test('refuses an external body\'s meeting', function (): void {
+        asUser($this->admin)->post(route('calendar.store'), ($this->payload)(externalMeeting($this->tenant)))
+            ->assertSessionHasErrors(['meeting_id' => __('meetings.announce.external_not_allowed')]);
+    });
+
+    test('refuses a meeting that already has an event', function (): void {
+        Calendar::factory()->for($this->tenant)->create(['meeting_id' => $this->meeting->id]);
+
+        asUser($this->admin)->post(route('calendar.store'), ($this->payload)($this->meeting))
+            ->assertSessionHasErrors(['meeting_id' => __('meetings.announce.already_announced')]);
+    });
+
+    test('refuses a meeting the user may not change', function (): void {
+        $user = makeUser($this->tenant);
+        $user->givePermissionTo('calendars.create.padalinys');
+
+        asUser($user)->post(route('calendar.store'), ($this->payload)($this->meeting))
+            ->assertSessionHasErrors(['meeting_id' => __('meetings.announce.link_unavailable')]);
+
+        expect($this->meeting->fresh()->calendarEvent)->toBeNull();
+    });
+});

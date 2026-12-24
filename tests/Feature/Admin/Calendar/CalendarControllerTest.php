@@ -460,6 +460,36 @@ describe('validation', function (): void {
         ]);
     });
 
+    test('an English title added to a saved event gives it an English address', function (): void {
+        Calendar::factory()->create(['permalink' => ['lt' => 'kitas', 'en' => 'freshers-camp'], 'date' => '2026-03-10']);
+        $event = Calendar::factory()->for($this->tenant)->create([
+            'title' => ['lt' => 'Stovykla', 'en' => ''],
+            'permalink' => ['lt' => 'stovykla', 'en' => ''],
+            'date' => '2026-08-25',
+        ]);
+        $payload = [
+            'title' => ['lt' => 'Stovykla', 'en' => 'Freshers camp'],
+            'permalink' => ['lt' => 'stovykla', 'en' => ''],
+            'description' => ['lt' => 'Aprašymas', 'en' => 'Description'],
+            'date' => '2026-08-25',
+            'tenant_id' => $this->tenant->id,
+        ];
+
+        asUser($this->calendarManager)->patch(route('calendar.update', $event), $payload)
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        expect($event->fresh()->getTranslations('permalink'))->toBe(['lt' => 'stovykla', 'en' => 'freshers-camp-2']);
+
+        // A later title change leaves the address alone.
+        asUser($this->calendarManager)->patch(route('calendar.update', $event), [
+            ...$payload,
+            'title' => ['lt' => 'Stovykla', 'en' => 'Summer camp'],
+            'permalink' => ['lt' => 'stovykla', 'en' => 'freshers-camp-2'],
+        ])->assertSessionHasNoErrors();
+
+        expect($event->fresh()->getTranslation('permalink', 'en'))->toBe('freshers-camp-2');
+    });
+
     test('automatically disambiguates a permalink already used in the same year', function (): void {
         Calendar::factory()->create([
             'permalink' => ['lt' => 'metinis-renginys', 'en' => ''],

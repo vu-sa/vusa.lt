@@ -1,6 +1,6 @@
 <template>
   <FormPanel :title="$t('Susietas posėdis')" :icon="CalendarClock">
-    <div class="flex flex-col gap-3 text-xs">
+    <div class="flex flex-col gap-3 text-sm">
       <div class="flex items-start justify-between gap-2">
         <a
           :href="route('meetings.show', { meeting: meeting.id })"
@@ -17,14 +17,14 @@
       </div>
 
       <p class="text-muted-foreground">
-        {{ meeting.agenda_items_count }} {{ $t('darbotvarkės punktai') }}
+        {{ meeting.agenda_items_count }} {{ $t('darbotvarkės klausimai') }}
       </p>
 
       <p class="border-t border-border pt-2 leading-relaxed text-muted-foreground">
         {{ isDraft ? $t('meetings.announce.form_alert_draft') : $t('meetings.announce.form_alert_published') }}
       </p>
 
-      <p class="italic text-muted-foreground">
+      <p class="text-muted-foreground">
         {{ $t('meetings.announce.timing_locked') }}
       </p>
     </div>

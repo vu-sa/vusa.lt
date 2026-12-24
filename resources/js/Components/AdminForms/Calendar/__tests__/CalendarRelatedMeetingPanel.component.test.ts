@@ -21,7 +21,7 @@ describe('CalendarRelatedMeetingPanel', () => {
   it('links the announced meeting and counts its agenda', () => {
     const wrapper = mountPanel();
     expect(wrapper.get('a').text()).toContain('VU SA Valdyba');
-    expect(wrapper.text()).toContain('3 darbotvarkės punktai');
+    expect(wrapper.text()).toContain('3 darbotvarkės klausimai');
     expect(wrapper.text()).toContain('meetings.announce.form_alert_published');
   });
 

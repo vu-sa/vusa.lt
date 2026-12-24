@@ -98,6 +98,14 @@ export const CreateWithEnd = CreateWithTitle.extend({
   },
 });
 
+/** Linking a meeting opens its panel in the aside and the list to choose from. */
+export const CreateLinkingMeeting = CreateWithTitle.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Susieti su posėdžiu' }));
+    await expect(await canvas.findByText('Susietas posėdis')).toBeInTheDocument();
+  },
+});
+
 export const Edit = meta.story();
 
 /** The public announcement of a meeting: its date follows the meeting. */
