@@ -60,8 +60,9 @@ body:has([data-sb-surface]) {
   max-width: 90rem !important;
 }
 
-/* A story's own page ground would hide the winter background behind it. */
-[data-sb-winter] > .bg-background {
+/* A story's own page ground, or the real admin shell's, would hide the winter background behind it. */
+[data-sb-winter] > .bg-background,
+[data-sb-winter] [data-slot="admin-shell"] {
   background: transparent;
 }
 
