@@ -1,6 +1,6 @@
 .comment-content {
   overflow-wrap: anywhere;
-  line-height: 1.65;
+  line-height: 1.7;
 }
 
 .comment-content > * + * {
@@ -20,11 +20,19 @@
   list-style-type: decimal;
 }
 
-.comment-content li + li,
-.comment-content li > ul,
-.comment-content li > ol,
+/* List rhythm of `.rc-prose`, so a comment's lists look like every other editor's. */
+.comment-content li,
+.comment-content li > :is(ul, ol),
 .comment-content li > p + p {
-  margin-top: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.comment-content ul ul {
+  list-style-type: circle;
+}
+
+.comment-content ol ol {
+  list-style-type: lower-alpha;
 }
 
 .comment-content li > p {
@@ -35,13 +43,6 @@
   color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 0.15em;
-}
-
-.comment-content .comment-mention {
-  padding: 0.05rem 0.3rem;
-  font-weight: 600;
-  color: var(--brand);
-  background: color-mix(in oklab, var(--brand) 10%, transparent);
 }
 
 .comment-composer .ProseMirror {

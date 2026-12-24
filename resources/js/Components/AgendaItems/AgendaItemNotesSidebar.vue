@@ -82,7 +82,7 @@
         <!-- v-html: server copy sanitized on write (AgendaItemNote::notesHtml); live copy is editor schema output -->
         <div
           v-if="notes.notesHtml.value"
-          class="typography max-h-64 overflow-y-auto text-sm"
+          class="rc-prose max-h-64 overflow-y-auto text-sm"
           v-html="notes.notesHtml.value"
         />
         <p v-else class="py-3 text-xs text-muted-foreground">

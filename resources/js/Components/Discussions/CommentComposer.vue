@@ -36,6 +36,18 @@
         </div>
       </div>
 
+      <!-- Above a topic's title, so it never splits the title from its body. -->
+      <CommentToolbar
+        v-if="editor && expanded"
+        ref="toolbar"
+        :editor
+        :images
+        :class="modes.length > 1 || duties.length ? 'rounded-t-none!' : undefined"
+        @mention="insertMention"
+        @image="fileInput?.click()"
+      />
+      <input v-if="images" ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="sr-only" tabindex="-1" :aria-label="$t('discussions.images.add')" @change="onFilesPicked">
+
       <input
         v-if="mode === 'topic' && expanded"
         ref="titleInput"
@@ -50,8 +62,6 @@
       >
 
       <EditorContent :editor />
-      <!-- Under the text, next to its toggle, so it never splits a topic's title from its body. -->
-      <CommentToolbar v-if="editor && formattingOpen" ref="toolbar" :editor />
 
       <!-- Kept mounted so options survive a switch to another tab and back. -->
       <PollOptionsEditor v-show="mode === 'poll'" ref="pollEditor" :error="pollError" @dirty="value => pollDirty = value" />
@@ -73,35 +83,7 @@
       </ul>
 
       <!-- Footer -->
-      <div v-if="expanded" class="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-border bg-(--inset) px-1.5 py-1.5" data-slot="composer-footer">
-        <div class="flex shrink-0 items-center">
-          <SpotlightPopover
-            :is-dismissed="!discoverFormatting || spotlight.isDismissed.value"
-            :title="$t('discussions.formatting.title')"
-            :description="$t('discussions.formatting.description')"
-            @dismiss="spotlight.dismiss()"
-          >
-            <TiptapToolButton
-              :label="$t('discussions.formatting.toggle')"
-              :aria-pressed="formattingOpen"
-              :class="formattingOpen ? 'bg-accent text-foreground' : undefined"
-              data-testid="comment-formatting-toggle"
-              @click="toggleFormatting"
-            >
-              <Type />
-            </TiptapToolButton>
-          </SpotlightPopover>
-          <TiptapToolButton :label="$t('Paminėti')" data-testid="comment-mention" @click="insertMention">
-            <AtSign />
-          </TiptapToolButton>
-          <template v-if="images">
-            <TiptapToolButton :label="$t('discussions.images.add')" data-testid="comment-image" @click="fileInput?.click()">
-              <ImagePlus />
-            </TiptapToolButton>
-            <input ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="sr-only" tabindex="-1" @change="onFilesPicked">
-          </template>
-        </div>
-
+      <div v-if="expanded" class="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-border px-1.5 py-1.5" data-slot="composer-footer">
         <p
           v-if="notifiedNames.length"
           class="flex min-w-0 items-center gap-1 px-1 text-xs text-muted-foreground"
@@ -147,22 +129,20 @@ import type { Editor } from '@tiptap/core';
 import { PluginKey } from '@tiptap/pm/state';
 import { onClickOutside } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { AtSign, BarChart3, Bell, ImagePlus, Loader2, MessageSquare, MessageSquarePlus, MessagesSquare, Send, Type, X } from '@lucide/vue';
+import { BarChart3, Bell, Loader2, MessageSquare, MessageSquarePlus, MessagesSquare, Send, X } from '@lucide/vue';
 
 import AuthorDutyPicker from '@/Components/Discussions/AuthorDutyPicker.vue';
 import CommentMentionList from '@/Components/Discussions/CommentMentionList.vue';
 import CommentToolbar from '@/Components/Discussions/CommentToolbar.vue';
 import PollOptionsEditor from '@/Components/Discussions/PollOptionsEditor.vue';
 import { useComposerImages } from '@/Components/Discussions/useComposerImages';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import TiptapToolButton from '@/Components/TipTap/TiptapToolButton.vue';
 import { createSuggestionRenderer } from '@/Components/TipTap/composables/createSuggestionRenderer';
 import { createCommentExtensions } from '@/Components/TipTap/extensions/presets';
 import { Button } from '@/Components/ui/button';
 import { textareaVariants } from '@/Components/ui/textarea';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import type { CommentAuthorDuty, CommentDraft, ComposerMode, MentionableUser } from '@/Types/discussions';
 import './comment-content.css';
+import '@/Components/TipTap/mention.css';
 
 const props = withDefaults(defineProps<{
   mentionables?: MentionableUser[];
@@ -174,7 +154,6 @@ const props = withDefaults(defineProps<{
   content?: string;
   /** Edits never re-send mention notifications, so don't promise one. */
   quietMentions?: boolean;
-  discoverFormatting?: boolean;
   /** Rests as a single line and opens on focus; the panel's root composer. */
   collapsible?: boolean;
   modes?: ComposerMode[];
@@ -207,12 +186,10 @@ const title = ref('');
 const pollDirty = ref(false);
 const pollError = ref('');
 const focused = ref(false);
-const formattingOpen = ref(false);
 const isEmpty = ref(props.content.trim() === '');
 const mentions = ref<{ id: string; label: string }[]>([]);
 const dutiableId = ref<string | null>(props.defaultDutiableId);
 const attachments = useComposerImages();
-const spotlight = useFeatureSpotlight('comment-formatting-v2');
 
 watch(() => props.defaultDutiableId, (value) => {
   dutiableId.value = value;
@@ -291,7 +268,6 @@ const editor = useEditor({
       }
       if (modifier && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        formattingOpen.value = true;
         void nextTick(() => toolbar.value?.openLink());
         return true;
       }
@@ -328,7 +304,6 @@ watch(placeholderText, () => {
 onClickOutside(root, () => {
   if (!isDirty.value) {
     focused.value = false;
-    formattingOpen.value = false;
   }
 }, { ignore: ['[data-reka-popper-content-wrapper]', '[role=dialog]', '[role=menu]'] });
 
@@ -347,11 +322,6 @@ function setMode(next: ComposerMode) {
   mode.value = next;
   pollError.value = '';
   void nextTick(() => (next === 'topic' ? titleInput.value?.focus() : editor.value?.commands.focus()));
-}
-
-function toggleFormatting() {
-  formattingOpen.value = !formattingOpen.value;
-  void spotlight.dismiss();
 }
 
 function onFilesPicked(event: Event) {
@@ -413,7 +383,6 @@ function reset() {
   // Back to the suggested duty: a one-off choice (a former duty, say) must not carry over.
   dutiableId.value = props.defaultDutiableId;
   mode.value = props.modes[0] ?? 'comment';
-  formattingOpen.value = false;
   focused.value = false;
 }
 

@@ -1,5 +1,5 @@
 <template>
-  <div :class="['agenda-notes-editor tiptap-editor relative text-base sm:text-sm', textareaVariants()]">
+  <div :class="['agenda-notes-editor tiptap-editor tiptap-editor--framed relative text-base sm:text-sm', textareaVariants()]">
     <BubbleMenu
       v-if="editor"
       :editor
@@ -45,6 +45,8 @@ import AgendaItemNotesMentionList from '@/Components/AgendaItems/AgendaItemNotes
 import { notesSlashItems, SlashMenu } from '@/Components/TipTap/slashMenu';
 import { textareaVariants } from '@/Components/ui/textarea';
 import type { NotesMentionUser } from '@/Composables/useAgendaItemNotes';
+import '@/Components/TipTap/tiptap-base.css';
+import '@/Components/TipTap/mention.css';
 
 const props = withDefaults(defineProps<{
   doc: Y.Doc;
@@ -95,7 +97,6 @@ const editor = useEditor({
       heading: { levels: [2] },
       link: {
         openOnClick: false,
-        HTMLAttributes: { class: 'text-brand underline font-medium' },
       },
     }),
     TaskList,
@@ -117,7 +118,7 @@ const editor = useEditor({
   editorProps: {
     attributes: {
       'aria-label': $t('Pastabos'),
-      'class': 'focus:outline-none px-4 py-3 min-h-24 leading-relaxed',
+      'class': 'rc-prose-editing tracking-normal focus:outline-none px-4 py-3 min-h-24',
     },
   },
   onCreate: ({ editor: instance }) => {
@@ -141,83 +142,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* Tailwind's reset strips list markers and there is no typography plugin, so the
- * editor styles its own content. */
-.agenda-notes-editor :deep(.ProseMirror) > * + * {
-  margin-top: 0.4rem;
-}
-
-.agenda-notes-editor :deep(.ProseMirror h2) {
-  font-size: 1.3em;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: 0;
-  margin-top: 0.75rem;
-  margin-bottom: 0.25rem;
-}
-
-.agenda-notes-editor :deep(.ProseMirror > h2:first-child) {
-  margin-top: 0;
-}
-
-.agenda-notes-editor :deep(.ProseMirror ul),
-.agenda-notes-editor :deep(.ProseMirror ol) {
-  padding-left: 1.25rem;
-  margin: 0.25rem 0;
-}
-
-.agenda-notes-editor :deep(.ProseMirror ul) {
-  list-style: disc;
-}
-
-.agenda-notes-editor :deep(.ProseMirror ol) {
-  list-style: decimal;
-}
-
-.agenda-notes-editor :deep(.ProseMirror li) {
-  margin: 0.1rem 0;
-}
-
-.agenda-notes-editor :deep(.ProseMirror li > p),
-.agenda-notes-editor :deep(.ProseMirror ul[data-type='taskList'] li > div > p) {
-  margin: 0;
-}
-
-/* Task list (checkboxes) */
-.agenda-notes-editor :deep(.ProseMirror ul[data-type='taskList']) {
-  list-style: none;
-  padding-left: 0.25rem;
-}
-
-.agenda-notes-editor :deep(.ProseMirror ul[data-type='taskList'] li) {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-
-.agenda-notes-editor :deep(.ProseMirror ul[data-type='taskList'] li > label) {
-  margin-top: 0.2rem;
-  flex: 0 0 auto;
-  user-select: none;
-}
-
-.agenda-notes-editor :deep(.ProseMirror ul[data-type='taskList'] li > div) {
-  flex: 1 1 auto;
-}
-
-.agenda-notes-editor :deep(.ProseMirror ul[data-type='taskList'] input[type='checkbox']) {
-  cursor: pointer;
-  accent-color: var(--brand-fill);
-}
-
-/* @mention chip */
-.agenda-notes-editor :deep(.notes-mention) {
-  padding: 0.05rem 0.3rem;
-  font-weight: 600;
-  color: var(--brand);
-  background: color-mix(in oklab, var(--brand) 10%, transparent);
-}
-
 /* Remote collaborators' carets + labels (CollaborationCaret renders these;
  * border/background colours are applied inline from the user colour). */
 .agenda-notes-editor :deep(.collaboration-carets__caret) {
@@ -249,13 +173,5 @@ onBeforeUnmount(() => {
 .agenda-notes-editor :deep(.collaboration-carets__selection) {
   border-radius: 0.15rem;
   mix-blend-mode: multiply;
-}
-
-.agenda-notes-editor :deep(.ProseMirror p.is-editor-empty:first-child::before) {
-  content: attr(data-placeholder);
-  float: left;
-  height: 0;
-  pointer-events: none;
-  color: var(--muted-foreground);
 }
 </style>

@@ -13,7 +13,7 @@
   overflow-wrap: break-word;
 }
 
-/* `marks` fields and the meeting notes only: longer text is `.rc-prose-editing`, styled with the published page. */
+/* `marks` fields only: longer text is `.rc-prose-editing`, styled with the published page. */
 .tiptap:not(.rc-prose-editing):not(.comment-content) p,
 .tiptap:not(.rc-prose-editing):not(.comment-content) ul,
 .tiptap:not(.rc-prose-editing):not(.comment-content) ol {
@@ -43,6 +43,74 @@
 .tiptap:not(.rc-prose-editing):not(.comment-content) li > ul,
 .tiptap:not(.rc-prose-editing):not(.comment-content) li > ol {
   margin: 0.25rem 0;
+}
+
+/* Task list: the box looks like `ui/checkbox` (size `md`), which stored HTML and the node view cannot use. */
+:is(.rc-prose, .rc-prose-editing) ul[data-type='taskList'] {
+  padding-left: 0;
+  list-style: none;
+}
+
+:is(.rc-prose, .rc-prose-editing) ul[data-type='taskList'] > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
+:is(.rc-prose, .rc-prose-editing) ul[data-type='taskList'] > li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* One text line tall, so the box centres on the first line at any text size. */
+:is(.rc-prose, .rc-prose-editing) ul[data-type='taskList'] > li > label {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 1lh;
+  line-height: 1.7;
+  user-select: none;
+}
+
+.rc-prose-editing ul[data-type='taskList'] > li > label::after {
+  content: '';
+  position: absolute;
+  inset: -0.25rem -0.5rem;
+  cursor: pointer;
+}
+
+:is(.rc-prose, .rc-prose-editing) ul[data-type='taskList'] input[type='checkbox'] {
+  appearance: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-xs);
+  background-color: var(--background);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+:is(.rc-prose, .rc-prose-editing) ul[data-type='taskList'] input[type='checkbox']:checked {
+  border-color: var(--brand-fill);
+  background-color: var(--brand-fill);
+}
+
+:is(.rc-prose, .rc-prose-editing) ul[data-type='taskList'] input[type='checkbox']:focus-visible {
+  outline: 3px solid color-mix(in oklab, var(--ring) 40%, transparent);
+}
+
+/* On the label: Tiptap hides the span beside the input with inline styles. */
+:is(.rc-prose, .rc-prose-editing) ul[data-type='taskList'] > li > label:has(input:checked)::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.4375rem);
+  left: 0.125rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  background-color: var(--brand-foreground);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
 }
 
 /* Links follow the theme: red on light, amber on dark. */

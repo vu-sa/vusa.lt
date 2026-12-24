@@ -16,7 +16,6 @@ test('formatted comments survive saving and editing across responsive layouts', 
     $page->assertNotPresent('[data-testid=comment-toolbar]');
     $page->click('[data-testid=composer-launcher]');
     $page->click($composer);
-    $page->click('[data-testid=comment-formatting-toggle]');
     $page->assertPresent('[data-testid=comment-toolbar]');
     $page->fill($composer, 'Pirmas punktas');
     $page->click('[data-testid=tiptap-bulletList]');
@@ -48,7 +47,6 @@ test('formatted comments survive saving and editing across responsive layouts', 
     $page->click('[data-testid=comment-actions]');
     $page->click('[data-testid=comment-edit]');
     $page->fill('[data-slot=comment-thread] .ProseMirror', 'Pataisytas punktas');
-    $page->click('[data-slot=comment-thread] [data-testid=comment-formatting-toggle]');
     $page->click('[data-slot=comment-thread] [data-testid=tiptap-orderedList]');
     $page->click('[data-slot=comment-thread] [data-testid=comment-submit]');
     $page->assertSee('Pataisytas punktas');
@@ -65,7 +63,6 @@ test('the phone composer opens on tap and adds links and mentions', function ():
     $root = '[data-slot=discussion-panel] > div:nth-of-type(1)';
     $page->click('[data-testid=composer-launcher]');
     $page->click($root.' .ProseMirror');
-    $page->click($root.' [data-testid=comment-formatting-toggle]');
     $page->click($root.' [data-testid=tiptap-link]');
     $page->fill('[data-testid=link-url]', '/mano/meetings');
     $page->fill('[data-testid=link-text]', 'Posėdžiai');

@@ -5,7 +5,7 @@ import { formStage } from '@/mocks/formStory';
 
 import CommentComposer from './CommentComposer.vue';
 
-/** Comments on records: @ mentions a person, and formatting opens on request. */
+/** Comments on records: @ mentions a person, and the text tools appear above the text once it is focused. */
 const meta = preview.meta({
   title: 'Admin/Text editors/Comment',
   component: CommentComposer,
