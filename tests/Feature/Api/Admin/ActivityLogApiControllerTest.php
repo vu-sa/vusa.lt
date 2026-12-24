@@ -64,6 +64,30 @@ test('scope=self excludes descendant activities from the meeting feed', function
     expect(collect($data)->pluck('subject.type'))->not->toContain('vote');
 });
 
+test('the feed says whether anything beneath the record has changes', function (): void {
+    $hasRelated = fn (): bool => asUser($this->admin)
+        ->getJson(route('api.v1.admin.activityLog.index', ['subjectType' => 'meeting', 'subjectId' => $this->meeting->id]))
+        ->assertOk()->json('meta.has_related');
+
+    expect($hasRelated())->toBeFalse();
+
+    AgendaItem::factory()->for($this->meeting, 'meeting')->create();
+
+    expect($hasRelated())->toBeTrue();
+});
+
+test('a duty\'s default feed contains its own changes, which are rooted at its institution', function (): void {
+    $duty = Duty::factory()->for($this->institution)->create();
+    $duty->update(['email' => 'pareigos@example.com']);
+
+    $response = asUser($this->admin)
+        ->getJson(route('api.v1.admin.activityLog.index', ['subjectType' => 'duty', 'subjectId' => $duty->id]))
+        ->assertOk();
+
+    expect($response->json('data.*.event'))->toBe(['updated', 'created'])
+        ->and($response->json('meta.has_related'))->toBeFalse();
+});
+
 test('unauthenticated requests are rejected', function (): void {
     $this->getJson(route('api.v1.admin.activityLog.index', ['subjectType' => 'meeting', 'subjectId' => $this->meeting->id]))
         ->assertStatus(401);

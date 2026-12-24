@@ -16,7 +16,7 @@
         </SheetTitle>
       </SheetHeader>
 
-      <div class="flex flex-wrap items-center gap-2 border-b border-border px-6 py-3">
+      <div v-if="activityLog.hasRelated.value" class="flex flex-wrap items-center gap-2 border-b border-border px-6 py-3">
         <Button
           size="sm"
           voice="sentence"

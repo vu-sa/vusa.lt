@@ -49,7 +49,10 @@ class ActivityLogApiController extends ApiController
             ->when(
                 $scope === 'self',
                 fn ($q) => $q->whereMorphedTo('subject', $subject),
-                fn ($q) => $q->forRoot($subject->getMorphClass(), (string) $subject->getKey()),
+                // A duty's own changes are rooted at its institution, so its root alone would miss them.
+                fn ($q) => $q->where(fn ($q) => $q
+                    ->forRoot($subject->getMorphClass(), (string) $subject->getKey())
+                    ->orWhereMorphedTo('subject', $subject)),
             )
             ->when($request->validated('event'), fn ($q, $event) => $q->where('event', $event))
             ->when(
@@ -102,6 +105,11 @@ class ActivityLogApiController extends ApiController
 
         $this->formatter->prepare($visible);
 
-        return $this->jsonCursorPaginated($activities, ActivityResource::collection($visible));
+        return $this->jsonCursorPaginated($activities, ActivityResource::collection($visible), additionalMeta: [
+            'has_related' => Activity::query()
+                ->forRoot($subject->getMorphClass(), (string) $subject->getKey())
+                ->whereNotMorphedTo('subject', $subject)
+                ->exists(),
+        ]);
     }
 }
