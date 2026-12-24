@@ -176,7 +176,7 @@ things that truly cannot be reused. `Dashboard/` is the only folder doing this t
 - Comment *why* a non-obvious class or branch exists, not what it does.
 
 State belongs in the page; components communicate upward via typed emits or
-`defineModel`. `Components/Overview/OverviewScopeSwitch.vue` is a good
+`defineModel`. `Components/ui/control/SegmentedToggle.vue` is a good
 example of a component that is a control rather than a container.
 
 ## FormPage, SheetForm, FormSection

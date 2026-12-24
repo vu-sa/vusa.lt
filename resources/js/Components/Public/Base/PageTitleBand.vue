@@ -10,7 +10,7 @@
         :lead
         :size
         as="h1"
-        class="min-w-0 flex-1"
+        class="w-full min-w-0 sm:w-auto sm:flex-1"
       >
         <slot />
         <template v-if="$slots.eyebrow" #eyebrow>
