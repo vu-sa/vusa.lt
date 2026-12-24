@@ -58,7 +58,7 @@
         <div
           v-for="(file, index) in selectedFiles"
           :key="index"
-          class="flex items-center gap-3 p-3 rounded-md border border-border bg-muted/30"
+          class="flex items-center gap-3 p-3 border border-border u-inset"
         >
           <component
             :is="getFileIcon(file.name)"

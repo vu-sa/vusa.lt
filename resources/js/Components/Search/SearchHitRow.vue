@@ -2,7 +2,7 @@
   <div class="flex items-center gap-3 w-full min-w-0" data-slot="search-hit-row" :data-collection="hit.collection">
     <div
       v-if="hit.imageUrl && !hit.isRecent"
-      class="size-10 shrink-0 overflow-hidden border border-border bg-muted"
+      class="size-10 shrink-0 overflow-hidden rounded-md border border-border bg-muted"
     >
       <img :src="hit.imageUrl" :alt="hit.title" class="size-full object-cover">
     </div>

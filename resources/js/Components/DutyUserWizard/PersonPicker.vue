@@ -23,7 +23,7 @@
       </Button>
     </template>
 
-    <form v-else class="space-y-4 rounded-md border border-border bg-secondary/40 p-4" data-testid="wizard-new-person" @submit.prevent="create">
+    <form v-else class="space-y-4 border border-border u-inset p-4" data-testid="wizard-new-person" @submit.prevent="create">
       <p class="text-sm font-semibold text-foreground">
         {{ $t('Naujas narys') }}
       </p>

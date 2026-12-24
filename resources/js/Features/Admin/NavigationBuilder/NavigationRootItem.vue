@@ -1,5 +1,5 @@
 <template>
-  <div class="border bg-background">
+  <div class="u-panel">
     <div class="flex items-center gap-2 border-b p-3">
       <button type="button" class="nav-root-handle cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing" :aria-label="`${$t('Tempti')}: ${rootName}`">
         <GripVertical class="size-4" />

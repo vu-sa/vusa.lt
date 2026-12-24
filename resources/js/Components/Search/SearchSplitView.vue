@@ -12,7 +12,7 @@
       <div
         ref="listPane"
         :class="[
-          'min-h-0 border border-border bg-card',
+          'min-h-0 u-panel',
           'w-full @3xl/split:w-2/5 @3xl/split:max-w-md',
           singlePaneShowsDetail ? 'hidden @3xl/split:block' : 'block',
         ]"
@@ -39,7 +39,7 @@
       <!-- Detail -->
       <div
         :class="[
-          'min-h-0 min-w-0 flex-1 flex-col border border-border bg-card',
+          'min-h-0 min-w-0 flex-1 flex-col u-panel',
           singlePaneShowsDetail ? 'flex' : 'hidden @3xl/split:flex',
         ]"
       >

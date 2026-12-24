@@ -76,17 +76,17 @@ describe('AdminShell focus mode', () => {
     const chrome = wrapper.get('[data-slot="shell-chrome"]');
     const scrollArea = wrapper.get('[data-slot="admin-scroll-area"]');
 
-    expect(chrome.classes()).toContain('bg-card/25');
+    expect(chrome.classes()).toContain('bg-(--panel)');
     expect(chrome.classes()).toContain('[.a11y-contrast_&]:bg-background');
 
     Object.defineProperty(scrollArea.element, 'scrollTop', { value: 120, configurable: true });
     await scrollArea.trigger('scroll');
     expect(chrome.classes()).toContain('bg-background/85');
-    expect(chrome.classes()).not.toContain('bg-card/25');
+    expect(chrome.classes()).not.toContain('bg-(--panel)');
 
     Object.defineProperty(scrollArea.element, 'scrollTop', { value: 0, configurable: true });
     await scrollArea.trigger('scroll');
-    expect(chrome.classes()).toContain('bg-card/25');
+    expect(chrome.classes()).toContain('bg-(--panel)');
   });
 
   it('keeps the chrome out of page view transitions and the window pinned at the top', async () => {

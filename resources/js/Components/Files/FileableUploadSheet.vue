@@ -17,7 +17,7 @@
       :class="[
         'flex flex-col items-center gap-1.5 border border-dashed px-4 py-6 text-center transition-colors',
         'cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-        isOverDropZone ? 'border-brand bg-brand/5' : 'border-border bg-secondary/30 hover:bg-secondary/60',
+        isOverDropZone ? 'border-brand bg-brand/5' : 'border-border bg-(--inset) hover:bg-secondary/60',
       ]"
       @click="fileInputRef?.click()"
       @keydown.enter.prevent="fileInputRef?.click()"

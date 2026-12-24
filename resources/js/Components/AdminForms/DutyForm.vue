@@ -111,7 +111,7 @@
                 <InactiveInstitutionBadge :active="selectedInstitution?.is_active" />
                 <span
                   v-if="selectedInstitution?.tenant?.shortname"
-                  class="border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
+                  class="rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
                 >
                   {{ selectedInstitution.tenant.shortname }}
                 </span>
@@ -245,7 +245,7 @@
                 <span class="flex shrink-0 items-center gap-2">
                   <span
                     v-if="selectedExOfficioDuties.length > 0"
-                    class="border border-border bg-secondary px-1.5 py-0.5 text-xs font-semibold text-muted-foreground"
+                    class="rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-semibold text-muted-foreground"
                   >
                     {{ selectedExOfficioDuties.length }}
                   </span>

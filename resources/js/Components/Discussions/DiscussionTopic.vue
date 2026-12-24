@@ -1,6 +1,6 @@
 <template>
   <article
-    class="border border-border bg-background"
+    class="u-panel"
     data-slot="discussion-topic"
     :data-topic-id="topic.id"
     :data-closed="closed || undefined"

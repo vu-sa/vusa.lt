@@ -55,7 +55,7 @@
 
       <div
         v-if="hasRegistrations"
-        class="flex items-center gap-2 border border-border bg-muted/40 p-2.5 text-xs text-muted-foreground"
+        class="flex items-center gap-2 border border-border u-inset p-2.5 text-xs text-muted-foreground"
       >
         <Info class="size-4 shrink-0" />
         <span>{{ $t('Formos laukelių pridėti ar ištrinti nebegalima, nes forma jau turi registracijų.') }}</span>

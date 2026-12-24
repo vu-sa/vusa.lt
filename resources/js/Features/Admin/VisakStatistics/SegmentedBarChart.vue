@@ -13,7 +13,7 @@
           'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-border py-1.5 outline-none transition-colors',
           '@lg/bars:grid-cols-[var(--bar-label-w,11rem)_minmax(0,1fr)_var(--bar-figure-w,4.5rem)] @lg/bars:gap-y-0',
           'focus-visible:bg-secondary/60',
-          hoveredKey === row.key ? 'bg-secondary/50' : 'hover:bg-secondary/40',
+          hoveredKey === row.key ? 'bg-(--inset)' : 'hover:bg-secondary/40',
         ]"
         :style="{ '--bar-label-w': labelWidth, '--bar-figure-w': figureWidth }"
         @pointerenter="onRowEnter($event, row)"
@@ -81,7 +81,7 @@
           'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t border-foreground/40 border-b border-b-border py-1.5 outline-none transition-colors',
           '@lg/bars:grid-cols-[var(--bar-label-w,11rem)_minmax(0,1fr)_var(--bar-figure-w,4.5rem)] @lg/bars:gap-y-0',
           'focus-visible:bg-secondary/60',
-          hoveredKey === totalsRow.key ? 'bg-secondary/50' : 'hover:bg-secondary/40',
+          hoveredKey === totalsRow.key ? 'bg-(--inset)' : 'hover:bg-secondary/40',
         ]"
         :style="{ '--bar-label-w': labelWidth, '--bar-figure-w': figureWidth }"
         @pointerenter="onRowEnter($event, totalsRow)"

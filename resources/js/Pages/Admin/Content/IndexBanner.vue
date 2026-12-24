@@ -33,7 +33,7 @@
             <HoverCardTrigger as-child>
               <button
                 type="button"
-                class="size-10 shrink-0 overflow-hidden border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
+                class="size-10 shrink-0 overflow-hidden rounded-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
                 :aria-label="`${$t('Peržiūrėti')} · ${item.title}`"
               >
                 <img :src="item.image_url" :alt="item.title" class="size-full object-cover">
@@ -43,7 +43,7 @@
               <img :src="item.image_url" :alt="item.title" class="max-h-72 w-full object-contain">
             </HoverCardContent>
           </HoverCard>
-          <div v-else class="flex size-10 shrink-0 items-center justify-center border border-border bg-muted text-muted-foreground">
+          <div v-else class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
             <ImageIcon class="size-5" />
           </div>
           <div class="min-w-0 flex-1">
@@ -86,7 +86,7 @@
           <HoverCardTrigger as-child>
             <button
               type="button"
-              class="size-8 shrink-0 overflow-hidden border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
+              class="size-8 shrink-0 overflow-hidden rounded-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
               :aria-label="`${$t('Peržiūrėti')} · ${item.title}`"
             >
               <img :src="item.image_url" :alt="item.title" class="size-full object-cover">
@@ -96,7 +96,7 @@
             <img :src="item.image_url" :alt="item.title" class="max-h-72 w-full object-contain">
           </HoverCardContent>
         </HoverCard>
-        <div v-else class="flex size-8 shrink-0 items-center justify-center border border-border bg-muted text-muted-foreground">
+        <div v-else class="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
           <ImageIcon class="size-4" />
         </div>
         <Link

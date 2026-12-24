@@ -5,8 +5,7 @@
       density === 'compact'
         ? 'flex flex-wrap gap-2'
         : [
-          'max-md:divide-y max-md:divide-border/60 max-md:rounded-lg max-md:border max-md:border-border/80 max-md:bg-card/60 max-md:backdrop-blur-sm',
-          'max-md:[.a11y-contrast_&]:bg-card max-md:[.a11y-contrast_&]:backdrop-blur-none',
+          'max-md:divide-y max-md:divide-border/60 max-md:u-panel',
           // Equal widths across the whole row, whatever each value's length; a wrapped last row fills up too.
           'md:flex md:flex-wrap md:gap-2.5',
         ],
@@ -156,7 +155,7 @@ const surfaceOf = (fact: RecordFact) => {
   return role
     ? [statusRoleFrostedSurface[role], statusRoleParts[role].border]
     : props.density === 'compact'
-      ? [fact.surfaceClass ?? 'bg-card/60 [.a11y-contrast_&]:bg-card', fact.borderClass ?? 'border-border/80']
-      : [fact.surfaceClass ?? 'md:bg-card/60 md:[.a11y-contrast_&]:bg-card', fact.borderClass ?? 'md:border-border/80'];
+      ? [fact.surfaceClass ?? 'u-panel-ground', fact.borderClass ?? 'border-border/80']
+      : [fact.surfaceClass ?? 'md:u-panel-ground', fact.borderClass ?? 'md:border-border/80'];
 };
 </script>

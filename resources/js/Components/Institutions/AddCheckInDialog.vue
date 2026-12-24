@@ -11,7 +11,7 @@
         </DialogDescription>
       </DialogHeader>
 
-      <div class="border border-border bg-secondary p-3">
+      <div class="border border-border u-inset p-3">
         <div class="flex gap-3">
           <InfoIcon class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div class="text-sm text-foreground">

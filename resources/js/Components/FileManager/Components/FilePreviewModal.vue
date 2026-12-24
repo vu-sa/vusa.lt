@@ -50,7 +50,7 @@
           </div>
         </header>
 
-        <div class="relative flex min-h-0 flex-1 items-center justify-center bg-secondary/40 p-2 sm:p-6">
+        <div class="relative flex min-h-0 flex-1 items-center justify-center bg-(--inset) p-2 sm:p-6">
           <template v-if="kind === 'image'">
             <Spinner v-if="!loaded" class="absolute size-6 text-muted-foreground" />
             <img

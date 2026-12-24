@@ -8,7 +8,7 @@
       <li
         v-for="(vote, index) in form.votes"
         :key="keyFor(vote)"
-        class="space-y-4 rounded-lg border border-border/80 bg-card/60 p-4 backdrop-blur-sm [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none"
+        class="space-y-4 u-panel p-4"
         data-slot="agenda-item-vote"
       >
         <div v-if="form.votes.length > 1 || voteTitle(vote)" class="space-y-1.5">

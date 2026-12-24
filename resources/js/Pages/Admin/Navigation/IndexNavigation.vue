@@ -19,10 +19,11 @@
     <!-- Trash Notice -->
     <Alert
       v-if="showDeleted"
-      class="flex flex-col gap-3 border-status-warning/20 bg-status-warning/10 text-foreground sm:flex-row sm:items-center sm:justify-between"
+      variant="attention"
+      class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="flex items-start gap-2.5">
-        <Trash2 class="mt-0.5 size-4 shrink-0 text-status-warning" />
+        <Trash2 class="mt-0.5 size-4 shrink-0 text-status-attention" />
         <div class="space-y-0.5">
           <AlertTitle class="font-medium">
             {{ $t('trash.showing_deleted_only') }}
@@ -61,7 +62,7 @@
         <div
           v-for="item in contents"
           :key="item.id"
-          class="flex flex-col gap-3 border border-border bg-background p-3 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between"
+          class="flex flex-col gap-3 u-panel p-3 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between"
         >
           <div class="flex min-w-0 items-center gap-3">
             <Checkbox

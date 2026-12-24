@@ -3,7 +3,7 @@
     :actions="actions ?? notificationRowActions(notification)"
     :spotlight
     class="p-4"
-    :class="notification.read_at ? '' : 'bg-secondary/20'"
+    :class="notification.read_at ? '' : 'bg-(--inset)'"
     data-slot="notification-row"
     @navigate="markRead"
     @select="key => key === 'read' ? emit('markAsRead', notification.id) : emit('delete', notification.id)"

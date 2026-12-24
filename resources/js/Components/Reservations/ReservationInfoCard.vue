@@ -1,7 +1,7 @@
 <template>
   <OverviewSection variant="home" content-ruled :title="$t('reservations.record.details')" :icon="ClipboardList">
     <div
-      class="divide-y divide-border/60 rounded-md border border-border bg-card/60 backdrop-blur-sm [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none"
+      class="divide-y divide-border/60 u-panel"
       data-slot="reservation-info-card"
     >
       <slot />

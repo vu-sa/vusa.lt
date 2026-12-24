@@ -48,7 +48,7 @@
         data-testid="composer-launcher"
         :aria-label="launcherText || $t('Parašyk komentarą…')"
         :placeholder="launcherText"
-        class="min-w-0 flex-1 border border-border bg-background px-3.5 py-2.5 text-base leading-[1.65] text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 sm:text-[0.9375rem]"
+        class="min-w-0 flex-1 rounded-md border border-border bg-field px-3.5 py-2.5 text-base leading-[1.65] text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 sm:text-[0.9375rem]"
         @focus="composerOpen = true"
       >
     </div>

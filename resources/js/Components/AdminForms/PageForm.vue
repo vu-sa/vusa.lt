@@ -247,7 +247,7 @@
         />
 
         <div v-if="showTocOverlapWarning" class="border-t border-border p-4">
-          <Alert class="border-status-attention-border bg-status-attention-surface text-status-attention">
+          <Alert variant="attention">
             <AlertTriangle class="size-4" />
             <AlertTitle>{{ $t('Turinio lentelė gali persidengti su turiniu') }}</AlertTitle>
             <AlertDescription>

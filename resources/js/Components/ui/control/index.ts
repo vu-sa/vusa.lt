@@ -64,6 +64,18 @@ export const segmentVariants = cva(
   },
 );
 
+/** A previous/next button under a record's plate. */
+export const stepButtonClass = [
+  'flex h-8 items-center justify-center rounded-md border u-control text-muted-foreground transition-colors pointer-coarse:h-11',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+];
+
+/** An icon button inside a line of facts; its touch area reaches past the box, so the line keeps its height. */
+export const inlineIconButtonClass = [
+  'relative flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground before:absolute before:-inset-2.5',
+  'hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+];
+
 /** The search field that opens a filter band; the same field as `ui/input`. */
 export const searchFieldClass = [
   'h-11 w-full rounded-md border border-border bg-field pl-10 pr-9 text-sm text-foreground',

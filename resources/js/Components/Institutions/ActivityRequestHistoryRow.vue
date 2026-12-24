@@ -1,5 +1,5 @@
 <template>
-  <CollectionRow class="bg-card px-3 py-3 sm:px-4" data-slot="activity-request-recipient">
+  <CollectionRow class="px-3 py-3 sm:px-4" data-slot="activity-request-recipient">
     <div class="@container min-w-0">
       <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2">
         <div class="min-w-0">
@@ -114,9 +114,9 @@
                 v-if="result.url"
                 :href="result.url"
                 :class="[
-                  'inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-sm border border-border bg-secondary/45 px-2.5 py-1',
+                  'inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-md border u-control px-2.5 py-1',
                   'text-xs font-medium text-foreground tabular-nums transition-colors',
-                  'hover:border-foreground/35 hover:bg-secondary/75 hover:text-brand pointer-coarse:min-h-11',
+                  'pointer-coarse:min-h-11',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                 ]"
               >
@@ -126,7 +126,7 @@
               </Link>
               <span
                 v-else
-                class="inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-sm border border-border/70 bg-muted/30 px-2.5 py-1 text-xs text-muted-foreground tabular-nums"
+                class="inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-sm border border-border/70 bg-(--inset) px-2.5 py-1 text-xs text-muted-foreground tabular-nums"
               >
                 <component :is="result.icon" class="size-3.5 shrink-0" aria-hidden="true" />
                 <span class="wrap-anywhere">{{ result.label }}</span>
@@ -184,7 +184,7 @@
             v-if="hasNote"
             :class="[
               'whitespace-pre-line wrap-anywhere rounded-sm border border-border/70 border-l-2 border-l-foreground/30',
-              'bg-secondary/25 px-3 py-2 text-xs leading-relaxed text-foreground/90',
+              'bg-(--inset) px-3 py-2 text-xs leading-relaxed text-foreground/90',
             ]"
           >
             {{ request.note }}

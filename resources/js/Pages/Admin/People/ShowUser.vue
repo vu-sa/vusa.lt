@@ -18,7 +18,7 @@
     <template #subtitle>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
         <span v-if="subtitle">{{ subtitle }}</span>
-        <span v-if="pronounsBadge" class="border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium">{{ pronounsBadge }}</span>
+        <span v-if="pronounsBadge" class="rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium">{{ pronounsBadge }}</span>
       </div>
     </template>
 

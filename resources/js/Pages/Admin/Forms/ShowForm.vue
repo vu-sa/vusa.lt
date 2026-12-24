@@ -67,7 +67,7 @@
               <span
                 v-for="opt in field.options"
                 :key="opt.value"
-                class="border border-border bg-secondary px-2 py-0.5 text-xs text-foreground"
+                class="rounded-sm border border-border bg-secondary px-2 py-0.5 text-xs text-foreground"
               >
                 {{ typeof opt.label === 'object' ? opt.label[$page.props.app.locale] : opt.label }}
               </span>

@@ -106,7 +106,7 @@
       {{ explanation }}
     </p>
 
-    <Alert v-if="warning" class="border-status-attention-border bg-status-attention-surface text-status-attention">
+    <Alert v-if="warning" variant="attention">
       <AlertTriangle class="h-4 w-4" />
       <AlertTitle>{{ $t('Dėmesio') }}</AlertTitle>
       <AlertDescription>

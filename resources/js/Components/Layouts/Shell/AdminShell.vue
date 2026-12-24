@@ -36,7 +36,7 @@
         :class="[
           'absolute inset-x-0 top-0 z-40 backdrop-blur-md transition-colors duration-200 [view-transition-name:admin-chrome]',
           // Panel glass over the bare page; content under the bar needs the denser ground to keep text at 4.5:1.
-          scrolled ? 'bg-background/85' : 'bg-card/25',
+          scrolled ? 'bg-background/85' : 'bg-(--panel)',
           '[.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none',
         ]"
       >

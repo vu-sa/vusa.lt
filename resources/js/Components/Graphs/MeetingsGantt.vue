@@ -7,7 +7,7 @@
       @show-legend-modal="emit('show-legend-modal')" @update:day-width="onScaleChange"
       @update:group-by="groupBy = $event" @update:sort-by="sortBy = $event" @fullscreen="emit('fullscreen', true)" />
 
-    <div ref="chartArea" class="relative isolate flex w-full min-w-0 max-w-full border border-border" data-slot="meetings-gantt"
+    <div ref="chartArea" class="relative isolate flex w-full min-w-0 max-w-full overflow-hidden rounded-lg border border-border" data-slot="meetings-gantt"
       :style="containerHeight
         ? { height: containerHeight, maxHeight: VIEWPORT_MAX_HEIGHT }
         : { maxHeight: `${naturalHeight}px` }"
@@ -23,7 +23,7 @@
           }"
         >
           <!-- header spacer (align with axis height + its bottom border) -->
-          <div class="sticky top-0 z-20 border-b border-border bg-muted/40" />
+          <div class="sticky top-0 z-20 border-b border-border bg-(--inset)" />
           <template v-for="(row, idx) in layoutRows" :key="row.key">
             <div v-if="row.type === 'group'"
               class="sticky top-[23px] z-[30] truncate border-b border-border bg-muted px-3 py-1 text-xs font-semibold text-foreground">

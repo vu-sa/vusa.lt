@@ -1,7 +1,7 @@
 <template>
   <span
     :class="[
-      'relative flex items-center justify-center overflow-hidden bg-secondary/40',
+      'relative flex items-center justify-center overflow-hidden bg-(--inset)',
       props.class,
     ]"
     data-slot="file-thumb"

@@ -67,11 +67,11 @@
       {{ $t('Laikotarpis dar neprasidėjęs, todėl bus atšauktas.') }}
     </p>
 
-    <div v-if="successor" class="rounded-md border border-border bg-secondary/40" data-testid="holder-successor">
+    <div v-if="successor" class="border border-border u-inset" data-testid="holder-successor">
       <AddedPersonCard :key="successor.userId" :change="successor" :outgoing-id="user.id" />
     </div>
 
-    <div v-else-if="choosing && !wizard.hasHolderChange(user.id)" class="rounded-md border border-border bg-secondary/40 p-3" data-testid="holder-handover">
+    <div v-else-if="choosing && !wizard.hasHolderChange(user.id)" class="border border-border u-inset p-3" data-testid="holder-handover">
       <PersonPicker :label="$t('Kas perima?')" :taken-ids :added @pick="handOver" />
     </div>
   </div>
@@ -109,7 +109,7 @@ const { isCuratorDuty, programs } = inject(DUTY_WIZARD_CONTEXT)!;
 
 const page = usePage();
 const locale = computed(() => page.props.app?.locale);
-const chipClass = 'border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
+const chipClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
 const choosing = ref(false);
 
 const term = computed(() => wizard.holderTerm(props.user.id));

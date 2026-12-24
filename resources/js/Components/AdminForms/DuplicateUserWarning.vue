@@ -1,5 +1,5 @@
 <template>
-  <Alert v-if="matches.length" class="border-status-attention-border bg-status-attention-surface text-status-attention">
+  <Alert v-if="matches.length" variant="attention">
     <TriangleAlert class="size-4 shrink-0" aria-hidden="true" />
     <AlertTitle>
       {{ $t('users.duplicate_warning_title') }}

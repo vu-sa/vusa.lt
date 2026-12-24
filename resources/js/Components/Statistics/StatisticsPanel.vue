@@ -1,6 +1,6 @@
 <template>
   <section
-    :class="['flex min-w-0 flex-col border border-border bg-card', props.class]"
+    :class="['flex min-w-0 flex-col u-panel', props.class]"
     data-slot="statistics-panel"
     :data-collapsed="collapsible && !isOpen ? 'true' : undefined"
   >
@@ -12,7 +12,7 @@
         </h3>
         <span
           v-if="badge"
-          class="shrink-0 border border-border bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+          class="shrink-0 rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
           data-slot="statistics-panel-badge"
         >
           {{ badge }}
@@ -64,7 +64,7 @@
 
     <footer
       v-if="(!collapsible || isOpen) && ($slots.footer || footnote)"
-      class="mt-auto border-t border-border bg-secondary/20 px-4 py-2.5 text-xs text-muted-foreground sm:px-5"
+      class="mt-auto border-t border-border rounded-b-lg bg-(--inset) px-4 py-2.5 text-xs text-muted-foreground sm:px-5"
       data-slot="statistics-panel-footer"
     >
       <slot name="footer">

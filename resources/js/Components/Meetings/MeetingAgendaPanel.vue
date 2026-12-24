@@ -33,7 +33,7 @@
       destructive
       @confirm="confirmDelete"
     >
-      <p v-if="pendingDelete" class="border border-border bg-secondary/60 px-3 py-2 text-sm font-medium text-foreground">
+      <p v-if="pendingDelete" class="border border-border u-inset px-3 py-2 text-sm font-medium text-foreground">
         {{ pendingDelete.title }}
       </p>
     </ConfirmDialog>

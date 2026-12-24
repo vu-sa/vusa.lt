@@ -1,7 +1,7 @@
 <template>
   <div
     :class="[
-      'group relative flex flex-col border bg-background transition-colors',
+      'group relative flex flex-col overflow-hidden border u-inset transition-colors',
       checked || selected
         ? 'border-brand ring-1 ring-brand'
         : 'border-border hover:border-muted-foreground/40',

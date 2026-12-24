@@ -6,7 +6,7 @@
       type="button"
       :class="[
         'hidden h-8 w-full max-w-md items-center gap-2 lg:flex',
-        'rounded-md border border-border bg-secondary/40 px-3 text-left text-sm text-muted-foreground',
+        'rounded-md border border-border bg-field px-3 text-left text-sm text-muted-foreground',
         'transition-colors hover:border-brand hover:text-foreground pointer-coarse:h-11',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
       ]"

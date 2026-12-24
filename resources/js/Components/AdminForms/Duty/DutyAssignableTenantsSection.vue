@@ -19,7 +19,7 @@
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium text-foreground">{{ shortnameOf(row) }}</span>
             <span
-              class="border border-border bg-secondary px-1.5 py-0.5 text-xs font-semibold text-muted-foreground"
+              class="rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-semibold text-muted-foreground"
               :data-testid="`tenant-occupancy-${row.tenant_id}`"
             >
               {{ occupancyOf(row) }} / {{ row.quota ?? '∞' }}

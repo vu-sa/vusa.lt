@@ -6,7 +6,7 @@
     ]"
     data-slot="agenda-item-plate"
   >
-    <div :class="['relative grid h-16 overflow-hidden rounded-lg border border-border bg-card', clockStart && 'grid-cols-2']">
+    <div :class="['relative grid h-16 overflow-hidden u-panel', clockStart && 'grid-cols-2']">
       <Popover v-if="hasNavigation" v-model:open="popoverOpen">
         <PopoverTrigger as-child>
           <button
@@ -71,7 +71,7 @@
         <template v-for="step in steps" :key="step.key">
           <Tooltip v-if="step.href">
             <TooltipTrigger as-child>
-              <Link :href="step.href" :class="STEP_CLASS" :data-step="step.key">
+              <Link :href="step.href" :class="stepButtonClass" :data-step="step.key">
                 <component :is="step.icon" class="size-4 shrink-0" aria-hidden="true" />
                 <span class="sr-only">{{ step.description }}</span>
               </Link>
@@ -94,6 +94,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronLeft, ChevronRight, CircleDashed } from '@lucide/vue';
 
 import AnalogClock from '@/Components/Meetings/AnalogClock.vue';
+import { stepButtonClass } from '@/Components/ui/control';
 import { missingFieldsLabel, type AgendaItemMissingAction } from '@/Components/Meetings/meetingCompletion';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
@@ -112,12 +113,6 @@ const props = defineProps<{
   startTime?: string | null;
   endTime?: string | null;
 }>();
-
-const STEP_CLASS = [
-  'flex h-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors pointer-coarse:h-11',
-  'hover:bg-foreground/[0.07] hover:text-foreground',
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-];
 
 const popoverOpen = ref(false);
 

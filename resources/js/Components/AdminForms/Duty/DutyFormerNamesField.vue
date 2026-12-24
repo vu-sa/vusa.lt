@@ -13,7 +13,7 @@
         <div class="space-y-1">
           <Label :for="`former-name-lt-${index}`" class="flex items-center gap-2 text-xs text-muted-foreground">
             LT
-            <span v-if="former.auto" class="border border-border bg-secondary px-1.5 text-xs font-medium text-foreground">{{ $t('Naujas') }}</span>
+            <span v-if="former.auto" class="rounded-sm border border-border bg-secondary px-1.5 text-xs font-medium text-foreground">{{ $t('Naujas') }}</span>
           </Label>
           <Input :id="`former-name-lt-${index}`" v-model="former.name.lt" :disabled="former.auto" />
         </div>

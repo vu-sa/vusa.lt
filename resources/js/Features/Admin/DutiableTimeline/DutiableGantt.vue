@@ -18,7 +18,7 @@
         a gesture about these names, and it read as unrelated sitting out in the toolbar.
       -->
       <div
-        class="flex shrink-0 items-center gap-1 border-b border-border bg-muted/40 px-1.5"
+        class="flex shrink-0 items-center gap-1 border-b border-border bg-(--inset) px-1.5"
         :style="{ height: `${HEADER_HEIGHT}px` }"
         data-tour="timeline-controls"
       >

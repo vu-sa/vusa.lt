@@ -217,7 +217,7 @@
 
       <!-- Spelled out rather than left to the tooltip: on the selected row these are the
            details a merge or a delete would silently take with it. -->
-      <dl v-if="row.extras" class="space-y-0.5 bg-muted/40 px-2 py-1.5">
+      <dl v-if="row.extras" class="space-y-0.5 bg-(--inset) px-2 py-1.5">
         <div v-if="row.extras.email" class="flex gap-1.5 text-xs">
           <dt class="shrink-0 text-muted-foreground">
             {{ $t('dutiables.timeline.extras.email') }}:

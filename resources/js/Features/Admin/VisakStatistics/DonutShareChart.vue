@@ -64,7 +64,7 @@
           :class="[
             'flex items-center justify-between gap-3 py-2 text-[13px] outline-none transition-colors',
             'focus-visible:bg-secondary/60',
-            hoveredKey === slice.segment.key ? 'bg-secondary/50' : 'hover:bg-secondary/40',
+            hoveredKey === slice.segment.key ? 'bg-(--inset)' : 'hover:bg-secondary/40',
           ]"
           @pointerenter="onEnter($event, slice)"
           @pointermove="onMove($event, slice)"

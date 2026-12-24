@@ -84,7 +84,7 @@
         <button
           v-if="!readOnly"
           type="button"
-          class="relative -my-1 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground before:absolute before:-inset-2.5 hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          :class="[inlineIconButtonClass, '-my-1']"
           :aria-label="$t('meetings.visibility.trigger')"
           :title="$t('meetings.visibility.trigger')"
           data-testid="meeting-visibility-explain"
@@ -223,6 +223,7 @@ import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel
 import { CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Link2, MessageSquare, Plus, Trash2 } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import { inlineIconButtonClass } from '@/Components/ui/control';
 import { useToasts } from '@/Composables/useToasts';
 import { InstitutionScope, LocaleEnum, ModelEnum } from '@/Types/enums';
 import type { AttachableMeetingInstitution, LinkedMeetingDocument, MeetingAbilities, MeetingCompletion, MeetingFile, MeetingInstitution, MeetingNavigation, MeetingRecord, MeetingRepresentative } from '@/Types/MeetingPage';

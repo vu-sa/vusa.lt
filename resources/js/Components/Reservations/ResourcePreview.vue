@@ -15,7 +15,7 @@
         <DialogTrigger as-child>
           <button
             type="button"
-            class="relative size-20 overflow-hidden border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-24"
+            class="relative size-20 overflow-hidden rounded-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-24"
             :aria-label="$t('Padidinti nuotrauką')"
           >
             <img :src="resource.image_url" :alt="name" class="size-full object-cover">
@@ -32,7 +32,7 @@
           <img :src="resource.image_url" :alt="name" class="max-h-[80vh] w-full object-contain">
         </DialogContent>
       </Dialog>
-      <div v-else class="size-20 overflow-hidden border border-border bg-muted">
+      <div v-else class="size-20 overflow-hidden rounded-md border border-border bg-muted">
         <img :src="resource.image_url" :alt="name" class="size-full object-cover">
       </div>
     </template>
@@ -52,7 +52,7 @@
       v-if="showAvailabilityBox"
       :class="[
         'border-l-2 px-4 py-3',
-        isUnavailable || hasDiscrepancies ? 'border-status-attention bg-status-attention-surface' : 'border-border bg-secondary/50',
+        isUnavailable || hasDiscrepancies ? 'border-status-attention bg-status-attention-surface' : 'border-border bg-(--inset)',
       ]"
       data-slot="resource-availability"
     >

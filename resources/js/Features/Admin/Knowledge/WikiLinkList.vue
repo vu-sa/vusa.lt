@@ -3,7 +3,7 @@
     data-slot="wiki-link-menu"
     role="listbox"
     :aria-label="$t('learning.wiki.link_search')"
-    class="z-50 max-h-72 w-80 max-w-[calc(100vw-2rem)] overflow-y-auto border border-border bg-popover p-1 shadow-md"
+    class="z-50 max-h-72 w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-md"
   >
     <template v-if="items.length">
       <button

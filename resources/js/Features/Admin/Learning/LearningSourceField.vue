@@ -55,7 +55,7 @@
 
           <div
             v-if="open[locale] && (searching[locale] || results[locale].length > 0 || queries[locale].trim().length > 0)"
-            class="mt-1 max-h-60 overflow-y-auto border border-border bg-popover text-popover-foreground"
+            class="mt-1 max-h-60 overflow-y-auto rounded-lg border border-border bg-popover text-popover-foreground"
             role="listbox"
             :data-testid="`document-results-${locale}`"
           >

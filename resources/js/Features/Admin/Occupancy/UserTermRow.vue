@@ -94,7 +94,7 @@ const emit = defineEmits<{
   (e: 'end'): void;
 }>();
 
-const chipClass = 'border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
+const chipClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
 
 const term = computed<Term>(() => props.duty.pivot ?? {});
 const status = computed(() => termStatus(term.value));

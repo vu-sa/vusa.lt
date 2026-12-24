@@ -2,7 +2,7 @@
   <div ref="root" class="comment-composer" data-slot="comment-composer" :data-expanded="expanded || undefined">
     <div
       :class="[
-        'border bg-background transition-colors',
+        'rounded-md border bg-field transition-colors',
         expanded ? 'border-foreground/25 focus-within:border-foreground/45' : 'border-border hover:border-foreground/25',
       ]"
     >
@@ -61,7 +61,7 @@
 
       <!-- Attached images -->
       <ul v-if="images && attachments.images.value.length" class="flex flex-wrap gap-2 px-3.5 pb-3" :aria-label="$t('discussions.images.attached')">
-        <li v-for="image in attachments.images.value" :key="image.key" class="relative size-16 overflow-hidden border border-border bg-muted">
+        <li v-for="image in attachments.images.value" :key="image.key" class="relative size-16 overflow-hidden rounded-md border border-border bg-muted">
           <img :src="image.preview" alt="" class="size-full object-cover" :class="image.uploaded ? undefined : 'opacity-50'">
           <Loader2 v-if="!image.uploaded" class="absolute inset-0 m-auto size-4 animate-spin text-foreground" aria-hidden="true" />
           <button

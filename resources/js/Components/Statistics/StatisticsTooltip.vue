@@ -7,7 +7,7 @@
       data-slot="statistics-tooltip"
       :class="[
         'pointer-events-none fixed z-50 w-max max-w-[min(22rem,calc(100vw-1rem))] min-w-44',
-        'border border-border bg-popover px-3 py-2 text-xs text-popover-foreground',
+        'rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground',
       ]"
       :style="{ left: `${clampedX}px`, top: `${clampedY}px` }"
     >

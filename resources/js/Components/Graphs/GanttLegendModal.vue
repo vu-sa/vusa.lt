@@ -257,7 +257,7 @@
         </div>
 
         <!-- Keyboard Shortcuts Section -->
-        <div class="p-4 bg-muted/50 space-y-3">
+        <div class="p-4 bg-(--inset) space-y-3">
           <h4 class="text-sm font-semibold text-foreground flex items-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
               <path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.293-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z" clip-rule="evenodd" />
@@ -266,38 +266,38 @@
           </h4>
           <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             <div class="flex items-center gap-2 text-sm">
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">←</kbd>
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">→</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">←</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">→</kbd>
               <span class="text-muted-foreground">{{ $t('Slinkti savaitę') }}</span>
             </div>
             <div class="flex items-center gap-2 text-sm">
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">Shift</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">Shift</kbd>
               <span class="text-muted-foreground">+</span>
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">←</kbd>
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">→</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">←</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">→</kbd>
               <span class="text-muted-foreground">{{ $t('Slinkti mėnesį') }}</span>
             </div>
             <div class="flex items-center gap-2 text-sm">
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">↑</kbd>
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">↓</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">↑</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">↓</kbd>
               <span class="text-muted-foreground">{{ $t('Slinkti vertikaliai') }}</span>
             </div>
             <div class="flex items-center gap-2 text-sm">
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">+</kbd>
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">-</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">+</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">-</kbd>
               <span class="text-muted-foreground">{{ $t('Keisti mastelį') }}</span>
             </div>
             <div class="flex items-center gap-2 text-sm">
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">Home</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">Home</kbd>
               <span class="text-muted-foreground">{{ $t('Eiti į šiandien') }}</span>
             </div>
             <div class="flex items-center gap-2 text-sm">
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">PgUp</kbd>
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">PgDn</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">PgUp</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">PgDn</kbd>
               <span class="text-muted-foreground">{{ $t('Slinkti 3 mėnesius') }}</span>
             </div>
             <div class="flex items-center gap-2 text-sm">
-              <kbd class="px-2 py-0.5 text-xs font-semibold bg-background border">Shift</kbd>
+              <kbd class="px-2 py-0.5 text-xs font-semibold rounded-sm bg-background border">Shift</kbd>
               <span class="text-muted-foreground">+</span>
               <span class="text-muted-foreground">{{ $t('vilkimas') }}</span>
               <span class="text-muted-foreground">{{ $t('Sukurti pranešimą apie nebuvimą') }}</span>
@@ -306,7 +306,7 @@
         </div>
 
         <!-- Interaction Tips -->
-        <div class="p-3 bg-muted/50 space-y-2">
+        <div class="p-3 bg-(--inset) space-y-2">
           <h4 class="text-sm font-semibold text-foreground">
             {{ $t('Patarimai') }}
           </h4>

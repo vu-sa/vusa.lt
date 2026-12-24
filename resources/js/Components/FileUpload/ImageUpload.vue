@@ -19,7 +19,7 @@
         <div
           v-if="hasContent"
           :class="[
-            'group @container/preview relative w-full overflow-hidden rounded-md border border-border bg-secondary/30',
+            'group @container/preview relative w-full overflow-hidden rounded-md border border-border bg-(--inset)',
             previewAspect === '4/3'
               ? (fullWidth ? 'aspect-[4/3] w-full' : 'aspect-[4/3] max-w-sm')
               : (fullWidth ? 'aspect-video w-full' : 'aspect-video max-w-xs'),
@@ -176,7 +176,7 @@
           <div
             v-for="f in localFiles"
             :key="f.id"
-            class="group relative aspect-square w-24 border border-border bg-secondary/30 sm:w-28"
+            class="group relative aspect-square w-24 border border-border bg-(--inset) sm:w-28"
           >
             <img v-if="f.url" :src="f.url" :alt="f.name" class="h-full w-full object-cover">
 

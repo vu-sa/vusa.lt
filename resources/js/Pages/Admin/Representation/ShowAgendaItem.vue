@@ -32,7 +32,7 @@
     <template v-if="canUpdate && form.type && !isRedacted" #eyebrow-action>
       <button
         type="button"
-        :class="FACT_ICON_BUTTON_CLASS"
+        :class="inlineIconButtonClass"
         :aria-label="$t('meetings.item.change_type')"
         :title="$t('meetings.item.change_type')"
         data-testid="agenda-item-change-type"
@@ -102,7 +102,7 @@
           >
             <button
               type="button"
-              :class="FACT_ICON_BUTTON_CLASS"
+              :class="inlineIconButtonClass"
               :aria-label="$t('meetings.item.edit_visibility')"
               :title="$t('meetings.item.edit_visibility')"
               data-testid="agenda-item-edit-visibility"
@@ -114,7 +114,7 @@
           <button
             v-if="!isRedacted"
             type="button"
-            :class="FACT_ICON_BUTTON_CLASS"
+            :class="inlineIconButtonClass"
             :aria-label="$t('meetings.visibility.trigger')"
             :title="$t('meetings.visibility.trigger')"
             data-testid="agenda-item-visibility-explain"
@@ -283,6 +283,7 @@ import { Check, CircleHelp, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, Lo
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
+import { inlineIconButtonClass } from '@/Components/ui/control';
 import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
@@ -379,9 +380,8 @@ const NOTES_BUTTON = {
   variant: 'outline',
   size: 'sm',
   voice: 'sentence',
-  class: 'bg-card/55 backdrop-blur-sm pointer-coarse:h-11 [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none',
+  class: 'pointer-coarse:h-11',
 } as const;
-const FACT_ICON_BUTTON_CLASS = 'relative flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground before:absolute before:-inset-2.5 hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 const isDesktop = useAtLeast('lg');
 const canUpdate = computed(() => props.abilities.update);

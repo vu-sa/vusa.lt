@@ -65,7 +65,7 @@
             v-for="notification in notifications"
             :key="notification.id"
             class="group relative flex items-start gap-3 p-3.5 transition-colors hover:bg-foreground/[0.05] sm:gap-3.5"
-            :class="notification.read_at ? '' : 'bg-secondary/30'"
+            :class="notification.read_at ? '' : 'bg-(--inset)'"
           >
             <!-- Square category icon box -->
             <div

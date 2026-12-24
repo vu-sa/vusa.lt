@@ -36,7 +36,7 @@
     </template>
     <template v-if="creating" #body>
       <div
-        class="space-y-3 border border-border bg-secondary/40 p-3"
+        class="space-y-3 border border-border u-inset p-3"
         data-testid="member-search-create"
       >
         <div class="space-y-1.5">
@@ -177,7 +177,7 @@ const choose = (hit: NormalizedSearchHit) => {
   query.value = '';
 };
 
-const chipClass = 'border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
+const chipClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
 
 const creating = ref(false);
 const draft = reactive({ name: '', email: '' });

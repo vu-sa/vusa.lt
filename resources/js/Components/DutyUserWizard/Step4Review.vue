@@ -31,7 +31,7 @@
       <h3 class="flex items-center gap-2 text-sm font-semibold text-foreground">
         <component :is="group.icon" class="size-4 text-muted-foreground" aria-hidden="true" />
         {{ group.title }}
-        <span class="border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{{ group.changes.length }}</span>
+        <span class="rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{{ group.changes.length }}</span>
       </h3>
       <CollectionRowList :items="group.changes" :item-key="change => change.userId" :row-hover="() => false" frame="box">
         <template #default="{ item: change }">
@@ -44,8 +44,8 @@
                   <ArrowRight class="mx-0.5 inline size-3.5" aria-hidden="true" />
                 </template>
                 {{ change.userName }}
-                <span v-if="change.isNewUser" class="ml-1 border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{{ $t('Naujas narys') }}</span>
-                <span v-else-if="change.nextTerm" class="ml-1 border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{{ $t('Kitas laikotarpis') }}</span>
+                <span v-if="change.isNewUser" class="ml-1 rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{{ $t('Naujas narys') }}</span>
+                <span v-else-if="change.nextTerm" class="ml-1 rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{{ $t('Kitas laikotarpis') }}</span>
               </p>
               <p v-for="outgoing in endingWith(change)" :key="outgoing.userId">
                 {{ $t(':name baigia :date', { name: outgoing.userName, date: formatDateForDisplay(outgoing.endDate ?? '') }) }}

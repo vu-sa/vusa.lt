@@ -11,9 +11,8 @@
 
     <div
       :class="[
-        'grid grid-cols-1 border-y border-border',
+        'grid grid-cols-1 u-panel',
         hasSidebar && 'lg:grid-cols-[260px_minmax(0,1fr)]',
-        props.selectionMode && 'border-x',
       ]"
     >
       <FileManagerSidebar
@@ -32,7 +31,7 @@
         @create-folder="openCreateFolder"
       />
 
-      <section class="flex min-w-0 flex-col bg-background" :aria-label="$t('files.ui.files')">
+      <section class="flex min-w-0 flex-col" :aria-label="$t('files.ui.files')">
         <FileManagerHeader
           ref="headerRef"
           :path="props.path"

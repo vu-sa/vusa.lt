@@ -51,9 +51,9 @@
           :class="[
             'relative flex min-h-11 flex-col items-center justify-center',
             'rounded-md border border-dashed border-border',
-            'bg-card/40 backdrop-blur-sm p-6 text-center select-none cursor-pointer transition-colors',
+            'u-panel-ground p-6 text-center select-none cursor-pointer transition-colors',
             'hover:border-foreground/40 hover:bg-card/70',
-            { 'border-foreground bg-muted/60': isDragging },
+            { 'border-foreground bg-(--inset)': isDragging },
           ]"
           role="button"
           tabindex="0"
@@ -92,7 +92,7 @@
             <div
               v-for="m in existingMedia"
               :key="m.id"
-              class="relative group overflow-hidden border border-border bg-muted/30 p-1"
+              class="relative group overflow-hidden border border-border bg-(--inset) p-1"
             >
               <img :src="m.thumb_url || m.original_url" :alt="m.name" class="h-24 w-full object-cover">
               <Button
@@ -118,7 +118,7 @@
             <div
               v-for="(url, index) in previewUrls"
               :key="index"
-              class="relative group overflow-hidden border border-border bg-muted/30 p-1"
+              class="relative group overflow-hidden border border-border bg-(--inset) p-1"
             >
               <img :src="url" :alt="$t('Peržiūra')" class="h-24 w-full object-cover">
               <Button
@@ -171,7 +171,7 @@
               :class="[
                 opt.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
                 form.visibility === opt.value
-                  ? 'border-foreground bg-muted/50'
+                  ? 'border-foreground bg-(--inset)'
                   : 'border-border bg-field hover:bg-muted/40 hover:border-muted-foreground/40',
               ]"
             >
@@ -188,7 +188,7 @@
             </label>
           </RadioGroup>
 
-          <div class="mt-3 flex items-start gap-2 border-l-2 border-border bg-muted/50 p-2.5 text-xs text-muted-foreground">
+          <div class="mt-3 flex items-start gap-2 border-l-2 border-border bg-(--inset) p-2.5 text-xs text-muted-foreground">
             <Info class="h-4 w-4 shrink-0 mt-0.5" />
             <span class="leading-relaxed">
               <!-- eslint-disable-next-line max-len -->

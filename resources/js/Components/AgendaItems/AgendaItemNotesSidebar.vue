@@ -1,5 +1,5 @@
 <template>
-  <aside data-slot="agenda-item-notes" class="rounded-lg border border-border/80 bg-card/60 backdrop-blur-sm [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none">
+  <aside data-slot="agenda-item-notes" class="u-panel">
     <div class="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
       <div class="flex min-w-0 items-center gap-2">
         <NotebookPen class="size-4 shrink-0 text-muted-foreground" />
@@ -64,7 +64,7 @@
         <p class="text-sm text-foreground">
           {{ $t('meetings.note_draft.saved', { time: notes.recoveredAt.value ? formatDateTime(notes.recoveredAt.value) : '—' }) }}
         </p>
-        <p v-if="notes.recoveredText.value" class="max-h-40 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-muted/40 p-2 text-sm text-foreground">
+        <p v-if="notes.recoveredText.value" class="max-h-40 overflow-auto whitespace-pre-wrap border border-border u-inset p-2 text-sm text-foreground">
           {{ notes.recoveredText.value }}
         </p>
         <div class="flex flex-wrap gap-2">

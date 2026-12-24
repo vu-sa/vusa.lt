@@ -6,7 +6,7 @@
           <div class="h-6 w-6 bg-muted" />
           <div class="h-4 w-24 bg-muted" />
         </div>
-        <div class="ml-8 h-10 w-full bg-muted/60" />
+        <div class="ml-8 h-10 w-full bg-(--inset)" />
       </div>
     </div>
 

@@ -73,14 +73,14 @@
           <li
             v-for="resource in group.items"
             :key="resource.pivot.id"
-            class="bg-card/60 px-4 py-3.5 backdrop-blur-sm transition-colors hover:bg-secondary/60 [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none"
+            class="u-panel-ground px-4 py-3.5 transition-colors hover:bg-foreground/[0.05]"
             data-slot="reservation-resource-row"
           >
             <div class="flex items-start gap-3.5">
               <!-- Thumbnail grounds physical equipment without adding card-in-card chrome. -->
               <Link
                 :href="route('resources.show', resource.id)"
-                class="flex size-12 shrink-0 items-center justify-center overflow-hidden border border-border bg-secondary/50"
+                class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-(--inset)"
               >
                 <span class="sr-only">{{ resource.name }}</span>
                 <img

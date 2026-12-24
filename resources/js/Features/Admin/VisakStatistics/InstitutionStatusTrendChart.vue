@@ -51,7 +51,7 @@
             ref="tooltipElement"
             role="status"
             data-slot="trend-tooltip"
-            class="pointer-events-none fixed z-50 w-max max-w-[calc(100vw-1rem)] min-w-44 border border-border bg-popover px-3 py-2 text-xs text-popover-foreground"
+            class="pointer-events-none fixed z-50 w-max max-w-[calc(100vw-1rem)] min-w-44 rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground"
             :style="{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }"
           >
             <p class="font-semibold text-foreground">

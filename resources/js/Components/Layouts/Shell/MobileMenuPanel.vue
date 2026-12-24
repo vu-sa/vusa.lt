@@ -53,7 +53,7 @@
                 </span>
                 <Plus :class="['size-5 shrink-0 text-brand transition-transform duration-200', expandedWorkspaceKey === workspace.key && 'rotate-45']" aria-hidden="true" />
               </button>
-              <ul v-show="expandedWorkspaceKey === workspace.key" :id="`mobile-menu-sections-${workspace.key}`" class="bg-secondary/40 pb-2">
+              <ul v-show="expandedWorkspaceKey === workspace.key" :id="`mobile-menu-sections-${workspace.key}`" class="bg-(--inset) pb-2">
                 <li
                   v-for="item in menuItems(workspace)"
                   :key="item.key"

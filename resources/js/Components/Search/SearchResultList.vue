@@ -24,7 +24,7 @@
 
     <!-- Empty -->
     <div v-else-if="hits.length === 0" class="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-      <div class="mb-4 flex size-12 items-center justify-center bg-muted/50">
+      <div class="mb-4 flex size-12 items-center justify-center bg-(--inset)">
         <component :is="hasSearched ? SearchX : Sparkles" class="size-6 text-muted-foreground/50" />
       </div>
       <p class="text-sm font-medium text-foreground">

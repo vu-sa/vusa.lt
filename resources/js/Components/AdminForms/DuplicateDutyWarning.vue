@@ -1,6 +1,6 @@
 <template>
   <div v-if="matches.same_institution.length || sameTenant.length" class="space-y-2" data-slot="duplicate-duty-warning">
-    <Alert v-if="matches.same_institution.length" class="border-status-attention-border bg-status-attention-surface text-status-attention">
+    <Alert v-if="matches.same_institution.length" variant="attention">
       <TriangleAlert class="size-4 shrink-0" aria-hidden="true" />
       <AlertTitle>{{ $t('forms.duty_duplicate.warning_title') }}</AlertTitle>
 

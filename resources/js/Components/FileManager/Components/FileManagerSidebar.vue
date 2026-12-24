@@ -1,7 +1,7 @@
 <template>
   <aside
     :class="[
-      'flex flex-col border-b border-border bg-background',
+      'flex flex-col border-b border-border',
       'lg:sticky lg:top-[var(--shell-chrome-height,0px)] lg:self-start lg:border-r lg:border-b-0',
       'lg:h-[calc(var(--shell-scroll-height,100svh)-var(--shell-chrome-height,0px))]',
     ]"

@@ -1,7 +1,7 @@
 <template>
   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
   <div
-    class="relative flex min-h-[440px] flex-1 flex-col bg-background"
+    class="relative flex min-h-[440px] flex-1 flex-col"
     data-slot="file-grid"
     @dragover.prevent="dragOver = acceptsDrop"
     @dragleave.prevent="onDragLeave"
@@ -72,7 +72,7 @@
 
         <div v-else class="border border-border">
           <table class="w-full table-fixed text-left text-sm">
-            <thead class="border-b border-border bg-secondary/40 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <thead class="border-b border-border bg-(--inset) text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               <tr>
                 <th v-if="!selectionMode" scope="col" class="w-11 px-3 py-2">
                   <Checkbox

@@ -76,7 +76,7 @@
     </header>
 
     <!-- Mobile Stepper Strip (< lg) -->
-    <nav aria-label="Žingsniai" class="lg:hidden my-3 border border-border bg-card p-2.5">
+    <nav aria-label="Žingsniai" class="lg:hidden my-3 u-panel p-2.5">
       <div class="flex items-center justify-between text-xs font-medium text-foreground mb-2">
         <div class="flex items-center gap-2">
           <span class="font-mono tabular-nums text-muted-foreground">{{ $t('Žingsnis') }} {{ stepNumber }} / {{ steps.length }}</span>
@@ -119,7 +119,7 @@
       <!-- Desktop Sidebar (lg+) -->
       <aside class="hidden lg:block lg:col-span-4 xl:col-span-3">
         <div class="lg:sticky lg:top-24 space-y-4">
-          <section class="border border-border bg-card">
+          <section class="u-panel">
             <h2 class="border-b border-border px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {{ $t('Žingsniai') }}
             </h2>
@@ -129,9 +129,9 @@
                 :key="step.id"
                 type="button"
                 :disabled="!isStepReachable(step.id)"
-                class="group relative flex items-start gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+                class="group relative flex items-start gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-foreground/[0.05] disabled:cursor-not-allowed disabled:opacity-40"
                 :class="{
-                  'bg-muted/50 border-l-2 border-l-brand': step.active,
+                  'bg-(--inset) border-l-2 border-l-brand': step.active,
                   'border-l-2 border-l-transparent': !step.active,
                 }"
                 @click="handleStepClick(step.id)"
@@ -173,7 +173,7 @@
 
       <!-- Main Step Content -->
       <main class="lg:col-span-8 xl:col-span-9 space-y-4">
-        <section class="border border-border bg-card">
+        <section class="u-panel">
           <div class="border-b border-border px-4 py-2.5 sm:px-6 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               <div class="flex size-7 shrink-0 items-center justify-center border border-brand-fill bg-brand-fill text-brand-foreground">
@@ -201,7 +201,7 @@
                 <button
                   v-if="curatorGroups.length"
                   type="button"
-                  class="group flex w-full items-center gap-3 rounded-md border border-border bg-secondary/40 p-4 text-left transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  class="group flex w-full items-center gap-3 border border-border u-inset p-4 text-left transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   data-testid="wizard-start-curators"
                   @click="confirmDiscard(startCurators)"
                 >

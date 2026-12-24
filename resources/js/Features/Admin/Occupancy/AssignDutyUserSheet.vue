@@ -13,8 +13,8 @@
       @update:open="emit('update:open', $event)"
       @submit="submit"
     >
-      <div v-if="dutyContext" class="flex items-start gap-3 rounded-md border border-border bg-secondary/50 p-3">
-        <div class="flex size-10 shrink-0 items-center justify-center border border-border bg-card text-muted-foreground">
+      <div v-if="dutyContext" class="flex items-start gap-3 border border-border u-inset p-3">
+        <div class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground">
           <Briefcase class="size-5" />
         </div>
         <div class="min-w-0 flex-1">
@@ -48,7 +48,7 @@
       />
       <div
         v-else-if="member"
-        class="flex items-center gap-3 rounded-md border border-border bg-secondary/50 p-3"
+        class="flex items-center gap-3 border border-border u-inset p-3"
       >
         <UserAvatar :user="member" :size="40" class="shrink-0" />
         <div class="min-w-0 flex-1">

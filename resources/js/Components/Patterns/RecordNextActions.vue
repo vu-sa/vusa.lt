@@ -7,10 +7,9 @@
         size="sm"
         voice="sentence"
         :class="[
-          'pointer-coarse:h-11 backdrop-blur-sm [.a11y-contrast_&]:backdrop-blur-none',
+          'pointer-coarse:h-11',
           action.attention
-            ? 'border-brand bg-brand/5 text-brand hover:bg-brand/10 motion-safe:animate-attention-wash [.a11y-contrast_&]:bg-background'
-            : 'bg-card/55 [.a11y-contrast_&]:bg-card',
+            && 'border-brand bg-brand/5 text-brand hover:bg-brand/10 motion-safe:animate-attention-wash [.a11y-contrast_&]:bg-background',
         ]"
         :data-attention="action.attention || undefined"
         :data-testid="`record-next-action-${action.key}`"

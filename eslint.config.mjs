@@ -129,50 +129,63 @@ function legacyUtility(value) {
   );
 }
 
+/** A see-through fill picked by hand. From 80% up it is a veil over a photo or a sticky bar. */
+const oneOffFillPattern = /^bg-(?:card|background|secondary|muted)\/[1-7]\d$/;
+
+function oneOffFill(value) {
+  return value.includes('animate-pulse') ? undefined : value.split(/\s+/).find(token => oneOffFillPattern.test(token));
+}
+
+function classRule(message, find, { bindings = false } = {}) {
+  return {
+    meta: {
+      type: 'problem',
+      schema: [],
+      messages: { found: message },
+    },
+    create(context) {
+      function inspect(value, node) {
+        const utility = find(value);
+        if (utility) {
+          context.report({ node, messageId: 'found', data: { utility } });
+        }
+      }
+
+      const scriptVisitor = {
+        Literal(node) {
+          if (typeof node.value === 'string') {
+            inspect(node.value, node);
+          }
+        },
+        TemplateLiteral(node) {
+          if (node.expressions.length === 0) {
+            inspect(node.quasis[0]?.value.cooked ?? '', node);
+          }
+        },
+      };
+
+      const templateVisitor = {
+        VAttribute(node) {
+          if (node.key && (node.key.name === 'class' || node.key.rawName === 'class') && node.value) {
+            inspect(node.value.value ?? '', node);
+          }
+        },
+        ...(bindings && {
+          'VAttribute[directive=true][key.argument.name="class"] Literal': scriptVisitor.Literal,
+        }),
+      };
+
+      return context.sourceCode?.parserServices?.defineTemplateBodyVisitor
+        ? context.sourceCode.parserServices.defineTemplateBodyVisitor(templateVisitor, scriptVisitor)
+        : scriptVisitor;
+    },
+  };
+}
+
 const adminRedesignPlugin = {
   rules: {
-    'no-legacy-utility': {
-      meta: {
-        type: 'problem',
-        schema: [],
-        messages: {
-          legacy: '"{{utility}}" is legacy admin styling. Use semantic tokens, hairline surfaces and the radius scale instead.',
-        },
-      },
-      create(context) {
-        function inspect(value, node) {
-          const utility = legacyUtility(value);
-          if (utility) {
-            context.report({ node, messageId: 'legacy', data: { utility } });
-          }
-        }
-
-        const scriptVisitor = {
-          Literal(node) {
-            if (typeof node.value === 'string') {
-              inspect(node.value, node);
-            }
-          },
-          TemplateLiteral(node) {
-            if (node.expressions.length === 0) {
-              inspect(node.quasis[0]?.value.cooked ?? '', node);
-            }
-          },
-        };
-
-        const templateVisitor = {
-          VAttribute(node) {
-            if (node.key && (node.key.name === 'class' || node.key.rawName === 'class') && node.value) {
-              inspect(node.value.value ?? '', node);
-            }
-          },
-        };
-
-        return context.sourceCode?.parserServices?.defineTemplateBodyVisitor
-          ? context.sourceCode.parserServices.defineTemplateBodyVisitor(templateVisitor, scriptVisitor)
-          : scriptVisitor;
-      },
-    },
+    'no-legacy-utility': classRule('"{{utility}}" is legacy admin styling. Use semantic tokens, hairline surfaces and the radius scale instead.', legacyUtility),
+    'no-one-off-fill': classRule('"{{utility}}" is a one-off fill. Use a named surface: bg-field, u-control, u-panel or u-inset (see .ai/rules/css.md).', oneOffFill, { bindings: true }),
   },
 };
 
@@ -361,6 +374,18 @@ export default tseslint.config(
     ignores: LEGACY_ADMIN_EXCEPTIONS,
     plugins: { 'admin-redesign': adminRedesignPlugin },
     rules: { 'admin-redesign/no-legacy-utility': 'error' },
+  },
+  {
+    files: ['resources/js/{Components,Features/Admin,Pages/Admin}/**/*.vue'],
+    ignores: [
+      'resources/js/Components/{ui,Public,RichContent,Brand,TipTap,CommandPalette,Shared}/**',
+      'resources/js/Components/Patterns/Skeletons/**',
+      'resources/js/Components/AdminForms/SEOPreview.vue',
+      'resources/js/Features/Admin/Seasons/**',
+      'resources/js/**/*Skeleton.vue',
+    ],
+    plugins: { 'admin-redesign': adminRedesignPlugin },
+    rules: { 'admin-redesign/no-one-off-fill': 'error' },
   },
   {
     files: MIGRATED_ADMIN_COMPONENT_PATHS,

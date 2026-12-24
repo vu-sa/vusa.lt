@@ -23,7 +23,7 @@
         <div
           v-for="(copy, index) in editor.copies.value"
           :key="index"
-          class="flex items-start gap-3 border border-border bg-muted/30 p-3"
+          class="flex items-start gap-3 border border-border u-inset p-3"
         >
           <component
             :is="copy.source === 'local' ? HardDrive : Cloud"
