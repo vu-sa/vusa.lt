@@ -212,7 +212,8 @@ usePageBreadcrumbs(
 const searchController = useMeetingSearch();
 const {
   results: meetings,
-  isSearching,
+  isSearching: isQuerying,
+  isLoadingFacets,
   isLoadingMore,
   hasResults,
   hasMoreResults,
@@ -220,6 +221,8 @@ const {
   facets,
   filters,
 } = searchController;
+// The filters load first; without them the page would open on „nothing found“.
+const isSearching = computed(() => isQuerying.value || isLoadingFacets.value);
 
 const showFilterBar = useStorage('vusa-show-filters-expanded', false);
 const searchInput = ref('');

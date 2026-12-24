@@ -2,7 +2,7 @@ import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
-import { calendarEvents, calendarMeeting, previousMeetingEvent } from '@/mocks/publicDirectoryFixtures';
+import { calendarEvents, calendarMeeting, nextMeetingEvent, previousMeetingEvent } from '@/mocks/publicDirectoryFixtures';
 import { publicPage } from '@/mocks/publicPageStory';
 import { renderPage } from '@/mocks/renderPage';
 
@@ -22,11 +22,11 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   render: renderPage<{ state: State }>(CalendarEvent, {
     props: ({ state }) => ({
       event: calendarEvents[state].record,
-      calendar: [calendarEvents.upcoming.row, calendarEvents.noImage.row, calendarEvents.multiDay.row, calendarEvents.past.row],
+      calendar: Object.values(calendarEvents).filter(event => event.record.id !== calendarEvents[state].record.id).slice(0, 4).map(event => event.row),
       googleLink: calendarEvents[state].row.googleLink,
       meeting: state === 'meetingLinked' ? calendarMeeting : null,
       previousMeetingEvent: state === 'meetingLinked' ? previousMeetingEvent : null,
-      nextMeetingEvent: null,
+      nextMeetingEvent: state === 'meetingLinked' ? nextMeetingEvent : null,
     }),
   }),
 });
