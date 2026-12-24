@@ -32,8 +32,16 @@
         </div>
 
         <template v-else>
-          <label class="space-y-2">
-            <span class="text-sm font-medium">{{ $t('Sujungti su…') }}</span>
+          <div v-if="records[0]" class="text-sm" data-slot="merge-source">
+            <p class="font-medium">
+              {{ $t('Sujungiamas įrašas') }}
+            </p>
+            <p class="mt-1 text-muted-foreground">
+              {{ records[0].label }}<template v-if="records[0].context"> · {{ records[0].context }}</template>
+            </p>
+          </div>
+          <label class="block space-y-2">
+            <span class="block text-sm font-medium">{{ $t('Sujungti su…') }}</span>
             <Input v-model="query" :placeholder="$t('Ieškoti pagal pavadinimą')" />
           </label>
           <div v-if="isSearching" class="text-sm text-muted-foreground">
@@ -57,10 +65,6 @@
             {{ searchFeedback }}
           </p>
         </template>
-
-        <p v-if="targetId" class="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          {{ $t('Bus paliktas pasirinktas įrašas, o :count kiti įrašai bus sujungti į jį.', { count: sourceIds.length }) }}
-        </p>
 
         <slot v-if="targetId" name="details" :target-id />
       </div>

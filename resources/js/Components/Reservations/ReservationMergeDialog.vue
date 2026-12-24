@@ -15,18 +15,17 @@
     @failed="onFailed"
   >
     <template #details>
-      <p v-if="loading" role="status">
+      <p v-if="loading" role="status" class="text-sm text-muted-foreground">
         {{ $t('reservations.merge.loading') }}
       </p>
-      <div v-if="error" class="space-y-2" role="alert">
+      <div v-if="error" class="space-y-2 text-sm" role="alert">
         <p>{{ error }}</p>
         <Button v-if="!preview" variant="outline" voice="sentence" @click="loadPreview(targetId)">
           {{ $t('reservations.merge.retry') }}
         </Button>
       </div>
-      <div v-if="preview" class="space-y-3">
-        <p>{{ $t('reservations.merge.description_notice') }}</p>
-        <div class="space-y-1">
+      <div v-if="preview" class="space-y-4 text-sm">
+        <div class="space-y-2">
           <Label for="reservation-merge-description">{{ $t('reservations.merge.description') }}</Label>
           <Textarea id="reservation-merge-description" v-model="description" rows="3" maxlength="16383" />
         </div>
@@ -35,7 +34,7 @@
             {{ $t('reservations.merge.participants') }}
           </p>
           <p>{{ participantNames }}</p>
-          <ul v-if="accessChanges.length" class="space-y-1 text-sm text-muted-foreground">
+          <ul v-if="accessChanges.length" class="space-y-1 text-xs text-muted-foreground">
             <li v-for="record in accessChanges" :key="record.id">
               {{ $t('reservations.merge.access', { reservation: record.name, participants: record.gains.join(', ') }) }}
             </li>

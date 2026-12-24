@@ -1,3 +1,5 @@
+import { trans } from 'laravel-vue-i18n';
+import { expect, userEvent, within } from 'storybook/test';
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
@@ -11,6 +13,7 @@ import {
   paginated,
   reservationRows,
 } from '@/mocks/adminCollectionFixtures';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import IndexReservation from './IndexReservation.vue';
@@ -21,7 +24,6 @@ const states = {
   empty: collectionStates.empty,
   noMatch: collectionStates.noMatch,
   member: 'Dalyvis',
-  merge: 'Jungimo pasirinkimas',
 };
 
 type State = keyof typeof states;
@@ -34,7 +36,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     states,
     initial: 'results',
     rememberedSort: 'start_time:asc',
-    query: state => state === 'merge' ? { merge: '1' } : state === 'noMatch' ? noMatchQuery : {},
+    query: state => state === 'noMatch' ? noMatchQuery : {},
     props: state => ({
       reservations: paginated(state === 'empty' || state === 'noMatch' ? [] : reservationRows(state !== 'member')),
       managesResources: state !== 'member',
@@ -75,5 +77,16 @@ export const Refreshing = meta.story({ args: { state: 'loading' } });
 export const Empty = meta.story({ args: { state: 'empty' } });
 export const NoMatch = meta.story({ args: { state: 'noMatch' } });
 export const Member = meta.story({ args: { state: 'member' } });
-export const MergeSelection = meta.story({ args: { state: 'merge' } });
+/** Ticking reservations offers merging next to the decisions. */
+export const MergeSelection = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const rows = (await canvas.findAllByRole('checkbox')).filter(box => !box.closest('thead') && !box.hasAttribute('disabled'));
+    await userEvent.click(rows[0]!);
+    await userEvent.click(rows[1]!);
+    await expect(await canvas.findByRole('button', { name: trans('Sujungti') })).toBeVisible();
+  },
+});
 export const Phone = meta.story({ ...phoneStory });

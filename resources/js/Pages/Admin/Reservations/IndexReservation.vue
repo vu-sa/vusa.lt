@@ -9,7 +9,7 @@
     :item-key="reservationKey"
     :columns
     table-fixed
-    :selectable="mergeMode || managesResources"
+    :selectable="managesResources || canMergeAny"
     :can-select
     :quick-filters
     :search-placeholder="$t('Ieškoti rezervacijų')"
@@ -17,10 +17,6 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
-      <Button v-if="canMerge" variant="outline" voice="sentence" :aria-pressed="mergeMode" @click="toggleMergeMode">
-        <Merge aria-hidden="true" />
-        {{ mergeMode ? $t('reservations.merge.cancel') : $t('reservations.merge.start') }}
-      </Button>
       <Button v-if="canCreate" as-child variant="brand">
         <Link v-if="cartItems.length > 0" :href="route('reservations.create')">
           <ArrowRight aria-hidden="true" />
@@ -100,11 +96,7 @@
       />
     </template>
     <template #bulk-actions>
-      <Button v-if="mergeMode" variant="outline" size="sm" voice="sentence" :disabled="!validMergeSelection" @click="openMerge">
-        <Merge aria-hidden="true" />
-        {{ $t('Sujungti') }}
-      </Button>
-      <template v-else>
+      <template v-if="selectedReservations.length > 0">
         <Button
           v-if="selectedDecisions.has('approved')"
           variant="brand"
@@ -140,6 +132,10 @@
           {{ $t('reservations.actions.resolve') }}
         </Button>
       </template>
+      <Button v-if="validMergeSelection" variant="outline" size="sm" voice="sentence" data-testid="merge-selected" @click="openMerge">
+        <Merge aria-hidden="true" />
+        {{ $t('Sujungti') }}
+      </Button>
     </template>
   </CollectionPage>
 
@@ -342,23 +338,19 @@ const selectedReservations = computed(() =>
 
 const { hasCollectionAction } = useAdminNavigation();
 const canMerge = computed(() => hasCollectionAction('reservations.index', 'merge'));
-const mergeMode = ref(canMerge.value && new URLSearchParams(window.location.search).get('merge') === '1');
+const isMergeable = (reservation: ReservationTableRow) => canMerge.value && Boolean(reservation.merge?.keep || reservation.merge?.remove);
+const canMergeAny = computed(() => source.items.value.some(isMergeable));
 const mergeRecords = ref<MergeRecord[]>([]);
 const mergeKeepableIds = ref<string[]>([]);
 const mergeSelection = computed(() => source.items.value.filter(item => selectedIds.value.includes(reservationKey(item))));
 const eligibleKeepers = computed(() => mergeSelection.value.filter(target =>
   target.merge?.keep && mergeSelection.value.every(source => source.id === target.id || source.merge?.remove)));
-const validMergeSelection = computed(() => mergeSelection.value.length === 1
+const validMergeSelection = computed(() => canMerge.value && (mergeSelection.value.length === 1
   ? Boolean(mergeSelection.value[0]?.merge?.remove)
-  : mergeSelection.value.length <= 21 && eligibleKeepers.value.length > 0);
+  : mergeSelection.value.length <= 21 && eligibleKeepers.value.length > 0));
 
 function canSelect(reservation: ReservationTableRow): boolean {
-  return mergeMode.value ? Boolean(reservation.merge?.keep || reservation.merge?.remove) : isReservationSelectable(reservation);
-}
-
-function toggleMergeMode(): void {
-  selectedIds.value = [];
-  mergeMode.value = !mergeMode.value;
+  return isReservationSelectable(reservation) || isMergeable(reservation);
 }
 
 function openMerge(): void {
@@ -373,7 +365,7 @@ function openMerge(): void {
 
 function onMerged(): void {
   mergeRecords.value = [];
-  toggleMergeMode();
+  selectedIds.value = [];
   source.refresh();
 }
 

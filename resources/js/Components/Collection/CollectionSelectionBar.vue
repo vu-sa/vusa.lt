@@ -9,7 +9,7 @@
       {{ countLabel }}: <span class="tabular-nums text-brand">{{ count }}</span>
     </span>
 
-    <div class="flex items-center gap-2">
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
       <slot />
       <Button variant="ghost" size="icon" :aria-label="$t('Atšaukti žymėjimą')" @click="emit('clear')">
         <X class="size-4" />
