@@ -4,7 +4,7 @@
     :class="[
       `tiptap-editor--${preset}`,
       isFramed && [
-        'tiptap-editor--framed rounded-md border border-border bg-field transition-colors',
+        'tiptap-editor--framed rounded-md border border-border bg-field transition-[color,background-color,border-color,box-shadow]',
         'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
       ],
     ]"

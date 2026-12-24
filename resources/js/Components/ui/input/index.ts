@@ -2,11 +2,12 @@ import type { VariantProps } from 'class-variance-authority';
 import { cva } from 'class-variance-authority';
 
 export { default as Input } from './Input.vue';
+export { default as InputWithIcon } from './InputWithIcon.vue';
 export { default as InputWithOverlappingLabel } from './InputWithOverlappingLabel.vue';
 
 export const inputVariants = cva(
   [
-    'w-full min-w-0 rounded-md border transition-colors outline-none',
+    'w-full min-w-0 rounded-md border transition-[color,background-color,border-color,box-shadow] outline-none',
     'file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground',
     'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground',
     'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',

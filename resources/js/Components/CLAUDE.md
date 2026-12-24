@@ -128,6 +128,8 @@ Rules for anything added there:
 | A status (reservation, vote, task, content…) | `StatusBadge` + the enum's icon-bound map in `Constants/statusIcons.ts` | `@/Components/Patterns` |
 | An entity type's icon + category colour | `EntityTypeMark` / `getEntityTypeDefinition` | `@/Components/Patterns/EntityTypeMark.vue`, `@/Constants/entityTypes` |
 | A settings screen with several independent saves | `OverviewPage` + a `SectionCard` per block | `@/Components/Layouts/OverviewPage.vue`, `@/Components/Patterns` |
+| What the chosen settings mean, inside a form panel | `FormCallout` | `@/Components/Patterns` |
+| A text field with an icon inside (link, Facebook) | `InputWithIcon` | `@/Components/ui/input` |
 | A titled panel (list, fields, anything) | `SectionCard` | `@/Components/Patterns` |
 | A linked row for one entity (icon, label, chevron) | `EntityLinkCard` | `@/Components/Patterns` |
 | A ruled grid of destinations (icon, label, description) — Visi skyriai, overview sections, quick access | `NavigationTiles` (`WorkspaceSectionTiles` for a workspace's catalog sections) | `@/Components/Patterns`, `@/Components/Overview/WorkspaceSectionTiles.vue` |

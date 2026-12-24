@@ -4,7 +4,7 @@
     <div
       v-bind="$attrs"
       :class="cn(
-        'grid w-full rounded-md border border-border bg-field p-0.5 transition-colors',
+        'grid w-full rounded-md border border-border bg-field p-0.5 transition-[color,background-color,border-color,box-shadow]',
         stackWhenNarrow
           ? ['grid-cols-2', options.length > 3 ? STACK_CLASS.many : STACK_CLASS.few]
           : 'h-11 grid-cols-[repeat(var(--segments),minmax(0,1fr))] pointer-coarse:h-12',

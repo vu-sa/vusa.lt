@@ -6,7 +6,7 @@
         v-for="(item, index) in modelValue"
         :key="index"
         :class="[
-          'flex items-start gap-3 rounded-md border border-border bg-field p-3 text-sm text-foreground transition-colors',
+          'flex items-start gap-3 rounded-md border border-border bg-field p-3 text-sm text-foreground transition-[color,background-color,border-color,box-shadow]',
           'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
         ]"
       >
@@ -53,7 +53,7 @@
     <div
       v-if="!max || modelValue.length < max"
       :class="[
-        'flex min-h-12 items-center rounded-md border border-border bg-field transition-colors',
+        'flex min-h-12 items-center rounded-md border border-border bg-field transition-[color,background-color,border-color,box-shadow]',
         'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
       ]"
     >

@@ -28,22 +28,18 @@
 
     <slot />
 
-    <div
-      class="flex items-start gap-2 border border-border u-inset p-3 text-xs leading-relaxed text-muted-foreground"
-      :data-testid="`${testIdPrefix}-status-callout`"
-    >
-      <Info class="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-      <span>{{ callout }}</span>
-    </div>
+    <FormCallout :data-testid="`${testIdPrefix}-status-callout`">
+      {{ callout }}
+    </FormCallout>
   </FormPanel>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Info, Send } from '@lucide/vue';
+import { Send } from '@lucide/vue';
 
-import { FormPanel, FormSegmentedControl, type FormSegmentOption } from '@/Components/Patterns';
+import { FormCallout, FormPanel, FormSegmentedControl, type FormSegmentOption } from '@/Components/Patterns';
 import DateTimePicker from '@/Components/ui/date-picker/DateTimePicker.vue';
 import { contentStatuses, statusRoleClasses, type StatusPresentation } from '@/Constants/statusIcons';
 
