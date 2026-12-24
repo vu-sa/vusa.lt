@@ -1,0 +1,58 @@
+import preview from '#storybook/preview';
+import { completedTask, taskRow, taskRows } from '@/mocks/adminToolFixtures';
+import { sheetForm } from '@/mocks/formStory';
+import { openOverlay, OverlayTrigger } from '@/mocks/overlayStory';
+
+import TaskCompletionControl from './TaskCompletionControl.vue';
+import TaskDetailDialog from './TaskDetailDialog.vue';
+import TaskRow from './TaskRow.vue';
+
+const orphaned = taskRow('task-7', 'Patikslinti dalyvių sąrašą', { taskable: null, can_update: false });
+const states = {
+  'Manual': taskRows[4]!,
+  'Overdue': taskRows[0]!,
+  'Automatic with progress': taskRows[1]!,
+  'Automatic': taskRows[2]!,
+  'Completed': completedTask,
+  'Subject deleted': orphaned,
+};
+
+/** A task in every list that shows one. An automatic task shows how far it has got instead of a checkbox. */
+const meta = preview.meta({
+  ...sheetForm(),
+  title: 'Admin/Features/Tasks',
+  component: TaskRow,
+  subcomponents: { TaskCompletionControl, TaskDetailDialog },
+  globals: { surface: 'admin' },
+  parameters: { a11y: { test: 'error' }, controls: { include: ['task', 'loading', 'spotlight'] } },
+  argTypes: { task: { control: 'select', options: Object.keys(states), mapping: states } },
+  args: { task: states.Manual, loading: false },
+});
+
+export default meta;
+
+export const Playground = meta.story({
+  decorators: [() => ({ template: '<div class="max-w-2xl"><story /></div>' })],
+});
+
+export const States = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    components: { TaskRow },
+    setup: () => ({ tasks: Object.values(states) }),
+    template: '<div class="max-w-2xl divide-y divide-border border border-border"><TaskRow v-for="task in tasks" :key="task.id" :task /></div>',
+  }),
+});
+
+export const Details = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    components: { OverlayTrigger, TaskDetailDialog },
+    setup: () => ({ task: states.Overdue }),
+    template: `
+      <OverlayTrigger label="Atidaryti užduotį" v-slot="{ open, setOpen }">
+        <TaskDetailDialog :open :task @close="setOpen(false)" />
+      </OverlayTrigger>`,
+  }),
+  play: openOverlay,
+});

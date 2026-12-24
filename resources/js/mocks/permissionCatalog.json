@@ -1,0 +1,1064 @@
+{
+    "areas": [
+        "pradzia",
+        "atstovavimas",
+        "rezervacijos",
+        "svetaine",
+        "organizacija",
+        "sistema",
+        "wiki"
+    ],
+    "resources": [
+        {
+            "key": "tasks",
+            "model": "task",
+            "area": "pradzia",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Mato ir atlieka jiems priskirtas užduotis.",
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "comments",
+            "model": "comment",
+            "area": "pradzia",
+            "abilities": {
+                "delete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Komentuoja visur, kur mato įrašą; savo komentarą gali redaguoti 15 min. po parašymo, o ištrinti – bet kada. Kitų komentarus trina tas, kas gali redaguoti įrašą.",
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "institutions",
+            "model": "institution",
+            "area": "atstovavimas",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Mato institucijų sąrašą ir aktyvių institucijų viešą informaciją, o savo dabartines, su jomis susietas ir sekretoriumi prižiūrimas institucijas – pilnai.",
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "meetings",
+            "model": "meeting",
+            "area": "atstovavimas",
+            "abilities": {
+                "create": [
+                    "own",
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "own",
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "own",
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Matai viešus posėdžius, nepasibaigusių pareigybių institucijų posėdžius, ryšiais pasiekiamų institucijų ir institucijų, kurioms esi paskirtas sekretoriumi, posėdžius. Savo institucijų posėdžius, kurių data patenka į tavo pareigų laikotarpį, gali matyti ir redaguoti ir pareigoms pasibaigus.",
+            "baselineLabels": null,
+            "baselineSegments": [
+                {
+                    "text": "Matai viešus posėdžius, nepasibaigusių pareigybių institucijų posėdžius, ryšiais pasiekiamų institucijų ir institucijų, kurioms esi paskirtas sekretoriumi, posėdžius. Savo institucijų posėdžius, kurių data patenka į ",
+                    "strong": false
+                },
+                {
+                    "text": "tavo pareigų laikotarpį",
+                    "strong": true
+                },
+                {
+                    "text": ", gali matyti ir redaguoti ir pareigoms pasibaigus.",
+                    "strong": false
+                }
+            ],
+            "scopeLabels": {
+                "own": "Savo institucijų, visų kadencijų"
+            },
+            "scopeDescriptions": {
+                "read": {
+                    "padalinys": "Neviešiems klausimams matyti reikia ir klausimų peržiūros teisės.",
+                    "*": "Neviešiems klausimams matyti reikia ir klausimų peržiūros teisės."
+                }
+            },
+            "softDeletes": true
+        },
+        {
+            "key": "agendaItems",
+            "model": "agenda_item",
+            "area": "atstovavimas",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Matai viešų posėdžių viešus klausimus. Savo institucijų posėdžių, kurių data patenka į tavo pareigų laikotarpį, klausimus ir balsavimus matai, kuri, redaguoji ir trini ir pareigoms pasibaigus. Nepasibaigusių pareigybių, ryšiais pasiekiamų ir sekretoriumi prižiūrimų institucijų klausimus matai. Posėdžio redagavimo teisė leidžia tvarkyti jo klausimus.",
+            "baselineLabels": null,
+            "baselineSegments": [
+                {
+                    "text": "Matai viešų posėdžių viešus klausimus. Savo institucijų posėdžių, kurių data patenka į ",
+                    "strong": false
+                },
+                {
+                    "text": "tavo pareigų laikotarpį",
+                    "strong": true
+                },
+                {
+                    "text": ", klausimus ir balsavimus matai, kuri, redaguoji ir trini ir pareigoms pasibaigus. Nepasibaigusių pareigybių, ryšiais pasiekiamų ir sekretoriumi prižiūrimų institucijų klausimus matai. Posėdžio redagavimo teisė leidžia tvarkyti jo klausimus.",
+                    "strong": false
+                }
+            ],
+            "scopeLabels": [],
+            "scopeDescriptions": {
+                "create": {
+                    "padalinys": "Klausimus galima pridėti į matomus posėdžius be teisės redaguoti posėdį.",
+                    "*": "Klausimus galima pridėti į matomus posėdžius be teisės redaguoti posėdį."
+                }
+            },
+            "softDeletes": false
+        },
+        {
+            "key": "documents",
+            "model": "document",
+            "area": "atstovavimas",
+            "abilities": {
+                "create": [
+                    "own",
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "own",
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "own",
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "own",
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "ViSAK paskelbtus dokumentus naršo visi nariai. Šios teisės skirtos dokumentų tvarkymui: laukiančių ir paslėptų failų matymui, paskelbimui ir slėpimui.",
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": {
+                "own": "Savo institucijų"
+            },
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "problems",
+            "model": "problem",
+            "area": "atstovavimas",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Mato visų padalinių problemas.",
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "goals",
+            "model": "goal",
+            "area": "atstovavimas",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Į eksperimentą įtrauktų padalinių nariai mato visų dalyvaujančių padalinių tikslus.",
+            "baselineLabels": {
+                "read": "Piloto dalyviai"
+            },
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "reservations",
+            "model": "reservation",
+            "area": "rezervacijos",
+            "abilities": {
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Kiekvienas gali kurti rezervacijas, mato ir keičia tas, kuriose dalyvauja, o savo rezervaciją gali ištrinti, kol nė vienas jos daiktas nepatvirtintas. Teisės čia skirtos kitų rezervacijoms padalinyje ar visur.",
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "resources",
+            "model": "resource",
+            "area": "rezervacijos",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Mato visus išteklius.",
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "pages",
+            "model": "page",
+            "area": "svetaine",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "news",
+            "model": "news",
+            "area": "svetaine",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "tags",
+            "model": "tag",
+            "area": "svetaine",
+            "abilities": {
+                "create": [
+                    "*"
+                ],
+                "read": [
+                    "*"
+                ],
+                "update": [
+                    "*"
+                ],
+                "delete": [
+                    "*"
+                ],
+                "forceDelete": [
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "calendars",
+            "model": "calendar",
+            "area": "svetaine",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "eventTypes",
+            "model": "event_type",
+            "area": "svetaine",
+            "abilities": {
+                "create": [
+                    "*"
+                ],
+                "read": [
+                    "*"
+                ],
+                "update": [
+                    "*"
+                ],
+                "delete": [
+                    "*"
+                ],
+                "forceDelete": [
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "navigations",
+            "model": "navigation",
+            "area": "svetaine",
+            "abilities": {
+                "create": [
+                    "*"
+                ],
+                "read": [
+                    "*"
+                ],
+                "update": [
+                    "*"
+                ],
+                "delete": [
+                    "*"
+                ],
+                "forceDelete": [
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "quickLinks",
+            "model": "quick_link",
+            "area": "svetaine",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "banners",
+            "model": "banner",
+            "area": "svetaine",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "files",
+            "model": "file",
+            "area": "svetaine",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "studySets",
+            "model": "study_set",
+            "area": "svetaine",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "users",
+            "model": "user",
+            "area": "organizacija",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Kiekvienas mato ir redaguoja save (Profilis), bet negali savęs ištrinti.",
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "duties",
+            "model": "duty",
+            "area": "organizacija",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "own",
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Mato savo dabartines ir buvusias pareigybes bei kadencijas.",
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": {
+                "own": "Savo pareigybių"
+            },
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "dutiables",
+            "model": "dutiable",
+            "area": "organizacija",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Savo pareigybes ir jų kadencijas mato visi nariai; kitų kadencijas valdo pareigybes tvarkantys.",
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "studyPrograms",
+            "model": "study_program",
+            "area": "organizacija",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "forms",
+            "model": "form",
+            "area": "organizacija",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ],
+                "forceDelete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "mailingLists",
+            "model": "mailing_list",
+            "area": "organizacija",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "read": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "roles",
+            "model": "role",
+            "area": "sistema",
+            "abilities": {
+                "create": [
+                    "*"
+                ],
+                "read": [
+                    "*"
+                ],
+                "update": [
+                    "*"
+                ],
+                "delete": [
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "permissions",
+            "model": "permission",
+            "area": "sistema",
+            "abilities": {
+                "read": [
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "institutionTypes",
+            "model": "institution_type",
+            "area": "sistema",
+            "abilities": {
+                "create": [
+                    "*"
+                ],
+                "read": [
+                    "*"
+                ],
+                "update": [
+                    "*"
+                ],
+                "delete": [
+                    "*"
+                ],
+                "forceDelete": [
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "dutyTypes",
+            "model": "duty_type",
+            "area": "sistema",
+            "abilities": {
+                "create": [
+                    "*"
+                ],
+                "read": [
+                    "*"
+                ],
+                "update": [
+                    "*"
+                ],
+                "delete": [
+                    "*"
+                ],
+                "forceDelete": [
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": true
+        },
+        {
+            "key": "relationships",
+            "model": "relationship",
+            "area": "sistema",
+            "abilities": {
+                "create": [
+                    "*"
+                ],
+                "update": [
+                    "*"
+                ],
+                "delete": [
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "settings",
+            "model": null,
+            "area": "sistema",
+            "abilities": {
+                "read": [
+                    "*"
+                ],
+                "update": [
+                    "*"
+                ]
+            },
+            "baseline": null,
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "knowledgeItems",
+            "model": "knowledge_item",
+            "area": "wiki",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Visi nariai gali skaityti visą žinių bazę ir rašyti įžvalgas.",
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        },
+        {
+            "key": "learningSteps",
+            "model": "learning_step",
+            "area": "wiki",
+            "abilities": {
+                "create": [
+                    "padalinys",
+                    "*"
+                ],
+                "update": [
+                    "padalinys",
+                    "*"
+                ],
+                "delete": [
+                    "padalinys",
+                    "*"
+                ]
+            },
+            "baseline": "Visi nariai gali matyti savo kelią, skaityti žingsnius ir žymėti savo pažangą.",
+            "baselineLabels": null,
+            "baselineSegments": [],
+            "scopeLabels": [],
+            "scopeDescriptions": [],
+            "softDeletes": false
+        }
+    ],
+    "retired": [
+        "comments.create.own",
+        "comments.create.padalinys",
+        "comments.create.*",
+        "comments.read.own",
+        "comments.read.padalinys",
+        "comments.read.*",
+        "comments.update.own",
+        "comments.update.padalinys",
+        "comments.update.*",
+        "comments.delete.own",
+        "duties.read.own",
+        "goals.read.own",
+        "goals.read.padalinys",
+        "goals.read.*",
+        "learningSteps.read.own",
+        "learningSteps.read.padalinys",
+        "learningSteps.read.*",
+        "knowledgeItems.read.own",
+        "knowledgeItems.read.padalinys",
+        "knowledgeItems.read.*",
+        "meetings.read.own",
+        "problems.read.own",
+        "problems.read.padalinys",
+        "problems.read.*",
+        "reservations.create.own",
+        "reservations.create.padalinys",
+        "reservations.create.*",
+        "resources.read.own",
+        "resources.read.padalinys",
+        "resources.read.*"
+    ]
+}
