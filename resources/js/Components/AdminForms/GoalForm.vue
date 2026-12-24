@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isEditing ? (goalTitle || $t('goals.new')) : $t('goals.new')"
+    :title="goalTitle || $t('goals.new')"
     :bar-title
     :lead="isEditing ? undefined : $t('goals.lead')"
     :entity-type="ModelEnum.GOAL"

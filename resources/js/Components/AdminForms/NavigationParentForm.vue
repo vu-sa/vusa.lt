@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('navigation.builder.add_root') : (form.name || $t('navigation.title'))"
+    :title="form.name || (isCreate ? $t('navigation.builder.add_root') : $t('navigation.title'))"
     :bar-title
     entity-type="navigation"
     :back-href="route('navigation.index')"

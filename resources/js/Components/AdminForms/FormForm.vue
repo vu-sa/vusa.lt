@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isEditing ? formTitle : $t('Nauja registracijos forma')"
+    :title="formTitle || (isEditing ? $t('Forma') : $t('Nauja registracijos forma'))"
     :bar-title="isEditing ? getTranslatedValue(props.form.name, undefined, $t('Forma')) : $t('Nauja registracijos forma')"
     :lead="isEditing ? undefined : $t('Kurk naują registracijos formą studentams ir nariams.')"
     :entity-type="ModelEnum.FORM"

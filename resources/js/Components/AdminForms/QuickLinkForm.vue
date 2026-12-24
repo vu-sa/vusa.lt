@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('Nauja greitoji nuoroda') : (form.text || $t('Greitoji nuoroda'))"
+    :title="form.text || (isCreate ? $t('Nauja greitoji nuoroda') : $t('Greitoji nuoroda'))"
     :bar-title
     entity-type="quick_link"
     :required-note="true"

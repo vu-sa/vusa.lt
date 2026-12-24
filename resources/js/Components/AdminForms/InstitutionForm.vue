@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isEditing ? institutionTitle : $t('Nauja institucija')"
+    :title="institutionTitle || (isEditing ? $t('Institucija') : $t('Nauja institucija'))"
     :bar-title
     :head-title="barTitle"
     :lead="isEditing ? undefined : $t('Sukurk institucijos įrašą; pareigybes, kadencijas ir sekretorius pridėsi jos puslapyje.')"

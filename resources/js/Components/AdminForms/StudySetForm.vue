@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('Naujas individualių studijų komplektas') : (getTranslatedValue(form.name) || $t('Komplektas'))"
+    :title="getTranslatedValue(form.name) || (isCreate ? $t('Naujas individualių studijų komplektas') : $t('Komplektas'))"
     :bar-title="isCreate ? $t('Naujas individualių studijų komplektas') : getTranslatedValue(studySet.name, undefined, $t('Komplektas'))"
     :entity-type="ModelEnum.STUDY_SET"
     required-note

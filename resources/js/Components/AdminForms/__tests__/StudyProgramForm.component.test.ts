@@ -94,7 +94,10 @@ describe('StudyProgramForm.vue', () => {
   });
 
   it('renders in create mode when rememberKey is provided', () => {
-    const wrapper = mountForm({ rememberKey: 'CreateStudyProgram' });
+    const wrapper = mountForm({
+      rememberKey: 'CreateStudyProgram',
+      studyProgram: { name: { lt: '', en: '' }, degree: 'BA', tenant_id: 1, languages: null },
+    });
 
     expect(wrapper.find('[data-testid="form-page"]').attributes('data-mode')).toBe('create');
     expect(wrapper.text()).toContain('Nauja studijų programa');

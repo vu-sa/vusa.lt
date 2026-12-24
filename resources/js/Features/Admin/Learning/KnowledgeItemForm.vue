@@ -262,7 +262,7 @@ const missingLocaleCounts = computed<Record<LocaleKey, number>>(() => ({
 
 const pageTitle = computed(() => {
   const title = form.title[activeLocale.value].trim() || form.title.lt.trim() || form.title.en.trim();
-  return isEdit.value ? title || $t('learning.pages.knowledge_edit') : $t('learning.pages.knowledge_create');
+  return title || $t(isEdit.value ? 'learning.pages.knowledge_edit' : 'learning.pages.knowledge_create');
 });
 const barTitle = computed(() => isEdit.value ? props.item?.title.lt || props.item?.title.en || $t('learning.pages.knowledge_edit') : $t('learning.pages.knowledge_create'));
 

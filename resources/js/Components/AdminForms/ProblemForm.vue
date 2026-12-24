@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isEditing ? problemTitle : $t('Nauja problema')"
+    :title="problemTitle || (isEditing ? $t('Problema') : $t('Nauja problema'))"
     :bar-title
     :head-title="barTitle"
     :lead="isEditing ? undefined : $t('Užregistruok problemą, su kuria susidūrė studentai.')"

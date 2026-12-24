@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t(`types.${typeKind}.create`) : (localizedTitle || $t('Tipas'))"
+    :title="localizedTitle || (isCreate ? $t(`types.${typeKind}.create`) : $t('Tipas'))"
     :bar-title="isCreate ? $t(`types.${typeKind}.create`) : getTranslatedValue(type.title, undefined, $t('Tipas'))"
     :entity-type
     required-note

@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isEditing ? resourceTitle : $t('Naujas išteklius')"
+    :title="resourceTitle || (isEditing ? $t('Išteklius') : $t('Naujas išteklius'))"
     :bar-title="isEditing ? getTranslatedValue(resource.name, undefined, $t('Išteklius')) : $t('Naujas išteklius')"
     :lead="isEditing ? undefined : $t('Pridėk ištekliaus pavadinimą, vietą ir kiekį — nuotraukas ir aprašymą galėsi papildyti vėliau.')"
     :entity-type="ModelEnum.RESOURCE"

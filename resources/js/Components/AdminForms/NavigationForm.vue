@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('navigation.form.new_link') : (form.name || form.url || $t('navigation.form.edit_link'))"
+    :title="form.name || form.url || (isCreate ? $t('navigation.form.new_link') : $t('navigation.form.edit_link'))"
     :bar-title
     entity-type="navigation"
     :required-note="!isDivider"

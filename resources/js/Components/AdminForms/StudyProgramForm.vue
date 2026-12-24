@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('Nauja studijų programa') : (title || $t('Studijų programa'))"
+    :title="title || (isCreate ? $t('Nauja studijų programa') : $t('Studijų programa'))"
     :bar-title="isCreate ? $t('Nauja studijų programa') : getTranslatedValue(studyProgram.name, undefined, $t('Studijų programa'))"
     :entity-type="ModelEnum.STUDY_PROGRAM"
     :back-href="route('studyPrograms.index')"

@@ -275,7 +275,7 @@ const pageTitle = computed(() => {
     return systemTitle.value || $t('learning.pages.edit');
   }
   const activeTitle = form.title[activeLocale.value].trim() || form.title.lt.trim() || form.title.en.trim();
-  return isEdit.value ? activeTitle || $t('learning.pages.edit') : $t('learning.pages.create');
+  return activeTitle || $t(isEdit.value ? 'learning.pages.edit' : 'learning.pages.create');
 });
 
 const barTitle = computed(() => {

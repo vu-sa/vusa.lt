@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('Naujas puslapis') : (form.title || $t('Puslapis'))"
+    :title="form.title || (isCreate ? $t('Naujas puslapis') : $t('Puslapis'))"
     :bar-title
     entity-type="page"
     :back-href="route('pages.index')"

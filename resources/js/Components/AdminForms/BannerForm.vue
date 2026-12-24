@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('Naujas baneris') : (form.title || $t('Baneris'))"
+    :title="form.title || (isCreate ? $t('Naujas baneris') : $t('Baneris'))"
     :bar-title
     entity-type="banner"
     :required-note="true"

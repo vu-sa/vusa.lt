@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('responsibilities.form.create') : (form.title[activeLocale] || form.title.lt || $t('responsibilities.entity.singular'))"
+    :title="form.title[activeLocale] || form.title.lt || (isCreate ? $t('responsibilities.form.create') : $t('responsibilities.entity.singular'))"
     :bar-title="isCreate ? $t('responsibilities.form.create') : (responsibility.title?.lt ?? '')"
     :entity-type="ModelEnum.ROLE"
     required-note

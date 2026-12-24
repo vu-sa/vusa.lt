@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreating ? $t('Naujas narys (-ė)') : userTitle"
+    :title="userTitle || $t('Naujas narys (-ė)')"
     :bar-title="isCreating ? $t('Naujas narys (-ė)') : user.name"
     :head-title="isCreating ? $t('Naujas narys (-ė)') : user.name"
     :lead="isCreating ? $t('Sukurk profilį ir iškart priskirk bent vieną pareigybę — kitas galėsi pridėti asmens puslapyje.') : undefined"

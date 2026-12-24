@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isEditing ? supportRequest?.title ?? $t('Redaguoti pranešimą') : $t('Naujas pranešimas')"
+    :title="form.title || (isEditing ? $t('Redaguoti pranešimą') : $t('Naujas pranešimas'))"
     :bar-title="isEditing ? (supportRequest?.title ?? $t('Redaguoti pranešimą')) : $t('Naujas pranešimas')"
     entity-type="support_request"
     :back-href="backUrl"
