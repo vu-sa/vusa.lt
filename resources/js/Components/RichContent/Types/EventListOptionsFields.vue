@@ -31,11 +31,11 @@
     <div v-else-if="options.mode === 'range'" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel>{{ $t('rich-content.date_from') }}</FieldLabel>
-        <Input :model-value="options.dateFrom" type="date" @update:model-value="(v) => patchOptions({ dateFrom: String(v) })" />
+        <DatePicker :model-value="options.dateFrom" clearable @update:model-value="date => patchOptions({ dateFrom: toIsoDay(date) ?? '' })" />
       </Field>
       <Field>
         <FieldLabel>{{ $t('rich-content.date_to') }}</FieldLabel>
-        <Input :model-value="options.dateTo" type="date" @update:model-value="(v) => patchOptions({ dateTo: String(v) })" />
+        <DatePicker :model-value="options.dateTo" clearable @update:model-value="date => patchOptions({ dateTo: toIsoDay(date) ?? '' })" />
       </Field>
     </div>
 
@@ -113,9 +113,11 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import type { EventList } from '@/Types/contentParts';
 import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
+import { DatePicker } from '@/Components/ui/date-picker';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
 import { NumberField } from '@/Components/ui/number-field';
+import { toIsoDay } from '@/Utils/dateTime';
 
 import RCEventTypeSelect from '../Editor/RCEventTypeSelect.vue';
 

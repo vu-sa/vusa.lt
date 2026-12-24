@@ -398,6 +398,12 @@ export default tseslint.config(
     rules: {
       'vue/no-v-html': 'off',
       'html-source/require-comment': 'error',
+      // One look and a 24-hour clock everywhere (.ai/rules/pickers.md).
+      'vue/no-restricted-static-attribute': ['error', ...['date', 'time', 'datetime-local'].map(value => ({
+        key: 'type',
+        value,
+        message: 'Use DatePicker, DateTimePicker or TimePicker.',
+      }))],
     },
   },
   {

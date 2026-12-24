@@ -58,19 +58,25 @@
       >
         <!-- Time display / inputs -->
         <div v-if="editable" class="flex w-32 shrink-0 items-center gap-1 tabular-nums text-sm font-bold text-brand" data-rc-interactive>
-          <input
-            type="time"
-            :value="row.startTime"
-            class="w-14 rounded border border-transparent bg-transparent p-0.5 text-center font-bold text-brand hover:border-border focus:border-brand focus:bg-background focus:outline-none"
-            @change="updateRowTime(index, 'startTime', ($event.target as HTMLInputElement).value)"
-          >
+          <TimePicker
+            variant="ghost"
+            size="xs"
+            class="w-14"
+            clearable
+            :aria-label="$t('rich-content.start_time')"
+            :model-value="parseTimeValue(row.startTime)"
+            @update:model-value="time => updateRowTime(index, 'startTime', formatTimeValue(time))"
+          />
           <span>–</span>
-          <input
-            type="time"
-            :value="row.endTime"
-            class="w-14 rounded border border-transparent bg-transparent p-0.5 text-center font-bold text-brand hover:border-border focus:border-brand focus:bg-background focus:outline-none"
-            @change="updateRowTime(index, 'endTime', ($event.target as HTMLInputElement).value)"
-          >
+          <TimePicker
+            variant="ghost"
+            size="xs"
+            class="w-14"
+            clearable
+            :aria-label="$t('rich-content.end_time')"
+            :model-value="parseTimeValue(row.endTime)"
+            @update:model-value="time => updateRowTime(index, 'endTime', formatTimeValue(time))"
+          />
         </div>
         <span v-else class="w-28 shrink-0 text-base font-bold tabular-nums text-brand">{{ timeRangeLabel(row) }}</span>
 
@@ -133,6 +139,7 @@ import { computed, defineAsyncComponent } from 'vue';
 
 import type { Timetable } from '@/Types/contentParts';
 import { Button } from '@/Components/ui/button';
+import { formatTimeValue, parseTimeValue } from '@/Components/ui/time-picker/timeValue';
 
 import IFluentClock20Regular from '~icons/fluent/clock20-regular';
 import IFluentAdd12Regular from '~icons/fluent/add-12-regular';
@@ -144,6 +151,7 @@ import IFluentDelete12Regular from '~icons/fluent/delete-12-regular';
 // full-screen editor's inline-text control into every public page that renders a
 // timetable, which never reaches this branch at all.
 const RCInlineText = defineAsyncComponent(() => import('../Editor/Fullscreen/RCInlineText.vue'));
+const TimePicker = defineAsyncComponent(() => import('@/Components/ui/time-picker/TimePicker.vue'));
 
 const props = defineProps<{
   element: Timetable;

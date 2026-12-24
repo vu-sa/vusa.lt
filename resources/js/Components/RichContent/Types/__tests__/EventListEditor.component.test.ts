@@ -17,7 +17,7 @@ describe('EventListEditor', () => {
     item.options.mode = 'range';
     const wrapper = mount(EventListEditor, { props: { modelValue: item.json_content, options: item.options } });
 
-    expect(wrapper.findAll('input[type="date"]')).toHaveLength(2);
+    expect(wrapper.findAll('[data-slot="picker-field"]')).toHaveLength(2);
   });
 
   it('shows the year field when mode=year', () => {
@@ -25,7 +25,7 @@ describe('EventListEditor', () => {
     item.options = { ...item.options, mode: 'year', year: 2026 };
     const wrapper = mount(EventListEditor, { props: { modelValue: item.json_content, options: item.options } });
 
-    expect(wrapper.findAll('input[type="date"]')).toHaveLength(0);
+    expect(wrapper.findAll('[data-slot="picker-field"]')).toHaveLength(0);
     expect(wrapper.get<HTMLInputElement>('input[type="number"]').element.value).toBe('2026');
   });
 

@@ -75,7 +75,7 @@ describe('CadenceRowForm', () => {
       raw: { start_time: 1747562400 },
     }]);
 
-    const startInput = wrapper.findAll('input[type="date"]')[0];
+    const startInput = wrapper.findAll('[data-slot="picker-field"] input')[0];
     expect((startInput.element as HTMLInputElement).value).toBe('2025-05-18');
     expect(startInput.attributes('disabled')).toBeDefined();
     expect(wrapper.text()).toContain('Ataskaitinė-rinkiminė konferencija');
@@ -112,7 +112,7 @@ describe('CadenceRowForm', () => {
       raw: { start_time: Date.parse('2026-03-14T22:30:00Z') / 1000 },
     }]);
 
-    expect((wrapper.findAll('input[type="date"]')[0]!.element as HTMLInputElement).value).toBe('2026-03-15');
+    expect((wrapper.findAll('[data-slot="picker-field"] input')[0]!.element as HTMLInputElement).value).toBe('2026-03-15');
     wrapper.unmount();
   });
 
@@ -123,11 +123,11 @@ describe('CadenceRowForm', () => {
       anchors: { start: { id: 'meeting-1', title: 'Konferencija', start_time: '' }, end: null },
     });
 
-    expect(wrapper.findAll('input[type="date"]')[0].attributes('disabled')).toBeDefined();
+    expect(wrapper.findAll('[data-slot="picker-field"] input')[0].attributes('disabled')).toBeDefined();
 
     await wrapper.find('button[aria-label="cadences.actions.unlink_meeting"]').trigger('click');
 
-    expect(wrapper.findAll('input[type="date"]')[0].attributes('disabled')).toBeUndefined();
+    expect(wrapper.findAll('[data-slot="picker-field"] input')[0].attributes('disabled')).toBeUndefined();
     expect(wrapper.text()).toContain('cadences.actions.link_meeting');
   });
 });

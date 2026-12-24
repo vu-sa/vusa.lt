@@ -57,7 +57,7 @@ describe('CadenceSection', () => {
     await buttonByText(wrapper, 'cadences.institution.customize')!.trigger('click');
 
     expect(wrapper.text()).toContain('cadences.institution.override_warning');
-    const dates = wrapper.findAll('[data-slot="cadence-row-form"] input[type="date"]');
+    const dates = wrapper.findAll('[data-slot="cadence-row-form"] [data-slot="picker-field"] input');
     expect(dates.map(input => (input.element as HTMLInputElement).value)).toEqual(['2026-07-01', '2027-06-30']);
   });
 

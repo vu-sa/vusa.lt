@@ -24,12 +24,14 @@
           <Label for="bulk-start" class="text-xs text-muted-foreground">
             {{ $t('dutiables.timeline.inspector.start_date') }}
           </Label>
-          <TimelineDateField
+          <DatePicker
             id="bulk-start"
-            :label="$t('dutiables.timeline.inspector.start_date')"
+            size="xs"
+            :aria-label="$t('dutiables.timeline.inspector.start_date')"
             :model-value="bulkStart"
             :disabled="editableCount === 0"
-            @update:model-value="bulkStart = $event"
+            clearable
+            @update:model-value="date => bulkStart = toIsoDay(date) ?? null"
           />
         </div>
 
@@ -37,12 +39,14 @@
           <Label for="bulk-end" class="text-xs text-muted-foreground">
             {{ $t('dutiables.timeline.inspector.end_date') }}
           </Label>
-          <TimelineDateField
+          <DatePicker
             id="bulk-end"
-            :label="$t('dutiables.timeline.inspector.end_date')"
+            size="xs"
+            :aria-label="$t('dutiables.timeline.inspector.end_date')"
             :model-value="bulkEnd"
             :disabled="editableCount === 0"
-            @update:model-value="bulkEnd = $event"
+            clearable
+            @update:model-value="date => bulkEnd = toIsoDay(date) ?? null"
           />
         </div>
       </div>
@@ -188,12 +192,13 @@
           <Label for="selection-start" class="text-xs text-muted-foreground">
             {{ $t('dutiables.timeline.inspector.start_date') }}
           </Label>
-          <TimelineDateField
+          <DatePicker
             id="selection-start"
-            :label="$t('dutiables.timeline.inspector.start_date')"
+            size="xs"
+            :aria-label="$t('dutiables.timeline.inspector.start_date')"
             :model-value="dates.start_date"
             :disabled="!canEdit"
-            @update:model-value="onStart"
+            @update:model-value="date => onStart(toIsoDay(date) ?? null)"
           />
         </div>
 
@@ -201,12 +206,14 @@
           <Label for="selection-end" class="text-xs text-muted-foreground">
             {{ $t('dutiables.timeline.inspector.end_date') }}
           </Label>
-          <TimelineDateField
+          <DatePicker
             id="selection-end"
-            :label="$t('dutiables.timeline.inspector.end_date')"
+            size="xs"
+            :aria-label="$t('dutiables.timeline.inspector.end_date')"
             :model-value="dates.end_date"
             :disabled="!canEdit"
-            @update:model-value="onEnd"
+            clearable
+            @update:model-value="date => onEnd(toIsoDay(date) ?? null)"
           />
           <label class="flex items-center gap-2 text-xs text-muted-foreground">
             <Switch :model-value="openEnded" :disabled="!canEdit" @update:model-value="onOpenEnded" />
@@ -265,10 +272,11 @@
             <Label class="text-xs text-muted-foreground">
               {{ $t('dutiables.timeline.actions.close_end_date') }}
             </Label>
-            <TimelineDateField
-              :label="$t('dutiables.timeline.actions.close_end_date')"
+            <DatePicker
+              size="xs"
+              :aria-label="$t('dutiables.timeline.actions.close_end_date')"
               :model-value="closeEndDate"
-              @update:model-value="closeEndDate = $event"
+              @update:model-value="date => closeEndDate = toIsoDay(date) ?? null"
             />
             <Button size="xs" variant="ghost" class="w-full" @click="closeEndDate = yesterday">
               {{ $t('dutiables.timeline.actions.close_yesterday', { date: yesterday }) }}
@@ -358,13 +366,14 @@ import {
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { Switch } from '@/Components/ui/switch';
+import { toIsoDay } from '@/Utils/dateTime';
 
 import type { ParsedCadence, ParsedRow, StagedDates } from './types';
 import { resolveCadenceFor } from './composables/useDutiableDiagnostics';
-import TimelineDateField from './TimelineDateField.vue';
 import DutiableExtrasBadge from './DutiableExtrasBadge.vue';
 import { timelineDutyName, timelineSourceDutyName } from './dutyNames';
 

@@ -7,11 +7,11 @@
 
       <!-- An anchored boundary is derived from the sitting, so the field reports it rather
            than accepting one: the server takes the date from the meeting either way. -->
-      <Input
+      <DatePicker
         :id="`${uid}-${side}`"
-        v-model="draft[`${side}_date`]"
-        type="date"
+        :model-value="draft[`${side}_date`]"
         :disabled="Boolean(anchorFor(side))"
+        @update:model-value="date => draft[`${side}_date`] = toIsoDay(date) ?? ''"
       />
 
       <div v-if="anchorable" class="flex items-center gap-1">
@@ -79,9 +79,9 @@ import { CollectionSelectDialog } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
+import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
-import { formatDate } from '@/Utils/dateTime';
+import { formatDate, toIsoDay } from '@/Utils/dateTime';
 
 type Side = 'start' | 'end';
 

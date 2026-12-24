@@ -62,18 +62,20 @@
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Field>
               <FieldLabel>{{ $t('rich-content.start_time') }}</FieldLabel>
-              <Input
-                :model-value="item.startTime"
-                type="time"
-                @update:model-value="update({ ...item, startTime: $event })"
+              <TimePicker
+                class="sm:w-32"
+                :model-value="parseTimeValue(item.startTime)"
+                clearable
+                @update:model-value="time => update({ ...item, startTime: formatTimeValue(time) })"
               />
             </Field>
             <Field>
               <FieldLabel>{{ $t('rich-content.end_time') }}</FieldLabel>
-              <Input
-                :model-value="item.endTime"
-                type="time"
-                @update:model-value="update({ ...item, endTime: $event })"
+              <TimePicker
+                class="sm:w-32"
+                :model-value="parseTimeValue(item.endTime)"
+                clearable
+                @update:model-value="time => update({ ...item, endTime: formatTimeValue(time) })"
               />
             </Field>
             <Field class="sm:flex-1">
@@ -137,6 +139,7 @@ import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
+import { formatTimeValue, parseTimeValue, TimePicker } from '@/Components/ui/time-picker';
 import { useIsMobile } from '@/Composables/useIsMobile';
 
 const options = defineModel<Timetable['options']>('options', { default: () => ({ title: undefined }) });

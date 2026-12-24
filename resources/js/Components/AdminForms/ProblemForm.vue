@@ -122,7 +122,7 @@
             required
             :error="form.errors.occurred_at"
           >
-            <Input id="problem-occurred-at" v-model="form.occurred_at" type="date" />
+            <DatePicker id="problem-occurred-at" :model-value="form.occurred_at" @update:model-value="date => form.occurred_at = toIsoDay(date) ?? ''" />
           </FormFieldWrapper>
 
           <FormFieldWrapper
@@ -130,7 +130,7 @@
             :label="capitalize($tChoice('entities.problem.resolved_at', 1))"
             :error="form.errors.resolved_at"
           >
-            <Input id="problem-resolved-at" v-model="form.resolved_at" type="date" />
+            <DatePicker id="problem-resolved-at" :model-value="form.resolved_at" clearable @update:model-value="date => form.resolved_at = toIsoDay(date) ?? null" />
           </FormFieldWrapper>
         </div>
       </FormPanel>
@@ -218,6 +218,7 @@ import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
+import { DatePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import { CollectionSelectDialog } from '@/Components/Pickers';
@@ -225,7 +226,7 @@ import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearch
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { ModelEnum } from '@/Types/enums';
-import { formatDate, todayIso } from '@/Utils/dateTime';
+import { formatDate, todayIso, toIsoDay } from '@/Utils/dateTime';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 interface Translated {
