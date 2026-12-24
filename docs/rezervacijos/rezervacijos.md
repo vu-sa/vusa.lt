@@ -160,6 +160,12 @@ Rezervacijų sąraše (`/mano/reservations`) pateikiama visų pasiekiamų rezerv
 
 ### Rezervacijos puslapis {#rezervacijos-puslapis}
 
+<ChangelogNote date="2026-12-24" title="Ištekliai pagal kitą žingsnį">
+
+Vietoj eigos juostos prie kiekvieno ištekliaus rodoma viena visos rezervacijos eiga, o ištekliai sugrupuoti pagal tai, ko jie laukia.
+
+</ChangelogNote>
+
 <ChangelogNote date="2026-12-01" title="Atnaujintas rezervacijos puslapis">
 
 Aprašymas rodomas tiesiai puslapyje virš išteklių, ištekliai grupuojami pagal padalinį su atsakingais žmonėmis ir 4 žingsnių eigos juosta, o dalyvių kontaktai ir laikotarpis pateikiami šoniniame skydelyje **Informacija**.
@@ -169,8 +175,10 @@ Aprašymas rodomas tiesiai puslapyje virš išteklių, ištekliai grupuojami pag
 Rezervacijos puslapyje (`/mano/reservations/{id}`) svarbiausia informacija pateikiama viename vaizde:
 
 - **Kam reikia?** – rezervacijos aprašymas matomas iškart virš išteklių sąrašo.
-- **Ištekliai pagal padalinį** – kiekvieno padalinio grupės viršuje vieną kartą rodomi **Atsakingi** su nuotraukomis ir, kai aktualu, bendras padalinio veiksmas (pvz., **Tvirtinti**, **Išduoti**, **Grąžinta**).
-- **Kiekvieno ištekliaus eiga** – 4 žingsnių juosta (pateikta → rezervuota → paskolinta → grąžinta). Atskiras laikotarpis rodomas tik tada, kai jis skiriasi nuo visos rezervacijos laikotarpio; sprendimų istorija išskleidžiama prie ištekliaus.
+- **Rezervacijos eiga** – virš išteklių matyti keturi žingsniai (pateikta → rezervuota → paskolinta → grąžinta) ir kiek išteklių yra prie kiekvieno. Atmesti ir atšaukti ištekliai suskaičiuojami atskirai.
+- **Ištekliai pagal padalinį** – kiekvieno padalinio viršuje vieną kartą rodomi **Atsakingi** su nuotraukomis.
+- **Ištekliai pagal kitą žingsnį** – padalinio ištekliai sugrupuoti pagal tai, ko laukia, pvz., **Laukia patvirtinimo**, **Paruošta atsiimti**, **Paskolinta**, o šalia parašyta atsiėmimo ar grąžinimo data. Atskiras laikotarpis rodomas tik tada, kai jis skiriasi nuo visos rezervacijos laikotarpio.
+- **Veiksmai** – kiekvienas veiksmas siūlomas vienoje vietoje: puslapio viršuje, kai apima kelis išteklius, prie žingsnio arba prie paties ištekliaus. Kiti ištekliaus veiksmai ir **Sprendimų istorija** yra meniu „…“; jei prie sprendimo palikta pastaba, istoriją galima atverti ir tiesiai iš eilutės.
 - **Informacija** – šoniniame skydelyje rodomas bendras laikotarpis, pateikimo data ir **Rezervacijos dalyviai** su el. paštu bei telefono numeriu. Išteklių pridėjimas ar redagavimas ir dalyvių pridėjimas atveriami šoniniame lange.
 - **Įspėjimai** – jei rezervacijos laikas pasibaigęs, o dalis išteklių neuždaryti, puslapio viršuje rodomas vienas bendras vėlavimo pranešimas.
 
