@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { adminPage, representativeWorkspaces } from '@/mocks/adminPageStory';
@@ -64,7 +64,9 @@ export const WorkspacePickerOpen = meta.story({
     const body = within(document.body);
     await userEvent.hover(await body.findByRole('link', { name: 'Rezervacijos' }));
 
-    await expect(await body.findByRole('navigation', { name: 'Rezervacijos' })).toBeVisible();
+    // The pages fade in.
+    const pages = await body.findByRole('navigation', { name: 'Rezervacijos' });
+    await waitFor(() => expect(pages).toBeVisible());
   },
 });
 
