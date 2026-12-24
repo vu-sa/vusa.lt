@@ -30,7 +30,7 @@ export const Search = meta.story({
 
     await openOverlay(context);
     await userEvent.type(screen.getByRole('searchbox'), 'zzz');
-    await expect(screen.queryAllByRole('option')).toHaveLength(0);
+    await expect(screen.queryAllByTestId('block-picker-item')).toHaveLength(0);
   },
 });
 

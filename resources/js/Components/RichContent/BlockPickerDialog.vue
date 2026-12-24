@@ -21,66 +21,56 @@
       </DialogHeader>
 
       <div class="flex min-h-0 flex-1 flex-col md:flex-row">
-        <!-- Category rail -->
-        <div :class="mobilePreviewOpen ? 'hidden md:block' : ''" class="flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-secondary/30 p-2 md:block md:w-44 md:space-y-0.5 md:overflow-y-auto md:border-r md:border-b-0">
-          <button
-            v-for="category in categoryList"
-            :key="category.value"
-            type="button"
-            class="flex min-h-11 shrink-0 items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors md:w-full"
-            :class="activeCategory === category.value
-              ? 'bg-accent font-medium text-foreground'
-              : 'text-muted-foreground hover:bg-accent hover:text-foreground'"
-            :aria-pressed="activeCategory === category.value"
-            @click="activeCategory = category.value"
-          >
-            <span class="truncate">{{ category.label }}</span>
-            <span class="text-xs text-muted-foreground">{{ category.count }}</span>
-          </button>
-        </div>
-
-        <!-- Type list -->
-        <div :class="mobilePreviewOpen ? 'hidden md:flex' : ''" class="flex min-h-0 min-w-0 flex-1 flex-col md:w-72 md:flex-none md:border-r md:border-border">
-          <div class="border-b border-border p-2">
+        <!-- Blocks. Arrow keys move focus down the list, focus previews, and Enter adds. -->
+        <div
+          :class="mobilePreviewOpen ? 'hidden md:flex' : 'flex'"
+          class="min-h-0 min-w-0 flex-1 flex-col md:w-88 md:flex-none md:border-r md:border-border"
+        >
+          <div class="space-y-3 border-b border-border p-3">
             <SearchField
               v-model="searchTerm"
-              size="sm"
               :placeholder="$t('rich-content.search_content_types')"
+              @keydown.down.prevent="focusBlock(1)"
+              @keydown.enter.prevent="previewedType && selectType(previewedType)"
             />
+            <div class="flex flex-wrap gap-1.5" role="group" :aria-label="$t('rich-content.categories')">
+              <button
+                v-for="category in categoryList"
+                :key="category.value"
+                type="button"
+                :class="[controlVariants({ size: 'sm', voice: 'sentence', active: activeCategory === category.value }), 'gap-1.5 px-2.5']"
+                :aria-pressed="activeCategory === category.value"
+                @click="activeCategory = category.value"
+              >
+                {{ category.label }}
+                <span class="font-normal tabular-nums opacity-85">{{ category.count }}</span>
+              </button>
+            </div>
           </div>
-          <div class="flex-1 space-y-0.5 overflow-y-auto p-1.5">
+          <div ref="blockList" class="flex-1 space-y-0.5 overflow-y-auto p-2">
             <button
               v-for="type in filteredTypes"
               :key="type.value"
               type="button"
-              class="flex min-h-11 w-full items-start gap-2 px-3 py-2.5 text-left transition-colors"
-              :class="previewedType === type.value ? 'bg-accent' : 'hover:bg-accent/70'"
+              data-testid="block-picker-item"
+              class="flex min-h-11 w-full items-start gap-3 rounded-md px-3 py-2 text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/40"
+              :class="previewedType === type.value ? 'bg-foreground/[0.07]' : 'hover:bg-foreground/[0.04]'"
               :aria-current="previewedType === type.value ? 'true' : undefined"
               @mouseenter="previewedType = type.value"
               @focus="previewedType = type.value"
+              @keydown.down.prevent="focusBlock(1)"
+              @keydown.up.prevent="focusBlock(-1)"
               @click="selectType(type.value)"
             >
-              <component :is="type.icon" class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+              <component :is="type.icon" class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span class="min-w-0 flex-1">
                 <span class="flex items-center gap-1.5">
                   <span class="truncate text-sm font-medium text-foreground">{{ $t(type.label) }}</span>
-                  <Badge
-                    v-if="type.isNew"
-                    variant="success"
-                  >
+                  <Badge v-if="type.isNew" variant="success">
                     {{ $t('rich-content.new_badge') }}
                   </Badge>
-                  <Badge
-                    v-if="type.inlineEditable"
-                    variant="outline"
-                    class="shrink-0 gap-1"
-                    :title="$t('rich-content.fullscreen_editable_hint')"
-                  >
-                    <Maximize2 class="size-3 shrink-0" />
-                    <span>{{ $t('rich-content.fullscreen_badge') }}</span>
-                  </Badge>
                 </span>
-                <span v-if="type.description" class="line-clamp-1 text-xs text-muted-foreground">
+                <span v-if="type.description" class="line-clamp-2 text-xs text-muted-foreground">
                   {{ $t(type.description) }}
                 </span>
               </span>
@@ -93,72 +83,44 @@
 
         <!-- Live preview -->
         <div :class="mobilePreviewOpen ? 'flex' : 'hidden md:flex'" class="min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          <!-- Variant switcher — only for types whose render shape actually differs
-               by variant (see contentSampleVariants); most types don't show this. -->
-          <div v-if="previewVariants" class="flex flex-wrap gap-1.5 border-b border-border p-2">
-            <button
-              v-for="(variant, index) in previewVariants"
-              :key="variant.label"
-              type="button"
-              class="min-h-11 px-3 py-2 text-xs font-medium transition-colors"
-              :class="activeVariantIndex === index
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-secondary text-secondary-foreground hover:bg-accent'"
-              :aria-pressed="activeVariantIndex === index"
-              @click="activeVariantIndex = index"
-            >
-              {{ variant.label }}
-            </button>
+          <!-- Only for types whose render shape differs by variant (see contentSampleVariants). -->
+          <div v-if="previewVariants" class="overflow-x-auto border-b border-border px-3 py-2">
+            <SegmentedToggle v-model="activeVariant" voice="sentence" :options="variantOptions" :label="$t('rich-content.variant')" />
           </div>
-          <div class="min-h-0 flex-1 overflow-hidden bg-secondary/50 p-3 md:p-4">
-            <div v-if="previewedContentType" class="h-full overflow-hidden border border-border bg-background">
-              <div v-if="previewElement" class="relative h-full overflow-auto">
-                <div
-                  class="rc-host pointer-events-none w-[1280px] origin-top-left scale-25 md:scale-50"
-                >
-                  <div class="rc-canvas" style="--rc-measure: 40rem">
-                    <BlockPreviewRenderer :element="previewElement" :resolved="previewResolved" />
-                  </div>
-                </div>
-              </div>
+          <div class="min-h-0 flex-1 overflow-y-auto u-inset p-3 md:p-4">
+            <template v-if="previewedContentType">
+              <!-- Inert: a sample's links and buttons lead nowhere. -->
+              <ScaledBlockPreview
+                v-if="previewElement"
+                :key="`${previewElement.type}-${activeVariant}`"
+                class="rounded-md border border-border"
+                inert
+                :element="previewElement"
+                :resolved="previewResolved"
+                :canvas-width="isMobile ? PHONE_CANVAS_WIDTH : CANVAS_WIDTH"
+              />
               <div v-else class="flex h-full flex-col items-center justify-center gap-2 p-8 text-center">
-                <component :is="previewedContentType.icon" class="h-8 w-8 text-muted-foreground" />
+                <component :is="previewedContentType.icon" class="size-8 text-muted-foreground" aria-hidden="true" />
                 <p class="text-sm text-muted-foreground">
                   {{ $t('rich-content.no_preview_available') }}
                 </p>
               </div>
-            </div>
+            </template>
             <div v-else class="flex h-full items-center justify-center text-sm text-muted-foreground">
               {{ $t('rich-content.hover_to_preview') }}
             </div>
           </div>
           <div v-if="previewedContentType" class="flex items-center justify-between gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <p class="truncate text-sm font-medium text-foreground">
-                  {{ $t(previewedContentType.label) }}
-                </p>
-                <Badge
-                  v-if="previewedContentType.isNew"
-                  variant="success"
-                >
-                  {{ $t('rich-content.new_badge') }}
-                </Badge>
-                <Badge
-                  v-if="previewedContentType.inlineEditable"
-                  variant="outline"
-                  class="shrink-0 gap-1"
-                  :title="$t('rich-content.fullscreen_editable_hint')"
-                >
-                  <Maximize2 class="size-3 shrink-0" />
-                  <span>{{ $t('rich-content.fullscreen_badge') }}</span>
-                </Badge>
-              </div>
+              <p class="truncate text-sm font-medium text-foreground">
+                {{ $t(previewedContentType.label) }}
+              </p>
               <p v-if="previewedContentType.description" class="truncate text-xs text-muted-foreground">
                 {{ $t(previewedContentType.description) }}
               </p>
             </div>
             <Button variant="brand" size="sm" @click="choose(previewedContentType.value)">
+              <Plus />
               {{ $t('rich-content.add_this_block') }}
             </Button>
           </div>
@@ -169,20 +131,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowLeft, Maximize2, X } from '@lucide/vue';
+import { ArrowLeft, Plus, X } from '@lucide/vue';
 
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import { controlVariants } from '@/Components/ui/control';
+import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { dockedDialogClass, SheetHandle } from '@/Components/ui/sheet';
 import { useIsMobile } from '@/Composables/useIsMobile';
 
 import { getContentSample, getContentSampleVariants } from './Types/samples';
 import { getAllContentTypes, getContentType, type BlockCategory, type ContentType } from './Types';
-import BlockPreviewRenderer from './Editor/BlockPreviewRenderer.vue';
+import ScaledBlockPreview from './Editor/ScaledBlockPreview.vue';
+
+/** Narrow enough to stay readable once scaled to the pane; blocks follow it through their container queries. */
+const CANVAS_WIDTH = 960;
+const PHONE_CANVAS_WIDTH = 390;
 
 const CATEGORY_ORDER: BlockCategory[] = ['text', 'media', 'section', 'embed', 'special'];
 
@@ -223,8 +191,7 @@ const filteredTypes = computed(() => {
   if (query) {
     types = types.filter(t =>
       $t(t.label).toLowerCase().includes(query)
-      || (t.description ? $t(t.description).toLowerCase().includes(query) : false)
-      || (t.inlineEditable && ('ekranas'.includes(query) || 'fullscreen'.includes(query))));
+      || (t.description ? $t(t.description).toLowerCase().includes(query) : false));
   }
   return types;
 });
@@ -234,11 +201,12 @@ const previewedContentType = computed<ContentType | null>(() => (previewedType.v
 // Types whose render shape actually differs by variant (currently just `hero`) get
 // multiple named previews instead of always showing the default one.
 const previewVariants = computed(() => (previewedContentType.value ? getContentSampleVariants(previewedContentType.value.value) : null));
-const activeVariantIndex = ref(0);
+const activeVariant = ref('');
+const variantOptions = computed(() => (previewVariants.value ?? []).map(({ label }) => ({ value: label, label })));
 
 const previewSample = computed(() => {
   if (previewVariants.value) {
-    return previewVariants.value[activeVariantIndex.value]?.sample() ?? null;
+    return previewVariants.value.find(variant => variant.label === activeVariant.value)?.sample() ?? null;
   }
   return previewedContentType.value ? getContentSample(previewedContentType.value.value) : null;
 });
@@ -273,11 +241,19 @@ watch(filteredTypes, (types) => {
   }
 });
 
-// A stale variant index (e.g. "panel" selected on hero) shouldn't carry over to a
-// different type's variant list, or to a type with none at all.
-watch(previewedType, () => {
-  activeVariantIndex.value = 0;
+// Each type starts at its own first variant.
+watch(previewVariants, (variants) => {
+  activeVariant.value = variants?.[0]?.label ?? '';
 });
+
+const blockList = useTemplateRef<HTMLElement>('blockList');
+
+function focusBlock(step: 1 | -1) {
+  const items = [...(blockList.value?.querySelectorAll<HTMLElement>('button') ?? [])];
+  const current = items.indexOf(document.activeElement as HTMLElement);
+  // From the search field, down enters the list at its top.
+  items[current === -1 ? 0 : Math.min(Math.max(current + step, 0), items.length - 1)]?.focus();
+}
 
 function choose(type: string) {
   emit('select', type);

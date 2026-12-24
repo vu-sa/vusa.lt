@@ -50,7 +50,6 @@ return [
     'drag_drop_images_info' => 'You can drag and drop images directly into the text editor',
     'drag_drop_hint' => 'You can drag and drop images directly into the text editor',
     'preview_mode' => 'Preview',
-    'switch_to_preview' => 'Preview',
     'switch_to_edit' => 'Edit',
     // Full-screen editor (Editor/Fullscreen/*)
     'fullscreen_editor' => 'Full-screen editor',
@@ -58,9 +57,6 @@ return [
     'add_content' => 'Add content',
     'blocks_count' => ':count block|:count blocks',
     'close_fullscreen_editor' => 'Close',
-    'fullscreen_badge' => 'Full screen',
-    'fullscreen_editable_hint' => 'Supports direct full-screen editing',
-    'edit_mode' => 'Edit mode',
     'edit_mode_hint' => 'Click text, red dots, or buttons to edit them.',
     'preview_mode_hint' => 'This is how visitors will see the content.',
     'fullscreen_empty' => 'This page is still empty — add a block below.',
@@ -402,6 +398,7 @@ return [
     'block_width' => 'Block width',
     'preview_dark_mode' => 'Preview in dark mode',
     // Block picker dialog
+    'categories' => 'Block categories',
     'category_all' => 'All',
     'category_text' => 'Text',
     'category_media' => 'Media',

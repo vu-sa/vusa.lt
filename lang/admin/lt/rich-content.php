@@ -50,7 +50,6 @@ return [
     'drag_drop_images_info' => 'Gali vilkti ir mesti nuotraukas tiesiai į teksto redaktorių',
     'drag_drop_hint' => 'Gali vilkti ir mesti nuotraukas tiesiai į teksto redaktorių',
     'preview_mode' => 'Peržiūra',
-    'switch_to_preview' => 'Peržiūrėti',
     'switch_to_edit' => 'Redaguoti',
     // Full-screen editor (Editor/Fullscreen/*)
     'fullscreen_editor' => 'Redaguoti per visą ekraną',
@@ -58,9 +57,6 @@ return [
     'add_content' => 'Pridėti turinį',
     'blocks_count' => ':count blokas|:count blokai|:count blokų',
     'close_fullscreen_editor' => 'Uždaryti',
-    'fullscreen_badge' => 'Visas ekranas',
-    'fullscreen_editable_hint' => 'Palaiko tiesioginį redagavimą per visą ekraną',
-    'edit_mode' => 'Redagavimo režimas',
     'edit_mode_hint' => 'Spustelėk tekstą, raudonus taškus ar mygtukus, kad juos redaguotum.',
     'preview_mode_hint' => 'Taip turinį matys lankytojai.',
     'fullscreen_empty' => 'Šis puslapis dar tuščias — pridėk bloką žemiau.',
@@ -402,6 +398,7 @@ return [
     'block_width' => 'Bloko plotis',
     'preview_dark_mode' => 'Peržiūrėti tamsiu režimu',
     // Block picker dialog
+    'categories' => 'Blokų rūšys',
     'category_all' => 'Visi',
     'category_text' => 'Tekstas',
     'category_media' => 'Medija',
