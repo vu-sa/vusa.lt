@@ -26,7 +26,7 @@
       rel="noopener noreferrer"
     >
       <ISimpleIconsFacebook class="size-4" />
-      <span class="hidden sm:inline">Facebook</span>
+      <span class="max-sm:sr-only">Facebook</span>
     </Button>
 
     <Button
@@ -36,7 +36,7 @@
       @click="handleShare"
     >
       <IFluentShare20Regular class="size-4" />
-      <span class="hidden sm:inline">{{ $t('Dalinkis') }}</span>
+      <span class="max-sm:sr-only">{{ $t('Dalinkis') }}</span>
     </Button>
   </div>
 </template>

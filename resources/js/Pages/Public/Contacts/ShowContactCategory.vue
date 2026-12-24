@@ -39,6 +39,7 @@
           :key="institution.id"
           :institution
           :omit-type-slugs="[type.slug]"
+          heading-tag="h2"
         />
       </div>
 

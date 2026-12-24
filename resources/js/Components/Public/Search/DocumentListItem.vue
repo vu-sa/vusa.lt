@@ -39,6 +39,7 @@
                         voice="brand"
                         variant="ghost"
                         size="icon"
+                        :aria-label="$t('open')"
                         class="h-7 w-8 border border-border text-muted-foreground hover:border-brand hover:text-brand hover:bg-brand/5"
                         @click.prevent.stop="openDocument"
                       >
@@ -54,6 +55,7 @@
                         voice="brand"
                         variant="ghost"
                         size="icon"
+                        :aria-label="$t('download')"
                         class="h-7 w-8 border border-border text-muted-foreground hover:border-brand hover:text-brand hover:bg-brand/5"
                         @click.prevent.stop="downloadDocument"
                       >
@@ -69,6 +71,7 @@
                         voice="brand"
                         variant="ghost"
                         size="icon"
+                        :aria-label="$t('search.document_copy_link')"
                         class="h-7 w-8 border border-border text-muted-foreground hover:border-brand hover:text-brand hover:bg-brand/5"
                         @click.prevent.stop="copyShareUrl"
                       >

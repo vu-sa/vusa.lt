@@ -58,6 +58,7 @@ import IFluentArrowUpRight16Regular from '~icons/fluent/arrow-up-right-16-regula
 
 interface Props {
   collection: SearchCollectionId;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- every collection has its own fields
   doc: Record<string, any>;
   icon: Component;
 }
@@ -88,7 +89,7 @@ const title = computed(() => {
 
 const subtitle = computed(() => {
   const { doc } = props;
-  let text = '';
+  let text: string;
   switch (props.collection) {
     case 'news':
       text = doc.short || doc.summary || '';
@@ -98,7 +99,7 @@ const subtitle = computed(() => {
       break;
     case 'institutions':
       // Not the alias/slug — it reads as noise, not helpful context, next to the name.
-      return doc.type_titles?.[0] || '';
+      return (locale.value === 'en' ? doc.type_titles_en : doc.type_titles_lt)?.[0] || doc.type_titles_lt?.[0] || '';
     case 'meetings':
       return doc.institution_name_lt || doc.institution_name_en || '';
     case 'pages':
