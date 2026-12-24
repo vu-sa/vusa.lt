@@ -94,6 +94,7 @@
           />
           <OverviewSection v-else-if="!startedDraft" :title="$t('reservations.overview.mine')">
             <EmptyState
+              :class="PANEL_CLASS"
               :icon="CalendarClock"
               :title="$t('reservations.overview.requester_empty_title')"
               :description="$t('reservations.overview.requester_empty_description')"

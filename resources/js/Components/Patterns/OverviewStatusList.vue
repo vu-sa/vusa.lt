@@ -2,14 +2,14 @@
   <section v-if="rows.length > 0" class="flex flex-col gap-3" data-slot="overview-status-list" :aria-labelledby="headingId">
     <h2
       :id="headingId"
-      class="flex items-center gap-2 border-b border-border pb-3 font-semibold text-foreground"
+      class="flex items-center gap-2 font-semibold text-foreground"
       :class="variant === 'home' ? 'text-sm u-caps' : 'text-lg tracking-tight'"
     >
       <CircleCheck v-if="variant === 'home'" class="size-4 shrink-0 text-brand" aria-hidden="true" />
       {{ $t('shell.chrome.all_clear') }}
     </h2>
-    <ul class="divide-y divide-border/60">
-      <li v-for="entry in rows" :key="entry.id" class="flex items-start gap-3 py-3 text-sm">
+    <ul :class="[PANEL_CLASS, 'divide-y divide-border/60']">
+      <li v-for="entry in rows" :key="entry.id" class="flex items-start gap-3 px-4 py-3 text-sm">
         <component :is="entry.icon ?? CircleCheck" class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span class="min-w-0 flex-1">
           <span class="font-semibold text-foreground">{{ entry.title }}</span>
@@ -26,6 +26,7 @@ import { CircleCheck } from '@lucide/vue';
 import { computed, inject, onBeforeUnmount, useId } from 'vue';
 
 import { OVERVIEW_STATUS_KEY, type OverviewStatusEntry } from './overviewStatus';
+import { PANEL_CLASS } from './panel';
 
 const props = defineProps<{
   /** `home` matches the uppercase headings of record pages. */
