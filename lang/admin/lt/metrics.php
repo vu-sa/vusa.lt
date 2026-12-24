@@ -114,12 +114,10 @@ return [
     'history' => [
         'flow_period' => 'Pokyčiai: :from – :until',
         'baseline_end' => 'Palyginimo kadencijos pabaiga',
-        'weekly_flow' => 'Pokyčiai per savaitę:',
         'pending' => 'Trūkstamos dienos atkuriamos. Kol paruošti ne visi pasirinkti padaliniai, grafike paliekami tarpai.',
         'error' => 'Rodiklių įkelti nepavyko. Pabandyk iš naujo įkelti puslapį.',
         'inspect' => 'Institucijų skaičiai kiekvieną dieną. Dieną pasirink rodyklėmis į kairę arba į dešinę.',
         'total' => 'Iš viso :count institucijų',
-        'reconstructed' => 'Dalis istorijos atkurta pagal išlikusius įrašus ir dabartinius institucijų nustatymus. Atkurtos dienos pažymėtos paaiškinime.',
     ],
     'spotlight' => [
         'title' => 'Atstovų rodikliai – po laiko juosta',

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { statisticsRows } from '../statisticsViews';
 import { termSteps } from '../term/termSteps';
-import { buildTermStory, closeUpOf } from '../term/termStory';
-import type { StatisticsCoverage, StatisticsInstitution, StatisticsMeetingRecord } from '../types';
+import { buildTermStory, exampleOf } from '../term/termStory';
+import type { StatisticsComparison, StatisticsCoverage, StatisticsInstitution, StatisticsMeetingRecord } from '../types';
 
 const body = (id: string, typeId: number): StatisticsInstitution => ({
   id,
@@ -27,17 +27,17 @@ const meeting = (id: string, institutionIds: string[], votes: Partial<Statistics
   ...over,
 });
 
-function storyOf(units: StatisticsInstitution[][], records: StatisticsMeetingRecord[], limit = 14) {
+function storyOf(units: StatisticsInstitution[][], records: StatisticsMeetingRecord[], limit = 14, unknown = 0) {
   const all = units.flat();
   const coverage = {
     types: [{ id: 1, title: 'Taryba' }, { id: 2, title: 'Komitetas' }],
     tenants: units.map((institutions, index) => ({ id: index + 1, shortname: `VU SA U${index + 1}`, institutions })),
-    totals: { institutions_total: all.length, met: all.length, declared_none: 0, no_info: 0, duties_vacant: all.length, representatives: { total: 3 } },
+    totals: { institutions_total: all.length, met: all.length, declared_none: 0, no_info: unknown, duties_vacant: all.length, representatives: { total: 3 } },
   } as unknown as StatisticsCoverage;
 
   return buildTermStory({ rows: statisticsRows(coverage, records), records, coverage, single: units.length === 1, limit, names: { single: 'Institucijos', other: 'Kita' } });
 }
-const scenes = (story: ReturnType<typeof storyOf>) => termSteps(story, 'X', undefined, closeUpOf(story.rows, undefined)).map(step => step.scene);
+const scenes = (story: ReturnType<typeof storyOf>) => termSteps(story, 'X', undefined, null).map(step => step.scene);
 
 describe('buildTermStory', () => {
   it('names a group only for types with several institutions', () => {
@@ -63,9 +63,38 @@ describe('buildTermStory', () => {
   });
 });
 
+describe('meeting endings', () => {
+  it('lets one lost vote decide, and keeps every unfilled meeting hollow', () => {
+    const story = storyOf([[body('a', 1)]], [
+      meeting('good', ['a'], { aligned: 2 }),
+      meeting('bad', ['a'], { aligned: 3, misaligned: 1 }),
+      meeting('open', ['a'], { aligned: 1 }, { filled: false }),
+      meeting('none', ['a']),
+    ]);
+
+    expect(Object.fromEntries(story.rows[0]!.meetings.map(entry => [entry.id, entry.ending]))).toEqual({ good: 'good', bad: 'bad', open: 'open', none: 'none' });
+    expect(story.facts.unfilled).toBe(1);
+  });
+});
+
 describe('termSteps', () => {
-  it('leaves out the votes and the close-up when none are recorded', () => {
-    expect(scenes(storyOf([[body('a', 1)]], [meeting('1', ['a'])]))).toEqual(['people', 'heard', 'timeline', 'filled', 'compare']);
+  it('starts with the meetings and tells of silence only when there is some', () => {
+    const records = [meeting('1', ['a'])];
+
+    expect(scenes(storyOf([[body('a', 1)]], records))).toEqual(['start', 'whole', 'ended', 'compare', 'next']);
+    expect(scenes(storyOf([[body('a', 1)]], records, 14, 1))).toEqual(['start', 'whole', 'silent', 'ended', 'compare', 'next']);
+  });
+
+  it('compares with the last term only when it had meetings', () => {
+    const story = storyOf([[body('a', 1)]], [meeting('1', ['a']), meeting('2', ['a'])]);
+    const whole = (count: number | null) => termSteps(story, 'X', undefined, count === null ? null : { label: '2025–2026', meetings_count: count } as StatisticsComparison['previous'])
+      .find(step => step.scene === 'whole')?.text;
+
+    expect(whole(1)).toContain('term.whole.more');
+    expect(whole(4)).toContain('term.whole.fewer');
+    expect(whole(2)).toContain('term.whole.same');
+    expect(whole(0)).not.toMatch(/whole\.(more|fewer|same)/);
+    expect(whole(null)).not.toMatch(/whole\.(more|fewer|same)/);
   });
 
   it('compares units only when at least two have enough votes', () => {
@@ -82,7 +111,7 @@ describe('termSteps', () => {
       meeting('3', ['b'], { aligned: 9 }, { id: null }),
     ]);
 
-    expect(closeUpOf(story.rows, undefined)?.id).toBe('1');
-    expect(closeUpOf(story.rows, story.rows.find(row => row.key === 'b'))?.id).toBe('2');
+    expect(exampleOf(story.rows, undefined)?.id).toBe('1');
+    expect(exampleOf(story.rows, story.rows.find(row => row.key === 'b'))?.id).toBe('2');
   });
 });

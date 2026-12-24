@@ -21,7 +21,7 @@
           :tabindex="tab.value === modelValue ? 0 : -1"
           :data-tab="tab.value"
           :class="[
-            'inline-flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-medium whitespace-nowrap sm:px-4',
+            'inline-flex h-11 shrink-0 items-center gap-2 border-b-2 px-2 text-sm font-medium whitespace-nowrap sm:px-4',
             'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
             tab.value === modelValue ? 'border-brand text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
           ]"
@@ -35,6 +35,9 @@
     </div>
 
     <div :id="`${id}-panel`" role="tabpanel" :aria-labelledby="`${id}-tab-${modelValue}`" class="pt-6 lg:pt-8">
+      <h2 class="sr-only">
+        {{ tabs.find(tab => tab.value === modelValue)?.label }}
+      </h2>
       <slot />
     </div>
   </div>

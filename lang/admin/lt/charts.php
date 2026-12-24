@@ -21,8 +21,6 @@ return [
     'free_seat' => 'Laisva vieta',
     'seats_filled_of' => 'iš :total vietų užimta',
     'no_meetings' => 'posėdžių neužfiksuota',
-    'filled' => 'užpildytas',
-    'not_filled' => 'dar neužpildytas iki galo',
     'week_note' => 'Savaitė nuo :date · posėdžių: :meetings, institucijų iš viso: :institutions',
     'views_count' => 'Peržiūrų: :count',
     'weekdays' => [

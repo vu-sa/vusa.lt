@@ -3,11 +3,15 @@ import type { MarkState } from '@/Components/Statistics/charts/plotTones';
 import { markStates, unitRates, voteCounts, voteRate, votesTotal, type StatisticsRow } from '../statisticsViews';
 import type { InstitutionRep, StatisticsCoverage, StatisticsInstitution, StatisticsMeetingRecord } from '../types';
 
+/** What the votes add up to for one meeting; `none` had nothing to vote on. */
+export type MeetingEnding = MarkState | 'none';
+
 export interface TermMeeting extends Pick<StatisticsMeetingRecord, 'id' | 'date' | 'format' | 'filled' | 'discussed'> {
   key: string;
   institutionId: string;
   institution: string;
   votes: MarkState[];
+  ending: MeetingEnding;
 }
 
 export interface TermRow {
@@ -25,12 +29,22 @@ export interface TermRow {
 /** Those we heard from first, so the gaps gather at the end. */
 const heardOrder = { met: 0, declared_none: 1, no_info: 2 };
 
+/** An unfilled meeting stays open whatever votes it already has, so the hollow dots add up to the count beside them. */
+function endingOf(filled: boolean | null, votes: MarkState[]): MeetingEnding {
+  if (filled === false) {
+    return 'open';
+  }
+
+  return (['bad', 'mid', 'good', 'open'] as const).find(state => votes.includes(state)) ?? 'none';
+}
+
 function meetingsOf(row: StatisticsRow): TermMeeting[] {
   const names = new Map(row.institutions.map(institution => [institution.id, institution.name]));
 
   return row.meetings.map((meeting, index) => {
     const institutionId = meeting.institution_ids.find(id => names.has(id)) ?? '';
     const counts = voteCounts([meeting]);
+    const votes = markStates.flatMap(state => Array.from({ length: counts[state] }, () => state));
 
     return {
       key: `${row.key}-${index}`,
@@ -41,7 +55,8 @@ function meetingsOf(row: StatisticsRow): TermMeeting[] {
       discussed: meeting.discussed,
       institutionId,
       institution: names.get(institutionId) ?? row.label,
-      votes: markStates.flatMap(state => Array.from({ length: counts[state] }, () => state)),
+      votes,
+      ending: endingOf(meeting.filled, votes),
     };
   }).sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -103,6 +118,7 @@ export function buildTermStory(
       meetings: records.length,
       unfilled: records.filter(record => record.filled === false).length,
       formats: records.reduce<Record<string, number>>((all, { format }) => (format ? { ...all, [format]: (all[format] ?? 0) + 1 } : all), {}),
+      months: records.reduce<Record<string, number>>((all, { date }) => ({ ...all, [date.slice(0, 7)]: (all[date.slice(0, 7)] ?? 0) + 1 }), {}),
       votes: votesTotal(counts),
       ...counts,
       rate: voteRate(counts),
@@ -112,10 +128,10 @@ export function buildTermStory(
 
 export type TermStoryData = ReturnType<typeof buildTermStory>;
 
-/** The meeting with the most to show, from the followed row when it has one. */
-export function closeUpOf(rows: TermRow[], followed: TermRow | undefined): TermMeeting | undefined {
+/** The meeting shown before the reader picks one: the one with the most to see, from the followed row when it has any. */
+export function exampleOf(rows: TermRow[], followed: TermRow | undefined): TermMeeting | undefined {
   const richest = (from: TermRow[]) => from.flatMap(row => row.meetings)
-    .filter(meeting => meeting.id !== null && meeting.votes.length > 0)
+    .filter(meeting => meeting.id !== null && meeting.ending !== 'open' && meeting.votes.length > 0)
     .sort((a, b) => new Set(b.votes).size - new Set(a.votes).size || b.votes.length - a.votes.length)[0];
 
   return (followed && richest([followed])) ?? richest(rows);

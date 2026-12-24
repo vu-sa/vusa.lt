@@ -114,12 +114,10 @@ return [
     'history' => [
         'flow_period' => 'Changes: :from – :until',
         'baseline_end' => 'Comparison term ends',
-        'weekly_flow' => 'Weekly changes:',
         'pending' => 'Missing days are being reconstructed. Gaps are shown until all selected units are ready.',
         'error' => 'Could not load the statistics. Reload the page to try again.',
         'inspect' => 'Daily institution counts. Use left and right arrow keys to inspect a day.',
         'total' => ':count institutions in total',
-        'reconstructed' => 'Some history is reconstructed from retained records and current institution settings. Reconstructed days are identified in the tooltip.',
     ],
     'spotlight' => [
         'title' => 'Representative metrics are below the timeline',

@@ -90,7 +90,6 @@
           </template>
           <TermStory
             v-else
-            :key="JSON.stringify(datasetFilters)"
             :name="storyName"
             :rows
             :records="records.meetings"
@@ -99,8 +98,9 @@
             :period="records.period"
             :rates="unitProfile(comparison, voteCounts(records.meetings))"
             :average="comparison.averages.rates.aligned"
+            :previous="comparison.previous"
             :tenant-ids="selectedTenantIds"
-            :fill-href
+            :links="{ fill: fillHref, silent: silentHref, vacant: route('duties.index', { data_quality: 'vacant' }) }"
             @close="showView('apzvalga')"
           />
         </template>
@@ -390,6 +390,11 @@ const rows = computed(() => (coverage.value ? statisticsRows(coverage.value, rec
 const fillHref = computed(() => route('meetings.index', {
   completion_status: 'incomplete',
   ...(selectedTenantShortnames.value ? { tenant_shortnames: selectedTenantShortnames.value } : {}),
+}));
+
+const silentHref = computed(() => route('institutions.index', {
+  activity_status: 'overdue,no_activity',
+  ...(selectedTenantShortnames.value ? { tenant_shortname: selectedTenantShortnames.value } : {}),
 }));
 
 const content = ref<HTMLElement>();

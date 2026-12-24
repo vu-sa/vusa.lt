@@ -21,8 +21,6 @@ return [
     'free_seat' => 'Free seat',
     'seats_filled_of' => 'of :total seats filled',
     'no_meetings' => 'no meetings recorded',
-    'filled' => 'complete',
-    'not_filled' => 'not complete yet',
     'week_note' => 'Week from :date · meetings: :meetings, institutions in total: :institutions',
     'views_count' => 'Views: :count',
     'weekdays' => [
