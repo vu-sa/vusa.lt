@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1813,
+  "total": 1811,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -31,7 +31,6 @@
     "resources/js/Components/AdminForms/CalendarForm.vue | TS2339 | Property 'en' does not exist on type 'unknown[]'.": 7,
     "resources/js/Components/AdminForms/CalendarForm.vue | TS2339 | Property 'lt' does not exist on type 'unknown[]'.": 7,
     "resources/js/Components/AdminForms/CalendarForm.vue | TS2339 | Property 'main_image_media' does not exist on type 'CalendarEventForm'.": 3,
-    "resources/js/Components/AdminForms/CalendarForm.vue | TS2339 | Property 'updated_at' does not exist on type 'CalendarEventForm'.": 1,
     "resources/js/Components/AdminForms/CalendarForm.vue | TS7015 | Element implicitly has an 'any' type because index expression is not of type 'number'.": 2,
     "resources/js/Components/AdminForms/ContentTranslationPane.vue | TS2322 | Type 'ContentPart<Record<string, any>, Record<string, any>>[]' is not assignable to type '{ [key: string]: unknown; id?: number | undefined; key?: string | undefined; }[]'.": 1,
     "resources/js/Components/AdminForms/ContentTranslationPane.vue | TS2322 | Type 'string | null | undefined' is not assignable to type 'string | Record<string, unknown> | null'.": 1,
@@ -52,7 +51,7 @@
     "resources/js/Components/AdminForms/FormForm.vue | TS2339 | Property 'tenant_id' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 1,
     "resources/js/Components/AdminForms/FormForm.vue | TS2339 | Property 'updated_at' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 1,
     "resources/js/Components/AdminForms/FormForm.vue | TS2345 | Argument of type 'Record<string, any>' is not assignable to parameter of type 'FormFieldItem'.": 5,
-    "resources/js/Components/AdminForms/FormForm.vue | TS2551 | Property 'path' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'. Did you mean 'patch'?": 8,
+    "resources/js/Components/AdminForms/FormForm.vue | TS2551 | Property 'path' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'. Did you mean 'patch'?": 7,
     "resources/js/Components/AdminForms/FormForm.vue | TS7053 | Element implicitly has an 'any' type because expression of type '\"description.lt\" | \"description.en\"' can't be used to index type 'FormDataErrors<FormDataType<unknown> & ValidateFormData<unknown>>'.": 1,
     "resources/js/Components/AdminForms/FormForm.vue | TS7053 | Element implicitly has an 'any' type because expression of type '\"name.lt\" | \"name.en\"' can't be used to index type 'FormDataErrors<FormDataType<unknown> & ValidateFormData<unknown>>'.": 1,
     "resources/js/Components/AdminForms/InstitutionForm.vue | TS2322 | Type 'number | null' is not assignable to type 'string | number | undefined'.": 1,
