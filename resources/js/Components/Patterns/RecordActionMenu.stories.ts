@@ -1,4 +1,4 @@
-import { CalendarRange, Eye, Pencil, RotateCcw, Trash2, Unlink } from '@lucide/vue';
+import { CalendarRange, Eye, Pencil, Trash2, Unlink } from '@lucide/vue';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
@@ -11,13 +11,12 @@ import RecordActionMenu from './RecordActionMenu.vue';
 const actions: AdminRecordAction[] = [
   { key: 'delete', group: 'delete', label: 'Ištrinti', icon: Trash2, destructive: true },
   { key: 'follow', group: 'personal', label: 'Sekti', icon: Eye },
-  { key: 'restore', group: 'work', label: 'Atkurti', icon: RotateCcw },
   { key: 'detach', group: 'change', label: 'Atsieti instituciją', icon: Unlink, destructive: true },
   { key: 'edit', group: 'edit', label: 'Redaguoti', icon: Pencil },
   { key: 'timeline', group: 'view', label: 'Laiko juosta', icon: CalendarRange },
 ];
 
-/** Record and collection overflow actions share their group order in both menu surfaces. */
+/** Record and collection overflow actions share their order in both menu surfaces; one line sets the dangerous ones apart. */
 const meta = preview.meta({
   title: 'Admin/Patterns/RecordActionMenu',
   component: RecordActionMenu,
