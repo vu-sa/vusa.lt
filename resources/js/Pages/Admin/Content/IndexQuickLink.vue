@@ -107,9 +107,9 @@
       >
         <span
           class="handle flex size-9 shrink-0 cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing pointer-coarse:size-11"
-          :aria-label="$t('Vilkti')"
+          aria-hidden="true"
         >
-          <GripVertical class="size-4" aria-hidden="true" />
+          <GripVertical class="size-4" />
         </span>
         <span class="w-6 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{{ index + 1 }}</span>
         <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.text }}</span>
