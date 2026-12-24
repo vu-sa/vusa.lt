@@ -11,6 +11,8 @@ use App\Models\ResourceCategory;
 use App\Models\Tenant;
 use App\Support\MorphMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
@@ -122,6 +124,23 @@ describe('overview counts', function (): void {
                     ->has('myUpcoming', 1)->where('myUpcoming.0.id', $queued['approve']->id)
                 )
             );
+    });
+
+    test('a queue row carries the photo of each item, and null without one', function (): void {
+        Storage::fake(config('media-library.disk_name'));
+        $this->myResource->addMedia(UploadedFile::fake()->image('projector.jpg'))->toMediaCollection('images');
+        $plain = Resource::factory()->for($this->myResource->tenant)->create();
+
+        $reservation = Reservation::factory()->create();
+        attachResource($reservation, $this->myResource, 'created', ['start_time' => now()->addDay(), 'end_time' => now()->addDays(2)]);
+        attachResource($reservation, $plain, 'created', ['start_time' => now()->addDay(), 'end_time' => now()->addDays(2)]);
+
+        asUserWithInertia($this->manager)->get(route('dashboard.reservations'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred
+                    ->where('approve.0.resources', fn ($resources): bool => collect($resources)->firstWhere('id', $plain->id)['image_url'] === null
+                        && str_contains((string) collect($resources)->firstWhere('id', $this->myResource->id)['image_url'], 'projector'))
+                ));
     });
 
     test('every unfinished item is in one queue, whose count matches the list it links to', function (): void {

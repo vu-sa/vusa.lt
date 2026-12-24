@@ -28,7 +28,21 @@
     </PreviewFacts>
 
     <PreviewSection :title="$t('Ištekliai')" :count="reservation.resources.length">
-      <ReservationResourceChips :resources="reservation.resources" :muted-foreign="scope.approvableOnly" :max="12" />
+      <ul class="space-y-2">
+        <!-- Other units' items stay visible, muted, because they are not this administrator's to act on. -->
+        <li
+          v-for="resource in reservation.resources"
+          :key="resource.pivot.id"
+          :class="['flex items-center gap-3 text-sm', isForeign(resource) && 'text-muted-foreground']"
+        >
+          <ResourceThumb :url="resource.image_url" size="sm" />
+          <span class="min-w-0">
+            {{ resource.name }}
+            <span v-if="resource.pivot.quantity > 1" class="text-muted-foreground tabular-nums">×{{ resource.pivot.quantity }}</span>
+            <span v-if="isForeign(resource) && resource.tenant" class="block text-xs">{{ resource.tenant.shortname }}</span>
+          </span>
+        </li>
+      </ul>
     </PreviewSection>
   </PreviewPane>
 </template>
@@ -42,9 +56,9 @@ import { PreviewFact, PreviewFacts, PreviewPane, PreviewSection } from '@/Compon
 import ReservationStateSummary from '@/Components/Reservations/ReservationStateSummary.vue';
 import { Button } from '@/Components/ui/button';
 import { formatDate } from '@/Utils/dateTime';
-import { getReservationStates, isReservationUnresolved, type DashboardReservation } from '@/Utils/ReservationStatus';
+import { getReservationStates, isReservationUnresolved, type DashboardReservation, type ReservationResource } from '@/Utils/ReservationStatus';
 
-import ReservationResourceChips from './ReservationResourceChips.vue';
+import ResourceThumb from './ResourceThumb.vue';
 
 const props = defineProps<{
   reservation: DashboardReservation;
@@ -54,6 +68,8 @@ const showHref = computed(() => route('reservations.show', props.reservation.id)
 
 // A resource administrator decides only on their own resources, so the state reads from those.
 const scope = computed(() => ({ approvableOnly: props.reservation.resources.some(resource => resource.pivot.approvable) }));
+
+const isForeign = (resource: ReservationResource) => scope.value.approvableOnly && !resource.pivot.approvable;
 
 const period = computed(() => `${formatDate(props.reservation.start_time)} – ${formatDate(props.reservation.end_time)}`);
 </script>

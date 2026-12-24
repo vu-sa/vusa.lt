@@ -21,6 +21,7 @@ final class ReservationPresenter
 {
     public const array EAGER_LOADS = [
         'resources.tenant:id,shortname',
+        'resources.media',
         'users:id,name,email,profile_photo_path',
     ];
 
@@ -32,7 +33,7 @@ final class ReservationPresenter
      *     merge?: array{keep: bool, remove: bool},
      *     users: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
      *     resources: list<array{
-     *         id: string, name: string, tenant: array{id: int, shortname: string},
+     *         id: string, name: string, image_url: string|null, tenant: array{id: int, shortname: string},
      *         pivot: array{
      *             id: int, reservation_id: string, resource_id: string,
      *             start_time: string|null, end_time: string|null, returned_at: string|null, updated_at: string,
@@ -264,7 +265,7 @@ final class ReservationPresenter
     /**
      * @param  Collection<int, int|string>  $managedTenantIds
      * @return array{
-     *     id: string, name: string, tenant: array{id: int, shortname: string},
+     *     id: string, name: string, image_url: string|null, tenant: array{id: int, shortname: string},
      *     pivot: array{
      *         id: int, reservation_id: string, resource_id: string,
      *         start_time: string|null, end_time: string|null, returned_at: string|null, updated_at: string,
@@ -281,6 +282,7 @@ final class ReservationPresenter
         return [
             'id' => $resource->id,
             'name' => $resource->name,
+            'image_url' => $resource->imageData('images')['thumb'] ?? null,
             'tenant' => [
                 'id' => $resource->tenant->id,
                 'shortname' => $resource->tenant->shortname,
@@ -338,7 +340,7 @@ final class ReservationPresenter
         return [
             'id' => (string) $resource->id,
             'name' => (string) $resource->name,
-            'image_url' => $resource->getFirstMediaUrl('images') ?: null,
+            'image_url' => $resource->imageData('images')['thumb'] ?? null,
             'location' => $resource->location,
             'identifier' => $resource->identifier,
             'capacity' => (int) $resource->capacity,
@@ -509,7 +511,7 @@ final class ReservationPresenter
             'resource_id' => $resource->id,
             'name' => $resource->name,
             'tenant_shortname' => $resource->tenant->shortname,
-            'image_url' => $resource->getFirstMediaUrl('images') ?: null,
+            'image_url' => $resource->imageData('images')['thumb'] ?? null,
             'capacity' => (int) $resource->capacity,
             'quantity' => $item->quantity,
             'available' => $available === null ? null : max(0, $available),

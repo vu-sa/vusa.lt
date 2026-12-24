@@ -88,6 +88,7 @@ export type ReservationAvailabilityRow =
 export interface ReservationResource {
   id: string;
   name: string;
+  image_url?: string | null;
   tenant: { id: string | number; shortname: string } | null;
   pivot: ReservationPivot;
 }
@@ -433,6 +434,59 @@ export function getNextStep(
     overdue: new Date(at) < now,
     resources,
   };
+}
+
+export type ReservationGroupKey = 'late' | 'approve' | 'handOver' | 'takeBack' | 'not_approved' | 'not_collected' | 'done';
+
+/** What the reader needs first on top; finished items last. */
+const GROUP_ORDER: ReservationGroupKey[] = ['late', 'approve', 'handOver', 'takeBack', 'not_approved', 'not_collected', 'done'];
+
+/** Items waiting for the same thing. */
+export interface ReservationStepGroup<T extends ReservationResource = ReservationResource> {
+  key: ReservationGroupKey;
+  /** `null` once nothing more will happen to the items. */
+  kind: ReservationStepKind | null;
+  /** The pickup, the return or the end of the time; `null` when the items disagree and each shows its own. */
+  at: string | null;
+  overdue: boolean;
+  resources: T[];
+}
+
+function groupKeyOf(pivot: ReservationPivot, now: Date): ReservationGroupKey {
+  const kind = stepKindOf(pivot, now);
+
+  if (kind === null) {
+    return 'done';
+  }
+  if (kind === 'close') {
+    return pivot.state === 'created' ? 'not_approved' : 'not_collected';
+  }
+
+  return kind === 'takeBack' && isPivotUnresolved(pivot, now) ? 'late' : kind;
+}
+
+export function groupByStep<T extends ReservationResource>(
+  resources: T[],
+  period: { start_time: string; end_time: string },
+  now: Date = new Date(),
+): ReservationStepGroup<T>[] {
+  return GROUP_ORDER.flatMap((key) => {
+    const items = resources.filter(({ pivot }) => groupKeyOf(pivot, now) === key);
+
+    if (items.length === 0) {
+      return [];
+    }
+
+    const kind = stepKindOf(items[0]!.pivot, now);
+    const shared = kind === 'approve' || kind === 'handOver' ? 'start_time' : 'end_time';
+    const dates = new Set(items.map(({ pivot }) => new Date(pivot[shared] ?? period[shared]).getTime()));
+    // An item with its own period prints it, so the heading may still speak for the rest.
+    const parent = new Date(period[shared]).getTime();
+    const time = dates.size === 1 ? [...dates][0]! : dates.has(parent) ? parent : null;
+    const at = kind === null || time === null ? null : new Date(time).toISOString();
+
+    return [{ key, kind, at, overdue: at !== null && new Date(at) < now, resources: items }];
+  });
 }
 
 /**

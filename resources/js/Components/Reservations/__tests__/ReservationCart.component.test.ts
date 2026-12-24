@@ -132,8 +132,8 @@ describe('reservation cart', () => {
       withCart([item()]);
       wrapper = mount(ReservationCartItemRow, { props: { item: item() }, global: { stubs: { ...commonStubs, NumberField: true } } });
 
-      expect(wrapper.find('[data-slot="entity-type-mark"]').exists()).toBe(true);
-      expect(wrapper.find('[data-slot="entity-type-mark"]').text()).toBe('');
+      expect(wrapper.get('[data-slot="resource-thumb"]').find('img').exists()).toBe(false);
+      expect(wrapper.get('[data-slot="resource-thumb"]').text()).toBe('');
     });
 
     it('removes the line', async () => {

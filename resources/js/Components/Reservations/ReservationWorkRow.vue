@@ -1,12 +1,15 @@
 <template>
   <CollectionRow :actions :class="ROW_PADDING_CLASS" data-slot="reservation-work-row" @select="emit('select', $event)">
-    <div class="flex flex-col gap-1 sm:flex-row sm:gap-5">
-      <p v-if="step" class="flex shrink-0 flex-wrap items-baseline gap-x-1.5 sm:block sm:w-48 sm:pt-px" data-slot="reservation-step">
+    <div class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 sm:flex sm:gap-5">
+      <p v-if="step" class="col-start-2 flex shrink-0 flex-wrap items-baseline gap-x-1.5 sm:block sm:w-48 sm:pt-px" data-slot="reservation-step">
         <span :class="['text-sm font-semibold tabular-nums sm:block', toneClass]">{{ dateLabel }}</span>
         <span class="text-xs text-muted-foreground sm:block">{{ dateCaption }}</span>
       </p>
 
-      <div class="min-w-0 flex-1">
+      <!-- As wide as three photos, so the names line up from row to row; a phone shows one, beside the text. -->
+      <ResourceThumbStack :resources="items" class="col-start-1 row-span-2 row-start-1 mt-0.5 shrink-0 sm:mt-0 sm:w-19" />
+
+      <div class="col-start-2 min-w-0 flex-1">
         <Link
           :href="route('reservations.show', reservation.id)"
           prefetch
@@ -23,19 +26,19 @@
 </template>
 
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { ROW_PADDING_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
-import { formatDate, formatDateWith, formatNearDate, formatTime } from '@/Utils/dateTime';
 import { daysUnresolved, getNextStep, type DashboardReservation } from '@/Utils/ReservationStatus';
 
+import ResourceThumbStack from './ResourceThumbStack.vue';
+import { SOON_MS, useReservationStepLabel } from './useReservationStepLabel';
+
 const SHOWN_ITEMS = 3;
-const SOON_MS = 48 * 60 * 60 * 1000;
-const HALF_YEAR_MS = 182 * 24 * 60 * 60 * 1000;
 
 const props = withDefaults(defineProps<{
   reservation: DashboardReservation;
@@ -49,29 +52,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{ select: [key: string] }>();
 
-const page = usePage();
-const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');
+const { shortDate, moment, caption } = useReservationStepLabel();
 
 const mine = computed(() => props.perspective === 'mine');
 const step = computed(() => getNextStep(props.reservation, { approvableOnly: !mine.value }));
 const isLate = computed(() => step.value?.kind === 'takeBack' && step.value.overdue);
-
-/** The year is only worth its width when the month alone could be misread. */
-function shortDate(value: string): string {
-  const isFar = Math.abs(new Date(value).getTime() - Date.now()) > HALF_YEAR_MS;
-
-  return isFar
-    ? formatDate(value, { format: 'iso', locale: locale.value })
-    : formatDateWith(value, { month: 'long', day: 'numeric' }, { locale: locale.value });
-}
-
-function moment(value: string): string {
-  const near = formatNearDate(value, { granularity: 'day', thresholdDays: 1, locale: locale.value });
-  const isNear = Math.abs(new Date(value).getTime() - Date.now()) < SOON_MS && !/\d/.test(near);
-  const day = isNear ? near.charAt(0).toUpperCase() + near.slice(1) : shortDate(value);
-
-  return `${day}, ${formatTime(value, { locale: locale.value })}`;
-}
 
 const dateLabel = computed(() => {
   if (!step.value) {
@@ -86,34 +71,7 @@ const dateLabel = computed(() => {
   return step.value.kind === 'close' ? shortDate(step.value.at) : moment(step.value.at);
 });
 
-const captionKey = computed(() => {
-  const own = mine.value;
-
-  switch (step.value?.kind) {
-    case 'approve':
-      return own ? 'mine_approve' : 'pickup';
-    case 'handOver':
-      if (step.value.overdue) {
-        return own ? 'mine_pickup_missed' : 'pickup_missed';
-      }
-      return own ? 'mine_pickup' : 'pickup';
-    case 'takeBack':
-      if (step.value.overdue) {
-        return own ? 'mine_return_was_due' : 'return_was_due';
-      }
-      return own ? 'mine_return' : 'return';
-    default:
-      return step.value?.state === 'reserved' ? 'not_collected' : 'not_approved';
-  }
-});
-
-const dateCaption = computed(() => {
-  if (!step.value) {
-    return '';
-  }
-
-  return $t(`reservations.overview.step.${captionKey.value}`, { date: shortDate(step.value.at) });
-});
+const dateCaption = computed(() => (step.value ? caption(step.value, mine.value) : ''));
 
 const toneClass = computed(() => {
   if (isLate.value) {
@@ -127,15 +85,19 @@ const toneClass = computed(() => {
     : 'text-foreground';
 });
 
-const itemsLabel = computed(() => {
-  // The items the date is about lead; the rest of a mixed reservation follows them.
+/** The items the date is about lead; the rest of a mixed reservation follows them. */
+const items = computed(() => {
   const leading = step.value?.resources ?? [];
-  const items = [...leading, ...(mine.value ? props.reservation.resources.filter(resource => !leading.includes(resource)) : [])];
-  const names = items.slice(0, SHOWN_ITEMS)
+
+  return [...leading, ...(mine.value ? props.reservation.resources.filter(resource => !leading.includes(resource)) : [])];
+});
+
+const itemsLabel = computed(() => {
+  const names = items.value.slice(0, SHOWN_ITEMS)
     .map(({ name, pivot }) => (pivot.quantity > 1 ? `${name.trim()}\u00A0×${pivot.quantity}` : name.trim()))
     .join(', ');
 
-  return items.length > SHOWN_ITEMS ? `${names}\u00A0+${items.length - SHOWN_ITEMS}` : names || props.reservation.name;
+  return items.value.length > SHOWN_ITEMS ? `${names}\u00A0+${items.value.length - SHOWN_ITEMS}` : names || props.reservation.name;
 });
 
 const subline = computed(() => {

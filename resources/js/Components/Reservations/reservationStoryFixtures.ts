@@ -23,6 +23,17 @@ const laterToday = (): string => {
 
 const people = ['Ona Onaitė', 'Jonas Jonaitis', 'Austėja Petraitytė', 'Matas Kazlauskas', 'Gabija Gabrytė', 'Lukas Lukošius', 'Emilija Emilaitė', 'Dovydas Dovydaitis'];
 
+const PHOTOS: Record<string, string> = {
+  'Projektorius': 'projector.webp',
+  'Megafonas': 'foto2.jpg',
+  'Boileris': 'foto3.jpg',
+  'Puodas (27 l)': 'foto4.jpg',
+  'Medinė mentelė': 'foto5.jpg',
+  'JBL Kolonėlės': 'foto1.jpg',
+  'Trikojis projektoriaus ekranas': 'foto1.jpg',
+};
+const photoOf = (name: string) => (PHOTOS[name] ? `/images/placeholders/${PHOTOS[name]}` : null);
+
 type ItemInput = [name: string, quantity?: number, pivot?: Partial<ReservationPivot>];
 
 export interface ReservationInput {
@@ -55,6 +66,7 @@ export function reservationFixture(input: ReservationInput): DashboardReservatio
     resources: items.map(([itemName, quantity = 1, pivot = {}], index): ReservationResource => ({
       id: `resource-${index}`,
       name: itemName,
+      image_url: photoOf(itemName),
       tenant: { id: 1, shortname: 'VU SA' },
       pivot: {
         id: `${name}-${index}`,
@@ -180,7 +192,7 @@ export function reservationRecord(input: RecordInput, viewer: ReservationViewer)
     return {
       id: `resource-${index}`,
       name: item.name,
-      image_url: null,
+      image_url: photoOf(item.name),
       location,
       identifier: null,
       capacity: 5,

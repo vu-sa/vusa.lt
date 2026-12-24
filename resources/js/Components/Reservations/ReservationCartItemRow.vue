@@ -12,14 +12,7 @@
         :href="route('resources.show', item.resource_id)"
         class="flex min-w-0 flex-1 items-center gap-3 hover:text-brand"
       >
-        <img
-          v-if="item.image_url"
-          :src="item.image_url"
-          alt=""
-          loading="lazy"
-          class="size-10 shrink-0 border border-border object-cover"
-        >
-        <EntityTypeMark v-else :type="ModelEnum.RESOURCE" size="lg" icon-only />
+        <ResourceThumb :url="item.image_url" />
         <span class="min-w-0">
           <span class="block truncate text-sm font-medium">{{ item.name ?? $t('Be pavadinimo') }}</span>
           <span class="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
@@ -77,11 +70,10 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { AlertTriangle, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
-import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 import { Button } from '@/Components/ui/button';
 import { NumberField } from '@/Components/ui/number-field';
-import { ModelEnum } from '@/Types/enums';
 
+import ResourceThumb from './ResourceThumb.vue';
 import { useReservationCart } from './useReservationCart';
 import type { ReservationCartItem } from './types';
 

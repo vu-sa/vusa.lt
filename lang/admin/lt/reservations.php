@@ -99,6 +99,18 @@ return [
         'mine_empty' => 'aktyvių rezervacijų neturi',
         'mine_link' => 'Visos mano rezervacijos',
     ],
+    'step' => [
+        'late' => 'Vėluoja',
+        'approve' => 'Laukia patvirtinimo',
+        'approve_mine' => 'Laukia padalinio atsakymo',
+        'hand_over' => 'Paruošta atsiimti',
+        'take_back' => 'Paskolinta',
+        'not_approved' => 'Liko nepatvirtinta',
+        'not_collected' => 'Liko neatsiimta',
+        'done' => 'Baigta',
+        'ended' => 'baigėsi :date',
+        'progress' => 'Rezervacijos eiga',
+    ],
     'record' => [
         'purpose' => 'Kam reikia?',
         'details' => 'Informacija',

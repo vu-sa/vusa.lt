@@ -10,7 +10,6 @@
       @action="handleRecordAction"
     >
       <template #subtitle>
-        <ReservationStateSummary :states="reservationStates" />
         <span class="inline-flex items-center gap-1.5">
           <Calendar class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           {{ periodSummary }}
@@ -93,6 +92,7 @@
               </div>
             </template>
 
+            <ReservationProgress :states="reservationStates" class="pb-1" />
             <div v-if="hasNoResourcesForTenant" class="flex flex-col items-center gap-3 border border-border py-8" data-testid="filtered-out">
               <p class="text-sm text-muted-foreground">
                 {{ $t('reservations.show.no_resources_for_tenant') }}
@@ -108,6 +108,7 @@
               :reservation-start-time="reservation.start_time"
               :reservation-end-time="reservation.end_time"
               :can-edit="can.update"
+              :covered-pivot-ids
               @add-resource="handleAddResource"
               @edit="editReservationResource"
             />
@@ -220,8 +221,8 @@ import PeopleSearchField from '@/Components/Pickers/PeopleSearchField.vue';
 import type { MemberHit } from '@/Components/Pickers/UserSearchField.vue';
 import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';
 import ReservationDetailsSidebar from '@/Components/Reservations/ReservationDetailsSidebar.vue';
+import ReservationProgress from '@/Components/Reservations/ReservationProgress.vue';
 import ReservationResourceList from '@/Components/Reservations/ReservationResourceList.vue';
-import ReservationStateSummary from '@/Components/Reservations/ReservationStateSummary.vue';
 import type { ReservationDecision, ReservationRecordPayload, ReservationTableRow } from '@/Components/Reservations/types';
 import { Button } from '@/Components/ui/button';
 import { controlVariants } from '@/Components/ui/control';
@@ -345,9 +346,12 @@ const decideAllOpen = ref(false);
 const decisionKind = ref<ReservationDecision>('approved');
 const decisionScope = ref<ReservationTableRow>(props.decisionTarget);
 
-// Items past their time are closed from the overdue alert, not from the record's one brand button.
+// Items past their time, late returns included, are closed from the overdue alert, not from the record's one brand button.
 const primaryDecision = computed(() => {
-  const primary = getPrimaryAction(props.decisionTarget);
+  const primary = getPrimaryAction({
+    ...props.decisionTarget,
+    resources: props.decisionTarget.resources.filter(resource => !isPivotUnresolved(resource.pivot)),
+  });
 
   return primary?.kind === 'close' ? null : primary;
 });
@@ -393,6 +397,13 @@ const primaryAction = computed<ActionDescriptor | undefined>(() => {
 
   return props.can.update ? { key: 'add-resource', label: $t('Pridėti išteklių'), icon: Plus } : undefined;
 });
+
+/** What the header and the overdue alert act on, so the list does not offer the same again. */
+const coveredPivotIds = computed(() => [
+  ...(showDecisionAsPrimary.value && primaryDecision.value ? [primaryDecision.value.pivotIds] : []),
+  ...(showLendAsPrimary.value ? [lendablePivotIds.value] : []),
+  ...(isUnresolved.value && overdueAction.value ? [overdueAction.value.pivotIds] : []),
+]);
 
 const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];

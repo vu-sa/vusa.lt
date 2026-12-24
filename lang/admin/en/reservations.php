@@ -99,6 +99,18 @@ return [
         'mine_empty' => 'you have no active reservations',
         'mine_link' => 'All my reservations',
     ],
+    'step' => [
+        'late' => 'Late',
+        'approve' => 'Waiting for approval',
+        'approve_mine' => 'Waiting for the unit to answer',
+        'hand_over' => 'Ready to collect',
+        'take_back' => 'On loan',
+        'not_approved' => 'Never approved',
+        'not_collected' => 'Never collected',
+        'done' => 'Finished',
+        'ended' => 'ended :date',
+        'progress' => 'Progress of the reservation',
+    ],
     'record' => [
         'purpose' => 'Purpose',
         'details' => 'Details',
