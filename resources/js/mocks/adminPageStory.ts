@@ -7,6 +7,7 @@ import type { AdminWorkspace } from '@/Composables/useAdminNavigation';
 import catalog from './adminNavigation.json';
 import { inertiaLoading } from './createInertiaMock';
 import { formStage } from './formStory';
+import { trackPageAddress } from './pageAddress';
 import { type RouteParams, setCurrentRoute } from './route';
 
 type FormStageOptions = NonNullable<Parameters<typeof formStage>[0]>;
@@ -34,13 +35,12 @@ const adminLayout = (routeName?: string, routeParams?: RouteParams): Decorator =
       setup() {
         Object.assign(inertiaLoading, { deferred: false, infiniteScroll: false, ...parameters.inertia });
         setCurrentRoute(routeName, routeParams);
-        // Collections write their filters into the address, which would follow the reader to the next story.
-        const address = window.location.href;
+        const clearAddress = trackPageAddress();
 
         onBeforeUnmount(() => {
           Object.assign(inertiaLoading, { deferred: false, infiniteScroll: false });
           setCurrentRoute();
-          window.history.replaceState(window.history.state, '', address);
+          clearAddress();
         });
       },
       template: '<AdminLayout><slot /></AdminLayout>',

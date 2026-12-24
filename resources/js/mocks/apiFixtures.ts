@@ -5,7 +5,7 @@ import type { ContentAnalyticsData } from '@/Types/api.d';
 
 import type { ApiRoutes } from './emptyApi';
 import { cadences, people, topics } from './formFixtures';
-import { facetCounts, type SearchParams } from './searchAnswer';
+import { facetCounts, matchesFilter, type SearchParams } from './searchAnswer';
 
 const dailyViews = [64, 118, 87, 52, 41, 36, 29, 33, 58, 47, 31, 26, 22, 19];
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
@@ -76,23 +76,6 @@ function searchableText(document: Record<string, unknown>): string {
   ].filter(Boolean).join(' ').toLocaleLowerCase('lt');
 }
 
-/** Fields a story's `filter_by` narrows by; the rest (facets, relevance) are ignored. */
-const FILTERED_FIELDS = new Set(['id', 'type_ids', 'tenant_ids', 'home_tenant_id', 'is_active', 'governance_scope']);
-
-/** Applies `field:[1,2]`, `field:=value` and `field:!=value`; a document without the field passes. */
-function matchesFilter(document: Record<string, unknown>, filterBy: string): boolean {
-  return filterBy.split('&&').every((clause) => {
-    const [, field = '', operator = '', list = ''] = /^\W*(\w+):(!?=?)\s*(.*)$/.exec(clause.trim()) ?? [];
-    const value = document[field];
-    if (!FILTERED_FIELDS.has(field) || value === undefined) return true;
-
-    const wanted = list.replace(/[[\]()`]/g, '').split(',').map(item => item.trim());
-    const found = (Array.isArray(value) ? value : [value]).some(item => wanted.includes(String(item)));
-
-    return operator.startsWith('!') ? !found : found;
-  });
-}
-
 /** A working multi-collection admin search: each `multi_search` query answers from its own collection. */
 export function multiSearchRoutes(collections: Record<string, Array<Record<string, unknown>>>): ApiRoutes {
   const names = Object.keys(collections);
@@ -112,7 +95,7 @@ export function multiSearchRoutes(collections: Record<string, Array<Record<strin
     isSuperAdmin: true,
   };
 
-  const answer = ({ collection = '', q = '*', per_page, filter_by = '', facet_by, facet_query }: SearchParams) => {
+  const answer = ({ collection = '', q = '*', per_page, page = 1, filter_by = '', facet_by, facet_query }: SearchParams) => {
     const lang = /\blang:=\W*(\w+)/.exec(filter_by)?.[1];
     const documents = (collections[collection] ?? [])
       .filter(document => (!lang || document.lang === lang) && matchesFilter(document, filter_by));
@@ -120,9 +103,10 @@ export function multiSearchRoutes(collections: Record<string, Array<Record<strin
     const hits = needle === '' || needle === '*'
       ? documents
       : documents.filter(document => searchableText(document).includes(needle));
-    const limited = per_page ? hits.slice(0, Number(per_page)) : hits;
+    const perPage = Number(per_page ?? hits.length);
+    const shown = hits.slice((Number(page) - 1) * perPage, Number(page) * perPage);
 
-    return { hits: limited.map(document => ({ document })), found: hits.length, page: 1, facet_counts: facetCounts(hits, facet_by, facet_query) };
+    return { hits: shown.map(document => ({ document })), found: hits.length, page: Number(page), facet_counts: facetCounts(hits, facet_by, facet_query) };
   };
 
   return {

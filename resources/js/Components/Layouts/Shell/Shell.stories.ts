@@ -22,7 +22,7 @@ const phoneBar = { ...phoneStory, parameters: { docs: { story: { inline: false, 
  * mobile bottom bar (with the task count), and mobile menu sheet.
  */
 const meta = preview.meta({
-  title: 'Admin/Shell',
+  title: 'Admin/Shell/Navigation',
   component: SectionTabs,
   subcomponents: { WorkspacePicker, MobileBottomBar, MobileMenuPanel, TaskCountBadge },
   globals: { surface: 'admin' },

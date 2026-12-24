@@ -33,7 +33,7 @@ const inWindow = (step: number): Decorator => () => ({
 
 /** Guided creation flow (`+ Sukurti` → ActionWindow) screens, choice lists, and review step. */
 const meta = preview.meta({
-  title: 'Admin/Action window',
+  title: 'Admin/Action window/Screens',
   component: ActionWindowScreen,
   subcomponents: { ActionWindow, ActionWindowHeader, ActionChoiceList, ActionChoiceButton, ActionWindowPrimaryButton, ReviewRow },
   globals: { surface: 'admin' },
