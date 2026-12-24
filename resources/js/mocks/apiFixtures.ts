@@ -1,7 +1,9 @@
-import type { AdminSearchConfig } from '@/Search/core/types';
+import type { SearchProfile } from '@/Search/core/profiles';
+import type { AdminSearchConfig, ScopedCollectionConfig } from '@/Search/core/types';
 import type { ContentAnalyticsData } from '@/Types/api.d';
 
 import type { ApiRoutes } from './emptyApi';
+import { topics } from './formFixtures';
 
 const dailyViews = [64, 118, 87, 52, 41, 36, 29, 33, 58, 47, 31, 26, 22, 19];
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
@@ -49,6 +51,295 @@ export function searchRoutes(collection: string, documents: Array<Record<string,
     }),
   };
 }
+
+const storySearchProfile: SearchProfile = {
+  version: 1,
+  parameters: { query_by: 'title', query_by_weights: '1', infix: 'fallback', num_typos: '2' },
+  defaultSort: 'created_at:desc',
+  facetFields: [],
+  sortFields: ['created_at'],
+};
+
+function searchableText(document: Record<string, unknown>): string {
+  return [
+    document.title,
+    document.title_lt,
+    document.name_lt,
+    document.short_name_lt,
+    document.institution_name_lt,
+    document.tenant_shortname,
+    document.tenant_name,
+    document.content_type,
+  ].filter(Boolean).join(' ').toLocaleLowerCase('lt');
+}
+
+/** A working multi-collection admin search: each `multi_search` query answers from its own collection. */
+export function multiSearchRoutes(collections: Record<string, Array<Record<string, unknown>>>): ApiRoutes {
+  const names = Object.keys(collections);
+  const collectionEntries = Object.fromEntries<ScopedCollectionConfig>(names.map((name): [string, ScopedCollectionConfig] => [
+    name,
+    { key: 'story', name, hasAccess: true, tenantIds: [], institutionIds: [], directInstitutionIds: [], scope: 'all' },
+  ]));
+  const searchProfiles = Object.fromEntries<SearchProfile>(names.map((name): [string, SearchProfile] => [name, storySearchProfile]));
+
+  const config: AdminSearchConfig = {
+    collections: collectionEntries,
+    // useAdminSearch.multiSearch skips collections without a search profile.
+    searchProfiles,
+    headerKey: 'story',
+    nodes: [{ host: 'localhost', port: 8108, protocol: 'http' }],
+    expiresAt: Number.MAX_SAFE_INTEGER,
+    isSuperAdmin: true,
+  };
+
+  return {
+    'admin.search.config': { data: config },
+    'multi_search': ({ searches = [] }: { searches?: Array<{ collection?: string; q?: string; per_page?: number }> }) => ({
+      results: searches.map(({ collection = '', q = '*', per_page }) => {
+        const documents = collections[collection] ?? [];
+        const needle = q.trim().toLocaleLowerCase('lt');
+        const hits = needle === '' || needle === '*'
+          ? documents
+          : documents.filter(document => searchableText(document).includes(needle));
+        const limited = per_page ? hits.slice(0, per_page) : hits;
+
+        return { hits: limited.map(document => ({ document })), found: hits.length, page: 1, facet_counts: [] };
+      }),
+    }),
+  };
+}
+
+const unix = (iso: string) => Math.floor(Date.parse(iso) / 1000);
+
+type LinkCollection = 'pages' | 'news' | 'calendar' | 'institutions' | 'documents' | 'topics';
+type LinkKind = 'record' | 'internal' | 'external' | 'none';
+type LinkState = 'published' | 'unpublished' | 'missing';
+
+interface LinkRecord {
+  collection: LinkCollection;
+  id: string;
+  title: string;
+  url: string;
+  state?: 'published' | 'unpublished';
+  document?: Record<string, unknown>;
+}
+
+interface LinkUrlDescription {
+  kind: LinkKind;
+  type: LinkCollection | null;
+  title: string | null;
+  host: string | null;
+  state: LinkState | null;
+}
+
+const pageRecord = (id: string, title: string, permalink: string, meta_description: string, created: string): LinkRecord => ({
+  collection: 'pages',
+  id,
+  title,
+  url: `https://www.vusa.lt/lt/${permalink}`,
+  document: { id, title, permalink, meta_description, lang: 'lt', tenant_id: 1, tenant_name: 'VU SA', tenant_shortname: 'VU SA', is_active: true, created_at: unix(created) },
+});
+
+const newsRecord = (
+  id: string,
+  title: string,
+  permalink: string,
+  short: string,
+  published: string,
+  tenant: { id: number; name: string; host: string } = { id: 1, name: 'VU SA', host: 'www.vusa.lt' },
+): LinkRecord => ({
+  collection: 'news',
+  id,
+  title,
+  url: `https://${tenant.host}/lt/naujiena/${permalink}`,
+  document: {
+    id,
+    title,
+    short,
+    permalink,
+    publish_time: unix(published),
+    draft: false,
+    lang: 'lt',
+    tenant_id: tenant.id,
+    tenant_name: tenant.name,
+    tenant_shortname: tenant.name,
+    created_at: unix(published),
+  },
+});
+
+const calendarRecord = (id: string, title: string, title_en: string, permalink: string, start: string, end?: string): LinkRecord => ({
+  collection: 'calendar',
+  id,
+  title,
+  url: `https://www.vusa.lt/lt/kalendorius/2026/${permalink}`,
+  document: { id, title, title_lt: title, title_en, date: unix(start), ...(end ? { end_date: unix(end) } : {}), lang: 'lt', tenant_id: 1, tenant_name: 'VU SA' },
+});
+
+const institutionRecord = (
+  id: string,
+  name_lt: string,
+  name_en: string,
+  short_name_lt: string,
+  alias: string,
+  email: string,
+  typeTitle: string,
+  tenant: { id: number; shortname: string; host: string } = { id: 1, shortname: 'VU SA', host: 'www.vusa.lt' },
+): LinkRecord => ({
+  collection: 'institutions',
+  id,
+  title: name_lt,
+  url: `https://${tenant.host}/lt/kontaktai/id/${id}`,
+  document: {
+    id,
+    name_lt,
+    name_en,
+    short_name_lt,
+    alias,
+    email,
+    tenant_id: tenant.id,
+    tenant_shortname: tenant.shortname,
+    type_titles_lt: [typeTitle],
+    is_active: true,
+    created_at: unix('2025-09-01T08:00:00Z'),
+  },
+});
+
+const documentRecord = (
+  id: string,
+  title: string,
+  code: string,
+  content_type: string,
+  summary: string,
+  institution_name_lt: string,
+  date: string,
+): LinkRecord => {
+  const url = `https://www.vusa.lt/d/${code}`;
+
+  return {
+    collection: 'documents',
+    id,
+    title,
+    url,
+    document: {
+      id,
+      title,
+      content_type,
+      summary,
+      language: 'lt',
+      institution_name_lt,
+      tenant_shortname: 'VU SA',
+      document_date: unix(date),
+      document_year: date.slice(0, 4),
+      anonymous_url: url,
+      is_active: true,
+      created_at: unix(date),
+    },
+  };
+};
+
+const linkRecords: LinkRecord[] = [
+  pageRecord('1', 'Stipendijos', 'stipendijos', 'Skatinamosios, socialinės ir vienkartinės stipendijos VU studentams.', '2026-02-10T09:00:00Z'),
+  pageRecord('2', 'Socialinės stipendijos', 'socialines-stipendijos', 'Kam skiriamos socialinės stipendijos ir kaip pateikti prašymą.', '2026-02-14T10:00:00Z'),
+  pageRecord('3', 'Studijų kokybė', 'studiju-kokybe', 'Kur kreiptis dėl studijų kokybės ar akademinių klausimų.', '2026-01-22T11:30:00Z'),
+  { collection: 'pages', id: '4', title: 'Juodraštis', url: 'https://www.vusa.lt/lt/juodrastis', state: 'unpublished' },
+  newsRecord('1', 'Prasideda socialinių stipendijų prašymų teikimas', 'socialiniu-stipendiju-prasymai', 'Prašymus galima teikti per Valstybinio studijų fondo sistemą.', '2026-02-02T09:00:00Z'),
+  newsRecord('2', 'Atviras kvietimas į VU SA mentorių programą', 'kvietimas-i-mentoriu-programa', 'Tapk pirmakursių kuratoriumi ir padėk jiems įsilieti į studijas.', '2026-03-04T10:30:00Z'),
+  newsRecord('3', 'VU SA MIF studentų atstovų rinkimai', 'mif-atstovu-rinkimai', 'Kandidatų registracija atvira iki kovo 20 d.', '2026-03-10T08:00:00Z', { id: 3, name: 'VU SA MIF', host: 'mif.vusa.lt' }),
+  calendarRecord('1', 'Pirmakursių stovykla', 'Freshers camp', 'pirmakursiu-stovykla', '2026-08-25T07:00:00Z', '2026-08-27T12:00:00Z'),
+  calendarRecord('2', 'VU SA ataskaitinė-rinkiminė konferencija', 'VU SR Reporting and Election Conference', 'vu-sa-konferencija', '2026-05-16T07:00:00Z'),
+  institutionRecord('institution-1', 'VU SA parlamentas', 'VU SR Parliament', 'Parlamentas', 'parlamentas', 'parlamentas@vusa.lt', 'Studentų atstovų institucija'),
+  institutionRecord('institution-2', 'VU SA taryba', 'VU SR Council', 'Taryba', 'taryba', 'taryba@vusa.lt', 'Studentų atstovų institucija'),
+  institutionRecord('institution-3', 'MIF taryba', 'MIF Council', 'MIF taryba', 'mif-taryba', 'mif@vusa.lt', 'Fakulteto taryba', { id: 3, shortname: 'VU SA MIF', host: 'mif.vusa.lt' }),
+  documentRecord('1', 'VU SA įstatai', 'vu-sa-istatai', 'Įstatai', 'Vilniaus universiteto Studentų atstovybės įstatai.', 'VU SA konferencija', '2025-05-17T09:00:00Z'),
+  documentRecord('2', 'VU SA darbo reglamentas', 'darbo-reglamentas', 'Reglamentas', 'VU SA organų veiklos ir posėdžių tvarka.', 'VU SA parlamentas', '2026-02-18T09:00:00Z'),
+  ...topics.map((topic): LinkRecord => ({
+    collection: 'topics',
+    id: String(topic.id),
+    title: topic.name,
+    url: `https://www.vusa.lt/lt/tema/${topic.alias}`,
+  })),
+];
+
+const linkDocumentsByCollection: Record<string, Array<Record<string, unknown>>> = {};
+for (const record of linkRecords) {
+  if (!record.document) continue;
+  (linkDocumentsByCollection[record.collection] ??= []).push(record.document);
+}
+
+const PRIMARY_VUSA_HOSTS = new Set(['vusa.lt', 'www.vusa.lt', 'vusa.test', 'www.vusa.test']);
+
+function isVusaHost(hostname: string): boolean {
+  return hostname === 'vusa.lt' || hostname.endsWith('.vusa.lt')
+    || hostname === 'vusa.test' || hostname.endsWith('.vusa.test');
+}
+
+function canonicalVusaKey(parsed: URL): string {
+  const rawHost = parsed.hostname.toLowerCase();
+  const host = PRIMARY_VUSA_HOSTS.has(rawHost) ? 'www.vusa.lt' : rawHost.replace(/\.vusa\.test$/, '.vusa.lt');
+  const path = parsed.pathname.replace(/\/+$/, '') || '/';
+
+  return `${host}${path}`;
+}
+
+function parseLinkUrl(value: string): URL | null {
+  try {
+    if (value.startsWith('/') && !value.startsWith('//')) {
+      return new URL(value, 'https://www.vusa.lt');
+    }
+
+    return new URL(value.startsWith('//') ? `https:${value}` : value);
+  }
+  catch {
+    return null;
+  }
+}
+
+const linkRecordsByKey = new Map<string, LinkRecord>(linkRecords.map((record): [string, LinkRecord] => [
+  canonicalVusaKey(new URL(record.url)),
+  record,
+]));
+
+function describeLinkUrl(raw = ''): LinkUrlDescription {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === '#') {
+    return { kind: 'none', type: null, title: null, host: null, state: null };
+  }
+
+  const parsed = parseLinkUrl(trimmed);
+  if (!parsed) {
+    return { kind: 'internal', type: null, title: null, host: null, state: null };
+  }
+
+  const isWeb = parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  if (isWeb && isVusaHost(parsed.hostname.toLowerCase())) {
+    const record = linkRecordsByKey.get(canonicalVusaKey(parsed));
+    if (!record) {
+      return { kind: 'internal', type: null, title: null, host: null, state: null };
+    }
+    const state = record.state ?? 'published';
+
+    return {
+      kind: 'record',
+      type: record.collection,
+      title: state === 'published' ? record.title : null,
+      host: null,
+      state,
+    };
+  }
+
+  return { kind: 'external', type: null, title: null, host: parsed.hostname || null, state: null };
+}
+
+/** Multi-collection search, URL resolution and URL inspection for link-target form stories. */
+export const linkRoutes: ApiRoutes = {
+  ...multiSearchRoutes(linkDocumentsByCollection),
+  'navigation.resolveUrl': ({ collection, id }: { collection?: string; id?: string | number }) => {
+    const match = linkRecords.find(record => record.collection === collection && record.id === String(id));
+
+    return { data: { url: match?.url ?? null } };
+  },
+  'navigation.describeUrl': ({ url }: { url?: string }) => ({ data: describeLinkUrl(url) }),
+};
 
 const meeting = (id: string, institution: string, date: string, title = 'Posėdis', extra: Record<string, unknown> = {}) => ({
   id,

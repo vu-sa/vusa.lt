@@ -80,3 +80,33 @@ export const bannerHistory = activityRoutes('banner', 'Tapk VU SA nariu', [
   ['updated', '2026-10-06T08:20:00Z', 'austeja', [change('title', 'Pavadinimas', 'Stok į VU SA', 'Tapk VU SA nariu')]],
   ['created', '2026-09-02T09:15:00Z', 'austeja'],
 ]);
+
+export const navigationHistory = activityRoutes('navigation', 'Stipendijos', [
+  ['updated', '2026-11-18T14:40:00Z', 'domas', [
+    change('url', 'Nuoroda', '/lt/socialines-stipendijos', '/lt/stipendijos'),
+    change('is_active', 'Aktyvus?', 'Ne', 'Taip', 'boolean'),
+  ]],
+  ['updated', '2026-10-06T08:20:00Z', 'austeja', [change('name', 'Pavadinimas', 'Parama studentams', 'Stipendijos')]],
+  ['created', '2026-09-02T09:15:00Z', 'austeja'],
+]);
+
+export const navigationMenuHistory = activityRoutes('navigation', 'Studentams', [
+  ['updated', '2026-11-18T14:40:00Z', 'domas', [change('is_active', 'Aktyvus?', 'Ne', 'Taip', 'boolean')]],
+  ['updated', '2026-10-06T08:20:00Z', 'austeja', [change('name', 'Pavadinimas', 'Studijos', 'Studentams')]],
+  ['created', '2026-09-02T09:15:00Z', 'austeja'],
+]);
+
+export const quickLinkHistory = activityRoutes('quick_link', 'Stipendijos', [
+  ['updated', '2026-11-18T14:40:00Z', 'domas', [
+    change('link', 'Nuoroda', '/lt/socialines-stipendijos', '/lt/stipendijos'),
+    change('is_important', 'Svarbi nuoroda?', 'Ne', 'Taip', 'boolean'),
+  ]],
+  ['updated', '2026-10-06T08:20:00Z', 'austeja', [change('text', 'Mygtuko tekstas', 'Parama', 'Stipendijos')]],
+  ['created', '2026-09-02T09:15:00Z', 'austeja'],
+]);
+
+/** Neutral fallback history for form stories that do not supply their own. */
+export const defaultHistory = activityRoutes('record', 'Įrašas', [
+  ['updated', '2026-11-18T14:40:00Z', 'domas'],
+  ['created', '2026-09-02T09:15:00Z', 'austeja'],
+]);
