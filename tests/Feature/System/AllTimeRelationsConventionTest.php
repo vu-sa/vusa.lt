@@ -99,6 +99,10 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/ResyncTaskAssigneesForCadence.php' => ['->users' => 1, "'users'" => 1],
     // Eager-loads explicit task assignees from task_user.
     'app/Actions/Schedulable/TaskNotifier.php' => ["'users'" => 1],
+    // A meeting's own units, preloaded for its visibility check.
+    'app/Actions/Visak/BuildStatisticsMeetingAnalytics.php' => ["'tenants'" => 1],
+    // Keys of the counted totals.
+    'app/Actions/Visak/CalculateStatisticsRates.php' => ["'duties" => 3, "'tenants'" => 1],
     // Duty and users table qualifiers for the dated Dutiable::activeOn() vacancy count and duties_* / tenants payload keys.
     'app/Actions/Visak/GetTenantMeetingStatistics.php' => ["'duties" => 17, "'tenants'" => 2, "'users'" => 1, '->duties' => 2],
     // The wizard loads the institution's active duty catalog and uses permission-scoped assigning tenants.
