@@ -23,6 +23,7 @@
               class="h-auto min-w-0 justify-start px-3 py-2 text-left"
               @click="targetId = record.id"
             >
+              <slot name="record-media" :record />
               <span class="min-w-0">
                 <span class="block truncate">{{ record.label }}</span>
                 <span v-if="record.context" class="block truncate text-xs font-normal text-muted-foreground">{{ record.context }}</span>
@@ -36,9 +37,17 @@
             <p class="font-medium">
               {{ $t('Sujungiamas įrašas') }}
             </p>
-            <p class="mt-1 text-muted-foreground">
-              {{ records[0].label }}<template v-if="records[0].context"> · {{ records[0].context }}</template>
-            </p>
+            <div class="mt-1.5 flex items-center gap-3">
+              <slot name="record-media" :record="records[0]" />
+              <div class="min-w-0">
+                <p class="break-words">
+                  {{ records[0].label }}
+                </p>
+                <p v-if="records[0].context" class="text-xs text-muted-foreground">
+                  {{ records[0].context }}
+                </p>
+              </div>
+            </div>
           </div>
           <label class="block space-y-2">
             <span class="block text-sm font-medium">{{ $t('Sujungti su…') }}</span>
@@ -55,6 +64,7 @@
               class="h-auto min-w-0 justify-start px-3 py-2 text-left"
               @click="targetId = candidate.id"
             >
+              <slot name="record-media" :record="candidate" />
               <span class="min-w-0">
                 <span class="block truncate">{{ candidate.label }}</span>
                 <span v-if="candidate.context" class="block truncate text-xs font-normal text-muted-foreground">{{ candidate.context }}</span>
@@ -73,7 +83,7 @@
         <Button variant="outline" @click="close">
           {{ $t('Atšaukti') }}
         </Button>
-        <Button data-slot="merge-submit" :disabled="!targetId || isSubmitting || submitDisabled" @click="submit">
+        <Button variant="brand" voice="sentence" data-slot="merge-submit" :disabled="!targetId || isSubmitting || submitDisabled" @click="submit">
           {{ $t('Sujungti') }}
         </Button>
       </DialogFooter>
@@ -102,6 +112,8 @@ export interface MergeRecord {
   id: string | number;
   label: string;
   context?: string | null;
+  /** Thumbnails for the `record-media` slot. */
+  photos?: string[];
 }
 
 const props = defineProps<{

@@ -16,11 +16,14 @@
           <div v-for="group in groups" :key="group.state" class="flex flex-col gap-1">
             <StatusText :status="group.status" class="gap-1.5 font-medium" />
             <ul class="ml-5 flex flex-col gap-0.5">
-              <li v-for="item in group.items" :key="item.key" class="flex items-center gap-2">
-                <span :class="['size-1.5 shrink-0 rounded-xs', isDestructive ? 'bg-destructive' : 'bg-foreground']" />
-                <span>{{ item.name }}</span>
-                <span v-if="item.quantity > 1" class="text-muted-foreground">×{{ item.quantity }}</span>
-                <span class="truncate text-xs text-muted-foreground">· {{ item.reservation }}</span>
+              <li v-for="item in group.items" :key="item.key" class="flex gap-2">
+                <span :class="['mt-[0.45rem] size-1.5 shrink-0 rounded-xs', isDestructive ? 'bg-destructive' : 'bg-foreground']" />
+                <!-- One run of text, so a long name and its reservation wrap together. -->
+                <span class="min-w-0 break-words">
+                  {{ item.name }}
+                  <span v-if="item.quantity > 1" class="text-muted-foreground">×{{ item.quantity }}</span>
+                  <span class="text-xs text-muted-foreground">· {{ item.reservation }}</span>
+                </span>
               </li>
             </ul>
           </div>

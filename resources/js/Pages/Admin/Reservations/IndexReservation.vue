@@ -363,6 +363,7 @@ function openMerge(): void {
     id: reservationKey(reservation),
     label: reservation.name,
     context: reservationPeriod(reservation),
+    photos: reservation.resources.flatMap(resource => resource.image_url ?? []),
   }));
 }
 

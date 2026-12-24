@@ -67,6 +67,7 @@ export function reservationFixture(input: ReservationInput): DashboardReservatio
       id: `resource-${index}`,
       name: itemName,
       image_url: photoOf(itemName),
+      photo_url: photoOf(itemName),
       tenant: { id: 1, shortname: 'VU SA' },
       pivot: {
         id: `${name}-${index}`,

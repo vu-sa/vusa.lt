@@ -249,7 +249,6 @@ return [
         'clear_title' => 'Clear the reservation?',
         'clear_description' => 'All picked resources, the time and the description will be deleted.',
         'cleared' => 'Your reservation cart was cleared.',
-        'period' => 'When do you need it?',
         'period_hint' => 'Free quantities are calculated for this time.',
         'start' => 'Reservation start',
         'end' => 'Reservation end',

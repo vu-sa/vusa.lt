@@ -303,7 +303,7 @@ const columns = computed<CollectionColumn[]>(() => [
 const userKey = (user: UserRow) => String(user.id);
 
 const toMergeRecords = (users: UserRow[]) =>
-  users.map(user => ({ id: user.id, label: user.name, context: user.email, email: user.email, can_update_identity: user.can_update_identity }));
+  users.map(user => ({ id: user.id, label: user.name, context: user.email, email: user.email ?? null, can_update_identity: user.can_update_identity }));
 
 function merged(): void {
   rowAbilities.invalidate();

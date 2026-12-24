@@ -36,7 +36,7 @@ final readonly class ReservationMergeSelection
         return new self($target, $sources, $actor);
     }
 
-    /** @return array{description: ?string, participants: list<array{name: string, deleted: bool}>, records: list<array{id: string, name: string, gains: list<string>}>, preview_token: string} */
+    /** @return array{description: ?string, participants: list<array{id: string, name: string, profile_photo_path: string|null, deleted: bool}>, records: list<array{id: string, name: string, gains: list<string>}>, preview_token: string} */
     public function preview(): array
     {
         $records = collect([$this->target, ...$this->sources]);
@@ -44,7 +44,12 @@ final readonly class ReservationMergeSelection
 
         return [
             'description' => $this->target->description,
-            'participants' => $participants->map(fn (User $user): array => ['name' => $user->name, 'deleted' => $user->trashed()])->values()->all(),
+            'participants' => $participants->map(fn (User $user): array => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'profile_photo_path' => $user->profile_photo_path,
+                'deleted' => $user->trashed(),
+            ])->values()->all(),
             'records' => $records->map(fn (Reservation $record) => [
                 'id' => $record->id,
                 'name' => $record->name,

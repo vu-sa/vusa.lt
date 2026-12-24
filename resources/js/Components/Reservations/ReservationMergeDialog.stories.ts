@@ -53,6 +53,7 @@ const target = reservationRows(true)[0]!;
 const candidate = {
   id: target.id,
   label: target.name,
+  photos: mergeRecords[0]!.photos,
   context: `${target.start_time.slice(0, 10)} – ${target.end_time.slice(0, 10)}`,
 };
 

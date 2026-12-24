@@ -249,7 +249,6 @@ return [
         'clear_title' => 'Išvalyti rezervaciją?',
         'clear_description' => 'Visi pasirinkti ištekliai, laikas ir aprašymas bus ištrinti.',
         'cleared' => 'Rezervacijos krepšelis išvalytas.',
-        'period' => 'Kada tau reikia?',
         'period_hint' => 'Laisvas kiekis skaičiuojamas pasirinktam laikui.',
         'start' => 'Rezervacijos pradžia',
         'end' => 'Rezervacijos pabaiga',

@@ -89,6 +89,8 @@ export interface ReservationResource {
   id: string;
   name: string;
   image_url?: string | null;
+  /** The photo at full size, for the lightbox. */
+  photo_url?: string | null;
   tenant: { id: string | number; shortname: string } | null;
   pivot: ReservationPivot;
 }

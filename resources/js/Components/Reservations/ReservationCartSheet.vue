@@ -31,9 +31,6 @@
           </div>
 
           <section class="space-y-2">
-            <h3 class="text-base font-semibold text-foreground">
-              {{ $t('reservations.cart.period') }}
-            </h3>
             <ReservationPeriodFields
               id-prefix="cart-period"
               :model-value="period"

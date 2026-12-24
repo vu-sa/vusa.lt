@@ -14,6 +14,9 @@
     @target-change="loadPreview"
     @failed="onFailed"
   >
+    <template #record-media="{ record }">
+      <ResourceThumbStack :photos="record.photos ?? []" :class="['min-w-10 shrink-0', mediaWidth]" />
+    </template>
     <template #details>
       <p v-if="loading" role="status" class="text-sm text-muted-foreground">
         {{ $t('reservations.merge.loading') }}
@@ -29,11 +32,18 @@
           <Label for="reservation-merge-description">{{ $t('reservations.merge.description') }}</Label>
           <Textarea id="reservation-merge-description" v-model="description" rows="3" maxlength="16383" />
         </div>
-        <div v-if="preview.participants.length" class="space-y-1">
+        <div v-if="preview.participants.length" class="space-y-2">
           <p class="font-medium">
             {{ $t('reservations.merge.participants') }}
           </p>
-          <p>{{ participantNames }}</p>
+          <ul class="flex flex-wrap gap-x-4 gap-y-2" data-slot="merge-participants">
+            <li v-for="participant in preview.participants" :key="participant.id" class="flex min-w-0 items-center gap-2">
+              <UserAvatar :user="participant" size="xs" />
+              <span class="min-w-0 break-words">
+                {{ participant.deleted ? $t('reservations.merge.deleted_participant', { name: participant.name }) : participant.name }}
+              </span>
+            </li>
+          </ul>
           <ul v-if="accessChanges.length" class="space-y-1 text-xs text-muted-foreground">
             <li v-for="record in accessChanges" :key="record.id">
               {{ $t('reservations.merge.access', { reservation: record.name, participants: record.gains.join(', ') }) }}
@@ -49,15 +59,18 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, onBeforeUnmount, ref } from 'vue';
 
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import MergeRecordsDialog, { type MergeRecord } from '@/Components/Merge/MergeRecordsDialog.vue';
 import { Button } from '@/Components/ui/button';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
 import { apiRequest } from '@/Composables/apiRequest';
 
+import ResourceThumbStack from './ResourceThumbStack.vue';
+
 interface Preview {
   description: string | null;
-  participants: { name: string; deleted: boolean }[];
+  participants: { id: string; name: string; profile_photo_path: string | null; deleted: boolean }[];
   records: { id: string; name: string; gains: string[] }[];
   preview_token: string;
 }
@@ -70,10 +83,9 @@ const description = ref('');
 const targetId = ref<string | number | null>(null);
 const loading = ref(false);
 const error = ref('');
+/** As wide as the longest stack, so the names line up without a gap after single photos. */
+const mediaWidth = computed(() => ['', '', 'sm:min-w-16', 'sm:min-w-22'][Math.min(3, Math.max(...props.records.map(record => record.photos?.length ?? 0)))]);
 const accessChanges = computed(() => preview.value?.records.filter(record => record.gains.length) ?? []);
-const participantNames = computed(() => preview.value?.participants
-  .map(({ name, deleted }) => (deleted ? $t('reservations.merge.deleted_participant', { name }) : name))
-  .join(', '));
 let request: AbortController | undefined;
 onBeforeUnmount(() => request?.abort());
 

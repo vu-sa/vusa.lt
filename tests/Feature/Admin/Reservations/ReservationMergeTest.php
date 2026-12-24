@@ -95,7 +95,7 @@ it('keeps participants whose account is in the trash', function (bool $alreadyPa
         ->assertOk()
         ->assertJsonPath('data.records.0.gains', [])
         ->json('data');
-    expect(collect($preview['participants'])->firstWhere('name', 'Deleted Participant'))->toBe(['name' => 'Deleted Participant', 'deleted' => true]);
+    expect(collect($preview['participants'])->firstWhere('name', 'Deleted Participant'))->toMatchArray(['name' => 'Deleted Participant', 'deleted' => true]);
 
     $this->post(route('reservations.mergeReservations'), [...$this->payload, 'preview_token' => $preview['preview_token']])
         ->assertSessionHas('success');
