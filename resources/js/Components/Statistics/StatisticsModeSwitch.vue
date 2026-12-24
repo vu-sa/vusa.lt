@@ -1,5 +1,5 @@
 <template>
-  <!-- Joined segments read as one choice of how to draw the chart; separate chips looked like filters. -->
+  <!-- Joined segments read as one choice of how to draw the chart. Neutral, since brand red beside a chart looked like one of its colours. -->
   <div
     role="radiogroup"
     :aria-label="label"
@@ -14,7 +14,7 @@
       :aria-checked="option.active"
       :data-filter-id="option.id"
       :data-testid="testIdPrefix ? `${testIdPrefix}-${option.id}` : undefined"
-      :class="cn(segmentVariants({ active: option.active }), 'shrink-0 whitespace-nowrap font-medium normal-case tracking-normal')"
+      :class="cn(segmentVariants(), 'shrink-0 whitespace-nowrap font-medium normal-case tracking-normal', option.active && 'bg-foreground/10 font-semibold text-foreground')"
       @click="option.active || emit('toggle', option.id)"
     >
       {{ option.label }}

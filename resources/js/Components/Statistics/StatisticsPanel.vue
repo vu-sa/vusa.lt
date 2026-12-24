@@ -6,7 +6,7 @@
   >
     <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-3 sm:px-5">
       <div class="flex min-w-0 items-center gap-2">
-        <component :is="icon" v-if="icon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <component :is="icon" v-if="icon" class="size-4 shrink-0 text-brand" aria-hidden="true" />
         <component :is="headingTag" class="min-w-0 text-base font-semibold text-foreground">
           {{ title }}
         </component>

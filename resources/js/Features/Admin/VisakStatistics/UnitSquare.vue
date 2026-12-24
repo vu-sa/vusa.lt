@@ -39,12 +39,11 @@
       :style="{ fill: unstaffed ? 'var(--card)' : undefined, stroke: active ? 'var(--foreground)' : undefined }"
       :data-unstaffed="unstaffed || undefined"
     />
-    <path
-      v-if="!unstaffed && (square.unrepresented > 0 || square.vacantSeats)"
-      :d="`M ${size - cornerSize} -1 H ${size + 1} V ${cornerSize} Z`"
-      class="fill-card"
-      data-vacancy-mark
-    />
+    <g v-if="!unstaffed && (square.unrepresented > 0 || square.vacantSeats)" data-vacancy-mark>
+      <!-- The gap keeps the amber apart from any colour under it. -->
+      <path :d="`M ${size - cornerSize - 2.5} -1 H ${size + 1} V ${cornerSize + 2.5} Z`" class="fill-card" />
+      <path :d="`M ${size - cornerSize} -0.5 H ${size - radius} Q ${size + 0.5} -0.5 ${size + 0.5} ${radius} V ${cornerSize} Z`" class="fill-status-attention" />
+    </g>
     <text
       v-if="showFigure && figure !== null"
       :x="size / 2"
@@ -61,7 +60,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { chartTones } from '@/Components/Statistics/chartTones';
+import { chartTones, statusTones } from '@/Components/Statistics/chartTones';
 
 import { squareFigure, squarePresentation, type UnitSquareModel } from './statisticsLayout';
 import type { GridColorMode } from './types';
@@ -89,9 +88,9 @@ const emit = defineEmits<{
 const unstaffed = computed(() => props.square.unrepresented === props.square.bodies);
 const figure = computed(() => squareFigure(props.square));
 const showFigure = computed(() => props.size >= 20);
-const tone = computed(() => chartTones[squarePresentation(props.square, props.colorMode).role]);
+const tone = computed(() => (props.colorMode === 'status' ? statusTones : chartTones)[squarePresentation(props.square, props.colorMode).role]);
 const radius = computed(() => (props.size >= 20 ? 3 : 2));
 const stackOffset = computed(() => (props.size >= 30 ? 3 : 2.5));
-const cornerSize = computed(() => (props.size >= 30 ? 8 : (props.size >= 20 ? 7 : 4.5)));
+const cornerSize = computed(() => (props.size >= 30 ? 10 : (props.size >= 20 ? 9 : 5.5)));
 const dashPattern = computed(() => (props.size >= 20 ? '4 2.5' : '2.5 1.5'));
 </script>

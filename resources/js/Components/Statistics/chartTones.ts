@@ -1,3 +1,5 @@
+import type { StatusRole } from '@/Constants/statuses';
+
 import type { ChartTone } from './types';
 
 export interface ChartToneClasses {
@@ -23,7 +25,7 @@ export const chartTones: Record<ChartTone, ChartToneClasses> = {
     svgTile: 'fill-plot-b stroke-plot-b',
     svgInk: 'fill-plot-b-ink',
     swatch: 'bg-plot-b border-plot-b',
-    text: 'text-status-info',
+    text: 'text-status-progress',
   },
   'progress': {
     svgTile: 'fill-plot-a stroke-plot-a',
@@ -79,4 +81,16 @@ export const chartTones: Record<ChartTone, ChartToneClasses> = {
     swatch: 'bg-plot-e border-plot-e',
     text: 'text-foreground',
   },
+};
+
+const tinted = (role: StatusRole, classes: Omit<ChartToneClasses, 'text'>): ChartToneClasses => ({ ...classes, text: chartTones[role].text });
+
+/** An institution's activity status in the colours of its own page: a tint, a border and coloured ink. `info` is violet here too. */
+export const statusTones: Record<StatusRole, ChartToneClasses> = {
+  success: tinted('success', { svgTile: 'fill-status-success-surface stroke-status-success/60', svgInk: 'fill-status-success', swatch: 'bg-status-success-surface border-status-success/60' }),
+  info: tinted('progress', { svgTile: 'fill-status-progress-surface stroke-status-progress/60', svgInk: 'fill-status-progress', swatch: 'bg-status-progress-surface border-status-progress/60' }),
+  progress: tinted('progress', { svgTile: 'fill-status-progress-surface stroke-status-progress/60', svgInk: 'fill-status-progress', swatch: 'bg-status-progress-surface border-status-progress/60' }),
+  attention: tinted('attention', { svgTile: 'fill-status-attention-surface stroke-status-attention/60', svgInk: 'fill-status-attention', swatch: 'bg-status-attention-surface border-status-attention/60' }),
+  danger: tinted('danger', { svgTile: 'fill-status-danger-surface stroke-status-danger/60', svgInk: 'fill-status-danger', swatch: 'bg-status-danger-surface border-status-danger/60' }),
+  neutral: chartTones.neutral,
 };
