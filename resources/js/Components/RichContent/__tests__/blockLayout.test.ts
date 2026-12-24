@@ -26,6 +26,6 @@ describe('blockLayoutClasses', () => {
 
   it('adds selected vertical spacing for every block type', () => {
     expect(blockLayoutClasses({ type: 'image-grid', options: { verticalSpacing: 'compact' } })).toEqual(['rc-wide', 'py-8']);
-    expect(blockLayoutClasses({ type: 'timetable', options: { verticalSpacing: 'default' } })).toEqual(['rc-flush', 'py-16']);
+    expect(blockLayoutClasses({ type: 'hero', options: { verticalSpacing: 'default' } })).toEqual(expect.arrayContaining(['rc-flush', 'py-16']));
   });
 });

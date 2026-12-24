@@ -226,7 +226,6 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     value: 'timetable',
     defaultWidth: 'prose',
     allowedWidths: ['prose', 'content', 'wide'],
-    selfSpaced: true,
     display: defineAsyncComponent(() => import('../RCTimetable/TimetableDisplay.vue')),
     skeleton: { height: 'min-h-[120px]' },
   },

@@ -470,11 +470,9 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     ...displayTypeRegistry['timetable'],
     label: 'Tvarkaraštis',
     icon: CalendarClock,
-    description: 'Laikų ir pavadinimų tvarkaraščio kortelė',
+    description: 'Renginio programa: laikai ir pavadinimai',
     isNew: false,
     category: 'section',
-    // Owns its own card chrome (gradient + heading), so the canvas rhythm should not
-    // add a top-margin flow on top of it.
     defaultContent: () => ([{ startTime: '09:00', endTime: '10:00', title: '' }]),
     defaultOptions: () => ({}),
     inlineEditable: true,
