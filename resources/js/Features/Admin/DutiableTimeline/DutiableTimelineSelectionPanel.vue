@@ -329,7 +329,7 @@
             <AlertDialogFooter>
               <AlertDialogCancel>{{ $t('dutiables.timeline.actions.remove_cancel') }}</AlertDialogCancel>
               <AlertDialogAction
-                class="bg-destructive text-white hover:bg-destructive/90"
+                :class="buttonVariants({ variant: 'destructive', voice: 'brand' })"
                 @click="emit('remove', row.id)"
               >
                 {{ $t('dutiables.timeline.actions.remove_confirm') }}
@@ -365,7 +365,7 @@ import {
 } from '@/Components/ui/alert-dialog';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
+import { Button, buttonVariants } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';

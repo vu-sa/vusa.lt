@@ -22,6 +22,8 @@ The Surface select shows on `Shared/` stories only (`.storybook/manager.ts`). Pi
 
 The decorator in `.storybook/preview.ts` stamps `data-surface` and `.dark` on the preview iframe's `<html>`, mirroring `app.blade.php` and production CSS. Colours must come from semantic tokens (`bg-card`, `text-muted-foreground`, `border-border`, `text-brand`), never hardcoded hues like `bg-white dark:bg-zinc-900`.
 
+`Admin/Design tokens` and `Public/Design tokens` are read from the CSS, so a new token appears by itself; give a new group its purpose line in `Shared/DesignTokens.vue`.
+
 **`--brand`, not `--accent`.** `--accent` is shadcn's hover/muted surface. The VU SA brand colour (red on light, amber on dark) is `--brand` / `--brand-fill` / `--brand-foreground` (`text-brand`, `bg-brand-fill`).
 
 ## Story format (Storybook 11 CSF Factories)

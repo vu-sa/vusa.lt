@@ -68,7 +68,7 @@
           Labels
         </h2>
         <p class="max-w-prose text-sm text-muted-foreground">
-          One weight for buttons, tags, field names and small uppercase labels. `u-caps` adds the uppercase and the spacing.
+          One weight for buttons, tags, field names and small uppercase labels. u-caps adds the uppercase and the spacing.
         </p>
         <ul class="divide-y divide-border border-y border-border">
           <li v-for="name in namesOf(/-weight$/)" :key="name" class="grid gap-1 py-4">
@@ -148,7 +148,7 @@ const SIZES = [
 interface ColourGroup { title: string; purpose: string; pattern: RegExp; adminOnly?: boolean }
 
 const GROUPS: ColourGroup[] = [
-  { title: 'Brand', purpose: 'Red on light, amber on dark. A solid fill is the one main action of a region; `fixed` and `amber` keep their colour in both themes.', pattern: /^brand/ },
+  { title: 'Brand', purpose: 'Red on light, amber on dark. A solid fill is the one main action of a region; fixed and amber keep their colour in both themes.', pattern: /^brand/ },
   { title: 'Statuses', purpose: 'A state, always with an icon and a word. Used through StatusBadge, StatusText and StatusMark.', pattern: /^status-/ },
   { title: 'Categories', purpose: 'What kind of record it is, on a small mark. Painted a little greyer than here, through EntityTypeMark.', pattern: /^cat-/, adminOnly: true },
   { title: 'Charts', purpose: 'Solid marks with the ink drawn on them. good, mid and bad judge; a to e only tell series apart.', pattern: /^plot-/, adminOnly: true },
@@ -164,7 +164,7 @@ const colours = [...declared].filter(([name, value]) =>
 const colourGroups = [
   {
     title: 'Ground, ink and lines',
-    purpose: 'Paper, ink and hairlines. `--accent` is `--secondary` under the name shadcn hovers use, never the brand.',
+    purpose: 'Paper, ink and hairlines. --accent is --secondary under the name shadcn hovers use, never the brand.',
     names: colours.filter(name => !GROUPS.some(({ pattern }) => pattern.test(name))),
   },
   ...GROUPS.filter(onThisSurface).map(({ title, purpose, pattern }) => ({ title, purpose, names: colours.filter(name => pattern.test(name)) })),
