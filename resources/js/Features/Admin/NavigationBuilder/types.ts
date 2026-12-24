@@ -53,6 +53,8 @@ export interface NavigationDraft {
   lang: string;
   is_active: boolean;
   order?: number;
+  /** The item it was moved behind, saved with the form: 0 is first, null is not moved. */
+  after_id?: number | null;
   extra_attributes: AdminNavigationExtraAttributes;
 }
 

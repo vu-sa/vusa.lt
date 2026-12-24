@@ -856,6 +856,51 @@ describe('navigation ordering functionality', function (): void {
         expect($child2->order)->toBeLessThan($child1->order);
     });
 
+    test('saving an item moves only that item within its column', function (int $after, array $expected): void {
+        $root = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt']);
+        $make = fn (string $name, int $order, int $column = 1) => Navigation::factory()->create([
+            'name' => $name, 'url' => '/x', 'parent_id' => $root->id, 'lang' => 'lt', 'order' => $order,
+            'extra_attributes' => ['type' => 'link', 'column' => $column],
+        ]);
+        [$first, , $third] = [$make('A', 1), $make('B', 2), $make('C', 3)];
+        $other = $make('Other column', 7, 2);
+
+        asUser($this->admin)->patch(route('navigation.update', $third), [
+            'name' => 'C', 'url' => '/x', 'parent_id' => $root->id,
+            'extra_attributes' => ['type' => 'link', 'column' => 1],
+            'after_id' => $after === 0 ? 0 : $first->id,
+        ])->assertSessionHasNoErrors();
+
+        expect(Navigation::where('parent_id', $root->id)->whereKeyNot($other->id)->orderBy('order')->pluck('name')->all())->toBe($expected)
+            ->and($other->fresh()->order)->toBe(7);
+    })->with([
+        'first' => [0, ['C', 'A', 'B']],
+        'after another item' => [1, ['A', 'C', 'B']],
+    ]);
+
+    test('a new item can be placed among the existing ones', function (): void {
+        $root = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt']);
+        Navigation::factory()->create(['name' => 'A', 'parent_id' => $root->id, 'lang' => 'lt', 'order' => 1, 'extra_attributes' => ['type' => 'link']]);
+
+        asUser($this->admin)->post(route('navigation.store'), [
+            'name' => 'New', 'url' => '/x', 'parent_id' => $root->id, 'extra_attributes' => ['type' => 'link'], 'after_id' => 0,
+        ])->assertSessionHasNoErrors();
+
+        expect(Navigation::where('parent_id', $root->id)->orderBy('order')->pluck('name')->all())->toBe(['New', 'A']);
+    });
+
+    test('an item cannot be placed behind one from another menu', function (): void {
+        [$root, $otherRoot] = Navigation::factory()->count(2)->create(['parent_id' => 0, 'lang' => 'lt'])->all();
+        $item = Navigation::factory()->create(['name' => 'Kept', 'parent_id' => $root->id, 'lang' => 'lt', 'order' => 4, 'extra_attributes' => ['type' => 'link']]);
+        $stranger = Navigation::factory()->create(['parent_id' => $otherRoot->id, 'lang' => 'lt', 'extra_attributes' => ['type' => 'link']]);
+
+        asUser($this->admin)->patch(route('navigation.update', $item), [
+            'name' => 'Changed', 'url' => '/x', 'parent_id' => $root->id, 'extra_attributes' => ['type' => 'link'], 'after_id' => $stranger->id,
+        ])->assertSessionHasErrors('after_id');
+
+        expect($item->fresh())->name->toBe('Kept')->order->toBe(4);
+    });
+
     test('updateOrder moves a link into a different column without colliding with the other column', function (): void {
         // Both children start in column 1; move child 2 to column 2 while child 1 stays —
         // `links` position 0 is column 1, position 1 is column 2.

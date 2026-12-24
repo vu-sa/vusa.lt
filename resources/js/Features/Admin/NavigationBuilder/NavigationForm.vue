@@ -22,7 +22,7 @@
     </template>
 
     <div class="flex flex-col gap-8">
-      <NavigationItemPreview v-if="!isWide" :item="form" :menu-items :footer="isFooter" />
+      <NavigationItemPreview v-if="!isWide" :item="form" :menu-items :footer="isFooter" @move="form.after_id = $event" />
 
       <FormFieldWrapper v-if="!isFooter" id="type" :label="$t('navigation.form.type')" required :error="fieldError('extra_attributes.type')">
         <VisualOptionSelect v-model="linkType" :options="linkStyleOptions" :columns="4" icon-class="h-8 w-14" />
@@ -134,7 +134,7 @@
     </div>
 
     <template #aside>
-      <NavigationItemPreview v-if="isWide" :item="form" :menu-items :footer="isFooter" />
+      <NavigationItemPreview v-if="isWide" :item="form" :menu-items :footer="isFooter" @move="form.after_id = $event" />
 
       <FormPanel :title="$t('navigation.form.section_placement')" :icon="LayoutPanelTop" flush>
         <!-- A footer column is a root itself, so it has no place to choose. -->
@@ -164,7 +164,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, h } from 'vue';
+import { computed, h, watch } from 'vue';
 import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Image as ImageIcon, LayoutPanelTop, Sparkles } from '@lucide/vue';
@@ -219,7 +219,8 @@ type NavigationFormData = NavigationDraft & { name: string };
 
 // Widened on purpose: the free-form attributes are deeper than useForm's own typing accepts.
 const createForm = useForm as unknown as (...args: unknown[]) => InertiaForm<NavigationFormData>;
-const form = props.rememberKey ? createForm(props.rememberKey, props.navigation) : createForm(props.navigation);
+const initial = { ...props.navigation, after_id: null };
+const form = props.rememberKey ? createForm(props.rememberKey, initial) : createForm(initial);
 
 if (!form.extra_attributes) {
   form.extra_attributes = {};
@@ -352,6 +353,11 @@ const imageBlur = computed<NonNullable<Attributes['image_blur']>>({
 const imageGradient = computed<NonNullable<Attributes['image_gradient']>>({
   get: () => form.extra_attributes.image_gradient ?? 'bottom',
   set: (val) => { form.extra_attributes.image_gradient = val; },
+});
+
+// A place among one column's items means nothing in another.
+watch([() => form.parent_id, column], () => {
+  form.after_id = null;
 });
 
 const parentOptions = computed(() => props.parentElements

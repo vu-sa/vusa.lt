@@ -32,8 +32,14 @@ const navigation = computed(() => ({
 }));
 
 function submitForm(form: unknown): void {
-  (form as InertiaForm<Record<string, unknown>>).patch(route('navigation.update', props.navigationElement.id), {
+  const inertiaForm = form as InertiaForm<Record<string, unknown>>;
+  inertiaForm.patch(route('navigation.update', props.navigationElement.id), {
     preserveScroll: true,
+    // The refreshed menu items already carry the new order.
+    onSuccess: () => {
+      inertiaForm.after_id = null;
+      inertiaForm.defaults();
+    },
   });
 }
 

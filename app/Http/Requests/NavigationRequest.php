@@ -99,6 +99,8 @@ abstract class NavigationRequest extends FormRequest
             'name' => $isNameless ? 'nullable|string|max:100' : 'required|string|max:100',
             'url' => [$isFooterColumn ? 'nullable' : 'required', 'string', 'max:500', new SafeUrl],
             'parent_id' => 'required|integer|min:0',
+            // The item this one was dragged behind in the form: 0 is first, null is not moved.
+            'after_id' => 'nullable|integer|min:0',
             'lang' => ['nullable', new Enum(LocaleEnum::class)],
             'padalinys_id' => 'nullable|integer|exists:tenants,id',
             'is_active' => 'nullable|boolean',

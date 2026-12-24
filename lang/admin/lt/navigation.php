@@ -4,6 +4,7 @@ return [
     'title' => 'Navigacija',
 
     'validation' => [
+        'after_missing' => 'Elementas, už kurio perkelta ši nuoroda, nebėra šiame stulpelyje. Perkrauk puslapį.',
         'name_required' => 'Pavadinimas yra privalomas.',
         'name_max' => 'Pavadinimas negali būti ilgesnis nei 100 simbolių.',
         'url_required' => 'Nuoroda yra privaloma.',
@@ -74,7 +75,7 @@ return [
         'description' => 'Aprašymas',
         'small_text' => 'Ženkliuko tekstas',
         'badge_variant' => 'Ženkliuko spalva',
-        'order_hint' => 'Išsaugojus, eiliškumą galėsi keisti navigacijos puslapyje.',
+        'order_hint' => 'Eiliškumą keisk peržiūroje.',
         'column' => 'Stulpelis',
         'featured' => 'Išskirtas elementas',
         'new_tab' => 'Atverti naujame skirtuke',

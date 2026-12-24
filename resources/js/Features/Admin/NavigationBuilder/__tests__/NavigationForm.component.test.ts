@@ -193,4 +193,23 @@ describe('NavigationForm.vue', () => {
     expect(bar()).toContain('Paramos');
     expect(bar()).not.toBe(saved.replace('Stipendijos', 'Paramos'));
   });
+
+  it('moves only the edited item from the preview, until its column changes', async () => {
+    wrapper = createWrapper();
+    const at = () => wrapper.get('[data-testid="navigation-position"]').text();
+    const arrow = (label: string) => wrapper.get(`button[aria-label="${label}"]`);
+    const saved = at();
+
+    await arrow('Nuleisti žemyn').trigger('click');
+    expect(form.after_id).toBeGreaterThan(0);
+    expect(at()).not.toBe(saved);
+
+    await arrow('Kelti aukštyn').trigger('click');
+    expect(form.after_id).toBeNull();
+    expect(at()).toBe(saved);
+
+    await arrow('Nuleisti žemyn').trigger('click');
+    await wrapper.get('[data-testid="navigation-column-2"]').trigger('click');
+    expect(form.after_id).toBeNull();
+  });
 });

@@ -12,11 +12,11 @@
           : 'p-6 border-b border-border/50 last:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0'"
       >
         <template v-for="(link, index) in links" :key="link.id ?? link.name">
-          <div v-if="link.type === 'divider'" :class="['my-4 border-t border-border/50', dimClass(link)]">
+          <div v-if="link.type === 'divider'" v-bind="previewAttrs(link)" :class="['my-4 border-t border-border/50', dimClass(link)]">
             <slot v-if="showEditIcons" :index :link :links name="editIconsDivider" />
           </div>
 
-          <div v-else-if="link.type === 'heading' && !isLinked(link)" :class="['u-eyebrow flex items-center gap-1.5 mb-3 mt-6 border-b border-border/50 pb-3 first:mt-0', dimClass(link)]">
+          <div v-else-if="link.type === 'heading' && !isLinked(link)" v-bind="previewAttrs(link)" :class="['u-eyebrow flex items-center gap-1.5 mb-3 mt-6 border-b border-border/50 pb-3 first:mt-0', dimClass(link)]">
             <Icon v-if="link.icon" :icon="`fluent:${link.icon}`" class="size-3.5 shrink-0" />
             {{ link.name }}
           </div>
@@ -25,6 +25,7 @@
             v-else-if="link.type === 'card'"
             :as="isUsedWithoutRoot ? undefined : linkComponent"
             prefetch
+            v-bind="previewAttrs(link)"
             :href="safeHref(link.url)"
             :target="link.new_tab ? '_blank' : undefined"
             :rel="link.new_tab ? 'noopener' : undefined"
@@ -78,6 +79,7 @@
           <component :is="isUsedWithoutRoot ? linkComponent : NavigationMenuLink"
             v-else :as="isUsedWithoutRoot ? undefined : linkComponent"
             prefetch
+            v-bind="previewAttrs(link)"
             :href="safeHref(link.url)"
             :target="link.new_tab ? '_blank' : undefined"
             :rel="link.new_tab ? 'noopener' : undefined"
@@ -214,6 +216,12 @@ function mediaCardSizeClass(links: NavLink[], link: NavLink): string {
 
   return isCompactCard(links) ? 'min-h-[5.5rem]' : 'min-h-[9rem] flex-1';
 }
+
+/** An editor's preview finds the edited link by its attribute; the faded ones around it are inactive. */
+const previewAttrs = (link: NavLink) => {
+  if (focusedLinkId === undefined) return {};
+  return link.id === focusedLinkId ? { 'data-focused-link': true } : { 'aria-disabled': true };
+};
 
 const dimClass = (link: NavLink) => (focusedLinkId !== undefined && link.id !== focusedLinkId ? 'opacity-45' : undefined);
 

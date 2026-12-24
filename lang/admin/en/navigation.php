@@ -4,6 +4,7 @@ return [
     'title' => 'Navigation',
 
     'validation' => [
+        'after_missing' => 'The item this one was moved behind is no longer in this column. Reload the page.',
         'name_required' => 'Name is required.',
         'name_max' => 'Name may not be longer than 100 characters.',
         'url_required' => 'URL is required.',
@@ -74,7 +75,7 @@ return [
         'description' => 'Description',
         'small_text' => 'Badge text',
         'badge_variant' => 'Badge color',
-        'order_hint' => 'Once saved, you can change the order on the navigation page.',
+        'order_hint' => 'Change the order in the preview.',
         'column' => 'Column',
         'featured' => 'Featured item',
         'new_tab' => 'Open in a new tab',

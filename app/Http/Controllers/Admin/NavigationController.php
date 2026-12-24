@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Navigation\PlaceNavigationItem;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\CreateNavigationRequest;
 use App\Http\Requests\IndexNavigationRequest;
@@ -101,7 +102,7 @@ class NavigationController extends AdminController
     #[Authorize('create', Navigation::class)]
     public function store(StoreNavigationRequest $request, PostCreateRedirect $redirect)
     {
-        $validated = $request->validated();
+        $validated = $request->safe()->except('after_id');
 
         $navigation = new Navigation($validated);
 
@@ -121,7 +122,7 @@ class NavigationController extends AdminController
             $navigation->lang = Navigation::withTrashed()->where('id', $navigation->parent_id)->first()->lang ?? app()->getLocale();
         }
 
-        $navigation->save();
+        $this->saveInPlace($navigation, $request->integer('after_id'), $request->filled('after_id'));
 
         $destination = $this->isHeaderRoot($navigation)
             ? route('navigation.index', ['lang' => $navigation->lang])
@@ -156,11 +157,24 @@ class NavigationController extends AdminController
     // Authorized in UpdateNavigationRequest: the navigation entry in the route.
     public function update(UpdateNavigationRequest $request, Navigation $navigation)
     {
-        $navigation->fill($request->validated());
+        $navigation->fill($request->safe()->except('after_id'));
 
-        $navigation->save();
+        $this->saveInPlace($navigation, $request->integer('after_id'), $request->filled('after_id'));
 
         return back()->with('success', $this->entityMessage('updated', 'navigation'));
+    }
+
+    private function saveInPlace(Navigation $navigation, int $afterId, bool $isMoved): void
+    {
+        DB::transaction(function () use ($navigation, $afterId, $isMoved): void {
+            $navigation->save();
+
+            if ($isMoved) {
+                PlaceNavigationItem::execute($navigation, $afterId);
+            }
+
+            DB::afterCommit(NavigationService::clearCache(...));
+        });
     }
 
     /**
