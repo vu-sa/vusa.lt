@@ -10,7 +10,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
       <Link
         :href="route('resources.show', item.resource_id)"
-        class="flex min-w-0 flex-1 items-center gap-3 hover:text-brand"
+        class="flex min-w-0 flex-1 basis-48 items-center gap-3 hover:text-brand"
       >
         <ResourceThumb :url="item.image_url" />
         <span class="min-w-0">

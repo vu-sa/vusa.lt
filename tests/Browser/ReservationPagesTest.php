@@ -169,3 +169,26 @@ it('merges reservations from the index at phone and desktop widths', function ()
     expect($target->fresh()->description)->toBe('Atnaujinta informacija');
     $this->assertModelMissing($source);
 });
+
+it('merges two reservations ticked in the list', function (): void {
+    $admin = User::query()->firstWhere('email', DocsSeeder::RESOURCE_MANAGER_EMAIL);
+    $admin->assignRole(config('permission.super_admin_role_name'));
+    $kept = Reservation::factory()->hasAttached($admin)->create(['name' => 'Paliekama rezervacija']);
+    $merged = Reservation::factory()->hasAttached($admin)->create(['name' => 'Sujungiama rezervacija']);
+
+    $page = loginAsAdmin($admin, '/mano/reservations');
+
+    foreach ([$kept, $merged] as $reservation) {
+        $page->click("tr:has(a[href$=\"/reservations/{$reservation->id}\"]) [data-slot=checkbox]");
+    }
+
+    $page->click('[data-testid=merge-selected]')
+        ->click("[data-merge-target=\"{$kept->id}\"]")
+        ->assertPresent('#reservation-merge-description')
+        ->click('[data-slot=merge-submit]')
+        ->assertMissing('[data-slot=merge-submit]')
+        ->assertNoJavaScriptErrors();
+
+    expect(Reservation::query()->find($merged->id))->toBeNull()
+        ->and(Reservation::query()->find($kept->id))->not->toBeNull();
+});
