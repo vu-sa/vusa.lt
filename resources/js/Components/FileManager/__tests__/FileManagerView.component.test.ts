@@ -135,6 +135,14 @@ describe('FileManager', () => {
     expect(uploadFiles).not.toHaveBeenCalled();
   });
 
+  it('ignores files dropped on a folder above the open one, where upload rights are unknown', async () => {
+    const wrapper = mountManager({ path: 'public/files/images' });
+
+    await wrapper.get('[data-slot="file-manager-sidebar"] li').trigger('drop', { dataTransfer: { files: [new File(['x'], 'photo.png')] } });
+
+    expect(uploadFiles).not.toHaveBeenCalled();
+  });
+
   it('offers to search every folder only while something is typed', async () => {
     const wrapper = mountManager();
     expect(wrapper.text()).not.toContain('files.ui.search_everywhere');
@@ -142,6 +150,20 @@ describe('FileManager', () => {
     await wrapper.get('input[type="search"]').setValue('photo');
 
     expect(wrapper.text()).toContain('files.ui.search_everywhere');
+  });
+
+  it('goes back to searching the open folder once the search is cleared', async () => {
+    const wrapper = mountManager();
+    const everywhere = () => wrapper.findAll('button').find(button => button.text().includes('files.ui.search_everywhere'))!;
+    const input = wrapper.get('input[type="search"]');
+
+    await input.setValue('photo');
+    await everywhere().trigger('click');
+    expect(everywhere().attributes('aria-pressed')).toBe('true');
+    await input.setValue('');
+    await input.setValue('photo');
+
+    expect(everywhere().attributes('aria-pressed')).toBe('false');
   });
 
   it('offers delete only on an empty folder and posts it to the folder route', async () => {

@@ -99,6 +99,15 @@ describe('IndexReservation selection', () => {
     expect(render([row('neither', {})]).findComponent(CollectionPage).props('selectable')).toBe(false);
   });
 
+  it('lets a keep-only row be ticked only when another row can be merged into it', async () => {
+    const kept = row('kept', { keep: true });
+    expect(render([kept, row('kept2', { keep: true })]).findComponent(CollectionPage).props('selectable')).toBe(false);
+
+    const wrapper = render([kept, row('merge', { keep: true, remove: true })]);
+    expect((await tick(wrapper, ['kept'])).get('[data-testid="merge-selected"]').attributes('disabled')).toBeDefined();
+    expect((await tick(wrapper, ['kept', 'merge'])).get('[data-testid="merge-selected"]').attributes('disabled')).toBeUndefined();
+  });
+
   it('offers both decisions and merging when the ticked rows allow both', async () => {
     const bulk = await tick(render(), ['both', 'merge']);
 

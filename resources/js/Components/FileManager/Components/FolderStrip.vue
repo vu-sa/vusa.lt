@@ -10,7 +10,7 @@
           dropTarget === directory.path ? 'bg-brand/10' : 'hover:bg-foreground/[0.05]',
         ]"
         @dragover.prevent.stop="dropTarget = acceptsDrop ? directory.path : null"
-        @dragleave="dropTarget = null"
+        @dragleave="handleDragLeave"
         @drop.prevent.stop="handleDrop($event, directory)"
       >
         <button
@@ -86,6 +86,10 @@ watch(() => props.directories.map(directory => directory.path).join('|'), () => 
 });
 
 const shownDirectories = computed(() => (expanded.value ? props.directories : props.directories.slice(0, SHOWN_FOLDERS)));
+
+function handleDragLeave(event: DragEvent) {
+  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) dropTarget.value = null;
+}
 
 function handleDrop(event: DragEvent, directory: FolderLike) {
   dropTarget.value = null;

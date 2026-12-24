@@ -148,15 +148,15 @@ it('lists the resource categories for their manager', function (): void {
     $page->assertNoJavaScriptErrors();
 });
 
-it('merges reservations from the index at phone and desktop widths', function (): void {
+it('merges reservations ticked in the index on a phone', function (): void {
     $participant = User::factory()->create(['name' => 'Sujungimo dalyvis']);
     $user = User::factory()->create();
     $target = Reservation::factory()->hasAttached($user)->create(['name' => 'Paliekama rezervacija']);
     $source = Reservation::factory()->hasAttached($user)->hasAttached($participant)->create(['name' => 'Perkeliama rezervacija']);
 
     $page = loginAsAdmin($user, '/mano/reservations');
-    $page->resize(390, 900)->click('Sujungti rezervacijas');
-    $page->click('[aria-label="Pažymėti visus rodomus"]')->click('Sujungti');
+    $page->resize(390, 900)->click('[aria-label="Pažymėti visus rodomus"]')
+        ->click('[data-testid=merge-selected]');
     $page->click("[data-merge-target='{$target->id}']")->assertSee('Sujungimo dalyvis');
     expectReservationPageFits($page, 'dialog-content');
 
@@ -168,27 +168,4 @@ it('merges reservations from the index at phone and desktop widths', function ()
 
     expect($target->fresh()->description)->toBe('Atnaujinta informacija');
     $this->assertModelMissing($source);
-});
-
-it('merges two reservations ticked in the list', function (): void {
-    $admin = User::query()->firstWhere('email', DocsSeeder::RESOURCE_MANAGER_EMAIL);
-    $admin->assignRole(config('permission.super_admin_role_name'));
-    $kept = Reservation::factory()->hasAttached($admin)->create(['name' => 'Paliekama rezervacija']);
-    $merged = Reservation::factory()->hasAttached($admin)->create(['name' => 'Sujungiama rezervacija']);
-
-    $page = loginAsAdmin($admin, '/mano/reservations');
-
-    foreach ([$kept, $merged] as $reservation) {
-        $page->click("tr:has(a[href$=\"/reservations/{$reservation->id}\"]) [data-slot=checkbox]");
-    }
-
-    $page->click('[data-testid=merge-selected]')
-        ->click("[data-merge-target=\"{$kept->id}\"]")
-        ->assertPresent('#reservation-merge-description')
-        ->click('[data-slot=merge-submit]')
-        ->assertMissing('[data-slot=merge-submit]')
-        ->assertNoJavaScriptErrors();
-
-    expect(Reservation::query()->find($merged->id))->toBeNull()
-        ->and(Reservation::query()->find($kept->id))->not->toBeNull();
 });

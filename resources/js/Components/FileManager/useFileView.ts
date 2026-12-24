@@ -81,6 +81,11 @@ export function useFileView(options: {
     visibleCount.value = FILE_PAGE_SIZE;
   });
 
+  // Its toggle shows only while something is typed, so it must not outlive the search.
+  watch(search, (value) => {
+    if (value.trim() === '') searchEverywhere.value = false;
+  });
+
   function setSort(key: SortKey, dir: SortDir): void {
     sortKey.value = key;
     sortDir.value = dir;

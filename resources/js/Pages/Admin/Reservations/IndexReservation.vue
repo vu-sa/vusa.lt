@@ -132,7 +132,8 @@
           {{ $t('reservations.actions.resolve') }}
         </Button>
       </template>
-      <Button v-if="validMergeSelection" variant="outline" size="sm" voice="sentence" data-testid="merge-selected" @click="openMerge">
+      <Button v-if="validMergeSelection || (canMerge && selectedReservations.length === 0)"
+        :disabled="!validMergeSelection" variant="outline" size="sm" voice="sentence" data-testid="merge-selected" @click="openMerge">
         <Merge aria-hidden="true" />
         {{ $t('Sujungti') }}
       </Button>
@@ -338,7 +339,9 @@ const selectedReservations = computed(() =>
 
 const { hasCollectionAction } = useAdminNavigation();
 const canMerge = computed(() => hasCollectionAction('reservations.index', 'merge'));
-const isMergeable = (reservation: ReservationTableRow) => canMerge.value && Boolean(reservation.merge?.keep || reservation.merge?.remove);
+/** A row that may only be kept needs another one that may be merged into it. */
+const isMergeable = (reservation: ReservationTableRow) => canMerge.value && Boolean(reservation.merge?.remove
+  || (reservation.merge?.keep && source.items.value.some(other => other.id !== reservation.id && other.merge?.remove)));
 const canMergeAny = computed(() => source.items.value.some(isMergeable));
 const mergeRecords = ref<MergeRecord[]>([]);
 const mergeKeepableIds = ref<string[]>([]);

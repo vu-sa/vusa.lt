@@ -21,9 +21,9 @@
           dropTarget === node.path && 'ring-1 ring-brand ring-inset',
           node.current || dropTarget === node.path ? 'bg-brand/10' : 'hover:bg-foreground/[0.05]',
         ]"
-        @dragover.prevent.stop="dropTarget = acceptsDrop ? node.path : null"
-        @dragleave="dropTarget = null"
-        @drop.prevent.stop="handleDrop($event, node.path)"
+        @dragover.prevent.stop="dropTarget = acceptsFiles(node) ? node.path : null"
+        @dragleave="handleDragLeave"
+        @drop.prevent.stop="handleDrop($event, node)"
       >
         <button
           type="button"
@@ -91,11 +91,18 @@ const emit = defineEmits<{
 
 const dropTarget = ref<string | null>(null);
 
-function handleDrop(event: DragEvent, path: string) {
+/** Upload rights are known for the open folder and what is in it; a folder above may belong to another unit. */
+const acceptsFiles = (node: TreeNode) => Boolean(props.acceptsDrop) && !node.ancestor;
+
+function handleDragLeave(event: DragEvent) {
+  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) dropTarget.value = null;
+}
+
+function handleDrop(event: DragEvent, node: TreeNode) {
   dropTarget.value = null;
   const files = Array.from(event.dataTransfer?.files ?? []);
-  if (props.acceptsDrop && files.length > 0) {
-    emit('dropFiles', files, path);
+  if (acceptsFiles(node) && files.length > 0) {
+    emit('dropFiles', files, node.path);
   }
 }
 

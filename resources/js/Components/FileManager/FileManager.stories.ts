@@ -92,8 +92,7 @@ export const Loading = meta.story({
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    const files = within(await canvas.findByRole('region', { name: trans('files.ui.files') }));
-    await userEvent.click(await files.findByRole('button', { name: /^Susitikimai\b/ }));
+    await userEvent.click(await canvas.findByRole('button', { name: /^Susitikimai\b/ }));
     await expect(await canvas.findByTestId('file-grid-skeleton')).toBeVisible();
   },
 });

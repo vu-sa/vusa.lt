@@ -57,7 +57,9 @@
       variant="outline"
       size="icon-sm"
       :class="[
-        'absolute top-1.5 right-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:hidden',
+        'absolute top-1.5 right-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100',
+        // The picker has no ⋯ menu or details sheet, so the eye is its only way to a preview.
+        selectionMode ? 'pointer-coarse:opacity-100' : 'pointer-coarse:hidden',
         // Opaque in every state: the outline's own tints let the photo swallow the icon.
         '[--button-outline-fill:var(--background)] [--button-outline-hover-fill:color-mix(in_oklab,var(--foreground)_10%,var(--background))]',
         '[--button-outline-active-fill:color-mix(in_oklab,var(--foreground)_18%,var(--background))]',

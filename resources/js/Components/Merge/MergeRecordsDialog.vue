@@ -154,8 +154,8 @@ watch(() => props.open, (open) => {
   query.value = '';
   searchFeedback.value = '';
   candidates.value = [];
-  // With a single possible target there is nothing to choose.
-  const keepable = props.records.filter(isKeepable);
+  // With a single possible target there is nothing to choose; a lone record still needs one from the search.
+  const keepable = props.records.length > 1 ? props.records.filter(isKeepable) : [];
   const initial = keepable.find(record => String(record.id) === String(props.initialTargetId));
   targetId.value = initial?.id ?? (props.keepableIds && keepable.length === 1 ? (keepable[0]?.id ?? null) : null);
 }, { immediate: true });
