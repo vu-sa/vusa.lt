@@ -103,6 +103,7 @@
   --panel: var(--card);
   --inset: color-mix(in oklab, var(--foreground) 4%, transparent);
   --surface-blur: none;
+  --tag-fill: var(--secondary);
 }
 
 html.a11y-contrast {
@@ -180,6 +181,12 @@ html.a11y-contrast {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background-color: var(--panel);
+  backdrop-filter: var(--surface-blur);
+}
+
+/* A small tag naming a unit, a count or a property. Tags that judge keep their status tint. */
+@utility u-tag {
+  background-color: var(--tag-fill);
   backdrop-filter: var(--surface-blur);
 }
 

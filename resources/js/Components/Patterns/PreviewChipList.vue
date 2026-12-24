@@ -5,8 +5,8 @@
         :is="item.href ? Link : 'span'"
         :href="item.href"
         :class="[
-          'inline-flex max-w-full items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs text-foreground',
-          item.href && 'transition-colors hover:border-brand hover:text-brand pointer-coarse:min-h-11',
+          'inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-1 text-xs text-foreground',
+          item.href ? 'u-control transition-colors pointer-coarse:min-h-11' : 'u-control-ground',
         ]"
       >
         <Avatar v-if="item.avatarUrl !== undefined || item.initials" class="size-5 rounded-none">

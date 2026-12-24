@@ -7,9 +7,9 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         default: 'border-transparent bg-primary text-primary-foreground',
-        secondary: 'border-border bg-secondary text-secondary-foreground',
+        secondary: 'border-border u-tag text-secondary-foreground',
         destructive: 'border-status-danger-border bg-status-danger-surface text-status-danger',
-        outline: 'border-border text-foreground',
+        outline: 'border-border [backdrop-filter:var(--surface-blur)] text-foreground',
         success: 'border-status-success-border bg-status-success-surface text-status-success',
         warning: 'border-status-attention-border bg-status-attention-surface text-status-attention',
         // Content-authored colours (navigation link badges); solid, since a tint means a status.
