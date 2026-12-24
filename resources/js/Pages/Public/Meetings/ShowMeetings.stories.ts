@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
 import { directorySearchRoutes, withDirectorySettings } from '@/mocks/publicDirectoryFixtures';
@@ -13,7 +15,7 @@ const page = publicPage({ component: 'Public/Meetings/ShowMeetings', pageProps: 
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Meetings/Directory',
-  component: ShowMeetings,
+  component: ShowMeetings as Component,
   globals: { surface: 'public' },
   parameters: { ...page.parameters, controls: { include: ['state'] } },
   argTypes: { state: { control: 'inline-radio', options: ['results', 'loading', 'empty'] } },

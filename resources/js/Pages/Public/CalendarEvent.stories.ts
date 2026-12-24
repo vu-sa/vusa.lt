@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
 import { calendarEvents, calendarMeeting, previousMeetingEvent } from '@/mocks/publicDirectoryFixtures';
@@ -12,7 +14,7 @@ const page = publicPage({ component: 'Public/CalendarEvent' });
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Calendar/Event details',
-  component: CalendarEvent,
+  component: CalendarEvent as Component,
   globals: { surface: 'public' },
   parameters: { ...page.parameters, controls: { include: ['state'] } },
   argTypes: { state: { control: 'select', options: Object.keys(calendarEvents) } },

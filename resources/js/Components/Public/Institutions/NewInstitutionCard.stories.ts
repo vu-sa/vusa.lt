@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 import preview from '#storybook/preview';
 import { categoryInstitutions, repInstitution, unitOffice } from '@/mocks/publicDirectoryFixtures';
 import { publicStage } from '@/mocks/publicPageStory';
@@ -9,7 +11,7 @@ type State = 'standard' | 'withoutMedia';
 
 const meta = preview.type<{ args: { state: State } }>().meta({
   title: 'Public/Contacts/Institution cards',
-  component: NewInstitutionCard,
+  component: NewInstitutionCard as Component,
   subcomponents: { StudentRepInstitutionCard },
   globals: { surface: 'public' },
   decorators: [publicStage()],

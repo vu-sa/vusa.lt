@@ -1,4 +1,5 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
@@ -15,7 +16,7 @@ const page = publicPage({ component: 'Public/Search', pageProps: { tenantSwitchT
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Search/Site search',
-  component: Search,
+  component: Search as Component,
   globals: { surface: 'public' },
   parameters: { ...page.parameters, controls: { include: ['state'] } },
   argTypes: { state: { control: 'inline-radio', options: ['mixed', 'documentsOnly', 'empty', 'loading'] } },

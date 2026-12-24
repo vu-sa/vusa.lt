@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
 import { categoryInstitutions, unitType } from '@/mocks/publicDirectoryFixtures';
@@ -12,7 +14,7 @@ const page = publicPage({ component: 'Public/Contacts/ShowContactCategory', page
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Contacts/Category',
-  component: ShowContactCategory,
+  component: ShowContactCategory as Component,
   globals: { surface: 'public' },
   parameters: { ...page.parameters, controls: { include: ['state'] } },
   argTypes: { state: { control: 'inline-radio', options: ['units', 'empty'] } },

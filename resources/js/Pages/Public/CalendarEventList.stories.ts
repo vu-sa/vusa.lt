@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
 import { calendarEvents, calendarTypes, directorySearchRoutes, directoryTenants, withDirectorySettings } from '@/mocks/publicDirectoryFixtures';
@@ -13,7 +15,7 @@ const page = publicPage({ component: 'Public/CalendarEventList', pageProps: { te
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Calendar/Event list',
-  component: CalendarEventList,
+  component: CalendarEventList as Component,
   globals: { surface: 'public' },
   parameters: { ...page.parameters, controls: { include: ['state'] } },
   argTypes: { state: { control: 'inline-radio', options: ['upcoming', 'past', 'remote', 'loading', 'empty'] } },

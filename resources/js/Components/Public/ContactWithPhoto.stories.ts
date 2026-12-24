@@ -1,4 +1,5 @@
 import { expect, screen, userEvent, within } from 'storybook/test';
+import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
@@ -15,7 +16,7 @@ interface Args {
 
 const meta = preview.type<{ args: Args }>().meta({
   title: 'Public/Contacts/Contact',
-  component: ContactWithPhoto,
+  component: ContactWithPhoto as Component,
   globals: { surface: 'public' },
   decorators: [publicStage()],
   parameters: { controls: { include: ['compact', 'showPhoto', 'showPronouns'] }, docs: { story: { inline: false, height: '480px' } } },
@@ -52,7 +53,7 @@ export const WithPhoto = meta.story({
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: '+1' }));
+    await userEvent.click(await canvas.findByRole('button', { name: /^\+1/ }));
     await expect(await screen.findByRole('link', { name: 'pirmakursiai@example.test' })).toBeVisible();
     await userEvent.keyboard('{Escape}');
   },

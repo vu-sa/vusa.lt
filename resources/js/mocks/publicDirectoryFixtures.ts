@@ -23,8 +23,13 @@ const image = (number: 1 | 2 | 3 | 4 | 5): ImageData => {
 const at = (hours: number): Date => new Date(Date.now() + hours * 3_600_000);
 const seconds = (date: Date): number => Math.floor(date.getTime() / 1000);
 const vilniusClock = new Intl.DateTimeFormat('sv-SE', {
-  timeZone: 'Europe/Vilnius', year: 'numeric', month: '2-digit', day: '2-digit',
-  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  timeZone: 'Europe/Vilnius',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
 });
 const plain = (html: string): string => html.replace(/<[^>]*>/g, ' ').trim();
 
@@ -132,7 +137,10 @@ function event(id: number, title: string, start: number, end: number, options: {
   const picture = options.photo ?? null;
   const publicUrl = `/lt/kalendorius/${todayIso(startsAt).slice(0, 4)}/${permalink}`;
   const record = {
-    id, title, permalink, description: options.description,
+    id,
+    title,
+    permalink,
+    description: options.description,
     date: vilniusClock.format(startsAt),
     end_date: vilniusClock.format(endsAt),
     lang: 'lt',
@@ -160,33 +168,60 @@ function event(id: number, title: string, start: number, end: number, options: {
     record,
     row: { ...record, googleLink: '/lt/kalendorius', public_url: publicUrl },
     search: {
-      id: String(id), title, title_lt: title, title_en: null, description: plain(options.description),
-      date: seconds(startsAt), end_date: seconds(endsAt), ends_at: seconds(endsAt),
-      year: Number(todayIso(startsAt).slice(0, 4)), lang: record.lang,
-      tenant_id: tenant.id, tenant_ids: [tenant.id], tenant_name: tenant.fullname, tenant_shortname: tenant.shortname,
-      event_type_id: options.type.id, event_type_name: options.type.name, tag_names: [],
-      location, is_all_day: record.is_all_day, is_remote: record.is_remote, is_international: false,
-      main_image_url: picture?.url ?? null, main_image_display_url: picture?.url ?? null,
-      facebook_url: null, cto_url: ctoUrl, public_url: publicUrl, created_at: seconds(new Date(publishedAt)),
+      id: String(id),
+      title,
+      title_lt: title,
+      title_en: null,
+      description: plain(options.description),
+      date: seconds(startsAt),
+      end_date: seconds(endsAt),
+      ends_at: seconds(endsAt),
+      year: Number(todayIso(startsAt).slice(0, 4)),
+      lang: record.lang,
+      tenant_id: tenant.id,
+      tenant_ids: [tenant.id],
+      tenant_name: tenant.fullname,
+      tenant_shortname: tenant.shortname,
+      event_type_id: options.type.id,
+      event_type_name: options.type.name,
+      tag_names: [],
+      location,
+      is_all_day: record.is_all_day,
+      is_remote: record.is_remote,
+      is_international: false,
+      main_image_url: picture?.url ?? null,
+      main_image_display_url: picture?.url ?? null,
+      facebook_url: null,
+      cto_url: ctoUrl,
+      public_url: publicUrl,
+      created_at: seconds(new Date(publishedAt)),
     },
   };
 }
 
 export const calendarEvents = {
   upcoming: event(41, 'Studijų planavimo dirbtuvės', 48, 50, {
-    type: workshop, photo: image(2), callToAction: '/lt/registracija/studiju-dirbtuves',
+    type: workshop,
+    photo: image(2),
+    callToAction: '/lt/registracija/studiju-dirbtuves',
     description: '<p>Atsinešk savo semestro tvarkaraštį. Kartu susidėliosi atsiskaitymus ir rasi laiko pasiruošti.</p>',
   }),
   live: event(42, 'Atvira diskusija apie studijų krūvį', -1, 2, {
-    type: discussion, photo: image(3), remote: true, callToAction: '/lt/renginiai/diskusija/prisijungti',
+    type: discussion,
+    photo: image(3),
+    remote: true,
+    callToAction: '/lt/renginiai/diskusija/prisijungti',
     description: '<p>Prisijunk ir papasakok, kuriomis semestro savaitėmis tavo kursui susikaupia daugiausia darbų.</p>',
   }),
   past: event(43, 'Studijų erdvių aptarimas', -168, -166, {
-    type: discussion, photo: image(4),
+    type: discussion,
+    photo: image(4),
     description: '<p>Aptarėme, kur fakultete galėtų atsirasti daugiau vietų grupiniam darbui.</p>',
   }),
   multiDay: event(44, 'Studijų pradžios savaitgalis', 120, 168, {
-    type: workshop, photo: image(5), allDay: true,
+    type: workshop,
+    photo: image(5),
+    allDay: true,
     description: '<p>Per tris dienas susipažinsi su studijų draugais ir išbandysi darbą komandose.</p>',
   }),
   noImage: event(45, 'Konsultacija dėl pasirenkamųjų dalykų', 96, 97, {
@@ -194,7 +229,8 @@ export const calendarEvents = {
     description: '<p>Ateik su savo klausimais apie pasirenkamuosius dalykus ir individualų studijų planą.</p>',
   }),
   meetingLinked: event(46, 'Studijų kokybės tarybos posėdis', -72, -70, {
-    type: sitting, meetingId: 'studiju-tarybos-posedis',
+    type: sitting,
+    meetingId: 'studiju-tarybos-posedis',
     description: '<p>Taryba svarstė, kaip paskirstyti atsiskaitymus ir kada skelbti jų datas.</p>',
   }),
 };
@@ -241,9 +277,17 @@ export const categoryInstitutions = [
   { ...unitOffice, description: '' },
   {
     ...unitOffice,
-    id: 'chgf-biuras', alias: secondUnit.alias, name: secondUnit.fullname, description: '',
-    tenant_id: secondUnit.id, tenant: secondUnit, image_url: null, image_media: null,
-    email: 'chgf.biuras@example.test', address: null, working_hours: null,
+    id: 'chgf-biuras',
+    alias: secondUnit.alias,
+    name: secondUnit.fullname,
+    description: '',
+    tenant_id: secondUnit.id,
+    tenant: secondUnit,
+    image_url: null,
+    image_media: null,
+    email: 'chgf.biuras@example.test',
+    address: null,
+    working_hours: null,
   },
 ];
 
@@ -302,7 +346,10 @@ const secondContact = {
 
 export const curatorContacts = [contact, secondContact];
 export const curatorSections: CuratorSection[] = [{
-  key: `program:${programme.id}`, kind: 'program', name: programme.name, degree: programme.degree,
+  key: `program:${programme.id}`,
+  kind: 'program',
+  name: programme.name,
+  degree: programme.degree,
   people: [{ contact_id: contact.id, languages: ['lt', 'en'] }, { contact_id: secondContact.id, languages: ['lt'] }],
 }];
 
@@ -335,8 +382,12 @@ export const repInstitution = {
 
 const council = {
   ...repInstitution,
-  id: 'studiju-kokybes-taryba', alias: 'studiju-kokybes-taryba',
-  name: 'Studijų kokybės taryba', tenant: central, tenant_id: central.id, types: [councilType],
+  id: 'studiju-kokybes-taryba',
+  alias: 'studiju-kokybes-taryba',
+  name: 'Studijų kokybės taryba',
+  tenant: central,
+  tenant_id: central.id,
+  types: [councilType],
   representatives: representatives.slice(1, 3),
 };
 
@@ -351,8 +402,13 @@ export const representativeTypes = [
   {
     ...councilType,
     institutions: [{
-      ...council, id: 'mif-studiju-taryba', alias: 'mif-studiju-taryba', name: 'Fakulteto studijų taryba',
-      tenant: unit, tenant_id: unit.id, representatives: representatives.slice(2),
+      ...council,
+      id: 'mif-studiju-taryba',
+      alias: 'mif-studiju-taryba',
+      name: 'Fakulteto studijų taryba',
+      tenant: unit,
+      tenant_id: unit.id,
+      representatives: representatives.slice(2),
     }],
   },
 ];
@@ -412,14 +468,16 @@ export const calendarMeeting = {
 
 export const publishedMeetingEvent = { id: pastEvent.id, title: pastEvent.title, date: pastEvent.date };
 export const previousMeetingEvent = {
-  id: 39, title: 'Ankstesnis Studijų kokybės tarybos posėdis',
-  date: vilniusClock.format(new Date(previousMeeting.start_time)), public_url: `/lt/kalendorius/${todayIso(new Date(previousMeeting.start_time)).slice(0, 4)}/renginys-39`,
+  id: 39,
+  title: 'Ankstesnis Studijų kokybės tarybos posėdis',
+  date: vilniusClock.format(new Date(previousMeeting.start_time)),
+  public_url: `/lt/kalendorius/${todayIso(new Date(previousMeeting.start_time)).slice(0, 4)}/renginys-39`,
 };
 
 const calendarYear = todayIso().split('-').map(Number);
 const academicStart = calendarYear[0]! - (calendarYear[1]! < 9 ? 1 : 0);
 const academicYear = (year: number) => `${year}-${year + 1}`;
-const yearGroup = (year: number, meetings: Array<typeof meeting>) => ({
+const yearGroup = (year: number, meetings: Array<Omit<typeof meeting, 'end_time'> & { end_time: string | null }>) => ({
   year_key: academicYear(year),
   year_label: `${academicYear(year)} mokslo metai`,
   meetings: meetings.map(row => ({ ...row, requires_student_perspective: true })),
@@ -430,46 +488,86 @@ const currentMeeting = meetingDay >= `${academicStart}-09-01`
   : { ...meeting, start_time: `${academicStart}-09-01T00:00:00+03:00`, end_time: null };
 export const currentYearMeetings = yearGroup(academicStart, [currentMeeting]);
 export const earlierYearMeetings = [yearGroup(academicStart - 1, [{
-  ...meeting, id: previousMeeting.id, title: 'Tarybos posėdis dėl konsultacijų laiko',
-  start_time: `${academicStart - 1}-11-12T14:00:00+02:00`, end_time: `${academicStart - 1}-11-12T15:00:00+02:00`,
+  ...meeting,
+  id: previousMeeting.id,
+  title: 'Tarybos posėdis dėl konsultacijų laiko',
+  start_time: `${academicStart - 1}-11-12T14:00:00+02:00`,
+  end_time: `${academicStart - 1}-11-12T15:00:00+02:00`,
   agenda_items: [],
 }])];
 
 const calendarSearch = Object.values(calendarEvents).map(({ search }) => search);
 
-const institutionSearch = [unitOffice, repInstitution, council, categoryInstitutions[1]!].map(institution => {
+const institutionSearch = [unitOffice, repInstitution, council, categoryInstitutions[1]!].map((institution) => {
   const people = 'representatives' in institution ? institution.representatives ?? [] : [];
   return {
-    id: institution.id, title: institution.name, name_lt: institution.name, name_en: null, alias: institution.alias,
-    short_name_lt: null, short_name_en: null, email: institution.email, phone: institution.phone,
-    website: institution.website, address_lt: institution.address, description_lt: plain(institution.description),
-    image_url: institution.image_url, image_display_url: institution.image_media?.url ?? null,
-    logo_url: institution.logo_url, has_logo: Boolean(institution.logo_url),
-    tenant_id: institution.tenant.id, tenant_shortname: institution.tenant.shortname,
-    tenant_alias: institution.tenant.alias, tenant_type: institution.tenant.type,
-    type_ids: institution.types.map(type => type.id), type_slugs: institution.types.map(type => type.slug),
-    type_titles_lt: institution.types.map(type => type.title), type_titles_en: [],
+    id: institution.id,
+    title: institution.name,
+    name_lt: institution.name,
+    name_en: null,
+    alias: institution.alias,
+    short_name_lt: null,
+    short_name_en: null,
+    email: institution.email,
+    phone: institution.phone,
+    website: institution.website,
+    address_lt: institution.address,
+    description_lt: plain(institution.description),
+    image_url: institution.image_url,
+    image_display_url: institution.image_media?.url ?? null,
+    logo_url: institution.logo_url,
+    has_logo: Boolean(institution.logo_url),
+    tenant_id: institution.tenant.id,
+    tenant_shortname: institution.tenant.shortname,
+    tenant_alias: institution.tenant.alias,
+    tenant_type: institution.tenant.type,
+    type_ids: institution.types.map(type => type.id),
+    type_slugs: institution.types.map(type => type.slug),
+    type_titles_lt: institution.types.map(type => type.title),
+    type_titles_en: [],
     is_student_representation: 'representatives' in institution,
     current_user_names: people.map(person => person.name),
     contacts: people.map(person => ({
-      id: person.id, name: person.name, duty_id: duty.id, duty_name: 'Studentų atstovas', email: person.email,
-      profile_photo_path: person.photo, profile_photo_focal_point: person.focal_point,
-      additional_photo: null, additional_photo_focal_point: null,
+      id: person.id,
+      name: person.name,
+      duty_id: duty.id,
+      duty_name: 'Studentų atstovas',
+      email: person.email,
+      profile_photo_path: person.photo,
+      profile_photo_focal_point: person.focal_point,
+      additional_photo: null,
+      additional_photo_focal_point: null,
     })),
-    has_contacts: people.length > 0, duties_count: people.length, display_priority: 0,
+    has_contacts: people.length > 0,
+    duties_count: people.length,
+    display_priority: 0,
   };
 });
 
 const meetingSearch = [{
-  id: meeting.id, title: meeting.title, description: meeting.description,
+  id: meeting.id,
+  title: meeting.title,
+  description: meeting.description,
   start_time: seconds(new Date(meeting.start_time)),
   start_time_formatted: vilniusClock.format(new Date(meeting.start_time)),
-  year: Number(meetingDay.slice(0, 4)), month: Number(meetingDay.slice(5, 7)),
-  institution_id: council.id, institution_name_lt: council.name, institution_name_en: null,
-  tenant_shortname: central.shortname, institution_type_id: councilType.id, institution_type_title: councilType.title,
-  agenda_items_count: meeting.agenda_items.length, votes_count: 2, vote_alignment_status: 'mixed',
-  vote_matches: 1, vote_mismatches: 1, incomplete_vote_data: 0,
-  outcome_mixed: 0, outcome_neutral: 0, is_recent: true, created_at: seconds(new Date(meeting.start_time)),
+  year: Number(meetingDay.slice(0, 4)),
+  month: Number(meetingDay.slice(5, 7)),
+  institution_id: council.id,
+  institution_name_lt: council.name,
+  institution_name_en: null,
+  tenant_shortname: central.shortname,
+  institution_type_id: councilType.id,
+  institution_type_title: councilType.title,
+  agenda_items_count: meeting.agenda_items.length,
+  votes_count: 2,
+  vote_alignment_status: 'mixed',
+  vote_matches: 1,
+  vote_mismatches: 1,
+  incomplete_vote_data: 0,
+  outcome_mixed: 0,
+  outcome_neutral: 0,
+  is_recent: true,
+  created_at: seconds(new Date(meeting.start_time)),
 }];
 
 export const documentTypes = ['Nutarimas', 'Protokolas', 'Aprašas'];
@@ -485,9 +583,15 @@ const documentSearch = documentRows.map((document, index) => ({
   document_date: seconds(new Date(document.document_date)),
   document_date_formatted: document.document_date,
   document_year: document.document_date.slice(0, 4),
-  institution_id: council.id, institution_name_lt: council.name, institution_name_en: null,
-  tenant_shortname: central.shortname, is_active: true, is_in_effect: index === 2 ? true : null,
-  share_url: document.anonymous_url, link_url: null, created_at: seconds(new Date(document.document_date)),
+  institution_id: council.id,
+  institution_name_lt: council.name,
+  institution_name_en: null,
+  tenant_shortname: central.shortname,
+  is_active: true,
+  is_in_effect: index === 2 ? true : null,
+  share_url: document.anonymous_url,
+  link_url: null,
+  created_at: seconds(new Date(document.document_date)),
   calendar_event_id: index < 2 ? pastEvent.id : null,
   calendar_event_public_url: index < 2 ? calendarEvents.meetingLinked.row.public_url : null,
 }));
@@ -498,18 +602,36 @@ const collections = {
   [MEETING_COLLECTION]: meetingSearch,
   [DOCUMENT_COLLECTION]: documentSearch,
   [NEWS_COLLECTION]: [{
-    id: String(article.id), title: article.title, short: article.short, permalink: article.permalink, lang: article.lang,
+    id: String(article.id),
+    title: article.title,
+    short: article.short,
+    permalink: article.permalink,
+    lang: article.lang,
     get image() {
       return new URL(newsPhoto.url, window.location.origin).href;
     },
-    image_display_url: newsPhoto.url, public_url: articleUrl,
-    publish_time: seconds(new Date(publishedAt)), year: 2025, tenant_id: central.id, tenant_ids: [central.id],
-    tenant_name: central.fullname, tenant_shortname: central.shortname, tag_names: ['Studijos'], important: false,
+    image_display_url: newsPhoto.url,
+    public_url: articleUrl,
+    publish_time: seconds(new Date(publishedAt)),
+    year: 2025,
+    tenant_id: central.id,
+    tenant_ids: [central.id],
+    tenant_name: central.fullname,
+    tenant_shortname: central.shortname,
+    tag_names: ['Studijos'],
+    important: false,
   }],
   [PAGE_COLLECTION]: [{
-    id: 'studiju-klausimai', title: 'Studijų klausimai ir konsultacijos', meta_description: 'Rask, kur kreiptis dėl studijų tvarkos ir atsiskaitymų.',
-    permalink: 'studiju-klausimai', public_url: '/lt/studiju-klausimai', lang: 'lt',
-    tenant_id: central.id, tenant_ids: [central.id], tenant_name: central.fullname, tag_names: ['Studijos'],
+    id: 'studiju-klausimai',
+    title: 'Studijų klausimai ir konsultacijos',
+    meta_description: 'Rask, kur kreiptis dėl studijų tvarkos ir atsiskaitymų.',
+    permalink: 'studiju-klausimai',
+    public_url: '/lt/studiju-klausimai',
+    lang: 'lt',
+    tenant_id: central.id,
+    tenant_ids: [central.id],
+    tenant_name: central.fullname,
+    tag_names: ['Studijos'],
     created_at: seconds(new Date(publishedAt)),
   }],
 } satisfies Record<PublicCollection, SearchDocument[]>;
@@ -543,12 +665,14 @@ export function directorySearchRoutes(collection: PublicCollection | 'all', load
   const routes = publicSearchRoutes(documents);
   return {
     ...routes,
-    'multi_search': loading ? 'pending' : ({ searches = [] }: { searches?: DirectorySearchParams[] }) => ({
-      results: searches.map(params => answerSearch(
-        sortDocuments(documents[params.collection as PublicCollection] ?? [], params.sort_by),
-        { ...params, filter_by: params.filter_by?.replace(/"([^"]+)"/g, '`$1`') },
-      )),
-    }),
+    'multi_search': loading
+      ? 'pending'
+      : ({ searches = [] }: { searches?: DirectorySearchParams[] }) => ({
+          results: searches.map(params => answerSearch(
+            sortDocuments(documents[params.collection as PublicCollection] ?? [], params.sort_by),
+            { ...params, filter_by: params.filter_by?.replace(/"([^"]+)"/g, '`$1`') },
+          )),
+        }),
     '/mock/api.v1.documents.recommendations': (_request, url) => ({
       data: { ids: ['', '*', 'atsiskaitymų datos'].includes(url.searchParams.get('q') ?? '') ? [documentId] : [] },
     }),
@@ -571,7 +695,7 @@ export function withDirectorySettings<Args extends object>(
       const Stage = defineComponent({
         setup() {
           const { query = {}, pageProps = {}, storage = {} } = settings(args);
-          const props = usePage().props;
+          const { props } = usePage();
           const previousProps = Object.fromEntries(Object.keys(pageProps).map(name => [name, props[name]]));
           Object.assign(props, pageProps);
           const address = window.location.href;

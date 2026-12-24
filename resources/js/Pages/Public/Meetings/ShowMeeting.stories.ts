@@ -1,4 +1,5 @@
-import { expect, screen, userEvent, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
+import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
@@ -15,7 +16,7 @@ const page = publicPage({ component: 'Public/Meetings/ShowMeeting' });
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Meetings/Meeting',
-  component: ShowMeeting,
+  component: ShowMeeting as Component,
   globals: { surface: 'public' },
   parameters: { ...page.parameters, controls: { include: ['state'] } },
   argTypes: { state: { control: 'inline-radio', options: ['agenda', 'documents', 'noAgenda'] } },
@@ -46,7 +47,8 @@ export const VotingExplainer = meta.story({
     const canvas = within(canvasElement);
     const title = 'Apie balsavimo skaidrumą';
     await userEvent.click(await canvas.findByRole('button', { name: title }));
-    await expect(await screen.findByRole('dialog', { name: title })).toBeVisible();
+    const dialog = await screen.findByRole('dialog', { name: title });
+    await waitFor(() => expect(dialog).toBeVisible());
   },
 });
 export const Phone = meta.story({ ...phoneStory, args: { state: 'documents' } });

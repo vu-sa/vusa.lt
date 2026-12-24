@@ -1,4 +1,5 @@
 import { expect, userEvent, within } from 'storybook/test';
+import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
@@ -15,7 +16,7 @@ const page = publicPage({ component: 'Public/Contacts/ShowInstitution', tenant: 
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Contacts/Institution',
-  component: ShowInstitution,
+  component: ShowInstitution as Component,
   globals: { surface: 'public' },
   parameters: { ...page.parameters, controls: { include: ['state'] } },
   argTypes: { state: { control: 'select', options: ['full', 'noContacts', 'longDescription', 'earlierMeetings'] } },
