@@ -35,7 +35,7 @@
     >
       <template #overlay-content>
         <div class="mb-1 flex items-center space-x-1 sm:mb-2 sm:space-x-2 md:space-x-3">
-          <div class="size-2 rounded-full bg-vusa-yellow sm:size-2.5 md:size-3" />
+          <div class="size-2 rounded-full bg-brand-amber sm:size-2.5 md:size-3" />
           <RCInlineText
             :model-value="jsonContent.overlayContent?.title ?? ''"
             :editable="true"
@@ -58,7 +58,7 @@
       <button
         ref="imageSpotlightRef"
         type="button"
-        class="size-3 shrink-0 rounded-full bg-vusa-red shadow-[0_0_0_4px_rgb(var(--vusa-red)/0.2)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vusa-red focus-visible:ring-offset-2"
+        class="size-3 shrink-0 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
         data-rc-interactive
         :aria-label="$t('rich-content.edit_image')"
         :title="$t('rich-content.edit_image')"
@@ -72,7 +72,7 @@
         <button
           ref="overlaySpotlightRef"
           type="button"
-          class="size-3 shrink-0 rounded-full bg-vusa-red shadow-[0_0_0_4px_rgb(var(--vusa-red)/0.2)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vusa-red focus-visible:ring-offset-2"
+          class="size-3 shrink-0 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           data-rc-interactive
           :aria-label="$t('rich-content.overlay_content')"
           :title="$t('rich-content.overlay_content')"
@@ -165,7 +165,7 @@
         <button
           ref="decorationsSpotlightRef"
           type="button"
-          class="size-3 shrink-0 rounded-full bg-vusa-red shadow-[0_0_0_4px_rgb(var(--vusa-red)/0.2)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vusa-red focus-visible:ring-offset-2"
+          class="size-3 shrink-0 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           data-rc-interactive
           :aria-label="$t('rich-content.image_decorations')"
           :title="$t('rich-content.image_decorations')"

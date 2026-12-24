@@ -5,8 +5,8 @@
       :class="[
         'relative border-2 border-dashed rounded-lg p-8 text-center transition-colors',
         isDragOver
-          ? 'border-vusa-red bg-vusa-red/5'
-          : 'border-muted-foreground hover:border-vusa-red hover:bg-muted/50'
+          ? 'border-brand bg-brand/5'
+          : 'border-muted-foreground hover:border-brand hover:bg-muted/50'
       ]"
       @drop="handleDrop"
       @dragover.prevent
@@ -28,7 +28,7 @@
             Įkelk failus
           </p>
           <p class="text-sm text-muted-foreground mt-1">
-            Vilk failus čia arba <span class="text-vusa-red font-medium">spustelėk pasirinkimui</span>
+            Vilk failus čia arba <span class="text-brand font-medium">spustelėk pasirinkimui</span>
           </p>
           <div class="mt-2 space-y-1">
             <p class="text-xs text-muted-foreground">

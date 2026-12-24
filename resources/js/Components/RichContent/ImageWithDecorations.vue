@@ -27,7 +27,7 @@
     ]">
       <slot name="overlay-content">
         <div class="flex items-center space-x-1 @xl/rc-block:space-x-2 @min-[44rem]/rc-block:space-x-3 mb-1 @xl/rc-block:mb-2">
-          <div class="w-2 h-2 @xl/rc-block:w-2.5 @xl/rc-block:h-2.5 @min-[44rem]/rc-block:w-3 @min-[44rem]/rc-block:h-3 bg-vusa-yellow rounded-full" />
+          <div class="w-2 h-2 @xl/rc-block:w-2.5 @xl/rc-block:h-2.5 @min-[44rem]/rc-block:w-3 @min-[44rem]/rc-block:h-3 bg-brand-amber rounded-full" />
           <span :class="[
             'font-medium text-zinc-600 dark:text-zinc-400',
             overlayStyle === 'backdrop' ? 'text-xs' : 'text-xs @xl/rc-block:text-sm'

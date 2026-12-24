@@ -461,7 +461,7 @@ function render() {
     .append('circle')
     .attr('r', nodeRadius)
     .attr('stroke-width', 1.5)
-    .attr('class', 'fill-vusa-red stroke-white dark:fill-vusa-yellow dark:stroke-zinc-900');
+    .attr('class', 'fill-brand-fill stroke-background');
 
   nodeSelection
     .append('text')

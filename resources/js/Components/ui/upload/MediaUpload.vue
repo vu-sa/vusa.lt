@@ -10,7 +10,7 @@
     @update:files="handleFilesUpdate"
     @remove="handleRemove"
   >
-    <template #default="{ files: uploadFiles, canUpload, openFileDialog, removeFile }">
+    <template #default="{ canUpload, openFileDialog, removeFile }">
       <!-- Single Image Mode -->
       <template v-if="isSingle">
         <!-- Show existing/selected image -->
@@ -76,7 +76,7 @@
             <div class="flex flex-col items-center gap-3 text-center">
               <div
                 class="flex h-12 w-12 items-center justify-center rounded-full transition-colors"
-                :class="isDragging ? 'bg-vusa-red/20 text-vusa-red' : 'bg-zinc-100 text-zinc-400 dark:bg-zinc-800'"
+                :class="isDragging ? 'bg-brand/20 text-brand' : 'bg-zinc-100 text-zinc-400 dark:bg-zinc-800'"
               >
                 <IFluentImage24Regular class="h-6 w-6" />
               </div>
@@ -142,7 +142,7 @@
               <div class="flex flex-col items-center justify-center gap-1">
                 <div
                   class="flex h-8 w-8 items-center justify-center rounded-full transition-colors"
-                  :class="isDragging ? 'bg-vusa-red/20 text-vusa-red' : 'bg-zinc-200 text-zinc-400 dark:bg-zinc-700'"
+                  :class="isDragging ? 'bg-brand/20 text-brand' : 'bg-zinc-200 text-zinc-400 dark:bg-zinc-700'"
                 >
                   <IFluentAdd20Regular class="h-5 w-5" />
                 </div>

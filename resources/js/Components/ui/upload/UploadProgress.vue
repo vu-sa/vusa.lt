@@ -6,7 +6,7 @@
     <div class="flex items-center justify-between">
       <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
         <div
-          class="h-full rounded-full bg-vusa-red transition-all duration-300 ease-out"
+          class="h-full rounded-full bg-brand-fill transition-all duration-300 ease-out"
           :style="{ width: `${Math.min(100, Math.max(0, progress))}%` }"
         />
       </div>

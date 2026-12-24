@@ -90,7 +90,7 @@ describe('.rc-prose readability rules', () => {
   });
 
   /**
-   * Regression guard, generalised. It began as one declaration: `dark:text-vusa-red-on-dark`
+   * Regression guard, generalised. It began as one declaration, a `dark:` text colour
    * written inside the nested `a` rule compiled away silently — no error, just an unstyled
    * dark-mode link, because `@apply` with a variant only survives at the top level.
    *
@@ -126,6 +126,10 @@ describe('.rc-prose readability rules', () => {
     );
   });
 
+  it.each(['red', 'yellow', 'zinc'])('keeps a %s heading coloured on the public site', (accent) => {
+    expect(css).toContain(`[data-surface="public"] :is(.rc-prose, .rc-prose-editing) .rc-h-accent-${accent} {`);
+  });
+
   it('spaces consecutive paragraphs inside a blockquote', () => {
     expect(prose).toMatch(/blockquote p\+p\s*\{/);
   });
@@ -143,8 +147,8 @@ describe('.rc-prose readability rules', () => {
 });
 
 describe('brand colour tokens', () => {
-  it('defines a dark-mode-safe red for text', () => {
-    expect(css).toMatch(/--color-vusa-red-on-dark:\s*oklch\(/);
+  it('leaves out the retired fixed red and yellow, which did not follow the theme', () => {
+    expect(css).not.toMatch(/(?:color-|text-|bg-|border-)vusa-(?:red|yellow)/);
   });
 });
 

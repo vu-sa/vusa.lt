@@ -3,7 +3,7 @@
     <PopoverAnchor :reference="spotlightRef ?? undefined" />
     <button ref="spotlightRef" type="button" :class="[
       triggerClass,
-      'transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vusa-red focus-visible:ring-offset-2',
+      'transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
     ]"
       data-rc-interactive :aria-label="$t('rich-content.edit_image')" :title="$t('rich-content.edit_image')"
       @click.stop="hotspots.openPopover(hotspotId)"
@@ -120,7 +120,7 @@ const triggerClass = computed(() => {
 
   return props.fullTileTrigger
     ? 'absolute inset-0 z-20 cursor-pointer'
-    : 'absolute right-2 top-2 z-20 size-3 rounded-full bg-vusa-red shadow-[0_0_0_4px_rgb(var(--vusa-red)/0.2)] animate-pulse hover:scale-125 focus-visible:scale-125';
+    : 'absolute right-2 top-2 z-20 size-3 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] animate-pulse hover:scale-125 focus-visible:scale-125';
 });
 const spotlightRef = ref<HTMLElement | null>(null);
 const isImageModalOpen = ref(false);

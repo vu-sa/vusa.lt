@@ -27,7 +27,7 @@
 
       <!-- Simple circle indicator -->
       <div
-        class="pointer-events-none absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/90 bg-vusa-red/90 shadow-lg ring-2 ring-black/20"
+        class="pointer-events-none absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/90 bg-brand-fill/90 shadow-lg ring-2 ring-black/20"
         :style="{
           left: `${currentX}%`,
           top: `${currentY}%`,
