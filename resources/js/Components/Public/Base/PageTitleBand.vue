@@ -1,5 +1,5 @@
 <template>
-  <SectionBand :spacing divider="bottom" :class="props.class" data-slot="page-title-band">
+  <SectionBand spacing="none" divider="bottom" :class="cn('py-10 sm:py-12 lg:py-16', props.class)" data-slot="page-title-band">
     <div v-if="$slots.breadcrumbs" class="mb-6">
       <slot name="breadcrumbs" />
     </div>
@@ -32,6 +32,7 @@
 import type { HTMLAttributes } from 'vue';
 
 import { DisplayHeading } from '@/Components/Brand';
+import { cn } from '@/Utils/Shadcn/utils';
 
 import SectionBand from './SectionBand.vue';
 
@@ -47,14 +48,12 @@ const props = withDefaults(defineProps<{
   eyebrow?: string;
   lead?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
-  spacing?: 'none' | 'tight' | 'default' | 'loose';
   class?: HTMLAttributes['class'];
 }>(), {
   title: undefined,
   eyebrow: undefined,
   lead: undefined,
   size: 'lg',
-  spacing: 'default',
   class: undefined,
 });
 </script>

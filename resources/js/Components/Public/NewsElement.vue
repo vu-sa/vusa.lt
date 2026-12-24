@@ -74,7 +74,7 @@
             :key="item.id"
             :href="getNewsRoute(item)"
             prefetch
-            class="group flex gap-4 border-t border-border py-5 first:border-t-0 first:pt-0 @xl/rc-block:gap-5 @min-[52rem]/rc-block:first:border-t @min-[52rem]/rc-block:first:pt-5"
+            class="group flex gap-4 border-t border-border py-5 first:border-t-0 first:pt-0 @xl/rc-block:gap-5"
           >
             <MediaFrame
               :image="item.image_media"
@@ -82,7 +82,6 @@
               sizes="176px"
               :alt="item.title"
               ratio="16/9"
-              :grayscale="false"
               hover-zoom
               class="w-32 shrink-0 @xl/rc-block:w-44"
             >

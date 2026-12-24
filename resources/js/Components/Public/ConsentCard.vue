@@ -12,14 +12,12 @@
         </p>
       </div>
 
-      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div v-if="privacyPageUrl" class="flex items-center justify-center sm:justify-start">
-          <Button voice="brand" as="a" :href="privacyPageUrl" target="_blank" rel="noopener noreferrer" size="sm" variant="outline">
-            {{ $t("consent.privacy_policy") }}
-          </Button>
-        </div>
-
-        <Button size="sm" variant="brand" class="w-full sm:w-auto" @click="acknowledge">
+      <!-- Equal columns; a label that does not fit moves the buttons onto rows of their own. -->
+      <div class="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2.5">
+        <Button v-if="privacyPageUrl" voice="brand" as="a" :href="privacyPageUrl" target="_blank" rel="noopener noreferrer" variant="outline">
+          {{ $t("consent.privacy_policy") }}
+        </Button>
+        <Button variant="brand" @click="acknowledge">
           {{ $t("Supratau") }}
         </Button>
       </div>
