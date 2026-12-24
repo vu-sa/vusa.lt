@@ -80,6 +80,7 @@ return [
         'data_quality_missing_lt_name' => 'Be lietuviško pavadinimo',
         'data_quality_duplicate_holders' => 'Pasikartojantys nariai',
         'external_duty_badge' => 'Kito padalinio',
+        'manage_unit_representatives' => 'Tvarkyti padalinio atstovus',
         'cross_tenant_duty_notice' => 'Ši pareigybė priklauso kitam padaliniui — gali tvarkyti tik savo padalinio atstovus.',
         'duty_user_wizard' => 'Narių priskyrimo vedlys',
         'tenant_reps' => 'Atstovai',

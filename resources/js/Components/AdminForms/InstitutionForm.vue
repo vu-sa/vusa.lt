@@ -58,13 +58,17 @@
         :title="$t('Kontaktai ir nuotraukos')"
         :description="$t('Matoma vusa.lt')"
         :icon="Contact"
+        collapsible
+        :open="true"
+        :invalid="Boolean(form.errors.email || form.errors.phone || form.errors.website || form.errors.facebook_url || form.errors.instagram_url)"
         data-testid="institution-contact-fields"
       >
-        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-5">
+        <div class="grid grid-cols-1 items-start gap-5 sm:grid-cols-[2fr_1fr]">
           <FormFieldWrapper id="institution-image" :label="$t('Nuotrauka')">
             <ImageUpload
               v-model:image="form.image_media"
               mode="media"
+              full-width
               cropper
               :compress="false"
               focal-point
@@ -120,7 +124,13 @@
     </div>
 
     <template #aside>
-      <FormPanel :title="$t('Padalinys ir tipas')" :icon="Building2">
+      <FormPanel
+        :title="$t('Padalinys ir tipas')"
+        :icon="Building2"
+        collapsible
+        :open="true"
+        :invalid="Boolean(form.errors.is_active || form.errors.tenant_id || form.errors.types || studyProgramsError)"
+      >
         <ActivityStatusField
           id="institution-active"
           v-model="isActive"
@@ -193,7 +203,7 @@
         </FormFieldWrapper>
       </FormPanel>
 
-      <FormPanel v-if="isEditing && duties" :title="$t('Pareigybės')" :icon="Briefcase" :count="duties.length" flush data-testid="institution-duties-panel">
+      <FormPanel v-if="isEditing && duties" :title="$t('Pareigybės')" :icon="Briefcase" :count="duties.length" flush collapsible :open="true" data-testid="institution-duties-panel">
         <template #action>
           <SectionHeaderAction
             external
@@ -206,19 +216,24 @@
         <CollectionRowList v-if="duties.length" :items="duties.slice(0, DUTY_PREVIEW_LIMIT)" :item-key="duty => duty.id" :row-hover="() => false" frame="flush">
           <template #default="{ item: duty }">
             <!-- A new tab, so unsaved edits in this form survive. -->
-            <a
-              v-if="duty.can_view"
-              :href="route('duties.show', duty.id)"
-              target="_blank"
-              rel="noopener noreferrer"
-              :class="[ROW_LINK_CLASS, 'group text-sm text-foreground hover:bg-foreground/[0.05]']"
-            >
-              <span class="min-w-0 flex-1 self-center truncate">{{ duty.name }}</span>
-              <ExternalLink class="size-3.5 shrink-0 self-center text-muted-foreground opacity-60 group-hover:opacity-100" aria-hidden="true" />
-            </a>
-            <p v-else class="truncate px-4 py-2.5 text-sm text-foreground">
-              {{ duty.name }}
-            </p>
+            <div class="flex items-center">
+              <a
+                v-if="duty.can_view"
+                :href="route('duties.show', duty.id)"
+                target="_blank"
+                rel="noopener noreferrer"
+                :class="[ROW_LINK_CLASS, 'group flex-1 text-sm text-foreground hover:bg-foreground/[0.05]']"
+              >
+                <span class="min-w-0 self-center truncate">{{ duty.name }}</span>
+                <ExternalLink class="size-3.5 shrink-0 self-center text-muted-foreground opacity-60 group-hover:opacity-100" aria-hidden="true" />
+              </a>
+              <p v-else class="min-w-0 flex-1 truncate px-4 py-2.5 text-sm text-foreground">
+                {{ duty.name }}
+              </p>
+              <div class="shrink-0 pr-2.5">
+                <DutyHoldersPopover :holders="duty.current_users ?? []" :max="3" avatars-only new-tab />
+              </div>
+            </div>
           </template>
         </CollectionRowList>
         <p v-else class="px-4 py-3 text-sm text-muted-foreground">
@@ -324,6 +339,7 @@ import PermalinkField from '@/Components/AdminForms/PermalinkField.vue';
 import PermalinkPreviewHint from '@/Components/AdminForms/PermalinkPreviewHint.vue';
 import PublicUrlHistoryCard from '@/Components/AdminForms/PublicUrlHistoryCard.vue';
 import TenantSelectField from '@/Components/AdminForms/TenantSelectField.vue';
+import DutyHoldersPopover from '@/Components/Duties/DutyHoldersPopover.vue';
 import InstitutionScopeBadge from '@/Components/Institutions/InstitutionScopeBadge.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
@@ -339,6 +355,7 @@ import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import { Textarea } from '@/Components/ui/textarea';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
+import type { UserWithPivot } from '@/Types/DutyAssignment';
 import type { ImageData } from '@/Types/media';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
@@ -361,7 +378,7 @@ export interface InstitutionDeactivationSummary {
 
 export interface InstitutionStudyProgram { id: string; name: string; degree: string; tenant_id: number; tenant: string }
 
-export interface InstitutionDutyName { id: string; name: string; can_view?: boolean }
+export interface InstitutionDutyName { id: string; name: string; can_view?: boolean; current_users?: UserWithPivot[] }
 
 const props = defineProps<{
   institution: App.Entities.Institution;

@@ -8,12 +8,13 @@
     expandable
     show-when-empty
     limit-by-screen
+    :new-tab
     :popover-title="$t('Užima')"
     :trigger-label
     trigger-slot="duty-holders-trigger"
     popover-slot="duty-holders-popover"
   >
-    <template #trigger-prefix>
+    <template v-if="!avatarsOnly" #trigger-prefix>
       <span class="whitespace-nowrap">{{ visibleLabel }}</span>
     </template>
     <template #trigger-empty>
@@ -21,7 +22,7 @@
         <UserPlus class="size-3.5" aria-hidden="true" />
       </span>
     </template>
-    <template #trigger-suffix>
+    <template v-if="!avatarsOnly" #trigger-suffix>
       <span v-if="holders.length === 1" class="hidden max-w-40 truncate sm:inline">{{ holders[0]!.name }}</span>
     </template>
 
@@ -78,6 +79,9 @@ const props = withDefaults(defineProps<{
   holders: UserWithPivot[];
   canManage?: boolean;
   max?: number;
+  /** Without the "Užima" label and name, for narrow rows. */
+  avatarsOnly?: boolean;
+  newTab?: boolean;
 }>(), {
   max: 4,
 });

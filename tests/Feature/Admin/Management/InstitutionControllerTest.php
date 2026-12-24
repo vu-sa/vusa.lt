@@ -815,7 +815,8 @@ describe('authorized access', function (): void {
     test('can access institution edit page', function (): void {
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
         Duty::factory()->for($institution)->create(['name' => ['lt' => 'Sekretorius', 'en' => 'Secretary'], 'order' => 2]);
-        Duty::factory()->for($institution)->create(['name' => ['lt' => 'Pirmininkas', 'en' => 'Chair'], 'order' => 1]);
+        $chair = Duty::factory()->for($institution)->create(['name' => ['lt' => 'Pirmininkas', 'en' => 'Chair'], 'order' => 1]);
+        $holder = User::factory()->hasAttached($chair, ['start_date' => now()->subMonth()], 'duties')->create();
 
         $response = asUser($this->admin)->get(route('institutions.edit', $institution));
 
@@ -824,7 +825,10 @@ describe('authorized access', function (): void {
                 ->component('Admin/People/EditInstitution')
                 ->has('institution')
                 ->where('duties.0.name', 'Pirmininkas')
+                ->where('duties.0.current_users.0.id', $holder->id)
+                ->missing('duties.0.current_users.0.email')
                 ->where('duties.1.name', 'Sekretorius')
+                ->has('duties.1.current_users', 0)
             );
     });
 

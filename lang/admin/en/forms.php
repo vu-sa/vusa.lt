@@ -80,6 +80,7 @@ return [
         'data_quality_missing_lt_name' => 'Missing Lithuanian name',
         'data_quality_duplicate_holders' => 'Duplicate holders',
         'external_duty_badge' => 'Other tenant',
+        'manage_unit_representatives' => 'Manage unit representatives',
         'cross_tenant_duty_notice' => 'This duty belongs to another tenant — you can only manage your tenant\'s representatives.',
         'duty_user_wizard' => 'Member assignment wizard',
         'tenant_reps' => 'Representatives',

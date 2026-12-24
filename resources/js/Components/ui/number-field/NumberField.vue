@@ -4,12 +4,12 @@
       type="button"
       variant="outline"
       size="icon"
-      class="size-9 shrink-0"
+      :class="['shrink-0', size === 'sm' ? 'size-8 u-touch' : 'size-9']"
       :disabled="!canDecrement"
       @click="decrement"
     >
       <MinusIcon class="size-4" />
-      <span class="sr-only">Decrease</span>
+      <span class="sr-only">{{ $t('Sumažinti') }}</span>
     </Button>
     <Input
       :id
@@ -20,6 +20,10 @@
       :min
       :max
       :disabled
+      :placeholder
+      :size="size === 'sm' ? 'xs' : 'default'"
+      :data-slot="size === 'sm' ? 'number-field-input' : 'input'"
+      :class="size === 'sm' ? 'pointer-coarse:min-h-11' : undefined"
       class="text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
       @input="onInputChange"
     />
@@ -27,12 +31,12 @@
       type="button"
       variant="outline"
       size="icon"
-      class="size-9 shrink-0"
+      :class="['shrink-0', size === 'sm' ? 'size-8 u-touch' : 'size-9']"
       :disabled="!canIncrement"
       @click="increment"
     >
       <PlusIcon class="size-4" />
-      <span class="sr-only">Increase</span>
+      <span class="sr-only">{{ $t('Padidinti') }}</span>
     </Button>
   </div>
 </template>
@@ -40,6 +44,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { MinusIcon, PlusIcon } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { cn } from '@/Utils/Shadcn/utils';
@@ -54,6 +59,9 @@ const props = withDefaults(defineProps<{
   max?: number;
   step?: number;
   disabled?: boolean;
+  /** `sm` for rows in a list: it opts out of the forms' 44px fields, except on touch. */
+  size?: 'default' | 'sm';
+  placeholder?: string;
   class?: string;
   id?: string;
   ariaLabel?: string;
@@ -62,6 +70,11 @@ const props = withDefaults(defineProps<{
   max: Infinity,
   step: 1,
   disabled: false,
+  size: 'default',
+  placeholder: undefined,
+  class: undefined,
+  id: undefined,
+  ariaLabel: undefined,
 });
 
 const emit = defineEmits<(e: 'update:modelValue', value: number | null) => void>();

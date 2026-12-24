@@ -58,7 +58,11 @@ export const FormerNames = meta.story({
 /** Other units name their own representatives to this duty, up to a quota each. */
 export const DelegatedUnits = meta.story({
   args: {
-    duty: { ...duty, assignable_tenants: [{ id: 2, pivot: { quota: 2 } }, { id: 3, pivot: { quota: null } }] as never },
+    duty: {
+      ...duty,
+      assignable_tenants: [{ id: 2, pivot: { quota: 2 } }, { id: 3, pivot: { quota: null } }] as never,
+      current_users: [{ id: 'user-1', name: 'Ieva Petrauskaitė', pivot: { id: 'term-1', tenant_id: 2, start_date: '2026-09-01' } }] as never,
+    },
     assignableTenantUsers: { 2: ['user-1'], 3: [] },
   },
 });

@@ -5,7 +5,7 @@
     :head-title="barTitle"
     :lead="isEditing ? (duty?.institution?.short_name ?? duty?.institution?.name) : undefined"
     :entity-type="ModelEnum.DUTY"
-    :required-note="true"
+    :required-note="canEditDuty"
     :activity-subject="duty?.id ? { type: 'duty', id: duty.id } : undefined"
     :created-at="duty?.created_at"
     :updated-at="duty?.updated_at"
@@ -15,9 +15,9 @@
     :dirty="form.isDirty"
     :errors="form.errors"
     :field-ids
-    :mode="isEditing ? 'edit' : 'create'"
+    :mode="!canEditDuty ? 'view' : isEditing ? 'edit' : 'create'"
     :locale="activeLocale"
-    :available-locales="['lt', 'en']"
+    :available-locales="canEditDuty ? ['lt', 'en'] : []"
     :missing-locale-counts
     @update:locale="activeLocale = $event"
     @submit="emit('submit:form', form)"
@@ -141,6 +141,8 @@
       :acting-tenant-ids="actingAssignableTenantIds"
       :picked-users="assignableTenantUsers"
       :ex-officio-members
+      :holders="duty.current_users"
+      :manage-href="duty.id ? route('duties.show', duty.id) : undefined"
       @clear="clearAssignableTenants"
     />
 
@@ -155,10 +157,16 @@
     </SpotlightPopover>
 
     <!-- Aside Slot -->
-    <template #aside>
-      <FormPanel :title="$t('Nustatymai')" :icon="Building2">
+    <template v-if="canEditDuty" #aside>
+      <FormPanel
+        :title="$t('Nustatymai')"
+        :icon="Building2"
+        collapsible
+        :open="true"
+        :invalid="Boolean(form.errors.is_active || form.errors.types || form.errors.contacts_grouping)"
+      >
         <ActivityStatusField
-          v-if="isEditing && canEditDuty"
+          v-if="isEditing"
           id="duty-active"
           v-model="form.is_active"
           :error="form.errors.is_active"
@@ -207,9 +215,13 @@
       </FormPanel>
 
       <FormPanel
-        v-if="canEditDuty || $page.props.auth?.user?.isSuperAdmin || (assignableDuties && assignableDuties.length > 0)"
+        v-model:open="extrasOpen"
         :title="$t('Papildomi nustatymai')"
         :icon="SlidersHorizontal"
+        collapsible
+        :summary="extrasSummary"
+        :invalid="Boolean(form.errors.places_to_occupy)"
+        data-testid="duty-extras-panel"
       >
         <!-- Ex-officio Target Duties -->
         <FormFieldWrapper
@@ -256,7 +268,7 @@
           </CollectionSelectDialog>
         </FormFieldWrapper>
 
-        <div v-if="canEditDuty" ref="seatCountControls">
+        <div ref="seatCountControls">
           <FormFieldWrapper
             v-if="seatCountExpanded || form.places_to_occupy != null || form.errors.places_to_occupy"
             id="places_to_occupy"
@@ -285,7 +297,7 @@
             v-else
             :title="$t('forms.fields.duty_seats_spotlight_title')"
             :description="$t('forms.fields.duty_seats_spotlight_body')"
-            :is-dismissed="seatCountSpotlight.isDismissed.value"
+            :is-dismissed="!extrasOpen || seatCountSpotlight.isDismissed.value"
             @dismiss="seatCountSpotlight.dismiss()"
           >
             <Button
@@ -340,6 +352,7 @@ import DuplicateDutyWarning from '@/Components/AdminForms/DuplicateDutyWarning.v
 import { useDuplicateDutyCheck } from '@/Components/AdminForms/useDuplicateDutyCheck';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { ModelEnum } from '@/Types/enums';
+import type { UserWithPivot } from '@/Types/DutyAssignment';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
@@ -367,6 +380,7 @@ interface DutyPropType {
   created_at?: string | null;
   updated_at?: string | null;
   institution?: { id?: string; name?: string; short_name?: string } | null;
+  current_users?: UserWithPivot[];
 }
 
 const props = withDefaults(defineProps<{
@@ -617,6 +631,13 @@ const selectedExOfficioDuties = computed(() => {
   const ids = new Set(form.ex_officio_target_duty_ids.map(String));
   return (props.assignableDuties ?? []).filter(d => ids.has(String(d.id)));
 });
+
+const extrasOpen = ref(false);
+/** What the closed panel holds. */
+const extrasSummary = computed(() => [
+  ...selectedExOfficioDuties.value.map(duty => duty.name),
+  ...(form.places_to_occupy == null ? [] : [`${$t('Vietų skaičius')}: ${form.places_to_occupy}`]),
+].join(' · '));
 
 const exOfficioInitialHits = computed<NormalizedSearchHit[]>(() =>
   selectedExOfficioDuties.value.map(d => normalizeHit('duties', {

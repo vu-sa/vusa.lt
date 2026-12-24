@@ -49,8 +49,9 @@
           :class="['flex min-h-11 items-center gap-2 py-1.5 hover:bg-secondary/40', $slots['user-actions'] ? 'pr-1 pl-3' : 'px-3']"
         >
           <component
-            :is="hrefFor(user) ? Link : 'div'"
+            :is="hrefFor(user) ? (newTab ? 'a' : Link) : 'div'"
             :href="hrefFor(user)"
+            v-bind="newTab && hrefFor(user) ? { target: '_blank', rel: 'noopener noreferrer' } : {}"
             :class="['flex min-w-0 flex-1 items-center gap-2', hrefFor(user) && 'hover:text-brand']"
           >
             <UserAvatar :user :size="popoverAvatarSize" />
@@ -113,8 +114,9 @@
               class="flex min-h-11 items-center gap-2 px-3 py-1.5 hover:bg-secondary/40"
             >
               <component
-                :is="hrefFor(user) ? Link : 'div'"
+                :is="hrefFor(user) ? (newTab ? 'a' : Link) : 'div'"
                 :href="hrefFor(user)"
+                v-bind="newTab && hrefFor(user) ? { target: '_blank', rel: 'noopener noreferrer' } : {}"
                 :class="['flex min-w-0 flex-1 items-center gap-2', hrefFor(user) && 'hover:text-brand']"
               >
                 <UserAvatar :user :size="popoverAvatarSize" />
@@ -165,6 +167,8 @@ const props = withDefaults(defineProps<{
   hideAvatarsOnMobile?: boolean;
   /** No taller than a line of text, e.g. in a fact row; the touch area reaches past it. */
   compact?: boolean;
+  /** Listed people open in a new tab, e.g. from a form with unsaved edits. */
+  newTab?: boolean;
   popoverTitle?: string;
   triggerLabel?: string;
   triggerSlot?: string;

@@ -159,7 +159,8 @@ Tokioms pareigybėms naudojamas **padalinių kvotų mechanizmas**:
 - Fakulteto koordinatorius mato šią instituciją ir pareigybę savo sąraše kaip išorinę, gali atidaryti
   jos puslapį peržiūrai ir paskirti savo fakulteto studentą, neviršydamas skirtos kvotos.
 - Fakulteto administratorius negali keisti pačios pareigybės pavadinimo ar kitų padalinių atstovų,
-  tačiau gali valdyti savo deleguotus narius.
+  tačiau gali valdyti savo deleguotus narius. Pareigybės redagavimo puslapyje jis mato savo padalinio kvotą
+  ir atstovus, o mygtukas **Tvarkyti padalinio atstovus** atveria pareigybės puslapį, kuriame jie keičiami.
 
 Kurio padalinio kvotai skaičiuojama konkreti vieta, galima pakeisti **Priskirti** lange, lauke
 **Kieno kvotai skaičiuojama**. Laukas rodomas tik turintiems teisę redaguoti pareigybių laikotarpius
@@ -418,7 +419,7 @@ viršuje (`/mano/duties/create`):
 - **Institucija** – institucija, kuriai pareigybė priklauso.
 - **Institucinis el. paštas** – dažniausiai `@vusa.lt` dėžutė. Šis el. paštas naudojamas ir prisijungimui
   prie Office 365.
-- **Vietų skaičius** – numatytas narių skaičius (pagal nutylėjimą 1).
+- **Vietų skaičius** – numatytas narių skaičius, įrašomas skiltyje **Papildomi nustatymai**.
 - **Tipai** – pažymimi tinkami tipai. Atsakomybės suteikiamos pareigybės puslapyje.
 - **Kontaktų rikiavimas** – kaip pareigybės nariai išrikiuojami viešuose kontaktuose. Visi institucijos
   kontaktai rodomi viename sąraše, o pareigybė nurodoma žmogaus kortelėje. „Pagal padalinį“ narius

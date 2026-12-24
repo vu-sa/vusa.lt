@@ -7,8 +7,11 @@ import { pageForm } from '@/mocks/formStory';
 
 import InstitutionForm from './InstitutionForm.vue';
 
+const people = ['Ieva Petrauskaitė', 'Jonas Kazlauskas', 'Gabija Stankutė', 'Lukas Žukauskas', 'Emilija Balčiūnaitė', 'Matas Urbonas']
+  .map((name, index) => ({ id: `user-${index}`, name, pivot: { id: `term-${index}`, start_date: '2026-09-01' } })) as never[];
+
 const duties = ['Pirmininkas', 'Pirmininko pavaduotojas', 'Sekretorius', 'Narys', 'Stebėtojas', 'Studentų atstovas', 'Koordinatorius']
-  .map((name, index) => ({ id: `duty-${index}`, name }));
+  .map((name, index) => ({ id: `duty-${index}`, name, can_view: true, current_users: people.slice(0, [1, 2, 1, 6, 0, 3, 1][index]) }));
 
 /** Edits an institution's own attributes. Duties are listed here and reordered on the record. */
 const meta = preview.meta({
