@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test';
+
 import preview from '#storybook/preview';
 import { eventTypes, tags, tenants, text, timestamps } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
@@ -45,13 +47,54 @@ const meta = preview.meta({
 
 export default meta;
 
+const emptyEvent = {
+  title: text(),
+  description: text(),
+  location: text(),
+  organizer: text(),
+  cto_url: text(),
+  permalink: text(),
+  date: null,
+  end_date: null,
+  tenant_id: null,
+  event_type_id: null,
+  facebook_url: '',
+  is_draft: true,
+  is_all_day: false,
+  is_international: false,
+  is_remote: false,
+  hero_style: 'card',
+  tags: [],
+};
+
 export const Create = meta.story({
   args: {
-    calendar: { ...event, id: undefined, title: text(), description: text(), location: text(), organizer: text(), date: null, end_date: null, event_type_id: null, tenant_id: null } as never,
+    calendar: emptyEvent as never,
     rememberKey: 'CreateCalendar',
     submitUrl: '/mano/calendar',
     submitMethod: 'post',
     enableDelete: false,
+  },
+});
+
+/** Once there is a title, its hint shows the address the event will get. */
+export const CreateWithTitle = Create.extend({
+  args: {
+    calendar: {
+      ...emptyEvent,
+      title: text('Pirmakursių stovykla'),
+      permalink: text('pirmakursiu-stovykla'),
+      date: '2026-08-25 10:00:00',
+      is_international: true,
+    } as never,
+  },
+});
+
+/** An added end starts an hour after the start. */
+export const CreateWithEnd = CreateWithTitle.extend({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByTestId('calendar-add-end'));
+    await expect(await canvas.findByText('Renginio pabaiga')).toBeVisible();
   },
 });
 

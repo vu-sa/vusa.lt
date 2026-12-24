@@ -73,6 +73,7 @@
         :disabled="readOnly"
         @change="form.validate(`title.${activeLocale}`)"
       />
+      <PermalinkPreviewHint v-if="isCreate" :preview="permalinkPreview" />
     </FormFieldWrapper>
 
     <!-- Permalink & URL history -->
@@ -98,10 +99,6 @@
         :destroy-route="destroyPublicUrl"
       />
     </PermalinkField>
-    <PermalinkPreviewHint
-      v-else
-      :preview="permalinkPreview"
-    />
 
     <!-- Main photo -->
     <FormFieldWrapper
@@ -152,7 +149,6 @@
           id="end_date"
           :label="$t('Renginio pabaiga')"
           :error="form.errors.end_date"
-          :hint="$t('Jeigu nenurodytas, renginys rodomas kaip 1 val. trukmės.')"
         >
           <div ref="endDateField">
             <DateTimePicker
@@ -163,9 +159,9 @@
             />
           </div>
         </FormFieldWrapper>
-        <!-- Clears the start date's label, so the button sits beside its control. -->
-        <div v-else-if="!readOnly && !meeting" class="flex items-center sm:mt-5.5 sm:h-11">
-          <FillActionButton :label="$t('Pridėti pabaigą')" data-testid="calendar-add-end" @click="reveal('end_date')" />
+        <!-- Clears the start date's label and matches its height, so the two line up. -->
+        <div v-else-if="!readOnly && !meeting" class="flex items-start sm:mt-7">
+          <FillActionButton :label="$t('Pridėti pabaigą')" class="h-11" data-testid="calendar-add-end" @click="reveal('end_date')" />
         </div>
       </div>
 
@@ -184,7 +180,7 @@
     <FormFieldWrapper
       id="location"
       :label="$t('Renginio vieta')"
-      :hint="form.is_remote ? $t('Prisijungimo nuorodą įrašyk kaip renginio nuorodą.') : undefined"
+      :hint="form.is_remote ? $t('Prisijungimo nuorodą įrašyk žemiau, prie renginio nuorodos.') : undefined"
     >
       <FormSegmentedControl
         v-model="isRemote"
@@ -199,6 +195,22 @@
         v-model="form.location[activeLocale]"
         type="text"
         :placeholder="$t('pvz. Universiteto g. 3, Vilnius arba Teatro salė')"
+        :disabled="readOnly"
+      />
+    </FormFieldWrapper>
+
+    <FormFieldWrapper
+      v-if="showCtoUrl"
+      id="cto_url"
+      :label="$t('Renginio nuoroda')"
+      :hint="$t('Nuoroda į pagrindinį renginio puslapį arba registracijos formą')"
+      :error="form.errors[`cto_url.${activeLocale}`]"
+    >
+      <Input
+        id="cto_url"
+        v-model="form.cto_url[activeLocale]"
+        type="url"
+        placeholder="https://..."
         :disabled="readOnly"
       />
     </FormFieldWrapper>
@@ -230,22 +242,6 @@
         :read-only
       />
     </div>
-
-    <FormFieldWrapper
-      v-if="showCtoUrl"
-      id="cto_url"
-      :label="$t('Renginio nuoroda')"
-      :hint="$t('Nuoroda į pagrindinį renginio puslapį arba registracijos formą')"
-      :error="form.errors[`cto_url.${activeLocale}`]"
-    >
-      <Input
-        id="cto_url"
-        v-model="form.cto_url[activeLocale]"
-        type="url"
-        placeholder="https://..."
-        :disabled="readOnly"
-      />
-    </FormFieldWrapper>
 
     <FormFieldWrapper
       v-if="showFacebookUrl"
@@ -322,7 +318,6 @@
         <FormFieldWrapper
           id="audience"
           :label="$t('Viešinimo auditorija')"
-          :hint="$t('Ar renginys skirtas tarptautiniams studentams')"
           :error="form.errors.is_international"
         >
           <FormSegmentedControl
@@ -402,13 +397,13 @@
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { addHours } from 'date-fns';
 import {
   ArrowUpRight,
   CalendarClock,
   Globe,
   Images,
   LayoutTemplate,
-  Link2,
   MapPin,
   SlidersHorizontal,
   Video,
@@ -595,11 +590,26 @@ if (isCreate.value) {
   });
 }
 
+// A newly added end is an hour after the start and follows it until the author sets the end.
+const isEndSuggested = ref(false);
+
+function suggestEnd(): void {
+  const start = fromNaiveDateTimeString(form.date);
+  form.end_date = start ? toNaiveDateTimeString(addHours(start, 1)) : null;
+}
+
+watch(() => form.date, () => {
+  if (isEndSuggested.value) {
+    suggestEnd();
+  }
+});
+
 // Infer all-day only until the author chooses it; preserve saved choices.
 const isAllDayTouched = ref(!isCreate.value);
 
 watch([() => form.date, () => form.end_date], () => {
-  if (isAllDayTouched.value || !form.date || !form.end_date) {
+  // A suggested end past midnight says nothing about the event's length.
+  if (isAllDayTouched.value || isEndSuggested.value || !form.date || !form.end_date) {
     return;
   }
 
@@ -638,12 +648,11 @@ const hasErrorIn = (...fields: string[]) => Object.keys(form.errors)
   .some(key => fields.some(field => key === field || key.startsWith(`${field}.`)));
 
 // Optional fields wait behind a button while empty; once shown they stay until the page reloads.
-type OptionalField = 'end_date' | 'images' | 'cto_url' | 'facebook_url';
+type OptionalField = 'end_date' | 'images' | 'facebook_url';
 
 const optionalFieldFilled: Record<OptionalField, () => boolean> = {
   end_date: () => Boolean(form.end_date),
   images: () => Boolean(props.calendar.images?.length),
-  cto_url: () => Boolean(form.cto_url?.lt || form.cto_url?.en),
   facebook_url: () => Boolean(form.facebook_url),
 };
 
@@ -653,13 +662,18 @@ const isShown = (field: OptionalField) => revealed.value.includes(field) || hasE
 
 const showEndDate = computed(() => isShown('end_date'));
 const showGallery = computed(() => isShown('images'));
-const showCtoUrl = computed(() => isShown('cto_url'));
+const showCtoUrl = computed(() => !props.readOnly || Boolean(form.cto_url?.lt || form.cto_url?.en));
 const showFacebookUrl = computed(() => isShown('facebook_url'));
 
 const endDateField = useTemplateRef<HTMLElement>('endDateField');
 const galleryField = useTemplateRef<HTMLElement>('galleryField');
 
 async function reveal(field: OptionalField): Promise<void> {
+  if (field === 'end_date' && !form.end_date) {
+    isEndSuggested.value = true;
+    suggestEnd();
+  }
+
   revealed.value.push(field);
   await nextTick();
   const containers: Partial<Record<OptionalField, HTMLElement | null>> = { end_date: endDateField.value, images: galleryField.value };
@@ -674,7 +688,6 @@ const fillActions = computed<FormFillAction[]>(() => {
 
   return [
     { key: 'images', label: $t('Pridėti galerijos nuotraukų'), icon: Images, shown: showGallery.value },
-    { key: 'cto_url', label: $t('Pridėti renginio nuorodą'), icon: Link2, shown: showCtoUrl.value },
     { key: 'facebook_url', label: $t('Pridėti Facebook nuorodą'), icon: ISimpleIconsFacebook, shown: showFacebookUrl.value },
   ].filter(action => !action.shown).map(({ key, label, icon }) => ({
     key,
@@ -759,11 +772,24 @@ const destroyPublicUrl = (id: number) => (
 );
 
 const statusCallout = computed(() => {
-  if (form.is_draft) {
-    return $t('Juodraštis matomas tik sistemoje — svetainės lankytojai jo nemato.');
+  if (!form.is_international) {
+    return form.is_draft
+      ? $t('Juodraštį matai tik sistemoje. Paskelbtas renginys bus rodomas tik lietuviškos svetainės kalendoriuje.')
+      : $t('Renginys rodomas tik lietuviškos svetainės kalendoriuje. Angliškoje svetainėje jo nėra.');
   }
 
-  return $t('Paskelbtas renginys matomas viešame kalendoriuje.');
+  const visibility = form.is_draft
+    ? $t('Juodraštį matai tik sistemoje. Paskelbtas renginys bus rodomas lietuviškos ir angliškos svetainės kalendoriuose.')
+    : $t('Renginys rodomas lietuviškos ir angliškos svetainės kalendoriuose.');
+
+  if (form.permalink?.en) {
+    return visibility;
+  }
+
+  // Only a new event gets its English address from the title; a saved one needs both.
+  return `${visibility} ${isCreate.value
+    ? $t('Kad turėtų anglišką puslapį, įrašyk pavadinimą anglų kalba.')
+    : $t('Kad turėtų anglišką puslapį, įrašyk pavadinimą ir nuorodą anglų kalba.')}`;
 });
 
 const heroStyleOptions = calendarHeroStyleOptions();
@@ -814,6 +840,7 @@ const startDate = computed({
 const endDate = computed({
   get: () => fromNaiveDateTimeString(form.end_date) ?? undefined,
   set: (val: Date | null | undefined) => {
+    isEndSuggested.value = false;
     if (!val) {
       form.end_date = null;
       return;

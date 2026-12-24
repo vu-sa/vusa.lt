@@ -556,7 +556,7 @@ describe('CalendarForm.vue — optional fields', () => {
 
   afterEach(() => wrapper?.unmount());
 
-  it.each(['images', 'cto_url', 'facebook_url'])('reveals %s with its own button', async (field) => {
+  it.each(['images', 'facebook_url'])('reveals %s with its own button', async (field) => {
     wrapper = createWrapper();
     expect(hasField(field)).toBe(false);
 
@@ -564,7 +564,7 @@ describe('CalendarForm.vue — optional fields', () => {
 
     expect(hasField(field)).toBe(true);
     expect(wrapper.find(`[data-testid="form-fill-${field}"]`).exists()).toBe(false);
-    expect(wrapper.findAll('[data-slot="form-fill-actions"] li')).toHaveLength(2);
+    expect(wrapper.findAll('[data-slot="form-fill-actions"] li')).toHaveLength(1);
   });
 
   it('shows filled fields without a button, whichever language holds the link', () => {
@@ -590,13 +590,83 @@ describe('CalendarForm.vue — optional fields', () => {
     expect(hasField('end_date')).toBe(true);
   });
 
+  interface DatesVm {
+    form: { date: string | null; end_date: string | null; is_all_day: boolean };
+    endDate: Date | null;
+  }
+
+  it('suggests an end an hour after the start and moves it with the start', async () => {
+    wrapper = createWrapper();
+    const vm = wrapper.vm as unknown as DatesVm;
+    await wrapper.get('[data-testid="calendar-add-end"]').trigger('click');
+    expect(vm.form.end_date).toContain('2026-05-01 11:00');
+
+    vm.form.date = '2026-05-02 23:30:00';
+    await wrapper.vm.$nextTick();
+    expect(vm.form.end_date).toContain('2026-05-03 00:30');
+  });
+
+  it('fills the end once a start is chosen', async () => {
+    wrapper = createWrapper({ date: null });
+    const vm = wrapper.vm as unknown as DatesVm;
+    await wrapper.get('[data-testid="calendar-add-end"]').trigger('click');
+    expect(vm.form.end_date).toBeNull();
+
+    vm.form.date = '2026-05-02 10:00:00';
+    await wrapper.vm.$nextTick();
+    expect(vm.form.end_date).toContain('2026-05-02 11:00');
+  });
+
+  it('leaves an end the author set or cleared alone', async () => {
+    wrapper = createWrapper();
+    const vm = wrapper.vm as unknown as DatesVm;
+    await wrapper.get('[data-testid="calendar-add-end"]').trigger('click');
+
+    vm.endDate = null;
+    vm.form.date = '2026-05-02 10:00:00';
+    await wrapper.vm.$nextTick();
+    expect(vm.form.end_date).toBeNull();
+  });
+
+  it('does not take a suggested end past midnight for an all-day event', async () => {
+    wrapper = createWrapper({ id: undefined, date: '2026-05-01 23:30:00' }, { rememberKey: 'CreateCalendarLate' });
+    const vm = wrapper.vm as unknown as DatesVm;
+    await wrapper.get('[data-testid="calendar-add-end"]').trigger('click');
+    await wrapper.vm.$nextTick();
+
+    expect(vm.form.end_date).toContain('2026-05-02 00:30');
+    expect(vm.form.is_all_day).toBeFalsy();
+  });
+
   it('opens a hidden field that fails validation', async () => {
     wrapper = createWrapper();
     const vm = wrapper.vm as unknown as { form: { errors: Record<string, string> } };
-    vm.form.errors = { 'cto_url.lt': 'Netinkama nuoroda' };
+    vm.form.errors = { facebook_url: 'Netinkama nuoroda' };
     await wrapper.vm.$nextTick();
 
+    expect(hasField('facebook_url')).toBe(true);
+  });
+
+  it('always offers the event link, and shows it to a read-only viewer only when set', () => {
+    wrapper = createWrapper();
     expect(hasField('cto_url')).toBe(true);
+    wrapper.unmount();
+
+    wrapper = createWrapper({}, { readOnly: true });
+    expect(hasField('cto_url')).toBe(false);
+  });
+
+  it.each([
+    [{ is_draft: false, is_international: false }, 'Renginys rodomas tik lietuviškos svetainės kalendoriuje.', null],
+    [{ is_draft: true, is_international: false }, 'bus rodomas tik lietuviškos svetainės kalendoriuje.', null],
+    [{ is_draft: false, is_international: true, permalink: { lt: 'a', en: 'b' } }, 'Renginys rodomas lietuviškos ir angliškos svetainės', null],
+    [{ is_draft: false, is_international: true, permalink: { lt: 'a', en: '' } }, 'Renginys rodomas lietuviškos ir angliškos svetainės', 'Kad turėtų anglišką puslapį'],
+  ])('says where the event appears for %j', (calendar, where, englishNote) => {
+    wrapper = createWrapper(calendar);
+    const { statusCallout } = wrapper.vm as unknown as { statusCallout: string };
+
+    expect(statusCallout).toContain(where);
+    expect(statusCallout.includes('Kad turėtų anglišką puslapį')).toBe(englishNote !== null);
   });
 
   it.each([

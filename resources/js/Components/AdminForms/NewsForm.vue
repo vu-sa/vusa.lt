@@ -43,6 +43,11 @@
         :placeholder="$t('Įrašyti pavadinimą...')"
         @change="form.validate('title')"
       />
+      <PermalinkPreviewHint
+        v-if="isCreate"
+        :preview="permalinkPreview.preview.value"
+        :is-checking="permalinkPreview.isChecking.value"
+      />
     </FormFieldWrapper>
 
     <div v-if="!isCreate && news" class="flex flex-col gap-2">
@@ -65,11 +70,6 @@
         :destroy-route="(id) => route('news.publicUrls.destroy', [news!.id, id])"
       />
     </div>
-    <PermalinkPreviewHint
-      v-else
-      :preview="permalinkPreview.preview.value"
-      :is-checking="permalinkPreview.isChecking.value"
-    />
 
     <FormFieldWrapper
       id="short"
