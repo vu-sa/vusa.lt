@@ -12,7 +12,7 @@
       <TopProgressBar :active="isSearching" class="absolute inset-x-0 -bottom-px" />
     </div>
 
-    <CommandList class="max-h-[50vh] scroll-py-2 max-sm:max-h-none max-sm:flex-1 sm:max-h-[60vh]">
+    <CommandList v-show="!isEmpty" :aria-label="$t('Komandų paletė')" class="max-h-[50vh] scroll-py-2 max-sm:max-h-none max-sm:flex-1 sm:max-h-[60vh]">
       <!-- Pinned pages, then recents: both empty-state only (O20, O15) -->
       <PaletteGroup v-if="!searchTerm && pinnedItems.length > 0" :heading="$t('shell.palette.pinned')">
         <PaletteRow
@@ -102,28 +102,28 @@
           />
         </CommandItem>
       </PaletteGroup>
-
-      <!-- Rate limit warning -->
-      <div v-if="searchError && searchError.includes('užklausų')" class="mx-4 my-2 border border-status-attention-border bg-status-attention-surface p-3">
-        <p class="flex items-center gap-2 text-sm text-status-attention">
-          <Clock class="size-4" />
-          {{ searchError }}
-        </p>
-      </div>
-
-      <!-- Empty state -->
-      <div v-if="searchTerm && !hasResults && !isSearching && !searchError" class="py-14 text-center">
-        <div class="mx-auto mb-4 flex size-12 items-center justify-center border border-border bg-secondary">
-          <SearchX class="size-6 text-muted-foreground" />
-        </div>
-        <p class="text-sm font-medium text-foreground">
-          {{ $t('Rezultatų nerasta') }}
-        </p>
-        <p class="mt-1 text-xs text-muted-foreground">
-          {{ $t('Pabandyk kitą paieškos frazę') }}
-        </p>
-      </div>
     </CommandList>
+
+    <!-- Rate limit warning -->
+    <div v-if="searchError && searchError.includes('užklausų')" class="mx-4 my-2 border border-status-attention-border bg-status-attention-surface p-3">
+      <p class="flex items-center gap-2 text-sm text-status-attention">
+        <Clock class="size-4" />
+        {{ searchError }}
+      </p>
+    </div>
+
+    <!-- Messages stand outside the list: a listbox may hold only its options. -->
+    <div v-if="isEmpty" class="py-14 text-center max-sm:flex-1">
+      <div class="mx-auto mb-4 flex size-12 items-center justify-center border border-border bg-secondary">
+        <SearchX class="size-6 text-muted-foreground" />
+      </div>
+      <p class="text-sm font-medium text-foreground">
+        {{ $t('Rezultatų nerasta') }}
+      </p>
+      <p class="mt-1 text-xs text-muted-foreground">
+        {{ $t('Pabandyk kitą paieškos frazę') }}
+      </p>
+    </div>
 
     <!-- Footer with keyboard hints -->
     <div class="hidden items-center gap-5 border-t border-border bg-secondary/50 px-4 py-2.5 text-xs text-muted-foreground sm:flex">
@@ -278,6 +278,8 @@ const hasResults = computed(() => (
   || flatHits.value.length > 0
   || wikiHits.value.length > 0
 ));
+
+const isEmpty = computed(() => Boolean(searchTerm.value) && !hasResults.value && !isSearching.value && !searchError.value);
 
 let searchVersion = 0;
 const performSearch = useDebounceFn(async (term: string, version: number) => {
