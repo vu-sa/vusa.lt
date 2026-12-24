@@ -7,9 +7,9 @@
     <div class="border border-border bg-card p-4">
       <div class="mb-3 flex items-center gap-2 border-b pb-2">
         <IFluentLightbulb24Regular class="size-5 text-brand" />
-        <h4 class="font-semibold">
+        <p class="font-semibold">
           {{ $t('Svarbiausia') }}
-        </h4>
+        </p>
       </div>
       <ul class="space-y-3">
         <li

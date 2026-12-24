@@ -11,6 +11,8 @@
           <AvatarImage
             v-if="option.primary_institution?.image_url"
             :src="option.primary_institution.image_url"
+            alt=""
+            role="presentation"
             :style="{ objectPosition: option.primary_institution.image_focal_point ?? '50% 30%' }"
           />
           <!-- `rounded-none` explicitly: the primitive's base is `rounded-full`, a literal that
