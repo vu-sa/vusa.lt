@@ -166,20 +166,6 @@
           data-testid="toggle-duty-active"
         />
 
-        <!-- Contacts grouping -->
-        <FormFieldWrapper
-          id="contacts_grouping"
-          :label="$t('Kontaktų rikiavimas')"
-          :error="form.errors.contacts_grouping"
-        >
-          <FormSegmentedControl
-            v-model="form.contacts_grouping"
-            :options="contactsGroupingOptions"
-            :label="$t('Kontaktų rikiavimas')"
-            test-id-prefix="contacts-grouping"
-          />
-        </FormFieldWrapper>
-
         <FormFieldWrapper
           v-if="dutyTypes && dutyTypes.length > 0"
           id="duty-types"
@@ -204,6 +190,20 @@
             {{ $t('types.assignment_readonly') }}
           </p>
         </div>
+
+        <!-- Contacts grouping -->
+        <FormFieldWrapper
+          id="contacts_grouping"
+          :label="$t('Kontaktų rikiavimas')"
+          :error="form.errors.contacts_grouping"
+        >
+          <FormSegmentedControl
+            v-model="form.contacts_grouping"
+            :options="contactsGroupingOptions"
+            :label="$t('Kontaktų rikiavimas')"
+            test-id-prefix="contacts-grouping"
+          />
+        </FormFieldWrapper>
       </FormPanel>
 
       <FormPanel

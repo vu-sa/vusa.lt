@@ -3,6 +3,7 @@
     :title="title || (isCreate ? $t('Nauja studijų programa') : $t('Studijų programa'))"
     :bar-title="isCreate ? $t('Nauja studijų programa') : getTranslatedValue(studyProgram.name, undefined, $t('Studijų programa'))"
     :entity-type="ModelEnum.STUDY_PROGRAM"
+    required-note
     :back-href="route('studyPrograms.index')"
     :back-label="$t('Studijų programos')"
     :processing="form.processing"
@@ -15,7 +16,7 @@
     :updated-at="studyProgram?.updated_at"
     @submit="emit('submit:form', form)"
   >
-    <div class="space-y-4">
+    <div class="space-y-6">
       <FormFieldWrapper
         id="name"
         :label="$t('forms.fields.title')"
@@ -25,20 +26,7 @@
         <MultiLocaleInput v-model:input="form.name" :placeholder="FIELD_EXAMPLES.studyProgram" />
       </FormFieldWrapper>
 
-      <FormFieldWrapper
-        id="state_code"
-        :label="$t('Valstybinis kodas')"
-        :hint="$t('Pagal jį programa atpažįstama kasmet atnaujinant sąrašą, pvz., 6121BX004.')"
-        :error="form.errors.state_code"
-      >
-        <Input id="state_code" v-model="stateCode" placeholder="6121BX004" class="max-w-56" autocomplete="off" />
-      </FormFieldWrapper>
-    </div>
-
-    <slot name="usage" />
-
-    <template #aside>
-      <FormPanel :title="$t('Priskyrimas')" :icon="GraduationCap">
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
         <FormFieldWrapper
           id="degree"
           :label="$t('forms.fields.degree')"
@@ -54,38 +42,52 @@
         </FormFieldWrapper>
 
         <FormFieldWrapper
-          id="languages"
-          :label="$t('Dėstymo kalba')"
-          :hint="$t('Pagal ją viešuose kontaktuose atrenkami šios programos kuratoriai.')"
-          :error="form.errors.languages"
+          id="state_code"
+          :label="$t('Valstybinis kodas')"
+          :hint="$t('Pagal jį programa atpažįstama kasmet atnaujinant sąrašą, pvz., 6121BX004.')"
+          :error="form.errors.state_code"
         >
-          <StudyLanguageTags v-model="form.languages" :options="STUDY_LANGUAGES" :label="$t('Dėstymo kalba')" />
+          <Input id="state_code" v-model="stateCode" placeholder="6121BX004" autocomplete="off" />
         </FormFieldWrapper>
+      </div>
 
-        <TenantSelectField
-          id="tenant_id"
-          v-model="form.tenant_id"
-          :tenants
-          required
-          :error="form.errors.tenant_id"
-        />
+      <TenantSelectField
+        id="tenant_id"
+        v-model="form.tenant_id"
+        :tenants
+        required
+        :error="form.errors.tenant_id"
+      />
 
+      <FormFieldWrapper
+        id="languages"
+        :label="$t('Dėstymo kalba')"
+        :hint="$t('Pagal ją viešuose kontaktuose atrenkami šios programos kuratoriai.')"
+        :error="form.errors.languages"
+      >
+        <StudyLanguageTags v-model="form.languages" :options="STUDY_LANGUAGES" :label="$t('Dėstymo kalba')" />
+      </FormFieldWrapper>
+
+      <div class="u-panel overflow-hidden">
         <FormCheckboxRow
           id="is_offered"
           v-model="form.is_offered"
           :label="$t('Siūloma priskiriant narius')"
           :hint="$t('Nebesiūloma programa lieka buvusiose pareigose.')"
         />
-      </FormPanel>
+      </div>
+    </div>
 
+    <slot name="usage" />
+
+    <template v-if="committeeTypeIds.length || form.committees.length" #aside>
       <FormPanel
-        v-if="committeeTypeIds.length || form.committees.length"
         :title="$t('Studijų programos komitetai')"
         :icon="Landmark"
         data-testid="study-program-committees"
       >
         <FormFieldWrapper id="committee_ids" :label="$t('Komitetai')" :hint="$t('Jų gali būti keli.')" :error="committeesError">
-          <ul v-if="form.committees.length" class="divide-y divide-border border border-border">
+          <ul v-if="form.committees.length" class="divide-y divide-border rounded-md border border-border bg-field">
             <li v-for="committee in form.committees" :key="committee.id" class="flex min-h-11 items-center gap-2 pl-3 text-sm">
               <span class="min-w-0 flex-1 py-2 break-words">{{ committee.name }}</span>
               <Button
@@ -126,33 +128,10 @@
     </template>
 
     <template v-if="enableDelete && !isCreate && !inUse" #danger-zone>
-      <div class="flex items-center justify-between gap-4">
-        <div>
-          <h2 class="text-sm font-semibold text-destructive">
-            {{ $t('Ištrinti studijų programą') }}
-          </h2>
-          <p class="text-xs text-muted-foreground">
-            {{ $t('Studijų programa bus perkelta į šiukšliadėžę.') }}
-          </p>
-        </div>
-        <Button
-          type="button"
-          variant="destructive"
-          size="sm"
-          class="u-touch shrink-0"
-          @click="deleteConfirmOpen = true"
-        >
-          <Trash2 class="mr-1.5 size-4" />
-          {{ $t('Ištrinti') }}
-        </Button>
-      </div>
-
-      <ConfirmDialog
-        v-model:open="deleteConfirmOpen"
+      <FormDangerZone
+        :label="$t('Ištrinti studijų programą')"
         :title="$t('Ištrinti studijų programą?')"
         :description="$t('Studijų programa bus perkelta į šiukšliadėžę.')"
-        :confirm-label="$t('Ištrinti')"
-        destructive
         @confirm="emit('delete')"
       />
     </template>
@@ -162,12 +141,12 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { GraduationCap, Landmark, Plus, Trash2, X } from '@lucide/vue';
+import { Landmark, Plus, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { ConfirmDialog, FormCheckboxRow, FormPanel } from '@/Components/Patterns';
+import { FormCheckboxRow, FormDangerZone, FormPanel } from '@/Components/Patterns';
 import { CollectionSelectDialog, normalizeHit } from '@/Components/Pickers';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -206,7 +185,6 @@ const emit = defineEmits<{
 }>();
 
 const isCreate = computed(() => !props.studyProgram?.id);
-const deleteConfirmOpen = ref(false);
 const committeesOpen = ref(false);
 
 interface StudyProgramFormData {

@@ -1,60 +1,58 @@
 <template>
-  <div data-slot="cadence-row-form" class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-    <div v-for="side in SIDES" :key="side" class="space-y-1">
-      <Label :for="`${uid}-${side}`" class="text-xs text-muted-foreground">
-        {{ $t(`cadences.fields.${side}_date`) }}
-      </Label>
+  <div data-slot="cadence-row-form" class="space-y-4">
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
+      <FormFieldWrapper v-for="side in SIDES" :id="`${uid}-${side}`" :key="side" :label="$t(`cadences.fields.${side}_date`)">
+        <!-- An anchored boundary is derived from the sitting, so the field reports it rather
+             than accepting one: the server takes the date from the meeting either way. -->
+        <DatePicker
+          :id="`${uid}-${side}`"
+          :model-value="draft[`${side}_date`]"
+          :disabled="Boolean(anchorFor(side))"
+          @update:model-value="date => draft[`${side}_date`] = toIsoDay(date) ?? ''"
+        />
 
-      <!-- An anchored boundary is derived from the sitting, so the field reports it rather
-           than accepting one: the server takes the date from the meeting either way. -->
-      <DatePicker
-        :id="`${uid}-${side}`"
-        :model-value="draft[`${side}_date`]"
-        :disabled="Boolean(anchorFor(side))"
-        @update:model-value="date => draft[`${side}_date`] = toIsoDay(date) ?? ''"
-      />
+        <div v-if="anchorable" class="flex items-center gap-1">
+          <template v-if="anchorFor(side)">
+            <CalendarClock class="size-3 shrink-0 text-muted-foreground" />
+            <span class="min-w-0 truncate text-xs text-muted-foreground" :title="anchorTitle(anchorFor(side)!)">
+              {{ anchorFor(side)!.title ?? $t('cadences.fields.anchor_untitled') }}
+            </span>
+            <!-- Only when the sitting belongs to another body: for its own, the name is noise. -->
+            <Badge v-if="foreignInstitution(anchorFor(side)!)" variant="outline" class="shrink-0 text-[10px] font-normal">
+              {{ foreignInstitution(anchorFor(side)!) }}
+            </Badge>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              :aria-label="$t('cadences.actions.unlink_meeting')"
+              @click="clearAnchor(side)"
+            >
+              <X class="size-3" />
+            </Button>
+          </template>
 
-      <div v-if="anchorable" class="flex items-center gap-1">
-        <template v-if="anchorFor(side)">
-          <CalendarClock class="size-3 shrink-0 text-muted-foreground" />
-          <span class="min-w-0 truncate text-xs text-muted-foreground" :title="anchorTitle(anchorFor(side)!)">
-            {{ anchorFor(side)!.title ?? $t('cadences.fields.anchor_untitled') }}
-          </span>
-          <!-- Only when the sitting belongs to another body: for its own, the name is noise. -->
-          <Badge v-if="foreignInstitution(anchorFor(side)!)" variant="outline" class="shrink-0 text-[10px] font-normal">
-            {{ foreignInstitution(anchorFor(side)!) }}
-          </Badge>
           <Button
+            v-else
             type="button"
-            size="icon-xs"
+            size="xs"
             variant="ghost"
-            :aria-label="$t('cadences.actions.unlink_meeting')"
-            @click="clearAnchor(side)"
+            class="-ml-1 h-6 px-1 text-[11px] text-muted-foreground"
+            @click="picking = side"
           >
-            <X class="size-3" />
+            <CalendarClock class="size-3" />
+            {{ $t('cadences.actions.link_meeting') }}
           </Button>
-        </template>
-
-        <Button
-          v-else
-          type="button"
-          size="xs"
-          variant="ghost"
-          class="h-6 px-1 text-[11px] text-muted-foreground"
-          @click="picking = side"
-        >
-          <CalendarClock class="size-3" />
-          {{ $t('cadences.actions.link_meeting') }}
-        </Button>
-      </div>
+        </div>
+      </FormFieldWrapper>
     </div>
 
-    <div class="flex items-center gap-2">
-      <Button type="button" size="sm" :disabled="!isComplete || processing" @click="emit('save', { ...draft })">
-        {{ $t('cadences.actions.save') }}
-      </Button>
-      <Button type="button" size="sm" variant="ghost" :disabled="processing" @click="emit('cancel')">
+    <div class="flex items-center justify-end gap-3">
+      <Button type="button" variant="ghost" :disabled="processing" @click="emit('cancel')">
         {{ $t('cadences.actions.cancel') }}
+      </Button>
+      <Button type="button" variant="brand" :disabled="!isComplete || processing" @click="emit('save', { ...draft })">
+        {{ $t('cadences.actions.save') }}
       </Button>
     </div>
 
@@ -75,12 +73,12 @@ import { computed, reactive, ref, watch, useId } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { CalendarClock, X } from '@lucide/vue';
 
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { CollectionSelectDialog } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
-import { Label } from '@/Components/ui/label';
 import { formatDate, toIsoDay } from '@/Utils/dateTime';
 
 type Side = 'start' | 'end';

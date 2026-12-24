@@ -1,13 +1,14 @@
 <template>
-  <FormSection
+  <FormPanel
     :title="$t('forms.fields.assignable_tenants')"
-    :description="$t('Leisti kitiems padaliniams skirti atstovus į šią pareigybę.')"
+    :icon="Users"
     data-testid="assignable-tenants-section"
   >
     <div class="space-y-3">
       <MultiSelect
         v-if="canEditDuty"
         id="assignable-tenants"
+        :aria-label="$t('forms.fields.assignable_tenants')"
         v-model="selectedTenants"
         :options="tenants"
         label-field="shortname"
@@ -56,15 +57,15 @@
         {{ $t('Nebeleisti kitiems padaliniams skirti atstovų') }}
       </Button>
     </div>
-  </FormSection>
+  </FormPanel>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Trash2 } from '@lucide/vue';
+import { Trash2, Users } from '@lucide/vue';
 
-import { FormSection } from '@/Components/Patterns';
+import { FormPanel } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';

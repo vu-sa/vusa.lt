@@ -26,7 +26,7 @@
       <StatusBadge :status="institutionStatus" />
     </template>
 
-    <div class="space-y-4">
+    <div class="space-y-6">
       <FormFieldWrapper
         id="institution-name"
         :label="$t('Pavadinimas')"
@@ -42,7 +42,7 @@
         :hint="$t('Trumpas pavadinimas rodomas, kai vietos mažai.')"
         :error="form.errors[`short_name.${activeLocale}`]"
       >
-        <Input id="institution-short-name" v-model="form.short_name[activeLocale]" :placeholder="FIELD_EXAMPLES.institutionShort[activeLocale]" />
+        <Input id="institution-short-name" v-model="form.short_name[activeLocale]" class="max-w-xs" :placeholder="FIELD_EXAMPLES.institutionShort[activeLocale]" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -53,9 +53,15 @@
         <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
       </FormFieldWrapper>
 
-      <div v-if="showContactFields" class="space-y-4" data-testid="institution-contact-fields">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormFieldWrapper id="institution-image" :label="$t('Nuotrauka')" :hint="$t('Matoma vusa.lt')">
+      <FormPanel
+        v-if="showContactFields"
+        :title="$t('Kontaktai ir nuotraukos')"
+        :description="$t('Matoma vusa.lt')"
+        :icon="Contact"
+        data-testid="institution-contact-fields"
+      >
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-5">
+          <FormFieldWrapper id="institution-image" :label="$t('Nuotrauka')">
             <ImageUpload
               v-model:image="form.image_media"
               mode="media"
@@ -65,53 +71,56 @@
             />
           </FormFieldWrapper>
 
-          <FormFieldWrapper id="institution-logo" :label="$t('Logotipas')" :hint="$t('Matoma vusa.lt')">
+          <FormFieldWrapper id="institution-logo" :label="$t('Logotipas')">
             <ImageUpload v-model:image="form.logo_media" mode="media" cropper :compress="false" />
           </FormFieldWrapper>
         </div>
 
-        <FormFieldWrapper
-          id="institution-address"
-          :label="$t('Adresas')"
-          :hint="$t('Matoma vusa.lt')"
-        >
-          <Input id="institution-address" v-model="form.address[activeLocale]" :placeholder="FIELD_EXAMPLES.address[activeLocale]" />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper
-          id="institution-hours"
-          :label="$t('Darbo laikas')"
-          :hint="$t('Matoma vusa.lt')"
-        >
-          <Textarea id="institution-hours" v-model="form.working_hours[activeLocale]" :placeholder="FIELD_EXAMPLES.workingHours[activeLocale]" rows="3" />
-        </FormFieldWrapper>
-
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormFieldWrapper id="institution-email" :label="$t('El. paštas')" :hint="$t('Matoma vusa.lt')" :error="form.errors.email">
-            <Input id="institution-email" v-model="form.email" type="email" placeholder="info@vusa.lt" />
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-5">
+          <FormFieldWrapper id="institution-email" :label="$t('El. paštas')" :error="form.errors.email">
+            <InputWithIcon id="institution-email" v-model="form.email" :icon="Mail" type="email" placeholder="info@vusa.lt" />
           </FormFieldWrapper>
 
-          <FormFieldWrapper id="institution-phone" :label="$t('Telefonas')" :hint="$t('Matoma vusa.lt')">
-            <Input id="institution-phone" v-model="form.phone" type="tel" placeholder="+370…" />
-          </FormFieldWrapper>
-
-          <FormFieldWrapper id="institution-website" :label="$t('Svetainė')" :hint="$t('Matoma vusa.lt')" :error="form.errors.website">
-            <Input id="institution-website" v-model="form.website" type="url" placeholder="https://…" />
-          </FormFieldWrapper>
-
-          <FormFieldWrapper id="institution-facebook" :label="$t('Facebook')" :hint="$t('Matoma vusa.lt')">
-            <Input id="institution-facebook" v-model="form.facebook_url" type="url" placeholder="facebook.com/…" />
-          </FormFieldWrapper>
-
-          <FormFieldWrapper id="institution-instagram" :label="$t('Instagram')" :hint="$t('Matoma vusa.lt')">
-            <Input id="institution-instagram" v-model="form.instagram_url" type="url" placeholder="instagram.com/…" />
+          <FormFieldWrapper id="institution-phone" :label="$t('Telefonas')" :error="form.errors.phone">
+            <InputWithIcon id="institution-phone" v-model="form.phone" :icon="Phone" type="tel" placeholder="+370…" />
           </FormFieldWrapper>
         </div>
-      </div>
+
+        <FormFieldWrapper id="institution-address" :label="$t('Adresas')">
+          <InputWithIcon id="institution-address" v-model="form.address[activeLocale]" :icon="MapPin" :placeholder="FIELD_EXAMPLES.address[activeLocale]" />
+        </FormFieldWrapper>
+
+        <FormFieldWrapper id="institution-hours" :label="$t('Darbo laikas')">
+          <div class="relative">
+            <Clock class="pointer-events-none absolute top-3 left-3 z-1 size-4 text-brand" aria-hidden="true" />
+            <Textarea
+              id="institution-hours"
+              v-model="form.working_hours[activeLocale]"
+              :placeholder="FIELD_EXAMPLES.workingHours[activeLocale]"
+              rows="3"
+              class="pl-10"
+            />
+          </div>
+        </FormFieldWrapper>
+
+        <FormFieldWrapper id="institution-website" :label="$t('Svetainė')" :error="form.errors.website">
+          <InputWithIcon id="institution-website" v-model="form.website" :icon="Globe" type="url" placeholder="https://…" />
+        </FormFieldWrapper>
+
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-5">
+          <FormFieldWrapper id="institution-facebook" :label="$t('Facebook')" :error="form.errors.facebook_url">
+            <InputWithIcon id="institution-facebook" v-model="form.facebook_url" :icon="ISimpleIconsFacebook" icon-class="text-[#1877F2]" type="url" placeholder="facebook.com/…" />
+          </FormFieldWrapper>
+
+          <FormFieldWrapper id="institution-instagram" :label="$t('Instagram')" :error="form.errors.instagram_url">
+            <InputWithIcon id="institution-instagram" v-model="form.instagram_url" :icon="ISimpleIconsInstagram" icon-class="text-[#E4405F]" type="url" placeholder="instagram.com/…" />
+          </FormFieldWrapper>
+        </div>
+      </FormPanel>
     </div>
 
     <template #aside>
-      <FormPanel :title="$t('Būsena ir padalinys')" :icon="Building2">
+      <FormPanel :title="$t('Padalinys ir tipas')" :icon="Building2">
         <ActivityStatusField
           id="institution-active"
           v-model="isActive"
@@ -145,9 +154,7 @@
           required
           :error="form.errors.tenant_id"
         />
-      </FormPanel>
 
-      <FormPanel :title="$t('Tipas ir valdymas')" :icon="Layers">
         <FormFieldWrapper id="institution-types" :label="$t('Institucijos tipas')" :error="form.errors.types">
           <TypeTreeMultiSelect
             id="institution-types"
@@ -307,7 +314,7 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Briefcase, Building2, ExternalLink, Layers } from '@lucide/vue';
+import { Briefcase, Building2, Clock, Contact, ExternalLink, Globe, Mail, MapPin, Phone } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 import { operatingStatuses } from '@/Constants/statusIcons';
@@ -327,7 +334,7 @@ import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
-import { Input } from '@/Components/ui/input';
+import { Input, InputWithIcon } from '@/Components/ui/input';
 import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import { Textarea } from '@/Components/ui/textarea';
@@ -338,6 +345,9 @@ import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { InstitutionScope, ModelEnum } from '@/Types/enums';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+
+import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
+import ISimpleIconsInstagram from '~icons/simple-icons/instagram';
 
 import ActivityStatusField from './ActivityStatusField.vue';
 
@@ -489,6 +499,8 @@ const fieldIds = {
   'email': 'institution-email',
   'website': 'institution-website',
   'phone': 'institution-phone',
+  'facebook_url': 'institution-facebook',
+  'instagram_url': 'institution-instagram',
 };
 
 const missingLocaleCounts = computed(() => ({
