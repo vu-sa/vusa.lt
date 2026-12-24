@@ -8,19 +8,17 @@ import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import OverviewNumbers from '@/Components/Overview/OverviewNumbers.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import OverviewChapterNav from '@/Components/Patterns/OverviewChapterNav.vue';
-import RepresentativeShareBar from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import InstitutionStatusTrendChart from '@/Features/Admin/VisakStatistics/InstitutionStatusTrendChart.vue';
-import DonutShareChart from '@/Features/Admin/VisakStatistics/DonutShareChart.vue';
 import InstitutionUnitChart from '@/Features/Admin/VisakStatistics/InstitutionUnitChart.vue';
-import LollipopRateChart from '@/Features/Admin/VisakStatistics/LollipopRateChart.vue';
-import SegmentedBarChart from '@/Features/Admin/VisakStatistics/SegmentedBarChart.vue';
 import StatisticsFilterBar from '@/Features/Admin/VisakStatistics/StatisticsFilterBar.vue';
-import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
+import MeetingRhythm from '@/Components/Statistics/charts/MeetingRhythm.vue';
+import RateProfile from '@/Components/Statistics/charts/RateProfile.vue';
+import StateClusters from '@/Components/Statistics/charts/StateClusters.vue';
+import UnitLine from '@/Components/Statistics/charts/UnitLine.vue';
 import StatisticsLoadState from '@/Features/Admin/VisakStatistics/StatisticsLoadState.vue';
 import TenantTypeGrid from '@/Features/Admin/VisakStatistics/TenantTypeGrid.vue';
-import type { StatisticsCell, StatisticsInstitution, StatisticsCoverage, StatisticsMeetings, StatisticsOverview, StatisticsTenant } from '@/Features/Admin/VisakStatistics/types';
-import VerticalColumnChart from '@/Features/Admin/VisakStatistics/VerticalColumnChart.vue';
+import type { StatisticsCell, StatisticsComparison, StatisticsInstitution, StatisticsCoverage, StatisticsMeetings, StatisticsOverview, StatisticsRecords, StatisticsTenant } from '@/Features/Admin/VisakStatistics/types';
 import { useStatisticsDataset } from '@/Features/Admin/VisakStatistics/useStatisticsDataset';
 import { useTenantStatusHistory } from '@/Features/Admin/VisakStatistics/useTenantStatusHistory';
 
@@ -136,6 +134,22 @@ const statistics: StatisticsCoverage & StatisticsMeetings = {
   benchmark: { timeliness: { within_week: 5, late: 5, total: 10 }, representatives: null },
 };
 
+const votes = { aligned: 10, misaligned: 1, mixed: 0, neutral: 0, unknown: 2 };
+const none = { aligned: 0, misaligned: 0, mixed: 0, neutral: 0, unknown: 0 };
+const records: StatisticsRecords = {
+  period,
+  meetings: [
+    { id: 'm1', date: '2025-09-10', format: 'in_person', institution_ids: ['council'], filled: false, votes, discussed: 1 },
+    { id: 'm2', date: '2025-10-10', format: 'remote', institution_ids: ['committee'], filled: true, votes: none, discussed: 0 },
+  ],
+};
+const comparison: StatisticsComparison = {
+  period,
+  rates: { met: 67, aligned: 77, timely: 71, filled: 75, active: 80 },
+  averages: { units: 15, rates: { met: 60, aligned: 70, timely: 50, filled: 70, active: null } },
+  previous: { label: '2024–2025', rates: { met: 50, aligned: 60, timely: 40, filled: 70 }, meetings_count: 5, units: [{ tenant_id: 1, aligned: 60, votes: 12 }] },
+};
+
 const loadHistory = vi.fn();
 const pending = ref(false);
 const historyError = ref<string | null>(null);
@@ -147,7 +161,7 @@ function setPageQuery(query = '') {
 
 type PageProps = InstanceType<typeof ShowAtstovavimasStatistika>['$props'];
 
-function mountPage(props: Partial<PageProps> = {}, state: 'ready' | 'loading' | 'empty' = 'ready') {
+function mountPage(props: Partial<PageProps> = {}, state: 'ready' | 'loading' | 'empty' = 'ready', meetings = records.meetings) {
   const overview: StatisticsOverview = {
     period,
     totals: state === 'empty' ? { ...totals, institutions_total: 0 } : totals,
@@ -157,8 +171,12 @@ function mountPage(props: Partial<PageProps> = {}, state: 'ready' | 'loading' | 
   vi.mocked(useStatisticsDataset).mockImplementation((group) => {
     const datasets = {
       overview,
-      coverage: state === 'empty' ? { ...statistics, totals: { ...totals, institutions_total: 0 } } : statistics,
+      coverage: state === 'empty'
+        ? { ...statistics, totals: { ...totals, institutions_total: 0 } }
+        : { ...statistics, tenants: tenants.filter(tenant => (props.selectedTenantIds ?? [1, 2]).includes(tenant.id)) },
       meetings: state === 'empty' ? { ...statistics, total_meetings: 0 } : statistics,
+      records: { period, meetings: state === 'empty' ? [] : meetings },
+      comparison,
     };
     return { data: ref(state === 'loading' ? undefined : datasets[group]) as never, failed: ref(false), retry: vi.fn() };
   });
@@ -181,12 +199,11 @@ function mountPage(props: Partial<PageProps> = {}, state: 'ready' | 'loading' | 
         StatisticsPanel: false,
         InstitutionCoveragePanels: false,
         InstitutionStatusTrendPanel: false,
-        MeetingsByTypePanel: false,
-        MeetingFormatsPanel: false,
-        MeetingOutcomesPanel: false,
-        MeetingQualityPanel: false,
-        RepresentativeSeatsPanel: false,
-        RepresentativeActivityPanel: false,
+        ChartPanel: false,
+        VotesPanel: false,
+        MeetingRhythmPanel: false,
+        SeatsPanel: false,
+        UnitProfilePanel: false,
         StatisticsLoadState: false,
       },
     },
@@ -249,7 +266,7 @@ describe('statistics access and loading', () => {
     expect(loadHistory).not.toHaveBeenCalled();
     expect(wrapper.findAllComponents(EmptyState).map(state => state.props('title'))).toContain('visak.statistics.empty_title');
     expect(wrapper.findComponent(TenantTypeGrid).exists()).toBe(false);
-    expect(wrapper.find('[data-testid="meetings-by-type-chart"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="votes-panel"]').exists()).toBe(false);
   });
 });
 
@@ -349,49 +366,55 @@ describe('statistics navigation', () => {
 });
 
 describe('statistics charts', () => {
-  it('passes reconciled data, collapsible SPK, filter-aware KPI links, and varied dashboard charts', async () => {
-    const wrapper = mountPage({ selectedTenantIds: [1] });
+  it('compares several units and filters to the one picked', async () => {
+    const wrapper = mountPage();
 
-    const numbers = wrapper.getComponent(OverviewNumbers).props('numbers');
-    expect(numbers.map(({ key, value }) => [key, value]))
+    expect(wrapper.getComponent(OverviewNumbers).props('numbers').map(({ key, value }) => [key, value]))
       .toEqual([['meetings', 7], ['institutions', 2], ['active', 4], ['coverage', 3]]);
-    expect(new URL(numbers[0]?.href ?? '', 'https://www.vusa.test').searchParams.get('tenant_shortnames')).toBe('VU SA IF');
-    expect(new URL(numbers[1]?.href ?? '', 'https://www.vusa.test').searchParams.get('tenant_shortname')).toBe('VU SA IF');
+    expect(wrapper.findComponent(RateProfile).exists()).toBe(false);
 
     const grid = wrapper.getComponent(TenantTypeGrid);
-    expect(grid.props('viewMode')).toBe('summed');
-    expect(grid.props('colorMode')).toBe('period');
-    expect(grid.props('columns')).toEqual([
-      { id: 11, title: 'Taryba', shortName: null, perBody: false },
-      { id: 12, title: 'SPK', shortName: null, perBody: true },
-    ]);
-    expect(grid.props('tenants').map(({ id }) => id)).toEqual([1]);
+    expect(grid.props('columns').map(({ id, perBody }) => [id, perBody])).toEqual([[11, false], [12, true]]);
     expect(wrapper.find('[data-testid="tenants-without-institutions"]').exists()).toBe(true);
 
-    // Per-body SPK panel starts collapsed and expands when jumped to from the matrix popover.
+    // The per-body panel starts collapsed and opens when jumped to from the grid.
     expect(wrapper.findComponent(InstitutionUnitChart).exists()).toBe(false);
     grid.vm.$emit('jumpMulti', '12');
     await nextTick();
-    const perBody = wrapper.getComponent(InstitutionUnitChart);
-    expect(perBody.props('label')).toBe('SPK');
-    expect(perBody.props('rows')).toEqual([{ key: '1', label: 'IF', institutions: [committee, unrepresented] }]);
+    expect(wrapper.getComponent(InstitutionUnitChart).props('rows')).toEqual([{ key: '1', label: 'IF', institutions: [committee, unrepresented] }]);
 
-    // Varied chart mix: horizontal bar (meetings_by_type), donut (formats), vertical columns (outcomes, seats, reps), lollipop (timeliness), share bar (reps).
-    expect(wrapper.findAllComponents(SegmentedBarChart)).toHaveLength(1);
-    expect(wrapper.findComponent(DonutShareChart).exists()).toBe(true);
-    expect(wrapper.findComponent(LollipopRateChart).exists()).toBe(true);
-    expect(wrapper.findAllComponents(VerticalColumnChart)).toHaveLength(3);
-    expect(wrapper.findComponent(RepresentativeShareBar).exists()).toBe(true);
-    expect(wrapper.find('[data-testid="reps-live-note"]').exists()).toBe(true);
+    const line = wrapper.getComponent(UnitLine);
+    expect(line.props('units')).toEqual([{ key: '1', label: 'IF', value: 77 }]);
+    expect(line.props('average')).toBe(70);
+    line.vm.$emit('select', '1');
+    expectVisit({ cadence_id: 'term', tenant_ids: [1] });
+  });
 
-    const panelsWithSummary = wrapper.findAllComponents(StatisticsPanel).filter(panel => Boolean(panel.props('summary')));
-    expect(panelsWithSummary.length).toBeGreaterThanOrEqual(8);
-    // The summaries are for screen readers; the charts print the same figures.
-    expect(wrapper.findAll('[data-testid="chart-summary"]').every(caption => caption.classes('sr-only'))).toBe(true);
+  it('reads one unit by its institutions, beside the average and its last term', () => {
+    const wrapper = mountPage({ selectedTenantIds: [1] });
 
-    // A narrowed selection is measured against every unit's average, not its own.
-    expect(wrapper.getComponent(LollipopRateChart).props('averagePct')).toBe(50);
-    expect(wrapper.findAllComponents(VerticalColumnChart).find(chart => chart.props('mode') === 'normalized')?.props('referenceValue')).toBe(30);
+    expect(wrapper.findComponent(OverviewNumbers).exists()).toBe(false);
+    expect(wrapper.findComponent(TenantTypeGrid).exists()).toBe(false);
+    expect(wrapper.findComponent(UnitLine).exists()).toBe(false);
+    expect(wrapper.getComponent(RateProfile).props('rates').map(({ key, value, before, average }) => [key, value, before, average]))
+      .toEqual([['met', 67, 50, 60], ['aligned', 77, 60, 70], ['filled', 75, 70, 70], ['active', 80, null, null]]);
+    expect(wrapper.getComponent(MeetingRhythm).props('rows').map(({ key }) => key)).toEqual(['council', 'committee', 'vacant']);
+    expect(wrapper.getComponent(StateClusters).props('groups').map(({ key, figure }) => [key, figure])).toEqual([['council', '10 / 13']]);
+
+    const fill = new URL(wrapper.get('[data-testid="votes-fill"]').attributes('href') ?? '', 'https://www.vusa.test');
+    expect(Object.fromEntries(fill.searchParams)).toEqual({ completion_status: 'incomplete', tenant_shortnames: 'VU SA IF' });
+  });
+
+  it('gives counts instead of a percentage when there are fewer than ten votes', () => {
+    const few = [{ ...records.meetings[0]!, votes: { ...none, aligned: 3, unknown: 4 } }];
+
+    const many = mountPage({}, 'ready', few);
+    expect(many.findComponent(UnitLine).exists()).toBe(false);
+    expect(many.get('[data-testid="votes-panel"]').text()).toContain('3 / 7');
+
+    const aligned = mountPage({ selectedTenantIds: [1] }, 'ready', few).getComponent(RateProfile).props('rates')[1];
+    expect(aligned?.value).toBeNull();
+    expect(aligned?.note).toBeTruthy();
   });
 
   it('reloads history with selectedTypeIds when allowed and shows a note when unit-scoped', async () => {

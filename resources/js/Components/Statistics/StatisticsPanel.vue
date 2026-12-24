@@ -7,9 +7,9 @@
     <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-3 sm:px-5">
       <div class="flex min-w-0 items-center gap-2">
         <component :is="icon" v-if="icon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <h3 class="min-w-0 text-base font-semibold text-foreground">
+        <component :is="headingTag" class="min-w-0 text-base font-semibold text-foreground">
           {{ title }}
-        </h3>
+        </component>
         <span
           v-if="badge"
           class="shrink-0 rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
@@ -87,6 +87,8 @@ import type { ChartTone } from './types';
 
 const props = withDefaults(defineProps<{
   title: string;
+  /** `h2` for a panel that stands outside the page's chapters. */
+  headingTag?: 'h2' | 'h3';
   icon?: Component;
   badge?: string;
   headline?: string;
@@ -100,6 +102,7 @@ const props = withDefaults(defineProps<{
   open?: boolean | null;
   class?: HTMLAttributes['class'];
 }>(), {
+  headingTag: 'h3',
   icon: undefined,
   badge: undefined,
   headline: undefined,

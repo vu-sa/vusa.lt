@@ -73,7 +73,7 @@ const months = computed(() => {
 const root = ref<HTMLElement>();
 const { width: measured } = useElementSize(root);
 const width = computed(() => Math.max(240, measured.value));
-const labelWidth = computed(() => (props.heat ? 60 : width.value < 560 ? 112 : 230));
+const labelWidth = computed(() => (props.heat ? 60 : width.value < 560 ? 112 : width.value < 900 ? 230 : 330));
 const step = computed(() => (width.value - labelWidth.value - 30) / weeks.value);
 const x = (week: number) => labelWidth.value + week * step.value;
 const shownMonths = computed(() => (step.value < 8 ? months.value.filter((_, index) => index % 2 === 0) : months.value));

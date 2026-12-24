@@ -21,9 +21,9 @@
         />
         <line v-if="row.y > 0" :x1="0" :x2="layout.width" :y1="-ROW_GAP / 2" :y2="-ROW_GAP / 2" class="stroke-border" />
         <text :x="0" :y="SQUARE / 2" dominant-baseline="central" class="fill-foreground text-[13px] font-semibold">
-          {{ row.label }}
+          {{ shorten(row.label) }}
         </text>
-        <text :x="LABEL - 10" :y="SQUARE / 2" dominant-baseline="central" text-anchor="end" class="fill-muted-foreground text-[11px] tabular-nums">
+        <text :x="labelWidth - 10" :y="SQUARE / 2" dominant-baseline="central" text-anchor="end" class="fill-muted-foreground text-[11px] tabular-nums">
           {{ row.met }}/{{ row.total }}
         </text>
         <UnitSquare
@@ -73,7 +73,7 @@
       </summary>
       <div v-for="row in rows" :key="row.key" class="mt-3">
         <h4 class="text-xs font-semibold text-muted-foreground">
-          {{ row.label }}
+          {{ shorten(row.label) }}
         </h4>
         <ul class="mt-1 grid gap-x-6 gap-y-1 sm:grid-cols-2">
           <li v-for="institution in sortedByName(row.institutions)" :key="institution.id" class="flex items-baseline justify-between gap-3 border-b border-border py-1">
@@ -130,11 +130,12 @@ const props = withDefaults(defineProps<{
   /** The chart's accessible name. */
   label: string;
   colorMode?: GridColorMode;
+  labelWidth?: number;
 }>(), {
+  labelWidth: 112,
   colorMode: 'period',
 });
 
-const LABEL = 112;
 const SQUARE = 22;
 const GAP = 3;
 const ROW_GAP = 8;
@@ -149,9 +150,16 @@ const { width: containerWidth } = useElementSize(containerRef);
 const stateRank = (institution: StatisticsInstitution) => periodStateOrder.indexOf(institution.state);
 const activityRank = (institution: StatisticsInstitution) => activityStateOrder.indexOf(institution.activity_status ?? 'no_activity');
 
+/** The count sits at the column's right edge. */
+function shorten(label: string): string {
+  const room = Math.floor((props.labelWidth - 48) / 7);
+
+  return label.length > room ? `${label.slice(0, room - 1).trimEnd()}…` : label;
+}
+
 const layout = computed(() => {
   const width = Math.max(MIN_WIDTH, Math.floor(containerWidth.value));
-  const perLine = Math.max(1, Math.floor((width - LABEL + GAP) / (SQUARE + GAP)));
+  const perLine = Math.max(1, Math.floor((width - props.labelWidth + GAP) / (SQUARE + GAP)));
   let y = 0;
   const rows = props.rows
     .filter(row => row.institutions.length > 0)
@@ -164,7 +172,7 @@ const layout = computed(() => {
         .map((institution, index) => ({
           institution,
           square: institutionSquare(institution),
-          x: LABEL + (index % perLine) * (SQUARE + GAP),
+          x: props.labelWidth + (index % perLine) * (SQUARE + GAP),
           y: Math.floor(index / perLine) * (SQUARE + GAP),
         }));
       const height = Math.max(LABEL_BLOCK, Math.ceil(units.length / perLine) * (SQUARE + GAP) - GAP);

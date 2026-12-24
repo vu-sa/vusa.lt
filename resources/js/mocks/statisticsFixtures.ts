@@ -4,11 +4,13 @@ import type {
   InstitutionStatusHistory,
   OutcomeCounts,
   StatisticsCell,
+  StatisticsComparison,
   StatisticsCoverage,
   StatisticsInstitution,
   StatisticsMeetings,
   StatisticsOverview,
   StatisticsPeriod,
+  StatisticsRecords,
   StatisticsRepresentatives,
   StatisticsTenant,
   StatisticsType,
@@ -452,6 +454,46 @@ export function statusHistoryFor(unitIds: number[] = allUnitIds, days = 90): Ins
   };
 }
 
+function recordsFor(unitIds: number[]): StatisticsRecords {
+  return {
+    period: statisticsPeriod,
+    meetings: unitIds.flatMap(unitInstitutions).flatMap(institution => institution.meetings.map((meeting, index) => {
+      const { aligned, mixed, neutral, misaligned, unknown, discussed } = meeting.outcome;
+
+      return {
+        id: `${institution.id}-${index}`,
+        date: meeting.date,
+        format: meeting.format,
+        institution_ids: [institution.id],
+        filled: meeting.completion === 'complete' && unknown === 0,
+        votes: { aligned, mixed, neutral, misaligned, unknown },
+        discussed,
+      };
+    })),
+  };
+}
+
+function comparisonFor(unitIds: number[]): StatisticsComparison {
+  const before = (ids: number[]) => ids.flatMap(id => previousByUnit.get(id) ?? []);
+  const { met, aligned, timely, filled } = ratesOf(before(unitIds), true);
+
+  return {
+    period: statisticsPeriod,
+    rates: ratesOf(unitIds.flatMap(unitInstitutions)),
+    averages: { units: allUnitIds.length, rates: averageRates },
+    previous: {
+      label: '2025–2026',
+      rates: { met, aligned, timely, filled },
+      meetings_count: meetingsOf(before(unitIds)).length,
+      units: unitIds.map((id) => {
+        const outcome = outcomesOf(before([id]));
+
+        return { tenant_id: id, aligned: previousUnitRates(id).aligned, votes: outcome.aligned + outcome.misaligned + outcome.mixed + outcome.neutral + outcome.unknown };
+      }),
+    },
+  };
+}
+
 /** The ViSAK statistics page's requests, answered for the picked units. */
 export function statisticsRoutes(unitIds: number[] = allUnitIds): ApiRoutes {
   const datasets = statisticsFor(unitIds);
@@ -460,6 +502,8 @@ export function statisticsRoutes(unitIds: number[] = allUnitIds): ApiRoutes {
     'visak.statistics?group=overview': { data: datasets.overview },
     'visak.statistics?group=coverage': { data: datasets.coverage },
     'visak.statistics?group=meetings': { data: datasets.meetings },
+    'visak.statistics?group=records': { data: recordsFor(unitIds) },
+    'visak.statistics?group=comparison': { data: comparisonFor(unitIds) },
     'visak.timeline.history': { data: statusHistoryFor(unitIds) },
   };
 }

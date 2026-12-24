@@ -42,7 +42,7 @@ import StatisticsTooltip from '../StatisticsTooltip.vue';
 
 import { useMarkTooltip } from './useMarkTooltip';
 
-export interface Rate { key: string; label: string; hint: string; icon: Component; value: number | null; before: number | null; average: number | null }
+export interface Rate { key: string; label: string; hint: string; icon: Component; value: number | null; before: number | null; average: number | null; /** Stands in for the distance when a percentage would mislead. */ note?: string }
 
 /** One unit's whole term in one view: where it is, where it was, and where units usually are. */
 defineProps<{ rates: Rate[] }>();
@@ -50,7 +50,8 @@ defineProps<{ rates: Rate[] }>();
 const { tooltip, mark } = useMarkTooltip();
 const percent = (value: number | null) => (value === null ? '–' : `${value}%`);
 
-function distance({ value, average }: Rate): string {
+function distance({ value, average, note }: Rate): string {
+  if (note) return note;
   if (value === null) return $t('charts.no_data');
   if (average === null) return '';
   if (value === average) return $t('charts.at_average');

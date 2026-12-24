@@ -23,6 +23,7 @@
     </FacetPopover>
 
     <FacetPopover
+      v-if="tenants.length > 1"
       :label="$t('Padaliniai')"
       :options="tenantOptions"
       :selected="shownTenantIds"

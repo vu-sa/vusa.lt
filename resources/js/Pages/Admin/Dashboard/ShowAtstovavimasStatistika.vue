@@ -26,7 +26,11 @@
     />
 
     <template v-else>
-      <OverviewNumbers v-if="overview" :numbers />
+      <template v-if="singleUnit">
+        <UnitProfilePanel v-if="comparison && records" :comparison :votes="voteCounts(records.meetings)" />
+        <StatisticsLoadState v-else :failed="comparisonFailed || recordsFailed" @retry="retryComparison(); retryRecords()" />
+      </template>
+      <OverviewNumbers v-else-if="overview" :numbers />
       <StatisticsLoadState v-else :failed="overviewFailed" @retry="retryOverview" />
 
       <OverviewChapterNav v-if="chapters.length > 1" :chapters :label="$t('visak.statistics.chapters.label')" @stuck="stuck => stuck || (filtersOpen = false)">
@@ -73,21 +77,25 @@
             {{ $t('visak.statistics.chapters.meetings') }}
           </h2>
         </header>
-        <StatisticsLoadState v-if="!meetings" :failed="meetingsFailed" @retry="retryMeetings" />
+        <StatisticsLoadState v-if="!coverage || !records" :failed="coverageFailed || recordsFailed" @retry="retryCoverage(); retryRecords()" />
         <EmptyState
-          v-else-if="meetings.total_meetings === 0"
+          v-else-if="records.meetings.length === 0"
           :icon="ChartColumn"
           :title="$t('visak.statistics.empty_title')"
           :description="$t('visak.statistics.empty_description')"
         />
         <template v-else>
-          <!-- Top-aligned: a stretched donut panel was mostly empty card below the chart. -->
-          <div class="grid items-start gap-6 lg:grid-cols-12">
-            <MeetingsByTypePanel :statistics="meetings" class="lg:col-span-7" />
-            <MeetingFormatsPanel :statistics="meetings" class="lg:col-span-5" />
-          </div>
-          <MeetingOutcomesPanel :statistics="meetings" />
-          <MeetingQualityPanel :statistics="meetings" />
+          <VotesPanel
+            :rows
+            :records="records.meetings"
+            :single="singleUnit"
+            :period="period.label"
+            :average="comparison?.averages.rates.aligned ?? null"
+            :previous="comparison?.previous ?? null"
+            :fill-href
+            @select-unit="id => visit(query({ tenant_ids: [id] }))"
+          />
+          <MeetingRhythmPanel :rows :records="records.meetings" :types="coverage.types" :single="singleUnit" :period="records.period" :statistics="meetings" />
         </template>
       </section>
 
@@ -97,12 +105,9 @@
             {{ $t('visak.statistics.chapters.people') }}
           </h2>
         </header>
-        <StatisticsLoadState v-if="!overview" :failed="overviewFailed" @retry="retryOverview" />
-        <EmptyState v-else-if="!overview.totals.institutions_total" :icon="ChartColumn" :title="$t('visak.statistics.empty_coverage')" />
-        <template v-else>
-          <RepresentativeSeatsPanel :statistics="overview" />
-          <RepresentativeActivityPanel :statistics="overview" />
-        </template>
+        <StatisticsLoadState v-if="!coverage" :failed="coverageFailed" @retry="retryCoverage" />
+        <EmptyState v-else-if="!coverage.totals.institutions_total" :icon="ChartColumn" :title="$t('visak.statistics.empty_coverage')" />
+        <SeatsPanel v-else :rows :single="singleUnit" />
       </section>
     </template>
 
@@ -157,15 +162,14 @@ import { controlCountClass } from '@/Components/ui/control';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import InstitutionCoveragePanels from '@/Features/Admin/VisakStatistics/InstitutionCoveragePanels.vue';
 import InstitutionStatusTrendPanel from '@/Features/Admin/VisakStatistics/InstitutionStatusTrendPanel.vue';
-import MeetingFormatsPanel from '@/Features/Admin/VisakStatistics/MeetingFormatsPanel.vue';
-import MeetingOutcomesPanel from '@/Features/Admin/VisakStatistics/MeetingOutcomesPanel.vue';
-import MeetingQualityPanel from '@/Features/Admin/VisakStatistics/MeetingQualityPanel.vue';
-import MeetingsByTypePanel from '@/Features/Admin/VisakStatistics/MeetingsByTypePanel.vue';
-import RepresentativeActivityPanel from '@/Features/Admin/VisakStatistics/RepresentativeActivityPanel.vue';
-import RepresentativeSeatsPanel from '@/Features/Admin/VisakStatistics/RepresentativeSeatsPanel.vue';
+import MeetingRhythmPanel from '@/Features/Admin/VisakStatistics/MeetingRhythmPanel.vue';
+import SeatsPanel from '@/Features/Admin/VisakStatistics/SeatsPanel.vue';
 import StatisticsFilterBar, { type PeriodPart } from '@/Features/Admin/VisakStatistics/StatisticsFilterBar.vue';
 import StatisticsLoadState from '@/Features/Admin/VisakStatistics/StatisticsLoadState.vue';
+import UnitProfilePanel from '@/Features/Admin/VisakStatistics/UnitProfilePanel.vue';
+import VotesPanel from '@/Features/Admin/VisakStatistics/VotesPanel.vue';
 import { filledDuties } from '@/Features/Admin/VisakStatistics/statisticsLayout';
+import { statisticsRows, voteCounts } from '@/Features/Admin/VisakStatistics/statisticsViews';
 import type { StatisticsPeriod, StatisticsType } from '@/Features/Admin/VisakStatistics/types';
 import { useStatisticsDataset, type StatisticsQuery } from '@/Features/Admin/VisakStatistics/useStatisticsDataset';
 import { formatRecordDate } from '@/Utils/dateTime';
@@ -234,7 +238,15 @@ const periodPart = computed<PeriodPart>(() => {
   return requestedFrom === semesterBounds(selectedCadence.value).spring.from ? 'spring' : 'autumn';
 });
 
-const periodLead = computed(() => $t('visak.statistics.lead', { from: formatRecordDate(props.period.from), to: formatRecordDate(props.period.to) }));
+/** One unit is read by its institutions; several are compared with each other. */
+const singleUnit = computed(() => props.selectedTenantIds.length === 1);
+const unitName = computed(() => (singleUnit.value ? props.tenantOptions.find(tenant => Number(tenant.id) === props.selectedTenantIds[0])?.shortname : undefined));
+
+const periodLead = computed(() => {
+  const period = $t('visak.statistics.lead', { from: formatRecordDate(props.period.from), to: formatRecordDate(props.period.to) });
+
+  return unitName.value ? `${unitName.value}. ${period}` : period;
+});
 
 function requestedParam(key: string): string | undefined {
   return new URLSearchParams(page.url.split('?')[1] ?? '').get(key) ?? undefined;
@@ -395,6 +407,7 @@ function loadNearChapter(id: string) {
 
 const [coverageAnchor, coverageEnabled] = loadNearChapter('aprepties');
 const [meetingsAnchor, meetingsEnabled] = loadNearChapter('posedziai');
+const [peopleAnchor, peopleEnabled] = loadNearChapter('zmones');
 const [trendAnchor, trendEnabled] = loadNearChapter('tendencija');
 const mounted = ref(false);
 onMounted(() => {
@@ -411,14 +424,24 @@ const datasetFilters = computed<StatisticsQuery>((previous) => {
   return JSON.stringify(previous) === JSON.stringify(current) ? previous! : current;
 });
 
-const { data: overview, failed: overviewFailed, retry: retryOverview } = useStatisticsDataset('overview', datasetFilters, overviewEnabled);
-const { data: coverage, failed: coverageFailed, retry: retryCoverage } = useStatisticsDataset('coverage', datasetFilters, coverageEnabled);
-const { data: meetings, failed: meetingsFailed, retry: retryMeetings } = useStatisticsDataset('meetings', datasetFilters, meetingsEnabled);
+const coverageNeeded = computed(() => coverageEnabled.value || meetingsEnabled.value || peopleEnabled.value);
+const recordsNeeded = computed(() => meetingsEnabled.value || (overviewEnabled.value && singleUnit.value));
 
-const peopleAnchor = ref<HTMLElement>();
+const { data: overview, failed: overviewFailed, retry: retryOverview } = useStatisticsDataset('overview', datasetFilters, overviewEnabled);
+const { data: coverage, failed: coverageFailed, retry: retryCoverage } = useStatisticsDataset('coverage', datasetFilters, coverageNeeded);
+const { data: meetings } = useStatisticsDataset('meetings', datasetFilters, meetingsEnabled);
+const { data: records, failed: recordsFailed, retry: retryRecords } = useStatisticsDataset('records', datasetFilters, recordsNeeded);
+const { data: comparison, failed: comparisonFailed, retry: retryComparison } = useStatisticsDataset('comparison', datasetFilters, recordsNeeded);
+
+const rows = computed(() => (coverage.value ? statisticsRows(coverage.value, records.value?.meetings ?? []) : []));
+const fillHref = computed(() => route('meetings.index', {
+  completion_status: 'incomplete',
+  ...(selectedTenantShortnames.value ? { tenant_shortnames: selectedTenantShortnames.value } : {}),
+}));
+
 const coverageLoadingStyle = keepSectionHeightWhileLoading(coverageAnchor, coverage, coverageFailed);
-const meetingsLoadingStyle = keepSectionHeightWhileLoading(meetingsAnchor, meetings, meetingsFailed);
-const peopleLoadingStyle = keepSectionHeightWhileLoading(peopleAnchor, overview, overviewFailed);
+const meetingsLoadingStyle = keepSectionHeightWhileLoading(meetingsAnchor, records, recordsFailed);
+const peopleLoadingStyle = keepSectionHeightWhileLoading(peopleAnchor, coverage, coverageFailed);
 
 function keepSectionHeightWhileLoading(anchor: Ref<HTMLElement | undefined>, data: Ref<unknown>, failed: Ref<boolean>) {
   const height = ref(0);

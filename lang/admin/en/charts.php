@@ -7,6 +7,7 @@ return [
     'table_file' => 'Table (CSV)',
     'picture_failed' => 'The picture could not be created. Try again or download the table.',
     'table' => 'Table',
+    'table_of' => 'Show as a table: :title',
     'average_value' => 'average :value%',
     'this_term' => 'this term',
     'last_term' => 'last term',

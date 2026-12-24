@@ -7,6 +7,7 @@ return [
     'table_file' => 'Lentelė (CSV)',
     'picture_failed' => 'Paveikslėlio sukurti nepavyko. Pabandyk dar kartą arba atsisiųsk lentelę.',
     'table' => 'Lentelė',
+    'table_of' => 'Rodyti lentele: :title',
     'average_value' => 'vidurkis :value%',
     'this_term' => 'ši kadencija',
     'last_term' => 'praėjusi kadencija',

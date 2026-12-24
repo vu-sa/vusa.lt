@@ -1,11 +1,23 @@
 <template>
   <StatisticsPanel ref="panel" :title :icon :summary :footnote>
     <template #actions>
+      <slot name="actions" :view="current" />
       <div class="flex max-w-full min-w-0 items-center gap-2" data-export="hide">
-        <slot name="actions" :view="current" />
-        <div class="min-w-0 overflow-x-auto [scrollbar-width:none]">
-          <StatisticsModeSwitch :options :label="$t('charts.view_of', { title })" @toggle="current = $event" />
+        <div v-if="views.length > 1" class="min-w-0 overflow-x-auto [scrollbar-width:none]">
+          <StatisticsModeSwitch :options :label="$t('charts.view_of', { title })" @toggle="show" />
         </div>
+        <Button
+          class="shrink-0 aria-pressed:bg-secondary pointer-coarse:size-11"
+          variant="ghost"
+          size="icon"
+          :aria-pressed="current === 'table'"
+          :aria-label="$t('charts.table_of', { title })"
+          :title="$t('charts.table')"
+          data-testid="chart-table-toggle"
+          @click="current = current === 'table' ? lastView : 'table'"
+        >
+          <Table2 class="size-4" aria-hidden="true" />
+        </Button>
         <DropdownMenu>
           <DropdownMenuTrigger as-child>
             <Button class="shrink-0 pointer-coarse:size-11" variant="ghost" size="icon" :aria-label="$t('charts.download_of', { title })">
@@ -65,7 +77,7 @@ import { chartToPng, saveFile, tableToCsv, type ChartTable } from './charts/expo
 import StatisticsModeSwitch from './StatisticsModeSwitch.vue';
 import StatisticsPanel from './StatisticsPanel.vue';
 
-/** One question, several ways to look at it. The first view is the default and the table is always the last. */
+/** One question, several ways to look at it. The first view is the default; the table has its own button, so it is never scrolled out of reach. */
 const props = defineProps<{
   title: string;
   views: Array<{ id: string; label: string }>;
@@ -78,12 +90,23 @@ const props = defineProps<{
 
 const panel = ref<ComponentPublicInstance>();
 const current = ref(props.views[0]?.id ?? 'table');
+const lastView = ref(current.value);
+const options = computed(() => props.views.map(view => ({ ...view, active: view.id === current.value })));
+
+function show(id: string): void {
+  current.value = id;
+  lastView.value = id;
+}
+
 watch(() => props.views, (views) => {
-  if (current.value !== 'table' && !views.some(view => view.id === current.value)) {
-    current.value = views[0]?.id ?? 'table';
+  if (views.some(view => view.id === lastView.value)) {
+    return;
+  }
+  lastView.value = views[0]?.id ?? 'table';
+  if (current.value !== 'table') {
+    current.value = lastView.value;
   }
 });
-const options = computed(() => [...props.views, { id: 'table', label: $t('charts.table') }].map(view => ({ ...view, active: view.id === current.value })));
 
 async function savePicture(): Promise<void> {
   try {

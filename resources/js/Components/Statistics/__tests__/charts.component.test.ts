@@ -24,9 +24,13 @@ describe('ChartPanel', () => {
     await buttons[1]!.trigger('click');
     expect(wrapper.get('[data-testid="view"]').text()).toBe('votes');
 
-    await buttons[2]!.trigger('click');
+    const table = wrapper.get('[data-testid="chart-table-toggle"]');
+    await table.trigger('click');
     expect(wrapper.find('[data-testid="view"]').exists()).toBe(false);
     expect(wrapper.get('tbody').text()).toContain('MIF');
+
+    await table.trigger('click');
+    expect(wrapper.get('[data-testid="view"]').text()).toBe('votes');
   });
 
   it('falls back to the first view when the chosen one is no longer offered', async () => {
