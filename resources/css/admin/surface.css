@@ -292,9 +292,20 @@ html.a11y-contrast[data-surface="admin"] {
   --radius: 0rem;
 }
 
-/* vue-sonner's own light red is 4.34:1 on its pale ground. */
-html[data-surface="admin"] [data-sonner-toaster][data-sonner-theme='light'] {
-  --error-text: hsl(360, 100%, 38%);
+/* The status colours of `Alert`. vue-sonner's own follow its `theme` prop, so they stayed pale in the dark theme. */
+html[data-surface="admin"] [data-sonner-toaster] {
+  --success-bg: var(--status-success-surface);
+  --success-border: var(--status-success-border);
+  --success-text: var(--status-success);
+  --info-bg: var(--status-info-surface);
+  --info-border: var(--status-info-border);
+  --info-text: var(--status-info);
+  --warning-bg: var(--status-attention-surface);
+  --warning-border: var(--status-attention-border);
+  --warning-text: var(--status-attention);
+  --error-bg: var(--status-danger-surface);
+  --error-border: var(--status-danger-border);
+  --error-text: var(--status-danger);
 }
 
 html[data-surface="admin"] [data-sonner-toast][data-styled='true'] {
