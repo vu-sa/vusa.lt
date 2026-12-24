@@ -517,7 +517,6 @@ const fieldIds: Record<string, string> = {
   'permalink.en': 'permalink',
 };
 
-// Store existing main_image URL for display in MediaUpload
 const existingMainImageUrl = ref<string | null>(props.calendar.main_image_url ?? null);
 
 interface LocalizedText { lt: string; en: string }

@@ -33,10 +33,10 @@ const props = withDefaults(defineProps<{
 
 const voteAlignmentDotColor = computed(() => {
   return {
-    aligned: 'bg-green-500 dark:bg-green-400', // All student votes accepted
-    mixed: 'bg-amber-500 dark:bg-amber-400', // Some matches, some mismatches
-    misaligned: 'bg-red-500 dark:bg-red-400', // No student votes accepted
-    no_data: 'bg-zinc-400 dark:bg-zinc-500', // No vote data to compare
-  }[props.voteAlignment] || 'bg-zinc-400';
+    aligned: 'bg-plot-good', // All student votes accepted
+    mixed: 'bg-plot-mid', // Some matches, some mismatches
+    misaligned: 'bg-plot-bad', // No student votes accepted
+    no_data: 'bg-plot-e', // No vote data to compare
+  }[props.voteAlignment] || 'bg-plot-e';
 });
 </script>

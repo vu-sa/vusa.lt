@@ -1,7 +1,7 @@
 <template>
   <div
     ref="wrapper"
-    class="relative h-[calc(100vh-13rem)] min-h-[480px] w-full overflow-hidden rounded-xl border bg-zinc-50/60 dark:bg-zinc-900/40"
+    class="relative h-[calc(100vh-13rem)] min-h-[480px] w-full overflow-hidden rounded-xl border bg-(--inset)"
   >
     <svg ref="svgRef" class="size-full cursor-grab active:cursor-grabbing" />
 
@@ -75,7 +75,7 @@
       <p class="text-muted-foreground">
         {{ tooltip.subtitle }}
       </p>
-      <p v-if="tooltip.bidirectional" class="mt-0.5 flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+      <p v-if="tooltip.bidirectional" class="mt-0.5 flex items-center gap-1 text-status-success">
         <ArrowLeftRight class="size-3" /> {{ $t('relationships.graph.bidirectional') }}
       </p>
     </div>
@@ -469,7 +469,7 @@ function render() {
     .attr('y', '0.31em')
     .attr('paint-order', 'stroke')
     .attr('stroke-width', 3)
-    .attr('class', 'text-[13px] font-semibold fill-zinc-800 stroke-zinc-50 dark:fill-zinc-100 dark:stroke-zinc-900')
+    .attr('class', 'text-[13px] font-semibold fill-foreground stroke-background')
     .text(d => d.label);
 
   nodeSelection.filter(d => Boolean(d.inactive))

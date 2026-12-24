@@ -108,13 +108,15 @@ import {
   DropdownMenuSeparator,
 } from '@/Components/ui/dropdown-menu';
 
+export type FilterValue = string | number;
+
 export interface FilterOption {
   label: string;
-  value: any;
+  value: FilterValue;
 }
 
 const props = defineProps<{
-  value: any;
+  value?: FilterValue | FilterValue[] | null;
   options: FilterOption[];
   multiple?: boolean;
   applyImmediately?: boolean;
@@ -123,13 +125,13 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  'update:value': [value: any];
-  'apply': [value: any, key?: string]; // Emit when filters are applied
+  'update:value': [value: FilterValue | FilterValue[] | null];
+  'apply': [value: FilterValue | FilterValue[], key?: string]; // Emit when filters are applied
   'clear': [key?: string]; // Emit when filters are cleared
 }>();
 
 // Keep a working copy of the selection for multi-select mode
-const selectedValues = ref(Array.isArray(props.value) ? [...props.value] : []);
+const selectedValues = ref<FilterValue[]>(Array.isArray(props.value) ? [...props.value] : []);
 
 // Search term for filtering options client-side (only when `searchable`)
 const searchTerm = ref('');
@@ -177,8 +179,9 @@ const hasSelection = computed(() => {
 // Check if the current selection is different from the value prop
 const hasChanges = computed(() => {
   if (props.multiple) {
-    if (selectedValues.value.length !== props.value.length) return true;
-    return selectedValues.value.some(v => !props.value.includes(v));
+    const applied = Array.isArray(props.value) ? props.value : [];
+    if (selectedValues.value.length !== applied.length) return true;
+    return selectedValues.value.some(v => !applied.includes(v));
   }
   return false;
 });
@@ -200,7 +203,7 @@ const filterCount = computed(() => {
 });
 
 // Handle single-select option click
-const handleSingleSelect = (optionValue: any) => {
+const handleSingleSelect = (optionValue: FilterValue) => {
   // If already selected, toggle off (clear selection)
   if (props.value === optionValue) {
     clearSelection();

@@ -13,7 +13,7 @@
         :value="enumFilters[field.id] ?? []"
         :options="field.choices"
         multiple
-        @update:value="enumFilters[field.id] = $event"
+        @update:value="enumFilters[field.id] = Array.isArray($event) ? $event : []"
       >
         {{ field.label }}
       </DataTableFilter>
@@ -186,7 +186,7 @@ import { computed, nextTick, ref, watch, type Ref } from 'vue';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { DateCell, TruncatedText } from '@/Components/ui/data-table/cells';
-import DataTableFilter from '@/Components/ui/data-table/DataTableFilter.vue';
+import DataTableFilter, { type FilterValue } from '@/Components/ui/data-table/DataTableFilter.vue';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import {
   Pagination,
@@ -229,7 +229,7 @@ const props = defineProps<{
 const search = ref('');
 const sorting = ref<SortingState>([]);
 const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 15 });
-const enumFilters = ref<Record<string, unknown[]>>({});
+const enumFilters = ref<Record<string, FilterValue[]>>({});
 const showModal = ref(false);
 const selectedRegistration = ref<RegistrationRow | null>(null);
 const tableScrollRef = ref<HTMLDivElement>();
@@ -270,7 +270,7 @@ const tableData = computed(() => props.registrations
       .map(({ form_field_id, response }) => [String(form_field_id), answerOf(response) ?? ''])),
   }))
   .filter(row => Object.entries(enumFilters.value)
-    .every(([fieldId, selected]) => !selected.length || selected.includes(row[fieldId]))));
+    .every(([fieldId, selected]) => !selected.length || selected.includes(row[fieldId] as FilterValue))));
 
 const formatFieldValue = (key: string, value: unknown): string => {
   if (value === null || value === undefined || value === '') return '—';

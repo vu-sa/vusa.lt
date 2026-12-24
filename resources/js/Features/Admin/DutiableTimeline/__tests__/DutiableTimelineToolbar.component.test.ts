@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import { commonStubs } from '@/tests/stubs';
 
 const { default: DutiableTimelineToolbar } = await import('../DutiableTimelineToolbar.vue');
-const { getTimelineColors } = await import('../timelineColors');
+const { timelineColors } = await import('../timelineColors');
 
 function mountToolbar(overrides: Record<string, unknown> = {}) {
   return mount(DutiableTimelineToolbar, {
@@ -12,7 +12,7 @@ function mountToolbar(overrides: Record<string, unknown> = {}) {
       scope: { type: 'institution' as const, id: 'inst-1', label: 'Parlamentas' },
       includeEnded: true,
       monthWidthPx: 64,
-      timelineColors: getTimelineColors(false),
+      timelineColors,
       cadenceOptions: [{ value: 'cad-1', label: '2024–2025', count: 2 }],
       tenantOptions: [],
       cadenceIds: [],
@@ -64,7 +64,7 @@ describe('DutiableTimelineToolbar', () => {
         scope: null,
         includeEnded: true,
         monthWidthPx: 64,
-        timelineColors: getTimelineColors(false),
+        timelineColors,
         cadenceOptions: [],
         tenantOptions: [],
         cadenceIds: [],

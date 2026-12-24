@@ -1,20 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import * as d3 from 'd3';
 
-import { getGanttColors } from '@/Components/Graphs/ganttColors';
+import { ganttColors } from '@/Components/Graphs/ganttColors';
 
 import { renderCadenceBands } from '../renderers/renderCadenceBands';
 import { renderCollapsedGroupBars } from '../renderers/renderCollapsedGroupBars';
 import { renderDutiableBars } from '../renderers/renderDutiableBars';
-import { getTimelineColors } from '../timelineColors';
+import { timelineColors } from '../timelineColors';
 import type { ParsedCadence, ParsedRow, TimelineGroup, TimelineLayoutRow } from '../types';
 
 /**
  * The renderers draw from a d3 scale, not from layout, so jsdom sees the same attributes a
  * browser would. Only the drag gesture and the page's height need a real browser.
  */
-const timelineColors = getTimelineColors(false);
-const colors = getGanttColors(false);
+const colors = ganttColors;
 
 const x = d3.scaleTime()
   .domain([new Date(2024, 0, 1), new Date(2026, 0, 1)])

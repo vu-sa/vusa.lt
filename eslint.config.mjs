@@ -135,6 +135,12 @@ function oneOffFill(value) {
   return value.includes('animate-pulse') ? undefined : value.split(/\s+/).find(token => oneOffFillPattern.test(token));
 }
 
+/** White and black stay allowed: over a photo they are the photo's contrast, not the theme's. */
+function rawHue(value) {
+  return value.split(/\s+/).map(token => token.replace(/^!/, '').split(':').at(-1))
+    .find(token => rawHuePattern.test(token) && !/-(?:white|black)(?:\/|$)/.test(token));
+}
+
 function classRule(message, find, { bindings = false } = {}) {
   return {
     meta: {
@@ -184,6 +190,7 @@ function classRule(message, find, { bindings = false } = {}) {
 const adminRedesignPlugin = {
   rules: {
     'no-legacy-utility': classRule('"{{utility}}" is legacy admin styling. Use semantic tokens, hairline surfaces and the radius scale instead.', legacyUtility),
+    'no-raw-hue': classRule('"{{utility}}" is a raw palette colour. Use a semantic token: foreground, border, status-*, plot-* or cat-* (see .ai/rules/css.md).', rawHue, { bindings: true }),
     'no-one-off-fill': classRule('"{{utility}}" is a one-off fill. Use a named surface: bg-field, u-control, u-panel or u-inset (see .ai/rules/css.md).', oneOffFill, { bindings: true }),
   },
 };
@@ -385,6 +392,12 @@ export default tseslint.config(
     ],
     plugins: { 'admin-redesign': adminRedesignPlugin },
     rules: { 'admin-redesign/no-one-off-fill': 'error' },
+  },
+  {
+    files: ['resources/js/{Components,Features,Pages}/**/*.{vue,ts}'],
+    ignores: ['**/__tests__/**', '**/*.stories.*'],
+    plugins: { 'admin-redesign': adminRedesignPlugin },
+    rules: { 'admin-redesign/no-raw-hue': 'error' },
   },
   {
     files: MIGRATED_ADMIN_COMPONENT_PATHS,

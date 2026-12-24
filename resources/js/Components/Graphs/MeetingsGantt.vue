@@ -77,9 +77,9 @@
       <!-- Right: scrollable timeline with sticky header -->
       <div ref="rightScroll" class="h-full w-0 min-w-0 flex-1 overflow-auto bg-background [scrollbar-width:thin]">
         <div class="sticky top-0 isolate z-30 border-b border-border bg-background">
-          <svg ref="axisEl" role="img" :aria-label="$t('Laiko ašis')" class="block" :style="{ height: `${GANTT_AXIS_HEIGHT}px` }" />
+          <svg ref="axisEl" role="group" :aria-label="$t('Laiko ašis')" class="block" :style="{ height: `${GANTT_AXIS_HEIGHT}px` }" />
         </div>
-        <svg ref="svgEl" :height="contentHeight" role="img" :aria-label="$t('visak.overview.timeline.title')" class="block" />
+        <svg ref="svgEl" :height="contentHeight" role="group" :aria-label="$t('visak.overview.timeline.title')" class="block" />
         <div v-if="overlayScrollbarClearance" data-slot="gantt-scrollbar-clearance" :style="{ height: `${overlayScrollbarClearance}px` }" aria-hidden="true" />
       </div>
     </div>
@@ -97,7 +97,7 @@ import { useVacationPeriods } from '@/Composables/useVacationPeriods';
 import { useGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
 
 import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from './types';
-import { getGanttColors, isDarkModeActive } from './ganttColors';
+import { ganttColors } from './ganttColors';
 import MeetingsGanttToolbar from './MeetingsGanttToolbar.vue';
 import {
   useGanttInteractions,
@@ -438,8 +438,7 @@ function render(): void {
   const axisSvg = d3.select(axisEl.value);
   if (!container || !el || svg.empty()) return;
 
-  const isDark = isDarkModeActive();
-  const colors = getGanttColors(isDark);
+  const colors = ganttColors;
 
   const totalDays = Math.max(1, d3.timeDay.count(minTime.value, maxTime.value));
   const isBounded = minBound.value !== null && maxBound.value !== null;
@@ -501,8 +500,8 @@ function render(): void {
 
   const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
   const defs = svg.append('defs');
-  setupDefs({ defs, colors, isDarkMode: isDark });
-  setupDragSelectionPattern(defs, isDark);
+  setupDefs({ defs, colors });
+  setupDragSelectionPattern(defs, colors);
 
   const tooltipManager = createGanttTooltip(container, colors);
 
@@ -516,7 +515,6 @@ function render(): void {
       marginLeft: margin.left,
       axisHeight: GANTT_AXIS_HEIGHT + 1,
       locale: locale(),
-      isDarkMode: isDark,
       onNavigateToToday: () => {
         setCenterDate(null);
         navigateToToday();
@@ -720,7 +718,7 @@ watch(() => dragSelection.state.value, (state) => {
   const g = d3.select(svgEl.value).select<SVGGElement>('g');
   if (g.empty() || !curXRef.value) return;
 
-  renderDragSelection({ g, x: curXRef.value, dragState: state, colors: getGanttColors(isDarkModeActive()), isDarkMode: isDarkModeActive() });
+  renderDragSelection({ g, x: curXRef.value, dragState: state, colors: ganttColors });
 }, { deep: true });
 
 onMounted(() => {

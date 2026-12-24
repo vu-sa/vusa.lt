@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { barFill } from '../renderers/renderDutiableBars';
-import { getTimelineColors } from '../timelineColors';
+import { timelineColors } from '../timelineColors';
 import type { ParsedRow } from '../types';
 
-const colors = getTimelineColors(false);
+const colors = timelineColors;
 
 function makeRow(overrides: Partial<ParsedRow> = {}): ParsedRow {
   return {
