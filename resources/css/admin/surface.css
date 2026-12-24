@@ -213,7 +213,7 @@ html[data-surface="admin"] #nprogress .peg {
   --button-outline-hover-border: color-mix(in oklab, var(--foreground) 38%, transparent);
   --button-outline-hover-text: var(--foreground);
   --button-outline-active-fill: color-mix(in oklab, var(--foreground) 12%, transparent);
-  --panel: color-mix(in oklab, var(--card) 30%, transparent);
+  --panel: color-mix(in oklab, var(--card) 45%, transparent);
   --surface-blur: blur(8px);
 }
 
