@@ -117,6 +117,8 @@ test('changing a meeting kind or type updates both announcement title translatio
 
 test('the calendar form is told which meeting the event announces', function (): void {
     $event = Calendar::factory()->for($this->tenant)->create(['meeting_id' => $this->meeting->id]);
+    Document::factory()->for($this->institution)->create(['meeting_id' => $this->meeting->id]);
+    Document::factory()->pending()->for($this->institution)->create(['meeting_id' => $this->meeting->id]);
 
     asUser($this->admin)
         ->get(route('calendar.edit', $event))
@@ -124,6 +126,7 @@ test('the calendar form is told which meeting the event announces', function ():
         ->assertInertia(fn (Assert $page) => $page
             ->where('meeting.id', $this->meeting->id)
             ->where('meeting.trashed', false)
+            ->where('meeting.documents_count', 1)
             ->has('meeting.institution_name'));
 });
 

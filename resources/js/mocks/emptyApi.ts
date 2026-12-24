@@ -7,8 +7,19 @@ export const EMPTY_API_BODY = {
   meta: { capabilities: { layout: 'comments', topics: false, polls: true, images: false }, me: { duties: [], default_dutiable_id: null } },
 };
 
-/** Answers every request with `data`; call `mockRestore()` on the result when the story unmounts. */
-export const stubApi = (data: unknown = EMPTY_API_BODY.data) => spyOn(window, 'fetch').mockImplementation(() => Promise.resolve(new Response(
-  JSON.stringify({ ...EMPTY_API_BODY, data }),
-  { status: 200, headers: { 'Content-Type': 'application/json' } },
-)));
+type ApiAnswer = Record<string, unknown>;
+
+/** Part of a URL → the body it answers with, or a function that builds it from the request's JSON. */
+export type ApiRoutes = Record<string, ApiAnswer | ((request: never) => ApiAnswer)>;
+
+/** Answers every request with `data`, or with the matching entry of `routes`; call `mockRestore()` on the result when the story unmounts. */
+export const stubApi = (data: unknown = EMPTY_API_BODY.data, routes: ApiRoutes = {}) => spyOn(window, 'fetch').mockImplementation((input, init) => {
+  const url = input instanceof Request ? input.url : String(input);
+  const answer = Object.entries(routes).find(([part]) => url.includes(part))?.[1];
+  const body = typeof answer === 'function' ? answer(JSON.parse(String(init?.body ?? '{}')) as never) : answer;
+
+  return Promise.resolve(new Response(
+    JSON.stringify({ ...EMPTY_API_BODY, data, ...body }),
+    { status: 200, headers: { 'Content-Type': 'application/json' } },
+  ));
+});

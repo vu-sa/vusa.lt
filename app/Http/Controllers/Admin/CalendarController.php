@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\BuildCalendarIndexQuery;
 use App\Actions\DuplicateCalendarAction;
+use App\Actions\GetPublicMeetingDocuments;
 use App\Actions\GetTenantsForUpserts;
 use App\Actions\HandleModelMediaUploads;
 use App\Actions\Media\SyncImageMedia;
@@ -197,6 +198,7 @@ class CalendarController extends AdminController
             'is_joint' => $meeting->is_joint,
             'trashed' => $meeting->trashed(),
             'agenda_items_count' => $meeting->agendaItems()->count(),
+            'documents_count' => count(GetPublicMeetingDocuments::execute($meeting)),
             'institution_name' => $meeting->institutions->pluck('name')->filter()->implode(', ') ?: null,
         ];
     }

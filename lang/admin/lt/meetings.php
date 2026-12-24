@@ -111,6 +111,8 @@ return [
         'review_checkbox_label' => 'Taip pat paskelbti kalendoriuje',
         'review_checkbox_hint' => 'Sukuriamas juodraštinis kalendoriaus įrašas su posėdžio data ir padaliniu. Jį dar reikės paskelbti, kad darbotvarkė taptų vieša.',
         'create_from_event' => 'Sukurti posėdį iš renginio',
+        'agenda_items_count' => ':count darbotvarkės klausimas|:count darbotvarkės klausimai|:count darbotvarkės klausimų',
+        'documents_count' => ':count viešas dokumentas|:count vieši dokumentai|:count viešų dokumentų',
     ],
     'documents' => [
         'empty_title' => 'Dokumentų dar nėra',

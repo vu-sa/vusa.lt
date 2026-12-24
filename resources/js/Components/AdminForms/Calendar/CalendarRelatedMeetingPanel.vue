@@ -17,12 +17,14 @@
         </span>
       </div>
 
-      <p class="text-muted-foreground">
-        <template v-if="meeting.is_joint">
-          {{ meeting.institution_name }} ·
-        </template>
-        {{ meeting.agenda_items_count }} {{ $t('darbotvarkės klausimai') }}
+      <p v-if="meeting.is_joint" class="text-muted-foreground">
+        {{ meeting.institution_name }}
       </p>
+
+      <ul class="list-disc space-y-1 pl-5 marker:text-muted-foreground">
+        <li>{{ $tChoice('meetings.announce.agenda_items_count', meeting.agenda_items_count) }}</li>
+        <li>{{ $tChoice('meetings.announce.documents_count', meeting.documents_count) }}</li>
+      </ul>
 
       <FormCallout>
         {{ isDraft ? $t('meetings.announce.form_alert_draft') : $t('meetings.announce.form_alert_published') }}
@@ -33,7 +35,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { ArrowUpRight, CalendarClock } from '@lucide/vue';
 
 import { meetingRecordTitle } from '@/Components/Meetings/meetingRecordTitle';
@@ -48,6 +50,8 @@ export interface CalendarRelatedMeeting {
   is_joint: boolean;
   trashed: boolean;
   agenda_items_count: number;
+  /** Documents the event's public page lists. */
+  documents_count: number;
   /** Every institution of a joint meeting, comma-separated. */
   institution_name: string | null;
 }

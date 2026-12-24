@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils';
+import { transChoice } from 'laravel-vue-i18n';
 import { describe, expect, it } from 'vitest';
 
 import CalendarRelatedMeetingPanel from '../CalendarRelatedMeetingPanel.vue';
@@ -12,6 +13,7 @@ const meeting = {
   start_time: '2026-05-01 10:00:00',
   trashed: false,
   agenda_items_count: 3,
+  documents_count: 2,
 };
 
 const mountPanel = (props: Record<string, unknown> = {}) => mount(CalendarRelatedMeetingPanel, {
@@ -20,10 +22,15 @@ const mountPanel = (props: Record<string, unknown> = {}) => mount(CalendarRelate
 });
 
 describe('CalendarRelatedMeetingPanel', () => {
-  it('links the announced meeting and counts its agenda', () => {
+  it('links the announced meeting and lists its agenda and documents', () => {
     const wrapper = mountPanel();
     expect(wrapper.get('a').text()).toBe('2026 m. gegužės 1 d. VU SA Valdybos posėdis');
-    expect(wrapper.text()).toContain('3 darbotvarkės klausimai');
+    expect(wrapper.findAll('li').map(item => item.text())).toEqual([
+      'meetings.announce.agenda_items_count',
+      'meetings.announce.documents_count',
+    ]);
+    expect(transChoice).toHaveBeenCalledWith('meetings.announce.agenda_items_count', 3);
+    expect(transChoice).toHaveBeenCalledWith('meetings.announce.documents_count', 2);
     expect(wrapper.text()).toContain('meetings.announce.form_alert_published');
   });
 

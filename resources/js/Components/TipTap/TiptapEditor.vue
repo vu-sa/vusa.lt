@@ -7,12 +7,14 @@
         'tiptap-editor--framed rounded-md border border-border bg-field transition-[color,background-color,border-color,box-shadow]',
         'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
       ],
+      // Muted, not half-transparent like a one-line field: a whole text still has to be readable.
+      disabled && 'text-muted-foreground',
     ]"
   >
     <p v-if="contentError" class="p-3 text-sm text-destructive" role="alert">
       {{ $t('editor.unsupported_content') }}
     </p>
-    <template v-if="editor && preset !== 'minimal'">
+    <template v-if="editor && !disabled && preset !== 'minimal'">
       <TiptapContextMenus
         ref="contextMenus"
         :editor
@@ -25,7 +27,7 @@
     </template>
 
     <div
-      v-if="editor && showToolbar"
+      v-if="editor && showToolbar && !disabled"
       :class="[
         'tiptap-toolbar flex flex-nowrap items-center gap-0.5 overflow-x-auto p-1',
         isFramed ? 'rounded-t-md border-b border-border bg-secondary/50' : 'border border-border bg-secondary/50',
@@ -199,6 +201,8 @@ const props = withDefaults(defineProps<{
    * fields; editors on the page itself grow with their text.
    */
   resizable?: boolean;
+  /** Shows the text in the same field without letting anyone change it. */
+  disabled?: boolean;
 }>(), {
   preset: 'full',
   tools: undefined,
@@ -220,7 +224,7 @@ const contextMenus = useTemplateRef<InstanceType<typeof TiptapContextMenus>>('co
 
 const showToolbar = computed(() => props.toolbar !== 'bubble' && props.preset !== 'minimal');
 const isFramed = computed(() => props.framed ?? showToolbar.value);
-const isResizable = computed(() => props.resizable ?? isFramed.value);
+const isResizable = computed(() => !props.disabled && (props.resizable ?? isFramed.value));
 const isMultiLine = computed(() => isFramed.value && (props.preset === 'compact' || props.preset === 'full'));
 
 const contentBox = useTemplateRef<HTMLElement>('contentBox');
@@ -278,6 +282,7 @@ const extensions = [
 const labelId = props.labelledby ?? fieldLabelId;
 const contentError = ref(false);
 const editor = useEditor({
+  editable: !props.disabled,
   enableContentCheck: true,
   onContentError: ({ editor: currentEditor }) => {
     contentError.value = true;
@@ -286,6 +291,8 @@ const editor = useEditor({
   editorProps: {
     attributes: {
       ...(labelId && { 'aria-labelledby': labelId }),
+      // Long text scrolls, so the keyboard still has to reach it.
+      ...(props.disabled && { 'aria-readonly': 'true', 'tabindex': '0' }),
       class: ['focus:outline-none w-full min-h-[80px]', isFramed.value ? 'px-4 py-3 text-sm leading-relaxed' : 'px-3 py-2', props.proseStyle ? 'rc-prose-editing tracking-normal' : ''].filter(Boolean).join(' '),
     },
   },
@@ -354,6 +361,8 @@ watch(() => props.modelValue, (value) => {
   const current = props.html ? editor.value.getHTML() : editor.value.getJSON();
   if (JSON.stringify(current) !== JSON.stringify(value)) editor.value.commands.setContent(normalizeContent(value), { emitUpdate: false });
 }, { deep: true });
+
+watch(() => props.disabled, disabled => editor.value?.setEditable(!disabled && !contentError.value, false));
 
 onBeforeUnmount(() => {
   clearPendingUploads();

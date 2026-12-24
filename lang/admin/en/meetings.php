@@ -111,6 +111,8 @@ return [
         'review_checkbox_label' => 'Also announce in the calendar',
         'review_checkbox_hint' => 'Creates a draft calendar event carrying the meeting date and tenant. You still have to publish it before the agenda becomes public.',
         'create_from_event' => 'Create a meeting from this event',
+        'agenda_items_count' => ':count agenda item|:count agenda items',
+        'documents_count' => ':count public document|:count public documents',
     ],
     'documents' => [
         'empty_title' => 'No documents yet',

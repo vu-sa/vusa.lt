@@ -6,9 +6,11 @@ import { createActionWindowProvider } from '@/Composables/useActionWindow';
 import { createShellFocusProvider, SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID } from '@/Composables/useShellFocus';
 import { globalProgress } from '@/Composables/useTutorialProgress';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
+import { clearAdminSearchSession } from '@/Search/admin/searchSession';
 
 import { defaultPageProps } from './defaultPageProps';
-import { stubApi } from './emptyApi';
+import { analyticsRoutes } from './apiFixtures';
+import { type ApiRoutes, stubApi } from './emptyApi';
 import { usePage } from './inertia.storybook';
 
 interface FormStageOptions {
@@ -16,16 +18,20 @@ interface FormStageOptions {
   pageProps?: Record<string, unknown>;
   /** What every request the form makes answers with; an empty list by default. */
   apiData?: unknown;
+  /** Answers for particular requests, by part of the URL. */
+  apiRoutes?: ApiRoutes;
 }
 
 const everySpotlightDismissed = new Proxy<Record<string, string>>({}, { get: () => 'dismissed' });
 
 /** What the admin shell gives a form: page props, its providers, answered requests and no "new feature" frames. */
-export function formStage({ pageProps = {}, apiData }: FormStageOptions = {}): Decorator {
+export function formStage({ pageProps = {}, apiData, apiRoutes }: FormStageOptions = {}): Decorator {
   const FormStage = defineComponent({
     setup(_, { slots }) {
       usePage.mockImplementation(() => ({ url: '/mano', props: { ...defaultPageProps(), ...pageProps } }));
-      const fetchSpy = stubApi(apiData);
+      const fetchSpy = stubApi(apiData, { ...analyticsRoutes, ...apiRoutes });
+      // The search setup outlives a story, so one without search would leave the next without access.
+      clearAdminSearchSession();
       createUIPreferencesProvider();
       createActionWindowProvider();
       globalProgress.value = everySpotlightDismissed;

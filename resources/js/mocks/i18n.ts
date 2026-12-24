@@ -84,6 +84,12 @@ function resolveChoice(message: string, count: number): string {
     return message;
   }
 
+  if (plainSegments.length === 3) {
+    const form = { one: 0, few: 1 }[new Intl.PluralRules('lt').select(count) as string] ?? 2;
+
+    return plainSegments[form]!.trim();
+  }
+
   return (count === 1 ? plainSegments[0] : plainSegments[1] ?? plainSegments[0]).trim();
 }
 

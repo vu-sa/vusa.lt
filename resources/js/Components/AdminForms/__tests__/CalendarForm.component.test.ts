@@ -133,7 +133,7 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
           },
           ContentPublishPanel: {
             name: 'ContentPublishPanel',
-            props: ['published', 'callout', 'hidePublishTime'],
+            props: ['published', 'callout', 'hidePublishTime', 'disabled'],
             template: '<div><slot /></div>',
           },
           TenantSelectField: {
@@ -147,6 +147,7 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
           },
           TiptapEditor: {
             name: 'TiptapEditor',
+            props: ['disabled'],
             template: '<div />',
           },
           PublicUrlHistoryCard: {
@@ -207,7 +208,8 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
 
     expect(wrapper.findComponent({ name: 'FormPage' }).props()).toMatchObject({ mode: 'view', disabled: true });
     expect(wrapper.findComponent({ name: 'ImageUpload' }).exists()).toBe(false);
-    expect(wrapper.findComponent({ name: 'TiptapEditor' }).exists()).toBe(false);
+    expect(wrapper.findComponent({ name: 'TiptapEditor' }).props('disabled')).toBe(true);
+    expect(wrapper.findComponent({ name: 'ContentPublishPanel' }).props('disabled')).toBe(true);
   });
 
   it('links to the URL built from permalink and year once both exist', () => {
@@ -287,6 +289,16 @@ describe('CalendarForm.vue — public URL status link and meeting integration', 
     await wrapper.vm.$nextTick();
 
     expect(vm.form.is_draft).toBe(true);
+  });
+
+  it.each([[false, true], [true, false]])('offers to create a meeting only where the event can be edited (read-only: %s)', (readOnly, isOffered) => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({
+      app: { locale: 'lt', url: 'https://www.vusa.test' },
+      auth: { can: { create: { meeting: true } } },
+    }));
+    wrapper = createEditWrapper({ id: 8, title: { lt: 'Renginys', en: '' } }, readOnly);
+
+    expect(wrapper.text().includes('meetings.announce.create_from_event')).toBe(isOffered);
   });
 
   it('displays a quick status tag next to the language switcher when announcing a meeting', () => {

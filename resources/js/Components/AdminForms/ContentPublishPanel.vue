@@ -6,6 +6,7 @@
         voice="brand"
         :options="statusOptions"
         :label="$t('Būsena')"
+        :disabled
         :test-id-prefix="`${testIdPrefix}-status`"
       />
     </FormFieldWrapper>
@@ -22,6 +23,7 @@
         v-model="publishTimeDate"
         variant="popover"
         :clearable
+        :disabled
         :placeholder="$t('Pasirinkti paskelbimo laiką...')"
       />
     </FormFieldWrapper>
@@ -55,6 +57,7 @@ withDefaults(defineProps<{
   /** Whether the publish time may be left empty. */
   clearable?: boolean;
   publishTimeError?: string;
+  disabled?: boolean;
   /** Prefixes `-status-draft`, `-status-published` and `-status-callout` test ids. */
   testIdPrefix: string;
 }>(), {

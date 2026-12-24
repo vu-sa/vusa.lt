@@ -1,7 +1,8 @@
-import { expect } from 'storybook/test';
+import { expect, screen, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { eventTypes, tags, tenants, text, timestamps } from '@/mocks/formFixtures';
+import { meetingRoutes } from '@/mocks/apiFixtures';
 import { pageForm } from '@/mocks/formStory';
 
 import CalendarForm from './CalendarForm.vue';
@@ -30,7 +31,7 @@ const event = {
 
 /** Calendar event: rarely changed settings are collapsed panels in the aside. */
 const meta = preview.meta({
-  ...pageForm(),
+  ...pageForm({ apiRoutes: meetingRoutes }),
   title: 'Admin/Forms/Content/Calendar event',
   component: CalendarForm,
   globals: { surface: 'admin' },
@@ -103,6 +104,7 @@ export const CreateLinkingMeeting = CreateWithTitle.extend({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole('button', { name: 'Susieti su posėdžiu' }));
     await expect(await canvas.findByText('Susietas posėdis')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByText('VU SA parlamentas').length).toBeGreaterThan(0), { timeout: 5000 });
   },
 });
 
@@ -126,7 +128,7 @@ export const MeetingAnnouncement = Edit.extend({
       is_draft: true,
       hero_style: 'minimal',
     } as unknown as CalendarEventForm,
-    meeting: { id: 'meeting-1', start_time: '2026-10-14T16:00:00Z', type: 'in-person', title_noun: 'posėdis', is_joint: false, trashed: false, agenda_items_count: 5, institution_name: 'VU SA parlamentas' },
+    meeting: { id: 'meeting-1', start_time: '2026-10-14T16:00:00Z', type: 'in-person', title_noun: 'posėdis', is_joint: false, trashed: false, agenda_items_count: 5, documents_count: 2, institution_name: 'VU SA parlamentas' },
   },
 });
 

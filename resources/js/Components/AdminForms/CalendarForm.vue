@@ -26,7 +26,7 @@
       <StatusBadge :status="calendar.is_draft ? contentStatuses.draft : contentStatuses.published" />
     </template>
 
-    <template v-if="!isCreate && (meeting || canCreateMeeting)" #locale-addon>
+    <template v-if="!isCreate && (meeting || canAddMeeting)" #locale-addon>
       <Button v-if="meeting" as-child variant="outline" class="min-h-11">
         <a
           :href="route('meetings.show', { meeting: meeting.id })"
@@ -40,7 +40,7 @@
         </a>
       </Button>
       <Button
-        v-if="!meeting && canCreateMeeting"
+        v-if="!meeting && canAddMeeting"
         type="button"
         variant="outline"
         class="min-h-11"
@@ -217,17 +217,13 @@
       :required="activeLocale === 'en' && needsEnglishDescription"
       :error="form.errors[`description.${activeLocale}`]"
     >
-      <template v-if="readOnly">
-        <!-- v-html: sanitized on write (Calendar::sanitizedHtmlTranslations) -->
-        <div class="rc-prose tracking-normal" v-html="form.description?.[activeLocale]" />
-      </template>
       <TiptapEditor
-        v-else
         id="description"
         :key="activeLocale"
         v-model="form.description[activeLocale]"
         tools="description"
         html
+        :disabled="readOnly"
       />
     </FormFieldWrapper>
 
@@ -269,6 +265,7 @@
         :published="!form.is_draft"
         hide-publish-time
         :callout="statusCallout"
+        :disabled="readOnly"
         test-id-prefix="calendar"
         @update:published="form.is_draft = !$event"
       >
@@ -486,6 +483,7 @@ const emit = defineEmits<{
 
 const isCreate = computed(() => !!props.rememberKey);
 const canCreateMeeting = computed(() => Boolean(usePage().props.auth?.can?.create?.meeting));
+const canAddMeeting = computed(() => canCreateMeeting.value && !props.readOnly);
 const { open: openActionWindow } = useActionWindow();
 
 function openMeetingCreation(): void {

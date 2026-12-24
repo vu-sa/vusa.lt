@@ -43,6 +43,17 @@ describe('TiptapEditor field toolbar', () => {
     expect(wrapper.get('.tiptap-content').attributes('style')).toContain('max-height: none');
   });
 
+  it('shows a disabled field with its text and nothing to edit it with', async () => {
+    const wrapper = await mountEditor({ tools: 'description', html: true, disabled: true, modelValue: '<p>Trys dienos</p>' });
+    const text = wrapper.get('.ProseMirror');
+
+    expect(wrapper.classes()).toContain('tiptap-editor--framed');
+    expect(text.text()).toBe('Trys dienos');
+    expect(text.attributes('contenteditable')).toBe('false');
+    expect(wrapper.find('.tiptap-toolbar').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="tiptap-resize"]').exists()).toBe(false);
+  });
+
   it('does not offer resizing for text edited on the page itself', async () => {
     const wrapper = await mountEditor({ preset: 'marks', toolbar: 'bubble' });
 
