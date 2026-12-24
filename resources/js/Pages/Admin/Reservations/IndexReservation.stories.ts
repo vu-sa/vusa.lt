@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 import preview from '#storybook/preview';
 import {
   cartFixture,
@@ -48,7 +50,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     })),
   }),
   title: 'Admin/Collections/Reservations/Reservations',
-  component: IndexReservation,
+  component: IndexReservation as Component,
   globals: { surface: 'admin' },
 });
 

@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 import preview from '#storybook/preview';
 import {
   agendaRows,
@@ -30,7 +32,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     routes: state => searchCollection('agenda_items', agendaRows, state),
   }),
   title: 'Admin/Collections/Representation/Agenda items',
-  component: IndexAgendaItem,
+  component: IndexAgendaItem as Component,
   globals: { surface: 'admin' },
 });
 

@@ -1,5 +1,5 @@
 import { expect, screen, userEvent, within } from 'storybook/test';
-import { defineComponent, h, ref } from 'vue';
+import { defineComponent, h, ref, type Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
@@ -10,8 +10,8 @@ import { inDocsFrame, openOverlay, overlayStory } from '@/mocks/overlayStory';
 import FileSelector from './FileSelector.vue';
 
 const SelectorOverlay = defineComponent({
-  props: { open: Boolean },
   inheritAttrs: false,
+  props: { open: Boolean },
   emits: ['update:open'],
   setup(props, { emit, attrs }) {
     resetCollectionState('files')({});
@@ -19,7 +19,7 @@ const SelectorOverlay = defineComponent({
     const selected = ref('');
     const setOpen = (open: boolean) => emit('update:open', open);
     return () => h('div', [
-      h(Dialog, { open: props.open, 'onUpdate:open': setOpen }, {
+      h(Dialog, { 'open': props.open, 'onUpdate:open': setOpen }, {
         default: () => h(DialogContent, { class: 'max-h-[85dvh] overflow-auto sm:max-w-3xl' }, {
           default: () => [
             h(DialogHeader, {}, {
@@ -46,7 +46,7 @@ const SelectorOverlay = defineComponent({
 const meta = preview.meta({
   ...overlayStory(SelectorOverlay, 'Rinktis failą'),
   title: 'Admin/Features/Files/File selector',
-  component: FileSelector,
+  component: FileSelector as Component,
   globals: { surface: 'admin' },
   decorators: [formStage({ apiRoutes: fileRoutes })],
   parameters: { controls: { include: [] }, docs: { story: { inline: false, height: '240px' } } },
@@ -55,12 +55,12 @@ const meta = preview.meta({
 export default meta;
 
 export const Browse = meta.story({
-  play: async context => {
+  play: async (context) => {
     if (inDocsFrame()) return;
 
     await openOverlay(context);
     const dialog = within(await screen.findByRole('dialog'));
-    await userEvent.click(await dialog.findByRole('button', { name: fileRows[0]!.name, exact: true }));
+    await userEvent.click(await dialog.findByRole('button', { name: new RegExp(`^${fileRows[0]!.name}`) }));
     const status = await within(context.canvasElement).findByRole('status');
     await expect(status).toHaveTextContent(`Pasirinkai ${fileRows[0]!.name}`);
   },

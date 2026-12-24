@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 import preview from '#storybook/preview';
 import {
   collectionStates,
@@ -40,7 +42,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     })),
   }),
   title: 'Admin/Collections/Content/Calendar events',
-  component: IndexCalendarEvents,
+  component: IndexCalendarEvents as Component,
   globals: { surface: 'admin' },
 });
 

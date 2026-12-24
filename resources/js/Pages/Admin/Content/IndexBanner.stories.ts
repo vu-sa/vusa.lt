@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 import preview from '#storybook/preview';
 import {
   bannerRows,
@@ -35,7 +37,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     routes: state => databaseCollection('banners', state === 'loading' ? 'pending' : state === 'trash' ? bannerTrash : bannerRows, row => ({ is_active: String(row.is_active) })),
   }),
   title: 'Admin/Collections/Content/Banners',
-  component: IndexBanner,
+  component: IndexBanner as Component,
   globals: { surface: 'admin' },
 });
 

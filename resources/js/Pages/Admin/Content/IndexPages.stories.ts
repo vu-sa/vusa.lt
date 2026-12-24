@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 import preview from '#storybook/preview';
 import {
   collectionStates,
@@ -32,7 +34,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     routes: state => searchCollection('pages', pageRows, state, pageTrash),
   }),
   title: 'Admin/Collections/Content/Pages',
-  component: IndexPages,
+  component: IndexPages as Component,
   globals: { surface: 'admin' },
 });
 

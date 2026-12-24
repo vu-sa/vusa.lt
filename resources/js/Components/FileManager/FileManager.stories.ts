@@ -1,6 +1,6 @@
 import { trans } from 'laravel-vue-i18n';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
-import { defineComponent, h, ref } from 'vue';
+import { defineComponent, h, ref, type Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { Button } from '@/Components/ui/button';
@@ -37,10 +37,12 @@ const FileManagerListing = defineComponent({
     return () => h('div', [
       h('div', { class: 'mb-4 flex flex-wrap items-center justify-between gap-3' }, [
         h('h1', { class: 'u-display text-2xl' }, 'Failai'),
-        props.reader ? null : h(Button, {
-          variant: 'brand',
-          onClick: () => manager.value?.openUpload(),
-        }, () => trans('files.ui.upload')),
+        props.reader
+          ? null
+          : h(Button, {
+              variant: 'brand',
+              onClick: () => manager.value?.openUpload(),
+            }, () => trans('files.ui.upload')),
       ]),
       h(FileManager, {
         ref: manager,
@@ -74,7 +76,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     routes: () => fileRoutes,
   }),
   title: 'Admin/Features/Files/File manager',
-  component: FileManager,
+  component: FileManager as Component,
   globals: { surface: 'admin' },
 });
 
@@ -105,10 +107,11 @@ export const Preview = meta.story({
 
     const canvas = within(canvasElement);
     const file = fileRows[0]!;
-    await userEvent.hover(await canvas.findByRole('button', { name: file.name, exact: true }));
+    await userEvent.hover(await canvas.findByRole('button', { name: new RegExp(`^${file.name}`) }));
     await userEvent.click(await canvas.findByRole('button', { name: trans('files.ui.preview_name', { name: file.name }) }));
     const dialog = within(await screen.findByRole('dialog'));
-    await expect(await dialog.findByRole('img', { name: file.name })).toBeVisible();
+    const picture = await dialog.findByRole('img', { name: file.name });
+    await waitFor(() => expect(picture).toBeVisible());
   },
 });
 
@@ -117,7 +120,7 @@ export const UploadFailure = meta.story({
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: trans('files.ui.upload'), exact: true }));
+    await userEvent.click(await canvas.findByRole('button', { name: trans('files.ui.upload') }));
     const input = await waitFor(() => {
       const field = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
       if (!field?.accept.includes('.jpg')) throw new Error('Failų įkėlimo laukas dar neparuoštas.');
@@ -125,8 +128,9 @@ export const UploadFailure = meta.story({
     });
     const file = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], 'skaityklos-nuotrauka.jpg', { type: 'image/jpeg' });
     await userEvent.upload(input, file);
-    await userEvent.click(await canvas.findByRole('button', { name: 'Įkelti', exact: true }));
-    await expect(await screen.findByText(uploadError)).toBeVisible();
+    await userEvent.click(await canvas.findByRole('button', { name: 'Įkelti' }));
+    const message = await screen.findByText(uploadError);
+    await waitFor(() => expect(message).toBeVisible());
   },
 });
 
@@ -135,7 +139,7 @@ export const Properties = meta.story({
     if (inDocsFrame()) return;
 
     const file = fileRows[2]!;
-    await userEvent.click(await within(canvasElement).findByRole('button', { name: file.name, exact: true }));
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: new RegExp(`^${file.name}`) }));
     await expect(await screen.findByRole('dialog', { name: file.name })).toBeVisible();
   },
 });

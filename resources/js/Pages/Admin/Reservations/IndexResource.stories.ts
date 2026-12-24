@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 import preview from '#storybook/preview';
 import { cartFixture, collectionStates, collectionStory, resourceAvailability, resourceRows, searchCollection, tenant } from '@/mocks/adminCollectionFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
@@ -32,7 +34,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     }),
   }),
   title: 'Admin/Collections/Reservations/Resources',
-  component: IndexResource,
+  component: IndexResource as Component,
   globals: { surface: 'admin' },
 });
 

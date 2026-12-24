@@ -1,4 +1,4 @@
-import { defineComponent, h, onBeforeUnmount, watch } from 'vue';
+import { defineComponent, h, onBeforeUnmount, watch, type Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { cartFixture } from '@/mocks/adminCollectionFixtures';
@@ -14,9 +14,13 @@ const CartOverlay = defineComponent({
   emits: ['update:open'],
   setup(props, { emit }) {
     const { sheetOpen } = useReservationCart();
-    watch(() => props.open, open => { sheetOpen.value = open; }, { immediate: true });
+    watch(() => props.open, (open) => {
+      sheetOpen.value = open;
+    }, { immediate: true });
     watch(sheetOpen, open => emit('update:open', open));
-    onBeforeUnmount(() => { sheetOpen.value = false; });
+    onBeforeUnmount(() => {
+      sheetOpen.value = false;
+    });
     return () => h(ReservationCartSheet);
   },
 });
@@ -24,7 +28,7 @@ const CartOverlay = defineComponent({
 const meta = preview.meta({
   ...overlayStory(CartOverlay, 'Atidaryti rezervacijos krepšelį'),
   title: 'Admin/Features/Reservations/Cart',
-  component: ReservationCartSheet,
+  component: ReservationCartSheet as Component,
   globals: { surface: 'admin' },
   decorators: [formStage({ pageProps: { reservationCart: cartFixture } })],
   parameters: { controls: { include: [] }, docs: { story: { inline: false, height: '240px' } } },

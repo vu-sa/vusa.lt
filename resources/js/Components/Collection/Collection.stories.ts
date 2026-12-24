@@ -270,7 +270,9 @@ const collectionResults = (state: ResultsState) => () => ({
     const items = ref(state === 'error' ? [] : rows);
     const selection = ref(isTrash ? rows.map(item => item.id) : []);
     const countLabel = 'Pažymėti įrašai';
-    const clear = () => { selection.value = []; };
+    const clear = () => {
+      selection.value = [];
+    };
     const error = ref(state === 'error' ? 'Nepavyko įkelti sąrašo.' : null);
     const pending = ref<'restore' | 'delete' | null>(null);
     const dialog = computed(() => {

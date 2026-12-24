@@ -1,5 +1,6 @@
 import { trans } from 'laravel-vue-i18n';
 import { expect, screen, userEvent, within } from 'storybook/test';
+import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { mergePreviewRoutes, mergeRecords } from '@/mocks/adminCollectionFixtures';
@@ -10,7 +11,7 @@ import ReservationMergeDialog from './ReservationMergeDialog.vue';
 
 const meta = preview.meta({
   title: 'Admin/Features/Reservations/Merge',
-  component: ReservationMergeDialog,
+  component: ReservationMergeDialog as Component,
   globals: { surface: 'admin' },
   decorators: [formStage({ apiRoutes: mergePreviewRoutes })],
   parameters: { controls: { include: [] } },
@@ -29,7 +30,7 @@ const meta = preview.meta({
 export default meta;
 
 export const Preview = meta.story({
-  play: async context => {
+  play: async (context) => {
     if (inDocsFrame()) return;
 
     await openOverlay(context);

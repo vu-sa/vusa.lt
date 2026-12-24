@@ -1,5 +1,6 @@
 import { trans } from 'laravel-vue-i18n';
 import { expect, screen, within } from 'storybook/test';
+import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { reservationRows } from '@/mocks/adminCollectionFixtures';
@@ -13,7 +14,7 @@ const targets = reservationRows(true).slice(0, 3);
 const meta = preview.meta({
   ...overlayStory(ReservationDecisionDialog, 'Peržiūrėti sprendimą'),
   title: 'Admin/Features/Reservations/Decision',
-  component: ReservationDecisionDialog,
+  component: ReservationDecisionDialog as Component,
   globals: { surface: 'admin' },
   decorators: [formStage()],
   parameters: { controls: { include: ['decision'] } },
@@ -29,7 +30,7 @@ export const MixedApproval = meta.story({ play: openOverlay });
 
 export const RejectPendingOnly = meta.story({
   args: { decision: 'rejected' },
-  play: async context => {
+  play: async (context) => {
     if (inDocsFrame()) return;
 
     await openOverlay(context);

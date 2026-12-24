@@ -1,4 +1,5 @@
 import { expect, userEvent, within } from 'storybook/test';
+import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import {
@@ -36,7 +37,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     states,
     initial: 'results',
     readOnly: state => !isManager(state),
-    props: state => {
+    props: (state) => {
       const managesArchive = isManager(state);
       return {
         ...tenantScope,
@@ -45,7 +46,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
         discovery: managesArchive ? { lastRunAt: state === 'folders' ? at(-2) : null, counts: { pending: 1, removed: 0 } } : null,
       };
     },
-    query: state => {
+    query: (state) => {
       if (state === 'folders') return { layout: 'folders' };
       if (state === 'unavailable') return { layout: 'list' };
       if (state === 'preview') return { view: 'preview', item: documentRows[0]!.id };
@@ -58,7 +59,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     }),
   }),
   title: 'Admin/Collections/Documents',
-  component: IndexDocument,
+  component: IndexDocument as Component,
   globals: { surface: 'admin' },
 });
 
