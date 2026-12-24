@@ -1,20 +1,14 @@
 <template>
   <!-- Selectable mode: a checkbox/radio indicator alongside the hit row.
-       The row body highlights (drives the detail pane); the indicator toggles membership. -->
+       The row body highlights (drives the detail pane); the indicator toggles membership.
+       Two buttons side by side: one inside the other is unreachable for a screen reader. -->
   <div
     v-if="selectable"
-    :data-hit-id="hit.id"
-    role="button"
-    tabindex="0"
-    :aria-disabled="disabled"
     :class="[
-      'group flex min-h-11 w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+      'group flex min-h-11 w-full items-center transition-colors',
       disabled && 'opacity-50',
       selected ? 'bg-secondary' : 'hover:bg-secondary/40',
     ]"
-    @click="onRowClick"
-    @keydown.enter.prevent="!disabled && $emit('toggle')"
-    @keydown.space.prevent="!disabled && $emit('toggle')"
   >
     <!-- One square mark for both modes (admin has no round controls); the 44px target is the button. -->
     <button
@@ -23,8 +17,8 @@
       :aria-checked="checked"
       :aria-label="hit.title"
       :disabled
-      class="-ml-1.5 flex size-8 shrink-0 items-center justify-center focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
-      @click.stop="!disabled && $emit('toggle')"
+      class="ml-1.5 flex size-8 shrink-0 items-center justify-center focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
+      @click="!disabled && $emit('toggle')"
     >
       <span
         aria-hidden="true"
@@ -38,7 +32,17 @@
         <span v-else-if="checked" class="size-2.5 bg-brand-fill" />
       </span>
     </button>
-    <SearchHitRow :hit :selected />
+    <button
+      type="button"
+      :data-hit-id="hit.id"
+      :aria-disabled="disabled"
+      class="flex min-w-0 flex-1 items-center gap-3 self-stretch py-2.5 px-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      @click="onRowClick"
+      @keydown.enter.prevent="!disabled && $emit('toggle')"
+      @keydown.space.prevent="!disabled && $emit('toggle')"
+    >
+      <SearchHitRow :hit :selected />
+    </button>
   </div>
 
   <!-- Navigation mode -->
