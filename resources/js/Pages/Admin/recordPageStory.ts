@@ -7,8 +7,8 @@ import { stubApi } from '@/mocks/emptyApi';
 import { usePage } from '@/mocks/inertia.storybook';
 
 export interface RecordStoryArgs {
-  /** What the viewer may do: an editor gets the action bar, a reader only the record. */
-  access: 'editor' | 'reader';
+  /** Who is looking: by default an editor, who gets the action bar, or a reader, who gets only the record. */
+  access: string;
   /** Swaps in a title that runs past its three-line clamp. */
   longTitle: boolean;
   highContrast: boolean;
@@ -62,6 +62,8 @@ const Stage = defineComponent({
 interface RecordStoryOptions {
   /** The record's states, offered as a control: `{ value: label }`. */
   states?: Record<string, string>;
+  /** The people who see the record differently, when that is more than editor and reader. */
+  viewers?: Record<string, string>;
   /** The record's tabs, offered as a control. */
   tabs?: string[];
   props: (args: RecordStoryArgs, title: (short: string) => string) => Record<string, unknown>;
@@ -71,13 +73,13 @@ interface RecordStoryOptions {
  * Shared CSF 4 meta config for a record page. Each story file declares `title` and `tags`
  * literally in `preview.meta({ ... })` so Storybook's static indexer picks them up directly.
  */
-export function recordPageMeta(page: Component, { states, tabs, props }: RecordStoryOptions) {
+export function recordPageMeta(page: Component, { states, viewers = { editor: 'Editor', reader: 'Reader' }, tabs, props }: RecordStoryOptions) {
   const stateKeys = Object.keys(states ?? {});
   const argTypes = {
     state: {
       name: 'Record state',
       ...(stateKeys.length > 1
-        ? { control: 'select' as const, options: stateKeys, table: { category: 'Record' } }
+        ? { control: { type: 'select' as const, labels: states }, options: stateKeys, table: { category: 'Record' } }
         : { table: { disable: true } }),
     },
     tab: {
@@ -86,7 +88,7 @@ export function recordPageMeta(page: Component, { states, tabs, props }: RecordS
         ? { control: 'select' as const, options: ['', ...tabs], table: { category: 'Record' } }
         : { table: { disable: true } }),
     },
-    access: { control: 'inline-radio' as const, options: ['editor', 'reader'], name: 'Viewer', table: { category: 'Record' } },
+    access: { control: { type: 'inline-radio' as const, labels: viewers }, options: Object.keys(viewers), name: 'Viewer', table: { category: 'Record' } },
     longTitle: { control: 'boolean' as const, name: 'Long title', table: { category: 'Record' } },
     spotlights: { control: 'boolean' as const, name: 'New-feature frames', table: { category: 'Appearance' } },
     highContrast: { control: 'boolean' as const, name: 'High contrast', table: { category: 'Appearance' } },
@@ -96,7 +98,7 @@ export function recordPageMeta(page: Component, { states, tabs, props }: RecordS
     globals: { surface: 'admin' as const },
     parameters: { layout: 'fullscreen' as const, controls: { expanded: true, include: Object.values(argTypes).map(({ name }) => name) } },
     args: {
-      access: 'editor' as const,
+      access: Object.keys(viewers)[0]!,
       longTitle: false,
       highContrast: false,
       state: stateKeys[0] ?? 'default',

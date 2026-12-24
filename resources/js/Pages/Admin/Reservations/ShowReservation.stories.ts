@@ -1,60 +1,110 @@
+import { expect, mocked, screen, userEvent, waitFor, within } from 'storybook/test';
+
 import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import {
+  approval,
+  at,
+  reservationRecord,
+  RESERVATION_VIEWERS,
+  type RecordInput,
+  type ReservationViewer,
+} from '@/Components/Reservations/reservationStoryFixtures';
+import { router } from '@/mocks/inertia.storybook';
+import { inDocsFrame } from '@/mocks/overlayStory';
+import { phoneStory } from '@/mocks/phoneStory';
+import { recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
 import ShowReservation from './ShowReservation.vue';
 
-const day = 24 * 60 * 60 * 1000;
-const at = (offset: number) => new Date(Date.now() + offset * day).toISOString();
+const past: [string, string] = [at(-6, 9), at(-3, 17)];
+const running: [string, string] = [at(-2, 9), at(4, 17)];
 
+type Scenario = Partial<RecordInput> & Pick<RecordInput, 'items'> & { label: string };
+
+/** Every situation a reservation can be in. Any of them can be seen by any viewer through the controls. */
+const SCENARIOS = {
+  created: { label: 'Submitted', items: [{ name: 'Projektorius' }, { name: 'Prailgintuvas', quantity: 4 }] },
+  reserved: { label: 'Reserved', items: [{ name: 'Projektorius', state: 'reserved' }, { name: 'Prailgintuvas', quantity: 4, state: 'reserved' }] },
+  lent: { label: 'Lent', period: running, items: [{ name: 'Projektorius', state: 'lent' }, { name: 'Prailgintuvas', quantity: 4, state: 'lent' }] },
+  returned: { label: 'Returned', period: past, items: [{ name: 'Projektorius', state: 'returned' }, { name: 'Prailgintuvas', quantity: 4, state: 'returned' }] },
+  rejected: {
+    label: 'Rejected with a note',
+    items: [{ name: 'Projektorius', state: 'rejected', approvals: [approval('rejected', 'Rūta Rutkauskaitė', 2, { notes: 'Tuo metu projektorius jau pažadėtas kitam renginiui.' })] }],
+  },
+  cancelled: { label: 'Cancelled', items: [{ name: 'Projektorius', state: 'cancelled', approvals: [approval('cancelled', 'Ona Onaitė', 1)] }] },
+
+  overdue: { label: 'Overdue return', period: past, items: [{ name: 'Projektorius', state: 'lent' }] },
+  expired: { label: 'Expired request', period: past, items: [{ name: 'Projektorius' }] },
+  neverCollected: { label: 'Never collected', period: past, items: [{ name: 'Projektorius', state: 'reserved' }] },
+  ownPeriod: {
+    label: 'Item with its own period',
+    period: [at(5, 9), at(9, 17)],
+    items: [{ name: 'Projektorius', state: 'reserved' }, { name: 'JBL kolonėlės', quantity: 2, state: 'reserved', period: [at(7, 15), at(8, 12)] }],
+  },
+
+  mixed: {
+    label: 'Mixed states',
+    period: running,
+    items: [
+      { name: 'Projektorius', state: 'lent' },
+      { name: 'Megafonas', state: 'reserved' },
+      { name: 'Prailgintuvas', quantity: 4 },
+      { name: 'Puodas (27 l)', state: 'returned' },
+      { name: 'Vandens pompa', state: 'rejected' },
+    ],
+  },
+  partlyOverdue: {
+    label: 'Only some items overdue',
+    period: running,
+    items: [{ name: 'Projektorius', state: 'lent' }, { name: 'Megafonas', state: 'lent', period: [at(-2, 9), at(-1, 12)] }],
+  },
+  manyItems: {
+    label: 'Many items',
+    items: ['Projektorius', 'Projektoriaus balta lenta', 'Prailgintuvas', 'Puodas', 'Puodas (8 l)', 'Megafonas', 'Vandens pompa', 'Trikojis projektoriaus ekranas', 'Perkolatorius kavai / arbatai', 'Universalus prisegamas mikrofonas (1 vnt.)']
+      .map((name, index) => ({ name, quantity: index % 3 + 1 })),
+  },
+
+  twoUnits: {
+    label: 'Two units',
+    items: [{ name: 'Projektorius' }, { name: 'Megafonas' }, { name: 'Boileris', unit: 'vusa' }, { name: 'Puodas (27 l)', unit: 'vusa', state: 'reserved' }],
+  },
+  threeUnits: {
+    label: 'Three units',
+    items: [{ name: 'Projektorius' }, { name: 'Megafonas', state: 'reserved' }, { name: 'Boileris', unit: 'vusa' }, { name: 'Palapinė', unit: 'chgf', state: 'reserved' }],
+  },
+
+  overbooked: { label: 'Overbooked', items: [{ name: 'Projektorius', free: -1 }, { name: 'Prailgintuvas', quantity: 4 }] },
+  history: {
+    label: 'Decision history with a reverted step',
+    period: running,
+    items: [{
+      name: 'Projektorius',
+      state: 'lent',
+      approvals: [
+        approval('approved', 'Rūta Rutkauskaitė', 1, { notes: 'Atidaviau kartu su laidu ir pulteliu.' }),
+        approval('approved', 'Tomas Tomauskas', 2, {
+          reverted_at: at(-2, 15),
+          reverted_by: { id: 'Rūta Rutkauskaitė', name: 'Rūta Rutkauskaitė', profile_photo_path: null },
+          reversion_notes: 'pažymėta per klaidą',
+        }),
+        approval('approved', 'Rūta Rutkauskaitė', 4),
+      ],
+    }],
+  },
+  empty: { label: 'No items', items: [] },
+  noDescription: { label: 'No description', description: null, items: [{ name: 'Projektorius' }] },
+  manyParticipants: { label: 'Many participants', participants: 8, items: [{ name: 'Projektorius' }] },
+} satisfies Record<string, Scenario>;
+
+/** One reservation as each person sees it. Change its situation and its viewer in the controls. */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowReservation, {
-    states: { created: 'Submitted', reserved: 'Reserved', overdue: 'Overdue' },
-    props: (args, title) => {
-      const editor = isEditor(args);
-      const overdue = args.state === 'overdue';
-      const [start, end] = overdue ? [at(-6), at(-3)] : [at(5), at(6)];
-      const reservation = {
-        id: 'reservation-1',
-        name: title('Žurnalistų advento vakaras'),
-        description: 'Ištekliai bus naudojami renginiui.',
-        start_time: start,
-        end_time: end,
-        created_at: at(-7),
-        updated_at: at(-7),
-        users: [{ id: 'user-1', name: 'Ona Onaitė', email: 'ona@vusa.lt', phone: '+37060000000', profile_photo_path: null }],
-        resources: [{
-          id: 'resource-1',
-          name: 'Projektorius',
-          image_url: null,
-          location: 'Naugarduko g. 24',
-          identifier: null,
-          capacity: 5,
-          tenant: { id: 3, shortname: 'VU SA MIF' },
-          managers: [],
-          lowestCapacityAtDateTimeRange: 5,
-          can_edit: editor,
-          pivot: {
-            id: 1,
-            reservation_id: 'reservation-1',
-            resource_id: 'resource-1',
-            state: overdue ? 'lent' : args.state,
-            state_properties: { tagType: 'default', description: '' },
-            quantity: 1,
-            start_time: start,
-            end_time: end,
-            returned_at: null,
-            created_at: at(-7),
-            updated_at: at(-7),
-            approvable: editor,
-            backtrackable: false,
-            cancellable: editor,
-            approvals: [],
-          },
-        }],
-      };
-
-      return { reservation, decisionTarget: reservation, can: { update: editor, delete: editor, addUsers: editor }, allResources: [] };
-    },
+    states: Object.fromEntries(Object.entries(SCENARIOS).map(([key, { label }]) => [key, label])),
+    viewers: Object.fromEntries(Object.entries(RESERVATION_VIEWERS).map(([key, { label }]) => [key, label])),
+    props: (args, title) => ({
+      ...reservationRecord({ name: title('Žurnalistų Advento vakaras'), ...SCENARIOS[args.state as keyof typeof SCENARIOS] }, args.access as ReservationViewer),
+      allResources: [],
+    }),
   }),
   title: 'Admin/Record pages/Reservation',
   component: ShowReservation,
@@ -63,10 +113,151 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
 
 export default meta;
 
+const openMenuItem = async (canvasElement: HTMLElement, name: RegExp) => {
+  const triggers = canvasElement.querySelectorAll<HTMLElement>('[data-slot="record-actions"] [aria-haspopup="menu"]');
+  await userEvent.click(triggers[triggers.length - 1]!);
+  await userEvent.click(await screen.findByRole('menuitem', { name }));
+};
+
+const dialogIsOpen = async (role: 'dialog' | 'alertdialog' = 'dialog') => {
+  await waitFor(() => expect(screen.getByRole(role)).toBeVisible());
+
+  return within(screen.getByRole(role));
+};
+
 export const Submitted = meta.story();
 
 export const Reserved = meta.story({ args: { state: 'reserved' } });
 
+export const Lent = meta.story({ args: { state: 'lent' } });
+
+export const Returned = meta.story({ args: { state: 'returned' } });
+
+export const RejectedWithNote = meta.story({ args: { state: 'rejected' } });
+
+export const Cancelled = meta.story({ args: { state: 'cancelled' } });
+
 export const Overdue = meta.story({ args: { state: 'overdue' } });
 
+/** The time passed before anyone answered, so approving is no longer offered. */
+export const ExpiredRequest = meta.story({ args: { state: 'expired' } });
+
+/** Approved, but nobody came for it. */
+export const NeverCollected = meta.story({ args: { state: 'neverCollected' } });
+
+export const ItemWithOwnPeriod = meta.story({ args: { state: 'ownPeriod' } });
+
+export const MixedStates = meta.story({ args: { state: 'mixed' } });
+
+/** The alert and its button act on the late item alone. */
+export const SomeItemsOverdue = meta.story({ args: { state: 'partlyOverdue' } });
+
+export const ManyItems = meta.story({ args: { state: 'manyItems' } });
+
+/** Each unit has its own button when the viewer manages both. */
+export const ManagerOfTwoUnits = meta.story({ args: { state: 'twoUnits', access: 'managerOfTwo' } });
+
+/** The other units' items are decided by their own managers. */
+export const ItemsOfOtherUnits = meta.story({ args: { state: 'threeUnits' } });
+
+export const RequesterWaiting = meta.story({ args: { access: 'requester' } });
+
+/** The requester marks approved items as collected. */
+export const RequesterCollects = meta.story({ args: { state: 'reserved', access: 'requester' } });
+
+/** Only the unit's manager can close it, so the alert has no button. */
+export const RequesterOverdue = meta.story({ args: { state: 'overdue', access: 'requester' } });
+
+export const ManagerWhoAlsoBooked = meta.story({ args: { access: 'both' } });
+
 export const Reader = meta.story({ args: { access: 'reader' } });
+
+export const Overbooked = meta.story({ args: { state: 'overbooked' } });
+
+export const DecisionHistory = meta.story({
+  args: { state: 'history' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await userEvent.click(await within(canvasElement).findByTestId('decision-history-toggle'));
+    await expect(within(canvasElement).getByTestId('approval-reverted')).toBeVisible();
+  },
+});
+
+export const NoItems = meta.story({ args: { state: 'empty' } });
+
+export const NoDescription = meta.story({ args: { state: 'noDescription' } });
+
+export const ManyParticipants = meta.story({ args: { state: 'manyParticipants' } });
+
+export const LongTitle = meta.story({ args: { longTitle: true } });
+
+export const ApproveAll = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    // The record's button; the unit's own one below it reads the same.
+    await userEvent.click((await within(canvasElement).findAllByRole('button', { name: 'Tvirtinti (2)' }))[0]!);
+    const dialog = await dialogIsOpen();
+    await expect(dialog.getByText('Projektorius')).toBeVisible();
+    await expect(dialog.getByText('Prailgintuvas')).toBeVisible();
+  },
+});
+
+export const FilteredByUnit = meta.story({
+  args: { state: 'threeUnits' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'VU SA ChGF · 1' }));
+    await expect(canvas.getAllByText('Palapinė')[0]).toBeVisible();
+    await expect(canvas.queryByText('Megafonas')).toBeNull();
+  },
+});
+
+export const AddItem = meta.story({
+  args: { state: 'empty' },
+  beforeEach: () => {
+    // The form waits for the resources free in its period.
+    mocked(router.reload).mockImplementation((options?: { onSuccess?: (page: never) => void }) => {
+      options?.onSuccess?.(undefined as never);
+      return Promise.resolve();
+    });
+  },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await userEvent.click((await within(canvasElement).findAllByRole('button', { name: 'Pridėti išteklių' }))[0]!);
+    await dialogIsOpen();
+  },
+});
+
+export const AddParticipant = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await userEvent.click(await within(canvasElement).findByTestId('aside-add-participant'));
+    await dialogIsOpen();
+  },
+});
+
+export const Delete = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await openMenuItem(canvasElement, /Ištrinti rezervaciją/);
+    const dialog = await dialogIsOpen('alertdialog');
+    await expect(dialog.getByRole('button', { name: 'Ištrinti' })).toBeVisible();
+  },
+});
+
+export const Phone = meta.story({ args: { state: 'mixed' }, ...phoneStory });
