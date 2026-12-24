@@ -8,27 +8,30 @@
   >
     <div ref="statisticsRef" class="relative flex flex-wrap mx-auto font-bold text-xl leading-tight justify-center gap-6 @min-[44rem]/rc-block:gap-8">
       <div v-for="(numberStat, index) in element.json_content" :key="index"
-        class="group/stat relative cursor-pointer" :data-rc-interactive="editable ? '' : undefined"
-        role="button" tabindex="0"
-        @click="openStatisticOptions(index)"
-        @keydown.enter.prevent="openStatisticOptions(index)"
-        @keydown.space.prevent="openStatisticOptions(index)"
+        class="group/stat relative" :data-rc-interactive="editable ? '' : undefined"
       >
         <NumberStatistic :end-number="numberStat.endNumber" :show-plus="numberStat.showPlus">
           <RCInlineText v-if="editable"
             as="span" :model-value="numberStat.label" :editable
             :placeholder="$t('rich-content.stat_label')"
-            @click.stop
+            class="relative z-10"
             @update:model-value="updateStatistic(index, { ...numberStat, label: $event })"
           />
           <template v-else>
             {{ numberStat.label }}
           </template>
         </NumberStatistic>
+        <!-- Covers the number instead of wrapping it: the label and remove button stay outside the button. -->
+        <button v-if="editable" type="button"
+          class="absolute inset-0 cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-ring"
+          data-rc-number-stat-edit
+          :aria-label="$t('rich-content.stat_number')"
+          @click="openStatisticOptions(index)"
+        />
         <button v-if="editable" type="button"
           :class="[
-            'absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-md text-muted-foreground',
-            'opacity-0 transition-opacity group-hover/stat:opacity-100',
+            'absolute -right-2 -top-2 z-10 flex size-6 items-center justify-center rounded-md text-muted-foreground',
+            'opacity-0 transition-opacity focus-visible:opacity-100 group-hover/stat:opacity-100',
             'hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400',
           ]"
           data-rc-interactive data-rc-number-stat-remove

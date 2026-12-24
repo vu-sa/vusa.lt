@@ -245,9 +245,10 @@ const LinkShortcut = Extension.create({
   },
 });
 
+const placeholderText = props.placeholder ?? $t(props.preset === 'full' ? 'rich-content.text_placeholder_blocks' : 'rich-content.text_placeholder');
 const extensions = [
   ...getExtensionsForPreset(props.preset, {
-    placeholder: props.placeholder ?? $t(props.preset === 'full' ? 'rich-content.text_placeholder_blocks' : 'rich-content.text_placeholder'),
+    placeholder: placeholderText,
     maxCharacters: props.maxCharacters ?? null,
     disableTables: props.disableTables,
     disableLinks: props.disableLinks,
@@ -277,7 +278,8 @@ const editor = useEditor({
   },
   editorProps: {
     attributes: {
-      ...(labelId && { 'aria-labelledby': labelId }),
+      // On the canvas no label stands beside the text, so its placeholder names it.
+      ...(labelId ? { 'aria-labelledby': labelId } : { 'aria-label': placeholderText }),
       // Long text scrolls, so the keyboard still has to reach it.
       ...(props.disabled && { 'aria-readonly': 'true', 'tabindex': '0' }),
       lang: contentLang.value,
