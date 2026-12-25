@@ -9,7 +9,8 @@ import { DOCUMENT_COLLECTION } from '@/Search/public/documents';
 
 import ShowDocuments from './ShowDocuments.vue';
 
-type State = 'results' | 'compact' | 'empty' | 'loading';
+const states = ['results', 'pinned', 'summaries', 'compact', 'empty', 'loading'] as const;
+type State = typeof states[number];
 const importantContentTypes = ['Aprašas', 'Nutarimas'];
 const page = publicPage({
   component: 'Public/ShowDocuments',
@@ -22,15 +23,15 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   component: ShowDocuments as Component,
   globals: { surface: 'public' },
   parameters: { ...page.parameters, controls: { include: ['state'] } },
-  argTypes: { state: { control: 'inline-radio', options: ['results', 'compact', 'empty', 'loading'] } },
+  argTypes: { state: { control: 'select', options: states } },
   args: { state: 'results' },
   render: withDirectorySettings(
     renderPage<{ state: State }>(ShowDocuments, {
       props: () => ({ allContentTypes: documentTypes, importantContentTypes }),
-      apiRoutes: ({ state }) => directorySearchRoutes(DOCUMENT_COLLECTION, state === 'loading'),
+      apiRoutes: ({ state }) => directorySearchRoutes(DOCUMENT_COLLECTION, state === 'loading', { summaries: state === 'summaries' }),
     }),
     ({ state }) => ({
-      query: { q: state === 'empty' ? 'Povandeniniai šachmatai' : '' },
+      query: { q: state === 'empty' ? 'Povandeniniai šachmatai' : state === 'pinned' ? 'tvarkos' : '' },
       storage: {
         'document-search-state': null,
         'document-search-preferences': { viewMode: state === 'compact' ? 'compact' : 'list', recentSearches: [] },
@@ -42,6 +43,9 @@ const meta = preview.type<{ args: { state: State } }>().meta({
 export default meta;
 
 export const Results = meta.story();
+/** Three documents an administrator recommends for this search. */
+export const SeveralPinned = meta.story({ args: { state: 'pinned' } });
+export const WithSummaries = meta.story({ args: { state: 'summaries' } });
 export const Compact = meta.story({ args: { state: 'compact' } });
 export const NoMatch = meta.story({ args: { state: 'empty' } });
 export const Loading = meta.story({ args: { state: 'loading' } });

@@ -4,13 +4,13 @@ import type { Component } from 'vue';
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
-import { allRepresentativeTypes, representativeTypes, repRoot } from '@/mocks/publicDirectoryFixtures';
+import { allRepresentativeTypes, directoryTabs, representativeTypes } from '@/mocks/publicDirectoryFixtures';
 import { publicPage } from '@/mocks/publicPageStory';
 import { renderPage } from '@/mocks/renderPage';
 
 import ShowStudentReps from './ShowStudentReps.vue';
 
-type State = 'grouped' | 'allUnits' | 'empty';
+type State = 'grouped' | 'allUnits' | 'oneType' | 'empty';
 const page = publicPage({ component: 'Public/Contacts/ShowStudentReps', pageProps: { tenantSwitchTarget: 'same-page' } });
 
 const meta = preview.type<{ args: { state: State } }>().meta({
@@ -19,12 +19,21 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   component: ShowStudentReps as Component,
   globals: { surface: 'public' },
   parameters: { ...page.parameters, controls: { include: ['state'] } },
-  argTypes: { state: { control: 'inline-radio', options: ['grouped', 'allUnits', 'empty'] } },
+  argTypes: { state: { control: 'inline-radio', options: ['grouped', 'allUnits', 'oneType', 'empty'] } },
   args: { state: 'grouped' },
   render: renderPage<{ state: State }>(ShowStudentReps, {
-    props: ({ state }) => state === 'allUnits'
-      ? { types: allRepresentativeTypes, categoryType: repRoot, showAllTenants: true }
-      : { types: state === 'empty' ? [] : representativeTypes },
+    props: ({ state }) => {
+      const everyUnit = state === 'allUnits' || state === 'oneType';
+      const committees = allRepresentativeTypes[0]!;
+
+      return {
+        types: state === 'empty' ? [] : state === 'allUnits' ? allRepresentativeTypes : state === 'oneType' ? [committees] : representativeTypes,
+        categoryType: state === 'oneType' ? { id: committees.id, slug: committees.slug, title: committees.title, description: null } : null,
+        unit: everyUnit ? null : 'mif',
+        tabs: directoryTabs,
+        activeTab: 'student-representatives',
+      };
+    },
   }),
 });
 
@@ -45,6 +54,18 @@ export const Grouped = meta.story({
     await userEvent.clear(search);
   },
 });
-export const AllUnits = meta.story({ args: { state: 'allUnits' } });
+/** 187 committees at once: six show, the rest open in place. */
+export const AllUnits = meta.story({
+  args: { state: 'allUnits' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Rodyti visus (187)' }));
+    await expect(await canvas.findByRole('link', { name: /\(187\)/ })).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Rodyti mažiau' }));
+  },
+});
+export const OneType = meta.story({ args: { state: 'oneType' } });
 export const Empty = meta.story({ args: { state: 'empty' }, parameters: { tenant: 'unit' } });
 export const Phone = meta.story({ ...phoneStory, parameters: { ...phoneStory.parameters, tenant: 'unit' } });

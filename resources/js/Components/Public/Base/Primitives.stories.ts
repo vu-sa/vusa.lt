@@ -13,11 +13,13 @@ import AccessibilityMenu from './AccessibilityMenu.vue';
 import HairlineList from './HairlineList.vue';
 import HairlineRow from './HairlineRow.vue';
 import HeaderWordmark from './HeaderWordmark.vue';
+import LinkTabs from './LinkTabs.vue';
 import PublicEmptyState from './PublicEmptyState.vue';
 import PublicSearchInput from './PublicSearchInput.vue';
 import PublicSortMenu from './PublicSortMenu.vue';
 import ReadingSizeControl from './ReadingSizeControl.vue';
 import SectionBand from './SectionBand.vue';
+import SectionHeading from './SectionHeading.vue';
 import ShareButton from './ShareButton.vue';
 
 /**
@@ -33,11 +35,13 @@ const meta = preview.meta({
     HairlineList,
     HairlineRow,
     HeaderWordmark,
+    LinkTabs,
     MediaFrame,
     PublicEmptyState,
     PublicSearchInput,
     PublicSortMenu,
     ReadingSizeControl,
+    SectionHeading,
     ShareButton,
     TagChip,
   },
@@ -142,6 +146,48 @@ export const Hairlines = meta.type<{ args: { eyebrow: string; title: string; met
           </HairlineRow>
           <HairlineRow as="li" title="Eilutė be nuorodos" meta="Nereaguoja į pelę" />
         </HairlineList>
+      </SectionBand>
+    `,
+  }),
+});
+
+/** A section's heading inside a page. `rule` is off when the list below draws its own top line. */
+export const SectionHeadings = meta.type<{ args: { title: string; count: number; rule: boolean } }>().story({
+  argTypes: { title: { control: 'text' }, count: { control: 'number' }, rule: { control: 'boolean' } },
+  args: { title: 'Posėdžiai', count: 51, rule: true },
+  parameters: { controls: { include: ['title', 'count', 'rule'] } },
+  render: args => ({
+    components: { HairlineList, HairlineRow, SectionBand, SectionHeading },
+    setup: () => ({ args }),
+    template: `
+      <SectionBand spacing="tight">
+        <div class="space-y-10">
+          <SectionHeading :title="args.title" :count="args.count" :rule="args.rule">
+            <template #trailing><a href="#" class="font-bold text-brand hover:underline">Visi posėdžiai</a></template>
+          </SectionHeading>
+          <div>
+            <SectionHeading title="Dokumentai" :rule="false" class="mb-4" />
+            <HairlineList as="ul">
+              <HairlineRow as="li" title="Studijų rezultatų vertinimo tvarka" meta="VU SA" href="#" />
+            </HairlineList>
+          </div>
+        </div>
+      </SectionBand>
+    `,
+  }),
+});
+
+/** Sibling pages in one row. Narrow the window to see it scroll sideways. */
+export const Tabs = meta.story({
+  render: () => ({
+    components: { LinkTabs, SectionBand },
+    setup: () => ({
+      tabs: ['Visi kontaktai', 'Padaliniai', 'Studentų atstovai', 'Programos, klubai, projektai', 'VU SA dariniai']
+        .map((label, index) => ({ key: String(index), label, href: '#' })),
+    }),
+    template: `
+      <SectionBand spacing="tight">
+        <LinkTabs :tabs="tabs" active="2" label="Kontaktų puslapiai" />
       </SectionBand>
     `,
   }),

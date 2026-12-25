@@ -2,7 +2,7 @@ import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
-import { categoryInstitutions, unitType } from '@/mocks/publicDirectoryFixtures';
+import { categoryInstitutions, directoryTabs, unitType } from '@/mocks/publicDirectoryFixtures';
 import { publicPage } from '@/mocks/publicPageStory';
 import { renderPage } from '@/mocks/renderPage';
 
@@ -20,7 +20,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   argTypes: { state: { control: 'inline-radio', options: ['units', 'empty'] } },
   args: { state: 'units' },
   render: renderPage<{ state: State }>(ShowContactCategory, {
-    props: ({ state }) => ({ institutions: state === 'units' ? categoryInstitutions : [], type: unitType }),
+    props: ({ state }) => ({ institutions: state === 'units' ? categoryInstitutions : [], type: unitType, tabs: directoryTabs, activeTab: unitType.slug }),
   }),
 });
 

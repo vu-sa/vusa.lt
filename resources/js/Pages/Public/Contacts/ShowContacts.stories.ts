@@ -2,7 +2,7 @@ import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
-import { directorySearchRoutes, institutionTypeTree, repRoot, withDirectorySettings } from '@/mocks/publicDirectoryFixtures';
+import { directorySearchRoutes, directoryTabs, institutionTypeTree, repRoot, withDirectorySettings } from '@/mocks/publicDirectoryFixtures';
 import { publicPage } from '@/mocks/publicPageStory';
 import { renderPage } from '@/mocks/renderPage';
 import { INSTITUTION_COLLECTION } from '@/Search/public/institutions';
@@ -22,7 +22,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   args: { state: 'results' },
   render: withDirectorySettings(
     renderPage<{ state: State }>(ShowContacts, {
-      props: () => ({ institutionTypes: institutionTypeTree, studentRepTypeSlugs: [repRoot.slug, 'studiju-programu-komitetai', 'tarybos'] }),
+      props: () => ({ institutionTypes: institutionTypeTree, studentRepTypeSlugs: [repRoot.slug, 'studiju-programu-komitetai', 'tarybos'], tabs: directoryTabs, activeTab: 'all' }),
       apiRoutes: ({ state }) => directorySearchRoutes(INSTITUTION_COLLECTION, state === 'loading'),
     }),
     ({ state }) => ({

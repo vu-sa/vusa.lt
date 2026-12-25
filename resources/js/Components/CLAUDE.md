@@ -63,10 +63,13 @@ component for the same idea, that is deliberate too: `Patterns/DateBadge` is a m
 | A ruled headline block (eyebrow + title + lead) | `DisplayHeading` |
 | The band a listing/detail page opens with | `PageTitleBand` |
 | A brand-coloured kicker on its own | `EyebrowLabel` |
+| A section's heading inside a page | `SectionHeading` |
+| Tabs that lead to sibling pages | `LinkTabs` |
 | A list of things (instead of cards) | `HairlineList` + `HairlineRow` |
 | A public event's or meeting's day/month plate | `Brand/DatePlate` |
 | A fixed-ratio image | `MediaFrame` |
 | One event in a public list | `Public/Calendar/EventRow` in a `HairlineList` |
+| One meeting in a public list | `Public/Meetings/MeetingRow` in a `HairlineList` |
 | A category marker | `TagChip` |
 | Reader preferences (text size, contrast, underlines) | `AccessibilityMenu` (its panel is `Shared/AccessibilitySettings`) |
 | The site mark | `HeaderWordmark` |

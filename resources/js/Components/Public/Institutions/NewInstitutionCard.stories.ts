@@ -1,7 +1,7 @@
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
-import { categoryInstitutions, repInstitution, unitOffice } from '@/mocks/publicDirectoryFixtures';
+import { categoryInstitutions, repInstitution, repInstitutionVariants, unitOffice } from '@/mocks/publicDirectoryFixtures';
 import { publicStage } from '@/mocks/publicPageStory';
 
 import NewInstitutionCard from './NewInstitutionCard.vue';
@@ -34,3 +34,22 @@ export default meta;
 
 export const SideBySide = meta.story();
 export const MissingMedia = meta.story({ args: { state: 'withoutMedia' } });
+
+/** The representative card in every shape it takes, and a mixed row as search results show it. */
+export const ManyBodies = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => ({
+    components: { NewInstitutionCard, StudentRepInstitutionCard },
+    setup: () => ({
+      bodies: repInstitutionVariants,
+      units: [unitOffice, categoryInstitutions[1], { ...unitOffice, id: 'logo', name: 'VU SA Filosofijos fakultete', image_url: null, image_media: null, logo_url: '/images/placeholders/foto2.jpg' }],
+    }),
+    template: `
+      <div class="grid w-full max-w-6xl items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <StudentRepInstitutionCard v-for="body in bodies" :key="body.id" :institution="body" />
+        <NewInstitutionCard v-for="unit in units" :key="unit.id" :institution="unit" />
+        <StudentRepInstitutionCard :institution="bodies[1]" />
+      </div>
+    `,
+  }),
+});
