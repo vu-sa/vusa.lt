@@ -206,7 +206,7 @@ dar kažko trūksta, rodo posėdžio darbotvarkė.
 
 ### PAK klausimai {#pak-klausimai}
 
-<ChangelogNote date="2026-12-07" title="PAK darbotvarkės klausimų šablonas">
+<ChangelogNote date="2026-12-25" title="PAK darbotvarkės klausimų šablonas">
 
 PAK posėdžių klausimai pildomi pagal šabloną ir visada lieka privatūs.
 

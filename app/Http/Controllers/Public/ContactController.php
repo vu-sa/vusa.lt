@@ -336,13 +336,11 @@ class ContactController extends PublicController
 
         $documents = GetPublicMeetingDocuments::execute($meeting);
 
-        // Get primary institution for breadcrumbs
-        $primaryInstitution = $meeting->institutions->first();
+        // The institution that makes the meeting public: its other meetings are public too, so the previous/next links never 404.
+        $primaryInstitution = $meeting->institutions->first(fn (Institution $institution) => $institution->has_public_meetings);
 
-        // Get representatives who were active at meeting time
         $representatives = $meeting->getRepresentativesActiveAt();
 
-        // Get previous and next meetings for the same institution
         $previousMeeting = Meeting::query()
             ->whereHas('institutions', fn ($q) => $q->where('institutions.id', $primaryInstitution->id))
             ->where('start_time', '<', $meeting->start_time)
