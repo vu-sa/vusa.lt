@@ -12,7 +12,6 @@ use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Task;
 use App\Models\User;
-use App\Models\Vote;
 use App\Notifications\MeetingAgendaCompletedNotification;
 use App\Notifications\MeetingCreatedNotification;
 use App\Services\AgendaItemPresenter;
@@ -49,7 +48,6 @@ class MeetingTaskSubscriber
         );
 
         $events->listen(SearchRelationChanged::class, [self::class, 'handleInstitutionsChanged']);
-        $events->listen('eloquent.deleted: '.Vote::class, [self::class, 'handleVoteDeleted']);
 
         $events->listen(
             'eloquent.restored: '.Meeting::class,
@@ -169,13 +167,6 @@ class MeetingTaskSubscriber
     {
         if (! AgendaItem::isIgnoringTouch()) {
             $this->refreshAgendaProgress($agendaItem->meeting);
-        }
-    }
-
-    public function handleVoteDeleted(Vote $vote): void
-    {
-        if (! AgendaItem::isIgnoringTouch()) {
-            $this->refreshAgendaProgress($vote->agendaItem->meeting);
         }
     }
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Meetings\ConfirmAgendaItems;
 use App\Enums\EmailDelivery;
 use App\Enums\NotificationType;
 use App\Enums\ResponsibilityPurpose;
@@ -16,6 +17,7 @@ use App\Models\User;
 use App\Models\Vote;
 use App\Notifications\AgendaItemsWaitingNotification;
 use App\Services\Notifications\NotificationAudience;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use NotificationChannels\WebPush\WebPushChannel;
@@ -34,7 +36,8 @@ beforeEach(function (): void {
     ]);
 });
 
-function makeWaitingNoticeItems(Institution $origin, int $count): void
+/** @return Collection<int, AgendaItem> */
+function makeWaitingNoticeItems(Institution $origin, int $count): Collection
 {
     $meeting = Meeting::factory()->hasAttached($origin)->create(['start_time' => now()->subDay()]);
     $items = AgendaItem::factory()->count($count)->for($meeting)->create([
@@ -49,6 +52,8 @@ function makeWaitingNoticeItems(Institution $origin, int $count): void
     foreach ($items as $item) {
         Vote::factory()->positive()->for($item)->create();
     }
+
+    return $items;
 }
 
 function makeWaitingNoticeRepresentative(Institution $receiver): User
@@ -59,22 +64,21 @@ function makeWaitingNoticeRepresentative(Institution $receiver): User
     return User::factory()->hasAttached($duty, ['start_date' => now()->subDay()])->create();
 }
 
-test('waits an hour and sends one grouped notice only to the current secretary', function (): void {
+test('sends one grouped notice to the current secretary immediately after confirmation', function (): void {
     Notification::fake();
-    makeWaitingNoticeItems($this->origin, 2);
+    $items = makeWaitingNoticeItems($this->origin, 2);
     $representative = makeWaitingNoticeRepresentative($this->receiver);
     $secretary = User::factory()->create();
     $term = Cadence::factory()->forYear(now()->year)->for($this->receiver)->create();
     InstitutionSecretary::create(['institution_id' => $this->receiver->id, 'cadence_id' => $term->id, 'user_id' => $secretary->id]);
 
-    $this->travel(59)->minutes();
     $this->artisan('agenda-items:notify-waiting')->assertSuccessful();
 
     Notification::assertNothingSent();
     expect(AgendaItemHandoff::query()->count())->toBe(0);
 
-    $this->travel(1)->minute();
-    $this->artisan('agenda-items:notify-waiting')->assertSuccessful();
+    ConfirmAgendaItems::execute($items->first()->meeting, $items->modelKeys(), User::factory()->create());
+    Notification::assertSentToTimes($secretary, AgendaItemsWaitingNotification::class, 1);
     $this->artisan('agenda-items:notify-waiting')->assertSuccessful();
 
     Notification::assertSentToTimes($secretary, AgendaItemsWaitingNotification::class, 1);
@@ -91,15 +95,18 @@ test('waits an hour and sends one grouped notice only to the current secretary',
 
 test('leaves items unmarked without recipients and sends to current representatives when no secretary is appointed', function (): void {
     Notification::fake();
-    makeWaitingNoticeItems($this->origin, 1);
-    $this->travel(2)->hours();
+    $item = makeWaitingNoticeItems($this->origin, 1)->sole();
+    $actor = User::factory()->create();
+    ConfirmAgendaItems::execute($item->meeting, [$item->id], $actor);
     $this->artisan('agenda-items:notify-waiting')->assertSuccessful();
 
     expect(AgendaItemHandoff::query()->count())->toBe(0);
     $representative = makeWaitingNoticeRepresentative($this->receiver);
+    $actor->duties()->attach($representative->current_duties()->sole(), ['start_date' => now()->subDay()]);
     $this->artisan('agenda-items:notify-waiting')->assertSuccessful();
 
     Notification::assertSentToTimes($representative, AgendaItemsWaitingNotification::class, 1);
+    Notification::assertNotSentTo($actor, AgendaItemsWaitingNotification::class);
     expect(AgendaItemHandoff::query()->sole()->notified_at)->not->toBeNull()
         ->and(app(NotificationAudience::class)->canReceive($representative, NotificationType::AgendaItemsWaiting))->toBeTrue();
 });

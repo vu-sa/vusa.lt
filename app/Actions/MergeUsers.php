@@ -31,6 +31,7 @@ class MergeUsers
     public const array REPOINT = [
         ['agenda_item_handoffs', 'dismissed_by'],
         ['agenda_item_notes', 'updated_by'],
+        ['agenda_items', 'confirmed_by'],
         ['approvals', 'reverted_by_id'],
         ['approvals', 'user_id'],
         ['comments', 'resolved_by'],

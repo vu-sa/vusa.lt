@@ -12,14 +12,17 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\User;
 use App\Models\Vote;
 use App\Services\InstitutionRelationService;
+use App\Services\MeetingCompletionService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * @phpstan-type Row array{id: string, title: string, template: AgendaItemTemplate, template_data: array<string, string|null>, origin: array{id: string, name: string}, receiver: array{id: string, name: string}, decided_at: string, url: string|null}
- * @phpstan-type Entry array{item: AgendaItem, origin: Institution, receiver: Institution, decided_at: Carbon, handoff: AgendaItemHandoff|null}
+ * @phpstan-import-type PassRules from InstitutionRelationService
+ *
+ * @phpstan-type Row array{id: string, title: string, template: AgendaItemTemplate, template_data: array<string, string|null>, origin: array{id: string, name: string}, receiver: array{id: string, name: string}, confirmed_at: string, url: string|null}
+ * @phpstan-type Entry array{item: AgendaItem, origin: Institution, receiver: Institution, confirmed_at: Carbon, handoff: AgendaItemHandoff|null}
  */
 final class PendingAgendaItems
 {
@@ -49,7 +52,7 @@ final class PendingAgendaItems
      * @param  list<string>|null  $itemIds
      * @return list<Entry>
      */
-    public function waiting(array $receiverIds, ?array $itemIds = null, ?Carbon $unnotifiedBefore = null): array
+    public function waiting(array $receiverIds, ?array $itemIds = null, bool $onlyUnnotified = false): array
     {
         $rules = array_intersect_key($this->relations->passRules(), array_flip($receiverIds));
         if ($rules === [] || $itemIds === []) {
@@ -58,21 +61,56 @@ final class PendingAgendaItems
 
         $items = AgendaItem::query()
             ->where('type', AgendaItemType::Voting)
-            ->where(function (Builder $query) use ($rules, $unnotifiedBefore): void {
+            ->whereNotNull('confirmed_at')
+            ->where(function (Builder $query) use ($rules, $onlyUnnotified): void {
                 foreach ($rules as $receiverId => $originRules) {
-                    $query->orWhere(fn (Builder $open) => $this->whereOpenFor($open, $receiverId, $originRules, $unnotifiedBefore !== null));
+                    $query->orWhere(fn (Builder $open) => $this->whereOpenFor($open, $receiverId, $originRules, $onlyUnnotified));
                 }
             })
-            ->whereHas('votes', fn (Builder $query) => $query->where('decision', VoteValue::Positive->value)
-                ->when($unnotifiedBefore !== null, fn (Builder $votes) => $votes->where('updated_at', '<=', $unnotifiedBefore)))
+            ->whereHas('votes', fn (Builder $query) => $query->where('decision', VoteValue::Positive->value))
             ->when($itemIds !== null, fn (Builder $query) => $query->whereKey($itemIds))
-            ->with(['votes:id,agenda_item_id,is_main,decision,updated_at', 'meeting.institutions', 'meeting.tenants'])
-            ->get(['id', 'meeting_id', 'type', 'is_private', 'template', 'template_data']);
+            ->with(['votes:id,agenda_item_id,is_main,decision', 'meeting.institutions', 'meeting.tenants'])
+            ->get(['id', 'meeting_id', 'type', 'is_private', 'template', 'template_data', 'confirmed_at', 'confirmed_by']);
 
         if ($items->isEmpty()) {
             return [];
         }
 
+        $entries = [];
+        foreach ($this->matchingEntries($items, $rules, $onlyUnnotified) as $entry) {
+            if ($entry['confirmed_at'] !== null) {
+                $entries[] = $entry;
+            }
+        }
+
+        return $this->oldestFirst($entries);
+    }
+
+    /** @return list<Institution> */
+    public function receiversOnceConfirmed(AgendaItem $item): array
+    {
+        $item->loadMissing('meeting.institutions.types', 'votes');
+        $meeting = $item->meeting;
+        if ($meeting === null || ! app(MeetingCompletionService::class)->itemIsFilled($item, $meeting->requiresStudentPerspective())) {
+            return [];
+        }
+
+        $origins = array_flip($meeting->institutions->modelKeys());
+        $rules = array_filter(array_map(
+            fn (array $receiverRules): array => array_intersect_key($receiverRules, $origins),
+            $this->relations->passRules(),
+        ));
+
+        return $rules === [] ? [] : array_column($this->matchingEntries(new Collection([$item]), $rules, false), 'receiver');
+    }
+
+    /**
+     * @param  Collection<int, AgendaItem>  $items
+     * @param  PassRules  $rules
+     * @return list<array{item: AgendaItem, origin: Institution, receiver: Institution, confirmed_at: Carbon|null, handoff: AgendaItemHandoff|null}>
+     */
+    private function matchingEntries(Collection $items, array $rules, bool $onlyUnnotified): array
+    {
         $receivers = Institution::query()->with('tenant')->whereKey(array_keys($rules))->orderBy('id')->get();
         $handoffs = AgendaItemHandoff::query()
             ->whereIn('origin_item_id', $items->modelKeys())
@@ -82,8 +120,7 @@ final class PendingAgendaItems
 
         $entries = [];
         foreach ($items as $item) {
-            $decided = $this->qualifyingDecision($item);
-            if ($decided === null || $item->meeting === null || ($unnotifiedBefore !== null && $decided->gt($unnotifiedBefore))) {
+            if ($item->meeting === null || ! $this->hasAcceptedDecision($item)) {
                 continue;
             }
 
@@ -92,18 +129,18 @@ final class PendingAgendaItems
 
             foreach ($receivers as $receiver) {
                 $handoff = $byReceiver->get($receiver->id);
-                if ($meetingInstitutions->contains('id', $receiver->id) || $this->isHandled($handoff, $unnotifiedBefore !== null)) {
+                if ($meetingInstitutions->contains('id', $receiver->id) || $this->isHandled($handoff, $onlyUnnotified)) {
                     continue;
                 }
 
                 $origin = $this->matchingOrigin($item, $rules[$receiver->id]);
                 if ($origin !== null) {
-                    $entries[] = ['item' => $item, 'origin' => $origin, 'receiver' => $receiver, 'decided_at' => $decided, 'handoff' => $handoff];
+                    $entries[] = ['item' => $item, 'origin' => $origin, 'receiver' => $receiver, 'confirmed_at' => $item->confirmed_at, 'handoff' => $handoff];
                 }
             }
         }
 
-        return $this->oldestFirst($entries);
+        return $entries;
     }
 
     private function isHandled(?AgendaItemHandoff $handoff, bool $countNotified): bool
@@ -166,10 +203,10 @@ final class PendingAgendaItems
         foreach ($handoffs as $handoff) {
             $item = $handoff->originItem;
             $origin = $item === null ? null : $this->matchingOrigin($item, $rules);
-            $decided = $item === null ? null : $this->qualifyingDecision($item);
+            $confirmed = $item?->confirmed_at;
 
-            if ($origin !== null && $decided !== null && $handoff->agendaItem?->meeting === null) {
-                $entries[] = ['item' => $item, 'origin' => $origin, 'receiver' => $receiver, 'decided_at' => $decided, 'handoff' => $handoff];
+            if ($item !== null && $origin !== null && $confirmed !== null && $this->hasAcceptedDecision($item) && $handoff->agendaItem?->meeting === null) {
+                $entries[] = ['item' => $item, 'origin' => $origin, 'receiver' => $receiver, 'confirmed_at' => $confirmed, 'handoff' => $handoff];
             }
         }
 
@@ -197,20 +234,15 @@ final class PendingAgendaItems
         });
     }
 
-    private function qualifyingDecision(AgendaItem $item): ?Carbon
+    private function hasAcceptedDecision(AgendaItem $item): bool
     {
-        if (! $item->template?->definition()->isFilled($item->template_data ?? [])) {
-            return null;
+        if ($item->type !== AgendaItemType::Voting || ! $item->template?->definition()->isFilled($item->template_data ?? [])) {
+            return false;
         }
 
         $votes = $item->outcomeVotes();
-        if ($votes->isEmpty() || ! $votes->every(fn (Vote $vote): bool => $vote->decision === VoteValue::Positive->value)) {
-            return null;
-        }
 
-        $latest = $votes->max('updated_at');
-
-        return $latest instanceof Carbon ? $latest : null;
+        return $votes->isNotEmpty() && $votes->every(fn (Vote $vote): bool => $vote->decision === VoteValue::Positive->value);
     }
 
     /**
@@ -219,7 +251,7 @@ final class PendingAgendaItems
      */
     private function oldestFirst(array $entries): array
     {
-        usort($entries, fn (array $a, array $b): int => [$a['decided_at'], $a['item']->id, $a['receiver']->id] <=> [$b['decided_at'], $b['item']->id, $b['receiver']->id]);
+        usort($entries, fn (array $a, array $b): int => [$a['confirmed_at'], $a['item']->id, $a['receiver']->id] <=> [$b['confirmed_at'], $b['item']->id, $b['receiver']->id]);
 
         return $entries;
     }

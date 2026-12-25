@@ -169,6 +169,9 @@ Route::patch('calendar/{calendar}/index', [CalendarController::class, 'updateInd
 Route::post('calendar/{calendar}/duplicate', [CalendarController::class, 'duplicate'])->name('calendar.duplicate');
 Route::resource('agendaItems', AgendaItemController::class)->except(['create']);
 Route::post('agendaItems/reorder', [AgendaItemController::class, 'reorder'])->name('agendaItems.reorder');
+Route::post('agendaItems/{agendaItem}/confirmation', [AgendaItemConfirmationController::class, 'store'])->name('agendaItems.confirmation.store');
+Route::delete('agendaItems/{agendaItem}/confirmation', [AgendaItemConfirmationController::class, 'destroy'])->name('agendaItems.confirmation.destroy');
+Route::post('meetings/{meeting}/agenda-confirmation', [AgendaItemConfirmationController::class, 'storeForMeeting'])->name('meetings.agendaConfirmation.store');
 Route::post('agendaItems/{agendaItem}/problems', [AgendaItemProblemController::class, 'store'])->name('agendaItems.problems.store');
 Route::delete('agendaItems/{agendaItem}/problems/{problem}', [AgendaItemProblemController::class, 'destroy'])->name('agendaItems.problems.destroy');
 Route::resource('votes', VoteController::class)->except(['index', 'create', 'show', 'edit']);

@@ -10,7 +10,9 @@ use App\Models\Comment;
 use App\Models\CommentReaction;
 use App\Models\Duty;
 use App\Models\Institution;
+use App\Models\Meeting;
 use App\Models\PendingUpload;
+use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
 use App\Models\Problem;
 use App\Models\Reservation;
@@ -238,6 +240,18 @@ describe('login email', function (): void {
 
         mergeUsers($this->admin, $kept, $merged, 'someone.else@vusa.lt')->assertSessionHasErrors('login_email');
     });
+});
+
+test('keeps agenda confirmations attributed to the merged account', function (): void {
+    $kept = makeNamedUser($this->tenant);
+    $source = makeNamedUser($this->tenant);
+    $item = AgendaItem::factory()->for(Meeting::factory())->confirmed()->create(['confirmed_by' => $source->id]);
+    $confirmedAt = $item->confirmed_at;
+
+    mergeUsers($this->admin, $kept, $source)->assertRedirect()->assertSessionHasNoErrors();
+
+    expect($item->refresh()->confirmedBy->is($kept))->toBeTrue()
+        ->and($item->confirmed_at->equalTo($confirmedAt))->toBeTrue();
 });
 
 describe('merging dutiables', function (): void {

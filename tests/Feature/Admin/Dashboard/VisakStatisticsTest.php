@@ -523,7 +523,7 @@ test('shared meeting statistics and the workbook omit private votes and withhold
     expect($workbook->getSheet(3)->getCell('B2')->getValue())->toBe(0);
 });
 
-test('meeting statistics use the saved template answers when counting complete meetings', function (): void {
+test('meeting statistics count a templated meeting as complete only with saved answers and confirmation', function (): void {
     app()->instance(StaffEvaluationTemplate::class, new class extends StaffEvaluationTemplate
     {
         public function alwaysPrivate(): bool
@@ -534,19 +534,20 @@ test('meeting statistics use the saved template answers when counting complete m
     $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Statistikos SPK');
     $complete = ['full_name' => 'Vardenis Pavardenis', 'position' => 'professor', 'procedure' => 'competition'];
 
-    foreach ([$complete, array_diff_key($complete, ['full_name' => true])] as $data) {
+    foreach ([[$complete, now()], [$complete, null], [array_diff_key($complete, ['full_name' => true]), now()]] as [$data, $confirmedAt]) {
         $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-10 10:00:00']);
         AgendaItem::factory()->for($meeting)->informational()->create([
             'template' => AgendaItemTemplate::StaffEvaluation,
             'template_data' => $data,
+            'confirmed_at' => $confirmedAt,
             'is_private' => false,
         ]);
     }
 
     visakStatisticsData($this->coordinator, 'meetings')
-        ->where('total_meetings', 2)
+        ->where('total_meetings', 3)
         ->where('meetings_by_type.0.complete', 1)
-        ->where('meetings_by_type.0.incomplete', 1);
+        ->where('meetings_by_type.0.incomplete', 2);
 });
 
 test('statistics datasets require authentication and a known group', function (): void {
@@ -737,7 +738,7 @@ test('template statistics tell which items wait at another body and keep their q
         'passes' => ['staff_evaluation' => ['position' => ['professor']]],
     ]);
     $url = route('api.v1.admin.visak.statistics', ['group' => 'templates', 'type_ids' => [$this->committee->id]]);
-    $add = fn (string $position): AgendaItem => visakTemplatedItem($institution, ['position' => $position, 'procedure' => 'attestation'], 'positive', 'positive');
+    $add = fn (string $position): bool => visakTemplatedItem($institution, ['position' => $position, 'procedure' => 'attestation'], 'positive', 'positive')->refresh()->update(['confirmed_at' => now()]);
     $queries = function () use ($url): int {
         asUser($this->coordinator)->getJson($url)->assertOk();
         DB::enableQueryLog();

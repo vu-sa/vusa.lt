@@ -52,8 +52,10 @@ function waitingEvaluation(Meeting $meeting, array $data, array $decisions = ['p
     ]);
 
     foreach ($decisions as $decision) {
-        Vote::factory()->additional()->for($item)->create(['decision' => $decision, 'student_vote' => 'negative']);
+        Vote::factory()->additional()->for($item)->create(['decision' => $decision, 'student_vote' => 'negative', 'student_benefit' => 'negative']);
     }
+
+    $item->update(['confirmed_at' => now()]);
 
     return $item;
 }
@@ -85,6 +87,7 @@ test('only accepted, filled voting templates matching a pass rule wait at the ot
 
     match ($condition) {
         'main-approves' => Vote::factory()->main()->positive()->for($item)->create(),
+        'unconfirmed' => $item->clearConfirmation(),
         'unfilled' => $item->update(['template_data' => ['position' => 'professor']]),
         'wrong-position' => $item->update(['template_data' => array_replace($this->data, ['position' => 'associate_professor'])]),
         'untemplated' => $item->update(['template' => null]),
@@ -97,6 +100,10 @@ test('only accepted, filled voting templates matching a pass rule wait at the ot
         default => null,
     };
 
+    if ($condition !== 'unconfirmed') {
+        $item->refresh()->update(['confirmed_at' => now()]);
+    }
+
     $entries = app(PendingAgendaItems::class)->waiting([$this->central->id]);
     expect(array_column($entries, 'item'))->toHaveCount((int) $waits);
     if ($waits) {
@@ -105,6 +112,7 @@ test('only accepted, filled voting templates matching a pass rule wait at the ot
     }
 })->with([
     'approved' => ['approved', true],
+    'unconfirmed' => ['unconfirmed', false],
     'main vote overrides other votes' => ['main-approves', true],
     'no votes' => ['empty', false],
     'unanswered vote' => ['undecided', false],
@@ -122,18 +130,18 @@ test('only accepted, filled voting templates matching a pass rule wait at the ot
     'dismissed' => ['dismissed', false],
 ]);
 
-test('uses the latest outcome vote per item and puts the oldest decision first', function (): void {
+test('orders by confirmation time even when a vote was edited more recently', function (): void {
     $first = waitingEvaluation($this->originMeeting, $this->data, ['positive', 'positive']);
     $this->travel(20)->minutes();
     $second = waitingEvaluation($this->originMeeting, $this->data);
     $this->travel(20)->minutes();
-    $first->votes()->orderBy('id')->firstOrFail()->update(['student_vote' => 'positive']);
+    $first->votes()->orderBy('id')->firstOrFail()->update(['note' => ['lt' => 'Pastaba']]);
 
     $rows = app(PendingAgendaItems::class)->waiting([$this->central->id]);
 
-    expect($rows[0]['item']->id)->toBe($second->id)
-        ->and($rows[1]['item']->id)->toBe($first->id)
-        ->and($rows[1]['decided_at']->toISOString())->toBe(now()->toISOString());
+    expect($rows[0]['item']->id)->toBe($first->id)
+        ->and($rows[1]['item']->id)->toBe($second->id)
+        ->and($rows[1]['confirmed_at']->toISOString())->toBe($second->confirmed_at->toISOString());
 });
 
 test('the secretary gets carried fields without the original link or reasoning and an unrelated rep cannot read the list', function (): void {
@@ -434,10 +442,11 @@ test('a dismissed item leaves the list once it would no longer wait', function (
         'decision' => $item->votes()->first()->update(['decision' => 'negative']),
         'position' => $item->update(['template_data' => array_replace($this->data, ['position' => 'associate_professor'])]),
         'rule' => $this->link->update(['passes' => null]),
+        'undo' => $item->clearConfirmation(),
     };
 
     expect(PendingAgendaItemsPresenter::forInstitution($this->central, $editor)['dismissed'])->toBe([]);
-})->with(['decision', 'position', 'rule']);
+})->with(['decision', 'position', 'rule', 'undo']);
 
 test('an item handled by one body still waits at another with a different rule', function (): void {
     $item = waitingEvaluation($this->originMeeting, $this->data);
@@ -447,8 +456,11 @@ test('an item handled by one body still waits at another with a different rule',
     ]);
     AgendaItemHandoff::factory()->for($item, 'originItem')->for($this->central)->create(['agenda_item_id' => null, 'dismissed_at' => now()]);
 
-    $waiting = app(PendingAgendaItems::class)->waiting([$this->central->id, $other->id]);
+    $pending = app(PendingAgendaItems::class);
+    $waiting = $pending->waiting([$this->central->id, $other->id]);
+    $item->clearConfirmation();
 
+    expect(array_column($pending->receiversOnceConfirmed($item), 'id'))->toBe([$other->id]);
     expect(array_map(fn (array $entry): string => $entry['receiver']->id, $waiting))->toBe([$other->id]);
 });
 

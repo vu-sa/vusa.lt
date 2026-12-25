@@ -27,6 +27,14 @@ class IncompleteMeetingQueries
                         ->orWhereHas('votes', self::incompleteOutcomeVote(...))));
 
             self::orWhereMissingTemplateFields($incomplete);
+
+            $requiresConfirmation = array_filter(
+                AgendaItemTemplate::cases(),
+                fn (AgendaItemTemplate $template): bool => $template->definition()->requiresConfirmation(),
+            );
+            $incomplete->orWhere(fn (Builder $item) => $item
+                ->whereIn('agenda_items.template', $requiresConfirmation)
+                ->whereNull('agenda_items.confirmed_at'));
         }));
     }
 

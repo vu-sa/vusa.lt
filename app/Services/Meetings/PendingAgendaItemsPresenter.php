@@ -122,7 +122,7 @@ final class PendingAgendaItemsPresenter
             'template_data' => $data,
             'origin' => ['id' => $entry['origin']->id, 'name' => (string) $entry['origin']->name],
             'receiver' => ['id' => $entry['receiver']->id, 'name' => (string) $entry['receiver']->name],
-            'decided_at' => $entry['decided_at']->toISOString(),
+            'confirmed_at' => $entry['confirmed_at']->toISOString(),
             'url' => $canView ? route('agendaItems.show', $item->id) : null,
         ];
     }

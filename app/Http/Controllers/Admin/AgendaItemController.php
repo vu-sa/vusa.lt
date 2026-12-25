@@ -148,7 +148,10 @@ class AgendaItemController extends AdminController
             ->values();
 
         return Inertia::render('Admin/Representation/ShowAgendaItem', [
-            ...($readOnly ? [] : ['handoff' => fn () => PendingAgendaItemsPresenter::handoff($agendaItem, $request->user())]),
+            ...($readOnly ? [] : [
+                'handoff' => fn () => PendingAgendaItemsPresenter::handoff($agendaItem, $request->user()),
+                'confirmation' => fn () => AgendaItemPresenter::confirmation($agendaItem, $meetingCompletionService),
+            ]),
             'agendaItem' => AgendaItemPresenter::editable($agendaItem, includeTemplateData: ! $readOnly),
             'siblingAgendaItems' => $siblingAgendaItems,
             'commentsCount' => (int) ($meeting->agendaItems->firstWhere('id', $agendaItem->id)->comments_count ?? 0),

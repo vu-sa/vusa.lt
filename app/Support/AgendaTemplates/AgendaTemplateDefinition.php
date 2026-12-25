@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** @phpstan-type AgendaTemplateSchema array{key: string, label: string, always_private: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string, aliases: list<string>}>}>, replaces: list<string>, types: list<AgendaItemType>, default_type: AgendaItemType|null, fixed: array<string, bool>} */
+/** @phpstan-type AgendaTemplateSchema array{key: string, label: string, always_private: bool, requires_confirmation: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string, aliases: list<string>}>}>, replaces: list<string>, types: list<AgendaItemType>, default_type: AgendaItemType|null, fixed: array<string, bool>} */
 abstract class AgendaTemplateDefinition
 {
     abstract protected function template(): AgendaItemTemplate;
@@ -48,6 +48,11 @@ abstract class AgendaTemplateDefinition
         $rules[$prefix] = ['required', 'array:'.implode(',', $fields)];
 
         return array_intersect_key($rules, array_flip([$prefix, ...array_map(fn (string $field): string => "{$prefix}.{$field}", $fields)]));
+    }
+
+    public function requiresConfirmation(): bool
+    {
+        return false;
     }
 
     public function alwaysPrivate(): bool
@@ -167,6 +172,7 @@ abstract class AgendaTemplateDefinition
             'key' => $key,
             'label' => $this->template()->label(),
             'always_private' => $this->alwaysPrivate(),
+            'requires_confirmation' => $this->requiresConfirmation(),
             'title_hint' => __("agenda_templates.{$key}.title_hint"),
             'title_example' => __("agenda_templates.{$key}.title_example"),
             'fields' => $fields,

@@ -385,7 +385,7 @@ test('the record and edit sheet expose structured data only to authorized reader
         ->assertOk()->assertJsonPath('data.template_data', $this->evaluationData);
 });
 
-test('an item needs the required template fields as well as a complete vote', function (): void {
+test('a templated item needs the required answers, a complete vote and confirmation', function (): void {
     $item = AgendaItem::factory()->for($this->meeting)->create([
         'type' => AgendaItemType::Voting,
         'template' => AgendaItemTemplate::StaffEvaluation,
@@ -401,6 +401,7 @@ test('an item needs the required template fields as well as a complete vote', fu
     asUser($this->editor)->get(route('meetings.show', $this->meeting))
         ->assertInertia(fn (Assert $page) => $page
             ->where('meeting.agenda_template_schemas.0.key', 'staff_evaluation')
+            ->where('meeting.agenda_template_schemas.0.requires_confirmation', true)
             ->where('meeting.agenda_template_schemas.0.replaces', ['description', 'student_position'])
             ->where('meeting.agenda_items.0.template', 'staff_evaluation')
             ->where('meeting.agenda_items.0.template_complete', false)
@@ -411,6 +412,11 @@ test('an item needs the required template fields as well as a complete vote', fu
         );
 
     $item->update(['template_data' => $this->evaluationData]);
+    expect($service->itemIsFilled($item->fresh(), true))->toBeTrue()
+        ->and($service->itemIsComplete($item->fresh(), true))->toBeFalse()
+        ->and($service->missingActions($this->meeting->fresh())[0]['type'])->toBe('agenda_item_confirmation_missing');
+
+    asUser($this->editor)->post(route('agendaItems.confirmation.store', $item))->assertRedirect();
     expect($service->itemIsComplete($item->fresh(), true))->toBeTrue();
 });
 

@@ -16,6 +16,12 @@ class StaffEvaluationTemplate extends AgendaTemplateDefinition
         return AgendaItemTemplate::StaffEvaluation;
     }
 
+    #[\Override]
+    public function requiresConfirmation(): bool
+    {
+        return true;
+    }
+
     public function fields(): array
     {
         return [
