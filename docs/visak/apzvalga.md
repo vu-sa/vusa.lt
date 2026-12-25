@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Apžvalga
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Dashboard/AtstovavimasDashboardTest.php
   - tests/Feature/Admin/Core/CoordinatorOnRepScreensTest.php
@@ -29,7 +29,7 @@ tests:
 **ViSAK → Apžvalga** (`/mano/dashboard/atstovavimas`) yra studento atstovo darbo pradžia. Ji
 atsako į klausimą: *kurioms mano institucijoms reikia dėmesio ir kada kitas posėdis?* Puslapis
 **asmeninis**: kiekvienas mato savo institucijas, savo posėdžius ir savo užduotis, nepriklausomai
-nuo rolės. Viso padalinio vaizdas yra [Padalinių apžvalgoje](/visak/padaliniai).
+nuo atsakomybių. Viso padalinio vaizdas yra [Padalinių apžvalgoje](/visak/padaliniai).
 
 <DocScreenshot name="visak-overview-annotated" alt="ViSAK apžvalga su pažymėtomis dalimis: tavo institucijos, artimiausi posėdžiai, tavo koordinatorius ir posėdžių laiko juosta" caption="(1) Tavo institucijos, (2) Artimiausi posėdžiai, (3) Tavo koordinatorius, (4) Posėdžių laiko juosta." href="/mano/dashboard/atstovavimas" />
 
@@ -165,7 +165,7 @@ Pirmą kartą atsidarius puslapį, trumpas turas parodo pagrindines jo dalis.
 
 ## Kas ką gali {#teises}
 
-Apžvalgą atidaryti gali **kiekvienas** prisijungęs narys. Rodomą informaciją lemia ne rolė, o tai, kokias
+Apžvalgą atidaryti gali **kiekvienas** prisijungęs narys. Rodomą informaciją lemia ne atsakomybė, o tai, kokias
 pareigas eini:
 
 | | Studentų atstovas | Koordinatorius | Narys be institucijų |

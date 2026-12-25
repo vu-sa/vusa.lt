@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Atsakomybės
-last_reviewed: 2026-11-07
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Responsibilities/ReservationHandlingTest.php
   - tests/Feature/Responsibilities/ResponsibilityResolverTest.php
@@ -18,7 +18,8 @@ tests:
 
 **Pareigybė turi atsakomybes; atsakomybė lemia, ką darai, ką matai platformoje ir kas tave randa.**
 
-Atsakomybė nusako pareigybės darbą (pvz., „Komunikacija“, „Organizacijos valdymas“) ir suteikia tam
+Atsakomybė nusako pareigybės darbą (pvz., „Vadovauti padaliniui“, „Redaguoti vusa.lt padalinio
+puslapio informaciją“) ir suteikia tam
 reikalingas [teises](/pagrindai/teises). Pasikeitus žmogui, atsakomybė lieka pareigybei. Pačios
 atsakomybės ir jų teisės tvarkomos skiltyje [Atsakomybės ir leidimai](/sistema/roles-ir-leidimai).
 
@@ -67,8 +68,9 @@ Kelios atsakomybės papildomai nurodo sistemai, kam siųsti užduotis, registrac
 | Rezervacijų administravimas | Kas rodomas kaip dabartinis išteklių kontaktas ir gauna padalinio rezervacijų peržiūras bei priminimus. |
 
 Kuri atsakomybė atlieka kurią paskirtį, nustatoma
-[Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys). Plati prieiga (pvz., „Organizacijos
-valdymas“) pati savaime nepadaro nario koordinatoriumi ar registracijų gavėju.
+[Sistemos paskirtyse](/sistema/nustatymai#sistemos-paskirtys). Plati prieiga (pvz., „Vadovauti
+padaliniui“ ar „Pilnai administruoti ir matyti vusa.lt“) pati savaime nepadaro nario koordinatoriumi
+ar registracijų gavėju.
 
 ### Kaip nustatomas koordinatorius {#koordinatorius}
 
@@ -96,6 +98,7 @@ atsakomybę; per tipą ar instituciją gautą atsakomybę keisk atitinkamame tip
 
 ## Kas ką gali {#teises}
 
-Pareigybę redaguojantis koordinatorius (pvz., **Komunikacijos koordinatorius**) gali suteikti tik
-tas atsakomybes, kurias turi pats, ir tik savo tvarkomos srities pareigybėms. Atsakomybes valdantys
+Pareigybę redaguojantis narys (pvz., turintis atsakomybę **Redaguoti vusa.lt padalinio puslapio
+informaciją** arba **Vadovauti padaliniui**) gali suteikti tik
+tas atsakomybes, kurias turi pats, ir tik savo tvarkomų padalinių pareigybėms. Atsakomybes valdantys
 administratoriai ir superadministratorius gali suteikti bet kurią atsakomybę.

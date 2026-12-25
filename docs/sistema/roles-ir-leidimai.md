@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Atsakomybės ir leidimai
-last_reviewed: 2026-11-25
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Permissions/MeetingPermissionsTest.php
   - tests/Feature/Permissions/OwnScopeTest.php
@@ -135,12 +135,18 @@ Informacinė skiltis: leidimai apibrėžti sistemoje ir rankiniu būdu nekuriami
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Pareigybę redaguojantis koordinatorius | Atsakomybes valdantis administratorius | Superadministratorius |
+| Veiksmas | Pareigybę redaguojantis narys | Revizuoti VU SA veiklą, Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|
-| Matyti, kurti, redaguoti ir trinti atsakomybes | – | ✓ | ✓ |
-| Suteikti atsakomybę pareigybei, tipui ar institucijai | Tik turimas pats, savo padalinio pareigybei | ✓ | ✓ |
-| Nustatyti sistemos paskirtis | – | Jei gali keisti nustatymus | ✓ |
+| Matyti atsakomybių sąrašą | – | ✓ | ✓ |
+| Matyti leidimų sąrašą | – | **Pilnai administruoti ir matyti vusa.lt** | ✓ |
+| Kurti, redaguoti ir trinti atsakomybes | – | – | ✓ |
+| Suteikti atsakomybę pareigybei | Tik turimas pats, savo padalinio pareigybei | **Pilnai administruoti ir matyti vusa.lt** – tik turimas pats | ✓ |
+| Suteikti atsakomybę tipui ar institucijai | – | – | ✓ |
+| Nustatyti sistemos paskirtis | – | – | ✓ |
 | Atimti tiesiogiai naudotojui suteiktą atsakomybę | – | – | ✓ |
+
+Narys, kurio atsakomybei atskirai suteiktos atsakomybių kūrimo, redagavimo ar trynimo teisės, gali
+tvarkyti atsakomybes ir suteikti bet kurią jų pareigybei, tipui ar institucijai.
 
 ::: warning Superadministratoriaus apsauga
 **Super Admin** keisti, trinti ar suteikti pareigybei negalima. Superadministratoriumi narį padaro

@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Pareigybių atnaujinimas
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-25
 tests:
   - resources/js/Components/DutyUserWizard/__tests__/DutyReferenceCounts.component.test.ts
   - tests/Feature/Admin/Management/DutyUserWizardTest.php
@@ -149,7 +149,10 @@ Pasirenkama pagal tai, ar narys iš tikrųjų perrinktas naujai kadencijai; vedl
 
 Prieigą, narių tvarkymo apimtį ir bendrų pareigybių kvotas aprašo
 [pareigybių teisių lentelė](/organizacija/pareigybes#teises).
-Vedliu naudojasi komunikacijos ir studentų atstovų koordinatoriai savo administruojamoje apimtyje.
+Vedliu naudojasi pareigybių kūrimo teisę turintys nariai (**Vadovauti padaliniui**, **Redaguoti
+vusa.lt padalinio puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**,
+**Redaguoti savo iniciatyvų informaciją ir resursus** savo padalinyje, o **Pilnai administruoti ir
+matyti vusa.lt** bei superadministratorius – visuose padaliniuose).
 
 ::: warning Savęs užsirakinimo perspėjimas
 Keisdamas savo paties administravimo laikotarpį gali gauti perspėjimą apie prieigos pokytį.

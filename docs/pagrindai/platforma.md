@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Platforma
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/System/AdminNavigationCatalogTest.php
   - resources/js/Components/Layouts/Shell/__tests__/WorkspacePicker.component.test.ts
@@ -239,7 +239,8 @@ ištekliai, institucijos, posėdžiai, problemos) ištrynus perkeliami į **šiu
 
 - Prie kiekvieno įrašo rodoma, kada jis ištrintas.
 - Turint trynimo teisę įrašą galima grąžinti mygtuku **Atkurti** (sąrašo meniu **⋯**).
-- **Ištrinti visam laikui** leidžiama tik superadministratoriui ir tik tada, kai nėra tai
+- **Ištrinti visam laikui** leidžiama tik turint negrįžtamo trynimo teisę (pvz., atsakomybę
+  **Pilnai administruoti ir matyti vusa.lt** arba superadministratoriui) ir tik tada, kai nėra tai
   draudžiančių ryšių. Skaičiuojami ir šiukšlinėje esantys susiję įrašai.
 - Šiukšlinėje galima pažymėti kelis arba visus rodomus įrašus ir juos kartu **Atkurti** arba
   **Ištrinti visam laikui** – vienu metu iki 100. Jei kurio nors pažymėto įrašo ištrinti negalima, šalia

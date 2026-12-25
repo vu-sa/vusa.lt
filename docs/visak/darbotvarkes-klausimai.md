@@ -356,18 +356,19 @@ klausimų ir nesuteikia prieigos prie neviešo jų turinio. Vien posėdžio per�
 neviešiems klausimams neužtenka – jų peržiūra tikrinama atskirai.
 
 
-| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Studentų atstovas | Studentų atstovų / Komunikacijos koordinatorius | Centrinio biuro studentų atstovų koordinatorius |
-|---|---|---|---|---|---|
-| Matyti viešo posėdžio klausimus (be pastabų) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti klausimą su pastabomis | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓ |
-| Pridėti klausimų | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓ |
-| Keisti tvarką | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓ |
-| Žymėti rezultatą, redaguoti, ištrinti | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓ |
-| Susieti ir atsieti problemas | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓ |
+| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Atstovauti studentams (-ėms) savo darinyje, Registruoti padalinio susirinkimus ir dokumentus | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
+|---|---|---|---|---|---|---|
+| Matyti viešo posėdžio klausimus (be pastabų) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Matyti klausimą su pastabomis | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, visų padalinių | ✓ |
+| Pridėti klausimų | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Keisti tvarką | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Žymėti rezultatą, redaguoti, ištrinti | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Susieti ir atsieti problemas | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
 
 Institucijos narys posėdžio metu – žmogus, kuris posėdžio dieną ėjo pareigas jo institucijoje, net
 jei jo pareigos jau baigėsi. Jis klausimus pildo taip pat, kaip ir patį posėdį; jo pakeitimai matomi
-posėdžio istorijoje.
+posėdžio istorijoje. **Revizuoti VU SA veiklą** mato visų padalinių klausimus, o tvarko tik savo
+institucijų posėdžių klausimus.
 
 <ChangelogNote date="2026-10-20" title="Darbotvarkę pildo ir buvę nariai">
 

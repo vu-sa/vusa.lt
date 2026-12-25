@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-25
 title: Rezervacijos
 ---
 
@@ -23,9 +23,9 @@ daiktus gali tvirtinti skirtingų padalinių valdytojai.
 ## Kas mato šią sritį
 
 Rezervuoti gali **kiekvienas** prisijungęs narys, todėl sritis rodoma visiems. Ką joje gali daryti,
-lemia tai, ar esi išteklių administratorius.
+lemia tavo atsakomybės.
 
-| Skiltis | Adresas | Narys | Išteklių administratorius |
+| Skiltis | Adresas | Bet kuris narys | Administruoti padalinio rezervacijas ir resursus, Vadovauti padaliniui, Redaguoti savo iniciatyvų informaciją ir resursus |
 |---|---|---|---|
 | Apžvalga | `/mano/dashboard/reservations` | Savo rezervacijos | Taip pat laukiančios sprendimo |
 | Rezervacijos | `/mano/reservations` | Tik savo rezervacijos | Visos jo padalinio išteklių rezervacijos |
@@ -34,48 +34,52 @@ lemia tai, ar esi išteklių administratorius.
 
 Mygtukas **Veiksmai** šioje srityje siūlo veiksmą **Nauja rezervacija**.
 
-## Išteklių administratorius {#istekliu-administratorius}
+## Padalinio išteklių administravimas {#istekliu-administratorius}
 
-Visa sritis sukasi apie vieną rolę – **Išteklių administratorius**. Ją paprastai turi padalinio
-**pirmininko** ir **administratoriaus** pareigybės. Rolė galioja tik **savo padalinyje**: MIF
-administratorius tvarko MIF daiktus, bet ne FSF.
+Pagrindinė padalinio išteklių atsakomybė – **Administruoti padalinio rezervacijas ir resursus**
+(skiriama pareigybės tipui „Administratorius (-ė)“). Tokias pačias padalinio išteklių ir
+rezervacijų teises turi ir **Vadovauti padaliniui** bei **Redaguoti savo iniciatyvų informaciją ir
+resursus**. Šios atsakomybės galioja tik **savo padalinyje**: MIF administratorius tvarko MIF
+daiktus, bet ne FSF.
 
-Išteklių administratorius:
+Turintis šią atsakomybę narys:
 
 - **kuria ir redaguoja** savo padalinio išteklius ir kategorijas;
-- **gauna peržiūrą ir pranešimą**, jei jo pareigybė turi rezervacijų administravimo paskirtį tam padaliniui;
+- **gauna peržiūrą ir pranešimą**, jei jo pareigybė turi rezervacijų administravimo paskirtį tam padaliniui (ją turi **Administruoti padalinio rezervacijas ir resursus**);
 - **tvirtina, atmeta, išduoda** ir pažymi **grąžintus** savo padalinio daiktus;
 - **mato** visas rezervacijas, kuriose yra jo padalinio daiktų, net jei jas sukūrė kitų padalinių nariai;
 - kaip ir visi, gali pats **rezervuoti** bet kurio padalinio daiktus.
 
-### Centrinio biuro išteklių administratorius {#centrinio-biuro}
+### Valdyti VU SA rezervacijos sistemą {#centrinio-biuro}
 
-Centrinio biuro išteklių administratorius (VU SA CB) gali tas pačias teises naudoti **visuose**
-padaliniuose. Pranešimų apimtį atskirai nustato rezervacijų administravimo paskirtis;
-įprastai ji apima paties CB daiktus. Taip jis gali padėti bet
-kuriam padaliniui, bet nėra užverčiamas visos organizacijos užklausomis.
+Atsakomybė **Valdyti VU SA rezervacijos sistemą** (taip pat **Pilnai administruoti ir matyti
+vusa.lt**) suteikia tas pačias išteklių ir rezervacijų teises **visuose** padaliniuose bei leidžia
+išteklius ištrinti visam laikui. Pranešimų apimtį atskirai nustato rezervacijų administravimo
+paskirtis; įprastai ji apima paties CB daiktus. Taip galima padėti bet kuriam padaliniui, bet
+nebūti užverstam visos organizacijos užklausomis.
 
-| | Išteklių administratorius | Centrinio biuro išteklių administratorius |
+| | Administruoti padalinio rezervacijas ir resursus, Vadovauti padaliniui, Redaguoti savo iniciatyvų informaciją ir resursus | Valdyti VU SA rezervacijos sistemą, Pilnai administruoti ir matyti vusa.lt |
 |---|---|---|
 | Kuria ir redaguoja išteklius | Savo padalinio | Visų padalinių |
+| Ištrina išteklius visam laikui | – | ✓ |
 | Tvirtina, išduoda, pažymi grąžintus | Savo padalinio daiktus | Bet kurio padalinio daiktus |
-| Gauna peržiūrą ir pranešimą | Pagal rezervacijų administravimo paskirties apimtį | Pagal paskirties apimtį, įprastai apie CB daiktus |
+| Gauna peržiūrą ir pranešimą | **Administruoti padalinio rezervacijas ir resursus** – pagal paskirties apimtį | Tik jei pareigybei papildomai suteikta rezervacijų administravimo paskirtis |
 | Mato apžvalgoje „Patvirtink“ | Savo padalinio daiktus | Visų padalinių daiktus |
 
 ::: tip Kada kreiptis į CB
-Jei padalinio administratorius ilgai nesprendžia užklausos (pvz., atostogauja), CB išteklių
-administratorius gali ją patvirtinti ar atmesti vietoje jo.
+Jei padalinio administratorius ilgai nesprendžia užklausos (pvz., atostogauja), atsakomybę
+**Valdyti VU SA rezervacijos sistemą** turintis narys gali ją patvirtinti ar atmesti vietoje jo.
 :::
 
 ::: tip Kaip paskirti išteklių administratorių
-Pareigybės skirtuke **Atsakomybės** suteik išteklių administravimo teises ir atsakomybę, kuri
-atlieka **Rezervacijų administravimo** paskirtį. Nurodyk jos padalinio apimtį. Pasikeitus žmogui,
-atsakomybė lieka pareigybei, o nebaigtos peržiūros perduodamos dabartiniams jos nariams.
+Pareigybės skirtuke **Atsakomybės** suteik atsakomybę **Administruoti padalinio rezervacijas ir
+resursus** (ji turi **Rezervacijų administravimo** paskirtį) ir nurodyk jos padalinio apimtį.
+Pasikeitus žmogui, atsakomybė lieka pareigybei, o nebaigtos peržiūros perduodamos dabartiniams jos nariams.
 :::
 
 ::: info Rezervacijos teikėjas
-Antra šiame skyriuje minima rolė nėra sistemos rolė: **teikėjas** yra rezervaciją sukūręs arba
-prie jos pridėtas narys. Jis gali keisti ir atšaukti savo rezervaciją.
+**Teikėjas** nėra atskira atsakomybė: tai rezervaciją sukūręs arba prie jos pridėtas narys. Jis
+gali keisti ir atšaukti savo rezervaciją.
 :::
 
 ## Apžvalga {#apzvalga}
@@ -88,7 +92,7 @@ Rezervacijos sugrupuotos pagal tai, ką reikia padaryti: patvirtinti, išduoti, 
 
 <DocScreenshot name="reservations-overview" alt="Rezervacijų apžvalga: skiltys Patvirtink, Išduok ir Susigrąžink, eilutėse – data, ištekliai ir veiksmo mygtukas" caption="Išteklių administratoriaus apžvalga – kiekvienoje eilutėje matyti, ką ir kada reikia padaryti." href="/mano/dashboard/reservations" />
 
-Apžvalgos puslapis (`/mano/dashboard/reservations`) prisitaiko pagal tavo rolę.
+Apžvalgos puslapis (`/mano/dashboard/reservations`) prisitaiko pagal tavo atsakomybes.
 
 **Išteklių administratoriai** mato savo padalinio išteklius, suskirstytus pagal kitą veiksmą:
 

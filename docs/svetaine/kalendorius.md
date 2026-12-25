@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Kalendorius
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 tests:
   - resources/js/Pages/Admin/__tests__/ContentCollectionPublishing.component.test.ts
   - resources/js/Components/Collection/__tests__/CollectionStatusIcon.component.test.ts
@@ -105,18 +105,20 @@ Galima ir atvirkščiai: renginio formoje paspaudus **Sukurti posėdį iš rengi
 
 - **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Renginys pašalinamas iš viešo kalendoriaus ir perkeliamas į šiukšlinę.
 - **Atkūrimas:** šiukšlinės rodinyje pasirink **Atkurti**.
-- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Kartu pašalinami visi susiję nuotraukų failai ir nuorodos (veiksmas prieinamas superadministratoriui).
+- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Kartu pašalinami visi susiję nuotraukų failai ir nuorodos (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be rolės | Komunikacijos koordinatorius | Centrinio biuro komunikacijos koordinatorius | Superadministratorius |
-|---|---|---|---|---|
-| Matyti kalendoriaus sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) | ✓ |
-| Sukurti naują renginį | – | ✓ (savo padaliniui) | ✓ (visai organizacijai) | ✓ |
-| Redaguoti ir dubliuoti renginį | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Kurti renginį iš posėdžio puslapio | – | ✓ (jei administruoja posėdį) | ✓ | ✓ |
-| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Ištrinti visam laikui | – | – | – | ✓ |
+| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Registruoti padalinio susirinkimus ir dokumentus, Redaguoti savo iniciatyvų informaciją ir resursus | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+|---|---|---|---|
+| Matyti kalendoriaus sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) |
+| Sukurti naują renginį | – | ✓ (savo padaliniui) | ✓ (visai organizacijai) |
+| Redaguoti ir dubliuoti renginį | – | ✓ (savo padalinio) | ✓ (visų) |
+| Kurti renginį iš posėdžio puslapio | – | ✓ (jei gali redaguoti posėdį) | ✓ |
+| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Ištrinti visam laikui | – | – | ✓ |
+
+**Revizuoti VU SA veiklą** mato visų padalinių renginius, o kuria, redaguoja ir trina savo padalinio renginius.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

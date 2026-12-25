@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Padaliniai
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 tests:
   - tests/Unit/Models/TenantTimestampTest.php
   - tests/Feature/Admin/Management/TenantControllerTest.php
@@ -101,7 +101,9 @@ Padalinys kuriamas ir redaguojamas atskirame puslapyje, o ne šoniniame lange. K
 
 ### Padalinio pagrindinio puslapio redagavimas {#pagrindinis-puslapis}
 
-Kiekvieno padalinio subdomenas turi savo pagrindinį reprezentacinį puslapį. Jo turinį redaguoja padalinio komunikacijos koordinatorius:
+Kiekvieno padalinio subdomenas turi savo pagrindinį reprezentacinį puslapį. Jo turinį redaguoja
+padalinio puslapius tvarkantys nariai (**Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio
+puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**):
 
 1. Atverk adresą `/mano/tenants/{tenant}/main-page/edit` (arba per svetainės valdymo meniu).
 2. Pasirink redaguojamą kalbą (**LT** arba **EN**).
@@ -116,7 +118,7 @@ Kiekvieno padalinio subdomenas turi savo pagrindinį reprezentacinį puslapį. J
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys | Komunikacijos koordinatorius | Centrinio biuro koordinatoriai | Superadministratorius |
+| Veiksmas | Bet kuris narys | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|---|
 | Matyti padalinių sąrašą | – | – | – | ✓ |
 | Sukurti naują padalinį | – | – | – | ✓ |

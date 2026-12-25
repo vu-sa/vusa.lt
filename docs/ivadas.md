@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-last_reviewed: 2026-10-02
+last_reviewed: 2026-12-25
 title: Įvadas
 ---
 
@@ -42,7 +42,7 @@ Skilties gido puslapyje pateikiami šie skyriai. Sąvokų ir darbo eigos puslapi
 | **Rekomendacijos** | Praktinius patarimus, kaip parengti turinį ar tvarkyti įrašus (išskirti rėmelyje) |
 | **Kaip tai veikia** | Sąvokas, būsenas ir taisykles, kurias taiko sistema |
 | **Veiksmai** | Ką ir kaip galima padaryti |
-| **Kas ką gali** | Kurios rolės ką leidžia |
+| **Kas ką gali** | Kurios atsakomybės ką leidžia |
 | **Pranešimai ir automatizavimas** | Kokius pranešimus ir užduotis sukuria sistema |
 
 Tik nebaigti puslapiai pažymėti būsena: **Dalinis** – aprašyta tik dalis temos;

@@ -1,14 +1,14 @@
 ---
 title: Darbų gidas
 doc_status: reviewed
-last_reviewed: 2026-09-30
+last_reviewed: 2026-12-25
 ---
 
 # Darbų gidas
 
 Čia pateikiamos pagrindinės darbų kryptys. Nuorodos veda į darbo sričių gidus:
 juose aprašyti veiksmai, teisės ir sistemos taisyklės. Jei kolega mato daugiau veiksmų,
-verta patikrinti [savo pareigas ir roles](/mano/paskyra-ir-prieiga#prieiga) bei [bazinę prieigą](/pagrindai/teises).
+verta patikrinti [savo pareigas ir atsakomybes](/mano/paskyra-ir-prieiga#prieiga) bei [bazinę prieigą](/pagrindai/teises).
 
 <DocScreenshot name="action-window" narrow alt="Veiksmų langas „Ką norėtum padaryti?“" caption="Dažniausius darbus gali pradėti tiesiai iš mygtuko „Veiksmai“ viršutinėje (telefone – apatinėje) juostoje." />
 

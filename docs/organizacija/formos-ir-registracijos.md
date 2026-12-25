@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Formos ir registracijos
-last_reviewed: 2026-11-22
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Forms/FormControllerTest.php
   - tests/Feature/Admin/Forms/FormAccessTest.php
@@ -96,7 +96,8 @@ Dvi formos sistemoje susietos su automatiniais procesais:
 
 1. **Narių registracija**:
    - Bendra anketa norintiems tapti VU SA nariais (studentas pasirenka padalinį arba iniciatyvą).
-   - Atsakymus mato atitinkamo padalinio registracijų gavėjas ir padalinio Komunikacijos koordinatorius.
+   - Atsakymus mato atsakomybę **Vykdyti narių priėmimą padalinyje** turintys nariai ir padalinio
+     formas matančių atsakomybių turėtojai.
 2. **Studentų atstovų registracija**:
    - Bendra anketa norintiems tapti studentų atstovais VU organuose. Formą ir institucijų tipus parink [Formų nustatymuose](/sistema/nustatymai#formos).
    - Registracijas mato asmenys, turintys [studentų atstovų koordinavimo atsakomybę](/pagrindai/atsakomybes) tose institucijose arba padalinyje.
@@ -165,24 +166,22 @@ Formos puslapio viršuje esantis mygtukas **Eksportuoti** sugeneruoja ir atsiun�
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Studentų atstovų koordinatorius | Padalinio pirmininkas | Komunikacijos koordinatorius | Centrinio biuro koordinatoriai | Superadministratorius |
-|---|---|---|---|---|---|
-| Matyti formų sąrašą | – | – | ✓, savo padalinio | ✓, visų padalinių | ✓ |
-| Sukurti naują formą | – | – | ✓, savo padalinyje | ✓, visų padalinių | ✓ |
-| Redaguoti savo padalinio formas ir laukus | – | – | ✓ | ✓ | ✓ |
-| Eksportuoti atsakymus į Excel | – | – | ✓ | ✓ | ✓ |
-| Matyti studentų atstovų registracijas | ✓, savo koordinuojamų organų | – | ✓, savo padalinio | ✓, visų padalinių | ✓ |
-| Matyti narių registracijas | – | ✓, savo padalinio | ✓, savo padalinio | ✓, visų padalinių | ✓ |
-| Ištrinti formą į šiukšlinę | – | – | ✓ | ✓ | ✓ |
-| Ištrinti formą visam laikui (tik be atsakymų) | – | – | – | – | ✓ |
-
-Centrinio biuro koordinatoriai lentelėje – **Centrinio biuro komunikacijos koordinatorius** ir
-**Centrinio biuro studentų atstovų koordinatorius**.
+| Veiksmas | Vykdyti narių priėmimą padalinyje | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Matyti visas VU SA atstovavimo veiklas, Revizuoti VU SA veiklą | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+|---|---|---|---|---|
+| Matyti formų sąrašą | tik narių registracijos formą | ✓, savo padalinio | ✓, visų padalinių | ✓ |
+| Sukurti naują formą | – | ✓, savo padalinyje | – | ✓ |
+| Redaguoti formas ir laukus | – | ✓, savo padalinio | – | ✓ |
+| Eksportuoti atsakymus į Excel | – | ✓, savo padalinio formų | – | ✓ |
+| Matyti studentų atstovų registracijas | – | ✓, savo padalinio (ir koordinuojamų organų) | ✓, visų padalinių | ✓ |
+| Matyti narių registracijas | ✓, savo padalinio | ✓, savo padalinio | ✓, visų padalinių | ✓ |
+| Ištrinti formą į šiukšlinę / atkurti | – | ✓, savo padalinio | – | ✓ |
+| Ištrinti formą visam laikui (tik be atsakymų) | – | – | – | ✓ |
 
 ::: tip Prieiga be formų administravimo teisės
-Padalinio pirmininkas ir studentų atstovų koordinatorius gali neturėti bendros formų administravimo
-rolės, tačiau jie vis tiek mato savo sričių registracijas per specialiąsias teises:
-pirmininkas – kaip padalinio anketų gavėjas, o koordinatorius – per pareigybės koordinavimo atsakomybę.
+Atsakomybė **Vykdyti narių priėmimą padalinyje** neturi bendrų formų administravimo teisių, tačiau
+leidžia matyti savo padalinio narių registracijas per **Narių registracijos** paskirtį. Pareigybė,
+turinti **Studentų atstovų koordinavimo** paskirtį be formų teisių, taip pat mato savo
+koordinuojamų organų atstovų registracijas.
 :::
 
 ## Pranešimai ir automatizavimas {#pranesimai}
@@ -197,6 +196,6 @@ pirmininkas – kaip padalinio anketų gavėjas, o koordinatorius – per pareig
 
 Nario registracijos laiškas siunčiamas gavėjo pareigybės instituciniu el. paštu (`@vusa.lt`),
 net jei pareigybė neužimta. Jei yra dabartinis pareigybės narys, jis papildomai gauna pranešimą
-platformoje. Gavėjo pareigybę parenka registracijų nustatymuose nurodyta rolė.
+platformoje. Gavėjo pareigybę parenka registracijų nustatymuose nurodyta atsakomybė.
 Jei tokios pareigybės padalinio pagrindinėje institucijoje nėra, nesiunčiamas ir studento
 patvirtinimo laiškas – kreipkis į administratorių patikrinti gavėjo nustatymo.

@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Ištekliai
-last_reviewed: 2026-11-21
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Reservations/ResourceControllerTest.php
   - tests/Feature/Api/Admin/ResourceAvailabilityApiControllerTest.php
@@ -101,12 +101,13 @@ administratoriai ir mygtukas įdėti į krepšelį.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Išteklių administratorius |
-|---|---|---|
-| Matyti išteklius ir jų užimtumą | ✓, visų padalinių | ✓ |
-| Įdėti į krepšelį ir rezervuoti | ✓ | ✓ |
-| Sukurti išteklių | – | ✓, savo padaliniui |
-| Redaguoti, ištrinti, atkurti | – | ✓, savo padalinio |
+| Veiksmas | Bet kuris narys | Administruoti padalinio rezervacijas ir resursus, Vadovauti padaliniui, Redaguoti savo iniciatyvų informaciją ir resursus | Valdyti VU SA rezervacijos sistemą, Pilnai administruoti ir matyti vusa.lt |
+|---|---|---|---|
+| Matyti išteklius ir jų užimtumą | ✓, visų padalinių | ✓ | ✓ |
+| Įdėti į krepšelį ir rezervuoti | ✓ | ✓ | ✓ |
+| Sukurti išteklių | – | ✓, savo padaliniui | ✓, visų padalinių |
+| Redaguoti, ištrinti, atkurti | – | ✓, savo padalinio | ✓, visų padalinių |
+| Ištrinti visam laikui | – | – | ✓ |
 
 ::: info Sprendimų teisės ir kontaktai
 [Išteklių administravimo teisės](/rezervacijos/#istekliu-administratorius) leidžia priimti

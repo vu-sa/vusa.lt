@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Greitosios nuorodos
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 tests:
   - tests/Browser/QuickLinkOrderingTest.php
   - tests/Feature/Admin/Content/QuickLinkControllerTest.php
@@ -71,18 +71,18 @@ Paspausk nuorodos pavadinimo sąraše arba veiksmų meniu pasirink **Redaguoti**
 ### Šalinimas ir atkūrimas
 
 - **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Nuoroda iškart paslepiama viešoje svetainėje.
-- **Šiukšlinė ir atkūrimas:** pažymėjęs **Šiukšlinė**, gali atkurti anksčiau pašalintą nuorodą (galutinai ištrinti gali tik superadministratorius).
+- **Šiukšlinė ir atkūrimas:** pažymėjęs **Šiukšlinė**, gali atkurti anksčiau pašalintą nuorodą (galutinai ištrinti gali **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius).
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be rolės | Komunikacijos koordinatorius | Centrinio biuro komunikacijos koordinatorius | Superadministratorius |
-|---|---|---|---|---|
-| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Kurti naują nuorodą | – | ✓ (savo padaliniui) | ✓ (visiems) | ✓ |
-| Keisti rikiavimo tvarką | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Redaguoti nuorodą | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Ištrinti visam laikui | – | – | – | ✓ |
+| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+|---|---|---|---|
+| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visų) |
+| Kurti naują nuorodą | – | ✓ (savo padaliniui) | ✓ (visiems) |
+| Keisti rikiavimo tvarką | – | ✓ (savo padalinio) | ✓ (visų) |
+| Redaguoti nuorodą | – | ✓ (savo padalinio) | ✓ (visų) |
+| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Ištrinti visam laikui | – | – | ✓ |
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

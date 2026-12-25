@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Pareigybės
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-25
 tests:
   - tests/Browser/CollectionTrashRefreshTest.php
   - resources/js/Components/AdminForms/__tests__/DutyForm.component.test.ts
@@ -105,13 +105,13 @@ Tipai atlieka dvi svarbias funkcijas:
 - **Viešas grupavimas ir atvaizdavimas**: pagal tipą viešoje svetainėje kontaktai atvaizduojami
   tinkamose skiltyse (pvz., padalinio kontaktų bloke ar studentų atstovų sąrašuose).
 - **Automatinis atsakomybių suteikimas**: kai kuriems tipams suteiktos atsakomybės:
-  - Priskyrus tipą **Studentų atstovai**, pareigybė automatiškai gauna atsakomybę **Studentų atstovas** (studentų atstovavimas: leidžia institucijoje fiksuoti posėdžius ir darbotvarkės klausimus, o pareigybė laikoma studentų atstovu).
-  - Priskyrus tipą **Koordinatoriai**, pareigybė automatiškai gauna atsakomybę **Problemų redaktorius** (leidžiančią kelti ir tvarkyti padalinio problemas).
-  - **Svarbu:** tipas *Koordinatoriai* **nesuteikia** padalinio valdymo teisių (pvz., naujienų, puslapių, pareigybių ar išteklių). Šios srities atsakomybės (pvz., *Komunikacijos koordinatorius*, *Išteklių administratorius*) pareigybei suteikiamos pareigybės puslapio skirtuke **Atsakomybės**.
+  - Priskyrus tipą **Studentų (-čių) atstovas (-ė)**, pareigybė automatiškai gauna atsakomybę **Atstovauti studentams (-ėms) savo darinyje** (studentų atstovavimas: leidžia institucijoje fiksuoti posėdžius ir darbotvarkės klausimus, o pareigybė laikoma studentų atstovu).
+  - Priskyrus tipą **Koordinatorius (-ė)**, pareigybė automatiškai gauna atsakomybę **Atnaujinti ir tvarkyti problemų sąrašą** (leidžiančią kelti, redaguoti ir trinti padalinio problemas).
+  - **Svarbu:** pats tipas *Koordinatorius (-ė)* **nesuteikia** padalinio svetainės, pareigybių ar išteklių valdymo teisių. Kitos padalinio atsakomybės (pvz., **Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**, **Administruoti padalinio rezervacijas ir resursus**) suteikiamos atitinkamiems potipiams arba atskirai pareigybės puslapio skirtuke **Atsakomybės**.
   - Nuėmus tipą, per jį gauta atsakomybė iš pareigybės pašalinama, nebent ji suteikta ir tiesiogiai.
 
 ::: warning Kas gali priskirti tipą
-Tipą priskirti ar pašalinti gali jį deleguoti įgaliotas narys arba atsakomybes valdantis administratorius, turintis teisę redaguoti konkrečią pareigybę. Pavyzdžiui, Komunikacijos koordinatorius gali priskirti tipus *Koordinatoriai*, *Kuratoriai*, *Pirmininkas*, o Studentų atstovų koordinatorius – *Studentų atstovai*. Delegavimas kyla tik iš šiuo metu einamų pareigų. Esami tipai, kurių keisti negalima, formoje rodomi atskirai ir išsaugomi keičiant kitus laukus.
+Tipą priskirti ar pašalinti gali jį deleguoti įgaliotas narys arba atsakomybes valdantis administratorius, turintis teisę redaguoti konkrečią pareigybę. Pavyzdžiui, **Redaguoti vusa.lt padalinio puslapio informaciją** leidžia priskirti tipus *Koordinatorius (-ė)*, *Kuratorius (-ė)*, *Studentų (-čių) atstovas (-ė)* ir koordinatorių potipius, o **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** – *Studentų (-čių) atstovas (-ė)*. Delegavimas kyla tik iš šiuo metu einamų pareigų. Esami tipai, kurių keisti negalima, formoje rodomi atskirai ir išsaugomi keičiant kitus laukus.
 :::
 
 ### Vietų skaičius ir užimtumas {#uzimtumas}
@@ -476,23 +476,23 @@ ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), Superadminis
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Studentų atstovas | Komunikacijos koordinatorius | Studentų atstovų koordinatorius | Centrinio biuro koordinatoriai | Super administratorius |
+| Veiksmas | Atstovauti studentams (-ėms) savo darinyje | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|---|---|
 | Matyti savo pareigybę | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti padalinio pareigybes | – | ✓ | ✓ | ✓, visų padalinių | ✓ |
+| Matyti padalinio pareigybes | – | ✓ | ✓, visų padalinių | ✓, visų padalinių | ✓ |
 | Matyti bendras pareigybes, į kurias padalinys skiria narius | – | ✓ | ✓ | ✓ | ✓ |
-| Sukurti ir redaguoti padalinio pareigybę | – | ✓ | ✓ | ✓, visų padalinių | ✓ |
-| Priskirti narius savo padalinyje | – | ✓ | ✓ | ✓, visų padalinių | ✓ |
-| Priskirti narius pagal savo padalinio kvotą bendrose pareigybėse | – | ✓ | ✓ | ✓ | ✓ |
-| Priskiriant sukurti naują narį | – | ✓ | ✓ | ✓ | ✓ |
-| Pažymėti pareigybę nebeveikiančia, tvarkyti ankstesnius pavadinimus ir pirmtakes | – | ✓ | ✓ | ✓, visų padalinių | ✓ |
+| Sukurti ir redaguoti padalinio pareigybę | – | ✓ | – | ✓, visų padalinių | ✓ |
+| Priskirti narius savo padalinyje | – | ✓ | – | ✓, visų padalinių | ✓ |
+| Priskirti narius pagal savo padalinio kvotą bendrose pareigybėse | – | ✓ | – | ✓ | ✓ |
+| Priskiriant sukurti naują narį | – | ✓ | – | ✓ | ✓ |
+| Pažymėti pareigybę nebeveikiančia, tvarkyti ankstesnius pavadinimus ir pirmtakes | – | ✓ | – | ✓, visų padalinių | ✓ |
 | Sujungti pareigybes | – | – | – | – | ✓ |
-| Pridėti pareigybės atsakomybes | – | ✓ | ✓ | ✓ | ✓ |
-| Ištrinti pareigybę į šiukšlinę | – | ✓ | ✓ | ✓ | ✓ |
-| Ištrinti pareigybę visam laikui (tik be istorijos) | – | – | – | – | ✓ |
+| Pridėti pareigybės atsakomybes | – | ✓, tik savo turimas | – | ✓, tik savo turimas | ✓ |
+| Ištrinti pareigybę į šiukšlinę / atkurti | – | ✓ | – | ✓ | ✓ |
+| Ištrinti pareigybę visam laikui (tik be istorijos) | – | – | – | ✓ | ✓ |
 
-„Centrinio biuro koordinatoriai“ lentelėje – **Centrinio biuro komunikacijos koordinatorius**
-ir **Centrinio biuro studentų atstovų koordinatorius**. Apimtis ribojama administruojamais padaliniais.
+**Revizuoti VU SA veiklą** mato visų padalinių pareigybes ir gali redaguoti tik savo pareigybes.
+Apimtis ribojama administruojamais padaliniais.
 
 ::: warning Savęs užsirakinimo apsauga
 Jei administratorius bando iš savo paties pareigybės pašalinti administracines teises suteikiančią

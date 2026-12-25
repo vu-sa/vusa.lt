@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Navigacija
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 tests:
   - resources/js/Features/Admin/NavigationBuilder/__tests__/NavigationBuilder.component.test.ts
   - resources/js/Features/Admin/NavigationBuilder/__tests__/NavigationForm.component.test.ts
@@ -95,22 +95,23 @@ Po adresu matyti, kokį įrašą jis atveria, o peržiūra rodo nuorodą tarp ki
 ### Šalinimas ir atkūrimas
 
 - Pašalinti navigacijos elementai perkeliami į šiukšlinę.
-- Šiukšlinėje galima atkurti netyčia ištrintą punktą arba ištrinti jį negrįžtamai (superadministratoriui).
+- Šiukšlinėje galima atkurti netyčia ištrintą punktą arba ištrinti jį negrįžtamai (**Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
 Navigacija daro įtaką visos organizacijos reprezentaciniam įvaizdžiui, todėl jos valdymas yra centralizuotas:
 
-| Veiksmas | Padalinio koordinatorius | Centrinio biuro komunikacijos koordinatorius |
+| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
 |---|---|---|
 | Matyti navigacijos sąrašą | – | ✓ |
 | Kurti ir redaguoti meniu punktus | – | ✓ |
 | Keisti rikiavimo tvarką | – | ✓ |
 | Tvarkyti poraštės stulpelius | – | ✓ |
 | Šalinti ir atkurti elementus | – | ✓ |
+| Ištrinti visam laikui | – | ✓ |
 
 ::: warning Padalinio teisės
-Padalinių komunikacijos koordinatoriai negali tiesiogiai redaguoti bendros svetainės navigacijos. Jei padaliniui reikia naujo meniu punkto viršutinėje navigacijoje, galima kreiptis į Centrinio biuro komunikacijos koordinatorių. Konkretaus padalinio nuorodoms skirtos [Greitosios nuorodos](/svetaine/greitosios-nuorodos).
+Padalinio atsakomybės (**Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**) neleidžia tiesiogiai redaguoti bendros svetainės navigacijos. Jei padaliniui reikia naujo meniu punkto viršutinėje navigacijoje, galima kreiptis į Centrinio biuro administratorių (turintį atsakomybę **Pilnai administruoti ir matyti vusa.lt**). Konkretaus padalinio nuorodoms skirtos [Greitosios nuorodos](/svetaine/greitosios-nuorodos).
 :::
 
 ## Pranešimai ir automatizavimas {#pranesimai}

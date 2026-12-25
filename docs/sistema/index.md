@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-last_reviewed: 2026-09-30
+last_reviewed: 2026-12-25
 title: Sistema
 ---
 
@@ -24,7 +24,7 @@ nustatymams ir techninei priežiūrai.
 | Atsakomybės | `/mano/responsibilities` | Turintys teisę matyti atsakomybes |
 | Leidimai | `/mano/permissions` | Turintys teisę matyti leidimus |
 | Tipai | `/mano/types` | Turintys teisę matyti tipus |
-| Nustatymai | `/mano/settings` | Turintys teisę valdyti nustatymus |
+| Nustatymai | `/mano/settings` | Turintys teisę matyti arba keisti nustatymus |
 | Sistemos būsena | `/mano/system-status` | Turintys teisę matyti atsakomybes |
 | Laiškų eilė | `/mano/mail-queue` | Turintys teisę matyti atsakomybes |
 | Laiškų peržiūra | `/mano/mail-previews` | Turintys teisę matyti atsakomybes |

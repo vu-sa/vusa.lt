@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Padaliniai
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Api/Admin/RecordActivityStatusTest.php
   - tests/Feature/Admin/Dashboard/AtstovavimasDashboardTest.php
@@ -297,13 +297,12 @@ Tai **retrospektyvus** skaičiavimas pagal dabar išlikusius įrašus, ne tiksli
 
 Puslapį atidaryti gali **kiekvienas** prisijungęs narys.
 
-| Rolė | Rodikliai | Laiko juosta | Atviros užduotys |
+| Atsakomybė | Rodikliai | Laiko juosta | Atviros užduotys |
 |---|---|---|---|
-| Narys be rolės | – | Viešos, savo ir susijusios institucijos | – |
-| Studentų atstovas | – | Viešos, savo ir susijusios institucijos | – |
-| Studentų atstovų koordinatorius | Savo padalinio | Savo padalinys pilnai, kitur – viešos | – |
-| Komunikacijos koordinatorius | Savo padalinio | Savo padalinys pilnai, kitur – viešos | – |
-| Centrinio biuro studentų atstovų koordinatorius | Visų padalinių | Visi padaliniai pilnai | ✓ |
+| Narys be atsakomybės, **Atstovauti studentams (-ėms) savo darinyje** | – | Viešos, savo ir susijusios institucijos | – |
+| **Redaguoti vusa.lt padalinio puslapio informaciją** | Savo padalinio | Savo padalinys pilnai, kitur – viešos | – |
+| **Vadovauti padaliniui**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** | Savo padalinio | Savo padalinys pilnai, kitur – viešos | ✓ |
+| **Matyti visas VU SA atstovavimo veiklas**, **Revizuoti VU SA veiklą**, **Pilnai administruoti ir matyti vusa.lt** | Visų padalinių | Visi padaliniai pilnai | ✓ |
 
 Laiko juosta atsidaro su tais pačiais padaliniais, kurių rodikliai rodomi. Kas rodiklių nemato, tam
 laiko juosta pirmą kartą atsidaro su jo institucijų padaliniais, o vėliau – su paskutiniu

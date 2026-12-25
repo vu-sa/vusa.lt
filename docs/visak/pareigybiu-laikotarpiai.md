@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Laikotarpių tvarkyklė
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/People/DutiableTimelineControllerTest.php
   - tests/Feature/Admin/People/DutiableDiagnosticsTest.php
@@ -222,15 +222,15 @@ pareigybėje ir pagal to paties padalinio kvotą. Jei taisai du tokius laikotarp
 
 ## Kas ką gali {#teises}
 
-| Rolė | Atidaryti tvarkyklę | Keisti laikotarpius |
+| Atsakomybė | Atidaryti tvarkyklę | Keisti laikotarpius |
 |---|---|---|
-| **Komunikacijos koordinatorius** | ✓ | ✓, savo padalinio pareigybėse |
-| **Studentų atstovų koordinatorius** | ✓ | ✓, savo padalinio pareigybėse |
-| **Centrinio biuro komunikacijos koordinatorius** | ✓ | ✓, visų padalinių pareigybėse |
-| **Centrinio biuro studentų atstovų koordinatorius** | ✓ | ✓, visų padalinių pareigybėse |
-| **Studentų atstovas** | – | – |
+| **Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**, **Redaguoti savo iniciatyvų informaciją ir resursus** | ✓ | ✓, savo padalinio pareigybėse |
+| **Matyti visas VU SA atstovavimo veiklas** | ✓ | – |
+| **Pilnai administruoti ir matyti vusa.lt** | ✓ | ✓, visų padalinių pareigybėse |
+| **Atstovauti studentams (-ėms) savo darinyje** | – | – |
 
-- Institucija rodoma tik tada, kai tavo rolė leidžia ją matyti.
+- **Revizuoti VU SA veiklą** leidžia atidaryti tvarkyklę ir peržiūrėti visus laikotarpius, o keisti – tik savo pareigybių.
+- Institucija rodoma tik tada, kai tavo atsakomybė leidžia ją matyti.
 - Jei pareigybė leidžia į ją skirti ir kitų padalinių narius, tų padalinių koordinatoriai gali
   keisti **savo padalinio kvotai priskirtus** laikotarpius, jei narys turi pareigų tame padalinyje.
 - Įrašai, kurių keisti negali, rodomi, bet jų tempti negalima, o skydelyje nurodoma „Šio įrašo keisti
