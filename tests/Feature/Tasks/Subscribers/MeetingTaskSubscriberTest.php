@@ -57,10 +57,12 @@ test('repopulating meetings uses one set of agenda and vote queries to refresh t
         $tasks[] = $task;
     }
 
+    $this->travelTo($tasks[0]->taskable->start_time->copy()->subMinute());
+
     DB::flushQueryLog();
     DB::enableQueryLog();
     try {
-        $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true])->assertSuccessful();
+        $this->artisan('tasks:repopulate', ['model' => 'meeting'])->assertSuccessful();
         $queries = collect(DB::getQueryLog())->pluck('query')->map(fn (string $sql): string => str_replace(['"', '`'], '', strtolower($sql)));
     } finally {
         DB::disableQueryLog();
@@ -263,7 +265,8 @@ test('repopulation keeps a completed agenda task and gives a missing one seven d
     $missingTask->delete();
     Notification::fake();
 
-    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true, '--force' => true])->assertSuccessful();
+    $this->travelTo($complete->start_time->copy()->subMinute());
+    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--force' => true])->assertSuccessful();
 
     expect($complete->tasks()->where('action_type', ActionType::AgendaCompletion)->sole()->id)->toBe($completedTask->id)
         ->and($incomplete->tasks()->where('action_type', ActionType::AgendaCompletion)->sole()->due_date->toDateString())
@@ -277,12 +280,13 @@ test('repopulation skips an already complete meeting without a task in dry-run a
     $task->delete();
     Notification::fake();
 
-    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true, '--dry-run' => true])
+    $this->travelTo($meeting->start_time->copy()->subMinute());
+    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--dry-run' => true])
         ->doesntExpectOutputToContain('Would create agenda completion task')
         ->expectsOutputToContain('Created: 0, Skipped: 1')
         ->assertSuccessful();
 
-    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true])
+    $this->artisan('tasks:repopulate', ['model' => 'meeting'])
         ->expectsOutputToContain('Created: 0, Skipped: 1')
         ->assertSuccessful();
 

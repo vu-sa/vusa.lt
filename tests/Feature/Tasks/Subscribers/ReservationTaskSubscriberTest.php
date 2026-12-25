@@ -57,6 +57,24 @@ test('repopulating reservation tasks preserves the pickup and return times', fun
         ->toBe($reservation->end_time->toDateTimeString());
 });
 
+test('repopulating creates no task for an item that ended long ago, only for one still late', function (string $state): void {
+    $resource = Resource::factory()->for(Tenant::query()->firstOrFail())->create();
+    [$stale, $late] = array_map(function (int $endedDaysAgo) use ($resource, $state): Reservation {
+        $period = ['start_time' => now()->subDays($endedDaysAgo + 2), 'end_time' => now()->subDays($endedDaysAgo)];
+        $reservation = Reservation::factory()->create($period);
+        $reservation->users()->attach(User::factory()->create());
+        $reservation->resources()->attach($resource, ['quantity' => 1, 'state' => $state, ...$period]);
+
+        return $reservation;
+    }, [15, 3]);
+
+    $this->artisan('tasks:repopulate', ['model' => 'reservation'])->assertSuccessful();
+
+    $actions = [ActionType::Pickup, ActionType::Return];
+    expect($stale->tasks()->whereIn('action_type', $actions)->exists())->toBeFalse()
+        ->and($late->tasks()->whereIn('action_type', $actions)->count())->toBe(1);
+})->with([Reserved::$name, Lent::$name]);
+
 describe('ReservationTaskSubscriber', function (): void {
     describe('pickup task creation', function (): void {
         test('creates pickup task when resource transitions to Reserved state', function (): void {

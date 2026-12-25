@@ -19,6 +19,7 @@ use App\Services\RepStatisticsScope;
 use App\States\ReservationResource\Lent;
 use App\States\ReservationResource\Reserved;
 use App\Support\MorphMap;
+use App\Support\Reservations\ReservationItemPeriod;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\AgendaCompletionTaskHandler;
 use App\Tasks\Handlers\AgendaCreationTaskHandler;
@@ -36,14 +37,14 @@ use Illuminate\Support\Collection;
  *
  * `institution` runs daily: besides creating periodicity gap tasks it completes, cancels or
  * reassigns the open ones and sends "Ar vyko posėdis?" to overdue institutions, so it does send
- * emails. `reservation` and `meeting` are backfills (pickup/return and agenda tasks).
+ * emails. `reservation` and `meeting` are backfills (pickup/return and agenda tasks) for work that
+ * is still ahead: long-ended reservations and past meetings are left alone.
  */
 #[Description('Create missing automatic tasks; for institutions also reconcile open ones and ask overdue institutions about their activity')]
 #[Signature('tasks:repopulate
                             {model? : Model type to repopulate (institution, reservation, meeting)}
                             {--force : Skip the confirmation asked when no model type is given}
-                            {--dry-run : Show what would be done without changing anything or sending emails}
-                            {--include-past : Include past meetings (useful for historical data entry)}')]
+                            {--dry-run : Show what would be done without changing anything or sending emails}')]
 class RepopulateTasks extends Command
 {
     /** @var list<array{task: Task, institution: Institution, recipients: Collection<int, User>}> */
@@ -318,7 +319,8 @@ class RepopulateTasks extends Command
     }
 
     /**
-     * Repopulate pickup and return tasks for active reservations.
+     * Repopulate pickup and return tasks for active reservations. Stale items are record cleanup,
+     * so nobody gets a new task for them.
      *
      * @return array{created: int, skipped: int}
      */
@@ -332,6 +334,7 @@ class RepopulateTasks extends Command
             ->with(['reservation.users', 'resource'])
             ->whereIn('state', [Reserved::$name, Lent::$name])
             ->get()
+            ->reject(fn (ReservationResource $item): bool => ReservationItemPeriod::isStale($item->end_time))
             ->groupBy('reservation_id');
 
         foreach ($reservationResources as $resources) {
@@ -444,11 +447,7 @@ class RepopulateTasks extends Command
     }
 
     /**
-     * Repopulate agenda tasks for meetings.
-     *
-     * By default only processes future meetings. Use --include-past to process
-     * historical meetings as well. Tasks are assigned to representatives who
-     * were active at the meeting date.
+     * Repopulate agenda tasks for upcoming meetings, assigned to the people in office at the meeting date.
      *
      * @return array{created: int, skipped: int}
      */
@@ -456,10 +455,9 @@ class RepopulateTasks extends Command
     {
         $created = 0;
         $skipped = 0;
-        $includePast = $this->option('include-past');
 
-        // Build query - include past meetings if flag is set
-        $query = Meeting::query()
+        $meetings = Meeting::query()
+            ->where('start_time', '>=', now())
             ->withExists(['tasks as has_cancelled_agenda_task' => function (Builder $tasks): void {
                 /** @var Builder<Task> $tasks */
                 $tasks->cancelledAgenda();
@@ -472,17 +470,8 @@ class RepopulateTasks extends Command
                 'agendaItems.votes',
                 'tasks' => fn ($tasks) => $tasks->whereIn('action_type', Task::AGENDA_ACTION_TYPES)
                     ->whereNull('completed_at')->with('users'),
-            ]);
-
-        if (! $includePast) {
-            $query->where('start_time', '>=', now());
-        }
-
-        $meetings = $query->get();
-
-        if ($includePast) {
-            $this->info("    Processing {$meetings->count()} meetings (including historical)");
-        }
+            ])
+            ->get();
 
         foreach ($meetings as $meeting) {
             // Administrators nominated for the term the meeting fell in, else the

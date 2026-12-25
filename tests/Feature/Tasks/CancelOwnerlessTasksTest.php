@@ -120,11 +120,12 @@ test('a cancelled creation task stays closed when repopulating or adding the fir
     $task->refresh();
     expect($task->cancelled_at)->not->toBeNull();
 
-    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true])->assertSuccessful();
+    $this->travelTo($meeting->start_time->copy()->subMinute());
+    $this->artisan('tasks:repopulate', ['model' => 'meeting'])->assertSuccessful();
     expect($meeting->tasks()->sole()->id)->toBe($task->id);
 
     AgendaItem::factory()->create(['meeting_id' => $meeting->id]);
-    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true])->assertSuccessful();
+    $this->artisan('tasks:repopulate', ['model' => 'meeting'])->assertSuccessful();
 
     $remaining = $meeting->tasks()->sole();
     expect($remaining->id)->toBe($task->id)
@@ -145,7 +146,8 @@ test('a cancelled completion task stays closed through agenda edits and repopula
 
     $item = $meeting->agendaItems()->sole();
     $item->update(['title' => ['lt' => 'Atnaujinta darbotvarkė']]);
-    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true])->assertSuccessful();
+    $this->travelTo($meeting->start_time->copy()->subMinute());
+    $this->artisan('tasks:repopulate', ['model' => 'meeting'])->assertSuccessful();
 
     $remaining = $meeting->tasks()->sole();
     expect($remaining->id)->toBe($task->id)
