@@ -1,6 +1,5 @@
 import { afterEach, describe, test, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { router } from '@inertiajs/vue3';
 
 vi.mock('vue-sonner', () => ({
   toast: {
@@ -51,7 +50,7 @@ describe('DocumentListItem', () => {
     expect(wrapper.find('[data-field="summary"]').exists()).toBe(false);
   });
 
-  test('highlights a matched type on its chip and a body match in the summary slot', () => {
+  test('highlights a matched type in the meta line and a body match in the summary slot', () => {
     const matches = documentWithMatch({ document: { title: baseDocument.title, content_type: 'Įstatai', summary: 'Organizacijos taisyklės' }, highlights: [
       { field: 'content_type', snippet: '⟦Įstat⟧ai' },
       { field: 'body', snippet: 'pagal ⟦įstat⟧us' },
@@ -61,13 +60,13 @@ describe('DocumentListItem', () => {
       global: { stubs },
     });
     expect(wrapper.get('[data-field="content_type"] mark').text()).toBe('Įstat');
-    expect(wrapper.get('p [data-field="body"]').text()).toBe('pagal įstatus');
+    expect(wrapper.get('[data-field="body"]').text()).toBe('pagal įstatus');
     expect(wrapper.text()).not.toContain('Organizacijos taisyklės');
-    // Nothing sits beside the title.
-    expect(wrapper.get('h3').element.parentElement!.querySelectorAll('[data-slot="search-match"]')).toHaveLength(0);
+    // Nothing sits in the title itself.
+    expect(wrapper.find('h3 [data-slot="search-match"]').exists()).toBe(false);
   });
 
-  test('highlights a matched year on the date chip', () => {
+  test('highlights a matched year in the date', () => {
     const matches = documentWithMatch({ document: { title: baseDocument.title, document_year: '2024' }, highlights: [
       { field: 'document_year', snippet: '⟦2024⟧' },
     ] }) as SearchMatchDocument;
@@ -120,7 +119,7 @@ describe('DocumentListItem', () => {
       global: { stubs },
     });
 
-    expect(wrapper.findAll('button')).toHaveLength(2); // Open + Copy-link only
+    expect(wrapper.get('[data-slot="document-actions"]').text()).not.toContain('download');
   });
 
   test('shows the download button for a normal document', () => {
@@ -134,31 +133,29 @@ describe('DocumentListItem', () => {
       global: { stubs },
     });
 
-    expect(wrapper.findAll('button')).toHaveLength(3); // Open + Download + Copy-link
+    expect(wrapper.get('[data-slot="document-actions"] a').attributes('href')).toBe('https://vusa.lt/d/abc123?download=1');
   });
 
-  test('visits the meeting event when the document belongs to an announced meeting', async () => {
-    const wrapper = mount(DocumentListItem, {
-      props: { document: { ...baseDocument, calendar_event_id: 42 } },
-      global: { stubs },
-    });
+  test('links to the meeting event only when the document belongs to an announced meeting', () => {
+    const linked = mount(DocumentListItem, { props: { document: { ...baseDocument, calendar_event_id: 42 } }, global: { stubs } });
+    const plain = mount(DocumentListItem, { props: { document: baseDocument }, global: { stubs } });
 
-    expect(wrapper.findAll('button')).toHaveLength(4); // Open + Download + Copy-link + Calendar event
-    const meetingButton = wrapper.find('button[aria-label="Peržiūrėti posėdį"]');
-    expect(meetingButton.exists()).toBe(true);
-
-    await meetingButton.trigger('click');
-
-    expect(router.visit).toHaveBeenCalledWith('/mocked-route/calendar.event?calendar=42');
+    expect(linked.get('a[href="/mocked-route/calendar.event?calendar=42"]').text()).toBe('Peržiūrėti posėdį');
+    expect(plain.text()).not.toContain('Peržiūrėti posėdį');
   });
 
-  test('hides the calendar event button when no event is available', () => {
-    const wrapper = mount(DocumentListItem, {
-      props: { document: baseDocument },
-      global: { stubs },
-    });
+  test('keeps the actions outside the document link', () => {
+    const wrapper = mount(DocumentListItem, { props: { document: { ...baseDocument, calendar_event_id: 42 } }, global: { stubs } });
 
-    expect(wrapper.findAll('button')).toHaveLength(3);
+    expect(wrapper.findAll('a button, a a')).toHaveLength(0);
+  });
+
+  test('names the language and validity only when they are unusual', () => {
+    const text = (document: Partial<DocumentDisplayItem>) =>
+      mount(DocumentListItem, { props: { document: { ...baseDocument, ...document } }, global: { stubs } }).get('[data-slot="document-meta"]').text();
+
+    expect(text({ language: 'Lietuvių', is_in_effect: true })).not.toMatch(/LT|Galioja/);
+    expect(text({ language: 'Anglų', is_in_effect: false })).toMatch(/EN.*Negalioja/);
   });
 
   test('renders the link badge only for shortcut documents', () => {
@@ -228,9 +225,7 @@ describe('DocumentListItem', () => {
       global: { stubs },
     });
 
-    // Open + Copy-link (download hidden for shortcuts) — copy-link is the last one.
-    const buttons = wrapper.findAll('button');
-    await buttons[buttons.length - 1].trigger('click');
+    await wrapper.get('button[aria-label="search.document_copy_link"]').trigger('click');
 
     expect(writeText).toHaveBeenCalledWith('https://ataskaita2023.vusa.lt');
   });

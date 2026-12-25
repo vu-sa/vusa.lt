@@ -213,32 +213,24 @@
         <!-- Document Results List -->
         <div v-else>
           <section
-            v-if="recommendedDocuments.length" class="mb-8 border border-border bg-secondary/40 px-4"
+            v-if="recommendedDocuments.length" class="mb-10"
             aria-labelledby="recommended-documents-title" data-slot="recommended-documents"
           >
-            <h2 id="recommended-documents-title" class="flex items-center gap-2 border-b border-border py-4 text-sm font-semibold">
+            <h2 id="recommended-documents-title" class="flex items-center gap-2 pb-3 text-sm font-bold text-foreground">
               <IFluentPin24Regular class="size-4 text-brand" aria-hidden="true" />{{ $t('search.recommended_documents') }}
             </h2>
             <HairlineList as="ul">
-              <DocumentCompactListItem v-for="item in recommendedDocuments" :key="item.id" :document="item" />
+              <component :is="rowComponent" v-for="item in recommendedDocuments" :key="item.id" :document="item" />
             </HairlineList>
           </section>
-          <HairlineList v-if="ordinaryDocuments.length" as="ul">
-            <template v-if="viewMode === 'list'">
-              <DocumentListItem
-                v-for="item in ordinaryDocuments"
-                :key="item.id"
-                :document="item"
-              />
-            </template>
-            <template v-else>
-              <DocumentCompactListItem
-                v-for="item in ordinaryDocuments"
-                :key="item.id"
-                :document="item"
-              />
-            </template>
-          </HairlineList>
+          <section v-if="ordinaryDocuments.length">
+            <h2 :class="recommendedDocuments.length ? 'pb-3 text-sm font-bold text-foreground' : 'sr-only'">
+              {{ recommendedDocuments.length ? $t('Kiti dokumentai') : $t('Dokumentai') }}
+            </h2>
+            <HairlineList as="ul">
+              <component :is="rowComponent" v-for="item in ordinaryDocuments" :key="item.id" :document="item" />
+            </HairlineList>
+          </section>
 
           <!-- Load More Button -->
           <LoadMoreButton
@@ -333,7 +325,8 @@ const pageEyebrow = computed(() => {
 const searchController = useDocumentSearch();
 const {
   results: documents,
-  isSearching,
+  isSearching: isQuerying,
+  isLoadingFacets,
   isLoadingMore,
   hasMoreResults,
   totalHits,
@@ -343,7 +336,10 @@ const {
   activeSort,
   viewMode,
 } = searchController;
+// The filters load before the first search; until then nothing has been looked for yet.
+const isSearching = computed(() => isQuerying.value || isLoadingFacets.value);
 
+const rowComponent = computed(() => (viewMode.value === 'list' ? DocumentListItem : DocumentCompactListItem));
 const recommendedDocuments = computed(() => documents.value.filter(item => item._searchRecommended));
 const ordinaryDocuments = computed(() => documents.value.filter(item => !item._searchRecommended));
 
