@@ -34,7 +34,7 @@ test('formatted comments survive saving and editing across responsive layouts', 
     $comment = $request->comments()->firstOrFail();
     expect($comment->body)->toContain('<ul>', '<strong>Pirmas punktas</strong>', 'Antras punktas')
         ->and(substr_count($comment->body, '<li>'))->toBe(2);
-    navigateTo($page, $path);
+    $page->navigate($path);
     $page->assertPresent('[data-slot=comment-thread] .comment-content ul');
 
     foreach ([390, 820, 1180, 1440] as $width) {
@@ -105,6 +105,6 @@ test('a reply can be posted and reloaded on both discussion surfaces', function 
         ->and($reply->thread_root_id)->toBe($root->id)
         ->and($reply->body)->toContain('Atsakymas į komentarą')
         ->and($commentable->comments()->count())->toBe(2);
-    navigateTo($page, $path);
+    $page->navigate($path);
     $page->assertSee('Atsakymas į komentarą')->assertNoJavaScriptErrors();
 })->with(['meeting', 'supportRequest']);

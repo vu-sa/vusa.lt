@@ -140,9 +140,8 @@ wait for nothing: they build a `Client::execute()` `Generator` and drop it witho
 `waitForFunction()` do wait. A URL wait would prove nothing for an Inertia navigation anyway: Inertia
 pushes the new URL before the destination component resolves.
 
-**Navigate with `navigateTo($page, $url)`** (`tests/Pest.php`), not `$page->navigate()`. The plugin no
-longer retries `navigate()`, but it uses the default 5-second timeout, which a heavy admin page on a
-CI runner can outlast. `navigateTo()` allows 15 seconds.
+**Navigate with `$page->navigate($url)`.** It runs once, within the 15-second timeout `tests/Pest.php` sets
+for every Playwright action, and shows up as its own step in a trace.
 
 ## Traces
 

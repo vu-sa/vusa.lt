@@ -31,7 +31,7 @@ it('opens personal requests from home and fits the supported widths in both them
         }
     }
 
-    navigateTo($page, '/mano');
+    $page->navigate('/mano');
     waitForInertiaRender($page, '[data-slot=home-activity-requests]');
     $page->click('[data-slot=home-activity-requests] a[href*="/profile/activity-requests"]')
         ->assertPathIs('/mano/profile/activity-requests');

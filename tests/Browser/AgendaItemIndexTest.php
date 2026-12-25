@@ -26,7 +26,7 @@ it('offers a super admin every action on an item of their own institution, on ro
     $menuItem = fn (string $label): string => '[data-slot=dropdown-menu-content] [role=menuitem]:has-text("'.$label.'")';
 
     foreach (['rows', 'table', 'preview'] as $view) {
-        navigateTo($page, '/mano/agendaItems?tenant_shortnames='.$tenant->shortname.'&view='.$view.'&item='.$item->id);
+        $page->navigate('/mano/agendaItems?tenant_shortnames='.$tenant->shortname.'&view='.$view.'&item='.$item->id);
         waitForInertiaRender($page, '[data-slot=admin-shell]');
         $page->assertSee('Aptarimas');
 

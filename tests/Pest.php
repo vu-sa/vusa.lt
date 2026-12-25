@@ -34,7 +34,6 @@ use Illuminate\Support\Facades\Route;
 use Pest\Browser\Api\AwaitableWebpage;
 use Pest\Browser\Api\PendingAwaitablePage;
 use Pest\Browser\Playwright\Page as PlaywrightPage;
-use Pest\Browser\Support\ComputeUrl;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Tests\TestCase;
 use Typesense\Client;
@@ -211,7 +210,7 @@ function loginAsAdmin(User $user, string $path = '/mano', ?int $width = null, ?i
         return redirect($path);
     });
 
-    navigateTo($page, '/mano/_test/login');
+    $page->navigate('/mano/_test/login');
     waitForInertiaRender($page, '[data-slot="admin-shell"]');
 
     return $page;
@@ -227,7 +226,7 @@ function loginThroughForm(User $user, string $password = 'password'): PendingAwa
 {
     $page = startAdminBrowserSession($user);
 
-    navigateTo($page, '/login');
+    $page->navigate('/login');
     waitForInertiaRender($page);
 
     $page->click('button:has-text("Prisijungti el. paštu")');
@@ -241,16 +240,6 @@ function loginThroughForm(User $user, string $password = 'password'): PendingAwa
     waitForInertiaRender($page, '[data-slot="admin-shell"]');
 
     return $page;
-}
-
-/**
- * Navigate once, allowing the page the full timeout to fire `load`.
- *
- * `$page->navigate()` has the plugin's default 5s timeout, too short for a heavy admin page on CI.
- */
-function navigateTo(PendingAwaitablePage|AwaitableWebpage $page, string $url, int $timeoutMs = 15_000): void
-{
-    $page->page()->goto(ComputeUrl::from($url), ['timeout' => $timeoutMs]);
 }
 
 /**

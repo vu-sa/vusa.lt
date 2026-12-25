@@ -43,7 +43,7 @@ it('mounts duty headings and personalized contact names without overflow or Java
             $page->script('document.querySelector("[data-slot=public-contact-card]").scrollIntoView({block: "center"})');
         } else {
             if ($screen !== 'record') {
-                navigateTo($page, $path);
+                $page->navigate($path);
             }
             waitForInertiaRender($page, $screen === 'form' ? '[data-slot="form-page"] h1' : '[data-slot="record-title"]');
         }
