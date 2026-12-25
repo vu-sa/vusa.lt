@@ -109,6 +109,7 @@ export const actionWindowRoutes: ApiRoutes = {
   'activityRequests.candidates': { data: candidates },
   'activityRequests.people': { data: askable.map(({ candidate, person }) => ({ id: person.id, name: person.name, institutions: [candidate] })) },
   'activityRequests.preview': preview,
+  'pendingAgendaItems': { data: { items: [], dismissed: [], schemas: [] } },
   'recordAbilities': { data: Object.fromEntries(institutions.map(({ id }) => [id, { recordMeeting: true, reportActivity: true }])) },
 };
 

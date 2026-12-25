@@ -83,7 +83,7 @@ export const Waiting = meta.story({
 
 export const SuggestedInANewMeeting = meta.story({
   name: '5. Suggested in a new meeting',
-  ...sheetForm({ apiRoutes: { pendingAgendaItems: { data: pendingForCentral() }, agendaTemplates: { data: [] }, ...actionWindowRoutes } }),
+  ...sheetForm({ apiRoutes: { ...actionWindowRoutes, pendingAgendaItems: { data: pendingForCentral() }, agendaTemplates: { data: [] } } }),
   render: () => ({
     components: { ActionWindow, Button },
     setup() {
