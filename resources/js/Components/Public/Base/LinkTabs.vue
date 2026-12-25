@@ -1,5 +1,5 @@
 <template>
-  <nav :aria-label="label" data-slot="link-tabs" :class="cn('-mx-5 overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0', props.class)">
+  <nav ref="strip" :aria-label="label" data-slot="link-tabs" :class="cn('-mx-5 overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0', props.class)">
     <ul :class="['flex w-max min-w-full gap-x-6 sm:gap-x-8', rule && 'border-b border-border']">
       <li v-for="tab in tabs" :key="tab.key">
         <SmartLink
@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue';
+import { type HTMLAttributes, onMounted, useTemplateRef, watch } from 'vue';
 
 import SmartLink from '@/Components/Public/SmartLink.vue';
 import { cn } from '@/Utils/Shadcn/utils';
@@ -48,4 +48,21 @@ const props = withDefaults(defineProps<{
   rule: true,
   class: undefined,
 });
+
+const strip = useTemplateRef<HTMLElement>('strip');
+
+/** Moves only the strip: `scrollIntoView` would scroll the page too. */
+function revealActiveTab() {
+  const nav = strip.value;
+  const tab = nav?.querySelector('[aria-current="page"]');
+
+  if (nav && tab) {
+    const tabBox = tab.getBoundingClientRect();
+    const navBox = nav.getBoundingClientRect();
+    nav.scrollLeft += tabBox.left - navBox.left - (navBox.width - tabBox.width) / 2;
+  }
+}
+
+onMounted(revealActiveTab);
+watch(() => props.active, revealActiveTab, { flush: 'post' });
 </script>
