@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import AgendaItemTemplateFields from '@/Components/AgendaItems/AgendaItemTemplateFields.vue';
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
+import AgendaTemplateSheet from '@/Components/AgendaItems/AgendaTemplateSheet.vue';
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
 import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import { templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
@@ -26,7 +27,11 @@ const field = (key: string, kind: 'select' | 'text' | 'textarea', extra: Partial
 const positions = Array.from({ length: 10 }, (_, index) => ({ value: `position_${index}`, label: `Pareigos ${index}` }));
 
 const schema: AgendaTemplateSchema = {
-  key: 'pak',
+  key: 'staff_evaluation',
+  label: 'Darbuotojo atestacija ar konkursas',
+  always_private: true,
+  title_hint: 'Sudaromas iš vardo.',
+  title_example: 'Minerva Makgonagal — profesorius',
   replaces: ['description', 'student_position'],
   fields: [
     field('procedure', 'select', { required: true, options: [{ value: 'attestation', label: 'atestacija' }, { value: 'competition', label: 'konkursas' }] }),
@@ -69,13 +74,14 @@ describe('AgendaItemTemplateFields', () => {
 describe('TemplatedAgendaRowsEditor', () => {
   it('posts person rows as template data and other rows as titles, skipping blank rows', async () => {
     const rows: TemplatedAgendaRow[] = [
-      { key: 'a', kind: 'template', data: { procedure: 'attestation', position: 'position_1', full_name: ' Jonas Jonaitis ', student_opinion: null } },
-      { key: 'b', kind: 'template', data: { procedure: null, position: null, full_name: null, student_opinion: null } },
+      { key: 'a', kind: 'template', template: 'staff_evaluation', data: { procedure: 'attestation', position: 'position_1', full_name: ' Jonas Jonaitis ', student_opinion: null } },
+      { key: 'b', kind: 'template', template: 'staff_evaluation', data: { procedure: null, position: null, full_name: null, student_opinion: null } },
       { key: 'c', kind: 'other', title: 'Kiti klausimai' },
     ];
 
     expect(templatedRowsPayload(rows)).toEqual({
       agendaItemTitles: [null, 'Kiti klausimai'],
+      templates: ['staff_evaluation', null],
       templateData: [{ procedure: 'attestation', position: 'position_1', full_name: 'Jonas Jonaitis', student_opinion: null }, null],
     });
   });
@@ -83,10 +89,10 @@ describe('TemplatedAgendaRowsEditor', () => {
   it('shows a server error on the row it belongs to, counting only filled rows', () => {
     const wrapper = mount(TemplatedAgendaRowsEditor, {
       props: {
-        schema,
+        schemas: [schema],
         modelValue: [
-          { key: 'blank', kind: 'template', data: { procedure: null, position: null, full_name: null } },
-          { key: 'filled', kind: 'template', data: { procedure: null, position: null, full_name: 'J. Jonaitis' } },
+          { key: 'blank', kind: 'template', template: 'staff_evaluation', data: { procedure: null, position: null, full_name: null } },
+          { key: 'filled', kind: 'template', template: 'staff_evaluation', data: { procedure: null, position: null, full_name: 'J. Jonaitis' } },
         ],
         errors: { 'templateData.0.full_name': 'Įrašyk vardą ir pavardę be inicialų.' },
       },
@@ -97,9 +103,58 @@ describe('TemplatedAgendaRowsEditor', () => {
     expect(blank?.text()).not.toContain('be inicialų');
     expect(filled?.text()).toContain('be inicialų');
   });
+
+  const publicSchema: AgendaTemplateSchema = { ...schema, key: 'budget', label: 'Biudžetas', always_private: false, fields: [field('amount', 'text')] };
+
+  it('starts with a choice of templates and adds a row for the chosen one', async () => {
+    const wrapper = mount(TemplatedAgendaRowsEditor, {
+      props: {
+        'schemas': [schema, publicSchema],
+        'modelValue': [],
+        'onUpdate:modelValue': (rows: TemplatedAgendaRow[]) => wrapper.setProps({ modelValue: rows }),
+      },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.findAll('[data-testid="templated-agenda-row"]')).toHaveLength(0);
+    expect(wrapper.findAll('[data-slot="action-choice-button"]')).toHaveLength(3);
+
+    await wrapper.get('[data-testid="agenda-template-budget"]').trigger('click');
+    expect(wrapper.find('[data-field="amount"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="templated-rows-private"]').exists()).toBe(false);
+
+    await wrapper.get('[data-testid="agenda-template-staff_evaluation"]').trigger('click');
+    await wrapper.get('[data-testid="agenda-template-plain"]').trigger('click');
+    expect(wrapper.findAll('[data-testid="templated-agenda-row"]').map(row => row.attributes('data-kind'))).toEqual(['template', 'template', 'other']);
+    expect(wrapper.find('[data-testid="templated-rows-private"]').exists()).toBe(true);
+  });
+});
+
+describe('AgendaTemplateSheet', () => {
+  it('lists what the template asks for', () => {
+    const wrapper = mount(AgendaTemplateSheet, {
+      props: { open: true, schema },
+      global: { stubs: { ...commonStubs, ...Object.fromEntries(['Sheet', 'SheetContent', 'SheetHeader', 'SheetTitle'].map(name => [name, { template: '<div><slot /></div>' }])) } },
+    });
+
+    expect(wrapper.findAll('[data-testid="agenda-template-field"]')).toHaveLength(schema.fields.length);
+    expect(wrapper.get('[data-testid="agenda-template-privacy"]').text()).toContain('private_short');
+    expect(wrapper.text()).toContain('atestacija · konkursas');
+  });
 });
 
 describe('AgendaItemSheetForm with a template', () => {
+  it('lets the editor decide on privacy when the template does not', () => {
+    const form = createMockForm({ title: { lt: '', en: '' }, is_private: false, public_title: { lt: '', en: '' }, description: { lt: '', en: '' }, student_position: { lt: '', en: '' }, template: 'staff_evaluation', template_data: {}, votes: [] });
+    const wrapper = mount(AgendaItemSheetForm, {
+      props: { open: true, form: form as never, saveThen: vi.fn(), templateSchema: { ...schema, always_private: false } },
+      global: { stubs: { ...commonStubs, SheetForm: stubSheetForm, LocaleFlag: { template: '<span />' } } },
+    });
+
+    expect(wrapper.find('[data-slot="agenda-item-privacy-locked"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="agenda-item-privacy"]').exists()).toBe(true);
+  });
+
   it('edits template data instead of the title and keeps the item private', async () => {
     const form = createMockForm({
       title: { lt: 'Jonas Jonaitis — profesorius (atestacija)', en: '' },
@@ -108,7 +163,7 @@ describe('AgendaItemSheetForm with a template', () => {
       brought_by_students: false,
       description: { lt: '', en: '' },
       student_position: { lt: '', en: '' },
-      template: 'pak',
+      template: 'staff_evaluation',
       template_data: { procedure: 'attestation', position: 'position_0', full_name: 'Jonas Jonaitis' },
       votes: [],
     });

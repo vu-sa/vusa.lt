@@ -173,8 +173,8 @@ Klausimas **užpildytas**, kai:
   balsavime užpildyti visi reikiami laukai (VU SA dariniuose – tik sprendimas). Jei pagrindinio
   nėra, laukai turi būti užpildyti visuose balsavimuose.
 
-[PAK klausimui](#pak-klausimai) dar reikia privalomų šablono laukų; kol jie neužpildyti,
-darbotvarkėje rodoma **Trūksta asmens duomenų**.
+[Klausimui pagal šabloną](#sablonai) dar reikia privalomų šablono laukų; kol jie neužpildyti,
+darbotvarkėje rodoma **Trūksta šablono laukų**.
 
 Kai pagrindinis pažymėtas, kiti balsavimai užpildymui įtakos neturi. Ta pati taisyklė taikoma posėdžio
 [būsenai](/visak/posedziai#busena), užpildymo užduočiai ir sąrašo filtrui **Užpildymo būsena**.
@@ -204,27 +204,30 @@ dar kažko trūksta, rodo posėdžio darbotvarkė.
   gali rašyti vienu metu: kiekvieno pakeitimai sujungiami, o ne perrašomi. Jei pastabų nepavyksta
   įkelti, laukas lieka užrakintas, kol spaudi **Bandyti dar kartą**.
 
-### PAK klausimai {#pak-klausimai}
+### Klausimai pagal šabloną {#sablonai}
 
-<ChangelogNote date="2026-12-25" title="PAK darbotvarkės klausimų šablonas">
+<ChangelogNote date="2026-12-25" title="Darbotvarkės klausimų šablonai">
 
-PAK posėdžių klausimai pildomi pagal šabloną ir visada lieka privatūs.
+Kai kurių institucijų klausimus galima pildyti pagal šabloną.
 
 </ChangelogNote>
 
-Kai kurių institucijų tipų klausimai pildomi pagal **šabloną**. Kol kas jis vienas – PAK posėdžiams.
+Kai kurių tipų institucijoms, pvz., PAK, siūlomi klausimų **šablonai**. Pridedant klausimą
+pasirenkama, pagal kurį šabloną jis pildomas, arba **Paprastas klausimas**. Toje pačioje
+darbotvarkėje gali būti ir vienų, ir kitų.
 
 - **Šablono laukai** – vietoj laisvo aprašymo pildomi iš anksto nustatyti laukai; privalomi
   pažymėti formoje. Pavadinimas sudaromas automatiškai.
-- **Studentų pozicija** – pildoma atskirais laukais. Jei studentai balsavo prieš ar susilaikė,
-  forma primena ją pagrįsti.
-- **Visada privatus** – tokio klausimo negalima paviešinti. Viešame posėdžio ar renginio puslapyje
-  rodomas tik bendras pavadinimas „Uždaras klausimas“.
+- **Privatumas** – priklauso nuo šablono. Klausimo pagal šabloną **Darbuotojo atestacija ar
+  konkursas** paviešinti negalima: viešame posėdžio ar renginio puslapyje rodoma tik „Uždaras klausimas“.
+- **Studentų pozicija** – šiame šablone pildoma atskirais laukais. Jei studentai balsavo prieš ar
+  susilaikė, forma primena ją pagrįsti.
 
-Šablonas priklauso nuo institucijos tipo (jį nustato platformos administratorius tipo formoje).
-Tokio posėdžio klausimui, sukurtam be šablono, meniu **⋯** yra **Pildyti pagal šabloną**, o PAK
-klausimui – **Paversti paprastu klausimu**: šablono laukai ištrinami, pavadinimas pakeičiamas
-bendru („Uždaras klausimas“), o klausimas lieka privatus.
+Jau sukurto klausimo šabloną galima pakeisti: meniu **⋯** → **Keisti šabloną**. Atsisakius šablono,
+jo laukai ištrinami, pavadinimas pakeičiamas bendru, o klausimas lieka privatus.
+
+Kokie šablonai siūlomi, platformos administratorius pažymi institucijos tipo formoje. Ten pat,
+paspaudus akies ženkliuką, matyti šablono laukai ir privatumas.
 
 ## Veiksmai
 

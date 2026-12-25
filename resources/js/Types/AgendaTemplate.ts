@@ -12,6 +12,11 @@ export interface AgendaTemplateField {
 
 export interface AgendaTemplateSchema {
   key: string;
+  label: string;
+  /** The item can never be published; otherwise its editor decides. */
+  always_private: boolean;
+  title_hint: string;
+  title_example: string;
   fields: AgendaTemplateField[];
   replaces: string[];
 }

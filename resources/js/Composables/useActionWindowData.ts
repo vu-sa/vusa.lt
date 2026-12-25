@@ -26,8 +26,8 @@ export interface ActionWindowInstitution {
   tenant_shortname: string | null;
   /** Only VU SA's own bodies may be announced in the public calendar. */
   is_internal: boolean;
-  /** Set when the body's type records its items through a template (PAK). */
-  agenda_template_schema?: AgendaTemplateSchema | null;
+  /** The agenda item templates the body's types offer. */
+  agenda_template_schemas?: AgendaTemplateSchema[];
   /** When this body usually meets, from its own history. Null when it has never met. */
   meeting_pattern: { weekday: number; time: string } | null;
   activity_status: InstitutionActivityStatus;

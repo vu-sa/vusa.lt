@@ -96,7 +96,7 @@ const { draft, stack, editFromHere, close, isDateLocked, updateMeeting } = useAc
 // so offering "change" on it would be a dead button.
 const isOnStack = (id: ScreenId) => stack.some(frame => frame.id === id);
 const { submitting, errors, submitMeeting } = useMeetingCreation(useScreenState('submitting', () => false));
-// A field error (a PAK row's name) has no field on this screen, so it is shown here rather than lost.
+// A field error (a template row's name) has no field on this screen, so it is shown here rather than lost.
 const errorMessage = computed(() => errors.value.general ?? Object.values(errors.value)[0]);
 
 const { institutions, load } = useActionWindowData();

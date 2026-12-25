@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import ShowAgendaItem from '@/Pages/Admin/Representation/ShowAgendaItem.vue';
+import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { commonStubs } from '@/tests/stubs';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
@@ -20,7 +21,8 @@ beforeEach(() => {
 const stubs = {
   ...commonStubs,
   AgendaItemNotesSidebar: { template: '<div data-testid="notes" />' },
-  AgendaItemSheetForm: { name: 'AgendaItemSheetForm', props: ['open', 'form', 'canDelete', 'defaultStartTime', 'focusField'], template: '<div data-testid="sheet" :data-open="open" />' },
+  AgendaItemSheetForm: { name: 'AgendaItemSheetForm', props: ['open', 'form', 'canDelete', 'defaultStartTime', 'focusField', 'templateSchema'], template: '<div data-testid="sheet" :data-open="open" />' },
+  AgendaItemTemplateDialog: { name: 'AgendaItemTemplateDialog', props: ['open', 'schemas', 'selected'], emits: ['change'], template: '<div />' },
   AgendaItemTypeDialog: { name: 'AgendaItemTypeDialog', props: ['open', 'form'], template: '<div data-testid="type-dialog" :data-open="open" />' },
   AgendaItemVotesSheetForm: { name: 'AgendaItemVotesSheetForm', props: ['open', 'form'], template: '<div data-testid="votes-sheet" :data-open="open" />' },
   RecordActivity: { name: 'RecordActivity', emits: ['cancelEmpty'], template: '<div data-testid="activity" />' },
@@ -81,6 +83,57 @@ const createWrapper = (props: Record<string, unknown> = {}) =>
   });
 
 describe('ShowAgendaItem.vue', () => {
+  describe('changing the template', () => {
+    const templates = [staffEvaluationTemplate, publicTemplate];
+    const templated = { ...baseAgendaItem, is_private: true, template: 'staff_evaluation', template_data: { full_name: 'Jonas Jonaitis' }, template_schema: staffEvaluationTemplate };
+    const sheet = (wrapper: ReturnType<typeof createWrapper>) => wrapper.findComponent({ name: 'AgendaItemSheetForm' });
+    const dialog = (wrapper: ReturnType<typeof createWrapper>) => wrapper.findComponent({ name: 'AgendaItemTemplateDialog' });
+    const confirm = (wrapper: ReturnType<typeof createWrapper>) => wrapper.findAllComponents({ name: 'ConfirmDialog' })
+      .find(candidate => candidate.props('title') === 'agenda_templates.ui.change_title')!;
+
+    it('opens the sheet with the chosen template on an ordinary item', async () => {
+      const wrapper = createWrapper({ meetingAgendaTemplateSchemas: templates });
+      expect(dialog(wrapper).props('selected')).toBeNull();
+
+      dialog(wrapper).vm.$emit('change', 'budget');
+      await wrapper.vm.$nextTick();
+      expect(sheet(wrapper).props('open')).toBe(true);
+      expect(sheet(wrapper).props('templateSchema').key).toBe('budget');
+    });
+
+    it('asks before leaving a template, and opens the next one only after that', async () => {
+      const wrapper = createWrapper({ agendaItem: templated, meetingAgendaTemplateSchemas: templates });
+
+      dialog(wrapper).vm.$emit('change', 'budget');
+      await wrapper.vm.$nextTick();
+      expect(sheet(wrapper).props('open')).toBe(false);
+      expect(confirm(wrapper).props('open')).toBe(true);
+
+      confirm(wrapper).vm.$emit('confirm');
+      await wrapper.vm.$nextTick();
+      expect(sheet(wrapper).props('templateSchema').key).toBe('budget');
+    });
+
+    it('puts the saved template back when the sheet closes without a conversion', async () => {
+      const wrapper = createWrapper({ agendaItem: templated, meetingAgendaTemplateSchemas: templates });
+      dialog(wrapper).vm.$emit('change', 'budget');
+      await wrapper.vm.$nextTick();
+      confirm(wrapper).vm.$emit('confirm');
+      await wrapper.vm.$nextTick();
+      sheet(wrapper).props('form').template = 'budget';
+
+      sheet(wrapper).vm.$emit('update:open', false);
+      await wrapper.vm.$nextTick();
+      expect(sheet(wrapper).props('form').template).toBe('staff_evaluation');
+      expect(sheet(wrapper).props('form').template_data).toEqual({ full_name: 'Jonas Jonaitis' });
+    });
+
+    it('still offers the item its own template after the type dropped it', () => {
+      const wrapper = createWrapper({ agendaItem: templated, meetingAgendaTemplateSchemas: [] });
+      expect(dialog(wrapper).props('schemas').map((schema: { key: string }) => schema.key)).toEqual(['staff_evaluation']);
+    });
+  });
+
   it('names every empty part at the end of the item, each opening its editor', async () => {
     const wrapper = createWrapper({
       agendaItem: { ...baseAgendaItem, description: { lt: '', en: '' } },

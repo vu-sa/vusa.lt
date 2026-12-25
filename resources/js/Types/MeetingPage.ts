@@ -86,7 +86,7 @@ export interface MeetingRecord {
   description: { lt: string; en: string };
   title_noun: string;
   inherited_meeting_kind: MeetingKind;
-  agenda_template_schema: AgendaTemplateSchema | null;
+  agenda_template_schemas: AgendaTemplateSchema[];
   agenda_items: AgendaListItem[];
   sharepointPath: string | null;
   sharepointFolderUrl: string | null;

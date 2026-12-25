@@ -19,9 +19,9 @@
     />
 
     <TemplatedAgendaRowsEditor
-      v-if="mode === 'lines' && agendaTemplateSchema"
+      v-if="templatedMode"
       v-model="templatedRows"
-      :schema="agendaTemplateSchema"
+      :schemas="agendaTemplateSchemas ?? []"
       :errors
     />
     <AgendaItemsEditor v-else-if="mode === 'lines'" v-model="lines" v-model:private-flags="privateFlags" />
@@ -97,7 +97,7 @@ import { ClipboardPaste, History, ListPlus } from '@lucide/vue';
 import AgendaItemsEditor from '@/Components/ActionWindow/AgendaItemsEditor.vue';
 import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
-import { emptyTemplatedRows, filledTemplatedRows, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
+import { filledTemplatedRows, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -120,8 +120,8 @@ const props = defineProps<{
   initialMode?: AddAgendaMode;
   /** `Inertia::optional` on the meeting page — fetched the first time the third mode is opened. */
   recentAgendas?: RecentAgenda[] | null;
-  /** The meeting's body records its items through a template: the lines mode asks for the person instead of a title. */
-  agendaTemplateSchema?: AgendaTemplateSchema | null;
+  /** The templates the meeting's body offers: each new line first says which one it uses, if any. */
+  agendaTemplateSchemas?: AgendaTemplateSchema[];
 }>();
 
 const emit = defineEmits<{
@@ -132,7 +132,7 @@ const mode = ref<AddAgendaMode>(props.initialMode ?? 'lines');
 const lines = ref<string[]>(['']);
 const privateFlags = ref<boolean[]>([]);
 const pasted = ref('');
-const templatedRows = ref<TemplatedAgendaRow[]>(props.agendaTemplateSchema ? emptyTemplatedRows(props.agendaTemplateSchema) : []);
+const templatedRows = ref<TemplatedAgendaRow[]>([]);
 const errors = ref<Record<string, string>>({});
 const processing = ref(false);
 const loadingRecent = ref(false);
@@ -141,14 +141,14 @@ const loadingRecent = ref(false);
 const modeOptions = computed<FormSegmentOption<AddAgendaMode>[]>(() => [
   { value: 'lines', label: $t('meetings.agenda.mode_lines'), icon: ListPlus },
   { value: 'paste', label: $t('meetings.agenda.mode_paste'), icon: ClipboardPaste },
-  ...(props.agendaTemplateSchema ? [] : [{ value: 'previous' as const, label: $t('meetings.agenda.mode_previous'), icon: History }]),
+  ...(props.agendaTemplateSchemas?.length ? [] : [{ value: 'previous' as const, label: $t('meetings.agenda.mode_previous'), icon: History }]),
 ]);
 
 watch(templatedRows, () => {
   errors.value = {};
 }, { deep: true });
 
-const templatedMode = computed(() => mode.value === 'lines' && props.agendaTemplateSchema != null);
+const templatedMode = computed(() => mode.value === 'lines' && Boolean(props.agendaTemplateSchemas?.length));
 
 watch(() => [props.open, props.initialMode] as const, ([open, initialMode]) => {
   if (open && initialMode) {
@@ -193,7 +193,7 @@ const reset = () => {
   lines.value = [''];
   privateFlags.value = [];
   pasted.value = '';
-  templatedRows.value = props.agendaTemplateSchema ? emptyTemplatedRows(props.agendaTemplateSchema) : [];
+  templatedRows.value = [];
   errors.value = {};
 };
 

@@ -24,8 +24,8 @@
       />
     </ActionChoiceList>
 
-    <template v-else-if="templateSchema">
-      <TemplatedAgendaRowsEditor v-model="templatedRows" :schema="templateSchema" />
+    <template v-else-if="templateSchemas.length">
+      <TemplatedAgendaRowsEditor v-model="templatedRows" :schemas="templateSchemas" />
       <p v-if="showIncomplete" class="mt-3 text-sm text-destructive" role="alert">
         {{ $t('agenda_templates.ui.details_missing') }}
       </p>
@@ -52,7 +52,7 @@ import { ChevronLeft, ClipboardPaste, ListPlus, SkipForward } from '@lucide/vue'
 
 import { isTemplateFilled, templateDataFor } from '@/Components/AgendaItems/agendaTemplates';
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
-import { emptyTemplatedRows, filledTemplatedRows, trimmed, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
+import { filledTemplatedRows, trimmed, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
 import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { useActionWindowData } from '@/Composables/useActionWindowData';
 import { Button } from '@/Components/ui/button';
@@ -69,19 +69,22 @@ const { institutions, load } = useActionWindowData();
 
 onMounted(load);
 
-const templateSchema = computed(() => institutions.value.find(institution => institution.id === draft.institution?.id)?.agenda_template_schema ?? null);
+const templateSchemas = computed(() => institutions.value.find(institution => institution.id === draft.institution?.id)?.agenda_template_schemas ?? []);
 const templatedRows = useScreenState<TemplatedAgendaRow[]>('templatedRows', () => []);
 const showIncomplete = useScreenState('showIncomplete', () => false);
 
-// The schema arrives with the window's data, so the rows are rebuilt from the draft once it does.
-watch(templateSchema, (schema) => {
-  if (!schema || templatedRows.value.length > 0) return;
+const schemaFor = (template?: string | null) => templateSchemas.value.find(schema => schema.key === template);
 
-  templatedRows.value = draft.agendaItems.length > 0
-    ? draft.agendaItems.map((item, index) => (item.template_data
-        ? { key: `draft-${index}`, kind: 'template' as const, data: templateDataFor(schema, item.template_data) }
-        : { key: `draft-${index}`, kind: 'other' as const, title: item.title, is_private: Boolean(item.is_private) }))
-    : emptyTemplatedRows(schema);
+// The schemas arrive with the window's data, so the rows are rebuilt from the draft once they do.
+watch(templateSchemas, (schemas) => {
+  if (schemas.length === 0 || templatedRows.value.length > 0) return;
+
+  templatedRows.value = draft.agendaItems.map((item, index) => {
+    const schema = schemaFor(item.template);
+    return schema
+      ? { key: `draft-${index}`, kind: 'template' as const, template: schema.key, data: templateDataFor(schema, item.template_data) }
+      : { key: `draft-${index}`, kind: 'other' as const, title: item.title, is_private: Boolean(item.is_private) };
+  });
 }, { immediate: true });
 
 const titles = useScreenState<string[]>('titles', () => draft.agendaItems.length > 0
@@ -114,22 +117,22 @@ const skip = () => {
 };
 
 const submitTemplated = () => {
-  const schema = templateSchema.value;
-  if (!schema) return;
-
   const rows = filledTemplatedRows(templatedRows.value);
-  showIncomplete.value = rows.some(row => row.kind === 'template' && !isTemplateFilled(schema, row.data));
+  showIncomplete.value = rows.some((row) => {
+    const schema = row.kind === 'template' ? schemaFor(row.template) : undefined;
+    return row.kind === 'template' && schema !== undefined && !isTemplateFilled(schema, row.data);
+  });
   if (showIncomplete.value) return;
 
   setAgendaItems(rows.map((row, index) => (row.kind === 'template'
-    ? { title: '', template_data: trimmed(row.data), is_private: true, order: index + 1 }
+    ? { title: '', template: row.template, template_data: trimmed(row.data), is_private: schemaFor(row.template)?.always_private ?? true, order: index + 1 }
     : { title: row.title.trim(), is_private: Boolean(row.is_private), description: '', order: index + 1 })));
   updateMeeting({ open_bulk_agenda: false });
   advance('meeting.review');
 };
 
 const submit = () => {
-  if (templateSchema.value) {
+  if (templateSchemas.value.length > 0) {
     submitTemplated();
     return;
   }

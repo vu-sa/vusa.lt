@@ -114,18 +114,35 @@
         </FormFieldWrapper>
 
         <FormFieldWrapper
-          id="agenda_template"
+          v-if="agendaTemplates.length"
+          id="agenda_templates"
           :label="$t('agenda_templates.ui.type_field')"
           :hint="$t('agenda_templates.ui.type_hint')"
-          :error="form.errors['extra_attributes.agenda_template' as keyof typeof form.errors]"
+          :error="agendaTemplatesError"
         >
-          <NativeSelect
-            id="agenda_template"
-            v-model="agendaTemplate"
-            :options="agendaTemplateOptions"
-            :placeholder="$t('agenda_templates.ui.type_none')"
-            placeholder-selectable
-          />
+          <div id="agenda_templates" role="group" :aria-label="$t('agenda_templates.ui.type_field')" class="divide-y divide-border border border-border">
+            <div v-for="template in agendaTemplates" :key="template.key" class="flex items-center">
+              <FormCheckboxRow
+                class="min-w-0 flex-1 border-b-0"
+                :label="template.label"
+                :model-value="selectedTemplates.includes(template.key)"
+                :data-testid="`agenda-template-row-${template.key}`"
+                @update:model-value="toggleTemplate(template.key, $event)"
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                class="mr-1 size-9 shrink-0 pointer-coarse:size-11"
+                :aria-label="`${$t('agenda_templates.ui.view')}: ${template.label}`"
+                :title="$t('agenda_templates.ui.view')"
+                :data-testid="`agenda-template-view-${template.key}`"
+                @click="viewTemplate(template)"
+              >
+                <Eye class="size-4" />
+              </Button>
+            </div>
+          </div>
         </FormFieldWrapper>
       </FormPanel>
     </template>
@@ -140,25 +157,29 @@
         <Input id="slug" v-model="form.slug" type="text" placeholder="turinio-tipas" />
       </FormFieldWrapper>
     </template>
+    <AgendaTemplateSheet v-if="viewedTemplate" v-model:open="templateSheetOpen" :schema="viewedTemplate" />
   </FormPage>
 </template>
 
 <script setup lang="ts">
 import { useForm, usePage } from '@inertiajs/vue3';
 import { isLoaded, loadLanguageAsync, trans as $t } from 'laravel-vue-i18n';
-import { Building2, SlidersHorizontal } from '@lucide/vue';
+import { Building2, Eye, SlidersHorizontal } from '@lucide/vue';
 import { computed, onMounted, ref } from 'vue';
 
+import AgendaTemplateSheet from '@/Components/AgendaItems/AgendaTemplateSheet.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
+import FormCheckboxRow from '@/Components/Patterns/FormCheckboxRow.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
+import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import FormSegmentedControl from '@/Components/Patterns/FormSegmentedControl.vue';
 import { NumberField } from '@/Components/ui/number-field';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { meetingKindOptions } from '@/Constants/meetingKinds';
-import { NativeSelect } from '@/Components/ui/native-select';
-import { AgendaItemTemplate, InstitutionScope, MeetingKind, ModelEnum } from '@/Types/enums';
+import type { AgendaTemplateSchema } from '@/Types/AgendaTemplate';
+import { InstitutionScope, MeetingKind, ModelEnum } from '@/Types/enums';
 
 import TiptapEditor from '../TipTap/TiptapEditor.vue';
 
@@ -166,12 +187,17 @@ import FormFieldWrapper from './FormFieldWrapper.vue';
 
 defineEmits<(event: 'submit:form', form: unknown) => void>();
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   typeKind: 'institutionType' | 'dutyType';
   type: (App.Entities.InstitutionType | App.Entities.DutyType);
   contentTypes: Array<{ id: number; parent_id?: number | null; title: string | { lt?: string; en?: string } | null }>;
   rememberKey?: string;
-}>();
+  /** Every template defined in code; institution types choose which of them they offer. */
+  agendaTemplates?: AgendaTemplateSchema[];
+}>(), {
+  rememberKey: undefined,
+  agendaTemplates: () => [],
+});
 
 const resource = props.typeKind === 'institutionType' ? 'institutionTypes' : 'dutyTypes';
 const entityType = props.typeKind === 'institutionType' ? ModelEnum.INSTITUTION_TYPE : ModelEnum.DUTY_TYPE;
@@ -262,17 +288,26 @@ const meetingKind = computed({
   },
 });
 
-const agendaTemplateOptions = Object.values(AgendaItemTemplate).map(value => ({ value, label: $t(`agenda_templates.${value}.label`) }));
-
 // The form's precognitive type loses `extra_attributes`, so the field reads it through this narrow view.
-const extraAttributesForm = form as unknown as { extra_attributes: Record<string, unknown> | null };
+const extraAttributesForm = form as unknown as { extra_attributes: { agenda_templates?: string[] | null } | null; errors: Record<string, string | undefined> };
 
-const agendaTemplate = computed({
-  get: () => String(extraAttributesForm.extra_attributes?.agenda_template ?? ''),
-  set: (value: string | number | null | undefined) => {
-    extraAttributesForm.extra_attributes = { ...(extraAttributesForm.extra_attributes ?? {}), agenda_template: value ? String(value) : null };
-  },
-});
+const selectedTemplates = computed(() => extraAttributesForm.extra_attributes?.agenda_templates ?? []);
+const agendaTemplatesError = computed(() => Object.entries(extraAttributesForm.errors)
+  .find(([key]) => key.startsWith('extra_attributes.agenda_templates'))?.[1]);
+
+const toggleTemplate = (key: string, enabled: boolean) => {
+  extraAttributesForm.extra_attributes = {
+    ...(extraAttributesForm.extra_attributes ?? {}),
+    agenda_templates: enabled ? [...selectedTemplates.value, key] : selectedTemplates.value.filter(value => value !== key),
+  };
+};
+
+const templateSheetOpen = ref(false);
+const viewedTemplate = ref<AgendaTemplateSchema | null>(null);
+const viewTemplate = (template: AgendaTemplateSchema) => {
+  viewedTemplate.value = template;
+  templateSheetOpen.value = true;
+};
 
 const extraAttributesPeriodicityDays = computed({
   get: () => form.extra_attributes?.meeting_periodicity_days ?? undefined,

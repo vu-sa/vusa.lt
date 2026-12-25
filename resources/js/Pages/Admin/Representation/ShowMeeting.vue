@@ -179,7 +179,7 @@
       :meeting-id="meeting.id"
       :initial-mode="agendaSheetMode"
       :recent-agendas
-      :agenda-template-schema="meeting.agenda_template_schema"
+      :agenda-template-schemas="meeting.agenda_template_schemas"
     />
 
     <AttachMeetingInstitutionDialog

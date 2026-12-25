@@ -49,7 +49,7 @@ const meeting: MeetingRecord = {
   sharepointFolderUrl: null,
   institutions: [],
   has_calendar_event: false,
-  agenda_template_schema: null,
+  agenda_template_schemas: [],
   agenda_items: [
     {
       id: 'a1',

@@ -92,9 +92,9 @@
         </a>
         <span v-else-if="isRedacted || isPrivate" class="min-w-0 text-muted-foreground">{{ $t('meetings.privacy.internal_only') }}</span>
         <span v-else class="min-w-0 text-muted-foreground">{{ meetingVisibilityLabel(publicVisibility) }}</span>
-        <div v-if="(canUpdate && !isTemplated) || !isRedacted" class="-my-1 flex shrink-0 items-center gap-0.5">
+        <div v-if="(canUpdate && !alwaysPrivate) || !isRedacted" class="-my-1 flex shrink-0 items-center gap-0.5">
           <SpotlightPopover
-            v-if="canUpdate && !isTemplated"
+            v-if="canUpdate && !alwaysPrivate"
             :title="$t('meetings.privacy.spotlight_title')"
             :description="$t('meetings.privacy.spotlight_body')"
             :is-dismissed="privacySpotlight.isDismissed.value"
@@ -248,7 +248,7 @@
       :is-public="meetingIsPublic"
       :can-delete="abilities.delete"
       :order="agendaItem.order"
-      :template-schema="templateSchema ?? convertingSchema"
+      :template-schema="convertingSchema ?? templateSchema"
       :reasoning-expected
       @delete="deleteOpen = true"
     />
@@ -259,6 +259,14 @@
       :agenda-item-id="agendaItem.id"
       :linked-ids="problems.map(problem => problem.id)"
       :except="['goalLinks']"
+    />
+
+    <AgendaItemTemplateDialog
+      v-if="canUpdate"
+      v-model:open="templateDialogOpen"
+      :schemas="offeredSchemas"
+      :selected="form.template"
+      @change="changeTemplate"
     />
 
     <AgendaItemTypeDialog v-if="canUpdate" v-model:open="typeDialogOpen" :form :meeting />
@@ -288,12 +296,12 @@
     </div>
 
     <ConfirmDialog
-      v-model:open="unconvertOpen"
-      :title="$t('agenda_templates.ui.unconvert_title')"
-      :description="$t('agenda_templates.ui.unconvert_body')"
-      :confirm-label="$t('agenda_templates.ui.unconvert')"
+      v-model:open="leaveTemplateOpen"
+      :title="$t('agenda_templates.ui.change_title')"
+      :description="$t(nextTemplate === null ? 'agenda_templates.ui.to_plain_body' : 'agenda_templates.ui.to_other_body')"
+      :confirm-label="$t('agenda_templates.ui.change')"
       destructive
-      @confirm="unconvertTemplate"
+      @confirm="leaveTemplate"
     />
 
     <ConfirmDialog
@@ -312,13 +320,14 @@ import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, provi
 import { Deferred, Link, router, useForm } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { Check, CircleHelp, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, ListChecks, ListX, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, UserPen, Users } from '@lucide/vue';
+import { Check, CircleHelp, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, ListChecks, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, Users } from '@lucide/vue';
 
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
 import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
+import AgendaItemTemplateDialog from '@/Components/AgendaItems/AgendaItemTemplateDialog.vue';
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
 import { isTemplateFilled, templateFieldGroups, type AgendaTemplateData, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
@@ -401,7 +410,7 @@ const props = withDefaults(defineProps<{
   goalsExperiment?: boolean;
   goalLinks?: { goals: LinkedGoal[]; options: LinkedGoal[] };
   /** The body's template, offered to turn a plain item into a templated one. */
-  meetingAgendaTemplateSchema?: AgendaTemplateSchema | null;
+  meetingAgendaTemplateSchemas?: AgendaTemplateSchema[];
 }>(), {
   representatives: () => [],
   commentsCount: undefined,
@@ -410,7 +419,7 @@ const props = withDefaults(defineProps<{
   publicVisibility: () => ({ mode: 'internal', url: null }),
   meetingContext: undefined,
   requiresStudentPerspective: true,
-  meetingAgendaTemplateSchema: null,
+  meetingAgendaTemplateSchemas: () => [],
 });
 
 // Empty parts leave the content and offer themselves in the row under the facts.
@@ -490,9 +499,9 @@ watch(sheetOpen, (open) => {
   if (!open) {
     sheetFocusField.value = null;
     // The sheet writes into the live form before the server answers, so a refused conversion is undone here.
-    if (convertingSchema.value && !props.agendaItem.template) {
-      form.template = null;
-      form.template_data = null;
+    if (convertingSchema.value && convertingSchema.value.key !== props.agendaItem.template) {
+      form.template = props.agendaItem.template ?? null;
+      form.template_data = props.agendaItem.template_data ?? null;
       form.clearErrors();
     }
     convertingSchema.value = null;
@@ -520,12 +529,17 @@ const form = useForm<AgendaItemFormData>(agendaItemFormData(props.agendaItem));
 // A tap is a whole answer, so it saves quickly; the sheet saves on its own button.
 const { saveStatus, saveThen } = useAgendaItemAutosave(form, props.agendaItem.id, 700, ['goalLinks']);
 
-/** A templated item's own schema, or the body's while it is being converted. */
-const templateSchema = computed<AgendaTemplateSchema | null>(() => (form.template
-  ? props.agendaItem.template_schema ?? props.meetingAgendaTemplateSchema ?? null
-  : null));
+/** What the item may use: the body's templates, and its own even after the body's type drops it. */
+const offeredSchemas = computed<AgendaTemplateSchema[]>(() => {
+  const own = props.agendaItem.template_schema;
+  return own && !props.meetingAgendaTemplateSchemas.some(schema => schema.key === own.key)
+    ? [own, ...props.meetingAgendaTemplateSchemas]
+    : props.meetingAgendaTemplateSchemas;
+});
+const templateSchema = computed<AgendaTemplateSchema | null>(() => offeredSchemas.value.find(schema => schema.key === form.template) ?? null);
+const alwaysPrivate = computed(() => templateSchema.value?.always_private ?? false);
 const isTemplated = computed(() => templateSchema.value !== null);
-const isPrivate = computed(() => isTemplated.value || form.is_private);
+const isPrivate = computed(() => alwaysPrivate.value || form.is_private);
 const templateFilled = computed(() => !templateSchema.value || isTemplateFilled(templateSchema.value, form.template_data));
 const reasoningFields = computed(() => (templateSchema.value
   ? templateFieldGroups(templateSchema.value).groups.flatMap(group => group.fields).filter(field => form.template_data?.[field.key]?.trim())
@@ -646,7 +660,7 @@ const openTypeDialog = () => {
 
 const nextActions = computed<RecordNextAction[]>(() => [
   ...(canUpdate.value && !templateFilled.value
-    ? [{ key: 'fill-details', label: $t('agenda_templates.ui.details_fill'), icon: UserPen, attention: true, run: () => templateFillAction('details', '', UserPen)?.run() }]
+    ? [{ key: 'fill-details', label: $t('agenda_templates.ui.details_fill'), icon: ListChecks, attention: true, run: () => templateFillAction('details', '', ListChecks)?.run() }]
     : []),
   ...(canUpdate.value && !form.type
     ? [{ key: 'change-type', label: $t('meetings.item.choose_type'), icon: Shapes, attention: true, run: openTypeDialog }]
@@ -667,10 +681,9 @@ const primaryAction = computed<RecordAction | undefined>(() => (canUpdate.value
   : undefined));
 
 const overflowActions = computed<RecordAction[]>(() => [
-  ...(canUpdate.value && !form.template && props.meetingAgendaTemplateSchema
-    ? [{ key: 'convert-template', group: 'work' as const, label: $t('agenda_templates.ui.convert'), icon: ListChecks }]
+  ...(canUpdate.value && offeredSchemas.value.length > 0
+    ? [{ key: 'change-template', group: 'change' as const, label: $t('agenda_templates.ui.change'), icon: ClipboardList }]
     : []),
-  ...(canUpdate.value && form.template ? [{ key: 'unconvert-template', group: 'change' as const, label: $t('agenda_templates.ui.unconvert'), icon: ListX }] : []),
   { key: 'copy-link', group: 'view' as const, label: $t('Kopijuoti nuorodą'), icon: Copy },
   ...(props.abilities.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('meetings.item.delete'), icon: Trash2, destructive: true }] : []),
 ]);
@@ -691,24 +704,43 @@ const handleRecordAction = (action: string) => {
   else if (action === 'delete') {
     deleteOpen.value = true;
   }
-  else if (action === 'convert-template' && props.meetingAgendaTemplateSchema) {
-    // The sheet commits the template with its first save; cancelling leaves the item as it was.
-    convertingSchema.value = props.meetingAgendaTemplateSchema;
-    sheetFocusField.value = 'details';
-    sheetOpen.value = true;
-  }
-  else if (action === 'unconvert-template') {
-    unconvertOpen.value = true;
+  else if (action === 'change-template') {
+    templateDialogOpen.value = true;
   }
 };
 
-const unconvertOpen = ref(false);
+const templateDialogOpen = ref(false);
+const leaveTemplateOpen = ref(false);
+const nextTemplate = ref<string | null>(null);
 
-const unconvertTemplate = () => {
+const startConversion = (template: string) => {
+  // The sheet commits the template with its first save; cancelling leaves the item as it was.
+  convertingSchema.value = offeredSchemas.value.find(schema => schema.key === template) ?? null;
+  sheetFocusField.value = 'details';
+  sheetOpen.value = true;
+};
+
+const changeTemplate = (template: string | null) => {
+  if (form.template) {
+    nextTemplate.value = template;
+    leaveTemplateOpen.value = true;
+  }
+  else if (template) {
+    startConversion(template);
+  }
+};
+
+const leaveTemplate = () => {
+  if (nextTemplate.value) {
+    leaveTemplateOpen.value = false;
+    startConversion(nextTemplate.value);
+    return;
+  }
+
   form.template = null;
   form.template_data = null;
   saveThen(() => {
-    unconvertOpen.value = false;
+    leaveTemplateOpen.value = false;
   });
 };
 

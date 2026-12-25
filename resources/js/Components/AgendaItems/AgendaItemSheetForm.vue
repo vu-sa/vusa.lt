@@ -24,7 +24,7 @@
         part="identity"
       />
       <p class="-mt-2 text-xs text-muted-foreground">
-        {{ $t('agenda_templates.ui.title_generated') }}
+        {{ templateSchema.title_hint }}
       </p>
     </template>
 
@@ -110,7 +110,7 @@
       />
     </FormFieldWrapper>
 
-    <p v-if="templateSchema" class="flex gap-2 border-y border-border py-4 text-sm text-muted-foreground" data-slot="agenda-item-privacy-locked">
+    <p v-if="templateSchema?.always_private" class="flex gap-2 border-y border-border py-4 text-sm text-muted-foreground" data-slot="agenda-item-privacy-locked">
       <Lock class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       {{ $t('agenda_templates.ui.always_private') }}
     </p>

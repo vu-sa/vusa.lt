@@ -68,9 +68,9 @@ describe('useAgendaItemAutosave', () => {
     expect(payload).not.toHaveProperty('template_data');
     respond();
 
-    Object.assign(form, { template: 'pak' });
+    Object.assign(form, { template: 'staff_evaluation' });
     autosave.submit();
-    expect(payload).toMatchObject({ template: 'pak', template_data: { full_name: 'Minerva Makgonagal' } });
+    expect(payload).toMatchObject({ template: 'staff_evaluation', template_data: { full_name: 'Minerva Makgonagal' } });
     respond();
 
     autosave.submit();
