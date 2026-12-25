@@ -235,6 +235,8 @@ export function createActionWindowProvider(): ActionWindowContext {
   const isDateLocked = computed(() => draft.calendarEvent !== undefined);
   const skippedScreens = computed<ScreenId[]>(() => [
     ...(isDateLocked.value ? ['meeting.when', 'meeting.date', 'meeting.time'] as ScreenId[] : []),
+    // An email decision has a deadline day and no hour.
+    ...(!isDateLocked.value && isDateOnlyMeetingType(draft.meeting.type ?? null) ? ['meeting.time'] as ScreenId[] : []),
     ...(draft.activityRequest.institutionsLocked ? ['activity.mode', 'activity.institutions', 'activity.people'] as ScreenId[] : []),
   ]);
 

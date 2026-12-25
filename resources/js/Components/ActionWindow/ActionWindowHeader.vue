@@ -47,14 +47,13 @@
       class="flex gap-1 px-4 sm:px-5"
       aria-hidden="true"
     >
-      <span
-        v-for="step in progress.total"
-        :key="step"
-        :class="[
-          'h-0.5 flex-1 transition-colors',
-          step === progress.step ? 'bg-brand-fill' : step < progress.step ? 'bg-foreground/40' : 'bg-border',
-        ]"
-      />
+      <span v-for="step in progress.total" :key="step" class="flex h-0.5 flex-1 gap-0.5">
+        <span
+          v-for="part in step === progress.step ? progress.parts ?? 1 : 1"
+          :key="part"
+          :class="['flex-1 transition-colors', partClass(step, part)]"
+        />
+      </span>
     </div>
   </div>
 </template>
@@ -67,7 +66,7 @@ import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 
 import type { FlowIdentity, FlowProgress } from './screenRegistry';
 
-defineProps<{
+const props = defineProps<{
   /** The job this screen belongs to; without one the window's own title is shown. */
   identity?: FlowIdentity | null;
   progress?: FlowProgress | null;
@@ -77,6 +76,16 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{ back: []; close: [] }>();
+
+const partClass = (step: number, part: number): string => {
+  const { step: current = 0, parts = 1 } = props.progress ?? {};
+
+  if (step > current) {
+    return 'bg-border';
+  }
+
+  return step === current && part === parts ? 'bg-brand-fill' : 'bg-foreground/40';
+};
 
 const BUTTON_CLASS = [
   'u-touch flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors',
