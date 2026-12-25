@@ -7,6 +7,7 @@ use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Rules\SoftDeleteRules;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreAgendaItemsRequest extends FormRequest
 {
@@ -31,11 +32,6 @@ class StoreAgendaItemsRequest extends FormRequest
         return $this->user()->can('createFor', [AgendaItem::class, $this->meeting]);
     }
 
-    public function agendaTemplate(): ?AgendaItemTemplate
-    {
-        return $this->meeting?->agendaTemplate();
-    }
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -43,11 +39,11 @@ class StoreAgendaItemsRequest extends FormRequest
      */
     public function rules(): array
     {
-        $definition = $this->agendaTemplate()?->definition();
         $rules = [
-            'agendaItemTitles' => 'required|array',
-            'agendaItemTitles.*' => 'required|string',
-            'meeting_id' => ['required', 'ulid', SoftDeleteRules::existsLive('meetings')],
+            'agendaItemTitles' => 'required_without:templates|nullable|list',
+            'templates' => 'nullable|list',
+            'templateData' => 'nullable|list',
+            'meeting_id' => ['bail', 'required', 'ulid', SoftDeleteRules::existsLive('meetings')],
             'broughtByStudentsFlags' => 'nullable|array',
             'broughtByStudentsFlags.*' => 'nullable|boolean',
             'privateFlags' => 'nullable|array',
@@ -59,17 +55,32 @@ class StoreAgendaItemsRequest extends FormRequest
             'endTimes.*' => 'nullable|date_format:H:i',
         ];
 
-        if ($definition === null) {
-            return $rules;
+        $titles = $this->inputList('agendaItemTitles');
+        $templates = $this->inputList('templates');
+        $data = $this->inputList('templateData');
+        $allowed = $this->meeting?->agendaTemplates() ?? [];
+        $allowedValues = array_column($allowed, 'value');
+
+        foreach (array_keys($titles + $templates + $data) as $index) {
+            $value = $templates[$index] ?? null;
+            $template = is_string($value) ? AgendaItemTemplate::tryFrom($value) : null;
+            $definition = in_array($template, $allowed, true) ? $template->definition() : null;
+
+            $rules["agendaItemTitles.{$index}"] = $definition === null ? 'required|string' : 'nullable|string';
+            $rules["templates.{$index}"] = ['bail', 'nullable', 'string', Rule::in($allowedValues)];
+            $rules += $definition?->optionalRules("templateData.{$index}")
+                ?? ["templateData.{$index}" => ['nullable', Rule::in([])]];
         }
 
-        $templateRules = $definition->optionalRules('templateData.*');
-        $templateRules['templateData.*'][] = 'required_without:agendaItemTitles.*';
+        return $rules;
+    }
 
-        $rules['agendaItemTitles'] = 'required_without:templateData|nullable|list';
-        $rules['agendaItemTitles.*'] = 'required_without:templateData.*|nullable|string';
+    /** @return list<mixed> */
+    private function inputList(string $key): array
+    {
+        $value = $this->input($key);
 
-        return $rules + ['templateData' => 'nullable|list'] + $templateRules;
+        return is_array($value) && array_is_list($value) ? $value : [];
     }
 
     /**
@@ -81,9 +92,7 @@ class StoreAgendaItemsRequest extends FormRequest
     public function messages()
     {
         return [
-            'agendaItemTitles.required' => trans('forms.validation.agenda_item.titles_required'),
             'agendaItemTitles.required_without' => trans('forms.validation.agenda_item.titles_required'),
-            'agendaItemTitles.*.required_without' => trans('forms.validation.agenda_item.title_required'),
             'agendaItemTitles.*.required' => trans('forms.validation.agenda_item.title_required'),
         ];
     }

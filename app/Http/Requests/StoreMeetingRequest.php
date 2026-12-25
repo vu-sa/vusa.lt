@@ -47,11 +47,6 @@ class StoreMeetingRequest extends FormRequest
         return $calendar === null || $this->user()->can('update', $calendar);
     }
 
-    public function agendaTemplate(): ?AgendaItemTemplate
-    {
-        return $this->selectedInstitution()?->resolvedAgendaTemplate();
-    }
-
     private function selectedInstitution(): ?Institution
     {
         return once(function (): ?Institution {
@@ -87,7 +82,12 @@ class StoreMeetingRequest extends FormRequest
     public function rules(): array
     {
         $institutionRules = $this->institutionRules();
-        $rules = [
+        $allowed = ValidatorFactory::make(['institution_id' => $this->input('institution_id')], ['institution_id' => $institutionRules])->passes()
+            ? ($this->selectedInstitution()?->agendaTemplates() ?? [])
+            : [];
+        $allowedValues = array_column($allowed, 'value');
+
+        return [
             'start_time' => 'required|date',
             'institution_id' => $institutionRules,
             'type' => ['nullable', new Enum(MeetingType::class)],
@@ -105,35 +105,37 @@ class StoreMeetingRequest extends FormRequest
             // Not stored: it only tells the redirect to land on the bulk agenda dialog.
             'open_bulk_agenda' => 'nullable|boolean',
             'agendaItems' => 'nullable|array',
-            'agendaItems.*' => 'array',
-            'agendaItems.*.title' => 'required|string|max:255',
-            'agendaItems.*.description' => 'nullable|string|max:1000',
-            'agendaItems.*.order' => 'required|integer|min:1',
-            'agendaItems.*.brought_by_students' => 'nullable|boolean',
-            'agendaItems.*.is_private' => 'sometimes|boolean',
-            // Batch creation, unlike UpdateAgendaItemRequest's single-item form, has no
-            // straightforward way to conditionally require `after:` only for rows that set a
-            // start time — leave ordering a client-side concern here.
-            'agendaItems.*.start_time' => 'nullable|date_format:H:i',
-            'agendaItems.*.end_time' => 'nullable|date_format:H:i',
+            'agendaItems.*' => Rule::forEach(function (mixed $row, string $attribute) use ($allowed, $allowedValues): array {
+                if (! is_array($row)) {
+                    return ['array'];
+                }
+
+                $value = $row['template'] ?? null;
+                $template = is_string($value) ? AgendaItemTemplate::tryFrom($value) : null;
+                $definition = in_array($template, $allowed, true) ? $template->definition() : null;
+                $replacesDescription = in_array('description', $definition?->replacesStandardFields() ?? [], true);
+
+                $dataRules = ['template_data' => ['nullable', Rule::in([])]];
+                if ($definition !== null) {
+                    $dataRules = [];
+                    foreach ($definition->optionalRules("{$attribute}.template_data") as $key => $rule) {
+                        $dataRules[substr($key, strlen($attribute) + 1)] = $rule;
+                    }
+                }
+
+                return [
+                    'title' => $definition === null ? 'required|string|max:255' : 'nullable|string|max:255',
+                    'template' => ['bail', 'nullable', 'string', Rule::in($allowedValues)],
+                    'description' => $replacesDescription ? 'exclude' : 'nullable|string|max:1000',
+                    'order' => 'required|integer|min:1',
+                    'brought_by_students' => 'nullable|boolean',
+                    'is_private' => 'sometimes|boolean',
+                    'start_time' => 'nullable|date_format:H:i',
+                    'end_time' => 'nullable|date_format:H:i',
+                    ...$dataRules,
+                ];
+            }),
         ];
-
-        if (ValidatorFactory::make(['institution_id' => $this->input('institution_id')], ['institution_id' => $institutionRules])->fails()) {
-            return $rules;
-        }
-
-        $definition = $this->agendaTemplate()?->definition();
-        if ($definition === null) {
-            return $rules;
-        }
-
-        $rules['agendaItems.*.title'] = 'required_without:agendaItems.*.template_data|nullable|string|max:255';
-
-        if (in_array('description', $definition->replacesStandardFields(), true)) {
-            $rules['agendaItems.*.description'] = 'exclude_with:agendaItems.*.template_data|nullable|string|max:1000';
-        }
-
-        return $rules + $definition->optionalRules('agendaItems.*.template_data');
     }
 
     /**

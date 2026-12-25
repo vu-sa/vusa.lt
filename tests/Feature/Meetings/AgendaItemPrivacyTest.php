@@ -160,7 +160,7 @@ test('the meeting record exposes localized private content and typed completion 
                 ->whereType('updated_at', 'string')
                 ->whereType('title_noun', 'string')
                 ->whereType('inherited_meeting_kind', 'string')
-                ->where('agenda_template_schema', null)
+                ->where('agenda_template_schemas', [])
                 ->where('type', 'remote')
                 ->where('type_label', 'Nuotolinis posėdis')
                 ->whereType('has_calendar_event', 'boolean')

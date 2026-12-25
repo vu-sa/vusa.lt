@@ -37,20 +37,19 @@ class UpdateAgendaItemRequest extends FormRequest
     {
         $item = $this->route('agendaItem');
         $changesTemplate = $this->has('template');
-        // The item's own template stays valid after its body's type drops the setting, so autosave keeps working.
-        $allowedTemplates = $changesTemplate
-            ? array_values(array_filter([$item->meeting?->agendaTemplate(), $item->template]))
-            : [];
+        $allowedTemplates = $changesTemplate ? ($item->meeting?->agendaTemplates() ?? []) : [];
+        if ($item->template !== null) {
+            $allowedTemplates[] = $item->template;
+        }
+
         $requestedTemplate = $this->input('template');
         $template = $changesTemplate
             ? (is_string($requestedTemplate) ? AgendaItemTemplate::tryFrom($requestedTemplate) : null)
             : $item->template;
-        if (! in_array($template, $allowedTemplates, true)) {
-            $template = $changesTemplate ? null : $template;
-        }
+        $definition = in_array($template, $allowedTemplates, true) ? $template?->definition() : null;
 
         $rules = [
-            'template' => ['nullable', 'string', Rule::in(array_map(fn (AgendaItemTemplate $allowed): string => $allowed->value, $allowedTemplates))],
+            'template' => ['bail', 'nullable', 'string', Rule::in(array_column($allowedTemplates, 'value'))],
             // Lithuanian is the source language; English stays optional.
             'title' => ['sometimes', 'array', new TranslatableField(['lt'])],
             'title.lt' => 'required_with:title|string',
@@ -94,13 +93,17 @@ class UpdateAgendaItemRequest extends FormRequest
             'votes.*.order' => 'nullable|integer|min:0',
         ];
 
-        if (! $template instanceof AgendaItemTemplate) {
+        if ($definition === null) {
+            // A stale tab may still send data for a template another editor removed; its other changes must save.
             return $rules + ['template_data' => 'exclude'];
         }
 
-        $definition = $template->definition();
+        $ignoredFields = ['title', ...$definition->replacesStandardFields()];
+        if ($definition->alwaysPrivate()) {
+            $ignoredFields = [...$ignoredFields, 'is_private', 'public_title'];
+        }
 
-        foreach (['title', 'is_private', 'public_title', ...$definition->replacesStandardFields()] as $ignored) {
+        foreach ($ignoredFields as $ignored) {
             $rules[$ignored] = 'exclude';
 
             foreach (['lt', 'en'] as $locale) {

@@ -9,9 +9,9 @@ return new class extends Migration
     {
         DB::table('institution_types')
             ->where('slug', 'pak')
-            ->whereJsonDoesntContainKey('extra_attributes->agenda_template')
+            ->whereJsonDoesntContainKey('extra_attributes->agenda_templates')
             ->update([
-                'extra_attributes' => DB::raw("json_insert(coalesce(extra_attributes, '{}'), '$.agenda_template', 'pak')"),
+                'extra_attributes' => DB::raw("json_insert(coalesce(extra_attributes, '{}'), '$.agenda_templates', json_array('staff_evaluation'))"),
                 'updated_at' => DB::raw('updated_at'),
             ]);
     }

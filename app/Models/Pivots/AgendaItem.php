@@ -61,8 +61,6 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property array|string|null $student_position
  * @property bool $is_private
  * @property array|string|null $public_title
- * @property string|null $template
- * @property string|null $template_data
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Vote> $additionalVotes
  * @property-read Collection<int, Comment> $comments
@@ -126,7 +124,12 @@ class AgendaItem extends Pivot implements Commentable
     /** The change history outlives the item's privacy, so it never records the person or the reasoning. */
     public function getActivitylogOptions(): LogOptions
     {
-        return $this->defaultActivitylogOptions()->logExcept(['template_data']);
+        $excluded = ['template_data'];
+        if ($this->template !== null || $this->getRawOriginal('template') !== null) {
+            $excluded[] = 'title';
+        }
+
+        return $this->defaultActivitylogOptions()->logExcept($excluded);
     }
 
     /** Default serialization must be safe even when a new surface forgets its audience. */
@@ -173,8 +176,9 @@ class AgendaItem extends Pivot implements Commentable
 
     private function normalizeTemplate(): void
     {
+        $previous = $this->getOriginal('template');
+
         if ($this->template === null) {
-            $previous = $this->getOriginal('template');
             if ($this->isDirty('template') && $previous instanceof AgendaItemTemplate) {
                 // The generated title names the person, so it must not outlive the template that kept it private.
                 $generic = ['lt' => $previous->definition()->publicTitle('lt'), 'en' => $previous->definition()->publicTitle('en')];
@@ -187,12 +191,27 @@ class AgendaItem extends Pivot implements Commentable
             return;
         }
 
-        $this->is_private = true;
         $definition = $this->template->definition();
-        // Always the generic label: a custom one could name the person on the public page.
-        $this->public_title = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
+        $switchingTemplate = $previous !== null && $this->isDirty('template');
+        if ($definition->alwaysPrivate()) {
+            $this->is_private = true;
+            $this->setTranslations('public_title', []);
+            $this->public_title = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
+        } elseif ($switchingTemplate && $this->getOriginal('is_private')) {
+            $this->is_private = true;
+            $this->attributes['public_title'] = $this->getRawOriginal('public_title');
+        }
 
-        $title = $definition->title($this->template_data ?? []);
+        $data = $this->template_data;
+        if ($data !== null) {
+            $data = array_intersect_key($data, array_column($definition->fields(), null, 'key'));
+            $this->template_data = $data;
+        }
+
+        $title = $definition->title($data ?? []);
+        if ($title === null && ($switchingTemplate || blank($this->getTranslation('title', 'lt')))) {
+            $title = $definition->publicTitle('lt');
+        }
         if ($title !== null && $this->getTranslations('title') !== ['lt' => $title]) {
             $this->setTranslations('title', []);
             $this->title = ['lt' => $title];

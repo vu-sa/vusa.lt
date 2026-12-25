@@ -34,7 +34,7 @@ export enum ActivityRequestSkipReason {
     AlreadyAsked = 'already_asked',
 }
 export enum AgendaItemTemplate {
-    Pak = 'pak',
+    StaffEvaluation = 'staff_evaluation',
 }
 export enum AgendaItemType {
     Voting = 'voting',
@@ -354,10 +354,6 @@ export enum PageLayoutEnum {
     DEFAULT = 'default',
     WIDE = 'wide',
 }
-export enum PakProcedure {
-    Attestation = 'attestation',
-    Competition = 'competition',
-}
 export enum PermissionScopeEnum {
     OWN = 'OWN',
     PADALINYS = 'PADALINYS',
@@ -427,6 +423,10 @@ export enum SharepointScopeEnum {
     ANONYMOUS = 'ANONYMOUS',
     ORGANIZATION = 'ORGANIZATION',
     USERS = 'USERS',
+}
+export enum StaffEvaluationProcedure {
+    Attestation = 'attestation',
+    Competition = 'competition',
 }
 export enum StudyLanguage {
     Lithuanian = 'lt',

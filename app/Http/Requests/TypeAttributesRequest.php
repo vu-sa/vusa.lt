@@ -48,7 +48,8 @@ abstract class TypeAttributesRequest extends FormRequest
                 'extra_attributes' => ['nullable', 'array'],
                 'extra_attributes.meeting_periodicity_days' => ['nullable', 'integer', 'min:1', 'max:365'],
                 'extra_attributes.governance_scope' => ['nullable', Rule::enum(InstitutionScope::class)],
-                'extra_attributes.agenda_template' => ['nullable', Rule::enum(AgendaItemTemplate::class)],
+                'extra_attributes.agenda_templates' => ['nullable', 'list'],
+                'extra_attributes.agenda_templates.*' => ['bail', 'required', 'string', 'distinct:strict', Rule::enum(AgendaItemTemplate::class)],
                 'extra_attributes.meeting_kind' => ['nullable', Rule::enum(MeetingKind::class)],
             ];
         }

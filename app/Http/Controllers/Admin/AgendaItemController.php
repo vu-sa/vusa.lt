@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\GetUserTenantShortnames;
+use App\Enums\AgendaItemTemplate;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\EditAgendaItemRequest;
 use App\Http\Requests\ReorderAgendaItemsRequest;
@@ -47,20 +48,21 @@ class AgendaItemController extends AdminController
     public function store(StoreAgendaItemsRequest $request)
     {
         $validatedData = $request->validated();
-        $template = $request->agendaTemplate();
+        $titles = $validatedData['agendaItemTitles'] ?? [];
+        $templates = $validatedData['templates'] ?? [];
         $templateData = $validatedData['templateData'] ?? [];
-        $titles = ($validatedData['agendaItemTitles'] ?? []) + array_fill_keys(array_keys($templateData), null);
+        $indices = array_keys($titles + $templates);
+        sort($indices);
 
         // Serialised per meeting: two reps adding items at once would otherwise read the same max order.
-        app(MeetingSearchLock::class)->run($validatedData['meeting_id'], fn () => DB::transaction(function () use ($validatedData, $titles, $template, $templateData): void {
+        app(MeetingSearchLock::class)->run($validatedData['meeting_id'], fn () => DB::transaction(function () use ($validatedData, $indices, $titles, $templates, $templateData): void {
             $maxOrder = AgendaItem::where('meeting_id', $validatedData['meeting_id'])->max('order') ?? 0;
 
-            foreach ($titles as $index => $title) {
+            foreach ($indices as $index) {
                 AgendaItem::create([
                     'meeting_id' => $validatedData['meeting_id'],
-                    'title' => ['lt' => $title ?? ''],
-                    // A row without template data is a plain item (procedure, other matters), even in a templated meeting.
-                    'template' => isset($templateData[$index]) ? $template : null,
+                    'title' => ['lt' => $titles[$index] ?? ''],
+                    'template' => $templates[$index] ?? null,
                     'template_data' => $templateData[$index] ?? null,
                     'order' => $maxOrder + $index + 1,
                     'brought_by_students' => $validatedData['broughtByStudentsFlags'][$index] ?? false,
@@ -101,6 +103,7 @@ class AgendaItemController extends AdminController
                 'meetingContext' => $meeting->only(['id', 'title', 'start_time', 'type']),
                 'readOnly' => true,
                 'isRedacted' => true,
+                'meetingAgendaTemplateSchemas' => [],
                 'abilities' => ['update' => false, 'delete' => false],
             ]);
         }
@@ -136,7 +139,7 @@ class AgendaItemController extends AdminController
             ->values();
 
         return Inertia::render('Admin/Representation/ShowAgendaItem', [
-            'agendaItem' => AgendaItemPresenter::editable($agendaItem),
+            'agendaItem' => AgendaItemPresenter::editable($agendaItem, includeTemplateData: ! $readOnly),
             'siblingAgendaItems' => $siblingAgendaItems,
             'commentsCount' => (int) ($meeting->agendaItems->firstWhere('id', $agendaItem->id)->comments_count ?? 0),
             'problems' => ProblemSummaryResource::collection(
@@ -155,7 +158,7 @@ class AgendaItemController extends AdminController
             // VU SA's own bodies have no separate student position to record.
             'requiresStudentPerspective' => $meeting->requiresStudentPerspective(),
             // Offered to turn a plain item of a templated body into a templated one.
-            'meetingAgendaTemplateSchema' => $meeting->agendaTemplate()?->definition()->schema(),
+            'meetingAgendaTemplateSchemas' => AgendaItemTemplate::schemas($meeting->agendaTemplates()),
             // Goals pilot: absent outside it, so the page renders exactly as before.
             ...(GoalsExperiment::enabledForUser($request->user()) ? [
                 'goalsExperiment' => true,
@@ -226,7 +229,10 @@ class AgendaItemController extends AdminController
             $definition = $agendaItem->template?->definition();
             $ignored = $definition === null
                 ? ['template_data']
-                : ['title', 'is_private', ...$definition->replacesStandardFields()];
+                : ['title', ...$definition->replacesStandardFields()];
+            if ($definition?->alwaysPrivate()) {
+                $ignored = [...$ignored, 'is_private', 'public_title'];
+            }
 
             $agendaItem->fill($validated->except(['template', 'votes', ...$ignored]));
 

@@ -11,6 +11,7 @@ use App\Models\Tenant;
 use App\Models\Vote;
 use App\Services\MeetingCompletionService;
 use App\Settings\MeetingSettings;
+use App\Support\AgendaTemplates\StaffEvaluationTemplate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Scout\EngineManager;
@@ -20,13 +21,13 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->where('alias', 'vusa')->firstOrFail();
-    $this->type = InstitutionType::factory()->create(['extra_attributes' => ['agenda_template' => 'pak']]);
+    $this->type = InstitutionType::factory()->create(['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]]);
     $this->institution = Institution::factory()->for($this->tenant)->create();
     $this->institution->types()->attach($this->type);
     $this->meeting = Meeting::factory()->create(['start_time' => now()->addDay()]);
     $this->meeting->institutions()->attach($this->institution);
     $this->editor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
-    $this->pakData = [
+    $this->evaluationData = [
         'procedure' => 'attestation',
         'position' => 'associate_professor',
         'full_name' => 'Žydrūnė Šimkūnaitė-Ąžuolienė',
@@ -37,17 +38,18 @@ beforeEach(function (): void {
     ];
 });
 
-test('bulk creation templates rows with template data and keeps title-only rows plain', function (): void {
+test('bulk creation applies the selected template and keeps ordinary rows plain', function (): void {
     asUser($this->editor)->post(route('agendaItems.store'), [
         'meeting_id' => $this->meeting->id,
         'agendaItemTitles' => [null, 'Darbotvarkės juodraštis'],
-        'templateData' => [$this->pakData, null],
+        'templates' => ['staff_evaluation', null],
+        'templateData' => [$this->evaluationData, null],
         'privateFlags' => [false, false],
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     [$item, $draft] = $this->meeting->agendaItems()->orderBy('order')->get();
-    expect($item->template)->toBe(AgendaItemTemplate::Pak)
-        ->and($item->template_data)->toBe($this->pakData)
+    expect($item->template)->toBe(AgendaItemTemplate::StaffEvaluation)
+        ->and($item->template_data)->toBe($this->evaluationData)
         ->and($item->is_private)->toBeTrue()
         ->and($draft->template)->toBeNull()
         ->and($draft->is_private)->toBeFalse()
@@ -58,7 +60,8 @@ test('bulk creation requires the template fields in the same row as the missing 
     asUser($this->editor)->post(route('agendaItems.store'), [
         'meeting_id' => $this->meeting->id,
         'agendaItemTitles' => [null, null],
-        'templateData' => [$this->pakData, ['position' => 'professor']],
+        'templates' => ['staff_evaluation', 'staff_evaluation'],
+        'templateData' => [$this->evaluationData, ['position' => 'professor']],
     ])->assertSessionHasErrors(['templateData.1.procedure', 'templateData.1.full_name'])
         ->assertSessionDoesntHaveErrors(['agendaItemTitles.0', 'templateData.0.full_name']);
 
@@ -69,7 +72,10 @@ test('meeting creation assigns and validates the template for the selected insti
     $payload = [
         'institution_id' => $this->institution->id,
         'start_time' => now()->addDays(2)->toDateTimeString(),
-        'agendaItems' => [['order' => 1, 'is_private' => false, 'template_data' => $this->pakData]],
+        'agendaItems' => [
+            ['order' => 1, 'is_private' => false, 'template' => 'staff_evaluation', 'template_data' => $this->evaluationData],
+            ['order' => 2, 'title' => 'Kiti klausimai', 'description' => 'Posėdžio pabaiga', 'start_time' => '10:15', 'is_private' => false],
+        ],
     ];
 
     asUser($this->editor)->post(route('meetings.store'), array_replace_recursive($payload, [
@@ -79,9 +85,27 @@ test('meeting creation assigns and validates the template for the selected insti
     asUser($this->editor)->post(route('meetings.store'), $payload)
         ->assertRedirect()->assertSessionHasNoErrors();
 
-    $item = $this->institution->meetings()->whereKeyNot($this->meeting->id)->sole()->agendaItems()->sole();
-    expect($item->template)->toBe(AgendaItemTemplate::Pak)
-        ->and($item->template_data)->toBe($this->pakData)
+    [$item, $plain] = $this->institution->meetings()->whereKeyNot($this->meeting->id)->sole()->agendaItems()->orderBy('order')->get();
+    expect($item->template)->toBe(AgendaItemTemplate::StaffEvaluation)
+        ->and($item->template_data)->toBe($this->evaluationData)
+        ->and($item->is_private)->toBeTrue()
+        ->and($plain->template)->toBeNull()
+        ->and($plain->getTranslation('title', 'lt'))->toBe('Kiti klausimai')
+        ->and($plain->getTranslation('description', 'lt'))->toBe('Posėdžio pabaiga')
+        ->and($plain->is_private)->toBeFalse();
+});
+
+test('a selected template can be saved before its fields are filled', function (): void {
+    asUser($this->editor)->post(route('agendaItems.store'), [
+        'meeting_id' => $this->meeting->id,
+        'templates' => ['staff_evaluation'],
+        'templateData' => [null],
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $item = $this->meeting->agendaItems()->sole();
+    expect($item->template)->toBe(AgendaItemTemplate::StaffEvaluation)
+        ->and($item->template_data)->toBeNull()
+        ->and($item->getTranslation('title', 'lt'))->toBe('Uždaras klausimas')
         ->and($item->is_private)->toBeTrue();
 });
 
@@ -94,6 +118,7 @@ test('both creation routes keep ordinary items and their privacy flags in a body
 
     asUser($this->editor)->post(route('agendaItems.store'), [
         'meeting_id' => $meeting->id, 'agendaItemTitles' => ['Vidaus klausimas'], 'privateFlags' => [true],
+        'startTimes' => ['09:00'], 'endTimes' => ['09:20'],
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     asUser($this->editor)->post(route('meetings.store'), [
@@ -106,13 +131,15 @@ test('both creation routes keep ordinary items and their privacy flags in a body
     $wizardItem = $other->meetings()->whereKeyNot($meeting->id)->sole()->agendaItems()->sole();
     expect($bulkItem->template)->toBeNull()
         ->and($bulkItem->is_private)->toBeTrue()
+        ->and(substr($bulkItem->start_time, 0, 5))->toBe('09:00')
+        ->and(substr($bulkItem->end_time, 0, 5))->toBe('09:20')
         ->and($wizardItem->template)->toBeNull()
         ->and($wizardItem->is_private)->toBeFalse();
 });
 
 test('saving a templated item forces privacy and generates its titles', function (): void {
     $item = AgendaItem::factory()->for($this->meeting)->create([
-        'template' => AgendaItemTemplate::Pak, 'template_data' => $this->pakData, 'is_private' => false,
+        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData, 'is_private' => false,
     ]);
 
     expect($item->is_private)->toBeTrue()
@@ -123,7 +150,9 @@ test('saving a templated item forces privacy and generates its titles', function
         ->and($item->toArray())->not->toHaveKey('template_data')
         ->and($item->toInternalArray())->not->toHaveKey('template_data')
         ->and($item->toFullArray())->not->toHaveKey('template_data')
-        ->and($item->fresh()->toSearchableArray())->not->toHaveKey('template_data');
+        ->and($item->fresh()->toSearchableArray())->not->toHaveKey('template_data')
+        ->and($item->activitiesAsSubject()->get()->pluck('attribute_changes')->toJson(JSON_UNESCAPED_UNICODE))
+        ->not->toContain($this->evaluationData['full_name']);
 });
 
 test('converting a public item evicts search before persisting the privacy change', function (): void {
@@ -133,7 +162,7 @@ test('converting a public item evicts search before persisting the privacy chang
     app(EngineManager::class)->extend('typesense', fn () => $engine);
     app(EngineManager::class)->forgetDrivers();
 
-    expect(fn () => $item->update(['template' => AgendaItemTemplate::Pak, 'template_data' => $this->pakData]))
+    expect(fn () => $item->update(['template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData]))
         ->toThrow(RuntimeException::class, 'Search unavailable');
 
     expect($item->fresh()->is_private)->toBeFalse()
@@ -142,14 +171,14 @@ test('converting a public item evicts search before persisting the privacy chang
 
 test('updating template data refuses invalid fields', function (string $key, string $value, string $error): void {
     $item = AgendaItem::factory()->for($this->meeting)->create([
-        'template' => AgendaItemTemplate::Pak, 'template_data' => $this->pakData,
+        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData,
     ]);
 
     asUser($this->editor)->patch(route('agendaItems.update', $item), [
-        'template_data' => array_replace($this->pakData, [$key => $value]),
+        'template_data' => array_replace($this->evaluationData, [$key => $value]),
     ])->assertSessionHasErrors($error);
 
-    expect($item->fresh()->template_data)->toBe($this->pakData);
+    expect($item->fresh()->template_data)->toBe($this->evaluationData);
 })->with([
     'position' => ['position', 'invalid', 'template_data.position'],
     'single word' => ['full_name', 'Jonaitis', 'template_data.full_name'],
@@ -161,11 +190,11 @@ test('applying a template ignores the posted title and privacy and clearing remo
     $item = AgendaItem::factory()->for($this->meeting)->create(['is_private' => false]);
 
     asUser($this->editor)->patch(route('agendaItems.update', $item), [
-        'template' => 'pak', 'template_data' => $this->pakData, 'title' => 'Rankinis pavadinimas', 'is_private' => false,
+        'template' => 'staff_evaluation', 'template_data' => $this->evaluationData, 'title' => 'Rankinis pavadinimas', 'is_private' => false,
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     $item->refresh();
-    expect($item->template)->toBe(AgendaItemTemplate::Pak)
+    expect($item->template)->toBe(AgendaItemTemplate::StaffEvaluation)
         ->and($item->is_private)->toBeTrue()
         ->and($item->getTranslation('title', 'lt'))->toBe('Žydrūnė Šimkūnaitė-Ąžuolienė — docentas (atestacija)');
 
@@ -190,7 +219,7 @@ test('applying a template ignores the posted title and privacy and clearing remo
 test('a malformed template value is a validation error', function (): void {
     $item = AgendaItem::factory()->for($this->meeting)->create();
 
-    asUser($this->editor)->patch(route('agendaItems.update', $item), ['template' => ['pak']])
+    asUser($this->editor)->patch(route('agendaItems.update', $item), ['template' => ['staff_evaluation']])
         ->assertSessionHasErrors('template');
 });
 
@@ -199,18 +228,18 @@ test('an agenda item cannot be assigned a template its institution does not use'
     $item = AgendaItem::factory()->for($this->meeting)->create();
 
     asUser($this->editor)->patch(route('agendaItems.update', $item), [
-        'template' => 'pak', 'template_data' => $this->pakData,
+        'template' => 'staff_evaluation', 'template_data' => $this->evaluationData,
     ])->assertSessionHasErrors('template');
 
     expect($item->fresh()->template)->toBeNull();
 });
 
 test('a templated item stays editable after its institution type drops the template', function (): void {
-    $item = AgendaItem::factory()->for($this->meeting)->create(['template' => 'pak', 'template_data' => $this->pakData]);
+    $item = AgendaItem::factory()->for($this->meeting)->create(['template' => 'staff_evaluation', 'template_data' => $this->evaluationData]);
     $this->type->update(['extra_attributes' => []]);
 
     asUser($this->editor)->patch(route('agendaItems.update', $item), [
-        'template' => 'pak', 'template_data' => [...$this->pakData, 'position' => 'professor'],
+        'template' => 'staff_evaluation', 'template_data' => [...$this->evaluationData, 'position' => 'professor'],
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     expect($item->fresh()->template_data['position'])->toBe('professor');
@@ -219,7 +248,7 @@ test('a templated item stays editable after its institution type drops the templ
 test('public meeting and calendar pages conceal the candidate name and all reasoning', function (): void {
     app(MeetingSettings::class)->fill(['public_meeting_institution_type_ids' => [$this->type->id]])->save();
     AgendaItem::factory()->for($this->meeting)->create([
-        'template' => AgendaItemTemplate::Pak, 'template_data' => $this->pakData,
+        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData,
     ]);
     $event = Calendar::factory()->for($this->tenant)->create(['meeting_id' => $this->meeting->id, 'is_draft' => false]);
 
@@ -234,14 +263,14 @@ test('public meeting and calendar pages conceal the candidate name and all reaso
                 ->where('meeting.agenda_items.0.title', 'Uždaras klausimas')
                 ->missing('meeting.agenda_items.0.template_data')
             )
-            ->assertDontSee(array_values(array_diff_key($this->pakData, ['procedure' => true, 'position' => true])));
+            ->assertDontSee(array_values(array_diff_key($this->evaluationData, ['procedure' => true, 'position' => true])));
     }
 });
 
 test('the record and edit sheet expose structured data only to authorized readers', function (): void {
     app(MeetingSettings::class)->fill(['public_meeting_institution_type_ids' => [$this->type->id]])->save();
     $item = AgendaItem::factory()->for($this->meeting)->create([
-        'template' => AgendaItemTemplate::Pak, 'template_data' => $this->pakData,
+        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData,
     ]);
     $reader = makeUser(Tenant::factory()->create());
 
@@ -257,19 +286,20 @@ test('the record and edit sheet expose structured data only to authorized reader
 
     asUser($this->editor)->get(route('agendaItems.show', $item))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('agendaItem.template', 'pak')
-            ->where('agendaItem.template_data', $this->pakData)
-            ->where('agendaItem.template_schema.key', 'pak')
+            ->where('agendaItem.template', 'staff_evaluation')
+            ->where('agendaItem.template_data', $this->evaluationData)
+            ->where('agendaItem.template_schema.key', 'staff_evaluation')
+            ->where('meetingAgendaTemplateSchemas.0.always_private', true)
         );
 
     asUser($this->editor)->getJson(route('api.v1.admin.agendaItems.editable', $item))
-        ->assertOk()->assertJsonPath('data.template_data', $this->pakData);
+        ->assertOk()->assertJsonPath('data.template_data', $this->evaluationData);
 });
 
 test('an item needs the required template fields as well as a complete vote', function (): void {
     $item = AgendaItem::factory()->for($this->meeting)->create([
         'type' => AgendaItemType::Voting,
-        'template' => AgendaItemTemplate::Pak,
+        'template' => AgendaItemTemplate::StaffEvaluation,
         'template_data' => ['procedure' => 'attestation', 'position' => 'associate_professor'],
     ]);
     Vote::factory()->for($item, 'agendaItem')->create([
@@ -281,9 +311,9 @@ test('an item needs the required template fields as well as a complete vote', fu
 
     asUser($this->editor)->get(route('meetings.show', $this->meeting))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('meeting.agenda_template_schema.key', 'pak')
-            ->where('meeting.agenda_template_schema.replaces', ['description', 'student_position'])
-            ->where('meeting.agenda_items.0.template', 'pak')
+            ->where('meeting.agenda_template_schemas.0.key', 'staff_evaluation')
+            ->where('meeting.agenda_template_schemas.0.replaces', ['description', 'student_position'])
+            ->where('meeting.agenda_items.0.template', 'staff_evaluation')
             ->where('meeting.agenda_items.0.template_complete', false)
             ->missing('meeting.agenda_items.0.template_data')
             ->where('completion.status', 'incomplete')
@@ -291,22 +321,142 @@ test('an item needs the required template fields as well as a complete vote', fu
             ->where('completion.missingActions.0.agenda_item_id', $item->id)
         );
 
-    $item->update(['template_data' => $this->pakData]);
+    $item->update(['template_data' => $this->evaluationData]);
     expect($service->itemIsComplete($item->fresh(), true))->toBeTrue();
 });
 
-test('the institution type form accepts PAK and refuses unknown templates', function (): void {
+test('the institution type form accepts a list and refuses unknown or duplicate templates', function (): void {
     $type = InstitutionType::factory()->create();
     $editor = makeUser($this->tenant);
     $editor->givePermissionTo('institutionTypes.update.*');
     $url = route('institutionTypes.update', $type);
     $payload = ['title' => ['lt' => 'Komisija', 'en' => 'Commission']];
 
-    asUser($editor)->patch($url, $payload + ['extra_attributes' => ['agenda_template' => 'pak']])
+    asUser($editor)->patch($url, $payload + ['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]])
         ->assertRedirect()->assertSessionHasNoErrors();
 
-    asUser($editor)->patch($url, $payload + ['extra_attributes' => ['agenda_template' => 'unknown']])
-        ->assertSessionHasErrors('extra_attributes.agenda_template');
+    asUser($editor)->patch($url, $payload + ['extra_attributes' => ['agenda_templates' => ['unknown']]])
+        ->assertSessionHasErrors('extra_attributes.agenda_templates.0');
 
-    expect($type->fresh()->extra_attributes['agenda_template'])->toBe('pak');
+    asUser($editor)->patch($url, $payload + ['extra_attributes' => ['agenda_templates' => ['staff_evaluation', 'staff_evaluation']]])
+        ->assertSessionHasErrors(['extra_attributes.agenda_templates.0', 'extra_attributes.agenda_templates.1']);
+
+    expect($type->fresh()->extra_attributes['agenda_templates'])->toBe(['staff_evaluation']);
+});
+
+test('both creation routes reject invalid template input for the affected row', function (mixed $template, mixed $templateData, bool $offered, string $field): void {
+    if (! $offered) {
+        $this->institution->types()->detach($this->type);
+    }
+
+    $bulkField = $field === 'template' ? 'templates' : 'templateData';
+
+    asUser($this->editor)->post(route('agendaItems.store'), [
+        'meeting_id' => $this->meeting->id,
+        'agendaItemTitles' => ['Pirmas klausimas', 'Antras klausimas'],
+        'templates' => [null, $template],
+        'templateData' => [null, $templateData],
+    ])->assertSessionHasErrors("{$bulkField}.1")
+        ->assertSessionDoesntHaveErrors(['templates.0', 'templateData.0']);
+
+    asUser($this->editor)->post(route('meetings.store'), [
+        'institution_id' => $this->institution->id,
+        'start_time' => now()->addDays(2)->toDateTimeString(),
+        'agendaItems' => [
+            ['title' => 'Pirmas klausimas', 'order' => 1],
+            ['title' => 'Antras klausimas', 'order' => 2, 'template' => $template, 'template_data' => $templateData],
+        ],
+    ])->assertSessionHasErrors("agendaItems.1.{$field}")
+        ->assertSessionDoesntHaveErrors(['agendaItems.0.template', 'agendaItems.0.template_data']);
+
+    expect($this->meeting->agendaItems()->exists())->toBeFalse()
+        ->and($this->institution->meetings()->count())->toBe(1);
+})->with([
+    'not offered' => ['staff_evaluation', null, false, 'template'],
+    'data without a template' => [null, ['full_name' => 'Asmens Vardas'], true, 'template_data'],
+    'empty object without a template' => [null, [], true, 'template_data'],
+    'template sent as an array' => [['staff_evaluation'], null, true, 'template'],
+    'data sent as a string' => ['staff_evaluation', 'invalid', true, 'template_data'],
+]);
+
+test('an institution offers the union of its types’ templates once', function (): void {
+    $secondType = InstitutionType::factory()->create([
+        'extra_attributes' => ['agenda_templates' => [['staff_evaluation'], 'unknown', 'staff_evaluation']],
+    ]);
+    $this->institution->types()->attach($secondType);
+
+    expect($this->institution->agendaTemplates())->toBe([AgendaItemTemplate::StaffEvaluation])
+        ->and($this->meeting->agendaTemplates())->toBe([AgendaItemTemplate::StaffEvaluation]);
+});
+
+test('a template that allows publication keeps its data out of public payloads, search and activity', function (): void {
+    app(MeetingSettings::class)->fill(['public_meeting_institution_type_ids' => [$this->type->id]])->save();
+    app()->instance(StaffEvaluationTemplate::class, new class extends StaffEvaluationTemplate
+    {
+        public function alwaysPrivate(): bool
+        {
+            return false;
+        }
+
+        public function title(array $data): ?string
+        {
+            return 'Rezultatų aptarimas';
+        }
+    });
+
+    $item = AgendaItem::factory()->for($this->meeting)->create([
+        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData, 'is_private' => true,
+    ]);
+
+    asUser($this->editor)->patch(route('agendaItems.update', $item), [
+        'title' => 'Rankinis pavadinimas', 'public_title' => ['lt' => 'Viešas pavadinimas'], 'is_private' => false,
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $item->refresh();
+    expect($item->is_private)->toBeFalse()
+        ->and($item->getTranslation('title', 'lt'))->toBe('Rezultatų aptarimas')
+        ->and($item->getTranslation('public_title', 'lt'))->toBe('Viešas pavadinimas')
+        ->and($item->toSearchableArray())->not->toHaveKey('template_data')
+        ->and(json_encode($item->toSearchableArray(), JSON_UNESCAPED_UNICODE))->not->toContain($this->evaluationData['student_opinion'])
+        ->and($item->activitiesAsSubject()->get()->pluck('attribute_changes')->toJson(JSON_UNESCAPED_UNICODE))
+        ->not->toContain($this->evaluationData['student_opinion']);
+
+    $this->get(route('publicMeetings.show', ['subdomain' => 'www', 'lang' => 'lt', 'meeting' => $this->meeting]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('meeting.agenda_items.0.title', 'Rezultatų aptarimas')
+            ->missing('meeting.agenda_items.0.template_data')
+        )
+        ->assertDontSee($this->evaluationData['student_opinion']);
+});
+
+test('the model keeps only keys declared by the active template definition', function (): void {
+    $item = AgendaItem::factory()->for($this->meeting)->create([
+        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData,
+    ]);
+    app()->instance(StaffEvaluationTemplate::class, new class extends StaffEvaluationTemplate
+    {
+        public function fields(): array
+        {
+            return array_values(array_filter(parent::fields(), fn ($field): bool => $field->key !== 'student_opinion'));
+        }
+    });
+
+    $item->update(['is_private' => false, 'public_title' => ['lt' => $this->evaluationData['full_name']]]);
+
+    $item->refresh();
+    expect($item->template_data)->toBe(array_diff_key($this->evaluationData, ['student_opinion' => true]))
+        ->and($item->is_private)->toBeTrue()
+        ->and($item->getTranslation('public_title', 'lt'))->toBe('Uždaras klausimas');
+});
+
+test('a stale tab sending data for a removed template still saves its other changes', function (): void {
+    $item = AgendaItem::factory()->for($this->meeting)->create(['template' => null, 'type' => null]);
+
+    asUser($this->editor)->patch(route('agendaItems.update', $item), [
+        'type' => 'informational', 'template_data' => $this->evaluationData,
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    expect($item->fresh()->type->value)->toBe('informational')
+        ->and($item->fresh()->template_data)->toBeNull();
 });

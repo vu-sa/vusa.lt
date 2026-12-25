@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Actions\Institutions\CreateInstitution;
 use App\Actions\UpdateInstitution;
+use App\Enums\AgendaItemTemplate;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\UpdateRecordActivityRequest;
 use App\Http\Requests\StoreInstitutionRequest;
@@ -50,7 +51,7 @@ class InstitutionApiController extends ApiController
         $viewer = request()->user();
 
         return $this->jsonSuccess([
-            'agenda_template_schema' => $institution->resolvedAgendaTemplate()?->definition()->schema(),
+            'agenda_template_schemas' => AgendaItemTemplate::schemas($institution->agendaTemplates()),
             'types' => $institution->types
                 ->map(fn ($type) => [
                     'id' => (string) $type->id,

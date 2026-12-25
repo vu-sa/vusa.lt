@@ -4,21 +4,21 @@ namespace App\Support\AgendaTemplates;
 
 use App\Enums\AcademicPosition;
 use App\Enums\AgendaItemTemplate;
-use App\Enums\PakProcedure;
+use App\Enums\StaffEvaluationProcedure;
 use App\Enums\TemplateFieldKind;
 use App\Rules\FullPersonName;
 
-class PakAgendaTemplate extends AgendaTemplateDefinition
+class StaffEvaluationTemplate extends AgendaTemplateDefinition
 {
     protected function template(): AgendaItemTemplate
     {
-        return AgendaItemTemplate::Pak;
+        return AgendaItemTemplate::StaffEvaluation;
     }
 
     public function fields(): array
     {
         return [
-            new TemplateField('procedure', TemplateFieldKind::Select, PakProcedure::class, required: true),
+            new TemplateField('procedure', TemplateFieldKind::Select, StaffEvaluationProcedure::class, required: true),
             new TemplateField('position', TemplateFieldKind::Select, AcademicPosition::class, required: true),
             new TemplateField('full_name', TemplateFieldKind::Text, required: true, maxLength: 255),
             new TemplateField('student_opinion', TemplateFieldKind::Textarea, group: 'student_position', maxLength: 5000),
@@ -40,7 +40,7 @@ class PakAgendaTemplate extends AgendaTemplateDefinition
     {
         $name = trim($data['full_name'] ?? '');
         $position = AcademicPosition::tryFrom($data['position'] ?? '')?->label('lt');
-        $procedure = PakProcedure::tryFrom($data['procedure'] ?? '')?->label('lt');
+        $procedure = StaffEvaluationProcedure::tryFrom($data['procedure'] ?? '')?->label('lt');
         $title = implode(' — ', array_filter([$name, $position]));
 
         if ($title === '') {

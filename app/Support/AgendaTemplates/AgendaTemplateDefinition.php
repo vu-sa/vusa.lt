@@ -16,6 +16,11 @@ abstract class AgendaTemplateDefinition
     /** @param array<string, string|null> $data */
     abstract public function title(array $data): ?string;
 
+    public function alwaysPrivate(): bool
+    {
+        return true;
+    }
+
     public function publicTitle(string $locale): string
     {
         $key = $this->template()->value;
@@ -62,7 +67,7 @@ abstract class AgendaTemplateDefinition
         return array_all($this->fields(), fn (TemplateField $field): bool => ! $field->required || filled($data[$field->key] ?? null));
     }
 
-    /** @return array{key: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string}>}>, replaces: list<string>} */
+    /** @return array{key: string, label: string, always_private: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string}>}>, replaces: list<string>} */
     public function schema(): array
     {
         $key = $this->template()->value;
@@ -89,6 +94,14 @@ abstract class AgendaTemplateDefinition
             ];
         }
 
-        return ['key' => $key, 'fields' => $fields, 'replaces' => $this->replacesStandardFields()];
+        return [
+            'key' => $key,
+            'label' => $this->template()->label(),
+            'always_private' => $this->alwaysPrivate(),
+            'title_hint' => __("agenda_templates.{$key}.title_hint"),
+            'title_example' => __("agenda_templates.{$key}.title_example"),
+            'fields' => $fields,
+            'replaces' => $this->replacesStandardFields(),
+        ];
     }
 }

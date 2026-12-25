@@ -413,11 +413,12 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
         return $this->meeting_kind ?? $this->institutions->first()?->resolvedMeetingKind() ?? MeetingKind::Sitting;
     }
 
-    public function agendaTemplate(): ?AgendaItemTemplate
+    /** @return list<AgendaItemTemplate> */
+    public function agendaTemplates(): array
     {
         $this->loadMissing('institutions.types');
 
-        return $this->institutions->first()?->resolvedAgendaTemplate();
+        return $this->institutions->first()?->agendaTemplates() ?? [];
     }
 
     /** Preserves updated_at and fires no events; callers reindex when the title changes. */

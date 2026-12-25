@@ -624,18 +624,34 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
             ?? MeetingKind::Sitting;
     }
 
-    public function resolvedAgendaTemplate(): ?AgendaItemTemplate
+    /** @return list<AgendaItemTemplate> */
+    public function agendaTemplates(): array
     {
         $this->loadMissing('types');
+        $offered = [];
 
-        return $this->types
-            ->sortBy('id')
-            ->map(function (InstitutionType $type): ?AgendaItemTemplate {
-                $template = $type->extra_attributes['agenda_template'] ?? null;
+        foreach ($this->types as $type) {
+            $templates = $type->extra_attributes['agenda_templates'] ?? null;
 
-                return is_string($template) ? AgendaItemTemplate::tryFrom($template) : null;
-            })
-            ->first(fn (?AgendaItemTemplate $template): bool => $template !== null);
+            if (! is_array($templates) || ! array_is_list($templates)) {
+                continue;
+            }
+
+            foreach ($templates as $template) {
+                if (is_string($template)) {
+                    $offered[$template] = true;
+                }
+            }
+        }
+
+        $result = [];
+        foreach (AgendaItemTemplate::cases() as $template) {
+            if (isset($offered[$template->value])) {
+                $result[] = $template;
+            }
+        }
+
+        return $result;
     }
 
     /**
