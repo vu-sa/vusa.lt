@@ -30,7 +30,7 @@ import { safeHref } from '@/Utils/safeHref';
 import SmartLink from '../SmartLink.vue';
 
 const props = defineProps<{
-  quickLink: App.Entities.QuickLink | null;
+  quickLink: Partial<Pick<App.Entities.QuickLink, 'text' | 'link' | 'icon' | 'is_important'>> | null;
 }>();
 
 const isImportant = computed(() => Boolean(props.quickLink?.is_important));

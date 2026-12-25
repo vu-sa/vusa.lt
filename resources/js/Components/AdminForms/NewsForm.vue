@@ -54,7 +54,7 @@
     <div v-if="!isCreate && news" class="flex flex-col gap-2">
       <PermalinkField
         v-model:keep-old-url="keepOldUrl"
-        :permalink="form.permalink"
+        :permalink="form.permalink ?? undefined"
         :base-url="newsBaseUrl"
         :view-url="publicNewsUrl"
         :changed="permalinkChanged"
@@ -226,6 +226,7 @@ import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
 import { stripHtmlTags } from '@/Utils/String';
 
 import RichContentFormElement from '../RichContent/RichContentFormElement.vue';
+import type { ContentPart } from '../RichContent/Types';
 
 import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 import TagMultiSelect from './TagMultiSelect.vue';
@@ -265,6 +266,18 @@ const fieldIds: Record<string, string> = {
   permalink: 'permalink',
 };
 
+/** Only the fields this form edits: the model's relations are too deep for useForm's types. */
+type NewsFormData = Pick<App.Entities.News, 'title' | 'permalink' | 'short' | 'other_lang_id' | 'publish_time' | 'draft' | 'show_breadcrumbs'> & {
+  id?: number;
+  lang: 'lt' | 'en';
+  tenant_id: number | null;
+  highlights: string[];
+  image_media: ImageData | null;
+  pairing_confirmation?: string;
+  tags: number[];
+  content: { parts: ContentPart[] };
+};
+
 const formData = {
   id: props.news?.id,
   content_version: (props.news as unknown as { content_version?: string })?.content_version,
@@ -273,7 +286,7 @@ const formData = {
   ...props.news,
   show_breadcrumbs: props.news?.show_breadcrumbs ?? true,
   highlights: props.news?.highlights || [],
-};
+} as unknown as NewsFormData;
 
 const form = props.rememberKey
   ? useForm(props.rememberKey, formData).withPrecognition(props.submitMethod, props.submitUrl)

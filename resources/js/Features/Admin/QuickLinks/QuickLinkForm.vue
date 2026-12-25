@@ -105,7 +105,7 @@ import type { StatusPresentation } from '@/Constants/statusIcons';
 import QuickLinkPreview from './QuickLinkPreview.vue';
 
 const props = withDefaults(defineProps<{
-  quickLink: App.Entities.QuickLink;
+  quickLink: Partial<Pick<App.Entities.QuickLink, 'id' | 'text' | 'link' | 'lang' | 'icon' | 'is_important' | 'created_at' | 'updated_at'>> & { tenant_id?: number | null };
   tenantOptions: Record<string, unknown>[];
   topicOptions?: LinkTopicOption[];
   rememberKey?: string;

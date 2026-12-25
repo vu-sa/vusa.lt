@@ -315,7 +315,9 @@ function moveItem(index: number, direction: -1 | 1): void {
   }
 
   const [item] = orderedLinks.value.splice(index, 1);
-  orderedLinks.value.splice(target, 0, item);
+  if (item) {
+    orderedLinks.value.splice(target, 0, item);
+  }
 }
 
 function saveOrder(): void {
