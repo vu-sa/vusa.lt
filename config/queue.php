@@ -82,6 +82,12 @@ return [
 
     ],
 
+    // Laravel's own default falls back to sqlite when DB_CONNECTION is not set, as in production.
+    'batching' => [
+        'database' => env('DB_CONNECTION', 'mysql'),
+        'table' => 'job_batches',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Failed Queue Jobs
