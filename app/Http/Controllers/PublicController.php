@@ -21,16 +21,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Illuminate\Support\Uri;
 use Inertia\Inertia;
 use Laravel\Head\Enums\OgType;
 use Laravel\Head\Facades\Head;
-use Spatie\SchemaOrg\BreadcrumbList;
-use Spatie\SchemaOrg\ListItem;
-use Spatie\SchemaOrg\Organization;
-use Spatie\SchemaOrg\WebSite;
+use Laravel\Head\Schema\Breadcrumbs;
+use Laravel\Head\Schema\Organization;
+use Laravel\Head\Schema\WebSite;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class PublicController extends Controller
@@ -378,9 +376,7 @@ class PublicController extends Controller
 
         $this->shareHreflangAlternates($contentTenant, $canonicalUrl);
 
-        // Schema objects are view data, never Inertia props: Inertia serialises JsonSerializable
-        // props into arrays, which strips the ->toScript() the root view calls.
-        View::share('SITE_JSONLD_Schemas', $this->getStructuredDataSchemas());
+        Head::schema($this->getOrganizationSchema());
     }
 
     /** @param  string|list<string|null>|null  $candidates  Plain text or HTML, best first */
@@ -453,60 +449,59 @@ class PublicController extends Controller
         return Storage::exists(str_replace('uploads', 'public', $image)) ? $image : $fallback;
     }
 
-    protected function getStructuredDataSchemas()
+    protected function getOrganizationSchema(): Organization
     {
         $locale = app()->getLocale();
-        $cacheKey = "structured_schemas_{$locale}";
+        $baseUrl = config('app.url');
+        $sameAs = array_values(array_filter(
+            config('vusa.social', []),
+            static fn (mixed $url): bool => is_string($url) && $url !== '',
+        ));
 
-        return Cache::tags(['schemas'])
-            ->remember($cacheKey, 86400, function () use ($locale) { // 24 hours TTL
-                $baseUrl = config('app.url');
+        $schema = (new Organization)
+            ->name($locale === 'lt' ? 'Vilniaus universiteto Studentų atstovybė' : 'Vilnius University Students\' Representation')
+            ->set('alternateName', 'VU SA')
+            ->set('url', $baseUrl)
+            ->set('logo', $baseUrl.'/images/icons/logos/vusa_color_logo.png')
+            ->set('description', $locale === 'lt'
+                ? 'VU SA - visuomeninė, ne pelno siekianti, nepolitinė, ekspertinė švietimo organizacija, atstovaujanti Vilniaus universiteto studentų interesams.'
+                : 'VU SA - a public, non-profit, non-political, expert educational organization representing the interests of Vilnius University students.'
+            );
 
-                // Organization schema for VU SA
-                $organizationSchema = (new Organization)
-                    ->name($locale === 'lt' ? 'Vilniaus universiteto Studentų atstovybė' : 'Vilnius University Students\' Representation')
-                    ->alternateName('VU SA')
-                    ->url($baseUrl)
-                    ->logo($baseUrl.'/images/icons/logos/vusa_color_logo.png')
-                    ->description($locale === 'lt'
-                        ? 'VU SA - visuomeninė, ne pelno siekianti, nepolitinė, ekspertinė švietimo organizacija, atstovaujanti Vilniaus universiteto studentų interesams.'
-                        : 'VU SA - a public, non-profit, non-political, expert educational organization representing the interests of Vilnius University students.'
-                    )
-                    ->sameAs(array_values(config('vusa.social')));
+        if ($sameAs !== []) {
+            $schema->sameAs($sameAs);
+        }
 
-                return [
-                    $organizationSchema,
-                ];
-            });
+        return $schema;
     }
 
     /** Site identity is shared across both language homepages. */
     protected function getWebSiteSchema(Tenant $tenant): WebSite
     {
         return (new WebSite)
-            ->name(app()->getLocale() === 'lt' ? $tenant->fullname : $tenant->shortname)
-            ->alternateName($tenant->shortname)
-            ->url(route('home', ['subdomain' => $tenant->subdomain(), 'lang' => null]));
+            ->set('name', (app()->getLocale() === 'lt' ? $tenant->fullname : $tenant->shortname) ?: null)
+            ->set('alternateName', $tenant->shortname ?: null)
+            ->set('url', route('home', ['subdomain' => $tenant->subdomain(), 'lang' => null]));
     }
 
     /**
      * Generate BreadcrumbList structured data from breadcrumb array.
      *
-     * @param  array  $breadcrumbs  Array of ['name' => string, 'url' => string]
+     * @param  array<int, array{name?: string|null, url?: string|null}>  $breadcrumbs
      */
-    protected function getBreadcrumbSchema(array $breadcrumbs): BreadcrumbList
+    protected function getBreadcrumbSchema(array $breadcrumbs): Breadcrumbs
     {
         $items = [];
         $position = 1;
 
         foreach ($breadcrumbs as $crumb) {
-            $items[] = (new ListItem)
-                ->position($position++)
-                ->name($crumb['name'])
-                ->item($crumb['url']);
+            $items[] = [
+                '@type' => 'ListItem',
+                'position' => $position++,
+                ...array_filter(['name' => $crumb['name'] ?? null, 'item' => $crumb['url'] ?? null]),
+            ];
         }
 
-        return (new BreadcrumbList)
-            ->itemListElement($items);
+        return (new Breadcrumbs)->set('itemListElement', $items);
     }
 }

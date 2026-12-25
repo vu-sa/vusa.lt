@@ -30,15 +30,17 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Laravel\Head\Enums\EventAttendanceMode;
+use Laravel\Head\Enums\EventStatus;
+use Laravel\Head\Schema\Event;
+use Laravel\Head\Schema\Organization;
+use Laravel\Head\Schema\Place;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\CalendarLinks\Link;
 use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
-use Spatie\SchemaOrg\Event;
-use Spatie\SchemaOrg\Organization;
-use Spatie\SchemaOrg\Place;
 
 /**
  * @property int $id
@@ -564,34 +566,24 @@ class Calendar extends Model implements ImageMediaOwner
         $title = $this->getTranslation('title', $locale) ?: $this->title;
 
         $schema = (new Event)
-            ->name($title)
-            ->startDate($this->date)
-            ->setProperty('eventStatus', 'https://schema.org/EventScheduled')
+            ->set('name', $title ?: null)
+            ->set('startDate', $this->date)
+            ->eventStatus(EventStatus::Scheduled)
             ->organizer(
                 (new Organization)
-                    ->name($this->tenant->shortname ?? 'VU SA')
+                    ->name($this->tenant->shortname ?: 'VU SA')
                     ->url(route('home', ['subdomain' => $this->tenant->subdomain(), 'lang' => $locale]))
-            );
-
-        if ($url = $this->publicUrl($locale)) {
-            $schema->url($url);
-        }
-
-        if ($this->end_date) {
-            $schema->endDate($this->end_date);
-        }
+            )
+            ->set('url', $this->publicUrl($locale) ?: null)
+            ->set('endDate', $this->end_date);
 
         $description = $this->getTranslation('description', $locale) ?: $this->description;
-        if ($description) {
-            $schema->description(strip_tags($description));
-        }
+        $schema->set('description', strip_tags((string) $description) ?: null);
 
         $this->applyEventLocation($schema, $locale);
 
         $imageUrl = $this->getFirstMediaUrl('images') ?: $this->getFirstMediaUrl('main_image');
-        if ($imageUrl) {
-            $schema->image($imageUrl);
-        }
+        $schema->set('image', $imageUrl ?: null);
 
         return $schema;
     }
@@ -599,6 +591,7 @@ class Calendar extends Model implements ImageMediaOwner
     private function applyEventLocation(Event $schema, string $locale): void
     {
         $location = $this->getTranslation('location', $locale) ?: $this->location;
+
         if ($location) {
             $schema->location(
                 (new Place)
@@ -608,12 +601,10 @@ class Calendar extends Model implements ImageMediaOwner
         }
 
         // Older rows without a location retain the online fallback.
-        if ($this->is_remote) {
-            $schema->setProperty('eventAttendanceMode', 'https://schema.org/OnlineEventAttendanceMode');
-        } elseif ($location) {
-            $schema->setProperty('eventAttendanceMode', 'https://schema.org/OfflineEventAttendanceMode');
-        } else {
-            $schema->setProperty('eventAttendanceMode', 'https://schema.org/OnlineEventAttendanceMode');
-        }
+        $schema->eventAttendanceMode(
+            $this->is_remote || ! $location
+                ? EventAttendanceMode::Online
+                : EventAttendanceMode::Offline
+        );
     }
 }
