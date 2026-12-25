@@ -214,6 +214,33 @@ export interface StatisticsRecords {
   meetings: StatisticsMeetingRecord[];
 }
 
+/** One templated item the viewer may open. It never carries the person's name. */
+export interface TemplateRecord {
+  url: string;
+  date: string;
+  institution: string;
+  tenant_id: number | null;
+  values: Record<string, string | null>;
+  decision: string | null;
+  student_vote: string | null;
+  /** Whether the item went on to another body. */
+  passed: 'waiting' | 'listed' | null;
+}
+
+export interface TemplateStatistics {
+  key: string;
+  label: string;
+  dimensions: Array<{ key: string; label: string; options: Array<{ value: string; label: string }> }>;
+  items: TemplateRecord[];
+  /** Voted items of the same bodies that use no template, so are missing from `items`. */
+  plain: number;
+}
+
+export interface StatisticsTemplates {
+  period: StatisticsPeriod;
+  templates: TemplateStatistics[];
+}
+
 export interface StatisticsRates {
   met: number | null;
   aligned: number | null;

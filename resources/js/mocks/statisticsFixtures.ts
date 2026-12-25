@@ -12,6 +12,7 @@ import type {
   StatisticsPeriod,
   StatisticsRecords,
   StatisticsRepresentatives,
+  StatisticsTemplates,
   StatisticsTenant,
   StatisticsType,
 } from '@/Features/Admin/VisakStatistics/types';
@@ -498,6 +499,49 @@ const agendaItems = [
   { id: '4', title: 'Pasirenkamųjų dalykų sąrašas', type: 'voting', votes: [] },
 ];
 
+/** The type whose bodies offer the staff evaluation template. */
+export const templatedTypeId = 4;
+
+export function templatesFor(unitIds: number[]): StatisticsTemplates {
+  const positions = ['professor', 'associate_professor', 'associate_professor', 'assistant', 'assistant', 'chief_researcher'];
+  const items = unitIds.flatMap(unitInstitutions).filter(({ typeId }) => typeId === templatedTypeId).flatMap((institution) => {
+    const random = randomFrom(institution.tenantId * 31 + 5);
+    random();
+
+    return Array.from({ length: 2 + Math.floor(random() * 4) }, (_, index) => {
+      const position = positions[Math.floor(random() * positions.length)]!;
+      const roll = random();
+      const decision = roll < 0.78 ? 'positive' : roll < 0.9 ? 'negative' : roll < 0.95 ? 'neutral' : null;
+      const onward = decision === 'positive' && ['professor', 'chief_researcher'].includes(position);
+
+      return {
+        url: `/mano/agendaItems/${institution.id}-${index}`,
+        date: dateOfWeek(9 + index * 3, 2),
+        institution: `${unitShortname(institution.tenantId).replace('VU SA', 'VU')} atestacijos komisija`,
+        tenant_id: institution.tenantId,
+        values: { position, procedure: random() < 0.55 ? 'attestation' : 'competition' },
+        decision,
+        student_vote: random() < 0.82 ? decision ?? 'positive' : 'negative',
+        passed: onward ? (random() < 0.5 ? 'waiting' as const : 'listed' as const) : null,
+      };
+    });
+  });
+
+  return {
+    period: statisticsPeriod,
+    templates: [{
+      key: 'staff_evaluation',
+      label: 'Darbuotojo atestacija ar konkursas',
+      dimensions: [
+        { key: 'position', label: 'Pareigos', options: [['professor', 'Profesorius'], ['associate_professor', 'Docentas'], ['assistant', 'Asistentas'], ['chief_researcher', 'Vyriausiasis mokslo darbuotojas']].map(([value, label]) => ({ value: value!, label: label! })) },
+        { key: 'procedure', label: 'Procedūra', options: [{ value: 'attestation', label: 'Atestacija' }, { value: 'competition', label: 'Konkursas pareigoms eiti' }] },
+      ],
+      items,
+      plain: 6,
+    }],
+  };
+}
+
 /** The ViSAK statistics page's requests, answered for the picked units. */
 export function statisticsRoutes(unitIds: number[] = allUnitIds): ApiRoutes {
   const datasets = statisticsFor(unitIds);
@@ -508,6 +552,7 @@ export function statisticsRoutes(unitIds: number[] = allUnitIds): ApiRoutes {
     'visak.statistics?group=meetings': { data: datasets.meetings },
     'visak.statistics?group=records': { data: recordsFor(unitIds) },
     'visak.statistics?group=comparison': { data: comparisonFor(unitIds) },
+    'visak.statistics?group=templates': { data: templatesFor(unitIds) },
     'visak.timeline.history': { data: statusHistoryFor(unitIds) },
     'atstovavimas.meetings.agenda': { data: { agenda_items: agendaItems, agenda_items_count: agendaItems.length } },
   };

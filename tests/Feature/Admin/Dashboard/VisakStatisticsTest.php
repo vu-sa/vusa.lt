@@ -11,6 +11,7 @@ use App\Models\Cadence;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
+use App\Models\InstitutionLink;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
@@ -667,6 +668,93 @@ test('the records query count stays constant as meetings are added', function ()
     $createMeetings(6);
 
     expect($queryCount(7))->toBe($oneMeeting);
+});
+
+function visakTemplatedItem(Institution $institution, array $data, string $decision, string $studentVote): AgendaItem
+{
+    $item = AgendaItem::factory()->for(Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-10 10:00:00']))->create([
+        'type' => AgendaItemType::Voting,
+        'template' => AgendaItemTemplate::StaffEvaluation,
+        'template_data' => $data + ['full_name' => 'Žydrūnė Šimkūnaitė', 'student_grounds' => 'Privatūs argumentai'],
+    ]);
+    Vote::factory()->for($item)->create(['is_main' => true, 'is_consensus' => false, 'decision' => $decision, 'student_vote' => $studentVote]);
+
+    return $item;
+}
+
+test('template statistics appear for a picked type that offers a template, without the person’s name', function (): void {
+    $this->committee->update(['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]]);
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Komisija');
+    $other = visakStatisticsInstitution($this->tenant, $this->council, 'Taryba');
+    $item = visakTemplatedItem($institution, ['position' => 'professor', 'procedure' => 'attestation'], 'negative', 'positive');
+    visakTemplatedItem($other, ['position' => 'assistant', 'procedure' => 'attestation'], 'positive', 'positive');
+    AgendaItem::factory()->for($item->meeting)->create(['type' => AgendaItemType::Voting]);
+    AgendaItem::factory()->for($item->meeting)->informational()->create();
+
+    $templates = fn (array $types): TestResponse => asUser($this->coordinator)
+        ->getJson(route('api.v1.admin.visak.statistics', ['group' => 'templates', 'type_ids' => $types]))->assertOk();
+
+    $templates([])->assertJsonPath('data.templates', []);
+    $templates([$this->council->id])->assertJsonPath('data.templates', []);
+    $templates([$this->committee->id])
+        ->assertJsonCount(1, 'data.templates')
+        ->assertJsonPath('data.templates.0.key', 'staff_evaluation')
+        ->assertJsonPath('data.templates.0.dimensions.*.key', ['position', 'procedure'])
+        ->assertJsonPath('data.templates.0.plain', 1)
+        ->assertJsonPath('data.templates.0.items', [[
+            'url' => route('agendaItems.show', $item),
+            'date' => '2026-10-10',
+            'institution' => 'Komisija',
+            'tenant_id' => $this->tenant->id,
+            'values' => ['position' => 'professor', 'procedure' => 'attestation'],
+            'decision' => 'negative',
+            'student_vote' => 'positive',
+            'passed' => null,
+        ]])
+        ->assertDontSee('Šimkūnaitė')->assertDontSee('Privatūs argumentai');
+});
+
+test('template statistics leave out items the reader may not open', function (): void {
+    $this->committee->update(['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]]);
+    $reader = User::factory()->create();
+    $reader->givePermissionTo('institutions.read.*');
+    visakTemplatedItem(visakStatisticsInstitution($this->tenant, $this->committee, 'Komisija'), ['position' => 'professor', 'procedure' => 'attestation'], 'negative', 'positive');
+
+    asUser($reader)->getJson(route('api.v1.admin.visak.statistics', ['group' => 'templates', 'tenant_ids' => [$this->tenant->id], 'type_ids' => [$this->committee->id]]))
+        ->assertOk()
+        ->assertJsonCount(1, 'data.templates')
+        ->assertJsonPath('data.templates.0.items', []);
+});
+
+test('template statistics tell which items wait at another body and keep their query count', function (): void {
+    $this->committee->update(['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]]);
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Komisija');
+    InstitutionLink::factory()->create([
+        'source_institution_id' => Institution::factory()->for($this->tenant)->create()->id,
+        'target_institution_id' => $institution->id,
+        'passes' => ['staff_evaluation' => ['position' => ['professor']]],
+    ]);
+    $url = route('api.v1.admin.visak.statistics', ['group' => 'templates', 'type_ids' => [$this->committee->id]]);
+    $add = fn (string $position): AgendaItem => visakTemplatedItem($institution, ['position' => $position, 'procedure' => 'attestation'], 'positive', 'positive');
+    $queries = function () use ($url): int {
+        asUser($this->coordinator)->getJson($url)->assertOk();
+        DB::enableQueryLog();
+        asUser($this->coordinator)->getJson($url)->assertOk();
+        $count = count(DB::getQueryLog());
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+
+        return $count;
+    };
+
+    $add('professor');
+    $before = $queries();
+    $add('assistant');
+    $add('professor');
+
+    expect($queries())->toBe($before);
+    $passed = collect(asUser($this->coordinator)->getJson($url)->json('data.templates.0.items'))->mapToGroups(fn (array $item): array => [$item['values']['position'] => $item['passed']]);
+    expect($passed->toArray())->toEqualCanonicalizing(['professor' => ['waiting', 'waiting'], 'assistant' => [null]]);
 });
 
 test('records normalise the period to Vilnius days and cut it off at today', function (): void {

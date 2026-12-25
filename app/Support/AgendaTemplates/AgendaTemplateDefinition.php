@@ -24,6 +24,16 @@ abstract class AgendaTemplateDefinition
         return null;
     }
 
+    /**
+     * Fields the statistics may group by. Never free text, which can identify a person.
+     *
+     * @return list<string>
+     */
+    public function statisticsFields(): array
+    {
+        return array_column(array_filter($this->fields(), fn (TemplateField $field): bool => $field->required && $field->options !== null), 'key');
+    }
+
     /** @return list<string> */
     public function carriedFields(): array
     {

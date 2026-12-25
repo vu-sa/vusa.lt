@@ -35,6 +35,7 @@ use Illuminate\Support\Facades\DB;
  * @phpstan-import-type RequestCounts from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type TenantRequestRow from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type Rates from CalculateStatisticsRates
+ * @phpstan-import-type TemplateStatistics from GetAgendaTemplateStatistics
  *
  * @phpstan-type Activity array{total: int, active_last_30_days: int, active_last_7_days: int, active_8_to_30_days: int, inactive_over_30_days: int, never_logged_in: int}
  * @phpstan-type InstitutionRep array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null}
@@ -100,6 +101,28 @@ class GetTenantMeetingStatistics
         [$institutions] = self::selectedInstitutions($tenantIds, $columns, self::selectedTypeIds($columns, $typeIds));
 
         return BuildStatisticsMeetingAnalytics::records($actor, $institutions->modelKeys(), $from, $to);
+    }
+
+    /**
+     * Only for a picked type: across every body these figures would answer nobody's question.
+     *
+     * @param  list<int>  $tenantIds
+     * @param  list<int>  $typeIds
+     * @return list<TemplateStatistics>
+     */
+    public static function templates(User $actor, array $tenantIds, CarbonImmutable $from, CarbonImmutable $to, array $typeIds): array
+    {
+        [$from, $to] = self::normalizePeriod($from, $to);
+        $tenantIds = self::selectedTenantIds(app(AtstovavimasSettings::class)->getVisibleTenantIds($actor), $tenantIds);
+        $columns = self::typeColumns();
+        $typeIds = self::selectedTypeIds($columns, $typeIds);
+        if ($typeIds === []) {
+            return [];
+        }
+
+        [$institutions] = self::selectedInstitutions($tenantIds, $columns, $typeIds);
+
+        return GetAgendaTemplateStatistics::execute($actor, $institutions, $from, $to);
     }
 
     /** @return array{CarbonImmutable, CarbonImmutable} */

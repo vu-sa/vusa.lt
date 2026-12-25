@@ -1,7 +1,7 @@
 import preview from '#storybook/preview';
 import { pageForm } from '@/mocks/formStory';
 import { phoneStory } from '@/mocks/phoneStory';
-import { oneUnitId, statisticsPageProps, statisticsRoutes } from '@/mocks/statisticsFixtures';
+import { oneUnitId, statisticsPageProps, statisticsRoutes, templatedTypeId } from '@/mocks/statisticsFixtures';
 
 import ShowAtstovavimasStatistika from './ShowAtstovavimasStatistika.vue';
 
@@ -42,6 +42,15 @@ export const ThreeUnits = meta.story(forUnits([5, 6, 12]));
 
 /** Most coordinators: one unit is all they may see. */
 export const OneUnit = meta.story(forUnits([oneUnitId], [oneUnitId]));
+
+/** Picking a type that offers an agenda template adds that template's own chart under the main numbers. */
+export const TemplatedType = meta.story({ args: { ...statisticsPageProps(), selectedTypeIds: [templatedTypeId] } });
+
+export const TemplatedTypeOneUnitOnPhone = meta.story({
+  ...phoneStory,
+  args: { ...statisticsPageProps([oneUnitId], [oneUnitId]), selectedTypeIds: [templatedTypeId] },
+  parameters: { ...phoneStory.parameters, apiRoutes: statisticsRoutes([oneUnitId]) },
+});
 
 export const EmptyPeriod = meta.story({ parameters: { apiRoutes: statisticsRoutes([]) } });
 

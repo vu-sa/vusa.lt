@@ -144,6 +144,18 @@ Rodinys priklauso nuo to, kiek padalinių pasirinkta:
 | Posėdžiai | Kuriuose padaliniuose balsavimai sutampa su studentų pozicija, ar posėdžiaujama reguliariai | Tas pats pagal institucijas |
 | Atstovai | Pareigybės pagal padalinį | Atstovai ir neužimtos pareigybės kiekvienoje institucijoje |
 
+**Klausimai pagal šabloną.** Filtre pasirinkus institucijų tipą, kuris turi [klausimų šabloną](/visak/darbotvarkes-klausimai#sablonai)
+(pvz., PAK), kortelėje **Apžvalga** atsiranda to šablono diagrama. Kiekvienas kvadratas yra vienas svarstymas: matyti, ar jis
+priimtas ir ar studentai balsavo kitaip. Kvadratus galima sugrupuoti pagal pareigas, procedūrą arba padalinį, o paspaudus
+atveriamas pats klausimas. Vardai diagramoje nerodomi, o skaičiuojami tik tie klausimai, kuriuos gali atverti. **Be šablono**
+rodo, kiek balsuotų klausimų į diagramą nepatenka, nes jų šablono laukai neužpildyti.
+
+<ChangelogNote date="2026-12-25" title="Statistika pagal klausimo šabloną">
+
+Pasirinkus PAK tipą, statistikoje rodomos darbuotojų atestacijos ir konkursai.
+
+</ChangelogNote>
+
 **Apžvalgos skaičiai** lyginami su praėjusia kadencija iki tos pačios dienos. Pokytį rodo rodyklė ir skaičius
 šalia: posėdžių skaičiaus – procentais, kitų rodiklių – procentiniais punktais. Jei niekas nepasikeitė arba
 ankstesnės kadencijos duomenų nėra, rodyklės nėra.
