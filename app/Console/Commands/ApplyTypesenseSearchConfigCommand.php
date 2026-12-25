@@ -9,6 +9,7 @@ use App\Services\Typesense\TypesenseSynonyms;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Typesense\Client;
 
@@ -79,7 +80,7 @@ class ApplyTypesenseSearchConfigCommand extends Command
     }
 
     /**
-     * Attach both sets to a collection, retrying transient failures.
+     * Attach both sets to a collection, retrying HTTP 429 responses.
      *
      * Returns null on success, or the last error message.
      */
@@ -94,34 +95,17 @@ class ApplyTypesenseSearchConfigCommand extends Command
 
                 return null;
             } catch (\Exception $e) {
-                $message = $e->getMessage();
-
-                // A missing collection will not appear by retrying.
-                if (! $this->isTransient($message) || $attempt === self::MAX_ATTEMPTS) {
-                    return $message;
+                if ($e->getCode() !== 429 || $attempt === self::MAX_ATTEMPTS) {
+                    return $e->getMessage();
                 }
 
-                // Typesense is often reached through a rate-limiting proxy, so back off
-                // rather than hammering it: 1s, 2s, 4s.
                 $wait = 2 ** ($attempt - 1);
                 $this->line("  - {$collection}: rate limited, retrying in {$wait}s...");
-                sleep($wait);
+                Sleep::for($wait)->seconds();
             }
         }
 
         return 'Exhausted retries';
-    }
-
-    /**
-     * Rate limiting and gateway hiccups are worth another try; a 404 is not.
-     */
-    private function isTransient(string $message): bool
-    {
-        return Str::contains($message, [
-            '429', 'Too Many Requests',
-            '502', '503', '504',
-            'Bad Gateway', 'Service Unavailable', 'Gateway Time-out',
-        ], ignoreCase: true);
     }
 
     /**

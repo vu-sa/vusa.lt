@@ -1,7 +1,13 @@
 <?php
 
+use App\Services\Typesense\DocumentRecommendations;
+use App\Services\Typesense\TypesenseCollectionConfig;
 use App\Services\Typesense\TypesenseCuration;
 use App\Services\Typesense\TypesenseSynonyms;
+use GuzzleHttp\Psr7\Response;
+use Illuminate\Support\Sleep;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestInterface;
 
 test('global search set names use the Scout environment prefix', function (): void {
     config(['scout.prefix' => 'staging_']);
@@ -65,3 +71,40 @@ describe('TypesenseCuration item builders', function (): void {
         ])->and($item)->not->toHaveKey('includes');
     });
 });
+
+test('applying search sets retries rate limits by status and leaves server retries to the client', function (int $status, string $message, int $attempts, int $exitCode): void {
+    Sleep::fake();
+    $this->mock(DocumentRecommendations::class)->shouldReceive('synchronize')->once();
+
+    $collection = TypesenseCollectionConfig::getAllCollectionNames()[0];
+    $requests = 0;
+    $client = Mockery::mock(ClientInterface::class);
+    $client->shouldReceive('sendRequest')->andReturnUsing(function (RequestInterface $request) use ($collection, $status, $message, &$requests): Response {
+        if ($request->getMethod() !== 'PATCH' || $request->getUri()->getPath() !== '/collections/'.$collection) {
+            return new Response(200, [], '{}');
+        }
+
+        $requests++;
+
+        return $status === 429 && $requests > 1
+            ? new Response(200, [], '{}')
+            : new Response($status, [], json_encode(['message' => $message], JSON_THROW_ON_ERROR));
+    });
+
+    config(['scout.typesense.client-settings' => [
+        'api_key' => 'test',
+        'nodes' => [['host' => 'localhost', 'port' => '8108', 'protocol' => 'http']],
+        'num_retries' => 1,
+        'retry_interval_seconds' => 0,
+        'client' => $client,
+    ]]);
+
+    $this->artisan('typesense:apply-search-config')->assertExitCode($exitCode);
+
+    expect($requests)->toBe($attempts);
+    Sleep::assertSleptTimes($status === 429 ? 1 : 0);
+})->with([
+    '429 with a generic message' => [429, 'Try again later', 2, 0],
+    '503 with client retries' => [503, '503 Service Unavailable', 2, 1],
+    '404 with 429 in its message' => [404, 'Collection named 429 was not found', 1, 1],
+]);
