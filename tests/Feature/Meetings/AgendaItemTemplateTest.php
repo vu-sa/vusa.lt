@@ -2,6 +2,9 @@
 
 use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
+use App\Enums\StaffEvaluationProcedure;
+use App\Enums\TemplateFieldKind;
+use App\Http\Requests\UpdateAgendaItemRequest;
 use App\Models\Calendar;
 use App\Models\Institution;
 use App\Models\InstitutionType;
@@ -12,6 +15,7 @@ use App\Models\Vote;
 use App\Services\MeetingCompletionService;
 use App\Settings\MeetingSettings;
 use App\Support\AgendaTemplates\StaffEvaluationTemplate;
+use App\Support\AgendaTemplates\TemplateField;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Scout\EngineManager;
@@ -202,7 +206,7 @@ test('applying a template ignores the posted title and privacy and clearing remo
         ->assertRedirect()->assertSessionHasNoErrors();
     expect($item->fresh()->getTranslation('public_title', 'lt'))->toBe('Uždaras klausimas');
 
-    asUser($this->editor)->patch(route('agendaItems.update', $item), ['template' => null])
+    asUser($this->editor)->patch(route('agendaItems.update', $item), ['template' => null, 'is_private' => false])
         ->assertRedirect()->assertSessionHasNoErrors();
 
     // A plain item may be published later, so it keeps nothing that names the person.
@@ -214,6 +218,24 @@ test('applying a template ignores the posted title and privacy and clearing remo
         ->and($item->activitiesAsSubject()->count())->toBeGreaterThan(0)
         ->and($item->activitiesAsSubject()->get()->pluck('properties')->toJson())
         ->not->toContain('Nevieša studentų nuomonė');
+
+    asUser($this->editor)->patch(route('agendaItems.update', $item), ['is_private' => false])
+        ->assertRedirect()->assertSessionHasNoErrors();
+
+    expect($item->fresh()->is_private)->toBeFalse()
+        ->and($item->fresh()->getTranslation('title', 'lt'))->toBe('Uždaras klausimas');
+});
+
+test('clearing answers on an active template replaces its named title with the generic title', function (): void {
+    $item = AgendaItem::factory()->for($this->meeting)->create([
+        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData,
+    ]);
+
+    asUser($this->editor)->patch(route('agendaItems.update', $item), ['template_data' => null])
+        ->assertRedirect()->assertSessionHasNoErrors();
+
+    expect($item->fresh()->template_data)->toBeNull()
+        ->and($item->fresh()->getTranslations('title'))->toBe(['lt' => 'Uždaras klausimas']);
 });
 
 test('a malformed template value is a validation error', function (): void {
@@ -389,8 +411,22 @@ test('an institution offers the union of its types’ templates once', function 
         ->and($this->meeting->agendaTemplates())->toBe([AgendaItemTemplate::StaffEvaluation]);
 });
 
-test('a template that allows publication keeps its data out of public payloads, search and activity', function (): void {
-    app(MeetingSettings::class)->fill(['public_meeting_institution_type_ids' => [$this->type->id]])->save();
+test('a joint meeting offers templates from secondary institutions once', function (): void {
+    $meeting = $this->meeting;
+    $institutions = Institution::factory()->for($this->tenant)->count(2)->create();
+    $meeting->institutions()->attach($institutions->modelKeys());
+    $meeting->load('institutions.types');
+    $first = $meeting->institutions->first();
+    $first->types()->detach($this->type);
+    foreach ($meeting->institutions->skip(1) as $institution) {
+        $institution->types()->syncWithoutDetaching([$this->type->id]);
+    }
+
+    expect($meeting->fresh()->agendaTemplates())->toBe([AgendaItemTemplate::StaffEvaluation]);
+});
+
+function usePublishableAgendaTemplate(): void
+{
     app()->instance(StaffEvaluationTemplate::class, new class extends StaffEvaluationTemplate
     {
         public function alwaysPrivate(): bool
@@ -400,12 +436,42 @@ test('a template that allows publication keeps its data out of public payloads, 
 
         public function title(array $data): ?string
         {
-            return 'Rezultatų aptarimas';
+            return $data['topic'] ?? null;
+        }
+
+        public function fields(): array
+        {
+            return [
+                new TemplateField('topic', TemplateFieldKind::Text, required: true),
+                new TemplateField('procedure', TemplateFieldKind::Select, StaffEvaluationProcedure::class, group: 'details'),
+            ];
+        }
+
+        public function rules(string $prefix = 'template_data'): array
+        {
+            $rules = parent::rules($prefix);
+            unset($rules["{$prefix}.full_name"]);
+
+            return $rules;
+        }
+
+        public function replacesStandardFields(): array
+        {
+            return ['description'];
         }
     });
+}
 
+test('a publishable template keeps replaced text and structured data out of public payloads and search', function (): void {
+    app(MeetingSettings::class)->fill(['public_meeting_institution_type_ids' => [$this->type->id]])->save();
+    usePublishableAgendaTemplate();
+    $description = ['lt' => 'Ankstesnis aprašymas', 'en' => 'Former description'];
     $item = AgendaItem::factory()->for($this->meeting)->create([
-        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData, 'is_private' => true,
+        'template' => AgendaItemTemplate::StaffEvaluation,
+        'template_data' => ['topic' => 'Rezultatų aptarimas', 'procedure' => 'competition'],
+        'description' => $description,
+        'student_position' => ['lt' => 'Studentų pozicija', 'en' => 'Student position'],
+        'is_private' => true,
     ]);
 
     asUser($this->editor)->patch(route('agendaItems.update', $item), [
@@ -416,47 +482,115 @@ test('a template that allows publication keeps its data out of public payloads, 
     expect($item->is_private)->toBeFalse()
         ->and($item->getTranslation('title', 'lt'))->toBe('Rezultatų aptarimas')
         ->and($item->getTranslation('public_title', 'lt'))->toBe('Viešas pavadinimas')
-        ->and($item->toSearchableArray())->not->toHaveKey('template_data')
-        ->and(json_encode($item->toSearchableArray(), JSON_UNESCAPED_UNICODE))->not->toContain($this->evaluationData['student_opinion'])
+        ->and($item->getTranslations('description'))->toBe($description)
         ->and($item->activitiesAsSubject()->get()->pluck('attribute_changes')->toJson(JSON_UNESCAPED_UNICODE))
-        ->not->toContain($this->evaluationData['student_opinion']);
+        ->not->toContain('competition');
+
+    $search = $item->toSearchableArray();
+    expect($search)->not->toHaveKey('description')
+        ->not->toHaveKey('template_data')
+        ->and($search['search_text_lt'])->not->toContain($description['lt'])
+        ->and($search['search_text_en'])->not->toContain($description['en'])
+        ->and($search['student_position'])->toBe('Studentų pozicija');
 
     $this->get(route('publicMeetings.show', ['subdomain' => 'www', 'lang' => 'lt', 'meeting' => $this->meeting]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('meeting.agenda_items.0.title', 'Rezultatų aptarimas')
+            ->where('meeting.agenda_items.0.student_position', 'Studentų pozicija')
+            ->missing('meeting.agenda_items.0.description')
             ->missing('meeting.agenda_items.0.template_data')
         )
-        ->assertDontSee($this->evaluationData['student_opinion']);
+        ->assertDontSee($description['lt']);
 });
 
-test('the model keeps only keys declared by the active template definition', function (): void {
+test('the model preserves stored retired answers and rejects new undeclared answers', function (): void {
+    $stored = [...$this->evaluationData, 'position' => 'retired_position'];
     $item = AgendaItem::factory()->for($this->meeting)->create([
-        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData,
+        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $stored,
     ]);
     app()->instance(StaffEvaluationTemplate::class, new class extends StaffEvaluationTemplate
     {
         public function fields(): array
         {
-            return array_values(array_filter(parent::fields(), fn ($field): bool => $field->key !== 'student_opinion'));
+            return [
+                ...array_values(array_filter(parent::fields(), fn (TemplateField $field): bool => $field->key !== 'student_opinion')),
+                new TemplateField('new_required_answer', TemplateFieldKind::Text, required: true),
+            ];
         }
     });
 
-    $item->update(['is_private' => false, 'public_title' => ['lt' => $this->evaluationData['full_name']]]);
+    asUser($this->editor)->patch(route('agendaItems.update', $item), ['order' => 20])
+        ->assertRedirect()->assertSessionHasNoErrors();
 
     $item->refresh();
-    expect($item->template_data)->toBe(array_diff_key($this->evaluationData, ['student_opinion' => true]))
-        ->and($item->is_private)->toBeTrue()
-        ->and($item->getTranslation('public_title', 'lt'))->toBe('Uždaras klausimas');
+    expect($item->order)->toBe(20)
+        ->and($item->template_data)->toBe($stored);
+
+    $item->update(['template_data' => [...$stored, 'position' => 'professor', 'student_opinion' => 'Overwrite', 'unknown' => 'Inject']]);
+
+    expect($item->fresh()->template_data)->toMatchArray([...$stored, 'position' => 'professor'])
+        ->not->toHaveKey('unknown');
 });
 
-test('a stale tab sending data for a removed template still saves its other changes', function (): void {
-    $item = AgendaItem::factory()->for($this->meeting)->create(['template' => null, 'type' => null]);
+test('a stale tab sending data for a removed template still saves its other changes', function (bool $clearedAnswers): void {
+    $item = AgendaItem::factory()->for($this->meeting)->create([
+        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData,
+    ]);
+    $item->update(['template' => null]);
 
     asUser($this->editor)->patch(route('agendaItems.update', $item), [
-        'type' => 'informational', 'template_data' => $this->evaluationData,
+        'type' => 'informational',
+        'template_data' => $clearedAnswers ? null : $this->evaluationData,
+        'title' => $this->evaluationData['full_name'],
+        'public_title' => $this->evaluationData['full_name'],
+        'is_private' => false,
     ])->assertRedirect()->assertSessionHasNoErrors();
 
-    expect($item->fresh()->type->value)->toBe('informational')
-        ->and($item->fresh()->template_data)->toBeNull();
+    $item->refresh();
+    expect($item->type)->toBe(AgendaItemType::Informational)
+        ->and($item->template_data)->toBeNull()
+        ->and($item->is_private)->toBeTrue()
+        ->and($item->getTranslation('title', 'lt'))->toBe('Uždaras klausimas')
+        ->and($item->getTranslation('public_title', 'lt'))->toBe('Uždaras klausimas');
+})->with([false, true]);
+
+test('a template removed after validation still protects the refreshed item from stale fields', function (array $templateInput): void {
+    usePublishableAgendaTemplate();
+    $item = AgendaItem::factory()->for($this->meeting)->create([
+        'template' => AgendaItemTemplate::StaffEvaluation,
+        'template_data' => ['topic' => 'Senas pavadinimas'],
+        'is_private' => true,
+    ]);
+    app()->afterResolving(UpdateAgendaItemRequest::class, fn () => $item->update(['template' => null]));
+
+    asUser($this->editor)->patch(route('agendaItems.update', $item), $templateInput + [
+        'template_data' => ['topic' => 'Senas pavadinimas'],
+        'public_title' => 'Senas pavadinimas',
+        'is_private' => false,
+        'type' => 'informational',
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $item->refresh();
+    expect($item->type)->toBe(AgendaItemType::Informational)
+        ->and($item->template)->toBeNull()
+        ->and($item->is_private)->toBeTrue()
+        ->and($item->getTranslation('public_title', 'lt'))->toBe('Uždaras klausimas');
+})->with([
+    'answers only' => [[]],
+    'answers and old template' => [['template' => 'staff_evaluation']],
+]);
+
+test('template option aliases include the Lithuanian label in an English schema', function (): void {
+    app()->setLocale('en');
+
+    $schema = AgendaItemTemplate::StaffEvaluation->definition()->schema();
+    $procedure = collect($schema['fields'])->firstWhere('key', 'procedure');
+    $competition = collect($procedure['options'])->firstWhere('value', 'competition');
+
+    expect($competition)->toBe([
+        'value' => 'competition',
+        'label' => 'Competition for a position',
+        'aliases' => ['konkursas pareigoms eiti', 'konkursas'],
+    ]);
 });

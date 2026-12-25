@@ -14,7 +14,8 @@ class LinkAgendaItemGoalRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        if (! $this->user()->can('viewSummary', $this->route('agendaItem'))) {
+        $item = $this->route('agendaItem');
+        if (! $this->user()->can($item->is_private ? 'view' : 'viewSummary', $item)) {
             return false;
         }
 

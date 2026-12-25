@@ -5,6 +5,7 @@ namespace App\Enums;
 use App\Support\AgendaTemplates\AgendaTemplateDefinition;
 use App\Support\AgendaTemplates\StaffEvaluationTemplate;
 
+/** @phpstan-import-type AgendaTemplateSchema from AgendaTemplateDefinition */
 enum AgendaItemTemplate: string
 {
     case StaffEvaluation = 'staff_evaluation';
@@ -23,7 +24,7 @@ enum AgendaItemTemplate: string
 
     /**
      * @param  list<self>  $templates
-     * @return list<array{key: string, label: string, always_private: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string}>}>, replaces: list<string>}>
+     * @return list<AgendaTemplateSchema>
      */
     public static function schemas(array $templates): array
     {

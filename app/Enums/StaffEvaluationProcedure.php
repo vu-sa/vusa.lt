@@ -11,4 +11,10 @@ enum StaffEvaluationProcedure: string
     {
         return __("agenda_templates.staff_evaluation.procedures.{$this->value}", locale: $locale);
     }
+
+    /** @return list<string> */
+    public function aliases(): array
+    {
+        return $this === self::Competition ? ['konkursas'] : [];
+    }
 }

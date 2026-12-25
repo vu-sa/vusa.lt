@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AgendaItemTemplate;
 use App\Enums\CommentKind;
 use App\Enums\MeetingType;
 use App\Models\Duty;
@@ -96,6 +97,45 @@ test('a reply notifies thread participants only, not the whole audience', functi
     Notification::assertNotSentTo($this->bystander, CommentPostedNotification::class);
     Notification::assertNotSentTo($this->author, CommentPostedNotification::class);
 });
+
+test('agenda item mentions and replies skip people without current view access', function (): void {
+    $outsider = User::factory()->create();
+    $this->agendaItem->update(['is_private' => true]);
+    $this->actingAs($outsider);
+    $root = $this->agendaItem->comment('<p>Earlier question</p>');
+    $this->actingAs($this->rep);
+    $this->agendaItem->comment('<p>Earlier reply</p>', $root->id);
+    Notification::fake();
+
+    $this->actingAs($this->author);
+    $this->agendaItem->comment('<p>New reply</p>', $root->id);
+    Notification::assertNotSentTo($outsider, CommentPostedNotification::class);
+
+    $this->agendaItem->comment('<p><span data-id="'.$outsider->id.'">@outsider</span> <span data-id="'.$this->rep->id.'">@rep</span></p>');
+    Notification::assertNotSentTo($outsider, CommentPostedNotification::class);
+    Notification::assertSentToTimes($this->rep, CommentPostedNotification::class, 2);
+});
+
+test('comment notifications use the generic title only for always-private templates', function (?AgendaItemTemplate $template, string $expectedTitle): void {
+    app()->setLocale('lt');
+    $this->agendaItem->update([
+        'is_private' => true,
+        'title' => ['lt' => 'Vidaus klausimas'],
+        'template' => $template,
+        'template_data' => $template === null ? null : ['full_name' => 'Vardenis Pavardenis'],
+    ]);
+    $this->actingAs($this->author);
+    $this->agendaItem->comment('<p>Pasitarkime.</p>');
+
+    Notification::assertSentTo(
+        $this->rep,
+        CommentPostedNotification::class,
+        fn (CommentPostedNotification $notification): bool => $notification->object()['name'] === $expectedTitle,
+    );
+})->with([
+    'always-private template' => [AgendaItemTemplate::StaffEvaluation, 'Uždaras klausimas'],
+    'ordinary private item' => [null, 'Vidaus klausimas'],
+]);
 
 /**
  * The root audience is the curated pool and nothing else. It used to fall back to the

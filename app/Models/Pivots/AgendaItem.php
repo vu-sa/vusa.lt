@@ -177,11 +177,16 @@ class AgendaItem extends Pivot implements Commentable
     private function normalizeTemplate(): void
     {
         $previous = $this->getOriginal('template');
+        $templateChanged = $this->isDirty('template');
 
         if ($this->template === null) {
-            if ($this->isDirty('template') && $previous instanceof AgendaItemTemplate) {
-                // The generated title names the person, so it must not outlive the template that kept it private.
-                $generic = ['lt' => $previous->definition()->publicTitle('lt'), 'en' => $previous->definition()->publicTitle('en')];
+            if ($templateChanged && $previous instanceof AgendaItemTemplate) {
+                $definition = $previous->definition();
+                if ($definition->alwaysPrivate()) {
+                    $this->is_private = true;
+                }
+
+                $generic = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
                 $this->template_data = null;
                 $this->setTranslations('title', []);
                 $this->title = $generic;
@@ -192,7 +197,7 @@ class AgendaItem extends Pivot implements Commentable
         }
 
         $definition = $this->template->definition();
-        $switchingTemplate = $previous !== null && $this->isDirty('template');
+        $switchingTemplate = $previous !== null && $templateChanged;
         if ($definition->alwaysPrivate()) {
             $this->is_private = true;
             $this->setTranslations('public_title', []);
@@ -203,16 +208,16 @@ class AgendaItem extends Pivot implements Commentable
         }
 
         $data = $this->template_data;
-        if ($data !== null) {
-            $data = array_intersect_key($data, array_column($definition->fields(), null, 'key'));
+        if ($templateChanged || $this->isDirty('template_data')) {
+            $fields = array_column($definition->fields(), null, 'key');
+            $stored = $templateChanged ? [] : ($this->getOriginal('template_data') ?? []);
+            $retired = array_diff_key($stored, $fields);
+            $data = $data === null && $retired === [] ? null : array_intersect_key($data ?? [], $fields) + $retired;
             $this->template_data = $data;
         }
 
-        $title = $definition->title($data ?? []);
-        if ($title === null && ($switchingTemplate || blank($this->getTranslation('title', 'lt')))) {
-            $title = $definition->publicTitle('lt');
-        }
-        if ($title !== null && $this->getTranslations('title') !== ['lt' => $title]) {
+        $title = $definition->title($data ?? []) ?? $definition->publicTitle('lt');
+        if ($this->getTranslations('title') !== ['lt' => $title]) {
             $this->setTranslations('title', []);
             $this->title = ['lt' => $title];
         }
@@ -505,7 +510,12 @@ class AgendaItem extends Pivot implements Commentable
             ]);
         }
 
-        return $searchableArray;
+        $replaced = $this->template?->definition()->replacesStandardFields() ?? [];
+        if (in_array('student_position', $replaced, true)) {
+            $replaced[] = 'has_student_position';
+        }
+
+        return array_diff_key($searchableArray, array_fill_keys($replaced, true));
     }
 
     /**

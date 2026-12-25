@@ -2,12 +2,15 @@
 
 namespace App\Services\Meetings;
 
+use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Enums\InstitutionScope;
 use App\Models\Institution;
 use App\Models\Meeting;
+use App\Models\Pivots\AgendaItem;
 use App\Models\Vote;
 use App\Services\InstitutionScopeResolver;
+use App\Support\AgendaTemplates\TemplateField;
 use Illuminate\Database\Eloquent\Builder;
 
 class IncompleteMeetingQueries
@@ -15,14 +18,35 @@ class IncompleteMeetingQueries
     /** @param  Builder<Meeting>  $meetings */
     public static function constrain(Builder $meetings): void
     {
-        $meetings->whereHas('agendaItems', fn (Builder $items) => $items
-            ->where(fn (Builder $incomplete) => $incomplete
-                ->whereNull('agenda_items.type')
+        $meetings->whereHas('agendaItems', fn (Builder $items) => $items->where(function (Builder $incomplete): void {
+            $incomplete->whereNull('agenda_items.type')
                 ->orWhere(fn (Builder $voting) => $voting
                     ->whereNotIn('agenda_items.type', AgendaItemType::voteFreeValues())
                     ->where(fn (Builder $missing) => $missing
                         ->whereDoesntHave('votes')
-                        ->orWhereHas('votes', self::incompleteOutcomeVote(...))))));
+                        ->orWhereHas('votes', self::incompleteOutcomeVote(...))));
+
+            self::orWhereMissingTemplateFields($incomplete);
+        }));
+    }
+
+    /** @param  Builder<AgendaItem>  $items */
+    private static function orWhereMissingTemplateFields(Builder $items): void
+    {
+        foreach (AgendaItemTemplate::cases() as $template) {
+            $required = array_filter($template->definition()->fields(), fn (TemplateField $field): bool => $field->required);
+            if ($required === []) {
+                continue;
+            }
+
+            $items->orWhere(fn (Builder $templated) => $templated->where('agenda_items.template', $template->value)
+                ->where(function (Builder $missing) use ($required): void {
+                    foreach ($required as $field) {
+                        $path = 'agenda_items.template_data->'.$field->key;
+                        $missing->orWhereNull($path)->orWhere($path, '');
+                    }
+                }));
+        }
     }
 
     private static function incompleteOutcomeVote(Builder $votes): void

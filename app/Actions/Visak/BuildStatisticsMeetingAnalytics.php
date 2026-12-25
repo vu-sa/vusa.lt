@@ -167,7 +167,7 @@ class BuildStatisticsMeetingAnalytics
             ->with('institutions:id,tenant_id')
             ->when($includeDetails, fn ($query) => $query->with([
                 'institutions.types',
-                'agendaItems:id,meeting_id,type,is_private',
+                'agendaItems:id,meeting_id,type,is_private,template,template_data',
                 'agendaItems.votes:id,agenda_item_id,decision,student_vote,student_benefit,is_main,is_consensus',
             ]))
             ->whereHas('institutions', fn ($query) => $query->whereIn('institutions.id', $institutionIds))

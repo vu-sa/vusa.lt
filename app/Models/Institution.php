@@ -628,9 +628,19 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
     public function agendaTemplates(): array
     {
         $this->loadMissing('types');
+
+        return self::agendaTemplatesForTypes($this->types);
+    }
+
+    /**
+     * @param  iterable<InstitutionType>  $types
+     * @return list<AgendaItemTemplate>
+     */
+    public static function agendaTemplatesForTypes(iterable $types): array
+    {
         $offered = [];
 
-        foreach ($this->types as $type) {
+        foreach ($types as $type) {
             $templates = $type->extra_attributes['agenda_templates'] ?? null;
 
             if (! is_array($templates) || ! array_is_list($templates)) {

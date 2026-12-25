@@ -418,7 +418,9 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
     {
         $this->loadMissing('institutions.types');
 
-        return $this->institutions->first()?->agendaTemplates() ?? [];
+        return Institution::agendaTemplatesForTypes(
+            $this->institutions->flatMap(fn (Institution $institution) => $institution->types),
+        );
     }
 
     /** Preserves updated_at and fires no events; callers reindex when the title changes. */

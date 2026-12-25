@@ -7,6 +7,7 @@ use App\Enums\AgendaItemType;
 use App\Enums\VoteValue;
 use App\Http\Requests\Concerns\NormalizesTranslatableInput;
 use App\Rules\TranslatableField;
+use App\Support\AgendaTemplates\AgendaTemplateDefinition;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
@@ -93,17 +94,7 @@ class UpdateAgendaItemRequest extends FormRequest
             'votes.*.order' => 'nullable|integer|min:0',
         ];
 
-        if ($definition === null) {
-            // A stale tab may still send data for a template another editor removed; its other changes must save.
-            return $rules + ['template_data' => 'exclude'];
-        }
-
-        $ignoredFields = ['title', ...$definition->replacesStandardFields()];
-        if ($definition->alwaysPrivate()) {
-            $ignoredFields = [...$ignoredFields, 'is_private', 'public_title'];
-        }
-
-        foreach ($ignoredFields as $ignored) {
+        foreach ($this->ignoredTemplateFields($definition) as $ignored) {
             $rules[$ignored] = 'exclude';
 
             foreach (['lt', 'en'] as $locale) {
@@ -111,7 +102,23 @@ class UpdateAgendaItemRequest extends FormRequest
             }
         }
 
-        return $rules + $definition->optionalRules();
+        return $rules + ($this->has('template_data') ? ($definition?->optionalRules() ?? []) : []);
+    }
+
+    /** @return list<string> */
+    public function ignoredTemplateFields(?AgendaTemplateDefinition $definition): array
+    {
+        if ($definition === null) {
+            return $this->has('template_data')
+                ? ['template_data', 'title', 'public_title', 'is_private']
+                : ['template_data'];
+        }
+
+        return [
+            'title',
+            ...$definition->replacesStandardFields(),
+            ...($definition->alwaysPrivate() ? ['is_private', 'public_title'] : []),
+        ];
     }
 
     /**

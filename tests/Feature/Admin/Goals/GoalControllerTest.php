@@ -5,12 +5,14 @@ use App\Enums\MeetingType;
 use App\Models\Duty;
 use App\Models\Goal;
 use App\Models\Institution;
+use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Problem;
 use App\Models\Role;
 use App\Models\Step;
 use App\Models\Tenant;
+use App\Settings\MeetingSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\PermissionRegistrar;
@@ -423,6 +425,42 @@ describe('agenda items', function (): void {
         asUser($this->editor)->post(route('agendaItems.goals.store', $this->agendaItem), ['goal_id' => $foreignGoal->id])
             ->assertForbidden();
     });
+
+    test('a goal editor with only summary access cannot link a private item', function (): void {
+        $type = InstitutionType::factory()->create();
+        $this->meeting->institutions()->first()->types()->attach($type);
+        app(MeetingSettings::class)->fill(['public_meeting_institution_type_ids' => [$type->id]])->save();
+        $this->agendaItem->update(['is_private' => true]);
+        $summaryReader = makeTenantUserWithRole('Tikslų bandytojas', $this->tenant);
+
+        expect($summaryReader->can('update', $this->goal))->toBeTrue()
+            ->and($summaryReader->can('viewSummary', $this->agendaItem->fresh()))->toBeTrue()
+            ->and($summaryReader->can('view', $this->agendaItem->fresh()))->toBeFalse();
+
+        asUser($summaryReader)->post(route('agendaItems.goals.store', $this->agendaItem), ['goal_id' => $this->goal->id])
+            ->assertForbidden();
+
+        expect($this->goal->steps()->exists())->toBeFalse();
+    });
+
+    test('a step linked to a private item uses its public title or the generic title in each locale', function (?array $publicTitle): void {
+        $this->agendaItem->update([
+            'is_private' => true,
+            'title' => ['lt' => 'Neviešas pavadinimas', 'en' => 'Private title'],
+            'public_title' => $publicTitle,
+        ]);
+
+        asUser($this->editor)->post(route('agendaItems.goals.store', $this->agendaItem), ['goal_id' => $this->goal->id])
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        expect($this->goal->steps()->sole()->getTranslations('title'))->toBe($publicTitle ?? [
+            'lt' => __('meetings.privacy.hidden_title', locale: 'lt'),
+            'en' => __('meetings.privacy.hidden_title', locale: 'en'),
+        ]);
+    })->with([
+        'custom public titles' => [['lt' => 'Viešas pavadinimas', 'en' => 'Public title']],
+        'generic titles' => [null],
+    ]);
 });
 
 test('the goal\'s change history can be read', function (): void {

@@ -223,16 +223,14 @@ class AgendaItemController extends AdminController
     {
         $voteIds = app(MeetingSearchLock::class)->run($agendaItem->meeting_id, fn () => DB::transaction(function () use ($request, $agendaItem): ?array {
             // Route binding can predate a template change made by another editor.
+            $boundTemplate = $agendaItem->template;
             $agendaItem->refresh();
             $validated = $request->safe();
-            $agendaItem->fill($validated->only('template'));
-            $definition = $agendaItem->template?->definition();
-            $ignored = $definition === null
-                ? ['template_data']
-                : ['title', ...$definition->replacesStandardFields()];
-            if ($definition?->alwaysPrivate()) {
-                $ignored = [...$ignored, 'is_private', 'public_title'];
+            $templateWasRemoved = $boundTemplate !== null && $agendaItem->template === null;
+            if (! $templateWasRemoved || ! $validated->has('template_data')) {
+                $agendaItem->fill($validated->only('template'));
             }
+            $ignored = $request->ignoredTemplateFields($agendaItem->template?->definition());
 
             $agendaItem->fill($validated->except(['template', 'votes', ...$ignored]));
 

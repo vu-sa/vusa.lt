@@ -10,10 +10,12 @@ use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\User;
 use App\Models\Vote;
+use App\Support\AgendaTemplates\AgendaTemplateDefinition;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 
+/** @phpstan-import-type AgendaTemplateSchema from AgendaTemplateDefinition */
 class AgendaItemPresenter
 {
     /** @return array{id: string, order: int, is_private: true, is_redacted: true, title: string} */
@@ -24,8 +26,15 @@ class AgendaItemPresenter
             'order' => $item->order,
             'is_private' => true,
             'is_redacted' => true,
-            'title' => trim((string) $item->public_title) ?: __('meetings.privacy.hidden_title'),
+            'title' => self::publicTitle($item),
         ];
+    }
+
+    public static function publicTitle(AgendaItem $item, ?string $locale = null): string
+    {
+        $title = $locale === null ? $item->public_title : $item->getTranslation('public_title', $locale, false);
+
+        return trim((string) $title) ?: __('meetings.privacy.hidden_title', locale: $locale);
     }
 
     /** @return array{id: string, order: int, is_private: true, is_redacted: true, title: string}|array{id: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, is_private: bool, votes: list<array{is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null}>, comments_count: int, has_notes: bool, has_description: bool, has_student_position: bool, template: AgendaItemTemplate|null, template_complete: bool} */
@@ -75,7 +84,7 @@ class AgendaItemPresenter
         return $user !== null && Gate::forUser($user)->allows('view', $item);
     }
 
-    /** @return array{id: string, order: int, is_private: true, is_redacted: true, title: string}|array{id: string, meeting_id: string, created_at: string, updated_at: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, description: string|null, student_position: string|null, is_private: bool, public_title: string|null, template: AgendaItemTemplate|null, template_data: array<string, string|null>|null, template_schema: array{key: string, label: string, always_private: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string}>}>, replaces: list<string>}|null, votes: list<array{id: string, agenda_item_id: string, is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null, order: int, created_at: string|null, updated_at: string|null, title: string|null, note: string|null}>, comments_count: int, has_notes: bool, tenants: list<array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null}>|null, meeting: array<string, mixed>|null} */
+    /** @return array{id: string, order: int, is_private: true, is_redacted: true, title: string}|array{id: string, meeting_id: string, created_at: string, updated_at: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, description: string|null, student_position: string|null, is_private: bool, public_title: string|null, template: AgendaItemTemplate|null, template_data: array<string, string|null>|null, template_schema: AgendaTemplateSchema|null, votes: list<array{id: string, agenda_item_id: string, is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null, order: int, created_at: string|null, updated_at: string|null, title: string|null, note: string|null}>, comments_count: int, has_notes: bool, tenants: list<array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null}>|null, meeting: array<string, mixed>|null} */
     public static function forUser(AgendaItem $item, ?User $user): array
     {
         return $item->is_private && ! self::canRead($item, $user)
@@ -83,7 +92,7 @@ class AgendaItemPresenter
             : self::full($item);
     }
 
-    /** @return array{id: string, meeting_id: string, created_at: string, updated_at: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, description: string|null, student_position: string|null, is_private: bool, public_title: string|null, template: AgendaItemTemplate|null, template_data: array<string, string|null>|null, template_schema: array{key: string, label: string, always_private: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string}>}>, replaces: list<string>}|null, votes: list<array{id: string, agenda_item_id: string, is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null, order: int, created_at: string|null, updated_at: string|null, title: string|null, note: string|null}>, comments_count: int, has_notes: bool, tenants: list<array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null}>|null, meeting: array<string, mixed>|null} */
+    /** @return array{id: string, meeting_id: string, created_at: string, updated_at: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: string|null, description: string|null, student_position: string|null, is_private: bool, public_title: string|null, template: AgendaItemTemplate|null, template_data: array<string, string|null>|null, template_schema: AgendaTemplateSchema|null, votes: list<array{id: string, agenda_item_id: string, is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null, order: int, created_at: string|null, updated_at: string|null, title: string|null, note: string|null}>, comments_count: int, has_notes: bool, tenants: list<array{id: int, type: TenantType|null, fullname: string, shortname: string, alias: string, phone: string|null, email: string|null, address: string|null, shortname_vu: string|null, primary_institution_id: string|null, goals_enabled: bool, created_at: string|null, updated_at: string|null}>|null, meeting: array<string, mixed>|null} */
     public static function full(AgendaItem $item): array
     {
         $attributes = $item->attributesToArray();
@@ -128,7 +137,7 @@ class AgendaItemPresenter
         return $payload;
     }
 
-    /** @return array{id: string, meeting_id: string, created_at: string, updated_at: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: array{lt: string, en: string}, description: array{lt: string, en: string}, student_position: array{lt: string, en: string}, public_title: array{lt: string, en: string}, is_private: bool, template: AgendaItemTemplate|null, template_data: array<string, string|null>|null, template_schema: array{key: string, label: string, always_private: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string}>}>, replaces: list<string>}|null, votes: list<array{id: string, agenda_item_id: string, is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null, order: int, created_at: string|null, updated_at: string|null, title: array{lt: string, en: string}, note: array{lt: string, en: string}}>, meeting: array<string, mixed>|null} */
+    /** @return array{id: string, meeting_id: string, created_at: string, updated_at: string, order: int, brought_by_students: bool, type: AgendaItemType|null, start_time: string|null, end_time: string|null, title: array{lt: string, en: string}, description: array{lt: string, en: string}, student_position: array{lt: string, en: string}, public_title: array{lt: string, en: string}, is_private: bool, template: AgendaItemTemplate|null, template_data: array<string, string|null>|null, template_schema: AgendaTemplateSchema|null, votes: list<array{id: string, agenda_item_id: string, is_main: bool, is_consensus: bool, student_vote: string|null, decision: string|null, student_benefit: string|null, order: int, created_at: string|null, updated_at: string|null, title: array{lt: string, en: string}, note: array{lt: string, en: string}}>, meeting: array<string, mixed>|null} */
     public static function editable(AgendaItem $item, bool $includeTemplateData = true): array
     {
         $attributes = $item->attributesToArray();
@@ -212,7 +221,7 @@ class AgendaItemPresenter
             $public['main_vote'] = self::publicVote($public['main_vote']);
         }
 
-        return $public;
+        return Arr::except($public, $item->template?->definition()->replacesStandardFields() ?? []);
     }
 
     /**

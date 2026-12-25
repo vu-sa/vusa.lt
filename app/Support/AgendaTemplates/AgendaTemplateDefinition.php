@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
+/** @phpstan-type AgendaTemplateSchema array{key: string, label: string, always_private: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string, aliases: list<string>}>}>, replaces: list<string>} */
 abstract class AgendaTemplateDefinition
 {
     abstract protected function template(): AgendaItemTemplate;
@@ -68,7 +69,7 @@ abstract class AgendaTemplateDefinition
         return array_all($this->fields(), fn (TemplateField $field): bool => ! $field->required || filled($data[$field->key] ?? null));
     }
 
-    /** @return array{key: string, label: string, always_private: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string}>}>, replaces: list<string>} */
+    /** @return AgendaTemplateSchema */
     public function schema(): array
     {
         $key = $this->template()->value;
@@ -80,7 +81,14 @@ abstract class AgendaTemplateDefinition
 
             foreach ($field->options === null ? [] : $field->options::cases() as $option) {
                 $value = (string) $option->value;
-                $options[] = ['value' => $value, 'label' => Str::ucfirst(method_exists($option, 'label') ? $option->label() : $value)];
+                $label = method_exists($option, 'label') ? $option->label() : $value;
+                $lithuanianLabel = method_exists($option, 'label') ? $option->label('lt') : $value;
+                $aliases = method_exists($option, 'aliases') ? $option->aliases() : [];
+                $options[] = [
+                    'value' => $value,
+                    'label' => Str::ucfirst($label),
+                    'aliases' => array_values(array_unique([$lithuanianLabel, ...$aliases])),
+                ];
             }
 
             $fields[] = [

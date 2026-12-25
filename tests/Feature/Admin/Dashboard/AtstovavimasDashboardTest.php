@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AgendaItemTemplate;
 use App\Enums\InstitutionScope;
 use App\Enums\ResponsibilityPurpose;
 use App\Models\Cadence;
@@ -154,6 +155,29 @@ describe('atstovavimas dashboard', function (): void {
         asUserWithInertia($this->user)->getJson(route('dashboard.atstovavimas'))
             ->assertOk()
             ->assertJsonPath('props.userInstitutions.0.incomplete_meetings_count', 3);
+    });
+
+    test('the incomplete count includes missing and blank required template answers', function (): void {
+        $institution = $this->user->current_duties()->first()->institution;
+        $answers = ['full_name' => 'Vardenis Pavardenis', 'position' => 'professor', 'procedure' => 'competition'];
+
+        foreach ([
+            null,
+            ['position' => 'professor', 'procedure' => 'competition'],
+            [...$answers, 'full_name' => null],
+            [...$answers, 'full_name' => ''],
+            $answers,
+        ] as $data) {
+            $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => now()->subYear()]);
+            AgendaItem::factory()->for($meeting)->informational()->create([
+                'template' => AgendaItemTemplate::StaffEvaluation,
+                'template_data' => $data,
+            ]);
+        }
+
+        asUserWithInertia($this->user)->getJson(route('dashboard.atstovavimas'))
+            ->assertOk()
+            ->assertJsonPath('props.userInstitutions.0.incomplete_meetings_count', 4);
     });
 
     test('followed institutions load with the secondary group, upcoming meetings on first paint', function (): void {
