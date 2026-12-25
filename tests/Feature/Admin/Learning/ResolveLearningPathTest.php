@@ -20,6 +20,7 @@ use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Learning\PersistDetectedLearningProgress;
 use App\Support\MorphMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -282,7 +283,7 @@ test('record_first_meeting persists to learning_progress with the first meeting 
         ->and($afterPrune->totals()['allDone'])->toBe($beforePrune->totals()['allDone']);
 });
 
-test('learning:persist-detected-steps promotes skipped rows, keeps existing done timestamps, and skips inactive steps', function (): void {
+test('persisting detected steps promotes skipped rows, keeps existing done timestamps, and skips inactive steps', function (): void {
     [$skippedUser] = learningRep();
     [$alreadyDoneUser] = learningRep();
     $step = LearningStep::query()->where('key', 'record_first_meeting')->firstOrFail();
@@ -318,13 +319,13 @@ test('learning:persist-detected-steps promotes skipped rows, keeps existing done
 
     // Inactive step does nothing.
     $step->update(['is_active' => false]);
-    $this->artisan('learning:persist-detected-steps')->assertSuccessful();
+    app(PersistDetectedLearningProgress::class)->execute();
     expect(LearningProgress::query()->where('user_id', $skippedUser->id)->where('progressable_id', $step->id)->value('status'))
         ->toBe(LearningProgressStatus::Skipped);
 
     // Active step promotes skipped -> done with first meeting timestamp, and preserves already-done completed_at.
     $step->update(['is_active' => true]);
-    $this->artisan('learning:persist-detected-steps')->assertSuccessful();
+    app(PersistDetectedLearningProgress::class)->execute();
 
     $promoted = LearningProgress::query()->where('user_id', $skippedUser->id)->where('progressable_id', $step->id)->firstOrFail();
     $preserved = LearningProgress::query()->where('user_id', $alreadyDoneUser->id)->where('progressable_id', $step->id)->firstOrFail();
@@ -334,7 +335,7 @@ test('learning:persist-detected-steps promotes skipped rows, keeps existing done
         ->and($preserved->completed_at->equalTo($originalDoneAt))->toBeTrue();
 });
 
-test('learning:persist-detected-steps persists record_first_meeting for users who never opened the learning path', function (): void {
+test('persisting detected steps covers record_first_meeting for users who never opened the learning path', function (): void {
     [$user] = learningRep();
     $step = LearningStep::query()->where('key', 'record_first_meeting')->firstOrFail();
 
@@ -350,7 +351,7 @@ test('learning:persist-detected-steps persists record_first_meeting for users wh
         'updated_at' => now()->subDays(400),
     ]);
 
-    $this->artisan('learning:persist-detected-steps')->assertSuccessful();
+    app(PersistDetectedLearningProgress::class)->execute();
 
     DB::table('activity_log')->delete();
 
