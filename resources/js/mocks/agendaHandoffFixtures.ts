@@ -1,6 +1,6 @@
 import type { Notification } from '@/Composables/useNotificationFormatting';
 import { at } from '@/Pages/Admin/recordPageFixtures';
-import type { AgendaItemHandoff, InstitutionPendingAgendaItems, PendingAgendaItem } from '@/Types/PendingAgendaItem';
+import type { AgendaItemConfirmation, AgendaItemHandoff, InstitutionPendingAgendaItems, PendingAgendaItem } from '@/Types/PendingAgendaItem';
 import type { PassTemplateOption, RelationshipLinkRow } from '@/Components/Relationships/types';
 import { InstitutionRelationKind } from '@/Types/enums';
 
@@ -18,14 +18,14 @@ export const handoffCase = {
   data: { full_name: 'Minerva Makgonagal', position: 'Profesorius', procedure: 'attestation' },
 } as const;
 
-const waiting = (id: string, name: string, origin: { id: string; name: string }, decidedAt: string, url: string | null): PendingAgendaItem => ({
+const waiting = (id: string, name: string, origin: { id: string; name: string }, confirmedAt: string, url: string | null): PendingAgendaItem => ({
   id,
   title: `${name} — profesorius (atestacija)`,
   template: staffEvaluationTemplate.key,
   template_data: { ...handoffCase.data, full_name: name },
   origin,
   receiver: { ...handoffCase.central },
-  decided_at: decidedAt,
+  confirmed_at: confirmedAt,
   url,
 });
 
@@ -41,6 +41,11 @@ export const pendingForCentral = (overrides: Partial<InstitutionPendingAgendaIte
   can_handle: true,
   ...overrides,
 });
+
+/** The faculty item filled in, then confirmed, which is what passes it on. */
+export const facultyConfirmation = (confirmed: boolean): AgendaItemConfirmation => (confirmed
+  ? { ready: true, confirmed_at: handoffCase.facultyMeeting, confirmed_by: 'Luna Meilūnaitė', passes_to: [] }
+  : { ready: true, confirmed_at: null, confirmed_by: null, passes_to: [handoffCase.central.name] });
 
 /** The faculty item's page: first waiting, later with the central commission's decision. */
 export const handoffFromFaculty = (state: 'waiting' | 'decided'): AgendaItemHandoff => ({

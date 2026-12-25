@@ -9,6 +9,9 @@
       :missing-actions
       :loading-item-id="editorLoadingId"
       :tabbed
+      :confirm-label
+      :confirming
+      @confirm="emit('confirm')"
       @add="emit('add', $event)"
       @edit="openEditor"
     />
@@ -70,9 +73,11 @@ const props = defineProps<{
   /** The agenda sits under the record's tabs, whose rule an empty one hangs from. */
   tabbed?: boolean;
   missingActions?: MeetingMissingAction[];
+  confirmLabel?: string | null;
+  confirming?: boolean;
 }>();
 
-const emit = defineEmits<{ add: [mode: AddAgendaMode] }>();
+const emit = defineEmits<{ add: [mode: AddAgendaMode]; confirm: [] }>();
 
 const editorOpen = ref(false);
 const itemBeingEdited = ref<AgendaListItem | null>(null);

@@ -8,7 +8,7 @@ export interface PendingAgendaItem {
   template_data: AgendaTemplateData;
   origin: { id: string; name: string };
   receiver: { id: string; name: string };
-  decided_at: string;
+  confirmed_at: string;
   /** The earlier item, for viewers who may open it. */
   url: string | null;
 }
@@ -22,6 +22,15 @@ export interface PendingAgendaItems {
 export interface InstitutionPendingAgendaItems extends PendingAgendaItems {
   dismissed: PendingAgendaItem[];
   can_handle: boolean;
+}
+
+/** Null on the page when the item's template asks for no confirmation. */
+export interface AgendaItemConfirmation {
+  ready: boolean;
+  confirmed_at: string | null;
+  confirmed_by: string | null;
+  /** Bodies the item starts waiting at once confirmed. */
+  passes_to: string[];
 }
 
 export interface AgendaItemHandoff {

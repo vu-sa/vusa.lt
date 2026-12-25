@@ -1,5 +1,5 @@
 import preview from '#storybook/preview';
-import { handoffAtCentral, handoffCase, handoffFromFaculty } from '@/mocks/agendaHandoffFixtures';
+import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty } from '@/mocks/agendaHandoffFixtures';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { people, problems } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
@@ -57,7 +57,7 @@ const siblings = (count: number) => Array.from({ length: count }, (_, index) => 
 }));
 
 /** The staff evaluation both commissions consider: the central one starts with the person only. */
-const evaluation = (institution: { id: string; name: string }, startTime: string, votes: unknown[], opinion: string | null, handoff: object): Omit<Scenario, 'label'> => {
+const evaluation = (institution: { id: string; name: string }, startTime: string, votes: unknown[], opinion: string | null, handoff: object, page: Record<string, unknown> = {}): Omit<Scenario, 'label'> => {
   const meeting = { id: STORY_MEETING_ID, title: 'Posėdis', start_time: startTime, institutions: [institution] };
 
   return {
@@ -69,11 +69,11 @@ const evaluation = (institution: { id: string; name: string }, startTime: string
       template_schema: staffEvaluationTemplate,
       meeting,
     }),
-    page: { meetingContext: meeting, meetingAgendaTemplateSchemas: [staffEvaluationTemplate], handoff },
+    page: { meetingContext: meeting, meetingAgendaTemplateSchemas: [staffEvaluationTemplate], handoff, ...page },
   };
 };
 const atFaculty = (state: 'waiting' | 'decided') =>
-  evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], 'Studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.', handoffFromFaculty(state));
+  evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], 'Studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.', handoffFromFaculty(state), { confirmation: facultyConfirmation(true) });
 
 const scenarios = {
   unset: { label: 'No type' },
@@ -125,6 +125,14 @@ const scenarios = {
       template_schema: staffEvaluationTemplate,
     }),
     page: { meetingAgendaTemplateSchemas: [staffEvaluationTemplate, publicTemplate] },
+  },
+  ready_to_confirm: {
+    label: 'Accepted, not confirmed yet',
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], 'Studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.', { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
+  },
+  ready_rejected: {
+    label: 'Rejected, not confirmed yet',
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'negative', 'negative', 'positive')], 'Studentai prašė daugiau grįžtamojo ryšio.', { from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), passes_to: [] } }),
   },
   passed_on: { label: 'Accepted, waiting at the next body', ...atFaculty('waiting') },
   passed_on_decided: { label: 'Accepted, decided by the next body', ...atFaculty('decided') },
@@ -227,6 +235,13 @@ export const WithoutType = meta.story();
 
 /** Its body offers templates and this item uses one. */
 export const Templated = meta.story({ args: { state: 'templated' } });
+
+export const ReadyToConfirm = meta.story({ args: { state: 'ready_to_confirm' } });
+
+export const ReadyToConfirmPhone = meta.story({ args: { state: 'ready_to_confirm' }, globals: PHONE });
+
+/** Nothing is passed on, but the recording still has to be confirmed. */
+export const RejectedReadyToConfirm = meta.story({ args: { state: 'ready_rejected' } });
 
 export const PassedOn = meta.story({ args: { state: 'passed_on' } });
 

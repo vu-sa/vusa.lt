@@ -80,7 +80,7 @@ const { formatNearDate, formatDate } = useDateFormatter();
 
 const subLine = (item: PendingAgendaItem) => [
   item.origin.name,
-  formatNearDate(item.decided_at),
+  formatNearDate(item.confirmed_at),
   ...(props.showReceiver ? [`→ ${item.receiver.name}`] : []),
 ].join(' · ');
 

@@ -105,6 +105,9 @@
         :requires-student-perspective="!isInternalBody"
         :is-public="shownPublicly"
         :missing-actions="completion.missingActions"
+        :confirm-label="onlyConfirmationsLeft ? null : confirmLabel"
+        :confirming
+        @confirm="confirmItems"
         @add="openAgendaSheet"
       />
       <div v-if="fillActions.length" class="mt-6">
@@ -223,7 +226,7 @@ import { ref, computed, watch, onMounted, defineAsyncComponent, nextTick } from 
 import { Link, router, WhenVisible } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Inbox, Link2, MessageSquare, Plus, Trash2 } from '@lucide/vue';
+import { BadgeCheck, CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Inbox, Link2, MessageSquare, Plus, Trash2 } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
@@ -244,7 +247,7 @@ import MeetingAgendaPanel from '@/Components/Meetings/MeetingAgendaPanel.vue';
 import AttachMeetingInstitutionDialog from '@/Components/Meetings/AttachMeetingInstitutionDialog.vue';
 import { useOptionalPanelProps } from '@/Composables/useOptionalPanelProps';
 import { formatDateFact } from '@/Utils/dateTime';
-import { isAgendaItemAction, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
+import { isAgendaItemAction, isConfirmationAction, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import { meetingTypeIcons } from '@/Components/Meetings/meetingTypeIcons';
 import MeetingDatePlate from '@/Components/Meetings/MeetingDatePlate.vue';
 import type { PendingAgendaItems } from '@/Types/PendingAgendaItem';
@@ -463,7 +466,11 @@ const statusDetail = computed(() => {
   if (props.completion.status === 'complete') return $t('meetings.completion.agenda_complete');
   if (props.completion.status !== 'incomplete') return null;
 
-  const incomplete = new Set(props.completion.missingActions.filter(isAgendaItemAction).map(action => action.agenda_item_id)).size;
+  if (onlyConfirmationsLeft.value) {
+    return $tChoice('agenda_confirmation.items_unconfirmed', unconfirmedCount.value, { count: String(unconfirmedCount.value) });
+  }
+
+  const incomplete = new Set(props.completion.missingActions.filter(isAgendaItemAction).filter(action => !isConfirmationAction(action)).map(action => action.agenda_item_id)).size;
 
   return incomplete
     ? $tChoice('meetings.completion.items_missing', incomplete, { count: String(incomplete) })
@@ -481,7 +488,34 @@ const recordFacts = computed<RecordFact[]>(() => [
   { key: 'visibility', label: $t('Matomumas'), plain: true, value: meetingVisibilityLabel(props.publicVisibility) },
 ]);
 
+const unconfirmedCount = computed(() => props.completion.missingActions.filter(isConfirmationAction).length);
+const onlyConfirmationsLeft = computed(() => unconfirmedCount.value > 0 && unconfirmedCount.value === props.completion.missingActions.length);
+const confirmLabel = computed(() => {
+  if (!unconfirmedCount.value) return null;
+
+  return unconfirmedCount.value === 1
+    ? $t('agenda_confirmation.confirm')
+    : $t('agenda_confirmation.confirm_all', { count: String(unconfirmedCount.value) });
+});
+
+const confirming = ref(false);
+const confirmItems = () => {
+  if (confirming.value) return;
+  confirming.value = true;
+  router.post(route('meetings.agendaConfirmation.store', props.meeting.id), {}, {
+    preserveScroll: true,
+    except: ['documents', 'pendingDocuments'],
+    onFinish: () => {
+      confirming.value = false;
+    },
+  });
+};
+
 const primaryAction = computed<RecordAction | undefined>(() => {
+  if (onlyConfirmationsLeft.value) {
+    return { key: 'confirm', label: confirmLabel.value ?? '', icon: BadgeCheck, loading: confirming.value };
+  }
+
   // The server lists only what this viewer may fill in.
   if (props.completion.missingActions.length) {
     return { key: 'complete', label: $t('Papildyti'), icon: Plus };
@@ -652,7 +686,7 @@ const handleMissingAction = (action: MeetingMissingAction) => {
   router.visit(route('agendaItems.edit', {
     agendaItem: action.agenda_item_id,
     mode: 'edit',
-    focus: { agenda_item_type_missing: 'type', agenda_item_details_missing: 'details', agenda_item_vote_missing: 'votes' }[action.type],
+    focus: { agenda_item_type_missing: 'type', agenda_item_details_missing: 'details', agenda_item_vote_missing: 'votes', agenda_item_confirmation_missing: 'confirm' }[action.type],
   }));
 };
 
@@ -660,8 +694,12 @@ const toasts = useToasts();
 const { copy: copyUrl } = useClipboard({ legacy: true });
 
 const handleRecordAction = (action: string) => {
+  if (action === 'confirm') {
+    confirmItems();
+    return;
+  }
   if (action === 'complete') {
-    const [next] = props.completion.missingActions;
+    const next = props.completion.missingActions.find(missing => !isConfirmationAction(missing));
     if (next) handleMissingAction(next);
     return;
   }

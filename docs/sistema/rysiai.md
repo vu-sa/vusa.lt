@@ -84,7 +84,8 @@ Galimi pobūdžiai: *Patariamasis*, *Tvirtina sudėtį*, *Klausimai keliauja tol
 
 Ryšys gali ne tik atverti posėdžius, bet ir perduoti priimtus klausimus. Klausimai keliauja iš
 institucijos, kurios posėdžiai matomi, į tą, kuri juos mato: jei Centrinė priėmimo komisija mato
-fakulteto komisijos posėdžius, fakultete priimtas klausimas lauks svarstymo Centrinėje komisijoje.
+fakulteto komisijos posėdžius, fakultete priimtas ir [patvirtintas](/visak/darbotvarkes-klausimai#patvirtinimas) klausimas lauks svarstymo
+Centrinėje komisijoje.
 **Abipusis ryšys** šios krypties nekeičia.
 
 Perduoti galima tik [klausimus pagal šabloną](/visak/darbotvarkes-klausimai#sablonai). Ryšio formos dalyje

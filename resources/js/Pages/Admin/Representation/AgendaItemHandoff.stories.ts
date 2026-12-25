@@ -34,6 +34,7 @@ const meta = preview.meta({
   decorators: [processSteps('admin-processes-agenda-item-handoff', [
     { id: 'relationship-set-up', title: 'The relationship passes items on', who: 'Administrator' },
     { id: 'accepted-at-the-faculty', title: 'The faculty accepts the professor', who: 'Faculty representative' },
+    { id: 'confirmed-at-the-faculty', title: 'Confirming passes the item on', who: 'Faculty representative' },
     { id: 'notification', title: 'A notice, without the name', who: 'Central representative' },
     { id: 'waiting', title: 'The item waits', who: 'Central representative' },
     { id: 'suggested-in-a-new-meeting', title: 'Suggested while recording the meeting', who: 'Central representative' },
@@ -66,10 +67,12 @@ export const RelationshipSetUp = meta.story({
   play: openOverlay,
 });
 
-export const AcceptedAtTheFaculty = meta.story({ name: '2. Accepted at the faculty', render: recordPage(agendaItemPage, 'passed_on') });
+export const AcceptedAtTheFaculty = meta.story({ name: '2. Accepted at the faculty', render: recordPage(agendaItemPage, 'ready_to_confirm') });
+
+export const ConfirmedAtTheFaculty = meta.story({ name: '3. Confirmed at the faculty', render: recordPage(agendaItemPage, 'passed_on') });
 
 export const Notification = meta.story({
-  name: '3. Notification',
+  name: '4. Notification',
   ...sheetForm(),
   render: () => () => h('div', { class: 'mx-auto max-w-2xl p-4' }, h(CollectionRowList, { items: [waitingNotification], frame: 'panel' }, {
     default: () => h(NotificationCard, { notification: waitingNotification }),
@@ -77,12 +80,12 @@ export const Notification = meta.story({
 });
 
 export const Waiting = meta.story({
-  name: '4. Waiting',
+  name: '5. Waiting',
   render: recordPage(institutionPage, 'waiting'),
 });
 
 export const SuggestedInANewMeeting = meta.story({
-  name: '5. Suggested in a new meeting',
+  name: '6. Suggested in a new meeting',
   ...sheetForm({ apiRoutes: { ...actionWindowRoutes, pendingAgendaItems: { data: pendingForCentral() }, agendaTemplates: { data: [] } } }),
   render: () => ({
     components: { ActionWindow, Button },
@@ -107,6 +110,6 @@ export const SuggestedInANewMeeting = meta.story({
   },
 });
 
-export const LinkedItem = meta.story({ name: '6. Linked item', render: recordPage(agendaItemPage, 'considered_before') });
+export const LinkedItem = meta.story({ name: '7. Linked item', render: recordPage(agendaItemPage, 'considered_before') });
 
-export const OutcomeComesBack = meta.story({ name: '7. Outcome comes back', render: recordPage(agendaItemPage, 'passed_on_decided') });
+export const OutcomeComesBack = meta.story({ name: '8. Outcome comes back', render: recordPage(agendaItemPage, 'passed_on_decided') });

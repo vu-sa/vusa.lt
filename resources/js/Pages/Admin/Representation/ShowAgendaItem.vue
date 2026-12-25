@@ -169,6 +169,15 @@
           :requires-student-perspective
           @manage-votes="votesSheetOpen = true" />
 
+        <AgendaItemConfirmationRow
+          v-if="confirmation && (confirmation.confirmed_at || confirmation.ready)"
+          :confirmation
+          :editable="canUpdate"
+          :processing="confirming || (confirmationQueued && form.processing)"
+          @confirm="confirmItem"
+          @undo="undoConfirmation"
+        />
+
         <OverviewSection
           v-for="group in templateGroups"
           :key="group.key"
@@ -364,6 +373,7 @@ import { useAtLeast } from '@/Composables/useAtLeast';
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
+import AgendaItemConfirmationRow from '@/Components/AgendaItems/AgendaItemConfirmation.vue';
 import AgendaItemHandoffSections from '@/Components/AgendaItems/AgendaItemHandoffSections.vue';
 import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
 import AgendaItemTemplateDialog from '@/Components/AgendaItems/AgendaItemTemplateDialog.vue';
@@ -395,7 +405,7 @@ import { agendaItemFormData, createVote, useAgendaItemAutosave, type AgendaItemF
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { ModelEnum } from '@/Types/enums';
-import type { AgendaItemHandoff } from '@/Types/PendingAgendaItem';
+import type { AgendaItemConfirmation, AgendaItemHandoff } from '@/Types/PendingAgendaItem';
 import type { MeetingRepresentative } from '@/Types/MeetingPage';
 import { formatDate, formatTime } from '@/Utils/dateTime';
 import { isEmailMeeting } from '@/Utils/MeetingDisplay';
@@ -452,6 +462,7 @@ const props = withDefaults(defineProps<{
   /** The body's template, offered to turn a plain item into a templated one. */
   meetingAgendaTemplateSchemas?: AgendaTemplateSchema[];
   handoff?: AgendaItemHandoff | null;
+  confirmation?: AgendaItemConfirmation | null;
 }>(), {
   representatives: () => [],
   commentsCount: undefined,
@@ -462,6 +473,7 @@ const props = withDefaults(defineProps<{
   requiresStudentPerspective: true,
   meetingAgendaTemplateSchemas: () => [],
   handoff: null,
+  confirmation: null,
 });
 
 // Empty parts leave the content and offer themselves in the row under the facts.
@@ -733,6 +745,32 @@ const openTypeDialog = () => {
   typeDialogOpen.value = true;
 };
 
+const confirming = ref(false);
+const confirmationQueued = ref(false);
+watch(() => form.processing, (processing) => {
+  if (!processing) {
+    confirmationQueued.value = false;
+  }
+});
+const confirmationVisit = {
+  preserveScroll: true,
+  except: ['goalLinks'],
+  onFinish: () => {
+    confirming.value = false;
+  },
+};
+
+// A late autosave would remove the confirmation, so a pending tap is saved first.
+const saveThenVisit = (visit: () => void) => {
+  confirmationQueued.value = true;
+  saveThen(() => {
+    confirming.value = true;
+    visit();
+  });
+};
+const confirmItem = () => saveThenVisit(() => router.post(route('agendaItems.confirmation.store', props.agendaItem.id), {}, confirmationVisit));
+const undoConfirmation = () => saveThenVisit(() => router.delete(route('agendaItems.confirmation.destroy', props.agendaItem.id), confirmationVisit));
+
 const nextActions = computed<RecordNextAction[]>(() => [
   ...(canUpdate.value && !templateFilled.value
     ? [{ key: 'fill-details', label: $t('agenda_templates.ui.details_fill'), icon: ListChecks, attention: true, run: () => templateFillAction('details', '', ListChecks)?.run() }]
@@ -861,12 +899,13 @@ onMounted(() => {
     return;
   }
 
-  if (requestedFocus !== 'votes') {
+  const focusTarget = { votes: 'agenda-item-votes', confirm: 'agenda-item-confirmation' }[requestedFocus ?? ''];
+  if (!focusTarget) {
     return;
   }
 
   void nextTick(() => {
-    document.getElementById('agenda-item-votes')?.scrollIntoView({ block: 'center' });
+    document.getElementById(focusTarget)?.scrollIntoView({ block: 'center' });
   });
 });
 </script>

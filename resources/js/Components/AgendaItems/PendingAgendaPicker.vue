@@ -18,7 +18,7 @@
           <span class="min-w-0 flex-1">
             <span class="sr-only">{{ $t('Pridėti') }}: </span>
             <span class="block text-sm font-medium text-foreground">{{ item.title }}</span>
-            <span :class="[ROW_SUB_CLASS, 'mt-0.5 block']">{{ item.origin.name }} · {{ formatNearDate(item.decided_at) }}</span>
+            <span :class="[ROW_SUB_CLASS, 'mt-0.5 block']">{{ item.origin.name }} · {{ formatNearDate(item.confirmed_at) }}</span>
           </span>
         </button>
       </li>

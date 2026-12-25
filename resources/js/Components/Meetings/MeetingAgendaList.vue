@@ -27,13 +27,14 @@
     :count="sortedItems.length"
     data-slot="meeting-agenda-list"
   >
-    <template v-if="canAdd || canReorder" #actions>
+    <template v-if="canAdd || canReorder || confirmLabel" #actions>
       <template v-if="ordering">
         <SectionHeaderAction tone="muted" :label="$t('Atšaukti')" :disabled="saving" @click="cancelOrder" />
         <SectionHeaderAction :icon="Save" :label="$t('Išsaugoti tvarką')" :disabled="saving || !changed" @click="saveOrder" />
       </template>
       <template v-else>
         <SectionHeaderAction v-if="canReorder && sortedItems.length > 1" tone="muted" :icon="ArrowDownUp" :label="$t('Keisti tvarką')" @click="startOrder" />
+        <SectionHeaderAction v-if="confirmLabel" :icon="BadgeCheck" :label="confirmLabel" :disabled="confirming" data-testid="agenda-confirm-all" @click="$emit('confirm')" />
         <SectionHeaderAction v-if="canAdd" :icon="Plus" :label="$t('meetings.agenda.add_items')" @click="$emit('add', 'lines')" />
       </template>
     </template>
@@ -105,7 +106,7 @@
 import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowDownUp, CircleDashed, ClipboardPaste, FileText, ListOrdered, MessageSquare, MessageSquareQuote, NotebookPen, Pencil, Plus, Save, Users } from '@lucide/vue';
+import { ArrowDownUp, BadgeCheck, CircleDashed, ClipboardPaste, FileText, ListOrdered, MessageSquare, MessageSquareQuote, NotebookPen, Pencil, Plus, Save, Users } from '@lucide/vue';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
@@ -165,6 +166,9 @@ const props = withDefaults(defineProps<{
   loadingItemId?: string | null;
   /** An empty agenda hangs from the record's tabs; without tabs it is a box of its own. */
   tabbed?: boolean;
+  /** Confirms the filled-in items at once; the page leaves it out when that is its primary action. */
+  confirmLabel?: string | null;
+  confirming?: boolean;
 }>(), {
   canAdd: false,
   canReorder: false,
@@ -172,18 +176,22 @@ const props = withDefaults(defineProps<{
   missingActions: () => [],
   loadingItemId: null,
   tabbed: false,
+  confirmLabel: null,
+  confirming: false,
 });
 
 defineEmits<{
   add: [mode: 'lines' | 'paste'];
   edit: [item: AgendaListItem];
+  confirm: [];
 }>();
 
 const sortedItems = computed(() => [...props.agendaItems].sort((a, b) => a.order - b.order));
 
 /** An item without a type already says so in its status. */
+const LABELLED_ACTIONS: Array<MeetingMissingAction['type']> = ['agenda_item_vote_missing', 'agenda_item_details_missing', 'agenda_item_confirmation_missing'];
 const missingLabel = (item: AgendaListItem): string | null => {
-  const action = props.missingActions.find(candidate => (candidate.type === 'agenda_item_vote_missing' || candidate.type === 'agenda_item_details_missing') && candidate.agenda_item_id === item.id);
+  const action = props.missingActions.find(candidate => LABELLED_ACTIONS.includes(candidate.type) && 'agenda_item_id' in candidate && candidate.agenda_item_id === item.id);
 
   return action ? missingFieldsLabel(action) : null;
 };

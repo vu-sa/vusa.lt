@@ -36,6 +36,7 @@ const schema: AgendaTemplateSchema = {
   replaces: ['description', 'student_position'],
   types: ['voting', 'informational', 'deferred', 'withdrawn'],
   default_type: 'voting',
+  requires_confirmation: true,
   fixed: { brought_by_students: false },
   fields: [
     field('procedure', 'select', { required: true, options: [{ value: 'attestation', label: 'atestacija', aliases: [] }, { value: 'competition', label: 'konkursas pareigoms eiti', aliases: ['konkursas'] }] }),

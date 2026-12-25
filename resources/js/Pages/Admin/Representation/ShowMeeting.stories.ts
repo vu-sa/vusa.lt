@@ -78,6 +78,9 @@ const missingVotes: MeetingCompletion = {
   ],
 };
 
+const unconfirmed = (index: number) => ({ type: 'agenda_item_confirmation_missing' as const, agenda_item_id: `item-${index + 1}`, title: TITLES[index]!, position: index + 1 });
+const evaluated = [0, 1, 2].map(index => ({ ...voted(index, vote('positive', 'positive', 'positive')), is_private: true, title: ['Minerva Makgonagal — profesorius (atestacija)', 'Pomona Stiebaitė — docentas (konkursas pareigoms eiti)', 'Filijus Flitvikas — asistentas (atestacija)'][index]! }));
+
 interface Scenario {
   label: string;
   meeting?: Partial<MeetingRecord>;
@@ -106,6 +109,12 @@ const scenarios = {
     label: 'Votes missing',
     agenda: [item(0), voted(1, vote(null, null, null)), voted(2, vote('positive', 'positive', null)), item(3)],
     completion: missingVotes,
+  },
+  unconfirmed: { label: 'Only confirmations left', agenda: evaluated, completion: { status: 'incomplete', missingActions: [0, 1, 2].map(unconfirmed) } },
+  partly_unconfirmed: {
+    label: 'Some to confirm, one to fill in',
+    agenda: [evaluated[0]!, evaluated[1]!, { ...evaluated[2]!, votes: [vote('positive', 'positive', null)] }],
+    completion: { status: 'incomplete', missingActions: [unconfirmed(0), unconfirmed(1), { type: 'agenda_item_vote_missing', agenda_item_id: 'item-3', title: TITLES[2]!, position: 3, missing_fields: ['student_benefit'] }] },
   },
   complete: { label: 'Complete', page: { publicVisibility: PUBLIC } },
   mixed: {
@@ -226,6 +235,12 @@ export const Incomplete = meta.story();
 export const IncompletePhone = meta.story({ globals: PHONE });
 
 export const VotesMissing = meta.story({ args: { state: 'missing_votes' } });
+
+export const Unconfirmed = meta.story({ args: { state: 'unconfirmed' } });
+
+export const PartlyUnconfirmed = meta.story({ args: { state: 'partly_unconfirmed' } });
+
+export const PartlyUnconfirmedPhone = meta.story({ args: { state: 'partly_unconfirmed' }, globals: PHONE });
 
 export const Complete = meta.story({ args: { state: 'complete' } });
 

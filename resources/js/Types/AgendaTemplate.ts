@@ -25,6 +25,8 @@ export interface AgendaTemplateSchema {
   /** Item types the template allows. */
   types: Array<`${AgendaItemType}`>;
   default_type: `${AgendaItemType}` | null;
+  /** A filled-in item still needs someone to confirm it. */
+  requires_confirmation: boolean;
   /** Item flags the template answers itself, so the form does not ask. */
   fixed: Partial<Record<string, boolean>>;
 }

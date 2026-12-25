@@ -83,6 +83,49 @@ const createWrapper = (props: Record<string, unknown> = {}) =>
   });
 
 describe('ShowAgendaItem.vue', () => {
+  describe('confirming', () => {
+    const ready = { ready: true, confirmed_at: null, confirmed_by: null, passes_to: ['Centrinė komisija'] };
+    const row = '[data-slot="agenda-item-confirmation"]';
+
+    it('appears once the item is filled in and confirms it', async () => {
+      expect(createWrapper().find(row).exists()).toBe(false);
+      expect(createWrapper({ confirmation: { ...ready, ready: false } }).find(row).exists()).toBe(false);
+
+      const button = createWrapper({ confirmation: ready }).get(`${row} button`);
+      expect(button.text()).toBe('agenda_confirmation.confirm_and_pass');
+      await button.trigger('click');
+
+      expect(router.post).toHaveBeenCalledWith(expect.stringContaining('/mocked/agendaItems.confirmation.store'), {}, expect.objectContaining({ except: ['goalLinks'] }));
+    });
+
+    it.each([
+      ['confirming', ready],
+      ['undoing', { ...ready, confirmed_at: '2026-12-01T10:00:00Z', confirmed_by: 'Luna Meilūnaitė' }],
+    ])('saves a pending answer before %s', async (_, confirmation) => {
+      vi.mocked(router.post).mockClear();
+      vi.mocked(router.delete).mockClear();
+      const wrapper = createWrapper({ confirmation });
+      const { form } = wrapper.getComponent({ name: 'AgendaItemSheetForm' }).props() as { form: { isDirty: boolean; patch: unknown } };
+      form.isDirty = true;
+
+      await wrapper.get(`${row} button`).trigger('click');
+
+      expect(form.patch).toHaveBeenCalled();
+      expect(router.post).not.toHaveBeenCalled();
+      expect(router.delete).not.toHaveBeenCalled();
+    });
+
+    it('says who confirmed it and lets only an editor undo that', async () => {
+      const confirmation = { ready: true, confirmed_at: '2026-12-01T10:00:00Z', confirmed_by: 'Luna Meilūnaitė', passes_to: [] };
+      const reader = createWrapper({ confirmation, abilities: { update: false, delete: false } });
+      expect(reader.get(row).text()).toContain('Luna Meilūnaitė');
+      expect(reader.find(`${row} button`).exists()).toBe(false);
+
+      await createWrapper({ confirmation }).get(`${row} button`).trigger('click');
+      expect(router.delete).toHaveBeenCalledWith(expect.stringContaining('/mocked/agendaItems.confirmation.destroy'), expect.anything());
+    });
+  });
+
   describe('changing the template', () => {
     const templates = [staffEvaluationTemplate, publicTemplate];
     const templated = { ...baseAgendaItem, is_private: true, template: 'staff_evaluation', template_data: { full_name: 'Jonas Jonaitis' }, template_schema: staffEvaluationTemplate };

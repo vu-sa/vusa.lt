@@ -631,6 +631,34 @@ describe('ShowMeeting.vue', () => {
     expect(wrapper.get('[data-slot="record-actions"]').text()).toContain('Papildyti');
   });
 
+  it('confirms every filled-in item at once when nothing else is missing', async () => {
+    const wrapper = createWrapper({
+      completion: { status: 'incomplete', missingActions: ['a2', 'a5'].map((id, index) => ({ type: 'agenda_item_confirmation_missing', agenda_item_id: id, title: 'x', position: index + 1 })) },
+    });
+    expect(wrapper.get('[data-fact="status"] dd').text()).toContain('agenda_confirmation.items_unconfirmed');
+    expect(wrapper.find('[data-testid="agenda-confirm-all"]').exists()).toBe(false);
+
+    await wrapper.findAll('[data-slot="record-actions"] button').find(button => button.text().startsWith('agenda_confirmation.confirm_all'))!.trigger('click');
+
+    expect(router.post).toHaveBeenCalledWith(expect.stringContaining('/mocked/meetings.agendaConfirmation.store'), {}, expect.objectContaining({ preserveScroll: true }));
+  });
+
+  it('leads to what is not filled in before what is only unconfirmed', async () => {
+    const wrapper = createWrapper({
+      completion: {
+        status: 'incomplete',
+        missingActions: [
+          { type: 'agenda_item_confirmation_missing', agenda_item_id: 'a2', title: 'x', position: 2 },
+          { type: 'agenda_item_type_missing', agenda_item_id: 'a5', title: 'Kita', position: 5 },
+        ],
+      },
+    });
+
+    await wrapper.findAll('[data-slot="record-actions"] button').find(button => button.text() === 'Papildyti')!.trigger('click');
+
+    expect(router.visit).toHaveBeenCalledWith('/mocked/agendaItems.edit?agendaItem=a5&mode=edit&focus=type');
+  });
+
   it('opens the first incomplete item from the primary action', async () => {
     const wrapper = createWrapper({
       completion: {
