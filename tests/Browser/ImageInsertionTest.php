@@ -20,7 +20,7 @@ it('validates image details before inserting through the external submit button'
     $page = loginAsAdmin($user, "/mano/forms/{$form->id}/edit", 1440, 900);
     waitForInertiaRender($page, '[data-testid=tiptap-insert-menu]');
     $page->click('[data-testid=tiptap-insert-menu]')->click('[data-testid=tiptap-insert-image]');
-    $page->click('[data-slot=file-item] button[aria-label="migration.png"]');
+    $page->click('[data-slot=file-item] button:has-text("migration.png")');
     $page->click('[data-slot=file-details] button:has-text("Įterpti")');
     $page->assertPresent('#image-alt');
     $page->click('button[form=image-details-form]')->assertPresent('#image-alt-error');

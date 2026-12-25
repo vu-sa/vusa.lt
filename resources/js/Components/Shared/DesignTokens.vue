@@ -160,7 +160,7 @@ const onThisSurface = ({ adminOnly }: ColourGroup) => props.surface === 'admin' 
 
 // `--color-brand: var(--brand)` only hands a token to Tailwind, and `--button-*` belongs to one component.
 const colours = [...declared].filter(([name, value]) =>
-  (/^(oklch|color-mix|#)/.test(value) || name === 'border-opaque') && !/^button-|-ink$/.test(name)).map(([name]) => name);
+  (/^(oklch|color-mix|#)/.test(value) || name === 'border-opaque') && !name.startsWith('button-') && !name.endsWith('-ink')).map(([name]) => name);
 const colourGroups = [
   {
     title: 'Ground, ink and lines',

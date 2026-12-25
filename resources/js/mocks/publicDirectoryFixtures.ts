@@ -704,7 +704,7 @@ const documentRows = [
     ['VU SA Parlamento 2025 m. lapkričio 12 d. posėdžio protokolas Nr. 7', 'Protokolas', '2025-11-12'],
     ['Dėl Vilniaus universiteto Studentų atstovybės padalinių finansavimo tvarkos aprašo patvirtinimo ir ankstesnių sprendimų pripažinimo netekusiais galios', 'Nutarimas', '2025-10-08'],
     ['Studentų socialinių reikalų tvarkos aprašas', 'Aprašas', '2025-09-30'],
-    ['Studijų kokybės tarybos posėdžio protokolas', 'Protokolas', '2025-09-17'],
+    ['Bibliotekos tarybos posėdžio protokolas', 'Protokolas', '2025-09-17'],
     ['Dėl rinkimų komisijos sudėties', 'Nutarimas', '2025-06-04'],
     ['Report on student representation 2024–2025', 'Aprašas', '2025-05-28', 'Anglų'],
     ['Kuratorių programos aprašas', 'Aprašas', '2025-05-14'],
