@@ -17,6 +17,7 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\User;
 use App\Models\Vote;
 use App\Services\AgendaItemPresenter;
+use App\Services\LiveRecordChanges;
 use App\Services\MeetingCompletionService;
 use App\Services\MeetingPanelPresenter;
 use App\Services\MeetingRepresentativeResolver;
@@ -358,17 +359,21 @@ class AgendaItemController extends AdminController
     public function reorder(ReorderAgendaItemsRequest $request)
     {
         $validated = $request->validated();
+        $meeting = Meeting::query()->findOrFail($validated['meeting_id']);
+        // The meeting's update ability covers the reorder because the relation scopes every row to it.
+        $this->authorize('update', $meeting);
 
-        // Reordering is a write against the meeting's agenda, so it follows the meeting's
-        // update ability. The scoped where() below already confines the writes to this
-        // meeting's items, so authorizing the meeting covers every row touched.
-        $this->authorize('update', Meeting::query()->findOrFail($validated['meeting_id']));
-
-        DB::transaction(function () use ($request): void {
-            foreach ($request->agenda_items as $item) {
-                AgendaItem::where('id', $item['id'])
-                    ->where('meeting_id', $request->meeting_id)
+        DB::transaction(function () use ($meeting, $validated): void {
+            $changed = 0;
+            foreach ($validated['agenda_items'] as $item) {
+                $changed += $meeting->agendaItems()
+                    ->whereKey($item['id'])
+                    ->where('order', '<>', $item['order'])
                     ->update(['order' => $item['order']]);
+            }
+
+            if ($changed > 0) {
+                app(LiveRecordChanges::class)->record('meeting', $meeting->id, $meeting->getConnection());
             }
         });
 

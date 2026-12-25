@@ -6,6 +6,7 @@ use App\Contracts\GuardsForceDelete;
 use App\Contracts\ImageMediaOwner;
 use App\Helpers\AddressivizeHelper;
 use App\Models\Pivots\Dutiable;
+use App\Models\Pivots\ReservationUser;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasNotificationPreferences;
@@ -507,7 +508,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
 
     public function reservations(): BelongsToMany
     {
-        return $this->belongsToMany(Reservation::class)->withTimestamps();
+        return $this->belongsToMany(Reservation::class)->using(ReservationUser::class)->withTimestamps();
     }
 
     /** @return HasOne<ReservationDraft, $this> */

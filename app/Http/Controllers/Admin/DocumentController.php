@@ -6,6 +6,7 @@ use App\Actions\Documents\ResolvePickedDocuments;
 use App\Actions\Documents\UpdateDocumentStatus;
 use App\Actions\GetUserTenantShortnames;
 use App\Enums\DocumentStatus;
+use App\Events\RecordUpdated;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\IndexDocumentRequest;
 use App\Http\Requests\PickSharepointDocumentsRequest;
@@ -16,6 +17,8 @@ use App\Models\Document;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Settings\DocumentDiscoverySettings;
 use App\Settings\DocumentSettings;
+use App\Support\LiveRecords;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
@@ -48,13 +51,13 @@ class DocumentController extends AdminController
         return Inertia::render('Admin/Files/IndexDocument', [
             'importantContentTypes' => $documentSettings->getImportantContentTypes()->toArray(),
             // Managers get the database-backed view of every file; others browse the published archive.
-            'discovery' => $canCreate ? [
+            'discovery' => $canCreate ? Inertia::live(fn () => [
                 'lastRunAt' => app(DocumentDiscoverySettings::class)->last_run_at,
                 'counts' => [
                     'pending' => $manageable()->whereNull('removed_from_sharepoint_at')->where('status', DocumentStatus::Pending)->count(),
                     'removed' => $manageable()->whereNotNull('removed_from_sharepoint_at')->count(),
                 ],
-            ] : null,
+            ], on: RecordUpdated::class, channel: new PrivateChannel(LiveRecords::DOCUMENT_DISCOVERY), throttle: LiveRecords::THROTTLE) : null,
             'abilities' => [
                 'create' => $canCreate,
                 'update' => $updateScope->granted || $ownInstitutionIds !== [],

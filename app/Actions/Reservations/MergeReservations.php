@@ -5,6 +5,7 @@ namespace App\Actions\Reservations;
 use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Services\LiveRecordChanges;
 use App\Support\MergeRepointer;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use App\Tasks\Synchronizers\ReservationTaskSynchronizer;
@@ -28,14 +29,17 @@ final class MergeReservations
             }
 
             $target = $selection->target;
+            $changes = app(LiveRecordChanges::class);
             $this->saveDetails($selection, $items, $description);
             foreach ($selection->sources as $source) {
                 $this->moveRelations($target, $source);
+                $changes->record('reservation', $source->id, $source->getConnection());
                 $source->delete();
                 foreach (['subject', 'root_subject'] as $relation) {
                     MergeRepointer::morph('activity_log', $relation, null, $target->getMorphClass(), $target->id, $source->id);
                 }
             }
+            $changes->record('reservation', $target->id, $target->getConnection());
 
             // The selection also loaded deleted accounts, and those must not be given tasks.
             $target->unsetRelation('users');

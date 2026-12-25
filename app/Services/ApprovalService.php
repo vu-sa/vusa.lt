@@ -92,6 +92,10 @@ class ApprovalService
             event(new ApprovalDecisionMade($approval, $approvable));
             $this->handlePostDecision($approvable, $decision, $step);
 
+            if ($approvable instanceof ReservationResource) {
+                app(LiveRecordChanges::class)->record('reservation', $approvable->reservation_id, $approvable->getConnection());
+            }
+
             return $approval;
         });
     }
@@ -220,6 +224,7 @@ class ApprovalService
             }
 
             $lockedResource->state->transitionTo($targetState);
+            app(LiveRecordChanges::class)->record('reservation', $lockedResource->reservation_id, $lockedResource->getConnection());
 
             return $approval;
         });

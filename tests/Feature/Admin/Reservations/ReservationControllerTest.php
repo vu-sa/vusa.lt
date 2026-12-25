@@ -1,5 +1,6 @@
 <?php
 
+use App\Events\RecordUpdated;
 use App\Models\Comment;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -11,6 +12,7 @@ use App\Notifications\AssignedToResourceNotification;
 use App\States\ReservationResource\Cancelled;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
 
@@ -282,6 +284,11 @@ describe('auth: reservation manager', function (): void {
     test('can access existing reservation', function (): void {
         $response = asUserWithInertia($this->reservationManager)->get(route('reservations.show', $this->reservation->id));
 
+        $metadata = [
+            'listeners' => [['channel' => ['name' => "records.reservation.{$this->reservation->id}", 'type' => 'private'], 'events' => ['record.updated']]],
+            'throttle' => 500,
+        ];
+        $response->assertJsonPath('liveProps', array_fill_keys(['reservation', 'decisionTarget', 'can'], $metadata));
         $response->assertStatus(200)->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Reservations/ShowReservation')
             ->whereNot('reservation', null)
@@ -383,6 +390,21 @@ describe('auth: reservation manager', function (): void {
             ->assertOk()
             ->assertSessionHasNoErrors();
     });
+});
+
+test('adding a participant refreshes the reservation once and adding them again is a no-op', function (): void {
+    Notification::fake();
+    Event::fake([RecordUpdated::class]);
+    $participant = makeUser($this->tenant);
+    $url = route('reservations.add-users', $this->reservation);
+
+    $client = asUser($this->reservationManager);
+    $client->put($url, ['users' => [$participant->id]])->assertSessionHas('success');
+    $client->put($url, ['users' => [$participant->id]])->assertSessionHas('success');
+
+    expect($this->reservation->users()->whereKey($participant->id)->count())->toBe(1);
+    Event::assertDispatchedOnce(RecordUpdated::class);
+    Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event) => $event->broadcastOn()->name === "private-records.reservation.{$this->reservation->id}");
 });
 
 describe('reservationResources.show', function (): void {

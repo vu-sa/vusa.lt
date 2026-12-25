@@ -111,10 +111,11 @@ class ReservationResource extends Pivot implements Approvable
         return $this->belongsTo(Resource::class);
     }
 
-    /** @return BelongsToMany<User, $this> */
+    /** @return BelongsToMany<User, $this, ReservationUser> */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'reservation_user', 'reservation_id', 'user_id', 'reservation_id')
+            ->using(ReservationUser::class)
             ->withTimestamps();
     }
 

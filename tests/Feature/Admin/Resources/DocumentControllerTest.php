@@ -22,6 +22,7 @@ describe('unauthorized access', function (): void {
     test('browses documents without management abilities', function (): void {
         asUserWithInertia($this->regularUser)->get(route('documents.index'))
             ->assertOk()
+            ->assertJsonMissingPath('liveProps')
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Files/IndexDocument')
                 ->where('abilities', ['create' => false, 'update' => false, 'updateTenantShortnames' => [], 'updateInstitutionIds' => []])
@@ -43,8 +44,12 @@ describe('authorized access', function (): void {
     test('document manager can access documents index', function (): void {
         Document::factory()->count(3)->create(['institution_id' => $this->institution->id]);
 
-        $response = asUser($this->documentManager)->get(route('documents.index'));
+        $response = asUserWithInertia($this->documentManager)->get(route('documents.index'));
         $response->assertStatus(200)
+            ->assertJsonPath('liveProps.discovery', [
+                'listeners' => [['channel' => ['name' => 'document-discovery', 'type' => 'private'], 'events' => ['record.updated']]],
+                'throttle' => 500,
+            ])
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Files/IndexDocument')
                 ->has('importantContentTypes')

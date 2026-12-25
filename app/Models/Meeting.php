@@ -13,6 +13,7 @@ use App\Enums\MeetingType;
 use App\Events\FileableNameUpdated;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
+use App\Models\Pivots\InstitutionMeeting;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasPublicSearchMirror;
 use App\Models\Traits\HasSharepointFiles;
@@ -446,6 +447,7 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
     public function institutions(): BelongsToMany
     {
         return $this->belongsToMany(Institution::class)
+            ->using(InstitutionMeeting::class)
             ->orderByPivot('created_at')
             ->orderBy('institutions.id');
     }
