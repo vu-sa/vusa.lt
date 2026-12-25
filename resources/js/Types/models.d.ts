@@ -59,8 +59,10 @@ declare global {
       student_position?: Array<unknown> | null
       is_private: boolean
       public_title?: Array<unknown> | null
-      template?: string | null
-      template_data?: string | null
+      template?: AgendaItemTemplate | null
+      template_data?: Array<unknown> | null
+      confirmed_at?: string | null
+      confirmed_by?: string | null
       // mutators
       translatable_columns_from: Array<unknown>
       translations: unknown
@@ -75,6 +77,7 @@ declare global {
       tenants?: Tenant
       comments?: Comment[]
       root_comments?: Comment[]
+      confirmed_by?: User
       activities_as_subject?: Activity[]
       // counts
       votes_count: number
@@ -92,7 +95,32 @@ declare global {
       problems_exists: boolean
       comments_exists: boolean
       root_comments_exists: boolean
+      confirmed_by_exists: boolean
       activities_as_subject_exists: boolean
+    }
+
+    export interface AgendaItemHandoff {
+      // columns
+      id: number
+      origin_item_id: string
+      institution_id: string
+      agenda_item_id?: string | null
+      dismissed_at?: string | null
+      dismissed_by?: string | null
+      notified_at?: string | null
+      created_at?: string | null
+      updated_at?: string | null
+      // relations
+      origin_item?: AgendaItem
+      agenda_item?: AgendaItem
+      institution?: Institution
+      dismissed_by?: User
+      // counts
+      // exists
+      origin_item_exists: boolean
+      agenda_item_exists: boolean
+      institution_exists: boolean
+      dismissed_by_exists: boolean
     }
 
     export interface AgendaItemNote {
@@ -504,6 +532,7 @@ declare global {
       languages?: string[] | null
       study_degrees?: string[] | null
       // mutators
+      study_program_ids: unknown
       translatable_columns_from: Array<unknown>
       translations: unknown
       // relations
@@ -1171,6 +1200,7 @@ declare global {
       mutual: boolean
       created_at?: string | null
       updated_at?: string | null
+      passes?: Array<unknown> | null
       // relations
       source?: Institution
       target?: Institution
@@ -1286,6 +1316,7 @@ declare global {
       scope: InstitutionTypeLinkScope
       created_at?: string | null
       updated_at?: string | null
+      passes?: Array<unknown> | null
       // relations
       source?: InstitutionType
       target?: InstitutionType
@@ -3280,6 +3311,12 @@ declare global {
     } as const;
 
     export type AgendaItemType = typeof AgendaItemType[keyof typeof AgendaItemType]
+
+    const AgendaItemTemplate = {
+      StaffEvaluation: 'staff_evaluation',
+    } as const;
+
+    export type AgendaItemTemplate = typeof AgendaItemTemplate[keyof typeof AgendaItemTemplate]
 
     const ApprovalDecision = {
       Approved: 'approved',

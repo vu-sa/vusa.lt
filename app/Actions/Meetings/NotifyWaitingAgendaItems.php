@@ -12,9 +12,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
-final class NotifyWaitingAgendaItems
+final readonly class NotifyWaitingAgendaItems
 {
-    public function __construct(private readonly PendingAgendaItems $pending) {}
+    public function __construct(private PendingAgendaItems $pending) {}
 
     /** @param list<string>|null $itemIds */
     public function execute(?array $itemIds = null, ?User $actor = null): int

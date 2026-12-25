@@ -183,7 +183,7 @@ test('a reader of the source may see a waiting row without being able to handle 
 
     expect($data['items'][0]['url'])->toBe(route('agendaItems.show', $item))
         ->and($data['can_handle'])->toBeFalse()
-        ->and($data['dismissed'])->toBe([]);
+        ->and($data['dismissed'])->toBeEmpty();
 });
 
 test('adds a waiting item through either creation route using submitted carried fields', function (string $route): void {
@@ -293,7 +293,7 @@ test('a listed item starts waiting again when its item or meeting is removed', f
     AgendaItemHandoff::factory()->for($item, 'originItem')->for($this->central)->for($listed)->create();
 
     $pending = app(PendingAgendaItems::class);
-    expect($pending->waiting([$this->central->id]))->toBe([]);
+    expect($pending->waiting([$this->central->id]))->toBeEmpty();
 
     match ($remove) {
         'item' => $listed->delete(),
@@ -446,7 +446,7 @@ test('a dismissed item leaves the list once it would no longer wait', function (
         'undo' => $item->clearConfirmation(),
     };
 
-    expect(PendingAgendaItemsPresenter::forInstitution($this->central, $editor)['dismissed'])->toBe([]);
+    expect(PendingAgendaItemsPresenter::forInstitution($this->central, $editor)['dismissed'])->toBeEmpty();
 })->with(['decision', 'position', 'rule', 'undo']);
 
 test('an item handled by one body still waits at another with a different rule', function (): void {
@@ -461,8 +461,8 @@ test('an item handled by one body still waits at another with a different rule',
     $waiting = $pending->waiting([$this->central->id, $other->id]);
     $item->clearConfirmation();
 
-    expect(array_column($pending->receiversOnceConfirmed($item), 'id'))->toBe([$other->id]);
-    expect(array_map(fn (array $entry): string => $entry['receiver']->id, $waiting))->toBe([$other->id]);
+    expect(array_column($pending->receiversOnceConfirmed($item), 'id'))->toBe([$other->id])
+        ->and(array_map(fn (array $entry): string => $entry['receiver']->id, $waiting))->toBe([$other->id]);
 });
 
 test('restoring the receiving meeting after a dismissal shows the item as listed', function (): void {

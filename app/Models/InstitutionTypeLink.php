@@ -23,11 +23,11 @@ use Illuminate\Support\Carbon;
  * @property int $source_type_id
  * @property int $target_type_id
  * @property InstitutionRelationKind $kind
- * @property array<string, array<string, list<string>>>|null $passes
  * @property bool $mutual
  * @property InstitutionTypeLinkScope $scope
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property array<array-key, mixed>|null $passes
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read InstitutionType|null $source
  * @property-read InstitutionType|null $target

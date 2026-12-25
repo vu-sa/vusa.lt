@@ -24,11 +24,11 @@ use Illuminate\Support\Facades\Gate;
  * @phpstan-type Row array{id: string, title: string, template: AgendaItemTemplate, template_data: array<string, string|null>, origin: array{id: string, name: string}, receiver: array{id: string, name: string}, confirmed_at: string, url: string|null}
  * @phpstan-type Entry array{item: AgendaItem, origin: Institution, receiver: Institution, confirmed_at: Carbon, handoff: AgendaItemHandoff|null}
  */
-final class PendingAgendaItems
+final readonly class PendingAgendaItems
 {
-    public const ITEM_RELATIONS = ['votes', 'meeting.institutions', 'meeting.tenants'];
+    public const array ITEM_RELATIONS = ['votes', 'meeting.institutions', 'meeting.tenants'];
 
-    public function __construct(private readonly InstitutionRelationService $relations) {}
+    public function __construct(private InstitutionRelationService $relations) {}
 
     /** @return list<string> */
     public function receiverIds(): array
@@ -202,10 +202,10 @@ final class PendingAgendaItems
         $entries = [];
         foreach ($handoffs as $handoff) {
             $item = $handoff->originItem;
-            $origin = $item === null ? null : $this->matchingOrigin($item, $rules);
-            $confirmed = $item?->confirmed_at;
+            $origin = $this->matchingOrigin($item, $rules);
+            $confirmed = $item->confirmed_at;
 
-            if ($item !== null && $origin !== null && $confirmed !== null && $this->hasAcceptedDecision($item) && $handoff->agendaItem?->meeting === null) {
+            if ($origin !== null && $confirmed !== null && $this->hasAcceptedDecision($item) && $handoff->agendaItem?->meeting === null) {
                 $entries[] = ['item' => $item, 'origin' => $origin, 'receiver' => $receiver, 'confirmed_at' => $confirmed, 'handoff' => $handoff];
             }
         }

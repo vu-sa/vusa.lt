@@ -235,9 +235,8 @@ test('converting a public item evicts search before persisting the privacy chang
     app(EngineManager::class)->forgetDrivers();
 
     expect(fn () => $item->update(['template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData]))
-        ->toThrow(RuntimeException::class, 'Search unavailable');
-
-    expect($item->fresh()->is_private)->toBeFalse()
+        ->toThrow(RuntimeException::class, 'Search unavailable')
+        ->and($item->fresh()->is_private)->toBeFalse()
         ->and($item->fresh()->template)->toBeNull();
 });
 

@@ -315,6 +315,6 @@ test('pass rules expand separately from the graph and only travel from target to
 
     if ($which === 'combined') {
         $direct->update(['passes' => ['staff_evaluation' => []]]);
-        expect(relations()->passRules()[$this->source->id][$this->target->id]['staff_evaluation'])->toBe([]);
+        expect(relations()->passRules()[$this->source->id][$this->target->id]['staff_evaluation'])->toBeEmpty();
     }
 })->with(['direct', 'type', 'combined']);

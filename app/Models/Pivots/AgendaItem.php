@@ -63,18 +63,18 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property array|string|null $student_position
  * @property bool $is_private
  * @property array|string|null $public_title
+ * @property AgendaItemTemplate|null $template
+ * @property array<array-key, mixed>|null $template_data
+ * @property Carbon|null $confirmed_at
+ * @property string|null $confirmed_by
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Vote> $additionalVotes
  * @property-read Collection<int, Comment> $comments
+ * @property-read User|null $confirmedBy
  * @property-read array $translatable_columns_from
  * @property-read Collection<int, Institution> $institutions
  * @property-read Vote|null $mainVote
  * @property-read Meeting|null $meeting
- * @property AgendaItemTemplate|null $template
- * @property array<string, string|null>|null $template_data
- * @property Carbon|null $confirmed_at
- * @property string|null $confirmed_by
- * @property-read User|null $confirmedBy
  * @property-read AgendaItemNote|null $note
  * @property-read Collection<int, Problem> $problems
  * @property-read Collection<int, Comment> $rootComments

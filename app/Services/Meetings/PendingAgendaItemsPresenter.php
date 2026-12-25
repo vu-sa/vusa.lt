@@ -173,10 +173,11 @@ final class PendingAgendaItemsPresenter
     /** @return From|null */
     private static function source(?AgendaItemHandoff $incoming, User $viewer, PendingAgendaItems $pending): ?array
     {
-        $origin = $incoming?->originItem;
-        if ($incoming === null || $origin?->meeting === null) {
+        if ($incoming?->originItem->meeting === null) {
             return null;
         }
+
+        $origin = $incoming->originItem;
 
         $institution = $pending->sourceInstitution($origin, $incoming->institution_id);
 

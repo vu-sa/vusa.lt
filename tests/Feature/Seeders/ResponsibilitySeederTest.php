@@ -48,7 +48,7 @@ test('every coordinator can register problems', function (): void {
 });
 
 test('every listed permission can be granted', function (string $name): void {
-    expect(array_diff(ResponsibilitySeeder::permissions($name), PermissionCatalog::names()))->toBe([]);
+    expect(array_diff(ResponsibilitySeeder::permissions($name), PermissionCatalog::names()))->toBeEmpty();
 })->with(fn (): array => array_keys(ResponsibilitySeeder::responsibilities()));
 
 test('seeding again changes nothing', function (): void {

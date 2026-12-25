@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Pivots\AgendaItem;
 use Database\Factories\AgendaItemHandoffFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,19 +19,26 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $dismissed_at
  * @property string|null $dismissed_by
  * @property Carbon|null $notified_at
- * @property-read AgendaItem|null $originItem
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read AgendaItem|null $agendaItem
- * @property-read Institution|null $institution
  * @property-read User|null $dismissedBy
+ * @property-read Institution|null $institution
+ * @property-read AgendaItem $originItem
+ *
+ * @method static \Database\Factories\AgendaItemHandoffFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AgendaItemHandoff newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AgendaItemHandoff newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AgendaItemHandoff query()
+ *
+ * @mixin \Eloquent
  */
 #[Fillable(['origin_item_id', 'institution_id', 'agenda_item_id', 'dismissed_at', 'dismissed_by', 'notified_at'])]
+#[Hidden(['originItem', 'agendaItem', 'dismissedBy'])]
 class AgendaItemHandoff extends Model
 {
     /** @use HasFactory<AgendaItemHandoffFactory> */
     use HasFactory;
-
-    #[\Override]
-    protected $hidden = ['originItem', 'agendaItem', 'dismissedBy'];
 
     #[\Override]
     protected function casts(): array

@@ -20,10 +20,10 @@ use Illuminate\Support\Carbon;
  * @property string $source_institution_id
  * @property string $target_institution_id
  * @property InstitutionRelationKind $kind
- * @property array<string, array<string, list<string>>>|null $passes
  * @property bool $mutual
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property array<array-key, mixed>|null $passes
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Institution|null $source
  * @property-read Institution|null $target

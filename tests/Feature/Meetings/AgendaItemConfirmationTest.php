@@ -66,7 +66,7 @@ test('confirmation immediately passes an accepted item once and undo removes it 
     addAgendaConfirmationRepresentative($this->editor, $this->receiver);
     $waiting = fn () => app(PendingAgendaItems::class)->waiting([$this->receiver->id]);
 
-    expect($waiting())->toBe([]);
+    expect($waiting())->toBeEmpty();
 
     $url = route('agendaItems.confirmation.store', $this->item);
     asUser($this->editor)->post($url)->assertRedirect()->assertSessionHas('success', __('messages.agenda_item.confirmed'));
@@ -92,7 +92,7 @@ test('confirmation immediately passes an accepted item once and undo removes it 
 
     expect($this->item->refresh()->confirmed_at)->toBeNull()
         ->and($this->item->confirmed_by)->toBeNull()
-        ->and($waiting())->toBe([]);
+        ->and($waiting())->toBeEmpty();
 });
 
 test('bulk confirms eligible items and groups their notice while skipping unfinished items', function (): void {
