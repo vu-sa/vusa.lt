@@ -246,8 +246,7 @@ function loginThroughForm(User $user, string $password = 'password'): PendingAwa
 /**
  * Navigate once, allowing the page the full timeout to fire `load`.
  *
- * `$page->navigate()` runs through the plugin's assertion retry (AwaitableWebpage::__call), which
- * re-issues goto() with a 1s timeout: every load slower than that is aborted mid-chunk.
+ * `$page->navigate()` has the plugin's default 5s timeout, too short for a heavy admin page on CI.
  */
 function navigateTo(PendingAwaitablePage|AwaitableWebpage $page, string $url, int $timeoutMs = 15_000): void
 {
@@ -533,10 +532,8 @@ function ignoreResizeObserverLoopErrors(PendingAwaitablePage|AwaitableWebpage $p
  * app in-process). `waitForSelector()` hands the waiting to Playwright instead: one blocking round
  * trip that suspends this fiber, so the in-process HTTP server keeps serving.
  *
- * Do NOT reach for `waitForFunction()`, `waitForURL()`, or `waitForLoadState()` as alternatives —
- * in pestphp/pest-plugin-browser 5.1.2 all three build a `Client::execute()` Generator and never
- * iterate it (`vendor/pestphp/pest-plugin-browser/src/Playwright/Page.php:237,253,272`), so they
- * send nothing and return instantly. `waitForSelector()` is the only one that actually waits.
+ * Do NOT reach for `waitForURL()` or `waitForLoadState()`: in pestphp/pest-plugin-browser 5.3 both
+ * build a `Client::execute()` Generator, never iterate it, and return instantly.
  *
  * The timeout is passed explicitly rather than left to `pest()->browser()->timeout()` — a wait
  * that silently runs on the plugin's 5s default is exactly how this failed in CI before.

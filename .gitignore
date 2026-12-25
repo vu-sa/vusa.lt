@@ -93,6 +93,7 @@ storybook-static
 
 # === Pest browser testing ===
 tests/Browser/Screenshots
+tests/Browser/Traces
 /.idea/copilot.data.migration.ask2agent.xml
 /.idea/laravel-idea.xml
 /.idea/modules.xml

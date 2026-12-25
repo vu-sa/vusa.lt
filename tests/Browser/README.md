@@ -97,7 +97,7 @@ install always finishes before the next `goto`, so this failure mode **only repr
 `navigator.serviceWorker.register` in the live document *and* as a context init script for every
 future document, and unregisters anything the page already managed to register.
 
-## The client-render gotcha (and why waitForFunction/waitForURL won't help)
+## The client-render gotcha (and why waitForURL won't help)
 
 Every public page is client-rendered and code-split (`public.ts`'s
 `import.meta.glob('./Pages/Public/**/*.vue')` isn't `eager`), and the plugin's navigation only
@@ -127,30 +127,28 @@ CORS bug above passed locally and failed in CI three times running.
 When a wait does fail, read the `Requests:` line first: a resource at `-> 0` was blocked, not slow.
 If the list just stops, either a slow request held up the single-threaded server (`storage/logs`,
 uploaded by CI on failure, names every request over a second as `Slow browser-test request`) or the
-page was navigated away mid-load — see the `navigate()` warning below.
+page was navigated away mid-load.
 Rule: `visitPublicSubdomain()` already blocks until `#app` has rendered, so the initial load is
 covered for free. **After any click that triggers an Inertia (SPA) navigation, call
 `waitForInertiaRender($page, '<selector unique to the destination>')` before asserting** — see
 `PublicNavigationHeadTest.php` for the pattern (it waits on the destination article's own
 `<h1>` after clicking a card).
 
-Hard warning: in `pestphp/pest-plugin-browser` 5.1.2, `Page::waitForFunction()`,
-`Page::waitForURL()`, and `Page::waitForLoadState()` never send anything to Playwright — they
-build a `Client::execute()` `Generator` and drop it without iterating
-(`vendor/pestphp/pest-plugin-browser/src/Playwright/Page.php:237,253,272`), so they return
-instantly having waited for nothing. Only `waitForSelector()` genuinely waits (it's what
-`waitForInertiaRender()` uses). Don't "fix" a flake with one of the other three. Also don't wait
-on the URL for an Inertia navigation even once that bug is fixed upstream — Inertia pushes the
-new URL before the destination component resolves, so a URL-based wait proves nothing.
+Hard warning: `Page::waitForURL()` and `Page::waitForLoadState()` in `pestphp/pest-plugin-browser` 5.3
+wait for nothing: they build a `Client::execute()` `Generator` and drop it without iterating. Don't
+"fix" a flake with them. `waitForSelector()` (used by `waitForInertiaRender()`) and
+`waitForFunction()` do wait. A URL wait would prove nothing for an Inertia navigation anyway: Inertia
+pushes the new URL before the destination component resolves.
 
-Hard warning: **never call `$page->navigate()`; use `navigateTo($page, $url)`** (`tests/Pest.php`).
-`AwaitableWebpage::__call()` runs every method off its short exempt list (click, press, …) through
-`Execution::waitForExpectation()`, which retries it under a 1-second Playwright timeout. For
-`navigate()` that means `goto()` is re-issued every second until the page fires `load`. A heavy admin
-page on a CI runner takes longer than that, so each retry aborts the load in progress: `#app` stays
-empty, the `Requests:` list stops at a random chunk, or Playwright reports
-`Navigation to X is interrupted by another navigation to Y`. `navigateTo()` navigates once with the
-full timeout.
+**Navigate with `navigateTo($page, $url)`** (`tests/Pest.php`), not `$page->navigate()`. The plugin no
+longer retries `navigate()`, but it uses the default 5-second timeout, which a heavy admin page on a
+CI runner can outlast. `navigateTo()` allows 15 seconds.
+
+## Traces
+
+`--trace` records every step and keeps the recording of a failed test in `tests/Browser/Traces`
+(gitignored). CI records on shard 1 and uploads it with `browser-test-diagnostics-1`. Open one with
+`npx playwright show-trace <file>` or on trace.playwright.dev.
 
 ## Screenshots
 
