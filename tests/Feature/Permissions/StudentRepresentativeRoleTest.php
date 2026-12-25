@@ -5,6 +5,7 @@ use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Problem;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -16,7 +17,7 @@ pest()->use(RefreshDatabase::class);
  */
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->firstOrFail();
-    $this->representative = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+    $this->representative = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant);
     $this->ownInstitution = $this->representative->duties()->firstOrFail()->institution;
     $this->otherInstitution = Institution::factory()->for($this->tenant)->create();
 });

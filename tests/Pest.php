@@ -18,9 +18,11 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\PendingUpload;
 use App\Models\ResponsibilityGrant;
+use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Providers\TestingServiceProvider;
+use Database\Factories\RoleFactory;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Foundation\Vite;
 use Illuminate\Http\Request;
@@ -54,20 +56,13 @@ pest()->browser()->timeout(15_000);
 |
 | Tia reruns only the tests affected by your changes and replays cached results for the rest.
 | `locally()` enables it for local runs only; ci.yml passes `--ci`, so every CI run is a full,
-| sharded run. tia-baseline.yml records the shared baseline from main for local runs to fetch.
+| sharded run.
 |
 | Escape hatches: `--no-tia` (one full run), `--fresh` (discard the graph and re-record).
 |
 */
 
-$tia = pest()->tia()->locally();
-
-// Baseline fetching shells out to the GitHub CLI. Pest aborts the run (exit 1) when `gh` is
-// missing or unauthenticated (Sail ships without it; cloud sessions have it logged out), so opt
-// in only where it can actually fetch.
-if (shell_exec('gh auth status >/dev/null 2>&1 && echo ok') !== null) {
-    $tia->baselined();
-}
+pest()->tia()->locally();
 
 /*
 |--------------------------------------------------------------------------
@@ -711,6 +706,27 @@ function makeTenantUser(?string $role = null, ?Tenant $tenant = null): User
 function makeTenantUserWithRole(string $role, ?Tenant $tenant = null): User
 {
     return makeTenantUser($role, $tenant);
+}
+
+/**
+ * For access no seeded responsibility gives on its own.
+ *
+ * @param  list<string>  $permissions
+ */
+function makeTenantUserWithPermissions(array $permissions, ?Tenant $tenant = null): User
+{
+    $role = Role::factory()->create();
+    $role->givePermissionTo($permissions);
+
+    return makeTenantUser($role->name, $tenant);
+}
+
+/**
+ * Leaves the purpose's responsibility without permissions, to test what the purpose allows by itself.
+ */
+function stripPurposePermissions(ResponsibilityPurpose $purpose): void
+{
+    RoleFactory::forPurpose($purpose)->syncPermissions([]);
 }
 
 /**

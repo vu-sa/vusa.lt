@@ -172,6 +172,11 @@ class SettingsController extends AdminController
                 'type_id' => $dutyTypeSettings->{$part->settingKey()},
                 'effective_type_id' => $systemDutyTypes->id($part),
             ])->all(),
+            'boardTypeId' => $dutyTypeSettings->board_institution_type_id,
+            'institutionTypeOptions' => InstitutionType::query()->get(['id', 'title', 'parent_id'])
+                ->map(fn (InstitutionType $type): array => ['id' => (int) $type->id, 'title' => (string) $type->getTranslation('title', app()->getLocale()), 'parent_id' => $type->parent_id])
+                ->sortBy('title')
+                ->values(),
             'dutyTypeOptions' => DutyType::query()->get(['id', 'title', 'parent_id'])
                 ->map(fn (DutyType $type): array => ['id' => (int) $type->id, 'title' => (string) $type->getTranslation('title', app()->getLocale()), 'parent_id' => $type->parent_id])
                 ->sortBy('title')
@@ -214,6 +219,8 @@ class SettingsController extends AdminController
             $dutyTypeSettings->{$part->settingKey()} = $typeId === null ? null : (int) $typeId;
         }
 
+        $boardTypeId = $request->validated('board_institution_type_id');
+        $dutyTypeSettings->board_institution_type_id = $boardTypeId === null ? null : (int) $boardTypeId;
         $dutyTypeSettings->save();
         $systemDutyTypes->flush();
 
@@ -232,6 +239,7 @@ class SettingsController extends AdminController
             'baseline_cadences' => app(RepMetricReportService::class)->baselineOptions()->get(['id', 'start_date', 'end_date'])->toArray(),
             'student_rep_root_type_id' => $atstovavimasSettings->student_rep_root_type_id,
             'per_body_type_ids' => $atstovavimasSettings->per_body_type_ids,
+            'study_program_committee_type_ids' => $atstovavimasSettings->study_program_committee_type_ids,
             'institution_types' => InstitutionType::query()
                 ->get(['id', 'title', 'slug', 'parent_id'])
                 ->map->toArray(),
@@ -275,6 +283,10 @@ class SettingsController extends AdminController
         $atstovavimasSettings->per_body_type_ids = array_values(array_map(
             intval(...),
             $request->validated('per_body_type_ids', $atstovavimasSettings->per_body_type_ids) ?? [],
+        ));
+        $atstovavimasSettings->study_program_committee_type_ids = array_values(array_map(
+            intval(...),
+            $request->validated('study_program_committee_type_ids', $atstovavimasSettings->study_program_committee_type_ids) ?? [],
         ));
         $atstovavimasSettings->save();
 

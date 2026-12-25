@@ -18,7 +18,7 @@
         :options="typeOptions"
         :label="$tChoice('forms.fields.type', 0)"
         test-id-prefix="meeting-type"
-        stack-on-phone
+        stack-when-narrow
         class="[&>button]:px-1.5"
       />
     </FormFieldWrapper>
@@ -34,13 +34,11 @@
         v-if="isEmail"
         id="meeting-start-time"
         :model-value="form.start_time"
-        class="[&_input]:bg-secondary/50 [&:is(input)]:bg-secondary/50"
         @update:model-value="form.start_time = $event"
       />
       <DateTimePicker
         v-else
         id="meeting-start-time"
-        variant="popover"
         :model-value="form.start_time"
         :hour-range="[7, 22]"
         :minute-step="5"
@@ -69,7 +67,6 @@
       <Textarea
         id="meeting-description"
         v-model="form.description[locale]"
-        :class="fieldSurfaceClass"
         maxlength="1000"
         rows="5"
       />
@@ -87,7 +84,6 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import { meetingTypeIcons } from '@/Components/Meetings/meetingTypeIcons';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { DatePicker, DateTimePicker } from '@/Components/ui/date-picker';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';

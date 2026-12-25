@@ -93,16 +93,11 @@ describe('ProblemForm.vue — calendar dates', () => {
 
 describe('ProblemForm.vue — mobile field spacing', () => {
   it('gives the paired date fields a row gap, not just a column gap', () => {
-    // `gap-x-4` alone leaves no space between the fields once `lg:grid-cols-2` collapses on mobile.
-    const wrapper = mountForm();
+    // `gap-x-4` alone leaves no space between the fields once the pair stacks.
+    const pairedGrid = mountForm().get('#problem-occurred-at').element.closest('.grid[class*="auto-fit"]');
 
-    const pairedGrids = wrapper.findAll('.grid.lg\\:grid-cols-2');
-    expect(pairedGrids.length).toBe(1);
-
-    for (const grid of pairedGrids) {
-      expect(grid.classes()).toContain('gap-4');
-      expect(grid.classes()).not.toContain('gap-x-4');
-    }
+    expect(pairedGrid?.classList).toContain('gap-4');
+    expect(pairedGrid?.classList).not.toContain('gap-x-4');
   });
 });
 

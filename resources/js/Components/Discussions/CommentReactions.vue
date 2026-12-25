@@ -18,7 +18,7 @@
             :aria-label="`${$t(tally.reaction.label)}: ${tally.count}`"
             data-testid="reaction-chip"
             :class="[
-              'inline-flex h-7 items-center gap-1.5 border px-2 text-xs font-semibold tabular-nums transition-[transform,color,background-color,border-color] duration-150',
+              'inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs font-semibold tabular-nums transition-[transform,color,background-color,border-color] duration-150',
               'motion-safe:active:scale-90 pointer-coarse:min-h-11',
               tally.reacted_by_me
                 ? 'border-brand/40 bg-brand/10 text-brand'

@@ -20,7 +20,7 @@
     </template>
 
     <template v-if="canView && (!mailmanConfigured || mailingList.last_sync_status === 'needs_review' || mailingList.last_sync_status === 'failed')" #alert>
-      <RecordAlert :icon="TriangleAlert">
+      <RecordAlert>
         {{ !mailmanConfigured ? $t('mailing_lists.not_configured') : mailingList.last_sync_status === 'failed'
           ? (mailingList.last_sync_error ?? $t('mailing_lists.messages.sync_failed'))
           : $t('mailing_lists.diff.needs_review') }}
@@ -95,7 +95,7 @@
 import { onMounted, computed, ref, watch } from 'vue';
 import { Deferred, InfiniteScroll, router } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Archive, CalendarDays, Copy, Hand, Landmark, Layers, Pencil, RefreshCw, TriangleAlert } from '@lucide/vue';
+import { Archive, CalendarDays, Copy, Hand, Landmark, Layers, Pencil, RefreshCw } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
@@ -211,9 +211,9 @@ const primaryAction = computed<RecordAction | undefined>(() => {
 });
 
 const overflowActions = computed<RecordAction[]>(() => [
-  { key: 'copy', label: $t('mailing_lists.actions.copy_address'), icon: Copy },
-  ...(props.can.update ? [{ key: 'edit', label: $t('mailing_lists.actions.edit'), icon: Pencil }] : []),
-  ...(props.can.update && managed.value ? [{ key: 'disable-managed', label: $t('mailing_lists.actions.disable_managed'), icon: Hand }] : []),
+  { key: 'copy', group: 'view' as const, label: $t('mailing_lists.actions.copy_address'), icon: Copy },
+  ...(props.can.update ? [{ key: 'edit', group: 'edit' as const, label: $t('mailing_lists.actions.edit'), icon: Pencil }] : []),
+  ...(props.can.update && managed.value ? [{ key: 'disable-managed', group: 'work' as const, label: $t('mailing_lists.actions.disable_managed'), icon: Hand }] : []),
 ]);
 
 function finishProcessing(): void {

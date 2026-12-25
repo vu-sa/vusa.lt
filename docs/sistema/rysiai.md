@@ -1,8 +1,9 @@
 ---
 doc_status: reviewed
 title: Ryšiai
-last_reviewed: 2026-10-18
+last_reviewed: 2026-12-25
 tests:
+  - tests/Feature/Meetings/PendingAgendaItemsTest.php
   - tests/Feature/Services/InstitutionRelationServiceTest.php
   - tests/Feature/Admin/Management/InstitutionLinkControllerTest.php
 ---
@@ -79,6 +80,28 @@ Pobūdis paaiškina, ką ryšys reiškia, ir rodomas sąrašuose bei grafe. Mato
 Galimi pobūdžiai: *Patariamasis*, *Tvirtina sudėtį*, *Klausimai keliauja toliau*, *Kuruoja*,
 *Bendradarbiauja* ir *Susijusi*.
 
+### Perduodami klausimai {#perduodami-klausimai}
+
+Ryšys gali ne tik atverti posėdžius, bet ir perduoti priimtus klausimus. Klausimai keliauja iš
+institucijos, kurios posėdžiai matomi, į tą, kuri juos mato: jei Centrinė priėmimo komisija mato
+fakulteto komisijos posėdžius, fakultete priimtas ir [patvirtintas](/visak/darbotvarkes-klausimai#patvirtinimas) klausimas lauks svarstymo
+Centrinėje komisijoje.
+**Abipusis ryšys** šios krypties nekeičia.
+
+Perduoti galima tik [klausimus pagal šabloną](/visak/darbotvarkes-klausimai#sablonai). Ryšio formos dalyje
+**Perduodami klausimai** pažymimas šablonas ir, jei reikia, pareigos. Nepažymėjus jokių pareigų,
+perduodami visi to šablono klausimai. PAK ryšys **Centrinis → padaliniai** iš karto perduoda tik profesorių
+ir vyriausiųjų mokslo darbuotojų klausimus.
+
+Pakeitus ryšį, laukiančių klausimų sąrašas pasikeičia iš karto. Kaip laukiantys klausimai įtraukiami į
+posėdį, aprašyta puslapyje [Darbotvarkės klausimai](/visak/darbotvarkes-klausimai#laukiantys).
+
+<ChangelogNote date="2026-12-25" title="Ryšys perduoda klausimus">
+
+Ryšyje galima nurodyti, kurie priimti klausimai toliau svarstomi kitoje institucijoje.
+
+</ChangelogNote>
+
 ## Veiksmai
 
 ### Tiesioginio ryšio kūrimas {#tiesioginio-rysio-kurimas}
@@ -103,8 +126,8 @@ Ryšys rodomas abiejų institucijų kortelėse ir tvarkomas iš bet kurios jų.
 
 Institucijos kortelėje tiesioginiai ryšiai ir ryšiai per tipą rodomi viename sąraše; tiesioginis
 ryšys pažymėtas „Tiesioginis ryšys“, ir tik jį galima keisti iš institucijos kortelės. Jo eilutės
-meniu **⋯** spausk **Redaguoti ryšį** (tipo kortelėje – **Redaguoti**), kad pakeistum pobūdį ar
-abipusiškumą. Norėdamas susieti kitą
+meniu **⋯** spausk **Redaguoti ryšį** (tipo kortelėje – **Redaguoti**), kad pakeistum pobūdį,
+abipusiškumą ar [perduodamus klausimus](#perduodami-klausimai). Norėdamas susieti kitą
 instituciją, pakeisti kryptį ar apimtį, pašalink ryšį (**Pašalinti ryšį**, tipo kortelėje – **Pašalinti**) ir sukurk naują.
 Šalinimas galutinis – šiukšlinė nenaudojama.
 
@@ -113,13 +136,14 @@ per tipus. Jos pažymėtos „Per tipą“ ir keičiamos tipo kortelėje.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Studentų atstovų koordinatorius | Super Admin |
+| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
 |---|---|---|
 | Matyti susijusias institucijas institucijos kortelėje | ✓ | ✓ |
 | Kurti, keisti ir šalinti ryšius | – | ✓ |
 | Matyti ryšius Institucijų grafe | ✓ | ✓ |
 
-Ryšius tvarkyti gali **Super Admin** arba narys, kurio rolei suteikti visos platformos ryšių leidimai.
+Ryšius tvarkyti gali **Pilnai administruoti ir matyti vusa.lt**, superadministratorius arba narys,
+kurio atsakomybei suteikti visos platformos ryšių leidimai.
 Teisė redaguoti instituciją ar tipą ryšių tvarkyti neleidžia, nes ryšys atveria kitų institucijų duomenis.
 
 ## Pranešimai ir automatizavimas {#pranesimai}

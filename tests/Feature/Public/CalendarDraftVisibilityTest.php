@@ -3,6 +3,7 @@
 use App\Models\Calendar;
 use App\Models\Tenant;
 use App\Support\LocalizedRouteSlugs;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 
@@ -21,7 +22,7 @@ test('draft calendar event 404s on its canonical URL', function (): void {
 
     $this->get($event->publicUrl('lt'))->assertNotFound();
 
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     asUser($user)->get($event->publicUrl('lt'))->assertNotFound();
 });
 

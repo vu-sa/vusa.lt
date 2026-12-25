@@ -34,7 +34,7 @@ class ApplyExOfficioReview
             $assignments = app(DutyAssignmentService::class);
             $assignments->lockDuties($duties);
             $rows = Dutiable::query()
-                ->with(['duty.institution', 'user'])
+                ->with(['duty.institution', 'user', 'studyPrograms'])
                 ->whereIn('duty_id', $duties->modelKeys())
                 ->orderBy('id')
                 ->lockForUpdate()
@@ -69,8 +69,30 @@ class ApplyExOfficioReview
         }
         $selected = $items->only($data['item_ids']);
         self::validateDuplicateCoverage($selected, $rows);
+        self::validateLinkCoverage($selected, $rows);
         foreach ($data['remainder_choices'] ?? [] as $id => $choice) {
             abort_unless(in_array($id, $data['item_ids'], true) && $items[$id]['orphan'], 422);
+        }
+    }
+
+    private static function validateLinkCoverage(Collection $selected, Collection $rows): void
+    {
+        foreach ($selected->where('kind', 'link') as $link) {
+            $candidate = $rows[$link['row_id']];
+            $repairs = $selected->where('target_duty_id', $link['target_duty_id'])
+                ->where('holder_id', $link['holder_id'])
+                ->whereIn('kind', ['link', 'create', 'resync']);
+            $coverage = $rows->where('duty_id', $link['target_duty_id'])
+                ->where('dutiable_id', $candidate->dutiable_id)
+                ->where('dutiable_type', $candidate->dutiable_type)
+                ->whereNotNull('via_dutiable_id')
+                ->where('ended_by_institution_deactivation', false)
+                ->whereNotIn('via_dutiable_id', $repairs->where('kind', 'resync')->pluck('source_id'))
+                ->values();
+            $projected = $repairs->map(fn (array $repair): Dutiable => new Dutiable($repair['after']));
+            // Planned remainders are accounted for even when the actor chooses to end an orphan.
+            $remainders = collect($link['remainders'])->map(fn (array $period): Dutiable => new Dutiable($period));
+            abort_unless(DutiablePeriods::remainders($candidate, $coverage->concat($projected)->concat($remainders)) === [], 422);
         }
     }
 
@@ -141,9 +163,14 @@ class ApplyExOfficioReview
     /** @param ReviewItem $item */
     private static function removeDuplicate(array $item, Dutiable $row, Collection $rows): void
     {
-        foreach ($item['survivor_ids'] as $seatId) {
-            CollapseOverlappingDutiables::copyDetails($rows[$seatId], $row);
+        $survivors = collect($item['survivor_ids'])
+            ->map(fn (string $seatId): Dutiable => $rows[$seatId])
+            ->values();
+
+        foreach ($survivors as $survivor) {
+            CollapseOverlappingDutiables::copyDetails($survivor, $row);
         }
+        CollapseOverlappingDutiables::repointComments($row, $survivors);
         $row->delete();
     }
 
@@ -169,15 +196,17 @@ class ApplyExOfficioReview
         $source->fill($item['after']);
         $suppressed = [];
         $details = $row->only([
-            'duty_id', 'dutiable_id', 'dutiable_type', 'tenant_id', 'study_program_id',
+            'duty_id', 'dutiable_id', 'dutiable_type', 'tenant_id', 'study_degrees', 'languages',
             'additional_email', 'use_original_duty_name',
         ]);
+        $details['study_program_ids'] = $row->studyPrograms->modelKeys();
         foreach (['description', 'study_program_note'] as $field) {
             $details[$field] = $row->getTranslations($field);
         }
         foreach ($item['remainders'] as $period) {
             if ($item['orphan'] && $choice === 'end'
-                && $period['start_date'] > $source->end_date->toDateString()) {
+                && $period['start_date'] > $source->end_date->toDateString()
+                && ($period['end_date'] === null || $period['end_date'] >= today()->toDateString())) {
                 continue;
             }
             $remainder = new Dutiable([...$details, ...$period, 'assignment_origin' => 'manual']);

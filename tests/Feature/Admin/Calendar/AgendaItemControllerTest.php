@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Vote;
 use App\Support\MorphMap;
 use Carbon\Carbon;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Activitylog\Models\Activity;
 
@@ -19,7 +20,7 @@ beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
     // Create an admin user with Communication Coordinator role
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
     // Create an institution for testing
     $this->institution = Institution::factory()->for($this->tenant)->create();
@@ -470,7 +471,7 @@ describe('adding and editing as a representative', function (): void {
     });
 
     test('a student representative edits items of their own institution\'s meetings only', function (): void {
-        $representative = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+        $representative = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant);
         $ownMeeting = Meeting::factory()->hasAttached($representative->duties()->first()->institution)->create(['start_time' => now()->addDay()]);
         $ownItem = AgendaItem::factory()->for($ownMeeting)->create();
         $otherItem = AgendaItem::factory()->for($this->meeting)->create();

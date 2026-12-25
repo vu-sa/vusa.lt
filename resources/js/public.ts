@@ -10,6 +10,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 // aria-controls) away from the server-rendered values.
 import PublicLayout from './Components/Public/Layouts/PublicLayout.vue';
 import { mountTranslatedApp } from './Utils/mountTranslatedApp';
+import { createTranslationResolver, type TranslationModule } from './Utils/resolveTranslations';
 import { isReducedMotionActive } from './Composables/useAccessibilityPreferences';
 
 createInertiaApp({
@@ -53,30 +54,14 @@ createInertiaApp({
       .use(i18nVue, {
         lang: locale,
         fallbackLang: 'en',
-        resolve: async (lang: string) => {
-          // Load JSON translations (shared between admin/public)
-          const jsonLangs = import.meta.glob(['../../lang/lt.json', '../../lang/en.json']);
-          // Load public-specific PHP translations (shared + public combined)
-          const phpLangs = import.meta.glob('../../lang/php_public_*.json');
-
-          const jsonPath = `../../lang/${lang}.json`;
-          const phpPath = `../../lang/php_public_${lang}.json`;
-
-          // Load both translation sources
-          const [jsonModule, phpModule] = await Promise.all([
-            jsonLangs[jsonPath] ? jsonLangs[jsonPath]() : { default: {} },
-            phpLangs[phpPath] ? phpLangs[phpPath]() : { default: {} },
-          ]);
-
-          // Merge translations: JSON base + PHP compiled
-          // Return in { default: {...} } format expected by laravel-vue-i18n
-          return {
-            default: {
-              ...(jsonModule as { default: Record<string, string> }).default,
-              ...(phpModule as { default: Record<string, string> }).default,
-            },
-          };
-        },
+        resolve: createTranslationResolver(
+          import.meta.glob<TranslationModule>([
+            '../../lang/lt.json',
+            '../../lang/en.json',
+            '../../lang/php_public_*.json',
+          ]),
+          'public',
+        ),
       })
       .use(ZiggyVue, globalThis.Ziggy);
 

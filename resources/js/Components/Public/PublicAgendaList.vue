@@ -1,15 +1,8 @@
 <template>
   <section>
-    <div v-if="showHeading" class="mb-4 flex items-baseline gap-3 border-l-2 border-brand pl-3">
-      <h2 class="u-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
-        {{ $t('Darbotvarkė') }}
-      </h2>
-      <span v-if="items.length" class="font-mono text-xs text-muted-foreground">
-        ({{ items.length }})
-      </span>
-    </div>
+    <SectionHeading v-if="showHeading" :title="$t('Darbotvarkė')" :count="items.length || undefined" :rule="items.length === 0" class="mb-4" />
 
-    <p v-if="items.length === 0" class="py-6 text-center text-sm italic text-muted-foreground">
+    <p v-if="items.length === 0" class="text-muted-foreground">
       {{ isUpcoming ? $t('Darbotvarkė dar nepaskelbta') : $t('Darbotvarkė dar neįvesta') }}
     </p>
 
@@ -44,6 +37,7 @@
 import { onMounted, ref, useId } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
+import { SectionHeading } from '@/Components/Public/Base';
 import PublicAgendaItemRow from '@/Components/Public/PublicAgendaItemRow.vue';
 
 const {

@@ -1,159 +1,85 @@
 import { mount } from '@vue/test-utils';
+import { router } from '@inertiajs/vue3';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+
+import type { RepresentativeBody } from '@/Components/Public/Institutions/StudentRepInstitutionCard.vue';
 
 import ShowStudentReps from '../ShowStudentReps.vue';
 
 const stubs = {
   StudentRepInstitutionCard: {
     props: ['institution'],
-    template: '<div class="mock-rep-card" :data-id="institution.id" :data-name="institution.name">{{ institution.name }}</div>',
+    template: '<div class="mock-rep-card" :data-name="institution.name" />',
   },
-  PageTitleBand: {
-    props: ['title', 'eyebrow', 'lead'],
-    template: '<div class="mock-title-band"><h1><slot /></h1><p>{{ lead }}</p><slot name="breadcrumbs" /><slot name="actions" /></div>',
-  },
-  PublicBreadcrumbs: {
-    template: '<nav class="mock-breadcrumbs" />',
-  },
-  SmartLink: {
-    props: ['href'],
-    template: '<a :href="href"><slot /></a>',
-  },
-  PadalinysSelector: {
-    template: '<div class="mock-padalinys-selector" />',
-  },
+  PublicBreadcrumbs: { template: '<nav class="mock-breadcrumbs" />' },
 };
 
+const body = (name: string, ...people: string[]) => ({
+  id: name,
+  name,
+  alias: name,
+  representatives: people.map(person => ({ id: person, name: person, email: null, photo: null, focal_point: null })),
+}) as unknown as RepresentativeBody;
+
+const types = [
+  { id: 1, slug: 'tarybos', title: 'Tarybos', institutions: [body('MIF taryba', 'Vardenis Pavardenis'), body('FF taryba', 'Jonas Jonaitis')] },
+  { id: 2, slug: 'komisija', title: 'Komisija', institutions: [body('Etikos komisija', 'Petras Petraitis')] },
+];
+
+function mountPage(props: Partial<InstanceType<typeof ShowStudentReps>['$props']> = {}) {
+  return mount(ShowStudentReps, {
+    props: { types, categoryType: null, unit: null, tabs: [], activeTab: 'student-representatives', ...props },
+    global: { stubs },
+  });
+}
+
+const names = (wrapper: ReturnType<typeof mountPage>) => wrapper.findAll('.mock-rep-card').map(card => card.attributes('data-name'));
+
 describe('ShowStudentReps', () => {
-  const mockTypes: App.Entities.InstitutionType[] = [
-    {
-      id: 1,
-      title: 'Tarybos',
-      slug: 'tarybos',
-      institutions: [
-        {
-          id: 'inst-1',
-          name: 'VU SA MIF Taryba',
-          representatives: [
-            { id: 'user-1', name: 'Vardenis Pavardenis', email: null, photo: null, focal_point: null },
-          ],
-        },
-        {
-          id: 'inst-2',
-          name: 'VU SA FF Taryba',
-          representatives: [
-            { id: 'user-2', name: 'Jonas Jonaitis', email: null, photo: null, focal_point: null },
-          ],
-        },
-      ],
-    } as unknown as App.Entities.InstitutionType,
-    {
-      id: 2,
-      title: 'Komisija',
-      slug: 'komisija',
-      institutions: [
-        {
-          id: 'inst-3',
-          name: 'Etikos komisija',
-          representatives: [
-            { id: 'user-3', name: 'Petras Petraitis', email: null, photo: null, focal_point: null },
-          ],
-        },
-      ],
-    } as unknown as App.Entities.InstitutionType,
-  ];
+  it('groups bodies by type and gathers single bodies in one section', () => {
+    const wrapper = mountPage();
 
-  it('renders title band, statistics and institutions', () => {
-    const wrapper = mount(ShowStudentReps, {
-      props: {
-        types: mockTypes,
-      },
-      global: { stubs },
-    });
-
-    expect(wrapper.text()).toContain('Studentų atstovai');
-    expect(wrapper.text()).toContain('Visi kontaktai');
-    expect(wrapper.text()).toContain('3 institucijų');
-    expect(wrapper.text()).toContain('3 atstovų');
-
-    // Multi-institution section
-    expect(wrapper.text()).toContain('Tarybos');
-    // Single-institution section combined
-    expect(wrapper.text()).toContain('Kitos institucijos');
-
-    const cards = wrapper.findAll('.mock-rep-card');
-    expect(cards).toHaveLength(3);
+    expect(wrapper.findAll('h2').map(heading => heading.text())).toEqual(['Tarybos2', 'Kitos institucijos1']);
+    expect(names(wrapper)).toHaveLength(3);
   });
 
-  it('renders custom category title and toggle button when categoryType is provided', () => {
-    const wrapper = mount(ShowStudentReps, {
-      props: {
-        types: mockTypes,
-        categoryType: {
-          id: 99,
-          slug: 'studentu-atstovu-organas',
-          title: 'Studentų atstovų organai',
-          description: 'VU studentų valdymo organai',
-        },
-        showAllTenants: true,
-      },
-      global: { stubs },
-    });
+  it('shows the first six bodies of a long type until asked for all', async () => {
+    const wrapper = mountPage({ types: [{ ...types[0]!, institutions: Array.from({ length: 9 }, (_, index) => body(`Komitetas ${index}`)) }] });
 
-    expect(wrapper.text()).toContain('Studentų atstovų organai');
-    expect(wrapper.text()).toContain('Visi padaliniai');
-    // Toggle all button is rendered
-    expect(wrapper.text()).toContain('Visi');
+    expect(names(wrapper)).toHaveLength(6);
+    await wrapper.get('button[aria-expanded]').trigger('click');
+    expect(names(wrapper)).toHaveLength(9);
   });
 
-  it('filters institutions when searching', async () => {
-    const wrapper = mount(ShowStudentReps, {
-      props: {
-        types: mockTypes,
-      },
-      global: { stubs },
-    });
+  it.each([['MIF', ['MIF taryba']], ['Petras', ['Etikos komisija']]])('finds bodies by name or representative (%s)', async (query, expected) => {
+    const wrapper = mountPage();
+    await wrapper.get('[data-slot="public-search-input"] input').setValue(query);
 
-    const input = wrapper.find('[data-slot="public-search-input"] input');
-    await input.setValue('MIF');
-
-    const cards = wrapper.findAll('.mock-rep-card');
-    expect(cards).toHaveLength(1);
-    expect(cards[0].attributes('data-name')).toBe('VU SA MIF Taryba');
-    expect(wrapper.text()).toContain('1 institucijų');
+    expect(names(wrapper)).toEqual(expected);
   });
 
-  it('filters institutions when searching by representative contact name', async () => {
-    const wrapper = mount(ShowStudentReps, {
-      props: {
-        types: mockTypes,
-      },
-      global: { stubs },
-    });
+  it('searches the bodies hidden behind the limit too', async () => {
+    const wrapper = mountPage({ types: [{ ...types[0]!, institutions: Array.from({ length: 9 }, (_, index) => body(`Komitetas ${index}`)) }] });
+    await wrapper.get('[data-slot="public-search-input"] input').setValue('Komitetas 8');
 
-    const input = wrapper.find('[data-slot="public-search-input"] input');
-    await input.setValue('Petras');
-
-    const cards = wrapper.findAll('.mock-rep-card');
-    expect(cards).toHaveLength(1);
-    expect(cards[0].attributes('data-name')).toBe('Etikos komisija');
+    expect(names(wrapper)).toEqual(['Komitetas 8']);
   });
 
-  it('shows empty state when search finds no results', async () => {
-    const wrapper = mount(ShowStudentReps, {
-      props: {
-        types: mockTypes,
-      },
-      global: { stubs },
-    });
+  it('offers a way out when nothing matches', async () => {
+    const wrapper = mountPage();
+    await wrapper.get('[data-slot="public-search-input"] input').setValue('NėraTokio');
 
-    const input = wrapper.find('[data-slot="public-search-input"] input');
-    await input.setValue('NėraTokio');
-
-    expect(wrapper.findAll('.mock-rep-card')).toHaveLength(0);
+    expect(names(wrapper)).toEqual([]);
     expect(wrapper.text()).toContain('Rezultatų nerasta');
     expect(wrapper.text()).toContain('Išvalyti paiešką');
+  });
+
+  it('asks for every unit in place when the filter is cleared', async () => {
+    const wrapper = mountPage({ unit: 'mif' });
+    await wrapper.get('select').setValue('visi');
+
+    expect(router.visit).toHaveBeenCalledWith(expect.stringContaining('padalinys=visi'), expect.objectContaining({ only: ['types', 'unit'] }));
   });
 });

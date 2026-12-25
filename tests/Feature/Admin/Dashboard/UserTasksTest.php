@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Tasks\Enums\ActionType;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -17,7 +18,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->user = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 });
 
 describe('user tasks', function (): void {
@@ -366,7 +367,7 @@ describe('tasks from finished terms', function (): void {
     });
 
     test('ignores the past terms filter on the tenant list', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         $institution = Institution::factory()->for($this->tenant)->create();
         $past = Task::factory()->withActionType(ActionType::PeriodicityGap)->create(['taskable_id' => $institution->id]);
         $manual = Task::factory()->withActionType(ActionType::Manual)->create(['taskable_id' => $institution->id]);

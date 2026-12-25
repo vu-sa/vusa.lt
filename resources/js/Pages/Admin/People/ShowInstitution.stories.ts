@@ -1,6 +1,7 @@
 import preview from '#storybook/preview';
+import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
 import { at, dayAt, duties, duty, filesOf, people, problems, tasksOf } from '@/Pages/Admin/recordPageFixtures';
-import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import {
   InstitutionActivityAnswer,
   InstitutionActivityCampaign,
@@ -211,6 +212,11 @@ const scenarios: Record<string, Scenario> = {
     institution: { related_institutions_count: 3, problems_count: 3, has_files: true },
     page: { relatedInstitutions, institutionLinks, problems: problems as ShowInstitutionPageProps['problems'], files: filesOf({ type: 'Institution', id: ID }) },
   },
+  waiting: {
+    label: 'Agenda items waiting',
+    institution: { name: handoffCase.central.name, types: [{ id: 2, title: 'Priėmimo-atestacijos komisija' }] as InstitutionPageData['types'], tenant: { id: 2, shortname: 'VU SA' }, meetings_count: 0 },
+    page: { pendingAgendaItems: pendingForCentral({ dismissed: [] }) },
+  },
   no_folder: { label: 'No upload folder', institution: { sharepointPath: null } },
   requests: { label: 'Activity requests', page: { canViewActivityRequests: true, activityRequests } },
   no_requests: { label: 'No activity requests', page: { canViewActivityRequests: true, activityRequests: { data: [], next_page: null } } },
@@ -284,8 +290,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     },
   }),
   title: 'Admin/Record pages/Institution',
+  component: ShowInstitution,
   tags: ['record-page', '!autodocs'],
-});
+} as RecordPageStoryMeta);
 
 export default meta;
 
@@ -343,6 +350,11 @@ export const ManyDuties = meta.story({ args: { state: 'many_duties' } });
 
 /** No "+ Pridėti ryšį": the tab is there once links are. */
 export const Connected = meta.story({ args: { state: 'connected' } });
+
+/** Items a faculty commission accepted, waiting for this body's next meeting. */
+export const WaitingAgendaItems = meta.story({ args: { state: 'waiting' } });
+
+export const WaitingAgendaItemsPhone = meta.story({ args: { state: 'waiting' }, globals: PHONE });
 
 export const Followed = meta.story({ args: { state: 'followed' } });
 

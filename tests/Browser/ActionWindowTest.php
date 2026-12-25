@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -18,7 +19,7 @@ beforeEach(function (): void {
     // permissions, so the test should be wrong if that grant ever changes.
     $this->representative = makeUser(Tenant::query()->first());
     $this->representative->update(['pronouns' => ['lt' => 'jis / jo', 'en' => 'he / him']]);
-    $this->representative->duties()->first()->assignRole('Studentų atstovas');
+    $this->representative->duties()->first()->assignRole(ResponsibilitySeeder::REPRESENTATION);
 });
 
 /** The shell's "+ Sukurti" button in the top bar. */
@@ -88,4 +89,27 @@ it('walks from the institution to the meeting type', function (): void {
         'Kita',
     ]);
     $page->assertNoJavaScriptErrors();
+});
+
+it('keeps typed agenda titles when a rotated phone swaps the drawer for a dialog', function (): void {
+    $page = loginAsAdmin($this->representative, '/mano/meetings', 390, 844);
+    $page->click('button:has-text("Fiksuoti posėdį"):visible, button:has-text("Sukurti"):visible');
+    $choose = fn (string $choice) => $page->click('[data-slot="action-window-screen"] [data-slot="action-choice-button"]:has-text("'.$choice.'")');
+
+    waitForInertiaRender($page, '[data-slot="action-choice-button"]');
+    $choose($this->representative->duties()->first()->institution->name);
+    $choose('Gyvas posėdis');
+    $choose('Šiandien');
+    waitForInertiaRender($page, '[data-slot="action-choice-button"]:has-text("Nurodyti tikslų laiką…")');
+    $page->click('[data-slot="action-window-screen"] [data-slot="action-choice-button"] >> nth=0');
+    $choose('Surašyti klausimus');
+    waitForInertiaRender($page, '[data-slot="agenda-items-editor"] input');
+    $page->page()->locator('[data-slot="agenda-items-editor"] input >> nth=0')->fill('Studijų kokybė');
+
+    foreach ([844, 390] as $width) {
+        $page->resize($width, 844);
+        waitForInertiaRender($page, $width < 768 ? '[data-vaul-drawer]' : '[role="dialog"]:not([data-vaul-drawer])');
+
+        expect($page->script('document.querySelector("[data-slot=agenda-items-editor] input")?.value'))->toBe('Studijų kokybė');
+    }
 });

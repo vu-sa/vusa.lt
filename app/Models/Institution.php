@@ -8,6 +8,7 @@ use App\Contracts\Commentable;
 use App\Contracts\GuardsForceDelete;
 use App\Contracts\ImageMediaOwner;
 use App\Contracts\SharepointFileableContract;
+use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingKind;
 use App\Enums\TenantType;
 use App\Events\FileableNameUpdated;
@@ -23,6 +24,7 @@ use App\Models\Traits\HasTasks;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
 use App\Models\Traits\LogsRelationshipChanges;
+use App\Models\Traits\RetiresPublicUrls;
 use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\InstitutionActivityStatusService;
 use App\Services\InstitutionRelationService;
@@ -103,6 +105,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, Comment> $rootComments
  * @property-read Collection<int, User> $secretaries
  * @property-read Collection<int, InstitutionSecretary> $secretaryAssignments
+ * @property-read Collection<int, StudyProgram> $studyPrograms
  * @property-read Collection<int, Task> $tasks
  * @property-read Collection<int, Task> $tasksFromMeetings
  * @property-read Tenant|null $tenant
@@ -119,6 +122,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @method static Builder<static>|Institution newModelQuery()
  * @method static Builder<static>|Institution newQuery()
  * @method static Builder<static>|Institution onlyTrashed()
+ * @method static Builder<static>|Institution pkpAlias(string $alias)
  * @method static Builder<static>|Institution query()
  * @method static Builder<static>|Institution whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
  * @method static Builder<static>|Institution whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')
@@ -134,7 +138,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 #[Unguarded]
 class Institution extends Model implements Commentable, GuardsForceDelete, ImageMediaOwner, SharepointFileableContract
 {
-    use GuardsForceDeleteWhenReferenced, HasComments, HasFactory, HasImageMedia, HasPublicSearchMirror, HasRelationships, HasSharepointFiles, HasTasks, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, Searchable, SoftDeletes;
+    use GuardsForceDeleteWhenReferenced, HasComments, HasFactory, HasImageMedia, HasPublicSearchMirror, HasRelationships, HasSharepointFiles, HasTasks, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, RetiresPublicUrls, Searchable, SoftDeletes;
 
     public $translatable = ['name', 'short_name', 'description', 'address', 'working_hours'];
 
@@ -179,6 +183,13 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
         $query->where('institutions.is_active', true);
     }
 
+    /** `/{lang}/{alias}` of these institutions redirects to their contacts page. */
+    #[Scope]
+    protected function pkpAlias(Builder $query, string $alias): void
+    {
+        $query->where('alias', $alias)->whereHas('types', fn (Builder $types) => $types->where('slug', 'pkp'));
+    }
+
     public function scopeHasActiveDuties($query)
     {
         return $query->whereHas('duties.current_users');
@@ -197,6 +208,12 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
     public function responsibilityGrants(): MorphMany
     {
         return $this->morphMany(ResponsibilityGrant::class, 'grantee');
+    }
+
+    /** @return BelongsToMany<StudyProgram, $this> */
+    public function studyPrograms(): BelongsToMany
+    {
+        return $this->belongsToMany(StudyProgram::class);
     }
 
     public function tenant(): BelongsTo
@@ -607,6 +624,46 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
             ?? MeetingKind::Sitting;
     }
 
+    /** @return list<AgendaItemTemplate> */
+    public function agendaTemplates(): array
+    {
+        $this->loadMissing('types');
+
+        return self::agendaTemplatesForTypes($this->types);
+    }
+
+    /**
+     * @param  iterable<InstitutionType>  $types
+     * @return list<AgendaItemTemplate>
+     */
+    public static function agendaTemplatesForTypes(iterable $types): array
+    {
+        $offered = [];
+
+        foreach ($types as $type) {
+            $templates = $type->extra_attributes['agenda_templates'] ?? null;
+
+            if (! is_array($templates) || ! array_is_list($templates)) {
+                continue;
+            }
+
+            foreach ($templates as $template) {
+                if (is_string($template)) {
+                    $offered[$template] = true;
+                }
+            }
+        }
+
+        $result = [];
+        foreach (AgendaItemTemplate::cases() as $template) {
+            if (isset($offered[$template->value])) {
+                $result[] = $template;
+            }
+        }
+
+        return $result;
+    }
+
     /**
      * Get meeting periodicity in days.
      * Priority: 1) Institution override, 2) Minimum from assigned types, 3) Default 30 days.
@@ -643,8 +700,8 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
     public function forceDeleteBlockedReason(): ?string
     {
         return $this->forceDeleteReasonFor([
-            'entities.meeting.model' => $this->countedRelation('meetings'),
-            'entities.duty.model' => $this->countedRelation('duties'),
+            'entities.meeting.model' => $this->countedWithTrashed('meetings'),
+            'entities.duty.model' => $this->countedWithTrashed('duties'),
             'trash.blockers.check_ins' => $this->countedRelation('checkIns'),
             'trash.blockers.primary_institution_of_tenant' => Tenant::query()->where('primary_institution_id', $this->id)->count(),
         ]);

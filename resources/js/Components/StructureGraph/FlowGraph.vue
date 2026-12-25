@@ -3,7 +3,7 @@
     <p v-if="!entry" class="border border-dashed border-border p-4 text-sm text-muted-foreground">
       {{ $t('Šios schemos nebėra.') }}
     </p>
-    <div v-else-if="!flow" :class="['animate-pulse bg-muted', preview ? 'h-64' : 'h-96 sm:h-[468px]']" />
+    <Skeleton v-else-if="!flow" :class="preview ? 'h-64' : 'h-96 sm:h-[468px]'" />
     <div v-else-if="preview" class="h-64">
       <StructureGraph readonly :min-zoom="0.1" :nodes="flow.nodes" :edges="flow.edges" class="!mb-0" />
     </div>
@@ -15,6 +15,8 @@
 import type { Edge, Node } from '@vue-flow/core';
 import { computed, shallowRef, watch } from 'vue';
 import { getActiveLanguage } from 'laravel-vue-i18n';
+
+import { Skeleton } from '@/Components/ui/skeleton';
 
 import StructureGraph from './StructureGraph.vue';
 import StructureGraphWrapper from './StructureGraphWrapper.vue';

@@ -9,6 +9,7 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Tag;
 use App\Models\Tenant;
 use App\Models\Vote;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
@@ -17,7 +18,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->first();
-    $this->editor = makeTenantUser('Komunikacijos koordinatorius', $this->tenant);
+    $this->editor = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 });
 
 test('lists only soft-deleted records of the viewer\'s tenants, shaped like the search document', function (): void {

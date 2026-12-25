@@ -8,9 +8,9 @@
   >
     <template #badges>
       <StatusBadge v-if="decisionStatus" :status="decisionStatus" />
-      <span v-if="item.brought_by_students" class="border border-border px-1.5 py-0.5 text-xs text-muted-foreground">
+      <Badge v-if="item.brought_by_students" variant="outline">
         {{ $t('Pateikė studentai') }}
-      </span>
+      </Badge>
     </template>
 
     <template #actions>
@@ -65,6 +65,7 @@ import { computed } from 'vue';
 
 import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
 import { PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge } from '@/Components/Patterns';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { statusFor, studentBenefitStatuses, voteStatuses } from '@/Constants/statusIcons';
 import type { AgendaItemSearchResult } from '@/Search/core/types';

@@ -3,9 +3,8 @@
     :eyebrow="$t('shell.workspaces.svetaine.title')"
     :title="$t('svetaine.overview.title')"
     :head-title="`${$t('shell.workspaces.svetaine.title')} · ${$t('svetaine.overview.title')}`"
-    :lead="$t('svetaine.overview.lead')"
   >
-    <template v-if="tenants.length > 0" #actions>
+    <template v-if="tenants.length > 1" #actions>
       <NativeSelect
         class="w-48"
         :aria-label="$t('svetaine.overview.tenant')"
@@ -22,14 +21,17 @@
 
     <section v-if="tenants.length > 0" id="lankomumas" aria-labelledby="lankomumas-heading" class="flex min-w-0 flex-col gap-6 lg:gap-8">
       <header class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-border pb-2" data-slot="statistics-chapter-heading">
-        <div class="flex min-w-0 flex-col gap-1">
+        <div class="flex min-w-0 items-center gap-2">
           <h2 id="lankomumas-heading" class="text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
             {{ $t('svetaine.overview.traffic.title') }}
           </h2>
-          <p class="text-sm text-muted-foreground">
-            <span v-if="analytics?.hostname">{{ $t('analytics.hostname_hint', { hostname: analytics.hostname }) }}. </span>
-            {{ $t('analytics.since_notice') }}
-          </p>
+          <span v-if="tenants.length === 1" class="text-sm text-muted-foreground">{{ tenants[0]?.shortname }}</span>
+          <InfoHint :title="$t('svetaine.overview.traffic.title')">
+            <p v-if="analytics?.hostname">
+              {{ $t('analytics.hostname_hint', { hostname: analytics.hostname }) }}
+            </p>
+            <p>{{ $t('analytics.since_notice') }}</p>
+          </InfoHint>
         </div>
         <StatisticsModeSwitch
           :options="periodOptions"
@@ -63,18 +65,7 @@
       <template v-else>
         <TrafficFigures :figures="trafficFigures" />
 
-        <StatisticsPanel :title="isMonthly ? $t('analytics.trend_monthly') : $t('analytics.trend')" :icon="ChartArea">
-          <TrafficTrendChart :series="analytics.series" :summary="trafficSummary" />
-        </StatisticsPanel>
-
-        <div class="grid items-start gap-6 lg:grid-cols-12">
-          <StatisticsPanel v-if="analytics.topPages.length > 0" :title="$t('svetaine.overview.top_pages')" :icon="FileText" class="lg:col-span-7">
-            <TopPagesList :pages="analytics.topPages" />
-          </StatisticsPanel>
-          <StatisticsPanel :title="$t('analytics.sources.title')" :icon="Signpost" class="lg:col-span-5">
-            <TrafficSourcesBreakdown :sources="analytics.sources" />
-          </StatisticsPanel>
-        </div>
+        <SiteTrafficPanels :key="analytics.period" :analytics :summary="trafficSummary" />
       </template>
     </section>
   </OverviewPage>
@@ -82,24 +73,22 @@
 
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { ChartArea, FileText, Signpost } from '@lucide/vue';
+import { ChartArea } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import TrafficFigures, { type TrafficFigure } from '@/Components/Analytics/TrafficFigures.vue';
-import TrafficSourcesBreakdown from '@/Components/Analytics/TrafficSourcesBreakdown.vue';
-import TrafficTrendChart from '@/Components/Analytics/TrafficTrendChart.vue';
 import { averageVisitSeconds, formatDuration, oneTimeVisitShare } from '@/Components/Analytics/trafficSources';
 import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
 import WorkspaceSectionTiles from '@/Components/Overview/WorkspaceSectionTiles.vue';
 import { EmptyState } from '@/Components/Patterns';
+import InfoHint from '@/Components/Patterns/InfoHint.vue';
 import StatisticsModeSwitch from '@/Components/Statistics/StatisticsModeSwitch.vue';
-import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { useApi } from '@/Composables/useApi';
-import TopPagesList from '@/Features/Admin/SiteAnalytics/TopPagesList.vue';
+import SiteTrafficPanels from '@/Features/Admin/SiteAnalytics/SiteTrafficPanels.vue';
 import type { AnalyticsOverviewData } from '@/Types/api.d';
 
 import { summarizeTrafficTrend } from './Composables/trafficTrend';
@@ -210,9 +199,6 @@ const trafficSummary = computed(() => {
     peak: String(trend.peakViews),
   })} ${$t(`svetaine.overview.traffic.${trend.direction}`)}`;
 });
-
-/** 12 months come back per month; the panel title says which. */
-const isMonthly = computed(() => (analytics.value?.series.length ?? 0) > 0 && period.value === '12m');
 
 const trafficFigures = computed<TrafficFigure[]>(() => {
   const totals = analytics.value?.totals;

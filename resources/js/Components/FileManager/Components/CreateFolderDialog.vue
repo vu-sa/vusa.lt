@@ -2,7 +2,7 @@
   <!-- The picker lives inside a dialog, so its form is inline rather than a second dialog. -->
   <form
     v-if="inline && open"
-    class="mb-3 flex flex-col gap-2 border border-border bg-secondary/30 p-3 sm:flex-row sm:items-end"
+    class="mb-3 flex flex-col gap-2 border border-border u-inset p-3 sm:flex-row sm:items-end"
     @submit.prevent="create"
   >
     <div class="grid flex-1 gap-1.5">

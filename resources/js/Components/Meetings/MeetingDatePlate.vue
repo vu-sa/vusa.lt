@@ -3,7 +3,7 @@
     :class="['flex shrink-0 flex-col gap-1.5 text-center', navigation || time ? 'w-28' : 'w-16']"
     data-slot="meeting-date-plate"
   >
-    <time :datetime="date.toISOString()" :class="['relative grid h-16 border border-border bg-card', time && 'grid-cols-2']">
+    <time :datetime="date.toISOString()" :class="['relative grid h-16 u-panel', time && 'grid-cols-2']">
       <!-- Month first, as Lithuanian dates are read ("RGS 24"). -->
       <span class="flex flex-col items-center justify-center">
         <span class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ month }}</span>
@@ -24,7 +24,7 @@
         <template v-for="step in steps" :key="step.key">
           <Tooltip v-if="step.href">
             <TooltipTrigger as-child>
-              <Link :href="step.href" :class="STEP_CLASS" :data-step="step.key">
+              <Link :href="step.href" :class="stepButtonClass" :data-step="step.key">
                 <component :is="step.icon" class="size-4 shrink-0" aria-hidden="true" />
                 <span class="sr-only">{{ step.description }}</span>
               </Link>
@@ -47,6 +47,7 @@ import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { ChevronLeft, ChevronRight } from '@lucide/vue';
 
 import AnalogClock from '@/Components/Meetings/AnalogClock.vue';
+import { stepButtonClass } from '@/Components/ui/control';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { LocaleEnum } from '@/Types/enums';
 import type { MeetingNavigation } from '@/Types/MeetingPage';
@@ -64,12 +65,6 @@ const props = defineProps<{
 }>();
 
 const timeRange = computed(() => (props.time && props.endTime ? `${props.time}–${props.endTime}` : props.time ?? null));
-
-const STEP_CLASS = [
-  'flex h-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors pointer-coarse:h-11',
-  'hover:bg-foreground/[0.07] hover:text-foreground',
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-];
 
 const date = computed(() => parseDate(props.value) ?? new Date(Number.NaN));
 const day = computed(() => formatDateWith(date.value, { day: 'numeric' }));

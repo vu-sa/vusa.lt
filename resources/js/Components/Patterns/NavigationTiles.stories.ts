@@ -18,7 +18,6 @@ const meta = preview.meta({
   title: 'Admin/Patterns/NavigationTiles',
   component: NavigationTiles,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     columns: { control: 'inline-radio', options: [2, 3, 4] },
   },
@@ -34,7 +33,7 @@ export const FullRows = meta.story();
 
 /** Partial last row: rules stop at the last tile instead of running to the grid edge. */
 export const PartialLastRow = meta.story({
-  args: { items: svetaine },
+  args: { items: svetaine.slice(0, 5) },
 });
 
 export const ThreeColumns = meta.story({

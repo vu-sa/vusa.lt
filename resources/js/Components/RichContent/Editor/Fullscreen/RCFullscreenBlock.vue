@@ -48,6 +48,7 @@
         />
         <RCSectionToolbarOptions
           v-if="contentType.usesSectionChrome"
+          :fixed-align="contentType.fixedAlign"
           :model-value="sectionOptions"
           :presentation-disabled="band?.isSectionChild"
           @update:model-value="setSectionOptions"

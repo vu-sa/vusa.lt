@@ -3,6 +3,7 @@
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Tasks\Enums\ActionType;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -54,8 +55,8 @@ describe('tasks.updateCompletionStatus', function (): void {
         expect($task->fresh()->completed_at)->toBeNull();
     });
 
-    test('lets the central student representative coordinator complete a manual task assigned to someone else', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    test('lets a full administrator complete a manual task assigned to someone else', function (): void {
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
         $task = Task::factory()->withActionType(ActionType::Manual)->create();
         $task->users()->attach(makeUser($this->tenant));
 

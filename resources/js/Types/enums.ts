@@ -1,3 +1,15 @@
+export enum AcademicPosition {
+    Professor = 'professor',
+    AssociateProfessor = 'associate_professor',
+    Assistant = 'assistant',
+    JuniorAssistant = 'junior_assistant',
+    SeniorLecturer = 'senior_lecturer',
+    Lecturer = 'lecturer',
+    ChiefResearcher = 'chief_researcher',
+    SeniorResearcher = 'senior_researcher',
+    Researcher = 'researcher',
+    JuniorResearcher = 'junior_researcher',
+}
 export enum ActionType {
     Manual = 'manual',
     Approval = 'approval',
@@ -21,6 +33,9 @@ export enum ActivityRequestSkipReason {
     CheckInActive = 'check_in_active',
     AlreadyAsked = 'already_asked',
 }
+export enum AgendaItemTemplate {
+    StaffEvaluation = 'staff_evaluation',
+}
 export enum AgendaItemType {
     Voting = 'voting',
     Informational = 'informational',
@@ -32,6 +47,16 @@ export enum AllowedFileablesEnum {
     DUTY = 'Duty',
     INSTITUTION = 'Institution',
     MEETING = 'Meeting',
+}
+export enum AppBackground {
+    AUTO = 'auto',
+    PLAIN = 'plain',
+    WINTER = 'winter',
+}
+export enum AppPrecipitation {
+    OFF = 'off',
+    WEATHER = 'weather',
+    SNOW = 'snow',
 }
 export enum ApprovalDecision {
     Approved = 'approved',
@@ -109,6 +134,11 @@ export enum GoalStatus {
     Achieved = 'achieved',
     NotAchieved = 'not_achieved',
     Dropped = 'dropped',
+}
+export enum HeroHeight {
+    LOW = 'low',
+    MEDIUM = 'medium',
+    HIGH = 'high',
 }
 export enum InstitutionActivityAnswer {
     Met = 'met',
@@ -295,6 +325,7 @@ export enum NotificationType {
     InstitutionActivityNotMine = 'institution_activity_not_mine',
     MeetingCreated = 'meeting_created',
     MeetingAgendaCompleted = 'meeting_agenda_completed',
+    AgendaItemsWaiting = 'agenda_items_waiting',
     FollowedInstitutionActivity = 'followed_institution_activity',
     ApprovalRequested = 'approval_requested',
     ReservationStatusChanged = 'reservation_status_changed',
@@ -323,7 +354,6 @@ export enum NotificationUrgency {
 export enum PageLayoutEnum {
     DEFAULT = 'default',
     WIDE = 'wide',
-    FOCUSED = 'focused',
 }
 export enum PermissionScopeEnum {
     OWN = 'OWN',
@@ -395,6 +425,15 @@ export enum SharepointScopeEnum {
     ORGANIZATION = 'ORGANIZATION',
     USERS = 'USERS',
 }
+export enum StaffEvaluationProcedure {
+    Attestation = 'attestation',
+    Competition = 'competition',
+}
+export enum StudyLanguage {
+    Lithuanian = 'lt',
+    English = 'en',
+    Other = 'other',
+}
 export enum SupportRequestStatus {
     New = 'new',
     Reviewing = 'reviewing',
@@ -411,7 +450,6 @@ export enum SupportRequestVisibility {
 export enum SystemDutyType {
     Coordinator = 'coordinator',
     Curator = 'curator',
-    Mentor = 'mentor',
 }
 export enum SystemMaintenanceAction {
     RefreshPublicContent = 'refresh-public-content',
@@ -422,6 +460,11 @@ export enum SystemMaintenanceAction {
     RefreshInstitutionActivity = 'refresh-institution-activity',
     SyncSharepointDocuments = 'sync-sharepoint-documents',
     ReindexSearch = 'reindex-search',
+}
+export enum TemplateFieldKind {
+    Select = 'select',
+    Text = 'text',
+    Textarea = 'textarea',
 }
 export enum TenantType {
     Pagrindinis = 'pagrindinis',

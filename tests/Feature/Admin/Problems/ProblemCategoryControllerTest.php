@@ -3,6 +3,7 @@
 use App\Models\Problem;
 use App\Models\ProblemCategory;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -12,8 +13,8 @@ beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
     // Categories are shared by every padalinys, so only a global problem editor manages them.
-    $this->central = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
-    $this->coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    $this->central = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
 });
 
 test('a padalinys coordinator cannot open or change the categories', function (): void {
@@ -25,15 +26,20 @@ test('a padalinys coordinator cannot open or change the categories', function ()
     asUser($this->coordinator)->delete(route('problemCategories.destroy', $category))->assertForbidden();
 });
 
-test('a central coordinator lists categories with how many problems use them', function (): void {
+test('a full administrator lists categories with both total and visible problem counts', function (): void {
     $category = ProblemCategory::factory()->create();
     Problem::factory()->create(['tenant_id' => $this->tenant->id])->categories()->attach($category);
+    tap(Problem::factory()->create(['tenant_id' => $this->tenant->id]), function (Problem $problem) use ($category): void {
+        $problem->categories()->attach($category);
+        $problem->delete();
+    });
 
     asUserWithInertia($this->central)->get(route('problemCategories.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Problems/IndexProblemCategory')
-            ->where('problemCategories.0.problems_count', 1)
+            ->component('Admin/Taxonomies/IndexProblemCategory')
+            ->where('problemCategories.0.problems_count', 2)
+            ->where('problemCategories.0.visible_problems_count', 1)
             ->where('abilities.delete', true));
 });
 

@@ -5,38 +5,38 @@
     </p>
 
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <div v-for="column in columns" :key="column.id" class="border bg-background">
+      <div v-for="column in columns" :key="column.id" class="u-panel">
         <div class="flex items-center gap-2 border-b p-3">
-          <span class="min-w-0 flex-1 truncate text-sm font-semibold" :class="[!column.is_active && 'opacity-60']">
+          <span class="min-w-0 flex-1 truncate text-sm font-semibold" :class="[!column.is_active && 'text-muted-foreground']">
             {{ column.name || `#${column.id}` }}
           </span>
-          <Badge v-if="!column.url || column.url === '#'" variant="secondary" size="tiny">
+          <Badge v-if="!column.url || column.url === '#'" variant="secondary">
             {{ $t('navigation.builder.footer_column_text_only') }}
           </Badge>
-          <Badge v-if="!column.is_active" variant="secondary" size="tiny">
+          <Badge v-if="!column.is_active" variant="secondary">
             {{ $t('navigation.builder.inactive') }}
           </Badge>
 
           <div class="ml-auto flex items-center gap-1">
-            <Link :href="route('navigation.edit', { navigation: column.id })">
-              <Button size="icon-xs" variant="ghost">
-                <Pencil class="size-3.5" />
-              </Button>
-            </Link>
+            <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: column.id })" :aria-label="`${$t('Redaguoti')}: ${column.name || `#${column.id}`}`">
+              <Pencil class="size-3.5" aria-hidden="true" />
+            </Button>
             <AlertDialog>
               <AlertDialogTrigger as-child>
-                <Button size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive">
+                <Button size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('navigation.builder.delete')}: ${column.name || `#${column.id}`}`">
                   <Trash2 class="size-3.5" />
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
+                  <AlertDialogTitle destructive>
+                    {{ $t('navigation.builder.delete_confirm_title') }}
+                  </AlertDialogTitle>
                   <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
-                  <AlertDialogAction @click="$emit('delete-column', column)">
+                  <AlertDialogAction variant="destructive" @click="$emit('delete-column', column)">
                     {{ $t('forms.delete') }}
                   </AlertDialogAction>
                 </AlertDialogFooter>
@@ -45,7 +45,7 @@
           </div>
         </div>
 
-        <div class="flex flex-col gap-1.5 p-2" :class="[!column.is_active && 'opacity-60']">
+        <div class="flex flex-col gap-1.5 p-2" :class="[!column.is_active && 'text-muted-foreground']">
           <NavigationLinkCard
             v-for="link in column.links"
             :key="link.id"

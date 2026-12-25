@@ -23,6 +23,21 @@
       </OverviewSection>
     </div>
 
+    <OverviewSection v-if="studyPrograms?.length" variant="home" :title="$t('Studijų programos')" :icon="GraduationCap" :count="studyPrograms.length" data-testid="institution-study-programs">
+      <ul class="flex flex-wrap gap-2">
+        <li v-for="program in studyPrograms" :key="program.id" class="max-w-full">
+          <component
+            :is="program.can_update ? Link : 'span'"
+            :href="program.can_update ? route('studyPrograms.edit', program.id) : undefined"
+            :class="['inline-flex max-w-full items-center gap-2 rounded-md border px-3 py-1.5 text-sm pointer-coarse:min-h-11', program.can_update ? 'u-control' : 'u-control-ground']"
+          >
+            <span class="min-w-0 break-words">{{ program.name }}</span>
+            <span class="shrink-0 text-xs text-muted-foreground">{{ program.degree }}</span>
+          </component>
+        </li>
+      </ul>
+    </OverviewSection>
+
     <OverviewSection
       variant="home"
       :title="upcomingMeeting ? $t('Posėdžiai') : $t('Paskutiniai posėdžiai')"
@@ -61,8 +76,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Calendar as CalendarIcon, Lock, UserCheck } from '@lucide/vue';
+import { Calendar as CalendarIcon, GraduationCap, Lock, UserCheck } from '@lucide/vue';
 
 import PeopleContactList from '@/Components/Avatars/PeopleContactList.vue';
 import MeetingCard from '@/Components/Meetings/MeetingCard.vue';
@@ -77,6 +93,8 @@ const props = defineProps<{
   overview: InstitutionOverviewData;
   /** Bounded preview; the full list lives in Pareigybės. */
   duties?: DutyWithUsers[] | null;
+  /** Programmes a study programme committee looks after. */
+  studyPrograms?: { id: string; name: string; degree: string; can_update: boolean }[];
   canManage?: boolean;
   /** Whether a Posėdžiai tab exists for "Visi posėdžiai" to open. */
   meetingsTab?: boolean;

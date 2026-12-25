@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Editor } from '@tiptap/core';
 
-import { DOCUMENT_LINK_CLASS, useTiptapCommands } from '../composables/useTiptapCommands';
+import { BUTTON_LINK_CLASS, DOCUMENT_LINK_CLASS, useTiptapCommands } from '../composables/useTiptapCommands';
 import { createFullExtensions } from '../extensions/presets';
 
 const editors: Editor[] = [];
@@ -46,6 +46,16 @@ describe('useTiptapCommands', () => {
     useTiptapCommands(editor).insertLink('/dokumentas/abc', 'Protokolas', { document: true });
 
     expect(editor.getHTML()).toContain(DOCUMENT_LINK_CLASS);
+  });
+
+  it('turns a button link back into an ordinary one when it is saved without the class', () => {
+    const editor = makeEditor(`<p><a class="${BUTTON_LINK_CLASS}" href="https://vusa.lt">Registruotis</a></p>`);
+    editor.commands.selectAll();
+    const commands = useTiptapCommands(editor);
+
+    expect(editor.getHTML()).toContain(BUTTON_LINK_CLASS);
+    commands.insertLink('https://vusa.lt', 'Registruotis');
+    expect(editor.getHTML()).not.toContain(BUTTON_LINK_CLASS);
   });
 
   it('keeps the heading level when the same level is picked again', () => {

@@ -97,7 +97,7 @@ class PlanExOfficioReview
             ->unique();
         $rows = Dutiable::query()
             ->with([
-                'duty.institution', 'tenant', 'user', 'derivedDutiables', 'media',
+                'duty.institution', 'tenant', 'user', 'studyPrograms', 'derivedDutiables.studyPrograms', 'media',
                 'viaDutiable.duty.institution', 'viaDutiable.user',
             ])
             ->where('dutiable_type', MorphMap::alias(User::class))
@@ -128,9 +128,10 @@ class PlanExOfficioReview
                 $targets->toArray(),
                 $rows->map(fn (Dutiable $row) => [
                     $row->getAttributes(),
+                    $row->studyPrograms->modelKeys(),
                     $row->duty?->institution?->getAttributes(),
                     $row->media->toArray(),
-                    $row->derivedDutiables->map->getAttributes()->all(),
+                    $row->derivedDutiables->map(fn (Dutiable $seat): array => [$seat->getAttributes(), $seat->studyPrograms->modelKeys()])->all(),
                 ])->all(),
                 $items,
                 $blocked,
@@ -359,7 +360,7 @@ class PlanExOfficioReview
         array $sourceIds,
     ): array {
         $tenant = ResolveExOfficioTenantId::execute($source, $target);
-        $orphan = self::isOrphan($kind, $row, $source);
+        $orphan = self::isOrphan($kind, $row, $source, $remainders);
         $accessChange = self::changesAccess($kind, $row, $source);
         $quotaChange = $row !== null
             ? $row->tenant_id !== $tenant
@@ -384,10 +385,13 @@ class PlanExOfficioReview
         ];
     }
 
-    private static function isOrphan(string $kind, ?Dutiable $row, Dutiable $source): bool
+    /** @param list<Period> $remainders */
+    private static function isOrphan(string $kind, ?Dutiable $row, Dutiable $source, array $remainders): bool
     {
         return $kind === 'link' && $row !== null && DutiablePeriods::current($row)
-            && $source->end_date !== null && $source->end_date->lt(today());
+            && $source->end_date !== null && $source->end_date->lt(today())
+            && collect($remainders)->contains(fn (array $period): bool => $period['end_date'] === null
+                || $period['end_date'] >= today()->toDateString());
     }
 
     private static function changesAccess(string $kind, ?Dutiable $row, Dutiable $source): bool

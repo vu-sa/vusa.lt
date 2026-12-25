@@ -22,13 +22,13 @@
         required
       >
         <div class="flex items-center gap-2">
-          <Input id="mailing_list_local_part" v-model="form.local_part" autocomplete="off" class="flex-1" data-testid="mailing-list-local-part" />
+          <Input id="mailing_list_local_part" v-model="form.local_part" placeholder="komunikacija" autocomplete="off" class="flex-1" data-testid="mailing-list-local-part" />
           <span class="shrink-0 text-sm text-muted-foreground">@{{ domain }}</span>
         </div>
       </FormFieldWrapper>
 
       <FormFieldWrapper id="mailing_list_display_name" :label="$t('mailing_lists.fields.display_name')" :error="form.errors.display_name" required>
-        <Input id="mailing_list_display_name" v-model="form.display_name" />
+        <Input id="mailing_list_display_name" v-model="form.display_name" :placeholder="$t('pvz. Komunikacijos komanda')" />
       </FormFieldWrapper>
 
       <FormFieldWrapper id="mailing_list_description" :label="$t('mailing_lists.fields.description')" :error="form.errors.description">

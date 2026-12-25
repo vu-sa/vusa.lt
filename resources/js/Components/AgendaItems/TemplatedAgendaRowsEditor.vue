@@ -1,0 +1,182 @@
+<template>
+  <div data-slot="templated-agenda-rows" class="space-y-3">
+    <PendingAgendaPicker v-if="pending" v-model="rows" :pending class="pb-3" />
+
+    <ol v-if="rows.length" class="divide-y divide-border border-y border-border">
+      <li
+        v-for="(row, index) in rows"
+        :key="row.key"
+        class="flex gap-3 py-3"
+        :data-kind="row.kind"
+        data-testid="templated-agenda-row"
+      >
+        <span class="w-5 shrink-0 pt-3 text-right text-sm tabular-nums text-muted-foreground">{{ index + 1 }}.</span>
+
+        <div v-if="row.kind === 'template'" class="min-w-0 flex-1 space-y-2">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-sm">
+            <p class="font-medium text-foreground">
+              {{ schemaOf(row)?.label }}
+            </p>
+            <p v-if="schemaOf(row)?.always_private" class="flex items-center gap-1 text-xs text-muted-foreground" data-testid="templated-rows-private">
+              <Lock class="size-3.5" aria-hidden="true" />
+              {{ $t('agenda_templates.ui.private_short') }}
+            </p>
+            <p v-if="row.originName" class="text-xs text-muted-foreground" data-testid="templated-row-origin">
+              {{ $t('pending_agenda.from', { institution: row.originName }) }}
+            </p>
+            <span v-if="row.startTime" class="text-xs tabular-nums text-muted-foreground">
+              {{ row.endTime ? `${row.startTime}–${row.endTime}` : row.startTime }}
+            </span>
+          </div>
+          <template v-for="field in textFields(row)" :key="field.key">
+            <Input
+              :model-value="row.data[field.key] ?? ''"
+              :placeholder="field.label"
+              :aria-label="field.label"
+              :aria-invalid="Boolean(errorFor(index, field.key))"
+              :maxlength="field.max_length ?? undefined"
+              autocomplete="off"
+              :data-field="field.key"
+              @update:model-value="(value: string | number) => setField(index, field.key, value)"
+            />
+          </template>
+          <div class="grid gap-2 sm:grid-cols-2">
+            <NativeSelect
+              v-for="field in selectFields(row)"
+              :key="field.key"
+              :model-value="row.data[field.key] ?? ''"
+              :options="field.options"
+              :placeholder="field.label"
+              :aria-label="field.label"
+              :error="errorFor(index, field.key)"
+              :data-field="field.key"
+              @update:model-value="(value: string | number | null | undefined) => setField(index, field.key, value)"
+            />
+          </div>
+          <p v-for="message in rowErrors(index)" :key="message" class="text-sm text-destructive" role="alert">
+            {{ message }}
+          </p>
+        </div>
+
+        <div v-else class="min-w-0 flex-1">
+          <Input
+            :model-value="row.title"
+            :placeholder="$t('action_window.meeting.agenda.placeholder')"
+            :aria-label="$t('agenda_templates.ui.plain')"
+            @update:model-value="(value: string | number) => setTitle(index, String(value))"
+          />
+          <p v-for="message in rowErrors(index)" :key="message" class="mt-2 text-sm text-destructive" role="alert">
+            {{ message }}
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          class="mt-1 size-9 shrink-0 text-muted-foreground hover:text-destructive pointer-coarse:size-11"
+          :aria-label="$t('agenda_templates.ui.remove_row')"
+          data-action="remove-row"
+          @click="remove(index)"
+        >
+          <X class="size-4" />
+        </Button>
+      </li>
+    </ol>
+
+    <AgendaTemplateChoices :schemas :compact="rows.length > 0" @choose="add" />
+
+    <p v-if="rows.some(row => row.kind === 'other')" class="text-xs text-muted-foreground" data-testid="templated-rows-plain-hint">
+      {{ $t('meetings.privacy.creation_hint') }}
+    </p>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+import { Lock, X } from '@lucide/vue';
+
+import { Button } from '@/Components/ui/button';
+import { Input } from '@/Components/ui/input';
+import { NativeSelect } from '@/Components/ui/native-select';
+import type { PendingAgendaItems } from '@/Types/PendingAgendaItem';
+
+import AgendaTemplateChoices from './AgendaTemplateChoices.vue';
+import PendingAgendaPicker from './PendingAgendaPicker.vue';
+import type { AgendaTemplateSchema } from './agendaTemplates';
+import { filledTemplatedRows, newAgendaRow, type TemplatedAgendaRow } from './templatedAgendaRows';
+
+const props = withDefaults(defineProps<{
+  schemas: AgendaTemplateSchema[];
+  /** Items other bodies passed on to this one. */
+  pending?: PendingAgendaItems | null;
+  /** Server errors for the rows, keyed `{errorPrefix}.{index}.{field}`. */
+  errors?: Partial<Record<string, string>>;
+  errorPrefix?: string;
+}>(), {
+  pending: null,
+  errors: () => ({}),
+  errorPrefix: 'templateData',
+});
+
+const rows = defineModel<TemplatedAgendaRow[]>({ required: true });
+
+const schemaOf = (row: TemplatedAgendaRow) => (row.kind === 'template'
+  ? [...props.schemas, ...(props.pending?.schemas ?? [])].find(schema => schema.key === row.template)
+  : undefined);
+
+// What identifies the item, and whatever the server requires; the rest is filled in on the item after the sitting.
+const identityFields = (row: TemplatedAgendaRow) => {
+  const schema = schemaOf(row);
+  return schema?.fields.filter(field => field.group === null || field.required) ?? [];
+};
+const textFields = (row: TemplatedAgendaRow) => identityFields(row).filter(field => field.kind !== 'select');
+const selectFields = (row: TemplatedAgendaRow) => identityFields(row).filter(field => field.kind === 'select');
+
+const replace = (index: number, row: TemplatedAgendaRow) => {
+  rows.value = rows.value.map((current, i) => (i === index ? row : current));
+};
+
+const setField = (index: number, key: string, value: string | number | null | undefined) => {
+  const row = rows.value[index];
+  if (row?.kind !== 'template') return;
+  const text = value === null || value === undefined ? '' : String(value);
+  replace(index, { ...row, data: { ...row.data, [key]: text === '' ? null : text } });
+};
+
+const setTitle = (index: number, title: string) => {
+  const row = rows.value[index];
+  if (row?.kind !== 'other') return;
+  replace(index, { ...row, title });
+};
+
+const add = (template: string | null) => {
+  rows.value = [...rows.value, newAgendaRow(props.schemas.find(schema => schema.key === template) ?? null)];
+};
+
+const remove = (index: number) => {
+  rows.value = rows.value.filter((_, i) => i !== index);
+};
+
+// Blank rows are dropped before posting, so the server numbers rows by their place among the filled ones.
+const payloadIndex = computed(() => {
+  const filled = filledTemplatedRows(rows.value);
+  return rows.value.map(row => filled.indexOf(row));
+});
+
+const errorFor = (index: number, key: string) => {
+  const position = payloadIndex.value[index] ?? -1;
+  return position === -1 ? undefined : props.errors[`${props.errorPrefix}.${position}.${key}`];
+};
+
+const rowErrors = (index: number) => {
+  const row = rows.value[index];
+  const position = payloadIndex.value[index] ?? -1;
+  if (!row || position === -1) return [];
+
+  return [
+    ...identityFields(row).map(field => errorFor(index, field.key)),
+    ...['agendaItemTitles', 'templates', 'originItemIds', props.errorPrefix].map(list => props.errors[`${list}.${position}`]),
+  ].filter((message): message is string => Boolean(message));
+};
+</script>

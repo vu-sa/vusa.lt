@@ -1,7 +1,6 @@
 <template>
   <div v-if="matches.same_institution.length || sameTenant.length" class="space-y-2" data-slot="duplicate-duty-warning">
-    <Alert v-if="matches.same_institution.length" class="border-status-attention-border bg-status-attention-surface text-status-attention">
-      <TriangleAlert class="size-4 shrink-0" aria-hidden="true" />
+    <Alert v-if="matches.same_institution.length" variant="attention">
       <AlertTitle>{{ $t('forms.duty_duplicate.warning_title') }}</AlertTitle>
 
       <AlertDescription class="text-foreground">
@@ -16,13 +15,13 @@
               {{ $t('forms.duty_duplicate.no_holder') }}
             </span>
 
-            <Badge v-if="match.reason === 'same_institution_exact'" variant="destructive" class="text-xs">
+            <Badge v-if="match.reason === 'same_institution_exact'" variant="destructive">
               {{ $t('forms.duty_duplicate.reason_exact') }}
             </Badge>
-            <Badge v-else-if="match.reason === 'former_name'" variant="outline" class="text-xs">
+            <Badge v-else-if="match.reason === 'former_name'" variant="outline">
               {{ $t('forms.duty_duplicate.reason_former_name') }}
             </Badge>
-            <Badge v-if="match.is_active === false" variant="outline" class="text-xs" data-testid="duplicate-inactive">
+            <Badge v-if="match.is_active === false" variant="outline" data-testid="duplicate-inactive">
               {{ $t('Nebeveikianti') }}
             </Badge>
 
@@ -63,6 +62,7 @@
       </p>
       <ul class="mt-1.5 space-y-1">
         <li v-for="match in sameTenant" :key="match.id" class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <!-- eslint-disable-next-line vuejs-accessibility/anchor-has-content -- InflectedDutyName renders the name -->
           <a
             v-if="match.can_view || match.can_manage"
             :href="route('duties.show', match.id)"
@@ -74,10 +74,10 @@
           </a>
           <span v-else class="font-medium"><InflectedDutyName :name="match.name" /></span>
           <span v-if="match.institution_name" class="text-muted-foreground">· {{ match.institution_name }}</span>
-          <Badge v-if="match.reason === 'former_name'" variant="outline" class="text-xs">
+          <Badge v-if="match.reason === 'former_name'" variant="outline">
             {{ $t('forms.duty_duplicate.reason_former_name') }}
           </Badge>
-          <Badge v-if="match.is_active === false" variant="outline" class="text-xs">
+          <Badge v-if="match.is_active === false" variant="outline">
             {{ $t('Nebeveikianti') }}
           </Badge>
         </li>
@@ -89,7 +89,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { TriangleAlert } from '@lucide/vue';
 
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';

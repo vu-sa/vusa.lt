@@ -1,23 +1,9 @@
 /* Consolidated theme colors for Tailwind CSS v4 */
 @theme inline {
   /* Font Families */
-  --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-public: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
-  --font-admin: 'Inter', ui-sans-serif, system-ui, sans-serif;
-
-  /* VU SA Brand Colors - converted to OKLCH */
-  --color-vusa-red: oklch(0.5 0.2 25);
-  --color-vusa-red-secondary: oklch(0.4 0.18 25);
-  --color-vusa-red-quaternary: oklch(0.6 0.18 25);
-  --color-vusa-red-dark: oklch(0.3 0.15 25);
-  /* `vusa-red` is ~5.9:1 on the light background but only ~3.0:1 on zinc-900, so it
-     fails AA as a text colour in dark mode (it is fine as a *fill*). This is the
-     lightened counterpart for dark-mode text — ~6.5:1 on zinc-900 — mirroring the
-     `vusa-yellow` / `vusa-yellow-dark` pair, which already exists for the same
-     reason in the opposite direction. */
-  --color-vusa-red-on-dark: oklch(0.7 0.16 25);
-  --color-vusa-yellow: oklch(0.82 0.17 75);
-  --color-vusa-yellow-dark: oklch(0.55 0.14 65);
+  --font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+  /* Admin only, for text a machine reads: shortcuts, slugs, addresses, permission names. Counts take `tabular-nums`. */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Colour system (.ai/rules/css.md): six status roles + eight categories. var()-indirected,
      unlike the rest of this `inline` block, so theme/base-tokens.css stays the single source and
@@ -42,21 +28,13 @@
   --color-status-danger-border: var(--status-danger-border);
 
   --color-cat-1: var(--cat-1);
-  --color-cat-1-surface: var(--cat-1-surface);
   --color-cat-2: var(--cat-2);
-  --color-cat-2-surface: var(--cat-2-surface);
   --color-cat-3: var(--cat-3);
-  --color-cat-3-surface: var(--cat-3-surface);
   --color-cat-4: var(--cat-4);
-  --color-cat-4-surface: var(--cat-4-surface);
   --color-cat-5: var(--cat-5);
-  --color-cat-5-surface: var(--cat-5-surface);
   --color-cat-6: var(--cat-6);
-  --color-cat-6-surface: var(--cat-6-surface);
   --color-cat-7: var(--cat-7);
-  --color-cat-7-surface: var(--cat-7-surface);
   --color-cat-8: var(--cat-8);
-  --color-cat-8-surface: var(--cat-8-surface);
 
   /* UI Theme Colors */
   --color-background: var(--background);
@@ -74,17 +52,27 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
   /* Chart Colors */
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
+  --color-plot-good: var(--plot-good);
+  --color-plot-good-ink: var(--plot-good-ink);
+  --color-plot-mid: var(--plot-mid);
+  --color-plot-mid-ink: var(--plot-mid-ink);
+  --color-plot-bad: var(--plot-bad);
+  --color-plot-bad-ink: var(--plot-bad-ink);
+  --color-plot-a: var(--plot-a);
+  --color-plot-a-ink: var(--plot-a-ink);
+  --color-plot-b: var(--plot-b);
+  --color-plot-b-ink: var(--plot-b-ink);
+  --color-plot-c: var(--plot-c);
+  --color-plot-c-ink: var(--plot-c-ink);
+  --color-plot-d: var(--plot-d);
+  --color-plot-d-ink: var(--plot-d-ink);
+  --color-plot-e: var(--plot-e);
+  --color-plot-e-ink: var(--plot-e-ink);
 
   /* Border radius lives in the plain `@theme` block in base-tokens.css, NOT here: `@theme inline`
      inlines the value into every utility, so a scoped override of `--radius-*` would do nothing. */

@@ -1,7 +1,7 @@
 <template>
   <div
     data-comment-mention-menu
-    class="z-50 max-h-64 w-56 overflow-y-auto border border-border bg-popover p-1"
+    class="z-50 max-h-64 w-56 overflow-y-auto rounded-lg border border-border bg-popover p-1"
   >
     <template v-if="items.length">
       <button

@@ -1,6 +1,6 @@
 <template>
   <component :is="useInertiaRouter ? Link : 'a'" v-if="safeUrl" :href="safeUrl" :prefetch="useInertiaRouter ? prefetch : undefined"
-    :cache-for="useInertiaRouter ? cacheFor : undefined"
+    :cache-for="useInertiaRouter ? cacheFor : undefined" :preserve-scroll="useInertiaRouter ? preserveScroll : undefined"
     :target="target ?? (useInertiaRouter ? undefined : '_blank')">
     <slot />
   </component>
@@ -20,11 +20,13 @@ const props = defineProps<{
   target?: string;
   prefetch?: boolean;
   cacheFor?: string | number;
+  preserveScroll?: boolean;
 }>();
 
 const page = usePage();
 const safeUrl = computed(() => safeHref(props.href));
 const useInertiaRouter = computed(() => {
+  // eslint-disable-next-line no-control-regex -- browsers ignore these characters in a scheme
   if (!safeUrl.value || /^(mailto|tel):/i.test(safeUrl.value.replace(/[\u0000-\u0020\u007f]/g, ''))) return false;
 
   try {

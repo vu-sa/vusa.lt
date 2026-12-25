@@ -53,13 +53,16 @@ describe('CommentComposer', () => {
     expect(wrapper.find('[data-slot="composer-footer"]').exists()).toBe(true);
   });
 
-  it('keeps formatting tools behind the formatting toggle', async () => {
-    await mountComposer();
-
+  it('shows the tools above the text as soon as it is focused', async () => {
+    await mountComposer({ collapsible: true, images: true });
     expect(wrapper.find('[data-testid="comment-toolbar"]').exists()).toBe(false);
-    await wrapper.find('[data-testid="comment-formatting-toggle"]').trigger('click');
 
-    expect(wrapper.find('[data-testid="comment-toolbar"]').exists()).toBe(true);
+    wrapper.get<HTMLElement>('.ProseMirror').element.focus();
+    await flushPromises();
+
+    const toolbar = wrapper.get('[data-testid="comment-toolbar"]');
+    expect(toolbar.find('[data-testid="comment-image"]').exists()).toBe(true);
+    expect(toolbar.element.compareDocumentPosition(wrapper.get('.ProseMirror').element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('starts a mention from the button, as typing @ would', async () => {

@@ -16,10 +16,10 @@
     >
 
     <span v-else class="border-l-2 border-brand pl-3 leading-none">
-      <span class="block text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-foreground">
+      <span class="block text-2xs font-bold uppercase tracking-[0.1em] text-foreground">
         {{ primaryLine }}
       </span>
-      <span class="mt-1 block text-[0.625rem] font-medium uppercase tracking-[0.22em] text-muted-foreground">
+      <span class="mt-1 block text-2xs font-medium uppercase tracking-[0.22em] text-muted-foreground">
         {{ secondaryLine }}
       </span>
       <span class="sr-only">{{ alt }}</span>

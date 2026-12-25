@@ -3,6 +3,7 @@
 use App\Models\Problem;
 use App\Models\User;
 use Database\Seeders\DocsSeeder;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -97,8 +98,8 @@ it('registers a problem through the form', function (): void {
     $page->assertNoJavaScriptErrors();
 });
 
-it('lets a central coordinator manage the shared categories', function (): void {
-    $page = loginAsAdmin(User::query()->firstWhere('email', DocsSeeder::CENTRAL_COORDINATOR_EMAIL), '/mano/problemCategories');
+it('lets a full administrator manage the shared categories', function (): void {
+    $page = loginAsAdmin(makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN), '/mano/problemCategories');
     waitForInertiaRender($page, '[data-slot=collection-page]');
 
     $page->assertSee('Komunikacija');

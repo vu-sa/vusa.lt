@@ -20,7 +20,7 @@
       required
       :error="form.errors[`name.${locale}`] ?? form.errors.name"
     >
-      <Input id="event-type-name" v-model="form.name[locale]" :class="fieldSurfaceClass" />
+      <Input id="event-type-name" v-model="form.name[locale]" :placeholder="FIELD_EXAMPLES.eventType[locale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -29,7 +29,7 @@
       required
       :error="form.errors.slug"
     >
-      <Input id="event-type-slug" v-model="form.slug" placeholder="Pvz: mokymai" :class="fieldSurfaceClass" />
+      <Input id="event-type-slug" v-model="form.slug" placeholder="mokymai" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -37,7 +37,7 @@
       :label="$t('forms.fields.description')"
       :error="form.errors[`description.${locale}`] ?? form.errors.description"
     >
-      <Textarea id="event-type-description" v-model="form.description[locale]" rows="3" :class="fieldSurfaceClass" />
+      <Textarea id="event-type-description" v-model="form.description[locale]" rows="3" />
     </FormFieldWrapper>
 
     <div class="space-y-2 pt-2">
@@ -62,11 +62,11 @@
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 interface EventTypeInput {
   created_at?: string | null;

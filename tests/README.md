@@ -63,7 +63,7 @@ test('cannot update resource in invalid state', function () {
 **Important**: 
 - Never expect both `assertStatus(403)` and `assertRedirect()` in the same test - 403 responses don't redirect
 - When testing failed operations, use `assertRedirect()` but avoid `followRedirects()` if business logic conflicts are expected
-- Use correct roles for tests: check role permissions in `database/seeders/Role*Seeder.php` files
+- Use correct roles for tests: check permissions in `database/seeders/ResponsibilitySeeder.php`
 
 ## Quick Start
 
@@ -198,7 +198,7 @@ resources/js/
 ├── Components/<area>/__tests__/ComponentName.component.test.ts
 ├── Components/RichContent/Types/__tests__/registry.test.ts
 ├── Pages/Admin/__tests__/ContentCollectionPublishing.component.test.ts
-└── Pages/Admin/ModelMeta/__tests__/IndexDomainTypes.component.test.ts
+└── Pages/Admin/Taxonomies/__tests__/IndexDomainTypes.component.test.ts
 ```
 
 **Coverage Target**: 75% minimum (branches, functions, lines, statements)

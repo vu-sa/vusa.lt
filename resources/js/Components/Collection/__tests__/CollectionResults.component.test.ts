@@ -90,6 +90,9 @@ describe('CollectionResults', () => {
     expect(cells.at(-1)?.classes()).toEqual(expect.arrayContaining(['sticky', 'right-0', 'whitespace-nowrap']));
     expect(cells[0].classes()).not.toContain('sticky');
     expect(wrapper.get('[data-slot="collection-table"]').classes()).toContain('overflow-x-auto');
+    // The glass is a sibling: a filter around the scroller would break the blur of the pinned column.
+    expect(wrapper.get('[data-slot="table-ground"]').classes()).toContain('u-panel-ground');
+    expect(wrapper.find('[data-slot="table-ground"] [data-slot="collection-table"]').exists()).toBe(false);
   });
 
   it('lays the items out as cards in the cards view', () => {

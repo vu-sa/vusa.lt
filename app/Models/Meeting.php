@@ -7,6 +7,7 @@ use App\Actions\Cadences\SyncCadenceDatesFromAnchors;
 use App\Actions\GetInstitutionMembers;
 use App\Contracts\Commentable;
 use App\Contracts\SharepointFileableContract;
+use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingKind;
 use App\Enums\MeetingType;
 use App\Events\FileableNameUpdated;
@@ -410,6 +411,16 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
     public function meetingKind(): MeetingKind
     {
         return $this->meeting_kind ?? $this->institutions->first()?->resolvedMeetingKind() ?? MeetingKind::Sitting;
+    }
+
+    /** @return list<AgendaItemTemplate> */
+    public function agendaTemplates(): array
+    {
+        $this->loadMissing('institutions.types');
+
+        return Institution::agendaTemplatesForTypes(
+            $this->institutions->flatMap(fn (Institution $institution) => $institution->types),
+        );
     }
 
     /** Preserves updated_at and fires no events; callers reindex when the title changes. */

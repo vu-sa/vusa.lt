@@ -79,6 +79,23 @@
           placeholder-selectable
         />
       </FormFieldWrapper>
+
+      <FormFieldWrapper
+        id="board_institution_type_id"
+        v-slot="{ controlAttrs }"
+        :label="$t('settings.purposes.board.label')"
+        :hint="$t('settings.purposes.board.drives')"
+        :error="form.errors.board_institution_type_id"
+      >
+        <TypeTreeSelect
+          v-bind="controlAttrs"
+          id="board_institution_type_id"
+          v-model="form.board_institution_type_id"
+          :types="institutionTypeOptions"
+          :placeholder="$t('settings.purposes.responsibility_none')"
+          placeholder-selectable
+        />
+      </FormFieldWrapper>
     </FormPanel>
   </FormPage>
 </template>
@@ -106,6 +123,8 @@ const props = defineProps<{
   responsibilities: { id: string; title: string }[];
   dutyTypes: DutyTypePart[];
   dutyTypeOptions: { id: number; title: string; parent_id: number | null }[];
+  boardTypeId: number | null;
+  institutionTypeOptions: { id: number; title: string; parent_id: number | null }[];
 }>();
 
 const reservationSpotlight = useFeatureSpotlight('reservation-handling-v1');
@@ -115,6 +134,7 @@ const responsibilityOptions = computed(() => props.responsibilities.map(item => 
 const form = useForm({
   purposes: Object.fromEntries(props.purposes.map(purpose => [purpose.key, purpose.responsibility_id])) as Record<string, string | null>,
   duty_types: Object.fromEntries(props.dutyTypes.map(part => [part.key, part.type_id])) as Record<string, number | null>,
+  board_institution_type_id: props.boardTypeId,
 });
 
 function fallbackHint(part: DutyTypePart): string | null {

@@ -6,13 +6,13 @@
           <component :is="eventStyle.icon" class="h-3.5 w-3.5" :class="eventStyle.iconClass" />
         </div>
         <span class="text-sm font-medium">{{ $t(`activity.event.${entry.event}`) }}</span>
-        <Badge v-if="!entry.subject.is_root" variant="outline" size="tiny">
+        <Badge v-if="!entry.subject.is_root" variant="outline">
           {{ entry.subject.label }}
         </Badge>
       </div>
       <div class="shrink-0">
         <UserPopover v-if="entry.causer" :size="18" show-name :user="entry.causer" />
-        <span v-else class="text-xs text-zinc-400 dark:text-zinc-500">{{ $t('activity.system') }}</span>
+        <span v-else class="text-xs text-muted-foreground">{{ $t('activity.system') }}</span>
       </div>
     </div>
 
@@ -24,7 +24,7 @@
       <ActivityRelationChange :change="entry.relation_change" />
     </div>
 
-    <p :title="entry.created_at ?? undefined" class="ml-8 text-xs text-zinc-400 dark:text-zinc-500">
+    <p :title="entry.created_at ?? undefined" class="ml-8 text-xs text-muted-foreground">
       {{ relativeTime }}
     </p>
   </div>
@@ -50,33 +50,33 @@ const props = defineProps<{
 const EVENT_STYLES: Record<ActivityEvent, { icon: typeof Plus; badgeClass: string; iconClass: string }> = {
   created: {
     icon: Plus,
-    badgeClass: 'bg-green-100 dark:bg-green-900/30',
-    iconClass: 'text-green-600 dark:text-green-400',
+    badgeClass: 'bg-status-success-surface',
+    iconClass: 'text-status-success',
   },
   updated: {
     icon: Pencil,
-    badgeClass: 'bg-blue-100 dark:bg-blue-900/30',
-    iconClass: 'text-blue-600 dark:text-blue-400',
+    badgeClass: 'bg-status-info-surface',
+    iconClass: 'text-status-info',
   },
   deleted: {
     icon: Trash2,
-    badgeClass: 'bg-red-100 dark:bg-red-900/30',
-    iconClass: 'text-red-600 dark:text-red-400',
+    badgeClass: 'bg-status-danger-surface',
+    iconClass: 'text-status-danger',
   },
   restored: {
     icon: History,
-    badgeClass: 'bg-amber-100 dark:bg-amber-900/30',
-    iconClass: 'text-amber-600 dark:text-amber-400',
+    badgeClass: 'bg-status-attention-surface',
+    iconClass: 'text-status-attention',
   },
   relation_updated: {
     icon: Users,
-    badgeClass: 'bg-purple-100 dark:bg-purple-900/30',
-    iconClass: 'text-purple-600 dark:text-purple-400',
+    badgeClass: 'bg-status-progress-surface',
+    iconClass: 'text-status-progress',
   },
   content_reordered: {
     icon: ArrowUpDown,
-    badgeClass: 'bg-purple-100 dark:bg-purple-900/30',
-    iconClass: 'text-purple-600 dark:text-purple-400',
+    badgeClass: 'bg-status-progress-surface',
+    iconClass: 'text-status-progress',
   },
 };
 

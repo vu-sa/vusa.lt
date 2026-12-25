@@ -251,7 +251,7 @@ describe('home actions', () => {
       },
     });
 
-    expect(wrapper.find('[data-slot="navigation-tiles"]').classes()).toContain('lg:[&>*]:basis-1/4');
+    expect(wrapper.find('[data-slot="navigation-tiles"] > li').classes()).toContain('lg:basis-1/4');
     expect(wrapper.findAll('[data-slot="navigation-tiles"] > li')).toHaveLength(4);
   });
 
@@ -266,6 +266,6 @@ describe('home actions', () => {
       },
     });
 
-    expect(wrapper.find('[data-slot="navigation-tiles"]').classes()).toContain('lg:[&>*]:basis-1/2');
+    expect(wrapper.find('[data-slot="navigation-tiles"] > li').classes()).toContain('lg:basis-1/2');
   });
 });

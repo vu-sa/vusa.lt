@@ -5,13 +5,14 @@ use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 it('keeps institution sections reachable on phones and desktops', function (): void {
     $tenant = Tenant::query()->first();
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $institution = Institution::factory()->for($tenant)->create();
     foreach (range(1, 5) as $order) {
         $duty = Duty::factory()->for($institution)->create(['order' => $order]);

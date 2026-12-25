@@ -14,6 +14,11 @@ return [
     'restore_conflict' => 'Įrašo atkurti nepavyko — kol jis buvo ištrintas, jo reikšmę užėmė kitas įrašas.',
     'restored' => 'Įrašas sėkmingai atkurtas!',
 
+    'bulk_restored' => 'Atkurta įrašų: :count.',
+    'bulk_permanently_deleted' => 'Visam laikui ištrinta įrašų: :count.',
+    'bulk_skipped' => 'Nepavyko: :count. Pirmo įrašo priežastis: :reason',
+    'selection_changed' => 'Dalis pažymėtų įrašų jau atkurta arba ištrinta. Pažymėk juos iš naujo.',
+
     'cancel' => 'Atšaukti',
     'permanently_delete' => 'Ištrinti negrįžtamai',
     'permanently_deleted' => 'Įrašas negrįžtamai ištrintas.',
@@ -78,5 +83,4 @@ return [
 
     'type_to_confirm' => 'Patvirtinimui įvesk šį tekstą:',
     'confirmation_label' => 'Patvirtinimo tekstas',
-    'confirmation_placeholder' => 'Įvesk nurodytą tekstą',
 ];

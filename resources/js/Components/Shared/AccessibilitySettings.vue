@@ -1,6 +1,6 @@
 <template>
   <div data-slot="accessibility-settings">
-    <div class="flex items-center justify-between gap-4 border-b border-border px-4 py-3 pr-12">
+    <div class="flex min-h-13 items-center justify-between gap-4 border-b border-border px-4 py-3 pr-12">
       <p class="u-eyebrow flex items-center gap-2">
         <IFluentAccessibility24Regular class="size-4" aria-hidden="true" />
         {{ $t('accessibility.menu_title') }}

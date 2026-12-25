@@ -1,5 +1,5 @@
 <template>
-  <SectionBand :spacing divider="bottom" :class="props.class" data-slot="page-title-band">
+  <SectionBand spacing="none" divider="bottom" :class="cn('pt-10 sm:pt-12 lg:pt-16', $slots.tabs ? 'pb-0' : 'pb-10 sm:pb-12 lg:pb-16', props.class)" data-slot="page-title-band">
     <div v-if="$slots.breadcrumbs" class="mb-6">
       <slot name="breadcrumbs" />
     </div>
@@ -10,7 +10,7 @@
         :lead
         :size
         as="h1"
-        class="min-w-0 flex-1"
+        class="w-full min-w-0 sm:w-auto sm:flex-1"
       >
         <slot />
         <template v-if="$slots.eyebrow" #eyebrow>
@@ -25,6 +25,9 @@
         <slot name="actions" />
       </div>
     </div>
+    <div v-if="$slots.tabs" class="mt-6 lg:mt-8" data-nosnippet>
+      <slot name="tabs" />
+    </div>
   </SectionBand>
 </template>
 
@@ -32,6 +35,7 @@
 import type { HTMLAttributes } from 'vue';
 
 import { DisplayHeading } from '@/Components/Brand';
+import { cn } from '@/Utils/Shadcn/utils';
 
 import SectionBand from './SectionBand.vue';
 
@@ -47,14 +51,12 @@ const props = withDefaults(defineProps<{
   eyebrow?: string;
   lead?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
-  spacing?: 'none' | 'tight' | 'default' | 'loose';
   class?: HTMLAttributes['class'];
 }>(), {
   title: undefined,
   eyebrow: undefined,
   lead: undefined,
   size: 'lg',
-  spacing: 'default',
   class: undefined,
 });
 </script>

@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Užduotys
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Tasks/TaskProgressTest.php
   - tests/Browser/VisakOverviewPagesTest.php
@@ -43,8 +43,8 @@ ir susijusį **objektą** (posėdį, rezervaciją, instituciją arba žmogų).
 
 ### Rankinės ir automatinės užduotys {#automatines}
 
-**Rankinę** užduotį sukuria žmogus, o atliktą ją pažymi atsakingasis. **Automatinę** užduotį sukuria
-sistema. Ji užbaigiama pati, kai atliekamas su ja susijęs darbas, todėl pažymėti jos atlikta rankiniu
+Šiuo metu visas naujas užduotis sukuria sistema, rankiniu būdu jų pridėti negalima. Anksčiau žmogaus
+sukurtą **rankinę** užduotį atlikta pažymi atsakingasis. **Automatinę** užduotį sukuria sistema. Ji užbaigiama pati, kai atliekamas su ja susijęs darbas, todėl pažymėti jos atlikta rankiniu
 būdu negalima.
 
 | Užduotis | Kada sukuriama | Kam | Terminas | Kada užbaigiama |
@@ -141,25 +141,24 @@ eilutėje arba meniu **⋯**. Jei gali matyti ir padalinio užduotis, sąraše r
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Atsakingas už užduotį | Centrinio biuro studentų atstovų koordinatorius |
-|---|---|---|---|
-| Matyti savo užduotis | ✓ | ✓ | ✓ |
-| Pažymėti rankinę užduotį atlikta ar grąžinti | – | ✓ | ✓ |
-| Pažymėti automatinę užduotį atlikta | – | – | – |
-| Ištrinti rankinę ar automatinę užduotį | – | – | ✓ |
+| Veiksmas | Bet kuris narys | Atsakingas už užduotį | Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Vadovauti padaliniui | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
+|---|---|---|---|---|---|---|
+| Matyti savo užduotis | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Matyti kitų narių užduotis | – | – | ✓, savo padalinio | ✓, savo padalinio | ✓, visų padalinių | ✓, visų padalinių |
+| Pažymėti rankinę užduotį atlikta ar grąžinti | – | ✓ | tik savo | ✓, savo padalinio | tik savo | ✓ |
+| Pažymėti automatinę užduotį atlikta | – | – | – | – | – | – |
+| Ištrinti rankinę ar automatinę užduotį | – | – | ✓, savo padalinio | ✓, savo padalinio | – | ✓ |
 
 Posėdžio, institucijos ar rezervacijos užduotį, kuri tau nepriskirta, gali atverti turėdamas
 užduočių peržiūros teisę ir atitinkamą posėdžių, institucijų ar rezervacijų peržiūros teisę. Abi turi
 apimti bent vieną posėdžio, institucijos ar rezervacijos padalinį – užduoties padalinį lemia jos
-objektas, ne atsakingų žmonių buvusios pareigos. Atsakingi žmonės savo užduotis mato visada. Visų padalinių teisės apima ir šiuos įrašus.
+objektas, ne atsakingų žmonių buvusios pareigos. Atsakingi žmonės savo užduotis mato visada. Visų
+padalinių užduotis tik peržiūri ir **Revizuoti VU SA veiklą** turintys nariai.
 Užduotis, kurios objektas ištrintas visam laikui, lieka atsakingų žmonių dabartiniuose padaliniuose,
 kad ją būtų galima užbaigti ar ištrinti.
 
 Atsakingas už užduotį jos ištrinti negali. Ištrinti gali tik turintys užduočių trynimo teisę – ir
 automatinę užduotį, pvz., kai ji nebegali užsibaigti pati, nes ištrintas jos objektas.
-
-Rankinę užduotį sukurti galima sau arba savo padalinio institucijai. Kitam žmogui ar kito padalinio
-institucijai užduoties sukurti negalima.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

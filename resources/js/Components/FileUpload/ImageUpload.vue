@@ -19,19 +19,19 @@
         <div
           v-if="hasContent"
           :class="[
-            'group relative w-full overflow-hidden border border-border bg-secondary/30',
-            previewAspect === '4/3'
-              ? (fullWidth ? 'aspect-[4/3] w-full' : 'aspect-[4/3] max-w-sm')
-              : (fullWidth ? 'aspect-video w-full' : 'aspect-video max-w-xs'),
+            'group @container/preview relative w-full overflow-hidden rounded-md border border-border bg-(--inset)',
+            previewFrameClass,
           ]"
         >
-          <img
-            v-if="previewUrl"
-            :src="previewUrl"
-            alt="Preview"
-            class="h-full w-full object-cover"
-            :style="focalPoint ? { objectPosition: previewObjectPosition } : undefined"
-          >
+          <div :class="isLogo ? 'flex h-28 items-center justify-center px-4' : 'contents'">
+            <img
+              v-if="previewUrl"
+              :src="previewUrl"
+              alt="Preview"
+              :class="isLogo ? [PARTNER_LOGO_CLASS, 'dark:grayscale dark:invert'] : 'h-full w-full object-cover'"
+              :style="focalPoint ? { objectPosition: previewObjectPosition } : undefined"
+            >
+          </div>
 
           <div
             v-if="isBusy"
@@ -51,15 +51,16 @@
           <!-- New file indicator -->
           <div
             v-if="isNewFile && !isBusy && localFiles[0]?.status === 'success'"
-            class="absolute bottom-2 left-2 flex items-center gap-1 border border-border bg-background px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground shadow-xs"
+            class="absolute left-2 flex items-center gap-1 border border-border bg-background px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-foreground shadow-xs"
+            :class="isLogo ? 'top-2' : 'bottom-2'"
           >
             <UploadIcon class="size-3" />
             {{ $t("Naujas") }}
           </div>
 
-          <!-- Actions overlay -->
+          <!-- Actions: over a photo, but under a logo, which is too small to share its box -->
           <div
-            :class="[
+            :class="isLogo ? 'flex items-center justify-center gap-2 border-t border-border p-2' : [
               'absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-ink/70 p-2',
               'opacity-100 transition-opacity sm:inset-0 sm:bg-ink/40 sm:opacity-0',
               'sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 pointer-coarse:opacity-100',
@@ -75,8 +76,8 @@
               class="border border-border bg-background/90 text-foreground backdrop-blur"
               @click="openCropper(localFiles[0] as UploadFile)"
             >
-              <Crop class="mr-1.5 size-4" />
-              {{ $t("Apkirpti") }}
+              <Crop class="size-4" />
+              <span class="sr-only @[18rem]/preview:not-sr-only">{{ $t("Apkirpti") }}</span>
             </Button>
 
             <!-- Replace button -->
@@ -88,8 +89,8 @@
               class="border border-border bg-background/90 text-foreground backdrop-blur"
               @click="openFileDialog"
             >
-              <RefreshCw class="mr-1.5 size-4" />
-              {{ $t("Pakeisti") }}
+              <RefreshCw class="size-4" />
+              <span class="sr-only @[18rem]/preview:not-sr-only">{{ $t("Pakeisti") }}</span>
             </Button>
 
             <!-- Delete button -->
@@ -102,35 +103,20 @@
               @click="removeFile(localFiles[0] as UploadFile)"
             >
               <Trash2 class="size-4" />
+              <span class="sr-only">{{ $t("Ištrinti") }}</span>
             </Button>
           </div>
 
           <!-- Success indicator -->
           <div
             v-if="isNewFile && !isBusy && localFiles[0]?.status === 'success'"
-            class="absolute bottom-2 right-2 flex size-6 items-center justify-center border border-border bg-background text-status-success shadow-xs"
+            class="absolute right-2 flex size-6 items-center justify-center border border-border bg-background text-status-success shadow-xs"
+            :class="isLogo ? 'top-2' : 'bottom-2'"
             data-slot="image-upload-success"
           >
             <Check class="size-3.5" />
           </div>
         </div>
-
-        <!-- Focal point button -->
-        <Button
-          v-if="focalPoint && hasContent && previewUrl"
-          type="button"
-          :disabled="isBusy || localFiles[0]?.status === 'error'"
-          variant="outline"
-          size="sm"
-          class="mt-2"
-          @click="showFocalPointModal = true"
-        >
-          <Crosshair class="mr-1.5 size-4" />
-          {{ $t("Nustatyti fokuso tašką") }}
-          <span v-if="currentFocalPoint" class="ml-1.5 font-mono text-[10px] text-muted-foreground">
-            {{ currentFocalPoint }}
-          </span>
-        </Button>
 
         <!-- Empty state / Drop zone -->
         <UploadDropzone
@@ -160,12 +146,31 @@
                   {{ $t("Vilk arba spustelėk") }}
                 </p>
               </div>
-              <p class="text-[11px] text-muted-foreground">
+              <p class="text-2xs text-muted-foreground">
                 JPG, PNG, WebP • Max {{ Math.round(maxSize / 1024 / 1024) }}MB
               </p>
             </div>
           </template>
         </UploadDropzone>
+
+        <div class="mt-2 flex flex-wrap gap-2 empty:hidden">
+          <Button
+            v-if="focalPoint && hasContent && previewUrl"
+            type="button"
+            :disabled="isBusy || localFiles[0]?.status === 'error'"
+            variant="outline"
+            size="sm"
+            class="h-auto min-h-8 max-w-full flex-wrap whitespace-normal"
+            @click="showFocalPointModal = true"
+          >
+            <Crosshair class="mr-1.5 size-4" />
+            {{ $t("Nustatyti fokuso tašką") }}
+            <span v-if="currentFocalPoint" class="ml-1.5 tabular-nums text-2xs text-muted-foreground">
+              {{ currentFocalPoint }}
+            </span>
+          </Button>
+          <slot name="actions" />
+        </div>
       </template>
 
       <!-- Multiple Images Mode -->
@@ -175,7 +180,7 @@
           <div
             v-for="f in localFiles"
             :key="f.id"
-            class="group relative aspect-square w-24 border border-border bg-secondary/30 sm:w-28"
+            class="group relative aspect-square w-24 border border-border bg-(--inset) sm:w-28"
           >
             <img v-if="f.url" :src="f.url" :alt="f.name" class="h-full w-full object-cover">
 
@@ -187,7 +192,7 @@
             <!-- New file indicator -->
             <div
               v-if="f.file"
-              class="absolute bottom-1 left-1 flex items-center gap-0.5 bg-background border border-border px-1.5 py-0.5 text-[10px] font-semibold text-foreground shadow-xs"
+              class="absolute bottom-1 left-1 flex items-center gap-0.5 bg-background border border-border px-1.5 py-0.5 text-2xs font-semibold text-foreground shadow-xs"
             >
               <UploadIcon class="size-2.5" />
             </div>
@@ -199,7 +204,8 @@
               :disabled="isBusy"
               variant="secondary"
               size="icon-xs"
-              class="absolute left-1 top-1 opacity-0 shadow-xs transition-opacity group-hover:opacity-100"
+              class="absolute left-1 top-1 opacity-0 shadow-xs transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              :aria-label="$t('Apkirpti')"
               @click="openCropper(f)"
             >
               <Crop class="size-3" />
@@ -211,7 +217,8 @@
               :disabled="isBusy"
               variant="destructive"
               size="icon-xs"
-              class="absolute right-1 top-1 opacity-0 shadow-xs transition-opacity group-hover:opacity-100"
+              class="absolute right-1 top-1 opacity-0 shadow-xs transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              :aria-label="$t('Ištrinti')"
               @click="handleRemove(f)"
             >
               <X class="size-3" />
@@ -248,7 +255,7 @@
         role="alert"
       >
         <span>{{ failed.error }}</span>
-        <Button v-if="isMedia && failed.file" type="button" variant="outline" :disabled="isBusy" @click="retryUpload(failed)">
+        <Button v-if="uploadsAtOnce && failed.file" type="button" variant="outline" :disabled="isBusy" @click="retryUpload(failed)">
           {{ $t('forms.image_upload.retry') }}
         </Button>
       </div>
@@ -270,8 +277,12 @@
   <!-- Focal Point Modal -->
   <Dialog v-model:open="showFocalPointModal">
     <DialogContent class="max-w-xl">
+      <DialogHeader>
+        <DialogTitle>{{ $t('Fokuso taškas') }}</DialogTitle>
+      </DialogHeader>
       <FocalPointPicker
         v-if="showFocalPointModal && previewUrl"
+        titled
         :image-url="previewUrl"
         :model-value="currentFocalPoint"
         @update:model-value="setFocalPoint"
@@ -290,20 +301,22 @@ const FocalPointPicker = defineAsyncComponent(() => import('@/Components/ui/uplo
 const ImageCropper = defineAsyncComponent(() => import('@/Components/ui/upload/ImageCropper.vue'));
 
 import { apiRequest, SessionExpiredError } from '@/Composables/apiRequest';
+import { uploadFiles } from '@/Composables/useFileUpload';
 import Upload from '@/Components/ui/upload/Upload.vue';
 import UploadDropzone from '@/Components/ui/upload/UploadDropzone.vue';
 import type { UploadFile } from '@/Components/ui/upload/variants';
 import { useImageCompression, type CompressionOptions, type CompressionResult } from '@/Composables/useImageCompression';
+import { PARTNER_LOGO_CLASS } from '@/Constants/partnerLogo';
 import { cn } from '@/Utils/Shadcn/utils';
 import { Button } from '@/Components/ui/button';
-import { Dialog, DialogContent } from '@/Components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import type { ImageData } from '@/Types/media';
 
 export interface ImageUploadProps {
   /** Maximum number of files allowed. Use 1 for single file upload (default: 1) */
   max?: number;
-  /** 'deferred' stores files for form submit, 'media' stages them as ImageData */
-  mode?: 'deferred' | 'media';
+  /** 'deferred' keeps files for form submit, 'media' stages them as ImageData, 'file' stores them in the file manager and models their `url` */
+  mode?: 'deferred' | 'media' | 'file';
   /** Enable cropping functionality */
   cropper?: boolean;
   /** Browser-side compression (true for defaults, or custom options). Defaults to on, except in
@@ -323,8 +336,8 @@ export interface ImageUploadProps {
   focalPoint?: boolean;
   /** Current focal point value (e.g. "50% 30%") */
   focalPointValue?: string | null;
-  /** Preview aspect ratio: 'video' (16:9) or '4/3' */
-  previewAspect?: 'video' | '4/3';
+  /** Preview aspect ratio: 'video' (16:9), '4/3', or 'logo' (uncropped, the size of a public partner cell) */
+  previewAspect?: 'video' | '4/3' | 'logo';
   /** Expand preview and dropzone to full width of container */
   fullWidth?: boolean;
 }
@@ -391,7 +404,20 @@ const { compressImage } = useImageCompression();
 
 // Computed
 const isSingle = computed(() => props.max === 1);
+const isLogo = computed(() => props.previewAspect === 'logo');
+const previewFrameClass = computed(() => {
+  if (isLogo.value) {
+    return 'max-w-60';
+  }
+
+  if (props.previewAspect === '4/3') {
+    return props.fullWidth ? 'aspect-[4/3] w-full' : 'aspect-[4/3] max-w-sm';
+  }
+
+  return props.fullWidth ? 'aspect-video w-full' : 'aspect-video max-w-xs';
+});
 const isMedia = computed(() => props.mode === 'media');
+const uploadsAtOnce = computed(() => props.mode !== 'deferred');
 const currentFocalPoint = computed(() => (isMedia.value ? image.value?.focal_point : props.focalPointValue) ?? null);
 
 function setFocalPoint(value: string | null) {
@@ -501,7 +527,9 @@ watch(
 watch(
   () => (isMedia.value ? image.value?.url : url.value),
   (newUrl) => {
-    if (isSingle.value && newUrl && localFiles.value.length === 0) {
+    // In file mode the url can also be picked elsewhere, replacing the shown image.
+    const replaced = props.mode === 'file' && newUrl !== localFiles.value[0]?.url;
+    if (isSingle.value && newUrl && (localFiles.value.length === 0 || replaced)) {
       initializeFromExistingUrls();
     }
   },
@@ -526,42 +554,62 @@ async function processFile(rawFile: File): Promise<File> {
   }
 }
 
-// Handle files update from Upload component
-async function handleFilesUpdate(newFiles: UploadFile[]) {
-  if (isBusy.value || disposed) return;
-
-  localFiles.value = [...newFiles];
-  const filesToProcess = localFiles.value.filter(
-    f => f.file && f.status !== 'error' && !f.id.startsWith('processed-') && !f.id.startsWith('existing-'),
-  );
-
-  isBusy.value = filesToProcess.length > 0;
+async function runFilePipeline(
+  items: Array<{ uploadFile: UploadFile; sourceFile: File; compress: boolean; apply: (file: File) => void | Promise<void> }>,
+  updateOnError = false,
+): Promise<void> {
+  isBusy.value = items.length > 0;
+  let hadError = false;
   try {
-    for (const uploadFile of filesToProcess) {
-      if (!uploadFile.file) continue;
-      if (isMedia.value) uploadFile.status = 'pending';
+    for (const { uploadFile, sourceFile, compress, apply } of items) {
+      if (uploadsAtOnce.value) uploadFile.status = 'pending';
       try {
-        const processedFile = await processFile(uploadFile.file);
+        const processed = compress ? await processFile(sourceFile) : sourceFile;
         if (disposed) return;
-
-        uploadFile.file = processedFile;
-        uploadFile.id = `processed-${uploadFile.id}`;
-        if (isMedia.value) await uploadFileToServer(uploadFile);
+        uploadFile.file = processed;
+        await apply(processed);
+        if (disposed) return;
+        if (uploadsAtOnce.value) await uploadFileToServer(uploadFile);
       }
       catch {
         if (disposed) return;
+        hadError = true;
         uploadFile.status = 'error';
         uploadFile.error = trans('forms.image_upload.failed');
       }
     }
-    if (!disposed) updateModels();
+    if (!disposed && (!hadError || updateOnError)) updateModels();
   }
   finally {
     isBusy.value = false;
   }
 }
 
-// Stage the file as a pending upload (media mode)
+// Handle files update from Upload component
+async function handleFilesUpdate(newFiles: UploadFile[]) {
+  if (isBusy.value || disposed) return;
+  localFiles.value = [...newFiles];
+  const items = localFiles.value
+    .filter((f): f is UploadFile & { file: File } => Boolean(f.file) && f.status !== 'error' && !f.id.startsWith('processed-') && !f.id.startsWith('existing-'))
+    .map(uploadFile => ({ uploadFile, sourceFile: uploadFile.file, compress: true, apply: () => { uploadFile.id = `processed-${uploadFile.id}`; } }));
+  await runFilePipeline(items, true);
+}
+
+/** The TipTap marker: the server picks the folder this editor may write to. */
+const FILE_DIRECTORY = 'content/images';
+
+async function storeInFileManager(uploadFile: UploadFile & { file: File }) {
+  const { uploaded, failed } = await uploadFiles([uploadFile.file], FILE_DIRECTORY);
+  if (disposed) return;
+  if (!uploaded[0]) throw new Error(failed[0]?.reason);
+
+  uploadFile.url = uploaded[0].url;
+  uploadFile.status = 'success';
+  uploadFile.progress = 100;
+  updateModels();
+}
+
+// Upload at once: stage as pending media, or store in the file manager
 async function uploadFileToServer(uploadFile: UploadFile) {
   if (!uploadFile.file || disposed) return;
 
@@ -572,10 +620,15 @@ async function uploadFileToServer(uploadFile: UploadFile) {
   uploadFile.error = undefined;
   let failureMessage = trans('forms.image_upload.failed');
 
-  const formData = new FormData();
-  formData.append('image', uploadFile.file);
-
   try {
+    if (!isMedia.value) {
+      await storeInFileManager(uploadFile as UploadFile & { file: File });
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('image', uploadFile.file);
+
     const result = await apiRequest<ImageData>(route('api.v1.admin.pendingUploads.store'), {
       method: 'POST',
       signal: controller.signal,
@@ -623,13 +676,16 @@ async function retryUpload(uploadFile: UploadFile) {
 // Update v-model values
 function updateModels() {
   if (isSingle.value) {
-    if (isMedia.value && localFiles.value[0] && localFiles.value[0].status !== 'success') return;
+    if (uploadsAtOnce.value && localFiles.value[0] && localFiles.value[0].status !== 'success') return;
     // Single file mode
     const currentFile = localFiles.value.find(f => f.file);
     file.value = currentFile?.file ?? null;
     emit('update:file', file.value);
 
-    if (isMedia.value) {
+    if (props.mode === 'file') {
+      url.value = localFiles.value[0]?.url ?? null;
+    }
+    else if (isMedia.value) {
       const current = localFiles.value[0];
 
       if (!current) {
@@ -685,47 +741,33 @@ function openCropper(uploadFile: UploadFile) {
 async function handleCropFinish(data: { dataUrl: string; blob: Blob }) {
   if (isBusy.value || disposed) return;
   showCropperModal.value = false;
-
-  // Find the file being cropped
-  const fileIndex = localFiles.value.findIndex(f => f.id === cropperFileId.value);
-  if (fileIndex === -1) return;
-
-  const uploadFile = localFiles.value[fileIndex];
+  const uploadFile = localFiles.value.find(f => f.id === cropperFileId.value);
   if (!uploadFile) return;
 
-  // Create File from blob
   const fileType = data.blob.type || 'image/webp';
   const extension = fileType === 'image/png' ? '.png' : fileType === 'image/jpeg' ? '.jpg' : '.webp';
-  const fileName = uploadFile.name.replace(/\.[^.]+$/, extension);
-  const croppedFile = new File([data.blob], fileName, { type: fileType });
+  const croppedFile = new File([data.blob], uploadFile.name.replace(/\.[^.]+$/, extension), { type: fileType });
 
-  isBusy.value = true;
   try {
-    // Default crop output has already been encoded at the target quality.
-    const processedFile = typeof props.compress === 'object' ? await processFile(croppedFile) : croppedFile;
-    if (disposed) return;
-
-    uploadFile.file = processedFile;
-    uploadFile.url = processedFile === croppedFile
-      ? data.dataUrl
-      : await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result));
-          reader.onerror = () => reject(reader.error);
-          reader.readAsDataURL(processedFile);
-        });
-    uploadFile.name = processedFile.name;
-
-    if (isMedia.value) await uploadFileToServer(uploadFile);
-    if (!disposed) updateModels();
-  }
-  catch {
-    if (disposed) return;
-    uploadFile.status = 'error';
-    uploadFile.error = trans('forms.image_upload.failed');
+    await runFilePipeline([{
+      uploadFile,
+      sourceFile: croppedFile,
+      // Default crop output has already been encoded at the target quality.
+      compress: typeof props.compress === 'object',
+      apply: async (processed) => {
+        uploadFile.url = processed === croppedFile
+          ? data.dataUrl
+          : await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result));
+              reader.onerror = () => reject(reader.error);
+              reader.readAsDataURL(processed);
+            });
+        uploadFile.name = processed.name;
+      },
+    }]);
   }
   finally {
-    isBusy.value = false;
     cropperImageUrl.value = null;
     cropperFileId.value = null;
   }

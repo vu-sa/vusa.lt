@@ -1,18 +1,23 @@
 <template>
   <input
     v-model="modelValue"
+    :aria-labelledby="attrs.id || attrs['aria-label'] ? undefined : fieldLabelId"
     data-slot="input"
     :class="cn(inputVariants({ variant, size }), props.class)"
   >
 </template>
 
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue';
+import { type HTMLAttributes, useAttrs } from 'vue';
 import { useVModel } from '@vueuse/core';
 
+import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { cn } from '@/Utils/Shadcn/utils';
 
 import { inputVariants, type InputVariants } from './index';
+
+const attrs = useAttrs();
+const fieldLabelId = useFieldLabel();
 
 const props = withDefaults(defineProps<{
   defaultValue?: string | number;

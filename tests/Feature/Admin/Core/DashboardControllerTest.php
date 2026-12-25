@@ -20,6 +20,7 @@ use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Settings\FormSettings;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -31,7 +32,7 @@ beforeEach(function (): void {
     Storage::fake('spatieMediaLibrary');
     $this->tenant = Tenant::query()->first();
     $this->user = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
 });
 describe('dashboard access', function (): void {

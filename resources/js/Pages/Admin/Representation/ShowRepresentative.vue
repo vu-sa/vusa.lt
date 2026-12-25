@@ -128,7 +128,7 @@ function onAction(key: string): void {
 }
 
 const overflowActions = computed<AdminRecordAction[]>(() => props.canViewMember
-  ? [{ key: 'member', label: $t('representatives.rep.open_member'), icon: UserRound, href: route('users.show', props.rep.id) }]
+  ? [{ key: 'member', group: 'view' as const, label: $t('representatives.rep.open_member'), icon: UserRound, href: route('users.show', props.rep.id) }]
   : []);
 
 function meetingLine(institution: RepInstitution): string {

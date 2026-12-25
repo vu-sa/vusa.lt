@@ -6,30 +6,16 @@
       props.class,
     )"
   >
-    <!-- Icon or Mascot presentation -->
+    <!-- Icon or mascot -->
     <div class="mb-5 flex items-center justify-center">
-      <!-- Supplied icon via slot -->
       <div
-        v-if="$slots.icon"
-        class="flex size-12 items-center justify-center rounded-md border border-border bg-secondary text-muted-foreground"
+        v-if="$slots.icon || shownIcon"
+        class="flex size-12 items-center justify-center u-panel text-muted-foreground"
+        data-slot="empty-state-icon"
       >
-        <slot name="icon" />
-      </div>
-
-      <!-- Supplied icon via prop -->
-      <div
-        v-else-if="icon"
-        class="flex size-12 items-center justify-center rounded-md border border-border bg-secondary text-muted-foreground"
-      >
-        <component :is="icon" class="size-6" />
-      </div>
-
-      <!-- Default for no-results mode -->
-      <div
-        v-else-if="mode === 'no-results'"
-        class="flex size-12 items-center justify-center rounded-md border border-border bg-secondary text-muted-foreground"
-      >
-        <SearchX class="size-6" />
+        <slot name="icon">
+          <component :is="shownIcon" class="size-6" aria-hidden="true" />
+        </slot>
       </div>
 
       <!-- Default mascot for empty state -->
@@ -40,11 +26,11 @@
     </div>
 
     <!-- Title -->
-    <h3 class="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+    <component :is="headingTag ?? defaultHeadingTag" class="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
       <slot name="title">
         {{ displayTitle }}
       </slot>
-    </h3>
+    </component>
 
     <!-- Description / guidance -->
     <p
@@ -132,7 +118,7 @@ import TurtleMascot from '@/Components/Patterns/TurtleMascot.vue';
 import { Button } from '@/Components/ui/button';
 import { cn } from '@/Utils/Shadcn/utils';
 
-import { QUIET_EMPTY_STATE_KEY } from './emptyState';
+import { EMPTY_STATE_HEADING_KEY, QUIET_EMPTY_STATE_KEY } from './emptyState';
 
 interface Props {
   /**
@@ -148,6 +134,8 @@ interface Props {
   docsLabel?: string;
   docsHref?: string;
   clearLabel?: string;
+  /** `h2` where the empty state is the page's whole content, right under its h1. */
+  headingTag?: 'h2' | 'h3';
   class?: HTMLAttributes['class'];
 }
 
@@ -161,8 +149,11 @@ const props = withDefaults(defineProps<Props>(), {
   docsLabel: undefined,
   docsHref: undefined,
   clearLabel: undefined,
+  headingTag: undefined,
   class: undefined,
 });
+
+const defaultHeadingTag = inject(EMPTY_STATE_HEADING_KEY, 'h3');
 
 const emit = defineEmits<{
   (e: 'action'): void;
@@ -171,6 +162,8 @@ const emit = defineEmits<{
 
 const slots = useSlots();
 const quiet = inject(QUIET_EMPTY_STATE_KEY, false);
+
+const shownIcon = computed(() => props.icon ?? (props.mode === 'no-results' ? SearchX : undefined));
 
 const displayTitle = computed(() => {
   if (props.title) return props.title;

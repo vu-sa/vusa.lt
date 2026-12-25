@@ -7,6 +7,7 @@ use App\Models\Cadence;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
+use App\Models\StudyProgram;
 use App\Models\User;
 use App\Policies\DutyPolicy;
 use App\Settings\CadenceSettings;
@@ -103,7 +104,7 @@ class BuildDutiableTimeline
                 'viaDutiable:id,duty_id,dutiable_id,use_original_duty_name',
                 'derivedDutiables:id,via_dutiable_id',
                 'viaDutiable.duty:id,name',
-                'study_program:id,name',
+                'studyPrograms:id,name,deleted_at',
             ]);
 
         match ($scope) {
@@ -282,7 +283,11 @@ class BuildDutiableTimeline
         $running = $row->start_date->lte(today()) && ($row->end_date === null || $row->end_date->gte(today()));
         $extras = array_filter([
             'email' => $editable || $running ? $row->additional_email : null,
-            'study_program' => $row->study_program?->name,
+            'study_program' => implode(', ', [
+                ...$row->studyPrograms->reject(fn (StudyProgram $program): bool => $program->trashed())->pluck('name')->all(),
+                ...array_map(fn (string $degree) => __("study_levels.all.$degree"), $row->studyDegreeValues()),
+            ]) ?: null,
+            'languages' => $row->languages?->values()->all(),
             'study_program_note' => $editable ? $row->study_program_note : null,
             'photo' => $row->additional_photo,
             'description' => $editable && filled($row->description) ? strip_tags((string) $row->description) : null,

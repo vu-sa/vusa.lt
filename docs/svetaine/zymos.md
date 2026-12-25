@@ -1,9 +1,9 @@
 ---
 doc_status: reviewed
 title: Žymos
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-25
 tests:
-  - resources/js/Pages/Admin/Content/__tests__/IndexTag.component.test.ts
+  - resources/js/Pages/Admin/Taxonomies/__tests__/IndexTag.component.test.ts
   - tests/Browser/AdminCollectionPagesTest.php
   - resources/js/Features/Admin/Tags/__tests__/TagSheetForm.component.test.ts
   - tests/Feature/Admin/Content/TagControllerTest.php
@@ -94,7 +94,7 @@ Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujien
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Padalinio koordinatorius | Centrinio biuro komunikacijos koordinatorius |
+| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
 |---|---|---|
 | Priskirti žymą savo naujienai ar renginiui | ✓ | ✓ |
 | Matyti žymų administravimo sąrašą | – | ✓ |
@@ -102,12 +102,13 @@ Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujien
 | Redaguoti žymas | – | ✓ |
 | Sujungti besidubliuojančias žymas | – | ✓ |
 | Trinti į šiukšlinę / atkurti | – | ✓ |
+| Ištrinti visam laikui | – | ✓ |
 
 ::: info Centralizuotas žymynas
-Žymynas yra bendras visai organizacijai, kad skirtingi padaliniai nekurtų dešimčių besidubliuojančių žymų tiems patiems dalykams. Jei tavo padaliniui trūksta konkrečios temos žymos, kreipkis į Centrinio biuro komunikacijos koordinatorių.
+Žymynas yra bendras visai organizacijai, kad skirtingi padaliniai nekurtų dešimčių besidubliuojančių žymų tiems patiems dalykams. Jei tavo padaliniui trūksta konkrečios temos žymos, kreipkis į Centrinio biuro administratorių (turintį atsakomybę **Pilnai administruoti ir matyti vusa.lt**).
 :::
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-- **Automatinis ryšių perkėlimas:** sujungus žymas, visi turinio elementai persiejami automatiškai, o jų vieši puslapiai iškart pradeda rodyti atnaujintą informaciją.
+- **Automatinis ryšių perkėlimas:** sujungus žymas, visi turinio elementai, ir esantys šiukšlinėje, persiejami automatiškai, o jų vieši puslapiai iškart pradeda rodyti atnaujintą informaciją.
 - **Temos puslapio atsinaujinimas:** kai paskelbta naujiena ar kalendoriaus renginys pažymimas žyma, jis iškart atsiranda atitinkamos temos puslapyje `/tema/{alias}`.

@@ -79,6 +79,8 @@ test('a topic page aggregates published news, active pages and upcoming events',
             ->has('pages', 1)
             ->where('pages.0.id', $page->id)
             ->has('events', 1)
+            ->has('events.0.end_date')
+            ->where('events.0.location', $event->location)
             ->where('events.0.id', $event->id)
         );
 });

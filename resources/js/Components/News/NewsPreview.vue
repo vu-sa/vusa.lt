@@ -6,7 +6,7 @@
     :href="trashed ? undefined : editHref"
   >
     <template v-if="news.image" #media>
-      <div class="size-20 overflow-hidden border border-border bg-muted">
+      <div class="size-20 overflow-hidden rounded-md border border-border bg-muted">
         <img :src="news.image" :alt="news.title" class="size-full object-cover">
       </div>
     </template>

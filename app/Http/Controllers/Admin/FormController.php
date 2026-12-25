@@ -20,7 +20,6 @@ use App\Services\Forms\FormPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
-use App\Support\LocalizedRouteSlugs;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -189,27 +188,13 @@ class FormController extends AdminController
             'form' => FormPresenter::record($form),
             'registrationPanel' => Inertia::defer(fn () => FormPresenter::registrationPanel($form, $registrationQuery)),
             'exportUrl' => $canUpdate ? route('forms.export', $form->id) : null,
-            'publicUrl' => $this->publicFormUrl($form),
+            'publicUrl' => FormPresenter::publicUrl($form),
             'can' => [
                 'update' => $canUpdate,
+                'delete' => $user->can('delete', $form),
                 'export' => $canUpdate,
             ],
         ]);
-    }
-
-    /**
-     * Public URL of the registration form in the current locale, when it has a path.
-     */
-    private function publicFormUrl(Form $form): ?string
-    {
-        $locale = app()->getLocale();
-        $path = $form->getTranslation('path', $locale);
-
-        if (blank($path)) {
-            return null;
-        }
-
-        return LocalizedRouteSlugs::route('registrationPage', ['registrationForm' => $path], $locale);
     }
 
     /**

@@ -1,5 +1,5 @@
 <template>
-  <CollectionRow class="bg-card px-3 py-3 sm:px-4" data-slot="activity-request-recipient">
+  <CollectionRow class="px-3 py-3 sm:px-4" data-slot="activity-request-recipient">
     <div class="@container min-w-0">
       <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2">
         <div class="min-w-0">
@@ -49,39 +49,35 @@
           :class="['min-w-0 flex flex-col gap-2', hasAnswerAction ? 'col-span-2 @min-[34rem]:col-span-1' : 'col-span-2']"
         >
           <div v-if="request.institution" class="flex flex-wrap items-center gap-1.5" data-slot="activity-request-period">
-            <Badge variant="secondary" voice="sentence" class="gap-1.5 py-0.5 text-xs leading-4 font-medium">
-              <component :is="request.campaign_type === 'missing_meetings' ? ListChecks : MailQuestion" class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Badge variant="secondary">
+              <component :is="request.campaign_type === 'missing_meetings' ? ListChecks : MailQuestion" class="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>{{ $t(`activity_requests.campaigns.${request.campaign_type}`) }}</span>
             </Badge>
-            <span class="inline-flex items-center gap-1.5 rounded-sm border border-border/80 bg-background px-2 py-0.5 text-xs leading-4 font-medium text-foreground tabular-nums">
-              <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Badge variant="outline" class="tabular-nums">
+              <CalendarRange class="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span>{{ period }}</span>
-            </span>
-            <span
+            </Badge>
+            <Badge
               v-if="request.status === 'pending' && request.incomplete_meetings_count !== null && request.incomplete_meetings_count !== undefined"
-              :class="[
-                'inline-flex items-center rounded-sm border px-2 py-0.5 text-xs leading-4 font-medium',
-                request.incomplete_meetings_count > 0
-                  ? 'border-status-attention-border bg-status-attention-surface/40 text-status-attention'
-                  : 'border-status-success-border bg-status-success-surface/40 text-status-success',
-              ]"
+              :variant="request.incomplete_meetings_count > 0 ? 'warning' : 'success'"
               data-slot="activity-request-progress"
             >
               {{ request.incomplete_meetings_count > 0
                 ? $t('activity_requests.complete_locked_badge', { count: String(request.incomplete_meetings_count) })
                 : $t('activity_requests.ready_to_confirm') }}
-            </span>
+            </Badge>
           </div>
 
-          <p
+          <Badge
             v-if="!request.institution && !periodInHeader"
-            class="inline-flex w-fit items-center gap-1.5 rounded-sm border border-border/80 bg-background px-2 py-0.5 text-xs leading-4 font-medium text-foreground tabular-nums"
+            variant="outline"
+            class="tabular-nums"
             data-slot="activity-request-period"
           >
-            <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <CalendarRange class="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span class="sr-only">{{ $t('activity_requests.history.period') }}: </span>
             <span>{{ period }}</span>
-          </p>
+          </Badge>
 
           <div
             v-if="hasOutcomeLine"
@@ -114,9 +110,9 @@
                 v-if="result.url"
                 :href="result.url"
                 :class="[
-                  'inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-sm border border-border bg-secondary/45 px-2.5 py-1',
+                  'inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-md border u-control px-2.5 py-1',
                   'text-xs font-medium text-foreground tabular-nums transition-colors',
-                  'hover:border-foreground/35 hover:bg-secondary/75 hover:text-brand pointer-coarse:min-h-11',
+                  'pointer-coarse:min-h-11',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                 ]"
               >
@@ -126,7 +122,7 @@
               </Link>
               <span
                 v-else
-                class="inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-sm border border-border/70 bg-muted/30 px-2.5 py-1 text-xs text-muted-foreground tabular-nums"
+                class="inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-sm border border-border/70 bg-(--inset) px-2.5 py-1 text-xs text-muted-foreground tabular-nums"
               >
                 <component :is="result.icon" class="size-3.5 shrink-0" aria-hidden="true" />
                 <span class="wrap-anywhere">{{ result.label }}</span>
@@ -184,7 +180,7 @@
             v-if="hasNote"
             :class="[
               'whitespace-pre-line wrap-anywhere rounded-sm border border-border/70 border-l-2 border-l-foreground/30',
-              'bg-secondary/25 px-3 py-2 text-xs leading-relaxed text-foreground/90',
+              'bg-(--inset) px-3 py-2 text-xs leading-relaxed text-foreground/90',
             ]"
           >
             {{ request.note }}

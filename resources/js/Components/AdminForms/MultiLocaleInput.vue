@@ -4,6 +4,7 @@
       <Input
         v-if="inputType !== 'textarea'"
         v-model="currentValue"
+        :aria-labelledby="fieldLabelId"
         :placeholder="currentPlaceholder"
         :disabled
         class="pr-12"
@@ -11,6 +12,7 @@
       <Textarea
         v-else
         v-model="currentValue"
+        :aria-labelledby="fieldLabelId"
         :placeholder="currentPlaceholder"
         :disabled
         class="pr-12 min-h-20"
@@ -35,11 +37,14 @@
 import { computed, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 
+import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
 import { LocaleEnum } from '@/Types/enums';
 
 import SimpleLocaleButton from '../Buttons/SimpleLocaleButton.vue';
+
+const fieldLabelId = useFieldLabel();
 
 const props = withDefaults(defineProps<{
   inputType?: 'text' | 'textarea';
@@ -52,7 +57,7 @@ const props = withDefaults(defineProps<{
 const inputLang = ref(usePage().props.app.locale);
 
 const input = defineModel<{ lt: string; en: string }>('input', {
-  default: { lt: '', en: '' },
+  default: () => ({ lt: '', en: '' }),
 });
 
 if (Array.isArray(input.value)) {

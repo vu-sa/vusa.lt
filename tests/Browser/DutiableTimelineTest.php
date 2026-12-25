@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\DocsSeeder;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -25,12 +26,12 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $tenant = Tenant::query()->first();
 
-    $role = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $role->givePermissionTo(['duties.read.padalinys', 'duties.update.padalinys', 'users.read.padalinys']);
 
     $this->admin = makeUser($tenant);
     $this->duty = $this->admin->duties()->first();
-    $this->duty->assignRole('Komunikacijos koordinatorius');
+    $this->duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     $this->holder = User::factory()->create(['name' => 'Timeline Drag Subject']);
 
@@ -243,7 +244,7 @@ it('edits a duty period in a side sheet on desktop and a bottom sheet on a phone
     $this->seed(DocsSeeder::class);
 
     $chair = Duty::query()->where('name->lt', 'Pirmininkas (-ė)')->firstOrFail();
-    $coordinator = User::query()->firstWhere('email', DocsSeeder::CENTRAL_COORDINATOR_EMAIL);
+    $coordinator = User::query()->firstWhere('email', DocsSeeder::COORDINATOR_EMAIL);
 
     $page = loginAsAdmin($coordinator, route('duties.show', $chair, absolute: false), 1440, 900);
     waitForInertiaRender($page, '[data-testid="member-term-edit"]');

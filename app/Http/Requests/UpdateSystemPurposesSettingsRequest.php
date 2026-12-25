@@ -29,6 +29,7 @@ class UpdateSystemPurposesSettingsRequest extends FormRequest
         $rules = [
             'purposes' => ['present', 'array', $this->onePurposeEach(...)],
             'duty_types' => ['present', 'array'],
+            'board_institution_type_id' => ['present', 'nullable', 'integer', SoftDeleteRules::existsLive('institution_types')],
         ];
 
         foreach (ResponsibilityPurpose::cases() as $purpose) {
@@ -42,8 +43,6 @@ class UpdateSystemPurposesSettingsRequest extends FormRequest
             $rules["duty_types.{$part->value}"] = ['nullable', 'integer', SoftDeleteRules::existsLive('duty_types')];
         }
 
-        $rules['duty_types.'.SystemDutyType::Mentor->value][] = $this->differsFromCurator(...);
-
         return $rules;
     }
 
@@ -54,13 +53,6 @@ class UpdateSystemPurposesSettingsRequest extends FormRequest
 
         if (count($chosen) !== count(array_unique($chosen))) {
             $fail(__('settings.purposes.one_each'));
-        }
-    }
-
-    private function differsFromCurator(string $attribute, mixed $value, Closure $fail): void
-    {
-        if ($value !== null && (string) $value === (string) $this->input('duty_types.'.SystemDutyType::Curator->value)) {
-            $fail(__('settings.purposes.curator_not_mentor'));
         }
     }
 }

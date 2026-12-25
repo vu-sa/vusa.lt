@@ -19,10 +19,20 @@ export interface RelationshipLinkRow {
   mutual: boolean;
   scope?: InstitutionTypeLinkScope;
   scope_label?: string;
+  passes?: PassRules | null;
 }
 
 export interface RelationshipTypeOption {
   id: string;
   name: string;
   parent_id?: string | null;
+}
+
+/** `{template: {field: [values]}}`; an empty object passes every item of the template. */
+export type PassRules = Record<string, Record<string, string[]>>;
+
+export interface PassTemplateOption {
+  key: string;
+  label: string;
+  filter: { key: string; label: string; options: Array<{ value: string; label: string }> } | null;
 }

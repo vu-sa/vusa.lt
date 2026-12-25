@@ -2,7 +2,6 @@
   <OverviewPage
     :eyebrow="$t('shell.workspaces.sistema.title')"
     :title="$t('settings.title')"
-    :lead="$t('settings.description')"
   >
     <OverviewSection :title="$t('settings.categories.general')">
       <NavigationTiles :items="generalItems" :columns="3" data-category="general" />

@@ -5,7 +5,7 @@
         :is="icon"
         v-if="icon"
         :class="cn(
-          'pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground',
+          'pointer-events-none absolute z-1 top-1/2 -translate-y-1/2 text-muted-foreground',
           size === 'sm' ? 'left-2.5 size-3.5' : 'left-3 size-4'
         )"
         aria-hidden="true"
@@ -21,10 +21,10 @@
       :aria-label
       :aria-invalid="ariaInvalid ?? !!error"
       :class="cn(
-        'w-full appearance-none border border-border bg-secondary/50 transition-colors',
+        'w-full appearance-none rounded-md border border-border bg-field transition-[color,background-color,border-color,box-shadow]',
         showingPlaceholder ? 'text-muted-foreground' : 'text-foreground',
-        'focus:border-brand focus:bg-background focus:outline-none focus:ring-2 focus:ring-brand/20',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20',
+        'disabled:u-field-disabled',
         size === 'sm'
           ? ['h-8 text-xs pr-8 pointer-coarse:min-h-11', icon ? 'pl-8' : 'px-2.5']
           : ['h-11 text-sm pr-9 pointer-coarse:min-h-11', icon ? 'pl-9' : 'px-3'],
@@ -52,7 +52,7 @@
 
     <ChevronDown
       :class="cn(
-        'pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground',
+        'pointer-events-none absolute z-1 top-1/2 -translate-y-1/2 text-muted-foreground',
         size === 'sm' ? 'right-2.5 size-3.5' : 'right-3 size-4'
       )"
       aria-hidden="true"

@@ -11,12 +11,14 @@ use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\TreeOrnament;
 use App\Models\User;
+use App\Services\SeasonRewards;
 use App\Settings\SeasonSettings;
 use App\Support\AdventCalendar;
 use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -260,6 +262,53 @@ describe('earned looks', function (): void {
         asUser($reader)->get(route('seasonTree.show'))->assertInertia(fn (Assert $page) => $page
             ->where('rewards.tasks', ['mine' => false, 'padalinys' => true]));
     });
+
+    test('tiers returns early without querying the tally when both unlocks are already stored', function (): void {
+        $tenant = Tenant::factory()->create(['type' => 'padalinys']);
+        $institution = Institution::factory()->for($tenant)->create();
+        $user = adventRep($institution);
+        SeasonUnlock::query()->create(['year' => 2026, 'user_id' => $user->id, 'tier' => SeasonUnlock::PADALINYS, 'tenant_id' => $tenant->id, 'unlocked_at' => now()]);
+        SeasonUnlock::query()->create(['year' => 2026, 'user_id' => $user->id, 'tier' => SeasonUnlock::PERSONAL, 'tenant_id' => null, 'unlocked_at' => now()]);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            $tiers = app(SeasonRewards::class)->tiers($user, 2026);
+            $queries = collect(DB::getQueryLog())->pluck('query');
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+
+        expect($tiers)->toBe([SeasonUnlock::PERSONAL, SeasonUnlock::PADALINYS])
+            ->and($queries)->toHaveCount(1)
+            ->and($queries->first())->toContain('season_unlocks');
+    });
+
+    test('tiers still records the other unlock when only one tier is stored', function (string $storedTier): void {
+        $tenant = Tenant::factory()->create(['type' => 'padalinys']);
+        $institution = Institution::factory()->for($tenant)->create();
+        $user = adventRep($institution);
+        makeGreen($institution);
+
+        SeasonUnlock::query()->create([
+            'year' => 2026,
+            'user_id' => $user->id,
+            'tier' => $storedTier,
+            'tenant_id' => $storedTier === SeasonUnlock::PADALINYS ? $tenant->id : null,
+            'unlocked_at' => now(),
+        ]);
+
+        $tiers = app(SeasonRewards::class)->tiers($user, 2026);
+
+        expect($tiers)->toBe([SeasonUnlock::PERSONAL, SeasonUnlock::PADALINYS]);
+        $this->assertDatabaseHas('season_unlocks', ['year' => 2026, 'user_id' => $user->id, 'tier' => SeasonUnlock::PERSONAL]);
+        $this->assertDatabaseHas('season_unlocks', ['year' => 2026, 'user_id' => $user->id, 'tier' => SeasonUnlock::PADALINYS, 'tenant_id' => $tenant->id]);
+    })->with([
+        'personal stored, padalinys earned' => SeasonUnlock::PERSONAL,
+        'padalinys stored, personal earned' => SeasonUnlock::PADALINYS,
+    ]);
 });
 
 describe('card border', function (): void {

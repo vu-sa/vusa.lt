@@ -6,9 +6,11 @@ use App\Actions\PairTranslatedRecord;
 use App\Contracts\ImageMediaOwner;
 use App\Feed\FeedHtml;
 use App\Feed\FeedItem;
+use App\Models\Traits\HasHighlights;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasPublicSearchMirror;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\Traits\RetiresPublicUrls;
 use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\HtmlSanitizerService;
 use App\Services\PublicUrlService;
@@ -55,7 +57,7 @@ use Spatie\Sitemap\Tags\Url;
  * @property int $tenant_id
  * @property Carbon|null $publish_time
  * @property string|null $main_points
- * @property array<array-key, mixed>|null $highlights
+ * @property array $highlights
  * @property bool $show_breadcrumbs
  * @property string|null $read_more
  * @property int|null $draft
@@ -89,7 +91,7 @@ use Spatie\Sitemap\Tags\Url;
 #[Unguarded]
 class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
 {
-    use HasFactory, HasImageMedia, HasPublicSearchMirror, LogsModelActivity, Searchable, SoftDeletes;
+    use HasFactory, HasHighlights, HasImageMedia, HasPublicSearchMirror, LogsModelActivity, RetiresPublicUrls, Searchable, SoftDeletes;
 
     /** The conventional prose reading pace, used by {@see readingTimeMinutes()}. */
     private const int WORDS_PER_MINUTE = 200;
@@ -161,11 +163,6 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
     {
         static::saving(function (News $news): void {
             $news->evictBeforeRestrictingPublication();
-
-            // Ensure highlights is limited to 3 items
-            if (is_array($news->highlights) && count($news->highlights) > 3) {
-                $news->highlights = array_slice($news->highlights, 0, 3);
-            }
         });
 
         static::saved(function ($news): void {
@@ -284,21 +281,6 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
     public static function removeFromPublicSearch(int|string $key): void
     {
         (new PublicNews)->forceFill(['id' => $key])->unsearchableSync();
-    }
-
-    /**
-     * Get the highlights, ensuring max 3 items.
-     */
-    protected function highlights(): Attribute
-    {
-        return Attribute::make(get: function ($value) {
-            $highlights = is_string($value) ? json_decode($value, true) : $value;
-            if (! is_array($highlights)) {
-                return [];
-            }
-
-            return array_slice(array_filter($highlights), 0, 3);
-        });
     }
 
     /**
@@ -575,9 +557,12 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
             $schema = $schema->description(strip_tags($this->short));
         }
 
-        // Add highlights as article abstract/about if available
-        if (! empty($this->highlights)) {
-            $schema = $schema->abstract(implode(' • ', $this->highlights));
+        if ($this->highlights !== []) {
+            $abstract = array_map(
+                static fn (string $html): string => html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                $this->highlights,
+            );
+            $schema = $schema->abstract(implode(' • ', $abstract));
         }
 
         $organization = (new Organization)

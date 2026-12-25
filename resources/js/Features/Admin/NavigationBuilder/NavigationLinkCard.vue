@@ -2,13 +2,13 @@
 <template>
   <div
     class="nav-link-card group text-sm transition-colors"
-    :class="isFullHeight
-      ? ['relative isolate block min-h-24 grow overflow-hidden border', !link.is_active && 'opacity-60']
+    :class="isCard
+      ? ['relative isolate block min-h-24 grow overflow-hidden border', !link.is_active && 'grayscale']
       : ['flex items-center gap-2 border bg-background p-2 hover:bg-muted/50']"
     :data-link-id="link.id"
     :data-link-type="linkType"
   >
-    <template v-if="isFullHeight">
+    <template v-if="isCard">
       <img
         v-if="imageUrl"
         class="absolute inset-0 size-full object-cover"
@@ -24,7 +24,7 @@
 
       <button
         type="button"
-        class="nav-link-handle absolute left-1.5 top-1.5 z-20 cursor-grab touch-none bg-background/80 p-1 text-foreground hover:text-foreground active:cursor-grabbing"
+        class="nav-link-handle absolute left-1.5 top-1.5 z-20 cursor-grab touch-none bg-background/80 p-1 text-foreground hover:text-foreground active:cursor-grabbing" :aria-label="`${$t('Tempti')}: ${displayName}`"
       >
         <GripVertical class="size-3.5" />
       </button>
@@ -34,6 +34,7 @@
           <TooltipTrigger as-child>
             <span class="inline-flex">
               <Switch
+                :aria-label="`${$t('navigation.builder.active')}: ${displayName}`"
                 :disabled="pending"
                 :model-value="link.is_active"
                 @update:model-value="val => $emit('toggle-active', val)"
@@ -45,26 +46,26 @@
           </TooltipContent>
         </Tooltip>
 
-        <Link :href="route('navigation.edit', { navigation: link.id })">
-          <Button size="icon-xs" variant="ghost">
-            <Pencil class="size-3.5" />
-          </Button>
-        </Link>
+        <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: link.id })" :aria-label="`${$t('Redaguoti')}: ${displayName}`">
+          <Pencil class="size-3.5" aria-hidden="true" />
+        </Button>
 
         <AlertDialog>
           <AlertDialogTrigger as-child>
-            <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive">
+            <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('navigation.builder.delete')}: ${displayName}`">
               <Trash2 class="size-3.5" />
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
+              <AlertDialogTitle destructive>
+                {{ $t('navigation.builder.delete_confirm_title') }}
+              </AlertDialogTitle>
               <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
-              <AlertDialogAction :disabled="pending" @click="$emit('delete')">
+              <AlertDialogAction variant="destructive" :disabled="pending" @click="$emit('delete')">
                 {{ $t('forms.delete') }}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -72,29 +73,29 @@
         </AlertDialog>
       </div>
 
-      <span class="absolute inset-x-0 bottom-0 z-10 truncate p-2 font-medium text-primary-foreground">
+      <!-- eslint-disable-next-line admin-redesign/no-legacy-utility -- white type over a photo, in both themes -->
+      <span class="absolute inset-x-0 bottom-0 z-10 truncate p-2 font-medium text-white">
         {{ displayName }}
       </span>
     </template>
 
     <template v-else>
-      <button type="button" class="nav-link-handle cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing">
+      <button type="button" class="nav-link-handle cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing" :aria-label="`${$t('Tempti')}: ${displayName}`">
         <GripVertical class="size-4" />
       </button>
 
       <component :is="typeIcon" class="size-3.5 shrink-0 text-muted-foreground" :class="[!link.is_active && 'opacity-50']" />
 
-      <!-- Only the descriptive content dims when inactive — the switch and action
+      <!-- Only the descriptive content goes grey when inactive — the switch and action
            buttons must stay at full contrast so they're still usable and legible. -->
-      <div class="min-w-0 flex-1" :class="[!link.is_active && 'opacity-50']">
+      <div class="min-w-0 flex-1" :class="[!link.is_active && 'text-muted-foreground']">
         <div class="flex items-center gap-1.5">
           <span class="truncate" :class="[isStructural && 'italic text-muted-foreground']">
             {{ displayName }}
           </span>
-          <Badge v-if="link.extra_attributes?.small_text" :variant="link.extra_attributes.badge_variant ?? 'rose'" size="tiny">
+          <Badge v-if="link.extra_attributes?.small_text" :variant="link.extra_attributes.badge_variant ?? 'rose'">
             {{ link.extra_attributes.small_text }}
           </Badge>
-          <ImageIcon v-if="link.extra_attributes?.image" class="size-3 shrink-0 text-muted-foreground" />
           <Star v-if="link.extra_attributes?.featured" class="size-3 shrink-0 fill-status-warning text-status-warning" />
         </div>
         <p v-if="link.url && link.url !== '#'" class="truncate text-xs text-muted-foreground">
@@ -112,6 +113,7 @@
                every `data-[state=...]` Tailwind class the Switch relies on for color. -->
           <span class="inline-flex">
             <Switch
+              :aria-label="`${$t('navigation.builder.active')}: ${displayName}`"
               :disabled="pending"
               :model-value="link.is_active"
               @update:model-value="val => $emit('toggle-active', val)"
@@ -123,26 +125,26 @@
         </TooltipContent>
       </Tooltip>
 
-      <Link :href="route('navigation.edit', { navigation: link.id })">
-        <Button size="icon-xs" variant="ghost">
-          <Pencil class="size-3.5" />
-        </Button>
-      </Link>
+      <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: link.id })" :aria-label="`${$t('Redaguoti')}: ${displayName}`">
+        <Pencil class="size-3.5" aria-hidden="true" />
+      </Button>
 
       <AlertDialog>
         <AlertDialogTrigger as-child>
-          <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive">
+          <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('navigation.builder.delete')}: ${displayName}`">
             <Trash2 class="size-3.5" />
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
+            <AlertDialogTitle destructive>
+              {{ $t('navigation.builder.delete_confirm_title') }}
+            </AlertDialogTitle>
             <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
-            <AlertDialogAction :disabled="pending" @click="$emit('delete')">
+            <AlertDialogAction variant="destructive" :disabled="pending" @click="$emit('delete')">
               {{ $t('forms.delete') }}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -154,7 +156,7 @@
 
 <script setup lang="ts">
 /**
- * One draggable card in the navigation builder. A `full-height-background-link` fills
+ * One draggable card in the navigation builder. A `card` fills
  * its whole column on the public site, so this card previews that treatment
  * (background image, gradient, name overlaid at the bottom, `grow` so it stretches to
  * the column's height) instead of the compact row every other type uses. The two
@@ -173,7 +175,7 @@
 import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Link } from '@inertiajs/vue3';
-import { GripVertical, Image as ImageIcon, Link as LinkIcon, Minus, Pencil, Square, Star, Trash2, Type } from '@lucide/vue';
+import { GripVertical, Image as ImageIcon, Link as LinkIcon, Minus, Pencil, Star, Trash2, Type } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';
@@ -207,7 +209,7 @@ defineEmits<{
 const linkType = computed(() => props.link.extra_attributes?.type ?? 'link');
 
 const isStructural = computed(() => linkType.value === 'divider' || linkType.value === 'heading');
-const isFullHeight = computed(() => linkType.value === 'full-height-background-link');
+const isCard = computed(() => linkType.value === 'card');
 
 const imageUrl = computed(() => props.link.extra_attributes?.image ?? null);
 const imageOverlayClass = computed(() => overlayClass[props.link.extra_attributes?.image_overlay ?? 'medium']);
@@ -231,8 +233,6 @@ const typeIcon = computed(() => {
   switch (linkType.value) {
     case 'divider': return Minus;
     case 'heading': return Type;
-    case 'full-height-background-link':
-    case 'category-link': return Square;
     default: return LinkIcon;
   }
 });

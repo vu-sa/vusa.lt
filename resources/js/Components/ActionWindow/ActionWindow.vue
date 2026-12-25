@@ -44,8 +44,6 @@ import ActionWindowBody from './ActionWindowBody.vue';
 
 const { isOpen, close } = useActionWindow();
 
-// Inside the legacy shell this is SidebarProvider's own media query; the new shell has no
-// provider, so it falls back to the shell's `useIsMobile()`.
 const isMobile = useIsMobile();
 
 const onOpenChange = (open: boolean, fromMobile: boolean) => {

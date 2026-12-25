@@ -27,7 +27,7 @@
             id="alt-text"
             v-model="formData.alt"
             :disabled="isDecorative"
-            :placeholder="$t('rich-content.image_alt_placeholder')"
+            :placeholder="$t('rich-content.example_image_alt_text')"
             maxlength="125"
           />
 
@@ -76,7 +76,7 @@
           <Input
             id="title-text"
             v-model="formData.title"
-            :placeholder="$t('rich-content.image_title_placeholder')"
+            :placeholder="$t('rich-content.example_image_title')"
           />
           <p class="text-xs text-muted-foreground">
             {{ $t('rich-content.image_title_help') }}

@@ -4,10 +4,11 @@
     :subtitle="draft.calendarEvent ? $t('action_window.institution.subtitle_internal') : $t('action_window.institution.search_subtitle')"
   >
     <div class="pb-3">
-      <Input
+      <SearchField
         :model-value="controller.query.value"
         :placeholder="$t('action_window.institution.search')"
-        @update:model-value="(value) => controller.search(String(value))"
+        :loading="controller.isSearching.value"
+        @update:model-value="(value) => controller.search(value)"
       />
     </div>
 
@@ -69,9 +70,9 @@ import { useActionWindow } from '@/Composables/useActionWindow';
 import { useActionWindowData } from '@/Composables/useActionWindowData';
 import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
 import { Skeleton } from '@/Components/ui/skeleton';
 
 import ActionWindowScreen from '../ActionWindowScreen.vue';

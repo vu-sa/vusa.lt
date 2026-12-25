@@ -5,7 +5,7 @@
     <p v-if="empty" :class="['flex items-center gap-2 text-sm text-muted-foreground', variant === 'home' && 'border-b border-border pb-3']">
       <component :is="icon" v-if="icon && variant === 'home'" class="size-4 shrink-0 text-brand" aria-hidden="true" />
       <span>
-        <span :class="variant === 'home' ? 'font-semibold uppercase tracking-[0.06em] text-foreground' : 'font-medium text-foreground'">{{ title }}</span>
+        <span :class="variant === 'home' ? 'u-caps text-foreground' : 'font-medium text-foreground'">{{ title }}</span>
         <span v-if="emptyText"> — {{ emptyText }}</span>
       </span>
     </p>
@@ -68,7 +68,7 @@ const props = withDefaults(defineProps<{
 
 const headingClasses = {
   default: 'text-lg tracking-tight',
-  home: 'text-sm uppercase tracking-[0.06em]',
+  home: 'text-sm u-caps',
 };
 
 const headerRuleClass = computed(() => (props.variant === 'home' && !props.contentRuled ? 'border-b border-border pb-3' : ''));

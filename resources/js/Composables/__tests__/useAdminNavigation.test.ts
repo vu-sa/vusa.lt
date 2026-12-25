@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveActive, sectionHref, type AdminSection, type AdminWorkspace } from '@/Composables/useAdminNavigation';
+import { innerPages, menuItems, resolveActive, sectionHref, type AdminSection, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 
 const section = (key: string, routeName: string, extra: Partial<AdminSection> = {}): AdminSection => ({
   key,
@@ -9,7 +9,6 @@ const section = (key: string, routeName: string, extra: Partial<AdminSection> = 
   routeParams: {},
   entityType: null,
   description: null,
-  startsGroup: false,
   collectionActions: [],
   matches: [routeName.endsWith('.index') ? `${routeName.slice(0, -5)}*` : routeName],
   ...extra,
@@ -21,6 +20,7 @@ const workspace = (key: string, sections: AdminSection[]): AdminWorkspace => ({
   description: '',
   experimental: false,
   sections,
+  menu: sections.map(item => ({ key: item.key, label: item.label, startsGroup: false, sections: [item.key] })),
   createActions: [],
 });
 
@@ -37,6 +37,30 @@ const catalog = [
     section('formos', 'forms.index'),
   ]),
 ];
+
+describe('menuItems', () => {
+  const organizacija: AdminWorkspace = {
+    ...catalog[2]!,
+    menu: [
+      { key: 'pareigybes', label: 'pareigybes', startsGroup: false, sections: ['pareigybes', 'pareigybiu_atnaujinimas'] },
+      { key: 'anketos', label: 'anketos', startsGroup: true, sections: ['formos', 'registracija_nariai'] },
+    ],
+  };
+
+  it('gives every entry its pages, in the order of the menu', () => {
+    expect(menuItems(organizacija).map(item => item.pages.map(page => page.key))).toEqual([
+      ['pareigybes', 'pareigybiu_atnaujinimas'],
+      ['formos', 'registracija_nariai'],
+    ]);
+  });
+
+  it('does not repeat a first page named like its entry', () => {
+    expect(menuItems(organizacija).map(item => innerPages(item).map(page => page.key))).toEqual([
+      ['pareigybiu_atnaujinimas'],
+      ['formos', 'registracija_nariai'],
+    ]);
+  });
+});
 
 describe('resolveActive', () => {
   it('resolves a record page to the section that owns it', () => {

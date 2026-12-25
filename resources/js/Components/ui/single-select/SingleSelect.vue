@@ -11,8 +11,8 @@
       data-slot="select-trigger"
       :data-size="size"
       :class="cn(
-        singleSelectTriggerVariants({ variant, size }),
-        disabled && 'opacity-50 cursor-not-allowed',
+        singleSelectTriggerVariants({ size }),
+        disabled && 'u-field-disabled',
         (error || ariaInvalid === true || ariaInvalid === 'true') && 'border-destructive focus-within:border-destructive focus-within:ring-destructive/20',
         props.class,
       )"
@@ -23,6 +23,7 @@
         v-if="!disabled"
         :id
         :aria-describedby
+        :aria-labelledby="id ? undefined : fieldLabelId"
         :aria-invalid="ariaInvalid ?? (error ? true : undefined)"
         :display-value="getDisplayValue"
         class="flex-1 min-w-0 bg-transparent placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
@@ -31,6 +32,12 @@
       />
       <span
         v-else
+        :id
+        role="textbox"
+        aria-disabled="true"
+        aria-readonly="true"
+        :aria-labelledby="fieldLabelId"
+        :aria-label="fieldLabelId ? undefined : placeholder"
         class="flex-1 truncate text-muted-foreground"
       >
         {{ selectedItem ? getItemLabel(selectedItem) : placeholder }}
@@ -43,7 +50,7 @@
       </ComboboxTrigger>
     </ComboboxAnchor>
 
-    <ComboboxList :class="['min-w-[var(--reka-popper-anchor-width)] w-full', props.contentClass]">
+    <ComboboxList :aria-labelledby="fieldLabelId" :aria-label="fieldLabelId ? undefined : placeholder" :class="['min-w-[var(--reka-popper-anchor-width)] w-full', props.contentClass]">
       <ComboboxViewport class="max-h-60 overflow-y-auto p-1 w-full">
         <ComboboxEmpty class="flex flex-col items-center justify-center py-6 text-center text-sm text-muted-foreground">
           <p>{{ emptyText }}</p>
@@ -52,12 +59,13 @@
         <!-- Virtualized rendering for large lists -->
         <template v-if="shouldVirtualize">
           <ComboboxVirtualizer
-            v-slot="{ option }"
+            v-slot="{ option, virtualizer }"
             :options="filteredOptions"
             :estimate-size
             :text-content="(opt: T) => getItemLabel(opt)"
           >
             <ComboboxItem
+              :ref="measureRow(virtualizer)"
               :value="option"
               :disabled="(option as any).disabled"
               :class="['w-full', props.itemClass]"
@@ -95,6 +103,7 @@ import { cva } from 'class-variance-authority';
 import { ChevronDownIcon } from '@lucide/vue';
 import { ComboboxInput, ComboboxVirtualizer } from 'reka-ui';
 
+import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { cn } from '@/Utils/Shadcn/utils';
 import {
   Combobox,
@@ -104,16 +113,13 @@ import {
   ComboboxList,
   ComboboxTrigger,
   ComboboxViewport,
+  measureRow,
 } from '@/Components/ui/combobox';
 
 const singleSelectTriggerVariants = cva(
-  'relative flex w-full items-center gap-2 border transition-colors outline-none disabled:cursor-not-allowed disabled:opacity-50',
+  'relative flex w-full items-center gap-2 rounded-md border border-border bg-field focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-[color,background-color,border-color,box-shadow] outline-none',
   {
     variants: {
-      variant: {
-        default: 'border-border bg-background focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/40',
-        surface: 'border-border bg-secondary/50 focus-within:bg-background focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
-      },
       size: {
         default: 'h-11 px-3.5 text-sm',
         sm: 'h-9 px-3 text-xs md:text-sm',
@@ -121,11 +127,12 @@ const singleSelectTriggerVariants = cva(
       },
     },
     defaultVariants: {
-      variant: 'default',
       size: 'default',
     },
   },
 );
+
+const fieldLabelId = useFieldLabel();
 
 const props = withDefaults(defineProps<{
   /** The v-model value - single selected item or null */
@@ -148,14 +155,12 @@ const props = withDefaults(defineProps<{
   disabled?: boolean;
   /** Threshold for enabling virtualization (default: 50) */
   virtualizationThreshold?: number;
-  /** Estimated size of each item for virtualization (default: 40) */
+  /** Height assumed until a row is measured (default: 40) */
   estimateSize?: number;
   /** Additional classes for the dropdown content */
   contentClass?: string;
   /** Additional classes for each dropdown item (both virtualized and standard rendering) */
   itemClass?: string;
-  /** Visual variant of the trigger */
-  variant?: 'default' | 'surface';
   /** Sizing of the trigger control */
   size?: 'default' | 'sm' | 'xs';
   class?: HTMLAttributes['class'];
@@ -171,7 +176,6 @@ const props = withDefaults(defineProps<{
   estimateSize: 40,
   contentClass: undefined,
   itemClass: undefined,
-  variant: 'default',
   size: 'default',
   ariaInvalid: undefined,
   class: undefined,

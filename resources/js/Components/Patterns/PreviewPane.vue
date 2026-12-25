@@ -6,7 +6,7 @@
           <slot name="mark">
             <EntityTypeMark v-if="entityType" :type="entityType" icon-only />
           </slot>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <p class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
             {{ eyebrow }}
           </p>
           <slot name="badges" />

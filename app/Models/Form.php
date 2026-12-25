@@ -8,6 +8,7 @@ use App\Enums\FormOptionSource;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasTranslations;
+use App\Models\Traits\LogsModelActivity;
 use Database\Factories\FormFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property string $id
@@ -28,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Comment> $comments
  * @property-read Collection<int, FormField> $formFields
  * @property-read string|null $force_delete_blocked_reason
@@ -61,13 +64,19 @@ use Illuminate\Support\Carbon;
 class Form extends Model implements Commentable, GuardsForceDelete
 {
     /** @use HasFactory<FormFactory> */
-    use GuardsForceDeleteWhenReferenced, HasComments, HasFactory, HasTranslations, HasUlids, SoftDeletes;
+    use GuardsForceDeleteWhenReferenced, HasComments, HasFactory, HasTranslations, HasUlids, LogsModelActivity, SoftDeletes;
 
     public $translatable = [
         'name',
         'description',
         'path',
     ];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        // Raw values keep both languages, so an English-only edit is logged too.
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable);
+    }
 
     /**
      * `description` is Tiptap `full` preset HTML (FormForm.vue), rendered with

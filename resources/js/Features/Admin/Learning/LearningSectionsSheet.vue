@@ -10,7 +10,6 @@
     :save-label="view === 'reorder' ? $t('Išsaugoti tvarką') : undefined"
     :available-locales="view === 'edit' ? ['lt', 'en'] : []"
     :missing-locale-counts="{ en: missingEnglish ? 1 : 0 }"
-    :locale-note="editLocale === 'en' ? $t('learning_library.section_manager.editing_english') : undefined"
     @submit="submit"
   >
     <template v-if="view === 'list'" #footer>
@@ -26,7 +25,7 @@
       </Button>
       <section v-for="group in groups" :key="group.kind" class="space-y-2" :data-slot="`sections-${group.kind}`">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <h3 class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
             {{ group.title }}
           </h3>
           <Button v-if="canReorder(group.sections)" type="button" variant="ghost" voice="sentence" size="sm" class="-my-1" :data-testid="`reorder-sections-${group.kind}`" @click="startReorder(group.kind)">
@@ -93,10 +92,10 @@
         <FormSegmentedControl v-model="kindModel" :options="kindOptions" :label="$t('learning_library.section_manager.kind')" :disabled="kindLocked" test-id-prefix="section-kind" />
       </FormFieldWrapper>
       <FormFieldWrapper id="section-title" :label="$t('learning_library.section_manager.name')" :required="editLocale === 'lt'" :error="form.errors[`title.${editLocale}`]">
-        <Input id="section-title" v-model="form.title[editLocale]" :class="fieldSurfaceClass" data-testid="section-title" />
+        <Input id="section-title" v-model="form.title[editLocale]" :placeholder="FIELD_EXAMPLES.learningSection[editLocale]" data-testid="section-title" />
       </FormFieldWrapper>
       <FormFieldWrapper id="section-description" :label="$t('learning_library.section_manager.description_label')" :hint="$t('learning_library.section_manager.description_hint')" :error="form.errors[`description.${editLocale}`]">
-        <Textarea id="section-description" v-model="form.description[editLocale]" rows="3" :class="fieldSurfaceClass" data-testid="section-description" />
+        <Textarea id="section-description" v-model="form.description[editLocale]" rows="3" data-testid="section-description" />
       </FormFieldWrapper>
       <FormFieldWrapper v-if="form.kind === KnowledgeSectionKind.Collection" id="section-date" :label="$t('learning_library.section_manager.date')" :hint="$t('learning_library.section_manager.date_hint')" :error="form.errors.date">
         <DatePicker :model-value="form.date" clearable data-testid="section-date" @update:model-value="(value?: Date) => form.date = isoDate(value)" />
@@ -122,11 +121,11 @@ import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import SortableRowList from '@/Components/Collection/SortableRowList.vue';
 import { ConfirmDialog, FormSegmentedControl, SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { KnowledgeSectionKind } from '@/Types/enums';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import type { LearningSectionOption, LearningSectionScopes } from './types';
 

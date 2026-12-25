@@ -25,6 +25,7 @@ use App\Services\Notifications\NotificationAudience;
 use App\Services\Permissions\ResponsibilityPermissionGaps;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Notification;
@@ -36,7 +37,7 @@ beforeEach(function (): void {
     Bus::fake([ReconcileReservationReviews::class]);
     Notification::fake();
     $this->tenant = Tenant::query()->first();
-    $this->handler = makeTenantUserWithRole('Išteklių administratorius', $this->tenant);
+    $this->handler = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $this->tenant);
     $this->duty = $this->handler->current_duties()->first();
     grantPurpose($this->duty, ResponsibilityPurpose::ReservationHandling);
     $this->owner = makeUser($this->tenant);
@@ -58,7 +59,8 @@ function reservationReviewTask(ReservationResource $item): Task
 }
 
 test('contacts and requests use the purpose, while decisions still require permissions', function (): void {
-    $permissionOnly = makeTenantUserWithRole('Išteklių administratorius', $this->tenant);
+    $permissionOnly = makeTenantUserWithPermissions(ResponsibilitySeeder::permissions(ResponsibilitySeeder::RESERVATIONS), $this->tenant);
+    stripPurposePermissions(ResponsibilityPurpose::ReservationHandling);
     $purposeOnly = makeUser($this->tenant);
     $purposeDuty = $purposeOnly->current_duties()->first();
     grantPurpose($purposeDuty, ResponsibilityPurpose::ReservationHandling);
@@ -83,7 +85,7 @@ test('item edits reassign review tasks and deleting an item closes its review ta
     expect($task->users->modelKeys())->toBe([$this->handler->id]);
 
     $tenant = Tenant::factory()->create();
-    $newHandler = makeTenantUserWithRole('Išteklių administratorius', $tenant);
+    $newHandler = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $tenant);
     grantPurpose($newHandler->current_duties()->first(), ResponsibilityPurpose::ReservationHandling, $tenant);
     $resource = Resource::factory()->for($tenant)->create(['is_reservable' => true]);
 
@@ -132,7 +134,7 @@ test('a handover changes pending work but preserves the historical decision acto
 test('a decision made before the handover worker runs records current reviewers on completion', function (): void {
     $former = $this->handler;
     $former->dutiables()->firstWhere('duty_id', $this->duty->id)->update(['end_date' => today()->subDay()]);
-    $replacement = makeTenantUserWithRole('Išteklių administratorius', $this->tenant);
+    $replacement = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $this->tenant);
     grantPurpose($replacement->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
     $task = reservationReviewTask($this->item);
     Notification::fake();
@@ -206,7 +208,7 @@ test('vacancy keeps an unassigned review which is picked up when the duty is sta
 
 test('deciding an item never completes another tenants review task', function (): void {
     $otherTenant = Tenant::factory()->create();
-    $otherHandler = makeTenantUserWithRole('Išteklių administratorius', $otherTenant);
+    $otherHandler = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $otherTenant);
     grantPurpose($otherHandler->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
     $otherResource = Resource::factory()->for($otherTenant)->create();
     $this->reservation->resources()->attach($otherResource, ['quantity' => 1, 'state' => 'created']);
@@ -249,7 +251,7 @@ test('trashed duties and institutions stop supplying contacts and restored ones 
 
 test('the resource and reservation expose the same compact contacts', function (): void {
     asUserWithInertia($this->owner)->get(route('resources.show', $this->resource))->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page->where('managers.0.id', $this->handler->id)->missing('managers.0.roles'));
+        ->assertInertia(fn (Assert $page) => $page->where('managers.0.id', $this->handler->id)->missing('managers.0.roles')->missing('managers.0.phone'));
     asUserWithInertia($this->owner)->get(route('reservations.show', $this->reservation))->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page->where('reservation.resources.0.managers.0.id', $this->handler->id)->missing('reservation.resources.0.managers.0.roles'));
+        ->assertInertia(fn (Assert $page) => $page->where('reservation.resources.0.managers.0.id', $this->handler->id)->where('reservation.resources.0.managers.0.phone', $this->handler->phone)->missing('reservation.resources.0.managers.0.roles'));
 });

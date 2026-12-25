@@ -3,6 +3,7 @@
 use App\Models\Meeting;
 use App\Models\SupportRequest;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -16,7 +17,6 @@ test('formatted comments survive saving and editing across responsive layouts', 
     $page->assertNotPresent('[data-testid=comment-toolbar]');
     $page->click('[data-testid=composer-launcher]');
     $page->click($composer);
-    $page->click('[data-testid=comment-formatting-toggle]');
     $page->assertPresent('[data-testid=comment-toolbar]');
     $page->fill($composer, 'Pirmas punktas');
     $page->click('[data-testid=tiptap-bulletList]');
@@ -48,7 +48,6 @@ test('formatted comments survive saving and editing across responsive layouts', 
     $page->click('[data-testid=comment-actions]');
     $page->click('[data-testid=comment-edit]');
     $page->fill('[data-slot=comment-thread] .ProseMirror', 'Pataisytas punktas');
-    $page->click('[data-slot=comment-thread] [data-testid=comment-formatting-toggle]');
     $page->click('[data-slot=comment-thread] [data-testid=tiptap-orderedList]');
     $page->click('[data-slot=comment-thread] [data-testid=comment-submit]');
     $page->assertSee('Pataisytas punktas');
@@ -65,7 +64,6 @@ test('the phone composer opens on tap and adds links and mentions', function ():
     $root = '[data-slot=discussion-panel] > div:nth-of-type(1)';
     $page->click('[data-testid=composer-launcher]');
     $page->click($root.' .ProseMirror');
-    $page->click($root.' [data-testid=comment-formatting-toggle]');
     $page->click($root.' [data-testid=tiptap-link]');
     $page->fill('[data-testid=link-url]', '/mano/meetings');
     $page->fill('[data-testid=link-text]', 'Posėdžiai');
@@ -83,7 +81,7 @@ test('the phone composer opens on tap and adds links and mentions', function ():
 });
 
 test('a reply can be posted and reloaded on both discussion surfaces', function (string $type): void {
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', Tenant::query()->firstOrFail());
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, Tenant::query()->firstOrFail());
     if ($type === 'meeting') {
         $commentable = Meeting::factory()->create();
         $commentable->institutions()->attach($user->duties()->firstOrFail()->institution_id);

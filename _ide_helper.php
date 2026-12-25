@@ -5,7 +5,7 @@
 
 /**
  * A helper file for Laravel, to provide autocomplete information to your IDE
- * Generated for Laravel 13.48.0.
+ * Generated for Laravel 13.49.0.
  *
  * This file should not be included in your code, only analyzed by your IDE!
  *
@@ -4335,10 +4335,11 @@ namespace  {
         }
 
         /**
-         * Alias for the "avg" method.
+         * Retrieve the average of the values of a given column.
          *
          * @param \Illuminate\Contracts\Database\Query\Expression|string $column
          * @return mixed
+         * @deprecated Use the `avg()` method instead.
          * @static
          */
         public static function average($column)
@@ -4397,6 +4398,19 @@ namespace  {
         {
             /** @var \Illuminate\Database\Query\Builder $instance */
             return $instance->insertOrIgnore($values);
+        }
+
+        /**
+         * Insert new records into the database and return the specified columns.
+         *
+         * @param non-empty-array<non-empty-string> $returning
+         * @return \Illuminate\Support\Collection
+         * @static
+         */
+        public static function insertReturning($values, $returning = [])
+        {
+            /** @var \Illuminate\Database\Query\Builder $instance */
+            return $instance->insertReturning($values, $returning);
         }
 
         /**

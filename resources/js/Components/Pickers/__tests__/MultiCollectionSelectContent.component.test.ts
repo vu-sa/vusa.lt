@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { commonStubs } from '@/tests/stubs';
-import type { AdminSearchCollectionId } from '@/Components/Search/adminSearchCollections';
+import { normalizeHit, type AdminSearchCollectionId, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import type { MultiSearchResults } from '@/Search/core/types';
 
 import MultiCollectionSelectContent from '../MultiCollectionSelectContent.vue';
@@ -14,16 +14,17 @@ vi.mock('@/Composables/useAdminSearch', () => ({
 }));
 
 /** The browse-mode search is debounced, so drive the timer rather than waiting on it. */
-async function mountAndSearch(collections: AdminSearchCollectionId[]) {
-  const wrapper = mountContent(collections);
+async function mountAndSearch(collections: AdminSearchCollectionId[], localHits?: NormalizedSearchHit[]) {
+  const wrapper = mountContent(collections, localHits);
   await vi.advanceTimersByTimeAsync(400);
   return wrapper;
 }
 
-function mountContent(collections: AdminSearchCollectionId[]) {
+function mountContent(collections: AdminSearchCollectionId[], localHits?: NormalizedSearchHit[]) {
   return mount(MultiCollectionSelectContent, {
     props: {
       collections,
+      localHits,
       multiple: true,
       selectedIds: new Set<string>(),
       emptyMessage: 'empty',
@@ -78,6 +79,25 @@ describe('MultiCollectionSelectContent', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(wrapper.get('[data-collection="users"]').text()).toContain('Naujausias');
+    wrapper.unmount();
+  });
+
+  it('searches local records beside the collections, without accents, and filters by type', async () => {
+    multiSearch.mockResolvedValue({ pages: { hits: [{ id: '1', title: 'Puslapis' }], found: 1 } });
+    const wrapper = await mountAndSearch(['pages'], [normalizeHit('topics', { id: 1, name: 'Socialinė parama' }), normalizeHit('topics', { id: 2, name: 'Sportas' })]);
+    const list = () => wrapper.findAll('[data-hit-id]').map(row => row.attributes('data-hit-id')!.split('-')[0]);
+
+    expect(list()).toEqual(['pages', 'topics', 'topics']);
+
+    await wrapper.get('[data-filter-id="topics"]').trigger('click');
+    expect(list()).toEqual(['topics', 'topics']);
+    await wrapper.get('[data-filter-id="topics"]').trigger('click');
+
+    const input = wrapper.get('input[type="search"]');
+    await input.setValue('socialine');
+    await input.trigger('keydown.enter');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(list()).toEqual(['topics', 'pages']);
     wrapper.unmount();
   });
 });

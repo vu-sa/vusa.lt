@@ -12,7 +12,7 @@
           <Input
             id="task-name"
             v-model="taskForm.name"
-            :placeholder="$t('tasks.name_placeholder')"
+            :placeholder="$t('pvz. Paruošti posėdžio medžiagą')"
             :class="{ 'border-destructive': errors.name }"
           />
           <p v-if="errors.name" class="text-sm text-destructive">
@@ -24,7 +24,7 @@
           <Label for="task-date">{{ $t("forms.fields.due_date") }}</Label>
           <DatePicker
             v-model="taskForm.due_date"
-            :placeholder="$t('tasks.date_placeholder')"
+            :placeholder="$t('Pasirink datą')"
             :class="{ 'border-destructive': errors.due_date }"
             @change="handleDateChange"
           />

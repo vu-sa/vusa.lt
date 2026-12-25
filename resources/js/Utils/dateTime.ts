@@ -230,6 +230,19 @@ export function todayIso(now: Date = new Date()): string {
   return formatDate(now, { format: 'iso' });
 }
 
+/** A date picker's noon-UTC Date as `YYYY-MM-DD`; undefined when the field is empty. */
+export function toIsoDay(date: Date | null | undefined): string | undefined {
+  return date?.toISOString().slice(0, 10);
+}
+
+/** Shifts a `YYYY-MM-DD` day; UTC keeps a daylight-saving change from moving it. */
+export function addDaysIso(day: string, days: number): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+
+  return date.toISOString().slice(0, 10);
+}
+
 /** A record date from either collection source: search documents hold Unix seconds, trash rows ISO strings. */
 export function formatRecordDate(value: number | string | null | undefined): string {
   return formatDate(typeof value === 'number' ? value * 1000 : value) || '—';

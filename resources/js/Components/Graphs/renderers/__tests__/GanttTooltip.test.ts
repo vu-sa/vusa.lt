@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildDateTooltipContent, buildMemberTooltipContent, buildMeetingTooltipContent, createGanttTooltip } from '../GanttTooltip';
-import { getGanttColors } from '../../ganttColors';
+import { ganttColors } from '../../ganttColors';
 
 function makeManager() {
   const container = document.createElement('div');
-  return createGanttTooltip(container, getGanttColors(false));
+  return createGanttTooltip(container, ganttColors);
 }
 
 describe('GanttTooltipManager priority', () => {
@@ -87,14 +87,14 @@ describe('buildMeetingTooltipContent calendar indicator', () => {
     const html = build({ has_calendar_event: true, calendar_event_is_draft: false });
 
     expect(html).toContain('meetings.announce.published_hint');
-    expect(html).toContain('text-green-600');
+    expect(html).toContain('text-status-success');
   });
 
   it('marks a drafted announcement in amber', () => {
     const html = build({ has_calendar_event: true, calendar_event_is_draft: true });
 
     expect(html).toContain('meetings.announce.draft_hint');
-    expect(html).toContain('text-amber-500');
+    expect(html).toContain('text-status-attention');
   });
 
   it('says nothing at all when the meeting was never announced', () => {

@@ -6,6 +6,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Activity;
@@ -111,7 +112,7 @@ test('a duty member change appears on the parent Institution activity feed via r
 
 describe('duty grants made through the user form', function (): void {
     beforeEach(function (): void {
-        $this->coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+        $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
         $this->member = makeUser($this->tenant);
         $this->member->update(['name' => 'Rasa Rasaitė']);
         $this->existingDuty = $this->member->current_duties()->first();

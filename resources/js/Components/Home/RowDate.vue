@@ -1,6 +1,6 @@
 <template>
   <time :datetime="date" class="flex w-10 shrink-0 flex-col items-center justify-center border-r border-border pr-3 text-center" data-slot="row-date">
-    <span class="mb-0.5 text-[11px] leading-none font-semibold uppercase text-brand">{{ formatMonthAbbr(date) }}</span>
+    <span class="mb-0.5 text-2xs leading-none font-semibold uppercase text-brand">{{ formatMonthAbbr(date) }}</span>
     <span class="text-lg leading-none font-semibold tabular-nums">{{ formatDateWith(date, { day: '2-digit' }) }}</span>
   </time>
 </template>

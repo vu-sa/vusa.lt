@@ -5,15 +5,12 @@
     collection="problems"
     :eyebrow="$t('shell.workspaces.atstovavimas.title')"
     :title="$t('Problemos')"
-    :lead="$t('Registruok studentų problemas, sek sprendimo eigą ir koordinuok veiksmus su institucijomis.')"
     default-view="table"
     :available-views="['preview', 'table', 'rows']"
     :item-key="problemKey"
-    :trash="{ count: deletedCount ?? 0, active: isDeleted }"
+    :trash="{ resource: 'problems', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[64rem]"
     :quick-filters
     :search-placeholder="$t('Ieškoti problemų…')"
     @row-action="(item, key) => selectRowAction(key, item)"
@@ -30,7 +27,7 @@
     </template>
 
     <template #actions>
-      <Button v-if="canCreate && !isDeleted" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isDeleted" as-child variant="brand">
         <Link :href="route('problems.create')">
           <Plus aria-hidden="true" />
           {{ $t('Nauja problema') }}
@@ -84,7 +81,7 @@
 
       <div v-else-if="column.key === 'categories'" class="flex flex-wrap gap-1">
         <template v-if="item.categories?.length">
-          <Badge v-for="cat in item.categories.slice(0, 2)" :key="cat.id" variant="secondary" class="text-xs">
+          <Badge v-for="cat in item.categories.slice(0, 2)" :key="cat.id" variant="secondary">
             {{ cat.name }}
           </Badge>
           <span v-if="item.categories.length > 2" class="text-xs text-muted-foreground">
@@ -187,7 +184,7 @@ const rowActions = (item: ProblemRow): CollectionRowAction[] => isDeleted.value
     ]
   : [
       { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('problems.show', item.id) },
-      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, menuOnly: true, label: $t('Redaguoti'), icon: Pencil, href: route('problems.edit', item.id) }] : []),
+      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('problems.edit', item.id) }] : []),
       ...(item.can_delete ? [{ key: `delete:${item.id}:${localizedTitle(item)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
     ];
 
@@ -266,7 +263,7 @@ const source = useDatabaseCollectionSource<ProblemRow>({
     { value: 'updated_at:asc', label: $t('Seniausios atnaujintos') },
   ],
   preserveUrlKeys: ['showDeleted'],
-  facets: facets.value,
+  facets,
 });
 
 const columns = computed<CollectionColumn[]>(() => [

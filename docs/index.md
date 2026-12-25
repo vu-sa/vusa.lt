@@ -39,7 +39,7 @@ features:
     details: Naudotojai, pareigybės, narių perdavimas ir studijų duomenys.
     link: /organizacija/
   - title: ⚙️ Sistema
-    details: Rolės, tipai, ryšiai, integracijos ir sistemos priežiūra.
+    details: Atsakomybės, tipai, ryšiai, integracijos ir sistemos priežiūra.
     link: /sistema/
   - title: 🔄 Atnaujinimai
     details: Kas pasikeitė platformoje

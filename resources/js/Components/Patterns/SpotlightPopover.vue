@@ -14,7 +14,7 @@
         <!-- Inset, not an outline offset, so an overflow-hidden ancestor cannot clip the frame. -->
         <template v-if="showBadge && !isDismissed">
           <span
-            class="pointer-events-none absolute inset-0 border border-brand bg-brand/4"
+            class="pointer-events-none absolute inset-0 rounded-md border border-brand bg-brand/4"
             aria-hidden="true"
             data-slot="spotlight-frame"
           />
@@ -27,7 +27,7 @@
           >
             <span
               :class="[
-                'size-2.5 origin-top-right bg-brand-fill [clip-path:polygon(0_0,100%_0,100%_100%)] transition-transform duration-200 ease-out',
+                'size-2.5 origin-top-right rounded-tr-md bg-brand-fill [clip-path:polygon(0_0,100%_0,100%_100%)] transition-transform duration-200 ease-out',
                 isOpen ? 'scale-150' : 'animate-spotlight-breathe motion-reduce:animate-none',
               ]"
             />

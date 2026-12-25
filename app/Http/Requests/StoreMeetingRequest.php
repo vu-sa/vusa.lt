@@ -2,14 +2,18 @@
 
 namespace App\Http\Requests;
 
+use App\Actions\Meetings\CreateAgendaItems;
+use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingType;
 use App\Http\Requests\Concerns\NormalizesTranslatableInput;
 use App\Models\Calendar;
 use App\Models\Institution;
 use App\Models\Meeting;
+use App\Rules\SoftDeleteRules;
 use Closure;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Validator as ValidatorFactory;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
@@ -36,11 +40,39 @@ class StoreMeetingRequest extends FormRequest
 
         // Linking an existing announcement rewrites that event, so it needs the event's
         // own permission too. A missing id is left to the `exists` rule to report.
-        $calendar = $this->input('calendar_id') !== null
-            ? Calendar::query()->find($this->input('calendar_id'))
+        $calendarId = $this->input('calendar_id');
+        $calendar = is_int($calendarId) || is_string($calendarId)
+            ? Calendar::query()->find($calendarId)
             : null;
 
         return $calendar === null || $this->user()->can('update', $calendar);
+    }
+
+    private function selectedInstitution(): ?Institution
+    {
+        return once(function (): ?Institution {
+            $id = $this->input('institution_id');
+
+            return is_string($id) ? Institution::query()->find($id) : null;
+        });
+    }
+
+    /** @return list<mixed> */
+    private function institutionRules(): array
+    {
+        return [
+            'bail',
+            'required',
+            'ulid',
+            SoftDeleteRules::existsLive('institutions'),
+            function (string $attribute, mixed $value, Closure $fail): void {
+                $institution = $this->selectedInstitution();
+
+                if ($institution === null || ! $this->user()->can('createFor', [Meeting::class, $institution])) {
+                    $fail(__('validation.meeting_institution_not_own'));
+                }
+            },
+        ];
     }
 
     /**
@@ -48,24 +80,17 @@ class StoreMeetingRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules(): array
     {
+        $institutionRules = $this->institutionRules();
+        $allowed = ValidatorFactory::make(['institution_id' => $this->input('institution_id')], ['institution_id' => $institutionRules])->passes()
+            ? ($this->selectedInstitution()?->agendaTemplates() ?? [])
+            : [];
+        $allowedValues = array_column($allowed, 'value');
+
         return [
             'start_time' => 'required|date',
-            'institution_id' => [
-                'required',
-                'ulid',
-                'exists:institutions,id',
-                // authorize() only asks whether the user may create meetings anywhere; this scopes
-                // the institution: their padalinys for coordinators, their own duties for a rep.
-                function (string $attribute, mixed $value, Closure $fail): void {
-                    $institution = Institution::query()->find($value);
-
-                    if ($institution !== null && ! $this->user()->can('createFor', [Meeting::class, $institution])) {
-                        $fail(__('validation.meeting_institution_not_own'));
-                    }
-                },
-            ],
+            'institution_id' => $institutionRules,
             'type' => ['nullable', new Enum(MeetingType::class)],
             'description' => 'nullable|array',
             'description.lt' => 'nullable|string|max:1000',
@@ -81,17 +106,56 @@ class StoreMeetingRequest extends FormRequest
             // Not stored: it only tells the redirect to land on the bulk agenda dialog.
             'open_bulk_agenda' => 'nullable|boolean',
             'agendaItems' => 'nullable|array',
-            'agendaItems.*.title' => 'required|string|max:255',
-            'agendaItems.*.description' => 'nullable|string|max:1000',
-            'agendaItems.*.order' => 'required|integer|min:1',
-            'agendaItems.*.brought_by_students' => 'nullable|boolean',
-            'agendaItems.*.is_private' => 'sometimes|boolean',
-            // Batch creation, unlike UpdateAgendaItemRequest's single-item form, has no
-            // straightforward way to conditionally require `after:` only for rows that set a
-            // start time — leave ordering a client-side concern here.
-            'agendaItems.*.start_time' => 'nullable|date_format:H:i',
-            'agendaItems.*.end_time' => 'nullable|date_format:H:i',
+            'agendaItems.*' => Rule::forEach(function (mixed $row, string $attribute) use ($allowed, $allowedValues): array {
+                if (! is_array($row)) {
+                    return ['array'];
+                }
+
+                $value = $row['template'] ?? null;
+                $template = is_string($value) ? AgendaItemTemplate::tryFrom($value) : null;
+                $hasOrigin = is_string($row['origin_item_id'] ?? null);
+                $definition = $template !== null && ($hasOrigin || in_array($template, $allowed, true)) ? $template->definition() : null;
+                $replacesDescription = in_array('description', $definition?->replacesStandardFields() ?? [], true);
+
+                $dataRules = ['template_data' => ['nullable', Rule::in([])]];
+                if ($definition !== null) {
+                    $dataRules = [];
+                    $prefix = "{$attribute}.template_data";
+                    $templateRules = $hasOrigin ? $definition->carriedRules($prefix) : $definition->optionalRules($prefix);
+                    foreach ($templateRules as $key => $rule) {
+                        $dataRules[substr($key, strlen($attribute) + 1)] = $rule;
+                    }
+                }
+
+                return [
+                    'title' => $definition === null ? 'required|string|max:255' : 'nullable|string|max:255',
+                    'origin_item_id' => ['nullable', 'ulid'],
+                    'template' => $hasOrigin
+                        ? ['bail', 'required', 'string', Rule::enum(AgendaItemTemplate::class)]
+                        : ['bail', 'nullable', 'string', Rule::in($allowedValues)],
+                    'description' => ($replacesDescription || $hasOrigin) ? 'exclude' : 'nullable|string|max:1000',
+                    'order' => 'required|integer|min:1',
+                    'brought_by_students' => 'nullable|boolean',
+                    'is_private' => 'sometimes|boolean',
+                    'start_time' => 'nullable|date_format:H:i',
+                    'end_time' => 'nullable|date_format:H:i',
+                    ...$dataRules,
+                ];
+            }),
         ];
+    }
+
+    /** @return array<string, array{origin: string, template: string|null}> */
+    public function handoffSelections(): array
+    {
+        $selections = [];
+        foreach ($this->validated('agendaItems') ?? [] as $index => $row) {
+            if (isset($row['origin_item_id'])) {
+                $selections["agendaItems.{$index}.origin_item_id"] = ['origin' => $row['origin_item_id'], 'template' => $row['template'] ?? null];
+            }
+        }
+
+        return $selections;
     }
 
     /**
@@ -104,17 +168,20 @@ class StoreMeetingRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
+                if ($validator->errors()->isEmpty()) {
+                    CreateAgendaItems::destinations([$this->validated('institution_id')], $this->handoffSelections(), $this->user());
+                }
+            },
+            function (Validator $validator): void {
                 $announces = $this->boolean('announce_in_calendar');
                 $fromEvent = $this->filled('calendar_id');
 
-                if (! $announces && ! $fromEvent) {
+                if ((! $announces && ! $fromEvent) || $validator->errors()->has('institution_id')) {
                     return;
                 }
 
-                $institution = Institution::query()->find($this->input('institution_id'));
+                $institution = $this->selectedInstitution();
 
-                // A missing institution is already reported by the `exists` rule above;
-                // adding a second error for it would only be noise.
                 if ($institution === null || $institution->governance_scope->isInternal()) {
                     return;
                 }

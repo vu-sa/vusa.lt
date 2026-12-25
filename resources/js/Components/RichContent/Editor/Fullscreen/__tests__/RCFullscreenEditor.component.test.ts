@@ -56,7 +56,7 @@ describe('RCFullscreenEditor', () => {
     expect(wrapper.emitted('save')).toHaveLength(1);
   });
 
-  it('shows a clear editing instruction until the author switches to preview', () => {
+  it('keeps its bar on the admin surface and switches between editing and preview', async () => {
     const wrapper = mount(RCFullscreenEditor, {
       props: {
         contents: [],
@@ -65,8 +65,12 @@ describe('RCFullscreenEditor', () => {
       global: { stubs },
     });
 
-    expect(wrapper.text()).toContain('rich-content.edit_mode');
-    expect(wrapper.text()).toContain('rich-content.edit_mode_hint');
+    expect(wrapper.get('[data-testid="fullscreen-toolbar"]').element.closest('[data-surface="public"]')).toBeNull();
+    expect(wrapper.text()).toContain('rich-content.fullscreen_empty');
+
+    await wrapper.findAll('[role="radio"]').find(option => option.text().includes('rich-content.preview_mode'))!.trigger('click');
+
+    expect(wrapper.text()).not.toContain('rich-content.fullscreen_empty');
   });
 
   it('keeps the toolbar portal inside the dialog but outside its scroll viewport', () => {

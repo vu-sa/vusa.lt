@@ -2,8 +2,8 @@ import type { DashboardReservation, ReservationPivot, ReservationResource } from
 
 export type { ReservationAvailabilityRow } from '@/Utils/ReservationStatus';
 
-/** `resolved` is not a server decision — it fast-forwards items to their final approved state. */
-export type ReservationDecision = 'approved' | 'rejected' | 'cancelled' | 'resolved' | 'backtracked';
+/** `resolved` is not a server decision — it fast-forwards items to their final approved state. `lent` is a participant's approval of a reserved item. */
+export type ReservationDecision = 'approved' | 'lent' | 'rejected' | 'cancelled' | 'resolved' | 'backtracked' | 'not_collected';
 
 /** Why a cart line cannot be submitted as it stands. */
 export type ReservationCartProblem = 'unavailable' | 'not_reservable' | 'removed';
@@ -77,17 +77,19 @@ export interface ReservationRecordApproval {
   created_at: string;
   reverted_at: string | null;
   reversion_notes: string | null;
-  user: { id: string; name: string; profile_photo_path?: string | null } | null;
-  reverted_by: { id: string; name: string; profile_photo_path?: string | null } | null;
+  user: { id: string | null; name: string; profile_photo_path?: string | null } | null;
+  reverted_by: { id: string | null; name: string; profile_photo_path?: string | null } | null;
 }
 
 export interface ReservationRecordResource extends ReservationResource {
   image_url: string | null;
+  /** The photo at full size, for the lightbox. */
+  photo_url: string | null;
   location: string | null;
   identifier: string | null;
   capacity: number;
   tenant: { id: number; shortname: string } | null;
-  managers: ResourceManager[];
+  managers: (ResourceManager & { phone: string | null })[];
   lowestCapacityAtDateTimeRange: number;
   can_edit: boolean;
   pivot: ReservationPivot & {

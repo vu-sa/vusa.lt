@@ -162,8 +162,8 @@
         <Deferred data="otherDuties">
           <template #fallback>
             <div class="space-y-2" data-testid="other-duties-skeleton">
-              <div class="h-5 w-56 animate-pulse bg-secondary" />
-              <div v-for="n in 2" :key="n" class="h-12 animate-pulse bg-secondary/60" />
+              <Skeleton class="h-5 w-56" />
+              <Skeleton v-for="n in 2" :key="n" class="h-12" />
             </div>
           </template>
 
@@ -196,7 +196,7 @@
 
         <Deferred data="lineage">
           <template #fallback>
-            <div class="h-12 animate-pulse bg-secondary/60" data-testid="lineage-skeleton" />
+            <Skeleton class="h-12" data-testid="lineage-skeleton" />
           </template>
 
           <OverviewSection
@@ -232,8 +232,8 @@
       <Deferred data="responsibilities">
         <template #fallback>
           <div class="max-w-4xl space-y-2" data-testid="responsibilities-skeleton">
-            <div class="h-5 w-40 animate-pulse bg-secondary" />
-            <div v-for="n in 3" :key="n" class="h-12 animate-pulse bg-secondary/60" />
+            <Skeleton class="h-5 w-40" />
+            <Skeleton v-for="n in 3" :key="n" class="h-12" />
           </div>
         </template>
 
@@ -393,6 +393,7 @@ import { DutiableTimelineDialog } from '@/Features/Admin/DutiableTimeline';
 import { AssignDutyUserSheet, DutySearchField, MemberTermRow, dutyNameOn, termStatus, type DutyHit, type QuotaTenant } from '@/Features/Admin/Occupancy';
 import DutyResponsibilitiesSection from '@/Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue';
 import { FileableFilesPanel } from '@/Components/Files';
+import { Skeleton } from '@/Components/ui/skeleton';
 import type { TenantType, ResponsibilityPurpose, ResponsibilityScope } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
 import { formatDate, todayIso } from '@/Utils/dateTime';
@@ -411,12 +412,12 @@ interface DutyTerm {
   additional_email: string | null;
   use_original_duty_name: boolean;
   description: string | null;
-  study_program_id: string | null;
   study_program_note: string | null;
   created_at: string;
   updated_at: string;
   tenant: { id: number; shortname: string } | null;
-  study_program: { id: string; name: string } | null;
+  study_programs: { id: string; name: string; degree: string; languages: string[] | null }[];
+  study_degrees: string[];
 }
 
 interface DutyHolder {
@@ -592,8 +593,8 @@ interface PredecessorTerm {
 
 type DutyLineageEvent =
   | { kind: 'rename'; date: string; name: string | null }
-  | { kind: 'took_over'; date: string; duties: (LineageLinkedDuty & { can_fold: boolean })[] }
-  | { kind: 'handed_over'; date: string; duties: Omit<LineageLinkedDuty, 'can_fold'>[] };
+  | { kind: 'took_over'; date: string; duties: (LineageLinkedDuty & { can_fold: boolean; fold_blocked_reason: string | null })[] }
+  | { kind: 'handed_over'; date: string; duties: Omit<LineageLinkedDuty, 'can_fold' | 'fold_blocked_reason'>[] };
 
 interface DutyLineage {
   events: DutyLineageEvent[];
@@ -763,16 +764,16 @@ const primaryAction = computed<ActionDescriptor | undefined>(() => {
 
 const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [
-    { key: 'timeline', label: $t('dutiables.timeline.open'), icon: CalendarRange },
+    { key: 'timeline', group: 'view' as const, label: $t('dutiables.timeline.open'), icon: CalendarRange },
   ];
 
   if (canAssignMembers.value && props.can?.reviewExOfficio) {
-    actions.push({ key: 'ex-officio-review', label: $t('dutiables.ex_officio_review.title'), icon: ListChecks });
+    actions.push({ key: 'ex-officio-review', group: 'work', label: $t('dutiables.ex_officio_review.title'), icon: ListChecks });
   }
 
   if (canManageDuty.value) {
-    actions.push({ key: 'edit', label: $t('Redaguoti pareigybę'), icon: Edit3 });
-    actions.push({ key: 'delete', label: $t('Ištrinti pareigybę'), icon: Trash2, destructive: true });
+    actions.push({ key: 'edit', group: 'edit', label: $t('Redaguoti pareigybę'), icon: Edit3 });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti pareigybę'), icon: Trash2, destructive: true });
   }
 
   return actions;

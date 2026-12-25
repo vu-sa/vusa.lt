@@ -27,11 +27,11 @@ describe('NavigationTiles', () => {
     expect(wrapper.find('[data-tile="zymos"] [data-tile-description]').exists()).toBe(false);
   });
 
-  it('puts the panel ground on the tiles, so a short last row leaves nothing behind it', () => {
+  it('draws the outer border on the rounded frame and lets a short last row fill it', () => {
     const wrapper = mount(NavigationTiles, { props: { items } });
 
-    expect(wrapper.findAll('li').every(tile => tile.classes().includes('bg-card/25'))).toBe(true);
-    expect(wrapper.find('[data-slot="navigation-tiles-frame"]').classes()).not.toContain('bg-card/25');
+    expect(wrapper.find('[data-slot="navigation-tiles-frame"]').classes()).toEqual(expect.arrayContaining(['u-panel', 'overflow-hidden']));
+    expect(wrapper.findAll('li').every(tile => tile.classes().includes('grow'))).toBe(true);
   });
 
   it('emits navigate with the item key when a tile is clicked', async () => {

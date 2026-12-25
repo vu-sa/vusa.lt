@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Activity;
+use App\Models\AgendaItemNote;
 use App\Models\Content;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -12,8 +13,10 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Vote;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tiptap\Editor;
 
 pest()->use(RefreshDatabase::class);
@@ -21,7 +24,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->user = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
     $this->institution = Institution::factory()->for($this->tenant)->create();
     $this->meeting = Meeting::factory()->create();
@@ -61,6 +64,58 @@ test('scope=self excludes descendant activities from the meeting feed', function
         ->json('data');
 
     expect(collect($data)->pluck('subject.type'))->not->toContain('vote');
+});
+
+test('the feed says whether anything beneath the record has changes', function (): void {
+    $hasRelated = fn (): bool => asUser($this->admin)
+        ->getJson(route('api.v1.admin.activityLog.index', ['subjectType' => 'meeting', 'subjectId' => $this->meeting->id]))
+        ->assertOk()->json('meta.has_related');
+
+    expect($hasRelated())->toBeFalse();
+
+    AgendaItem::factory()->for($this->meeting, 'meeting')->create();
+
+    expect($hasRelated())->toBeTrue();
+});
+
+test('a duty\'s default feed contains its own changes, which are rooted at its institution', function (): void {
+    $duty = Duty::factory()->for($this->institution)->create();
+    $duty->update(['email' => 'pareigos@example.com']);
+
+    $response = asUser($this->admin)
+        ->getJson(route('api.v1.admin.activityLog.index', ['subjectType' => 'duty', 'subjectId' => $duty->id]))
+        ->assertOk();
+
+    expect($response->json('data.*.event'))->toBe(['updated', 'created'])
+        ->and($response->json('meta.has_related'))->toBeFalse();
+});
+
+test('an agenda item\'s feed holds its own, vote and note changes, but no other item\'s', function (): void {
+    [$item, $otherItem] = AgendaItem::factory()->for($this->meeting, 'meeting')->count(2)->create(['is_private' => false]);
+    $vote = Vote::factory()->for($item, 'agendaItem')->create(['decision' => 'negative']);
+    $note = AgendaItemNote::factory()->for($item, 'agendaItem')->create();
+    Vote::factory()->for($otherItem, 'agendaItem')->create();
+    $vote->update(['decision' => 'positive']);
+    app()->setLocale('lt');
+
+    $feed = fn (array $query = []) => asUser($this->admin)
+        ->getJson(route('api.v1.admin.activityLog.index', ['subjectType' => 'agendaItem', 'subjectId' => $item->id, ...$query]))
+        ->assertOk();
+    $entries = collect($feed()->json('data'));
+
+    expect($entries->pluck('subject.id')->unique()->sort()->values()->all())->toBe(collect([$item->id, $vote->id, $note->id])->sort()->values()->all())
+        ->and($entries->where('subject.is_root', true)->pluck('subject.id')->unique()->values()->all())->toBe([$item->id])
+        ->and($entries->firstWhere('event', 'updated')['changes'][0])->toMatchArray(['label' => 'Sprendimas', 'old_display' => 'Nepriimtas', 'new_display' => 'Priimtas'])
+        ->and($feed()->json('meta.has_related'))->toBeTrue()
+        ->and(collect($feed(['scope' => 'self'])->json('data'))->pluck('subject.id')->unique()->all())->toBe([$item->id]);
+});
+
+test('a private agenda item\'s feed is refused to whoever cannot read the item', function (): void {
+    $item = AgendaItem::factory()->for($this->meeting, 'meeting')->create(['is_private' => true]);
+
+    asUser($this->user)
+        ->getJson(route('api.v1.admin.activityLog.index', ['subjectType' => 'agendaItem', 'subjectId' => $item->id]))
+        ->assertForbidden();
 });
 
 test('unauthenticated requests are rejected', function (): void {
@@ -272,7 +327,7 @@ test('a relation_updated activity carries the attached/detached members and roll
         ->and($entry['subject']['type'])->toBe('duty')
         ->and($entry['subject']['is_root'])->toBeFalse()
         ->and($entry['relation_change']['relation'])->toBe($relation)
-        ->and($entry['relation_change']['label'])->toBe(__('entities.common.'.$relation))
+        ->and($entry['relation_change']['label'])->toBe(Str::ucfirst(__('entities.common.'.$relation)))
         ->and($entry['relation_change']['attached'][0]['label'])->toBe('Jonas Jonaitis')
         ->and($entry['relation_change']['detached'])->toBe([]);
 })->with([

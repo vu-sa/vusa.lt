@@ -30,7 +30,7 @@
       <FormFieldWrapper
         id="relationship-other"
         :label="subject === 'institution' ? $t('Institucija') : $t('Institucijos tipas')"
-        :error="form.errors.other_institution_id ?? form.errors.other_type_id"
+        :error="otherError"
         :required="!link"
       >
         <p v-if="link" class="text-sm font-medium">
@@ -40,8 +40,8 @@
           v-else-if="subject === 'institution'"
           id="relationship-other"
           type="button"
-          variant="outline"
-          class="u-touch w-full justify-between font-normal"
+          variant="field"
+          class="w-full"
           @click="picking = true"
         >
           <span class="truncate" :class="{ 'text-muted-foreground': !otherName }">
@@ -80,15 +80,15 @@
         <NativeSelect id="relationship-kind" v-model="form.kind" :options="kinds" />
       </FormFieldWrapper>
 
-      <div class="flex items-start gap-3">
-        <Switch id="relationship-mutual" v-model="form.mutual" class="mt-0.5" />
-        <div>
-          <Label for="relationship-mutual" class="cursor-pointer font-medium">{{ $t('Abipusis ryšys') }}</Label>
-          <p class="text-xs text-muted-foreground">
-            {{ $t('Abiejų pusių nariai matys vieni kitų posėdžius ir darbotvarkes.') }}
-          </p>
-        </div>
+      <div class="u-panel overflow-hidden">
+        <FormCheckboxRow
+          v-model="form.mutual"
+          :label="$t('Abipusis ryšys')"
+          :hint="$t('Abiejų pusių nariai matys vieni kitų posėdžius ir darbotvarkes.')"
+        />
       </div>
+
+      <PassedAgendaItemsField v-if="passTemplates?.length" v-model="form.passes" :templates="passTemplates" :from="passesFrom" :to="passesTo" />
 
       <FormFieldWrapper
         v-if="subject === 'type' && !link"
@@ -102,7 +102,7 @@
           :options="scopeOptions"
           :label="$t('Aprėptis')"
           test-id-prefix="relationship-scope"
-          stack-on-phone
+          stack-when-narrow
         />
       </FormFieldWrapper>
     </template>
@@ -116,18 +116,17 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowLeft, ChevronsUpDown } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import { SheetForm } from '@/Components/Patterns';
+import { FormCheckboxRow, SheetForm } from '@/Components/Patterns';
 import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
 import { Button } from '@/Components/ui/button';
-import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
-import { Switch } from '@/Components/ui/switch';
 import { InstitutionTypeLinkScope } from '@/Types/enums';
 import { InlineCollectionSelect } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 
-import type { RelationKindOption, RelationshipLinkRow, RelationshipSubject, RelationshipTypeOption } from './types';
+import PassedAgendaItemsField from './PassedAgendaItemsField.vue';
+import type { PassRules, PassTemplateOption, RelationKindOption, RelationshipLinkRow, RelationshipSubject, RelationshipTypeOption } from './types';
 
 const props = defineProps<{
   subject: RelationshipSubject;
@@ -136,6 +135,7 @@ const props = defineProps<{
   /** Editing this link; creating when null. */
   link: RelationshipLinkRow | null;
   kinds: RelationKindOption[];
+  passTemplates?: PassTemplateOption[];
   typeOptions?: RelationshipTypeOption[];
 }>();
 
@@ -148,7 +148,14 @@ const form = useForm({
   direction: 'outgoing' as Direction,
   kind: 'related',
   mutual: false,
+  passes: null as PassRules | null,
   scope: InstitutionTypeLinkScope.SameTenant as InstitutionTypeLinkScope,
+});
+
+// The server names the field by what is linked, not by the form's own key.
+const otherError = computed(() => {
+  const errors = form.errors as Record<string, string | undefined>;
+  return errors.other_institution_id ?? errors.other_type_id;
 });
 
 const picking = ref(false);
@@ -158,6 +165,15 @@ const directionOptions = computed<FormSegmentOption<Direction>[]>(() => [
   { value: 'outgoing', label: $t('Ši → kita') },
   { value: 'incoming', label: $t('Kita → ši') },
 ]);
+
+// Items travel against the arrow: from the body that is seen to the body that sees it.
+const linkedName = computed(() => (props.subject === 'type'
+  ? props.link?.other.name ?? props.typeOptions?.find(option => option.id === form.other_id)?.name
+  : otherName.value) || $t('pending_agenda.passes_other'));
+// A type linked with itself has one name on both sides, so the scope tells them apart.
+const side = (name: string, label: string) => (props.subject === 'type' && form.scope === InstitutionTypeLinkScope.MainToUnits ? `${name} (${label})` : name);
+const passesFrom = computed(() => side(form.direction === 'outgoing' ? linkedName.value : props.recordName, $t('pending_agenda.side_units')));
+const passesTo = computed(() => side(form.direction === 'outgoing' ? props.recordName : linkedName.value, $t('pending_agenda.side_main')));
 
 const scopeOptions = computed<FormSegmentOption<InstitutionTypeLinkScope>[]>(() => [
   { value: InstitutionTypeLinkScope.SameTenant, label: $t('Padalinio viduje') },
@@ -186,6 +202,7 @@ watch(open, (isOpen) => {
     direction: props.link?.direction ?? 'outgoing',
     kind: props.link?.kind ?? 'related',
     mutual: props.link?.mutual ?? false,
+    passes: props.link?.passes ?? null,
     scope: props.link?.scope ?? InstitutionTypeLinkScope.SameTenant,
   });
   reset();
@@ -214,14 +231,14 @@ function submit(): void {
   };
 
   if (props.link) {
-    form.transform(data => ({ kind: data.kind, mutual: data.mutual }))
+    form.transform(data => ({ kind: data.kind, mutual: data.mutual, passes: data.passes }))
       .patch(route(props.subject === 'institution' ? 'institutionLinks.update' : 'institutionTypeLinks.update', props.link.id), options);
 
     return;
   }
 
   if (props.subject === 'institution') {
-    form.transform(({ other_id, direction, kind, mutual }) => ({ other_institution_id: other_id, direction, kind, mutual }))
+    form.transform(({ other_id, direction, kind, mutual, passes }) => ({ other_institution_id: other_id, direction, kind, mutual, passes }))
       .post(route('institutions.links.store', props.recordId), options);
 
     return;

@@ -69,7 +69,8 @@ class FileUsageScanner
     {
         return [
             'contentParts' => [ContentPart::class, ['json_content', 'options']],
-            'news' => [News::class, ['short']],
+            'news' => [News::class, ['short', 'highlights']],
+            'page' => [Page::class, ['highlights']],
             'banners' => [Banner::class, ['link_url']],
             'institutions' => [Institution::class, ['description', 'logo_url']],
             'calendar' => [Calendar::class, ['description', 'cto_url']],

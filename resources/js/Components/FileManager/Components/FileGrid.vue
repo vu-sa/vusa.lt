@@ -1,7 +1,7 @@
 <template>
   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
   <div
-    class="relative flex min-h-[440px] flex-1 flex-col bg-background"
+    class="relative flex min-h-60 flex-1 flex-col"
     data-slot="file-grid"
     @dragover.prevent="dragOver = acceptsDrop"
     @dragleave.prevent="onDragLeave"
@@ -17,8 +17,8 @@
       </p>
     </div>
 
-    <div v-if="loading" class="p-4" data-testid="file-grid-skeleton">
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+    <div v-if="loading" class="@container/files p-4" data-testid="file-grid-skeleton">
+      <div class="grid grid-cols-2 gap-3 @xl/files:grid-cols-3 @2xl/files:grid-cols-4 @5xl/files:grid-cols-5 @7xl/files:grid-cols-6">
         <Skeleton v-for="i in 12" :key="i" class="aspect-[4/3] w-full rounded-none" />
       </div>
     </div>
@@ -26,6 +26,7 @@
     <template v-else>
       <FolderStrip
         v-if="folders.length > 0"
+        :class="foldersInSidebar && 'lg:hidden'"
         :directories="folders"
         :actions-for="folderActionsFor"
         :accepts-drop
@@ -45,10 +46,10 @@
         @clear="$emit('clearFilters')"
       />
 
-      <div v-else class="flex-1 p-4">
+      <div v-else class="@container/files flex-1 p-4">
         <ul
           v-if="view === 'cards'"
-          class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
+          class="grid grid-cols-2 gap-3 @xl/files:grid-cols-3 @2xl/files:grid-cols-4 @5xl/files:grid-cols-5 @7xl/files:grid-cols-6"
           :aria-label="$t('files.ui.files')"
         >
           <li v-for="file in files" :key="file.path">
@@ -56,7 +57,6 @@
               :item="file"
               :selected="selectedFile === file.path"
               :checked="checked.has(file.path)"
-              :starred="starred.has(file.path)"
               :show-checkbox="checked.size > 0"
               :selection-mode
               :can-preview="canPreview(file)"
@@ -70,9 +70,9 @@
           </li>
         </ul>
 
-        <div v-else class="border border-border">
+        <div v-else class="overflow-hidden rounded-md border border-border">
           <table class="w-full table-fixed text-left text-sm">
-            <thead class="border-b border-border bg-secondary/40 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <thead class="border-b border-border bg-(--inset) text-2xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               <tr>
                 <th v-if="!selectionMode" scope="col" class="w-11 px-3 py-2">
                   <Checkbox
@@ -84,10 +84,10 @@
                 <th scope="col" class="px-3 py-2">
                   {{ $t('files.ui.name') }}
                 </th>
-                <th scope="col" class="hidden w-24 px-3 py-2 text-right sm:table-cell">
+                <th scope="col" class="hidden w-24 px-3 py-2 text-right @xl/files:table-cell">
                   {{ $t('files.ui.size') }}
                 </th>
-                <th scope="col" class="hidden w-32 px-3 py-2 text-right md:table-cell">
+                <th scope="col" class="hidden w-32 px-3 py-2 text-right @2xl/files:table-cell">
                   {{ $t('files.ui.modified') }}
                 </th>
                 <th v-if="fileActionsFor" scope="col" class="w-12 px-2 py-2">
@@ -127,22 +127,19 @@
                       class="size-10 shrink-0 border border-border"
                     />
                     <span class="min-w-0 flex-1">
-                      <span class="flex items-center gap-1.5">
-                        <span class="truncate font-medium text-foreground" :title="file.name">{{ file.name }}</span>
-                        <Star v-if="starred.has(file.path)" class="size-3 shrink-0 fill-status-attention text-status-attention" :aria-label="$t('files.ui.starred')" />
-                      </span>
+                      <span class="block truncate font-medium text-foreground" :title="file.name">{{ file.name }}</span>
                       <span class="block truncate text-xs text-muted-foreground">
                         <span class="uppercase">{{ getFileExtension(file.name) || '—' }}</span>
-                        <span class="sm:hidden"> · {{ formatBytes(file.size) }}</span>
+                        <span class="@xl/files:hidden"> · {{ formatBytes(file.size) }}</span>
                         <template v-if="file.directory"> · {{ relativeToRoot(file.directory) || $t('files.ui.root') }}</template>
                       </span>
                     </span>
                   </button>
                 </td>
-                <td class="hidden px-3 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:table-cell">
+                <td class="hidden px-3 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums @xl/files:table-cell">
                   {{ formatBytes(file.size) }}
                 </td>
-                <td class="hidden px-3 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums md:table-cell">
+                <td class="hidden px-3 py-1.5 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums @2xl/files:table-cell">
                   {{ formatDate(file.modified) }}
                 </td>
                 <td v-if="fileActionsFor" class="px-2 py-1.5 text-right" @click.stop>
@@ -154,7 +151,7 @@
         </div>
 
         <CollectionLoadMore :has-more :loading="false" @load="$emit('loadMore')" />
-        <p v-if="totalFiles > 0" class="pt-4 text-center text-xs text-muted-foreground tabular-nums">
+        <p v-if="hasMore" class="pt-4 text-center text-xs text-muted-foreground tabular-nums">
           {{ $t('files.ui.shown_of', { shown: String(files.length), total: String(totalFiles) }) }}
         </p>
       </div>
@@ -165,7 +162,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { FolderOpen, Star, Upload } from '@lucide/vue';
+import { FolderOpen, Upload } from '@lucide/vue';
 
 import CollectionLoadMore from '@/Components/Collection/CollectionLoadMore.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
@@ -188,10 +185,11 @@ const props = withDefaults(defineProps<{
   totalFiles: number;
   hasMore?: boolean;
   folders?: DirectoryEntry[];
+  /** Wide screens show the folders in the sidebar tree, so the list here is for narrower ones. */
+  foldersInSidebar?: boolean;
   view: FileViewMode;
   selectedFile: string | null;
   checked: Set<string>;
-  starred?: Set<string>;
   allChecked?: boolean;
   selectionMode?: boolean;
   loading?: boolean;
@@ -204,7 +202,6 @@ const props = withDefaults(defineProps<{
   folderActionsFor?: (directory: FolderLike) => { actions: ItemAction[]; note?: string };
 }>(), {
   folders: () => [],
-  starred: () => new Set<string>(),
   folderName: '',
   canPreview: () => false,
   fileActionsFor: undefined,

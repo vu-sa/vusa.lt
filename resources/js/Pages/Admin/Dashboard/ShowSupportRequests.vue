@@ -5,7 +5,6 @@
     collection="supportRequests"
     :eyebrow="$t('vusa.lt pagalba')"
     :title="$t('vusa.lt pagalba')"
-    :lead="$t('Čia gali pranešti apie vusa.lt svetainės problemas, siūlyti patobulinimus ir stebėti užklausų eigą.')"
     default-view="rows"
     :available-views="['rows']"
     :item-key="item => item.id"
@@ -14,7 +13,7 @@
     @quick-filter="changeTab"
   >
     <template #actions>
-      <Button as-child variant="brand" size="lg">
+      <Button as-child variant="brand">
         <Link :href="route('mySupportRequests.create')">
           <Plus aria-hidden="true" />
           {{ $t('Naujas pranešimas') }}
@@ -127,7 +126,7 @@ function changeTab(tab: string): void {
 }
 const rowActions = (item: SupportRequestItem): AdminRecordAction[] => [
   { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('supportRequests.show', item.id) },
-  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: true, href: route('supportRequests.edit', item.id) }] : []),
+  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('supportRequests.edit', item.id) }] : []),
   ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${item.title}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
 ];
 

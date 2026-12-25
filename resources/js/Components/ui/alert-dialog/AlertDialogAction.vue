@@ -1,5 +1,5 @@
 <template>
-  <AlertDialogAction v-bind="delegatedProps" :class="cn(buttonVariants({ voice: 'brand' }), props.class)">
+  <AlertDialogAction v-bind="delegatedProps" :class="cn(buttonVariants({ variant, voice: 'brand' }), props.class)">
     <slot />
   </AlertDialogAction>
 </template>
@@ -13,7 +13,14 @@ import { AlertDialogAction } from 'reka-ui';
 import { cn } from '@/Utils/Shadcn/utils';
 import { buttonVariants } from '@/Components/ui/button';
 
-const props = defineProps<AlertDialogActionProps & { class?: HTMLAttributes['class'] }>();
+const props = withDefaults(defineProps<AlertDialogActionProps & {
+  class?: HTMLAttributes['class'];
+  /** `destructive` for what deletes, removes or takes access away, with the same on the title. */
+  variant?: 'brand' | 'destructive';
+}>(), {
+  class: undefined,
+  variant: 'brand',
+});
 
-const delegatedProps = reactiveOmit(props, 'class');
+const delegatedProps = reactiveOmit(props, 'class', 'variant');
 </script>

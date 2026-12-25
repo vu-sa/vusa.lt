@@ -148,8 +148,7 @@ describe('form field native selects', () => {
     await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
     await wrapper.get('#form-field-label').setValue('Question?');
     await wrapper.get('#placeholder').setValue('Type here');
-    const optionLabel = wrapper.findAll('input').find(input => (input.element as HTMLInputElement).value === '' && !input.attributes('id'))!;
-    await optionLabel.setValue('Yes');
+    await wrapper.get('#option-label-0').setValue('Yes');
     await wrapper.get('form').trigger('submit');
 
     expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({

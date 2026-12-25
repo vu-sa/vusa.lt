@@ -23,6 +23,7 @@ const stubs = {
   FormFieldWrapper: { props: ['id'], template: '<div :data-field="id"><slot /></div>' },
   MultiLocaleInput: { name: 'MultiLocaleInput', template: '<div />' },
   ConfirmDialog: true,
+  CollectionSelectDialog: { name: 'CollectionSelectDialog', props: ['baseFilterBy', 'initialHits'], emits: ['confirm'], template: '<div><slot name="trigger" /></div>' },
 };
 
 const mountForm = (props: Record<string, unknown> = {}) => mount(StudyProgramForm, {
@@ -55,6 +56,30 @@ describe('StudyProgramForm.vue', () => {
     wrapper.unmount();
   });
 
+  it('limits the committee picker to committee types in reachable units and submits the chosen ids', async () => {
+    const actual = await vi.importActual<typeof Inertia>('@inertiajs/vue3');
+    const form = { current: undefined as unknown as ReturnType<typeof actual.useForm> };
+    vi.mocked(useForm).mockImplementationOnce(((...args: Parameters<typeof actual.useForm>) => {
+      form.current = actual.useForm(...args);
+      return form.current;
+    }) as typeof useForm);
+    const wrapper = mountForm({ committees: [{ id: 'c1', name: 'Fizikos SPK' }], committeeTypeIds: [13, 14], committeeTenantIds: [1, 5] });
+    const picker = wrapper.findComponent({ name: 'CollectionSelectDialog' });
+
+    expect(picker.props('baseFilterBy')).toBe('type_ids:[13,14] && tenant_ids:[1,5]');
+    expect(picker.props('initialHits')[0]).toMatchObject({ recordId: 'c1', title: 'Fizikos SPK' });
+
+    picker.vm.$emit('confirm', [{ recordId: 'c2', title: 'Chemijos SPK' }]);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.get('[data-title="Studijų programos komitetai"]').text()).toContain('Chemijos SPK');
+    expect(form.current.data()).toMatchObject({ committees: [{ id: 'c2', name: 'Chemijos SPK' }] });
+    wrapper.unmount();
+  });
+
+  it('offers no committee picker when no type is set up', () => {
+    expect(mountForm().find('[data-title="Studijų programos komitetai"]').exists()).toBe(false);
+  });
+
   it('renders in edit mode and shows danger zone when enabled', () => {
     const wrapper = mountForm({ enableDelete: true, studyProgram: { id: 3, name: { lt: 'Informatika', en: 'Informatics' }, degree: 'BA', tenant_id: 1 } });
 
@@ -62,20 +87,39 @@ describe('StudyProgramForm.vue', () => {
     expect(wrapper.text()).toContain('Ištrinti studijų programą');
   });
 
+  it('does not offer deletion while the programme is in use', () => {
+    const wrapper = mountForm({ enableDelete: true, inUse: true, studyProgram: { id: 3, name: { lt: 'Informatika', en: 'Informatics' }, degree: 'BA', tenant_id: 1 } });
+
+    expect(wrapper.text()).not.toContain('Ištrinti studijų programą');
+  });
+
   it('renders in create mode when rememberKey is provided', () => {
-    const wrapper = mountForm({ rememberKey: 'CreateStudyProgram' });
+    const wrapper = mountForm({
+      rememberKey: 'CreateStudyProgram',
+      studyProgram: { name: { lt: '', en: '' }, degree: 'BA', tenant_id: 1, languages: null },
+    });
 
     expect(wrapper.find('[data-testid="form-page"]').attributes('data-mode')).toBe('create');
     expect(wrapper.text()).toContain('Nauja studijų programa');
   });
 
-  it('places degree and tenant fields in the aside panel with native selects', () => {
+  it.each([
+    [null, 'other', ['other']],
+    [['en'], 'lt', ['lt', 'en']],
+    [['en'], 'en', null],
+  ])('toggles teaching languages: %j, %s → %j', async (languages, toggled, saved) => {
+    const wrapper = mountForm({ studyProgram: { name: { lt: 'Medicina', en: '' }, degree: 'BA', tenant_id: 1, languages } });
+    const form = vi.mocked(useForm).mock.results.at(-1)!.value as { languages: string[] | null };
+
+    await wrapper.get(`[data-language="${toggled}"]`).trigger('click');
+
+    expect(form.languages).toEqual(saved);
+  });
+
+  it('has no side panel without committees and picks degree and tenant with native selects', () => {
     const wrapper = mountForm();
 
-    const asidePanel = wrapper.find('[data-testid="form-panel"]');
-    expect(asidePanel.exists()).toBe(true);
-    expect(asidePanel.find('[data-field="degree"]').exists()).toBe(true);
-    expect(asidePanel.find('[data-field="tenant_id"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="form-panel"]').exists()).toBe(false);
 
     const degreeSelect = wrapper.find('select#degree');
     expect(degreeSelect.exists()).toBe(true);

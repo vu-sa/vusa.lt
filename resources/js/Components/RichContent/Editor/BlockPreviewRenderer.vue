@@ -2,7 +2,7 @@
   <!-- The preview renders on the public surface, because that is where the block will end up:
        warm paper, square corners, brand red or amber. Without this the editor showed authors an
        admin-palette version of a block that looks different the moment it is published. -->
-  <div data-surface="public" :class="['bg-background text-foreground font-public', layoutClasses]">
+  <div data-surface="public" :class="['bg-background text-foreground font-sans', layoutClasses]">
     <!-- tiptap: when not inline-editable (e.g. BlockPickerDialog / static preview), render
          live json_content directly through RichContentTiptapHTML. When inline-editable,
          TiptapDisplay mounts the interactive editor canvas and smart toolbar. -->
@@ -37,8 +37,8 @@
 <script setup lang="ts">
 /**
  * Renders a content type's live *display* component from unsaved editor state — the one
- * implementation shared by every preview surface (ContentEditorFactory's per-block
- * preview, BlockPickerDialog's live pane, and — via `bandSlot`/`editable` — the
+ * implementation shared by every preview surface (RCSideBySideDialog's
+ * and BlockPickerDialog's live panes, and — via `bandSlot`/`editable` — the
  * full-screen editor's `RCFullscreenBlock`). Several things a naive `<component :is>`
  * gets wrong that this fixes:
  *
@@ -88,7 +88,7 @@ const emit = defineEmits<{
 
 type BlockPreviewRendererProps = typeof props;
 
-const layoutClasses = computed(() => blockLayoutClasses(props.element));
+const layoutClasses = computed(() => blockLayoutClasses(props.element, props.band));
 const type = computed(() => getContentType(props.element.type));
 // Full-screen editor only: is this block actually being edited right now (not merely
 // `inlineEditable`-capable, and not the "preview" mode that shows the published look

@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Enums\TenantType;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -58,13 +57,6 @@ class TenantPolicy extends ModelPolicy
     #[\Override]
     public function delete(User $user, Model $tenant): bool
     {
-        if ($user->isSuperAdmin()) {
-            // Only allow deletion of pkp tenants
-            if ($tenant->type === TenantType::Pkp) {
-                return true;
-            }
-        }
-
-        return false;
+        return $user->isSuperAdmin();
     }
 }

@@ -13,15 +13,13 @@ export interface DefsContext {
   defs: d3.Selection<SVGDefsElement, unknown, null, undefined>;
   /** Color palette */
   colors: GanttColors;
-  /** Whether dark mode is active */
-  isDarkMode: boolean;
 }
 
 /**
  * Create SVG definitions (gradients, patterns)
  */
 export function setupDefs(ctx: DefsContext): void {
-  const { defs, colors, isDarkMode } = ctx;
+  const { defs, colors } = ctx;
 
   // Safety band gradient (green glow around meetings)
   const safeGrad = defs.append('linearGradient')
@@ -49,7 +47,7 @@ export function setupDefs(ctx: DefsContext): void {
     .attr('y1', 0)
     .attr('x2', 0)
     .attr('y2', 8)
-    .attr('stroke', isDarkMode ? 'rgba(239, 68, 68, 0.3)' : 'rgba(239, 68, 68, 0.2)')
+    .attr('stroke', colors.inactiveStripe)
     .attr('stroke-width', 4);
 
   // Diagonal stripe pattern for check-ins (amber theme, subtle)

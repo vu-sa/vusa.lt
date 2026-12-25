@@ -2,17 +2,17 @@
   <TooltipProvider>
     <Tooltip :delay-duration="500">
       <TooltipTrigger as-child>
-        <Button v-if="!compact" variant="ghost" size="icon-xs">
+        <Button v-if="!compact" variant="ghost" size="icon-xs" :aria-label="$t('Plačiau')">
           <IFluentInfo24Regular />
         </Button>
         <button
           v-else
           type="button"
+          :aria-label="$t('Plačiau')"
           :class="[
             'inline-flex size-4 shrink-0 items-center justify-center rounded-full',
-            'text-zinc-400 transition-colors hover:text-zinc-600',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950/10',
-            'dark:text-zinc-500 dark:hover:text-zinc-300 dark:focus-visible:ring-zinc-50/10',
+            'text-muted-foreground transition-colors hover:text-foreground',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           ]"
         >
           <IFluentInfo24Regular class="size-3" />
@@ -26,6 +26,8 @@
 </template>
 
 <script setup lang="tsx">
+import { trans as $t } from 'laravel-vue-i18n';
+
 import { Button } from '@/Components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 

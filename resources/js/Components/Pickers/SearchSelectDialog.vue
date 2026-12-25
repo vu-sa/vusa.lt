@@ -6,6 +6,7 @@
     <DialogContent
       :show-close-button="false"
       :class="[
+        dockedDialogClass,
         'fixed bottom-0 top-auto left-0 flex h-[90dvh] w-full max-w-none',
         'translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden p-0',
         'md:bottom-auto md:top-1/2 md:left-1/2 md:h-[85dvh] md:w-[calc(100%-2rem)]',
@@ -13,6 +14,7 @@
       ]"
       @open-auto-focus.prevent
     >
+      <SheetHandle class="md:hidden" />
       <DialogHeader class="border-b px-5 py-4 text-left">
         <DialogTitle>{{ title }}</DialogTitle>
         <DialogDescription v-if="description">
@@ -71,6 +73,7 @@ import {
   DialogTrigger,
 } from '@/Components/ui/dialog';
 import { Button } from '@/Components/ui/button';
+import { dockedDialogClass, SheetHandle } from '@/Components/ui/sheet';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 
 const props = defineProps<{

@@ -85,11 +85,11 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Purges access caches for anyone linked to a removed permission through a duty.
     'app/Actions/Permissions/SyncPermissionCatalog.php' => ["'duties" => 2],
     // Duty table joins and columns for projecting responsibility grants.
-    'app/Actions/ProjectDutyResponsibilities.php' => ["'duties" => 8],
+    'app/Actions/ProjectDutyResponsibilities.php' => ["'duties" => 12],
     // Selects source duties before collecting holders with activeOn().
     'app/Actions/ResolveMailingListMembers.php' => ['->duties' => 1],
     // Merge reads and combines explicit participants from reservation_user.
-    'app/Actions/Reservations/MergeReservations.php' => ['->users' => 2],
+    'app/Actions/Reservations/MergeReservations.php' => ['->users' => 2, "'users'" => 1],
     'app/Actions/Reservations/ReservationMergeSelection.php' => ['->users' => 3, "'users'" => 1],
     // Task assignees come from task_user.
     'app/Actions/ResolveTaskAudience.php' => ['->users' => 1, "'users'" => 1],
@@ -99,14 +99,20 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/ResyncTaskAssigneesForCadence.php' => ['->users' => 1, "'users'" => 1],
     // Eager-loads explicit task assignees from task_user.
     'app/Actions/Schedulable/TaskNotifier.php' => ["'users'" => 1],
+    // A meeting's own units, preloaded for its visibility check.
+    'app/Actions/Visak/BuildStatisticsMeetingAnalytics.php' => ["'tenants'" => 1],
+    // Keys of the counted totals.
+    'app/Actions/Visak/CalculateStatisticsRates.php' => ["'duties" => 3, "'tenants'" => 1],
     // Duty and users table qualifiers for the dated Dutiable::activeOn() vacancy count and duties_* / tenants payload keys.
     'app/Actions/Visak/GetTenantMeetingStatistics.php' => ["'duties" => 17, "'tenants'" => 2, "'users'" => 1, '->duties' => 2],
     // The wizard loads the institution's active duty catalog and uses permission-scoped assigning tenants.
-    'app/Services/Duties/DutyUserWizardPresenter.php' => ['->duties' => 1, "'duties" => 1, '->tenants' => 1],
+    'app/Services/Duties/DutyUserWizardPresenter.php' => ['->duties' => 3, "'duties" => 5, '->tenants' => 1],
     // Reservation participants and the actor's resource-management tenant scope.
     'app/Services/Reservations/ReservationPresenter.php' => ['->tenants' => 1, '->users' => 3, "'users'" => 2],
     // Eager-loads explicit reservation participants for the view policy.
     'app/Services/Reservations/ResourcePresenter.php' => ["'users'" => 1],
+    // ModelAuthorizer::tenants() for the units whose programmes the user may link.
+    'app/Services/StudyPrograms/ProgramCommitteePresenter.php' => ['->tenants' => 2],
     // Duty permission keys and ModelAuthorizer::tenants() for the editable assignable tenants.
     'app/Actions/UpdateDuty.php' => ['->tenants' => 1, "'duties" => 3],
     // Tenant catalog and the shared prop backed by current_or_upcoming_tenants().
@@ -119,6 +125,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Http/Requests/Api/Admin/MergeCandidatesRequest.php' => ["'users'" => 1, "'duties" => 1],
     // Resource name in the record abilities model map.
     'app/Http/Requests/Api/Admin/RecordAbilitiesRequest.php' => ["'users'" => 1],
+    // The import's chosen units, validated against the tenants table.
+    'app/Http/Requests/ApplyStudyProgramImportRequest.php' => ["'tenants'" => 2],
     // User table used to validate the impersonation target.
     'app/Http/Requests/Api/Admin/StartImpersonationRequest.php' => ["'users'" => 1],
     // User table used to validate the support request assignee.
@@ -189,13 +197,13 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Reservation participants come from reservation_user.
     'app/Policies/ReservationPolicy.php' => ['->users' => 4],
     // Task assignees come from task_user; tenantsFor() reads the task's or its subject's owning units.
-    'app/Policies/TaskPolicy.php' => ['->tenants' => 2, "'tenants'" => 2, '->users' => 2],
+    'app/Policies/TaskPolicy.php' => ['->tenants' => 1, "'tenants'" => 1, '->users' => 2],
     // PermissionScope and record tenant reads; a User record keeps all-time tenants on purpose (alumni management).
     'app/Policies/Traits/HasCommonChecks.php' => ['->tenants' => 2, "'tenants'" => 2, '->duties' => 1],
     // Fail-closed historical containment, blocking tenant names, and the actor's ModelAuthorizer scope.
     'app/Policies/UserPolicy.php' => ['->tenants' => 7, "'tenants'" => 1],
     // Duty route names and route patterns for admin navigation.
-    'app/Services/AdminNavigation/AdminNavigationCatalog.php' => ["'duties" => 5],
+    'app/Services/AdminNavigation/AdminNavigationCatalog.php' => ["'duties" => 6],
     // Agenda item tenants are the meeting's institution tenants.
     'app/Services/AgendaItemPresenter.php' => ['->tenants' => 1, "'tenants'" => 2],
     // Gantt shows all terms and reuses the meeting's institution tenants for its agenda.
@@ -207,7 +215,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Reservation participants come from reservation_user.
     'app/Services/CommentableMentionResolver.php' => ['->users' => 1],
     // Contact payload groups duties already loaded with current holders.
-    'app/Services/ContactPresentationService.php' => ["'duties" => 3],
+    'app/Services/ContactPresentationService.php' => ["'duties" => 4],
     // Refreshes search documents for past and present holders and their duties.
     'app/Services/ContactSearchIndexSynchronizer.php' => ['->users' => 1, '->duties' => 1],
     // Institution duty catalog; holders come from current_users.
@@ -217,7 +225,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Siblings show current holders, and the assignment picker resolves quota eligibility for holders from every selectable period.
     'app/Services/DutyPanelPresenter.php' => ['->duties' => 1, '->users' => 1],
     // Duty record shows every term, and duty rows include the home tenant.
-    'app/Services/DutyPresenter.php' => ['->tenants' => 1, "'tenants'" => 3, '->users' => 1, "'users'" => 1],
+    'app/Services/Duties/DutyPresenter.php' => ['->tenants' => 1, "'tenants'" => 3, '->users' => 1, "'users'" => 1],
     // Duty-update permission key and its resolved tenant options.
     'app/Services/DutyResponsibilityPresenter.php' => ["'tenants'" => 1, "'duties" => 1],
     // Reads permission-scoped tenants for file directories.
@@ -229,7 +237,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Registration options check vacancies through duties.current_users.
     'app/Services/FormOptionResolver.php' => ["'duties" => 1],
     // Institution duty catalog, current-holder displays, and the assignment picker's historical and upcoming periods.
-    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 5, "'duties" => 3, '->users' => 1],
+    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 6, "'duties" => 4, '->users' => 1],
     // Related institutions load term history for the Gantt and join the tenant table for graph edges.
     'app/Services/InstitutionRelationService.php' => ["'tenants'" => 1, "'duties" => 2],
     // Term history feeds Gantt coverage.
@@ -238,12 +246,13 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/Institutions/InstitutionQueries.php' => ['->tenants' => 1, "'duties" => 9, "'users'" => 1, '->duties' => 1, '->users' => 1],
     // Tenant options come from the section's upsert permission.
     'app/Services/KnowledgeSectionOptions.php' => ["'tenants'" => 1],
-    // User table lookup for profile photos.
-    'app/Services/Learning/SystemSteps/ProfilePhotoDetector.php' => ["'users'" => 1],
     // Chair duties load current holders for learning contacts.
     'app/Services/LearningInstitutionContactsPresenter.php' => ['->duties' => 1, "'duties" => 1],
     // Meeting tenants, permission-scoped duties and historical terms bounded to meeting dates.
     'app/Services/MeetingAccessService.php' => ['->tenants' => 1, '->duties' => 2, "'duties" => 1],
+    // Tenants of the meeting an item was decided in, not of a person.
+    'app/Services/Meetings/PendingAgendaItems.php' => ['->tenants' => 1, "'tenants'" => 1],
+    'app/Services/Meetings/PendingAgendaItemsPresenter.php' => ["'tenants'" => 1],
     // Both duty queries restrict terms to the meeting date.
     'app/Services/MeetingRepresentativeResolver.php' => ["'duties" => 4],
     // PermissionScope results, computed tenant sets and the cache of non-ended duties.
@@ -262,6 +271,10 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/RepStatisticsScope.php' => ["'duties" => 3],
     // Duty catalog queries and responsibility lookups with date-scoped holders.
     'app/Services/ResponsibilityResolver.php' => ['->users' => 1, '->duties' => 1, "'duties" => 9],
+    // StudyProgramCatalogue::$tenants is every unit keyed by alias, not a user's or duty's relation.
+    'app/Actions/StudyPrograms/ApplyStudyProgramChanges.php' => ['->tenants' => 2],
+    'app/Actions/StudyPrograms/BuildStudyProgramChanges.php' => ['->tenants' => 5],
+    'app/Services/StudyPrograms/StudyProgramImportPresenter.php' => ['->tenants' => 4, "'tenants'" => 1],
     // The padaliniai progress payload's key, not a relation.
     'app/Services/SeasonRewards.php' => ["'tenants'" => 1],
     // User table updates scrub all staging accounts.
@@ -291,15 +304,13 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Task assignees come from task_user.
     'app/Tasks/Handlers/PeriodicityGapTaskHandler.php' => ['->users' => 1, "'users'" => 1],
     // Task assignees come from task_user.
-    'app/Tasks/Handlers/PickupTaskHandler.php' => ["'users'" => 1],
-    // Task assignees come from task_user.
-    'app/Tasks/Handlers/ReturnTaskHandler.php' => ["'users'" => 1],
+    'app/Tasks/Handlers/ReservationTaskHandler.php' => ["'users'" => 1],
     // Compares the loaded task_user roster before updating it and clearing the cached relation.
     'app/Tasks/MeetingAgendaTaskRoster.php' => ['->users' => 2, "'users'" => 2],
     // Task assignees come from task_user.
     'app/Tasks/Synchronizers/ReservationReviewTaskSynchronizer.php' => ['->users' => 3, "'users'" => 1],
     // Syncs reservation participants from reservation_user to task assignees in task_user.
-    'app/Tasks/Synchronizers/ReservationTaskSynchronizer.php' => ['->users' => 4, "'users'" => 2],
+    'app/Tasks/Synchronizers/ReservationTaskSynchronizer.php' => ['->users' => 3, "'users'" => 2],
 ];
 
 test('default-named term relation references stay within the justified allowance', function (): void {

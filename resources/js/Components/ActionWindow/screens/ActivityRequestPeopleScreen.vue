@@ -4,7 +4,7 @@
     :subtitle="$t('action_window.activity_request.people.subtitle')"
   >
     <div class="space-y-2 pb-3">
-      <Input v-model="query" :placeholder="$t('action_window.activity_request.people.search')" />
+      <SearchField v-model="query" :placeholder="$t('action_window.activity_request.people.search')" />
       <ActivityRequestFilters :institutions="allInstitutions" />
       <p
         class="text-right text-xs text-muted-foreground tabular-nums"
@@ -54,15 +54,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 import { UserRound, Users } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { useActionWindow, type ActionWindowPersonRef } from '@/Composables/useActionWindow';
+import { useActionWindow, useScreenState, type ActionWindowPersonRef } from '@/Composables/useActionWindow';
 import { useApi } from '@/Composables/useApi';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
 import { Skeleton } from '@/Components/ui/skeleton';
 
 import ActionChoiceButton from '../ActionChoiceButton.vue';
@@ -78,8 +78,8 @@ const PAGE = 20;
 const { draft, advance, updateActivityRequest } = useActionWindow();
 // The list is already scoped to the caller's institutions, and coordinators may not search members in Typesense.
 const { data: people, error, isFetching } = useApi<ActionWindowPersonRef[]>(route('api.v1.admin.activityRequests.people'), { showErrorToast: false });
-const query = ref('');
-const limit = ref(PAGE);
+const query = useScreenState('query', () => '');
+const limit = useScreenState('limit', () => PAGE);
 const selected = computed(() => draft.activityRequest.people);
 const selectedInstitutionIds = computed(() => new Set(selected.value.flatMap(person => person.institutions.map(institution => institution.id))));
 const { scopeKey, matchesScope } = useActivityRequestScope();

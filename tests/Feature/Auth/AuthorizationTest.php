@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\PermissionService;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -61,7 +62,7 @@ beforeEach(function (): void {
 
     $this->tenantAdminRole = Role::firstOrCreate(['name' => 'Tenant Admin', 'guard_name' => 'web']);
     $this->contentEditorRole = Role::firstOrCreate(['name' => 'Content Editor', 'guard_name' => 'web']);
-    $this->communicationCoordinatorRole = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $this->communicationCoordinatorRole = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
 
     $this->tenantAdminRole->givePermissionTo([
         'news.read.padalinys',

@@ -5,28 +5,24 @@
     collection="users"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
     :title="$t('Nariai')"
-    :lead="isTrash
-      ? $t('Ištrinti nariai. Atkurk paskyrą, jei jos dar reikia.')
-      : $t('users.index.lead')"
+    :lead="isTrash ? $t('Ištrinti nariai. Atkurk paskyrą, jei jos dar reikia.') : undefined"
     default-view="table"
     :item-key="userKey"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[64rem]"
     :selectable="mergeMode"
-    :trash="{ count: deletedCount, active: isTrash }"
+    :trash="{ resource: 'users', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti narių')"
     :quick-filters
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
-      <Button v-if="canMerge && !isTrash" variant="outline" size="lg" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
+      <Button v-if="canMerge && !isTrash" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />
         {{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti narius') }}
       </Button>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('users.create')">
           <Plus aria-hidden="true" />
           {{ $t('Naujas narys (-ė)') }}
@@ -248,7 +244,7 @@ const actionsFor = (user: UserRow): CollectionRowAction[] => isTrash
   ? actions.rowActions(user, user.name, true)
   : [
       { key: 'open', label: $t('Atidaryti'), role: 'open' as const, primary: true, icon: ArrowUpRight, href: route('users.show', user.id) },
-      ...(rowAbilities.can(user.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: true, href: route('users.edit', user.id) }] : []),
+      ...(rowAbilities.can(user.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('users.edit', user.id) }] : []),
       ...(rowAbilities.can(user.id, 'delete') ? [{ key: `delete:${user.id}:${user.name}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
     ];
 
@@ -307,7 +303,7 @@ const columns = computed<CollectionColumn[]>(() => [
 const userKey = (user: UserRow) => String(user.id);
 
 const toMergeRecords = (users: UserRow[]) =>
-  users.map(user => ({ id: user.id, label: user.name, context: user.email, email: user.email, can_update_identity: user.can_update_identity }));
+  users.map(user => ({ id: user.id, label: user.name, context: user.email, email: user.email ?? null, can_update_identity: user.can_update_identity }));
 
 function merged(): void {
   rowAbilities.invalidate();

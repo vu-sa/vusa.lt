@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Tikslai (bandomoji funkcija)
-last_reviewed: 2026-09-30
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Goals/GoalControllerTest.php
   - tests/Feature/Public/GoalsTest.php
@@ -182,7 +182,7 @@ būseną, padalinį ir kadenciją.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bandomojo padalinio narys | Turintys tikslų teises padalinyje | Super administratorius |
+| Veiksmas | Bandomojo padalinio narys | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
 |---|---|---|---|
 | Matyti įjungtų padalinių tikslus | ✓ | ✓ | ✓ |
 | Kurti, redaguoti, ištrinti tikslą | – | ✓, savo padalinyje | ✓ |
@@ -191,11 +191,9 @@ būseną, padalinį ir kadenciją.
 | Užrašyti veiksmą prie problemos | Jei gali redaguoti problemą | Jei gali redaguoti problemą | ✓ |
 | Pridėti darbotvarkės klausimą prie tikslo | – | ✓, savo padalinio tikslams, jei klausimą gali atidaryti | ✓ |
 
-Bandymo metu tikslų teisės nepriskirtos nė vienai rolei: platformos administratorius jas prideda
-bandomojo padalinio rolei (žr. [Rolės ir leidimai](/sistema/roles-ir-leidimai)). Kas gali
-redaguoti problemas – žr. [Problemos](/visak/problemos#teises).
+Kas gali redaguoti problemas – žr. [Problemos](/visak/problemos#teises).
 
-Visiems, taip pat super administratoriui, ši lentelė taikoma tik įjungtiems padaliniams.
+Visiems, taip pat **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui, ši lentelė taikoma tik įjungtiems padaliniams.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Laikotarpių tvarkyklė
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/People/DutiableTimelineControllerTest.php
   - tests/Feature/Admin/People/DutiableDiagnosticsTest.php
@@ -47,7 +47,7 @@ suvestus duomenis. Vieną laikotarpį patogiau pakeisti jo formoje (žr. žemiau
 
 Tvarkyklė pasiekiama:
 
-- ViSAK → **Laikotarpių tvarkyklė** (`/mano/dutiables/timeline`);
+- Organizacija → Pareigybės → **Laikotarpių tvarkyklė** (`/mano/dutiables/timeline`);
 - per **Veiksmai → Laikotarpių tvarkyklė**;
 - pareigybės ar nario puslapyje per **⋯ → Tvarkyti laikotarpius** – tada ji atsidaro lange ir rodo
   tik tos pareigybės ar to nario laikotarpius.
@@ -72,7 +72,7 @@ pareigybės laikotarpį**. Joje:
 - suskleistuose **Papildomuose nustatymuose**:
   - **Papildomas el. paštas** – rodomas prie šio nario kontaktų;
   - **Papildoma nuotrauka** – rodoma vietoj nario profilio nuotraukos;
-  - **Studijų programa** ir jos pastaba (pvz., „1 kursas“) – rodomos skliaustuose po pareigybės
+  - **Studijų programa** ir jos pastaba (pvz., „1 grupė“ arba specializacija) – rodomos skliaustuose po pareigybės
     pavadinimu (tik kuratorių pareigybėms arba jei jau nurodytos);
   - ar viešai naudoti originalų pareigybės pavadinimą ir **Papildomas aprašymas**, rodomas vietoj
     pareigybės aprašymo;
@@ -222,15 +222,15 @@ pareigybėje ir pagal to paties padalinio kvotą. Jei taisai du tokius laikotarp
 
 ## Kas ką gali {#teises}
 
-| Rolė | Atidaryti tvarkyklę | Keisti laikotarpius |
+| Atsakomybė | Atidaryti tvarkyklę | Keisti laikotarpius |
 |---|---|---|
-| **Komunikacijos koordinatorius** | ✓ | ✓, savo padalinio pareigybėse |
-| **Studentų atstovų koordinatorius** | ✓ | ✓, savo padalinio pareigybėse |
-| **Centrinio biuro komunikacijos koordinatorius** | ✓ | ✓, visų padalinių pareigybėse |
-| **Centrinio biuro studentų atstovų koordinatorius** | ✓ | ✓, visų padalinių pareigybėse |
-| **Studentų atstovas** | – | – |
+| **Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**, **Redaguoti savo iniciatyvų informaciją ir resursus** | ✓ | ✓, savo padalinio pareigybėse |
+| **Matyti visas VU SA atstovavimo veiklas** | ✓ | – |
+| **Pilnai administruoti ir matyti vusa.lt** | ✓ | ✓, visų padalinių pareigybėse |
+| **Atstovauti studentams (-ėms) savo darinyje** | – | – |
 
-- Institucija rodoma tik tada, kai tavo rolė leidžia ją matyti.
+- **Revizuoti VU SA veiklą** leidžia atidaryti tvarkyklę ir peržiūrėti visus laikotarpius, o keisti – tik savo pareigybių.
+- Institucija rodoma tik tada, kai tavo atsakomybė leidžia ją matyti.
 - Jei pareigybė leidžia į ją skirti ir kitų padalinių narius, tų padalinių koordinatoriai gali
   keisti **savo padalinio kvotai priskirtus** laikotarpius, jei narys turi pareigų tame padalinyje.
 - Įrašai, kurių keisti negali, rodomi, bet jų tempti negalima, o skydelyje nurodoma „Šio įrašo keisti

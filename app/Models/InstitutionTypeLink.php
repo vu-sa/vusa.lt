@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property InstitutionTypeLinkScope $scope
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property array<array-key, mixed>|null $passes
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read InstitutionType|null $source
  * @property-read InstitutionType|null $target
@@ -56,6 +57,7 @@ class InstitutionTypeLink extends Model
         return [
             'kind' => InstitutionRelationKind::class,
             'mutual' => 'boolean',
+            'passes' => 'array',
             'scope' => InstitutionTypeLinkScope::class,
         ];
     }

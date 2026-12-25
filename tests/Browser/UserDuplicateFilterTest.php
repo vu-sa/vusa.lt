@@ -1,13 +1,14 @@
 <?php
 
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 it('filters duplicate members and keeps trash reachable across desktop and phone layouts', function (): void {
     $tenant = Tenant::query()->first();
-    $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $first = makeUser($tenant);
     $second = makeUser($tenant);
     $unrelated = makeUser($tenant);

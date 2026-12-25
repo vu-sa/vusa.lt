@@ -1,16 +1,16 @@
 <template>
   <Sheet :open="file !== null" @update:open="(open) => !open && $emit('close')">
     <SheetContent
-      :side="isMobile ? 'bottom' : 'right'"
+      :side
       :class="[
         'flex flex-col gap-0 p-0',
-        isMobile ? 'max-h-[92dvh]' : 'w-full sm:max-w-sm',
+        sizeClasses,
       ]"
       data-slot="file-details"
     >
       <template v-if="file">
         <SheetHeader class="border-b border-border px-4 py-3 pr-12">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+          <p class="text-2xs u-caps text-muted-foreground">
             {{ $t('files.ui.details') }}
           </p>
           <SheetTitle class="text-base font-semibold break-words text-foreground">
@@ -91,10 +91,6 @@
               <Download class="size-4" aria-hidden="true" />
               {{ $t('files.ui.download') }}
             </Button>
-            <Button variant="outline" voice="sentence" @click="$emit('toggleStar')">
-              <Star :class="['size-4', isStarred && 'fill-status-attention text-status-attention']" aria-hidden="true" />
-              {{ isStarred ? $t('files.ui.unstar') : $t('files.ui.star') }}
-            </Button>
             <template v-if="!selectionMode">
               <Button v-if="abilities.update" variant="outline" voice="sentence" @click="$emit('rename')">
                 <PencilLine class="size-4" aria-hidden="true" />
@@ -162,7 +158,6 @@ import {
   Link2,
   PencilLine,
   SearchCheck,
-  Star,
   Trash2,
 } from '@lucide/vue';
 
@@ -170,7 +165,7 @@ import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import { Button } from '@/Components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { Spinner } from '@/Components/ui/spinner';
-import { useIsMobile } from '@/Composables/useIsMobile';
+import { useSheetSide } from '@/Composables/useSheetSide';
 import { getFileExtension } from '@/Utils/fileIcons';
 
 import { formatBytes, formatDate, isPreviewableImage, previewKind, publicUrl, relativeToRoot } from '../utils';
@@ -183,7 +178,6 @@ import FileThumb from './FileThumb.vue';
 const props = withDefaults(defineProps<{
   file: FileEntry | null;
   selectionMode?: boolean;
-  isStarred?: boolean;
   abilities?: Pick<FileManagerAbilities, 'update' | 'delete'>;
 }>(), {
   abilities: () => ({ update: true, delete: true }),
@@ -193,14 +187,13 @@ defineEmits<{
   close: [];
   delete: [];
   preview: [];
-  toggleStar: [];
   insert: [];
   rename: [];
   move: [];
   copyLink: [];
 }>();
 
-const isMobile = useIsMobile();
+const { side, sizeClasses } = useSheetSide('narrow');
 const usage = useFileUsageScan();
 
 const compressing = ref(false);

@@ -4,8 +4,10 @@ namespace App\Http\Requests;
 
 use App\Actions\GenerateInstitutionAlias;
 use App\Http\Requests\Concerns\HasImageValidation;
+use App\Http\Requests\Concerns\ValidatesProgramCommitteeLinks;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\Institution;
+use App\Models\StudyProgram;
 use App\Rules\SafeUrl;
 use App\Rules\SoftDeleteRules;
 use App\Rules\UniqueAmongTrashed;
@@ -18,6 +20,7 @@ use Illuminate\Validation\Rule;
 class InstitutionRequest extends FormRequest
 {
     use HasImageValidation;
+    use ValidatesProgramCommitteeLinks;
     use ValidatesTenantScope;
 
     /**
@@ -53,6 +56,9 @@ class InstitutionRequest extends FormRequest
             'is_active' => 'boolean',
             'types' => 'nullable|array',
             'types.*' => ['integer', 'distinct', SoftDeleteRules::existsLive('institution_types')],
+            'study_program_ids' => 'sometimes|array',
+            'study_program_ids.*' => ['string', 'distinct', $this->linkableIds('study_program_ids', StudyProgram::query(),
+                $this->institution()?->studyPrograms()->pluck('study_programs.id')->all() ?? [], $this->effectiveTenantId(), 'studyPrograms.update.padalinys')],
             'meeting_periodicity_days' => 'nullable|integer|min:1|max:365',
             ...$this->imageMediaRules('image_media', $this->institution() ?? new Institution, 'image'),
             ...$this->imageMediaRules('logo_media', $this->institution() ?? new Institution, 'logo'),
@@ -84,6 +90,14 @@ class InstitutionRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    /** Only super admins move an institution, so anyone else's `tenant_id` input is not where it will live. */
+    private function effectiveTenantId(): int
+    {
+        $institution = $this->institution();
+
+        return $institution !== null && ! $this->user()->isSuperAdmin() ? (int) $institution->tenant_id : $this->integer('tenant_id');
     }
 
     protected function institution(): ?Institution

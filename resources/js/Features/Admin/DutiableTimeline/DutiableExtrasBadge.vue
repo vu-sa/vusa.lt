@@ -45,9 +45,10 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { AtSign, GraduationCap, Image, Tag, Text, Users } from '@lucide/vue';
+import { AtSign, GraduationCap, Image, Languages, Tag, Text, Users } from '@lucide/vue';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/Components/ui/tooltip';
+import { studyLanguagesLabel } from '@/Utils/studyLanguages';
 
 import type { ParsedRow } from './types';
 
@@ -77,6 +78,7 @@ const entries = computed<ExtraEntry[]>(() => {
   return ([
     { key: 'email', icon: AtSign, kind: 'text', value: extras.email },
     { key: 'study_program', icon: GraduationCap, kind: 'text', value: extras.study_program },
+    { key: 'languages', icon: Languages, kind: 'text', value: extras.languages ? studyLanguagesLabel(extras.languages) : undefined },
     { key: 'study_program_note', icon: Users, kind: 'text', value: extras.study_program_note },
     { key: 'photo', icon: Image, kind: 'image', value: extras.photo },
     { key: 'original_duty_name', icon: Tag, kind: 'text', value: extras.original_duty_name ? $t('dutiables.timeline.extras.original_duty_name_set') : undefined },

@@ -3,6 +3,8 @@
     remember-key="CreateStudyProgram"
     :study-program
     :tenants
+    :committee-type-ids
+    :committee-tenant-ids
     @submit:form="submitForm"
   />
 </template>
@@ -15,6 +17,8 @@ import StudyProgramForm from '@/Components/AdminForms/StudyProgramForm.vue';
 
 defineProps<{
   tenants: Array<App.Entities.Tenant>;
+  committeeTypeIds: number[];
+  committeeTenantIds: number[];
   degreeOptions?: Array<{ label: string; value: string }>;
 }>();
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Contracts\GuardsForceDelete;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\IndexTrashRequest;
+use App\Http\Requests\Trash\TrashAbilitiesRequest;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Institution;
 use App\Models\Meeting;
@@ -38,7 +39,7 @@ class TrashApiController extends ApiController
             'tenantRelation' => 'tenant',
             'permission' => 'institutions.read.padalinys',
             'search' => ['name', 'alias', 'email'],
-            'blockers' => ['meetings', 'duties', 'checkIns'],
+            'blockers' => ['checkIns'],
         ],
         'meetings' => [
             'model' => Meeting::class,
@@ -75,12 +76,36 @@ class TrashApiController extends ApiController
         $this->authorize('viewAny', $config['model']);
 
         return match ($collection) {
-            'institutions' => $this->respond($this->tenantScoped(Institution::onlyTrashed(), $config), $request, $config),
+            'institutions' => $this->respond($this->tenantScoped(Institution::onlyTrashed()->withCount(Institution::countsWithTrashed('meetings', 'duties')), $config), $request, $config),
             'meetings' => $this->respond(app(MeetingAccessService::class)->trashedMeetings(Meeting::onlyTrashed(), $request->user()), $request, $config),
             'news' => $this->respond($this->tenantScoped(News::onlyTrashed(), $config), $request, $config),
             'pages' => $this->respond($this->tenantScoped(Page::onlyTrashed(), $config), $request, $config),
             default => abort(404),
         };
+    }
+
+    /**
+     * What the user may do with each visible row of any trash view; rows they may do nothing with are left out.
+     */
+    // Authorized in TrashAbilitiesRequest: `viewAny` on the collection's model.
+    public function abilities(TrashAbilitiesRequest $request): JsonResponse
+    {
+        $user = $this->requireAuth($request);
+        $data = [];
+
+        foreach ($request->records() as $record) {
+            $abilities = [
+                'restore' => $user->can('restore', $record),
+                'forceDelete' => $user->can('forceDelete', $record)
+                    && ! ($record instanceof GuardsForceDelete && $record->forceDeleteBlockedReason() !== null),
+            ];
+
+            if (in_array(true, $abilities, true)) {
+                $data[(string) $record->getKey()] = $abilities;
+            }
+        }
+
+        return $this->jsonSuccess((object) $data);
     }
 
     /**

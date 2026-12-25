@@ -38,3 +38,43 @@ describe('SearchSplitView keyboard selection', () => {
     wrapper.unmount();
   });
 });
+
+describe('SearchSplitView with room for one pane', () => {
+  const mountWithRows = () => mount(SearchSplitView, {
+    attachTo: document.body,
+    props: { hits: [hit], selectedHit: hit, selectable: true },
+    global: { stubs: { SearchDetailPane: true } },
+  });
+  const listIsHidden = (wrapper: ReturnType<typeof mountWithRows>) =>
+    wrapper.find('[data-hit-id]').element.closest('.hidden') !== null;
+
+  it('moves focus to the back button and returns it to the row that was opened', async () => {
+    const wrapper = mountWithRows();
+    const row = wrapper.find('[data-hit-id="resources-1"]');
+
+    await row.trigger('click');
+    await nextTick();
+    const back = wrapper.find('[data-testid="search-split-back"]');
+    expect(listIsHidden(wrapper)).toBe(true);
+    expect(document.activeElement).toBe(back.element);
+
+    await back.trigger('click');
+    await nextTick();
+    expect(listIsHidden(wrapper)).toBe(false);
+    expect(document.activeElement).toBe(row.element);
+    wrapper.unmount();
+  });
+
+  it.each([
+    ['a new search starts', { isLoading: true }],
+    ['the selection is cleared', { selectedHit: null }],
+  ])('returns to the list when %s', async (_, props) => {
+    const wrapper = mountWithRows();
+    await wrapper.find('[data-hit-id="resources-1"]').trigger('click');
+    expect(listIsHidden(wrapper)).toBe(true);
+
+    await wrapper.setProps(props);
+    expect(listIsHidden(wrapper)).toBe(false);
+    wrapper.unmount();
+  });
+});

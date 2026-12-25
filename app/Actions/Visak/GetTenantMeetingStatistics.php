@@ -21,18 +21,21 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * @phpstan-import-type TypeMeetingRow from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type TenantFormatRow from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type OutcomeCounts from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type FormatCounts from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type MeetingRecord from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type TenantOutcomeRow from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type TypeOutcomeRow from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type TimelinessCounts from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type TenantTimelinessRow from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type RequestCounts from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type TenantRequestRow from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type Rates from CalculateStatisticsRates
+ * @phpstan-import-type TemplateStatistics from GetAgendaTemplateStatistics
  *
  * @phpstan-type Activity array{total: int, active_last_30_days: int, active_last_7_days: int, active_8_to_30_days: int, inactive_over_30_days: int, never_logged_in: int}
  * @phpstan-type InstitutionRep array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null}
@@ -47,6 +50,7 @@ use Illuminate\Support\Facades\Schema;
  *     totals: Totals,
  *     is_current_period: bool,
  *     meetings_by_type: list<TypeMeetingRow>,
+ *     format_totals: FormatCounts,
  *     formats_by_tenant: list<TenantFormatRow>,
  *     outcomes: array{totals: OutcomeCounts, by_tenant: list<TenantOutcomeRow>, by_type: list<TypeOutcomeRow>},
  *     timeliness: array{totals: TimelinessCounts, by_tenant: list<TenantTimelinessRow>},
@@ -65,10 +69,8 @@ class GetTenantMeetingStatistics
         $visible = app(AtstovavimasSettings::class)->getVisibleTenantIds($actor);
         $tenantIds = self::selectedTenantIds($visible, $tenantIds);
 
-        $from = $from->setTimezone('Europe/Vilnius')->startOfDay();
-        $today = CarbonImmutable::today('Europe/Vilnius');
-        $to = $to->setTimezone('Europe/Vilnius')->startOfDay()->min($today);
-        $isCurrentPeriod = $to->isSameDay($today);
+        [$from, $to] = self::normalizePeriod($from, $to);
+        $isCurrentPeriod = $to->isToday();
 
         if ($tenantIds === []) {
             return self::emptyResult($isCurrentPeriod);
@@ -77,13 +79,76 @@ class GetTenantMeetingStatistics
         $columns = self::typeColumns();
         $typeIds = self::selectedTypeIds($columns, $typeIds);
         $locale = app()->getLocale();
-        $key = implode(':', ['tenant-meeting-statistics:v6', $locale, implode(',', $tenantIds), $from->toDateString(), $to->toDateString(), implode(',', $typeIds), md5(serialize($columns))]);
+        $key = implode(':', ['tenant-meeting-statistics:v8', $locale, implode(',', $tenantIds), $from->toDateString(), $to->toDateString(), implode(',', $typeIds), md5(serialize($columns))]);
 
         return RepStatisticsCache::remember(
             $key.':'.$group,
             fn () => self::calculate($tenantIds, $from, $to, $isCurrentPeriod, $columns, $typeIds, $group, $key),
             tenantIds: $tenantIds,
         );
+    }
+
+    /**
+     * @param  list<int>  $tenantIds
+     * @param  list<int>  $typeIds
+     * @return list<MeetingRecord>
+     */
+    public static function records(User $actor, array $tenantIds, CarbonImmutable $from, CarbonImmutable $to, array $typeIds): array
+    {
+        [$from, $to] = self::normalizePeriod($from, $to);
+        $tenantIds = self::selectedTenantIds(app(AtstovavimasSettings::class)->getVisibleTenantIds($actor), $tenantIds);
+        $columns = self::typeColumns();
+        [$institutions] = self::selectedInstitutions($tenantIds, $columns, self::selectedTypeIds($columns, $typeIds));
+
+        return BuildStatisticsMeetingAnalytics::records($actor, $institutions->modelKeys(), $from, $to);
+    }
+
+    /**
+     * Only for a picked type: across every body these figures would answer nobody's question.
+     *
+     * @param  list<int>  $tenantIds
+     * @param  list<int>  $typeIds
+     * @return list<TemplateStatistics>
+     */
+    public static function templates(User $actor, array $tenantIds, CarbonImmutable $from, CarbonImmutable $to, array $typeIds): array
+    {
+        [$from, $to] = self::normalizePeriod($from, $to);
+        $tenantIds = self::selectedTenantIds(app(AtstovavimasSettings::class)->getVisibleTenantIds($actor), $tenantIds);
+        $columns = self::typeColumns();
+        $typeIds = self::selectedTypeIds($columns, $typeIds);
+        if ($typeIds === []) {
+            return [];
+        }
+
+        [$institutions] = self::selectedInstitutions($tenantIds, $columns, $typeIds);
+
+        return GetAgendaTemplateStatistics::execute($actor, $institutions, $from, $to);
+    }
+
+    /** @return array{CarbonImmutable, CarbonImmutable} */
+    private static function normalizePeriod(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $timezone = 'Europe/Vilnius';
+
+        return [
+            $from->setTimezone($timezone)->startOfDay(),
+            $to->setTimezone($timezone)->startOfDay()->min(CarbonImmutable::today($timezone)),
+        ];
+    }
+
+    /**
+     * @param  list<int>  $tenantIds
+     * @param  list<int>  $typeIds
+     * @param  array<int, string>  $columns
+     * @return Rates
+     */
+    public static function pooledRates(array $tenantIds, CarbonImmutable $from, CarbonImmutable $to, array $typeIds, array $columns): array
+    {
+        $statistics = self::calculate(
+            $tenantIds, $from, $to, $to->isToday(), $columns, $typeIds, 'comparison',
+        );
+
+        return CalculateStatisticsRates::execute($statistics, pooled: true);
     }
 
     /**
@@ -125,21 +190,10 @@ class GetTenantMeetingStatistics
         array $columns,
         array $typeIds,
         string $group,
-        string $cacheKey,
+        string $cacheKey = '',
     ): array {
-        $settings = app(AtstovavimasSettings::class);
-        $allTypes = InstitutionType::query()->get()->keyBy('id');
-        $repTypeIds = $settings->getStudentRepInstitutionTypeIds($allTypes);
-        $types = $allTypes->only($repTypeIds->all())->keyBy('id');
-        $institutions = RepStatisticsScope::institutions($tenantIds)
-            ->whereHas('types', fn ($query) => $query->whereIn('institution_types.id', $repTypeIds))
-            ->get(['id', 'tenant_id', 'name', 'is_active', 'meeting_periodicity_days']);
-        $institutionColumnIds = self::institutionColumnIds($institutions, $types, $columns);
-
-        if ($typeIds !== []) {
-            $columns = array_intersect_key($columns, array_fill_keys($typeIds, true));
-            $institutions = $institutions->filter(fn (Institution $institution) => in_array($institutionColumnIds[$institution->id], $typeIds, true))->values();
-        }
+        [$institutions, $institutionColumnIds] = self::selectedInstitutions($tenantIds, $columns, $typeIds);
+        $columns = $typeIds === [] ? $columns : array_intersect_key($columns, array_fill_keys($typeIds, true));
 
         $now = CarbonImmutable::now('Europe/Vilnius');
         $asOf = $to->endOfDay()->min($now);
@@ -158,6 +212,7 @@ class GetTenantMeetingStatistics
             $to,
             $asOf,
             includeDetails: $includeDetails,
+            includeActivityRequests: $group !== 'comparison',
         );
         $analytics = match ($group) {
             'overview', 'coverage' => RepStatisticsCache::remember($cacheKey.':counts', fn () => $buildAnalytics(false), tenantIds: $tenantIds),
@@ -189,7 +244,7 @@ class GetTenantMeetingStatistics
             $to,
             $asOf,
             $memberships,
-            includeDetails: $group !== 'overview',
+            includeDetails: ! in_array($group, ['overview', 'comparison'], true),
         );
 
         $rows = self::tenantRows($tenantShortnames, $institutionRows, $columns, $analytics, $repsByTenant);
@@ -206,11 +261,39 @@ class GetTenantMeetingStatistics
             ],
             'is_current_period' => $isCurrentPeriod,
             'meetings_by_type' => $analytics['meetings_by_type'],
+            'format_totals' => $analytics['format_totals'],
             'formats_by_tenant' => $analytics['formats_by_tenant'],
             'outcomes' => $analytics['outcomes'],
             'timeliness' => $analytics['timeliness'],
             'activity_requests' => $analytics['activity_requests'],
         ];
+    }
+
+    /**
+     * @param  list<int>  $tenantIds
+     * @param  array<int, string>  $columns
+     * @param  list<int>  $typeIds
+     * @return array{EloquentCollection<int, Institution>, array<string, int|null>}
+     */
+    private static function selectedInstitutions(array $tenantIds, array $columns, array $typeIds): array
+    {
+        $settings = app(AtstovavimasSettings::class);
+        $allTypes = InstitutionType::query()->get()->keyBy('id');
+        $repTypeIds = $settings->getStudentRepInstitutionTypeIds($allTypes);
+        $types = $allTypes->only($repTypeIds->all())->keyBy('id');
+        $institutions = RepStatisticsScope::institutions($tenantIds)
+            ->whereHas('types', fn ($query) => $query->whereIn('institution_types.id', $repTypeIds))
+            ->get(['id', 'tenant_id', 'name', 'is_active', 'meeting_periodicity_days']);
+        $assignmentColumns = $types->only(array_keys($columns))->keyBy('id')
+            ->sortBy(fn (InstitutionType $type) => self::columnOrder($type, 'lt'))
+            ->map(fn (InstitutionType $type): string => $columns[$type->id])->all();
+        $columnIds = self::institutionColumnIds($institutions, $types, $assignmentColumns);
+
+        if ($typeIds !== []) {
+            $institutions = $institutions->filter(fn (Institution $institution) => in_array($columnIds[$institution->id], $typeIds, true))->values();
+        }
+
+        return [$institutions, $columnIds];
     }
 
     /**
@@ -249,13 +332,16 @@ class GetTenantMeetingStatistics
         }
 
         $children = InstitutionType::query()->where('parent_id', $rootId)->whereHas('parent')->get()->keyBy('id');
-        $hasOrder = $children->isNotEmpty() && Schema::hasColumn('institution_types', 'order');
+        $locale = app()->getLocale();
 
-        return $children->sortBy(fn (InstitutionType $type) => [
-            $hasOrder ? $type->getAttribute('order') : 0,
-            (string) $type->getTranslation('title', app()->getLocale()),
-            $type->id,
-        ])->map(fn (InstitutionType $type): string => (string) $type->getTranslation('title', app()->getLocale()))->all();
+        return $children->sortBy(fn (InstitutionType $type) => self::columnOrder($type, $locale))
+            ->map(fn (InstitutionType $type): string => (string) $type->getTranslation('title', $locale))->all();
+    }
+
+    /** @return array{int, string, int} */
+    private static function columnOrder(InstitutionType $type, string $locale): array
+    {
+        return [(int) ($type->getAttributes()['order'] ?? 0), (string) $type->getTranslation('title', $locale), $type->id];
     }
 
     /**
@@ -524,6 +610,7 @@ class GetTenantMeetingStatistics
             ],
             'is_current_period' => $isCurrentPeriod,
             'meetings_by_type' => [],
+            'format_totals' => BuildStatisticsMeetingAnalytics::emptyFormats(),
             'formats_by_tenant' => [],
             'outcomes' => [
                 'totals' => ['aligned' => 0, 'misaligned' => 0, 'mixed' => 0, 'neutral' => 0, 'unknown' => 0, 'discussed' => 0, 'deferred' => 0],

@@ -1,11 +1,14 @@
 <?php
 
+use App\Enums\InstitutionScope;
 use App\Models\Institution;
+use App\Models\InstitutionType;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Resource;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -28,7 +31,7 @@ test('invalid ability batches return 422', function (array $query): void {
 
 test('a tenant resource editor only receives mutation abilities within their tenant', function (): void {
     [$tenant, $otherTenant] = Tenant::query()->take(2)->get();
-    $editor = makeTenantUserWithRole('Išteklių administratorius', $tenant);
+    $editor = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $tenant);
     $own = Resource::factory()->for($tenant)->create();
     $other = Resource::factory()->for($otherTenant)->create();
 
@@ -63,7 +66,7 @@ test('trashed records are omitted from live abilities', function (): void {
     $resource = Resource::factory()->for($tenant)->create();
     $resource->delete();
 
-    asUser(makeTenantUserWithRole('Išteklių administratorius', $tenant))
+    asUser(makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $tenant))
         ->getJson(route('api.v1.admin.recordAbilities', ['type' => 'resources', 'ids' => [$resource->id]]))
         ->assertOk()->assertJsonMissingPath("data.{$resource->id}");
 });
@@ -95,3 +98,34 @@ test('news and pages record abilities follow policy delete/update permissions ra
     'news' => ['news', News::class],
     'pages' => ['pages', Page::class],
 ]);
+
+test('institution rows expose activity recording only to eligible readers', function (bool $mayRecord): void {
+    $tenant = Tenant::query()->first();
+    $institution = Institution::factory()->for($tenant)
+        ->hasAttached(InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa), [], 'types')
+        ->create();
+    $reader = makeUser($tenant);
+    $reader->givePermissionTo('institutions.read.padalinys');
+    if ($mayRecord) {
+        $reader->givePermissionTo('meetings.create.padalinys');
+    }
+
+    asUser($reader)->getJson(route('api.v1.admin.recordAbilities', [
+        'type' => 'institutions', 'ids' => [$institution->id],
+    ]))->assertOk()
+        ->assertJsonPath("data.{$institution->id}.recordMeeting", $mayRecord)
+        ->assertJsonPath("data.{$institution->id}.reportActivity", false)
+        ->assertJsonPath("data.{$institution->id}.isInternal", true);
+})->with([true, false]);
+
+test('an editor without read permission still receives their abilities', function (): void {
+    $tenant = Tenant::query()->first();
+    $news = News::factory()->for($tenant)->create();
+    $editor = makeUser($tenant);
+    $editor->givePermissionTo('news.update.padalinys');
+
+    asUser($editor)->getJson(route('api.v1.admin.recordAbilities', [
+        'type' => 'news', 'ids' => [$news->id],
+    ]))->assertOk()
+        ->assertJsonPath("data.{$news->id}", ['update' => true, 'delete' => false]);
+});

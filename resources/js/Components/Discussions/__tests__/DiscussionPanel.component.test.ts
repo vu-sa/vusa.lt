@@ -408,7 +408,7 @@ describe('DiscussionPanel', () => {
     for (const composer of composers) {
       const parentType = composer.vm.$.parent?.type as { __asyncLoader?: unknown };
       expect(parentType.__asyncLoader).toBeTypeOf('function');
-      expect(composer.attributes()).toHaveProperty('autofocus');
+      expect(composer.attributes()).toHaveProperty('focus-on-mount');
     }
     wrapper.unmount();
   });

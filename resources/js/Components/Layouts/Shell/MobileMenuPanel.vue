@@ -49,45 +49,48 @@
                 <span class="flex items-center gap-2">
                   <component :is="workspaceIcon(workspace.key)" class="size-4 shrink-0 text-brand" aria-hidden="true" />
                   {{ $t(workspace.label) }}
-                  <Badge v-if="workspace.experimental" variant="outline" class="text-[11px] font-medium">{{ $t('shell.chrome.experimental') }}</Badge>
+                  <Badge v-if="workspace.experimental" variant="outline">{{ $t('shell.chrome.experimental') }}</Badge>
                 </span>
                 <Plus :class="['size-5 shrink-0 text-brand transition-transform duration-200', expandedWorkspaceKey === workspace.key && 'rotate-45']" aria-hidden="true" />
               </button>
-              <ul v-show="expandedWorkspaceKey === workspace.key" :id="`mobile-menu-sections-${workspace.key}`" class="bg-secondary/40 pb-2">
+              <ul v-show="expandedWorkspaceKey === workspace.key" :id="`mobile-menu-sections-${workspace.key}`" class="bg-(--inset) pb-2">
                 <li
-                  v-for="(section, index) in workspace.sections"
-                  :key="section.key"
-                  :class="index > 0 && section.startsGroup && 'mt-2 border-t border-border pt-2'"
+                  v-for="item in menuItems(workspace)"
+                  :key="item.key"
+                  :class="item.startsGroup && 'mt-2 border-t border-border pt-2'"
                 >
                   <Link
+                    :href="menuItemHref(item)"
+                    prefetch
+                    :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                    v-bind="ariaCurrent(isCurrent(workspace, item.pages[0]))"
+                    :class="[
+                      'u-touch flex items-center gap-2 border-l-2 border-t border-t-border/50 py-3 pl-11 pr-4 text-sm',
+                      'transition-colors hover:text-brand focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring',
+                      item.pages.some(section => isCurrent(workspace, section))
+                        ? 'border-l-brand-fill font-semibold text-foreground'
+                        : 'border-l-transparent font-medium text-foreground',
+                    ]"
+                    @click="close"
+                  >
+                    <span class="flex-1">{{ $t(item.label) }}</span>
+                    <TaskCountBadge v-if="workspace.key === 'pradzia' && item.key === 'uzduotys'" />
+                  </Link>
+                  <Link
+                    v-for="section in innerPages(item)"
+                    :key="section.key"
                     :href="sectionHref(section)"
                     prefetch
                     :cache-for="SHELL_PREFETCH_CACHE_FOR"
                     v-bind="ariaCurrent(isCurrent(workspace, section))"
                     :class="[
-                      'u-touch flex items-center gap-2 border-l-2 border-t border-t-border/50 py-3 pl-11 pr-4 text-sm',
-                      'transition-colors hover:text-brand focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring',
-                      isCurrent(workspace, section)
-                        ? 'border-l-brand-fill font-semibold text-foreground'
-                        : 'border-l-transparent text-foreground',
+                      'u-touch flex items-center py-3 pr-4 pl-16 text-sm transition-colors hover:text-brand focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring',
+                      isCurrent(workspace, section) ? 'text-brand' : 'text-muted-foreground',
                     ]"
-                    @click="close"
-                  >
-                    <span class="flex-1">{{ $t(section.label) }}</span>
-                    <TaskCountBadge v-if="workspace.key === 'pradzia' && section.key === 'uzduotys'" />
-                  </Link>
-                  <Link
-                    v-for="child in section.children"
-                    :key="child.key"
-                    :href="sectionChildHref(child)"
-                    prefetch
-                    :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                    v-bind="ariaCurrent(isCurrent(workspace, section) && activeSectionChild(section)?.key === child.key)"
-                    class="u-touch flex items-center py-3 pr-4 pl-16 text-sm text-muted-foreground transition-colors hover:text-brand focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
                     data-slot="mobile-menu-section-child"
                     @click="close"
                   >
-                    {{ $t(child.label) }}
+                    {{ $t(section.label) }}
                   </Link>
                 </li>
               </ul>
@@ -157,6 +160,14 @@
                     {{ $t(isDark ? 'shell.account.light' : 'shell.account.dark') }}
                   </span>
                 </button>
+              </li>
+              <li>
+                <Link :href="route('profile.appearance')" :class="ROW_CLASS" data-slot="mobile-menu-appearance" @click="close">
+                  <span class="flex items-center gap-3">
+                    <Wallpaper class="size-5 text-muted-foreground" />
+                    {{ $t('appearance.all_settings') }}
+                  </span>
+                </Link>
               </li>
               <li>
                 <button type="button" :class="ROW_CLASS" @click="changeLocale">
@@ -244,7 +255,7 @@
   </Teleport>
 
   <Dialog v-model:open="accessibilityOpen">
-    <DialogContent class="w-80 gap-0 p-0" data-slot="mobile-accessibility-dialog">
+    <DialogContent close-at="corner" class="w-80 gap-0 p-0" data-slot="mobile-accessibility-dialog">
       <DialogTitle class="sr-only">
         {{ $t('accessibility.menu_title') }}
       </DialogTitle>
@@ -272,6 +283,7 @@ import {
   Sparkles,
   Sun,
   UserRound,
+  Wallpaper,
   X,
 } from '@lucide/vue';
 import { FocusScope } from 'reka-ui';
@@ -283,8 +295,9 @@ import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/Components/ui/dialog';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import {
-  activeSectionChild,
-  sectionChildHref,
+  innerPages,
+  menuItemHref,
+  menuItems,
   sectionHref,
   SHELL_PREFETCH_CACHE_FOR,
   type AdminSection,
@@ -341,8 +354,8 @@ const { season } = useSeason();
 
 const { docsBase, changelogHref } = useDocsUpdateIndicator();
 
-const isCurrent = (workspace: AdminWorkspace, section: AdminSection) =>
-  section.key === props.activeSection?.key && workspace.key === props.activeWorkspace?.key;
+const isCurrent = (workspace: AdminWorkspace, section: AdminSection | undefined) =>
+  section !== undefined && section.key === props.activeSection?.key && workspace.key === props.activeWorkspace?.key;
 
 function toggleWorkspace(key: string): void {
   expandedWorkspaceKey.value = expandedWorkspaceKey.value === key ? null : key;

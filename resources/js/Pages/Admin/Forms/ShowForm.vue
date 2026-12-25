@@ -16,40 +16,21 @@
         <template #fallback>
           <CollectionSkeleton :rows="5" />
         </template>
-        <div class="space-y-4">
-          <SimpleDataTable
-            :data="tableData"
-            :columns="registrationColumns"
-            enable-pagination
-            :page-size="15"
-            enable-filtering
-            :empty-message="$t('forms.registrations.none')"
-            :row-class-name="() => ''"
-          >
-            <template #empty>
-              <EmptyState
-                :icon="Inbox"
-                :title="$t('forms.registrations.none')"
-                :description="$t('forms.registrations.none_hint')"
-                :action-label="publicUrl ? $t('Atidaryti viešą formą') : undefined"
-                @action="publicUrl && openPublicForm()"
-              />
-            </template>
-
-            <template #filters>
-              <DataTableFilter
-                v-for="field in enumFields"
-                :key="field.id"
-                v-model:value="enumFilters[String(field.id)]"
-                :options="getFieldOptions({ key: String(field.id) })"
-                multiple
-                @update:value="enumFilters[String(field.id)] = $event"
-              >
-                {{ field.label }}
-              </DataTableFilter>
-            </template>
-          </SimpleDataTable>
-        </div>
+        <RegistrationTable
+          :form
+          :registrations="registrationPanel?.registrations ?? []"
+          :institutions="registrationPanel?.institutions ?? []"
+        >
+          <template #empty>
+            <EmptyState
+              :icon="Inbox"
+              :title="$t('forms.registrations.none')"
+              :description="$t('forms.registrations.none_hint')"
+              :action-label="publicUrl ? $t('Atidaryti viešą formą') : undefined"
+              @action="publicUrl && openPublicForm()"
+            />
+          </template>
+        </RegistrationTable>
       </Deferred>
     </template>
 
@@ -63,11 +44,11 @@
           <div class="flex items-start justify-between gap-4">
             <div class="space-y-1">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-mono text-muted-foreground">{{ index + 1 }}.</span>
+                <span class="text-xs tabular-nums text-muted-foreground">{{ index + 1 }}.</span>
                 <h4 class="text-sm font-semibold text-foreground">
                   {{ field.label }}
                 </h4>
-                <Badge v-if="field.is_required" variant="destructive" class="text-[10px]">
+                <Badge v-if="field.is_required" variant="destructive">
                   {{ $t('Privalomas') }}
                 </Badge>
               </div>
@@ -75,7 +56,7 @@
                 {{ field.description }}
               </p>
             </div>
-            <Badge variant="outline" class="shrink-0 text-xs">
+            <Badge variant="outline" class="shrink-0">
               {{ fieldTypeLabel(field.type) }}
             </Badge>
           </div>
@@ -86,7 +67,7 @@
               <span
                 v-for="opt in field.options"
                 :key="opt.value"
-                class="border border-border bg-secondary px-2 py-0.5 text-xs text-foreground"
+                class="rounded-sm border border-border bg-secondary px-2 py-0.5 text-xs text-foreground"
               >
                 {{ typeof opt.label === 'object' ? opt.label[$page.props.app.locale] : opt.label }}
               </span>
@@ -101,35 +82,6 @@
     </template>
   </RecordPage>
 
-  <!-- Registration Details Dialog -->
-  <Dialog v-model:open="showModal">
-    <DialogContent class="max-h-[85vh] w-full max-w-4xl overflow-y-auto">
-      <DialogHeader>
-        <DialogTitle>{{ $t('forms.registrations.details') }}</DialogTitle>
-        <DialogDescription>
-          {{ $t('forms.registrations.details_hint') }}
-        </DialogDescription>
-      </DialogHeader>
-
-      <div v-if="selectedRegistration" class="space-y-4 pt-2">
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div
-            v-for="field in displayFields"
-            :key="field.key"
-            class="border border-border bg-secondary/40 p-3"
-          >
-            <div class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              {{ field.title }}
-            </div>
-            <div class="mt-1 text-sm font-medium text-foreground break-words">
-              {{ formatFieldValue(field, selectedRegistration[field.key]) }}
-            </div>
-          </div>
-        </div>
-      </div>
-    </DialogContent>
-  </Dialog>
-
   <ConfirmDialog
     v-model:open="showDeleteDialog"
     :title="$t('Šalinti formą?')"
@@ -140,39 +92,23 @@
   />
 </template>
 
-<script setup lang="tsx">
-import { Deferred, router, usePage } from '@inertiajs/vue3';
+<script setup lang="ts">
+import { Deferred, router } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Copy, Download, Edit, ExternalLink, Eye, Inbox, Trash2 } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { Copy, Download, Edit, ExternalLink, Inbox, Trash2 } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
 
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { CollectionSkeleton, ConfirmDialog, EmptyState } from '@/Components/Patterns';
-import SimpleDataTable from '@/Components/Tables/SimpleDataTable.vue';
 import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
-import DataTableFilter from '@/Components/ui/data-table/DataTableFilter.vue';
-import type { DataTableColumn } from '@/Components/ui/data-table/dataTableFeatures';
-import { DateCell, TruncatedText } from '@/Components/ui/data-table/cells';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/Components/ui/dialog';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { ModelEnum } from '@/Types/enums';
-import { formatDateTime, parseDate } from '@/Utils/dateTime';
+import { formatDateTime } from '@/Utils/dateTime';
 
-interface FieldOption {
-  value: string | number;
-  label: string;
-}
+import RegistrationTable from './Components/RegistrationTable.vue';
 
 const props = defineProps<{
   form: App.Entities.Form;
@@ -184,17 +120,13 @@ const props = defineProps<{
   publicUrl: string | null;
   can: {
     update: boolean;
+    delete: boolean;
     export: boolean;
-    delete?: boolean;
   };
 }>();
 
 const currentSection = ref('registracijos');
-const showModal = ref(false);
 const showDeleteDialog = ref(false);
-const selectedRegistration = ref<Record<string, unknown> | null>(null);
-
-const enumFilters = ref<Record<string, unknown[]>>({});
 
 const localizedTitle = computed(() => {
   if (!props.form.name) return '';
@@ -241,6 +173,7 @@ const overflowActions = computed<RecordAction[]>(() => {
   if (props.can.update) {
     actions.push({
       key: 'edit',
+      group: 'edit',
       label: $t('Redaguoti formą'),
       icon: Edit,
       href: route('forms.edit', props.form.id),
@@ -250,6 +183,7 @@ const overflowActions = computed<RecordAction[]>(() => {
   if (props.publicUrl) {
     actions.push({
       key: 'view-public',
+      group: 'view',
       label: $t('Atidaryti viešą formą'),
       icon: ExternalLink,
       href: props.publicUrl,
@@ -257,17 +191,22 @@ const overflowActions = computed<RecordAction[]>(() => {
     });
     actions.push({
       key: 'copy-link',
+      group: 'view',
       label: $t('Kopijuoti nuorodą'),
       icon: Copy,
     });
   }
 
-  actions.push({
-    key: 'delete',
-    label: $t('Šalinti formą'),
-    icon: Trash2,
-    destructive: true,
-  });
+  if (props.can.delete) {
+    actions.push({
+      key: 'delete',
+      group: 'delete',
+      role: 'delete',
+      label: $t('Šalinti formą'),
+      icon: Trash2,
+      destructive: true,
+    });
+  }
 
   return actions;
 });
@@ -305,240 +244,6 @@ function fieldTypeLabel(type: string): string {
   };
   return map[type] ?? type;
 }
-
-const getFieldOptions = (field: { key: string }): FieldOption[] | null => {
-  const formField = props.form.form_fields.find(f => String(f.id) === field.key);
-  if (!formField || !['enum', 'select'].includes(formField.type)) return null;
-
-  const optionSource = formField.option_source;
-
-  if (optionSource === 'tenant') {
-    const tenants = usePage().props.tenants || [];
-    return tenants.map((tenant: { id: number; shortname: string }) => ({
-      value: tenant.id,
-      label: tenant.shortname,
-    }));
-  }
-
-  if (optionSource === 'institution') {
-    const institutions = props.registrationPanel?.institutions || [];
-    return institutions.map(institution => ({
-      value: institution.id,
-      label: institution.name,
-    }));
-  }
-
-  if (formField.options && Array.isArray(formField.options)) {
-    return formField.options.map((option: { value: string | number; label: string | Record<string, string> }) => ({
-      value: option.value,
-      label: typeof option.label === 'object' ? option.label[usePage().props.app.locale] : String(option.label),
-    }));
-  }
-
-  return null;
-};
-
-const enumFields = computed(() => {
-  return props.form.form_fields.filter((field) => {
-    const options = getFieldOptions({ key: String(field.id) });
-    return options && Array.isArray(options) && options.length > 0;
-  });
-});
-
-watch(enumFields, (fields) => {
-  fields.forEach((field) => {
-    if (!enumFilters.value[String(field.id)]) {
-      enumFilters.value[String(field.id)] = [];
-    }
-  });
-}, { immediate: true });
-
-const tableData = computed(() => {
-  let filteredRegistrations = props.registrationPanel?.registrations ?? [];
-
-  Object.entries(enumFilters.value).forEach(([fieldId, selectedValues]) => {
-    if (selectedValues.length > 0) {
-      filteredRegistrations = filteredRegistrations.filter((registration) => {
-        const fieldResponse = registration.field_responses.find(
-          fr => String(fr.form_field_id) === fieldId,
-        );
-        const value = fieldResponse?.response?.value;
-        return selectedValues.includes(value);
-      });
-    }
-  });
-
-  return filteredRegistrations.map((registration) => {
-    const row: Record<string, unknown> = { ...registration };
-    registration.field_responses.forEach((fieldResponse) => {
-      if (fieldResponse.response && fieldResponse.response.value !== undefined) {
-        row[String(fieldResponse.form_field_id)] = fieldResponse.response.value;
-      }
-      else {
-        row[String(fieldResponse.form_field_id)] = '';
-      }
-    });
-    return row;
-  });
-});
-
-const formatFieldValue = (field: { key?: string; id?: string | number; type?: string }, value: unknown): string => {
-  if (value === null || value === undefined || value === '') {
-    return '—';
-  }
-
-  if (field.type === 'boolean') {
-    return value ? $t('Taip') : $t('Ne');
-  }
-
-  if (field.type === 'enum' || field.type === 'select') {
-    const formField = field.id
-      ? props.form.form_fields.find(f => String(f.id) === String(field.id))
-      : props.form.form_fields.find(f => String(f.id) === field.key);
-
-    if (!formField) return String(value);
-
-    const optionSource = formField.option_source;
-
-    if (optionSource === 'tenant') {
-      const tenants = usePage().props.tenants || [];
-      const tenant = tenants.find((t: { id: number; shortname: string }) => String(t.id) === String(value) || t.id === value);
-      return tenant ? `${tenant.shortname} (ID: ${String(value)})` : `ID: ${String(value)}`;
-    }
-
-    if (optionSource === 'institution') {
-      const institutions = props.registrationPanel?.institutions || [];
-      const institution = institutions.find(i => String(i.id) === String(value) || i.id === value);
-      return institution ? institution.name : `ID: ${String(value)}`;
-    }
-
-    if (formField.options && Array.isArray(formField.options)) {
-      const option = formField.options.find((opt: { value: string | number; label?: string | Record<string, string> }) => String(opt.value) === String(value));
-      if (option) {
-        const label = typeof option.label === 'object' ? option.label[usePage().props.app.locale] : String(option.label ?? '');
-        return `${label} (${String(value)})`;
-      }
-    }
-
-    return String(value);
-  }
-
-  if (field.type === 'timestamp' || field.key === 'created_at') {
-    return formatDateTime(value as string) || String(value);
-  }
-
-  return String(value);
-};
-
-const registrationColumns = computed<DataTableColumn<Record<string, unknown>>[]>(() => {
-  const columns: DataTableColumn<Record<string, unknown>>[] = [
-    {
-      id: 'actions',
-      header: () => '',
-      cell: ({ row }) => (
-        <div class="flex justify-center">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              selectedRegistration.value = row.original;
-              showModal.value = true;
-            }}
-          >
-            <Eye class="h-4 w-4" />
-          </Button>
-        </div>
-      ),
-      size: 50,
-      enableSorting: false,
-    },
-    {
-      accessorKey: 'created_at',
-      header: () => $t('Sukūrimo laikas'),
-      cell: ({ row }) => {
-        const date = parseDate(row.original.created_at as string);
-        return date
-          ? <DateCell date={date} mode="absolute" format={{ year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }} />
-          : <TruncatedText text={null} />;
-      },
-      size: 160,
-    },
-    {
-      accessorKey: 'id',
-      header: () => 'ID',
-      cell: ({ row }) => <TruncatedText text={String(row.original.id)} />,
-      size: 60,
-    },
-    ...props.form.form_fields.map((field): DataTableColumn<Record<string, unknown>> => {
-      const columnWidth = field.type === 'enum' ? 180 : 130;
-
-      return {
-        accessorKey: String(field.id),
-        id: String(field.id),
-        size: columnWidth,
-        enableSorting: true,
-        header: (info) => {
-          return (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    class="cursor-help text-left inline-flex w-full items-center gap-1 text-sm font-medium hover:bg-muted/50 px-1 py-1 transition-colors"
-                    onClick={() => info.column.toggleSorting()}
-                  >
-                    <span class="truncate">{field.label}</span>
-                    {info.column.getIsSorted() === 'asc' && <span class="shrink-0"> ↑</span>}
-                    {info.column.getIsSorted() === 'desc' && <span class="shrink-0"> ↓</span>}
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="top" align="start">
-                  <p class="max-w-xs">{field.label}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          );
-        },
-        cell: ({ row }) => {
-          const value = row.getValue(String(field.id));
-          const formattedValue = formatFieldValue(field, value);
-
-          if (String(formattedValue).length > 20) {
-            return (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div class="max-w-[150px] truncate cursor-help">
-                      {formattedValue}
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" align="start">
-                    <p class="max-w-xs">{formattedValue}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            );
-          }
-
-          return formattedValue;
-        },
-      };
-    }),
-  ];
-
-  return columns;
-});
-
-const displayFields = computed(() => {
-  return [
-    { key: 'id', title: 'ID', type: 'text' },
-    ...props.form.form_fields.map(field => ({
-      key: String(field.id),
-      title: field.label,
-      type: field.type,
-    })),
-    { key: 'created_at', title: $t('Sukūrimo laikas'), type: 'timestamp' },
-  ];
-});
 
 const handleDelete = () => {
   router.delete(route('forms.destroy', props.form.id), {

@@ -13,6 +13,7 @@ use App\Services\Typesense\TypesenseCollectionConfig;
 use App\Services\Typesense\TypesenseManager;
 use App\Services\Typesense\TypesenseScopedKeyService;
 use App\Settings\MeetingSettings;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Typesense\Client;
 use Typesense\Keys;
@@ -232,7 +233,7 @@ describe('public records in every scoped key', function (): void {
     });
 
     test('a representative finds their institutions without a separate own read grant', function (): void {
-        $user = makeTenantUserWithRole('Studentų atstovas', Tenant::query()->first());
+        $user = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, Tenant::query()->first());
         $institutionId = $user->duties()->first()->institution_id;
 
         $filter = scopedKeyFilter(keysFor($user)['meetings']['key']);
@@ -287,7 +288,7 @@ describe('public records in every scoped key', function (): void {
     });
 
     test('a key expires when one of the user\'s duties ends before its usual lifetime', function (): void {
-        $user = makeTenantUserWithRole('Studentų atstovas', Tenant::query()->first());
+        $user = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, Tenant::query()->first());
         $duty = $user->duties()->first();
         // The end date is the last day in office, so today's date ends access at midnight.
         $duty->pivot->end_date = now()->toDateString();

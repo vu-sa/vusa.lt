@@ -41,6 +41,7 @@ it('reloads capacity for the edited same-day period in Vilnius and submits both 
         ResourceSelectDialog: true,
         NumberField: true,
         Popover: { template: '<div><slot /></div>' },
+        PopoverAnchor: { template: '<div><slot /></div>' },
         PopoverTrigger: { template: '<div><slot /></div>' },
         PopoverContent: { template: '<div><slot /></div>' },
         Calendar: true,
@@ -83,11 +84,13 @@ it('reloads capacity for the edited same-day period in Vilnius and submits both 
     reservations_count: 0,
     active_reservations_count: 0,
     media_count: 0,
+    activities_as_subject_count: 0,
     reservations_exists: false,
     active_reservations_exists: false,
     tenant_exists: true,
     category_exists: false,
     media_exists: false,
+    activities_as_subject_exists: false,
     lowestCapacityAtDateTimeRange: 3,
   } satisfies App.Entities.Resource & { lowestCapacityAtDateTimeRange: number };
 

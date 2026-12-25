@@ -2,6 +2,7 @@
 
 namespace App\Support\Dutiables;
 
+use App\Models\Pivots\Dutiable;
 use Illuminate\Support\Collection;
 
 /**
@@ -44,7 +45,7 @@ class ExOfficioReviewDependencies
     {
         $dependencies = [];
         foreach ($items as $index => $item) {
-            if (in_array($item['kind'], ['create', 'link'], true)) {
+            if (in_array($item['kind'], ['create', 'link', 'resync'], true)) {
                 $dependencies[$item['target_duty_id']][$item['source_id']] = $index;
             }
         }
@@ -92,17 +93,34 @@ class ExOfficioReviewDependencies
                 continue;
             }
             $index = $dependencies[$item['target_duty_id']][$source->id] ?? null;
-            if ($index !== null) {
-                $dependency = $items[$index];
-                $item['requires'][] = $dependency['id'];
-                if (! $dependency['selected']) {
-                    $item['selected'] = false;
-                }
-            } elseif (! $rows->where('duty_id', $item['target_duty_id'])->where('via_dutiable_id', $source->id)
-                ->contains(fn ($seat) => ! $seat->ended_by_institution_deactivation && DutiablePeriods::overlapDays($seat, $source) > 0)) {
+            $dependency = $index === null ? null : $items[$index];
+            $seats = $rows->where('duty_id', $item['target_duty_id'])->where('via_dutiable_id', $source->id)
+                ->where('ended_by_institution_deactivation', false);
+            if (($dependency === null || $dependency['kind'] === 'resync')
+                && self::coversOverlap($candidate, $source, $seats)) {
+                continue;
+            }
+            if ($dependency === null) {
                 $item['unavailable_dependency'] = true;
+
+                continue;
+            }
+            $item['requires'][] = $dependency['id'];
+            if (! $dependency['selected']) {
+                $item['selected'] = false;
             }
         }
+    }
+
+    private static function coversOverlap(Dutiable $candidate, Dutiable $source, Collection $seats): bool
+    {
+        $overlap = clone $source;
+        $overlap->start_date = max($candidate->start_date, $source->start_date);
+        if ($candidate->end_date !== null) {
+            $overlap->end_date = min($candidate->end_date, $source->end_date ?? $candidate->end_date);
+        }
+
+        return DutiablePeriods::remainders($overlap, $seats) === [];
     }
 
     private static function removeUnavailable(array $items, Collection $rows, Collection $targets, array &$blocked): array

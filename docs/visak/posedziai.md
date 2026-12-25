@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Posėdžiai
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-25
 tests:
   - resources/js/Pages/Admin/Representation/__tests__/ShowMeeting.component.test.ts
   - resources/js/Components/AdminForms/__tests__/MeetingForm.component.test.ts
@@ -205,6 +205,8 @@ posėdžio** (paimami ankstesnio posėdžio punktai, kuriuos gali pataisyti). Na
 darbotvarkės gale. Kaip pildyti punktus, aprašyta puslapyje
 [Darbotvarkės klausimai](/visak/darbotvarkes-klausimai).
 
+Jei kita institucija perdavė klausimų, jie siūlomi pirmiausia: [Klausimai iš kitos institucijos](/visak/darbotvarkes-klausimai#laukiantys).
+
 ### Posėdžio keitimas {#keitimas}
 
 - **Redaguoti posėdį** – pakeisti datą, tipą ir aprašymą (lietuviškai ir angliškai). Uždarius
@@ -289,19 +291,22 @@ kai narys gali juos matyti. Turintiems teisę atkurti posėdį jis rodomas šiuk
 
 </ChangelogNote>
 
-| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Studentų atstovas | Studentų atstovų koordinatorius | Komunikacijos koordinatorius | Centrinio biuro studentų atstovų koordinatorius |
+| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Atstovauti studentams (-ėms) savo darinyje, Registruoti padalinio susirinkimus ir dokumentus | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
 |---|---|---|---|---|---|---|
 | Matyti viešą posėdį | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti visą posėdžio puslapį | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Fiksuoti posėdį | – | – | ✓, savo institucijų | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Keisti posėdį, perrikiuoti punktus | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Pildyti darbotvarkės punktus ir balsavimus | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Ištrinti ir atkurti | – | – | ✓, savo institucijų | ✓, savo institucijų | ✓, savo padalinio | ✓ |
+| Matyti visą posėdžio puslapį | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, visų padalinių | ✓ |
+| Fiksuoti posėdį | – | – | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Keisti posėdį, perrikiuoti punktus | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Pildyti darbotvarkės punktus ir balsavimus | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Ištrinti ir atkurti | – | – | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Ištrinti visam laikui | – | – | – | – | – | ✓ |
 
 Institucija, susieta su tavo institucija [ryšiu](/sistema/rysiai), leidžia matyti ir jos
 posėdžius (vienpusis ryšys – tik kryptimi nuo tavo institucijos). Paskirtas sekretorius taip pat
-mato prižiūrimos institucijos posėdžius; tai savaime nesuteikia redagavimo teisės. Negrįžtamam
-trynimui reikia atskiros teisės; įprastos atstovų ir koordinatorių atsakomybės jos neturi.
+mato prižiūrimos institucijos posėdžius; tai savaime nesuteikia redagavimo teisės. **Revizuoti VU SA
+veiklą** leidžia matyti visų padalinių posėdžius ir fiksuoti, keisti bei trinti savo institucijų
+posėdžius. Negrįžtamai ištrinti gali **Pilnai administruoti ir matyti vusa.lt** ir
+superadministratorius; kitos atsakomybės šios teisės neturi.
 
 <ChangelogNote date="2026-10-20" title="Darbotvarkę pildo ir buvę nariai">
 
@@ -317,7 +322,7 @@ dieną. Dabar juos pildo ir posėdžio metu buvę institucijos nariai.
 | Užregistruojamas posėdis be darbotvarkės | Atstovai (arba kadencijos sekretoriai) | Užduotį **„Sukurti posėdžio darbotvarkės klausimus“**, terminas – 3 dienos po posėdžio |
 | Posėdis įgyja darbotvarkę | Tie patys | Užduotį **„Užpildyti darbotvarkės klausimų informaciją“**, terminas – 7 dienos po posėdžio; darbotvarkės kūrimo užduotis užbaigiama |
 | Pildomi punktai | – | Užduoties eiga (pvz., „1 iš 2“) atnaujinama; užpildžius visus, užduotis užbaigiama. Jei punktas vėl tampa nepilnas – užduotis atveriama |
-| Posėdis perkeliamas į šiukšlinę / atkuriamas | Tie patys | Užduotys pašalinamos; atkūrus vėl sukuriama darbotvarkės kūrimo arba pildymo užduotis (jei darbotvarkė jau užpildyta – nekuriama) |
+| Posėdis perkeliamas į šiukšlinę / atkuriamas | Tie patys | Neužbaigtos užduotys pašalinamos, užbaigtos ir atšauktos lieka; atkūrus vėl atsiranda darbotvarkės kūrimo arba pildymo užduotis (jei darbotvarkė jau užpildyta arba užduotis buvo atšaukta – ne) |
 | Užregistruojamas posėdis | Koordinatoriai, institucijos sekretoriai ir sekėjai, taip pat gavusieji darbotvarkės užduotį | Pranešimą apie naują posėdį |
 | Užpildoma visa darbotvarkė | Koordinatoriai ir sekėjai; turėjusieji užduotį gauna pranešimą, kad ji užbaigta | Pranešimą, kad darbotvarkė užpildyta |
 | Prieš posėdį | Posėdžio dieną pareigas einantys nariai ir sekretoriai | Priminimą (numatytai **prieš 24 valandas**) |

@@ -2,6 +2,10 @@ export interface RecoveryCopy {
   snapshot: Record<string, unknown>;
   updated_at: string;
   revision?: number;
+  /** The server draft this copy was made on; revisions restart with every new draft. */
+  draft_id?: number;
+  /** Copies without it hold highlights as plain text. */
+  highlights_html?: boolean;
 }
 
 async function database(): Promise<IDBDatabase> {

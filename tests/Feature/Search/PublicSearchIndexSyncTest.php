@@ -10,6 +10,7 @@ use App\Models\PublicNews;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Typesense\Client;
 
@@ -150,4 +151,16 @@ test('the full public reconcile recovers a publication missed during a scheduler
 
     $this->artisan('search:sync-public --full')->assertSuccessful();
     expect(publicSyncSearchHitIds($news->title))->toContain((string) $news->id);
+});
+
+test('a running calendar event counts as upcoming and a finished one as past', function (): void {
+    $today = now('Europe/Vilnius')->startOfDay();
+    $event = fn (?Carbon $end) => Calendar::factory()->for(Tenant::main())
+        ->create(['is_draft' => false, 'date' => $today->copy()->subDay()->addHours(10), 'end_date' => $end]);
+    $running = $event($today->copy()->addDay()->addHours(10));
+    $finished = $event(null);
+    $found = fn (string $filter) => collect(Calendar::search('*')->options(['filter_by' => $filter])->raw()['hits'])->pluck('document.id')->all();
+
+    expect($found("ends_at:>={$today->timestamp}"))->toBe([(string) $running->id])
+        ->and($found("ends_at:<{$today->timestamp}"))->toBe([(string) $finished->id]);
 });

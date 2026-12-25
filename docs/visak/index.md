@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: ViSAK
-last_reviewed: 2026-11-05
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Core/CoordinatorOnRepScreensTest.php
   - tests/Feature/Responsibilities/ResponsibilityResolverTest.php
@@ -66,21 +66,20 @@ aprašyti sprendimą. Plačiau – [Problemos](/visak/problemos).
 ## Kas mato šią sritį
 
 Sritis rodoma, jei matai bent vieną jos skiltį. Abi apžvalgos atsiveria **visiems** nariams, o
-kitos skiltys – pagal rolę.
+kitos skiltys – pagal atsakomybę.
 
 | Skiltis | Adresas | Kas mato |
 |---|---|---|
 | Apžvalga | `/mano/dashboard/atstovavimas` | Visi – savo institucijas |
-| Padaliniai | `/mano/dashboard/atstovavimas/padaliniai` | Visi – laiko juostą; rodiklius – tik savo padalinių |
-| Užduotys | `/mano/tasks/summary` | Centrinio biuro studentų atstovų koordinatorius |
-| Institucijos | `/mano/institutions` | Visi – aktyvių institucijų viešą pusę; visą – pagal rolę |
-| Posėdžiai | `/mano/meetings` | Visi – viešus ir savo institucijų posėdžius; kitus – pagal rolę |
+| Padalinių apžvalga | `/mano/dashboard/atstovavimas/padaliniai` | Visi – laiko juostą; rodiklius – tik savo padalinių |
+| Padalinių užduotys | `/mano/tasks/summary` | Turintys užduočių peržiūros teisę (**Vadovauti padaliniui**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**, **Matyti visas VU SA atstovavimo veiklas**, **Revizuoti VU SA veiklą**, **Pilnai administruoti ir matyti vusa.lt**) |
+| Institucijos | `/mano/institutions` | Visi – aktyvių institucijų viešą pusę; visą – pagal atsakomybę |
+| Posėdžiai | `/mano/meetings` | Visi – viešus ir savo institucijų posėdžius; kitus – pagal atsakomybę |
 | Darbotvarkės klausimai | `/mano/agendaItems` | Kaip posėdžius |
-| Dokumentai | `/mano/documents` | Turintys teisę matyti dokumentus |
+| Dokumentai | `/mano/documents` | Visi – paskelbtus dokumentus; laukiančius ir paslėptus – dokumentus tvarkantys |
 | Problemos | `/mano/problems` | Visi |
-| Laikotarpių tvarkyklė | `/mano/dutiables/timeline` | Komunikacijos ir studentų atstovų koordinatoriai |
 | Institucijų grafas | `/mano/institutionGraph` | Turintys teisę matyti padalinio institucijas |
-| Problemų kategorijos | `/mano/problemCategories` | Centrinio biuro koordinatoriai, redaguojantys visų padalinių problemas |
+| Problemų kategorijos | `/mano/problemCategories` | **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius |
 | Tikslai *(bandomoji)* | `/mano/goals` | Tik bandomųjų padalinių nariai |
 
 Mygtukas **Veiksmai** šioje srityje siūlo: **Fiksuoti posėdį**, **Posėdžio nebuvo**, **Užbaigti

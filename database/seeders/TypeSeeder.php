@@ -26,6 +26,14 @@ class TypeSeeder extends Seeder
 
     public const int STUDENT_REPRESENTATIVE_DUTY_TYPE_ID = 10;
 
+    public const int HUMAN_RESOURCES_DUTY_TYPE_ID = 27;
+
+    public const int ADMINISTRATOR_DUTY_TYPE_ID = 28;
+
+    public const int REP_COORDINATOR_DUTY_TYPE_ID = 29;
+
+    public const int COMMUNICATION_DUTY_TYPE_ID = 30;
+
     public function run(): void
     {
         DB::table('institution_types')->insert(array_map($this->toRow(...), $this->institutionTypes()));
@@ -70,7 +78,7 @@ class TypeSeeder extends Seeder
             ['id' => 17, 'parent_id' => 2, 'slug' => 'kap-taryba', 'title' => ['lt' => 'KAP Taryba', 'en' => 'CAU Council'], 'description' => ['lt' => '<p><strong>VU KAP Taryba</strong> – kolegialus VU KAP valdymo organas, renkamas 4 metams. VU KAP taryba renka VU KAP vadovą, ir tvirtina jo pavaduotojus, </p><p>VU KAP veiklos planą, biudžetą, mokslinių tyrimų kryptis, SPK ir VU KAP komisijų sudėtis (išskyrus studentų atstovus), svarsto naujas studijų programas bei esamų studijų programų keitimus, vertina mokslinių tyrimų ir studijų rezultatus. </p><p>VU KAP Tarybą sudaro VU KAP vadovas, dėstytojai, akademinės ir neakademinės bendruomenės nariai bei socialiniai partneriai ir studentai.</p>', 'en' => '<p>The <strong>VU CAU Council</strong> is a collegial governing body of VU CAU, elected for a four-year term.</p><p>The VU CAU Council elects the head of VU CAU and approves his or her deputies, the VU CAU activity plan, budget, research priorities, and the composition of the SPC and VU CAU committees (excluding student representatives); it also reviews new study programs and changes to existing ones, and evaluates the results of research and studies.</p><p>The VU CAU Council consists of the head of VU CAU, faculty members, members of the academic and non-academic communities, social partners, and students.</p>']],
             ['id' => 18, 'parent_id' => 2, 'slug' => 'gnk', 'title' => ['lt' => 'Ginčų nagrinėjimo komisija', 'en' => 'Dispute Resolution Commission'], 'description' => ['lt' => '<p>Komisija nagrinėja pareiškimus dėl ginčų, susijusių su mokslo ir studijų veikla, tarp Padalinio vykdomus studijų dalykus (modulius) studijuojančiųjų ir kitų bendruomenės narių, dirbančių Padalinyje. </p><p>VU KAP ginčų nagrinėjimo komisija svarsto apeliacijas dėl Padalinyje vykdomų studijų dalykų pasiekimų vertinimo, tarpinių atsiskaitymų, egzaminų laikymo, baigiamojo egzamino ar baigiamojo darbo gynimo procedūros ar kitų pažeidimų, galimai turinčių įtakos galutiniam studijų dalyko pasiekimų vertinimui.</p>', 'en' => '<p>The Commission reviews complaints regarding disputes related to academic and study activities between students enrolled in courses (modules) offered by the Department and other members of the community working at the Department.</p><p>The VU CAU Dispute Resolution Commission considers appeals regarding the assessment of academic performance in courses offered by the Department, interim assessments, exam administration, procedures for the final exam or thesis defense, or other violations that may affect the final assessment of course performance.</p>']],
             ['id' => 19, 'parent_id' => 2, 'slug' => 'aek', 'title' => ['lt' => 'Akademinės etikos komisija', 'en' => 'Academic Ethics Commission'], 'description' => ['lt' => '<p>Komisija nagrinėja kreipimusis dėl akademinės bendruomenės narių, dirbančių ar studijuojančių tame Padalinyje, veiksmų, galimai pažeidžiančių akademinę etiką.</p><p>VU KAP akademinės etikos komisiją sudaro 4 VU KAP dėstytojai ir 2 studentų atstovai.</p>', 'en' => '<p>The Commission reviews complaints regarding actions by members of the academic community who work or study at that unit that may violate academic ethics.</p><p>The Academic Ethics Commission of the Vilnius University CAU consists of 4 faculty members from the CAU and 2 student representatives.</p>']],
-            ['id' => 20, 'parent_id' => 2, 'slug' => 'pak', 'title' => ['lt' => 'Priėmimo-atestacijos komisija', 'en' => 'Attestation Commission'], 'description' => ['en' => null], 'extra_attributes' => ['meeting_periodicity_days' => 90]],
+            ['id' => 20, 'parent_id' => 2, 'slug' => 'pak', 'title' => ['lt' => 'Priėmimo-atestacijos komisija', 'en' => 'Attestation Commission'], 'description' => ['en' => null], 'extra_attributes' => ['meeting_periodicity_days' => 90, 'agenda_templates' => ['staff_evaluation']]],
             ['id' => 21, 'parent_id' => 2, 'slug' => 'rinkimu-komisija', 'title' => ['lt' => 'Rinkimų komisija', 'en' => 'Election Commission'], 'description' => ['en' => null], 'extra_attributes' => ['meeting_periodicity_days' => 90]],
             ['id' => 22, 'parent_id' => 2, 'slug' => 'dekanatas-direktoratas', 'title' => ['lt' => 'Dekanatas / direktoratas', 'en' => null], 'description' => ['en' => null], 'extra_attributes' => ['meeting_periodicity_days' => 14]],
             ['id' => 27, 'parent_id' => null, 'slug' => 'vu-sa-darinys', 'title' => ['lt' => 'VU SA darinys'], 'description' => ['en' => null], 'extra_attributes' => ['governance_scope' => 'vusa']],
@@ -93,7 +101,6 @@ class TypeSeeder extends Seeder
             ['id' => 8, 'parent_id' => null, 'title' => ['lt' => 'Kuratorius (-ė)', 'en' => 'Kuratorius (-ė)'], 'description' => ['lt' => '<p></p>']],
             ['id' => 9, 'parent_id' => 6, 'title' => ['lt' => 'Vadovas (-ė)', 'en' => 'Manager'], 'description' => ['lt' => '<p></p>']],
             ['id' => 10, 'parent_id' => 7, 'title' => ['lt' => 'Studentų (-čių) atstovas (-ė)', 'en' => null], 'description' => ['lt' => '<p>Studentų (-čių) atstovai (-ės), kurie buvo išsirinkti studentų (-čių) konferencijų metu arba buvo deleguoti į atstovavimo darinius.</p>', 'en' => null]],
-            ['id' => 26, 'parent_id' => null, 'title' => ['lt' => 'Mentorius (-ė)', 'en' => 'Mentor'], 'description' => ['en' => null]],
             ['id' => 27, 'parent_id' => 6, 'title' => ['lt' => 'Žmogiškųjų išteklių koordinatorius (-ė)', 'en' => 'Human Resources Coordinator'], 'description' => ['en' => null]],
             ['id' => 28, 'parent_id' => 6, 'title' => ['lt' => 'Administratorius (-ė)', 'en' => null], 'description' => ['en' => null]],
             ['id' => 29, 'parent_id' => 6, 'title' => ['lt' => 'Studentų (-čių) atstovų (-ių) koordinatorius (-ė)', 'en' => null], 'description' => ['en' => null]],

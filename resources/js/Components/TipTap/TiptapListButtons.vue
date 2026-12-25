@@ -8,7 +8,8 @@
       :data-testid="`tiptap-${list.node}`"
       @click="toggleList(list.node)"
     >
-      <component :is="list.icon" />
+      <!-- The dots are near-zero-length strokes: square caps erase them, and at 16px they need extra weight. -->
+      <component :is="list.icon" class="[stroke-linecap:round]! [&_[d$='h.01']]:stroke-[4]" />
     </TiptapToolButton>
   </template>
 </template>

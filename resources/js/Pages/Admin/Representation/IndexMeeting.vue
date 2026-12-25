@@ -5,22 +5,19 @@
     collection="meetings"
     :eyebrow
     :title="$t('Posėdžiai')"
-    :lead="$t('Fiksuok posėdžius, jų darbotvarkę ir balsavimus vienoje vietoje.')"
     default-view="rows"
     :item-key="meetingKey"
     :quick-filters
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[68rem]"
     :pinned-items="pinnedMeetings"
     :search-placeholder="$t('Ieškoti posėdžių')"
-    :trash="{ count: deletedCount, active: isTrash }"
+    :trash="{ resource: 'meetings', count: deletedCount, active: isTrash }"
     @row-action="(item, key) => actions.select(key)"
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
-      <Button v-if="canCreate && !isTrash" variant="brand" size="lg" @click="actionWindow.open({ flow: 'meeting.create' })">
+      <Button v-if="canCreate && !isTrash" variant="brand" @click="actionWindow.open({ flow: 'meeting.create' })">
         <Plus aria-hidden="true" />
         {{ $t('Fiksuoti posėdį') }}
       </Button>
@@ -70,6 +67,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Plus, RotateCcw, Trash2 } from '@lucide/vue';
 import { computed } from 'vue';
 
+import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
 import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
 import MeetingCollectionCell from '@/Components/Meetings/MeetingCollectionCell.vue';
 import { meetingColumns, meetingKey, meetingValueLabel, useMeetingRowActions } from '@/Components/Meetings/meetingCollection';
@@ -134,7 +132,7 @@ const actionsFor = (meeting: MeetingRow) => isTrash
       ...(meeting.abilities?.restore ? [{ key: `restore:${meeting.id}`, label: $t('Atkurti'), icon: RotateCcw, primary: !meeting.abilities?.forceDelete }] : []),
       ...(meeting.abilities?.forceDelete ? [{ key: `forceDelete:${meeting.id}:${meeting.title}`, label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
     ]
-  : liveActionsFor(meeting);
+  : [...liveActionsFor(meeting), collectionCopyLinkAction(route('meetings.show', meeting.id))];
 
 const columns = computed<CollectionColumn[]>(() => meetingColumns());
 

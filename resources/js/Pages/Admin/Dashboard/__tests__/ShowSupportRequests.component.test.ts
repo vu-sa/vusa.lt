@@ -123,7 +123,7 @@ it.each([true, false])('offers support request edit and delete only when allowed
   const actions = wrapper.findComponent(CollectionPageStub).props('rowActions')(request);
   expect(actions[0]).toMatchObject({ role: 'open', primary: true, label: 'Atidaryti' });
   expect(actions.some(action => action.role === 'edit')).toBe(allowed);
-  if (allowed) expect(actions.find(action => action.role === 'edit')).toMatchObject({ menuOnly: true });
+  if (allowed) expect(actions.find(action => action.role === 'edit')?.menuOnly).toBeUndefined();
   expect(actions.some(action => action.destructive)).toBe(allowed);
   wrapper.unmount();
 });

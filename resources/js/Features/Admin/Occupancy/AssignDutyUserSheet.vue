@@ -9,11 +9,12 @@
       :save-label
       :processing="form.processing"
       :dirty="form.isDirty"
+      required-note
       @update:open="emit('update:open', $event)"
       @submit="submit"
     >
-      <div v-if="dutyContext" class="flex items-start gap-3 border border-border bg-secondary/50 p-3">
-        <div class="flex size-10 shrink-0 items-center justify-center border border-border bg-card text-muted-foreground">
+      <div v-if="dutyContext" class="flex items-start gap-3 border border-border u-inset p-3">
+        <div class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground">
           <Briefcase class="size-5" />
         </div>
         <div class="min-w-0 flex-1">
@@ -47,7 +48,7 @@
       />
       <div
         v-else-if="member"
-        class="flex items-center gap-3 border border-border bg-secondary/50 p-3"
+        class="flex items-center gap-3 border border-border u-inset p-3"
       >
         <UserAvatar :user="member" :size="40" class="shrink-0" />
         <div class="min-w-0 flex-1">
@@ -65,7 +66,7 @@
 
       <div
         v-if="isExOfficio"
-        class="flex items-start gap-3 border border-status-attention-border bg-status-attention-surface p-3 text-status-attention"
+        class="flex items-start gap-3 rounded-md border border-status-attention-border bg-status-attention-surface p-3 text-status-attention"
       >
         <Sparkles class="mt-0.5 size-4 shrink-0" />
         <div class="text-xs">
@@ -78,44 +79,29 @@
         </div>
       </div>
 
-      <div v-if="cadenceOptions.length > 0 && !isExOfficio" class="space-y-1.5" data-testid="assign-cadence">
-        <Label for="assign-cadence" class="text-sm font-medium">
-          {{ $t('Kadencija') }}
-        </Label>
+      <FormFieldWrapper
+        v-if="cadenceOptions.length > 0 && !isExOfficio"
+        id="assign-cadence"
+        :label="$t('Kadencija')"
+        :hint="cadenceHint"
+        data-testid="assign-cadence"
+      >
         <NativeSelect
           id="assign-cadence"
           :model-value="selectedCadence"
           :options="cadenceOptions"
           @update:model-value="selectCadence"
         />
-        <p class="text-xs text-muted-foreground">
-          {{ cadenceHint }}
-        </p>
-      </div>
+      </FormFieldWrapper>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div class="space-y-1.5" role="group" aria-labelledby="assign-start-label">
-          <Label id="assign-start-label" class="text-sm font-medium">
-            {{ $t('Pradžios data') }}
-          </Label>
-          <DatePicker v-model="startDate" :disabled="isExOfficio" />
-          <p v-if="form.errors.start_date" class="text-xs text-destructive">
-            {{ form.errors.start_date }}
-          </p>
-        </div>
+        <FormFieldWrapper id="assign-start-date" :label="$t('Pradžios data')" required :error="form.errors.start_date">
+          <DatePicker id="assign-start-date" v-model="startDate" :disabled="isExOfficio" />
+        </FormFieldWrapper>
 
-        <div class="space-y-1.5" role="group" aria-labelledby="assign-end-label">
-          <div class="flex items-center justify-between">
-            <Label id="assign-end-label" class="text-sm font-medium">
-              {{ $t('Pabaigos data') }}
-            </Label>
-            <span class="text-xs text-muted-foreground">{{ $t('(neprivaloma)') }}</span>
-          </div>
-          <DatePicker v-model="endDate" :disabled="isExOfficio" clearable />
-          <p v-if="form.errors.end_date" class="text-xs text-destructive">
-            {{ form.errors.end_date }}
-          </p>
-        </div>
+        <FormFieldWrapper id="assign-end-date" :label="$t('Pabaigos data')" :error="form.errors.end_date">
+          <DatePicker id="assign-end-date" v-model="endDate" :disabled="isExOfficio" clearable />
+        </FormFieldWrapper>
       </div>
 
       <div class="flex items-start gap-2.5">
@@ -135,10 +121,14 @@
         </div>
       </div>
 
-      <div v-if="showQuotaTenant" class="space-y-1.5" data-testid="assign-quota-tenant">
-        <Label for="assign-quota-tenant" class="text-sm font-medium">
-          {{ $t('Kieno kvotai skaičiuojama') }}
-        </Label>
+      <FormFieldWrapper
+        v-if="showQuotaTenant"
+        id="assign-quota-tenant"
+        :label="$t('Kieno kvotai skaičiuojama')"
+        :hint="$t('Deleguota vieta skaičiuojama pasirinkto padalinio kvotai.')"
+        :error="form.errors.tenant_id"
+        data-testid="assign-quota-tenant"
+      >
         <NativeSelect
           id="assign-quota-tenant"
           v-model="form.tenant_id"
@@ -149,13 +139,7 @@
           :disabled="isExOfficio"
           :error="!!form.errors.tenant_id"
         />
-        <p class="text-xs text-muted-foreground">
-          {{ $t('Deleguota vieta skaičiuojama pasirinkto padalinio kvotai.') }}
-        </p>
-        <p v-if="form.errors.tenant_id" class="text-xs text-destructive">
-          {{ form.errors.tenant_id }}
-        </p>
-      </div>
+      </FormFieldWrapper>
 
       <details :open="extrasOpen" class="group border-t border-border pt-4" data-testid="assign-extras" @toggle="onExtrasToggle">
         <summary class="u-touch flex cursor-pointer select-none items-center justify-between text-sm font-semibold text-foreground">
@@ -163,37 +147,30 @@
           <ChevronDown class="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
         </summary>
         <div v-if="extrasOpen" class="mt-4 space-y-4">
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <Label for="additional_email" class="text-sm font-medium">
-                {{ $t('Papildomas el. paštas') }}
-              </Label>
-              <span class="text-xs text-muted-foreground">{{ $t('(neprivaloma)') }}</span>
-            </div>
+          <p class="text-xs text-muted-foreground">
+            {{ $t('Matoma vusa.lt') }}
+          </p>
+
+          <FormFieldWrapper
+            id="additional_email"
+            :label="$t('Papildomas el. paštas')"
+            :hint="$t('Rodomas prie šio nario kontaktų.')"
+            :error="form.errors.additional_email"
+          >
             <Input
               id="additional_email"
               v-model="form.additional_email"
               type="email"
               placeholder="vardas.pavarde@vusa.lt"
             />
-            <p class="text-xs text-muted-foreground">
-              {{ $t('Rodomas prie šio nario kontaktų.') }}
-            </p>
-            <p v-if="form.errors.additional_email" class="text-xs text-destructive">
-              {{ form.errors.additional_email }}
-            </p>
-          </div>
+          </FormFieldWrapper>
 
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <Label class="text-sm font-medium">
-                {{ $t('Papildoma nuotrauka') }}
-              </Label>
-              <span class="text-xs text-muted-foreground">{{ $t('(neprivaloma)') }}</span>
-            </div>
-            <p class="text-xs text-muted-foreground">
-              {{ $t('Matoma vusa.lt') }} · {{ $t('Rodoma vietoj nario profilio nuotraukos.') }}
-            </p>
+          <FormFieldWrapper
+            id="photo_media"
+            :label="$t('Papildoma nuotrauka')"
+            :hint="$t('Rodoma vietoj nario profilio nuotraukos.')"
+            :error="form.errors['photo_media.id']"
+          >
             <ImageUpload
               v-model:image="form.photo_media"
               mode="media"
@@ -201,105 +178,70 @@
               focal-point
               preview-aspect="4/3"
             />
-            <p v-if="form.errors['photo_media.id']" class="text-xs text-destructive">
-              {{ form.errors['photo_media.id'] }}
-            </p>
-          </div>
+          </FormFieldWrapper>
 
-          <div v-if="showStudyProgram" class="space-y-1.5" data-testid="assign-study-program">
-            <div class="flex items-center justify-between">
-              <Label for="study_program_id" class="text-sm font-medium">
-                {{ $t('Studijų programa') }}
-              </Label>
-              <span class="text-xs text-muted-foreground">{{ $t('(neprivaloma)') }}</span>
-            </div>
-            <Select v-model="studyProgramValue">
-              <SelectTrigger id="study_program_id">
-                <SelectValue :placeholder="$t('Pasirink studijų programą…')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem :value="NO_STUDY_PROGRAM">
-                  {{ $t('Nenurodyta') }}
-                </SelectItem>
-                <SelectItem v-for="program in availableStudyPrograms" :key="program.id" :value="String(program.id)">
-                  {{ getTranslatedValue(program.name) }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <p v-if="form.errors.study_program_id" class="text-xs text-destructive">
-              {{ form.errors.study_program_id }}
-            </p>
-          </div>
+          <FormFieldWrapper
+            v-if="showStudyProgram"
+            id="study_programs"
+            :label="$t('Studijų programos')"
+            :hint="$t('Galima pasirinkti kelias programas arba visą pakopą.')"
+            :error="studyScopeError"
+            data-testid="assign-study-program"
+          >
+            <StudyScopeSelect
+              id="study_programs"
+              v-model:program-ids="form.study_program_ids"
+              v-model:degrees="form.study_degrees"
+              :programs="programOptions"
+            />
+          </FormFieldWrapper>
 
-          <div v-if="showStudyProgram" class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <Label for="study_program_note" class="text-sm font-medium">
-                {{ $t('Studijų programos pastaba') }}
-              </Label>
-              <div class="inline-flex border border-border bg-secondary p-0.5" role="group" :aria-label="$t('Kalba')">
-                <button
-                  v-for="loc in LOCALES"
-                  :key="loc"
-                  type="button"
-                  :class="[
-                    'u-touch px-2 py-0.5 text-xs font-semibold uppercase tracking-wider transition-colors',
-                    descriptionLocale === loc ? 'bg-card text-foreground' : 'text-muted-foreground hover:text-foreground',
-                  ]"
-                  :aria-pressed="descriptionLocale === loc"
-                  @click="descriptionLocale = loc"
-                >
-                  {{ loc }}
-                </button>
-              </div>
-            </div>
+          <FormFieldWrapper
+            v-if="showLanguages"
+            id="assign-languages"
+            :label="$t('Kuravimo kalba')"
+            :hint="form.languages?.length ? undefined : languageFallback"
+            :error="form.errors.languages"
+            data-testid="assign-languages"
+          >
+            <StudyLanguageTags v-model="form.languages" :options="MENTORING_LANGUAGES" :label="$t('Kuravimo kalba')" />
+          </FormFieldWrapper>
+
+          <FormFieldWrapper
+            v-if="showStudyProgram"
+            id="study_program_note"
+            :label="$t('Studijų programos pastaba')"
+            :hint="$t('Rodoma skliaustuose po pareigybės pavadinimo.')"
+            :error="form.errors['study_program_note.lt'] || form.errors['study_program_note.en']"
+          >
+            <template #label-end>
+              <FormLocaleSwitch v-model:locale="descriptionLocale" compact />
+            </template>
             <Input
               id="study_program_note"
               v-model="form.study_program_note[descriptionLocale]"
               maxlength="100"
-              :placeholder="$t('Pvz., 1 kursas')"
+              :placeholder="$t('pvz. 1 grupė')"
             />
-            <p class="text-xs text-muted-foreground">
-              {{ $t('Matoma vusa.lt') }} · {{ $t('Rodoma skliaustuose po pareigybės pavadinimo.') }}
-            </p>
-            <p v-if="form.errors['study_program_note.lt'] || form.errors['study_program_note.en']" class="text-xs text-destructive">
-              {{ form.errors['study_program_note.lt'] || form.errors['study_program_note.en'] }}
-            </p>
-          </div>
+          </FormFieldWrapper>
 
-          <div class="space-y-3 border-t border-border pt-4">
-            <p class="text-sm font-medium text-foreground">
-              {{ $t('Papildomas aprašymas') }}
-            </p>
-            <div class="space-y-3">
-              <p class="text-xs text-muted-foreground">
-                {{ $t('Matoma vusa.lt') }} · {{ $t('Rodomas viešame kontaktų sąraše vietoj pareigybės aprašymo.') }}
-              </p>
-              <div class="inline-flex border border-border bg-secondary p-0.5" role="group" :aria-label="$t('Kalba')">
-                <button
-                  v-for="loc in LOCALES"
-                  :key="loc"
-                  type="button"
-                  :class="[
-                    'u-touch px-2.5 py-1 text-xs font-semibold uppercase tracking-wider transition-colors',
-                    descriptionLocale === loc ? 'bg-card text-foreground' : 'text-muted-foreground hover:text-foreground',
-                  ]"
-                  :aria-pressed="descriptionLocale === loc"
-                  @click="descriptionLocale = loc"
-                >
-                  {{ loc }}
-                </button>
-              </div>
-              <TiptapEditor
-                :key="descriptionLocale"
-                v-model="form.description[descriptionLocale]"
-                tools="description"
-                html
-              />
-              <p v-if="form.errors.description" class="text-xs text-destructive">
-                {{ form.errors.description }}
-              </p>
-            </div>
-          </div>
+          <FormFieldWrapper
+            id="term-description"
+            :label="$t('Papildomas aprašymas')"
+            :hint="$t('Rodomas viešame kontaktų sąraše vietoj pareigybės aprašymo.')"
+            :error="form.errors.description"
+          >
+            <template #label-end>
+              <FormLocaleSwitch v-model:locale="descriptionLocale" compact />
+            </template>
+            <TiptapEditor
+              :key="descriptionLocale"
+              v-model="form.description[descriptionLocale]"
+              :lang="descriptionLocale"
+              tools="description"
+              html
+            />
+          </FormFieldWrapper>
         </div>
       </details>
 
@@ -378,9 +320,11 @@ import { Briefcase, CalendarCheck, ChevronDown, Sparkles, Trash2 } from '@lucide
 import { computed, ref, watch } from 'vue';
 
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
+import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
@@ -390,14 +334,16 @@ import { Input } from '@/Components/ui/input';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { imageFromCachedUrl } from '@/Types/media';
 import { Label } from '@/Components/ui/label';
+import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
+import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import { NativeSelect, type NativeSelectOption } from '@/Components/ui/native-select';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { useApi } from '@/Composables/useApi';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import type { AssignmentDuty, AssignmentTerm, AssignmentUser, ExistingTerm } from '@/Types/DutyAssignment';
 import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
+import { inheritedLanguages, MENTORING_LANGUAGES, offersMentoringLanguage, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
 import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
 
 import DutySearchField, { type DutyHit } from './DutySearchField.vue';
@@ -423,8 +369,6 @@ interface DescriptionText {
   en: string;
 }
 
-const LOCALES = ['lt', 'en'] as const;
-const NO_STUDY_PROGRAM = '__none__';
 const CUSTOM_DATES = 'custom';
 
 const props = withDefaults(defineProps<{
@@ -436,7 +380,7 @@ const props = withDefaults(defineProps<{
   /** Pre-selected member. Without a fixed duty it is the fixed side and the sheet asks for the duty. */
   user?: AssignmentUser | MemberHit | null;
   /** Offered programmes; narrowed to the chosen duty's tenant when the duty is picked in the sheet. */
-  studyPrograms?: { id: string; name: unknown; tenant_id?: number | null }[];
+  studyPrograms?: { id: string; name: unknown; degree?: string | null; tenant_id?: number | null; languages?: string[] | null }[];
   existingTerms?: ExistingTerm[];
   delegatedSeatTenants?: Record<string, number> | null;
   /** Padaliniai the seat may count toward; the picker shows only with `canAssignQuota`. */
@@ -520,10 +464,16 @@ const quotaTenantOptions = computed<NativeSelectOption[]>(() => props.quotaTenan
 const saveLabel = computed(() => (isEditing.value ? $t('Išsaugoti') : $t('Priskirti')));
 
 // A programme only means something on a curator's term; one already set is never hidden.
+const mayBeCurator = computed(() => dutyTypeIds.value === null
+  || isCuratorDuty(dutyTypeIds.value, (page.props.curatorDutyTypeIds as number[] | undefined) ?? []));
+const languagePrograms = computed(() => availableStudyPrograms.value.filter(program => form.study_program_ids.includes(String(program.id))));
+const offersLanguage = computed(() => offersMentoringLanguage(languagePrograms.value, form.study_degrees));
+/** A language saved earlier stays visible, so it can still be removed. */
+const showLanguages = computed(() => !!props.dutiable?.languages?.length || (mayBeCurator.value && offersLanguage.value));
 const showStudyProgram = computed(() => availableStudyPrograms.value.length > 0 && (
-  dutyTypeIds.value === null
-  || isCuratorDuty(dutyTypeIds.value, (page.props.curatorDutyTypeIds as number[] | undefined) ?? [])
-  || !!props.dutiable?.study_program_id
+  mayBeCurator.value
+  || !!props.dutiable?.study_programs?.length
+  || !!props.dutiable?.study_degrees?.length
   || hasText(asNote(props.dutiable?.study_program_note))
 ));
 
@@ -545,7 +495,9 @@ const initialValues = () => ({
   user_id: String(props.user?.id ?? props.dutiable?.dutiable_id ?? ''),
   start_date: props.dutiable?.start_date ? String(props.dutiable.start_date).slice(0, 10) : todayIso(),
   end_date: props.dutiable?.end_date ? String(props.dutiable.end_date).slice(0, 10) : null as string | null,
-  study_program_id: (props.dutiable?.study_program_id ?? null) as string | null,
+  study_program_ids: (props.dutiable?.study_programs ?? []).map(program => String(program.id)),
+  study_degrees: [...(props.dutiable?.study_degrees ?? [])],
+  languages: (props.dutiable?.languages ?? null) as StudyLanguage[] | null,
   additional_email: props.dutiable?.additional_email ?? '',
   photo_media: imageFromCachedUrl(props.dutiable?.additional_photo, props.dutiable?.additional_photo_focal_point ?? null),
   study_program_note: asNote(props.dutiable?.study_program_note),
@@ -562,12 +514,14 @@ const hasText = (text: DescriptionText) => text.lt.trim() !== '' || text.en.trim
 const hasDescription = computed(() => hasText(form.description));
 
 const extrasOpen = ref(false);
-const descriptionLocale = ref<(typeof LOCALES)[number]>('lt');
+const descriptionLocale = ref<'lt' | 'en'>('lt');
 
 const hasExtras = () => hasDescription.value
   || form.additional_email.trim() !== ''
   || !!form.photo_media
-  || !!form.study_program_id
+  || form.study_program_ids.length > 0
+  || form.study_degrees.length > 0
+  || !!form.languages?.length
   || hasText(form.study_program_note);
 
 const member = ref<MemberHit | null>(null);
@@ -588,7 +542,8 @@ watch(member, (hit) => {
 watch(chosenDuty, (hit) => {
   form.duty_id = hit ? hit.id : '';
   // A programme belongs to one tenant, so a previous choice may no longer be on offer.
-  form.study_program_id = null;
+  form.study_program_ids = [];
+  form.study_degrees = [];
 });
 
 const cadenceDutyId = computed(() => (pickDuty.value ? chosenDuty.value?.id : dutyContext.value?.id) ?? null);
@@ -755,11 +710,24 @@ const endDate = computed({
   },
 });
 
-const studyProgramValue = computed({
-  get: () => form.study_program_id ?? NO_STUDY_PROGRAM,
-  set: (value: string) => {
-    form.study_program_id = value === NO_STUDY_PROGRAM ? null : value;
-  },
+const programOptions = computed(() => availableStudyPrograms.value.map(program => ({
+  value: String(program.id),
+  name: getTranslatedValue(program.name),
+  degree: program.degree,
+})));
+const studyScopeError = computed(() => Object.entries(form.errors)
+  .find(([field]) => /^study_(program_ids|degrees)/.test(field))?.[1]);
+
+watch(showLanguages, (shown) => {
+  if (!shown) form.languages = null;
+});
+const languageFallback = computed(() => {
+  const chosen = languagePrograms.value;
+  const language = studyLanguagesLabel(inheritedLanguages(chosen)).toLowerCase();
+
+  return chosen.length === 0
+    ? $t('Nepasirinkus laikoma, kad kuruojama :language kalba.', { language })
+    : $t('Nepasirinkus nustatoma pagal studijų programas: :language.', { language });
 });
 
 const onExtrasToggle = (event: Event) => {

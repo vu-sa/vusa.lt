@@ -8,6 +8,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Queue\CallQueuedClosure;
 use Illuminate\Support\Facades\DB;
@@ -170,7 +171,7 @@ test('target seats are reconciled inside the outer transaction', function (): vo
 test('saving a stale duty edit preserves a foreign representative added after validation', function (): void {
     $tenant = Tenant::query()->firstOrFail();
     $foreignTenant = Tenant::query()->whereKeyNot($tenant->id)->firstOrFail();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $duty->assignableTenants()->attach($foreignTenant, ['quota' => 2]);
     $data = updateDutyActionData($duty, [

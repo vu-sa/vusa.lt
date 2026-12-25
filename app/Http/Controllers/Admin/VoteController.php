@@ -7,6 +7,9 @@ use App\Http\Requests\StoreVoteRequest;
 use App\Http\Requests\UpdateVoteRequest;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Vote;
+use App\Services\Typesense\MeetingSearchLock;
+use App\Tasks\Subscribers\MeetingTaskSubscriber;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 class VoteController extends AdminController
@@ -16,27 +19,15 @@ class VoteController extends AdminController
      */
     public function store(StoreVoteRequest $request)
     {
-        $agendaItem = AgendaItem::findOrFail($request->agenda_item_id);
+        $data = $request->validated();
+        $agendaItem = AgendaItem::findOrFail($data['agenda_item_id']);
 
         $this->authorize('update', $agendaItem);
 
-        // One transaction, so the search index never sees two main votes.
-        DB::transaction(function () use ($request, $agendaItem): void {
-            $vote = Vote::create([
-                'agenda_item_id' => $request->agenda_item_id,
-                'is_main' => $request->boolean('is_main'),
-                'title' => $request->title,
-                'student_vote' => $request->student_vote,
-                'decision' => $request->decision,
-                'student_benefit' => $request->student_benefit,
-                'note' => $request->note,
-            ]);
-
-            // If this vote is marked as main, unset main flag from other votes
+        $this->writeVotes($agendaItem, function () use ($data, $agendaItem): void {
+            $vote = $agendaItem->votes()->create([...$data, 'is_main' => (bool) ($data['is_main'] ?? false)]);
             if ($vote->is_main) {
-                $agendaItem->votes()
-                    ->where('id', '!=', $vote->id)
-                    ->update(['is_main' => false]);
+                $this->unsetOtherMainVotes($agendaItem, $vote);
             }
         });
 
@@ -52,15 +43,11 @@ class VoteController extends AdminController
 
         $this->authorize('update', $agendaItem);
 
-        DB::transaction(function () use ($request, $vote, $agendaItem): void {
-            $vote->fill($request->validated());
-            $vote->save();
-
-            // If this vote is now marked as main, unset main flag from other votes
-            if ($request->has('is_main') && $request->is_main) {
-                $agendaItem->votes()
-                    ->where('id', '!=', $vote->id)
-                    ->update(['is_main' => false]);
+        $data = $request->validated();
+        $this->writeVotes($agendaItem, function () use ($data, $vote, $agendaItem): void {
+            $vote->refresh()->update($data);
+            if ($data['is_main'] ?? false) {
+                $this->unsetOtherMainVotes($agendaItem, $vote);
             }
         });
 
@@ -90,16 +77,29 @@ class VoteController extends AdminController
 
         $this->authorize('update', $agendaItem);
 
-        DB::transaction(function () use ($vote, $agendaItem): void {
-            // Unset main flag from all other votes
-            $agendaItem->votes()
-                ->where('id', '!=', $vote->id)
-                ->update(['is_main' => false]);
-
-            // Set this vote as main
-            $vote->update(['is_main' => true]);
+        $this->writeVotes($agendaItem, function () use ($vote, $agendaItem): void {
+            $this->unsetOtherMainVotes($agendaItem, $vote);
+            $vote->refresh()->update(['is_main' => true]);
         });
 
         return back()->with('success', __('messages.vote.main_changed'));
+    }
+
+    private function unsetOtherMainVotes(AgendaItem $agendaItem, Vote $vote): void
+    {
+        $agendaItem->votes()->whereKeyNot($vote->id)->where('is_main', true)->get()->each(
+            fn (Vote $other) => $other->update(['is_main' => false]),
+        );
+    }
+
+    private function writeVotes(AgendaItem $agendaItem, Closure $write): void
+    {
+        app(MeetingSearchLock::class)->run($agendaItem->meeting_id, fn () => DB::transaction(function () use ($agendaItem, $write): void {
+            AgendaItem::withoutTouching(function () use ($agendaItem, $write): void {
+                $write();
+                $agendaItem->refresh()->touch();
+            });
+            app(MeetingTaskSubscriber::class)->refreshAgendaProgress($agendaItem->meeting);
+        }));
     }
 }

@@ -10,6 +10,7 @@ use App\Models\InstitutionLink;
 use App\Models\InstitutionType;
 use App\Models\InstitutionTypeLink;
 use App\Services\Institutions\InstitutionQueries;
+use Generator;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -20,6 +21,7 @@ use Illuminate\Support\Str;
  * The one place that turns institution and type links into "who is related to whom". The rules
  * and the invalidation contract are in `.ai/rules/services.md`.
  *
+ * @phpstan-type PassRules array<string, array<string, array<string, array<string, list<string>>>>>
  * @phpstan-type Relation array{direction: 'outgoing'|'incoming'|'mutual', via: 'direct'|'type', kind: string, cross_tenant: bool, authorized: bool}
  * @phpstan-type RelatedInstitution array{institution_id: string, direction: 'outgoing'|'incoming'|'mutual', via: 'direct'|'type', kind: string, cross_tenant: bool, authorized: bool}
  */
@@ -105,7 +107,7 @@ class InstitutionRelationService
     /**
      * The direct links an institution takes part in, from its side, for editing on its record.
      *
-     * @return list<array{id: int, created_at: string|null, updated_at: string|null, other: array{id: string, name: mixed, is_active: bool}, direction: 'outgoing'|'incoming', kind: string, kind_label: string, mutual: bool}>
+     * @return list<array{id: int, created_at: string|null, updated_at: string|null, other: array{id: string, name: mixed, is_active: bool}, direction: 'outgoing'|'incoming', kind: string, kind_label: string, mutual: bool, passes: array<string, object>|null}>
      */
     public function linksOf(Institution $institution): array
     {
@@ -128,6 +130,7 @@ class InstitutionRelationService
                     'kind' => $link->kind->value,
                     'kind_label' => $link->kind->label(),
                     'mutual' => $link->mutual,
+                    'passes' => $link->passes === null ? null : array_map(fn (array $filter): object => (object) $filter, $link->passes),
                 ];
             })
             ->filter()
@@ -138,7 +141,7 @@ class InstitutionRelationService
     /**
      * The links a type takes part in, from its side. A self-link reads as outgoing.
      *
-     * @return list<array{id: int, created_at: string|null, updated_at: string|null, other: array{id: string, name: mixed}, direction: 'outgoing'|'incoming', kind: string, kind_label: string, mutual: bool, scope: string, scope_label: string}>
+     * @return list<array{id: int, created_at: string|null, updated_at: string|null, other: array{id: string, name: mixed}, direction: 'outgoing'|'incoming', kind: string, kind_label: string, mutual: bool, scope: string, scope_label: string, passes: array<string, object>|null}>
      */
     public function typeLinksOf(InstitutionType $type): array
     {
@@ -161,6 +164,7 @@ class InstitutionRelationService
                     'kind' => $link->kind->value,
                     'kind_label' => $link->kind->label(),
                     'mutual' => $link->mutual,
+                    'passes' => $link->passes === null ? null : array_map(fn (array $filter): object => (object) $filter, $link->passes),
                     'scope' => $link->scope->value,
                     'scope_label' => $link->scope->label(),
                 ];
@@ -207,7 +211,7 @@ class InstitutionRelationService
 
         $loaded = Institution::query()->when($activeOnly, fn ($query) => $query->active())->whereIn('id', $authorizedIds)->with([
             ...$base,
-            'meetings.agendaItems:id,meeting_id,title,type,brought_by_students,order,is_private,public_title',
+            'meetings.agendaItems:id,meeting_id,title,type,brought_by_students,order,is_private,public_title,template,template_data,confirmed_at',
             'meetings.agendaItems.votes:id,agenda_item_id,title,decision,student_vote,student_benefit,is_main,is_consensus',
         ])->get()->merge(Institution::query()->when($activeOnly, fn ($query) => $query->active())->whereIn('id', $restrictedIds)->with($base)->get());
 
@@ -314,22 +318,50 @@ class InstitutionRelationService
     private function buildEdges(): array
     {
         $edges = [];
-        $add = function (string $source, string $target, string $via, string $kind, bool $crossTenant, bool $mutual) use (&$edges): void {
-            if ($source === $target) {
-                return;
-            }
-
+        foreach ($this->expandedLinks() as [$source, $target, $via, $link, $crossTenant]) {
+            $mutual = $link->mutual;
             // A same-type mutual link produces each pair twice, once per orientation.
             $key = $mutual && isset($edges["{$target}|{$source}"]) ? "{$target}|{$source}" : "{$source}|{$target}";
             $existing = $edges[$key] ?? null;
 
             if ($existing === null) {
-                $edges[$key] = [$source, $target, $via, $kind, $crossTenant, $mutual];
+                $edges[$key] = [$source, $target, $via, $link->kind->value, $crossTenant, $mutual];
             } elseif ($mutual && ! $existing[5]) {
                 $edges[$key][5] = true;
             }
-        };
+        }
 
+        return array_values($edges);
+    }
+
+    /** @return PassRules */
+    public function passRules(): array
+    {
+        return Cache::memo()->remember('institution-relations:passes:'.self::version(), now()->addDay(), function (): array {
+            $rules = [];
+
+            foreach ($this->expandedLinks(onlyPassing: true) as [$receiver, $origin, , $link]) {
+                foreach ($link->passes ?? [] as $template => $filter) {
+                    $existing = $rules[$receiver][$origin][$template] ?? null;
+                    if ($existing === null || $filter === []) {
+                        $rules[$receiver][$origin][$template] = $filter;
+                    } elseif ($existing !== []) {
+                        foreach ($filter as $field => $values) {
+                            $rules[$receiver][$origin][$template][$field] = array_values(array_unique([
+                                ...($existing[$field] ?? []), ...$values,
+                            ]));
+                        }
+                    }
+                }
+            }
+
+            return $rules;
+        });
+    }
+
+    /** @return Generator<int, array{string, string, 'direct'|'type', InstitutionLink|InstitutionTypeLink, bool}> */
+    private function expandedLinks(bool $onlyPassing = false): Generator
+    {
         $assignments = DB::table('institution_institution_type as assignment')
             ->join('institutions', 'institutions.id', '=', 'assignment.institution_id')
             ->join('institution_types', 'institution_types.id', '=', 'assignment.institution_type_id')
@@ -340,15 +372,15 @@ class InstitutionRelationService
 
         $liveIds = Institution::query()->pluck('id')->flip();
 
-        foreach (InstitutionLink::query()->orderBy('id')->get() as $link) {
+        foreach (InstitutionLink::query()->when($onlyPassing, fn ($query) => $query->whereNotNull('passes'))->orderBy('id')->get() as $link) {
             if ($liveIds->has($link->source_institution_id) && $liveIds->has($link->target_institution_id)) {
-                $add($link->source_institution_id, $link->target_institution_id, 'direct', $link->kind->value, false, $link->mutual);
+                yield [$link->source_institution_id, $link->target_institution_id, 'direct', $link, false];
             }
         }
 
         $byType = $assignments->groupBy('type_id');
 
-        foreach (InstitutionTypeLink::query()->orderBy('id')->get() as $link) {
+        foreach (InstitutionTypeLink::query()->when($onlyPassing, fn ($query) => $query->whereNotNull('passes'))->orderBy('id')->get() as $link) {
             $sources = $byType->get($link->source_type_id, collect());
             $targets = $byType->get($link->target_type_id, collect());
 
@@ -361,13 +393,11 @@ class InstitutionRelationService
                 foreach ($targets as $target) {
                     $crossTenant = $source->tenant_id !== $target->tenant_id;
 
-                    if ($link->scope->crossesTenants() || ! $crossTenant) {
-                        $add((string) $source->id, (string) $target->id, 'type', $link->kind->value, $crossTenant, $link->mutual);
+                    if ($source->id !== $target->id && ($link->scope->crossesTenants() || ! $crossTenant)) {
+                        yield [(string) $source->id, (string) $target->id, 'type', $link, $crossTenant];
                     }
                 }
             }
         }
-
-        return array_values($edges);
     }
 }

@@ -10,10 +10,10 @@
       <li
         v-for="sending in sendings"
         :key="sending.id"
-        class="min-w-0 overflow-hidden rounded-md border border-border bg-card"
+        class="min-w-0 overflow-hidden u-panel"
         data-slot="activity-request-sending"
       >
-        <header class="flex flex-col gap-2 bg-secondary/45 px-3 py-3 sm:px-4">
+        <header class="flex flex-col gap-2 bg-(--inset) px-3 py-3 sm:px-4">
           <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
             <div v-if="sending.titleCampaign" class="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
               <h3 class="flex min-w-0 items-center gap-2 text-sm font-semibold leading-snug text-foreground">
@@ -66,7 +66,7 @@
             v-if="sending.note"
             :class="[
               'whitespace-pre-line wrap-anywhere rounded-sm border border-border/70 border-l-2 border-l-foreground/30',
-              'bg-card px-3 py-2 text-xs leading-relaxed text-foreground/90',
+              'px-3 py-2 text-xs leading-relaxed text-foreground/90',
             ]"
           >
             {{ sending.note }}
@@ -80,7 +80,7 @@
         >
           <div
             v-if="!sending.titleCampaign"
-            class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-border/70 bg-muted/25 px-3 py-2 sm:px-4"
+            class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-border/70 bg-(--inset) px-3 py-2 sm:px-4"
           >
             <h3 class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-foreground">
               <component
@@ -103,7 +103,7 @@
           >
             <p
               v-if="!sending.headerPeriod"
-              class="flex items-center gap-1.5 border-b border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium text-muted-foreground tabular-nums sm:px-4"
+              class="flex items-center gap-1.5 border-b border-border/60 px-3 py-1.5 text-xs font-medium text-muted-foreground tabular-nums sm:px-4"
               data-slot="activity-request-period"
             >
               <CalendarRange class="size-3.5 shrink-0" aria-hidden="true" />

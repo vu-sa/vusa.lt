@@ -1,69 +1,53 @@
 <template>
   <article
-    class="group relative flex h-full min-w-0 flex-col border border-border bg-card p-5 transition-colors duration-200 hover:border-brand"
+    class="group relative flex min-w-0 flex-col gap-4 u-panel p-4 transition-colors duration-200 hover:border-brand sm:p-5"
     data-slot="student-rep-institution-card"
   >
-    <InstitutionCardHeading :eyebrow :href="url" :title="String(institution.name || '')" />
+    <InstitutionCardHeading size="sm" :heading-tag :eyebrow :href="url" :title="String(institution.name || '')" />
 
-    <InstitutionCardDescription :text="description" />
-
-    <div class="mt-5 border-t border-border pt-4">
-      <div class="flex items-baseline justify-between gap-3">
-        <p class="text-[0.625rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-          {{ $t('Atstovai') }}
-        </p>
-        <span v-if="representatives.length > 0" class="font-mono text-xs text-muted-foreground">
-          {{ representatives.length }}
+    <ul v-if="representatives.length > 0" class="flex flex-col gap-2.5" :aria-label="hasRepresentatives ? $t('Atstovai') : $t('Nariai')">
+      <li
+        v-for="person in shownRepresentatives"
+        :key="person.id"
+        class="flex min-w-0 items-center gap-3"
+      >
+        <span class="size-9 shrink-0 overflow-hidden bg-secondary">
+          <img
+            v-if="person.photo"
+            :src="person.photo"
+            alt=""
+            class="size-full object-cover"
+            :style="{ objectPosition: person.focalPoint }"
+            loading="lazy"
+          >
+          <span
+            v-else
+            class="flex size-full items-center justify-center text-xs font-bold text-muted-foreground"
+            aria-hidden="true"
+          >
+            {{ initials(person.name) || '?' }}
+          </span>
         </span>
-      </div>
+        <span class="min-w-0 flex-1 leading-snug">
+          <span class="block truncate text-sm text-foreground">{{ person.name }}</span>
+          <a
+            v-if="person.email"
+            :href="`mailto:${person.email}`"
+            class="relative z-10 block w-fit max-w-full truncate text-xs text-muted-foreground transition-colors hover:text-brand"
+          >
+            {{ person.email }}
+          </a>
+        </span>
+      </li>
+    </ul>
 
-      <ul v-if="representatives.length > 0" class="mt-3 flex flex-col gap-2.5">
-        <li
-          v-for="person in shownRepresentatives"
-          :key="person.id"
-          class="flex min-w-0 items-center gap-3"
-        >
-          <span class="relative size-9 shrink-0 overflow-hidden border border-border/60 bg-secondary">
-            <img
-              v-if="person.photo"
-              :src="person.photo"
-              :alt="person.name"
-              class="size-full object-cover"
-              :style="{ objectPosition: person.focalPoint }"
-              loading="lazy"
-            >
-            <span
-              v-else
-              class="flex size-full items-center justify-center font-mono text-xs font-bold text-muted-foreground"
-              aria-hidden="true"
-            >
-              {{ initials(person.name) || '?' }}
-            </span>
-          </span>
-          <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm font-bold text-foreground">{{ person.name }}</span>
-            <a
-              v-if="person.email"
-              :href="`mailto:${person.email}`"
-              class="relative z-10 block truncate text-xs text-brand transition-colors hover:text-foreground"
-            >
-              {{ person.email }}
-            </a>
-          </span>
-        </li>
-      </ul>
+    <p v-else class="text-sm text-muted-foreground">
+      {{ $t('Šiuo metu kontaktų nėra') }}
+    </p>
 
-      <p v-else class="mt-3 text-xs text-muted-foreground">
-        {{ $t('Šiuo metu kontaktų nėra') }}
-      </p>
-    </div>
-
-    <div class="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
-      <span class="text-xs font-bold text-brand">
-        <template v-if="hiddenCount > 0">{{ $tChoice('search.more_representatives', hiddenCount) }}</template>
-      </span>
-      <InstitutionCardArrow />
-    </div>
+    <p v-if="hiddenCount > 0" class="text-xs text-muted-foreground">
+      {{ $tChoice(hasRepresentatives ? 'search.more_representatives' : 'search.more_members', hiddenCount) }}
+    </p>
   </article>
 </template>
 
@@ -71,10 +55,9 @@
 import { computed } from 'vue';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 
+import { InstitutionScope } from '@/Types/enums';
 import { initials } from '@/Utils/String';
 
-import InstitutionCardArrow from './InstitutionCardArrow.vue';
-import InstitutionCardDescription from './InstitutionCardDescription.vue';
 import InstitutionCardHeading from './InstitutionCardHeading.vue';
 import { type InstitutionCardData, useInstitutionCard } from './useInstitutionCard';
 
@@ -105,20 +88,35 @@ interface Representative {
   focalPoint: string;
 }
 
+/** The page's own row, `ContactDirectoryPresenter::representativeBodies()`. */
+export interface RepresentativeBody {
+  id: string;
+  name: string;
+  alias: string | null;
+  governance_scope: `${InstitutionScope}`;
+  tenant: { id: number; alias: string; shortname: string; type: string | null } | null;
+  representatives: PublicRepresentative[];
+}
+
 const SHOWN_REPRESENTATIVES = 3;
 
 const props = defineProps<{
   institution: (InstitutionCardData & { contacts?: ContactHit[]; representatives?: PublicRepresentative[] }) | App.Entities.Institution;
+  /** Students are represented only in VU bodies; everywhere else these are the body's members. */
+  scope?: `${InstitutionScope}`;
   href?: string | null;
   /** Types the page already names; left out of the card's label. */
   omitTypeSlugs?: string[];
+  headingTag?: 'h2' | 'h3';
 }>();
 
-const { url, eyebrow, description } = useInstitutionCard(
+const { url, eyebrow } = useInstitutionCard(
   () => props.institution as InstitutionCardData,
   () => props.href,
   () => props.omitTypeSlugs,
 );
+
+const hasRepresentatives = computed(() => props.scope === InstitutionScope.University);
 
 const representatives = computed<Representative[]>(() => {
   const { contacts, representatives: pageRepresentatives } = props.institution as { contacts?: ContactHit[]; representatives?: PublicRepresentative[] };

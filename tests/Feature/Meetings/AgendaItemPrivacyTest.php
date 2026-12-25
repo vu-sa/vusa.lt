@@ -22,6 +22,7 @@ use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\MeetingSettings;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -39,7 +40,7 @@ beforeEach(function (): void {
 
     $this->meeting = Meeting::factory()->create(['start_time' => now()->addDay()]);
     $this->meeting->institutions()->attach($this->institution);
-    $this->coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->outsider = makeUser(Tenant::factory()->create());
     $this->item = AgendaItem::factory()->for($this->meeting)->create([
         'title' => ['lt' => 'Originalus neviešas pavadinimas', 'en' => 'Original internal title'],
@@ -54,6 +55,26 @@ beforeEach(function (): void {
     Vote::factory()->for($this->item, 'agendaItem')->create([
         'is_main' => true, 'decision' => 'positive', 'student_vote' => 'positive', 'student_benefit' => 'positive',
     ]);
+});
+
+test('the public institution page counts questions without sending them or a private outcome', function (): void {
+    $this->meeting->update(['start_time' => now()->subDay()]);
+    $open = AgendaItem::factory()->for($this->meeting)->create(['title' => ['lt' => 'Viešas klausimas', 'en' => 'Public item'], 'type' => AgendaItemType::Voting]);
+    Vote::factory()->for($open, 'agendaItem')->create([
+        'is_main' => true, 'is_consensus' => false, 'decision' => 'negative', 'student_vote' => 'positive',
+    ]);
+
+    $this->get(route('contacts.institution', ['subdomain' => 'www', 'lang' => 'lt', 'institution' => $this->institution->id]))
+        ->assertOk()
+        ->assertDontSee('Viešas klausimas')
+        ->assertDontSee('Originalus neviešas pavadinimas')
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('meetingYears.0.meetings.0', fn (Assert $row) => $row
+                ->where('id', (string) $this->meeting->id)
+                ->where('questions', 2)
+                ->where('agreed', 0)
+                ->where('decided', 1)
+                ->hasAll(['type', 'start_time'])));
 });
 
 test('public pages receive only the agenda placeholder even for an internal reader', function (bool $signedIn): void {
@@ -140,6 +161,7 @@ test('the meeting record exposes localized private content and typed completion 
                 ->whereType('updated_at', 'string')
                 ->whereType('title_noun', 'string')
                 ->whereType('inherited_meeting_kind', 'string')
+                ->where('agenda_template_schemas', [])
                 ->where('type', 'remote')
                 ->where('type_label', 'Nuotolinis posėdis')
                 ->whereType('has_calendar_event', 'boolean')
@@ -172,6 +194,9 @@ test('the meeting record exposes localized private content and typed completion 
                     ->missing('student_position')
                     ->missing('public_title')
                     ->where('type', 'voting')
+                    ->where('template', null)
+                    ->where('template_complete', true)
+                    ->missing('template_data')
                     ->where('is_private', true)
                     ->whereType('order', 'integer')
                     ->whereType('brought_by_students', 'boolean')

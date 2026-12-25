@@ -11,7 +11,8 @@
     plugin-key="imageBubbleMenu"
     :should-show="shouldShowImageBubbleMenu"
     :options="menuPosition"
-    class="flex items-center gap-1 rounded-lg border bg-white p-1 shadow-md dark:border-zinc-700 dark:bg-zinc-900"
+    :append-to="() => bubbleMenuParent(editor!)"
+    class="z-50 flex items-center gap-1 rounded-md border border-border bg-popover p-1 shadow-md"
   >
     <ButtonGroup>
       <Button v-for="option in alignments" :key="option.value" size="sm" class="h-8 w-8 p-0"
@@ -42,14 +43,14 @@
       <IFluentAccessibility24Regular class="h-4 w-4" />
       <!-- Missing alt is the one thing worth nagging about inline; everything else is
            discoverable from the icons. -->
-      <span v-if="!hasAltText" class="text-xs font-medium text-vusa-red">
+      <span v-if="!hasAltText" class="text-xs font-medium text-status-attention">
         {{ $t('rich-content.image_alt_missing') }}
       </span>
     </Button>
 
     <Separator orientation="vertical" class="mx-1 h-5" />
 
-    <Button size="sm" variant="ghost" class="h-8 w-8 p-0 text-red-600 hover:text-red-700 dark:text-red-400"
+    <Button size="sm" variant="ghost" class="h-8 w-8 p-0 text-destructive hover:text-destructive/80"
       :title="$t('rich-content.image_remove')" @click="removeImage">
       <IFluentDelete24Regular class="h-4 w-4" />
     </Button>
@@ -78,7 +79,7 @@ import {
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
 
-import { shouldShowImageBubbleMenu } from './bubbleMenuVisibility';
+import { bubbleMenuParent, shouldShowImageBubbleMenu } from './bubbleMenuVisibility';
 import { useTiptapImageControls, type ImageAlignment, type ImageSizePreset } from './composables/useTiptapImageControls';
 import ImageAccessibilityDialog from './ImageAccessibilityDialog.vue';
 

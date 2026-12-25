@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-last_reviewed: 2026-11-01
+last_reviewed: 2026-12-25
 tests:
   - resources/js/Pages/Admin/__tests__/ContentCollectionPublishing.component.test.ts
   - resources/js/Components/Collection/__tests__/CollectionStatusIcon.component.test.ts
@@ -13,12 +13,14 @@ tests:
   - tests/Browser/RichContentFullscreenEditorTest.php
   - tests/Browser/ContentEditorImageSaveTest.php
   - tests/Feature/Admin/Content/PageControllerTest.php
+  - resources/js/Components/TipTap/__tests__/slashMenu.test.ts
+  - resources/js/Components/TipTap/__tests__/typographyRules.test.ts
 title: Puslapiai
 ---
 
 # Puslapiai
 
-Puslapiai – pagrindiniai ilgalaikio svetainės turinio vienetai su tekstine, vaizdine ir interaktyvia informacija (aprašymai, kontaktai, gairės, programos, DUK). Juos kuria ir atnaujina komunikacijos koordinatoriai bei padalinių puslapių redaktoriai.
+Puslapiai – pagrindiniai ilgalaikio svetainės turinio vienetai su tekstine, vaizdine ir interaktyvia informacija (aprašymai, kontaktai, gairės, programos, DUK). Juos kuria ir atnaujina padalinių komunikacijos koordinatoriai ir kiti puslapių redagavimo teisę turintys nariai.
 
 Skiltis pasiekiama adresu `/mano/pages`.
 
@@ -43,7 +45,7 @@ Paieška randa išsaugotą pavadinimą, aprašymą, žymas ir turinio tekstą. I
 Puslapiai organizuojami medžio principu:
 
 - **Puslapiai ir polapiai:** puslapį gali priskirti kitam puslapiui ir taip sukurti turinio hierarchiją, pvz., puslapiui „Atstovavimas“ priskirti polapius „Studijų programų komitetai“ ir „Ginčų komisija“.
-- **Nuorodų istorija:** puslapis turi viešą adresą. Pakeitus šį adresą, ankstesnė nuoroda nukreipia lankytoją į naująjį puslapio adresą. Svetainės skilčių adresų (pvz., `kontaktai`, `naujienos`) puslapiui suteikti negalima; kuriant puslapį tokiu pavadinimu, prie adreso pridedamas skaičius.
+- **Nuorodų istorija:** puslapis turi viešą adresą. Pakeitus šį adresą, ankstesnė nuoroda nukreipia lankytoją į naująjį puslapio adresą, nebent nuimi varnelę **Sena nuoroda ir toliau nukreips į šį puslapį**. Svetainės skilčių adresų (pvz., `kontaktai`, `naujienos`) puslapiui suteikti negalima; kuriant puslapį tokiu pavadinimu, prie adreso pridedamas skaičius.
 
 ### Puslapio aprašymas paieškoje {#paieskos-aprasymas}
 
@@ -76,17 +78,49 @@ blokuose. Viso ekrano režimu redaguojami tik turinio blokai; pavadinimas, virš
 lieka formoje, tačiau **Išsaugoti** išsaugo visą formą. **Turinio struktūra** leidžia greitai
 pereiti prie konkretaus bloko ar antraštės.
 
+Formoje turinio blokai surašyti sąrašu: matyti kiekvieno rūšis, teksto pradžia ir antraštės. Mygtukas
+**Redaguoti** prie bloko atveria redaktorių ties juo, o **Redaguoti turinį** – nuo pradžios.
+
+Pridedant bloką, kairėje pasirenkama jo rūšis, o dešinėje matyti, kaip jis atrodys. Sąrašą galima
+siaurinti paieška arba pagal grupę, o klaviatūra – judėti rodyklėmis ir pridėti su **Enter**.
+
 Nuotraukų tinklelyje ir galerijoje paveikslėlį pakeiti paspaudęs jo peržiūrą; meniu leidžia pakeisti
 tvarką, fokusavimo tašką ar pašalinti nuotrauką. Tvarkaraščio eilutes galima įrašyti ranka arba
 importuoti iš posėdžio (importas nukopijuoja dabartinę darbotvarkę; vėlesni posėdžio pakeitimai
 tvarkaraščio nekeičia). Teksto laukelio bloke atsakymus galima peržiūrėti, eksportuoti arba
 ištrinti.
 
-## Atkūrimo kopijos {#atkurimas}
+### Teksto rašymas {#teksto-rasymas}
 
-<ChangelogNote date="2026-10-02" title="Privatūs pakeitimai ir aiškesnis atkūrimas">
+<ChangelogNote date="2026-12-25" title="Blokai įterpiami įrašius „/“">
 
-Automatinė atkūrimo kopija padeda tęsti darbą, bet nepakeičia paskelbto puslapio. Įrašas atnaujinamas tik paspaudus **Išsaugoti**.
+Naujoje eilutėje įrašius **/**, atsiveria antraščių, sąrašų, paveikslėlių, lentelių ir kitų blokų meniu.
+
+</ChangelogNote>
+
+Naujoje eilutėje įrašius **/**, atsiveria meniu su tais pačiais blokais kaip ir mygtuke **Įterpti**.
+Rašant toliau sąrašas trumpėja (pvz., **/sar** palieka sąrašus), o **Enter** įterpia pažymėtą bloką.
+
+Nuorodą galima parodyti kaip mygtuką: nuorodos lange pažymima **Rodyti kaip mygtuką**. Tai tinka
+vienam svarbiausiam veiksmui, pvz., registracijai.
+
+Kabutės ir brūkšniai pataisomi rašant: `"tekstas"` virsta „tekstas“, o ` -- ` – ilguoju brūkšniu.
+**Ctrl + Z** grąžina tai, kas buvo įrašyta. Angliškame tekste dedamos angliškos kabutės.
+
+### Svarbiausi punktai {#svarbiausi-punktai}
+
+Skiltyje **Svarbiausi punktai** galima įrašyti iki trijų trumpų minčių, kurios puslapyje ar naujienoje rodomos atskirai nuo teksto. **Enter** perkelia į kitą punktą. Pažymėjus tekstą, jį galima paryškinti, pasvirinti, pabraukti arba paversti nuoroda. Viename punkte telpa iki 500 matomų simbolių.
+
+### Išdėstymas {#isdestymas}
+
+- **Standartinis:** siauresnė teksto skiltis; šone gali būti rodoma turinio lentelė.
+- **Platus:** platesnė teksto skiltis be turinio lentelės. Tinka puslapiams su nuotraukomis ir kortelėmis.
+
+## Neišsaugoti pakeitimai {#atkurimas}
+
+<ChangelogNote date="2026-12-25" title="Neišsaugoti pakeitimai grįžta patys">
+
+Grįžus į formą, neišsaugoti pakeitimai jau būna joje. Rinktis reikia tik tada, kai versijos skiriasi.
 
 </ChangelogNote>
 
@@ -94,9 +128,11 @@ Pakeitimai paskelbiami arba išsaugomi kaip juodraštis paspaudus **Išsaugoti**
 
 Sėkmingą išsaugojimą patvirtina pranešimas **Išsaugota**.
 
-Grįžus į redagavimą gali būti rodomas blokas **Tęsk nebaigtus pakeitimus**. Pasirinkus įrenginio arba serverio kopiją spaudžiama **Atkurti kopiją**. Jei kopijos skiriasi, jos rodomos atskirai. **Atsisakyti atkūrimo kopijų** prašo patvirtinimo ir nepakeičia išsaugoto puslapio. Neatnaujintos kopijos saugomos iki 30 dienų.
+Grįžus į redagavimą, forma atsidaro su neišsaugotais pakeitimais. Virš laukų rodoma **Tęsi neišsaugotus pakeitimus**: kada jie padaryti ir kas pakeista. **Atmesti** paprašo patvirtinimo ir grąžina išsaugotą puslapį. Neatnaujintos kopijos saugomos iki 30 dienų.
 
-<DocScreenshot name="page-recovery" alt="Puslapio formoje rodomas blokas „Tęsk nebaigtus pakeitimus“ su serverio kopija, jos pavadinimu, laiku ir mygtuku Atkurti kopiją" caption="Grįžus į redagavimą: serverio kopija su nebaigtais pakeitimais ir mygtukas Atkurti kopiją." />
+Jei šiame ir kitame įrenginyje padaryti pakeitimai skiriasi arba puslapis nuo tada išsaugotas iš naujo, reikia pasirinkti, kurią versiją redaguoti. Kol nepasirinkta, išsaugoti negalima.
+
+<DocScreenshot name="page-recovery" alt="Puslapio formoje virš laukų rodoma „Tęsi neišsaugotus pakeitimus“ su laiku, pakeistais laukais ir mygtuku Atmesti" caption="Grįžus į redagavimą: neišsaugoti pakeitimai jau formoje, juos galima atmesti." />
 
 Jei neveikia ryšys, darbą galima tęsti šiame įrenginyje. Prisijungus serverio saugojimas bandomas vėl. Jei naršyklė negali saugoti kopijų, formoje rodomas paaiškinimas – ją verta palikti atvertą, kol pavyks išsaugoti. Nepavykus išsaugoti pakeitimai lieka formoje.
 
@@ -158,23 +194,21 @@ Sąraše pažymėjęs kelis puslapius varnelėmis, viršutinėje veiksmų juosto
 
 - **Perkėlimas į šiukšlinę:** puslapio meniu pasirink **Ištrinti**.
 - **Šiukšlinės peržiūra ir atkūrimas:** šiukšlinės rodinyje spausk **Atkurti**. Puslapis vėl atsiranda aktyvių puslapių sąraše.
-- **Ištrinti visam laikui:** galutinai pašalina įrašą ir jo turinio blokus (veiksmas prieinamas superadministratoriui).
+- **Ištrinti visam laikui:** galutinai pašalina įrašą ir jo turinio blokus (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be rolės | Padalinio puslapių redaktorius | Komunikacijos koordinatorius | Centrinio biuro komunikacijos koordinatorius | Superadministratorius |
-|---|---|---|---|---|---|
-| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (savo padalinio) | ✓ (visus) | ✓ |
-| Redaguoti esamus puslapius | – | ✓ (savo padalinio) | ✓ (savo padalinio) | ✓ (visus) | ✓ |
-| Kurti naujus puslapius | – | – | ✓ (savo padaliniui) | ✓ (visiems) | ✓ |
-| Trinti puslapius į šiukšlinę | – | – | ✓ (savo padalinio) | ✓ (visus) | ✓ |
-| Keisti tėvinį puslapį / struktūrą | – | ✓ (savo padalinio) | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Atkurti iš šiukšlinės | – | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Ištrinti visam laikui | – | – | – | – | ✓ |
+| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+|---|---|---|---|
+| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus) |
+| Redaguoti esamus puslapius | – | ✓ (savo padalinio) | ✓ (visus) |
+| Kurti naujus puslapius | – | ✓ (savo padaliniui) | ✓ (visiems) |
+| Trinti puslapius į šiukšlinę | – | ✓ (savo padalinio) | ✓ (visus) |
+| Keisti tėvinį puslapį / struktūrą | – | ✓ (savo padalinio) | ✓ (visų) |
+| Atkurti iš šiukšlinės | – | ✓ (savo padalinio) | ✓ (visų) |
+| Ištrinti visam laikui | – | – | ✓ |
 
-::: tip Redaktoriaus rolė
-Rolė **Padalinio puslapių redaktorius** skirta komandos nariams ar koordinatoriams, kurie pildo ar atnaujina esamų padalinio puslapių tekstus (pvz., kontaktus ar programų aprašus), tačiau patys nekuria ir netrina puslapių. Redaguojamam puslapiui jie gali parinkti kitą tėvinį puslapį.
-:::
+**Revizuoti VU SA veiklą** leidžia peržiūrėti visų padalinių puslapių sąrašą (be redagavimo).
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

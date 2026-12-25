@@ -7,15 +7,16 @@ import { cva } from 'class-variance-authority';
  */
 export const controlVariants = cva(
   [
-    'inline-flex shrink-0 items-center justify-center gap-2 border',
-    'text-xs font-(--action-weight) transition-colors',
+    'inline-flex shrink-0 items-center justify-center gap-2 rounded-md border',
+    'font-(--label-weight) transition-colors',
     'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
     'disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0',
   ],
   {
     variants: {
       size: {
-        sm: 'h-8 px-3 pointer-coarse:min-h-11',
+        sm: 'h-8 px-3 text-xs pointer-coarse:min-h-11',
+        md: 'h-9 px-3 text-sm pointer-coarse:min-h-11',
         default: 'h-11 px-3 sm:px-4',
       },
       voice: {
@@ -23,10 +24,15 @@ export const controlVariants = cva(
         sentence: 'normal-case tracking-normal',
       },
       active: {
-        true: 'border-brand bg-brand/5 text-brand hover:bg-brand/10',
-        false: 'border-border bg-background text-foreground hover:border-brand hover:text-brand',
+        true: 'border-brand bg-brand/5 text-brand [backdrop-filter:var(--surface-blur)] hover:bg-brand/10',
+        false: 'u-control text-foreground [--button-outline-fill:var(--control-fill)]',
       },
     },
+    compoundVariants: [
+      // As large as the search field it stands beside.
+      { size: 'default', voice: 'sentence', class: 'text-sm' },
+      { size: 'default', voice: 'brand', class: 'text-xs' },
+    ],
     defaultVariants: {
       size: 'default',
       voice: 'brand',
@@ -36,15 +42,18 @@ export const controlVariants = cva(
 );
 
 /** The small count square that rides inside an active control ("Filtrai 3"). */
-export const controlCountClass = 'flex h-4 min-w-4 items-center justify-center bg-brand-fill px-1 font-mono text-[0.625rem] leading-none text-brand-foreground';
+export const controlCountClass = 'flex h-4 min-w-4 items-center justify-center rounded-xs bg-brand-fill px-1 tabular-nums text-2xs leading-none text-brand-foreground';
+
+/** The toggle's height beside `md` controls and a `sm` search field. */
+export const segmentGroupCompactClass = 'h-9 pointer-coarse:h-11';
 
 /** A segmented toggle (view modes): one hairline frame, the chosen segment is brand-filled. */
-export const segmentGroupClass = 'inline-flex h-11 shrink-0 rounded-md border border-border bg-background p-0.5 pointer-coarse:h-12';
+export const segmentGroupClass = 'inline-flex h-11 shrink-0 rounded-md border u-control-ground p-0.5 [--button-outline-fill:var(--control-fill)] pointer-coarse:h-12';
 
 export const segmentVariants = cva(
   [
     'flex h-full items-center justify-center gap-1.5 rounded-sm px-3',
-    'text-xs font-(--caps-weight) uppercase tracking-wide transition-colors',
+    'text-xs font-(--label-weight) uppercase tracking-wide transition-colors',
     'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 [&_svg]:size-4 [&_svg]:shrink-0',
   ],
   {
@@ -60,16 +69,22 @@ export const segmentVariants = cva(
   },
 );
 
-/** The search field that opens a filter band: hairline box, brand border on focus. */
-export const searchFieldClass = [
-  'h-11 w-full border border-border bg-background pl-10 pr-9 text-sm text-foreground',
-  'placeholder:text-muted-foreground/70 transition-colors focus:border-brand focus:outline-none',
-].join(' ');
+/** A previous/next button under a record's plate. */
+export const stepButtonClass = [
+  'flex h-8 items-center justify-center rounded-md border u-control text-muted-foreground transition-colors pointer-coarse:h-11',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+];
 
-/** A text field, select or picker trigger on a form's tinted canvas; add `h-11` for single-line controls. */
-export const fieldSurfaceClass = [
-  'border-border bg-secondary/50 transition-colors',
-  'focus:bg-background focus:border-brand focus:ring-2 focus:ring-brand/20',
+/** An icon button inside a line of facts; its touch area reaches past the box, so the line keeps its height. */
+export const inlineIconButtonClass = [
+  'relative flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground before:absolute before:-inset-2.5',
+  'hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+];
+
+/** The search field that opens a filter band; the same field as `ui/input`. */
+export const searchFieldClass = [
+  'h-11 w-full rounded-md border border-border bg-field pl-10 pr-9 text-base text-foreground md:text-sm',
+  'placeholder:text-muted-foreground transition-[color,background-color,border-color,box-shadow] outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20',
 ].join(' ');
 
 export type ControlVariants = VariantProps<typeof controlVariants>;

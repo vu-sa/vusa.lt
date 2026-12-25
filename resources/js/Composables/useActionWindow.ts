@@ -17,7 +17,7 @@
  * open({ flow: 'meeting.create', institution })
  */
 
-import { computed, inject, provide, reactive, readonly, ref, type InjectionKey, type Ref } from 'vue';
+import { computed, inject, provide, reactive, readonly, ref, shallowRef, watch, type InjectionKey, type Ref } from 'vue';
 
 import { invalidateActionWindowData } from '@/Composables/useActionWindowData';
 import { toLocalDateTime, type AgendaItemFormData, type MeetingFormData } from '@/Composables/useMeetingCreation';
@@ -87,6 +87,8 @@ export interface ActionWindowDraft {
   calendarEvent?: ActionWindowCalendarEventRef;
   meeting: Partial<MeetingFormData>;
   agendaItems: AgendaItemFormData[];
+  /** A waiting item the meeting is being recorded for, so the agenda screen starts with it. */
+  pendingItemId?: string;
   checkIn: { startDate?: string; endDate?: string; note: string };
   /**
    * A coordinator asking reps "Ar vyko posėdis?" by email, picking either institutions or people.
@@ -115,6 +117,8 @@ export interface OpenOptions {
   institutions?: ActionWindowInstitutionRef[];
   lockActivityRequestInstitutions?: boolean;
   suggestedAt?: Date | string | null;
+  /** Start the agenda with this item another body passed on. */
+  pendingItemId?: string;
   /**
    * Create the meeting from an existing announcement. The event's date becomes the
    * meeting's, so the flow never asks for one, and the two are linked on submit.
@@ -127,6 +131,8 @@ export interface ActionWindowContext {
   stack: ScreenFrame[];
   draft: ActionWindowDraft;
   current: Readonly<Ref<ScreenFrame>>;
+  screenKey: Readonly<Ref<symbol>>;
+  useScreenState: <T>(name: string, initial: () => T) => Ref<T>;
   canGoBack: Readonly<Ref<boolean>>;
   /** Screens this run will never reach, so the progress dots don't count them. */
   skippedScreens: Readonly<Ref<ScreenId[]>>;
@@ -163,9 +169,19 @@ const emptyDraft = (): ActionWindowDraft => ({
   calendarEvent: undefined,
   meeting: { start_time: '', type: undefined, description: '', announce_in_calendar: false },
   agendaItems: [],
+  pendingItemId: undefined,
   checkIn: { startDate: undefined, endDate: undefined, note: '' },
   activityRequest: { filters: { tenantIds: [], governanceScope: null }, selectionLimited: false, institutionsLocked: false, mode: 'institutions', institutions: [], pinned: [], people: [], unchecked: [], campaignType: null, note: '' },
 });
+
+function initialScreenState<T>(initial: () => T): Ref<T> {
+  return ref(initial()) as Ref<T>;
+}
+
+export function useScreenState<T>(name: string, initial: () => T): Ref<T> {
+  const context = inject(ACTION_WINDOW_INJECTION_KEY, null);
+  return context?.useScreenState?.(name, initial) ?? initialScreenState(initial);
+}
 
 const ROOT_FRAME: ScreenFrame = { id: 'persona' };
 
@@ -198,10 +214,29 @@ export function createActionWindowProvider(): ActionWindowContext {
   const draft = reactive<ActionWindowDraft>(emptyDraft());
 
   const current = computed<ScreenFrame>(() => stack[stack.length - 1] ?? { ...ROOT_FRAME });
+  const screenKey = shallowRef(Symbol());
+  const screenState = new Map<string, Ref<unknown>>();
+  const getScreenState = <T>(name: string, initial: () => T): Ref<T> => {
+    const existing = screenState.get(name);
+    if (existing) return existing as Ref<T>;
+
+    const state = initialScreenState(initial);
+    screenState.set(name, state);
+    return state;
+  };
+
+  watch(current, () => {
+    // Drop the cache while leaving the outgoing screen's refs intact through its transition.
+    screenState.clear();
+    screenKey.value = Symbol();
+  }, { flush: 'sync' });
+
   const canGoBack = computed(() => stack.length > 1);
   const isDateLocked = computed(() => draft.calendarEvent !== undefined);
   const skippedScreens = computed<ScreenId[]>(() => [
     ...(isDateLocked.value ? ['meeting.when', 'meeting.date', 'meeting.time'] as ScreenId[] : []),
+    // An email decision has a deadline day and no hour.
+    ...(!isDateLocked.value && isDateOnlyMeetingType(draft.meeting.type ?? null) ? ['meeting.time'] as ScreenId[] : []),
     ...(draft.activityRequest.institutionsLocked ? ['activity.mode', 'activity.institutions', 'activity.people'] as ScreenId[] : []),
   ]);
 
@@ -223,6 +258,8 @@ export function createActionWindowProvider(): ActionWindowContext {
       draft.institution = options.institution;
       draft.meeting.institution_id = options.institution.id;
     }
+
+    draft.pendingItemId = options?.pendingItemId;
 
     if (options?.calendarEvent) {
       draft.calendarEvent = options.calendarEvent;
@@ -253,6 +290,7 @@ export function createActionWindowProvider(): ActionWindowContext {
   };
 
   const close = () => {
+    screenState.clear();
     isOpen.value = false;
   };
 
@@ -293,6 +331,13 @@ export function createActionWindowProvider(): ActionWindowContext {
   };
 
   const setInstitution = (institution: ActionWindowInstitutionRef) => {
+    if (draft.institution && draft.institution.id !== institution.id) {
+      // Templates belong to the body, and the server refuses another body's.
+      draft.agendaItems = draft.agendaItems
+        .filter(item => !item.template)
+        .map((item, index) => ({ ...item, order: index + 1 }));
+      draft.pendingItemId = undefined;
+    }
     draft.institution = institution;
     draft.meeting.institution_id = institution.id;
   };
@@ -335,6 +380,8 @@ export function createActionWindowProvider(): ActionWindowContext {
     stack,
     draft,
     current: readonly(current) as Readonly<Ref<ScreenFrame>>,
+    screenKey: readonly(screenKey),
+    useScreenState: getScreenState,
     canGoBack: readonly(canGoBack) as Readonly<Ref<boolean>>,
     skippedScreens: readonly(skippedScreens) as Readonly<Ref<ScreenId[]>>,
     isDateLocked: readonly(isDateLocked) as Readonly<Ref<boolean>>,
@@ -380,6 +427,8 @@ export function useActionWindow(): ActionWindowContext {
     stack: reactive<ScreenFrame[]>([{ ...ROOT_FRAME }]),
     draft: reactive<ActionWindowDraft>(emptyDraft()),
     current: computed(() => ({ ...ROOT_FRAME })),
+    screenKey: shallowRef(Symbol()),
+    useScreenState: (_, initial) => initialScreenState(initial),
     canGoBack: computed(() => false),
     skippedScreens: computed(() => []),
     isDateLocked: computed(() => false),

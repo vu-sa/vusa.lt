@@ -4,12 +4,12 @@
     :subtitle="$t('action_window.meeting.review.subtitle')"
   >
     <div
-      v-if="errors.general"
+      v-if="errorMessage"
       role="alert"
       class="mb-4 flex items-start gap-3 border border-status-danger-border bg-status-danger-surface p-3 text-sm text-status-danger"
     >
       <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <span>{{ errors.general }}</span>
+      <span>{{ errorMessage }}</span>
     </div>
 
     <dl class="divide-y divide-border border-y border-border">
@@ -49,7 +49,7 @@
          delegates into the option is absent rather than offered and refused. -->
     <label
       v-if="canAnnounce"
-      class="mt-4 flex cursor-pointer select-none items-start gap-3 rounded-md border border-border bg-card p-4"
+      class="mt-4 flex cursor-pointer select-none items-start gap-3 u-panel p-4"
     >
       <Checkbox
         :model-value="!!draft.meeting.announce_in_calendar"
@@ -79,7 +79,7 @@ import { computed, onMounted } from 'vue';
 import { trans as $t, transChoice as $tChoice, getActiveLanguage } from 'laravel-vue-i18n';
 import { CalendarPlus, TriangleAlert } from '@lucide/vue';
 
-import { useActionWindow, type ScreenId } from '@/Composables/useActionWindow';
+import { useActionWindow, useScreenState, type ScreenId } from '@/Composables/useActionWindow';
 import { useMeetingCreation } from '@/Composables/useMeetingCreation';
 import { invalidateActionWindowData, useActionWindowData } from '@/Composables/useActionWindowData';
 import { Checkbox } from '@/Components/ui/checkbox';
@@ -95,7 +95,9 @@ const { draft, stack, editFromHere, close, isDateLocked, updateMeeting } = useAc
 // A screen the flow skipped (a caller-supplied institution) is not on the stack,
 // so offering "change" on it would be a dead button.
 const isOnStack = (id: ScreenId) => stack.some(frame => frame.id === id);
-const { submitting, errors, submitMeeting } = useMeetingCreation();
+const { submitting, errors, submitMeeting } = useMeetingCreation(useScreenState('submitting', () => false));
+// A field error (a template row's name) has no field on this screen, so it is shown here rather than lost.
+const errorMessage = computed(() => errors.value.general ?? Object.values(errors.value)[0]);
 
 const { institutions, load } = useActionWindowData();
 const dates = useWindowDates();

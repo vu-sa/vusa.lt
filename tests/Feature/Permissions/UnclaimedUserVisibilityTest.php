@@ -4,6 +4,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -11,7 +12,7 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
-    $this->coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
 });
 
 function makeUnclaimedUser(): User
@@ -57,11 +58,11 @@ test('global user read permission includes duty-less role-less users on both lis
 
     asUser($actor)->getJson(route('api.v1.admin.users.index', ['search' => $unclaimed->email]))
         ->assertOk()->assertJsonPath('data.total', 1)->assertJsonPath('data.items.0.id', $unclaimed->id);
-})->with(['super admin', 'Centrinio biuro komunikacijos koordinatorius', 'Centrinio biuro studentų atstovų koordinatorius']);
+})->with(['super admin', ResponsibilitySeeder::FULL_ADMIN, ResponsibilitySeeder::CENTRAL_REP_VIEWER]);
 
 test('duty-less users remain outside current and former membership filters', function (string $membership): void {
     $unclaimed = makeUnclaimedUser();
-    $actor = makeTenantUserWithRole('Centrinio biuro komunikacijos koordinatorius', $this->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
 
     asUser($actor)->getJson(route('api.v1.admin.users.index', [
         'search' => $unclaimed->email, 'membership' => $membership,
@@ -71,7 +72,7 @@ test('duty-less users remain outside current and former membership filters', fun
 test('global readers can find duplicate accounts that have never held duties', function (): void {
     $first = User::factory()->create(['name' => 'Jonas Čiurlionis']);
     $second = User::factory()->create(['name' => 'Ciurlionis Jonas']);
-    $actor = makeTenantUserWithRole('Centrinio biuro komunikacijos koordinatorius', $this->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
 
     $response = asUser($actor)->getJson(route('api.v1.admin.users.index', ['duplicates' => 'possible']))
         ->assertOk()->assertJsonPath('data.total', 2);
@@ -82,7 +83,7 @@ test('global readers can find duplicate accounts that have never held duties', f
 test('global readers can find duty-less accounts in trash and its count', function (): void {
     $unclaimed = makeUnclaimedUser();
     $unclaimed->delete();
-    $actor = makeTenantUserWithRole('Centrinio biuro komunikacijos koordinatorius', $this->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
 
     asUser($actor)->get(route('users.index', ['search' => $unclaimed->email]))
         ->assertOk()->assertInertia(fn (Assert $page) => $page->where('deletedCount', 1));

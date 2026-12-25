@@ -15,11 +15,13 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\Role;
+use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\ModelAuthorizer;
 use App\Services\Permissions\AccessChangeAnalyzer;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
@@ -145,7 +147,7 @@ test('merge preserves closure and past seats and logs their old source', functio
 });
 
 test('self lockout sees role loss through a derived seat and rolls everything back', function (): void {
-    $role = Role::findByName('Komunikacijos koordinatorius');
+    $role = Role::findByName(ResponsibilitySeeder::UNIT_COMMUNICATION);
     $this->targetDuty->assignRole($role);
     $this->sourceDuty->exOfficioTargetDuties()->attach($this->targetDuty->id);
     $source = reconcilerSource();
@@ -536,4 +538,20 @@ test('rule changes audit translated duty labels and dispatch relation changes on
     expect($activity->properties->get('relation'))->toBe('exOfficioTargetDuties')
         ->and($activity->properties->get('attached'))->toBe([['id' => $this->targetDuty->id, 'label' => 'Tikslinės pareigos']]);
     Event::assertDispatchedTimes(SearchRelationChanged::class, 1);
+});
+
+test('new ex officio seats carry language details and retain their own later edits', function (): void {
+    SyncExOfficioTargets::execute($this->sourceDuty, [$this->targetDuty->id]);
+    $english = StudyProgram::factory()->create(['languages' => ['en']]);
+    $other = StudyProgram::factory()->create(['languages' => ['other']]);
+    $source = reconcilerSource(['study_program_ids' => [$other->id, $english->id]]);
+    $seat = $source->derivedDutiables()->sole();
+
+    expect($seat->effectiveLanguages())->toBe(['en'])
+        ->and($seat->studyPrograms->modelKeys())->toBeEmpty();
+
+    $seat->update(['languages' => ['lt']]);
+    $source->update(['end_date' => '2026-12-01']);
+
+    expect($seat->fresh()->effectiveLanguages())->toBe(['lt']);
 });

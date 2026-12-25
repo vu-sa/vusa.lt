@@ -2,6 +2,7 @@
 
 use App\Models\ResourceCategory;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -9,7 +10,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->resourceManager = makeUser($this->tenant);
-    $this->resourceManager->duties()->first()->assignRole('Išteklių administratorius');
+    $this->resourceManager->duties()->first()->assignRole(ResponsibilitySeeder::RESERVATIONS);
 
     $this->plainUser = makeUser($this->tenant);
 
@@ -21,7 +22,7 @@ describe('the collection replaces the standalone pages', function (): void {
         asUserWithInertia($this->resourceManager)->get(route('resourceCategories.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->component('Admin/Reservations/IndexResourceCategory')
+                ->component('Admin/Taxonomies/IndexResourceCategory')
                 ->where('abilities.update', true)
                 ->where('abilities.delete', true)
                 ->where('resourceCategories.data.0.id', $this->category->id)

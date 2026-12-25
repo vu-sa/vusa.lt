@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils';
 import { commonStubs } from '@/tests/stubs';
 
 import GanttLegendModal from '../GanttLegendModal.vue';
-import { lightModeColors } from '../ganttColors';
+import { ganttColors } from '../ganttColors';
 
 describe('GanttLegendModal', () => {
   it('shows every meeting colour the chart draws, from the chart palette', () => {
@@ -13,13 +13,13 @@ describe('GanttLegendModal', () => {
     const fills = wrapper.findAll('[data-slot="gantt-legend-meeting-statuses"] path').map(path => path.attributes('fill'));
 
     expect(fills).toEqual([
-      lightModeColors.meetingAligned,
-      lightModeColors.meetingMixed,
-      lightModeColors.meetingMisaligned,
-      lightModeColors.meetingComplete,
-      lightModeColors.meetingIncomplete,
-      lightModeColors.meetingNoItems,
-      lightModeColors.meetingUnauthorized,
+      ganttColors.meetingAligned,
+      ganttColors.meetingMixed,
+      ganttColors.meetingMisaligned,
+      ganttColors.meetingComplete,
+      ganttColors.meetingIncomplete,
+      ganttColors.meetingNoItems,
+      ganttColors.meetingUnauthorized,
     ]);
   });
 });

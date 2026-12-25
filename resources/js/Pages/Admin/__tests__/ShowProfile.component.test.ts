@@ -48,7 +48,7 @@ const stubs = {
     template: '<form data-testid="form-page" :data-mode="mode" :data-entity="entityType" @submit.prevent="$emit(\'submit\')"><h1>{{ title }}</h1><slot /><slot name="aside" /></form>',
   },
   FormPanel: { props: ['title', 'flush'], template: '<div data-testid="form-panel" :data-panel="title" :data-flush="flush"><slot /></div>' },
-  FormSection: { props: ['title', 'description', 'badge', 'publicMarker'], template: '<section :data-section="title"><slot /></section>' },
+  FormSection: { props: ['title', 'description', 'badge'], template: '<section :data-section="title"><slot /></section>' },
   FormFieldWrapper: { props: ['id', 'label', 'error'], template: '<div :data-field="id" :data-error="error"><slot /></div>' },
   Input: {
     props: ['modelValue', 'disabled', 'id', 'type'],
@@ -189,9 +189,11 @@ describe('ShowProfile.vue', () => {
 
     // Flush link rows for related pages
     const links = wrapper.findAll('[data-testid="inertia-link"]');
-    expect(links.length).toBe(2);
-    expect(links[0].attributes('href')).toContain('profile.notifications');
-    expect(links[1].attributes('href')).toContain('profile.roles');
+    expect(links.map(link => link.attributes('href'))).toEqual([
+      expect.stringContaining('profile.appearance'),
+      expect.stringContaining('profile.notifications'),
+      expect.stringContaining('profile.roles'),
+    ]);
   });
 
   it('opens accessibility settings, dismisses the spotlight and applies reduced motion', async () => {

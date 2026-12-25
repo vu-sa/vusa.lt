@@ -16,6 +16,7 @@ use App\Http\Requests\UpdateUserSettingsRequest;
 use App\Mail\NotificationDigest;
 use App\Models\User;
 use App\Notifications\TestPushNotification;
+use App\Services\Appearance\HeroPhotos;
 use App\Services\NotificationRouter;
 use App\Services\Notifications\NotificationAudience;
 use Illuminate\Http\JsonResponse;
@@ -61,6 +62,20 @@ class ProfileController extends AdminController
     }
 
     /**
+     * Self-scoped, like `roles()`; the choices are saved through the UI preferences API.
+     */
+    public function appearance(HeroPhotos $photos)
+    {
+        $user = User::query()->find(Auth::id()) ?? abort(404);
+
+        return Inertia::render('Admin/ShowAppearance', [
+            'ownPhoto' => $photos->own($user),
+            'tenantPhotos' => $photos->tenants(),
+            'communityPhotos' => $photos->community(),
+        ]);
+    }
+
+    /**
      * Read-only and self-scoped, like `roles()`: the subject is always the acting user.
      */
     public function notificationSettings(NotificationAudience $audience)
@@ -76,6 +91,7 @@ class ProfileController extends AdminController
                 'lockedEmail' => $type->lockedEmail()?->value,
                 'email' => $user->emailDeliveryFor($type)->value,
                 'push' => $user->wantsPushFor($type),
+                'supportsPush' => $type->supportsPush(),
             ], $audience->typesFor($user)),
             'notificationPreferences' => [
                 'digest_frequency_hours' => $preferences['digest_frequency_hours'],
@@ -196,7 +212,7 @@ class ProfileController extends AdminController
                 $override['email'] = $choice['email'];
             }
 
-            if (isset($choice['push']) && (bool) $choice['push'] !== $type->defaultPush()) {
+            if ($type->supportsPush() && isset($choice['push']) && (bool) $choice['push'] !== $type->defaultPush()) {
                 $override['push'] = (bool) $choice['push'];
             }
 

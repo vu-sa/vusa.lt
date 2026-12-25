@@ -39,8 +39,7 @@
       >
         <Input
           id="step-title"
-          v-model="form.title[activeLocale]"
-          :class="['h-11', fieldSurfaceClass]"
+          v-model="form.title[activeLocale]" :placeholder="FIELD_EXAMPLES.learningStep[activeLocale]"
           data-testid="step-title"
         />
       </FormFieldWrapper>
@@ -51,7 +50,7 @@
         :hint="$t('learning_library.fields.description_hint')"
         :error="form.errors[`description.${activeLocale}`] || form.errors.description"
       >
-        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html :extensions="[createWikiLinkExtension()]" data-testid="step-description" />
+        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html :extensions="[createWikiLinkExtension()]" data-testid="step-description" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -82,8 +81,7 @@
             v-model="form.action_label[activeLocale]"
             maxlength="60"
             :aria-label="$t('learning_library.fields.action_label')"
-            :placeholder="$t('learning_library.fields.action_label')"
-            :class="['h-11', fieldSurfaceClass]"
+            :placeholder="FIELD_EXAMPLES.action[activeLocale]"
             data-testid="step-action-label"
           />
           <Input
@@ -91,8 +89,7 @@
             v-model="form.action_url[activeLocale]"
             inputmode="url"
             :aria-label="$t('learning_library.fields.action_url')"
-            :placeholder="$t('learning_library.fields.action_url_hint')"
-            :class="['h-11', fieldSurfaceClass]"
+            placeholder="/mano/…"
             data-testid="step-action-url"
           />
         </div>
@@ -129,7 +126,7 @@
             v-model.number="form.order"
             type="number"
             min="0"
-            :class="['max-w-32', fieldSurfaceClass]"
+            class="max-w-32"
             data-testid="step-order"
           />
         </FormFieldWrapper>
@@ -186,11 +183,11 @@ import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { createWikiLinkExtension } from '@/Features/Admin/Knowledge/wikiLinkExtension';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { LearningAudienceType, LearningStage, LearningStepKind, ModelEnum } from '@/Types/enums';
 import type { LearningStepEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import LearningAudienceList from './LearningAudienceList.vue';
 import type { LearningAudienceDraft } from './types';
@@ -279,7 +276,7 @@ const pageTitle = computed(() => {
     return systemTitle.value || $t('learning.pages.edit');
   }
   const activeTitle = form.title[activeLocale.value].trim() || form.title.lt.trim() || form.title.en.trim();
-  return isEdit.value ? activeTitle || $t('learning.pages.edit') : $t('learning.pages.create');
+  return activeTitle || $t(isEdit.value ? 'learning.pages.edit' : 'learning.pages.create');
 });
 
 const barTitle = computed(() => {

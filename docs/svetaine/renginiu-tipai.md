@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Renginių tipai
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Calendar/EventTypeControllerTest.php
   - tests/Feature/Api/Admin/EventTypeApiControllerTest.php
@@ -67,20 +67,22 @@ Paspausk tipo pavadinimo sąraše arba veiksmų meniu pasirink **Redaguoti**. At
 
 - **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Renginio tipas paslepiamas iš aktyvių pasirinkimų sąrašo.
 - **Atkūrimas:** šiukšlinės rodinyje pasirink **Atkurti**.
-- **Apsauga nuo ištrynimo:** jei renginio tipas turi bent vieną priskirtą kalendoriaus renginį (įskaitant esančius šiukšlinėje), sistema **blokuoja galutinį ištrynimą**. Norint tipą ištrinti visam laikui, pirmiausia tuos renginius reikia perkelti į kitą tipą (galutinį ištrynimą atlieka superadministratorius).
+- **Apsauga nuo ištrynimo:** jei renginio tipas turi bent vieną priskirtą kalendoriaus renginį (įskaitant esančius šiukšlinėje), sistema **blokuoja galutinį ištrynimą**. Norint tipą ištrinti visam laikui, pirmiausia tuos renginius reikia perkelti į kitą tipą (galutinį ištrynimą atlieka **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius).
 
 ## Kas ką gali {#teises}
 
-Kadangi renginių tipai yra bendri visai organizacijai ir veikia visų padalinių kalendorius, juos administruoja tik centrinis biuras:
+Kadangi renginių tipai yra bendri visai organizacijai ir veikia visų padalinių kalendorius, juos tvarko tik **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius:
 
-| Veiksmas | Padalinio koordinatorius | Centrinio biuro komunikacijos koordinatorius | Superadministratorius |
-|---|---|---|---|
-| Priskirti tipą renginiui | ✓ (kuriant renginį) | ✓ | ✓ |
-| Matyti tipų administravimo sąrašą | – | ✓ | ✓ |
-| Sukurti naują tipą | – | ✓ | ✓ |
-| Redaguoti tipus ir rikiavimo tvarką | – | ✓ | ✓ |
-| Ištrinti į šiukšlinę / atkurti | – | ✓ | ✓ |
-| Ištrinti visam laikui | – | – | ✓ (tik jei nėra priskirtų renginių) |
+| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+|---|---|---|
+| Priskirti tipą renginiui | ✓ (kuriant renginį) | ✓ |
+| Matyti tipų administravimo sąrašą | – | ✓ |
+| Sukurti naują tipą | – | ✓ |
+| Redaguoti tipus ir rikiavimo tvarką | – | ✓ |
+| Ištrinti į šiukšlinę / atkurti | – | ✓ |
+| Ištrinti visam laikui | – | ✓ (tik jei nėra priskirtų renginių) |
+
+Priskirti esamą tipą kuriant renginį gali ir kitos kalendoriaus kūrimo teisę turinčios atsakomybės (žr. [Kalendorius](/svetaine/kalendorius#teises)).
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

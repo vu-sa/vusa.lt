@@ -1,12 +1,12 @@
 <template>
   <div
     data-slot="form-skeleton"
-    :class="cn('motion-safe:animate-pulse max-w-(--measure-form,40rem) space-y-6', props.class)"
+    :class="cn('max-w-(--measure-form,40rem) space-y-6', props.class)"
   >
     <!-- Section Question & Intro -->
     <div class="space-y-2 border-b border-border pb-4">
-      <div class="h-6 w-52 bg-secondary" />
-      <div class="h-4 w-80 max-w-full bg-secondary/70" />
+      <Skeleton class="h-6 w-52" />
+      <Skeleton class="h-4 w-80 max-w-full" />
     </div>
 
     <!-- Form Fields -->
@@ -17,17 +17,17 @@
         class="space-y-1.5"
       >
         <!-- Field label -->
-        <div
-          class="h-4 bg-secondary"
+        <Skeleton
+          class="h-4"
           :style="{ width: `${80 + ((n * 19) % 50)}px` }"
         />
 
         <!-- Input box -->
-        <div class="h-10 w-full rounded-md border border-border bg-secondary/40" />
+        <div class="h-10 w-full rounded-md border u-control-ground" />
 
         <!-- Hint -->
-        <div
-          class="h-3 bg-secondary/60"
+        <Skeleton
+          class="h-3"
           :style="{ width: `${140 + ((n * 23) % 80)}px` }"
         />
       </div>
@@ -35,8 +35,8 @@
 
     <!-- Sticky Save Bar skeleton -->
     <div class="flex items-center justify-between border-t border-border pt-4">
-      <div class="h-4 w-32 bg-secondary/50" />
-      <div class="h-9 w-28 bg-secondary/90" />
+      <Skeleton class="h-4 w-32" />
+      <Skeleton class="h-9 w-28" />
     </div>
   </div>
 </template>
@@ -44,6 +44,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
 
+import { Skeleton } from '@/Components/ui/skeleton';
 import { cn } from '@/Utils/Shadcn/utils';
 
 interface Props {

@@ -11,6 +11,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Vote;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Typesense\Client;
@@ -78,7 +79,7 @@ test('audited joint meeting edits refresh the institutions activity documents', 
 test('saving a vote refreshes the meeting and agenda item documents', function (): void {
     [$meeting, $item] = meetingWithAgendaItem();
 
-    asUser(makeTenantUserWithRole('Studentų atstovų koordinatorius', $meeting->institutions->first()->tenant))->post(route('votes.store'), [
+    asUser(makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $meeting->institutions->first()->tenant))->post(route('votes.store'), [
         'agenda_item_id' => $item->id,
         'is_main' => true,
         'student_vote' => 'positive',
@@ -99,7 +100,7 @@ test('the main vote of a new vote counts, not the one it replaced', function ():
     [$meeting, $item] = meetingWithAgendaItem();
     Vote::factory()->for($item, 'agendaItem')->create(['is_main' => true, 'student_vote' => 'positive', 'decision' => 'positive', 'student_benefit' => 'positive']);
 
-    asUser(makeTenantUserWithRole('Studentų atstovų koordinatorius', $meeting->institutions->first()->tenant))->post(route('votes.store'), [
+    asUser(makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $meeting->institutions->first()->tenant))->post(route('votes.store'), [
         'agenda_item_id' => $item->id,
         'is_main' => true,
         'student_vote' => 'positive',
@@ -116,7 +117,7 @@ test('deleting a vote takes it out of the meeting outcome', function (): void {
     [$meeting, $item] = meetingWithAgendaItem();
     $vote = Vote::factory()->for($item, 'agendaItem')->create(['is_main' => true, 'student_vote' => 'positive', 'decision' => 'positive', 'student_benefit' => 'positive']);
 
-    asUser(makeTenantUserWithRole('Studentų atstovų koordinatorius', $meeting->institutions->first()->tenant))->delete(route('votes.destroy', $vote))->assertSessionHasNoErrors();
+    asUser(makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $meeting->institutions->first()->tenant))->delete(route('votes.destroy', $vote))->assertSessionHasNoErrors();
 
     expect(indexedDocument($meeting))
         ->outcome_aligned->toBe(0)

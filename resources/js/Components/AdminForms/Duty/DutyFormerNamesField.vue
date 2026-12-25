@@ -1,5 +1,5 @@
 <template>
-  <div id="duty-former-names" class="-mt-2 space-y-1" data-testid="duty-former-names">
+  <div id="duty-former-names" class="@container/names -mt-2 space-y-1" data-testid="duty-former-names">
     <FieldHistoryDisclosure v-model:open="open" :label="$t('Ankstesni pavadinimai')" :count="rows.length">
       <li class="px-3 py-2 text-xs text-muted-foreground">
         {{ $t('Seni laikotarpiai rodomi su tuo metu galiojusiu pavadinimu.') }}
@@ -7,13 +7,13 @@
       <li
         v-for="(former, index) in rows"
         :key="index"
-        class="grid gap-2 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem_auto] sm:items-end"
+        class="grid gap-2 p-3 @xl/names:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem_auto] @xl/names:items-end"
         data-testid="former-name-row"
       >
         <div class="space-y-1">
           <Label :for="`former-name-lt-${index}`" class="flex items-center gap-2 text-xs text-muted-foreground">
             LT
-            <span v-if="former.auto" class="border border-border bg-secondary px-1.5 text-xs font-medium text-foreground">{{ $t('Naujas') }}</span>
+            <Badge v-if="former.auto" variant="outline">{{ $t('Naujas') }}</Badge>
           </Label>
           <Input :id="`former-name-lt-${index}`" v-model="former.name.lt" :disabled="former.auto" />
         </div>
@@ -59,6 +59,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Plus, Trash2 } from '@lucide/vue';
 
 import { FieldHistoryDisclosure } from '@/Components/Patterns';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';

@@ -1,14 +1,17 @@
 <?php
 
 use App\Actions\Visak\GetTenantMeetingStatistics;
+use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Enums\InstitutionScope;
 use App\Enums\MeetingType;
 use App\Enums\ResponsibilityPurpose;
+use App\Enums\TenantType;
 use App\Models\Cadence;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
+use App\Models\InstitutionLink;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
@@ -17,7 +20,9 @@ use App\Models\User;
 use App\Models\Vote;
 use App\Services\AdminNavigation\AdminNavigationCatalog;
 use App\Settings\AtstovavimasSettings;
+use App\Support\AgendaTemplates\StaffEvaluationTemplate;
 use Carbon\CarbonImmutable;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\Fluent\AssertableJson as JsonAssert;
@@ -34,7 +39,7 @@ beforeEach(function (): void {
     Cadence::query()->delete();
     $this->cadence = Cadence::factory()->forYear(2026)->create();
     $this->tenant = Tenant::factory()->create(['shortname' => 'A padalinys']);
-    $this->coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
 
     $this->root = InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create();
     $this->council = InstitutionType::factory()->for($this->root, 'parent')
@@ -282,7 +287,7 @@ test('a foreign selection falls back to the actor’s visible units on the page 
     $foreign = Tenant::factory()->create(['shortname' => 'B padalinys']);
     visakStatisticsInstitution($this->tenant, $this->committee, 'Vietinė institucija');
     visakStatisticsInstitution($foreign, $this->committee, 'Svetima institucija');
-    $globalCoordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    $globalCoordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
     $query = ['tenant_ids' => [$foreign->id]];
     $pageUrl = route('dashboard.atstovavimas.statistika', $query);
     $exportUrl = route('dashboard.atstovavimas.statistika.export', $query);
@@ -303,7 +308,7 @@ test('a foreign selection falls back to the actor’s visible units on the page 
 });
 
 test('statistics is hidden in navigation and unavailable for export without visible units', function (): void {
-    $rep = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+    $rep = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant);
 
     asUserWithInertia($rep)->get(route('dashboard.atstovavimas.statistika'))->assertInertia(fn (Assert $page) => $page
         ->where('canViewStatistics', false)
@@ -380,7 +385,7 @@ test('statistics counts vacancies by current holder presence and exports the sam
     grantPurpose($inactiveDuty, ResponsibilityPurpose::StudentRepresentation);
     Duty::factory()->for($noInfo)->create();
 
-    $actor = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
     $query = ['tenant_ids' => [$other->id, $this->tenant->id]];
 
     visakStatisticsData($actor, 'coverage', $query)
@@ -427,28 +432,6 @@ test('statistics counts vacancies by current holder presence and exports the sam
             ['B padalinys', 1, 1, 1, 0, 2, 1],
             ['Iš viso', 3, 2, 1, 1, 6, 2],
         ]);
-});
-
-test('a narrowed selection is measured against every unit the reader may see', function (): void {
-    $other = Tenant::factory()->create(['shortname' => 'B padalinys']);
-    $mine = visakStatisticsInstitution($this->tenant, $this->council, 'Vietinė taryba');
-    $theirs = visakStatisticsInstitution($other, $this->council, 'Svetima taryba');
-    Meeting::factory()->hasAttached($mine)->create(['start_time' => '2026-10-10 10:00:00', 'created_at' => '2026-10-12 10:00:00']);
-    Meeting::factory()->hasAttached($theirs)->create(['start_time' => '2026-09-01 10:00:00', 'created_at' => '2026-09-20 10:00:00']);
-    $globalCoordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
-    $mineOnly = ['tenant_ids' => [$this->tenant->id]];
-
-    visakStatisticsData($globalCoordinator, 'meetings', $mineOnly)
-        ->where('timeliness.totals', ['within_week' => 1, 'late' => 0, 'total' => 1])
-        ->where('benchmark.timeliness', ['within_week' => 1, 'late' => 1, 'total' => 2])
-        ->where('benchmark.representatives', null);
-    visakStatisticsData($globalCoordinator, 'overview', $mineOnly)
-        ->whereType('benchmark.representatives', 'array')
-        ->where('benchmark.timeliness', null);
-
-    // A unit's own coordinator is compared only with what they may see.
-    visakStatisticsData($this->coordinator, 'meetings')
-        ->where('benchmark.timeliness', ['within_week' => 1, 'late' => 0, 'total' => 1]);
 });
 
 test('statistics reconciles untyped Kitos meetings, evaluates historical staffing as of period end, and returns meeting analytics', function (): void {
@@ -541,6 +524,33 @@ test('shared meeting statistics and the workbook omit private votes and withhold
     expect($workbook->getSheet(3)->getCell('B2')->getValue())->toBe(0);
 });
 
+test('meeting statistics count a templated meeting as complete only with saved answers and confirmation', function (): void {
+    app()->instance(StaffEvaluationTemplate::class, new class extends StaffEvaluationTemplate
+    {
+        public function alwaysPrivate(): bool
+        {
+            return false;
+        }
+    });
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Statistikos SPK');
+    $complete = ['full_name' => 'Vardenis Pavardenis', 'position' => 'professor', 'procedure' => 'competition'];
+
+    foreach ([[$complete, now()], [$complete, null], [array_diff_key($complete, ['full_name' => true]), now()]] as [$data, $confirmedAt]) {
+        $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-10 10:00:00']);
+        AgendaItem::factory()->for($meeting)->informational()->create([
+            'template' => AgendaItemTemplate::StaffEvaluation,
+            'template_data' => $data,
+            'confirmed_at' => $confirmedAt,
+            'is_private' => false,
+        ]);
+    }
+
+    visakStatisticsData($this->coordinator, 'meetings')
+        ->where('total_meetings', 3)
+        ->where('meetings_by_type.0.complete', 1)
+        ->where('meetings_by_type.0.incomplete', 2);
+});
+
 test('statistics datasets require authentication and a known group', function (): void {
     $route = 'api.v1.admin.visak.statistics';
     $this->getJson(route($route, ['group' => 'overview']))->assertUnauthorized();
@@ -566,4 +576,388 @@ test('the overview skips detailed meeting queries and refreshes after a meeting 
     Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-11 10:00:00']);
     visakStatisticsData($this->coordinator, 'overview')->where('totals.meetings_count', 2);
     visakStatisticsData($this->coordinator, 'coverage')->where('totals.meetings_count', 2);
+});
+
+test('records reconcile distinct joint meetings with the meeting totals and withhold private outcomes', function (): void {
+    $foreign = visakStatisticsInstitution(Tenant::factory()->create(), $this->committee, 'Foreign committee');
+    $committee = visakStatisticsInstitution($this->tenant, $this->committee, 'Shared committee');
+    $council = visakStatisticsInstitution($this->tenant, $this->council, 'Shared council');
+    $later = Meeting::factory()->hasAttached($council)->create(['start_time' => '2026-10-12 10:00:00', 'type' => null]);
+    $joint = Meeting::factory()->hasAttached($foreign)->hasAttached($committee)->hasAttached($council)
+        ->create(['start_time' => '2026-10-10 10:00:00', 'type' => MeetingType::InPerson]);
+    $public = AgendaItem::factory()->for($joint)->create(['type' => AgendaItemType::Voting, 'is_private' => false]);
+    $private = AgendaItem::factory()->for($joint)->create(['type' => AgendaItemType::Voting, 'is_private' => true]);
+    foreach ([$public, $private] as $item) {
+        Vote::factory()->for($item, 'agendaItem')->create([
+            'student_vote' => 'positive', 'decision' => 'positive', 'student_benefit' => 'positive',
+        ]);
+    }
+    AgendaItem::factory()->for($joint)->create(['type' => AgendaItemType::Informational, 'is_private' => false]);
+
+    $route = 'api.v1.admin.visak.statistics';
+    $records = asUser($this->coordinator)->getJson(route($route, ['group' => 'records']))->assertOk()
+        ->assertJsonCount(2, 'data.meetings')
+        ->assertJsonPath('data.meetings.0.id', $joint->id)
+        ->assertJsonPath('data.meetings.0.date', '2026-10-10')
+        ->assertJsonPath('data.meetings.0.format', 'in_person')
+        ->assertJsonPath('data.meetings.0.filled', null)
+        ->assertJsonPath('data.meetings.0.votes.aligned', 1)
+        ->assertJsonPath('data.meetings.0.discussed', 1)
+        ->assertJsonPath('data.meetings.1.id', $later->id)
+        ->assertJsonPath('data.meetings.1.filled', false)
+        ->json('data.meetings');
+
+    expect(array_is_list($records[0]['institution_ids']))->toBeTrue()
+        ->and($records[0]['institution_ids'])->toEqualCanonicalizing([$committee->id, $council->id]);
+    $analytics = asUser($this->coordinator)->getJson(route($route, ['group' => 'meetings']))->assertOk()->json('data');
+    foreach ($records[0]['votes'] as $bucket => $count) {
+        expect($count + $records[1]['votes'][$bucket])->toBe($analytics['outcomes']['totals'][$bucket]);
+    }
+    expect(array_sum(array_column($records, 'discussed')))->toBe($analytics['outcomes']['totals']['discussed']);
+    foreach ($analytics['format_totals'] as $format => $total) {
+        expect(array_keys(array_column($records, 'format'), $format === 'unset' ? null : $format, true))->toHaveCount($total);
+    }
+
+    asUser($this->coordinator)->getJson(route($route, ['group' => 'records', 'type_ids' => [$this->committee->id]]))
+        ->assertOk()->assertJsonCount(1, 'data.meetings')
+        ->assertJsonPath('data.meetings.0.institution_ids', [$committee->id]);
+    asUser($this->coordinator)->getJson(route($route, ['group' => 'records', 'tenant_ids' => [$foreign->tenant_id]]))
+        ->assertForbidden();
+});
+
+test('records suppress meeting links when the reader can see institutions but lacks meeting view permission', function (): void {
+    $reader = User::factory()->create();
+    $reader->givePermissionTo('institutions.read.*');
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Records committee');
+    $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-10 10:00:00']);
+    AgendaItem::factory()->for($meeting)->create(['type' => AgendaItemType::Informational, 'is_private' => false]);
+
+    asUser($reader)->getJson(route('api.v1.admin.visak.statistics', ['group' => 'records', 'tenant_ids' => [$this->tenant->id]]))
+        ->assertOk()
+        ->assertJsonPath('data.meetings', [[
+            'id' => null,
+            'date' => '2026-10-10',
+            'format' => null,
+            'institution_ids' => [$institution->id],
+            'filled' => true,
+            'votes' => ['aligned' => 0, 'mixed' => 0, 'neutral' => 0, 'misaligned' => 0, 'unknown' => 0],
+            'discussed' => 1,
+        ]])
+        ->assertDontSee($meeting->id);
+});
+
+test('the records query count stays constant as meetings are added', function (): void {
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Records committee');
+    $createMeetings = fn (int $count) => Meeting::factory()->count($count)->hasAttached($institution)
+        ->create(['start_time' => '2026-10-10 10:00:00']);
+    $createMeetings(1);
+    $url = route('api.v1.admin.visak.statistics', ['group' => 'records']);
+
+    $queryCount = function (int $count) use ($url): int {
+        asUser($this->coordinator)->getJson($url)->assertOk();
+        DB::enableQueryLog();
+        try {
+            asUser($this->coordinator)->getJson($url)->assertOk()->assertJsonCount($count, 'data.meetings');
+
+            return count(DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+    };
+
+    $oneMeeting = $queryCount(1);
+    $createMeetings(6);
+
+    expect($queryCount(7))->toBe($oneMeeting);
+});
+
+function visakTemplatedItem(Institution $institution, array $data, string $decision, string $studentVote): AgendaItem
+{
+    $item = AgendaItem::factory()->for(Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-10 10:00:00']))->create([
+        'type' => AgendaItemType::Voting,
+        'template' => AgendaItemTemplate::StaffEvaluation,
+        'template_data' => $data + ['full_name' => 'Žydrūnė Šimkūnaitė', 'student_grounds' => 'Privatūs argumentai'],
+    ]);
+    Vote::factory()->for($item)->create(['is_main' => true, 'is_consensus' => false, 'decision' => $decision, 'student_vote' => $studentVote]);
+
+    return $item;
+}
+
+test('template statistics appear for a picked type that offers a template', function (): void {
+    $this->committee->update(['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]]);
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Komisija');
+    $other = visakStatisticsInstitution($this->tenant, $this->council, 'Taryba');
+    $item = visakTemplatedItem($institution, ['position' => 'professor', 'procedure' => 'attestation'], 'negative', 'positive');
+    visakTemplatedItem($other, ['position' => 'assistant', 'procedure' => 'attestation'], 'positive', 'positive');
+    AgendaItem::factory()->for($item->meeting)->create(['type' => AgendaItemType::Voting]);
+    AgendaItem::factory()->for($item->meeting)->informational()->create();
+
+    $templates = fn (array $types): TestResponse => asUser($this->coordinator)
+        ->getJson(route('api.v1.admin.visak.statistics', ['group' => 'templates', 'type_ids' => $types]))->assertOk();
+
+    $templates([])->assertJsonPath('data.templates', []);
+    $templates([$this->council->id])->assertJsonPath('data.templates', []);
+    $templates([$this->committee->id])
+        ->assertJsonCount(1, 'data.templates')
+        ->assertJsonPath('data.templates.0.key', 'staff_evaluation')
+        ->assertJsonPath('data.templates.0.dimensions.*.key', ['position', 'procedure'])
+        ->assertJsonPath('data.templates.0.plain', 1)
+        ->assertJsonPath('data.templates.0.items', [[
+            'title' => $item->title,
+            'url' => route('agendaItems.show', $item),
+            'date' => '2026-10-10',
+            'institution' => 'Komisija',
+            'tenant_id' => $this->tenant->id,
+            'values' => ['position' => 'professor', 'procedure' => 'attestation'],
+            'decision' => 'negative',
+            'student_vote' => 'positive',
+            'passed' => null,
+        ]])
+        ->assertDontSee('Privatūs argumentai');
+});
+
+test('template statistics leave out items the reader may not open', function (): void {
+    $this->committee->update(['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]]);
+    $reader = User::factory()->create();
+    $reader->givePermissionTo('institutions.read.*');
+    visakTemplatedItem(visakStatisticsInstitution($this->tenant, $this->committee, 'Komisija'), ['position' => 'professor', 'procedure' => 'attestation'], 'negative', 'positive');
+
+    asUser($reader)->getJson(route('api.v1.admin.visak.statistics', ['group' => 'templates', 'tenant_ids' => [$this->tenant->id], 'type_ids' => [$this->committee->id]]))
+        ->assertOk()
+        ->assertJsonCount(1, 'data.templates')
+        ->assertJsonPath('data.templates.0.items', [])
+        ->assertDontSee('Šimkūnaitė');
+});
+
+test('template statistics tell which items wait at another body and keep their query count', function (): void {
+    $this->committee->update(['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]]);
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Komisija');
+    InstitutionLink::factory()->create([
+        'source_institution_id' => Institution::factory()->for($this->tenant)->create()->id,
+        'target_institution_id' => $institution->id,
+        'passes' => ['staff_evaluation' => ['position' => ['professor']]],
+    ]);
+    $url = route('api.v1.admin.visak.statistics', ['group' => 'templates', 'type_ids' => [$this->committee->id]]);
+    $add = fn (string $position): bool => visakTemplatedItem($institution, ['position' => $position, 'procedure' => 'attestation'], 'positive', 'positive')->refresh()->update(['confirmed_at' => now()]);
+    $queries = function () use ($url): int {
+        asUser($this->coordinator)->getJson($url)->assertOk();
+        DB::enableQueryLog();
+        asUser($this->coordinator)->getJson($url)->assertOk();
+        $count = count(DB::getQueryLog());
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+
+        return $count;
+    };
+
+    $add('professor');
+    $before = $queries();
+    $add('assistant');
+    $add('professor');
+
+    expect($queries())->toBe($before);
+    $passed = collect(asUser($this->coordinator)->getJson($url)->json('data.templates.0.items'))->mapToGroups(fn (array $item): array => [$item['values']['position'] => $item['passed']]);
+    expect($passed->toArray())->toEqualCanonicalizing(['professor' => ['waiting', 'waiting'], 'assistant' => [null]]);
+});
+
+test('records normalise the period to Vilnius days and cut it off at today', function (): void {
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Records committee');
+    foreach (['2026-10-19', '2026-10-20', '2026-10-21'] as $date) {
+        Meeting::factory()->hasAttached($institution)->create(['start_time' => $date.' 10:00:00']);
+    }
+
+    $records = GetTenantMeetingStatistics::records(
+        $this->coordinator,
+        [$this->tenant->id],
+        CarbonImmutable::parse('2026-10-19 21:00:00', 'UTC'),
+        CarbonImmutable::parse('2026-10-22 00:00:00', 'UTC'),
+        [],
+    );
+
+    expect(array_column($records, 'date'))->toBe(['2026-10-20']);
+});
+
+test('comparison pools rates across padaliniai and returns only rounded averages to a unit coordinator', function (): void {
+    $foreignTenants = Tenant::factory()->count(4)->create();
+    $tenants = $foreignTenants->prepend($this->tenant);
+    foreach ($tenants as $index => $unit) {
+        $institution = visakStatisticsInstitution($unit, $this->council, "Comparison council {$index}");
+        $meeting = Meeting::factory()->hasAttached($institution)->create([
+            'start_time' => '2026-10-01 10:00:00',
+            'created_at' => $index === 4 ? '2026-10-15 10:00:00' : '2026-10-02 10:00:00',
+        ]);
+        $item = AgendaItem::factory()->for($meeting)->create(['type' => AgendaItemType::Voting, 'is_private' => false]);
+        if ($index !== 4) {
+            Vote::factory()->for($item, 'agendaItem')->create([
+                'student_vote' => 'positive', 'decision' => 'positive', 'student_benefit' => 'positive',
+            ]);
+        }
+        $duty = Duty::factory()->for($institution)->create();
+        grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+        $holder = User::factory()->create(['last_action' => $index === 4 ? null : now()->subDay()]);
+        $holder->duties()->attach($duty, ['start_date' => '2026-09-01']);
+    }
+    $vacantCouncil = visakStatisticsInstitution($tenants->last(), $this->council, 'Foreign council without a meeting');
+    grantPurpose(Duty::factory()->for($vacantCouncil)->create(), ResponsibilityPurpose::StudentRepresentation);
+    visakStatisticsInstitution($tenants->last(), $this->council, 'Second foreign council without a meeting');
+    visakStatisticsInstitution($tenants->last(), $this->committee, 'Foreign committee outside the filter');
+    $central = Tenant::query()->where('type', TenantType::Pagrindinis->value)->firstOrFail();
+    visakStatisticsInstitution($central, $this->council, 'Central council outside the pool');
+
+    $url = route('api.v1.admin.visak.statistics', ['group' => 'comparison', 'type_ids' => [$this->council->id]]);
+    $unitRates = ['met' => 100, 'aligned' => 100, 'timely' => 100, 'filled' => 100, 'active' => 100];
+    $pooled = ['met' => 71, 'aligned' => 80, 'timely' => 80, 'filled' => 83, 'active' => 80];
+    $averages = ['units' => Tenant::query()->where('type', TenantType::Padalinys->value)->count(), 'rates' => $pooled];
+    $response = asUser($this->coordinator)->getJson($url)->assertOk()->assertExactJson([
+        'success' => true,
+        'data' => [
+            'period' => ['cadence_id' => $this->cadence->id, 'label' => '2026–2027', 'from' => '2026-07-01', 'to' => '2026-10-20'],
+            'rates' => $unitRates,
+            'averages' => $averages,
+            'previous' => null,
+        ],
+    ]);
+    foreach ($tenants->slice(1) as $foreign) {
+        $response->assertDontSee($foreign->shortname)->assertDontSeeHtml('"tenant_id":'.$foreign->id);
+    }
+    $response->assertDontSee('Comparison council')->assertDontSee('Foreign council');
+
+    $centralCoordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
+    asUser($centralCoordinator)->getJson($url)->assertOk()->assertJsonPath('data.averages', $averages);
+});
+
+test('comparison applies the minimum contributor count separately for every pooled rate', function (): void {
+    $units = Tenant::factory()->count(4)->create()->prepend($this->tenant);
+    foreach ($units as $index => $unit) {
+        $institution = visakStatisticsInstitution($unit, $this->committee, "Comparison committee {$index}");
+        if ($index !== 4) {
+            Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-01 10:00:00']);
+        }
+    }
+
+    visakStatisticsData($this->coordinator, 'comparison', ['type_ids' => [$this->committee->id]])
+        ->where('averages.rates', ['met' => 80, 'aligned' => null, 'timely' => null, 'filled' => null, 'active' => null]);
+});
+
+test('comparison only publishes averages for offered periods and type selections', function (): void {
+    $this->travelTo('2027-04-15 12:00:00');
+    $thirdType = InstitutionType::factory()->for($this->root, 'parent')->create();
+    foreach (Tenant::factory()->count(4)->create()->prepend($this->tenant) as $unit) {
+        $institution = visakStatisticsInstitution($unit, $this->committee, 'Comparison committee');
+        foreach (['2026-10-01', '2027-03-01'] as $date) {
+            Meeting::factory()->hasAttached($institution)->create([
+                'start_time' => $date.' 10:00:00', 'created_at' => $date.' 11:00:00',
+            ]);
+        }
+    }
+    visakStatisticsInstitution($this->tenant, $this->root, 'Institution without a filter type');
+
+    $query = ['cadence_id' => $this->cadence->id];
+    $published = ['met' => 83, 'aligned' => null, 'timely' => 100, 'filled' => null, 'active' => null];
+    $withheld = ['met' => null, 'aligned' => null, 'timely' => null, 'filled' => null, 'active' => null];
+
+    foreach ([
+        [],
+        ['from' => '2026-07-01', 'to' => '2027-01-31'],
+        ['from' => '2027-02-01', 'to' => '2027-06-30'],
+        ['type_ids' => [$this->council->id, $this->committee->id, $thirdType->id]],
+    ] as $selection) {
+        visakStatisticsData($this->coordinator, 'comparison', $query + $selection)->where('averages.rates', $published);
+    }
+
+    foreach ([
+        ['from' => '2026-07-02', 'to' => '2027-04-15'],
+        ['type_ids' => [$this->committee->id, $this->council->id]],
+    ] as $selection) {
+        visakStatisticsData($this->coordinator, 'comparison', $query + $selection)
+            ->where('averages.rates', $withheld)
+            ->where('averages.units', Tenant::query()->where('type', TenantType::Padalinys->value)->count());
+    }
+
+    $this->cadence->delete();
+    visakStatisticsData($this->coordinator, 'comparison')->where('averages.rates', $withheld);
+});
+
+test('comparison withholds the pooled rate when one unit contributes more than half of its denominator', function (): void {
+    foreach (Tenant::factory()->count(4)->create()->prepend($this->tenant) as $unit) {
+        $institution = visakStatisticsInstitution($unit, $this->committee, 'Comparison committee');
+        Meeting::factory()->hasAttached($institution)->create([
+            'start_time' => '2026-10-01 10:00:00', 'created_at' => '2026-10-02 10:00:00',
+        ]);
+    }
+
+    for ($index = 0; $index < 3; $index++) {
+        visakStatisticsInstitution($this->tenant, $this->committee, 'Committee without a meeting');
+    }
+
+    visakStatisticsData($this->coordinator, 'comparison')
+        ->where('averages.rates.met', 63)->where('averages.rates.timely', 100);
+
+    visakStatisticsInstitution($this->tenant, $this->committee, 'Another committee without a meeting');
+
+    visakStatisticsData($this->coordinator, 'comparison')
+        ->where('averages.rates.met', null)->where('averages.rates.timely', 100);
+});
+
+test('previous term comparison shifts both selected boundaries and uses staffing on the shifted end date', function (): void {
+    Cadence::factory()->forYear(2025)->create();
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Selected committee');
+    $other = Tenant::factory()->create();
+    $foreign = visakStatisticsInstitution($other, $this->committee, 'Foreign committee');
+    foreach (['2025-09-30', '2025-10-01', '2025-10-20', '2025-10-21'] as $date) {
+        $meeting = Meeting::factory()->hasAttached($institution)->create([
+            'start_time' => $date.' 10:00:00',
+            'created_at' => $date.' 11:00:00',
+        ]);
+        $item = AgendaItem::factory()->for($meeting)->create(['type' => AgendaItemType::Voting, 'is_private' => false]);
+        if ($date === '2025-10-01') {
+            Vote::factory()->for($item, 'agendaItem')->create([
+                'student_vote' => 'positive', 'decision' => 'positive', 'student_benefit' => 'positive',
+            ]);
+        }
+    }
+    Meeting::factory()->hasAttached($foreign)->create(['start_time' => '2025-10-10 10:00:00']);
+    $duty = Duty::factory()->for($institution)->create();
+    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+    $holder = User::factory()->create();
+    $holder->duties()->attach($duty, ['start_date' => '2025-10-01', 'end_date' => '2025-10-20']);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
+
+    visakStatisticsData($actor, 'comparison', ['tenant_ids' => [$this->tenant->id], 'from' => '2026-10-01'])
+        ->where('previous', [
+            'label' => '2025–2026',
+            'rates' => ['met' => 100, 'aligned' => 50, 'timely' => 100, 'filled' => 100],
+            'meetings_count' => 2,
+            'units' => [['tenant_id' => $this->tenant->id, 'aligned' => 50, 'votes' => 2]],
+        ]);
+});
+
+test('a future cadence has no previous comparison before its start', function (): void {
+    $future = Cadence::factory()->forYear(2027)->create();
+
+    visakStatisticsData($this->coordinator, 'comparison', ['cadence_id' => $future->id])->where('previous', null);
+});
+
+test('previous spring runs through the previous cadence end when the current spring ends earlier', function (): void {
+    $this->travelTo('2027-07-01 12:00:00');
+    $this->cadence->update(['end_date' => '2027-06-15']);
+    Cadence::factory()->forYear(2025)->create();
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Selected committee');
+    foreach (['2026-01-31', '2026-06-30', '2026-07-01'] as $date) {
+        Meeting::factory()->hasAttached($institution)->create(['start_time' => $date.' 10:00:00']);
+    }
+
+    visakStatisticsData($this->coordinator, 'comparison', [
+        'cadence_id' => $this->cadence->id, 'from' => '2027-02-01', 'to' => '2027-06-15',
+    ])->where('previous.meetings_count', 1);
+});
+
+test('previous comparison is null when the shifted start exceeds the previous cadence end', function (): void {
+    $this->travelTo('2027-04-15 12:00:00');
+    Cadence::factory()->forYear(2025)->create(['end_date' => '2026-01-31']);
+
+    visakStatisticsData($this->coordinator, 'comparison', [
+        'cadence_id' => $this->cadence->id, 'from' => '2027-02-01',
+    ])->where('previous', null);
 });

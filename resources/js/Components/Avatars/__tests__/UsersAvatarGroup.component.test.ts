@@ -270,7 +270,7 @@ describe('UsersAvatarGroup', () => {
   it('limits visible avatars on small screens when limitByScreen is true', () => {
     const originalMatchMedia = window.matchMedia;
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes('639'),
+      matches: query === '(width < 40rem)' || query === '(width < 48rem)',
       media: query,
       onchange: null,
       addListener: vi.fn(),

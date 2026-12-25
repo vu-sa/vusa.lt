@@ -4,6 +4,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
@@ -11,7 +12,7 @@ pest()->use(RefreshDatabase::class);
 
 it('explains closure before saving and preserves the ended assignment after the browser save', function (): void {
     $tenant = Tenant::main();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $actor->update(['name' => 'Albas Dumbldoras', 'email' => 'albas.dumbldoras@hogvartsas.test']);
     $institution = Institution::factory()->create([
         'tenant_id' => $tenant->id,
@@ -46,7 +47,7 @@ it('explains closure before saving and preserves the ended assignment after the 
 it('applies list status changes and retains inactive institution tags across navigation', function (): void {
     usesTypesenseInBrowser();
     $tenant = Tenant::main();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $actor->update(['name' => 'Albas Dumbldoras', 'email' => 'albas.dumbldoras@hogvartsas.test']);
     $institution = Institution::factory()->for($tenant)->create(['name' => ['lt' => 'Būsenos patikra', 'en' => 'Activity review']]);
     $duty = Duty::factory()->for($institution)->create(['name' => ['lt' => 'Būsenos pareigybė', 'en' => 'Status duty']]);
@@ -80,7 +81,7 @@ it('applies list status changes and retains inactive institution tags across nav
 it('opens a restored untitled institution and keeps it identifiable in the live list', function (): void {
     usesTypesenseInBrowser();
     $tenant = Tenant::main();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $actor->update(['name' => 'Albas Dumbldoras', 'email' => 'albas.dumbldoras@hogvartsas.test']);
     $institution = Institution::factory()->for($tenant)->create();
     $institution->delete();

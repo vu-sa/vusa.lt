@@ -38,7 +38,7 @@ class ResourceCategoryController extends AdminController
         $resourceCategories = $query->paginate($request->getPerPage())
             ->withQueryString();
 
-        return Inertia::render('Admin/Reservations/IndexResourceCategory', [
+        return Inertia::render('Admin/Taxonomies/IndexResourceCategory', [
             'abilities' => [
                 'update' => $request->user()->can('update', new ResourceCategory),
                 'delete' => $request->user()->can('delete', new ResourceCategory),

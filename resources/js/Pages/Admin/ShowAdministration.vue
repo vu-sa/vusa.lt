@@ -5,16 +5,11 @@
     :lead="$t('shell.chrome.all_sections_lead')"
   >
     <template #actions>
-      <div class="relative w-full sm:w-64">
-        <SearchIcon aria-hidden="true" class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          v-model="searchQuery"
-          type="search"
-          class="pl-8 pointer-coarse:h-11"
-          :aria-label="$t('shell.chrome.find_section')"
-          :placeholder="$t('shell.chrome.find_section')"
-        />
-      </div>
+      <SearchField
+        v-model="searchQuery"
+        :placeholder="$t('shell.chrome.find_section')"
+        class="w-full sm:w-64"
+      />
     </template>
 
     <!-- The Organizacija shortcuts that are tools rather than sections (duty_update, duty_periods). -->
@@ -42,11 +37,11 @@
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
-import { FileStack, SearchIcon } from '@lucide/vue';
+import { FileStack } from '@lucide/vue';
 
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import { EmptyState, NavigationTiles, OverviewSection, type NavigationTileItem } from '@/Components/Patterns';
-import { Input } from '@/Components/ui/input';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { sectionTile } from '@/Constants/adminSections';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 
@@ -70,7 +65,7 @@ const filteredTools = computed<NavigationTileItem[]>(() => {
           label: $t(action.label),
           description: action.description ? $t(action.description) : null,
           icon: (action.entityType ? getEntityTypeDefinition(action.entityType)?.icon : undefined) ?? FileStack,
-          href: route(action.target.routeName),
+          href: route(action.target.routeName, action.target.routeParams),
         }]
       : [])
     .filter(matchesQuery);

@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Pagalbos užklausos
-last_reviewed: 2026-11-20
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/SupportRequests/SupportRequestControllerTest.php
   - tests/Feature/Admin/SupportRequests/MySupportRequestControllerTest.php
@@ -12,7 +12,7 @@ tests:
 
 # Pagalbos užklausos
 
-Skiltis **Pagalbos užklausos** (`/mano/support-requests`) skirta pranešimams apie platformos klaidas, veiklos sutrikimus, patobulinimų idėjoms ir pagalbos prašymams administruoti.
+Skiltis **Sistema → Gautos užklausos** (`/mano/support-requests`) skirta pranešimams apie platformos klaidas, veiklos sutrikimus, patobulinimų idėjoms ir pagalbos prašymams administruoti.
 
 Kiekvienas prisijungęs narys gali užregistruoti problemą, o platformos administratoriai šioje skiltyje peržiūri užklausų eilę, keičia jų būsenas ir paskiria atsakingus asmenis.
 
@@ -61,7 +61,7 @@ Užklausos puslapyje esančioje diskusijoje galima pateikti patikslinimus ir apt
 
 ### Užklausos pateikimas
 
-1. Navigacijoje pasirink **Pagalbos užklausos**, tada **Naujas pranešimas** (arba eik adresu `/mano/my-support-requests/create`).
+1. Srityje **Mano** pasirink **Užklausos → Pagalbos užklausos**, tada **Naujas pranešimas** (arba eik adresu `/mano/my-support-requests/create`).
 2. Įrašyk **Pavadinimą** (trumpą problemos esmę).
 3. Pasirink **Tipą** (pvz., *Klaida*, *Patobulinimas*, *Pagalba*) ir **Sritį** (pvz., *Posėdžiai*, *Rezervacijos*, *Svetainė*).
 4. Pasirink **Matomumą** (*Privatu*, *Pasirinktoms rolėms* arba *Visiems prisijungusiems*) ir, jei reikia, pridėk **Susijusius žmones**.
@@ -92,11 +92,11 @@ Užklausos puslapyje:
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Užklausos autorius | Administratorius | Super Admin |
+| Veiksmas | Bet kuris narys | Užklausos autorius | Administratorius | Superadministratorius |
 |---|---|---|---|---|
 | Sukurti pagalbos užklausą | ✓ | ✓ | ✓ | ✓ |
 | Matyti savo užklausą | – | ✓ | ✓ | ✓ |
-| Matyti viešą ar savo rolės užklausą | ✓ | ✓ | ✓ | ✓ |
+| Matyti viešą ar savo atsakomybės užklausą | ✓ | ✓ | ✓ | ✓ |
 | Matyti užklausą, prie kurios esi pridėtas | ✓ | ✓ | ✓ | ✓ |
 | Pridėti susijusius žmones kuriant užklausą | ✓ | ✓ | ✓ | ✓ |
 | Keisti susijusius žmones vėliau | – | – | ✓ | ✓ |
@@ -105,7 +105,7 @@ Užklausos puslapyje:
 | Keisti būseną ir priskirti asmenį | – | – | ✓ | ✓ |
 | Šalinti užklausą | – | – | ✓ | ✓ |
 
-Čia administratoriumi vadinamas narys, kuriam suteikta visos platformos pagalbos užklausų peržiūros arba keitimo teisė. Rolė **Super Admin** taip pat leidžia administruoti užklausas. Atsakingas asmuo gali peržiūrėti privačią užklausą, bet negali jos redaguoti ar administruoti.
+Čia administratoriumi vadinamas narys, kuriam atskirai suteikta visos platformos pagalbos užklausų peržiūros arba keitimo teisė; užklausas taip pat administruoja superadministratorius (standartinės atsakomybės šių teisių neturi). Atsakingas asmuo gali peržiūrėti privačią užklausą, bet negali jos redaguoti ar administruoti.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

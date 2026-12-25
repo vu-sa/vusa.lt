@@ -8,11 +8,13 @@ use App\Models\InstitutionCheckIn;
 use App\Models\Pivots\Dutiable;
 use App\Models\Problem;
 use App\Models\Role;
+use App\Models\StudyProgram;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -64,7 +66,7 @@ describe('unauthorized access', function (): void {
 
 describe('authorized access', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     });
 
     test('can index users', function (): void {
@@ -167,7 +169,7 @@ describe('authorized access', function (): void {
     });
 
     test('coordinator opens the newly created user', function (): void {
-        $actor = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+        $actor = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
         $duty = Duty::factory()->for(Institution::factory()->for($this->tenant))->create();
 
         $userData = [
@@ -204,7 +206,7 @@ describe('authorized access', function (): void {
             );
     });
 
-    test('current duty pivot exposes study_program_id so the admin form can flag a missing one', function (): void {
+    test('current duty pivot exposes study_programs so the admin form can flag a missing one', function (): void {
         $user = makeUser($this->tenant);
 
         $response = asUser($this->admin)->get(route('users.edit', $user));
@@ -212,7 +214,7 @@ describe('authorized access', function (): void {
         $response->assertStatus(200)
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/People/EditUser')
-                ->has('user.current_duties.0.pivot.study_program_id')
+                ->has('user.current_duties.0.pivot.study_programs')
             );
     });
 
@@ -367,7 +369,7 @@ describe('authorized access', function (): void {
 
 describe('validation', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     });
 
     test('requires name for store', function (): void {
@@ -439,7 +441,7 @@ describe('validation', function (): void {
 
 describe('relationships', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     });
 
 });
@@ -583,7 +585,7 @@ describe('duty assignment', function (): void {
 
 describe('create-form field coverage', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $this->duty = Duty::factory()->for(Institution::factory()->for($this->tenant))->create();
     });
 
@@ -621,7 +623,7 @@ describe('create-form field coverage', function (): void {
 
 describe('editing the person leaves their associations alone', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $this->person = makeUser($this->tenant);
     });
 
@@ -677,7 +679,7 @@ describe('super admin is a switch on the record', function (): void {
     });
 
     test('anyone else is refused, even with permission to edit the person', function (): void {
-        $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
         asUser($coordinator)->put(route('users.superAdmin.update', $this->person), ['is_super_admin' => true])
             ->assertForbidden();
@@ -724,7 +726,7 @@ describe('the record hands the assignment sheets their options', function (): vo
     });
 
     test('a coordinator gets the programmes but cannot switch super admin', function (): void {
-        $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $person = makeUser($this->tenant);
 
         asUserWithInertia($coordinator)->get(route('users.show', $person))
@@ -736,7 +738,7 @@ describe('the record hands the assignment sheets their options', function (): vo
 });
 
 test('user details batch task permissions for a padalinys coordinator', function (): void {
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $coordinator->duties()->firstOrFail()->givePermissionTo('tasks.update.padalinys');
     $user = makeUser($this->tenant);
     $addTasks = function (int $count) use ($user): void {
@@ -782,7 +784,7 @@ test('user details batch task permissions for a padalinys coordinator', function
 });
 
 test('user trash lists blocker reasons without adding queries per row', function (string $routeName, string $itemsPath): void {
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $institution = Institution::factory()->for($this->tenant)->create();
     $duty = Duty::factory()->for($institution)->create();
     $users = User::factory()->count(5)->hasAttached($duty, ['start_date' => now()->subDay()])->create();
@@ -812,7 +814,7 @@ test('user trash lists blocker reasons without adding queries per row', function
         $response->assertJsonCount($perPage, $itemsPath)
             ->assertJsonMissingPath($itemsPath.'.0.authored_comments_count')
             ->assertJsonMissingPath($itemsPath.'.0.institution_check_ins_count')
-            ->assertJsonMissingPath($itemsPath.'.0.created_problems_count');
+            ->assertJsonMissingPath($itemsPath.'.0.created_problems_with_trashed_count');
         $blockers = collect(['comments', 'check_ins', 'reported_problems'])
             ->map(fn (string $blocker): string => '1 '.trans_choice('trash.blockers.'.$blocker, 1))
             ->implode(', ');
@@ -854,4 +856,20 @@ test('the user form places a closed institution assignment error on the duties f
         ->assertSessionDoesntHaveErrors('end_date');
 
     expect($duty->dutiables()->exists())->toBeFalse();
+});
+
+test('the user programme picker includes retired programmes from their term history', function (): void {
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
+    $person = makeUser($this->tenant);
+    $assigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $person->dutiables()->firstOrFail()->update(['study_program_ids' => [$assigned->id]]);
+
+    asUserWithInertia($coordinator)->get(route('users.show', $person))->assertOk()
+        ->assertInertia(fn ($page) => $page->loadDeferredProps('userPanels', fn ($panels) => $panels
+            ->where('assignment.studyPrograms', function ($programs) use ($assigned, $unassigned): bool {
+                $ids = collect($programs)->pluck('id');
+
+                return $ids->contains($assigned->id) && ! $ids->contains($unassigned->id);
+            })));
 });

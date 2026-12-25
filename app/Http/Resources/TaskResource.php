@@ -44,8 +44,10 @@ class TaskResource extends JsonResource
             'progress' => $this->getProgress(),
             'is_overdue' => $this->isOverdue(),
             'can_be_manually_completed' => $this->canBeManuallyCompleted(),
-            // A reader of the padalinys list is not necessarily allowed to tick it off.
-            'can_update' => (bool) $request->user()?->can('update', $this->resource),
+            // A reader of the padalinys list is not necessarily allowed to tick it off,
+            // and a finished task cannot be reopened while its subject is gone or trashed.
+            'can_update' => ! ($this->isCompleted() && $taskable === null)
+                && (bool) $request->user()?->can('update', $this->resource),
             'icon' => $this->icon,
             'color' => $this->color,
             'taskable' => $taskable ? [

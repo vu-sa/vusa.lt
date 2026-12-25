@@ -1,6 +1,5 @@
-import { useMediaQuery } from '@vueuse/core';
+import { useBelow } from '@/Composables/useAtLeast';
 
-/** The one "phone or narrow tablet" query the admin shell uses (below Tailwind's `md`). */
 export function useIsMobile() {
-  return useMediaQuery('(max-width: 767px)');
+  return useBelow('md');
 }

@@ -25,3 +25,19 @@ describe('CoordinatorCard compact', () => {
     expect(full.findComponent(UserAvatar).props('size')).toBe(40);
   });
 });
+
+describe('CoordinatorCard heading', () => {
+  const heading = (...coordinators: { name: string; pronouns?: string }[]) => mount(CoordinatorCard, {
+    props: { coordinators: coordinators.map(person => ({ email: null, profile_photo_path: null, duty: null, ...person })) },
+  }).get('h2').text();
+
+  it.each([
+    ['a feminine name', [{ name: 'Ona Onaitė' }], 'Tavo koordinatorė'],
+    ['feminine pronouns over the name', [{ name: 'Sasha Smith', pronouns: 'ji/jos' }], 'Tavo koordinatorė'],
+    ['masculine pronouns over a feminine name', [{ name: 'Ona Onaitė', pronouns: 'jis/jo' }], 'Tavo koordinatorius'],
+    ['a name that says nothing', [{ name: 'Kim Smith' }], 'Tavo koordinatorius'],
+    ['several people', [{ name: 'Ona Onaitė' }, { name: 'Rūta Rutkauskė' }], 'Tavo koordinatoriai'],
+  ])('follows %s', (_, coordinators, expected) => {
+    expect(heading(...coordinators)).toBe(expected);
+  });
+});

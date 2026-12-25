@@ -8,15 +8,13 @@ use App\States\ReservationResource\Lent;
 use App\States\ReservationResource\Reserved;
 use App\States\ReservationResource\Returned;
 use App\Tasks\Enums\ActionType;
-use App\Tasks\Handlers\PickupTaskHandler;
-use App\Tasks\Handlers\ReturnTaskHandler;
+use App\Tasks\Handlers\ReservationTaskHandler;
 use Illuminate\Support\Carbon;
 
 class ReservationTaskSynchronizer
 {
     public function __construct(
-        private readonly PickupTaskHandler $pickupHandler,
-        private readonly ReturnTaskHandler $returnHandler,
+        private readonly ReservationTaskHandler $reservationHandler,
     ) {}
 
     public function syncAfterMerge(Reservation $reservation): void
@@ -86,21 +84,19 @@ class ReservationTaskSynchronizer
             return;
         }
 
-        $task ??= match ($actionType) {
-            ActionType::Pickup => $this->pickupHandler->findOrCreate(
-                name: __('Atsiimti rezervacijos išteklius'),
-                model: $reservation,
-                users: $reservation->users,
-                dueDate: $dueDate?->toString(),
-            ),
-            ActionType::Return => $this->returnHandler->findOrCreate(
-                name: __('Grąžinti rezervacijos išteklius'),
-                model: $reservation,
-                users: $reservation->users,
-                dueDate: $dueDate?->toString(),
-            ),
+        $name = match ($actionType) {
+            ActionType::Pickup => __('Atsiimti rezervacijos išteklius'),
+            ActionType::Return => __('Grąžinti rezervacijos išteklius'),
             default => throw new \LogicException('Unsupported reservation task type.'),
         };
+
+        $task ??= $this->reservationHandler->findOrCreate(
+            actionType: $actionType,
+            name: $name,
+            model: $reservation,
+            users: $reservation->users,
+            dueDate: $dueDate?->toString(),
+        );
 
         $wasCompleted = $task->completed_at !== null;
         $isCompleted = $total === 0 || $completed >= $total;
@@ -119,11 +115,7 @@ class ReservationTaskSynchronizer
         }
 
         if (! $wasCompleted && $isCompleted && $total > 0 && $notifyCompletion) {
-            match ($actionType) {
-                ActionType::Pickup => $this->pickupHandler->complete($task, __('All items have been processed')),
-                ActionType::Return => $this->returnHandler->complete($task, __('All items have been processed')),
-                default => null,
-            };
+            $this->reservationHandler->complete($task, __('All items have been processed'));
         }
     }
 

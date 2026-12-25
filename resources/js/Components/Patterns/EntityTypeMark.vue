@@ -14,7 +14,8 @@
       :style="categoryVariables"
       aria-hidden="true"
     >
-      <component :is="definition.icon" :class="plain ? 'size-4' : iconClass" />
+      <!-- `text-current` opts out of the grey that menu and command rows give an svg without a text class. -->
+      <component :is="definition.icon" :class="['text-current', plain ? 'size-4' : iconClass]" />
     </span>
     <span v-if="!iconOnly">{{ $t(label ?? definition.label) }}</span>
   </span>
@@ -25,7 +26,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import type { CSSProperties, HTMLAttributes } from 'vue';
 import { computed } from 'vue';
 
-import { getEntityTypeDefinition } from '@/Constants/entityTypes';
+import { familyColor, familySurface, getEntityTypeDefinition } from '@/Constants/entityTypes';
 import type { ModelEnum } from '@/Types/enums';
 import { cn } from '@/Utils/Shadcn/utils';
 
@@ -57,7 +58,7 @@ const SIZES = {
 const boxClass = computed(() => SIZES[props.size].box);
 const iconClass = computed(() => SIZES[props.size].icon);
 const categoryVariables = computed<CSSProperties>(() => ({
-  '--entity-category': `var(--cat-${definition.value?.category ?? 1})`,
-  '--entity-category-surface': `var(--cat-${definition.value?.category ?? 1}-surface)`,
+  '--entity-category': familyColor(definition.value?.category ?? 1),
+  '--entity-category-surface': familySurface(definition.value?.category ?? 1),
 }));
 </script>

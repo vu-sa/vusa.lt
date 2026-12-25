@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { ref } from 'vue';
 
+import ShareTiles from '@/Components/Statistics/charts/ShareTiles.vue';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import { commonStubs } from '@/tests/stubs';
 import type { AnalyticsOverviewData } from '@/Types/api.d';
@@ -52,8 +53,8 @@ const availableOverview: AnalyticsOverviewData = {
     { date: '2026-07-26 00:00:00', pageviews: 90, visitors: 35 },
   ],
   topPages: [
-    { path: '/lt', views: 80, title: null, editUrl: null },
-    { path: '/lt/naujiena/stovykla', views: 40, title: 'Stovykla', editUrl: '/mano/news/7/edit' },
+    { path: '/lt', views: 80, kind: 'home', title: null, editUrl: null },
+    { path: '/lt/naujiena/stovykla', views: 40, kind: 'news', title: 'Stovykla', editUrl: '/mano/news/7/edit' },
   ],
   sources: {
     channels: [{ channel: 'organicSocial', visitors: 30 }, { channel: 'direct', visitors: 15 }],
@@ -63,9 +64,11 @@ const availableOverview: AnalyticsOverviewData = {
 
 const counts = { newsDrafts: 2, calendarDrafts: 0, news: 14, pages: 9 };
 
-const mountPage = (overrides: Partial<{ counts: typeof counts }> = {}) => mount(ShowSvetaine, {
+const units = [{ id: 1, shortname: 'VU SA MIF' }, { id: 2, shortname: 'VU SA FF' }] as unknown as App.Entities.Tenant[];
+
+const mountPage = (overrides: Partial<{ counts: typeof counts; tenants: App.Entities.Tenant[] }> = {}) => mount(ShowSvetaine, {
   props: {
-    tenants: [{ id: 1, shortname: 'VU SA MIF' }] as unknown as App.Entities.Tenant[],
+    tenants: units,
     providedTenant,
     counts,
     ...overrides,
@@ -92,19 +95,19 @@ describe('ShowSvetaine traffic section', () => {
 
     const wrapper = mountPage();
 
-    expect(wrapper.find('[data-testid="chart-summary"]').text()).toContain('svetaine.overview.traffic.summary');
-    expect(wrapper.find('[data-testid="chart-summary"]').text()).toContain('svetaine.overview.traffic.up');
+    expect(wrapper.get('[data-testid="traffic-trend"]').text()).toContain('svetaine.overview.traffic.summary');
+    expect(wrapper.get('[data-testid="traffic-trend"]').text()).toContain('svetaine.overview.traffic.up');
     expect(wrapper.text()).toContain('/lt');
     expect(wrapper.text()).toContain('80');
-    // The hostname hint is only rendered once a hostname came back. Its placeholder is not
-    // interpolated here because translations are not loaded in the test environment.
-    expect(wrapper.text()).toContain('analytics.hostname_hint');
   });
 
-  it('links a top page to its editor only when the server sent an edit url', () => {
+  it('links a top page to its editor only when the server sent an edit url', async () => {
     mockController.data.value = availableOverview;
+    const wrapper = mountPage();
+    const list = wrapper.get('[data-testid="traffic-pages"]').findAll('button').find(button => button.text() === 'analytics.views.list');
+    await list?.trigger('click');
 
-    const rows = mountPage().findAll('[data-slot="top-pages"] li');
+    const rows = wrapper.findAll('[data-slot="top-pages"] li');
 
     expect(rows[0]?.find('a').exists()).toBe(false);
     expect(rows[1]?.find('a').attributes('href')).toBe('/mano/news/7/edit');
@@ -119,19 +122,28 @@ describe('ShowSvetaine traffic section', () => {
     // 5400 s over 60 visits; 12 of 60 visits ended on their first page.
     expect(wrapper.find('[data-figure="avg_visit"]').text()).toContain('1 min 30 s');
     expect(wrapper.find('[data-figure="one_page"]').text()).toContain('20%');
-    expect(wrapper.find('[data-slot="traffic-sources-legend"]').text()).toContain('67%');
+    expect(wrapper.getComponent('[data-testid="traffic-sources"]').findComponent(ShareTiles).props('parts').map(({ key, value }) => [key, value])).toEqual([['social', 30], ['direct', 15]]);
     expect(wrapper.find('[data-slot="traffic-referrers"]').text()).toContain('facebook.com');
   });
 
-  it('always states when data collection started, whatever the fetch state', () => {
-    mockController.isFetching.value = true;
+  it('offers a calendar for days but not for a year of months', () => {
+    const viewsFor = (period: AnalyticsOverviewData['period']) => {
+      mockController.data.value = { ...availableOverview, period };
 
-    expect(mountPage().text()).toContain('analytics.since_notice');
+      return mountPage().get('[data-testid="traffic-trend"]').text();
+    };
+
+    expect(viewsFor('30d')).toContain('analytics.views.calendar');
+    expect(viewsFor('12m')).not.toContain('analytics.views.calendar');
+  });
+
+  it('explains where the data comes from behind the hint, whatever the fetch state', () => {
+    mockController.isFetching.value = true;
+    expect(mountPage().find('#lankomumas [data-slot="info-hint"]').exists()).toBe(true);
 
     mockController.isFetching.value = false;
     mockController.data.value = availableOverview;
-
-    expect(mountPage().text()).toContain('analytics.since_notice');
+    expect(mountPage().find('#lankomumas [data-slot="info-hint"]').exists()).toBe(true);
   });
 
   it('shows an unavailable state instead of breaking when umami is unreachable', () => {
@@ -198,7 +210,14 @@ describe('ShowSvetaine tenant picker', () => {
     expect(select.element.value).toBe('1');
 
     const options = select.findAll('option');
-    expect(options).toHaveLength(2); // placeholder + 1 tenant
+    expect(options).toHaveLength(3); // placeholder + 2 tenants
     expect(options[1].text()).toBe('VU SA MIF');
+  });
+
+  it('names the unit instead of a picker when there is only one', () => {
+    const wrapper = mountPage({ tenants: units.slice(0, 1) });
+
+    expect(wrapper.find('select').exists()).toBe(false);
+    expect(wrapper.get('#lankomumas').text()).toContain('VU SA MIF');
   });
 });

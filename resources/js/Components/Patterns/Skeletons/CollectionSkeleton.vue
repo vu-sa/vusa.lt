@@ -1,7 +1,7 @@
 <template>
   <div
     data-slot="collection-skeleton"
-    :class="cn('motion-safe:animate-pulse space-y-4', props.class)"
+    :class="cn('space-y-4', props.class)"
   >
     <!-- Rows View Skeleton -->
     <div
@@ -14,24 +14,24 @@
         class="flex items-center gap-4 py-3.5 sm:py-4"
       >
         <!-- Icon / Date plate skeleton -->
-        <div class="size-10 shrink-0 rounded-md border border-border bg-secondary/80" />
+        <Skeleton class="size-10 shrink-0" />
 
         <!-- Title & Subtitle lines -->
         <div class="min-w-0 flex-1 space-y-2">
-          <div
-            class="h-4 bg-secondary"
+          <Skeleton
+            class="h-4"
             :style="{ width: `${45 + ((n * 13) % 35)}%` }"
           />
-          <div
-            class="h-3 bg-secondary/70"
+          <Skeleton
+            class="h-3"
             :style="{ width: `${25 + ((n * 17) % 25)}%` }"
           />
         </div>
 
         <!-- Badges & trailing actions -->
         <div class="hidden items-center gap-2 sm:flex">
-          <div class="h-5 w-20 rounded-md border border-border/60 bg-secondary/60" />
-          <div class="h-3 w-16 bg-secondary/50" />
+          <Skeleton class="h-5 w-20" />
+          <Skeleton class="h-3 w-16" />
         </div>
       </div>
     </div>
@@ -39,55 +39,55 @@
     <!-- Table View Skeleton -->
     <div
       v-else
-      class="overflow-x-auto rounded-md border border-border"
+      class="overflow-x-auto u-panel"
     >
       <table class="w-full text-left">
-        <thead class="border-b border-border bg-secondary/40">
+        <thead class="border-b border-border">
           <tr>
             <th class="p-3 w-10">
               <span class="sr-only">Pasirinkimas</span>
-              <div class="size-4 bg-secondary/60" />
+              <Skeleton class="size-4" />
             </th>
             <th class="p-3">
               <span class="sr-only">Pavadinimas</span>
-              <div class="h-4 w-32 bg-secondary" />
+              <Skeleton class="h-4 w-32" />
             </th>
             <th class="p-3 hidden sm:table-cell">
               <span class="sr-only">Kategorija</span>
-              <div class="h-4 w-24 bg-secondary" />
+              <Skeleton class="h-4 w-24" />
             </th>
             <th class="p-3 hidden md:table-cell">
               <span class="sr-only">Data</span>
-              <div class="h-4 w-28 bg-secondary" />
+              <Skeleton class="h-4 w-28" />
             </th>
             <th class="p-3">
               <span class="sr-only">Būsena</span>
-              <div class="h-4 w-20 bg-secondary" />
+              <Skeleton class="h-4 w-20" />
             </th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-border bg-card">
+        <tbody class="divide-y divide-border">
           <tr
             v-for="n in rows"
             :key="n"
           >
             <td class="p-3">
-              <div class="size-4 bg-secondary/40" />
+              <Skeleton class="size-4" />
             </td>
             <td class="p-3">
-              <div
-                class="h-4 bg-secondary"
+              <Skeleton
+                class="h-4"
                 :style="{ width: `${50 + ((n * 11) % 40)}%` }"
               />
             </td>
             <td class="p-3 hidden sm:table-cell">
-              <div class="h-4 w-20 bg-secondary/70" />
+              <Skeleton class="h-4 w-20" />
             </td>
             <td class="p-3 hidden md:table-cell">
-              <div class="h-4 w-24 bg-secondary/60" />
+              <Skeleton class="h-4 w-24" />
             </td>
             <td class="p-3">
-              <div class="h-5 w-16 rounded-md border border-border/50 bg-secondary/60" />
+              <Skeleton class="h-5 w-16" />
             </td>
           </tr>
         </tbody>
@@ -99,6 +99,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
 
+import { Skeleton } from '@/Components/ui/skeleton';
 import { cn } from '@/Utils/Shadcn/utils';
 
 interface Props {

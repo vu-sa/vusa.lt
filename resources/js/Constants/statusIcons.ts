@@ -53,6 +53,17 @@ export const reservationResourceStatuses = {
   cancelled: withIcon(data.reservationResourceStatuses.cancelled, Ban),
 };
 
+export const reservationStepStatuses = {
+  late: withIcon(data.reservationStepStatuses.late, TriangleAlert),
+  approve: withIcon(data.reservationStepStatuses.approve, Inbox),
+  approve_mine: withIcon(data.reservationStepStatuses.approve_mine, Inbox),
+  handOver: withIcon(data.reservationStepStatuses.handOver, CalendarCheck),
+  takeBack: withIcon(data.reservationStepStatuses.takeBack, PackageOpen),
+  not_approved: withIcon(data.reservationStepStatuses.not_approved, CalendarClock),
+  not_collected: withIcon(data.reservationStepStatuses.not_collected, CalendarClock),
+  done: withIcon(data.reservationStepStatuses.done, CircleCheck),
+};
+
 export const meetingCompletionStatuses = {
   complete: withIcon(data.meetingCompletionStatuses.complete, CircleCheck),
   incomplete: withIcon(data.meetingCompletionStatuses.incomplete, CircleDashed),

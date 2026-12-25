@@ -2,9 +2,9 @@
   <div class="space-y-6">
     <!-- Create Institution Form -->
     <Transition name="fade" mode="out-in">
-      <div v-if="showCreateForm" class="space-y-6 border border-border bg-card p-4 sm:p-6">
+      <div v-if="showCreateForm" class="space-y-6 u-panel p-4 sm:p-6">
         <div class="flex items-center gap-3 border-b border-border pb-4">
-          <div class="flex size-9 items-center justify-center border border-border bg-muted">
+          <div class="flex size-9 items-center justify-center rounded-md border border-border bg-muted">
             <Building2 class="size-4 text-foreground" />
           </div>
           <div>
@@ -20,12 +20,13 @@
         <div class="space-y-4">
           <!-- Name (required) -->
           <div class="space-y-1.5">
-            <Label :class="{ 'text-destructive': createErrors['name.lt'] }">
+            <Label :for="`${uid}-name`" :class="{ 'text-destructive': createErrors['name.lt'] }">
               {{ $t('Pavadinimas') }} *
             </Label>
             <Input
+              :id="`${uid}-name`"
               v-model="http.name.lt"
-              :placeholder="$t('Institucijos pavadinimas')"
+              :placeholder="$t('pvz. Komunikacijos komitetas')"
               :class="{ 'border-destructive focus-visible:ring-destructive': createErrors['name.lt'] }"
             />
             <p v-if="createErrors['name.lt']" class="text-xs text-destructive">
@@ -65,10 +66,10 @@
                 v-for="type in institutionTypes"
                 :key="type.id"
                 type="button"
-                class="inline-flex items-center px-3 py-1.5 text-xs font-semibold border transition-colors"
+                class="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold border transition-colors"
                 :class="http.types.includes(String(type.id))
                   ? 'border-brand-fill bg-brand-fill text-brand-foreground'
-                  : 'border-border bg-background hover:bg-accent text-foreground'"
+                  : 'u-control text-foreground'"
                 @click="toggleType(String(type.id))"
               >
                 {{ type.title }}
@@ -90,17 +91,19 @@
             <CollapsibleContent class="p-3 pt-0 space-y-4 border-t border-border mt-1">
               <!-- Short name -->
               <div class="space-y-1.5 pt-2">
-                <Label>{{ $t('Trumpinys') }}</Label>
+                <Label :for="`${uid}-short-name`">{{ $t('Trumpinys') }}</Label>
                 <Input
+                  :id="`${uid}-short-name`"
                   v-model="http.short_name.lt"
-                  :placeholder="$t('Pvz.: VU SA FSF')"
+                  :placeholder="$t('pvz. VU SA FSF')"
                 />
               </div>
 
               <!-- Email -->
               <div class="space-y-1.5">
-                <Label :class="{ 'text-destructive': createErrors['email'] }">{{ $t('El. paštas') }}</Label>
+                <Label :for="`${uid}-email`" :class="{ 'text-destructive': createErrors['email'] }">{{ $t('El. paštas') }}</Label>
                 <Input
+                  :id="`${uid}-email`"
                   v-model="http.email"
                   type="email"
                   placeholder="institucija@vusa.lt"
@@ -113,8 +116,9 @@
 
               <!-- Phone -->
               <div class="space-y-1.5">
-                <Label>{{ $t('Telefonas') }}</Label>
+                <Label :for="`${uid}-phone`">{{ $t('Telefonas') }}</Label>
                 <Input
+                  :id="`${uid}-phone`"
                   v-model="http.phone"
                   placeholder="+370 600 00000"
                 />
@@ -138,23 +142,10 @@
       <!-- Institution List -->
       <div v-else class="space-y-5">
         <!-- Search input -->
-        <div class="relative">
-          <Search class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-          <Input
-            v-model="searchQuery"
-            :placeholder="$t('Ieškoti institucijos...')"
-            class="pl-9 pr-9 h-10"
-          />
-          <Button
-            v-if="searchQuery"
-            variant="ghost"
-            size="icon"
-            class="absolute right-1 top-1/2 -translate-y-1/2 size-8"
-            @click="clearSearch"
-          >
-            <X class="size-3.5" />
-          </Button>
-        </div>
+        <SearchField
+          v-model="searchQuery"
+          :placeholder="$t('Ieškoti institucijos...')"
+        />
 
         <!-- Results list -->
         <ScrollArea class="h-[360px] sm:h-[400px] pr-2">
@@ -166,9 +157,9 @@
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-status-attention">
                   {{ $t('Reikia dėmesio') }}
                 </h3>
-                <span class="inline-flex items-center border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-[10px] font-semibold text-status-attention">
+                <Badge variant="warning" class="tabular-nums">
                   {{ filteredAttentionInstitutions.length }}
-                </span>
+                </Badge>
               </div>
 
               <div class="space-y-2">
@@ -176,11 +167,11 @@
                   v-for="institution in filteredAttentionInstitutions"
                   :key="institution.id"
                   type="button"
-                  class="group w-full text-left border border-status-attention-border bg-status-attention-surface/30 p-3.5 sm:p-4 transition-colors hover:bg-status-attention-surface/60 pointer-coarse:py-4"
+                  class="group w-full text-left rounded-lg border border-status-attention-border bg-status-attention-surface/30 p-3.5 sm:p-4 transition-colors hover:bg-status-attention-surface/60 pointer-coarse:py-4"
                   @click="selectInstitution(institution)"
                 >
                   <div class="flex items-center gap-3.5">
-                    <div class="size-11 border border-status-attention-border bg-background flex items-center justify-center shrink-0">
+                    <div class="size-11 rounded-md border border-status-attention-border bg-background flex items-center justify-center shrink-0">
                       <img
                         v-if="institution.logo_url"
                         :src="institution.logo_url"
@@ -195,12 +186,12 @@
                         <InactiveInstitutionBadge :active="institution.is_active" />
                       </p>
                       <div class="flex items-center gap-2 mt-1 flex-wrap">
-                        <Badge v-if="institution.tenant?.shortname" variant="outline" class="text-[11px]">
+                        <Badge v-if="institution.tenant?.shortname" variant="secondary">
                           {{ institution.tenant.shortname }}
                         </Badge>
-                        <span class="inline-flex items-center border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-[11px] font-medium text-status-attention">
+                        <Badge variant="warning">
                           {{ getInstitutionStatus(institution).label }}
-                        </span>
+                        </Badge>
                       </div>
                     </div>
                     <ChevronRight class="size-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
@@ -216,9 +207,9 @@
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {{ $t('Visos institucijos') }}
                 </h3>
-                <span class="inline-flex items-center border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                <Badge variant="secondary" class="tabular-nums">
                   {{ filteredOtherInstitutions.length }}
-                </span>
+                </Badge>
               </div>
 
               <div class="space-y-2">
@@ -226,11 +217,11 @@
                   v-for="institution in filteredOtherInstitutions"
                   :key="institution.id"
                   type="button"
-                  class="group w-full text-left border border-border bg-card p-3.5 sm:p-4 transition-colors hover:border-foreground/30 hover:bg-muted/40 pointer-coarse:py-4"
+                  class="group w-full text-left u-panel p-3.5 sm:p-4 transition-colors hover:border-foreground/30 hover:bg-foreground/[0.05] pointer-coarse:py-4"
                   @click="selectInstitution(institution)"
                 >
                   <div class="flex items-center gap-3.5">
-                    <div class="size-11 border border-border bg-muted flex items-center justify-center shrink-0">
+                    <div class="size-11 rounded-md border border-border bg-muted flex items-center justify-center shrink-0">
                       <img
                         v-if="institution.logo_url"
                         :src="institution.logo_url"
@@ -245,10 +236,10 @@
                         <InactiveInstitutionBadge :active="institution.is_active" />
                       </p>
                       <div class="flex items-center gap-2 mt-1 flex-wrap">
-                        <Badge v-if="institution.tenant?.shortname" variant="outline" class="text-[11px]">
+                        <Badge v-if="institution.tenant?.shortname" variant="secondary">
                           {{ institution.tenant.shortname }}
                         </Badge>
-                        <Badge v-if="(institution as { is_external?: boolean }).is_external" variant="secondary" class="text-[11px]">
+                        <Badge v-if="(institution as { is_external?: boolean }).is_external" variant="outline">
                           {{ $t('forms.fields.external_duty_badge') }}
                         </Badge>
                         <span v-if="institution.duties?.length" class="text-xs text-muted-foreground flex items-center gap-1">
@@ -290,16 +281,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, inject } from 'vue';
+import { ref, computed, inject, useId } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { usePage, useHttp } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
 import {
-  Search,
   Building2,
   ChevronRight,
   Users,
-  X,
   AlertTriangle,
   Plus,
   ChevronDown,
@@ -307,6 +296,7 @@ import {
 } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';
@@ -317,6 +307,9 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Component
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import type { useDutyUserWizard } from '@/Composables/useDutyUserWizard';
 
+import { DUTY_WIZARD_CONTEXT } from './wizardContext';
+
+const uid = useId();
 const props = defineProps<{
   institutions: App.Entities.Institution[];
 }>();
@@ -428,9 +421,16 @@ const hasResults = computed(() =>
   filteredAttentionInstitutions.value.length > 0
   || filteredOtherInstitutions.value.length > 0);
 
+const context = inject(DUTY_WIZARD_CONTEXT, undefined);
+
 const selectInstitution = (institution: App.Entities.Institution) => {
-  wizard.setInstitution(institution);
-  wizard.nextStep();
+  const proceed = () => {
+    wizard.setInstitution(institution);
+    wizard.nextStep();
+  };
+
+  if (context && wizard.state.institution?.id !== institution.id) context.confirmDiscard(proceed);
+  else proceed();
 };
 
 const clearSearch = () => {

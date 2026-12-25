@@ -6,7 +6,7 @@
   <!-- Pages own their measure (`SectionBand`, `max-w-7xl`); the layout adds none.
        `overflow-x-clip` absorbs the half-scrollbar overhang of rich-content `.rc-viewport`
        bands; `clip`, not `hidden`, so sticky descendants keep working. -->
-  <div class="@container min-h-screen flex flex-col overflow-x-clip bg-background text-foreground font-public" :style="bottomChromeStyle">
+  <div class="@container min-h-screen flex flex-col overflow-x-clip bg-background text-foreground font-sans" :style="bottomChromeStyle">
     <!-- data-nosnippet (honoured on div/span/section only) keeps site chrome out of Google's
          snippets, which are built from rendered text in DOM order. See .ai/rules/seo.md. -->
     <div data-nosnippet>

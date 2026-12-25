@@ -17,7 +17,7 @@
       </slot>
     </div>
 
-    <section class="min-w-0 max-w-full flex flex-col gap-2 border-y border-border py-3 lg:gap-3 lg:py-4" :aria-label="$t('Paieška ir filtrai')">
+    <section class="min-w-0 max-w-full flex flex-col gap-2 border-b border-border pb-3 lg:gap-3 lg:pb-4" :aria-label="$t('Paieška ir filtrai')">
       <CollectionControlRow
         :query="source.query.value"
         :placeholder="searchPlaceholder ?? $t('Ieškoti')"
@@ -57,7 +57,7 @@
 
     <p
       v-if="trash?.active"
-      class="flex items-center gap-2 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-sm text-status-attention"
+      :class="['flex items-center gap-2 rounded-lg border px-4 py-3 text-sm text-status-attention', noticeToneClass.attention]"
       role="status"
     >
       <Trash2 class="size-4 shrink-0" aria-hidden="true" />
@@ -71,7 +71,7 @@
       :items="source.items.value"
       :pinned="pinnedItems"
       :item-key
-      :columns
+      :columns="shownColumns"
       :row-actions
       :can-show-table-action
       :is-loading="source.isLoading.value"
@@ -81,14 +81,12 @@
       :error="source.error.value"
       :is-filtered
       :selected-key
-      :selectable
-      :can-select
+      :selectable="rowsSelectable"
+      :can-select="canSelectRow"
       :sort-by="source.sortBy.value"
       :sort-options="source.sortOptions.value"
       :total="source.total.value"
       :table-fixed
-      :actions-width
-      :table-min-width
       :row-muted
       @row-action="(item, key) => emit('rowAction', item, key)"
       @row-navigate="(item, key) => emit('rowNavigate', item, key)"
@@ -100,12 +98,16 @@
     >
       <template #row="slotProps">
         <slot name="row" v-bind="slotProps" />
+        <p v-if="deletedOn(slotProps.item)" class="-mt-1 px-3 pb-2.5 text-xs text-muted-foreground sm:px-4" data-slot="collection-deleted-at">
+          {{ $t('Ištrinta') }} {{ deletedOn(slotProps.item) }}
+        </p>
       </template>
       <template v-if="$slots.card" #card="slotProps">
         <slot name="card" v-bind="slotProps" />
       </template>
       <template v-if="$slots.cell" #cell="slotProps">
-        <slot name="cell" v-bind="slotProps" />
+        <span v-if="slotProps.column.key === DELETED_AT_COLUMN" class="tabular-nums text-muted-foreground">{{ deletedOn(slotProps.item) ?? '—' }}</span>
+        <slot v-else name="cell" v-bind="slotProps" />
       </template>
       <template v-if="$slots['table-action']" #table-action="slotProps">
         <slot name="table-action" v-bind="slotProps" />
@@ -119,37 +121,59 @@
     </CollectionResults>
 
     <CollectionSelectionBar
-      v-if="selectable && selection.length > 0"
+      v-if="rowsSelectable && selection.length > 0"
       :count="selection.length"
       :count-label="$t('Pažymėta')"
       @clear="selection = []"
     >
-      <slot name="bulk-actions" :selected="selectedItems" :clear="() => { selection = []; }" />
+      <CollectionTrashActions
+        v-if="trash?.active"
+        :selected-count="selection.length"
+        :restore-count="trashActions.restorable.value.length"
+        :delete-count="trashActions.deletable.value.length"
+        :pending="trashActions.isPending.value"
+        @restore="trashActions.restore"
+        @delete="trashActions.askDelete"
+      />
+      <slot v-else name="bulk-actions" :selected="selectedItems" :clear="() => { selection = []; }" />
     </CollectionSelectionBar>
+    <CollectionConfirmAction
+      :dialog="trashActions.dialog.value"
+      @confirm="trashActions.confirmDelete"
+      @cancel="trashActions.pendingDelete.value = null"
+    />
   </div>
 </template>
 
 <script setup lang="ts" generic="T">
 import { Head, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { useMediaQuery } from '@vueuse/core';
 import { Trash2 } from '@lucide/vue';
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue';
 
+import { noticeToneClass } from '@/Components/ui/alert';
+import { EMPTY_STATE_HEADING_KEY } from '@/Components/Patterns/emptyState';
+import { useAtLeast } from '@/Composables/useAtLeast';
 import CollectionActiveChips from '@/Components/Collection/CollectionActiveChips.vue';
+import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionControlRow from '@/Components/Collection/CollectionControlRow.vue';
 import CollectionFilterBar from '@/Components/Collection/CollectionFilterBar.vue';
 import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import CollectionResults from '@/Components/Collection/CollectionResults.vue';
 import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
+import CollectionTrashActions from '@/Components/Collection/CollectionTrashActions.vue';
 import CollectionViewToggle from '@/Components/Collection/CollectionViewToggle.vue';
+import { useTrashBulkActions } from '@/Components/Collection/useTrashBulkActions';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { CollectionColumn, CollectionQuickFilter, CollectionTrash } from '@/Components/Collection/types';
 import type { CollectionChip, CollectionSource } from '@/Composables/useCollectionSource';
 import { useCollectionControls } from '@/Composables/useCollectionControls';
 import { useCollectionView, type CollectionViewMode } from '@/Composables/useCollectionView';
 import { useListDetailSelection } from '@/Composables/useListDetailSelection';
+import { formatRecordDate } from '@/Utils/dateTime';
+
+provide(EMPTY_STATE_HEADING_KEY, 'h2');
 
 const props = withDefaults(defineProps<{
   source: CollectionSource<T>;
@@ -180,9 +204,6 @@ const props = withDefaults(defineProps<{
   keepParams?: string[];
   /** Keep table columns within assigned widths when cells contain long text. */
   tableFixed?: boolean;
-  /** Actions column width in a fixed-layout table (default `w-48`). */
-  actionsWidth?: string;
-  tableMinWidth?: string;
   rowMuted?: (item: T) => boolean;
 }>(), {
   eyebrow: undefined,
@@ -219,8 +240,21 @@ const slots = defineSlots<{
   'bulk-actions': (props: { selected: T[]; clear: () => void }) => unknown;
 }>();
 
+// Every trash view says when a record was deleted, so pages do not each add the column.
+const DELETED_AT_COLUMN = 'deleted_at';
+
+const shownColumns = computed<CollectionColumn[] | undefined>(() => (props.trash?.active && props.columns
+  ? [...props.columns, { key: DELETED_AT_COLUMN, label: $t('Ištrinta'), class: 'w-36', sortField: 'deleted_at', pinned: true }]
+  : props.columns));
+
+function deletedOn(item: T): string | null {
+  const deletedAt = (item as { deleted_at?: string | null }).deleted_at;
+
+  return props.trash?.active && deletedAt ? formatRecordDate(deletedAt) : null;
+}
+
 const root = ref<HTMLElement | null>(null);
-const isAtLeastMd = useMediaQuery('(min-width: 768px)');
+const isAtLeastMd = useAtLeast('md');
 
 const { view, availableViews, setView, filtersOpen } = useCollectionView({
   collection: props.collection,
@@ -239,6 +273,16 @@ const selectedItems = computed<T[]>(() => {
 
   return [...(props.pinnedItems ?? []), ...props.source.items.value].filter(item => keys.has(props.itemKey(item)));
 });
+
+// In the trash every collection offers the same bulk actions, whatever it selects rows for elsewhere.
+const trashActions = useTrashBulkActions({
+  resource: () => (props.trash?.active ? props.trash.resource : undefined),
+  visibleIds: () => props.source.items.value.map(props.itemKey),
+  selection,
+  refresh: () => props.source.refresh(),
+});
+const rowsSelectable = computed(() => (props.trash?.active ? trashActions.hasSelectable.value : props.selectable));
+const canSelectRow = (item: T) => (props.trash?.active ? trashActions.canSelect(props.itemKey(item)) : props.canSelect?.(item) ?? true);
 
 // A selection made against one result set must not silently act on a different one.
 watch(

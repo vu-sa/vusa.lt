@@ -8,7 +8,7 @@
       data-slot="scroll-area-viewport"
       :class="[
         'size-full rounded-[inherit] transition-[color,box-shadow] outline-none',
-        'focus-visible:ring-[3px] focus-visible:outline-1 focus-visible:ring-zinc-950/50 dark:focus-visible:ring-zinc-300/50',
+        'focus-visible:ring-[3px] focus-visible:outline-1 focus-visible:ring-ring/50',
       ]"
     >
       <slot />

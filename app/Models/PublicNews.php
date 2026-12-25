@@ -32,7 +32,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property int $tenant_id
  * @property Carbon|null $publish_time
  * @property string|null $main_points
- * @property array<array-key, mixed>|null $highlights
+ * @property array $highlights
  * @property bool $show_breadcrumbs
  * @property string|null $read_more
  * @property int|null $draft

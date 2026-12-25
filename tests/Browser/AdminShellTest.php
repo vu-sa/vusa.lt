@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -11,7 +12,7 @@ pest()->use(RefreshDatabase::class);
  */
 function openShell(int $width, int $height, string $path = '/mano/institutions'): mixed
 {
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', Tenant::query()->first());
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, Tenant::query()->first());
 
     $page = loginAsAdmin($user, $path, $width, $height);
     waitForInertiaRender($page);

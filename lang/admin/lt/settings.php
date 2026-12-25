@@ -4,7 +4,6 @@ return [
     'missing_form_option_source' => 'Pasirink formą su pasirinkimo lauku, kuris naudoja šį duomenų šaltinį: :source.',
     // Settings index page
     'title' => 'Nustatymai',
-    'description' => 'Valdyk sistemos nustatymus ir konfigūracijas.',
 
     // Settings categories
     'categories' => [
@@ -90,6 +89,8 @@ return [
         'student_rep_type_note' => 'Nepasirinkus tipo, puslapis „Studentų atstovai“ bus tuščias, o kontaktų paieškoje bus rodomos tik standartinės institucijų kortelės. Atstovavimo rodikliai nuo šio pasirinkimo nepriklauso.',
         'per_body_types_label' => 'Tipai, rodomi po vieną instituciją',
         'per_body_types_hint' => 'Kiekvienam iš šių tipų Statistikoje skiriamas atskiras grafikas, kuriame kiekviena institucija turi savo kvadratėlį (pvz., SPK). Kitų tipų institucijos sumuojamos padalinyje. Šiam vaizdui pasirink tiesioginį šakninio tipo potipį.',
+        'program_committee_types_label' => 'Tipai, kuruojantys studijų programas',
+        'program_committee_types_hint' => 'Šių tipų ir jų potipių institucijoms (pvz., SPK) redagavimo formoje galima nurodyti studijų programas. Iš jų renkamasi ir studijų programos formoje.',
         'counted_scopes_title' => 'Kurie organai skaičiuojami rodikliuose',
         'counted_scopes_description' => 'Padalinių statistika (atstovai, posėdžių registravimas, institucijų būklė) skaičiuojama tik pažymėtų organų institucijoms. Posėdžių grafike vis tiek matysi visas institucijas.',
         'counted_scopes_label' => 'Skaičiuojami organai',
@@ -114,11 +115,11 @@ return [
         'move_up' => 'Perkelti aukštyn',
         'move_down' => 'Perkelti žemyn',
         'remove' => 'Pašalinti',
-        'phrases_label' => 'Rodyti ieškant',
+        'phrases_label' => 'Rodyti ieškant (frazes atskirk kableliais)',
         'add_recommendation' => 'Pridėti dokumentą',
         'when_empty' => 'Rodyti ir tuščioje paieškoje',
         'pause' => 'Laikinai išjungti',
-        'phrases_placeholder' => 'frazės per kablelį, pvz., įstatai, VU SA įstatai',
+        'phrases_placeholder' => 'pvz. įstatai, VU SA įstatai',
         'change_document' => 'keisti dokumentą',
         'phrases_required' => 'Įrašyk bent vieną frazę arba pažymėk „Rodyti ir tuščioje paieškoje“.',
     ],
@@ -143,14 +144,13 @@ return [
                 'label' => 'Kuratoriai',
                 'drives' => 'Puslapis /kontaktai/kuratoriai ir studijų programos laukelis, kai priskiri narį kuratoriaus pareigybei.',
             ],
-            'mentor' => [
-                'label' => 'Mentoriai',
-                'drives' => 'Angliškas puslapis /contacts/mentors ir studijų programos laukelis, kai priskiri narį mentoriaus pareigybei.',
-            ],
             'delete_blocked' => 'Šio tipo ištrinti negalima: jis naudojamas kaip :parts (Nustatymai → Sistemos paskirtys).',
         ],
+        'board' => [
+            'label' => 'Valdyba',
+            'drives' => 'Kortelė „Valdyba“ padalinio kontaktų puslapyje (/kontaktai/valdyba). Joje rodomi šio institucijų tipo ir jo potipių institucijos nariai.',
+        ],
         'one_each' => 'Viena atsakomybė gali atlikti tik vieną paskirtį.',
-        'curator_not_mentor' => 'Kuratoriams ir mentoriams pasirink skirtingus tipus.',
     ],
 
     // Messages

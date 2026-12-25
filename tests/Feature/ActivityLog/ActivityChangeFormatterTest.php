@@ -28,9 +28,9 @@ test('historical duty membership activities keep their translated labels', funct
 
     expect($activity->formatted_relation_change)->toMatchArray(['relation' => $relation, 'label' => $label]);
 })->with([
-    'all-time duty members' => [Duty::class, 'users', 'members'],
-    'current duty members' => [Duty::class, 'current_users', 'members'],
-    'current user duties' => [User::class, 'current_duties', 'duties'],
+    'all-time duty members' => [Duty::class, 'users', 'Members'],
+    'current duty members' => [Duty::class, 'current_users', 'Members'],
+    'current user duties' => [User::class, 'current_duties', 'Duties'],
 ]);
 
 /**
@@ -225,8 +225,8 @@ test('responsibility permission changes resolve existing labels in the viewing l
         'detached' => [['id' => '2', 'label' => 'retired.unknown.scope']],
     ]);
 })->with([
-    ['lt', 'naujienos · redaguoti · padalinyje', 'teisės'],
-    ['en', 'news items · edit · in padalinys', 'permissions'],
+    ['lt', 'naujienos · redaguoti · padalinyje', 'Teisės'],
+    ['en', 'news items · edit · in padalinys', 'Permissions'],
 ]);
 
 test('responsibility grant and attachable type snapshots render as localized text', function (string $locale, string $expected): void {
@@ -268,4 +268,4 @@ test('responsibility attribute edits render localized field labels and separate 
         ->and($changes->firstWhere('key', 'description.en')['label'])->toContain($descriptionLabel)
         ->and($changes->firstWhere('key', 'description.en')['old_display'])->toBe('Old description')
         ->and($changes->firstWhere('key', 'description.en')['new_display'])->toBe('New description');
-})->with([['lt', 'pavadinimas', 'aprašymas'], ['en', 'title', 'description']]);
+})->with([['lt', 'Pavadinimas', 'Aprašymas'], ['en', 'Title', 'Description']]);

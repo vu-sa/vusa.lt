@@ -4,17 +4,14 @@ namespace App\Services\Learning;
 
 use App\Models\KnowledgeItemSource;
 use App\Services\Documents\ThumbnailStore;
+use App\Services\Media\PdfFirstPageRenderer;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Process;
-use Symfony\Component\Process\ExecutableFinder;
 
 class SourceUrlChecker
 {
-    private static bool $loggedMissingPdftoppm = false;
-
-    public function __construct(private readonly SafeUrlFetcher $fetcher, private readonly ThumbnailStore $thumbnails) {}
+    public function __construct(private readonly SafeUrlFetcher $fetcher, private readonly ThumbnailStore $thumbnails, private readonly PdfFirstPageRenderer $pdf) {}
 
     public function check(KnowledgeItemSource $source): void
     {
@@ -52,11 +49,6 @@ class SourceUrlChecker
         } catch (\Throwable $e) {
             Log::warning('Failed to refresh source URL preview', ['source_id' => $source->id, 'error' => $e->getMessage()]);
         }
-    }
-
-    protected function pdftoppm(): ?string
-    {
-        return (new ExecutableFinder)->find('pdftoppm');
     }
 
     private function preview(FetchResult $headers): ?string
@@ -113,40 +105,17 @@ class SourceUrlChecker
 
     private function pdfPreview(string $body): ?string
     {
-        $executable = $this->pdftoppm();
-        if ($executable === null) {
-            if (! self::$loggedMissingPdftoppm) {
-                Log::info('pdftoppm is unavailable; skipping source PDF previews');
-                self::$loggedMissingPdftoppm = true;
-            }
-
-            return null;
-        }
-
         $pdfPath = tempnam(sys_get_temp_dir(), 'source-pdf-');
         if ($pdfPath === false) {
             throw new \RuntimeException('Could not create temporary PDF');
         }
-        $outPrefix = $pdfPath.'-preview';
         try {
             if (file_put_contents($pdfPath, $body) === false) {
                 throw new \RuntimeException('Could not write temporary PDF');
             }
-            $process = Process::timeout(30)->run([$executable, '-f', '1', '-l', '1', '-r', '72', '-scale-to', '1200', '-png', $pdfPath, $outPrefix]);
-            $output = (glob($outPrefix.'-*.png') ?: [])[0] ?? null;
-            if (! $process->successful() || $output === null) {
-                throw new \RuntimeException('pdftoppm could not render the first page');
-            }
-            $image = file_get_contents($output);
-            if ($image === false || ! str_starts_with($image, "\x89PNG")) {
-                throw new \RuntimeException('pdftoppm did not produce a PNG');
-            }
 
-            return $image;
+            return $this->pdf->render($pdfPath);
         } finally {
-            foreach (glob($outPrefix.'-*') ?: [] as $file) {
-                @unlink($file);
-            }
             @unlink($pdfPath);
         }
     }

@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Platforma
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/System/AdminNavigationCatalogTest.php
   - resources/js/Components/Layouts/Shell/__tests__/WorkspacePicker.component.test.ts
@@ -78,8 +78,9 @@ tests:
 
 # Platforma
 
-Mano VU SA sudaro **darbo sritys** (Mano, ViSAK, Rezervacijos, Svetainė, Organizacija, Sistema).
-Kiekviena sritis turi skiltis. Viršutinė juosta leidžia perjungti sritis, o mygtukas **Veiksmai**
+Mano VU SA sudaro **darbo sritys** (Mano, ViSAK, Rezervacijos, Svetainė, Organizacija, Sistema, Wiki).
+Kiekviena sritis turi skiltis. **ViSAK** skirta tam, kas vyksta atstovaujant (posėdžiai, problemos,
+stebėsena), o **Organizacija** – tam, kas yra (nariai, pareigybės, padaliniai). Viršutinė juosta leidžia perjungti sritis, o mygtukas **Veiksmai**
 atveria leidžiamus veiksmus: fiksuoti posėdį, pranešti apie jo nebuvimą ar kurti įrašus.
 
 <DocScreenshot name="admin-home" alt="Mano VU SA pradžios puslapis: viršutinė darbo sričių juosta, paieška, veiksmai ir asmeninė pradžia" caption="Pagrindinis Mano VU SA vaizdas: darbo sritys, paieška, mygtukas „Veiksmai“ ir tavo darbai." href="/mano" />
@@ -103,9 +104,22 @@ leidžiamus veiksmus; telefono juostose pasiekiami tie patys pagrindiniai darbai
 
 </ChangelogNote>
 
-Darbo sritį keiti viršutinės juostos meniu, o jos skiltis – skirtukuose. Galintiems matyti
-padalinių atstovavimo rodiklius (pvz., studentų atstovų koordinatoriams), po darbo sritimi
-**ViSAK** rodoma tiesioginė nuoroda į **Padalinius**.
+<ChangelogNote date="2026-12-25" title="Visi puslapiai viename meniu">
+
+Darbo sričių meniu šalia kiekvienos srities rodomos ir jos skiltys. Susiję puslapiai sudėti į vieną
+skiltį, todėl sąrašai trumpesni.
+
+</ChangelogNote>
+
+Darbo sritį keiti viršutinės juostos meniu, o jos skiltis – skirtukuose. Meniu užvedus pelę ant darbo
+srities, šalia parodomos jos skiltys: atverk iš karto reikiamą arba paspausk pačią sritį. Planšetėje
+pirmas palietimas parodo skiltis, antras – atveria sritį. Klaviatūra tarp sričių ir skilčių
+pereinama rodyklėmis.
+
+Kai skiltis turi kelis puslapius, pvz., **Pareigybės** – ir **Pareigybių atnaujinimą**, šalia jos
+pavadinimo yra rodyklė. Užvedus pelę ant skilties meniu ar skirtukuose, atsiveria jos puslapių sąrašas.
+Planšetėje skirtuko sąrašą atveria rodyklė. Telefone šie puslapiai išvardyti po skiltimi. Visi puslapiai iš
+karto matomi lange **Visi skyriai**.
 
 Klaviatūra: **?** parodo sparčiųjų klavišų sąrašą, **/** perkelia į sąrašo paiešką, o
 **⌘/Ctrl + K** atveria komandų paletę.
@@ -152,6 +166,20 @@ filtro paieškos laukelį. Filtro antraštėje **Žymėti visus** pažymi visas 
 
 Greitieji veiksmai sąraše (pvz., užduoties pažymėjimas, publikavimas) parodomi iškart; jei
 serveris veiksmo nepatvirtina arba nutrūksta ryšys, grąžinama ankstesnė būsena.
+
+### Veiksmai sąraše {#veiksmai-sarase}
+
+Plačiame ekrane įrašo eilutėje rodomas pagrindinis veiksmas (pvz., **Atidaryti**), pieštuko mygtukas,
+jei įrašą gali redaguoti, ir meniu **⋯**. Telefone visi veiksmai yra šiame meniu, o redagavimas – pirmas.
+
+<ChangelogNote date="2026-12-25" title="Vienoda veiksmų tvarka">
+
+Meniu **⋯** sąrašuose ir įrašų puslapiuose sudarytas vienodai: redagavimas, darbai su įrašu, nuorodos
+ir peržiūra, sekimas, o ištrynimas atskirtas ir visada paskutinis. Iš sąrašo galima nukopijuoti
+rezervacijos, ištekliaus, posėdžio, darbotvarkės klausimo ar formos nuorodą, atverti viešą institucijos,
+tikslo ar formos puslapį ir **Fiksuoti veiklą** institucijoje.
+
+</ChangelogNote>
 
 ### Peržiūra šalia sąrašo {#perziura}
 
@@ -209,9 +237,15 @@ pridedant susijusį įrašą atvertame puslapyje, liekama tame pačiame veiksme.
 Turinio ir konfigūracijos įrašai (naujienos, puslapiai, baneriai, kalendoriaus renginiai, failai,
 ištekliai, institucijos, posėdžiai, problemos) ištrynus perkeliami į **šiukšlinę**:
 
+- Prie kiekvieno įrašo rodoma, kada jis ištrintas.
 - Turint trynimo teisę įrašą galima grąžinti mygtuku **Atkurti** (sąrašo meniu **⋯**).
-- **Ištrinti visam laikui** leidžiama tik superadministratoriui ir tik tada, kai nėra tai
-  draudžiančių ryšių.
+- **Ištrinti visam laikui** leidžiama tik turint negrįžtamo trynimo teisę (pvz., atsakomybę
+  **Pilnai administruoti ir matyti vusa.lt** arba superadministratoriui) ir tik tada, kai nėra tai
+  draudžiančių ryšių. Skaičiuojami ir šiukšlinėje esantys susiję įrašai.
+- Šiukšlinėje galima pažymėti kelis arba visus rodomus įrašus ir juos kartu **Atkurti** arba
+  **Ištrinti visam laikui** – vienu metu iki 100. Jei kurio nors pažymėto įrašo ištrinti negalima, šalia
+  mygtuko rodoma, kiek įrašų bus ištrinta, o kiti lieka šiukšlinėje. Įrašai, kurių negali nei atkurti, nei
+  ištrinti, nepažymimi.
 - **Operaciniai įrašai** (pvz., **rezervacijos**) į šiukšlinę nekeliami – jie ištrinami iš karto
   negrįžtamai.
 
@@ -240,12 +274,17 @@ savaitė – kaip data (`2026-09-19`).
 
 Pastebėjus klaidą ar problemą platformoje, paskyros meniu per **Pagalba → Pranešti apie vusa.lt
 problemą** galima pateikti pagalbos užklausą (pridedamas dabartinio puslapio adresas). Savo
-užklausas rasi skiltyje **Mano → Pagalbos užklausos**; jų sprendimo eiga aprašyta
+užklausas rasi skiltyje **Mano → Užklausos → Pagalbos užklausos**; jų sprendimo eiga aprašyta
 [Pagalbos užklausose](/sistema/pagalbos-uzklausos).
 
 ## Spalvos, ženklai ir formos {#spalvos-zenklai-ir-formos}
 
 ### Būsenos {#busenos}
+
+Paieškoje, pranešimuose ir prie įrašų ikonos spalva rodo, kam jis priklauso: mėlynai violetinė – posėdžiams,
+problemoms ir tikslams, žalia – institucijoms, padaliniams ir studijų programoms, violetinė – žmonėms ir
+pareigybėms, rožinė – svetainės turiniui, gelsva – dokumentams, mėlyna – rezervacijoms, žalsvai mėlyna –
+formoms ir užklausoms, oranžinė – užduotims ir mokymuisi. Apžvalgos ir nustatymai lieka pilki.
 
 Būsenos ženkliukas visada turi tekstą; spalva padeda greitai atskirti skubumą:
 
@@ -275,7 +314,8 @@ kurioms reikia dėmesio.
 ### Tema ir įrenginiai
 
 - Platforma pagal nutylėjimą atsidaro **šviesia tema**. Tamsią temą galima įjungti per savo vardą
-  → **Išvaizda → Tamsi tema**; pasirinkimas išsaugomas.
+  → **Išvaizda → Tamsi tema**; pasirinkimas išsaugomas. Fonas, oras ir Pradžios nuotrauka keičiami
+  [Išvaizdos puslapyje](/mano/paskyra-ir-prieiga#isvaizda).
 - Prieinamumo valdikliai (teksto dydis, kontrastas, nuorodų pabraukimas, sumažintas judesys)
   pasiekiami per **Išvaizda → Prieinamumas** – plačiau
   [Paskyroje ir prieigoje](/mano/paskyra-ir-prieiga#prieinamumas).

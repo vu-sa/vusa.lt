@@ -4,14 +4,18 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Actions\Institutions\CreateInstitution;
 use App\Actions\UpdateInstitution;
+use App\Enums\AgendaItemTemplate;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\UpdateRecordActivityRequest;
 use App\Http\Requests\StoreInstitutionRequest;
 use App\Models\Duty;
 use App\Models\Institution;
+use App\Models\Meeting;
 use App\Models\User;
 use App\Services\InstitutionRelationService;
 use App\Services\Institutions\InstitutionDeactivationService;
+use App\Services\Meetings\PendingAgendaItems;
+use App\Services\Meetings\PendingAgendaItemsPresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\Gate;
@@ -32,6 +36,23 @@ class InstitutionApiController extends ApiController
         $update->execute($institution, $request->validated(), $request->user());
 
         return $this->jsonSuccess(['is_active' => (bool) $institution->fresh()->is_active], $this->entityMessage('updated', 'institution'));
+    }
+
+    /** For the meeting wizard, when the body is not among the caller's own: whoever may create its meeting may read it. */
+    #[Authorize('createFor', [Meeting::class, 'institution'])]
+    public function agendaTemplates(Institution $institution): JsonResponse
+    {
+        return $this->jsonSuccess(AgendaItemTemplate::schemas($institution->agendaTemplates()));
+    }
+
+    public function pendingAgendaItems(Institution $institution, PendingAgendaItems $pending): JsonResponse
+    {
+        $viewer = request()->user();
+        if (! $pending->canHandle($viewer, $institution)) {
+            $this->authorize('view', $institution);
+        }
+
+        return $this->jsonSuccess(PendingAgendaItemsPresenter::forInstitution($institution, $viewer));
     }
 
     #[Authorize('view', 'institution')]

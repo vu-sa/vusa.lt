@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\DegreeEnum;
+use App\Enums\StudyLanguage;
 use App\Http\Requests\Concerns\HasImageValidation;
 use App\Http\Requests\Concerns\ValidatesQuotaTenant;
 use App\Models\Duty;
@@ -11,9 +13,11 @@ use App\Policies\DutyPolicy;
 use App\Rules\SoftDeleteRules;
 use App\Rules\UniqueAmongTrashed;
 use App\Services\Duties\DutyAssignmentService;
+use App\Support\Dutiables\DutiableQuotaPeriods;
 use Carbon\Carbon;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreDutiableRequest extends FormRequest
@@ -83,7 +87,12 @@ class StoreDutiableRequest extends FormRequest
             'new_user.phone' => ['nullable', 'string', 'max:50'],
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
-            'study_program_id' => ['nullable', 'ulid', SoftDeleteRules::existsLive('study_programs')],
+            'languages' => ['nullable', 'array', 'list'],
+            'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)->only(StudyLanguage::mentoring())],
+            'study_program_ids' => ['nullable', 'array', 'list', 'max:20'],
+            'study_program_ids.*' => ['required', 'ulid', 'distinct:ignore_case', SoftDeleteRules::existsLive('study_programs')],
+            'study_degrees' => ['nullable', 'array', 'list'],
+            'study_degrees.*' => ['required', 'distinct', Rule::enum(DegreeEnum::class)->except(DegreeEnum::OTHER)],
             'study_program_note' => ['nullable', 'array'],
             'study_program_note.lt' => ['nullable', 'string', 'max:100'],
             'study_program_note.en' => ['nullable', 'string', 'max:100'],
@@ -177,7 +186,9 @@ class StoreDutiableRequest extends FormRequest
         $assignments = app(DutyAssignmentService::class);
         $quota = $assignments->tenantQuota($duty, $tenantId);
 
-        if ($quota !== null && $assignments->exceedsTenantQuota($duty, $tenantId, $quota, [$this->input('user_id') ?? ''])) {
+        $period = DutiableQuotaPeriods::dates($this->input('start_date'), $this->input('end_date'));
+        $seat = ['user_id' => $this->input('user_id') ?? '', ...$period, 'ex_officio' => false];
+        if ($quota !== null && $assignments->exceedsTenantQuota($duty, $tenantId, $quota, [$seat], [$period])) {
             $validator->errors()->add('user_id', __('dutiables.assign.quota_exceeded', ['quota' => $quota]));
         }
     }

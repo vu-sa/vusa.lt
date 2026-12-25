@@ -19,8 +19,6 @@ export type { SeasonTreeSummary } from './SeasonTreeCard.vue';
 /** Pradžia's tree: the card on phones and the hero's tree on wider screens, loaded only in season. */
 export const SeasonTreeCard = defineAsyncComponent(() => import('./SeasonTreeCard.vue'));
 export const SeasonTreeHero = defineAsyncComponent(() => import('./SeasonTreeHero.vue'));
-/** The winter background's weather beside Pradžia's date, with the city to choose. */
-export const SeasonHeroWeather = defineAsyncComponent(() => import('./weather/HeroWeather.vue'));
 /** The week before the season on Pradžia: the time left. */
 export const SeasonCountdown = defineAsyncComponent(() => import('./countdown/SeasonCountdown.vue'));
 

@@ -3,7 +3,6 @@
     :title="userTitle"
     :bar-title="userTitle"
     :head-title="userHeadTitle"
-    :lead="$t('Tvarkyk savo asmeninę informaciją, kontaktus ir paskyros nustatymus.')"
     :entity-type="ModelEnum.USER"
     :required-note="true"
     :back-href="route('dashboard')"
@@ -90,7 +89,6 @@
     <FormSection
       v-if="user.has_password"
       :title="$t('Slaptažodžio keitimas')"
-      :description="$t('Pakeisk savo prisijungimo slaptažodį. Įvesk dabartinį ir naują slaptažodį.')"
     >
       <FormFieldWrapper
         id="current-password"
@@ -103,7 +101,6 @@
           v-model="passwordForm.current_password"
           type="password"
           autocomplete="current-password"
-          placeholder="Įvesk dabartinį slaptažodį"
           @keydown.enter.prevent="handlePasswordUpdate"
         />
       </FormFieldWrapper>
@@ -120,7 +117,6 @@
             v-model="passwordForm.password"
             type="password"
             autocomplete="new-password"
-            placeholder="Įvesk naują slaptažodį"
             @keydown.enter.prevent="handlePasswordUpdate"
           />
         </FormFieldWrapper>
@@ -136,7 +132,6 @@
             v-model="passwordForm.password_confirmation"
             type="password"
             autocomplete="new-password"
-            placeholder="Pakartok naują slaptažodį"
             @keydown.enter.prevent="handlePasswordUpdate"
           />
         </FormFieldWrapper>
@@ -226,16 +221,26 @@
               </DialogTrigger>
             </SpotlightPopover>
           </div>
-          <SeasonProfileFields />
         </FormPanel>
 
-        <DialogContent class="w-80 gap-0 p-0" data-slot="admin-accessibility-dialog">
+        <DialogContent close-at="corner" class="w-80 gap-0 p-0" data-slot="admin-accessibility-dialog">
           <DialogTitle class="sr-only">
             {{ $t('accessibility.menu_title') }}
           </DialogTitle>
           <AccessibilitySettings />
         </DialogContent>
       </Dialog>
+
+      <!-- Išvaizda -->
+      <FormPanel :title="$t('appearance.title')" :icon="Palette">
+        <Button as-child variant="outline" size="sm" voice="sentence" class="self-start">
+          <Link :href="route('profile.appearance')" data-slot="profile-appearance-link">
+            <Palette class="size-3.5 mr-1.5" />
+            {{ $t('appearance.manage') }}
+          </Link>
+        </Button>
+        <SeasonProfileFields />
+      </FormPanel>
 
       <!-- Vadovų nustatymai -->
       <FormPanel
@@ -304,6 +309,7 @@ import {
   Eye,
   Loader2,
   Lock,
+  Palette,
   RefreshCw,
   Settings,
   ShieldCheck,

@@ -1,16 +1,16 @@
 <template>
   <div class="flex flex-col gap-4" data-slot="representative-list">
     <div class="grid gap-3 border-y border-border py-4 sm:grid-cols-3">
+      <div class="space-y-2">
+        <label :for="searchId" class="block text-xs font-medium text-muted-foreground">{{ $t('representatives.list.search') }}</label>
+        <SearchField :id="searchId" v-model="search" :placeholder="$t('representatives.list.search_placeholder')" data-testid="rep-search" />
+      </div>
       <label class="space-y-2">
-        <span class="text-xs font-semibold uppercase tracking-wide">{{ $t('representatives.list.search') }}</span>
-        <Input v-model="search" type="search" :placeholder="$t('representatives.list.search_placeholder')" data-testid="rep-search" />
-      </label>
-      <label class="space-y-2">
-        <span class="text-xs font-semibold uppercase tracking-wide">{{ $t('representatives.list.institution') }}</span>
+        <span class="text-xs font-medium text-muted-foreground">{{ $t('representatives.list.institution') }}</span>
         <NativeSelect v-model="institution" :options="institutionOptions" :placeholder="$t('representatives.list.all_institutions')" placeholder-selectable data-testid="rep-institution" />
       </label>
       <label class="space-y-2">
-        <span class="text-xs font-semibold uppercase tracking-wide">{{ $t('representatives.list.activity') }}</span>
+        <span class="text-xs font-medium text-muted-foreground">{{ $t('representatives.list.activity') }}</span>
         <NativeSelect v-model="filter" :options="filterOptions" data-testid="rep-filter" />
       </label>
     </div>
@@ -72,13 +72,13 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 
 import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 
 import { attentionText, institutionNames, lastLoginText, startsText } from './representativeText';
@@ -88,6 +88,7 @@ const PAGE_SIZE = 50;
 
 const props = defineProps<{ reps: RepRow[] }>();
 
+const searchId = useId();
 const filter = defineModel<RepListFilter>('filter', { default: 'all' });
 const search = ref('');
 const institution = ref<string | number | null>('');

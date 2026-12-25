@@ -2,10 +2,9 @@ import type { Component } from 'vue';
 
 import type { FileKind } from '@/Utils/fileIcons';
 
-export type TypeFilter = 'all' | 'folder' | Exclude<FileKind, 'folder'>;
+export type TypeFilter = 'all' | Exclude<FileKind, 'folder'>;
 export type SortKey = 'name' | 'modified' | 'size';
 export type SortDir = 'asc' | 'desc';
-export type ActiveView = 'browse' | 'starred' | 'recent';
 export type FileViewMode = 'cards' | 'table';
 
 export interface FileEntry {

@@ -1,11 +1,11 @@
 ---
 doc_status: reviewed
 title: Padaliniai
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-25
 tests:
   - tests/Unit/Models/TenantTimestampTest.php
   - tests/Feature/Admin/Management/TenantControllerTest.php
-  - resources/js/Features/Admin/Tenants/__tests__/TenantSheetForm.component.test.ts
+  - resources/js/Components/AdminForms/__tests__/TenantForm.component.test.ts
   - resources/js/Pages/Admin/People/__tests__/IndexTenant.component.test.ts
   - tests/Browser/TenantPrimaryInstitutionTest.php
   - tests/Feature/CrossTenantDutyTest.php
@@ -57,7 +57,7 @@ Padaliniui galima priskirti **pagrindinę instituciją**:
 Padalinio koordinatorių ir kuratorių kontaktų puslapis instituciją randa pagal sutampančius padalinio ir institucijos trumpinius, o ne šį pasirinkimą.
 
 <ChangelogNote date="2026-10-27" title="Pagrindinės institucijos pasirinkimas">
-Instituciją gali rasti paieškoje redagavimo lange. Pasirinkta institucija taip pat rodoma padalinių sąraše.
+Instituciją gali rasti paieškoje redaguodamas padalinį. Pasirinkta institucija taip pat rodoma padalinių sąraše.
 </ChangelogNote>
 
 ## Veiksmai
@@ -74,11 +74,11 @@ Padalinių sąraše (`/mano/tenants`) pateikiami visi sistemos padaliniai:
 ### Kūrimas ir redagavimas {#kurimas}
 
 Naujas padalinys kuriamas paspaudus **Naujas padalinys**, o esamas redaguojamas paspaudus jo
-pavadinimą arba **⋯ → Redaguoti**:
+pavadinimą arba **Redaguoti**. Forma atsiveria atskirame puslapyje:
 
 | Laukas | Kur naudojamas |
 |---|---|
-| **Pilnas pavadinimas** | Padalinių sąrašuose ir lietuviško viešo pradžios puslapio antraštėje. |
+| **Pavadinimas** | Padalinių sąrašuose ir lietuviško viešo pradžios puslapio antraštėje. |
 | **Trumpas pavadinimas**, pvz., VU SA MIF | Navigacijoje, filtruose ir kontaktų kortelėse. |
 | **Tipas** | Atskiriami fakultetiniai padaliniai, PKP ir Centrinis biuras. |
 | **Subdomenas**, pvz., `mif` | Viešos svetainės adresui ir padalinio turinio parinkimui. |
@@ -86,16 +86,24 @@ pavadinimą arba **⋯ → Redaguoti**:
 | **Pagrindinė institucija** | Viešam padalinio pasirinkimui, pradžios nuotraukai, kontaktų paieškai ir narių registracijos laiškams; žr. [paskirtį](#pagrindine-institucija). |
 | **Įjungti tikslus** | Įjungia tikslus padalinio nariams ir viešą padalinio tikslų puslapį. |
 
-Pagrindinės institucijos laukas atveria paiešką tame pačiame lange. **Pasirinkti** patvirtina pasirinkimą,
-**Išvalyti** paruošia tuščią pasirinkimą, o **Grįžti** atšaukia paieškoje padarytus pakeitimus.
+Pagrindinės institucijos laukas atveria paieškos langą. **Pasirinkti** patvirtina pasirinkimą,
+**Išvalyti** jį pašalina, o **Atšaukti** uždaro paiešką nieko nepakeitus.
 Padalinio duomenys išsaugomi tik paspaudus **Išsaugoti**.
 
-Naują padalinį pirmiausia išsaugok, tada sukurk jam instituciją ir priskirk ją kaip pagrindinę.
+Kuriant padalinį pažymėta **Sukurti ir pagrindinę instituciją**: kartu sukuriama institucija tuo pačiu pavadinimu, trumpiniu
+ir technine žyme ir iš karto priskiriama kaip pagrindinė. Jei tinkama institucija jau yra ar jos dar nereikia, žymėjimą nuimk.
+Išsaugojus atsiveria padalinio redagavimo puslapis, kuriame pagrindinę instituciją galima pakeisti.
 Jei anksčiau priskirta institucija priklauso kitam padaliniui, prieš išsaugant ją reikia pakeisti arba išvalyti.
+
+<ChangelogNote date="2026-12-25" title="Padalinio forma visame puslapyje">
+Padalinys kuriamas ir redaguojamas atskirame puslapyje, o ne šoniniame lange. Kartu galima sukurti ir jo pagrindinę instituciją.
+</ChangelogNote>
 
 ### Padalinio pagrindinio puslapio redagavimas {#pagrindinis-puslapis}
 
-Kiekvieno padalinio subdomenas turi savo pagrindinį reprezentacinį puslapį. Jo turinį redaguoja padalinio komunikacijos koordinatorius:
+Kiekvieno padalinio subdomenas turi savo pagrindinį reprezentacinį puslapį. Jo turinį redaguoja
+padalinio puslapius tvarkantys nariai (**Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio
+puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**):
 
 1. Atverk adresą `/mano/tenants/{tenant}/main-page/edit` (arba per svetainės valdymo meniu).
 2. Pasirink redaguojamą kalbą (**LT** arba **EN**).
@@ -104,21 +112,19 @@ Kiekvieno padalinio subdomenas turi savo pagrindinį reprezentacinį puslapį. J
 
 ### Padalinio šalinimas {#trynimas}
 
-Padalinio ištrynimas yra griežtai apribotas saugumo taisyklėmis:
-
-- Veiksmų meniu **Ištrinti** rodomas tik Superadministratoriui.
-- **Galima ištrinti tik PKP tipo padalinius.**
-- Fakultetinių padalinių ir Centrinio biuro ištrinti **negalima** – bandymą ištrinti sistema automatiškai atmeta, nes tai pažeistų su padaliniu susietų studentų atstovavimo istoriją, pareigybes ir dokumentus.
+- **Ištrinti** mato tik Superadministratorius: padalinių sąrašo veiksmų meniu ir padalinio puslapio apačioje.
+- Ištrinti galima bet kurio tipo padalinį, jei jis tuščias.
+- Padalinio, kuriam dar priklauso institucijų, naujienų, puslapių, formų, problemų ar kitų įrašų, ištrinti negalima, net jei jie šiukšlinėje. Pirmiausia juos perkelk kitam padaliniui arba ištrink visam laikui.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys | Komunikacijos koordinatorius | Centrinio biuro koordinatoriai | Superadministratorius |
+| Veiksmas | Bet kuris narys | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|---|
 | Matyti padalinių sąrašą | – | – | – | ✓ |
 | Sukurti naują padalinį | – | – | – | ✓ |
 | Redaguoti padalinio nustatymus | – | – | – | ✓ |
 | Redaguoti padalinio pagrindinį puslapį | – | ✓, tik savo padalinio | ✓, visų padalinių | ✓ |
-| Ištrinti PKP padalinį | – | – | – | ✓ |
+| Ištrinti tuščią padalinį | – | – | – | ✓ |
 | Ištrinti VU SA padalinį | – | – | – | – (blokuojama) |
 
 ::: warning Padalinių administravimas yra centralizuotas

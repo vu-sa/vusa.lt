@@ -51,7 +51,6 @@ dataset('stored URL request fields', [
     [Requests\UpdateInstitutionRequest::class, 'instagram_url'],
     [Requests\StoreCalendarRequest::class, 'cto_url.lt'],
     [Requests\UpdateCalendarRequest::class, 'cto_url.en'],
-    [Requests\StoreCalendarRequest::class, 'facebook_url'],
     [Requests\StoreSupportRequestRequest::class, 'context_url'],
     [Requests\UpdateSupportRequestRequest::class, 'context_url'],
     [Requests\UpdateUIPreferencesRequest::class, 'pinned_pages.*.url'],

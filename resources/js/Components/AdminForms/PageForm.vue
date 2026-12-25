@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('Naujas puslapis') : (form.title || $t('Puslapis'))"
+    :title="form.title || (isCreate ? $t('Naujas puslapis') : $t('Puslapis'))"
     :bar-title
     entity-type="page"
     :back-href="route('pages.index')"
@@ -8,6 +8,7 @@
     :processing="form.processing"
     :disabled="!editor.ready.value"
     :dirty="form.isDirty"
+    :dirty-note="editor.copyKept.value ? $t('editor.copy_kept') : undefined"
     :errors="form.errors"
     :field-ids
     :mode="isCreate ? 'create' : 'edit'"
@@ -23,7 +24,7 @@
       <StatusBadge :status="currentStatusPresentation" />
     </template>
 
-    <ContentRecoveryPanel :editor />
+    <ContentRecoveryPanel :editor :field-errors-listed="form.hasErrors" />
 
     <FormFieldWrapper
       id="title"
@@ -41,20 +42,24 @@
         v-model="form.title"
         type="text"
         :placeholder="$t('pvz. Socialinės stipendijos')"
-        :class="['h-11', fieldSurfaceClass]"
         @change="form.validate('title')"
+      />
+      <PermalinkPreviewHint
+        v-if="isCreate"
+        :preview="permalinkPreview.preview.value"
+        :is-checking="permalinkPreview.isChecking.value"
       />
     </FormFieldWrapper>
 
     <div v-if="!isCreate" class="flex flex-col gap-2">
       <PermalinkField
+        v-model:keep-old-url="keepOldUrl"
         :permalink="form.permalink"
         :base-url="pageBaseUrl"
         :disabled="false"
         :view-url="fullPageUrl"
-        :warning="permalinkChanged
-          ? $t('Pakeitus nuorodą, sena nuoroda ir toliau nukreips į šį puslapį — nebereikalingas senas nuorodas galėsi ištrinti.')
-          : undefined"
+        :changed="permalinkChanged"
+        :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šį puslapį')"
         :validating="form.validating"
         :valid="form.valid('permalink')"
         :invalid="form.invalid('permalink')"
@@ -66,11 +71,6 @@
         :destroy-route="(id) => route('pages.publicUrls.destroy', [page.id, id])"
       />
     </div>
-    <PermalinkPreviewHint
-      v-else
-      :preview="permalinkPreview.preview.value"
-      :is-checking="permalinkPreview.isChecking.value"
-    />
 
     <FormFieldWrapper
       id="meta_description"
@@ -82,28 +82,9 @@
       <Textarea
         id="meta_description"
         v-model="form.meta_description"
-        :placeholder="$t('Vienas ar du sakiniai apie puslapio turinį…')"
+        :placeholder="$t('pvz. Kas gali gauti socialinę stipendiją ir kaip pateikti prašymą.')"
         rows="2"
-        :class="fieldSurfaceClass"
       />
-      <details class="group">
-        <summary
-          :class="[
-            'u-touch inline-flex cursor-pointer items-center gap-1.5',
-            'text-xs font-semibold uppercase tracking-wide text-foreground/80 hover:text-foreground transition-colors select-none',
-          ]"
-        >
-          <ChevronDown class="size-3.5 transition-transform group-open:rotate-180" />
-          {{ $t('Kaip atrodys paieškoje') }}
-        </summary>
-        <SEOPreview
-          class="mt-3"
-          :title="form.title"
-          :description="form.meta_description"
-          :url="form.permalink"
-          :base-url="pageBaseUrl"
-        />
-      </details>
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -113,15 +94,7 @@
       :char-count="filledHighlightCount"
       :max-length="3"
     >
-      <OrderedListInput
-        v-model="form.highlights"
-        :max="3"
-        input-type="textarea"
-        :placeholder="$t('Įvesk svarbų punktą...')"
-        :empty-text="$t('Dar nepridėta jokių punktų')"
-        :add-first-text="$t('Pridėti pirmą punktą')"
-        :add-text="$t('Pridėti punktą')"
-      />
+      <HighlightsInput v-model="form.highlights" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="content" :label="$t('Turinys')">
@@ -165,6 +138,12 @@
         />
       </ContentPublishPanel>
 
+      <ContentAnalyticsCard
+        v-if="!isCreate && page.id"
+        :id="page.id"
+        type="page"
+      />
+
       <FormPanel :title="$t('Struktūra')" :icon="ListTree">
         <FormFieldWrapper
           id="parent_page"
@@ -191,14 +170,13 @@
               <Button
                 id="parent_page"
                 type="button"
-                variant="outline"
-                voice="plain"
-                :class="['h-11 w-full justify-between font-normal hover:bg-secondary/80', fieldSurfaceClass]"
+                variant="field"
+                class="w-full"
               >
                 <span class="truncate" :class="{ 'text-muted-foreground': !form.parent_id }">
                   {{ selectedParentLabel }}
                 </span>
-                <ChevronDown class="size-4 opacity-50" />
+                <ChevronsUpDown class="size-4 opacity-50" />
               </Button>
             </template>
           </CollectionSelectDialog>
@@ -226,7 +204,7 @@
       <FormPanel :title="$t('Rodymo nustatymai')" :icon="LayoutTemplate" flush>
         <div class="flex flex-col gap-2 border-b border-border p-4" data-slot="form-field">
           <Label class="text-sm font-semibold text-foreground">{{ $t('Išdėstymas') }}</Label>
-          <VisualOptionSelect v-model="form.layout" :options="layoutOptions" :columns="3" />
+          <VisualOptionSelect v-model="form.layout" :options="layoutOptions" :columns="2" />
         </div>
 
         <FormCheckboxRow
@@ -250,8 +228,7 @@
         />
 
         <div v-if="showTocOverlapWarning" class="border-t border-border p-4">
-          <Alert class="border-status-attention-border bg-status-attention-surface text-status-attention">
-            <AlertTriangle class="size-4" />
+          <Alert variant="attention">
             <AlertTitle>{{ $t('Turinio lentelė gali persidengti su turiniu') }}</AlertTitle>
             <AlertDescription>
               <p>{{ $t('Šiame puslapyje yra platus arba per visą pločio blokas, kuris bus suspaustas iki turinio stulpelio pločio, kol rodoma turinio lentelė.') }}</p>
@@ -268,12 +245,6 @@
           </Alert>
         </div>
       </FormPanel>
-
-      <ContentAnalyticsCard
-        v-if="!isCreate && page.id"
-        :id="page.id"
-        type="page"
-      />
     </template>
 
     <template v-if="!isCreate && enableDelete" #danger-zone>
@@ -288,10 +259,10 @@
 </template>
 
 <script setup lang="ts">
-import { provide, computed, ref, h } from 'vue';
+import { provide, computed, ref, h, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { AlertTriangle, ChevronDown, LayoutTemplate, ListTree } from '@lucide/vue';
+import { ChevronsUpDown, LayoutTemplate, ListTree } from '@lucide/vue';
 
 import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
 import { useContentEditor } from '@/Composables/useContentEditor';
@@ -300,11 +271,9 @@ import { FormCheckboxRow, FormDangerZone, FormPanel, StatusBadge } from '@/Compo
 import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { contentStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
-import { OrderedListInput } from '@/Components/ui/ordered-list-input';
 import { resolveTenantPublicHost, resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { CollectionSelectDialog } from '@/Components/Pickers';
@@ -318,7 +287,6 @@ import RichContentFormElement from '../RichContent/RichContentFormElement.vue';
 import VisualOptionSelect from './VisualOptionSelect.vue';
 import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 import TagMultiSelect from './TagMultiSelect.vue';
-import SEOPreview from './SEOPreview.vue';
 import PublicUrlHistoryCard from './PublicUrlHistoryCard.vue';
 import PermalinkPreviewHint from './PermalinkPreviewHint.vue';
 import PermalinkField from './PermalinkField.vue';
@@ -326,6 +294,7 @@ import FormFieldWrapper from './FormFieldWrapper.vue';
 import ContentPublishPanel from './ContentPublishPanel.vue';
 import ContentLanguagePanel from './ContentLanguagePanel.vue';
 import ContentRecoveryPanel from './ContentRecoveryPanel.vue';
+import HighlightsInput from './HighlightsInput.vue';
 
 const props = withDefaults(defineProps<{
   // `descendant_ids` is server-computed (Page::descendantIds()), not a real relation —
@@ -383,7 +352,8 @@ if (isCreate.value && form.tenant_id == null) {
 // Set validation timeout to 500ms for faster feedback
 form.setValidationTimeout(500);
 
-const editor = useContentEditor('pages', form);
+const keepOldUrl = ref(true);
+const editor = useContentEditor('pages', form, { requestFields: () => ({ keep_old_url: keepOldUrl.value }) });
 provide(CONTENT_EDITOR_CONTEXT, { kind: 'pages', form, save: editor.save, ready: editor.ready, error: editor.saveError, acknowledgePairing: editor.acknowledgePairing, recovery: editor } as unknown as ContentEditorContext);
 
 // Preview-only: the actual permalink is generated server-side on create (GenerateUniqueSlug).
@@ -418,11 +388,14 @@ const fullPageUrl = computed(() => {
 });
 
 // The redirect note is a consequence of an edit, so it appears only once there is one.
-const permalinkChanged = computed(() => form.permalink !== editor.savedRecord.value.permalink);
+const permalinkChanged = computed(() => Boolean(editor.savedRecord.value.permalink) && form.permalink !== editor.savedRecord.value.permalink);
+watch(permalinkChanged, () => {
+  keepOldUrl.value = true;
+});
 
 const lastEditedAt = computed(() => editor.savedRecord.value.last_edited_at ?? editor.savedRecord.value.updated_at ?? props.page.updated_at);
 
-const filledHighlightCount = computed(() => (form.highlights as string[]).filter(item => item?.trim()).length);
+const filledHighlightCount = computed(() => (form.highlights as string[] | null)?.length ?? 0);
 
 const statusCallout = computed(() => (form.is_active
   ? $t('Paskelbtas puslapis iškart matomas visiems svetainės lankytojams.')
@@ -455,29 +428,24 @@ const WideLayoutIcon = () => h('svg', { viewBox: '0 0 96 64', fill: 'none', stro
   h('rect', { x: 4, y: 24, width: 88, height: 32, rx: 2 }),
 ]);
 
-const FocusedLayoutIcon = () => h('svg', { viewBox: '0 0 96 64', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, [
-  h('rect', { x: 16, y: 8, width: 64, height: 12, rx: 2 }),
-  h('rect', { x: 16, y: 24, width: 64, height: 32, rx: 2 }),
-]);
+// A recovery copy may still hold the retired `focused` layout.
+watch(() => (form as unknown as { layout: string }).layout, (layout) => {
+  if (layout !== 'focused') return;
+  Object.assign(form, { layout: 'default', show_table_of_contents: false });
+}, { immediate: true });
 
 const layoutOptions = computed(() => [
   {
     value: 'default',
     label: $t('Standartinis'),
-    description: $t('Su šonine juosta'),
+    description: $t('Turinio lentelė šone'),
     icon: DefaultLayoutIcon,
   },
   {
     value: 'wide',
     label: $t('Platus'),
-    description: $t('Visas plotis'),
+    description: $t('Platesnis tekstas'),
     icon: WideLayoutIcon,
-  },
-  {
-    value: 'focused',
-    label: $t('Susikaupęs'),
-    description: $t('Centruotas'),
-    icon: FocusedLayoutIcon,
   },
 ]);
 

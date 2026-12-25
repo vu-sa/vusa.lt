@@ -1,4 +1,4 @@
-import { seededRandom } from '../tree/seededRandom';
+import { seededRandom } from '@/Utils/seededRandom';
 
 export interface Bend { from: [number, number]; control: [number, number]; to: [number, number] }
 

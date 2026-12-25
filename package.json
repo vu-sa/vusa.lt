@@ -30,6 +30,7 @@
     "docs:screenshots": "DOCS_SCREENSHOTS=1 vendor/bin/pest tests/Browser --parallel --compact; mkdir -p docs/public/screenshots && cp -r tests/Browser/Screenshots/docs/. docs/public/screenshots/",
     "storybook": "STORYBOOK=true storybook dev -p 6006 --host 0.0.0.0",
     "storybook:build": "STORYBOOK=true storybook build",
+    "storybook:preview": "STORYBOOK=true vite preview --outDir storybook-static --port 6006 --strictPort --host 0.0.0.0",
     "typecheck": "vue-tsc --noEmit",
     "typecheck:ratchet": "node scripts/typecheck-ratchet.mjs",
     "typecheck:baseline": "node scripts/typecheck-ratchet.mjs --update",
@@ -90,6 +91,7 @@
     "laravel-vue-i18n": "^2.8.0",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^2.0.0",
+    "pdfjs-dist": "^6.5.438",
     "reka-ui": "^2.8.0",
     "sortablejs": "^1.15.0",
     "tailwind-merge": "^3.2.0",
@@ -103,6 +105,7 @@
   "devDependencies": {
     "@codecov/vite-plugin": "^2.0.1",
     "@eslint/js": "^10.0.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
     "@iconify-json/fluent": "^1.1.57",
     "@iconify-json/simple-icons": "^1.2.0",
     "@iconify/types": "^2.0.0",

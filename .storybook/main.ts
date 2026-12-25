@@ -20,13 +20,18 @@ export default defineMain({
     '@storybook/addon-docs',
     '@storybook/addon-vitest',
   ],
-  // Serve the app's public/ as static root so stories can reference real assets by the same
-  // absolute paths production uses (/logos/vusa.lin.hor.svg, /images/...) instead of stubs.
-  staticDirs: ['../public'],
+  // Only what stories use: all of public/ would copy the linked uploads (12 GB locally) into every build.
+  staticDirs: [
+    { from: '../public/images', to: '/images' },
+    { from: '../public/logos', to: '/logos' },
+    { from: '../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files', to: '/atkinson' },
+  ],
   framework: {
     name: '@storybook/vue3-vite',
     options: {},
   },
+  // Every story paints its own ground, so Storybook's background button would do nothing.
+  features: { backgrounds: false },
   core: {
     disableTelemetry: true,
   },
@@ -42,6 +47,17 @@ export default defineMain({
       hideFromFilterPanel: true,
     },
   },
+  // Storybook 11 reads the sidebar order here; `options.storySort` in preview.ts is ignored.
+  storySorts: [{
+    order: [
+      'Shared',
+      ['Brand', '*'],
+      'Public',
+      ['Design tokens', 'Base', 'Chrome', 'Pages', 'News', 'Calendar', 'Contacts', 'Meetings', 'Goals', 'Registrations', 'Search', 'Blocks', '*'],
+      'Admin',
+      ['Design tokens', 'Surface', 'Shell', 'Appearance', 'Pages', 'Collections', 'Action window', 'Patterns', 'Forms', ['Building blocks', 'Types and categories', 'Content', 'People', 'Representation', 'Reservations', 'Learning', 'Other', 'Settings'], 'Text editors', 'Statistics', ['Pages', 'Embedded', 'Representation metrics', 'Charts', 'Building blocks', 'Style options'], 'Features', 'Record pages', 'Processes', 'Seasons', '*'],
+    ],
+  }],
   typescript: {
     check: false,
   },
@@ -56,6 +72,8 @@ export default defineMain({
     const merged = mergeConfig(config, {
       resolve: {
         alias: {
+          // Before `@`, which would match it first: a story must not open the real websocket.
+          '@/echo': path.resolve(projectRoot, 'resources/js/mocks/echo.ts'),
           '@': path.resolve(projectRoot, 'resources/js'),
           '#storybook/preview': path.resolve(projectRoot, '.storybook/preview.ts'),
           'ziggy-js': path.resolve(projectRoot, 'vendor/tightenco/ziggy/dist'),

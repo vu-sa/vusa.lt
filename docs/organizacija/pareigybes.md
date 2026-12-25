@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Pareigybės
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-25
 tests:
   - tests/Browser/CollectionTrashRefreshTest.php
   - resources/js/Components/AdminForms/__tests__/DutyForm.component.test.ts
@@ -44,7 +44,7 @@ tests:
   - resources/js/Pages/Admin/People/__tests__/ShowUser.component.test.ts
   - resources/js/Components/Duties/__tests__/DutyHolderCard.component.test.ts
   - resources/js/Components/Duties/__tests__/DutyLabel.component.test.ts
-  - resources/js/Components/Duties/__tests__/DutySummaryCard.component.test.ts
+  - resources/js/Components/Duties/__tests__/MyDutyTermRow.component.test.ts
   - resources/js/Components/Duties/__tests__/InflectedDutyName.component.test.ts
   - resources/js/Components/AdminForms/__tests__/DuplicateDutyWarning.component.test.ts
   - resources/js/Components/AdminForms/__tests__/DutyForm.component.test.ts
@@ -105,13 +105,13 @@ Tipai atlieka dvi svarbias funkcijas:
 - **Viešas grupavimas ir atvaizdavimas**: pagal tipą viešoje svetainėje kontaktai atvaizduojami
   tinkamose skiltyse (pvz., padalinio kontaktų bloke ar studentų atstovų sąrašuose).
 - **Automatinis atsakomybių suteikimas**: kai kuriems tipams suteiktos atsakomybės:
-  - Priskyrus tipą **Studentų atstovai**, pareigybė automatiškai gauna atsakomybę **Studentų atstovas** (studentų atstovavimas: leidžia institucijoje fiksuoti posėdžius ir darbotvarkės klausimus, o pareigybė laikoma studentų atstovu).
-  - Priskyrus tipą **Koordinatoriai**, pareigybė automatiškai gauna atsakomybę **Problemų redaktorius** (leidžiančią kelti ir tvarkyti padalinio problemas).
-  - **Svarbu:** tipas *Koordinatoriai* **nesuteikia** padalinio valdymo teisių (pvz., naujienų, puslapių, pareigybių ar išteklių). Šios srities atsakomybės (pvz., *Komunikacijos koordinatorius*, *Išteklių administratorius*) pareigybei suteikiamos pareigybės puslapio skirtuke **Atsakomybės**.
+  - Priskyrus tipą **Studentų (-čių) atstovas (-ė)**, pareigybė automatiškai gauna atsakomybę **Atstovauti studentams (-ėms) savo darinyje** (studentų atstovavimas: leidžia institucijoje fiksuoti posėdžius ir darbotvarkės klausimus, o pareigybė laikoma studentų atstovu).
+  - Priskyrus tipą **Koordinatorius (-ė)**, pareigybė automatiškai gauna atsakomybę **Atnaujinti ir tvarkyti problemų sąrašą** (leidžiančią kelti, redaguoti ir trinti padalinio problemas).
+  - **Svarbu:** pats tipas *Koordinatorius (-ė)* **nesuteikia** padalinio svetainės, pareigybių ar išteklių valdymo teisių. Kitos padalinio atsakomybės (pvz., **Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**, **Administruoti padalinio rezervacijas ir resursus**) suteikiamos atitinkamiems potipiams arba atskirai pareigybės puslapio skirtuke **Atsakomybės**.
   - Nuėmus tipą, per jį gauta atsakomybė iš pareigybės pašalinama, nebent ji suteikta ir tiesiogiai.
 
 ::: warning Kas gali priskirti tipą
-Tipą priskirti ar pašalinti gali jį deleguoti įgaliotas narys arba atsakomybes valdantis administratorius, turintis teisę redaguoti konkrečią pareigybę. Pavyzdžiui, Komunikacijos koordinatorius gali priskirti tipus *Koordinatoriai*, *Kuratoriai*, *Pirmininkas*, o Studentų atstovų koordinatorius – *Studentų atstovai*. Delegavimas kyla tik iš šiuo metu einamų pareigų. Esami tipai, kurių keisti negalima, formoje rodomi atskirai ir išsaugomi keičiant kitus laukus.
+Tipą priskirti ar pašalinti gali jį deleguoti įgaliotas narys arba atsakomybes valdantis administratorius, turintis teisę redaguoti konkrečią pareigybę. Pavyzdžiui, **Redaguoti vusa.lt padalinio puslapio informaciją** leidžia priskirti tipus *Koordinatorius (-ė)*, *Kuratorius (-ė)*, *Studentų (-čių) atstovas (-ė)* ir koordinatorių potipius, o **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** – *Studentų (-čių) atstovas (-ė)*. Delegavimas kyla tik iš šiuo metu einamų pareigų. Esami tipai, kurių keisti negalima, formoje rodomi atskirai ir išsaugomi keičiant kitus laukus.
 :::
 
 ### Vietų skaičius ir užimtumas {#uzimtumas}
@@ -159,7 +159,8 @@ Tokioms pareigybėms naudojamas **padalinių kvotų mechanizmas**:
 - Fakulteto koordinatorius mato šią instituciją ir pareigybę savo sąraše kaip išorinę, gali atidaryti
   jos puslapį peržiūrai ir paskirti savo fakulteto studentą, neviršydamas skirtos kvotos.
 - Fakulteto administratorius negali keisti pačios pareigybės pavadinimo ar kitų padalinių atstovų,
-  tačiau gali valdyti savo deleguotus narius.
+  tačiau gali valdyti savo deleguotus narius. Pareigybės redagavimo puslapyje jis mato savo padalinio kvotą
+  ir atstovus, o mygtukas **Tvarkyti padalinio atstovus** atveria pareigybės puslapį, kuriame jie keičiami.
 
 Kurio padalinio kvotai skaičiuojama konkreti vieta, galima pakeisti **Priskirti** lange, lauke
 **Kieno kvotai skaičiuojama**. Laukas rodomas tik turintiems teisę redaguoti pareigybių laikotarpius
@@ -169,8 +170,8 @@ kvota)“, vieta priklauso pačios pareigybės padaliniui.
 - Pareigybę redaguoti galintys administratoriai, taip pat kvotą **Priskirti** lange pasirinkę ranka,
   gali viršyti kvotą (pvz., keičiantis atstovams). Kito padalinio administratoriams
   pilna kvota neleidžia pridėti naujo nario ar atnaujinti jo pasibaigusio laikotarpio.
-- Į kvotą kiekvienas žmogus įskaičiuojamas vieną kartą. Vietą užima ir būsimi bei *ex officio*
-  laikotarpiai. Paskutinė pareigų diena dar įskaitoma, o ištrinti nariai vietos neužima.
+- Kvota skaičiuojama kiekvienai dienai: tuo pačiu metu negali būti daugiau žmonių, nei leidžia kvota.
+  Kiekvienas žmogus įskaičiuojamas vieną kartą, o būsimi ir *ex officio* laikotarpiai vietą užima tik savo dienomis. Paskutinė pareigų diena dar įskaitoma, o ištrinti nariai vietos neužima.
 - Pašalinus padalinį iš pareigybės kvotų, jo pradėti rankiniai laikotarpiai baigiasi vakar, o dar neprasidėję atšaukiami.
 - Kito padalinio administratoriai gali valdyti savo kvotai priskirtą vietą, jei narys turi tame
   padalinyje dabartinių arba būsimų pareigų. Jei tokių pareigų nėra, išsaugant parodomas įspėjimas.
@@ -234,6 +235,9 @@ eilutėje rodomas mygtukas **Tai buvo tik pervadinimas**. Jis siūlomas, kai ry�
 pirmtakė perdavė darbą tik šiai pareigybei, o ši perėmė tik iš jos), abi pareigybės yra toje pačioje institucijoje ir
 gali redaguoti abi. Patvirtinus pirmtakės laikotarpiai perkeliami į šią pareigybę, jos pavadinimas išsaugomas kaip
 ankstesnis (galiojęs iki dienos prieš **Nuo**), o pati pirmtakė ištrinama.
+
+Jei dėl to pasikeistų kieno nors teisės, pvz., pirmtakė turi kitokias atsakomybes, mygtukas neaktyvus, o po juo parašyta
+priežastis. Tokį ryšį pervadinimu gali paversti Superadministratorius.
 
 <ChangelogNote date="2026-10-02" title="Pareigybės istorija">
 
@@ -340,7 +344,40 @@ Paspaudus **Priskirti** pareigybės puslapyje:
    parinktis matoma iškart, neatveriant papildomų nustatymų.
 5. **Papildomi nustatymai** (suskleisti): papildomas el. paštas, nuotrauka ir **Papildomas aprašymas**,
    rodomas viešame kontaktų sąraše vietoj pareigybės aprašymo.
-   Kuratorių pareigybėms čia rodoma ir studijų programa bei jos pastaba.
+   Kuratorių pareigybėms čia rodomos ir [studijų programos](#kuratoriaus-programos), jų pastaba bei
+   [kuravimo kalba](#kuravimo-kalba).
+
+#### Kuratoriaus studijų programos {#kuratoriaus-programos}
+
+<ChangelogNote date="2026-12-25" title="Kelios studijų programos">
+
+Kuratoriui galima priskirti kelias studijų programas arba visą pakopą.
+
+</ChangelogNote>
+
+Lauke **Studijų programos** pasirink vieną ar kelias programas. Jei kuratorius atsakingas už visą pakopą,
+pasirink ją sąrašo viršuje, pvz., **Visos magistrantūros programos**. Siūlomos tik tos pakopos, kurių programų
+padalinys turi.
+
+Kai studijų programa ar pakopa nurodyta bent pusei padalinio kuratorių, kontaktų kortelė *Kuratoriai*
+suskirstoma pagal programas. Kelių programų kuratorius rodomas prie kiekvienos iš jų, visos pakopos
+kuratoriai turi atskirą skiltį, o likusieji rodomi pabaigoje, skiltyje **Kiti kuratoriai**.
+
+#### Kuravimo kalba {#kuravimo-kalba}
+
+<ChangelogNote date="2026-12-25" title="Kuravimo kalba">
+
+Kuratoriai ir mentoriai yra viename sąraše, o kalba nurodoma kiekvieno kuratoriaus pareigose.
+
+</ChangelogNote>
+
+Kuratoriaus kalba imama iš jo studijų programų [dėstymo kalbos](/organizacija/studiju-programos#destymo-kalba).
+Laukas **Kuravimo kalba** rodomas tik tada, kai pasirinktos programos dėstomos ir lietuviškai, ir angliškai arba kuruojama
+visa pakopa. Jame žymima **Lietuvių**, **Anglų** arba abi. Kai nenurodyta nei programos, nei kuravimo kalba, laikoma, kad
+kuruojama lietuviškai.
+
+Padalinio kontaktuose, kortelėje *Kuratoriai*, kuratorius galima atsirinkti pagal kalbą. Kuruojantys keliomis
+kalbomis rodomi prie kiekvienos. Angliškame puslapyje pirmiausia rodomi kuruojantys anglų kalba.
 
 Nario profilyje **Pridėti pareigybę** atveria tą patį langą su jau pasirinktu nariu.
 Pareigybės paieškoje galima kartu įrašyti pareigybės ir institucijos ar padalinio žodžius,
@@ -382,7 +419,7 @@ viršuje (`/mano/duties/create`):
 - **Institucija** – institucija, kuriai pareigybė priklauso.
 - **Institucinis el. paštas** – dažniausiai `@vusa.lt` dėžutė. Šis el. paštas naudojamas ir prisijungimui
   prie Office 365.
-- **Vietų skaičius** – numatytas narių skaičius (pagal nutylėjimą 1).
+- **Vietų skaičius** – numatytas narių skaičius, įrašomas skiltyje **Papildomi nustatymai**.
 - **Tipai** – pažymimi tinkami tipai. Atsakomybės suteikiamos pareigybės puslapyje.
 - **Kontaktų rikiavimas** – kaip pareigybės nariai išrikiuojami viešuose kontaktuose. Visi institucijos
   kontaktai rodomi viename sąraše, o pareigybė nurodoma žmogaus kortelėje. „Pagal padalinį“ narius
@@ -419,6 +456,7 @@ ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), Superadminis
 4. Pasirink, kurią pareigybę **pasilikti kaip pagrindinę**.
 5. Patvirtink sujungimą:
    - Visi narių laikotarpiai iš sujungiamų pareigybių perkeliami į pagrindinę.
+   - Jei pašto konferencijos nariai buvo parenkami pagal sujungiamą pareigybę, toliau jie parenkami pagal pagrindinę.
    - Jei tas pats žmogus abiejose pareigybėse turėjo persidengiančius laikotarpius, jie sujungiami
      į vieną ištisinį laikotarpį. Ex officio laikotarpiai lieka atskiri – jie seka pareigybę, iš kurios kyla.
    - Tipai, atsakomybės, tiesiogiai suteiktos teisės, padalinių kvotos, ankstesni pavadinimai,
@@ -438,23 +476,23 @@ ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), Superadminis
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Studentų atstovas | Komunikacijos koordinatorius | Studentų atstovų koordinatorius | Centrinio biuro koordinatoriai | Super administratorius |
+| Veiksmas | Atstovauti studentams (-ėms) savo darinyje | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|---|---|
 | Matyti savo pareigybę | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti padalinio pareigybes | – | ✓ | ✓ | ✓, visų padalinių | ✓ |
+| Matyti padalinio pareigybes | – | ✓ | ✓, visų padalinių | ✓, visų padalinių | ✓ |
 | Matyti bendras pareigybes, į kurias padalinys skiria narius | – | ✓ | ✓ | ✓ | ✓ |
-| Sukurti ir redaguoti padalinio pareigybę | – | ✓ | ✓ | ✓, visų padalinių | ✓ |
-| Priskirti narius savo padalinyje | – | ✓ | ✓ | ✓, visų padalinių | ✓ |
-| Priskirti narius pagal savo padalinio kvotą bendrose pareigybėse | – | ✓ | ✓ | ✓ | ✓ |
-| Priskiriant sukurti naują narį | – | ✓ | ✓ | ✓ | ✓ |
-| Pažymėti pareigybę nebeveikiančia, tvarkyti ankstesnius pavadinimus ir pirmtakes | – | ✓ | ✓ | ✓, visų padalinių | ✓ |
+| Sukurti ir redaguoti padalinio pareigybę | – | ✓ | – | ✓, visų padalinių | ✓ |
+| Priskirti narius savo padalinyje | – | ✓ | – | ✓, visų padalinių | ✓ |
+| Priskirti narius pagal savo padalinio kvotą bendrose pareigybėse | – | ✓ | – | ✓ | ✓ |
+| Priskiriant sukurti naują narį | – | ✓ | – | ✓ | ✓ |
+| Pažymėti pareigybę nebeveikiančia, tvarkyti ankstesnius pavadinimus ir pirmtakes | – | ✓ | – | ✓, visų padalinių | ✓ |
 | Sujungti pareigybes | – | – | – | – | ✓ |
-| Pridėti pareigybės atsakomybes | – | ✓ | ✓ | ✓ | ✓ |
-| Ištrinti pareigybę į šiukšlinę | – | ✓ | ✓ | ✓ | ✓ |
-| Ištrinti pareigybę visam laikui (tik be istorijos) | – | – | – | – | ✓ |
+| Pridėti pareigybės atsakomybes | – | ✓, tik savo turimas | – | ✓, tik savo turimas | ✓ |
+| Ištrinti pareigybę į šiukšlinę / atkurti | – | ✓ | – | ✓ | ✓ |
+| Ištrinti pareigybę visam laikui (tik be istorijos) | – | – | – | ✓ | ✓ |
 
-„Centrinio biuro koordinatoriai“ lentelėje – **Centrinio biuro komunikacijos koordinatorius**
-ir **Centrinio biuro studentų atstovų koordinatorius**. Apimtis ribojama administruojamais padaliniais.
+**Revizuoti VU SA veiklą** mato visų padalinių pareigybes ir gali redaguoti tik savo pareigybes.
+Apimtis ribojama administruojamais padaliniais.
 
 ::: warning Savęs užsirakinimo apsauga
 Jei administratorius bando iš savo paties pareigybės pašalinti administracines teises suteikiančią

@@ -1,15 +1,19 @@
 <?php
 
+use App\Http\Resources\CommentResource;
 use App\Models\Comment;
 use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Goal;
+use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Duties\DutyAssignmentService;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +25,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
-    $role = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $role->givePermissionTo([
         'duties.read.padalinys',
         'duties.create.padalinys',
@@ -31,7 +35,7 @@ beforeEach(function (): void {
 
     $this->dutyManager = makeUser($this->tenant);
     $this->dutyManagerDuty = $this->dutyManager->duties()->first();
-    $this->dutyManagerDuty->assignRole('Komunikacijos koordinatorius');
+    $this->dutyManagerDuty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     $this->institution = $this->dutyManagerDuty->institution;
     $this->admin = makeAdminUser($this->tenant);
@@ -98,17 +102,20 @@ describe('merging assignments', function (): void {
     test('collapses overlapping assignments for the same person into one, backfilling missing fields', function (): void {
         $person = User::factory()->create();
 
+        $existingProgram = StudyProgram::factory()->for($this->tenant)->create();
         Dutiable::factory()->forDuty($this->target)->forUser($person)->create([
             'start_date' => '2024-01-01',
             'end_date' => null, // still current
-            'study_program_id' => null,
+            'study_program_ids' => [$existingProgram->id],
+            'study_degrees' => ['BA'],
         ]);
 
         $studyProgram = StudyProgram::factory()->for($this->tenant)->create();
         Dutiable::factory()->forDuty($this->source)->forUser($person)->create([
             'start_date' => '2024-06-01',
             'end_date' => '2024-12-01',
-            'study_program_id' => $studyProgram->id,
+            'study_program_ids' => [$studyProgram->id, $existingProgram->id],
+            'study_degrees' => ['MA'],
         ]);
 
         asUser($this->admin)->post(route('duties.mergeDuties'), [
@@ -124,8 +131,40 @@ describe('merging assignments', function (): void {
             // The target's row was open-ended, which already covers everything after it started —
             // that stays true regardless of what the (now redundant) source row's end date was.
             ->and($survivor->end_date)->toBeNull()
-            // The target's row had no study program; the source's is backfilled onto the survivor.
-            ->and($survivor->study_program_id)->toBe($studyProgram->id);
+            ->and($survivor->studyPrograms->modelKeys())->toBe([$existingProgram->id, $studyProgram->id])
+            ->and($survivor->studyDegreeValues())->toBe(['BA', 'MA']);
+    });
+
+    test('collapsing overlapping terms during a duty merge preserves comment duty attribution', function (): void {
+        $person = User::factory()->create();
+        $meeting = Meeting::factory()->hasAttached($this->institution)->create();
+
+        $keptTerm = Dutiable::factory()->forDuty($this->target)->forUser($person)->create([
+            'start_date' => '2024-01-01',
+            'end_date' => null,
+        ]);
+        $losingTerm = Dutiable::factory()->forDuty($this->source)->forUser($person)->create([
+            'start_date' => '2024-06-01',
+            'end_date' => '2024-12-01',
+        ]);
+        $comment = Comment::factory()->create([
+            'commentable_type' => 'meeting',
+            'commentable_id' => $meeting->id,
+            'user_id' => $person->id,
+            'author_dutiable_id' => $losingTerm->id,
+        ]);
+
+        asUser($this->admin)->post(route('duties.mergeDuties'), [
+            'target_duty_id' => $this->target->id,
+            'source_duty_ids' => [$this->source->id],
+        ])->assertSessionHasNoErrors();
+
+        $fresh = $comment->fresh()->load('authorDutiable.duty.institution.tenant');
+        $serialized = new CommentResource($fresh)->toArray(request());
+
+        expect($fresh->author_dutiable_id)->toBe($keptTerm->id)
+            ->and($serialized['author_duty'])->not->toBeNull()
+            ->and($serialized['author_duty']['dutiable_id'])->toBe($keptTerm->id);
     });
 
     test('does not collapse two genuinely separate stints for the same person', function (): void {
@@ -218,8 +257,8 @@ describe('merging related pivots', function (): void {
     });
 
     test('moves admin roles onto the kept duty without duplicating a shared unscoped grant', function (): void {
-        $sharedRole = Role::firstOrCreate(['name' => 'Studentų atstovas', 'guard_name' => 'web']);
-        $extraRole = Role::firstOrCreate(['name' => 'Išteklių administratorius', 'guard_name' => 'web']);
+        $sharedRole = Role::firstOrCreate(['name' => ResponsibilitySeeder::REPRESENTATION, 'guard_name' => 'web']);
+        $extraRole = Role::firstOrCreate(['name' => ResponsibilitySeeder::RESERVATIONS, 'guard_name' => 'web']);
         $this->target->assignRole($sharedRole);
         $this->source->assignRole([$sharedRole, $extraRole]);
 
@@ -264,6 +303,76 @@ describe('merging what the duty owns', function (): void {
             ->and($this->target->fresh()->hasDirectPermission('duties.read.padalinys'))->toBeTrue();
     });
 
+    test('folds a self-referencing seat, preserves its history and attribution, and lets the manual term end access', function (string $direction): void {
+        $this->travelTo(now()->setDate(2026, 10, 30)->startOfDay());
+        $person = User::factory()->create();
+        $grantingDuty = $direction === 'from kept' ? $this->target : $this->source;
+        $seatDuty = match ($direction) {
+            'from kept' => $this->source,
+            'to kept' => $this->target,
+            default => Duty::factory()->for($this->institution)->create(),
+        };
+        $grantingDuty->exOfficioTargetDuties()->attach($seatDuty);
+        $term = Dutiable::factory()->forDuty($grantingDuty)->forUser($person)->create([
+            'start_date' => '2026-03-01', 'end_date' => null, 'additional_email' => null,
+        ]);
+        $seat = $term->derivedDutiables()->sole();
+        $seat->update(['start_date' => '2026-01-01', 'additional_email' => 'seat@example.com']);
+        $meeting = Meeting::factory()->hasAttached($this->institution)->create();
+        $comment = Comment::factory()->create([
+            'commentable_type' => 'meeting', 'commentable_id' => $meeting->id,
+            'user_id' => $person->id, 'author_dutiable_id' => $seat->id,
+        ]);
+
+        asUser($this->admin)->post(route('duties.mergeDuties'), [
+            'target_duty_id' => $this->target->id,
+            'source_duty_ids' => $direction === 'between sources' ? [$this->source->id, $seatDuty->id] : [$this->source->id],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertModelMissing($seat);
+        expect($this->target->exOfficioTargetDuties()->exists())->toBeFalse()
+            ->and($term->fresh()->additional_email)->toBe('seat@example.com')
+            ->and($comment->fresh()->author_dutiable_id)->toBe($term->id)
+            ->and($comment->fresh()->authorDutiable->duty_id)->toBe($this->target->id);
+        $history = $person->dutiables()->where('duty_id', $this->target->id)->whereKeyNot($term->id)->sole();
+        expect($history->via_dutiable_id)->toBeNull()
+            ->and($history->assignment_origin)->toBe('manual')
+            ->and($history->start_date->toDateString())->toBe('2026-01-01')
+            ->and($history->end_date->toDateString())->toBe('2026-02-28')
+            ->and($history->additional_email)->toBe('seat@example.com')
+            ->and($person->current_or_upcoming_duties()->whereKey($this->target->id)->exists())->toBeTrue();
+        DB::transaction(fn () => app(DutyAssignmentService::class)->endTerms(Dutiable::whereKey($term->id)));
+        expect($person->current_or_upcoming_duties()->whereKey($this->target->id)->exists())->toBeFalse();
+    })->with(['from kept', 'to kept', 'between sources']);
+
+    test('a merge keeps cross-tenant seat history separate and preserves institution-closed seats', function (): void {
+        $this->travelTo(now()->setDate(2026, 10, 30)->startOfDay());
+        $person = User::factory()->create();
+        $this->source->exOfficioTargetDuties()->attach($this->target);
+        $this->target->assignableTenants()->attach($this->tenant);
+        $term = Dutiable::factory()->forDuty($this->source)->forUser($person)->create([
+            'start_date' => '2026-03-01', 'end_date' => null,
+        ]);
+        $seat = $term->derivedDutiables()->sole();
+        $closed = Dutiable::factory()->forDuty($this->target)->forUser($person)->create([
+            'via_dutiable_id' => $term->id, 'start_date' => '2026-01-01', 'end_date' => '2026-02-28',
+        ]);
+        $closed->forceFill(['ended_by_institution_deactivation' => true])->save();
+        $closedBefore = $closed->fresh()->getAttributes();
+
+        asUser($this->admin)->post(route('duties.mergeDuties'), [
+            'target_duty_id' => $this->target->id,
+            'source_duty_ids' => [$this->source->id],
+        ])->assertSessionHasNoErrors();
+
+        $seat->refresh();
+        expect($seat->tenant_id)->toBe($this->tenant->id)
+            ->and($seat->assignment_origin)->toBe('manual')
+            ->and($seat->via_dutiable_id)->toBeNull()
+            ->and($seat->end_date->toDateString())->toBe('2026-10-29')
+            ->and($closed->fresh()->getAttributes())->toBe($closedBefore);
+    });
+
     test('keeps an ex-officio seat apart from the manual seat it overlaps', function (): void {
         $person = User::factory()->create();
         $sourceSeat = Dutiable::factory()->forDuty(Duty::factory()->create(['institution_id' => $this->institution->id]))->forUser($person)->create([
@@ -285,6 +394,61 @@ describe('merging what the duty owns', function (): void {
         expect(Dutiable::where('duty_id', $this->target->id)->where('dutiable_id', $person->id)->pluck('via_dutiable_id')->all())
             ->toEqualCanonicalizing([null, $sourceSeat->id]);
     });
+
+    test('moves the folded photo to the source and clears the caches on both historical remainders', function (): void {
+        $person = User::factory()->create();
+        $term = Dutiable::factory()->forDuty($this->target)->forUser($person)->create([
+            'start_date' => '2024-02-01', 'end_date' => '2024-02-29',
+            'additional_photo' => null, 'additional_photo_focal_point' => null,
+        ]);
+        $this->target->exOfficioTargetDuties()->attach($this->source);
+        $seat = Dutiable::factory()->forDuty($this->source)->forUser($person)->create([
+            'via_dutiable_id' => $term->id, 'start_date' => '2024-01-01', 'end_date' => '2024-03-31',
+            'additional_photo' => '/uploads/seat.png', 'additional_photo_focal_point' => '40% 60%',
+        ]);
+        $photo = $seat->media()->create([
+            'collection_name' => 'photo', 'name' => 'Seat photo', 'file_name' => 'seat.png', 'mime_type' => 'image/png',
+            'disk' => 'spatieMediaLibrary', 'conversions_disk' => 'spatieMediaLibrary', 'size' => 8,
+            'manipulations' => [], 'custom_properties' => ['focal_point' => '40% 60%'],
+            'generated_conversions' => [], 'responsive_images' => [],
+        ]);
+
+        asUser($this->admin)->post(route('duties.mergeDuties'), [
+            'target_duty_id' => $this->target->id, 'source_duty_ids' => [$this->source->id],
+        ])->assertSessionHasNoErrors();
+
+        $history = $person->dutiables()->whereKeyNot($term->id)->orderBy('start_date')->get();
+        expect($photo->fresh()->model_id)->toBe($term->id)
+            ->and($term->fresh()->additional_photo_focal_point)->toBe('40% 60%')
+            ->and($history)->toHaveCount(2)
+            ->and($history->pluck('additional_photo')->all())->toBe([null, null])
+            ->and($history->pluck('additional_photo_focal_point')->all())->toBe([null, null]);
+    });
+
+    test('copies details and comment attribution when withdrawing a cross-tenant seat with no past days', function (): void {
+        $this->freezeTime();
+        $person = User::factory()->create();
+        $this->source->exOfficioTargetDuties()->attach($this->target);
+        $this->target->assignableTenants()->attach($this->tenant);
+        $term = Dutiable::factory()->forDuty($this->source)->forUser($person)->create([
+            'start_date' => today()->subMonth(), 'end_date' => null, 'additional_email' => null,
+        ]);
+        $seat = $term->derivedDutiables()->sole();
+        $seat->update(['start_date' => today(), 'additional_email' => 'seat@example.com']);
+        $meeting = Meeting::factory()->hasAttached($this->institution)->create();
+        $comment = Comment::factory()->create([
+            'commentable_type' => 'meeting', 'commentable_id' => $meeting->id,
+            'user_id' => $person->id, 'author_dutiable_id' => $seat->id,
+        ]);
+
+        asUser($this->admin)->post(route('duties.mergeDuties'), [
+            'target_duty_id' => $this->target->id, 'source_duty_ids' => [$this->source->id],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertModelMissing($seat);
+        expect($comment->fresh()->author_dutiable_id)->toBe($term->id)
+            ->and($term->fresh()->additional_email)->toBe('seat@example.com');
+    });
 });
 
 describe('after merging', function (): void {
@@ -304,7 +468,7 @@ describe('after merging', function (): void {
         $holder = User::factory()->create();
         Dutiable::factory()->forDuty($this->target)->forUser($holder)->active()->create();
         Cache::put('index-permissions-'.$holder->id, ['stale'], 3600);
-        $this->source->assignRole(Role::firstOrCreate(['name' => 'Išteklių administratorius', 'guard_name' => 'web']));
+        $this->source->assignRole(Role::firstOrCreate(['name' => ResponsibilitySeeder::RESERVATIONS, 'guard_name' => 'web']));
 
         asUser($this->admin)->post(route('duties.mergeDuties'), [
             'target_duty_id' => $this->target->id,

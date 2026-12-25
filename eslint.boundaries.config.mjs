@@ -5,8 +5,10 @@ import config from './eslint.config.mjs';
 const BLOCKING_RULES = new Set([
   'import-x/no-restricted-paths',
   'html-source/require-comment',
+  'vue/no-restricted-static-attribute',
   'no-restricted-globals',
   'no-restricted-syntax',
+  'viewport/shared-width-query',
 ]);
 
 export default config.map(block => (block.rules

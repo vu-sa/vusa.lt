@@ -38,7 +38,7 @@
     </template>
     <template #description>
       <div class="max-w-3xl space-y-6">
-        <div v-if="supportRequest.context_url || supportRequest.selected_text" class="border border-border bg-card p-4 text-sm">
+        <div v-if="supportRequest.context_url || supportRequest.selected_text" class="u-panel p-4 text-sm">
           <a v-if="supportRequest.context_url" :href="safeHref(supportRequest.context_url)" target="_blank" rel="noopener noreferrer" class="break-all underline underline-offset-4">{{ supportRequest.context_url }}</a>
           <blockquote v-if="supportRequest.selected_text" class="mt-3 border-l-2 border-primary pl-3 italic">
             „{{ supportRequest.selected_text }}“
@@ -51,12 +51,12 @@
     </template>
     <template #evidence>
       <RuledGrid v-if="supportRequest.media?.length" :columns="{ base: 1, sm: 2, lg: 3 }" top-rule="cells" class="max-w-4xl">
-        <a v-for="file in supportRequest.media" :key="file.id" :href="file.original_url" target="_blank" rel="noopener noreferrer" class="bg-card p-3 hover:bg-accent">
+        <a v-for="file in supportRequest.media" :key="file.id" :href="file.original_url" target="_blank" rel="noopener noreferrer" class="u-panel-ground p-3 hover:bg-foreground/[0.05]">
           <img :src="file.thumb_url || file.original_url" :alt="file.name" class="mb-3 h-32 w-full object-cover">
           <p class="truncate text-sm font-medium">{{ file.file_name }}</p>
         </a>
       </RuledGrid>
-      <p v-else class="max-w-4xl border border-border bg-card p-6 text-sm text-muted-foreground">
+      <p v-else class="max-w-4xl u-panel p-6 text-sm text-muted-foreground">
         {{ $t('Prisegtų failų nėra.') }}
       </p>
     </template>
@@ -133,7 +133,7 @@ const sections = computed<RecordPageSection[]>(() => [
   { value: 'discussion', label: $t('Diskusija') },
 ]);
 const primaryAction = computed<RecordAction | undefined>(() => props.permissions.can_update ? { key: 'edit', label: $t('Redaguoti'), icon: Edit } : undefined);
-const overflowActions = computed<RecordAction[]>(() => props.permissions.can_delete ? [{ key: 'delete', label: $t('Šalinti'), icon: Trash2, destructive: true }] : []);
+const overflowActions = computed<RecordAction[]>(() => props.permissions.can_delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('Šalinti'), icon: Trash2, destructive: true }] : []);
 function changeStatus(value: string): void {
   if (value !== statusValue.value) {
     statusChanging.value = true;

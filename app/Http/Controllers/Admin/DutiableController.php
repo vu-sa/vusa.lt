@@ -12,6 +12,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
+use App\Support\Dutiables\DutiablePeriods;
 use App\Support\MorphMap;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -56,14 +57,14 @@ class DutiableController extends AdminController
 
             $dutiable = $assignments->startTerm($duty, $userId, $tenantId, [
                 ...$data->only([
-                    'start_date', 'end_date', 'study_program_id', 'study_program_note',
+                    'start_date', 'end_date', 'study_program_ids', 'study_degrees', 'study_program_note', 'languages',
                     'additional_email', 'description',
                 ]),
                 'use_original_duty_name' => $data['use_original_duty_name'] ?? false,
             ], actor: $request->user());
 
             if (! $request->choosesQuotaTenant() && ($dutiable->end_date === null || $dutiable->end_date->gte(today()))) {
-                $assignments->enforceTenantQuota($duty, $tenantId, $request->user(), 'user_id');
+                $assignments->enforceTenantQuota($duty, $tenantId, $request->user(), 'user_id', [DutiablePeriods::dates($dutiable)]);
             }
 
             $syncImage->fromValidated($dutiable, 'photo', $request->validated(), 'photo_media', $request->user());
@@ -128,15 +129,13 @@ class DutiableController extends AdminController
             if ($termChanged) {
                 $assignments->validateTermEdit($dutiable, $data['start_date'] ?? null, $endDate, $tenantId, $attribute);
             }
-            $allocatesSeat = $termChanged && $assignments->allocatesSeat($dutiable, $endDate, $tenantId);
+            $windows = $assignments->addedSeatPeriods($dutiable, $data['start_date'] ?? null, $endDate, $tenantId);
 
             $affectedDuties = collect([$duty])->concat($duty->exOfficioTargetDuties);
             $members = collect([$dutiable->user])->filter()->values();
-            $assignments->auditMemberships($affectedDuties, $members, function () use ($dutiable, $duty, $data, $request, $assignments, $tenantId, $attribute, $allocatesSeat): void {
+            $assignments->auditMemberships($affectedDuties, $members, function () use ($dutiable, $duty, $data, $request, $assignments, $tenantId, $attribute, $windows): void {
                 $dutiable->fill(Arr::except($data, ['photo_media']))->save();
-                if ($allocatesSeat) {
-                    $assignments->enforceTenantQuota($duty, $tenantId, $request->user(), $attribute);
-                }
+                $assignments->enforceTenantQuota($duty, $tenantId, $request->user(), $attribute, $windows);
 
                 app(SyncImageMedia::class)->fromValidated($dutiable, 'photo', $data, 'photo_media', $request->user());
             }, actor: $request->user());

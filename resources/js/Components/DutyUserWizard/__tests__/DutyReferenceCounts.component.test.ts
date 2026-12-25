@@ -59,6 +59,7 @@ describe('duty wizard reference counts', () => {
         provide: {
           dutyUserWizard: {
             state: { institution: { name: 'Institution' }, duty: makeDuty('duty', 'Duty', 1, places), userChanges: [], newUsersToCreate: [] },
+            currentUserCount: ref(1),
             projectedUserCount: ref(2),
           },
         },

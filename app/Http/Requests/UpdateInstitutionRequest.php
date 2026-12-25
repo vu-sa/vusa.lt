@@ -59,6 +59,7 @@ class UpdateInstitutionRequest extends InstitutionRequest
             'name.lt' => ['required', Rule::unique('institutions', 'name->lt')->ignore($this->institution->id)->withoutTrashed()],
             'short_name.lt' => ['nullable', Rule::unique('institutions', 'short_name->lt')->ignore($this->institution->id)->withoutTrashed()],
             'alias' => $this->aliasRules(),
+            'keep_old_url' => 'sometimes|boolean',
         ]);
     }
 }

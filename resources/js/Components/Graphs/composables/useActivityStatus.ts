@@ -32,34 +32,14 @@ const LEVEL_ROLES: Record<ActivityLevel, StatusRole> = {
   never: 'danger',
 };
 
-/** Hex fallbacks for when the theme tokens cannot be read (tests, server rendering). */
-const FALLBACK_RING: Record<StatusRole, [light: string, dark: string]> = {
-  neutral: ['#52525b', '#71717a'],
-  info: ['#2563eb', '#60a5fa'],
-  progress: ['#7c3aed', '#a78bfa'],
-  attention: ['#d97706', '#f59e0b'],
-  success: ['#059669', '#10b981'],
-  danger: ['#dc2626', '#ef4444'],
-};
-
 export function getActivityRole(category: RepresentativeActivityCategory | undefined): StatusRole {
   const level = getActivityLevel(category);
   return level ? LEVEL_ROLES[level] : 'neutral';
 }
 
-/**
- * Ring colour for the D3 Gantt, which sets SVG attributes and so needs a concrete colour
- * rather than a class: the resolved `--status-*` token of the current theme.
- */
-export function getActivityRingColor(category: RepresentativeActivityCategory | undefined, isDark: boolean): string | null {
-  if (!getActivityLevel(category)) return null;
-
-  const role = getActivityRole(category);
-  const token = typeof document === 'undefined'
-    ? ''
-    : getComputedStyle(document.documentElement).getPropertyValue(`--status-${role}`).trim();
-
-  return token || FALLBACK_RING[role][isDark ? 1 : 0];
+/** Ring colour for the D3 Gantt, which sets SVG attributes rather than classes. */
+export function getActivityRingColor(category: RepresentativeActivityCategory | undefined): string | null {
+  return getActivityLevel(category) ? `var(--status-${getActivityRole(category)})` : null;
 }
 
 export function getActivityLabel(category: RepresentativeActivityCategory | undefined): string {

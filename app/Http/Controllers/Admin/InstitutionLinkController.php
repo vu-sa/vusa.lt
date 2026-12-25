@@ -26,7 +26,7 @@ class InstitutionLinkController extends AdminController
     #[Authorize('update', 'institutionLink')]
     public function update(UpdateInstitutionLinkRequest $request, InstitutionLink $institutionLink): RedirectResponse
     {
-        $institutionLink->update($request->safe()->only(['kind', 'mutual']));
+        $institutionLink->update([...$request->safe()->only(['kind', 'mutual']), ...$request->passAttributes()]);
 
         return back()->with('success', $this->entityMessage('updated', 'relationship'));
     }

@@ -49,10 +49,12 @@ $task = $handler->create($data);
 These tasks track multiple items and auto-complete when all items are processed:
 
 ```php
-use App\Tasks\Handlers\PickupTaskHandler;
+use App\Tasks\Enums\ActionType;
+use App\Tasks\Handlers\ReservationTaskHandler;
 
-$handler = app(PickupTaskHandler::class);
+$handler = app(ReservationTaskHandler::class);
 $task = $handler->findOrCreate(
+    actionType: ActionType::Pickup,
     name: 'Pick up reserved resources',
     model: $reservation,
     users: $users,
@@ -60,7 +62,7 @@ $task = $handler->findOrCreate(
 );
 
 // Later, when an item is picked up:
-$handler->incrementProgressForModel($reservation, 'Projector');
+$handler->incrementProgressForModel($reservation, ActionType::Pickup, 'Projector');
 ```
 
 ## Event Subscribers
@@ -125,7 +127,3 @@ vendor/bin/sail artisan test --compact tests/Architecture/TasksArchitectureTest.
 4. Register the subscriber in `EventServiceProvider`
 5. **Add a test file** in the corresponding `tests/Feature/Tasks/` subdirectory
 6. Run architecture tests to verify conventions
-
-## Legacy Support
-
-The `TaskService` class maintains backward compatibility with static methods for existing code. New code should use the handler classes directly for better type safety and testability.

@@ -25,13 +25,13 @@ function mountDialog(report: Record<string, unknown>) {
 describe('AccessChangeWarningDialog', () => {
   test('lists the roles the user would lose', () => {
     const wrapper = mountDialog({
-      lostRoles: ['Communication Coordinator', 'Išteklių administratorius'],
+      lostRoles: ['Communication Coordinator', 'Vadovauti padaliniui'],
       severity: 'warning',
     });
 
     const text = wrapper.text();
     expect(text).toContain('Communication Coordinator');
-    expect(text).toContain('Išteklių administratorius');
+    expect(text).toContain('Vadovauti padaliniui');
   });
 
   test('renders the intro and note copy', () => {

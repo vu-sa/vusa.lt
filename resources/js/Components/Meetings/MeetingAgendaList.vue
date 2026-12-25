@@ -4,7 +4,7 @@
     :icon="ListOrdered"
     :title="$t('Darbotvarkės klausimų nėra')"
     :description="canAdd ? $t('meetings.agenda.empty_description') : $t('meetings.agenda.empty_readonly')"
-    :class="['border-border backdrop-blur-sm', tabbed ? [ATTACH_TO_RECORD_TABS_CLASS, 'border-x border-b'] : 'border']"
+    :class="['border-border u-panel-ground', tabbed ? [ATTACH_TO_RECORD_TABS_CLASS, 'border-x border-b'] : 'border']"
   >
     <template v-if="canAdd" #default>
       <!-- Outline: the record header already holds the one brand action. -->
@@ -43,7 +43,6 @@
       v-bind="ordering ? { disabled: saving, itemLabel: (item: AgendaListItem) => item.title ?? '' } : {}"
       :items="ordering ? draft : sortedItems"
       frame="attached"
-      class="backdrop-blur-sm"
       :item-key="(item: AgendaListItem) => item.id"
       @update:items="draft = $event"
     >
@@ -183,8 +182,9 @@ defineEmits<{
 const sortedItems = computed(() => [...props.agendaItems].sort((a, b) => a.order - b.order));
 
 /** An item without a type already says so in its status. */
+const LABELLED_ACTIONS: Array<MeetingMissingAction['type']> = ['agenda_item_vote_missing', 'agenda_item_details_missing', 'agenda_item_confirmation_missing'];
 const missingLabel = (item: AgendaListItem): string | null => {
-  const action = props.missingActions.find(candidate => candidate.type === 'agenda_item_vote_missing' && candidate.agenda_item_id === item.id);
+  const action = props.missingActions.find(candidate => LABELLED_ACTIONS.includes(candidate.type) && 'agenda_item_id' in candidate && candidate.agenda_item_id === item.id);
 
   return action ? missingFieldsLabel(action) : null;
 };

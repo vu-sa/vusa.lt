@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   entityTypeRegistry,
+  FAMILY,
   getEntityTypeDefinition,
 } from '@/Constants/entityTypes';
 import { ModelEnum } from '@/Types/enums';
@@ -11,15 +12,14 @@ describe('entity type registry', () => {
     expect(Object.keys(entityTypeRegistry).sort()).toEqual(Object.values(ModelEnum).sort());
   });
 
-  it('keeps the eight primary entity assignments stable', () => {
-    expect(entityTypeRegistry[ModelEnum.MEETING].category).toBe(1);
-    expect(entityTypeRegistry[ModelEnum.RESERVATION].category).toBe(2);
-    expect(entityTypeRegistry[ModelEnum.USER].category).toBe(3);
-    expect(entityTypeRegistry[ModelEnum.DUTY].category).toBe(4);
-    expect(entityTypeRegistry[ModelEnum.NEWS].category).toBe(5);
-    expect(entityTypeRegistry[ModelEnum.CALENDAR].category).toBe(6);
-    expect(entityTypeRegistry[ModelEnum.DOCUMENT].category).toBe(7);
-    expect(entityTypeRegistry[ModelEnum.INSTITUTION].category).toBe(8);
+  it('gives related records one colour family', () => {
+    const families = (...types: ModelEnum[]) => new Set(types.map(type => entityTypeRegistry[type].category));
+
+    expect(families(ModelEnum.MEETING, ModelEnum.AGENDA_ITEM, ModelEnum.PROBLEM, ModelEnum.GOAL)).toEqual(new Set([FAMILY.representation]));
+    expect(families(ModelEnum.INSTITUTION, ModelEnum.TENANT, ModelEnum.STUDY_PROGRAM)).toEqual(new Set([FAMILY.structure]));
+    expect(families(ModelEnum.USER, ModelEnum.DUTY, ModelEnum.ROLE, ModelEnum.PERMISSION)).toEqual(new Set([FAMILY.people]));
+    expect(families(ModelEnum.PAGE, ModelEnum.NEWS, ModelEnum.CALENDAR, ModelEnum.NAVIGATION)).toEqual(new Set([FAMILY.website]));
+    expect(new Set(Object.values(FAMILY)).size).toBe(8);
   });
 
   it('resolves both backend values and generated enum keys', () => {

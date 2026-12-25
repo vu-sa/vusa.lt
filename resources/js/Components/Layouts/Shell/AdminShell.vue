@@ -19,6 +19,7 @@
       {{ $t('accessibility.skip_to_main_content') }}
     </a>
 
+    <AppBackground />
     <SeasonalRoot />
     <StagingWatermark />
     <!-- Here, not on Pradžia, so a snowfall started from the countdown keeps falling across pages. -->
@@ -28,17 +29,11 @@
 
     <div class="relative flex min-h-0 flex-1 flex-col">
       <!-- A view-transition name creates a backdrop root, so the chrome itself owns the blur
-           over both scrolled content and the winter sky behind the tab bar. -->
+           over both scrolled content and the background behind the tab bar. -->
       <div
         ref="chromeRef"
         data-slot="shell-chrome"
-        :data-scrolled="scrolled || undefined"
-        :class="[
-          'absolute inset-x-0 top-0 z-40 backdrop-blur-md transition-colors duration-200 [view-transition-name:admin-chrome]',
-          // Panel glass over the bare page; content under the bar needs the denser ground to keep text at 4.5:1.
-          scrolled ? 'bg-background/85' : 'bg-card/25',
-          '[.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none',
-        ]"
+        class="u-shell-chrome absolute inset-x-0 top-0 z-40 [view-transition-name:admin-chrome]"
       >
         <ShellTopBar
           :workspaces
@@ -76,7 +71,6 @@
               : '[--shell-chrome-height:3.0625rem] md:[--shell-chrome-height:4.0625rem]',
         ]"
         :style="scrollAreaStyle"
-        @scroll.passive="onScroll"
       >
         <main id="main-content" tabindex="-1" class="min-w-0 flex-1 pt-(--shell-chrome-height) outline-none">
           <div class="mx-auto min-h-full min-w-0 w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 md:pt-6 md:pb-32" data-slot="admin-page-measure">
@@ -122,6 +116,7 @@ import { useActionWindowCatalog } from '@/Composables/useActionWindowCatalog';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import StartFmPlayer from '@/Components/Shared/StartFmPlayer.vue';
 import { useStartFm } from '@/Composables/useStartFm';
+import { AppBackground } from '@/Features/Admin/Appearance';
 import { SeasonSnowGust, SeasonalRoot, useSeasonSnow } from '@/Features/Admin/Seasons';
 import { SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID, useShellFocus } from '@/Composables/useShellFocus';
 
@@ -146,10 +141,6 @@ const stagingDismissed = useLocalStorage(`admin-staging-warning:${page.props.aut
 const chromeRef = ref<HTMLElement | null>(null);
 const { height: chromeHeight } = useElementSize(chromeRef, undefined, { box: 'border-box' });
 const scrollArea = ref<HTMLElement | null>(null);
-const scrolled = ref(false);
-const onScroll = () => {
-  scrolled.value = (scrollArea.value?.scrollTop ?? 0) > 4;
-};
 const { height: scrollAreaHeight } = useElementSize(scrollArea);
 const { workspaces, activeWorkspace, activeSection } = useAdminNavigation();
 const actionWindow = useActionWindow();

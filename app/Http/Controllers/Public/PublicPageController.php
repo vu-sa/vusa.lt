@@ -120,12 +120,7 @@ class PublicPageController extends PublicController
         $publicUrls ??= app(PublicUrlService::class);
 
         // Old PKP pages live on as contacts pages.
-        $isPkpAlias = Institution::query()
-            ->where('alias', $this->permalink())
-            ->whereHas('types', fn (Builder $query) => $query->where('slug', 'pkp'))
-            ->exists();
-
-        if ($isPkpAlias) {
+        if (Institution::query()->pkpAlias($this->permalink())->exists()) {
             return redirect()->route('contacts.alias', ['subdomain' => $this->subdomain, 'lang' => app()->getLocale(), 'institution' => $this->permalink()]);
         }
 
@@ -244,17 +239,7 @@ class PublicPageController extends PublicController
 
                 $page->load(['tenant', 'content', 'otherLanguagePage.tenant']);
 
-                $navigation_item = Navigation::query()
-                    ->where('name', $page->title)
-                    ->where('lang', $page->lang)
-                    ->where('is_active', true)
-                    ->where(function (Builder $query) use ($page): void {
-                        $query->where('padalinys_id', $page->tenant_id);
-                        if ($page->tenant->isMain()) {
-                            $query->orWhereNull('padalinys_id')->orWhere('padalinys_id', 0);
-                        }
-                    })
-                    ->first();
+                $navigation_item = $this->menuItemFor($page);
                 $other_lang_page = $page->publicTranslation();
 
                 $children = $page->children()
@@ -289,6 +274,40 @@ class PublicPageController extends PublicController
                 ];
             });
 
+    }
+
+    /** The header menu item linking to the page, whatever the menu calls it. */
+    private function menuItemFor(Page $page): ?Navigation
+    {
+        return Navigation::query()
+            ->where('lang', $page->lang)
+            ->where('is_active', true)
+            ->where(function (Builder $query) use ($page): void {
+                $query->where('padalinys_id', $page->tenant_id);
+                if ($page->tenant->isMain()) {
+                    $query->orWhereNull('padalinys_id')->orWhere('padalinys_id', 0);
+                }
+            })
+            ->orderBy('id')
+            ->get()
+            ->first(fn (Navigation $item): bool => ($item->extra_attributes['location'] ?? 'header') !== 'footer'
+                && $this->linksToPage($item->url, $page));
+    }
+
+    /** Hosts are compared by subdomain, because stored links keep the production domain everywhere. */
+    private function linksToPage(?string $url, Page $page): bool
+    {
+        $pageUrl = $page->publicUrl();
+
+        if (blank($url) || $pageUrl === null) {
+            return false;
+        }
+
+        $path = fn (string $value): string => rawurldecode(trim((string) parse_url($value, PHP_URL_PATH), '/'));
+        $subdomain = fn (string $value): string => Str::before((string) parse_url($value, PHP_URL_HOST), '.');
+
+        return $path($url) === $path($pageUrl)
+            && in_array($subdomain($url), ['', $subdomain($pageUrl)], true);
     }
 
     /** @param  list<Page>  $ancestors */
@@ -625,44 +644,6 @@ class PublicPageController extends PublicController
     }
 
     /**
-     * The nearest published announcements before/after this one, for the same institution —
-     * calendar event to calendar event, not meeting to meeting, so the links stay valid
-     * regardless of MeetingSettings.
-     *
-     * @param  array<string, mixed>  $meeting  The array shaped by meetingBehind().
-     * @return array{0: array<string, mixed>|null, 1: array<string, mixed>|null}
-     */
-    private function siblingMeetingEvents(Calendar $calendar, array $meeting): array
-    {
-        $institutionId = $meeting['institution']['id'] ?? null;
-
-        if ($institutionId === null) {
-            return [null, null];
-        }
-
-        $siblingsFor = fn (string $direction) => Calendar::query()
-            ->where('is_draft', false)
-            ->where('id', '!=', $calendar->id)
-            ->whereHas('meeting.institutions', fn ($q) => $q->where('institutions.id', $institutionId))
-            ->where('date', $direction === 'previous' ? '<' : '>', $calendar->date)
-            ->orderBy('date', $direction === 'previous' ? 'desc' : 'asc')
-            ->first(['id', 'title', 'date', 'permalink']);
-
-        $toArray = function (?Calendar $event): ?array {
-            if ($event === null) {
-                return null;
-            }
-
-            return [
-                ...$event->only(['id', 'title', 'date']),
-                'public_url' => $event->publicUrl(app()->getLocale()),
-            ];
-        };
-
-        return [$toArray($siblingsFor('previous')), $toArray($siblingsFor('next'))];
-    }
-
-    /**
      * The events offered alongside this one: the soonest still to come first, topped up
      * with the most recent past ones when little is coming.
      *
@@ -714,9 +695,6 @@ class PublicPageController extends PublicController
         $this->sharePublicEditLink($calendar);
 
         $meeting = $this->meetingBehind($calendar);
-        [$previousMeetingEvent, $nextMeetingEvent] = $meeting !== null
-            ? $this->siblingMeetingEvents($calendar, $meeting)
-            : [null, null];
 
         $this->applyPageHead(
             contentTenant: $calendar->tenant,
@@ -757,8 +735,6 @@ class PublicPageController extends PublicController
             'calendar' => $relatedEvents,
             'googleLink' => $calendar->googleLink(),
             'meeting' => $meeting,
-            'previousMeetingEvent' => $previousMeetingEvent,
-            'nextMeetingEvent' => $nextMeetingEvent,
         ]);
 
         $response->withViewData([

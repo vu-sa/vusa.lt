@@ -5,6 +5,7 @@ use App\Models\Page;
 use App\Models\Tenant;
 use App\Models\TextBoxSubmission;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -41,7 +42,7 @@ function makeTiptapContentPart(): ContentPart
  */
 function makeSubmissionsManager(): User
 {
-    return makeTenantUserWithRole('Komunikacijos koordinatorius', Tenant::query()->first());
+    return makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, Tenant::query()->first());
 }
 
 // Public store endpoint

@@ -5,15 +5,13 @@
     collection="duties"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
     :title="$t('Pareigybės')"
-    :lead="isDeleted ? $t('Peržiūrėk ištrintas pareigybes arba jas atkurk.') : $t('Tvarkyk pareigybes ir greitai pastebėk neužimtas vietas.')"
+    :lead="isDeleted ? $t('Peržiūrėk ištrintas pareigybes arba jas atkurk.') : undefined"
     default-view="rows"
     :item-key="dutyKey"
-    :trash="{ count: deletedCount ?? 0, active: isDeleted }"
+    :trash="{ resource: 'duties', count: deletedCount ?? 0, active: isDeleted }"
     :row-muted="isInactive"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[64rem]"
     :selectable="mergeMode"
     :quick-filters
     :search-placeholder="$t('Ieškoti pareigybių')"
@@ -21,10 +19,10 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
-      <Button v-if="canMerge && !isDeleted" variant="outline" size="lg" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
+      <Button v-if="canMerge && !isDeleted" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />{{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti pareigybes') }}
       </Button>
-      <Button v-if="canCreate && !isDeleted" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isDeleted" as-child variant="brand">
         <Link :href="route('duties.create')">
           <Plus aria-hidden="true" />{{ $t('Nauja pareigybė') }}
         </Link>
@@ -178,7 +176,7 @@ const rowActions = (item: Duty): CollectionRowAction[] => isDeleted.value
     ]
   : [
       { key: 'open', label: $t('Atidaryti'), icon: ArrowRight, role: 'open' as const, primary: true, href: route('duties.show', item.id) },
-      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, menuOnly: true, label: $t('Redaguoti'), icon: Pencil, href: route('duties.edit', item.id) }] : []),
+      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('duties.edit', item.id) }] : []),
       ...(item.can_delete ? [{ key: `delete:${item.id}:${titleOf(item.name)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
     ];
 

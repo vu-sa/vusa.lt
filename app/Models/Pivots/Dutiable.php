@@ -4,7 +4,10 @@ namespace App\Models\Pivots;
 
 use App\Actions\Dutiables\ReconcileExOfficioSeats;
 use App\Actions\Responsibilities\AuthorizeDutyAssignment;
+use App\Casts\StudyLanguages;
 use App\Contracts\ImageMediaOwner;
+use App\Enums\DegreeEnum;
+use App\Enums\StudyLanguage;
 use App\Events\DutiableChanged;
 use App\Models\Duty;
 use App\Models\StudyProgram;
@@ -20,11 +23,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphPivot;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -45,7 +51,6 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string $dutiable_type
  * @property Carbon $start_date
  * @property Carbon|null $end_date
- * @property string|null $study_program_id
  * @property array|string|null $study_program_note
  * @property string|null $additional_email
  * @property string|null $additional_photo
@@ -56,12 +61,15 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property Carbon $updated_at
  * @property bool $ended_by_institution_deactivation
  * @property string $assignment_origin
+ * @property \Illuminate\Support\Collection|null $languages
+ * @property \Illuminate\Support\Collection<int, DegreeEnum>|null $study_degrees
  * @property-read Collection<int, Dutiable> $derivedDutiables
  * @property-read Model|null $dutiable
  * @property-read Duty|null $duty
  * @property-read array $translatable_columns_from
  * @property-read MediaCollection<int, Media> $media
- * @property-read StudyProgram|null $study_program
+ * @property-write array|null $study_program_ids
+ * @property-read Collection<int, StudyProgram> $studyPrograms
  * @property-read Tenant|null $tenant
  * @property-read Collection<int, Tenant> $tenants
  * @property-read mixed $translations
@@ -95,8 +103,10 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
     'assignment_origin',
     'start_date',
     'end_date',
-    'study_program_id',
+    'study_program_ids',
+    'study_degrees',
     'study_program_note',
+    'languages',
     'additional_email',
     'additional_photo',
     'additional_photo_focal_point',
@@ -107,6 +117,9 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 class Dutiable extends MorphPivot implements ImageMediaOwner
 {
     use HasFactory, HasImageMedia, HasRelationships, HasTranslations, HasUlids;
+
+    /** @var list<string>|null */
+    private ?array $pendingStudyProgramIds = null;
 
     #[\Override]
     protected $attributes = ['ended_by_institution_deactivation' => false];
@@ -162,6 +175,8 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
     protected function casts(): array
     {
         return [
+            'study_degrees' => AsEnumCollection::of(DegreeEnum::class),
+            'languages' => StudyLanguages::class,
             'start_date' => 'date:Y-m-d',
             'end_date' => 'date:Y-m-d',
             'use_original_duty_name' => 'boolean',
@@ -218,6 +233,15 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
     #[\Override]
     protected static function booted(): void
     {
+        static::saving(function (Dutiable $row): void {
+            if ($row->exists && $row->writePendingStudyPrograms() && $row->usesTimestamps()) {
+                $row->updateTimestamps();
+            }
+        });
+        static::created(function (Dutiable $row): void {
+            $row->writePendingStudyPrograms();
+        });
+
         static::saved(function (Dutiable $row): void {
             if ($row->via_dutiable_id === null && $row->dutiable_type === MorphMap::alias(User::class)
                 && ! $row->ended_by_institution_deactivation && ! ReconcileExOfficioSeats::isPaused()
@@ -266,12 +290,80 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
         return $this->belongsTo(Duty::class);
     }
 
-    /**
-     * @return BelongsTo<StudyProgram, $this>
-     */
-    public function study_program(): BelongsTo
+    /** @return BelongsToMany<StudyProgram, $this> */
+    public function studyPrograms(): BelongsToMany
     {
-        return $this->belongsTo(StudyProgram::class);
+        return $this->belongsToMany(StudyProgram::class, 'dutiable_study_program', 'dutiable_id', 'study_program_id', 'id', 'id')
+            ->withTrashed()->withPivot('position')->orderByPivot('position')->orderBy('study_programs.id');
+    }
+
+    /** @return Attribute<never, list<string>|null> */
+    protected function studyProgramIds(): Attribute
+    {
+        return Attribute::make(set: function (?array $ids) {
+            $this->pendingStudyProgramIds = $ids ?? [];
+
+            return [];
+        });
+    }
+
+    /** @param list<string> $ids */
+    public function setStudyPrograms(array $ids): bool
+    {
+        if (! $this->exists) {
+            $this->pendingStudyProgramIds = $ids;
+
+            return false;
+        }
+
+        $ordered = [];
+        foreach (array_values(array_unique($ids)) as $position => $id) {
+            $ordered[$id] = ['position' => $position];
+        }
+
+        $changes = $this->studyPrograms()->syncOrFail($ordered);
+        $this->unsetRelation('studyPrograms');
+
+        return $changes['attached'] !== [] || $changes['detached'] !== [] || $changes['updated'] !== [];
+    }
+
+    private function writePendingStudyPrograms(): bool
+    {
+        if ($this->pendingStudyProgramIds === null) {
+            return false;
+        }
+
+        $changed = $this->setStudyPrograms($this->pendingStudyProgramIds);
+        $this->pendingStudyProgramIds = null;
+
+        return $changed;
+    }
+
+    /** @return list<string> */
+    public function studyDegreeValues(): array
+    {
+        return $this->study_degrees?->map(fn (DegreeEnum $degree): string => $degree->value)->all() ?? [];
+    }
+
+    /** @return list<string>|null */
+    public function assignedLanguages(): ?array
+    {
+        if ($this->languages !== null) {
+            return $this->languages->pluck('value')->all();
+        }
+
+        $languages = $this->studyPrograms
+            ->reject(fn (StudyProgram $program): bool => $program->trashed())
+            ->flatMap(fn (StudyProgram $program) => $program->languages?->all() ?? [])
+            ->pipe(fn ($taught) => array_filter(StudyLanguage::mentoring(), fn (StudyLanguage $language): bool => $taught->contains($language)));
+
+        return $languages === [] ? null : array_column($languages, 'value');
+    }
+
+    /** @return list<string> */
+    public function effectiveLanguages(): array
+    {
+        return $this->assignedLanguages() ?? [StudyLanguage::Lithuanian->value];
     }
 
     /**

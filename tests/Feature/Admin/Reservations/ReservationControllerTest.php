@@ -9,6 +9,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\AssignedToResourceNotification;
 use App\States\ReservationResource\Cancelled;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
@@ -29,7 +30,7 @@ beforeEach(function (): void {
     $resourceManagerDuty = Duty::factory()->for(Institution::factory()->for($this->tenant))
         ->hasAttached($this->admin, ['start_date' => now()->subDay(), 'end_date' => now()->addDays(1)])->create();
 
-    $resourceManagerDuty->assignRole('Išteklių administratorius');
+    $resourceManagerDuty->assignRole(ResponsibilitySeeder::RESERVATIONS);
 
     $this->reservation = Reservation::factory()->hasAttached($this->resources)->create();
 
@@ -235,6 +236,7 @@ describe('auth: simple user', function (): void {
         $response = $this->post(route('approvals.store'), [
             'approvable_type' => 'reservation_resource',
             'approvable_id' => (string) $resource->pivot->id,
+            'expected_state' => 'created',
             'decision' => 'cancelled',
         ]);
 
@@ -311,6 +313,7 @@ describe('auth: reservation manager', function (): void {
             ->whereType('reservation.name', 'string')
             ->whereType('reservation.users.0.phone', 'string|null')
             ->whereType('reservation.resources.0.image_url', 'string|null')
+            ->whereType('reservation.resources.0.photo_url', 'string|null')
             ->whereType('reservation.resources.0.managers', 'array')
             ->whereType('reservation.resources.0.pivot.approvals', 'array')
             ->has('reservation.resources.0.can_edit'));
@@ -325,6 +328,7 @@ describe('auth: reservation manager', function (): void {
         $response = $this->post(route('approvals.store'), [
             'approvable_type' => 'reservation_resource',
             'approvable_id' => (string) $resource->pivot->id,
+            'expected_state' => 'created',
             'decision' => 'cancelled',
         ]);
 

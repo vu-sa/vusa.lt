@@ -1,6 +1,6 @@
 <template>
   <header class="py-3 md:py-5 lg:py-8" data-slot="collection-title-band">
-    <p v-if="eyebrow" class="text-xs font-semibold uppercase tracking-[0.06em] text-brand">
+    <p v-if="eyebrow" class="text-xs u-caps text-brand">
       {{ eyebrow }}
     </p>
 
@@ -16,7 +16,7 @@
         </div>
       </div>
 
-      <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2">
+      <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2 [&_[data-slot=button]]:min-h-11">
         <slot name="actions" />
       </div>
     </div>

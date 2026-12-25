@@ -6,6 +6,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -13,7 +14,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
-    $role = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $role->givePermissionTo([
         'duties.read.padalinys',
         'duties.update.padalinys',
@@ -21,7 +22,7 @@ beforeEach(function (): void {
 
     $this->admin = makeUser($this->tenant);
     $this->adminDuty = $this->admin->duties()->first();
-    $this->adminDuty->assignRole('Komunikacijos koordinatorius');
+    $this->adminDuty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 });
 
 function dutyUpdatePayload(Duty $duty, array $overrides = []): array
@@ -49,7 +50,7 @@ test('removing a responsibility from your own duty is warned and rolled back', f
 
 test('removing a responsibility from a duty you do not hold is not guarded', function (): void {
     $otherDuty = Duty::factory()->for(Institution::factory()->for($this->tenant))->create();
-    $otherDuty->assignRole('Komunikacijos koordinatorius');
+    $otherDuty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     asUserWithInertia($this->admin)
         ->delete(route('duties.responsibilities.destroy', [$otherDuty, grantOf($otherDuty)]))

@@ -19,6 +19,7 @@ use App\Services\InstitutionStatusSnapshotService;
 use App\Services\RepMetricReportService;
 use App\Services\RepStatisticsCache;
 use Carbon\CarbonImmutable;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
@@ -36,11 +37,76 @@ test('an incomplete tenant-day is a gap and queues reconstruction rather than sh
     $other = Tenant::query()->representational()->whereKeyNot($this->tenant->id)->firstOrFail();
     InstitutionStatusSnapshot::factory()->for($this->tenant)->create(['taken_on' => '2026-10-19', 'all' => 10]);
 
-    asUser(makeAdminUser())->getJson(route('api.v1.admin.visak.timeline.history', ['tenant_ids' => [$this->tenant->id, $other->id], 'days' => 30]))
+    asUser(makeAdminUser())->getJson(route('api.v1.admin.visak.timeline.history', [
+        'tenant_ids' => [$this->tenant->id, $other->id],
+        'from' => '2026-09-21',
+        'to' => '2026-10-20',
+    ]))
         ->assertOk()->assertJsonCount(1, 'data.points')->assertJsonPath('data.points.0.date', '2026-10-20')
         ->assertJsonPath('data.pending', true)->assertJsonPath('data.missingDates.28', '2026-10-19');
     Queue::assertPushed(ReconstructInstitutionStatusHistory::class, fn (ReconstructInstitutionStatusHistory $job): bool => $job->connection === 'long-running'
         && $job->timeout < config('queue.connections.long-running.retry_after'));
+});
+
+test('gaps queue one rebuild between the first and last missing days of each month', function (): void {
+    Queue::fake();
+    foreach (['2026-09-26', '2026-09-28', '2026-09-30', '2026-10-01', '2026-10-03', '2026-10-05'] as $date) {
+        InstitutionStatusSnapshot::factory()->for($this->tenant)->create(['taken_on' => $date]);
+    }
+    $url = route('api.v1.admin.visak.timeline.history', [
+        'tenant_ids' => [$this->tenant->id],
+        'from' => '2026-09-26',
+        'to' => '2026-10-05',
+    ]);
+    $admin = makeAdminUser();
+
+    asUser($admin)->getJson($url)->assertOk()
+        ->assertJsonCount(6, 'data.points')
+        ->assertJsonPath('data.pending', true)
+        ->assertJsonPath('data.missingDates', ['2026-09-27', '2026-09-29', '2026-10-02', '2026-10-04']);
+
+    expect(Queue::pushed(ReconstructInstitutionStatusHistory::class)
+        ->map(fn (ReconstructInstitutionStatusHistory $job): array => [$job->from, $job->to])->all())
+        ->toBe([['2026-09-27', '2026-09-29'], ['2026-10-02', '2026-10-04']]);
+
+    app(InstitutionStatusSnapshotService::class)->capture(CarbonImmutable::parse('2026-09-26'), CarbonImmutable::parse('2026-10-05'), reconstructed: true);
+
+    asUser($admin)->getJson($url)->assertOk()
+        ->assertJsonCount(10, 'data.points')
+        ->assertJsonPath('data.pending', false)
+        ->assertJsonPath('data.missingDates', []);
+});
+
+test('long type history samples backwards from the end and omits daily flows', function (): void {
+    $this->travelTo('2026-10-25 12:00:00');
+    $type = InstitutionType::factory()->create();
+    $this->institution->types()->attach($type);
+    Meeting::factory()->hasAttached($this->institution)->create(['start_time' => '2026-10-25 09:00:00', 'created_at' => '2026-10-25 09:00:00']);
+    $admin = makeAdminUser();
+    $scope = ['tenant_ids' => [$this->tenant->id], 'institution_type_ids' => [$type->id], 'to' => '2026-10-25'];
+
+    $points = asUser($admin)->getJson(route('api.v1.admin.visak.timeline.history', [...$scope, 'from' => '2025-10-25']))
+        ->assertOk()->assertJsonCount(54, 'data.points')
+        ->assertJsonPath('data.missingDates', [])
+        ->assertJsonPath('data.pending', false)
+        ->json('data.points');
+
+    expect($points[0])->toMatchArray(['date' => '2025-10-25', 'all' => 1, 'reconstructed' => true])
+        ->and($points[1]['date'])->toBe('2025-10-26')
+        ->and($points[52]['date'])->toBe('2026-10-18')
+        ->and($points[53])->toMatchArray(['date' => '2026-10-25', 'current' => 1, 'reconstructed' => false]);
+
+    foreach ($points as $point) {
+        expect(array_intersect(array_keys($point), [
+            'entered_attention', 'left_attention', 'population_added', 'population_removed',
+            'meetings_held', 'meetings_registered', 'check_ins_registered',
+        ]))->toBeEmpty();
+    }
+
+    asUser($admin)->getJson(route('api.v1.admin.visak.timeline.history', [...$scope, 'from' => today()->subDays(179)->toDateString()]))
+        ->assertOk()->assertJsonCount(180, 'data.points')
+        ->assertJsonPath('data.points.179.meetings_held', 1)
+        ->assertJsonPath('data.points.179.left_attention', 1);
 });
 
 test('capture writes empty tenants and ordinary retries preserve both observed and reconstructed values', function (): void {
@@ -111,7 +177,7 @@ test('reconstruction excludes later registrations and later task completions', f
 test('a coordinator receives only their own tenants even after another tenant cache is warm', function (): void {
     $other = Tenant::query()->representational()->whereKeyNot($this->tenant->id)->firstOrFail();
     asUser(makeAdminUser())->getJson(route('api.v1.admin.visak.repMetrics', ['tenant_ids' => [$other->id]]))->assertOk();
-    $coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
     asUser($coordinator)->getJson(route('api.v1.admin.visak.repMetrics', ['tenant_ids' => [$this->tenant->id]]))
         ->assertOk()->assertJsonMissingPath('data.contributors');
     asUser($coordinator)->getJson(route('api.v1.admin.visak.repMetrics', ['tenant_ids' => [$other->id]]))->assertForbidden();
@@ -148,7 +214,12 @@ test('refreshing the status history leaves other padaliniai cached', function ()
     $probe = fn () => RepStatisticsCache::remember('probe:other', fn () => random_int(1, PHP_INT_MAX), tenantIds: [$other->id]);
     $cached = $probe();
 
-    asUser($admin)->getJson(route('api.v1.admin.visak.timeline.history', ['tenant_ids' => [$this->tenant->id], 'days' => 7, 'refresh' => 1]))->assertOk();
+    asUser($admin)->getJson(route('api.v1.admin.visak.timeline.history', [
+        'tenant_ids' => [$this->tenant->id],
+        'from' => '2026-10-14',
+        'to' => '2026-10-20',
+        'refresh' => 1,
+    ]))->assertOk();
 
     expect($probe())->toBe($cached);
 });

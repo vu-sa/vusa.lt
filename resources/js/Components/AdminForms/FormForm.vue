@@ -1,8 +1,7 @@
 <template>
   <FormPage
-    :title="isEditing ? formTitle : $t('Nauja registracijos forma')"
+    :title="formTitle || (isEditing ? $t('Forma') : $t('Nauja registracijos forma'))"
     :bar-title="isEditing ? getTranslatedValue(props.form.name, undefined, $t('Forma')) : $t('Nauja registracijos forma')"
-    :lead="isEditing ? undefined : $t('Kurk naują registracijos formą studentams ir nariams.')"
     :entity-type="ModelEnum.FORM"
     required-note
     :activity-subject="isEditing && form.id ? { type: 'form', id: String(form.id) } : undefined"
@@ -31,7 +30,7 @@
       <Input
         id="form-name"
         v-model="form.name[activeLocale]"
-        :placeholder="$t('forms.fields.name')"
+        :placeholder="FIELD_EXAMPLES.form[activeLocale]"
       />
     </FormFieldWrapper>
 
@@ -40,7 +39,7 @@
       :label="$t('forms.fields.description')"
       :error="form.errors[`description.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
+      <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
     </FormFieldWrapper>
 
     <FormSection
@@ -55,7 +54,7 @@
 
       <div
         v-if="hasRegistrations"
-        class="flex items-center gap-2 border border-border bg-muted/40 p-2.5 text-xs text-muted-foreground"
+        class="flex items-center gap-2 border border-border u-inset p-2.5 text-xs text-muted-foreground"
       >
         <Info class="size-4 shrink-0" />
         <span>{{ $t('Formos laukelių pridėti ar ištrinti nebegalima, nes forma jau turi registracijų.') }}</span>
@@ -171,6 +170,7 @@
             :base-url="registrationBaseUrl('lt')"
             label="LT"
             :view-url="publicUrl('lt')"
+            :changed="pathChanged('lt')"
             @update:permalink="onPathInput('lt', $event)"
           />
           <PermalinkField
@@ -178,6 +178,7 @@
             :base-url="registrationBaseUrl('en')"
             label="EN"
             :view-url="publicUrl('en')"
+            :changed="pathChanged('en')"
             @update:permalink="onPathInput('en', $event)"
           />
           <div
@@ -207,7 +208,7 @@
           <DateTimePicker
             id="form-publish-time"
             v-model="publishTimeDate"
-            :placeholder="$t('forms.placeholders.date')"
+            clearable
             @change="onPublishTimeChange"
           />
         </FormFieldWrapper>
@@ -217,9 +218,9 @@
     <template v-if="isEditing && enableDelete" #danger-zone>
       <div class="flex items-center justify-between gap-4">
         <div>
-          <h4 class="text-sm font-semibold text-destructive">
+          <h2 class="text-sm font-semibold text-destructive">
             {{ $t('Ištrinti formą') }}
-          </h4>
+          </h2>
           <p class="text-xs text-muted-foreground">
             {{ $t('Forma bus perkelta į šiukšlinę; visi jos atsakymai bus išsaugoti.') }}
           </p>
@@ -285,6 +286,7 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { ModelEnum } from '@/Types/enums';
 import { localizedSlug } from '@/Utils/LocalizedRoutes';
 import { generateSlug } from '@/Utils/String';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import TenantSelectField from './TenantSelectField.vue';
 import PermalinkField from './PermalinkField.vue';
@@ -361,9 +363,9 @@ const pathTouched = ref<Record<Locale, boolean>>({
   en: originalPath.en !== '',
 });
 
-const pathChangedOnExistingForm = computed(() =>
-  (originalPath.lt !== '' && form.path.lt !== originalPath.lt)
-  || (originalPath.en !== '' && form.path.en !== originalPath.en));
+const pathChanged = (locale: Locale) => originalPath[locale] !== '' && form.path[locale] !== originalPath[locale];
+
+const pathChangedOnExistingForm = computed(() => pathChanged('lt') || pathChanged('en'));
 
 const registrationBaseUrl = (locale: Locale) =>
   `${usePage().props.app.url}/${locale}/${localizedSlug('registrationString', locale)}`;

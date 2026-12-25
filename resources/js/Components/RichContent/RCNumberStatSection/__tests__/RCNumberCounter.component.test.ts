@@ -17,6 +17,7 @@ vi.mock('@vueuse/core', async importOriginal => ({
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
+import { STATIC_PREVIEW_KEY } from '../../Editor/staticPreview';
 import RCNumberCounter from '../RCNumberCounter.vue';
 
 describe('RCNumberCounter', () => {
@@ -32,6 +33,15 @@ describe('RCNumberCounter', () => {
     expect(wrapper.text()).toBe('42');
     wrapper.unmount();
     preferences.reset();
+  });
+
+  it('shows the final figure at once in a scaled preview, without waiting to be seen', () => {
+    const wrapper = mount(RCNumberCounter, {
+      props: { endNumber: 1500, showPlus: true },
+      global: { provide: { [STATIC_PREVIEW_KEY as symbol]: true } },
+    });
+
+    expect(wrapper.text()).toBe('1500+');
   });
 
   it('updates an already-visible figure when its value changes', async () => {

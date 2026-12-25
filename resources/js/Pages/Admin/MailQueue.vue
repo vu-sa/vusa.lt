@@ -71,7 +71,7 @@
             >
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <Badge variant="outline" class="shrink-0 text-xs">
+                  <Badge variant="outline" class="shrink-0">
                     {{ item.category }}
                   </Badge>
                   <span class="truncate text-sm font-medium">{{ item.title ?? item.notification_class }}</span>

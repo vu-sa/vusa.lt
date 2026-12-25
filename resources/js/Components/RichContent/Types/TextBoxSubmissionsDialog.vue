@@ -22,10 +22,10 @@
     </DialogTrigger>
 
     <DialogContent
-      class="top-auto bottom-0 left-0 flex h-[92dvh] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden p-0 md:top-1/2 md:bottom-auto md:left-1/2 md:h-[min(85vh,46rem)] md:w-[min(96vw,42rem)] md:-translate-x-1/2 md:-translate-y-1/2 sm:max-w-none"
-      :style="isMobile ? { top: 'auto', bottom: '0', left: '0', translate: 'none' } : undefined"
+      :class="[dockedDialogClass, 'top-auto bottom-0 left-0 flex h-[92dvh] w-full max-w-none translate-none flex-col gap-0 overflow-hidden p-0 md:top-1/2 md:bottom-auto md:left-1/2 md:h-[min(85vh,46rem)] md:w-[min(96vw,42rem)] md:-translate-x-1/2 md:-translate-y-1/2 sm:max-w-none']"
       :show-close-button="false"
     >
+      <SheetHandle class="md:hidden" />
       <!-- Modal header -->
       <div class="border-b border-border px-4 py-4 md:px-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
@@ -75,13 +75,15 @@
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>{{ $t('rich-content.text_box_delete_all_confirm_title') }}</AlertDialogTitle>
+                  <AlertDialogTitle destructive>
+                    {{ $t('rich-content.text_box_delete_all_confirm_title') }}
+                  </AlertDialogTitle>
                   <AlertDialogDescription>{{ $t('rich-content.text_box_delete_all_confirm_description') }}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>{{ $t('rich-content.cancel') }}</AlertDialogCancel>
                   <AlertDialogAction
-                    class="bg-destructive text-white hover:bg-destructive/90"
+                    variant="destructive"
                     @click="handleDeleteAll"
                   >
                     {{ $t('rich-content.text_box_delete_all') }}
@@ -205,13 +207,15 @@
   <AlertDialog v-model:open="showDeleteOneDialog">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ $t('rich-content.text_box_delete_confirm_title') }}</AlertDialogTitle>
+        <AlertDialogTitle destructive>
+          {{ $t('rich-content.text_box_delete_confirm_title') }}
+        </AlertDialogTitle>
         <AlertDialogDescription>{{ $t('rich-content.text_box_delete_confirm_description') }}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel>{{ $t('rich-content.cancel') }}</AlertDialogCancel>
         <AlertDialogAction
-          class="bg-destructive text-white hover:bg-destructive/90"
+          variant="destructive"
           :disabled="isDeletingOne"
           @click="handleDeleteOne"
         >
@@ -231,7 +235,6 @@ import { useToasts } from '@/Composables/useToasts';
 import type { ApiResponse } from '@/Types/api.d';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { Button, buttonVariants } from '@/Components/ui/button';
-import { useIsMobile } from '@/Composables/useIsMobile';
 import {
   Dialog,
   DialogContent,
@@ -239,6 +242,7 @@ import {
   DialogDescription,
   DialogTrigger,
 } from '@/Components/ui/dialog';
+import { dockedDialogClass, SheetHandle } from '@/Components/ui/sheet';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -276,7 +280,6 @@ const props = defineProps<{
 }>();
 
 const toasts = useToasts();
-const isMobile = useIsMobile();
 
 const open = ref(false);
 const currentPage = ref(1);

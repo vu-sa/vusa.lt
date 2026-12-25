@@ -10,6 +10,7 @@ use App\Enums\InstitutionActivityStatus;
 use App\Enums\InstitutionRelationKind;
 use App\Enums\InstitutionScope;
 use App\Enums\MeetingType;
+use App\Enums\StudyLanguage;
 use App\Http\Controllers\Admin\CadenceController;
 use App\Http\Controllers\Admin\InstitutionSecretaryController;
 use App\Http\Resources\InstitutionMeetingResource;
@@ -19,12 +20,13 @@ use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionLink;
 use App\Models\Meeting;
+use App\Models\Pivots\Dutiable;
 use App\Models\Problem;
 use App\Models\StudyProgram;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\Duties\DutyPresenter;
 use App\Services\DutyPanelPresenter;
-use App\Services\DutyPresenter;
 use App\Services\FileableFilePresenter;
 use App\Services\InstitutionRelationService;
 use App\Services\MeetingPanelPresenter;
@@ -34,7 +36,9 @@ use App\Settings\CadenceSettings;
 use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
 use App\ValueObjects\InstitutionActivityStatusData;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class InstitutionPresenter
 {
@@ -123,11 +127,14 @@ class InstitutionPresenter
         })->all();
     }
 
-    /** @return list<array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: array{lt: string, en: string}|null, study_program_id: string|null, study_program_note: array{lt: string, en: string}|null, created_at: string, updated_at: string}> */
+    /** @return list<array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: array{lt: string, en: string}|null, study_programs: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null}>, study_degrees: list<string>, languages: list<StudyLanguage>|null, study_program_note: array{lt: string, en: string}|null, created_at: string, updated_at: string}> */
     public static function assignmentTerms(Institution $institution): array
     {
+        $duties = $institution->duties()->with('current_users:id')->get();
+        new EloquentCollection($duties->flatMap(fn (Duty $duty) => $duty->current_users->pluck('pivot'))->all())
+            ->load('studyPrograms');
         $terms = [];
-        foreach ($institution->duties()->with('current_users:id')->get() as $duty) {
+        foreach ($duties as $duty) {
             foreach ($duty->current_users as $user) {
                 $terms[] = self::assignmentTerm($user);
             }
@@ -136,7 +143,7 @@ class InstitutionPresenter
         return $terms;
     }
 
-    /** @return array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: array{lt: string, en: string}|null, study_program_id: string|null, study_program_note: array{lt: string, en: string}|null, created_at: string, updated_at: string} */
+    /** @return array{duty_id: string, dutiable_id: string, dutiable_type: string, id: string, via_dutiable_id: string|null, tenant_id: int|null, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null, additional_email: string|null, use_original_duty_name: bool, description: array{lt: string, en: string}|null, study_programs: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null}>, study_degrees: list<string>, languages: list<StudyLanguage>|null, study_program_note: array{lt: string, en: string}|null, created_at: string, updated_at: string} */
     private static function assignmentTerm(User $user): array
     {
         $pivot = $user->pivot->attributesToArray();
@@ -157,7 +164,8 @@ class InstitutionPresenter
                 'lt' => (string) $user->pivot->getTranslation('description', 'lt'),
                 'en' => (string) $user->pivot->getTranslation('description', 'en'),
             ],
-            'study_program_id' => $pivot['study_program_id'],
+            'languages' => $user->pivot->languages?->values()->all(),
+            ...DutyPresenter::studyDetails($user->pivot),
             'study_program_note' => $user->pivot->getRawOriginal('study_program_note') === null ? null : [
                 'lt' => (string) $user->pivot->getTranslation('study_program_note', 'lt'),
                 'en' => (string) $user->pivot->getTranslation('study_program_note', 'en'),
@@ -339,7 +347,7 @@ class InstitutionPresenter
         return $rows;
     }
 
-    /** @return list<array{id: int, created_at: string|null, updated_at: string|null, other: array{id: string, name: string|null, is_active: bool}, direction: 'outgoing'|'incoming', kind: InstitutionRelationKind, kind_label: string, mutual: bool}> */
+    /** @return list<array{id: int, created_at: string|null, updated_at: string|null, other: array{id: string, name: string|null, is_active: bool}, direction: 'outgoing'|'incoming', kind: InstitutionRelationKind, kind_label: string, mutual: bool, passes: array<string, object>|null}> */
     public static function institutionLinks(Institution $institution): array
     {
         $rows = [];
@@ -353,18 +361,27 @@ class InstitutionPresenter
                 'kind' => InstitutionRelationKind::from($row['kind']),
                 'kind_label' => $row['kind_label'],
                 'mutual' => $row['mutual'],
+                'passes' => $row['passes'],
             ];
         }
 
         return $rows;
     }
 
-    /** @return array{cadences: list<array{id: string, institution_id: string|null, institution_name: string|null, start_date: string, end_date: string, start_meeting: array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}|null, end_meeting: array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}|null, label: string}>, globalCadences: list<array{id: string, institution_id: string|null, institution_name: string|null, start_date: string, end_date: string, start_meeting: array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}|null, end_meeting: array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}|null, label: string}>, cadenceDefaults: array{default_start_month_day: string, default_end_month_day: string}, secretaryRosters: list<array{cadence_id: string, label: string, start_date: string, end_date: string, is_global: bool, is_current: bool, is_past: bool, secretaries: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>}>, studyPrograms: list<array{id: string, name: string, degree: string, tenant_id: int}>} */
+    /** @return array{cadences: list<array{id: string, institution_id: string|null, institution_name: string|null, start_date: string, end_date: string, start_meeting: array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}|null, end_meeting: array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}|null, label: string}>, globalCadences: list<array{id: string, institution_id: string|null, institution_name: string|null, start_date: string, end_date: string, start_meeting: array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}|null, end_meeting: array{id: string, title: string, start_time: string, institution_id: string|null, institution_name: string|null}|null, label: string}>, cadenceDefaults: array{default_start_month_day: string, default_end_month_day: string}, secretaryRosters: list<array{cadence_id: string, label: string, start_date: string, end_date: string, is_global: bool, is_current: bool, is_past: bool, secretaries: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>}>, studyPrograms: list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null, tenant_id: int}>} */
     public static function management(Institution $institution): array
     {
         $programs = [];
-        foreach (StudyProgram::query()->where('tenant_id', $institution->tenant_id)->get(['id', 'name', 'degree', 'tenant_id']) as $program) {
-            $programs[] = ['id' => $program->id, 'name' => $program->name, 'degree' => $program->degree, 'tenant_id' => $program->tenant_id];
+        $assigned = Dutiable::query()->whereIn('duty_id', $institution->duties()->select('duties.id'))
+            ->whereDate('start_date', '<=', today())
+            ->where(fn ($query) => $query->whereNull('end_date')->orWhereDate('end_date', '>=', today()))
+            ->select('id');
+        $options = StudyProgram::query()
+            ->where(fn ($query) => $query->offered()->where('tenant_id', $institution->tenant_id))
+            ->orWhereIn('id', DB::table('dutiable_study_program')->whereIn('dutiable_id', $assigned)->select('study_program_id'));
+
+        foreach ($options->get(['id', 'name', 'degree', 'tenant_id', 'languages']) as $program) {
+            $programs[] = ['id' => $program->id, 'name' => (string) $program->name, 'degree' => $program->degree, 'languages' => $program->languages?->values()->all(), 'tenant_id' => $program->tenant_id];
         }
 
         return [

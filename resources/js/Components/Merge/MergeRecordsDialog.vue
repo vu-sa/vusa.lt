@@ -23,6 +23,7 @@
               class="h-auto min-w-0 justify-start px-3 py-2 text-left"
               @click="targetId = record.id"
             >
+              <slot name="record-media" :record />
               <span class="min-w-0">
                 <span class="block truncate">{{ record.label }}</span>
                 <span v-if="record.context" class="block truncate text-xs font-normal text-muted-foreground">{{ record.context }}</span>
@@ -32,9 +33,25 @@
         </div>
 
         <template v-else>
-          <label class="space-y-2">
-            <span class="text-sm font-medium">{{ $t('Sujungti su…') }}</span>
-            <Input v-model="query" :placeholder="$t('Pradėk rašyti pavadinimą')" />
+          <div v-if="records[0]" class="text-sm" data-slot="merge-source">
+            <p class="font-medium">
+              {{ $t('Sujungiamas įrašas') }}
+            </p>
+            <div class="mt-1.5 flex items-center gap-3">
+              <slot name="record-media" :record="records[0]" />
+              <div class="min-w-0">
+                <p class="break-words">
+                  {{ records[0].label }}
+                </p>
+                <p v-if="records[0].context" class="text-xs text-muted-foreground">
+                  {{ records[0].context }}
+                </p>
+              </div>
+            </div>
+          </div>
+          <label class="block space-y-2">
+            <span class="block text-sm font-medium">{{ $t('Sujungti su…') }}</span>
+            <Input v-model="query" :placeholder="$t('Ieškoti pagal pavadinimą')" />
           </label>
           <div v-if="isSearching" class="text-sm text-muted-foreground">
             {{ $t('Ieškoma…') }}
@@ -47,6 +64,7 @@
               class="h-auto min-w-0 justify-start px-3 py-2 text-left"
               @click="targetId = candidate.id"
             >
+              <slot name="record-media" :record="candidate" />
               <span class="min-w-0">
                 <span class="block truncate">{{ candidate.label }}</span>
                 <span v-if="candidate.context" class="block truncate text-xs font-normal text-muted-foreground">{{ candidate.context }}</span>
@@ -58,10 +76,6 @@
           </p>
         </template>
 
-        <p v-if="targetId" class="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-          {{ $t('Bus paliktas pasirinktas įrašas, o :count kiti įrašai bus sujungti į jį.', { count: sourceIds.length }) }}
-        </p>
-
         <slot v-if="targetId" name="details" :target-id />
       </div>
 
@@ -69,7 +83,7 @@
         <Button variant="outline" @click="close">
           {{ $t('Atšaukti') }}
         </Button>
-        <Button data-slot="merge-submit" :disabled="!targetId || isSubmitting || submitDisabled" @click="submit">
+        <Button variant="brand" voice="sentence" data-slot="merge-submit" :disabled="!targetId || isSubmitting || submitDisabled" @click="submit">
           {{ $t('Sujungti') }}
         </Button>
       </DialogFooter>
@@ -98,6 +112,8 @@ export interface MergeRecord {
   id: string | number;
   label: string;
   context?: string | null;
+  /** Thumbnails for the `record-media` slot. */
+  photos?: string[];
 }
 
 const props = defineProps<{
@@ -150,8 +166,8 @@ watch(() => props.open, (open) => {
   query.value = '';
   searchFeedback.value = '';
   candidates.value = [];
-  // With a single possible target there is nothing to choose.
-  const keepable = props.records.filter(isKeepable);
+  // With a single possible target there is nothing to choose; a lone record still needs one from the search.
+  const keepable = props.records.length > 1 ? props.records.filter(isKeepable) : [];
   const initial = keepable.find(record => String(record.id) === String(props.initialTargetId));
   targetId.value = initial?.id ?? (props.keepableIds && keepable.length === 1 ? (keepable[0]?.id ?? null) : null);
 }, { immediate: true });

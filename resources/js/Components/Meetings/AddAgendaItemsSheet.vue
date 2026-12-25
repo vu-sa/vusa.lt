@@ -5,8 +5,8 @@
     :description="$t('meetings.agenda.sheet_description')"
     :save-label="submitLabel"
     :processing
-    :disabled="items.length === 0"
-    :dirty="items.length > 0"
+    :disabled="itemCount === 0"
+    :dirty="itemCount > 0"
     @update:open="emit('update:open', $event)"
     @cancel="reset"
     @submit="submit"
@@ -18,10 +18,29 @@
       test-id-prefix="agenda-add-mode"
     />
 
-    <AgendaItemsEditor v-if="mode === 'lines'" v-model="lines" v-model:private-flags="privateFlags" />
+    <TemplatedAgendaRowsEditor
+      v-if="templatedMode"
+      v-model="templatedRows"
+      :schemas="agendaTemplateSchemas ?? []"
+      :pending
+      :errors
+    />
+    <AgendaItemsEditor v-else-if="mode === 'lines'" v-model="lines" v-model:private-flags="privateFlags" />
 
     <FormFieldWrapper
-      v-else-if="mode === 'paste'"
+      v-if="mode === 'paste' && agendaTemplateSchemas?.length"
+      id="agenda-paste-template"
+      :label="$t('agenda_templates.ui.paste_as')"
+    >
+      <NativeSelect
+        id="agenda-paste-template"
+        v-model="pasteAs"
+        :options="pasteOptions"
+        data-testid="agenda-paste-template"
+      />
+    </FormFieldWrapper>
+    <FormFieldWrapper
+      v-if="mode === 'paste'"
       id="agenda-paste"
       :label="$t('meetings.agenda.paste_label')"
       :hint="$t('meetings.agenda.paste_hint')"
@@ -30,12 +49,12 @@
         id="agenda-paste"
         v-model="pasted"
         rows="10"
-        :class="['min-h-48 font-normal', fieldSurfaceClass]"
+        class="min-h-48 font-normal"
         placeholder="1. 10.00–10.30 …"
       />
     </FormFieldWrapper>
 
-    <div v-else class="space-y-3">
+    <div v-if="mode === 'previous'" class="space-y-3">
       <p class="text-sm text-muted-foreground">
         {{ $t('meetings.agenda.previous_hint') }}
       </p>
@@ -76,7 +95,7 @@
         </span>
       </li>
     </ol>
-    <p v-if="mode !== 'lines'" class="text-xs text-muted-foreground">
+    <p v-if="mode !== 'lines' && !pasteSchema" class="text-xs text-muted-foreground">
       {{ $t('meetings.privacy.creation_hint') }}
     </p>
   </SheetForm>
@@ -89,11 +108,15 @@ import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { ClipboardPaste, History, ListPlus } from '@lucide/vue';
 
 import AgendaItemsEditor from '@/Components/ActionWindow/AgendaItemsEditor.vue';
+import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
+import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
+import { agendaRowFromLine, agendaRowFromPending, filledTemplatedRows, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
-import { fieldSurfaceClass } from '@/Components/ui/control';
+import { NativeSelect } from '@/Components/ui/native-select';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { Textarea } from '@/Components/ui/textarea';
+import type { PendingAgendaItems } from '@/Types/PendingAgendaItem';
 import { formatDate } from '@/Utils/dateTime';
 import { parseAgendaText, type ParsedAgendaLine } from '@/Utils/parseAgendaText';
 
@@ -112,6 +135,12 @@ const props = defineProps<{
   initialMode?: AddAgendaMode;
   /** `Inertia::optional` on the meeting page — fetched the first time the third mode is opened. */
   recentAgendas?: RecentAgenda[] | null;
+  /** The templates the meeting's body offers: each new line first says which one it uses, if any. */
+  agendaTemplateSchemas?: AgendaTemplateSchema[];
+  /** Items other bodies passed on to this meeting's. */
+  pending?: PendingAgendaItems | null;
+  /** A waiting item to start with, when the reader came to add exactly that one. */
+  initialPendingId?: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -122,20 +151,65 @@ const mode = ref<AddAgendaMode>(props.initialMode ?? 'lines');
 const lines = ref<string[]>(['']);
 const privateFlags = ref<boolean[]>([]);
 const pasted = ref('');
+const templatedRows = ref<TemplatedAgendaRow[]>([]);
+const PLAIN = 'plain';
+const pasteAs = ref<string>();
+const errors = ref<Record<string, string>>({});
 const processing = ref(false);
 const loadingRecent = ref(false);
 
+// A templated body's earlier agendas list other people, so they are no starting point for the next one.
 const modeOptions = computed<FormSegmentOption<AddAgendaMode>[]>(() => [
   { value: 'lines', label: $t('meetings.agenda.mode_lines'), icon: ListPlus },
   { value: 'paste', label: $t('meetings.agenda.mode_paste'), icon: ClipboardPaste },
-  { value: 'previous', label: $t('meetings.agenda.mode_previous'), icon: History },
+  ...(props.agendaTemplateSchemas?.length ? [] : [{ value: 'previous' as const, label: $t('meetings.agenda.mode_previous'), icon: History }]),
 ]);
+
+watch(templatedRows, () => {
+  errors.value = {};
+}, { deep: true });
+
+const pasteOptions = computed(() => [
+  ...(props.agendaTemplateSchemas ?? []).map(schema => ({ value: schema.key, label: schema.label })),
+  { value: PLAIN, label: $t('agenda_templates.ui.plain') },
+]);
+
+// Starts on a template: a pasted list of names must not become public titles because nobody touched the choice.
+watch(() => props.agendaTemplateSchemas, (schemas) => {
+  if (!pasteOptions.value.some(option => option.value === pasteAs.value)) {
+    pasteAs.value = schemas?.[0]?.key ?? PLAIN;
+  }
+}, { immediate: true });
+
+const pasteSchema = computed(() => (mode.value === 'paste'
+  ? props.agendaTemplateSchemas?.find(schema => schema.key === pasteAs.value)
+  : undefined));
+
+const templatedMode = computed(() => mode.value === 'lines' && Boolean(props.agendaTemplateSchemas?.length || props.pending?.items.length));
 
 watch(() => [props.open, props.initialMode] as const, ([open, initialMode]) => {
   if (open && initialMode) {
     mode.value = initialMode;
   }
 });
+
+// Waiting items load after the page; a plain line already typed moves into the editor that shows them.
+watch(templatedMode, (templated) => {
+  const typed = lines.value.map((title, index) => ({ title: title.trim(), is_private: Boolean(privateFlags.value[index]) })).filter(line => line.title);
+  if (templated && typed.length) {
+    templatedRows.value = [...templatedRows.value, ...typed.map((line, index) => ({ key: `typed-${index}`, kind: 'other' as const, ...line }))];
+    lines.value = [''];
+    privateFlags.value = [];
+  }
+});
+
+watch(() => [props.open, props.initialPendingId, props.pending] as const, ([open, id, pending]) => {
+  const item = open && id ? pending?.items.find(candidate => candidate.id === id) : undefined;
+  const schema = pending?.schemas.find(candidate => candidate.key === item?.template);
+  if (item && schema && !templatedRows.value.some(row => row.kind === 'template' && row.originItemId === item.id)) {
+    templatedRows.value = [...templatedRows.value, agendaRowFromPending(schema, item)];
+  }
+}, { immediate: true });
 
 watch([mode, () => props.open], ([current, open]) => {
   if (open && current === 'previous' && props.recentAgendas == null && !loadingRecent.value) {
@@ -155,9 +229,13 @@ const items = computed<Array<ParsedAgendaLine & { is_private: boolean }>>(() => 
       .map((title, index) => ({ title: title.trim(), is_private: Boolean(privateFlags.value[index]), startTime: null, endTime: null }))
       .filter(item => item.title !== '')));
 
-const submitLabel = computed(() => (items.value.length
-  ? `${$t('meetings.agenda.submit')} (${items.value.length})`
-  : $t('meetings.agenda.submit')));
+const itemCount = computed(() => (templatedMode.value ? filledTemplatedRows(templatedRows.value).length : items.value.length));
+
+const submitLabel = computed(() => {
+  const label = $t(pasteSchema.value ? 'action_window.common.continue' : 'meetings.agenda.submit');
+
+  return itemCount.value ? `${label} (${itemCount.value})` : label;
+});
 
 const formatRecentDate = (value: string | null) => formatDate(value, { format: 'full', locale: getActiveLanguage() }) || '—';
 
@@ -172,23 +250,42 @@ const reset = () => {
   lines.value = [''];
   privateFlags.value = [];
   pasted.value = '';
+  templatedRows.value = [];
+  errors.value = {};
 };
 
+const payload = () => (templatedMode.value
+  ? { meeting_id: props.meetingId, ...templatedRowsPayload(templatedRows.value) }
+  : {
+      meeting_id: props.meetingId,
+      agendaItemTitles: items.value.map(item => item.title),
+      privateFlags: items.value.map(item => item.is_private),
+      startTimes: items.value.map(item => item.startTime),
+      endTimes: items.value.map(item => item.endTime),
+    });
+
 const submit = () => {
-  if (items.value.length === 0) {
+  if (itemCount.value === 0) {
+    return;
+  }
+
+  // A template's required fields are rarely all in the pasted line, so the rows are checked before they are added.
+  const schema = pasteSchema.value;
+  if (schema) {
+    templatedRows.value = [...filledTemplatedRows(templatedRows.value), ...items.value.map(item => agendaRowFromLine(schema, item))];
+    pasted.value = '';
+    mode.value = 'lines';
     return;
   }
 
   processing.value = true;
+  errors.value = {};
 
-  router.post(route('agendaItems.store'), {
-    meeting_id: props.meetingId,
-    agendaItemTitles: items.value.map(item => item.title),
-    privateFlags: items.value.map(item => item.is_private),
-    startTimes: items.value.map(item => item.startTime),
-    endTimes: items.value.map(item => item.endTime),
-  }, {
+  router.post(route('agendaItems.store'), payload(), {
     preserveScroll: true,
+    onError: (received) => {
+      errors.value = received;
+    },
     onSuccess: () => {
       reset();
       emit('update:open', false);

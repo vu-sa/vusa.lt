@@ -22,6 +22,8 @@ const IDENTIFIER_SEGMENTS = ['at', 'count', 'hash', 'id', 'name', 'type', 'url',
 /** Name segments that suggest a column may hold markup. */
 const RICH_COLUMN_SEGMENTS = ['about', 'answer', 'bio', 'body', 'comment', 'content', 'description', 'details', 'evaluation', 'excerpt', 'html', 'instructions', 'intro', 'lead', 'message', 'note', 'notes', 'position', 'result', 'short', 'solution', 'steps', 'summary', 'text'];
 
+const RICH_ARRAY_COLUMNS = ['news.highlights', 'pages.highlights'];
+
 /**
  * Columns no Tiptap editor writes and no `v-html` renders. Keyed `table.column`; each names its editor.
  *
@@ -111,8 +113,9 @@ function richColumns(): array
 
             $segments = explode('_', $column['name']);
 
-            if ($isText && ! in_array(end($segments), IDENTIFIER_SEGMENTS, true) && array_intersect($segments, RICH_COLUMN_SEGMENTS) !== []) {
-                $columns["{$table}.{$column['name']}"] ??= $class;
+            $key = "{$table}.{$column['name']}";
+            if (in_array($key, RICH_ARRAY_COLUMNS, true) || ($isText && ! in_array(end($segments), IDENTIFIER_SEGMENTS, true) && array_intersect($segments, RICH_COLUMN_SEGMENTS) !== [])) {
+                $columns[$key] ??= $class;
             }
         }
     }
@@ -134,7 +137,8 @@ test('every rich-named column strips a script when set, or is listed', function 
         $column = Str::after($key, '.');
 
         try {
-            $model->setAttribute($column, '<p>x</p><script>alert(1)</script>');
+            $html = '<p>x</p><script>alert(1)</script>';
+            $model->setAttribute($column, in_array($key, RICH_ARRAY_COLUMNS, true) ? [$html] : $html);
             $stored = (string) json_encode($model->getAttributes()[$column] ?? null);
         } catch (Throwable) {
             $stored = '<script';
@@ -154,5 +158,5 @@ test('every listed column still exists', function (): void {
         expect(Schema::hasColumn($table, $column))->toBeTrue($key);
     }
 
-    expect(array_values(array_diff(array_keys(SANITIZED_ELSEWHERE), array_keys(richColumns()))))->toBeEmpty();
+    expect(array_values(array_diff([...array_keys(SANITIZED_ELSEWHERE), ...RICH_ARRAY_COLUMNS], array_keys(richColumns()))))->toBeEmpty();
 });

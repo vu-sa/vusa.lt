@@ -8,6 +8,7 @@ use App\Models\Duty;
 use App\Models\Meeting;
 use App\Models\News;
 use App\Models\Page;
+use App\Models\Pivots\AgendaItem;
 use App\Services\ContentService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -30,6 +31,17 @@ class SearchText
         }
 
         $fields = self::fieldsFor($model);
+        if ($model instanceof AgendaItem) {
+            $definition = $model->template?->definition();
+            if ($definition?->alwaysPrivate()) {
+                return [
+                    'search_text_lt' => self::plain($definition->publicTitle('lt')),
+                    'search_text_en' => self::plain($definition->publicTitle('en')),
+                ];
+            }
+
+            $fields = array_diff($fields, $definition?->replacesStandardFields() ?? []);
+        }
 
         foreach (['lt', 'en'] as $locale) {
             $parts = [
@@ -59,7 +71,7 @@ class SearchText
     }
 
     /**
-     * @param  list<string>  $fields
+     * @param  array<int, string>  $fields
      * @return list<string>
      */
     private static function fieldValuesForLocale(Model $model, array $fields, string $locale): array

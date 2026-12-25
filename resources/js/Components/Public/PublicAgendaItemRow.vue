@@ -13,7 +13,7 @@
     >
       <!-- Number then status dot, in that order, so hiding the dot never shifts the numbers -->
       <span class="flex items-center gap-1.5 pt-0.5">
-        <span class="w-4 text-right font-mono text-xs tabular-nums text-muted-foreground">{{ item.order }}</span>
+        <span class="w-4 text-right text-xs tabular-nums text-muted-foreground">{{ item.order }}</span>
         <span
           class="size-1.5 shrink-0"
           :class="showStatus ? status.dotClass : 'bg-transparent'"
@@ -53,7 +53,7 @@
       <div class="col-start-2 flex flex-wrap items-center gap-1.5 sm:col-start-3 sm:justify-end">
         <span
           v-if="timeRangeLabel"
-          class="font-mono text-xs tabular-nums text-muted-foreground"
+          class="text-xs tabular-nums text-muted-foreground"
         >{{ timeRangeLabel }}</span>
 
         <template v-if="showsOutcome">

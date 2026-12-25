@@ -3,7 +3,7 @@
     :href
     prefetch
     :class="[
-      'group flex h-full min-w-0 flex-col gap-3 border border-border bg-secondary/40 p-4 transition-colors',
+      'group flex h-full min-w-0 flex-col gap-3 u-panel p-4 transition-colors',
       'hover:border-foreground/40 hover:bg-secondary/70',
       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
     ]"
@@ -12,9 +12,9 @@
     <div class="flex items-start gap-3">
       <time
         :datetime="meeting.start_time"
-        class="flex size-14 shrink-0 flex-col items-center justify-center border border-border bg-background text-center"
+        class="flex size-14 shrink-0 flex-col items-center justify-center rounded-md border border-border bg-background text-center"
       >
-        <span class="text-[11px] leading-none font-semibold uppercase text-brand">{{ month }}</span>
+        <span class="text-2xs leading-none font-semibold uppercase text-brand">{{ month }}</span>
         <span class="mt-1 text-2xl leading-none font-semibold tabular-nums text-foreground">{{ day }}</span>
       </time>
       <div class="min-w-0 flex-1">

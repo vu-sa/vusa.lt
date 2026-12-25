@@ -58,11 +58,19 @@
     </template>
 
     <template #overview>
+      <PendingAgendaItemsSection
+        v-if="pendingAgendaItems"
+        :pending="pendingAgendaItems"
+        :upcoming-meeting
+        class="mb-10"
+        @record="item => openMeetingWindow(item.id)"
+      />
       <InstitutionOverviewSection
         :institution
         :overview
         :upcoming-meeting
         :duties="overviewDuties ?? []"
+        :study-programs="committeePrograms"
         :can-manage="can.update"
         :meetings-tab="tabs.some(tab => tab.value === 'meetings')"
         @navigate-tab="currentSection = $event"
@@ -74,7 +82,7 @@
     <template v-if="canViewActivityRequests" #activityRequests>
       <WhenVisible :key="institution.id" :buffer="0" :always="false" data="activityRequests">
         <template #fallback>
-          <div class="h-32 animate-pulse border-y border-border bg-secondary" />
+          <Skeleton class="h-32" />
         </template>
         <InstitutionActivityRequestHistory v-if="activityRequests" :key="institution.id" :history="activityRequests" />
       </WhenVisible>
@@ -84,7 +92,7 @@
       <WhenVisible :key="institution.id" :buffer="0" :always="false" data="duties">
         <template #fallback>
           <div class="space-y-3" data-testid="duties-skeleton">
-            <div v-for="n in 3" :key="n" class="h-14 animate-pulse border border-border bg-secondary/60" />
+            <Skeleton v-for="n in 3" :key="n" class="h-14" />
           </div>
         </template>
         <InstitutionDutiesSection
@@ -92,6 +100,7 @@
           :institution-id="institution.id"
           :can-create="can.createDuty"
           :can-manage="can.update"
+          :highlight-reorder
           @assign="openAssignSheet"
           @edit-term="openTermSheet"
         />
@@ -106,11 +115,11 @@
           :key="institution.id"
           :institution-id="String(institution.id)"
           :can-record-meeting="can.recordMeeting"
-          @record="openMeetingWindow"
+          @record="() => openMeetingWindow()"
         />
         <div v-else class="space-y-3" data-testid="meetings-skeleton">
-          <div class="h-14 animate-pulse border-y border-border bg-secondary/60" />
-          <div v-for="n in 3" :key="n" class="h-14 animate-pulse bg-secondary/40" />
+          <Skeleton class="h-14" />
+          <Skeleton v-for="n in 3" :key="n" class="h-14" />
         </div>
       </div>
     </template>
@@ -119,7 +128,7 @@
       <WhenVisible :key="institution.id" :buffer="0" :always="false" data="management">
         <template #fallback>
           <div class="space-y-3">
-            <div v-for="n in 2" :key="n" class="h-16 animate-pulse border border-border bg-secondary/60" />
+            <Skeleton v-for="n in 2" :key="n" class="h-16" />
           </div>
         </template>
         <div v-if="management" class="grid gap-10 xl:grid-cols-2 xl:gap-16" data-testid="institution-terms">
@@ -144,7 +153,7 @@
       <WhenVisible :key="institution.id" :buffer="0" :always="false" :data="['relatedInstitutions', 'institutionLinks']">
         <template #fallback>
           <div class="space-y-3">
-            <div v-for="n in 3" :key="n" class="h-12 animate-pulse border border-border bg-secondary/60" />
+            <Skeleton v-for="n in 3" :key="n" class="h-12" />
           </div>
         </template>
         <InstitutionRelationsList
@@ -154,6 +163,7 @@
           :record-name="institution.name"
           :can-manage="!!can.manageLinks"
           :kinds="relationKinds ?? []"
+          :pass-templates
           data-testid="institution-relationships"
         />
       </WhenVisible>
@@ -163,7 +173,7 @@
       <WhenVisible :key="institution.id" :buffer="0" :always="false" data="problems">
         <template #fallback>
           <div class="space-y-3">
-            <div v-for="n in 2" :key="n" class="h-12 animate-pulse border border-border bg-secondary/60" />
+            <Skeleton v-for="n in 2" :key="n" class="h-12" />
           </div>
         </template>
         <OverviewSection variant="home" :title="$t('Problemos')" :icon="getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon" :count="problems?.length" data-testid="institution-problems">
@@ -179,7 +189,7 @@
       <WhenVisible :key="institution.id" data="files" :buffer="0" :always="false">
         <template #fallback>
           <div class="space-y-3" data-testid="files-skeleton">
-            <div v-for="n in 3" :key="n" class="h-12 animate-pulse border border-border bg-secondary/60" />
+            <Skeleton v-for="n in 3" :key="n" class="h-12" />
           </div>
         </template>
         <FileableFilesPanel
@@ -196,7 +206,7 @@
       <WhenVisible :key="institution.id" :buffer="0" :always="false" data="tasks">
         <template #fallback>
           <div class="space-y-3">
-            <div v-for="n in 2" :key="n" class="h-14 animate-pulse border border-border bg-secondary/60" />
+            <Skeleton v-for="n in 2" :key="n" class="h-14" />
           </div>
         </template>
         <TaskManager
@@ -208,7 +218,7 @@
     </template>
 
     <template v-if="!readOnly" #comments>
-      <RecordActivity commentable-type="institution" :commentable-id="institution.id" />
+      <RecordActivity commentable-type="institution" :commentable-id="institution.id" :landmark="false" />
     </template>
   </RecordPage>
 
@@ -231,6 +241,7 @@
     :record-name="institution.name"
     :link="null"
     :kinds="relationKinds ?? []"
+    :pass-templates
   />
 
   <AddCheckInDialog
@@ -279,6 +290,7 @@ import InstitutionActivityRequestHistory from '@/Components/Institutions/Institu
 import { CadenceSection } from '@/Components/Cadences';
 import InstitutionDutiesSection from '@/Components/Institutions/InstitutionDutiesSection.vue';
 import InstitutionMeetingsCollection from '@/Components/Institutions/InstitutionMeetingsCollection.vue';
+import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
 import InstitutionOverviewSection from '@/Components/Institutions/InstitutionOverviewSection.vue';
 import { describeInstitutionRecordActivity, resolveUntrackedRecordActivity } from '@/Components/Institutions/institutionActivity';
 import { institutionScopeTextClass } from '@/Components/Institutions/institutionScope';
@@ -297,6 +309,7 @@ import { getSuggestedCheckInRange, type TaskDisplayData } from '@/Composables/us
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { inactiveInstitutionStatus, institutionActivityStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
+import { Skeleton } from '@/Components/ui/skeleton';
 import { useDutyAssignmentSheet } from '@/Features/Admin/Occupancy/useDutyAssignmentSheet';
 import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
 import { useInstitutionSubscription } from '@/Composables/useInstitutionSubscription';
@@ -317,6 +330,7 @@ const InstitutionRelationsList = defineAsyncComponent(() => import('@/Components
 
 // --- Sections ---------------------------------------------------------------------------------
 
+const highlightReorder = new URL(usePage().url, 'http://localhost').searchParams.get('highlight') === 'reorder';
 const currentSection = ref(new URL(usePage().url, 'http://localhost').searchParams.get('tab') ?? 'overview');
 
 const entityIcon = (type: ModelEnum) => getEntityTypeDefinition(type)?.icon;
@@ -581,22 +595,26 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
   if (props.can.reportActivity) {
-    actions.push({ key: 'check-in', label: $t('Pridėti pažymą'), icon: Clock });
+    actions.push({ key: 'check-in', group: 'work', label: $t('Pridėti pažymą'), icon: Clock });
   }
 
   if (props.can.askAboutActivity) {
-    actions.push({ key: 'ask-activity', label: $t('shell.actions.ask_activity.title'), icon: MailQuestion });
+    actions.push({ key: 'ask-activity', group: 'work', label: $t('shell.actions.ask_activity.title'), icon: MailQuestion });
   }
 
   if (!props.readOnly) {
-    actions.push({ key: 'timeline', label: $t('dutiables.timeline.open'), icon: CalendarRange });
+    actions.push({ key: 'timeline', group: 'view', label: $t('dutiables.timeline.open'), icon: CalendarRange });
   }
-  actions.push({ key: 'public', label: $t('Atidaryti vusa.lt'), icon: ExternalLink, href: publicUrl.value, external: true });
+  // The public page of an inactive institution does not exist.
+  if (props.institution.is_active !== false) {
+    actions.push({ key: 'public', group: 'view', label: $t('Atidaryti vusa.lt'), icon: ExternalLink, href: publicUrl.value, external: true });
+  }
 
   // A member hears about the institution through their seat, so following is not offered.
   if (props.subscription && !isDutyBased.value) {
     actions.push({
       key: 'follow',
+      group: 'personal',
       label: isFollowed.value ? $t('Nebesekti') : $t('Sekti'),
       icon: isFollowed.value ? EyeOff : Eye,
     });
@@ -629,8 +647,9 @@ const handleRecordAction = (key: string) => {
 
 const actionWindow = useActionWindow();
 
-const openMeetingWindow = () => actionWindow.open({
+const openMeetingWindow = (pendingItemId?: string) => actionWindow.open({
   flow: 'meeting.create',
+  pendingItemId,
   institution: {
     id: props.institution.id,
     name: props.institution.name,

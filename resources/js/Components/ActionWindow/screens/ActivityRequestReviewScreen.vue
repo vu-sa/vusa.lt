@@ -21,7 +21,7 @@
 
     <template v-if="preview">
       <section class="mt-6">
-        <h2 class="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.06em]">
+        <h2 class="flex items-center gap-2 text-sm u-caps">
           <Send class="size-4 shrink-0 text-brand" aria-hidden="true" />{{ $t('activity_requests.send_section') }}
         </h2>
         <p class="mt-1 text-xs text-muted-foreground">
@@ -66,7 +66,7 @@
       </section>
 
       <section v-if="skipGroups.length" class="mt-8">
-        <h2 class="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.06em]">
+        <h2 class="flex items-center gap-2 text-sm u-caps">
           <MailX class="size-4 shrink-0 text-brand" aria-hidden="true" />{{ $t('activity_requests.skip_section') }}
         </h2>
         <div class="mt-3 divide-y divide-border border-y border-border" data-slot="activity-request-exclusions">
@@ -104,7 +104,7 @@ import { router } from '@inertiajs/vue3';
 import { Send, MailX } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { useActionWindow } from '@/Composables/useActionWindow';
+import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { useApiMutation } from '@/Composables/useApi';
 import StagingNote from '@/Components/StagingNote.vue';
 import { describeInstitutionActivity } from '@/Components/Institutions/institutionActivity';
@@ -124,7 +124,7 @@ interface Row { key: string; institution: { id: string; name: string }; recipien
 
 const { draft, editFromHere, close, updateActivityRequest } = useActionWindow();
 const dates = useWindowDates();
-const submitting = ref(false);
+const submitting = useScreenState('submitting', () => false);
 const byPeople = computed(() => draft.activityRequest.mode === 'people');
 
 const institutionIds = computed(() => byPeople.value

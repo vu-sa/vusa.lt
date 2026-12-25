@@ -13,7 +13,7 @@
       v-bind="$attrs"
       type="search"
       :placeholder
-      :aria-label="ariaLabel ?? placeholder"
+      :aria-label="ariaLabel ?? ($attrs.id ? undefined : placeholder)"
       autocomplete="off"
       :class="cn(
         searchFieldClass,
@@ -78,8 +78,9 @@ const emit = defineEmits<{
 
 const input = useTemplateRef<HTMLInputElement>('input');
 
+// Raised: the field's blur gives it its own layer, which would cover an icon placed before it.
 const iconClass = computed(() => [
-  'pointer-events-none absolute top-1/2 -translate-y-1/2',
+  'pointer-events-none absolute z-1 top-1/2 -translate-y-1/2',
   props.size === 'sm' ? 'left-2.5 size-3.5' : 'left-3.5 size-4',
 ]);
 

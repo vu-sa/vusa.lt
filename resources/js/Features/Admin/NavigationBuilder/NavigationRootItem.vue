@@ -1,11 +1,11 @@
 <template>
-  <div class="border bg-background">
+  <div class="u-panel">
     <div class="flex items-center gap-2 border-b p-3">
-      <button type="button" class="nav-root-handle cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing">
+      <button type="button" class="nav-root-handle cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing" :aria-label="`${$t('Tempti')}: ${rootName}`">
         <GripVertical class="size-4" />
       </button>
-      <span class="text-base font-semibold" :class="[!root.is_active && 'opacity-60']">{{ root.name || `#${root.id}` }}</span>
-      <Badge v-if="!root.is_active" variant="secondary" size="tiny">
+      <span class="text-base font-semibold" :class="[!root.is_active && 'text-muted-foreground']">{{ rootName }}</span>
+      <Badge v-if="!root.is_active" variant="secondary">
         {{ $t('navigation.builder.inactive') }}
       </Badge>
 
@@ -18,6 +18,7 @@
                  own `data-state` (checked/unchecked) and blank out its color classes. -->
             <span class="inline-flex">
               <Switch
+                :aria-label="`${$t('navigation.builder.active')}: ${rootName}`"
                 :disabled="pending"
                 :model-value="root.is_active"
                 @update:model-value="val => $emit('toggle-active', root, val)"
@@ -28,25 +29,29 @@
             {{ root.is_active ? $t('navigation.builder.active') : $t('navigation.builder.inactive') }}
           </TooltipContent>
         </Tooltip>
-        <Link :href="route('navigation.edit', { navigation: root.id })">
-          <Button size="icon-xs" variant="ghost">
-            <Pencil class="size-3.5" />
-          </Button>
-        </Link>
+        <ActivityLogSheet v-model:open="historyOpen" subject-type="navigation" :subject-id="String(root.id)" hide-trigger />
+        <Button size="icon-xs" variant="ghost" :title="$t('activity.title')" :aria-label="`${$t('activity.title')}: ${rootName}`" @click="historyOpen = true">
+          <History class="size-3.5" aria-hidden="true" />
+        </Button>
+        <Button size="icon-xs" variant="ghost" data-testid="edit-root" :aria-label="`${$t('Redaguoti')}: ${rootName}`" @click="$emit('edit', root)">
+          <Pencil class="size-3.5" aria-hidden="true" />
+        </Button>
         <AlertDialog>
           <AlertDialogTrigger as-child>
-            <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive">
+            <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('navigation.builder.delete')}: ${rootName}`">
               <Trash2 class="size-3.5" />
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
+              <AlertDialogTitle destructive>
+                {{ $t('navigation.builder.delete_confirm_title') }}
+              </AlertDialogTitle>
               <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
-              <AlertDialogAction :disabled="pending" @click="$emit('delete', root)">
+              <AlertDialogAction variant="destructive" :disabled="pending" @click="$emit('delete', root)">
                 {{ $t('forms.delete') }}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -55,7 +60,7 @@
       </div>
     </div>
 
-    <div class="grid gap-3 p-3 lg:grid-cols-3" :class="[!root.is_active && 'opacity-60']">
+    <div class="grid gap-3 p-3 lg:grid-cols-3" :class="[!root.is_active && 'text-muted-foreground']">
       <NavigationColumn
         v-for="(column, index) in root.links"
         :key="index"
@@ -69,7 +74,7 @@
     </div>
 
     <div class="border-t p-2">
-      <Button :as="Link" variant="ghost" size="sm" class="gap-1.5" :href="route('navigation.create', { parent_id: root.id })">
+      <Button :as="Link" variant="ghost" size="sm" class="gap-1.5" :href="route('navigation.create', { parent_id: root.id, lang: root.lang })">
         <Plus class="size-3.5" />
         {{ $t('navigation.builder.add_link') }}
       </Button>
@@ -78,12 +83,13 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, shallowRef, unref } from 'vue';
+import { computed, nextTick, ref, shallowRef, unref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Link } from '@inertiajs/vue3';
 import { insertNodeAt, removeNode } from '@vueuse/integrations/useSortable';
-import { GripVertical, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { GripVertical, History, Pencil, Plus, Trash2 } from '@lucide/vue';
 
+import ActivityLogSheet from '@/Components/ActivityLog/ActivityLogSheet.vue';
 import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
 import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';
@@ -109,11 +115,15 @@ const props = defineProps<{
   root: AdminNavigationRoot;
 }>();
 
+const historyOpen = ref(false);
+const rootName = computed(() => props.root.name || `#${props.root.id}`);
+
 defineEmits<{
   (event: 'toggle-link-active', link: AdminNavigationLink, value: boolean): void;
   (event: 'delete-link', link: AdminNavigationLink): void;
   (event: 'toggle-active', root: AdminNavigationRoot, value: boolean): void;
   (event: 'delete', root: AdminNavigationRoot): void;
+  (event: 'edit', root: AdminNavigationRoot): void;
 }>();
 
 // `@vueuse/integrations`' useSortable only wires SortableJS's `onUpdate` (same-list
@@ -157,8 +167,8 @@ interface SortMoveEvent {
   to: HTMLElement;
 }
 
-function isFullHeightLink(link: AdminNavigationLink | undefined): boolean {
-  return link?.extra_attributes?.type === 'full-height-background-link';
+function isCard(link: AdminNavigationLink | undefined): boolean {
+  return link?.extra_attributes?.type === 'card';
 }
 
 function findLinkById(id: number): AdminNavigationLink | undefined {
@@ -171,11 +181,7 @@ function findLinkById(id: number): AdminNavigationLink | undefined {
   return undefined;
 }
 
-// A full-height-background-link fills its whole column on the public site (see
-// NavigationLinkCard.vue), so it may only ever be the sole occupant of one: dropping
-// it is allowed into an empty column, or back into its own (a same-column reorder is
-// a no-op there since it's already alone). Conversely, no other link may join a
-// column that already holds one — that column is reserved for it.
+// Cards fill their column edge to edge on the public site, so a column holds either cards or other items.
 function handleSortMove(evt: SortMoveEvent): boolean {
   if (evt.to === evt.from) {
     return true;
@@ -189,11 +195,11 @@ function handleSortMove(evt: SortMoveEvent): boolean {
   const targetColumn = props.root.links[toIndex];
   const draggedLink = findLinkById(Number(evt.dragged.dataset.linkId));
 
-  if (isFullHeightLink(draggedLink)) {
-    return targetColumn.length === 0;
+  if (isCard(draggedLink)) {
+    return targetColumn.every(isCard);
   }
 
-  return !targetColumn.some(isFullHeightLink);
+  return !targetColumn.some(isCard);
 }
 
 function handleSortEnd(evt: SortEndEvent) {

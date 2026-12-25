@@ -4,7 +4,7 @@ import type { EmblemText } from '../ornament/ornamentText';
 import type { CardBorder } from '../ornament/premium';
 import type { OrnamentKind } from '../ornament/types';
 
-import type { HeartGiver, OrnamentDraft, TreeOrnamentData } from './types';
+import type { HeartGiver, OrnamentDraft, SavedTreeOrnament, TreeOrnamentData } from './types';
 
 export class SeasonTreeApiError extends Error {}
 
@@ -25,7 +25,7 @@ async function send<T>(url: string, method: 'GET' | 'PUT' | 'PATCH' | 'POST', so
 export function seasonTreeApi(year: number, socketId: () => string | null) {
   return {
     hang: (draft: OrnamentDraft & { x: number; y: number }) =>
-      send<TreeOrnamentData>(route('api.v1.admin.seasonTree.ornament.save', { year }), 'PUT', socketId(), draft),
+      send<SavedTreeOrnament>(route('api.v1.admin.seasonTree.ornament.save', { year }), 'PUT', socketId(), draft),
     greet: (greeting: string | null, border?: CardBorder) =>
       send<TreeOrnamentData>(route('api.v1.admin.seasonTree.ornament.greeting', { year }), 'PATCH', socketId(), { greeting, ...(border ? { border } : {}) }),
     heart: (id: string) =>

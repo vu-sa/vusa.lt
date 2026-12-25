@@ -13,7 +13,7 @@ describe('EntityTypeMark', () => {
     expect(wrapper.text()).toBe('Posėdis');
     expect(wrapper.find('svg').exists()).toBe(true);
     expect(wrapper.attributes('data-entity-type')).toBe('meeting');
-    expect(wrapper.attributes('data-entity-category')).toBe('1');
+    expect(wrapper.attributes('data-entity-category')).toBe('3');
   });
 
   it('accepts the uppercase enum key used by legacy callers', () => {
@@ -22,7 +22,7 @@ describe('EntityTypeMark', () => {
     });
 
     expect(wrapper.text()).toBe('Narys');
-    expect(wrapper.attributes('data-entity-category')).toBe('3');
+    expect(wrapper.attributes('data-entity-category')).toBe('4');
   });
 
   it('supports a context-specific label and merged root classes', () => {

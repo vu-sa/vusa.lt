@@ -1,7 +1,7 @@
 <template>
-  <section class="flex flex-col gap-5" data-slot="discussion-panel" :data-layout="layout" :aria-labelledby="showTitle ? titleId : undefined">
+  <section class="flex flex-col gap-5" data-slot="discussion-panel" :data-layout="layout" :aria-labelledby="showTitle && landmark ? titleId : undefined">
     <header v-if="showTitle || otherViewers.length" class="flex min-h-6 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <h2 v-if="showTitle" :id="titleId" class="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.06em] text-foreground">
+      <h2 v-if="showTitle" :id="titleId" class="flex items-center gap-2 text-sm u-caps text-foreground">
         <MessagesSquare class="size-4 shrink-0 text-brand" aria-hidden="true" />
         {{ resolvedTitle }}
         <span v-if="rootCount" class="font-semibold text-muted-foreground">{{ rootCount }}</span>
@@ -21,16 +21,15 @@
     </header>
 
     <div class="flex items-start gap-3">
-      <div v-if="currentUser" class="mt-1 hidden shrink-0 sm:block">
+      <div v-if="currentUser" class="mt-1.75 hidden shrink-0 sm:block">
         <UserAvatar :user="currentUser" :size="32" />
       </div>
       <CommentComposer
         v-if="composerOpen"
         ref="rootComposer"
         class="min-w-0 flex-1"
-        autofocus
+        focus-on-mount
         collapsible
-        discover-formatting
         :placeholder="composerPlaceholder"
         :mentionables
         :modes="composerModes"
@@ -46,9 +45,9 @@
         v-else
         type="text"
         data-testid="composer-launcher"
-        :aria-label="launcherText || $t('Parašyk komentarą…')"
+        :aria-label="launcherText"
         :placeholder="launcherText"
-        class="min-w-0 flex-1 border border-border bg-background px-3.5 py-2.5 text-base leading-[1.65] text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 sm:text-[0.9375rem]"
+        class="min-w-0 flex-1 rounded-md border border-border bg-field px-3.5 py-2.5 text-base leading-[1.65] text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-foreground/25 sm:text-[0.9375rem]"
         @focus="composerOpen = true"
       >
     </div>
@@ -75,7 +74,7 @@
 
       <!-- Topics -->
       <div v-if="layout !== 'conversation' && topics.length" class="space-y-2" data-slot="discussion-topics">
-        <h3 v-if="plainComments.length" class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <h3 v-if="plainComments.length" class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
           {{ $t('discussions.topic.heading') }} · {{ topics.length }}
         </h3>
         <DiscussionTopic
@@ -110,7 +109,7 @@
 
       <!-- Comments -->
       <div v-if="plainComments.length" data-slot="discussion-comments">
-        <h3 v-if="layout !== 'conversation' && topics.length" class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <h3 v-if="layout !== 'conversation' && topics.length" class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
           {{ $t('discussions.comments_heading') }} · {{ plainComments.length }}
         </h3>
         <div class="divide-y divide-border">
@@ -157,6 +156,8 @@ const props = withDefaults(defineProps<{
   title?: string;
   /** Off where a surrounding tab already names the discussion. */
   showTitle?: boolean;
+  /** Off where the surrounding section already carries the same name. */
+  landmark?: boolean;
   /** Changes when the parent's people change, so the @mention list is refetched without a reload. */
   mentionablesKey?: string;
   /** Comments the page already counted, so the loading state takes the space the thread will. */
@@ -164,6 +165,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   title: undefined,
   showTitle: true,
+  landmark: true,
   mentionablesKey: undefined,
   initialCount: undefined,
 });
@@ -198,7 +200,7 @@ const resolvedTitle = computed(() => props.title ?? (layout.value === 'topics' ?
 const composerPlaceholder = computed(() => (layout.value === 'topics'
   ? $t('discussions.topics_placeholder')
   : undefined));
-const launcherText = computed(() => (loading.value ? '' : composerPlaceholder.value ?? $t('Parašyk komentarą…')));
+const launcherText = computed(() => composerPlaceholder.value ?? $t('Parašyk komentarą…'));
 
 const emptyText = computed(() => {
   if (layout.value === 'topics') return $t('discussions.empty_topics');

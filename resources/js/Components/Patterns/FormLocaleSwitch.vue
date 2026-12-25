@@ -26,8 +26,8 @@
     <div
       v-if="!compact"
       :class="[
-        'flex h-11 shrink-0 items-center gap-2 border px-3 text-xs font-medium pointer-coarse:h-12',
-        'border-status-attention-border bg-status-attention-surface text-status-attention',
+        'flex h-11 shrink-0 items-center gap-2 rounded-md border px-3 text-xs font-medium pointer-coarse:h-12',
+        'border-status-attention-border bg-status-attention-surface/75 text-status-attention backdrop-blur-sm [.a11y-contrast_&]:bg-status-attention-surface [.a11y-contrast_&]:backdrop-blur-none',
         !notice && 'invisible',
       ]"
       :aria-hidden="!notice"

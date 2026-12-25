@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isEditing ? resourceTitle : $t('Naujas išteklius')"
+    :title="resourceTitle || (isEditing ? $t('Išteklius') : $t('Naujas išteklius'))"
     :bar-title="isEditing ? getTranslatedValue(resource.name, undefined, $t('Išteklius')) : $t('Naujas išteklius')"
     :lead="isEditing ? undefined : $t('Pridėk ištekliaus pavadinimą, vietą ir kiekį — nuotraukas ir aprašymą galėsi papildyti vėliau.')"
     :entity-type="ModelEnum.RESOURCE"
@@ -31,7 +31,6 @@
         id="resource-name"
         v-model="form.name[activeLocale]"
         :placeholder="RESOURCE_PLACEHOLDERS.title[activeLocale]"
-        :class="['h-11', fieldSurfaceClass]"
       />
     </FormFieldWrapper>
 
@@ -46,7 +45,6 @@
         v-model="form.description[activeLocale]"
         rows="4"
         :placeholder="RESOURCE_PLACEHOLDERS.description[activeLocale]"
-        :class="fieldSurfaceClass"
       />
     </FormFieldWrapper>
 
@@ -139,10 +137,10 @@
           required
           :error="form.errors.location"
         >
-          <Input id="resource-location" v-model="form.location" placeholder="Naugarduko g. X (VU P), 010 kab." />
+          <Input id="resource-location" v-model="form.location" :placeholder="$t('pvz. Naugarduko g. 24, 010 kab.')" />
         </FormFieldWrapper>
 
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
           <FormFieldWrapper
             id="capacity"
             :label="$t('forms.fields.quantity')"
@@ -167,9 +165,9 @@
     <template v-if="isEditing && enableDelete" #danger-zone>
       <div class="flex items-center justify-between gap-4">
         <div>
-          <h4 class="text-sm font-semibold text-destructive">
+          <h2 class="text-sm font-semibold text-destructive">
             {{ $t('Ištrinti išteklių') }}
-          </h4>
+          </h2>
           <p class="text-xs text-muted-foreground">
             {{ $t('Išteklius bus perkeltas į šiukšlinę; esamos rezervacijos liks istorijoje.') }}
           </p>
@@ -203,7 +201,6 @@ import { ConfirmDialog, FormPanel } from '@/Components/Patterns';
 import ResourceBookingRow, { type ResourceBooking } from '@/Components/Reservations/ResourceBookingRow.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';

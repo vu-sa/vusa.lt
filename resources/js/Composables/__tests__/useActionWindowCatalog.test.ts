@@ -9,16 +9,21 @@ import { useActionWindowCatalog } from '@/Composables/useActionWindowCatalog';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('laravel-vue-i18n', () => import('@/mocks/i18n'));
 
-const action = (key: string, target: { kind: 'route'; routeName: string } | { kind: 'screen'; screen: string }) => ({
+const action = (
+  key: string,
+  target: { kind: 'route'; routeName: string; routeParams?: Record<string, string> } | { kind: 'screen'; screen: string },
+  overrides: { label?: string; description?: string | null } = {},
+) => ({
   key,
-  label: `shell.actions.${key}.title`,
-  description: null,
+  label: overrides.label ?? `shell.actions.${key}.title`,
+  description: overrides.description ?? null,
   entityType: null,
   target,
 });
 
-const catalog = (actions: ReturnType<typeof action>[]) => ({
+const catalog = (actions: ReturnType<typeof action>[], commandActions: ReturnType<typeof action>[] = []) => ({
   workspaces: [{ key: 'test', label: 'shell.workspaces.pradzia.title', description: '', sections: [], createActions: actions }],
+  commandActions,
 });
 
 const resolveCatalog = () => {
@@ -82,9 +87,59 @@ describe('useActionWindowCatalog', () => {
   });
 });
 
+it('opens the kuratorius update in its own mode of the duty wizard', () => {
+  const target = { kind: 'route' as const, routeName: 'duties.updateUsersWizard', routeParams: { mode: 'curators' } };
+  vi.mocked(usePage).mockReturnValue(createMockPage({ adminNavigation: catalog([action('curator_update', target)]) }));
+
+  expect(resolveCatalog().findPersona('coordinator')?.actions[0]?.target)
+    .toEqual({ kind: 'route', route: 'duties.updateUsersWizard', params: { mode: 'curators' } });
+});
+
 it('shows the campaign chooser under the coordinator persona only when catalogued', () => {
   vi.mocked(usePage).mockReturnValue(createMockPage({ adminNavigation: catalog([action('ask_activity', { kind: 'screen', screen: 'activity.campaign' })]) }));
   const resolved = resolveCatalog();
   expect(resolved.findPersona('coordinator')?.actions[0]?.target).toEqual({ kind: 'screen', screen: 'activity.campaign' });
   expect(resolved.findPersona('representative')).toBeUndefined();
+});
+
+it('uses server-supplied labels, descriptions and targets and omits actions absent from the payload', () => {
+  vi.mocked(usePage).mockReturnValue(createMockPage({
+    auth: { can: { create: { meeting: true, goal: true, duty: true }, index: { duty: true } } },
+    adminNavigation: catalog(
+      [
+        action(
+          'new_problem',
+          { kind: 'route', routeName: 'problems.customCreate', routeParams: { source: 'window' } },
+          { label: 'shell.actions.new_problem.title', description: 'shell.actions.new_problem.description' },
+        ),
+        action('new_goal', { kind: 'route', routeName: 'goals.create' }),
+      ],
+      [
+        action('new_institution', { kind: 'route', routeName: 'institutions.create' }),
+      ],
+    ),
+  }));
+
+  const resolved = resolveCatalog();
+  expect(resolved.personas.value.map(persona => persona.key)).toEqual(['representative', 'member', 'coordinator']);
+  expect(resolved.findPersona('representative')?.actions.map(item => item.key)).toEqual(['new_problem']);
+  expect(resolved.findPersona('member')?.actions.map(item => item.key)).toEqual(['new_problem']);
+  expect(resolved.findPersona('member')?.actions[0]?.target).toEqual({
+    kind: 'route',
+    route: 'problems.customCreate',
+    params: { source: 'window' },
+  });
+  expect(resolved.findPersona('member')?.actions[0]?.description).toBeTruthy();
+  expect(resolved.findPersona('coordinator')?.actions.map(item => item.key)).toEqual(['new_goal', 'manage_info']);
+});
+
+it('does not show coordinator with only the companion link when no server coordinator actions exist', () => {
+  vi.mocked(usePage).mockReturnValue(createMockPage({
+    auth: { can: { create: { duty: true, goal: true }, index: { duty: true } } },
+    adminNavigation: catalog([action('new_reservation', { kind: 'route', routeName: 'reservations.create' })]),
+  }));
+
+  const resolved = resolveCatalog();
+  expect(resolved.personas.value.map(persona => persona.key)).toEqual(['member']);
+  expect(resolved.findPersona('coordinator')).toBeUndefined();
 });

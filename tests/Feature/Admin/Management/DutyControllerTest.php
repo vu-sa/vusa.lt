@@ -13,8 +13,9 @@ use App\Models\Role;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Services\DutyPresenter;
+use App\Services\Duties\DutyPresenter;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -27,7 +28,7 @@ beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
     // Create role if it doesn't exist and give it permissions
-    $role = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $role->givePermissionTo([
         'duties.read.padalinys',
         'duties.create.padalinys',
@@ -39,7 +40,7 @@ beforeEach(function (): void {
     $this->regularUser = makeUser($this->tenant);
     $this->dutyManager = makeUser($this->tenant);
     $this->dutyManagerDuty = $this->dutyManager->duties()->first();
-    $this->dutyManagerDuty->assignRole('Komunikacijos koordinatorius');
+    $this->dutyManagerDuty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 });
 
 describe('unauthorized access', function (): void {
@@ -111,7 +112,7 @@ describe('authorized access', function (): void {
 
     test('the page and the wizard create the same duty', function (string $routeName, int $status): void {
         $type = DutyType::factory()->create();
-        Role::findByName('Komunikacijos koordinatorius')->attachable_types()->attach($type->id);
+        Role::findByName(ResponsibilitySeeder::UNIT_COMMUNICATION)->attachable_types()->attach($type->id);
         $target = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
 
         $response = asUser($this->dutyManager)->postJson(route($routeName), [
@@ -351,7 +352,7 @@ describe('authorized access', function (): void {
         $user2 = makeUser($this->tenant);
         // Use a separate actor not assigned to this duty to avoid their own dutiable
         // being removed when current_users is updated, which would break authorization.
-        $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $roleIds = $this->dutyManagerDuty->roles()->pluck('id')->toArray();
 
         // First add both users
@@ -407,7 +408,7 @@ describe('authorized access', function (): void {
         $user3 = makeUser($this->tenant);
         // Use a separate actor not assigned to this duty to avoid their own dutiable
         // being removed when current_users is updated, which would break authorization.
-        $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $roleIds = $this->dutyManagerDuty->roles()->pluck('id')->toArray();
 
         // First add user1 and user2
@@ -447,7 +448,7 @@ describe('authorized access', function (): void {
 
 describe('validation', function (): void {
     test('requires name for store', function (): void {
-        $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
 
         $response = asUser($admin)->post(route('duties.store'), [
@@ -461,7 +462,7 @@ describe('validation', function (): void {
     });
 
     test('requires institution_id for store', function (): void {
-        $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
         $response = asUser($admin)->post(route('duties.store'), [
             'name' => ['lt' => 'Test Duty', 'en' => 'Test Duty'],
@@ -474,7 +475,7 @@ describe('validation', function (): void {
     });
 
     test('requires contacts_grouping for store', function (): void {
-        $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
 
         $response = asUser($admin)->post(route('duties.store'), [
@@ -488,7 +489,7 @@ describe('validation', function (): void {
     });
 
     test('requires valid email format for store', function (): void {
-        $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
 
         $response = asUser($admin)->post(route('duties.store'), [
@@ -535,7 +536,7 @@ describe('duty role management', function (): void {
     });
 
     test('duty permissions are tenant-scoped', function (): void {
-        $this->dutyManagerDuty->assignRole('Komunikacijos koordinatorius');
+        $this->dutyManagerDuty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
         $otherTenant = Tenant::factory()->create();
         $otherNews = News::factory()->create([
@@ -551,7 +552,7 @@ describe('duty role management', function (): void {
         ResponsibilityGrant::factory()->forDutyType($type)->of($grantedRole)->create();
 
         // Allow duty manager to attach this type
-        $managerRole = Role::findByName('Komunikacijos koordinatorius');
+        $managerRole = Role::findByName(ResponsibilitySeeder::UNIT_COMMUNICATION);
         $managerRole->attachable_types()->attach($type->id);
 
         $duty = Duty::factory()->for(Institution::factory()->for($this->tenant))->create();
@@ -1040,7 +1041,7 @@ describe('ShowDuty payload contract', function (): void {
         $duty = $isHolder ? $this->dutyManagerDuty : Duty::factory()->for($this->dutyManagerDuty->institution)->create();
         if (! $isHolder) {
             Dutiable::factory()->forDuty($duty)->forUser($this->regularUser)->create([
-                'start_date' => '2025-01-01', 'end_date' => null, 'study_program_id' => null,
+                'start_date' => '2025-01-01', 'end_date' => null, 'study_program_ids' => null,
             ]);
         }
         $duty->update(['name' => ['lt' => 'Koordinatorius', 'en' => 'Coordinator']]);
@@ -1073,7 +1074,7 @@ describe('ShowDuty payload contract', function (): void {
                 ->whereType('duty.users.0.pivot.description', 'string|null')
                 ->whereType('duty.users.0.pivot.study_program_note', 'string|null')
                 ->whereType('duty.users.0.pivot.tenant', 'array|null')
-                ->whereType('duty.users.0.pivot.study_program', 'array|null')
+                ->whereType('duty.users.0.pivot.study_programs', 'array')
                 ->whereType('duty.former_names.0.name', 'string')
                 ->whereType('duty.types.0.title', 'string')
                 ->whereType('can.update', 'boolean')
@@ -1121,7 +1122,7 @@ describe('ShowDuty payload contract', function (): void {
             'address' => null, 'working_hours' => null,
         ]);
         DB::table('dutiables')->where('duty_id', $duty->id)->update([
-            'description' => null, 'study_program_note' => null, 'study_program_id' => null, 'tenant_id' => null,
+            'description' => null, 'study_program_note' => null, 'tenant_id' => null,
         ]);
 
         asUserWithInertia($this->dutyManager)->get(route('duties.show', $duty))->assertOk()
@@ -1139,7 +1140,7 @@ describe('ShowDuty payload contract', function (): void {
                 ->where('duty.users.0.pivot.description', null)
                 ->where('duty.users.0.pivot.study_program_note', null)
                 ->where('duty.users.0.pivot.tenant', null)
-                ->where('duty.users.0.pivot.study_program', null)
+                ->where('duty.users.0.pivot.study_programs', [])
                 ->where('duty.sharepointPath', null)
                 ->where('duty.sharepointFolderUrl', null));
     });
@@ -1177,13 +1178,13 @@ describe('ShowDuty payload contract', function (): void {
         $predecessor = Duty::factory()->for($duty->institution)->create(['name' => ['lt' => 'Ankstesnė', 'en' => 'Previous']]);
         $successor = Duty::factory()->for($duty->institution)->create();
         Dutiable::factory()->forDuty($successor)->forUser($this->regularUser)->create([
-            'start_date' => '2025-01-01', 'end_date' => null, 'study_program_id' => null,
+            'start_date' => '2025-01-01', 'end_date' => null, 'study_program_ids' => null,
         ]);
         $duty->predecessors()->attach($predecessor, ['effective_on' => '2025-01-01']);
         $duty->successors()->attach($successor, ['effective_on' => '2026-01-01']);
         DutyName::factory()->for($duty)->create(['used_until' => '2024-01-01']);
         Dutiable::factory()->forDuty($predecessor)->forUser($this->regularUser)->create([
-            'start_date' => '2023-01-01', 'end_date' => '2024-12-31', 'study_program_id' => null,
+            'start_date' => '2023-01-01', 'end_date' => '2024-12-31', 'study_program_ids' => null,
             'additional_photo' => '/uploads/assignment.jpg', 'additional_photo_focal_point' => '40% 60%',
         ]);
         $program = StudyProgram::factory()->forTenant($this->tenant)->create();
@@ -1315,3 +1316,22 @@ function attachCurrentAndFormerHolders(Duty $duty): array
 
     return [$current, $former];
 }
+
+test('the duty programme picker keeps the retired programme referenced by a term', function (): void {
+    $institution = Institution::factory()->for($this->tenant)->create();
+    $duty = Duty::factory()->for($institution)->create();
+    $offered = StudyProgram::factory()->forTenant($this->tenant)->create();
+    $assigned = StudyProgram::factory()->retired()->create();
+    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+
+    Dutiable::factory()->active()->forDuty($duty)->withStudyProgram($assigned)->create();
+
+    asUserWithInertia($this->dutyManager)->get(route('duties.show', $duty))->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page->loadDeferredProps('dutyPanels',
+            fn (AssertableInertia $panels) => $panels->where('studyPrograms', function ($programs) use ($offered, $assigned, $unassigned): bool {
+                $ids = collect($programs)->pluck('id');
+
+                return $ids->contains($offered->id) && $ids->contains($assigned->id) && ! $ids->contains($unassigned->id);
+            }),
+        ));
+});

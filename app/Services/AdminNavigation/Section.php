@@ -3,8 +3,8 @@
 namespace App\Services\AdminNavigation;
 
 /**
- * One destination inside a workspace — a tab in the section row, a row in the workspace picker
- * panel, an entry in *Visi skyriai*.
+ * One page inside a workspace. Menus show it through the `MenuItem` that holds it; *Visi skyriai*
+ * and the palette list every one.
  */
 final readonly class Section
 {
@@ -22,8 +22,6 @@ final readonly class Section
      *                                 the default: `x.index` claims `x.*`, any other name only itself.
      * @param  string|null  $descriptionKey  i18n key for the one-line description on section tiles
      *                                       (Visi skyriai, workspace overviews).
-     * @param  bool  $startsGroup  Draws a separator before this section in every section list.
-     * @param  list<SectionLink>  $children
      */
     public function __construct(
         public string $key,
@@ -35,13 +33,11 @@ final readonly class Section
         public array $collectionActions = [],
         public array $matches = [],
         public ?string $descriptionKey = null,
-        public bool $startsGroup = false,
         public bool $taxonomy = false,
-        public array $children = [],
     ) {}
 
     /**
-     * @return array{key: string, label: string, routeName: string, routeParams: array<string, mixed>, entityType: string|null, description: string|null, collectionActions: list<array{key: string, label: string, target: string}>, matches: list<string>, startsGroup: bool, children: list<array{key: string, label: string, routeName: string}>}
+     * @return array{key: string, label: string, routeName: string, routeParams: array<string, mixed>, entityType: string|null, description: string|null, collectionActions: list<array{key: string, label: string, target: string}>, matches: list<string>}
      */
     public function toArray(): array
     {
@@ -54,8 +50,6 @@ final readonly class Section
             'description' => $this->descriptionKey,
             'collectionActions' => array_map(fn (CollectionAction $action) => $action->toArray(), $this->collectionActions),
             'matches' => $this->routePatterns(),
-            'startsGroup' => $this->startsGroup,
-            'children' => array_map(fn (SectionLink $child) => $child->toArray(), $this->children),
         ];
     }
 

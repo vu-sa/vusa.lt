@@ -7,13 +7,14 @@ use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 test('assigning oneself requires grantable responsibilities on every entry point', function (string $entry): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $duty->assignRole(Role::factory()->create());
     $existingDutyIds = $actor->current_duties()->pluck('duties.id')->all();
@@ -40,7 +41,7 @@ test('assigning oneself requires grantable responsibilities on every entry point
 
 test('creating a duty with oneself as a member requires grantable responsibilities', function (string $routeName): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $institution = Institution::factory()->for($tenant)->create();
     ResponsibilityGrant::factory()->forWholeInstitution($institution)->of(Role::factory()->create())->create();
 
@@ -54,7 +55,7 @@ test('creating a duty with oneself as a member requires grantable responsibiliti
 
 test('a coordinator can assign another member to an ordinary responsibility they do not hold', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $member = User::factory()->create();
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $duty->assignRole(Role::factory()->create());
@@ -67,9 +68,9 @@ test('a coordinator can assign another member to an ordinary responsibility they
 
 test('a coordinator can assign themselves to a responsibility they hold', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
-    $duty->assignRole('Komunikacijos koordinatorius');
+    $duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     asUser($actor)->postJson(route('dutiables.store'), ['duty_id' => $duty->id, 'user_id' => $actor->id])
         ->assertRedirect();
@@ -79,7 +80,7 @@ test('a coordinator can assign themselves to a responsibility they hold', functi
 
 test('global responsibilities require a responsibility administrator', function (bool $superRole): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $member = User::factory()->create();
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $role = $superRole ? Role::findByName(config('permission.super_admin_role_name')) : Role::factory()->create();
@@ -97,7 +98,7 @@ test('global responsibilities require a responsibility administrator', function 
 
 test('a responsibility administrator can assign another member to a global responsibility', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $manager = Role::factory()->create();
     $manager->givePermissionTo('roles.update.*');
     $actor->duties()->first()->assignRole($manager);
@@ -113,7 +114,7 @@ test('a responsibility administrator can assign another member to a global respo
 
 test('saving an existing roster leaves its responsibilities and assignments alone', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $row = Dutiable::factory()->forDuty($duty)->forUser($actor)->active()->create();
     $duty->assignRole(Role::factory()->create());
@@ -128,7 +129,7 @@ test('saving an existing roster leaves its responsibilities and assignments alon
 
 test('a coordinator cannot assign a member in another tenant without a delegated seat', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $member = User::factory()->create();
     $duty = Duty::factory()->for(Institution::factory()->for(Tenant::query()->whereKeyNot($tenant->id)->first()))->create();
 
@@ -140,7 +141,7 @@ test('a coordinator cannot assign a member in another tenant without a delegated
 
 test('tenant roster synchronization also checks self assignments', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $duty->assignableTenants()->attach($tenant);
     $duty->assignRole(Role::factory()->create());
@@ -156,7 +157,7 @@ test('tenant roster synchronization also checks self assignments', function (): 
 
 test('a moved duty uses its destination responsibilities when assigning members', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $destination = Institution::factory()->for($tenant)->create();
     ResponsibilityGrant::factory()->forWholeInstitution($destination)->of(Role::factory()->create())->create();
@@ -172,7 +173,7 @@ test('a moved duty uses its destination responsibilities when assigning members'
 
 test('derived seats apply the same responsibility limits as manual seats', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $member = User::factory()->create();
     $source = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $target = Duty::factory()->for($source->institution)->create();
@@ -190,7 +191,7 @@ test('derived seats apply the same responsibility limits as manual seats', funct
 
 test('ordinary derived seats can be reconciled for another member without holding their responsibilities', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $member = User::factory()->create();
     $source = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $target = Duty::factory()->for($source->institution)->create();
@@ -206,7 +207,7 @@ test('ordinary derived seats can be reconciled for another member without holdin
 
 test('a new derived seat for the actor requires grantable responsibilities and returns 422', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $source = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $target = Duty::factory()->for($source->institution)->create();
     $target->assignRole(Role::factory()->create());
@@ -221,7 +222,7 @@ test('a new derived seat for the actor requires grantable responsibilities and r
 
 test('saving an existing scheduled membership does not apply the new assignment ceiling', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $row = Dutiable::factory()->forDuty($duty)->forUser($actor)->create([
         'start_date' => today()->addDay(), 'end_date' => null,
@@ -237,7 +238,7 @@ test('saving an existing scheduled membership does not apply the new assignment 
 
 test('resuming an own membership is allowed when its responsibilities are already held', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $role = Role::factory()->create();
     $actor->duties()->firstOrFail()->assignRole($role);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
@@ -254,7 +255,7 @@ test('resuming an own membership is allowed when its responsibilities are alread
 
 test('reopening an ended row in place requires the current responsibility ceiling', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $row = Dutiable::factory()->forDuty($duty)->forUser(User::factory()->create())->ended()->create();
     $role = Role::factory()->create();
@@ -269,7 +270,7 @@ test('reopening an ended row in place requires the current responsibility ceilin
 
 test('resuming an ended term requires the current responsibility ceiling', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $member = User::factory()->create();
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $row = Dutiable::factory()->forDuty($duty)->forUser($member)->ended()->create();

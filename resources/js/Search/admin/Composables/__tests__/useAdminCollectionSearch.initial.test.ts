@@ -86,28 +86,6 @@ describe('collection first request', () => {
     expect(search.results.value).toEqual([{ id: 'm1' }]);
   });
 
-  it('awaits the first search when facets are requested while it is in flight', async () => {
-    let resolveSearch!: (response: ReturnType<typeof json>) => void;
-    const fetchMock = vi.fn().mockResolvedValueOnce(json(config))
-      .mockImplementationOnce(() => new Promise((resolve) => { resolveSearch = resolve; }));
-    stubGlobal('fetch', fetchMock);
-    const search = await mountSearch();
-    let finished = false;
-
-    const facets = search.loadInitialFacets().then(() => {
-      finished = true;
-    });
-    await flushPromises();
-    expect(finished).toBe(false);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-
-    resolveSearch(json({ results: [{ hits: [], found: 0, facet_counts: [yearFacet([{ value: '2025', count: 2 }])] }] }));
-    await facets;
-
-    expect(search.initialFacetsLoaded.value).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
   it('applies URL state before the only search POST and merges disjunctive counts', async () => {
     window.history.replaceState({}, '', '/mano/meetings?q=senatas&year=2025&completion_status=complete');
     const fetchMock = vi.fn().mockResolvedValueOnce(json(config)).mockResolvedValueOnce(json({

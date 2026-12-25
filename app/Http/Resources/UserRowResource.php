@@ -19,7 +19,7 @@ class UserRowResource extends JsonResource
                 'tenants',
                 'authored_comments_count',
                 'institution_check_ins_count',
-                'created_problems_count',
+                'created_problems_with_trashed_count',
             ])->toArray(),
             'can_update_identity' => (bool) $request->user()?->can('updateIdentity', $this->resource),
         ];

@@ -13,7 +13,7 @@
           <Label for="file-rename-input">{{ $t('files.ui.new_name') }}</Label>
           <div class="flex items-center">
             <Input id="file-rename-input" ref="input" v-model="baseName" class="flex-1" autocomplete="off" />
-            <span v-if="extension" class="flex h-11 items-center border border-l-0 border-border bg-secondary/50 px-3 text-sm text-muted-foreground">.{{ extension }}</span>
+            <span v-if="extension" class="flex h-11 items-center border border-l-0 border-border bg-(--inset) px-3 text-sm text-muted-foreground">.{{ extension }}</span>
           </div>
           <p v-if="error" class="text-xs text-destructive">
             {{ error }}

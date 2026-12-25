@@ -4,7 +4,7 @@ import type { NodeKind } from './types';
 export const nodeKindClasses: Record<NodeKind, { node: string; text: string }> = {
   assembly: { node: 'bg-brand-fixed text-brand-fixed-foreground', text: 'uppercase font-bold tracking-wide' },
   leader: { node: 'bg-foreground text-background', text: 'uppercase font-bold tracking-wide' },
-  council: { node: 'bg-vusa-yellow text-ink', text: 'uppercase font-bold tracking-wide' },
+  council: { node: 'bg-brand-amber text-ink', text: 'uppercase font-bold tracking-wide' },
   body: { node: 'bg-card text-card-foreground', text: 'uppercase font-bold tracking-wide' },
   group: { node: 'text-muted-foreground', text: 'uppercase font-bold tracking-wider' },
 };

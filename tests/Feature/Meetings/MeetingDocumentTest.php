@@ -255,7 +255,7 @@ test('only someone who may edit the meeting can search its pending files', funct
 });
 
 test('a linked document that is not published reaches only those who may manage documents', function (): void {
-    $coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithPermissions(['meetings.read.padalinys'], $this->tenant);
     $published = Document::factory()->for($this->institution)->create(['meeting_id' => $this->meeting->id]);
     Document::factory()->inactive()->for($this->institution)->create(['meeting_id' => $this->meeting->id]);
 

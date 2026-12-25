@@ -118,18 +118,8 @@ class DatabaseSeeder extends Seeder
 
         Resource::factory(50)->has(Reservation::factory()->hasAttached($users->random(3)))->recycle($tenants)->create();
 
-        $this->call(RoleStudentRepresentativeSeeder::class);
-        $this->call(RoleStudentRepresentativeCoordinatorSeeder::class);
-        $this->call(RoleCommunicationCoordinatorSeeder::class);
-        $this->call(RoleGlobalCommunicationCoordinatorSeeder::class);
-        $this->call(RoleCentralStudentRepresentativeCoordinatorSeeder::class);
-        $this->call(RoleResourceManagerSeeder::class);
-        $this->call(RoleReservationHandlerSeeder::class);
-        $this->call(RoleCentralResourceManagerSeeder::class);
-        $this->call(RolePageEditorSeeder::class);
-        $this->call(RoleProblemEditorSeeder::class);
+        $this->call(ResponsibilitySeeder::class);
         $this->call(ProblemCategorySeeder::class);
-        $this->call(RoleDocumentManagerSeeder::class);
 
         foreach ($tenants as $tenant) {
             QuickLink::factory(6)
@@ -157,7 +147,7 @@ class DatabaseSeeder extends Seeder
             foreach ($dutiables as $dutiable) {
                 // 60% chance to assign a study program
                 if (fake()->boolean(60)) {
-                    $dutiable->study_program_id = $studyPrograms->random()->id;
+                    $dutiable->study_program_ids = [$studyPrograms->random()->id];
                     $dutiable->save();
                 }
             }

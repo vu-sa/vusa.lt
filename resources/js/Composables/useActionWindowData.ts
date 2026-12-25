@@ -14,6 +14,7 @@
 import { ref, computed, watch } from 'vue';
 
 import { useApi } from '@/Composables/useApi';
+import type { AgendaTemplateSchema } from '@/Types/AgendaTemplate';
 import type { InstitutionActivityStatus } from '@/Types/InstitutionActivity';
 
 export interface ActionWindowInstitution {
@@ -25,6 +26,8 @@ export interface ActionWindowInstitution {
   tenant_shortname: string | null;
   /** Only VU SA's own bodies may be announced in the public calendar. */
   is_internal: boolean;
+  /** The agenda item templates the body's types offer. */
+  agenda_template_schemas?: AgendaTemplateSchema[];
   /** When this body usually meets, from its own history. Null when it has never met. */
   meeting_pattern: { weekday: number; time: string } | null;
   activity_status: InstitutionActivityStatus;

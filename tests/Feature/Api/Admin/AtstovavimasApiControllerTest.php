@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\InstitutionActivityCampaign;
+use App\Enums\InstitutionActivityStatus;
 use App\Enums\ResponsibilityPurpose;
 use App\Models\Cadence;
 use App\Models\Calendar;
@@ -24,6 +25,8 @@ use App\Services\AtstovavimasDashboardService;
 use App\Services\InstitutionActivityStatusService;
 use App\Services\InstitutionStatusSnapshotService;
 use App\Settings\MeetingSettings;
+use Carbon\CarbonImmutable;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
@@ -375,15 +378,20 @@ test('timeline returns direct institutions with summaries but no meetings or rel
 test('status history requires an authenticated user', function (): void {
     $this->getJson(route('api.v1.admin.visak.timeline.history', [
         'tenant_ids' => [$this->tenant->id],
+        'from' => today()->toDateString(),
+        'to' => today()->toDateString(),
     ]))->assertUnauthorized();
 });
 
 test('status history rejects tenants outside the visible scope', function (): void {
     $user = makeUser(Tenant::factory()->create(['type' => 'padalinys']));
+    $user->givePermissionTo('institutions.read.padalinys');
 
     asUser($user)
         ->getJson(route('api.v1.admin.visak.timeline.history', [
             'tenant_ids' => [$this->tenant->id],
+            'from' => today()->toDateString(),
+            'to' => today()->toDateString(),
         ]))
         ->assertForbidden();
 });
@@ -398,7 +406,8 @@ test('global readers can filter status history and the institutions list by dire
     asUser($this->admin)->getJson(route('api.v1.admin.visak.timeline.history', [
         'tenant_ids' => [$this->tenant->id],
         'institution_type_ids' => [$selected->id, $alsoSelected->id],
-        'days' => 7,
+        'from' => today()->subDays(6)->toDateString(),
+        'to' => today()->toDateString(),
     ]))->assertOk()
         ->assertJsonCount(7, 'data.points')
         ->assertJsonPath('data.points.0.reconstructed', true)
@@ -434,35 +443,83 @@ test('unit-scoped readers can list institutions needing attention only within th
     asUser($reader)->getJson(route('api.v1.admin.visak.timeline.history', [
         'tenant_ids' => [$this->tenant->id],
         'institution_type_ids' => [$type->id],
-        'days' => 7,
+        'from' => today()->subDays(6)->toDateString(),
+        'to' => today()->toDateString(),
     ]))->assertForbidden();
 });
 
-test('status history validates the days parameter', function (): void {
-    asUser($this->admin)
-        ->getJson(route('api.v1.admin.visak.timeline.history', [
-            'tenant_ids' => [$this->tenant->id],
-            'days' => 3,
-        ]))
-        ->assertUnprocessable();
+test('status history validates its inclusive period', function (array $period, array $errors): void {
+    $this->travelTo('2026-10-25 12:00:00');
 
-    asUser($this->admin)
-        ->getJson(route('api.v1.admin.visak.timeline.history', [
-            'tenant_ids' => [$this->tenant->id],
-            'days' => 200,
-        ]))
-        ->assertUnprocessable();
+    asUser($this->admin)->getJson(route('api.v1.admin.visak.timeline.history', [
+        'tenant_ids' => [$this->tenant->id],
+        ...$period,
+    ]))->assertUnprocessable()->assertJsonValidationErrors($errors);
+})->with([
+    'missing dates' => [[], ['from', 'to']],
+    'inverted period' => [['from' => '2026-10-25', 'to' => '2026-10-24'], ['to']],
+    '367 days' => [['from' => '2025-10-24', 'to' => '2026-10-25'], ['to']],
+    'future start' => [['from' => '2026-10-26', 'to' => '2026-10-27'], ['from']],
+]);
+
+test('status history clamps a future end to today', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-10-24 22:30:00', 'UTC'));
+    InstitutionStatusSnapshot::factory()->for($this->tenant)->create(['taken_on' => '2026-10-24']);
+
+    asUser($this->admin)->getJson(route('api.v1.admin.visak.timeline.history', [
+        'tenant_ids' => [$this->tenant->id],
+        'from' => '2026-10-24',
+        'to' => '2026-11-01',
+    ]))->assertOk()
+        ->assertJsonCount(2, 'data.points')
+        ->assertJsonPath('data.points.0.date', '2026-10-24')
+        ->assertJsonPath('data.points.1.date', '2026-10-25')
+        ->assertJsonPath('data.pending', false);
 });
 
-test('status history defaults to 90 days when none is given', function (): void {
-    app(InstitutionStatusSnapshotService::class)->capture(now()->subDays(89), now()->subDay(), reconstructed: true);
+test('finished periods contain only their stored days even after another period is cached', function (): void {
+    $this->travelTo('2026-10-27 12:00:00');
+    foreach (['2026-10-24', '2026-10-25', '2026-10-26'] as $date) {
+        InstitutionStatusSnapshot::factory()->for($this->tenant)->create(['taken_on' => $date, 'all' => 4]);
+    }
 
-    asUser($this->admin)
-        ->getJson(route('api.v1.admin.visak.timeline.history', [
-            'tenant_ids' => [$this->tenant->id],
-        ]))
-        ->assertSuccessful()
-        ->assertJsonCount(90, 'data.points');
+    $history = fn (string $from, string $to) => asUser($this->admin)->getJson(route('api.v1.admin.visak.timeline.history', [
+        'tenant_ids' => [$this->tenant->id],
+        'from' => $from,
+        'to' => $to,
+    ]));
+
+    $history('2026-10-24', '2026-10-27')->assertOk()->assertJsonCount(4, 'data.points');
+    $history('2026-10-24', '2026-10-26')->assertOk()
+        ->assertJsonCount(3, 'data.points')
+        ->assertJsonPath('data.points.0.date', '2026-10-24')
+        ->assertJsonPath('data.points.1.date', '2026-10-25')
+        ->assertJsonPath('data.points.2.date', '2026-10-26')
+        ->assertJsonPath('data.points.2.all', 4)
+        ->assertJsonPath('data.pending', false);
+    $history('2026-10-26', '2026-10-26')->assertOk()->assertJsonCount(1, 'data.points')
+        ->assertJsonPath('data.points.0.date', '2026-10-26');
+});
+
+test('today-only history uses yesterdays snapshot for live transitions', function (): void {
+    $this->travelTo('2026-10-25 12:00:00');
+    InstitutionStatusSnapshot::factory()->for($this->tenant)->create([
+        'taken_on' => '2026-10-24',
+        'institution_statuses' => [$this->institution->id => InstitutionActivityStatus::Healthy->value],
+    ]);
+
+    asUser($this->admin)->getJson(route('api.v1.admin.visak.timeline.history', [
+        'tenant_ids' => [$this->tenant->id],
+        'from' => '2026-10-25',
+        'to' => '2026-10-25',
+    ]))->assertOk()
+        ->assertJsonCount(1, 'data.points')
+        ->assertJsonPath('data.points.0.date', '2026-10-25')
+        ->assertJsonPath('data.points.0.reconstructed', false)
+        ->assertJsonPath('data.points.0.no_activity', 1)
+        ->assertJsonPath('data.points.0.entered_attention', 1)
+        ->assertJsonPath('data.missingDates', [])
+        ->assertJsonPath('data.pending', false);
 });
 
 test('status history reflects day-to-day changes in institution status', function (): void {
@@ -476,7 +533,8 @@ test('status history reflects day-to-day changes in institution status', functio
     $response = asUser($this->admin)
         ->getJson(route('api.v1.admin.visak.timeline.history', [
             'tenant_ids' => [$this->tenant->id],
-            'days' => 90,
+            'from' => today()->subDays(89)->toDateString(),
+            'to' => today()->toDateString(),
         ]))
         ->assertSuccessful()
         ->assertJsonPath('success', true)
@@ -520,7 +578,8 @@ test('status history counts institutions without meetings or check-ins as no_act
     $response = asUser($this->admin)
         ->getJson(route('api.v1.admin.visak.timeline.history', [
             'tenant_ids' => [$this->tenant->id],
-            'days' => 90,
+            'from' => today()->subDays(89)->toDateString(),
+            'to' => today()->toDateString(),
         ]))
         ->assertSuccessful()
         ->assertJsonCount(90, 'data.points');
@@ -544,7 +603,8 @@ test('status history counts institutions without meetings or check-ins as no_act
 test('status history keeps closed days and invalidates live counts after a mutation', function (): void {
     $params = [
         'tenant_ids' => [$this->tenant->id],
-        'days' => 30,
+        'from' => today()->subDays(29)->toDateString(),
+        'to' => today()->toDateString(),
     ];
 
     app(InstitutionStatusSnapshotService::class)->capture(now()->subDays(29), now()->subDay(), reconstructed: true);
@@ -604,7 +664,8 @@ test('status history sweep matches resolve() day-by-day, including meeting/check
     $response = asUser($this->admin)
         ->getJson(route('api.v1.admin.visak.timeline.history', [
             'tenant_ids' => [$this->tenant->id],
-            'days' => $days,
+            'from' => today()->subDays($days - 1)->toDateString(),
+            'to' => today()->toDateString(),
         ]))
         ->assertSuccessful()
         ->assertJsonCount($days, 'data.points');
@@ -663,7 +724,11 @@ test('status history only counts a meeting from the day it was registered', func
     app(InstitutionStatusSnapshotService::class)->capture(now()->subDays(89), now()->subDay(), reconstructed: true);
 
     $series = collect(asUser($this->admin)
-        ->getJson(route('api.v1.admin.visak.timeline.history', ['tenant_ids' => [$this->tenant->id], 'days' => 30]))
+        ->getJson(route('api.v1.admin.visak.timeline.history', [
+            'tenant_ids' => [$this->tenant->id],
+            'from' => today()->subDays(29)->toDateString(),
+            'to' => today()->toDateString(),
+        ]))
         ->assertSuccessful()
         ->json('data.points'))->keyBy('date');
 
@@ -682,7 +747,11 @@ test('status history keeps a later-deleted meeting for the days before it was de
     app(InstitutionStatusSnapshotService::class)->capture(now()->subDays(89), now()->subDay(), reconstructed: true);
 
     $series = collect(asUser($this->admin)
-        ->getJson(route('api.v1.admin.visak.timeline.history', ['tenant_ids' => [$this->tenant->id], 'days' => 30]))
+        ->getJson(route('api.v1.admin.visak.timeline.history', [
+            'tenant_ids' => [$this->tenant->id],
+            'from' => today()->subDays(29)->toDateString(),
+            'to' => today()->toDateString(),
+        ]))
         ->assertSuccessful()
         ->json('data.points'))->keyBy('date');
 
@@ -699,7 +768,11 @@ test('status history serves stored days summed over padaliniai and replays only 
     InstitutionStatusSnapshot::factory()->for($other)->create(['taken_on' => $yesterday, 'all' => 6, 'overdue' => 1, 'meetings_registered' => 1, 'is_reconstructed' => true]);
 
     $series = collect(asUser($this->admin)
-        ->getJson(route('api.v1.admin.visak.timeline.history', ['tenant_ids' => [$this->tenant->id, $other->id], 'days' => 30]))
+        ->getJson(route('api.v1.admin.visak.timeline.history', [
+            'tenant_ids' => [$this->tenant->id, $other->id],
+            'from' => today()->subDays(29)->toDateString(),
+            'to' => today()->toDateString(),
+        ]))
         ->assertSuccessful()
         ->json('data.points'))->keyBy('date');
 
@@ -1122,7 +1195,7 @@ describe('padaliniai gantt', function (): void {
     ]);
 
     test('a padalinys reader gets their padalinys in full and only public bodies elsewhere', function (): void {
-        $coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->ownInstitution->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->ownInstitution->tenant);
         $otherInstitution = Institution::factory()->for($this->ownInstitution->tenant)->create();
 
         $rows = collect(
@@ -1360,7 +1433,7 @@ test('Gantt rows skip status resolution for a public institution outside full ac
 });
 
 test('Gantt rows use a constant query count and never load meeting models for one or five institutions', function (): void {
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $institutions = Institution::factory()->for($this->tenant)->count(5)->create();
     foreach ($institutions as $institution) {
         Meeting::factory()->hasAttached($institution)->count(3)->create(['start_time' => now()->subMonth()]);
@@ -1393,7 +1466,7 @@ test('Gantt rows use a constant query count and never load meeting models for on
 });
 
 test('member batches for one or five institutions use the same number of queries', function (): void {
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $member = User::factory()->create();
     $institutions = Institution::factory()->for($this->tenant)->count(5)->create();
     foreach ($institutions as $institution) {
@@ -1505,7 +1578,7 @@ test('Gantt subsets validate ULIDs and the 100-institution limit', function (str
 })->with(['api.v1.admin.visak.gantt', 'api.v1.admin.visak.meetings', 'api.v1.admin.visak.gantt.members']);
 
 test('the Gantt uses a constant query count for one or five meetings with private agenda items', function (): void {
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $addMeetings = function (int $count): void {
         $meetings = Meeting::factory()->count($count)->hasAttached($this->institution)->create(['start_time' => now()->subDays(3)]);
         foreach ($meetings as $meeting) {
@@ -1618,7 +1691,7 @@ describe('activity requests on the gantt', function (): void {
 });
 
 test('gantt meetings batch private agenda access for a padalinys coordinator', function (): void {
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $meeting = Meeting::factory()->hasAttached($this->institution)->create(['start_time' => now()->subDays(3)]);
     $addItems = fn (int $count) => AgendaItem::factory()->for($meeting)->count($count)->create([
         'is_private' => true,

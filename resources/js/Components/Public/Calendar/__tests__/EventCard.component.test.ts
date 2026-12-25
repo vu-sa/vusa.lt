@@ -101,7 +101,7 @@ describe('Calendar/EventCard.vue', () => {
     expect(wrapper.findAllComponents(Link)).toHaveLength(3);
   });
 
-  it.each(['upcoming', 'past', 'compact'])('uses native links throughout the %s variant when Inertia is disabled', (variant) => {
+  it.each(['upcoming', 'past'])('uses native links throughout the %s variant when Inertia is disabled', (variant) => {
     const wrapper = mountCard({
       event: makeEvent({ public_url: `${window.location.origin}/lt/renginys` }),
       inertia: false,

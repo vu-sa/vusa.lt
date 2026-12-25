@@ -3,6 +3,7 @@
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
@@ -16,7 +17,7 @@ it('confirms an uploaded image save and permits saving again', function (string 
     Storage::fake('local');
     Queue::fake([PerformConversionsJob::class]);
     $tenant = Tenant::first();
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $record = $kind === 'news'
         ? News::factory()->for($tenant)->create(['lang' => 'lt', 'show_breadcrumbs' => true])
         : Page::factory()->for($tenant)->create(['lang' => 'lt', 'show_breadcrumbs' => true, 'show_title' => true, 'show_table_of_contents' => true]);
@@ -45,7 +46,7 @@ it('renders pending upload feedback in the built editor on phone and desktop in 
     Storage::fake('local');
     Queue::fake([PerformConversionsJob::class]);
     $tenant = Tenant::first();
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $record = News::factory()->for($tenant)->create(['lang' => 'lt']);
     $uploadPath = UploadedFile::fake()->image('upload-feedback.webp', 800, 400)
         ->storeAs('browser-fixtures', 'upload-feedback.webp', 'local');

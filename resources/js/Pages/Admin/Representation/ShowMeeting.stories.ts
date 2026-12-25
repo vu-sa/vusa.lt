@@ -1,8 +1,9 @@
 import preview from '#storybook/preview';
 import { at, dayAt, filesOf, people, tasksOf } from '@/Pages/Admin/recordPageFixtures';
-import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { AgendaItemType, InstitutionScope, MeetingKind, MeetingType } from '@/Types/enums';
 import type { AgendaListItem, FullAgendaItem, LinkedMeetingDocument, MeetingCompletion, MeetingInstitution, MeetingNavigation, MeetingRecord, MeetingRepresentative, MeetingVote, RedactedAgendaItem } from '@/Types/MeetingPage';
+import { parseDate, todayIso } from '@/Utils/dateTime';
 
 import ShowMeeting from './ShowMeeting.vue';
 
@@ -77,6 +78,9 @@ const missingVotes: MeetingCompletion = {
   ],
 };
 
+const unconfirmed = (index: number) => ({ type: 'agenda_item_confirmation_missing' as const, agenda_item_id: `item-${index + 1}`, title: TITLES[index]!, position: index + 1 });
+const evaluated = [0, 1, 2].map(index => ({ ...voted(index, vote('positive', 'positive', 'positive')), is_private: true, title: ['Minerva Makgonagal — profesorius (atestacija)', 'Pomona Stiebaitė — docentas (konkursas pareigoms eiti)', 'Filijus Flitvikas — asistentas (atestacija)'][index]! }));
+
 interface Scenario {
   label: string;
   meeting?: Partial<MeetingRecord>;
@@ -106,6 +110,12 @@ const scenarios = {
     agenda: [item(0), voted(1, vote(null, null, null)), voted(2, vote('positive', 'positive', null)), item(3)],
     completion: missingVotes,
   },
+  unconfirmed: { label: 'Only confirmations left', agenda: evaluated, completion: { status: 'incomplete', missingActions: [0, 1, 2].map(unconfirmed) } },
+  partly_unconfirmed: {
+    label: 'Some to confirm, one to fill in',
+    agenda: [evaluated[0]!, evaluated[1]!, { ...evaluated[2]!, votes: [vote('positive', 'positive', null)] }],
+    completion: { status: 'incomplete', missingActions: [unconfirmed(0), unconfirmed(1), { type: 'agenda_item_vote_missing', agenda_item_id: 'item-3', title: TITLES[2]!, position: 3, missing_fields: ['student_benefit'] }] },
+  },
   complete: { label: 'Complete', page: { publicVisibility: PUBLIC } },
   mixed: {
     label: 'Every outcome',
@@ -124,13 +134,13 @@ const scenarios = {
   timed: {
     label: 'Timed agenda',
     meeting: { start_time: `${dayAt(-4)}T11:00:00Z` },
-    agenda: complete.map((entry, index) => ({ ...entry, start_time: `1${3 + index}:00`, end_time: `1${3 + index}:45` })),
+    agenda: complete.map((entry, index) => ({ ...entry, start_time: `${13 + index}:00`, end_time: `${13 + index}:45` })),
   },
-  redacted: { label: 'Redacted items', agenda: [item(0), redacted(1), item(2, { is_private: true }), redacted(3)], page: { publicVisibility: PUBLIC } },
+  redacted: { label: 'Redacted items', agenda: [item(0), redacted(1), item(2), redacted(3)], page: { publicVisibility: PUBLIC } },
   no_agenda: { label: 'No agenda', agenda: [], completion: noItems },
   upcoming: { label: 'Upcoming, no agenda', meeting: { start_time: at(7) }, agenda: [], completion: noItems },
   upcoming_ready: { label: 'Upcoming, agenda ready', meeting: { start_time: at(7) }, agenda: TITLES.map((_, index) => item(index, { type: null })), completion: { status: null, missingActions: [] } },
-  today: { label: 'Today', meeting: { start_time: at(0.1) }, agenda: TITLES.map((_, index) => item(index, { type: null })), completion: { status: null, missingActions: [] } },
+  today: { label: 'Today', agenda: TITLES.map((_, index) => item(index, { type: null })), completion: { status: null, missingActions: [] } },
   email: { label: 'By email', meeting: { type: MeetingType.Email, type_label: 'El. paštu', start_time: `${dayAt(-4)}T21:59:00Z` } },
   in_person: { label: 'In person', meeting: { type: MeetingType.InPerson, type_label: 'Gyvas posėdis' } },
   untyped: { label: 'No meeting type', meeting: { type: null, type_label: null } },
@@ -160,8 +170,8 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     tabs: ['documents', 'files', 'tasks'],
     props: (args, title) => {
       const scenario: Scenario = scenarios[args.state as keyof typeof scenarios];
-      const editor = isEditor(args);
-      const { discard = false, ...page } = scenario.page ?? {};
+      const editor = args.state !== 'redacted' && isEditor(args);
+      const { discard = false, recordNavigation = NAVIGATION, ...page } = scenario.page ?? {};
       const taskable = { id: STORY_MEETING_ID, name: 'Posėdis', type: 'App\\Models\\Meeting' };
       const agenda = scenario.agenda ?? complete;
 
@@ -171,14 +181,15 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         meeting_kind: null,
         inherited_meeting_kind: MeetingKind.Sitting,
         title_noun: 'posėdis',
+        agenda_template_schemas: [],
         type: MeetingType.Remote,
         type_label: 'Nuotolinis posėdis',
         description: { lt: '', en: '' },
-        start_time: at(-4),
+        start_time: args.state === 'today' ? parseDate(`${todayIso()} 12:00`)!.toISOString() : at(-4),
         end_time: null,
         created_at: at(-20),
         updated_at: at(-4),
-        sharepointPath: '/Posedziai/1',
+        sharepointPath: editor ? '/Posedziai/1' : null,
         sharepointFolderUrl: null,
         has_calendar_event: false,
         institutions: [institution(1, title('VU Senato Studijų komitetas'))],
@@ -186,7 +197,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         agenda_items: agenda.map(entry => ({ ...entry, can: editor ? entry.can : { update: false, delete: false } })),
       };
 
-      const completion = scenario.completion ?? done;
+      const completion = !editor && agenda.some(entry => entry.is_private)
+        ? { status: null, missingActions: [] }
+        : scenario.completion ?? done;
 
       return {
         meeting,
@@ -194,22 +207,24 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         abilities: { update: editor, delete: editor, discard: editor && discard, createAgendaItems: editor, reorderAgendaItems: editor, attachInstitution: editor },
         // The server lists only what this viewer may fill in.
         completion: editor ? completion : { ...completion, missingActions: [] },
-        publicVisibility: { mode: 'internal', url: null },
-        recordNavigation: NAVIGATION,
+        publicVisibility: editor ? { mode: 'internal', url: null } : PUBLIC,
         files: [],
-        tasks: args.tab === 'tasks' ? tasksOf(taskable) : [],
+        tasks: editor && args.tab === 'tasks' ? tasksOf(taskable) : [],
         documents: [],
         pendingDocuments: [],
         availableInstitutionsForAttach: [],
-        incompleteTasksCount: 3,
+        incompleteTasksCount: editor ? 3 : 0,
         readOnly: !editor,
         ...page,
+        recordNavigation: editor ? recordNavigation : null,
+        ...(!editor ? { files: [], documents: [], pendingDocuments: [] } : {}),
       };
     },
   }),
   title: 'Admin/Record pages/Meeting',
+  component: ShowMeeting,
   tags: ['record-page', '!autodocs'],
-});
+} as RecordPageStoryMeta);
 
 export default meta;
 
@@ -220,6 +235,12 @@ export const Incomplete = meta.story();
 export const IncompletePhone = meta.story({ globals: PHONE });
 
 export const VotesMissing = meta.story({ args: { state: 'missing_votes' } });
+
+export const Unconfirmed = meta.story({ args: { state: 'unconfirmed' } });
+
+export const PartlyUnconfirmed = meta.story({ args: { state: 'partly_unconfirmed' } });
+
+export const PartlyUnconfirmedPhone = meta.story({ args: { state: 'partly_unconfirmed' }, globals: PHONE });
 
 export const Complete = meta.story({ args: { state: 'complete' } });
 
@@ -232,7 +253,7 @@ export const LongAgenda = meta.story({ args: { state: 'long_agenda' } });
 export const TimedAgenda = meta.story({ args: { state: 'timed' } });
 
 /** Internal items as a viewer outside the institution lists them. */
-export const RedactedItems = meta.story({ args: { state: 'redacted' } });
+export const RedactedItems = meta.story({ args: { state: 'redacted', access: 'reader' } });
 
 /** One brand button per job: the empty agenda offers its own in outline. */
 export const NoAgenda = meta.story({ args: { state: 'no_agenda' } });
@@ -302,3 +323,6 @@ export const ReaderIncomplete = meta.story({ args: { access: 'reader' } });
 export const LongTitle = meta.story({ args: { longTitle: true } });
 
 export const LongTitlePhone = meta.story({ args: { longTitle: true }, globals: PHONE });
+
+/** Pinned, so the accessibility check also reads a record over the winter sky. */
+export const WinterBackground = meta.story({ globals: { background: 'snow' } });

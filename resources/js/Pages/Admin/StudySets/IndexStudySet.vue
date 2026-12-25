@@ -12,14 +12,12 @@
     :item-key="set => String(set.id)"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[59rem]"
-    :trash="{ count: deletedCount, active: isTrash }"
+    :trash="{ resource: 'studySets', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti komplektų')"
     @row-action="(item, key) => actions.select(key)"
   >
     <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('studySets.create')">
           <Plus aria-hidden="true" />
           {{ $t('Naujas komplektas') }}
@@ -31,7 +29,7 @@
       <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key)">
         <div class="min-w-0 flex-1">
           <div class="flex items-start justify-between gap-3">
-            <CollectionPrimaryCell :title="nameOf(item)" :href="isTrash ? undefined : route('studySets.edit', item.id)" :sub="item.tenant?.shortname" />
+            <CollectionPrimaryCell :title="nameOf(item)" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studySets.edit', item.id)" :sub="item.tenant?.shortname" />
             <StatusBadge v-if="!item.is_visible" :status="contentStatuses.draft" class="shrink-0" />
           </div>
           <p class="mt-2 text-xs tabular-nums text-muted-foreground">
@@ -42,7 +40,7 @@
     </template>
 
     <template #cell="{ item, column }">
-      <CollectionPrimaryCell v-if="column.key === 'name'" :title="nameOf(item)" :href="isTrash ? undefined : route('studySets.edit', item.id)" />
+      <CollectionPrimaryCell v-if="column.key === 'name'" :title="nameOf(item)" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studySets.edit', item.id)" />
       <span v-else-if="column.key === 'tenant'" class="text-muted-foreground">{{ item.tenant?.shortname ?? '—' }}</span>
       <span v-else-if="column.key === 'courses'" class="tabular-nums text-muted-foreground">{{ item.courses_count ?? 0 }}</span>
       <span v-else-if="column.key === 'order'" class="tabular-nums text-muted-foreground">{{ item.order }}</span>
@@ -68,6 +66,7 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { contentStatuses } from '@/Constants/statusIcons';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
@@ -106,8 +105,11 @@ const source = useLocalCollectionSource<StudySetRow>({
   facets: [{ field: 'tenant', label: $t('Padalinys'), get: set => set.tenant?.shortname }],
 });
 
+const rowAbilities = useRowAbilities('studySets', () => isTrash ? [] : source.items.value.map(item => item.id));
+
 const actions = useCollectionRecordActions({
   source,
+  canEdit: item => rowAbilities.can(item.id, 'update'),
   routePrefix: 'studySets',
   canDelete: () => canCreate.value,
   canRestore: () => canCreate.value,

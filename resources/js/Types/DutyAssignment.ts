@@ -25,8 +25,10 @@ export interface AssignmentTerm {
   tenant_id?: number | null;
   start_date?: string | null;
   end_date?: string | null;
-  study_program_id?: string | null;
+  study_programs?: { id: string; name: string; degree?: string | null; languages?: string[] | null }[];
+  study_degrees?: string[] | null;
   study_program_note?: unknown;
+  languages?: string[] | null;
   description?: unknown;
   additional_email?: string | null;
   additional_photo?: string | null;

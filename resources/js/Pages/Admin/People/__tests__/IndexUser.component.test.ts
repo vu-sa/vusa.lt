@@ -79,7 +79,10 @@ describe('IndexUser duplicate filter', () => {
   });
 });
 
-beforeEach(() => { rowAbilityState.update = false; rowAbilityState.delete = false; });
+beforeEach(() => {
+  rowAbilityState.update = false;
+  rowAbilityState.delete = false;
+});
 
 it.each([true, false])('uses the full user update policy, independently of identity edits (%s)', (allowed) => {
   state.trash = false;
@@ -88,6 +91,6 @@ it.each([true, false])('uses the full user update policy, independently of ident
   const actions = wrapper.findComponent(CollectionPage).props('rowActions')({ id: 'u1', name: 'Narys', can_update_identity: !allowed });
   expect(actions.some(action => action.role === 'edit')).toBe(allowed);
   expect(actions.find(action => action.role === 'open')).toMatchObject({ primary: true, href: route('users.show', 'u1') });
-  if (allowed) expect(actions.find(action => action.role === 'edit')).toMatchObject({ menuOnly: true });
+  if (allowed) expect(actions.find(action => action.role === 'edit')?.menuOnly).toBeUndefined();
   wrapper.unmount();
 });

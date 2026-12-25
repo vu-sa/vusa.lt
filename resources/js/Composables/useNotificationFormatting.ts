@@ -29,8 +29,8 @@ import {
 } from '@lucide/vue';
 
 import { formatNearDate } from '@/Utils/dateTime';
-import { getEntityTypeDefinition } from '@/Constants/entityTypes';
-import type { ModelEnum } from '@/Types/enums';
+import { getEntityTypeDefinition, type EntityCategory } from '@/Constants/entityTypes';
+import { ModelEnum } from '@/Types/enums';
 
 export interface NotificationAction {
   label: string;
@@ -82,83 +82,6 @@ export interface Notification {
   created_at: string;
   read_at: string | null;
 }
-
-// Category marks: the eight categorical tokens plus neutral — small marks with a label, never status.
-export const notificationColors = {
-  'cat-1': {
-    bg: 'bg-cat-1-surface',
-    text: 'text-cat-1',
-    combined: 'bg-cat-1-surface text-cat-1',
-    border: 'border-cat-1/30',
-  },
-  'cat-2': {
-    bg: 'bg-cat-2-surface',
-    text: 'text-cat-2',
-    combined: 'bg-cat-2-surface text-cat-2',
-    border: 'border-cat-2/30',
-  },
-  'cat-3': {
-    bg: 'bg-cat-3-surface',
-    text: 'text-cat-3',
-    combined: 'bg-cat-3-surface text-cat-3',
-    border: 'border-cat-3/30',
-  },
-  'cat-4': {
-    bg: 'bg-cat-4-surface',
-    text: 'text-cat-4',
-    combined: 'bg-cat-4-surface text-cat-4',
-    border: 'border-cat-4/30',
-  },
-  'cat-5': {
-    bg: 'bg-cat-5-surface',
-    text: 'text-cat-5',
-    combined: 'bg-cat-5-surface text-cat-5',
-    border: 'border-cat-5/30',
-  },
-  'cat-6': {
-    bg: 'bg-cat-6-surface',
-    text: 'text-cat-6',
-    combined: 'bg-cat-6-surface text-cat-6',
-    border: 'border-cat-6/30',
-  },
-  'cat-7': {
-    bg: 'bg-cat-7-surface',
-    text: 'text-cat-7',
-    combined: 'bg-cat-7-surface text-cat-7',
-    border: 'border-cat-7/30',
-  },
-  'cat-8': {
-    bg: 'bg-cat-8-surface',
-    text: 'text-cat-8',
-    combined: 'bg-cat-8-surface text-cat-8',
-    border: 'border-cat-8/30',
-  },
-  'neutral': {
-    bg: 'bg-status-neutral-surface',
-    text: 'text-status-neutral',
-    combined: 'bg-status-neutral-surface text-status-neutral',
-    border: 'border-status-neutral-border',
-  },
-} as const;
-
-export type NotificationColorKey = keyof typeof notificationColors;
-
-/**
- * @deprecated Rows stored before PR 6.5 carry a hue name in `data.color`; drop this map (and the
- * fallback in getNotificationColorKey) once those rows have aged out.
- */
-const legacyHueToToken: Record<string, NotificationColorKey> = {
-  blue: 'cat-2',
-  orange: 'cat-6',
-  purple: 'cat-4',
-  green: 'cat-8',
-  cyan: 'cat-1',
-  amber: 'cat-7',
-  indigo: 'cat-5',
-  teal: 'cat-3',
-  gray: 'neutral',
-  red: 'neutral',
-};
 
 /**
  * Extract notification type (class name without namespace)
@@ -267,83 +190,56 @@ function getIconByType(type: string): Component {
   }
 }
 
+/** The record type each category stands for (`NotificationCategory::modelEnumKey()`); system notices belong to no family. */
+const CATEGORY_TYPES: Record<string, ModelEnum> = {
+  comment: ModelEnum.COMMENT,
+  task: ModelEnum.TASK,
+  reservation: ModelEnum.RESERVATION,
+  meeting: ModelEnum.MEETING,
+  registration: ModelEnum.FORM,
+  user: ModelEnum.USER,
+  duty: ModelEnum.DUTY,
+};
+
 /**
- * Get notification color key
+ * Worked out from the category, never from the stored `data.color`: a row keeps the colour of the
+ * day it was sent, so old and new notifications would disagree.
  */
-export function getNotificationColorKey(notification: Notification): NotificationColorKey {
+export function getNotificationFamily(notification: Notification): EntityCategory | undefined {
   const { data } = notification;
+  const type = data.category ? CATEGORY_TYPES[data.category] : getModelEnumKey(data) ?? getEntityTypeByType(getNotificationType(notification));
 
-  if (data.color && data.color in notificationColors) {
-    return data.color as NotificationColorKey;
-  }
-
-  if (data.color && data.color in legacyHueToToken) {
-    return legacyHueToToken[data.color];
-  }
-
-  // Mirrors NotificationCategory::color()
-  const { category } = data;
-  if (category) {
-    const categoryColorMap: Record<string, NotificationColorKey> = {
-      comment: 'cat-2',
-      task: 'cat-6',
-      reservation: 'cat-4',
-      meeting: 'cat-8',
-      registration: 'cat-1',
-      duty: 'cat-7',
-      user: 'neutral',
-      system: 'neutral',
-    };
-    return categoryColorMap[category] || 'neutral';
-  }
-
-  return getColorByType(getNotificationType(notification));
+  return type ? getEntityTypeDefinition(type)?.category : undefined;
 }
 
 /**
- * Get color by notification type (legacy support)
+ * Record type by notification class (legacy support)
  */
-function getColorByType(type: string): NotificationColorKey {
+function getEntityTypeByType(type: string): ModelEnum | undefined {
   switch (type) {
     case 'ModelCommented':
     case 'CommentPostedNotification':
-      return 'cat-2';
+      return ModelEnum.COMMENT;
     case 'MemberRegistered':
     case 'MemberRegistrationNotification':
     case 'StudentRepRegistrationNotification':
-      return 'cat-1';
+      return ModelEnum.FORM;
     case 'UserAttachedToModel':
     case 'AssignedToResourceNotification':
     case 'ReservationStatusChangedNotification':
-      return 'cat-4';
+      return ModelEnum.RESERVATION;
     case 'TaskAssignedNotification':
     case 'TaskCompletedNotification':
     case 'TaskCreatedNotification':
     case 'TaskOverdueNotification':
-      return 'cat-6';
+      return ModelEnum.TASK;
     case 'MeetingReminderNotification':
-      return 'cat-8';
+      return ModelEnum.MEETING;
     case 'DutyExpiringNotification':
-      return 'cat-7';
+      return ModelEnum.DUTY;
     default:
-      return 'neutral';
+      return undefined;
   }
-}
-
-// Type for notification color object
-export interface NotificationColorStyles {
-  bg: string;
-  text: string;
-  combined: string;
-  border: string;
-}
-
-/**
- * Get notification color classes
- */
-export function getNotificationColorClasses(notification: Notification): NotificationColorStyles {
-  const colorKey = getNotificationColorKey(notification);
-  return notificationColors[colorKey];
 }
 
 /**

@@ -35,12 +35,12 @@
     >
       <template #overlay-content>
         <div class="mb-1 flex items-center space-x-1 sm:mb-2 sm:space-x-2 md:space-x-3">
-          <div class="size-2 rounded-full bg-vusa-yellow sm:size-2.5 md:size-3" />
+          <div class="size-2 rounded-full bg-brand-amber sm:size-2.5 md:size-3" />
           <RCInlineText
             :model-value="jsonContent.overlayContent?.title ?? ''"
             :editable="true"
             :placeholder="$t('rich-content.overlay_title')"
-            class="text-xs font-medium text-zinc-600 dark:text-zinc-400 sm:text-sm"
+            class="text-xs font-medium text-muted-foreground sm:text-sm"
             @update:model-value="patchOverlayContent({ title: $event })"
           />
         </div>
@@ -49,7 +49,7 @@
           :model-value="jsonContent.overlayContent?.subtitle ?? ''"
           :editable="true"
           :placeholder="$t('rich-content.overlay_subtitle')"
-          class="text-xs text-zinc-500 sm:text-sm"
+          class="text-xs text-muted-foreground sm:text-sm"
           @update:model-value="patchOverlayContent({ subtitle: $event })"
         />
       </template>
@@ -58,7 +58,7 @@
       <button
         ref="imageSpotlightRef"
         type="button"
-        class="size-3 shrink-0 rounded-full bg-vusa-red shadow-[0_0_0_4px_rgb(var(--vusa-red)/0.2)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vusa-red focus-visible:ring-offset-2"
+        class="size-3 shrink-0 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
         data-rc-interactive
         :aria-label="$t('rich-content.edit_image')"
         :title="$t('rich-content.edit_image')"
@@ -72,7 +72,7 @@
         <button
           ref="overlaySpotlightRef"
           type="button"
-          class="size-3 shrink-0 rounded-full bg-vusa-red shadow-[0_0_0_4px_rgb(var(--vusa-red)/0.2)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vusa-red focus-visible:ring-offset-2"
+          class="size-3 shrink-0 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           data-rc-interactive
           :aria-label="$t('rich-content.overlay_content')"
           :title="$t('rich-content.overlay_content')"
@@ -93,7 +93,7 @@
                 <Input
                   :model-value="jsonContent.overlayContent?.title ?? ''"
                   type="text"
-                  :placeholder="$t('rich-content.enter_overlay_title')"
+                  :placeholder="$t('rich-content.example_overlay_title')"
                   @update:model-value="patchOverlayContent({ title: $event as string })"
                 />
               </Field>
@@ -102,7 +102,7 @@
                 <Input
                   :model-value="jsonContent.overlayContent?.subtitle ?? ''"
                   type="text"
-                  :placeholder="$t('rich-content.enter_overlay_subtitle')"
+                  :placeholder="$t('rich-content.example_overlay_subtitle')"
                   @update:model-value="patchOverlayContent({ subtitle: $event as string })"
                 />
               </Field>
@@ -150,7 +150,7 @@
                 </Field>
                 <div class="flex items-center gap-3">
                   <Switch :model-value="!!jsonContent.overlayOverhang" @update:model-value="patchJson({ overlayOverhang: $event as boolean })" />
-                  <span class="text-sm text-zinc-700 dark:text-zinc-300">
+                  <span class="text-sm text-foreground">
                     {{ $t('rich-content.overlay_overhang') }}
                   </span>
                 </div>
@@ -165,7 +165,7 @@
         <button
           ref="decorationsSpotlightRef"
           type="button"
-          class="size-3 shrink-0 rounded-full bg-vusa-red shadow-[0_0_0_4px_rgb(var(--vusa-red)/0.2)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vusa-red focus-visible:ring-offset-2"
+          class="size-3 shrink-0 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)] animate-pulse transition-transform hover:scale-125 focus-visible:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           data-rc-interactive
           :aria-label="$t('rich-content.image_decorations')"
           :title="$t('rich-content.image_decorations')"
@@ -214,7 +214,7 @@
             <Input
               :model-value="jsonContent.imageAlt"
               type="text"
-              :placeholder="$t('rich-content.enter_image_alt_text')"
+              :placeholder="$t('rich-content.example_image_alt_text')"
               @update:model-value="patchJson({ imageAlt: $event as string })"
             />
           </Field>

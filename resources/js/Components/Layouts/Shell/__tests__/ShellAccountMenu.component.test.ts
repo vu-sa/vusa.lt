@@ -5,7 +5,6 @@ import { usePage } from '@inertiajs/vue3';
 
 import { commonStubs } from '@/tests/stubs';
 import { router } from '@/mocks/inertia.mock';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { SeasonAvatarBadge } from '@/Features/Admin/Seasons';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -61,7 +60,7 @@ describe('ShellAccountMenu', () => {
     const wrapper = mountMenu();
     const trigger = wrapper.find('button');
 
-    expect(trigger.attributes('aria-label')).toBe('Test User, shell.chrome.account');
+    expect(trigger.get('.sr-only').text()).toBe('Test User, shell.chrome.account');
     expect(trigger.classes()).not.toContain('border-l');
     expect(trigger.text()).toContain('TU'); // Test User initials
     expect(trigger.text()).toContain('Test User');
@@ -84,7 +83,7 @@ describe('ShellAccountMenu', () => {
 
     expect(links.some(l => l.attributes('href')?.includes('/profile') || l.text().includes('shell.chrome.account'))).toBe(true);
     expect(links.some(l => l.text().includes('shell.account.notifications'))).toBe(true);
-    expect(wrapper.findComponent(SpotlightPopover).exists()).toBe(false);
+    expect(wrapper.get('[data-slot="appearance-link"]').attributes('href')).toContain('profile.appearance');
   });
 
   it('renders submenu triggers for appearance, help, and about without duplicating my support requests', () => {

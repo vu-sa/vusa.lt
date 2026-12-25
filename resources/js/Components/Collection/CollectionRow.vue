@@ -28,8 +28,8 @@ import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import CollectionRowActions from './CollectionRowActions.vue';
 
 /**
- * A rows-view item whose title must keep the width. A narrow row is content plus ⋯, with the primary
- * action first in that menu; a wide one shows it beside ⋯. Measured, not a breakpoint, because the
+ * A rows-view item whose title must keep the width. A narrow row is content plus ⋯, with editing first in
+ * the menu. A wide one can show the labelled action and an edit pencil beside ⋯. Measured, not a breakpoint, because the
  * same row runs full-width, beside a preview and inside a record section, and a menu item in a
  * portal cannot follow a container query.
  */

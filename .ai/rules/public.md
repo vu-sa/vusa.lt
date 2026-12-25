@@ -8,7 +8,7 @@ paths:
 ## Public component tier: Base primitives, story-per-primitive
 Public components have their own primitives tier, `Components/Public/Base/`, parallel to (and never importing from/to) admin's `Patterns/`. New generic, domain-free public UI goes there; anything calling `route()` or referencing `App.Entities.*` belongs in an entity-scoped `Public/<area>/` folder instead, not `Base/`.
 
-Every `Public/Base/**` primitive ships a Storybook story covering its variants with `parameters: { a11y: { test: 'error' } }` — jsdom can't resolve Tailwind's `dark:` variant, so Storybook's Surface/Theme toolbar verifies rendered themes. Components elsewhere under `Public/**` (e.g. `Public/Nav/`) aren't held to this by tooling yet, but should still get a story per `.storybook/CLAUDE.md`'s decision tree (visual appearance or user interaction → story) — `PadalinysSelector` and `LocaleButton`/`LocaleFlag` don't have one today and are the known gap.
+Every `Public/Base/**` primitive ships a Storybook story covering its variants; accessibility violations fail it — jsdom can't resolve Tailwind's `dark:` variant, so Storybook's Surface/Theme toolbar verifies rendered themes. Components elsewhere under `Public/**` (e.g. `Public/Nav/`) aren't held to this by tooling yet, but should still get a story per `.storybook/CLAUDE.md`'s decision tree (visual appearance or user interaction → story) — `PadalinysSelector` and `LocaleButton`/`LocaleFlag` don't have one today and are the known gap.
 
 ## Public overrides of shadcn ui/ variants need explicit dark:
 A `dark:`-prefixed class inside a shared `ui/` primitive beats an unprefixed override passed in from a public consumer, regardless of source order in the compiled CSS. Any public component overriding a shadcn variant's colour must repeat that override under `dark:` too, or it silently reverts to the primitive's default in dark mode. Has bitten `navigationMenuTriggerStyle`, `navButtonClass`, and `HeroButtons` so far — expect it on any new shadcn variant override.
@@ -16,6 +16,8 @@ A `dark:`-prefixed class inside a shared `ui/` primitive beats an unprefixed ove
 ## Public chrome shares one measure and one hover-bleed idiom
 - One measure: the header, `SecondMenu`, and every `SectionBand` share `max-w-7xl px-5 sm:px-6 lg:px-8`. Don't invent a different max-width for a new public band — it will visibly misalign against everything else on the page.
 - Full-width list rows (event lists, mega-menu columns) that need their hover fill to bleed slightly past the visible content, without touching the section's own outer edge, use `-mx-<n> px-<n>` (equal and opposite) rather than adding plain padding — plain padding would shift the content itself out of alignment with headings above it. Keep `n` smaller than the section's own horizontal padding so the bleed stays inside the band. Precedent: `EventCalendarElement.vue`, `RichContent/RCEventList/EventListDisplay.vue`.
+
+- `HairlineRow` already bleeds its hover when it has an `href`; don't add `px-*` to it. A public event in a list is `Calendar/EventRow` inside a `HairlineList`, and every public day/month plate is `Brand/DatePlate`.
 
 ## Anchor/img sizing traps in the public header chrome
 - A plain `<a>` (e.g. `SmartLink`) wrapping an image/logo is an inline element whose box height follows the surrounding line-height, not its content — it renders visibly taller than what's inside it. Fix by making the anchor itself `inline-flex items-center`, not by resizing the child.

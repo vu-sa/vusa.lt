@@ -11,8 +11,9 @@ import CollectionRowActions from '../CollectionRowActions.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
+const openAction: AdminRecordAction = { key: 'open', label: 'Atidaryti', role: 'open', icon: ArrowUpRight, href: '/mano/items/1' };
 const actions: AdminRecordAction[] = [
-  { key: 'open', label: 'Atidaryti', role: 'open', icon: ArrowUpRight, href: '/mano/items/1' },
+  openAction,
   { key: 'edit', label: 'Redaguoti', role: 'edit', icon: Pencil, href: '/mano/items/1/edit' },
   { key: 'delete', label: 'Ištrinti', icon: Trash2, destructive: true },
   { key: 'refresh', label: 'Atnaujinti', icon: RefreshCw },
@@ -23,25 +24,22 @@ const render = (list = actions) => mount(CollectionRowActions, {
 });
 
 describe('CollectionRowActions', () => {
-  it('labels edit by default, names the open icon, and puts other actions in the menu', () => {
+  it('labels edit once and moves the remaining actions into the menu', () => {
     const wrapper = render();
     expect(wrapper.get('a[href="/mano/items/1/edit"]').text()).toBe('Redaguoti');
-    const open = wrapper.get('a[href="/mano/items/1"]');
-    expect(open.text()).toBe('');
-    expect(open.attributes('aria-label')).toBe('Atidaryti');
-    expect(open.attributes('title')).toBe('Atidaryti');
-    expect(open.classes()).toContain('pointer-coarse:size-11');
-    expect(wrapper.findComponent(RecordActionMenu).props('actions').map((action: AdminRecordAction) => action.key)).toEqual(['delete', 'refresh']);
+    expect(wrapper.findAll('a')).toHaveLength(1);
+    expect(wrapper.findComponent(RecordActionMenu).props('actions').map((action: AdminRecordAction) => action.key)).toEqual(['open', 'delete', 'refresh']);
   });
 
-  it('gives the primary action the short label and keeps open then edit as icons', async () => {
-    const wrapper = render([...actions, { key: 'agenda', label: 'Atidaryti darbotvarkę', shortLabel: 'Darbotvarkė', primary: true }]);
-    expect(wrapper.get('button').text()).toBe('Darbotvarkė');
-    expect(wrapper.findAll('a').map(link => link.attributes('aria-label'))).toEqual(['Atidaryti', 'Redaguoti']);
-    await wrapper.get('button').trigger('click');
-    expect(wrapper.emitted('select')).toEqual([['agenda']]);
-    await wrapper.setProps({ fullLabels: true });
-    expect(wrapper.get('button').text()).toBe('Atidaryti darbotvarkę');
+  it.each([false, true])('shows the labelled action followed by a pencil on wide rows and tables (stacked: %s)', async (stacked) => {
+    const wrapper = render(actions.map(action => action.role === 'open' ? { ...action, primary: true } : action));
+    await wrapper.setProps({ stacked });
+    const [open, edit] = wrapper.findAll('a');
+    expect(open!.text()).toBe('Atidaryti');
+    expect(edit!.text()).toBe('');
+    expect(edit!.attributes('aria-label')).toBe('Redaguoti');
+    expect(edit!.find('svg').exists()).toBe(true);
+    expect(wrapper.getComponent(RecordActionMenu).props('actions').map(action => action.key)).toEqual(['delete', 'refresh']);
   });
 
   it('uses the row action styling and a single labelled action in previews', async () => {
@@ -52,7 +50,7 @@ describe('CollectionRowActions', () => {
     await wrapper.setProps({ layout: 'preview', fullLabels: true });
 
     expect(wrapper.get('[data-action="open"]').classes()).toEqual(rowActionClasses);
-    expect(rowActionClasses).toContain('bg-(--button-outline-fill)');
+    expect(rowActionClasses).toContain('u-control');
     expect(wrapper.findAll('a')).toHaveLength(1);
     expect(wrapper.getComponent(RecordActionMenu).props('actions')).toEqual(list.slice(1));
   });
@@ -78,7 +76,7 @@ describe('CollectionRowActions', () => {
   });
 
   it.each(['disabled', 'loading'] as const)('gives a %s link disabled semantics and styling', async (flag) => {
-    const wrapper = render([{ ...actions[0], [flag]: true }]);
+    const wrapper = render([{ ...openAction, [flag]: true }]);
     const link = wrapper.get('a');
     expect(link.attributes('aria-disabled')).toBe('true');
     expect(link.classes()).toEqual(expect.arrayContaining(['pointer-events-none', 'opacity-50']));
@@ -114,7 +112,7 @@ const remove: AdminRecordAction = { key: 'delete', label: 'Ištrinti', destructi
 const menu = '[data-testid="dropdown-menu-content"]';
 
 describe('stacked row actions', () => {
-  it('shows a primary open action on a wide row and leaves it to the title on a narrow one', () => {
+  it('preserves an embedded action that is intentionally menuOnly', () => {
     const primaryOpen = { ...open, primary: true };
     const edit: AdminRecordAction = { key: 'edit', label: 'Redaguoti', role: 'edit', menuOnly: true };
 
@@ -122,8 +120,7 @@ describe('stacked row actions', () => {
     expect(mountActions([primaryOpen, edit], false).find(`${menu} [data-action="edit"]`).exists()).toBe(true);
 
     const narrow = mountActions([primaryOpen, edit], true);
-    expect(narrow.find('[data-action="open"]').exists()).toBe(false);
-    expect(narrow.find(`${menu} [data-action="edit"]`).exists()).toBe(true);
+    expect(narrow.findAll(`${menu} [data-action]`).map(item => item.attributes('data-action'))).toEqual(['edit', 'open']);
   });
 
   it('shows a wide row the primary action with its full label, beside the menu', () => {
@@ -133,14 +130,14 @@ describe('stacked row actions', () => {
     expect(wrapper.find(`${menu} [data-action="primary"]`).exists()).toBe(false);
   });
 
-  it('folds the primary action to the top of the menu on a narrow row', () => {
+  it('folds open and the workflow action into the menu on a narrow row', () => {
     const wrapper = mountActions([open, primary, remove], true);
 
     expect(wrapper.find('[data-collection-row-action="primary"]').exists()).toBe(false);
-    expect(wrapper.findAll(`${menu} [data-action]`).map(item => item.attributes('data-action'))).toEqual(['primary', 'delete']);
+    expect(wrapper.findAll(`${menu} [data-action]`).map(item => item.attributes('data-action'))).toEqual(['open', 'primary', 'delete']);
   });
 
-  it('leaves opening to the title, and a wide row keeps the edit button', () => {
+  it('leaves opening to the title when Edit is the labelled action', () => {
     const wrapper = mountActions([open, { key: 'edit', label: 'Redaguoti', role: 'edit' }], false);
 
     expect(wrapper.find('[data-action="open"]').exists()).toBe(false);
@@ -151,6 +148,6 @@ describe('stacked row actions', () => {
     const wrapper = mountActions([open, { key: 'edit', label: 'Redaguoti', role: 'edit' }], true);
 
     expect(wrapper.find('[data-collection-row-action="primary"]').exists()).toBe(false);
-    expect(wrapper.find(`${menu} [data-action="edit"]`).exists()).toBe(true);
+    expect(wrapper.findAll(`${menu} [data-action]`).map(item => item.attributes('data-action'))).toEqual(['edit', 'open']);
   });
 });

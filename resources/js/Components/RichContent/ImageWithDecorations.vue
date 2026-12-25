@@ -12,32 +12,32 @@
 
     <!-- Icon overlay -->
     <div v-if="icon"
-      class="absolute top-4 right-4 w-10 h-10 bg-white/90 dark:bg-zinc-800/90 rounded-full flex items-center justify-center shadow-sm">
-      <component :is="icon" class="w-5 h-5 text-zinc-600 dark:text-zinc-400" />
+      class="absolute top-4 right-4 w-10 h-10 bg-card/90 rounded-full flex items-center justify-center shadow-sm">
+      <component :is="icon" class="w-5 h-5 text-muted-foreground" />
     </div>
 
     <!-- Overlay content (like the overlapping text card in hero) -->
     <div v-if="hasOverlayContent || forceOverlayContent" :class="[
-      'absolute rounded-xl shadow-xl border border-zinc-100 dark:border-zinc-700',
+      'absolute rounded-xl shadow-xl border border-border',
       overlayPositionClass,
       overlaySize,
       overlayStyle === 'backdrop'
-        ? ['bg-white/95 dark:bg-zinc-800/95 backdrop-blur-sm', overlayPaddingClass]
-        : ['bg-white dark:bg-zinc-800', overlayPaddingClass]
+        ? ['bg-card/95 backdrop-blur-sm', overlayPaddingClass]
+        : ['bg-card', overlayPaddingClass]
     ]">
       <slot name="overlay-content">
-        <div class="flex items-center space-x-1 sm:space-x-2 md:space-x-3 mb-1 sm:mb-2">
-          <div class="w-2 h-2 sm:w-2.5 sm:h-2.5 md:w-3 md:h-3 bg-vusa-yellow rounded-full" />
+        <div class="flex items-center space-x-1 @xl/rc-block:space-x-2 @min-[44rem]/rc-block:space-x-3 mb-1 @xl/rc-block:mb-2">
+          <div class="w-2 h-2 @xl/rc-block:w-2.5 @xl/rc-block:h-2.5 @min-[44rem]/rc-block:w-3 @min-[44rem]/rc-block:h-3 bg-brand-amber rounded-full" />
           <span :class="[
-            'font-medium text-zinc-600 dark:text-zinc-400',
-            overlayStyle === 'backdrop' ? 'text-xs' : 'text-xs sm:text-sm'
+            'font-medium text-muted-foreground',
+            overlayStyle === 'backdrop' ? 'text-xs' : 'text-xs @xl/rc-block:text-sm'
           ]">
             {{ overlayContent?.title }}
           </span>
         </div>
         <p :class="[
-          'text-zinc-500 dark:text-zinc-500',
-          overlayStyle === 'backdrop' ? 'text-xs' : 'text-xs sm:text-sm'
+          'text-muted-foreground',
+          overlayStyle === 'backdrop' ? 'text-xs' : 'text-xs @xl/rc-block:text-sm'
         ]">
           {{ overlayContent?.subtitle }}
         </p>
@@ -108,8 +108,8 @@ const props = withDefaults(defineProps<Props>(), {
   height: 'md',
   decorations: () => [],
   hoverScale: false,
-  overlayPosition: '-bottom-3 -left-3 sm:-bottom-4 sm:-left-4 md:-bottom-6 md:-left-6 2xl:-bottom-8 2xl:-left-8',
-  overlaySize: 'max-w-[200px] sm:max-w-xs',
+  overlayPosition: '-bottom-3 -left-3 @xl/rc-block:-bottom-4 @xl/rc-block:-left-4 @min-[44rem]/rc-block:-bottom-6 @min-[44rem]/rc-block:-left-6 2xl:@4xl/rc-block:-bottom-8 2xl:@4xl/rc-block:-left-8',
+  overlaySize: 'max-w-[200px] @xl/rc-block:max-w-xs',
   overlayStyle: 'default',
   overlayOverhang: false,
   overlayPadding: 'md',
@@ -121,19 +121,19 @@ const props = withDefaults(defineProps<Props>(), {
 const hasOverlayContent = computed(() => !!(props.overlayContent?.title || props.overlayContent?.subtitle));
 
 const OVERHANG_POSITION_CLASS: Record<OverlayCorner, string> = {
-  'bottom-left': '-bottom-3 -left-3 sm:-bottom-4 sm:-left-4 md:-bottom-6 md:-left-6 2xl:-bottom-8 2xl:-left-8',
-  'bottom-right': '-bottom-3 -right-3 sm:-bottom-4 sm:-right-4 md:-bottom-6 md:-right-6 2xl:-bottom-8 2xl:-right-8',
-  'top-left': '-top-3 -left-3 sm:-top-4 sm:-left-4 md:-top-6 md:-left-6 2xl:-top-8 2xl:-left-8',
-  'top-right': '-top-3 -right-3 sm:-top-4 sm:-right-4 md:-top-6 md:-right-6 2xl:-top-8 2xl:-right-8',
+  'bottom-left': '-bottom-3 -left-3 @xl/rc-block:-bottom-4 @xl/rc-block:-left-4 @min-[44rem]/rc-block:-bottom-6 @min-[44rem]/rc-block:-left-6 2xl:@4xl/rc-block:-bottom-8 2xl:@4xl/rc-block:-left-8',
+  'bottom-right': '-bottom-3 -right-3 @xl/rc-block:-bottom-4 @xl/rc-block:-right-4 @min-[44rem]/rc-block:-bottom-6 @min-[44rem]/rc-block:-right-6 2xl:@4xl/rc-block:-bottom-8 2xl:@4xl/rc-block:-right-8',
+  'top-left': '-top-3 -left-3 @xl/rc-block:-top-4 @xl/rc-block:-left-4 @min-[44rem]/rc-block:-top-6 @min-[44rem]/rc-block:-left-6 2xl:@4xl/rc-block:-top-8 2xl:@4xl/rc-block:-left-8',
+  'top-right': '-top-3 -right-3 @xl/rc-block:-top-4 @xl/rc-block:-right-4 @min-[44rem]/rc-block:-top-6 @min-[44rem]/rc-block:-right-6 2xl:@4xl/rc-block:-top-8 2xl:@4xl/rc-block:-right-8',
 };
 
 // Positive insets — the card sits fully inside the image's own rounded corners,
 // instead of straddling them.
 const CONTAINED_POSITION_CLASS: Record<OverlayCorner, string> = {
-  'bottom-left': 'bottom-3 left-3 sm:bottom-4 sm:left-4',
-  'bottom-right': 'bottom-3 right-3 sm:bottom-4 sm:right-4',
-  'top-left': 'top-3 left-3 sm:top-4 sm:left-4',
-  'top-right': 'top-3 right-3 sm:top-4 sm:right-4',
+  'bottom-left': 'bottom-3 left-3 @xl/rc-block:bottom-4 @xl/rc-block:left-4',
+  'bottom-right': 'bottom-3 right-3 @xl/rc-block:bottom-4 @xl/rc-block:right-4',
+  'top-left': 'top-3 left-3 @xl/rc-block:top-4 @xl/rc-block:left-4',
+  'top-right': 'top-3 right-3 @xl/rc-block:top-4 @xl/rc-block:right-4',
 };
 
 const overlayPositionClass = computed(() => {
@@ -146,8 +146,8 @@ const overlayPositionClass = computed(() => {
 
 const OVERLAY_PADDING_CLASS: Record<'sm' | 'md' | 'lg', string> = {
   sm: 'p-2',
-  md: 'p-2.5 sm:p-3 md:p-4',
-  lg: 'p-3 sm:p-4 md:p-6 2xl:p-6',
+  md: 'p-2.5 @xl/rc-block:p-3 @min-[44rem]/rc-block:p-4',
+  lg: 'p-3 @xl/rc-block:p-4 @min-[44rem]/rc-block:p-6 2xl:@4xl/rc-block:p-6',
 };
 
 const overlayPaddingClass = computed(() => OVERLAY_PADDING_CLASS[props.overlayPadding]);
@@ -156,10 +156,10 @@ const heightClass = computed(() => {
   if (props.heightClass) return props.heightClass;
 
   const heights = {
-    sm: 'h-32 md:h-40',
-    md: 'h-40 md:h-52',
-    lg: 'h-52 md:h-64',
-    xl: 'h-64 md:h-80',
+    sm: 'h-32 @min-[44rem]/rc-block:h-40',
+    md: 'h-40 @min-[44rem]/rc-block:h-52',
+    lg: 'h-52 @min-[44rem]/rc-block:h-64',
+    xl: 'h-64 @min-[44rem]/rc-block:h-80',
     custom: '',
   };
   return heights[props.height];

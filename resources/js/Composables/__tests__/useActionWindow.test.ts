@@ -1,10 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, nextTick, ref, type Ref } from 'vue';
 import { mount } from '@vue/test-utils';
 
 import {
   createActionWindowProvider,
   useActionWindow,
+  useScreenState,
   type ActionWindowContext,
   type OpenOptions,
 } from '@/Composables/useActionWindow';
@@ -263,6 +264,16 @@ describe('useActionWindow', () => {
       expect(window.draft.meeting.calendar_id).toBeUndefined();
     });
 
+    it('leaves the hour out of an email decision', () => {
+      const window = openedOn({ flow: 'meeting.create' });
+
+      window.updateMeeting({ type: 'email' });
+      expect(window.skippedScreens.value).toEqual(['meeting.time']);
+
+      window.updateMeeting({ type: 'remote' });
+      expect(window.skippedScreens.value).toEqual([]);
+    });
+
     it('clears a previous draft so a second run does not inherit the first', () => {
       const window = openedOn({ flow: 'meeting.create', institution: { id: '1', name: 'MIF SPK' } });
       window.updateMeeting({ type: 'remote' });
@@ -307,5 +318,68 @@ describe('useActionWindow', () => {
 
     expect(() => context.open({ flow: 'meeting.create' })).not.toThrow();
     expect(context.isOpen.value).toBe(false);
+  });
+});
+
+describe('useScreenState', () => {
+  it('shares refs across remounts and discards them on navigation and close', async () => {
+    let context!: ActionWindowContext;
+    let input!: Ref<string>;
+    const presentation = ref('dialog');
+    const Screen = defineComponent({
+      setup() {
+        const state = useScreenState('input', () => '');
+        input = state;
+        return () => h('output', state.value);
+      },
+    });
+    const wrapper = mount(defineComponent({
+      setup() {
+        context = createActionWindowProvider();
+        context.open();
+        return () => context.isOpen.value
+          ? h('div', { key: presentation.value }, [h(Screen, { key: context.screenKey.value })])
+          : null;
+      },
+    }));
+
+    try {
+      const first = input;
+      first.value = 'typed text';
+      presentation.value = 'drawer';
+      await nextTick();
+      expect(input).toBe(first);
+      expect(wrapper.get('output').text()).toBe('typed text');
+
+      context.goTo('meeting.institution');
+      await nextTick();
+      expect(input).not.toBe(first);
+      expect(input.value).toBe('');
+      expect(first.value).toBe('typed text');
+
+      input.value = 'another screen';
+      context.back();
+      await nextTick();
+      expect(input.value).toBe('');
+
+      input.value = 'discard on replace';
+      context.replace('persona');
+      await nextTick();
+      expect(input.value).toBe('');
+
+      const beforeClose = input;
+      beforeClose.value = 'discard on close';
+      context.close();
+      expect(context.useScreenState('input', () => '').value).toBe('');
+      expect(beforeClose.value).toBe('discard on close');
+      await nextTick();
+
+      context.open();
+      await nextTick();
+      expect(input.value).toBe('');
+    }
+    finally {
+      wrapper.unmount();
+    }
   });
 });

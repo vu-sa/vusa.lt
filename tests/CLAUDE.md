@@ -29,7 +29,7 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $this->tenant = Tenant::query()->inRandomOrder()->first();
     $this->user   = makeUser($this->tenant);
-    $this->admin  = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin  = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->model  = ModelName::factory()->for($this->tenant)->create();
 });
 
@@ -56,7 +56,7 @@ Every controller test file should cover **unauthorized access**, **authorized ac
 ## Helpers
 
 - `makeUser($tenant)` — plain user attached to a tenant.
-- `makeTenantUserWithRole($role, $tenant)` — pick a role aligned with the feature: `'Komunikacijos koordinatorius'` for content/duties, `'Išteklių administratorius'` for resources, etc. Use `config('permission.super_admin_role_name')` only when comprehensive coverage is needed.
+- `makeTenantUserWithRole($role, $tenant)` — pick a role aligned with the feature: `ResponsibilitySeeder::UNIT_COMMUNICATION` for content/duties, `ResponsibilitySeeder::RESERVATIONS` for resources, etc. When no seeded responsibility holds a permission, create a small one with only that permission. Use `config('permission.super_admin_role_name')` only when comprehensive coverage is needed.
 - `asUser($user)` — direct request, no Inertia headers (expect **403** for forbidden).
 - `asUserWithInertia($user)` — Inertia-style request (expect **302** redirect with flash for forbidden).
 
@@ -180,17 +180,12 @@ thought to name.
 
 | Context | Behaviour |
 |---|---|
-| Local / Sail | TIA on, against the baseline fetched from `main`. |
+| Local / Sail | TIA on, recording its own local graph. |
 | CI (pull requests and `main`) | **Full run**, `--ci --shard=N/4`. `--ci` switches `locally()` TIA off. |
 
-CI dropped TIA on pull requests: with `--coverage`, Pest skips TIA whenever the downloaded graph is
+CI dropped TIA on pull requests: with `--coverage`, Pest skips TIA whenever the graph is
 missing or its fingerprint drifted (`composer.lock`, `package-lock.json`, `vite.config.*`), which
 was most PRs, and the one run it did narrow (440 files) took 712s against ~300s for a full run.
-
-`.github/workflows/tia-baseline.yml` records the shared baseline on every push to `main` (plus
-nightly) and uploads it as the `pest-tia-baseline` artifact, so a fresh clone does not pay the
-record cost. Baseline fetching shells out to `gh`; without an authenticated `gh` (Sail, cloud
-sessions) TIA records its own graph instead.
 
 | Command | When |
 |---|---|

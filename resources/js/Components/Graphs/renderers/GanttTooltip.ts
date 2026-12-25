@@ -166,24 +166,24 @@ export function buildMeetingTooltipContent(
 
     agendaHtml = `
       <div class="mt-1.5 pt-1.5 border-t border-current/20">
-        <div class="text-[10px] uppercase tracking-wide opacity-60 mb-1">${escapeHtml($t('visak.gantt.agenda'))} (${escapeHtml(String(totalCount))})</div>
+        <div class="text-2xs uppercase tracking-wide opacity-60 mb-1">${escapeHtml($t('visak.gantt.agenda'))} (${escapeHtml(String(totalCount))})</div>
         <div class="space-y-0.5">
           ${itemsToShow.map((item) => {
             const statusIcon = getAgendaItemStatusIcon(getAgendaItemStatus(item, meeting.requires_student_perspective ?? true));
             return `<div class="flex items-start gap-1.5 leading-tight">
               ${statusIcon}
-              <span class="line-clamp-2 text-[11px]">${escapeHtml(item.title)}</span>
+              <span class="line-clamp-2 text-2xs">${escapeHtml(item.title)}</span>
             </div>`;
           }).join('')}
         </div>
-        ${totalCount > 4 ? `<div class="text-[10px] opacity-60 mt-1">+${totalCount - 4}</div>` : ''}
+        ${totalCount > 4 ? `<div class="text-2xs opacity-60 mt-1">+${totalCount - 4}</div>` : ''}
       </div>
     `;
   }
 
   else if (meeting.authorized !== false && agendaState !== 'ready') {
     const key = agendaState === 'loading' ? 'visak.gantt.agenda_loading' : 'visak.gantt.agenda_failed';
-    agendaHtml = `<div class="mt-1.5 pt-1.5 border-t border-current/20 text-[11px] opacity-70">${escapeHtml($t(key))}</div>`;
+    agendaHtml = `<div class="mt-1.5 pt-1.5 border-t border-current/20 text-2xs opacity-70">${escapeHtml($t(key))}</div>`;
   }
 
   // Build file status section (protocol and report indicators)
@@ -217,14 +217,14 @@ export function buildMeetingTooltipContent(
   };
 }
 
-const CHECK_ICON = '<svg class="w-3 h-3 shrink-0 text-emerald-600 dark:text-emerald-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>';
-const CROSS_ICON = '<svg class="w-3 h-3 shrink-0 text-red-600 dark:text-red-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>';
+const CHECK_ICON = '<svg class="w-3 h-3 shrink-0 text-status-success" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>';
+const CROSS_ICON = '<svg class="w-3 h-3 shrink-0 text-status-danger" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>';
 const MINUS_ICON = '<svg class="w-3 h-3 shrink-0 text-muted-foreground" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" /></svg>';
 const SPLIT_ICON = '<svg class="w-3 h-3 shrink-0 text-status-info" viewBox="0 0 20 20" fill="currentColor"><path d="M10 3a7 7 0 100 14V3z" /><circle cx="10" cy="10" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>';
-const DASHED_ICON = '<svg class="w-3 h-3 shrink-0 text-amber-500 dark:text-amber-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><circle cx="10" cy="10" r="6" /></svg>';
+const DASHED_ICON = '<svg class="w-3 h-3 shrink-0 text-status-attention" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><circle cx="10" cy="10" r="6" /></svg>';
 const CLOCK_ICON = '<svg class="w-3 h-3 shrink-0 text-muted-foreground" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" /></svg>';
 const INFO_ICON = '<svg class="w-3 h-3 shrink-0 text-muted-foreground" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>';
-const QUESTION_ICON = '<svg class="w-3 h-3 shrink-0 text-amber-500 dark:text-amber-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" /></svg>';
+const QUESTION_ICON = '<svg class="w-3 h-3 shrink-0 text-status-attention" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" /></svg>';
 
 /** Agenda item status icons, keyed by getAgendaItemStatus() so the tooltip agrees with the agenda. */
 const agendaItemStatusIcons: Record<AgendaItemStatus, string> = {
@@ -264,15 +264,15 @@ function buildFileStatusHtml(
 
   // Protocol icon (ScrollText from @lucide/vue)
   const protocolIcon = hasProtocol
-    ? '<svg class="w-3.5 h-3.5 text-green-600 dark:text-green-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M15 8h-5"/><path d="M15 12h-5"/></svg>'
-    : '<svg class="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/></svg>';
+    ? '<svg class="w-3.5 h-3.5 text-status-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M15 8h-5"/><path d="M15 12h-5"/></svg>'
+    : '<svg class="w-3.5 h-3.5 text-status-attention" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/></svg>';
 
   // Announced in the calendar. Same amber/green split as ShowMeeting.vue: amber is a draft
   // announcement, which nobody outside the admin can see. Absent entirely when not announced —
   // most meetings never are, so a permanent "missing" mark would be noise, unlike the files.
   const calendarHtml = hasCalendarEvent
     ? `<div class="flex items-center gap-1" title="${escapeHtml(calendarEventIsDraft ? $t('meetings.announce.draft_hint') : $t('meetings.announce.published_hint'))}">
-        <svg class="w-3.5 h-3.5 ${calendarEventIsDraft ? 'text-amber-500 dark:text-amber-400' : 'text-green-600 dark:text-green-400'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+        <svg class="w-3.5 h-3.5 ${calendarEventIsDraft ? 'text-status-attention' : 'text-status-success'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
       </div>`
     : '';
 
@@ -303,7 +303,7 @@ export function buildMemberTooltipContent(
 
   // Add activity status if provided
   if (activityLabel) {
-    html += `<div class="mt-1 text-[10px] opacity-80">${escapeHtml(activityLabel)}</div>`;
+    html += `<div class="mt-1 text-2xs opacity-80">${escapeHtml(activityLabel)}</div>`;
   }
 
   return {
@@ -332,9 +332,9 @@ export function buildDateTooltipContent(
     const gapDateRange = `${fmtDate.format(gap.fromDate)} → ${fmtDate.format(gap.untilDate)}`;
     html += `
       <div class="mt-1.5 pt-1.5 border-t border-current/20">
-        <div class="text-[10px] uppercase tracking-wide opacity-60 mb-0.5">${escapeHtml($t('visak.gantt.check_in'))}</div>
-        ${gap.note ? `<div class="line-clamp-2 text-[11px]">${escapeHtml(gap.note)}</div>` : ''}
-        <div class="opacity-70 text-[10px]">${escapeHtml(gapDateRange)}</div>
+        <div class="text-2xs uppercase tracking-wide opacity-60 mb-0.5">${escapeHtml($t('visak.gantt.check_in'))}</div>
+        ${gap.note ? `<div class="line-clamp-2 text-2xs">${escapeHtml(gap.note)}</div>` : ''}
+        <div class="opacity-70 text-2xs">${escapeHtml(gapDateRange)}</div>
       </div>
     `;
   }

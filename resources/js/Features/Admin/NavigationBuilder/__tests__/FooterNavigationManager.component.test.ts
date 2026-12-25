@@ -28,7 +28,7 @@ function makeColumn(overrides: Partial<AdminFooterColumn> = {}): AdminFooterColu
     lang: 'lt',
     order: 0,
     is_active: true,
-    extra_attributes: { location: 'footer', type: 'category-link' },
+    extra_attributes: { location: 'footer', type: 'heading' },
     links: [
       { id: 10, name: 'Kontaktai', url: '/kontaktai', parent_id: 1, lang: 'lt', order: 0, is_active: true, extra_attributes: { location: 'footer', type: 'link' } },
     ],

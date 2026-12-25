@@ -261,7 +261,7 @@ describe('useCalendarSearch', () => {
     expect(mockSearch).toHaveBeenLastCalledWith(
       'calendar',
       expect.objectContaining({
-        filter_by: `(date:>=${expectedStart} || end_date:>=${expectedStart})`,
+        filter_by: `ends_at:>=${expectedStart}`,
       }),
       expect.any(AbortSignal),
     );
@@ -272,7 +272,7 @@ describe('useCalendarSearch', () => {
     expect(mockSearch).toHaveBeenLastCalledWith(
       'calendar',
       expect.objectContaining({
-        filter_by: `date:<${expectedStart}`,
+        filter_by: `ends_at:<${expectedStart}`,
       }),
       expect.any(AbortSignal),
     );

@@ -3,6 +3,7 @@
 namespace App\Tasks\Subscribers;
 
 use App\Models\Pivots\ReservationResource;
+use App\Support\Reservations\ReservationItemPeriod;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use App\Tasks\Synchronizers\ReservationTaskSynchronizer;
 use Illuminate\Events\Dispatcher;
@@ -38,6 +39,6 @@ class ReservationTaskSubscriber
         $isForward = $initialIndex !== false && $finalIndex !== false && $initialIndex < $finalIndex;
 
         app(ReservationReviewTaskSynchronizer::class)->reconcile($model->reservation, $finalState === 'created');
-        $this->taskSynchronizer->sync($model->reservation, $isForward);
+        $this->taskSynchronizer->sync($model->reservation, $isForward && ! ReservationItemPeriod::isStale($model->end_time));
     }
 }

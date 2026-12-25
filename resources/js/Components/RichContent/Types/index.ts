@@ -191,9 +191,6 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     // every embed already saved has no `options.width` of its own so must keep resolving here.
     // `promo` (see SpotifyEmbedEditor/RCSpotifyEmbed) additionally offers wide/full so the
     // two-column section isn't stuck at the reading measure.
-    // Self-spaced for both variants: `promo` paints its own vertical rhythm, and `inline`
-    // already carries its own `my-8` on the embed frame, so the canvas's flow margin on top of
-    // that was only ever double-spacing it.
     defaultContent: () => ({ url: '' }),
     defaultOptions: () => ({ variant: 'inline' }),
     // `inline` is a plain bordered embed dropped into prose — flow. `promo` reads as its
@@ -461,7 +458,6 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     category: 'text',
     defaultContent: () => ({ quote: {}, snapshot: { name: '' } }),
     defaultOptions: () => ({
-      align: 'center',
       showAvatar: true,
     }),
     inlineEditable: true,
@@ -471,11 +467,9 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     ...displayTypeRegistry['timetable'],
     label: 'Tvarkaraštis',
     icon: CalendarClock,
-    description: 'Laikų ir pavadinimų tvarkaraščio kortelė',
+    description: 'Renginio programa: laikai ir pavadinimai',
     isNew: false,
     category: 'section',
-    // Owns its own card chrome (gradient + heading), so the canvas rhythm should not
-    // add a top-margin flow on top of it.
     defaultContent: () => ([{ startTime: '09:00', endTime: '10:00', title: '' }]),
     defaultOptions: () => ({}),
     inlineEditable: true,

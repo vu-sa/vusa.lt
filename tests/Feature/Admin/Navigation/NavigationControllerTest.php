@@ -2,6 +2,7 @@
 
 use App\Models\Navigation;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -11,7 +12,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->user = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Centrinio biuro komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
 
     $this->navigation = Navigation::factory()->create([
         'name' => 'Test Navigation',
@@ -122,7 +123,7 @@ describe('tenant isolation', function (): void {
     // scope to isolate — a role limited to a tenant-scoped permission is simply
     // denied outright, which is what this asserts.
     test('a tenant-scoped role without the .all permission cannot manage navigation', function (): void {
-        $tenantScopedUser = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $tenantScopedUser = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
         asUser($tenantScopedUser)
             ->get(route('navigation.index'))
@@ -185,16 +186,23 @@ describe('authorized access', function (): void {
             ->assertInertia(fn (Assert $page) => $page->where('lang', app()->getLocale()));
     });
 
-    test('can access create page', function (): void {
+    test('header root creation opens the index sheet in the selected language', function (): void {
+        asUser($this->admin)
+            ->get(route('navigation.create', ['parent_id' => 0, 'location' => 'header', 'lang' => 'en']))
+            ->assertRedirectToRoute('navigation.index', ['create' => 1, 'lang' => 'en']);
+    });
+
+    test('footer root creation opens the full page', function (): void {
         asUserWithInertia($this->admin)
-            ->get(route('navigation.create'))
-            ->assertStatus(200)
+            ->get(route('navigation.create', ['location' => 'footer', 'lang' => 'en']))
+            ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/Navigation/CreateNavigation')
-                ->has('parent_id')
+                ->where('parent_id', 0)
+                ->where('location', 'footer')
+                ->where('lang', 'en')
                 ->has('parentElements')
                 ->has('topicOptions')
-                ->where('parent_id', 0)
             );
     });
 
@@ -229,9 +237,7 @@ describe('authorized access', function (): void {
             'lang' => $validData['lang'],
         ]);
 
-        $created = Navigation::where('name', $validData['name'])->sole();
-        $response->assertRedirectToRoute('navigation.edit', $created)->assertSessionHas('success');
-        asUser($this->admin)->get(route('navigation.edit', $created))->assertOk();
+        $response->assertRedirectToRoute('navigation.index', ['lang' => $validData['lang']]);
     });
 
     test('navigation is created with correct order', function (): void {
@@ -294,17 +300,82 @@ describe('authorized access', function (): void {
         ]);
     });
 
-    test('can access edit page', function (): void {
-        asUserWithInertia($this->admin)
+    test('header root editing opens the index sheet and supplies the linked root', function (): void {
+        $this->navigation->update(['lang' => 'en']);
+        $redirect = ['edit' => $this->navigation->id, 'lang' => 'en'];
+
+        asUser($this->admin)
             ->get(route('navigation.edit', $this->navigation))
-            ->assertStatus(200)
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Admin/Navigation/EditNavigation')
-                ->has('navigationElement')
-                ->has('parentElements')
-                ->has('topicOptions')
-                ->where('navigationElement.id', $this->navigation->id)
-            );
+            ->assertRedirectToRoute('navigation.index', $redirect);
+
+        asUserWithInertia($this->admin)
+            ->get(route('navigation.index', $redirect))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('linkedRoot', [
+                'id' => $this->navigation->id,
+                'name' => $this->navigation->name,
+                'url' => $this->navigation->url,
+                'parent_id' => 0,
+                'lang' => 'en',
+                'order' => $this->navigation->order,
+                'is_active' => $this->navigation->is_active,
+                'extra_attributes' => $this->navigation->extra_attributes,
+                'created_at' => $this->navigation->created_at->toJSON(),
+                'updated_at' => $this->navigation->updated_at->toJSON(),
+            ]));
+    });
+
+    test('index ignores edit links to children, footer roots and trashed roots', function (): void {
+        $child = Navigation::factory()->create(['parent_id' => $this->navigation->id]);
+        $footer = Navigation::factory()->create(['parent_id' => 0, 'extra_attributes' => ['location' => 'footer']]);
+        $trashed = Navigation::factory()->create(['parent_id' => 0]);
+        $trashed->delete();
+
+        foreach ([$child->id, $footer->id, $trashed->id, 'invalid'] as $id) {
+            asUserWithInertia($this->admin)
+                ->get(route('navigation.index', ['edit' => $id]))
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page->where('linkedRoot', null));
+        }
+    });
+
+    test('index hides the linked root from a navigation reader without update permission', function (): void {
+        $this->user->givePermissionTo('navigations.read.*');
+
+        asUserWithInertia($this->user)
+            ->get(route('navigation.index', ['edit' => $this->navigation->id]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('linkedRoot', null));
+    });
+
+    test('create and edit share live menu items in the same language and location', function (): void {
+        $root = Navigation::factory()->create([
+            'parent_id' => 0, 'lang' => 'en', 'order' => 2, 'extra_attributes' => ['location' => 'footer'],
+        ]);
+        $child = Navigation::factory()->create([
+            'parent_id' => $root->id, 'lang' => 'en', 'order' => 1, 'is_active' => false, 'extra_attributes' => ['location' => 'footer'],
+        ]);
+        Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt', 'extra_attributes' => ['location' => 'footer']]);
+        Navigation::factory()->create(['parent_id' => 0, 'lang' => 'en', 'extra_attributes' => ['location' => 'header']]);
+        Navigation::factory()->create(['parent_id' => $root->id, 'lang' => 'en', 'extra_attributes' => ['location' => 'footer']])->delete();
+
+        foreach ([route('navigation.create', ['parent_id' => $root->id]), route('navigation.edit', $root)] as $url) {
+            asUserWithInertia($this->admin)->get($url)->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->has('menuItems', 2)
+                    ->has('menuItems.0', fn (Assert $item) => $item
+                        ->where('id', $child->id)
+                        ->where('name', $child->name)
+                        ->where('url', $child->url)
+                        ->where('parent_id', $root->id)
+                        ->where('lang', 'en')
+                        ->where('order', 1)
+                        ->where('is_active', false)
+                        ->where('extra_attributes', ['location' => 'footer'])
+                    )
+                    ->where('menuItems.1.id', $root->id)
+                );
+        }
     });
 
     test('can update navigation with valid data', function (): void {
@@ -357,14 +428,12 @@ describe('authorized access', function (): void {
     test('can update navigation extra_attributes presentation fields', function (): void {
         $updateData = getControllerTestData('Navigation')['valid'];
         $updateData['extra_attributes'] = [
-            'type' => 'full-height-background-link',
+            'type' => 'card',
             'image' => 'https://example.com/hero.jpg',
-            'image_render' => 'card',
             'image_overlay' => 'heavy',
             'image_blur' => 4,
             'image_focal' => '30% 70%',
             'image_gradient' => 'full',
-            'featured' => true,
             'new_tab' => true,
             'badge_variant' => 'emerald',
             'col_span' => 2,
@@ -378,11 +447,10 @@ describe('authorized access', function (): void {
         $this->navigation->refresh();
         expect($this->navigation->extra_attributes)
             ->toMatchArray([
-                'type' => 'full-height-background-link',
+                'type' => 'card',
                 'image_overlay' => 'heavy',
                 'image_blur' => 4,
                 'image_focal' => '30% 70%',
-                'featured' => true,
                 'new_tab' => true,
                 'badge_variant' => 'emerald',
                 'col_span' => 2,
@@ -391,7 +459,7 @@ describe('authorized access', function (): void {
 
     test('rejects an invalid image_focal format', function (): void {
         $updateData = getControllerTestData('Navigation')['valid'];
-        $updateData['extra_attributes'] = ['image_focal' => 'centered'];
+        $updateData['extra_attributes'] = ['type' => 'card', 'image' => '/a.jpg', 'image_focal' => 'centered'];
 
         asUser($this->admin)
             ->patch(route('navigation.update', $this->navigation), $updateData)
@@ -407,7 +475,7 @@ describe('authorized access', function (): void {
             ->assertSessionHasErrors(['extra_attributes.badge_variant']);
     });
 
-    test('a heading type does not require a name, same as a divider', function (): void {
+    test('a heading requires a name', function (): void {
         asUser($this->admin)
             ->post(route('navigation.store'), [
                 'name' => null,
@@ -416,9 +484,53 @@ describe('authorized access', function (): void {
                 'is_active' => true,
                 'extra_attributes' => ['type' => 'heading'],
             ])
-            ->assertStatus(302)
-            ->assertSessionHas('success');
+            ->assertSessionHasErrors(['name']);
     });
+
+    test('a card requires an image', function (): void {
+        $data = getControllerTestData('Navigation')['valid'];
+        $data['extra_attributes'] = ['type' => 'card'];
+
+        asUser($this->admin)
+            ->post(route('navigation.store'), $data)
+            ->assertSessionHasErrors(['extra_attributes.image' => trans('navigation.validation.image_required')]);
+
+        // An older item without one can still be hidden.
+        asUser($this->admin)
+            ->patch(route('navigation.update', $this->navigation), ['is_active' => false] + $data)
+            ->assertSessionHasNoErrors();
+    });
+
+    test('drops what the chosen type cannot show', function (string $type, array $kept): void {
+        $data = getControllerTestData('Navigation')['valid'];
+        $data['extra_attributes'] = [
+            'type' => $type, 'column' => 2, 'description' => 'Aprašymas', 'icon' => 'book-20-regular',
+            'featured' => true, 'small_text' => 'Nauja', 'image' => '/a.jpg', 'cta' => 'Registruokis',
+        ];
+
+        asUser($this->admin)
+            ->patch(route('navigation.update', $this->navigation), $data)
+            ->assertSessionHasNoErrors();
+
+        expect(array_keys($this->navigation->refresh()->extra_attributes))
+            ->toEqualCanonicalizing(['type', 'location', 'column', ...$kept]);
+    })->with([
+        'link' => ['link', ['description', 'icon', 'featured', 'small_text']],
+        'card' => ['card', ['description', 'small_text', 'image', 'cta']],
+        'heading' => ['heading', ['icon']],
+        'divider' => ['divider', []],
+    ]);
+
+    test('saves each badge colour', function (string $colour): void {
+        $data = getControllerTestData('Navigation')['valid'];
+        $data['extra_attributes'] = ['badge_variant' => $colour];
+
+        asUser($this->admin)
+            ->patch(route('navigation.update', $this->navigation), $data)
+            ->assertSessionHasNoErrors();
+
+        expect($this->navigation->refresh()->extra_attributes['badge_variant'])->toBe($colour);
+    })->with(['rose', 'emerald', 'amber', 'sky', 'zinc']);
 
     test('can delete navigation', function (): void {
         asUser($this->admin)
@@ -530,7 +642,7 @@ describe('footer navigation', function (): void {
             'url' => '#',
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         $response = asUser($this->admin)->get(route('navigation.index'));
@@ -544,7 +656,7 @@ describe('footer navigation', function (): void {
             ->and($headerIds)->not->toContain($footerRoot->id);
     });
 
-    test('creating a footer column stores its location and forces the category-link type', function (): void {
+    test('creating a footer column stores its location and forces the heading type', function (): void {
         asUser($this->admin)
             ->post(route('navigation.store'), [
                 'name' => 'Footer column',
@@ -561,7 +673,7 @@ describe('footer navigation', function (): void {
 
         expect($column->extra_attributes)->toMatchArray([
             'location' => 'footer',
-            'type' => 'category-link',
+            'type' => 'heading',
         ]);
     });
 
@@ -584,7 +696,7 @@ describe('footer navigation', function (): void {
         $footerRoot = Navigation::factory()->create([
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         asUser($this->admin)
@@ -594,7 +706,7 @@ describe('footer navigation', function (): void {
                 'parent_id' => $footerRoot->id,
                 'lang' => 'lt',
                 'is_active' => true,
-                'extra_attributes' => ['location' => 'footer', 'type' => 'full-height-background-link'],
+                'extra_attributes' => ['location' => 'footer', 'type' => 'card'],
             ])
             ->assertStatus(302)
             ->assertSessionHas('success');
@@ -607,7 +719,7 @@ describe('footer navigation', function (): void {
         $footerRoot = Navigation::factory()->create([
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         asUser($this->admin)
@@ -626,7 +738,7 @@ describe('footer navigation', function (): void {
         Navigation::factory()->count(4)->create([
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         asUser($this->admin)
@@ -644,7 +756,7 @@ describe('footer navigation', function (): void {
         $columns = Navigation::factory()->count(4)->create([
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         asUser($this->admin)
@@ -666,7 +778,7 @@ describe('footer navigation', function (): void {
         $footerRoot = Navigation::factory()->create([
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         $response = asUserWithInertia($this->admin)
@@ -681,7 +793,7 @@ describe('footer navigation', function (): void {
     });
 
     test('edit page scopes parentElements to the item\'s own menu location', function (): void {
-        $footerRoot = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt', 'extra_attributes' => ['location' => 'footer', 'type' => 'category-link']]);
+        $footerRoot = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt', 'extra_attributes' => ['location' => 'footer', 'type' => 'heading']]);
         $footerLink = Navigation::factory()->create(['parent_id' => $footerRoot->id, 'lang' => 'lt', 'extra_attributes' => ['location' => 'footer', 'type' => 'link']]);
 
         $response = asUser($this->admin)
@@ -743,6 +855,51 @@ describe('navigation ordering functionality', function (): void {
         $child1 = Navigation::find($this->childNav1->id);
 
         expect($child2->order)->toBeLessThan($child1->order);
+    });
+
+    test('saving an item moves only that item within its column', function (int $after, array $expected): void {
+        $root = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt']);
+        $make = fn (string $name, int $order, int $column = 1) => Navigation::factory()->create([
+            'name' => $name, 'url' => '/x', 'parent_id' => $root->id, 'lang' => 'lt', 'order' => $order,
+            'extra_attributes' => ['type' => 'link', 'column' => $column],
+        ]);
+        [$first, , $third] = [$make('A', 1), $make('B', 2), $make('C', 3)];
+        $other = $make('Other column', 7, 2);
+
+        asUser($this->admin)->patch(route('navigation.update', $third), [
+            'name' => 'C', 'url' => '/x', 'parent_id' => $root->id,
+            'extra_attributes' => ['type' => 'link', 'column' => 1],
+            'after_id' => $after === 0 ? 0 : $first->id,
+        ])->assertSessionHasNoErrors();
+
+        expect(Navigation::where('parent_id', $root->id)->whereKeyNot($other->id)->orderBy('order')->pluck('name')->all())->toBe($expected)
+            ->and($other->fresh()->order)->toBe(7);
+    })->with([
+        'first' => [0, ['C', 'A', 'B']],
+        'after another item' => [1, ['A', 'C', 'B']],
+    ]);
+
+    test('a new item can be placed among the existing ones', function (): void {
+        $root = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt']);
+        Navigation::factory()->create(['name' => 'A', 'parent_id' => $root->id, 'lang' => 'lt', 'order' => 1, 'extra_attributes' => ['type' => 'link']]);
+
+        asUser($this->admin)->post(route('navigation.store'), [
+            'name' => 'New', 'url' => '/x', 'parent_id' => $root->id, 'extra_attributes' => ['type' => 'link'], 'after_id' => 0,
+        ])->assertSessionHasNoErrors();
+
+        expect(Navigation::where('parent_id', $root->id)->orderBy('order')->pluck('name')->all())->toBe(['New', 'A']);
+    });
+
+    test('an item cannot be placed behind one from another menu', function (): void {
+        [$root, $otherRoot] = Navigation::factory()->count(2)->create(['parent_id' => 0, 'lang' => 'lt'])->all();
+        $item = Navigation::factory()->create(['name' => 'Kept', 'parent_id' => $root->id, 'lang' => 'lt', 'order' => 4, 'extra_attributes' => ['type' => 'link']]);
+        $stranger = Navigation::factory()->create(['parent_id' => $otherRoot->id, 'lang' => 'lt', 'extra_attributes' => ['type' => 'link']]);
+
+        asUser($this->admin)->patch(route('navigation.update', $item), [
+            'name' => 'Changed', 'url' => '/x', 'parent_id' => $root->id, 'extra_attributes' => ['type' => 'link'], 'after_id' => $stranger->id,
+        ])->assertSessionHasErrors('after_id');
+
+        expect($item->fresh())->name->toBe('Kept')->order->toBe(4);
     });
 
     test('updateOrder moves a link into a different column without colliding with the other column', function (): void {

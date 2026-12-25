@@ -80,6 +80,16 @@ describe('useShareLink', () => {
     expect(success).toHaveBeenCalledWith('common.link_copied');
   });
 
+  it('copies an address with the supplied success message', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    stubNavigator({ clipboard: { writeText } as unknown as Clipboard });
+
+    await useShareLink().copy('members@vusa.lt', 'Address copied');
+
+    expect(writeText).toHaveBeenCalledWith('members@vusa.lt');
+    expect(success).toHaveBeenCalledWith('Address copied');
+  });
+
   /** `navigator.clipboard` is undefined on an insecure origin — the old code threw a TypeError. */
   it('reports an error instead of throwing when the clipboard is unavailable', async () => {
     await expect(useShareLink().share(PAYLOAD)).resolves.toBeUndefined();

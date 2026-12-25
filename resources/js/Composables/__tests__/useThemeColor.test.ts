@@ -4,7 +4,7 @@ import { initThemeColor } from '../useThemeColor';
 
 beforeEach(() => {
   document.documentElement.className = '';
-  document.head.innerHTML = '<meta name="theme-color" content="#ffffff">';
+  document.head.innerHTML = '<meta name="theme-color" content="#f5f3ef">';
 });
 
 afterEach(() => {
@@ -19,12 +19,12 @@ describe('initThemeColor', () => {
     await Promise.resolve();
 
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content'))
-      .toBe('#252528');
+      .toBe('#090807');
 
     document.documentElement.classList.remove('dark');
     await Promise.resolve();
 
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content'))
-      .toBe('#ffffff');
+      .toBe('#f5f3ef');
   });
 });

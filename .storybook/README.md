@@ -10,27 +10,27 @@ Overview of Storybook 11 setup, architecture, and workflows in `vusa.lt`.
 - **Server-side Vue Docgen (`vue-component-meta`)**: extracts TypeScript `defineProps`, `defineEmits`, `defineSlots`, and JSDoc automatically when `component:` (and `subcomponents:`) is set.
 - **Global Autodocs** with Table of Contents (`docs.toc`) and Canvas Code panel (`docs.codePanel`).
 - **Real-browser testing (`@storybook/addon-vitest` + Playwright Chromium)** via Vitest 5 (`npm run test:storybook`).
-- **Accessibility checks (`@storybook/addon-a11y`)** with strict `test: 'error'` on design-system primitives, colour tokens, and migrated admin patterns/layouts.
+- **Accessibility checks (`@storybook/addon-a11y`)** fail every story that has a violation (`test: 'error'` in `preview.ts`).
 - **ESLint integration** via `eslint-plugin-storybook` (`flat/recommended`) in `eslint.config.mjs`.
 
 ## Configuration Files
 
 | File | Responsibility |
 |---|---|
-| `.storybook/main.ts` | `defineMain` config: story globs, addons (`a11y`, `docs`, `vitest`), `staticDirs`, custom tag filters (`seasonal`, `dark-check`), and Vite aliases (`@`, `#storybook/preview`, `@inertiajs/vue3`, `laravel-vue-i18n`). |
-| `.storybook/preview.ts` | `definePreview` config: global Vue properties (`$t`, `$tChoice`, `route`, live `$page` getter), Surface/Theme decorator, `initialGlobals`, global `autodocs`, `docs.toc`/`codePanel`, project viewports (`390`/`820`/`1180`/`1440`), and `storySort` (`Shared` → `Public` → `Admin`). |
-| `.storybook/manager.ts` | Sidebar configuration (`showRoots: true`). |
+| `.storybook/main.ts` | `defineMain` config: story globs, addons (`a11y`, `docs`, `vitest`), `staticDirs`, custom tag filters (`seasonal`, `dark-check`), `storySorts` (`Shared` → `Public` → `Admin`), and Vite aliases (`@`, `#storybook/preview`, `@inertiajs/vue3`, `laravel-vue-i18n`). |
+| `.storybook/preview.ts` | `definePreview` config: global Vue properties (`$t`, `$tChoice`, `route`, live `$page` getter), Surface/Theme decorator, `initialGlobals`, global `autodocs`, `docs.toc`/`codePanel`, and project viewports (`390`/`820`/`1180`/`1440`). |
+| `.storybook/manager.ts` | Sidebar configuration (`showRoots: true`), Surface on `Shared/` stories, and Background (Plain, Winter sky, or Winter sky, snowing) on `Admin/` stories. |
 | `.storybook/vitest.setup.ts` | Fallback-only browser shims for Vitest browser mode (does not override real Chromium `matchMedia`). |
 | `.storybook/storybook.css` | Surface wrapper transparency and inline-dialog styles for `.storybook-modal-container`. |
 | `vitest.config.ts` | `storybook` Vitest project running Playwright Chromium with matching `#storybook/preview`, `@inertiajs/vue3`, and `laravel-vue-i18n` aliases. |
 
 ## Sidebar Organization & Tags
 
-Stories are grouped into three roots ordered by `storySort`:
+Stories are grouped into three roots ordered by `storySorts` in `.storybook/main.ts`:
 
-1. **`Shared/`** — Design tokens (`Colour System`), `Brand/*`, and shared widgets (`StartFmPlayer`). The Surface toolbar stays unlocked except on stories that pin one surface.
-2. **`Public/`** — `vusa.lt` components (`Base`, `Chrome`, `Blocks`, `News`, `FeedbackPopover`), pinned to `globals: { surface: 'public' }`.
-3. **`Admin/`** — Mano VU SA (`Surface`, `Patterns`, `Layouts`, `Forms`, `Features`, `Record pages`, `Seasons`), pinned to `globals: { surface: 'admin' }` unless a story shows the public side (Turtle loader).
+1. **`Shared/`** — `Brand/*` and shared widgets (`StartFmPlayer`). Only these stories show the Surface select; it is locked where a story pins one surface.
+2. **`Public/`** — `vusa.lt` components (`Design tokens`, `Base`, `Chrome`, `Blocks`, `News`, `FeedbackPopover`), pinned to `globals: { surface: 'public' }`.
+3. **`Admin/`** — Mano VU SA (`Design tokens`, `Surface`, `Shell`, `Pages`, `Collections`, `Action window`, `Patterns`, `Forms`, `Features`, `Record pages`, `Seasons`), pinned to `globals: { surface: 'admin' }` unless a story shows the public side (Turtle loader).
 
 Custom tags configured in `.storybook/main.ts`:
 

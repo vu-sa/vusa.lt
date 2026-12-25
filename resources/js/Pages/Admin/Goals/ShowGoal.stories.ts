@@ -1,5 +1,5 @@
 import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { GoalStatus } from '@/Types/enums';
 
 import ShowGoal from './ShowGoal.vue';
@@ -29,8 +29,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     }),
   }),
   title: 'Admin/Record pages/Goal',
+  component: ShowGoal,
   tags: ['record-page', '!autodocs'],
-});
+} as RecordPageStoryMeta);
 
 export default meta;
 

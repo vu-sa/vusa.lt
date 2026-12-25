@@ -67,16 +67,14 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
             template: '<div :data-field="id"><slot /></div>',
           },
           PermalinkField: {
-            props: ['permalink', 'baseUrl', 'disabled', 'viewUrl', 'explanation', 'warning', 'hint', 'validating', 'valid', 'invalid'],
+            props: ['permalink', 'baseUrl', 'disabled', 'viewUrl', 'explanation', 'changed', 'keepOldUrl', 'hint', 'validating', 'valid', 'invalid'],
             template: `
               <div data-testid="permalink-field">
                 <span data-testid="permalink-disabled">{{ disabled }}</span>
-                <span data-testid="permalink-warning">{{ warning }}</span>
               </div>
             `,
           },
-          SEOPreview: { template: '<div />' },
-          OrderedListInput: { template: '<div />' },
+          HighlightsInput: { template: '<div />' },
           Collapsible: { template: '<div><slot /></div>' },
           CollapsibleContent: { template: '<div><slot /></div>' },
           CollapsibleTrigger: { template: '<div><slot /></div>' },
@@ -152,7 +150,7 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
     expect(vm.form.show_breadcrumbs).toBe(true);
   });
 
-  it('allows editing the permalink, warning about the redirect only once it changes', async () => {
+  it('allows editing the permalink, and knows when it differs from the saved one', async () => {
     wrapper = createWrapper({
       page: defaultPage,
       submitMethod: 'patch',
@@ -161,12 +159,12 @@ describe('PageForm.vue — show_breadcrumbs toggle', () => {
     const field = wrapper.findComponent(PermalinkField);
     expect(field.exists()).toBe(true);
     expect(field.props('disabled')).toBe(false);
-    expect(field.props('warning')).toBeUndefined();
+    expect(field.props('changed')).toBe(false);
 
     field.vm.$emit('update:permalink', 'naujas-adresas');
     await wrapper.vm.$nextTick();
 
-    expect(field.props('warning')).toBe('Pakeitus nuorodą, sena nuoroda ir toliau nukreips į šį puslapį — nebereikalingas senas nuorodas galėsi ištrinti.');
+    expect(field.props('changed')).toBe(true);
   });
 
   it('switches between draft and published with the status segment', async () => {

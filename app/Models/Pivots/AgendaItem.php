@@ -3,6 +3,7 @@
 namespace App\Models\Pivots;
 
 use App\Contracts\Commentable;
+use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Models\Activity;
 use App\Models\AgendaItemNote;
@@ -13,8 +14,10 @@ use App\Models\Problem;
 use App\Models\PublicMeeting;
 use App\Models\Tenant;
 use App\Models\Traits\HasComments;
+use App\Models\Traits\HasConfirmation;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\User;
 use App\Models\Vote;
 use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
@@ -23,6 +26,7 @@ use App\Services\Typesense\MeetingSearchLock;
 use App\Services\Typesense\SearchText;
 use App\Services\VoteStatisticsCalculator;
 use Database\Factories\AgendaItemFactory;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\Touches;
@@ -39,6 +43,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Laravel\Scout\Searchable;
+use Spatie\Activitylog\Support\LogOptions;
 use Staudenmeir\EloquentHasManyDeep\HasManyDeep;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
@@ -58,11 +63,14 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property array|string|null $student_position
  * @property bool $is_private
  * @property array|string|null $public_title
- * @property string|null $template
- * @property string|null $template_data
+ * @property AgendaItemTemplate|null $template
+ * @property array<array-key, mixed>|null $template_data
+ * @property Carbon|null $confirmed_at
+ * @property string|null $confirmed_by
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Vote> $additionalVotes
  * @property-read Collection<int, Comment> $comments
+ * @property-read User|null $confirmedBy
  * @property-read array $translatable_columns_from
  * @property-read Collection<int, Institution> $institutions
  * @property-read Vote|null $mainVote
@@ -89,12 +97,13 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  *
  * @mixin \Eloquent
  */
+#[Hidden(['template_data', 'confirmed_at', 'confirmed_by', 'confirmedBy'])]
 #[Table(name: 'agenda_items')]
 #[Touches(['meeting'])]
 #[Unguarded]
 class AgendaItem extends Pivot implements Commentable
 {
-    use HasComments, HasFactory, HasRelationships, HasUlids, LogsModelActivity, Searchable;
+    use HasComments, HasConfirmation, HasFactory, HasRelationships, HasUlids, LogsModelActivity, Searchable;
     use HasTranslations {
         toArray as private translatedArray;
         setAttribute as private translatedSetAttribute;
@@ -117,6 +126,17 @@ class AgendaItem extends Pivot implements Commentable
         return $this->translatedSetAttribute($key, $value);
     }
 
+    /** The change history outlives the item's privacy, so it never records the person or the reasoning. */
+    public function getActivitylogOptions(): LogOptions
+    {
+        $excluded = ['template_data', 'confirmed_at', 'confirmed_by'];
+        if ($this->template !== null || $this->getRawOriginal('template') !== null) {
+            $excluded[] = 'title';
+        }
+
+        return $this->defaultActivitylogOptions()->logExcept($excluded);
+    }
+
     /** Default serialization must be safe even when a new surface forgets its audience. */
     public function toArray(): array
     {
@@ -132,6 +152,8 @@ class AgendaItem extends Pivot implements Commentable
     public function save(array $options = []): bool
     {
         return app(MeetingSearchLock::class)->run((string) $this->meeting_id, function () use ($options): bool {
+            $this->normalizeTemplate();
+            $this->invalidateChangedConfirmation();
             $visibilityChanged = $this->isDirty('is_private');
             $meeting = ($visibilityChanged || $this->is_private) ? $this->meeting : null;
             $publicMeeting = $meeting ? PublicMeeting::query()->find($meeting->id) : null;
@@ -141,6 +163,7 @@ class AgendaItem extends Pivot implements Commentable
                 $this->evictFromSearch($meeting, $publicMeeting);
             }
 
+            $confirmationCleared = $this->isDirty('confirmed_at') && $this->confirmed_at === null;
             $saved = parent::save($options);
 
             if ($saved && ($visibilityChanged || $this->is_private)) {
@@ -154,8 +177,68 @@ class AgendaItem extends Pivot implements Commentable
                 }
             }
 
+            if ($saved && $confirmationCleared) {
+                $this->refreshAfterQuietReopening();
+            }
+
             return $saved;
         });
+    }
+
+    private function normalizeTemplate(): void
+    {
+        $previous = $this->getOriginal('template');
+        $templateChanged = $this->isDirty('template');
+
+        if ($this->template === null) {
+            if ($templateChanged && $previous instanceof AgendaItemTemplate) {
+                $definition = $previous->definition();
+                if ($definition->alwaysPrivate()) {
+                    $this->is_private = true;
+                }
+
+                $generic = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
+                $this->template_data = null;
+                $this->setTranslations('title', []);
+                $this->title = $generic;
+                $this->public_title = $generic;
+            }
+
+            return;
+        }
+
+        $definition = $this->template->definition();
+        if ($this->type === null || ! in_array($this->type, $definition->types(), true)) {
+            $this->type = $definition->defaultType();
+        }
+        foreach ($definition->fixedValues() as $attribute => $value) {
+            $this->setAttribute($attribute, $value);
+        }
+
+        $switchingTemplate = $previous !== null && $templateChanged;
+        if ($definition->alwaysPrivate()) {
+            $this->is_private = true;
+            $this->setTranslations('public_title', []);
+            $this->public_title = ['lt' => $definition->publicTitle('lt'), 'en' => $definition->publicTitle('en')];
+        } elseif ($switchingTemplate && $this->getOriginal('is_private')) {
+            $this->is_private = true;
+            $this->attributes['public_title'] = $this->getRawOriginal('public_title');
+        }
+
+        $data = $this->template_data;
+        if ($templateChanged || $this->isDirty('template_data')) {
+            $fields = array_column($definition->fields(), null, 'key');
+            $stored = $templateChanged ? [] : ($this->getOriginal('template_data') ?? []);
+            $retired = array_diff_key($stored, $fields);
+            $data = $data === null && $retired === [] ? null : array_intersect_key($data ?? [], $fields) + $retired;
+            $this->template_data = $data;
+        }
+
+        $title = $definition->title($data ?? []) ?? $definition->publicTitle('lt');
+        if ($this->getTranslations('title') !== ['lt' => $title]) {
+            $this->setTranslations('title', []);
+            $this->title = ['lt' => $title];
+        }
     }
 
     private function evictFromSearch(?Meeting $meeting, ?PublicMeeting $publicMeeting): void
@@ -189,6 +272,9 @@ class AgendaItem extends Pivot implements Commentable
     {
         return [
             'type' => AgendaItemType::class,
+            'template' => AgendaItemTemplate::class,
+            'template_data' => 'array',
+            'confirmed_at' => 'datetime',
             'brought_by_students' => 'boolean',
             'is_private' => 'boolean',
         ];
@@ -201,6 +287,8 @@ class AgendaItem extends Pivot implements Commentable
 
     /**
      * Get all votes for this agenda item.
+     *
+     * @return HasMany<Vote, $this>
      */
     public function votes(): HasMany
     {
@@ -236,6 +324,14 @@ class AgendaItem extends Pivot implements Commentable
         $outcomeVotes = $this->outcomeVotes();
 
         return $outcomeVotes->count() === 1 ? $outcomeVotes->first() : null;
+    }
+
+    /** A field the outcome votes disagree on has no single value. */
+    public function sharedOutcomeValue(string $field): string|bool|null
+    {
+        $values = $this->outcomeVotes()->pluck($field)->uniqueStrict();
+
+        return $values->count() === 1 ? $values->first() : null;
     }
 
     /**
@@ -325,9 +421,6 @@ class AgendaItem extends Pivot implements Commentable
 
         /** @var Vote|null $mainVote */
         $mainVote = $this->votes->firstWhere('is_main', true);
-        $outcomeVotes = $this->outcomeVotes();
-        // A field the outcome votes disagree on has no single value to filter by.
-        $sharedValue = fn (string $field): mixed => $outcomeVotes->pluck($field)->unique()->count() === 1 ? $outcomeVotes->first()->{$field} : null;
 
         // An item without a meeting has no institutions to exempt it, so it keeps the full rule.
         $requiresStudentPerspective = $meeting instanceof Meeting ? $meeting->requiresStudentPerspective() : true;
@@ -341,7 +434,9 @@ class AgendaItem extends Pivot implements Commentable
         $searchableArray = [
             ...SearchText::forModel($this),
             'id' => $this->id,
-            'title' => $this->getTranslation('title', 'lt'),
+            'title' => $this->template?->definition()->alwaysPrivate()
+                ? $this->template->definition()->publicTitle('lt')
+                : $this->getTranslation('title', 'lt'),
             'description' => $this->getTranslation('description', 'lt'),
             'order' => $this->order,
             'is_private' => (bool) $this->is_private,
@@ -352,10 +447,10 @@ class AgendaItem extends Pivot implements Commentable
             'has_student_position' => collect($this->getTranslations('student_position'))->contains(fn ($text): bool => trim((string) $text) !== ''),
             'brought_by_students' => (bool) $this->brought_by_students,
 
-            'student_vote' => $sharedValue('student_vote'),
-            'decision' => $sharedValue('decision'),
-            'student_benefit' => $sharedValue('student_benefit'),
-            'is_consensus' => (bool) $sharedValue('is_consensus'),
+            'student_vote' => $this->sharedOutcomeValue('student_vote'),
+            'decision' => $this->sharedOutcomeValue('decision'),
+            'student_benefit' => $this->sharedOutcomeValue('student_benefit'),
+            'is_consensus' => (bool) $this->sharedOutcomeValue('is_consensus'),
 
             // Vote counts
             'votes_count' => $this->votes->count(),
@@ -443,7 +538,12 @@ class AgendaItem extends Pivot implements Commentable
             ]);
         }
 
-        return $searchableArray;
+        $replaced = $this->template?->definition()->replacesStandardFields() ?? [];
+        if (in_array('student_position', $replaced, true)) {
+            $replaced[] = 'has_student_position';
+        }
+
+        return array_diff_key($searchableArray, array_fill_keys($replaced, true));
     }
 
     /**

@@ -2,6 +2,8 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { useForm } from '@inertiajs/vue3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { MultiSelect } from '@/Components/ui/multi-select';
+import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import AssignDutyUserSheet from '@/Features/Admin/Occupancy/AssignDutyUserSheet.vue';
 import { commonStubs } from '@/tests/stubs';
 
@@ -44,8 +46,6 @@ const stubs = {
     emits: ['update:modelValue'],
     template: '<button type="button" data-testid="duty-search" @click="$emit(\'update:modelValue\', { id: \'duty-7\', name: \'Narys\', homeTenantId: 5 })" />',
   },
-  SelectContent: { template: '<div><slot /></div>' },
-  SelectItem: { template: '<div data-testid="study-program-option"><slot /></div>' },
   AccessChangeWarningDialog: true,
   UserAvatar: { template: '<span class="avatar" />' },
   InflectedDutyName: { props: ['name'], template: '<span>{{ typeof name === "string" ? name : name?.lt }}</span>' },
@@ -323,6 +323,51 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(plain.find('[data-testid="assign-study-program"]').exists()).toBe(false);
       expect(curator.find('[data-testid="assign-study-program"]').exists()).toBe(true);
     });
+
+    it('asks for the mentoring language only when the programmes leave it open', async () => {
+      const plain = mountSheet({ duty: { ...duty, types: [{ id: 6 }] } });
+      const single = mountSheet({
+        duty: { ...duty, types: [{ id: 8 }] },
+        dutiable: { id: 'term-2', dutiable_id: 'user-1', study_programs: [{ id: 'program-en', name: 'Medicina' }] },
+        studyPrograms: [{ id: 'program-en', name: 'Medicina', languages: ['en'] }],
+      });
+      const wrapper = mountSheet({
+        duty: { ...duty, types: [{ id: 8 }] },
+        dutiable: { id: 'term-1', dutiable_id: 'user-1', study_programs: [{ id: 'program-en', name: 'Medicina' }, { id: 'program-pl', name: 'Polonistika' }] },
+        studyPrograms: [{ id: 'program-en', name: 'Medicina', languages: ['lt', 'en'] }, { id: 'program-pl', name: 'Polonistika', languages: ['other'] }],
+      });
+      await openExtras(plain);
+      await openExtras(single);
+      await openExtras(wrapper);
+
+      expect(single.find('[data-testid="assign-languages"]').exists()).toBe(false);
+
+      expect(plain.find('[data-testid="assign-languages"]').exists()).toBe(false);
+      const field = wrapper.get('[data-testid="assign-languages"]');
+      expect(field.findAll('button').map(button => button.text())).toEqual(['Lietuvių', 'Anglų']);
+      expect(field.text()).toContain('Nepasirinkus nustatoma pagal studijų programas');
+
+      await field.get('[data-language="en"]').trigger('click');
+      await field.get('[data-language="lt"]').trigger('click');
+      expect(lastForm().languages).toEqual(['lt', 'en']);
+      expect(field.text()).not.toContain('Nepasirinkus');
+    });
+  });
+
+  it('assigns several programmes and a whole level', async () => {
+    const wrapper = mountSheet({
+      duty: { ...duty, types: [{ id: 8 }] },
+      studyPrograms: [{ id: 'a', name: 'Chemija', degree: 'BA' }, { id: 'b', name: 'Chemija', degree: 'MA' }],
+    });
+    await openExtras(wrapper);
+    const select = wrapper.getComponent(MultiSelect);
+    const { options } = select.props() as unknown as { options: { key: string }[] };
+    expect(options.map(option => option.key)).toEqual(['level:BA', 'level:MA', 'program:a', 'program:b']);
+
+    select.vm.$emit('update:modelValue', [options[3], options[1], options[2]]);
+
+    expect(lastForm().study_program_ids).toEqual(['b', 'a']);
+    expect(lastForm().study_degrees).toEqual(['MA']);
   });
 
   describe('create from a member (duty not fixed)', () => {
@@ -363,7 +408,7 @@ describe('AssignDutyUserSheet.vue', () => {
 
       await openExtras(wrapper);
       const studyProgram = wrapper.get('[data-testid="assign-study-program"]');
-      expect(studyProgram.findAll('[data-testid="study-program-option"]').map(option => option.text())).toEqual(['Nenurodyta', 'Ekonomika']);
+      expect(studyProgram.getComponent(StudyScopeSelect).props('programs').map(program => program.name)).toEqual(['Ekonomika']);
     });
   });
 

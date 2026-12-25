@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Traits\HasTranslations;
+use App\Models\Traits\LogsModelActivity;
 use Database\Factories\StudySetFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property string $id
@@ -25,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, StudySetCourse> $courses
  * @property-read array $translatable_columns_from
  * @property-read Collection<int, LecturerReview> $reviews
@@ -57,9 +60,15 @@ use Illuminate\Support\Carbon;
 class StudySet extends Model
 {
     /** @use HasFactory<StudySetFactory> */
-    use HasFactory, HasTranslations, HasUlids, SoftDeletes;
+    use HasFactory, HasTranslations, HasUlids, LogsModelActivity, SoftDeletes;
 
     public $translatable = ['name', 'description'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        // Raw values keep both languages, so an English-only edit is logged too.
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable);
+    }
 
     #[\Override]
     protected function casts(): array

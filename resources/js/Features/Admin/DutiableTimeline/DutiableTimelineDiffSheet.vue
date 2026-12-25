@@ -12,16 +12,16 @@
 
       <template v-else-if="plan">
         <div class="flex flex-wrap gap-1 border-b border-border px-4 pb-3">
-          <Badge variant="secondary" class="text-xs">
+          <Badge variant="secondary">
             {{ $t('dutiables.timeline.diff.changed', { count: plan.summary.changed }) }}
           </Badge>
-          <Badge v-if="plan.summary.blocked > 0" variant="destructive" class="text-xs">
+          <Badge v-if="plan.summary.blocked > 0" variant="destructive">
             {{ $t('dutiables.timeline.diff.blocked', { count: plan.summary.blocked }) }}
           </Badge>
-          <Badge variant="outline" class="text-xs">
+          <Badge variant="outline">
             {{ $t('dutiables.timeline.diff.unchanged', { count: plan.summary.unchanged }) }}
           </Badge>
-          <Badge v-if="plan.summary.derived > 0" variant="outline" class="text-xs">
+          <Badge v-if="plan.summary.derived > 0" variant="outline">
             {{ $t('dutiables.timeline.diff.derived', { count: plan.summary.derived }) }}
           </Badge>
         </div>
@@ -35,7 +35,6 @@
         </p>
 
         <Alert v-if="plan.self_affecting" variant="destructive" class="mx-4 mt-3">
-          <TriangleAlert class="size-4" />
           <AlertDescription class="text-xs">
             {{ $t('dutiables.timeline.diff.self_affecting') }}
           </AlertDescription>
@@ -57,12 +56,12 @@
                     {{ timelineDutyName(change, usePage().props.app.locale) }}
                   </p>
                 </div>
-                <Badge v-if="change.blocked" variant="destructive" class="shrink-0 text-xs">
+                <Badge v-if="change.blocked" variant="destructive" class="shrink-0">
                   {{ $t(`dutiables.timeline.blocked.${change.blocked}`) }}
                 </Badge>
               </div>
 
-              <div class="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs">
+              <div class="mt-1 flex flex-wrap items-center gap-2 text-xs tabular-nums">
                 <span class="text-muted-foreground">{{ formatPeriod(change.before) }}</span>
                 <ArrowRight class="size-3 text-muted-foreground" />
                 <span :class="change.blocked ? 'text-muted-foreground line-through' : 'text-status-attention'">
@@ -95,7 +94,7 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import { ArrowRight, TriangleAlert } from '@lucide/vue';
+import { ArrowRight } from '@lucide/vue';
 
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';

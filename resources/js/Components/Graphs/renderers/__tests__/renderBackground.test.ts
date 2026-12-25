@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as d3 from 'd3';
 
-import { lightModeColors } from '../../ganttColors';
+import { ganttColors } from '../../ganttColors';
 import { renderBackground, type BackgroundRenderContext } from '../renderBackground';
 
 function setup(overrides: Partial<BackgroundRenderContext> = {}) {
@@ -21,7 +21,7 @@ function setup(overrides: Partial<BackgroundRenderContext> = {}) {
     ],
     innerWidth: 1095,
     innerHeight: 56,
-    colors: lightModeColors,
+    colors: ganttColors,
     minTime,
     maxTime,
     rowTop: key => (key === 'group' ? 0 : 28),

@@ -12,7 +12,7 @@ const stubs = {
   },
   PageTitleBand: {
     props: ['title', 'eyebrow', 'lead'],
-    template: '<div class="mock-title-band"><h1>{{ title }}</h1><p>{{ lead }}</p><slot name="breadcrumbs" /><slot name="actions" /></div>',
+    template: '<div class="mock-title-band"><h1>{{ title }}</h1><p>{{ lead }}</p><slot name="breadcrumbs" /><slot name="tabs" /></div>',
   },
   PublicBreadcrumbs: {
     template: '<nav class="mock-breadcrumbs" />',
@@ -21,6 +21,11 @@ const stubs = {
     props: ['href'],
     template: '<a :href="href"><slot /></a>',
   },
+};
+
+const tabProps = {
+  tabs: [{ key: 'all', label: 'Visi kontaktai', href: '/kontaktai' }, { key: 'padaliniai', label: 'Padaliniai', href: '/kontaktai/kategorija/padaliniai' }],
+  activeTab: 'padaliniai',
 };
 
 describe('ShowContactCategory', () => {
@@ -52,6 +57,7 @@ describe('ShowContactCategory', () => {
       props: {
         type: mockType,
         institutions: mockInstitutions,
+        ...tabProps,
       },
       global: { stubs },
     });
@@ -62,7 +68,7 @@ describe('ShowContactCategory', () => {
     expect(cards).toHaveLength(2);
     // Suppress tenant tag and type tag metadata chips on category pages
     expect(cards[0].attributes('data-show-metadata')).toBeUndefined();
-    expect(wrapper.text()).toContain('2 search.results');
+    expect(wrapper.get('[aria-current="page"]').text()).toBe('Padaliniai');
   });
 
   it('renders empty state when institutions list is empty', () => {
@@ -70,6 +76,7 @@ describe('ShowContactCategory', () => {
       props: {
         type: mockType,
         institutions: [],
+        ...tabProps,
       },
       global: { stubs },
     });

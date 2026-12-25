@@ -95,7 +95,7 @@
                 <path :d="MOTIFS[door.day % MOTIFS.length]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
               <span :class="['u-display leading-none tabular-nums', door.day === 24 ? 'text-3xl' : 'text-xl']">{{ door.day }}</span>
-              <span v-if="stateOf(door) === 'empty'" class="mt-0.5 text-[0.6rem] leading-none opacity-80">{{ $t('season.tree.coming_soon') }}</span>
+              <span v-if="stateOf(door) === 'empty'" class="mt-0.5 text-2xs leading-none opacity-80">{{ $t('season.tree.coming_soon') }}</span>
               <!-- A small brass knob on the opening edge. -->
               <span class="absolute top-1/2 right-1.5 size-1.5 -translate-y-1/2 rounded-full bg-(--season-straw-light) shadow-[0_1px_1px_rgb(0_0_0/0.4)]" />
             </span>

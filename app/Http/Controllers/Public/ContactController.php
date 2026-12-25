@@ -4,10 +4,11 @@ namespace App\Http\Controllers\Public;
 
 use App\Actions\GenerateInstitutionAlias;
 use App\Actions\GetPublicMeetingDocuments;
+use App\Enums\InstitutionScope;
 use App\Enums\SystemDutyType;
 use App\Enums\TenantType;
 use App\Http\Controllers\PublicController;
-use App\Http\Requests\ShowInstitutionCategoryRequest;
+use App\Http\Requests\ShowRepresentativeBodiesRequest;
 use App\Models\DutyType;
 use App\Models\Form;
 use App\Models\Institution;
@@ -16,15 +17,17 @@ use App\Models\Meeting;
 use App\Models\Tenant;
 use App\Services\AgendaItemPresenter;
 use App\Services\ContactPresentationService;
+use App\Services\Contacts\ContactDirectoryPresenter;
 use App\Services\Contacts\PublicContactPresenter;
 use App\Services\PublicAssetService;
 use App\Services\SystemDutyTypes;
 use App\Settings\AtstovavimasSettings;
+use App\Settings\DutyTypeSettings;
 use App\Settings\FormSettings;
+use App\Support\LocalizedRouteSlugs;
 use App\Support\MeetingTitle;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -53,6 +56,8 @@ class ContactController extends PublicController
             'tenantSwitchTarget' => 'same-page',
             'institutionTypes' => $this->institutionTypeTree(),
             'studentRepTypeSlugs' => $studentRepTypeSlugs,
+            'tabs' => $this->directoryTabs(),
+            'activeTab' => ContactDirectoryPresenter::ALL_CONTACTS,
         ]);
     }
 
@@ -60,7 +65,7 @@ class ContactController extends PublicController
      * Types in use plus their ancestors, so the page can expand a parent filter to its sub-types.
      * Resolved per request rather than indexed: re-parenting a type then needs no reindex.
      *
-     * @return list<array{slug: string, title: string, parent_slug: string|null}>
+     * @return list<array{slug: string, title: string, parent_slug: string|null, governance_scope: InstitutionScope|null}>
      */
     private function institutionTypeTree(): array
     {
@@ -82,6 +87,7 @@ class ContactController extends PublicController
                 'slug' => $type->slug,
                 'title' => $type->getTranslation('title', app()->getLocale()),
                 'parent_slug' => $type->recursiveParent?->slug,
+                'governance_scope' => $type->governanceScope(),
             ])
             ->values()
             ->all();
@@ -119,11 +125,10 @@ class ContactController extends PublicController
 
         $this->getTenantLinks();
 
-        Inertia::share('otherLangURL', route('contacts.dutyType', [
+        Inertia::share('otherLangURL', LocalizedRouteSlugs::route('contacts.dutyType', [
             'subdomain' => $this->subdomain,
-            'lang' => $this->getOtherLang(),
-            'type' => $part->forLocale($this->getOtherLang())->publicSegment(),
-        ]));
+            'type' => $part->publicSegment(),
+        ], $this->getOtherLang()));
 
         $types = $dutyType->getDescendantsAndSelf();
 
@@ -141,37 +146,48 @@ class ContactController extends PublicController
             ->with(['current_users', 'types'])
             ->get();
 
+        $curators = $part === SystemDutyType::Curator ? $this->presentationService->curatorContactsFor($institution, $duties) : null;
+
         return $this->renderInstitutionPage(
             $institution,
-            $this->presentationService->contactsFor($institution, $duties),
+            $curators['contacts'] ?? $this->presentationService->contactsFor($institution, $duties),
             ($part === SystemDutyType::Coordinator ? __('Koordinatoriai') : __('Kuratoriai')).': '.$institution->name,
             activeDutyTypeTab: $part->publicSegment(),
+            curatorSections: $curators['sections'] ?? null,
         );
     }
 
-    public function studentRepresentatives()
+    /** The padalinys's own page with its board's people, so the tab opens in place. */
+    public function boardContacts()
+    {
+        $board = $this->tenant->type === TenantType::Padalinys ? app(DutyTypeSettings::class)->boardFor($this->tenant) : null;
+
+        abort_if($board === null, 404);
+
+        $this->getTenantLinks();
+        $this->shareOtherLangURL('contacts.board', $this->subdomain);
+
+        $institution = Institution::query()->where('alias', $this->tenant->alias)->firstOrFail();
+        $institution->load('types');
+
+        $duties = $board->duties()->with(['current_users', 'types'])->get();
+
+        return $this->renderInstitutionPage(
+            $institution,
+            $this->presentationService->contactsFor($board, $duties),
+            __('Valdyba').': '.$institution->name,
+            activeDutyTypeTab: GenerateInstitutionAlias::BOARD_SEGMENT,
+            board: $board,
+        );
+    }
+
+    public function studentRepresentatives(ShowRepresentativeBodiesRequest $request)
     {
         $this->getTenantLinks();
         $this->shareOtherLangURL('contacts.studentRepresentatives', $this->subdomain);
 
         $type = app(AtstovavimasSettings::class)->getStudentRepRootType();
-        /** @var Collection<int, InstitutionType> $descendants */
-        $descendants = $type ? $type->getDescendantsAndSelf() : new Collection;
-
-        $descendants->load(['institutions' => function ($query): void {
-            $query
-                ->with('duties.current_users:id,name,email,profile_photo_path,profile_photo_focal_point')
-                ->with('tenant:id,alias')
-                ->where('tenant_id', '=', $this->tenant->id)
-                ->where('is_active', true)
-                ->orderBy('name');
-        }]);
-
-        // remove descendants without institutions
-        $descendants = $descendants->filter(function ($descendant) {
-            /** @var InstitutionType $descendant */
-            return $descendant->institutions->count() > 0;
-        })->values();
+        $unit = $request->unit($this->tenant);
 
         $this->applyPageHead(
             contentTenant: $this->tenant,
@@ -181,12 +197,27 @@ class ContactController extends PublicController
 
         return Inertia::render('Public/Contacts/ShowStudentReps', [
             'tenantSwitchTarget' => 'same-page',
-            'types' => $this->withPublicRepresentatives($descendants),
+            'types' => $this->representativeBodies($type, $unit),
+            'categoryType' => null,
+            'unit' => $unit?->alias,
+            'tabs' => $this->directoryTabs(),
+            'activeTab' => ContactDirectoryPresenter::STUDENT_REPRESENTATIVES,
         ]);
     }
 
+    /** @return list<array{key: string, label: string, href: string}> */
+    private function directoryTabs(): array
+    {
+        return ContactDirectoryPresenter::tabs(
+            $this->subdomain,
+            app()->getLocale(),
+            app(AtstovavimasSettings::class)->getStudentRepRootType(),
+        );
+    }
+
     /**
-     * @param  list<array<string, mixed>>  $contacts  from ContactPresentationService::contactsFor()
+     * @param  list<array<string, mixed>>  $contacts
+     * @param  list<array{key: string, kind: 'program'|'level'|'other', name: string|null, degree: string|null, people: list<array{contact_id: string, languages: list<string>}>}>|null  $curatorSections
      */
     private function renderInstitutionPage(
         Institution $institution,
@@ -194,53 +225,12 @@ class ContactController extends PublicController
         string $title,
         ?string $activeDutyTypeTab = 'all',
         ?string $canonicalUrl = null,
+        ?Institution $board = null,
+        ?array $curatorSections = null,
     ) {
         abort_unless($institution->is_active === 1, 404);
 
         $institution->loadMissing('tenant');
-
-        // Load meetings and group by academic year
-        $meetings = $this->getAllMeetingsForInstitution($institution);
-        $groupedMeetings = $this->groupMeetingsByAcademicYear($meetings);
-
-        // Compute duty type tabs for padalinys main institution
-        $dutyTypeTabs = [];
-        $isPadalinys = $institution->tenant?->type === TenantType::Padalinys;
-
-        if ($isPadalinys) {
-            $systemTypes = app(SystemDutyTypes::class);
-            $parts = collect([SystemDutyType::Coordinator, SystemDutyType::Curator->forLocale(app()->getLocale())])
-                ->filter(fn (SystemDutyType $part): bool => DutyType::query()->whereIn('id', $systemTypes->idsWithDescendants($part))
-                    ->whereHas('duties', fn ($q) => $q->where('institution_id', $institution->id))
-                    ->exists())
-                ->values();
-
-            if ($parts->isNotEmpty()) {
-                $dutyTypeTabs = [
-                    [
-                        'label' => __('Visi'),
-                        'slug' => 'all',
-                        'href' => route('contacts.alias', [
-                            'subdomain' => $this->subdomain,
-                            'lang' => app()->getLocale(),
-                            'institution' => $institution->alias,
-                        ]),
-                    ],
-                ];
-
-                foreach ($parts as $part) {
-                    $dutyTypeTabs[] = [
-                        'label' => $part === SystemDutyType::Coordinator ? __('Koordinatoriai') : __('Kuratoriai'),
-                        'slug' => $part->publicSegment(),
-                        'href' => route('contacts.dutyType', [
-                            'subdomain' => $this->subdomain,
-                            'lang' => app()->getLocale(),
-                            'type' => $part->publicSegment(),
-                        ]),
-                    ];
-                }
-            }
-        }
 
         // PKP tenants have no site of their own; their institutions live on www.
         $siteTenant = $institution->tenant?->type === TenantType::Pkp ? Tenant::main() : $institution->tenant;
@@ -263,16 +253,64 @@ class ContactController extends PublicController
                 ->setAttribute('image_url', $institution->imageData('image')['url'] ?? null)
                 ->setAttribute('image_media', $institution->imageData('image'))
                 ->unsetRelation('media'),
-            'currentYearMeetings' => $groupedMeetings['current'] ?? null,
-            'previousYearsMeetings' => $groupedMeetings['previous'] ?? [],
-            'hasMeetings' => ! empty($groupedMeetings),
+            'meetingYears' => AgendaItemPresenter::publicMeetingYears($this->publicMeetingsOf($institution)),
             'studentRepFormInfo' => $this->getStudentRepFormInfo($institution),
-            'dutyTypeTabs' => $dutyTypeTabs,
+            'dutyTypeTabs' => $this->contactTabs($institution),
             'activeDutyTypeTab' => $activeDutyTypeTab,
             'contacts' => $contacts,
+            'curatorSections' => $curatorSections,
+            'board' => $board === null ? null : [
+                'name' => $board->name,
+                'url' => $board->publicUrl(app()->getLocale())
+                    ?? route('contacts.institution', ['subdomain' => $this->subdomain, 'lang' => app()->getLocale(), 'institution' => $board->id]),
+            ],
         ];
 
         return Inertia::render('Public/Contacts/ShowInstitution', $data);
+    }
+
+    /**
+     * Visi plus the parts this padalinys institution has; empty when there is nothing to switch between.
+     *
+     * @return list<array{label: string, slug: string, href: string}>
+     */
+    private function contactTabs(Institution $institution): array
+    {
+        if ($institution->tenant?->type !== TenantType::Padalinys) {
+            return [];
+        }
+
+        $url = fn (string $name, array $parameters = []): string => route($name, [
+            'subdomain' => $this->subdomain,
+            'lang' => app()->getLocale(),
+            ...$parameters,
+        ]);
+        $systemTypes = app(SystemDutyTypes::class);
+        $tabs = [];
+
+        foreach ([SystemDutyType::Coordinator, SystemDutyType::Curator] as $part) {
+            $hasDuties = DutyType::query()->whereIn('id', $systemTypes->idsWithDescendants($part))
+                ->whereHas('duties', fn ($query) => $query->where('institution_id', $institution->id))
+                ->exists();
+
+            if ($hasDuties) {
+                $tabs[] = [
+                    'label' => $part === SystemDutyType::Coordinator ? __('Koordinatoriai') : __('Kuratoriai'),
+                    'slug' => $part->publicSegment(),
+                    'href' => $url('contacts.dutyType', ['type' => $part->publicSegment()]),
+                ];
+            }
+        }
+
+        // Only the padalinys's own page: its SPKs and other bodies share the tenant.
+        if ($institution->alias === $institution->tenant->alias && app(DutyTypeSettings::class)->boardFor($institution->tenant) !== null) {
+            $tabs[] = ['label' => __('Valdyba'), 'slug' => GenerateInstitutionAlias::BOARD_SEGMENT, 'href' => $url('contacts.board')];
+        }
+
+        return $tabs === [] ? [] : [
+            ['label' => __('Visi'), 'slug' => 'all', 'href' => $url('contacts.alias', ['institution' => $institution->alias])],
+            ...$tabs,
+        ];
     }
 
     /**
@@ -298,13 +336,11 @@ class ContactController extends PublicController
 
         $documents = GetPublicMeetingDocuments::execute($meeting);
 
-        // Get primary institution for breadcrumbs
-        $primaryInstitution = $meeting->institutions->first();
+        // The institution that makes the meeting public: its other meetings are public too, so the previous/next links never 404.
+        $primaryInstitution = $meeting->institutions->first(fn (Institution $institution) => $institution->has_public_meetings);
 
-        // Get representatives who were active at meeting time
         $representatives = $meeting->getRepresentativesActiveAt();
 
-        // Get previous and next meetings for the same institution
         $previousMeeting = Meeting::query()
             ->whereHas('institutions', fn ($q) => $q->where('institutions.id', $primaryInstitution->id))
             ->where('start_time', '<', $meeting->start_time)
@@ -356,7 +392,7 @@ class ContactController extends PublicController
      * @param  string  $lang
      * @return Response
      */
-    public function institutionCategory(ShowInstitutionCategoryRequest $request, $subdomain, $lang, $contactsString, $contactCategoryString, InstitutionType $type)
+    public function institutionCategory(ShowRepresentativeBodiesRequest $request, $subdomain, $lang, $contactsString, $contactCategoryString, InstitutionType $type)
     {
         $this->getTenantLinks();
 
@@ -364,10 +400,15 @@ class ContactController extends PublicController
             'subdomain' => $this->subdomain,
             'lang' => $this->getOtherLang(), 'type' => $type->slug]));
 
-        if ($type->slug === 'padaliniai') {
-            $institutions = $type->load(['institutions' => function ($query): void {
-                $query->where('is_active', true)->orderBy('name')->with(['tenant' => function ($query): void {
-                    $query->where('type', TenantType::Padalinys);
+        $activeTab = ContactDirectoryPresenter::activeTab($type, app(AtstovavimasSettings::class)->getStudentRepRootType());
+
+        // These have photos, logos and descriptions of their own; other types are lists of people.
+        if (in_array($type->slug, ['padaliniai', 'pkp'], true)) {
+            $isPkp = $type->slug === 'pkp';
+
+            $institutions = $type->load(['institutions' => function ($query) use ($isPkp): void {
+                $query->where('is_active', true)->orderBy('name')->with(['tenant' => function ($query) use ($isPkp): void {
+                    $query->unless($isPkp, fn ($query) => $query->where('type', TenantType::Padalinys));
                 }, 'types', 'media']);
             }])->institutions;
 
@@ -379,47 +420,23 @@ class ContactController extends PublicController
 
             return Inertia::render('Public/Contacts/ShowContactCategory', [
                 'tenantSwitchTarget' => 'same-page',
-                'institutions' => $institutions->map(function (Institution $institution): array {
+                'institutions' => $institutions->map(function (Institution $institution) use ($isPkp): array {
                     $image = $institution->imageData('image');
 
                     return [
                         ...$institution->unsetRelation('media')->toArray(),
                         'image_url' => $image['url'] ?? null,
                         'image_media' => $image,
-                        'description' => '',
+                        'description' => $isPkp ? $institution->description : '',
                     ];
                 }),
                 'type' => $type->unsetRelation('institutions'),
+                'tabs' => $this->directoryTabs(),
+                'activeTab' => $activeTab,
             ]);
         }
 
-        // For other types (pkp, studentu-atstovu-organas), use ShowStudentReps format
-        $descendants = $type->getDescendantsAndSelf();
-
-        // Default to showing all tenants on www (pagrindinis), filter by tenant on padalinys subdomains
-        // Can be overridden with ?all=1 or ?all=0 query parameter
-        $isMainTenant = $this->tenant->isMain();
-        $showAllTenants = $request->validated('all') ?? $isMainTenant;
-
-        $descendants->load(['institutions' => function ($query) use ($showAllTenants): void {
-            $query
-                ->with('duties.current_users:id,name,email,profile_photo_path,profile_photo_focal_point')
-                ->with('tenant:id,alias,shortname,type')
-                ->where('is_active', true)
-                // Central-office institutions first, then by name.
-                ->orderByRaw(
-                    'CASE WHEN EXISTS (SELECT 1 FROM tenants WHERE tenants.id = institutions.tenant_id AND tenants.type = ?) THEN 0 ELSE 1 END',
-                    [TenantType::Pagrindinis->value]
-                )
-                ->orderBy('name');
-
-            // Only filter by tenant if not showing all
-            if (! $showAllTenants) {
-                $query->where('tenant_id', '=', $this->tenant->id);
-            }
-        }]);
-
-        $descendants = $descendants->filter(fn (InstitutionType $descendant): bool => $descendant->institutions->isNotEmpty())->values();
+        $unit = $request->unit($this->tenant);
 
         $this->applyPageHead(
             contentTenant: $this->tenant,
@@ -429,106 +446,55 @@ class ContactController extends PublicController
 
         return Inertia::render('Public/Contacts/ShowStudentReps', [
             'tenantSwitchTarget' => 'same-page',
-            'types' => $this->withPublicRepresentatives($descendants),
+            'types' => $this->representativeBodies($type, $unit),
             'categoryType' => $type->only(['id', 'slug', 'title', 'description']),
-            'showAllTenants' => $showAllTenants,
+            'unit' => $unit?->alias,
+            'tabs' => $this->directoryTabs(),
+            'activeTab' => $activeTab,
         ]);
     }
 
     /**
-     * Replaces each institution's duties with the card's representative rows, so holders' other fields never reach the page.
-     *
-     * @param  Collection<int, InstitutionType>  $types
-     * @return Collection<int, InstitutionType>
+     * @return list<array{id: int, slug: string|null, title: string, institutions: list<array{id: string, name: string, alias: string|null, governance_scope: InstitutionScope, tenant: array{id: int, alias: string, shortname: string, type: TenantType|null}|null, representatives: list<array{id: string, name: string, email: string|null, photo: string|null, focal_point: string|null}>}>}>
      */
-    private function withPublicRepresentatives(Collection $types): Collection
+    private function representativeBodies(?InstitutionType $root, ?Tenant $unit): array
     {
-        foreach ($types as $type) {
-            foreach ($type->institutions as $institution) {
-                $institution->setAttribute('representatives', PublicContactPresenter::institutionRepresentatives($institution));
-                $institution->unsetRelation('duties');
-            }
+        if ($root === null) {
+            return [];
         }
 
-        return $types;
+        /** @var Collection<int, InstitutionType> $types */
+        $types = $root->getDescendantsAndSelf();
+
+        $types->load(['institutions' => function ($query) use ($unit): void {
+            $query
+                ->with('duties.current_users:id,name,email,profile_photo_path,profile_photo_focal_point')
+                ->with(['tenant:id,alias,shortname,type', 'types'])
+                ->where('is_active', true)
+                ->when($unit !== null, fn ($query) => $query->where('tenant_id', $unit?->id))
+                // Central-office institutions first, then by name.
+                ->orderByRaw(
+                    'CASE WHEN EXISTS (SELECT 1 FROM tenants WHERE tenants.id = institutions.tenant_id AND tenants.type = ?) THEN 0 ELSE 1 END',
+                    [TenantType::Pagrindinis->value]
+                )
+                ->orderBy('name');
+        }]);
+
+        return ContactDirectoryPresenter::representativeBodies($types);
     }
 
-    /**
-     * Get all meetings for an institution (for grouping by academic year)
-     */
-    protected function getAllMeetingsForInstitution(Institution $institution): Collection
+    /** @return Collection<int, Meeting> */
+    private function publicMeetingsOf(Institution $institution): Collection
     {
         if (! $institution->has_public_meetings) {
             return new Collection([]);
         }
 
         return $institution->meetings()
-            ->with([
-                'agendaItems' => function ($query): void {
-                    $query->orderBy('order');
-                },
-                'agendaItems.votes',
-                // Keeps requires_student_perspective appendable without a query per meeting
-                'institutions.types',
-            ])
+            ->with(['agendaItems.votes', 'institutions.types'])
             ->where('start_time', '<=', now())
             ->orderBy('start_time', 'desc')
-            ->get()
-            ->each(fn (Meeting $meeting) => $meeting->append('requires_student_perspective'));
-    }
-
-    /**
-     * Group meetings by academic year (Sept 1 - Aug 31)
-     *
-     * @param  Collection<int, Meeting>  $meetings
-     */
-    protected function groupMeetingsByAcademicYear(Collection $meetings): array
-    {
-        if ($meetings->isEmpty()) {
-            return [];
-        }
-
-        $grouped = $meetings->groupBy(fn (Meeting $meeting) => $this->getAcademicYear($meeting->start_time));
-
-        $currentAcademicYear = $this->getAcademicYear(now());
-
-        $result = [
-            'current' => null,
-            'previous' => [],
-        ];
-
-        foreach ($grouped as $year => $yearMeetings) {
-            $yearData = [
-                'year_key' => $year,
-                'year_label' => $year.' mokslo metai',
-                'meetings' => $yearMeetings->map(fn (Meeting $meeting): array => AgendaItemPresenter::publicMeeting($meeting))->values(),
-            ];
-
-            if ($year === $currentAcademicYear) {
-                $result['current'] = $yearData;
-            } else {
-                $result['previous'][] = $yearData;
-            }
-        }
-
-        return $result;
-    }
-
-    /**
-     * Calculate academic year from date (Sept 1 boundary)
-     *
-     * @param  string|Carbon  $date
-     */
-    protected function getAcademicYear($date): string
-    {
-        $carbon = $date instanceof Carbon ? $date : Carbon::parse($date);
-
-        // If before September 1, use previous year
-        // Example: 2024-05-15 → "2023-2024"
-        // Example: 2024-09-15 → "2024-2025"
-        $startYear = $carbon->month >= 9 ? $carbon->year : $carbon->year - 1;
-
-        return "{$startYear}-".($startYear + 1);
+            ->get();
     }
 
     /**

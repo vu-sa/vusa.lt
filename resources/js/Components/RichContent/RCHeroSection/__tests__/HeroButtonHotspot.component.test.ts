@@ -44,7 +44,7 @@ describe('HeroButtonHotspot', () => {
   it('renders the button text and the outline variant', () => {
     const { wrapper } = mountHotspot({ button: { text: 'Skaityti', link: '#', variant: 'outline' as const } });
     expect(wrapper.text()).toContain('Skaityti');
-    expect(wrapper.find('button').classes()).toContain('border-(--button-outline-border)');
+    expect(wrapper.find('button').classes()).toContain('u-control');
   });
 
   it('renders brand-outline-on-dark when onDark is true', () => {
@@ -84,7 +84,7 @@ describe('HeroButtonHotspot', () => {
     const { wrapper, hotspots } = mountHotspot();
     hotspots.openPopover('hero-1:buttons:0');
     await wrapper.vm.$nextTick();
-    const textInput = wrapper.find('input[placeholder="rich-content.enter_button_text"]');
+    const textInput = wrapper.find('input[placeholder="rich-content.example_button_text"]');
     await textInput.setValue('Nauja tekstas');
     const emitted = wrapper.emitted('update:button');
     expect(emitted).toBeTruthy();

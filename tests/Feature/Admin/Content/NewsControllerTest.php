@@ -7,6 +7,7 @@ use App\Models\PublicUrl;
 use App\Models\Tag;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -23,7 +24,7 @@ beforeEach(function (): void {
 
     $communicationCoordinatorDuty = Duty::factory()->for(Institution::factory()->for($this->tenant))->hasAttached($this->newsManager, ['start_date' => now()->subDay(), 'end_date' => now()->addDays(1)])->create();
 
-    $communicationCoordinatorDuty->assignRole('Komunikacijos koordinatorius');
+    $communicationCoordinatorDuty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 });
 
 describe('auth: simple user', function (): void {
@@ -155,7 +156,7 @@ describe('auth: news manager', function (): void {
         $duty = Duty::factory()->for($institution)
             ->hasAttached($orphanManager, ['start_date' => now()->subDay(), 'end_date' => now()->addDays(1)])
             ->create();
-        $duty->assignRole('Komunikacijos koordinatorius');
+        $duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
         asUserWithInertia($orphanManager)->get(route('news.create'))->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
@@ -417,7 +418,7 @@ describe('auth: news manager', function (): void {
         $duty = Duty::factory()->for($institution)
             ->hasAttached($orphanManager, ['start_date' => now()->subDay(), 'end_date' => now()->addDays(1)])
             ->create();
-        $duty->assignRole('Komunikacijos koordinatorius');
+        $duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
         $initialCount = News::count();
 

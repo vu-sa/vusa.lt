@@ -18,16 +18,20 @@ use App\Services\UserMergeDutyEmails;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MergeRepointer;
 use App\Support\MorphMap;
+use App\Support\UserMergeGuard;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /** Transfers related data before permanently deleting duplicate accounts; UserMergeCoverageTest keeps the maps complete. */
 class MergeUsers
 {
     /** Columns repointed as they are. */
     public const array REPOINT = [
+        ['agenda_item_handoffs', 'dismissed_by'],
         ['agenda_item_notes', 'updated_by'],
+        ['agenda_items', 'confirmed_by'],
         ['approvals', 'reverted_by_id'],
         ['approvals', 'user_id'],
         ['comments', 'resolved_by'],
@@ -41,6 +45,7 @@ class MergeUsers
         ['knowledge_items', 'created_by'],
         ['knowledge_sections', 'created_by'],
         ['mailing_list_exclusions', 'created_by'],
+        ['mailing_list_exclusions', 'user_id'],
         ['mailing_list_members', 'user_id'],
         ['mailing_list_sources', 'created_by'],
         ['notification_digest_queue', 'user_id'],
@@ -102,6 +107,10 @@ class MergeUsers
             $dutyIds = Dutiable::query()->where('dutiable_type', MorphMap::alias(User::class))
                 ->whereIn('dutiable_id', $sources->pluck('id')->push($keptUser->id))->select('duty_id');
             app(DutyAssignmentService::class)->lockDuties(Duty::withTrashed()->whereIn('id', $dutyIds)->get());
+            $sources = self::lockUsers($keptUser, $sources, $actor);
+
+            $moveLogins = $actor === null || $actor->can('updateIdentity', $keptUser);
+            abort_unless($moveLogins || $loginEmail === $keptUser->email, 403);
 
             if ($dutiableEmailIds !== []) {
                 abort_unless($actor instanceof User, 403);
@@ -115,7 +124,7 @@ class MergeUsers
 
             foreach ($sources as $source) {
                 $movedRows = $movedRows->concat(self::moveDutiables($keptUser, $source));
-                self::moveRows($keptUser, $source);
+                self::moveRows($keptUser, $source, $moveLogins);
                 self::fillBlankAttributes($keptUser, $source);
                 self::mergeProfilePhoto($keptUser, $source);
 
@@ -139,7 +148,11 @@ class MergeUsers
                 ->performedOn($keptUser)
                 ->causedBy($actor)
                 ->event('users_merged')
-                ->withProperties(['merged' => $merged, 'preserved_dutiable_emails' => $preservedEmails])
+                ->withProperties([
+                    'merged' => $merged,
+                    'preserved_dutiable_emails' => $preservedEmails,
+                    'logins' => $moveLogins ? 'moved' : 'dropped',
+                ])
                 ->log('users_merged');
 
             DB::afterCommit(function () use ($keptUser, $movedRows, $ornamentYears): void {
@@ -167,6 +180,34 @@ class MergeUsers
     }
 
     /**
+     * Another merge or edit may have finished since the request read these accounts, so they are
+     * locked in id order after the duties, reloaded and checked again.
+     *
+     * @param  Collection<int, User>  $sources
+     * @return Collection<int, User>
+     */
+    private static function lockUsers(User $keptUser, Collection $sources, ?User $actor): Collection
+    {
+        $ids = $sources->pluck('id')->push($keptUser->id)->unique();
+        $locked = User::query()->whereKey($ids->all())->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+
+        if ($locked->count() !== $ids->count()) {
+            throw ValidationException::withMessages(['kept_user_id' => __('users.merge.stale')]);
+        }
+
+        $keptUser->setRawAttributes($locked->get($keptUser->id)->getAttributes(), true)->unsetRelations();
+        $sources = $sources->map(fn (User $source): User => $locked->get($source->id))->values();
+
+        foreach ($actor === null ? [] : $sources as $index => $source) {
+            if (($reason = UserMergeGuard::refusalReason($actor, $keptUser, $source)) !== null) {
+                throw ValidationException::withMessages(["source_user_ids.{$index}" => $reason]);
+            }
+        }
+
+        return $sources;
+    }
+
+    /**
      * Repointed in bulk (not pivot-by-pivot) so a duty both users hold lands on the
      * kept user exactly once; CollapseOverlappingDutiables then folds any overlap.
      *
@@ -183,9 +224,15 @@ class MergeUsers
         return $rows;
     }
 
-    private static function moveRows(User $keptUser, User $mergedUser): void
+    private static function moveRows(User $keptUser, User $mergedUser, bool $moveLogins): void
     {
         foreach (self::REPOINT as [$table, $column]) {
+            if ($table === 'user_microsoft_identities' && ! $moveLogins) {
+                $mergedUser->microsoftIdentities()->delete();
+
+                continue;
+            }
+
             MergeRepointer::plain($table, $column, $keptUser->id, $mergedUser->id);
         }
 
@@ -198,6 +245,12 @@ class MergeUsers
             ->delete();
 
         foreach (self::REPOINT_MORPH as $table => [$morph, $sharedColumns]) {
+            if ($table === 'push_subscriptions' && ! $moveLogins) {
+                $mergedUser->pushSubscriptions()->delete();
+
+                continue;
+            }
+
             MergeRepointer::morph($table, $morph, $sharedColumns, MorphMap::alias(User::class), $keptUser->id, $mergedUser->id);
         }
 

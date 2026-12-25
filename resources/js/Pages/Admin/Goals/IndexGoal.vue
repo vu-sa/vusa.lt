@@ -11,16 +11,14 @@
     :item-key="goal => goal.id"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[68rem]"
     :search-placeholder="$t('goals.search')"
     @row-action="(_item, key) => deleteActions.select(key)"
   >
     <template #actions>
-      <Badge variant="outline" class="text-xs" :title="$t('goals.experimental_note')">
+      <Badge variant="outline" :title="$t('goals.experimental_note')">
         {{ $t('goals.experimental') }}
       </Badge>
-      <Button v-if="canCreate" as-child variant="brand" size="lg">
+      <Button v-if="canCreate" as-child variant="brand">
         <Link :href="route('goals.create')">
           <Plus aria-hidden="true" />
           {{ $t('goals.new') }}
@@ -79,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowUpRight, Pencil, Trash2, Plus } from '@lucide/vue';
+import { ExternalLink, ArrowUpRight, Pencil, Trash2, Plus } from '@lucide/vue';
 import { Link, router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed, toRef } from 'vue';
@@ -105,6 +103,7 @@ interface GoalRow {
   title: Translated;
   status: GoalStatus;
   is_public: boolean;
+  public_url: string | null;
   tenant: { id: number; shortname: string };
   cadence: { id: string; label: string } | null;
   responsible_duty: string | null;
@@ -156,7 +155,8 @@ const columns = computed<CollectionColumn[]>(() => [
 ]);
 const rowActions = (item: GoalRow): AdminRecordAction[] => [
   { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('goals.show', item.id) },
-  ...(item.can_update ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: true, href: route('goals.edit', item.id) }] : []),
+  ...(item.public_url ? [{ key: 'public', group: 'view' as const, label: $t('goals.public_link'), icon: ExternalLink, href: item.public_url, external: true }] : []),
+  ...(item.can_update ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('goals.edit', item.id) }] : []),
   ...(item.can_delete ? [{ key: `delete:${item.id}:${title(item)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
 ];
 

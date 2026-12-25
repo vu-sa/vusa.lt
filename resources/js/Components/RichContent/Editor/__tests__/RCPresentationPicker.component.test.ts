@@ -39,7 +39,7 @@ describe('RCPresentationPicker', () => {
     const wrapper = mount(RCPresentationPicker, { props: { modelValue: 'plain' } });
     const defaultPadding = wrapper.findAll('button').find(button => button.text().includes('rich-content.plain_padding_default'));
 
-    expect(defaultPadding!.classes()).toContain('border-vusa-red');
+    expect(defaultPadding!.classes()).toContain('border-brand');
   });
 
   it('disables presentation choices when a containing section owns the spacing', async () => {

@@ -19,10 +19,12 @@
     <!-- Trash Notice -->
     <Alert
       v-if="showDeleted"
-      class="flex flex-col gap-3 border-status-warning/20 bg-status-warning/10 text-foreground sm:flex-row sm:items-center sm:justify-between"
+      variant="attention"
+      :icon="false"
+      class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="flex items-start gap-2.5">
-        <Trash2 class="mt-0.5 size-4 shrink-0 text-status-warning" />
+        <Trash2 class="mt-0.5 size-4 shrink-0 text-status-attention" />
         <div class="space-y-0.5">
           <AlertTitle class="font-medium">
             {{ $t('trash.showing_deleted_only') }}
@@ -35,7 +37,7 @@
       <Button
         variant="outline"
         size="sm"
-        class="shrink-0 bg-background hover:bg-muted"
+        class="shrink-0"
         @click="handleShowDeletedChange(false)"
       >
         {{ $t('trash.exit_trash_view') }}
@@ -54,17 +56,30 @@
       </div>
 
       <div v-else class="flex flex-col gap-2">
+        <label v-if="trashActions.hasSelectable.value" class="inline-flex w-fit items-center gap-3 px-3 py-1 text-sm text-muted-foreground pointer-coarse:min-h-11">
+          <Checkbox :model-value="allSelectedState" data-testid="select-all" @update:model-value="value => selection = value === true ? selectableIds : []" />
+          {{ $t('Pažymėti visus rodomus') }}
+        </label>
         <div
           v-for="item in contents"
           :key="item.id"
-          class="flex flex-col gap-3 border border-border bg-background p-3 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between"
+          class="flex flex-col gap-3 u-panel p-3 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div class="min-w-0">
-            <div class="font-medium">
-              {{ item.name || item.url || `#${item.id}` }}
-            </div>
-            <div v-if="item.url" class="truncate text-xs text-muted-foreground">
-              {{ item.url }}
+          <div class="flex min-w-0 items-center gap-3">
+            <Checkbox
+              v-if="trashActions.canSelect(item.id)"
+              :model-value="selection.includes(String(item.id))"
+              :aria-label="`${$t('Pažymėti')} · ${item.name || item.url || `#${item.id}`}`"
+              data-testid="select-item"
+              @update:model-value="value => toggleSelected(item.id, value === true)"
+            />
+            <div class="min-w-0">
+              <div class="font-medium">
+                {{ item.name || item.url || `#${item.id}` }}
+              </div>
+              <div v-if="item.url" class="truncate text-xs text-muted-foreground">
+                {{ item.url }}
+              </div>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1">
@@ -104,6 +119,7 @@
           :roots="(contents as AdminNavigationRoot[])"
           :lang="lang ?? 'lt'"
           :translation-summary
+          :linked-root
           @update:lang="handleLangChange"
         />
       </TabsContent>
@@ -129,6 +145,22 @@
       destructive
       @confirm="handleForceDelete"
     />
+
+    <CollectionSelectionBar v-if="showDeleted && selection.length > 0" :count="selection.length" :count-label="$t('Pažymėta')" @clear="selection = []">
+      <CollectionTrashActions
+        :selected-count="selection.length"
+        :restore-count="trashActions.restorable.value.length"
+        :delete-count="trashActions.deletable.value.length"
+        :pending="trashActions.isPending.value"
+        @restore="trashActions.restore"
+        @delete="trashActions.askDelete"
+      />
+    </CollectionSelectionBar>
+    <CollectionConfirmAction
+      :dialog="trashActions.dialog.value"
+      @confirm="trashActions.confirmDelete"
+      @cancel="trashActions.pendingDelete.value = null"
+    />
   </div>
 </template>
 
@@ -136,17 +168,23 @@
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { RotateCcw, Trash2 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
+import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
+import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
+import CollectionTrashActions from '@/Components/Collection/CollectionTrashActions.vue';
+import { useTrashBulkActions } from '@/Components/Collection/useTrashBulkActions';
 import { NavigationIcon } from '@/Components/icons';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
+import { Checkbox } from '@/Components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import TrashViewToggle from '@/Components/Tables/TrashViewToggle.vue';
 import FooterNavigationManager from '@/Features/Admin/NavigationBuilder/FooterNavigationManager.vue';
 import NavigationBuilder from '@/Features/Admin/NavigationBuilder/NavigationBuilder.vue';
+import type { NavigationRootRecord } from '@/Features/Admin/NavigationBuilder/NavigationRootSheetForm.vue';
 import type { AdminFooterColumn, AdminNavigationLink, AdminNavigationRoot, TranslationSummary } from '@/Features/Admin/NavigationBuilder/types';
 
 // Kept in sync with NavigationService::FOOTER_MAX_COLUMNS — purely a UI cap (hides the
@@ -170,6 +208,7 @@ const props = defineProps<{
   showDeleted?: boolean;
   deletedCount?: number;
   translationSummary?: TranslationSummary;
+  linkedRoot?: NavigationRootRecord | null;
 }>();
 
 const itemPendingForceDelete = ref<TrashedNavigationItem | null>(null);
@@ -190,6 +229,29 @@ const deletedCount = computed(() => props.deletedCount ?? 0);
 const hasDeletedCount = computed(() => deletedCount.value > 0);
 const shouldShowDeletedToggle = computed(() => showDeleted.value || hasDeletedCount.value);
 const canForceDelete = computed(() => (page.props.auth?.can as { forceDelete?: Record<string, boolean> } | undefined)?.forceDelete?.navigation ?? false);
+
+const selection = ref<string[]>([]);
+const trashActions = useTrashBulkActions({
+  resource: () => (showDeleted.value ? 'navigation' : undefined),
+  visibleIds: () => props.navigation.map(item => item.id),
+  selection,
+});
+const selectableIds = computed(() => props.navigation.map(item => String(item.id)).filter(trashActions.canSelect));
+const allSelectedState = computed<boolean | 'indeterminate'>(() => {
+  if (selection.value.length === 0) return false;
+  return selection.value.length === selectableIds.value.length || 'indeterminate';
+});
+
+function toggleSelected(id: number, selected: boolean): void {
+  selection.value = selected ? [...selection.value, String(id)] : selection.value.filter(key => key !== String(id));
+}
+
+// A single restore or delete can take selected rows, and their children, off the list.
+watch(() => props.navigation, (items) => {
+  const ids = new Set(items.map(item => String(item.id)));
+  selection.value = selection.value.filter(id => ids.has(id));
+});
+
 const forceDeleteConfirmationText = computed(() => itemPendingForceDelete.value?.name?.trim() || itemPendingForceDelete.value?.url?.trim() || String(itemPendingForceDelete.value?.id ?? ''));
 
 const handleLangChange = (newLang: 'lt' | 'en') => {

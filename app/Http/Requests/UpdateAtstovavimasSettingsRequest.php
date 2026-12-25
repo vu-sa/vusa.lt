@@ -23,6 +23,8 @@ class UpdateAtstovavimasSettingsRequest extends FormRequest
             'student_rep_root_type_id' => 'nullable|integer|exists:institution_types,id',
             'per_body_type_ids' => 'nullable|array',
             'per_body_type_ids.*' => ['integer', SoftDeleteRules::existsLive('institution_types')],
+            'study_program_committee_type_ids' => 'nullable|array',
+            'study_program_committee_type_ids.*' => ['integer', SoftDeleteRules::existsLive('institution_types')],
             'counted_institution_scopes' => ['sometimes', 'array', 'min:1'],
             'counted_institution_scopes.*' => ['distinct', Rule::enum(InstitutionScope::class)],
         ];

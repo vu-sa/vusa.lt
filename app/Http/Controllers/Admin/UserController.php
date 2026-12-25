@@ -28,6 +28,8 @@ use App\Http\Traits\HasTanstackTables;
 use App\Models\Duty;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Services\Duties\DutyPresenter;
+use App\Services\DutyPanelPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
@@ -71,7 +73,7 @@ class UserController extends AdminController
         $query = $buildQuery();
 
         // Trash view only: lets the table say why permanent deletion is refused.
-        $query = $this->withForceDeleteBlockers($query, $request, ['authoredComments', 'institutionCheckIns', 'createdProblems']);
+        $query = $this->withForceDeleteBlockers($query, $request, ['authoredComments', 'institutionCheckIns', ...User::countsWithTrashed('createdProblems')]);
 
         $users = $query->paginate($request->getPerPage())
             ->withQueryString();
@@ -179,7 +181,7 @@ class UserController extends AdminController
         $actor = fn () => once(fn () => request()->user());
 
         return Inertia::render('Admin/People/ShowUser', [
-            'user' => fn () => $loadUser()->toFullArray(),
+            'user' => fn () => DutyPresenter::withTermPivots($loadUser(), ['current_duties', 'upcoming_duties', 'previous_duties']),
             'isSuperAdmin' => $user->isSuperAdmin(...),
             'activityRequests' => Inertia::defer(fn () => $activityRequests->history($user, $actor(), $request->historyPage()), 'activityRequests'),
             'tasks' => Inertia::defer(fn () => TaskResource::collection(
@@ -197,7 +199,9 @@ class UserController extends AdminController
             // The Priskirti sheet's programme picker: only someone who may act on it needs it, and it
             // does not belong on the first paint.
             'assignment' => Inertia::defer(fn () => $actor()->can('update', $user) ? [
-                'studyPrograms' => StudyProgram::query()->get(['id', 'name', 'degree', 'tenant_id']),
+                'studyPrograms' => DutyPanelPresenter::studyPrograms(StudyProgram::offered()->orWhereIn('id',
+                    DB::table('dutiable_study_program')->whereIn('dutiable_id', $user->dutiables()->select('id'))->select('study_program_id'),
+                )->get()),
             ] : null, 'userPanels'),
         ]);
     }
@@ -212,7 +216,7 @@ class UserController extends AdminController
 
         return Inertia::render('Admin/People/EditUser', [
             'user' => [
-                ...$user->load('current_duties')->append('has_password')->toFullArray(),
+                ...DutyPresenter::withTermPivots($user->load('current_duties')->append('has_password'), ['current_duties']),
                 'profile_photo_media' => $user->imageData('profile_photo'),
             ],
             'canUpdateIdentity' => $actor->can('updateIdentity', $user),
@@ -341,22 +345,7 @@ class UserController extends AdminController
     {
         abort_if($user->is(Auth::user()), 403, __('users.cannot_delete_self'));
 
-        // The cleanup is handed to the trait rather than run here: it must not happen
-        // until after the force-delete blockers have passed, or a refused delete
-        // leaves the user stripped of every duty — and therefore of every tenant,
-        // making them unreachable.
-        //
-        // Deleted row by row, never via duties()->detach(): a raw pivot delete fires
-        // no model events, so DutiableChanged (permission cache reset) and the
-        // ex-officio cascade both silently skip, orphaning rows derived from this
-        // user's sources.
-        return $this->forceDeleteModel(
-            $user,
-            $this->entityMessage('deleted', 'user'),
-            function () use ($user): void {
-                $user->dutiables()->get()->each->delete();
-            },
-        );
+        return $this->forceDeleteModel($user, $this->entityMessage('deleted', 'user'));
     }
 
     /**

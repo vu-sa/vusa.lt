@@ -33,7 +33,7 @@ class DutyTypeController extends AdminController
             ->orderBy('id')
             ->get();
 
-        return Inertia::render('Admin/ModelMeta/IndexDomainTypes', [
+        return Inertia::render('Admin/Taxonomies/IndexDomainTypes', [
             'typeKind' => 'dutyType',
             'types' => $this->appendForceDeleteBlockedReason($types, $request)->values(),
             'deletedCount' => DutyType::onlyTrashed()->count(),
@@ -47,7 +47,7 @@ class DutyTypeController extends AdminController
     #[Authorize('create', DutyType::class)]
     public function create(): Response
     {
-        return Inertia::render('Admin/ModelMeta/CreateType', [
+        return Inertia::render('Admin/Taxonomies/CreateType', [
             'typeKind' => 'dutyType',
             'contentTypes' => DutyType::select('id', 'title', 'parent_id')->get(),
         ]);
@@ -86,7 +86,7 @@ class DutyTypeController extends AdminController
             && collect(['duties.update.*', 'duties.update.padalinys', 'duties.update.own'])
                 ->contains(fn (string $permission): bool => app(ModelAuthorizer::class)->allows($actor, $permission));
 
-        return Inertia::render('Admin/ModelMeta/ShowType', [
+        return Inertia::render('Admin/Taxonomies/ShowType', [
             'typeKind' => 'dutyType',
             'contentType' => [
                 ...$type->withoutRelations()->toFullArray(),
@@ -129,7 +129,7 @@ class DutyTypeController extends AdminController
     #[Authorize('update', 'type')]
     public function edit(DutyType $type): Response
     {
-        return Inertia::render('Admin/ModelMeta/EditType', [
+        return Inertia::render('Admin/Taxonomies/EditType', [
             'typeKind' => 'dutyType',
             'contentType' => $type->toFullArray(),
             'contentTypes' => DutyType::select('id', 'title', 'parent_id')->get(),

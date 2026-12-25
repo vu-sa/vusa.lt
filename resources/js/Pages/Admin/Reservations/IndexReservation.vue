@@ -5,14 +5,11 @@
     :source
     collection="reservations"
     :title="$t('Rezervacijos')"
-    :lead="$t('Stebėk prašymus, patvirtink išdavimą ir pažymėk grąžinimą.')"
     default-view="table"
     :item-key="reservationKey"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[74rem]"
-    :selectable="mergeMode || managesResources"
+    :selectable="managesResources || canMergeAny"
     :can-select
     :quick-filters
     :search-placeholder="$t('Ieškoti rezervacijų')"
@@ -20,11 +17,7 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
-      <Button v-if="canMerge" variant="outline" size="lg" voice="sentence" :aria-pressed="mergeMode" @click="toggleMergeMode">
-        <Merge aria-hidden="true" />
-        {{ mergeMode ? $t('reservations.merge.cancel') : $t('reservations.merge.start') }}
-      </Button>
-      <Button v-if="canCreate" as-child variant="brand" size="lg">
+      <Button v-if="canCreate" as-child variant="brand">
         <Link v-if="cartItems.length > 0" :href="route('reservations.create')">
           <ArrowRight aria-hidden="true" />
           {{ $t('reservations.cart.continue_with_count', { count: String(cartItems.length) }) }}
@@ -103,12 +96,14 @@
       />
     </template>
     <template #bulk-actions>
-      <Button v-if="mergeMode" variant="outline" size="sm" voice="sentence" :disabled="!validMergeSelection" @click="openMerge">
-        <Merge aria-hidden="true" />
-        {{ $t('Sujungti') }}
-      </Button>
-      <template v-else>
-        <Button variant="brand" size="sm" voice="sentence" @click="openDecision('approved', selectedReservations)">
+      <template v-if="selectedReservations.length > 0">
+        <Button
+          v-if="selectedDecisions.has('approved')"
+          variant="brand"
+          size="sm"
+          voice="sentence"
+          @click="openDecision('approved', selectedReservations)"
+        >
           <Check aria-hidden="true" />
           {{ $t('reservations.actions.approve') }}
         </Button>
@@ -122,11 +117,26 @@
           <X aria-hidden="true" />
           {{ $t('reservations.actions.reject') }}
         </Button>
+        <Button
+          v-if="selectedReservations.some(reservation => getUncollectedPivotIds(reservation).length > 0)"
+          variant="outline"
+          size="sm"
+          voice="sentence"
+          @click="openDecision('not_collected', selectedReservations)"
+        >
+          <PackageX aria-hidden="true" />
+          {{ $t('reservations.actions.not_collected') }}
+        </Button>
         <Button variant="outline" size="sm" voice="sentence" @click="openDecision('resolved', selectedReservations)">
           <CheckCheck aria-hidden="true" />
           {{ $t('reservations.actions.resolve') }}
         </Button>
       </template>
+      <Button v-if="validMergeSelection || (canMerge && selectedReservations.length === 0)"
+        :disabled="!validMergeSelection" variant="outline" size="sm" voice="sentence" data-testid="merge-selected" @click="openMerge">
+        <Merge aria-hidden="true" />
+        {{ $t('Sujungti') }}
+      </Button>
     </template>
   </CollectionPage>
 
@@ -148,9 +158,10 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowRight, Check, CheckCheck, Merge, Plus, X } from '@lucide/vue';
+import { ArrowRight, Check, CheckCheck, Merge, PackageX, Plus, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
+import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
@@ -175,8 +186,10 @@ import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Com
 import { formatRecordDate, formatDate } from '@/Utils/dateTime';
 import { capitalize } from '@/Utils/String';
 import {
+  getPrimaryAction,
   getReservationStates,
   getRejectablePivotIds,
+  getUncollectedPivotIds,
   isReservationSelectable,
   isReservationUnresolved,
   type DashboardReservation,
@@ -186,9 +199,12 @@ const actionsFor = (reservation: DashboardReservation) => {
   const actions = reservationRowActions(reservation);
   const hasDecision = actions.some(action => action.primary);
 
-  return actions.map(action => action.role === 'open'
-    ? { ...action, primary: !hasDecision, menuOnly: hasDecision }
-    : action);
+  return [
+    ...actions.map(action => action.role === 'open'
+      ? { ...action, primary: !hasDecision, menuOnly: hasDecision }
+      : action),
+    collectionCopyLinkAction(route('reservations.show', reservation.id)),
+  ];
 };
 
 const props = defineProps<{
@@ -225,7 +241,7 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
     label: $t('Būsena'),
     values: STATES.map(state => ({ value: state, label: capitalize($t(`state.status.${state}`)) })),
   },
-  { field: 'overdue', label: $t('Terminas'), single: true, values: [{ value: '1', label: $t('Vėluoja grąžinti') }] },
+  { field: 'overdue', label: $t('Terminas'), single: true, values: [{ value: '1', label: $t('reservations.period_filter.ended') }] },
   {
     field: 'period',
     label: $t('reservations.period_filter.label'),
@@ -254,7 +270,7 @@ const source = useDatabaseCollectionSource<ReservationTableRow>({
     { value: 'updated_at:desc', label: $t('Paskutiniai atnaujinti') },
     { value: 'updated_at:asc', label: $t('Seniausios atnaujintos') },
   ],
-  facets: facets.value,
+  facets,
 });
 
 const columns = computed<CollectionColumn[]>(() => [
@@ -323,23 +339,21 @@ const selectedReservations = computed(() =>
 
 const { hasCollectionAction } = useAdminNavigation();
 const canMerge = computed(() => hasCollectionAction('reservations.index', 'merge'));
-const mergeMode = ref(canMerge.value && new URLSearchParams(window.location.search).get('merge') === '1');
+/** A row that may only be kept needs another one that may be merged into it. */
+const isMergeable = (reservation: ReservationTableRow) => canMerge.value && Boolean(reservation.merge?.remove
+  || (reservation.merge?.keep && source.items.value.some(other => other.id !== reservation.id && other.merge?.remove)));
+const canMergeAny = computed(() => source.items.value.some(isMergeable));
 const mergeRecords = ref<MergeRecord[]>([]);
 const mergeKeepableIds = ref<string[]>([]);
 const mergeSelection = computed(() => source.items.value.filter(item => selectedIds.value.includes(reservationKey(item))));
 const eligibleKeepers = computed(() => mergeSelection.value.filter(target =>
   target.merge?.keep && mergeSelection.value.every(source => source.id === target.id || source.merge?.remove)));
-const validMergeSelection = computed(() => mergeSelection.value.length === 1
+const validMergeSelection = computed(() => canMerge.value && (mergeSelection.value.length === 1
   ? Boolean(mergeSelection.value[0]?.merge?.remove)
-  : mergeSelection.value.length <= 21 && eligibleKeepers.value.length > 0);
+  : mergeSelection.value.length <= 21 && eligibleKeepers.value.length > 0));
 
 function canSelect(reservation: ReservationTableRow): boolean {
-  return mergeMode.value ? Boolean(reservation.merge?.keep || reservation.merge?.remove) : isReservationSelectable(reservation);
-}
-
-function toggleMergeMode(): void {
-  selectedIds.value = [];
-  mergeMode.value = !mergeMode.value;
+  return isReservationSelectable(reservation) || isMergeable(reservation);
 }
 
 function openMerge(): void {
@@ -349,17 +363,19 @@ function openMerge(): void {
     id: reservationKey(reservation),
     label: reservation.name,
     context: reservationPeriod(reservation),
+    photos: reservation.resources.flatMap(resource => resource.image_url ?? []),
   }));
 }
 
 function onMerged(): void {
   mergeRecords.value = [];
-  toggleMergeMode();
+  selectedIds.value = [];
   source.refresh();
 }
 
 const decisionOpen = ref(false);
 const decision = ref<ReservationDecision>('approved');
+const selectedDecisions = computed(() => new Set(selectedReservations.value.map(row => getPrimaryAction(row)?.decision)));
 const decisionTargets = ref<DashboardReservation[]>([]);
 
 function openDecision(next: ReservationDecision, target: DashboardReservation | DashboardReservation[]): void {

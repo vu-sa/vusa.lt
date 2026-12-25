@@ -9,6 +9,7 @@ use App\Models\Registration;
 use App\Models\User;
 use App\Services\FormRegistrationVisibilityService;
 use App\Settings\FormSettings;
+use App\Support\LocalizedRouteSlugs;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -19,7 +20,7 @@ final class FormPresenter
      * @return list<array{
      *     id: string, name: array{lt: string, en: string}, description: array{lt: string, en: string},
      *     tenant_id: int, path: array{lt: string, en: string}, publish_time: string|null,
-     *     created_at: string, updated_at: string, deleted_at: string|null, registrations_count: int,
+     *     created_at: string, updated_at: string, deleted_at: string|null, registrations_count: int, public_url: string|null,
      *     force_delete_blocked_reason: string|null, tenant: array{id: int, shortname: string},
      *     can: array{view: bool, update: bool, delete: bool}
      * }>
@@ -41,6 +42,7 @@ final class FormPresenter
                 'tenant_id' => $form->tenant_id,
                 'path' => self::translations($form, 'path'),
                 'publish_time' => $attributes['publish_time'],
+                'public_url' => $form->trashed() || $form->publish_time?->isFuture() ? null : self::publicUrl($form),
                 'created_at' => $attributes['created_at'],
                 'updated_at' => $attributes['updated_at'],
                 'deleted_at' => $attributes['deleted_at'],
@@ -60,6 +62,26 @@ final class FormPresenter
         }
 
         return $rows;
+    }
+
+    /**
+     * Public URL of the registration form, in Lithuanian when the current locale has no path of its own.
+     */
+    public static function publicUrl(Form $form): ?string
+    {
+        $locale = app()->getLocale();
+        $path = $form->getTranslation('path', $locale, false);
+
+        if (blank($path)) {
+            $locale = 'lt';
+            $path = $form->getTranslation('path', $locale, false);
+        }
+
+        if (blank($path)) {
+            return null;
+        }
+
+        return LocalizedRouteSlugs::route('registrationPage', ['registrationForm' => $path], $locale);
     }
 
     /**

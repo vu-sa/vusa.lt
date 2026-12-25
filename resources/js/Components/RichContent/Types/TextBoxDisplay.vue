@@ -33,7 +33,7 @@
     <!-- Already submitted -->
     <div
       v-else-if="submitted"
-      class="flex items-center gap-2 border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300"
+      class="flex items-center gap-2 border border-status-success-border bg-status-success-surface p-4 text-sm text-status-success"
     >
       <IFluentCheckmark12Regular class="size-4 shrink-0" />
       <span>{{ $t('rich-content.text_box_success') }}</span>
@@ -51,14 +51,15 @@
         <Textarea
           v-model="http.text"
           :placeholder
+          :aria-label="placeholder || $t('rich-content.text_box_label')"
           :disabled="editable || http.processing"
           :maxlength="MAX_LENGTH"
-          class="min-h-28 resize-y"
+          class="min-h-28"
           required
         />
         <span
           class="absolute bottom-2 right-2.5 text-xs tabular-nums"
-          :class="remaining <= 100 ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'"
+          :class="remaining <= 100 ? 'text-status-attention' : 'text-muted-foreground'"
         >
           {{ remaining }} / {{ MAX_LENGTH }}
         </span>
@@ -76,7 +77,7 @@
           </span>
           <span v-else>{{ $t('rich-content.text_box_submit') }}</span>
         </Button>
-        <p v-if="errorMessage" class="text-sm text-destructive">
+        <p v-if="errorMessage" role="alert" class="text-sm text-destructive">
           {{ errorMessage }}
         </p>
       </div>
@@ -211,14 +212,14 @@ async function submit(): Promise<void> {
         submitted.value = true;
       }
       else {
-        errorMessage.value = response.message || 'An error occurred. Please try again.';
+        errorMessage.value = response.message || $t('rich-content.text_box_error');
       }
     },
     onHttpException: () => {
-      errorMessage.value = 'An error occurred. Please try again.';
+      errorMessage.value = $t('rich-content.text_box_error');
     },
     onNetworkError: () => {
-      errorMessage.value = 'An error occurred. Please try again.';
+      errorMessage.value = $t('rich-content.text_box_error');
     },
   });
 }

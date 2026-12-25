@@ -3,8 +3,6 @@
 return [
     'collection' => [
         'title' => 'Užduotys',
-        'lead_mine' => 'Tau priskirti darbai: kas vėluoja, kas artėja ir ką sistema užbaigs pati.',
-        'lead_tenant' => 'Visų padalinio atstovų užduotys vienoje vietoje.',
         'all_tasks' => 'Visos užduotys',
         'search' => 'Ieškoti užduočių…',
         'sort_due' => 'Pagal terminą',

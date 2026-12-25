@@ -36,7 +36,7 @@
         <div class="space-y-3">
           <Skeleton class="h-6 w-24" />
           <div v-for="i in 4" :key="i" class="flex items-center gap-3 py-2">
-            <Skeleton class="w-16 h-12 rounded flex-shrink-0" />
+            <Skeleton class="w-16 h-12 rounded-sm flex-shrink-0" />
             <div class="flex-1 space-y-2">
               <Skeleton class="h-3 w-full" />
               <Skeleton class="h-2 w-20" />
@@ -167,13 +167,13 @@
     </div>
   </div>
   <div v-else-if="type === 'timetable'">
-    <div class="w-full overflow-hidden border border-border bg-secondary/40">
-      <div class="flex items-center gap-2 border-b border-border px-5 py-3">
-        <Skeleton class="h-4 w-24" />
-      </div>
-      <div v-for="i in 3" :key="i" class="flex items-center gap-4 px-5 py-3">
-        <Skeleton class="h-4 w-16" />
-        <Skeleton class="h-4 flex-1" />
+    <div class="w-full">
+      <Skeleton class="mb-4 h-6 w-32" />
+      <div class="divide-y divide-border border-y border-border">
+        <div v-for="i in 3" :key="i" class="flex items-center gap-6 py-4">
+          <Skeleton class="h-6 w-16" />
+          <Skeleton class="h-6 flex-1" />
+        </div>
       </div>
     </div>
   </div>

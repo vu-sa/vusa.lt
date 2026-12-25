@@ -6,7 +6,7 @@
     size="sm"
     voice="sentence"
     :class="cn(
-      'border-dashed border-muted-foreground/50 bg-card/40 text-muted-foreground backdrop-blur-sm pointer-coarse:h-11 [.a11y-contrast_&]:bg-background [.a11y-contrast_&]:backdrop-blur-none',
+      'border-dashed border-muted-foreground/50 text-muted-foreground pointer-coarse:h-11',
       props.class,
     )"
     data-tier="fill"

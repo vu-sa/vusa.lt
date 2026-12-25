@@ -12,6 +12,7 @@ use App\Http\Traits\HasTanstackTables;
 use App\Models\Tag;
 use App\Services\Tags\TagPresenter;
 use App\Services\TanstackTableService;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +57,7 @@ class TagController extends AdminController
         // Get the sorting state
         $sorting = $request->getSorting();
 
-        return Inertia::render('Admin/Content/IndexTag', [
+        return Inertia::render('Admin/Taxonomies/IndexTag', [
             'abilities' => [
                 'update' => $request->user()->can('update', new Tag),
                 'delete' => $request->user()->can('delete', new Tag),
@@ -152,15 +153,16 @@ class TagController extends AdminController
 
             foreach ($sourceTags as $sourceTag) {
                 foreach (Tag::TAGGABLE_RELATIONS as $relation) {
-                    $sourceIds = $sourceTag->{$relation}()->pluck($sourceTag->{$relation}()->getRelated()->getTable().'.id');
+                    // detach() clears the links of trashed content too, so they have to be copied first.
+                    $sourceIds = $sourceTag->{$relation}()->withoutGlobalScope(SoftDeletingScope::class)->pluck($sourceTag->{$relation}()->getRelated()->getTable().'.id');
 
                     $targetTag->{$relation}()->syncWithoutDetaching($sourceIds);
 
                     $sourceTag->{$relation}()->detach();
                 }
-            }
 
-            Tag::whereIn('id', $sourceTagIds)->delete();
+                $sourceTag->delete();
+            }
         });
 
         return to_route('tags.index')

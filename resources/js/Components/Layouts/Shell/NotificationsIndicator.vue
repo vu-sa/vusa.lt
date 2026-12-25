@@ -11,7 +11,7 @@
         <Bell class="size-4" :class="{ 'animate-bell-swing': hasNewNotification }" />
         <span
           v-if="unreadNotificationsCount > 0"
-          class="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center bg-brand-fill px-0.5 text-[11px] font-semibold tabular-nums text-brand-foreground"
+          class="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center bg-brand-fill px-0.5 text-2xs font-semibold tabular-nums text-brand-foreground"
           aria-hidden="true"
         >
           {{ unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount }}
@@ -65,14 +65,12 @@
             v-for="notification in notifications"
             :key="notification.id"
             class="group relative flex items-start gap-3 p-3.5 transition-colors hover:bg-foreground/[0.05] sm:gap-3.5"
-            :class="notification.read_at ? '' : 'bg-secondary/30'"
+            :class="notification.read_at ? '' : 'bg-(--inset)'"
           >
             <!-- Square category icon box -->
             <div
-              :class="[
-                'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-border',
-                getNotificationColorClasses(notification).combined,
-              ]"
+              class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-border"
+              :style="familyStyle(getNotificationFamily(notification))"
             >
               <component :is="getNotificationIcon(notification)" class="size-4" />
             </div>
@@ -85,7 +83,7 @@
             >
               <!-- Eyebrow: Tag & Unread marker dot -->
               <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-brand">
+                <span class="text-2xs font-semibold uppercase tracking-wide text-brand">
                   {{ getNotificationCategoryTag(notification) }}
                 </span>
                 <span
@@ -208,7 +206,7 @@ import { useRealtimeNotifications } from '@/Components/Notifications/useRealtime
 import { useUnreadNotificationCount } from '@/Composables/useUnreadNotificationCount';
 import {
   getNotificationIcon,
-  getNotificationColorClasses,
+  getNotificationFamily,
   getNotificationTitle,
   getNotificationMessage,
   getNotificationUrl,
@@ -226,6 +224,7 @@ import {
 import { Button } from '@/Components/ui/button';
 import NotificationLink from '@/Components/Notifications/NotificationLink.vue';
 import { markNotificationRead } from '@/Composables/markNotificationRead';
+import { familyStyle } from '@/Constants/entityTypes';
 
 const isOpen = ref(false);
 

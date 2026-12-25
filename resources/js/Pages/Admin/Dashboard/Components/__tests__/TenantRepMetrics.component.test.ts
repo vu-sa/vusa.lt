@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 
+import RateProfile from '@/Components/Statistics/charts/RateProfile.vue';
+
 import TenantRepMetrics from '../TenantRepMetrics.vue';
 import type { TenantRepMetrics as TenantRepMetricsData } from '../../types';
 
@@ -15,29 +17,19 @@ const data: TenantRepMetricsData = {
 };
 
 describe('TenantRepMetrics', () => {
-  it('shows a row per metric with the counted figures and a worded status', () => {
+  const rates = (wrapper: ReturnType<typeof mount>) => wrapper.getComponent(RateProfile).props('rates');
+
+  it('puts each metric beside the comparison term with the counted figures', () => {
     const wrapper = mount(TenantRepMetrics, { props: { data, loading: false } });
 
-    expect(wrapper.findAll('tbody tr')).toHaveLength(3);
-    expect(wrapper.findAll('thead th')).toHaveLength(3);
-    expect(wrapper.get('thead').text()).toContain('2026–27');
-    expect(wrapper.get('thead').text()).toContain('2025–26');
+    expect(rates(wrapper).map(({ key, value, before, average, counts }) => [key, value, before, average, counts])).toEqual([
+      ['recorded_within_week', 96, 91.9, null, '24 / 25'],
+      ['task_completion', 60, 67.2, null, '6 / 10'],
+      ['agenda_completion', null, 27, null, undefined],
+    ]);
     expect(wrapper.get('details').attributes('open')).toBeUndefined();
     expect(wrapper.get('[data-slot=tenant-rep-metrics-periods]').text()).toContain('2025–2026');
-    expect(wrapper.get('[data-metric=recorded_within_week] [data-slot=baseline-counted]').text()).toBe('23 / 25');
-    expect(wrapper.find('[data-slot=supplementary-metrics]').exists()).toBe(false);
-    expect(wrapper.find('svg').exists()).toBe(false);
-    expect(wrapper.get('[data-metric="recorded_within_week"]').text()).toContain('24 / 25');
-    expect(wrapper.get('[data-metric="recorded_within_week"] [data-slot="metric-status"]').text()).toContain('metrics.status.improved');
-    expect(wrapper.get('[data-metric="task_completion"] [data-slot="metric-status"]').text()).toContain('metrics.status.behind');
-  });
-
-  it('shows a dash and no counts when a metric had nothing to measure', () => {
-    const wrapper = mount(TenantRepMetrics, { props: { data, loading: false } });
-
-    const row = wrapper.get('[data-metric="agenda_completion"]');
-    expect(row.text()).toContain('—');
-    expect(row.find('[data-slot="metric-counted"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('charts.unit_average');
   });
 
   it('shows a skeleton while loading and a message when nothing arrived', async () => {
@@ -49,7 +41,7 @@ describe('TenantRepMetrics', () => {
     expect(wrapper.text()).toContain('visak.tenant_overview.rep_metrics_empty');
   });
 
-  it('shows the 14-day arrow against the same cadence on the reference day, and none without one', () => {
+  it('shows the 14-day change against the same cadence on the reference day, and none without one', () => {
     const withTrend: TenantRepMetricsData = {
       ...data,
       trendSince: '2026-10-06',
@@ -61,12 +53,9 @@ describe('TenantRepMetrics', () => {
     };
     const wrapper = mount(TenantRepMetrics, { props: { data: withTrend, loading: false } });
 
-    expect(wrapper.get('[data-metric="recorded_within_week"] [data-slot="metric-trend"]').attributes('data-direction')).toBe('up');
-    expect(wrapper.get('[data-metric="recorded_within_week"] [data-slot="metric-trend"]').text()).toContain('metrics.trend.points');
-    expect(wrapper.get('[data-metric="task_completion"] [data-slot="metric-trend"]').attributes('data-direction')).toBe('down');
-    expect(wrapper.get('[data-metric="agenda_completion"] [data-slot="metric-trend"]').attributes('data-direction')).toBe('flat');
+    expect(rates(wrapper).map(rate => rate.change?.by)).toEqual([6, -6.5, undefined]);
 
     const young = mount(TenantRepMetrics, { props: { data: { ...withTrend, trendSince: null }, loading: false } });
-    expect(young.find('[data-slot="metric-trend"]').exists()).toBe(false);
+    expect(rates(young)[0]?.change).toBeNull();
   });
 });

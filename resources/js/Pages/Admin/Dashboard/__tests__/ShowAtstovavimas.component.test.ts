@@ -13,7 +13,7 @@ afterEach(restoreGlobals);
 
 function stubTimelineBreakpoint(matches: boolean) {
   stubGlobal('matchMedia', (query: string) => ({
-    matches: matches && query === '(min-width: 768px)',
+    matches: matches && query === '(min-width: 48rem)',
     media: query,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),

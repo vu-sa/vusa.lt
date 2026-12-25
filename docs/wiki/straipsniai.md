@@ -1,7 +1,7 @@
 ---
 title: Wiki įrašai
 doc_status: reviewed
-last_reviewed: 2026-11-14
+last_reviewed: 2026-12-25
 tests:
   - tests/Browser/WikiCompletionTest.php
   - tests/Feature/Admin/Learning/KnowledgeItemDocumentPreviewTest.php
@@ -209,7 +209,7 @@ su paieška, filtrais (**Sąvokos**, **Medžiaga**, **Esminis**, **Rekomenduojam
 neveikia** atsiranda, kai nuoroda neatsidaro tris dienas iš eilės (puslapiai, kuriems reikia
 prisijungimo, laikomi veikiančiais).
 
-Mokymosi kelio žingsnių biblioteka yra atskirai: **Organizacija → Kelio žingsniai**.
+Mokymosi kelio žingsniai tvarkomi greta: **Wiki → Turinio tvarkymas → Kelio žingsniai**.
 
 ## Veiksmai
 
@@ -275,11 +275,11 @@ Mokymosi kelio žingsnių biblioteka yra atskirai: **Organizacija → Kelio žin
 | Kas | Ką gali |
 |---|---|
 | Kiekvienas narys | Skaityti visą Wiki, žymėti bet kurį įrašą išmoktu, praleisti sau skirtus rekomenduojamus, rašyti įžvalgas |
-| Studentų atstovų koordinatorius | Rašyti ir redaguoti savo padalinio įrašus ir skyrius; įrašams nustatyti tik savo padaliniu apribotas auditorijas |
-| Centrinio biuro studentų atstovų koordinatorius | Rašyti ir redaguoti visus įrašus, skyrius ir auditorijas |
+| Superadministratorius | Atverti **Biblioteką**, rašyti ir redaguoti visus įrašus, skyrius ir auditorijas |
 
-Teisę rašyti Wiki galima suteikti ir kitoms atsakomybėms (pvz., komunikacijai) – tada jos gali
-redaguoti įrašus, bet ne jų auditorijas.
+Nė viena įprasta atsakomybė šiuo metu neturi Wiki įrašų, skyrių ar auditorijų redagavimo teisių –
+juos tvarko superadministratorius. Teisę rašyti Wiki galima suteikti ir kitoms atsakomybėms – tada
+jos gali redaguoti įrašus, bet ne jų auditorijas.
 
 ## Pranešimai ir automatizavimas
 

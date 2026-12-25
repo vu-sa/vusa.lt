@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\AgendaItemTemplate;
 use App\Enums\InstitutionRelationKind;
 use App\Enums\ResponsibilityScope;
 use App\Events\SearchRelationChanged;
@@ -17,6 +18,7 @@ use App\Models\InstitutionType;
 use App\Models\InstitutionTypeLink;
 use App\Models\ResponsibilityGrant;
 use App\Services\InstitutionRelationService;
+use App\Services\Institutions\InstitutionPassTemplatesPresenter;
 use App\Support\MorphMap;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -36,7 +38,7 @@ class InstitutionTypeController extends AdminController
             ->orderBy('id')
             ->get();
 
-        return Inertia::render('Admin/ModelMeta/IndexDomainTypes', [
+        return Inertia::render('Admin/Taxonomies/IndexDomainTypes', [
             'typeKind' => 'institutionType',
             'types' => $this->appendForceDeleteBlockedReason($types, $request)->values(),
             'deletedCount' => InstitutionType::onlyTrashed()->count(),
@@ -50,9 +52,10 @@ class InstitutionTypeController extends AdminController
     #[Authorize('create', InstitutionType::class)]
     public function create(): Response
     {
-        return Inertia::render('Admin/ModelMeta/CreateType', [
+        return Inertia::render('Admin/Taxonomies/CreateType', [
             'typeKind' => 'institutionType',
             'contentTypes' => InstitutionType::select('id', 'title', 'parent_id')->get(),
+            'agendaTemplates' => AgendaItemTemplate::schemas(AgendaItemTemplate::cases()),
         ]);
     }
 
@@ -99,7 +102,7 @@ class InstitutionTypeController extends AdminController
             'institutions' => fn ($query) => $query->select('id', 'name'),
         ]);
 
-        return Inertia::render('Admin/ModelMeta/ShowType', [
+        return Inertia::render('Admin/Taxonomies/ShowType', [
             'typeKind' => 'institutionType',
             'contentType' => $type->toFullArray(),
             'attachedModels' => $type->institutions->map(fn ($model): array => [
@@ -111,6 +114,7 @@ class InstitutionTypeController extends AdminController
             'responsibleDuties' => $responsibleDuties,
             'typeLinks' => app(InstitutionRelationService::class)->typeLinksOf($type),
             'relationKinds' => fn () => $canManageLinks ? InstitutionRelationKind::options() : [],
+            'passTemplates' => fn () => InstitutionPassTemplatesPresenter::options($canManageLinks),
             'typeOptions' => fn () => $canManageLinks
                 ? InstitutionType::query()->orderBy('id')->get(['id', 'title', 'parent_id'])
                     ->map(fn (InstitutionType $option) => ['id' => (string) $option->id, 'name' => $option->title, 'parent_id' => $option->parent_id === null ? null : (string) $option->parent_id])
@@ -127,10 +131,11 @@ class InstitutionTypeController extends AdminController
     #[Authorize('update', 'type')]
     public function edit(InstitutionType $type): Response
     {
-        return Inertia::render('Admin/ModelMeta/EditType', [
+        return Inertia::render('Admin/Taxonomies/EditType', [
             'typeKind' => 'institutionType',
             'contentType' => $type->toFullArray(),
             'contentTypes' => InstitutionType::select('id', 'title', 'parent_id')->get(),
+            'agendaTemplates' => AgendaItemTemplate::schemas(AgendaItemTemplate::cases()),
         ]);
     }
 
@@ -156,6 +161,10 @@ class InstitutionTypeController extends AdminController
     #[Authorize('delete', 'type')]
     public function destroy(InstitutionType $type): RedirectResponse
     {
+        if ($reason = $type->deleteBlockedReason()) {
+            return back()->with('error', $reason);
+        }
+
         $type->delete();
 
         return redirect()->route('institutionTypes.index')

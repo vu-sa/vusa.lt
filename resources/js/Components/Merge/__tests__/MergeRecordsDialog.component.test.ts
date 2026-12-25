@@ -64,6 +64,14 @@ describe('MergeRecordsDialog.vue', () => {
     );
   });
 
+  it('waits for a target from the search when only one record is given', async () => {
+    const targetChange = vi.fn();
+    mountDialog({ records: [records[0]], keepableIds: ['kept'], onTargetChange: targetChange });
+    await flushPromises();
+
+    expect(targetChange.mock.calls).toEqual([[null]]);
+  });
+
   it('prevents submitting while merge details are loading', async () => {
     const wrapper = mountDialog({ submitDisabled: true });
     await recordButton(wrapper, 'jonas@gmail.com').trigger('click');

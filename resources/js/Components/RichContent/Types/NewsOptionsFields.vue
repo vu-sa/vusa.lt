@@ -20,17 +20,13 @@
 
     <Field>
       <FieldLabel>{{ $t('rich-content.tenant_scope') }}</FieldLabel>
-      <ToggleGroup :model-value="tenantScopeMode" type="single" class="justify-start" @update:model-value="onTenantScopeChange">
-        <ToggleGroupItem value="current">
-          {{ $t('rich-content.tenant_scope_current') }}
-        </ToggleGroupItem>
-        <ToggleGroupItem value="all">
-          {{ $t('rich-content.tenant_scope_all') }}
-        </ToggleGroupItem>
-        <ToggleGroupItem value="selected">
-          {{ $t('rich-content.tenant_scope_selected') }}
-        </ToggleGroupItem>
-      </ToggleGroup>
+      <FormSegmentedControl
+        :model-value="tenantScopeMode"
+        :options="tenantScopeOptions"
+        :label="$t('rich-content.tenant_scope')"
+        stack-when-narrow
+        @update:model-value="onTenantScopeChange"
+      />
       <RCTenantMultiSelect v-if="tenantScopeMode === 'selected'" :model-value="selectedTenantScope"
         class="mt-2" @update:model-value="(value) => patchOptions({ tenantScope: value })" />
     </Field>
@@ -42,15 +38,21 @@ import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import type { News } from '@/Types/contentParts';
+import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { NumberField } from '@/Components/ui/number-field';
-import { ToggleGroup, ToggleGroupItem } from '@/Components/ui/toggle-group';
 
 import RCTenantMultiSelect from '../Editor/RCTenantMultiSelect.vue';
 import RCTopicAliasSelect from '../Editor/RCTopicAliasSelect.vue';
 import RCTagAliasSelect from '../Editor/RCTagAliasSelect.vue';
 
 const options = defineModel<News['options']>({ required: true });
+
+const tenantScopeOptions = computed<FormSegmentOption<'current' | 'all' | 'selected'>[]>(() => [
+  { value: 'current', label: $t('rich-content.tenant_scope_current') },
+  { value: 'all', label: $t('rich-content.tenant_scope_all') },
+  { value: 'selected', label: $t('rich-content.tenant_scope_selected') },
+]);
 
 const tenantScopeMode = computed<'current' | 'all' | 'selected'>(() => {
   const scope = options.value?.tenantScope;

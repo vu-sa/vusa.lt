@@ -213,10 +213,9 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
-
-import SnowFall from '../weather/SnowFall.vue';
-import SkyToggle from '../weather/SkyToggle.vue';
-import type { SeasonWeather } from '../weather/types';
+import SnowFall from '@/Features/Admin/Appearance/falling/SnowFall.vue';
+import SkyToggle from '@/Features/Admin/Seasons/tree/SkyToggle.vue';
+import type { CityWeather } from '@/Features/Admin/Appearance/weather/types';
 
 import type { ConePoint } from './coneProjection';
 import OrnamentCard from './ornament/OrnamentCard.vue';
@@ -252,7 +251,7 @@ const props = defineProps<{
   /** Snow settled on the branches, 0–1. */
   snow?: number;
   /** Vilnius right now: falling snow and wind gusts. */
-  weather?: SeasonWeather | null;
+  weather?: CityWeather | null;
   /** The tree is open, so your own ornament's card lets you write its greeting. */
   canGreet?: boolean;
   saveGreeting?: (greeting: string, border: CardBorder) => Promise<string | null>;
@@ -364,11 +363,16 @@ let heartKey = 0;
 const knownHearts = new Map(props.ornaments.map(ornament => [ornament.id, ornament.hearts]));
 
 watch(() => props.ornaments.map(ornament => [ornament.id, ornament.hearts] as const), (counts) => {
+  let byId: Map<string, TreeOrnamentData> | null = null;
   for (const [id, hearts] of counts) {
     const before = knownHearts.get(id);
     knownHearts.set(id, hearts);
-    const ornament = props.ornaments.find(candidate => candidate.id === id);
-    if (before === undefined || hearts <= before || !ornament) {
+    if (before === undefined || hearts <= before) {
+      continue;
+    }
+    byId ??= new Map(props.ornaments.map(ornament => [ornament.id, ornament]));
+    const ornament = byId.get(id);
+    if (!ornament) {
       continue;
     }
     const seen = projectOrnament(ornament);

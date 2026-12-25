@@ -113,13 +113,21 @@ class ContentEditorService
                     'permalink' => GenerateUniqueSlug::execute($model, $data['title'], $data['tenant_id']),
                 ]);
             } else {
+                $record->keepsRetiredUrls = (bool) ($data['keep_old_url'] ?? true);
+                // A snapshot can expose a stored null as [] or use the migration's entity spelling.
+                if (($attributes['highlights'] ?? null) === $record->highlights) {
+                    unset($attributes['highlights']);
+                }
                 $record->fill($attributes)->save();
             }
             app(ContentService::class)->updateContentParts($record->content, app(ContentHeadingAnchors::class)->normalize($data['content']['parts']));
             if (array_key_exists('tags', $data)) {
                 $record->tags()->sync($data['tags'] ?? []);
             }
-            app(SyncImageMedia::class)->fromValidated($record, self::IMAGE[$kind]['collection'], $data, self::IMAGE[$kind]['key'], $user);
+            $image = self::IMAGE[$kind];
+            if (array_key_exists($image['key'], $data) && ($data[$image['key']] !== null || $record->imageData($image['collection']) !== null)) {
+                app(SyncImageMedia::class)->fromValidated($record, $image['collection'], $data, $image['key'], $user);
+            }
             if ($repairs) {
                 PairTranslatedRecord::execute($record, $data['other_lang_id']);
             }

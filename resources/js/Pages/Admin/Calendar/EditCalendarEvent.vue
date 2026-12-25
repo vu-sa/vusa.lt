@@ -17,6 +17,7 @@
 <script setup lang="ts">
 import { router, usePage, type InertiaForm } from '@inertiajs/vue3';
 
+import type { CalendarRelatedMeeting } from '@/Components/AdminForms/Calendar/CalendarRelatedMeetingPanel.vue';
 import CalendarForm from '@/Components/AdminForms/CalendarForm.vue';
 
 const { calendar, canUpdate, availableTags = [], meeting = null } = defineProps<{
@@ -26,14 +27,7 @@ const { calendar, canUpdate, availableTags = [], meeting = null } = defineProps<
   availableTags?: App.Entities.Tag[];
   assignableTenants: App.Entities.Tenant[];
   /** Set when this event announces a meeting. */
-  meeting?: {
-    id: string;
-    start_time: string;
-    title: string;
-    trashed: boolean;
-    agenda_items_count: number;
-    institution_name: string | null;
-  } | null;
+  meeting?: CalendarRelatedMeeting | null;
 }>();
 
 function handleUpdateCalendar(form: unknown) {

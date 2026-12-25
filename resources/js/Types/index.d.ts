@@ -9,7 +9,7 @@ import type { TypesenseConfig } from '@/Search/core/types';
 import type { DutyPronouns } from '@/Utils/String';
 import type { ZiggyContext } from '@/Utils/ziggyConfig';
 
-import type { LocaleEnum, ModelEnum } from './enums';
+import type { AppBackground, AppPrecipitation, HeroHeight, LocaleEnum, ModelEnum } from './enums';
 
 export interface ActiveSeason {
   key: 'advent';
@@ -59,7 +59,11 @@ interface User extends Pick<App.Entities.User, 'id' | 'name' | 'profile_photo_pa
   tutorial_progress: Record<string, string> | [];
   ui_preferences: {
     seasonal_decorations?: boolean;
-    seasonal_weather?: boolean;
+    background?: `${AppBackground}`;
+    precipitation?: `${AppPrecipitation}`;
+    hero_weather?: boolean;
+    hero_height?: `${HeroHeight}`;
+    hero_photo?: string;
     season_tree_alias?: boolean;
     pinned_pages: StoredPage[];
     recent_pages: StoredRecentPage[];
@@ -176,23 +180,21 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
         }>;
         /** Route-name patterns (`meetings.*`) living inside this section — see `resolveActive()`. */
         matches: string[];
-        /** Draw a separator before this section. */
-        startsGroup: boolean;
-        children?: Array<{ key: string; label: string; routeName: string }>;
       }>;
-      /** Direct shortcuts shown inside the workspace picker (e.g. ViSAK → Padaliniai). */
-      quickSections?: Array<{
+      /** The sections as menus show them; `sections` holds the keys behind each entry. */
+      menu: Array<{
         key: string;
         label: string;
-        routeName: string;
-        routeParams: Record<string, unknown> | [];
+        /** Draw a separator before this entry. */
+        startsGroup: boolean;
+        sections: string[];
       }>;
       createActions: Array<{
         key: string;
         label: string;
         description: string | null;
         entityType: ModelEnum | null;
-        target: { kind: 'route'; routeName: string } | { kind: 'screen'; screen: string };
+        target: { kind: 'route'; routeName: string; routeParams?: Record<string, string> } | { kind: 'screen'; screen: string };
       }>;
     }>;
   } | null;

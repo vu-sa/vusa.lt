@@ -1,8 +1,9 @@
 ---
 doc_status: reviewed
 title: Studijų rinkiniai
-last_reviewed: 2026-10-15
+last_reviewed: 2026-12-25
 tests:
+  - resources/js/Pages/Public/__tests__/ShowStudySets.component.test.ts
   - tests/Browser/StudySetReviewsTest.php
   - tests/Feature/Admin/StudySets/StudySetControllerTest.php
   - resources/js/Components/AdminForms/__tests__/StudySetForm.component.test.ts
@@ -21,6 +22,9 @@ Skiltis pasiekiama adresu `/mano/studySets`.
 Sukūrus studijų rinkinį, atveriama jo redagavimo forma su dalykais ir atsiliepimais.
 
 - **Viešas puslapis:** paskelbti ir matomi rinkiniai rodomi viešoje svetainėje adresu `/ind-komplektai`, taip pat atitinkamo padalinio subdomene (pvz., `mif.vusa.lt/ind-komplektai`).
+  - Rinkiniai sugrupuoti pagal padalinį. Paspaudus rinkinį atsiveria jo dalykai, o prie dalyko – atsiliepimai.
+  - Ieškoti galima pagal rinkinio arba dalyko pavadinimą, atsirinkti – pagal padalinį ir semestrą. Radus, rinkiniai atsiveria iš karto.
+  - Padalinio subdomene iš pradžių rodomi tik to padalinio rinkiniai. Nuoroda su pasirinktais padaliniais galima pasidalyti.
 - **Rinkinio struktūra:** kiekvienas studijų rinkinys susideda iš:
   - **Bendrosios informacijos:** pavadinimo, aprašymo, rodymo eiliškumo ir matomumo jungiklio.
   - **Studijų dalykų sąrašo:** komplektui priklausančių dalykų pavadinimų, studijų kodų ir rikiavimo tvarkos.
@@ -68,17 +72,19 @@ Atlikęs pakeitimus spausk **Išsaugoti**.
 
 - **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Rinkinys paslepiamas iš viešo puslapio ir perkeliamas į šiukšlinę.
 - **Atkūrimas:** šiukšlinės sąraše pasirink **Atkurti**.
-- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Kartu pašalinami ir su šiuo rinkiniu susieti dalykai bei atsiliepimai (veiksmas prieinamas superadministratoriui).
+- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Kartu pašalinami ir su šiuo rinkiniu susieti dalykai bei atsiliepimai (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be rolės | Komunikacijos koordinatorius | Centrinio biuro komunikacijos koordinatorius | Superadministratorius |
-|---|---|---|---|---|
-| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus) | ✓ |
-| Sukurti rinkinį | – | ✓ (savo padaliniui) | ✓ (visiems) | ✓ |
-| Redaguoti rinkinį ir dalykus | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Ištrinti visam laikui | – | – | – | ✓ |
+| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+|---|---|---|---|
+| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus) |
+| Sukurti rinkinį | – | ✓ (savo padaliniui) | ✓ (visiems) |
+| Redaguoti rinkinį ir dalykus | – | ✓ (savo padalinio) | ✓ (visų) |
+| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Ištrinti visam laikui | – | – | ✓ |
+
+**Revizuoti VU SA veiklą** leidžia peržiūrėti visų padalinių studijų rinkinius (be redagavimo).
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

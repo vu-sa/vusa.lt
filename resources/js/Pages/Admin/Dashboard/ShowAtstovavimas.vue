@@ -4,7 +4,6 @@
     eyebrow="ViSAK"
     :title="$t('visak.overview.title')"
     :head-title="`ViSAK · ${$t('visak.overview.title')}`"
-    :lead="$t('visak.overview.lead')"
   >
     <template v-if="timelineFilters.availableTenantsUser.value.length > 1 || canViewTenantOverview" #actions>
       <TenantScopeSelector
@@ -34,6 +33,17 @@
           :empty-text="$t('Neturi priskirtų institucijų')"
           @record="recordActivityFor"
         />
+        <Deferred data="pendingAgendaItems">
+          <template #fallback />
+          <PendingAgendaItemsSection
+            v-if="pendingAgendaItems?.items.length"
+            variant="default"
+            :pending="pendingAgendaItems"
+            :total="pendingAgendaItems.total"
+            show-receiver
+            :href-for="item => route('institutions.show', item.receiver.id)"
+          />
+        </Deferred>
         <UpcomingMeetingsList :meetings="scopedUpcoming" :total="scopedUpcomingTotal" :href="route('meetings.index')" />
       </div>
 
@@ -116,17 +126,20 @@
 
 <script setup lang="ts">
 import { Deferred, Link } from '@inertiajs/vue3';
-import { useIntersectionObserver, useMediaQuery } from '@vueuse/core';
+import { useIntersectionObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Building2, Eye } from '@lucide/vue';
 import { computed, onMounted, ref, watch } from 'vue';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
 import { provideGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
 import type { GanttTimelineBounds } from '@/Components/Graphs/types';
 import { Button } from '@/Components/ui/button';
 import { OverviewStatusList } from '@/Components/Patterns';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
+import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
+import type { PendingAgendaItem } from '@/Types/PendingAgendaItem';
 import CoordinatorCard from '@/Components/Home/CoordinatorCard.vue';
 import UpcomingMeetingsList from '@/Components/Home/UpcomingMeetingsList.vue';
 import FollowedInstitutionsList from '@/Components/Home/FollowedInstitutionsList.vue';
@@ -134,7 +147,6 @@ import type { HomeCoordinator, HomeFollowedInstitutions, HomeMeeting, Institutio
 import InstitutionsNeedingAttention from '@/Components/Home/InstitutionsNeedingAttention.vue';
 import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
 import { useActionWindow } from '@/Composables/useActionWindow';
-import { useIsMobile } from '@/Composables/useIsMobile';
 import { useProductTour } from '@/Composables/useProductTour';
 import { provideTour } from '@/Composables/useTourProvider';
 
@@ -165,6 +177,8 @@ const props = defineProps<{
   timelineBounds?: GanttTimelineBounds;
   relatedInstitutions?: AtstovavimasInstitution[];
   mayHaveRelatedInstitutions?: boolean;
+  /** Deferred: items other bodies accepted, waiting for the user's own; the oldest few. */
+  pendingAgendaItems?: { items: PendingAgendaItem[]; total: number };
   canViewTenantOverview: boolean;
   coordinators?: HomeCoordinator[];
   upcomingMeetings: { items: HomeMeeting[]; total: number };
@@ -174,7 +188,7 @@ const props = defineProps<{
 }>();
 
 const actionWindow = useActionWindow();
-const isAtLeastMd = useMediaQuery('(min-width: 768px)');
+const isAtLeastMd = useAtLeast('md');
 
 const relatedInstitutions = computed<AtstovavimasInstitution[]>(() =>
   (props.relatedInstitutions ?? []).map(institution => ({ ...institution, id: String(institution.id) })));
@@ -355,8 +369,6 @@ const checkInInstitutionName = computed(() => {
 
 // --- Tour -------------------------------------------------------------------------------------
 
-const isMobile = useIsMobile();
-
 const { startTour, startTourIfNew } = useProductTour({
   tourId: 'atstovavimas-overview-v1',
   // Steps whose anchor is absent (an empty section, the timeline on a phone) are skipped.
@@ -382,7 +394,7 @@ const { startTour, startTourIfNew } = useProductTour({
       },
     },
     {
-      element: isMobile.value ? '[data-tour="action-create-mobile"]' : '[data-tour="action-create"]',
+      element: isAtLeastMd.value ? '[data-tour="action-create"]' : '[data-tour="action-create-mobile"]',
       popover: {
         title: $t('tutorials.atstovavimas_overview.create_meeting.title'),
         description: $t('tutorials.atstovavimas_overview.create_meeting.description'),

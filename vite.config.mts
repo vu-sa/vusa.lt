@@ -115,8 +115,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
         options.workbox.additionalManifestEntries = options.workbox.additionalManifestEntries?.map(entry =>
           typeof entry !== 'string' && entry.url === options.manifestFilename
             ? { ...entry, url: `/build/${entry.url}` }
-            : entry,
-        );
+            : entry);
       },
     },
     includeAssets: ['images/icons/favicons/favicon.ico', 'logos/vusa.lin.hor.svg'],
@@ -245,6 +244,8 @@ export default defineConfig(({ command, isSsrBuild }) => {
   });
 
   return {
+    // Laravel's plugin already defaults to this; Storybook reads it here and would copy all of public/, uploads included.
+    publicDir: false,
     plugins: [
       ...commonPlugins,
       ...corePlugins,

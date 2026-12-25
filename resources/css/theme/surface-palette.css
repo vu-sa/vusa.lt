@@ -12,7 +12,7 @@
   color-scheme: light;
 
   /* Set on the root so content Reka teleports into <body> (popovers, dialogs) keeps the typeface. */
-  font-family: var(--font-public);
+  font-family: var(--font-sans);
 
   /* Warm paper canvas, near-black ink. No blue anywhere. */
   --background: oklch(0.965 0.006 85);
@@ -33,11 +33,14 @@
      read for minutes, a timestamp for a second. */
   --prose-foreground: oklch(0.315 0.012 75);
   /* shadcn semantics: the hover/lifted surface, NOT the brand. Matches --secondary. */
-  --accent: oklch(0.925 0.006 85);
-  --accent-foreground: oklch(0.2 0.008 70);
+  --accent: var(--secondary);
+  --accent-foreground: var(--secondary-foreground);
   --destructive: oklch(0.55 0.19 27);
-  --border: oklch(0.915 0.006 80);
+  --border: oklch(0.8975 0.0065 80);
   --input: oklch(0.8 0.009 78);
+  /* A form field's fill, between the page and a sheet so it stands apart from both. Translucent for
+     patterned grounds; `bg-field` adds the blur. */
+  --field: oklch(0.98 0.0045 85 / 70%);
   --ring: oklch(0.48 0.18 25);
 
   /* Light mode's `--border` is already fully opaque, so it renders identically regardless of
@@ -65,20 +68,130 @@
   /* Dark mode needs no separate step: on near-black, 0.68 already reads as body copy rather than
      as metadata. Defined anyway so the token exists in both themes. */
   --prose-foreground: oklch(0.74 0.008 78);
-  --accent: oklch(0.225 0.006 70);
-  --accent-foreground: oklch(0.955 0.004 85);
+  --accent: var(--secondary);
+  --accent-foreground: var(--secondary-foreground);
   --destructive: oklch(0.62 0.2 27);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 14%);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 16%);
+  --field: oklch(0.18 0.005 70 / 65%);
   --ring: oklch(0.82 0.152 72);
 
-  /* An opaque flattening of `--border`'s 12%-white-over-background recipe. `--border` itself is
+  /* An opaque flattening of `--border`'s 14%-white-over-background recipe. `--border` itself is
      translucent so it reads correctly against the many different surfaces it sits on (cards,
      popovers, images) — but that means the *same* `--border` renders as a visibly different RGB
      depending on what's directly behind it. Two elements that must look identically weighted
      regardless of their own local background (e.g. the header's `border-b` and the section
      directly below it, which sit on differently-tinted, differently-transparent backgrounds)
      should use this instead. */
-  --border-opaque: color-mix(in oklab, white 12%, var(--background));
+  --border-opaque: color-mix(in oklab, white 14%, var(--background));
 }
 
+/* Overlays are lighter than the dark page, so the fields on them step up too. */
+.dark:not(.a11y-contrast) :is(
+  [data-slot='sheet-form'],
+  [data-slot='sheet-content'],
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='popover-content']
+) {
+  --field: oklch(0.21 0.005 70 / 65%);
+}
+
+/* Named surfaces: pick one by what the element is, never a one-off `bg-card/60`. Each site sets the
+   values (`admin/surface.css`); high contrast turns them solid here, so components need no fallback. */
+:root {
+  --panel: var(--card);
+  --inset: color-mix(in oklab, var(--foreground) 4%, transparent);
+  --surface-blur: none;
+  --tag-fill: var(--secondary);
+}
+
+html.a11y-contrast {
+  --field: var(--card);
+}
+
+/* What you type or pick in. */
+@utility bg-field {
+  background-color: var(--field);
+  backdrop-filter: blur(8px);
+
+  .a11y-contrast & {
+    backdrop-filter: none;
+  }
+}
+
+/* A disabled field. Dims what is in it, never the field: opacity on the field itself also fades its
+   blur, and the sharp ground behind shows through. */
+@utility u-field-disabled {
+  cursor: not-allowed;
+
+  &:is(input, select, textarea) {
+    color: color-mix(in oklab, var(--foreground) 50%, transparent);
+
+    &::placeholder {
+      opacity: 0.5;
+    }
+  }
+
+  & > :not(option) {
+    opacity: 0.5;
+  }
+}
+
+/* The ground of a control group that does not itself react, such as a toggle's frame. */
+@utility u-control-ground {
+  border-color: var(--button-outline-border);
+  background-color: var(--button-outline-fill);
+  backdrop-filter: var(--surface-blur);
+}
+
+/* A bordered control: outline button, filter, sort, chip, row action. */
+@utility u-control {
+  border-color: var(--button-outline-border);
+  background-color: var(--button-outline-fill);
+  backdrop-filter: var(--surface-blur);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--button-outline-hover-border);
+      background-color: var(--button-outline-hover-fill);
+      color: var(--button-outline-hover-text);
+    }
+  }
+
+  &[aria-expanded='true'] {
+    border-color: var(--button-outline-hover-border);
+    background-color: var(--button-outline-hover-fill);
+    color: var(--button-outline-hover-text);
+  }
+
+  &:active {
+    background-color: var(--button-outline-active-fill);
+  }
+}
+
+/* The panel's glass alone, for a layer behind a table or a grid of cells. */
+@utility u-panel-ground {
+  background-color: var(--panel);
+  backdrop-filter: var(--surface-blur);
+}
+
+/* A box standing on the page. */
+@utility u-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--panel);
+  backdrop-filter: var(--surface-blur);
+}
+
+/* A small tag naming a unit, a count or a property. Tags that judge keep their status tint. */
+@utility u-tag {
+  background-color: var(--tag-fill);
+  backdrop-filter: var(--surface-blur);
+}
+
+/* A quiet area inside a panel or an overlay. */
+@utility u-inset {
+  border-radius: var(--radius-md);
+  background-color: var(--inset);
+}

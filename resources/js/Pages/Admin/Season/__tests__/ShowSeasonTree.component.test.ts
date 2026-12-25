@@ -13,6 +13,9 @@ import { ORNAMENT_CATEGORIES } from '@/Features/Admin/Seasons/tree/ornament/type
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 const receiveSaved = vi.hoisted(() => vi.fn<NonNullable<SeasonTreeChannelHandlers['onSaved']>>());
+const receiveCarry = vi.hoisted(() => vi.fn<NonNullable<SeasonTreeChannelHandlers['onCarry']>>());
+const channelDisconnect = vi.hoisted(() => vi.fn());
+const channelWhisperDrop = vi.hoisted(() => vi.fn());
 const channelMembers = vi.hoisted(() => ({ current: [] as Array<{ id: string; name: string; profile_photo_path: string | null; alias?: boolean }> }));
 
 vi.mock('@/Features/Admin/Seasons/tree/live/useSeasonTreeChannel', () => ({
@@ -20,10 +23,11 @@ vi.mock('@/Features/Admin/Seasons/tree/live/useSeasonTreeChannel', () => ({
     members: ref(channelMembers.current),
     connect: () => {
       receiveSaved.mockImplementation(ornament => handlers.onSaved?.(ornament));
+      receiveCarry.mockImplementation(carry => handlers.onCarry?.(carry));
     },
-    disconnect: vi.fn(),
+    disconnect: channelDisconnect,
     whisperCarry: vi.fn(),
-    whisperDrop: vi.fn(),
+    whisperDrop: channelWhisperDrop,
     whisperPoke: vi.fn(),
     socketId: () => '123.456',
   }),
@@ -92,7 +96,7 @@ function mountPage(overrides: Record<string, unknown> = {}) {
       mine: { ornament: null, allowedKinds: basicKinds, allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null },
       canModerate: false,
       me: { id: 'u1', name: 'Test User' },
-      locksAt: '2026-12-24 00:00',
+      locksAt: new Date(Date.now() + 10 * 86_400_000).toISOString(),
       weather: null,
       ...overrides,
     },
@@ -104,6 +108,9 @@ describe('ShowSeasonTree', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     receiveSaved.mockReset();
+    receiveCarry.mockReset();
+    channelDisconnect.mockClear();
+    channelWhisperDrop.mockClear();
     channelMembers.current = [];
     resetOrnamentBadges();
     vi.useRealTimers();
@@ -401,7 +408,8 @@ describe('ShowSeasonTree', () => {
     expect(heart().classes()).toContain('pointer-coarse:min-w-11');
     await heart().trigger('click');
     await vi.waitFor(() => expect(heart().attributes('aria-pressed')).toBe('true'));
-    expect(heart().text()).toBe('4');
+    expect(heart().get('.tabular-nums').text()).toBe('4');
+    expect(heart().get('.sr-only').text()).toBe('season.tree.heart_remove');
     expect(heart().find('svg').classes()).toContain('fill-brand');
     fetch.mockRestore();
   });
@@ -534,6 +542,61 @@ describe('ShowSeasonTree', () => {
     expect(rainbowSwatch.attributes('aria-pressed')).toBe('true');
     expect(wrapper.find('[data-slot="bulb-second-color"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="ornament-customizer-preview"] [data-slot="rainbow-bulb-gradient"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('locks controls, disconnects the channel and ends an active carry when locksAt passes', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date('2026-12-24T23:59:50+02:00'));
+
+    const mine = ornament({ id: 'm1', user: { id: 'u1', name: 'Test User' }, greeting: 'Labas', hearts: 0 });
+    const wrapper = mountPage({
+      canModerate: true,
+      locksAt: '2026-12-25T00:00:00+02:00',
+      ornaments: [ornament(), mine],
+      mine: { ornament: mine, allowedKinds: ['bulb'], allowedLooks: EVERYONE, adjustUntil: null, rehangAt: null },
+    });
+
+    receiveCarry({
+      kind: 'straw',
+      color: null,
+      second_color: null,
+      finish: 'plywood',
+      cord: 'twine',
+      border: 'straw',
+      string_length: 50,
+      x: 0.4,
+      y: 0.5,
+      user: { id: 'u2', name: 'Gabija Petrauskaitė' },
+    });
+    await wrapper.get('[data-slot="tree-hang"]').trigger('click');
+    await nextTick();
+
+    // Still open just before locksAt.
+    vi.advanceTimersByTime(9000);
+    await nextTick();
+    expect(channelDisconnect).not.toHaveBeenCalled();
+    expect(wrapper.find('[data-slot="season-tree-status"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="tree-countdown"]').exists()).toBe(true);
+    expect(wrapper.getComponent(TreeStage).props('carrying')).toBe(true);
+    expect(wrapper.getComponent(TreeStage).props('carried')).toHaveLength(1);
+    expect(wrapper.find('[data-slot="tree-turtle"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="timeline-heart"]').exists()).toBe(true);
+
+    // At locksAt: drop active carry, disconnect channel, clear others' carries and lock every control.
+    vi.advanceTimersByTime(1000);
+    await nextTick();
+    expect(channelWhisperDrop).toHaveBeenCalledWith('u1');
+    expect(channelDisconnect).toHaveBeenCalledTimes(1);
+    expect(wrapper.getComponent(TreeStage).props('carrying')).toBe(false);
+    expect(wrapper.getComponent(TreeStage).props('carried')).toHaveLength(0);
+    expect(wrapper.getComponent(TreeStage).props('canGreet')).toBe(false);
+    expect(wrapper.find('[data-slot="season-tree-status"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="tree-countdown"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="tree-picture-button"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="tree-hang"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="tree-turtle"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="timeline-heart"]').exists()).toBe(false);
     wrapper.unmount();
   });
 });

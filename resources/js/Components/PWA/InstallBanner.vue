@@ -9,7 +9,7 @@
       v-if="shouldShow"
       data-slot="pwa-install-banner"
       :class="[
-        'fixed inset-x-4 z-50 mx-auto max-w-md border border-border bg-background p-4 text-foreground md:hidden',
+        'fixed inset-x-4 z-50 mx-auto max-w-md rounded-lg border border-border bg-background p-4 text-foreground md:hidden',
         'bottom-[calc(var(--bottom-chrome-height,3.5rem)_+_0.75rem)]',
       ]"
     >

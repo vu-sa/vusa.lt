@@ -42,8 +42,8 @@
         <Deferred data="goalLinks">
           <template #fallback>
             <div class="space-y-2">
-              <div class="h-11 animate-pulse bg-muted" />
-              <div class="h-11 animate-pulse bg-muted" />
+              <Skeleton class="h-11" />
+              <Skeleton class="h-11" />
             </div>
           </template>
           <ProblemStepsPanel
@@ -129,7 +129,7 @@
     <template v-if="goalsExperiment" #tikslai>
       <Deferred data="goalLinks">
         <template #fallback>
-          <div class="h-11 animate-pulse bg-muted" />
+          <Skeleton class="h-11" />
         </template>
         <LinkedGoalList v-if="goalLinks?.goals.length" :goals="goalLinks.goals" />
         <p v-else class="text-sm text-muted-foreground">
@@ -173,6 +173,7 @@ import { Button } from '@/Components/ui/button';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { problemStatuses, type ProblemStatus } from '@/Constants/statusIcons';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
+import { Skeleton } from '@/Components/ui/skeleton';
 import LinkedGoalList from '@/Features/Admin/Goals/LinkedGoalList.vue';
 import ProblemStepsPanel from '@/Features/Admin/Goals/ProblemStepsPanel.vue';
 import type { ProblemGoalLinks } from '@/Features/Admin/Goals/types';
@@ -268,6 +269,8 @@ const overflowActions = computed<RecordAction[]>(() => {
   if (props.canDelete) {
     actions.push({
       key: 'delete',
+      group: 'delete',
+      role: 'delete',
       label: $t('Šalinti problemą'),
       icon: Trash2,
       destructive: true,

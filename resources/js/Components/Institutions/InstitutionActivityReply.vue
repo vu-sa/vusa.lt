@@ -96,7 +96,7 @@
                     required
                     :aria-invalid="!!activeErrors[`meetings.${index}.date`]"
                     :aria-describedby="activeErrors[`meetings.${index}.date`] ? `date-error-${meeting.key}` : sameDayWarning(meeting.date) ? `date-warning-${meeting.key}` : undefined"
-                    @update:model-value="meeting.date = $event?.toISOString().slice(0, 10) ?? ''"
+                    @update:model-value="meeting.date = toIsoDay($event) ?? ''"
                   />
                   <input type="hidden" :name="`meetings[${index}][date]`" :value="meeting.date">
                   <p v-if="activeErrors[`meetings.${index}.date`]" :id="`date-error-${meeting.key}`" class="text-sm text-destructive">
@@ -110,7 +110,7 @@
                   <label :for="`time-${meeting.key}`" class="text-sm">{{ text.meeting_time }}</label>
                   <TimePicker
                     :id="`time-${meeting.key}`"
-                    :model-value="timeValue(meeting.time)"
+                    :model-value="parseTimeValue(meeting.time)"
                     placeholder="HH:mm"
                     :minute-step="15"
                     :suggest-from="{ hour: 8, minute: 0 }"
@@ -118,7 +118,7 @@
                     required
                     :aria-invalid="!!activeErrors[`meetings.${index}.time`]"
                     :aria-describedby="activeErrors[`meetings.${index}.time`] ? `time-error-${meeting.key}` : undefined"
-                    @update:model-value="meeting.time = $event ? `${String($event.hour).padStart(2, '0')}:${String($event.minute).padStart(2, '0')}` : ''"
+                    @update:model-value="meeting.time = formatTimeValue($event)"
                   />
                   <input type="hidden" :name="`meetings[${index}][time]`" :value="meeting.time">
                   <p v-if="activeErrors[`meetings.${index}.time`]" :id="`time-error-${meeting.key}`" class="text-sm text-destructive">
@@ -206,9 +206,10 @@ import { ChevronDown, Lock, Plus, RefreshCw } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
-import { TimePicker } from '@/Components/ui/time-picker';
+import { formatTimeValue, parseTimeValue, TimePicker } from '@/Components/ui/time-picker';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';
+import { toIsoDay } from '@/Utils/dateTime';
 
 export interface ActivityReplyChoice {
   value: string;
@@ -290,10 +291,9 @@ const sameDayWarning = (date: string) => {
 const canAddMeeting = computed(() => meetings.value.length < 50
   && meetings.value.every(meeting => meeting.date && (meeting.type === 'email' || meeting.time)));
 const addMeeting = () => meetings.value.push({ key: nextKey++, date: '', time: '', type: 'in-person' });
-const timeValue = (value: string) => /^\d{2}:\d{2}$/.test(value) ? { hour: Number(value.slice(0, 2)), minute: Number(value.slice(3)) } : undefined;
 
 const onCustomUntilChange = (value: Date | null | undefined) => {
-  untilCustom.value = value?.toISOString().slice(0, 10) ?? '';
+  untilCustom.value = toIsoDay(value) ?? '';
   if (untilCustom.value && clientErrors.value.until) {
     const { until: _cleared, ...rest } = clientErrors.value;
     clientErrors.value = rest;

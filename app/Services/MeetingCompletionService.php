@@ -26,12 +26,10 @@ class MeetingCompletionService
         return $meetings->reject(fn (Meeting $meeting) => $this->calculate($meeting) === 'complete');
     }
 
-    /** @return list<array{type: 'agenda_missing'}|array{type: 'agenda_item_type_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_vote_missing', agenda_item_id: string, title: string, position: int, missing_fields: list<'decision'|'student_vote'|'student_benefit'>}> */
+    /** @return list<array{type: 'agenda_missing'}|array{type: 'agenda_item_type_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_details_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_confirmation_missing', agenda_item_id: string, title: string, position: int}|array{type: 'agenda_item_vote_missing', agenda_item_id: string, title: string, position: int, missing_fields: list<'decision'|'student_vote'|'student_benefit'>}> */
     public function missingActions(Meeting $meeting): array
     {
-        if (! $meeting->relationLoaded('agendaItems')) {
-            $meeting->load('agendaItems.votes');
-        }
+        $meeting->loadMissing('agendaItems.votes');
 
         if ($meeting->agendaItems->isEmpty()) {
             return [['type' => 'agenda_missing']];
@@ -56,7 +54,18 @@ class MeetingCompletionService
                 continue;
             }
 
-            if ($this->itemIsComplete($item, $requiresStudentPerspective)) {
+            // Asked before the vote: the person a templated item is about is what the vote is on.
+            if ($item->template !== null && ! $item->template->definition()->isFilled($item->template_data ?? [])) {
+                $actions[] = ['type' => 'agenda_item_details_missing', ...$base];
+
+                continue;
+            }
+
+            if ($this->itemIsFilled($item, $requiresStudentPerspective)) {
+                if ($this->itemNeedsConfirmation($item)) {
+                    $actions[] = ['type' => 'agenda_item_confirmation_missing', ...$base];
+                }
+
                 continue;
             }
 
@@ -68,6 +77,10 @@ class MeetingCompletionService
                 ->filter(fn (string $field): bool => $outcomeVotes->isEmpty() || $outcomeVotes->contains(fn (Vote $vote): bool => empty($vote->{$field})))
                 ->values()
                 ->all();
+
+            if ($missingFields === []) {
+                continue;
+            }
 
             $actions[] = [
                 'type' => 'agenda_item_vote_missing',
@@ -86,9 +99,7 @@ class MeetingCompletionService
      */
     public function calculate(Meeting $meeting): string
     {
-        if (! $meeting->relationLoaded('agendaItems')) {
-            $meeting->load('agendaItems.votes');
-        }
+        $meeting->loadMissing('agendaItems.votes');
 
         $agendaItems = $meeting->agendaItems;
 
@@ -105,16 +116,30 @@ class MeetingCompletionService
         return $allComplete ? 'complete' : 'incomplete';
     }
 
-    /**
-     * The one rule for a filled-in agenda item, shared by the meeting status, the completion task
-     * and the agenda item search index: a set type, and for voting items every outcome vote
-     * ({@see AgendaItem::outcomeVotes()}) complete.
-     */
     public function itemIsComplete(AgendaItem $item, bool $requiresStudentPerspective): bool
+    {
+        return ! $this->itemNeedsConfirmation($item) && $this->itemIsFilled($item, $requiresStudentPerspective);
+    }
+
+    public function itemAwaitsConfirmation(AgendaItem $item, bool $requiresStudentPerspective): bool
+    {
+        return $this->itemNeedsConfirmation($item) && $this->itemIsFilled($item, $requiresStudentPerspective);
+    }
+
+    private function itemNeedsConfirmation(AgendaItem $item): bool
+    {
+        return $item->template?->definition()->requiresConfirmation() === true && $item->confirmed_at === null;
+    }
+
+    public function itemIsFilled(AgendaItem $item, bool $requiresStudentPerspective): bool
     {
         $type = $item->getAttribute('type');
 
         if (! $type instanceof AgendaItemType) {
+            return false;
+        }
+
+        if ($item->template !== null && ! $item->template->definition()->isFilled($item->template_data ?? [])) {
             return false;
         }
 

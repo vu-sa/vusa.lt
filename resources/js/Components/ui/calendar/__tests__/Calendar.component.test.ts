@@ -23,12 +23,29 @@ describe('calendars', () => {
       global: { plugins: [[i18nVue, { lang: 'lt', resolve: (lang: string) => lang === 'en' ? en : lt }]] },
     });
     const selectorNames = () => wrapper.findAll('select').map(select => select.attributes('aria-label'));
-    expect(selectorNames()).toEqual(['Mėnuo', 'Metai']);
+    expect(selectorNames()).toEqual(['Metai', 'Mėnuo']);
 
     await loadLanguageAsync('en');
     await nextTick();
 
-    expect(selectorNames()).toEqual(['Month', 'Year']);
+    expect(selectorNames()).toEqual(['Year', 'Month']);
+  });
+
+  it.each([['Calendar', Calendar], ['RangeCalendar', RangeCalendar]])('%s names weekdays in the interface language by default', async (_, component) => {
+    // The app loads its language before anything mounts (mountTranslatedApp).
+    mount({ template: '<div />' }, {
+      global: { plugins: [[i18nVue, { lang: 'lt', resolve: (lang: string) => lang === 'en' ? en : lt }]] },
+    });
+    await loadLanguageAsync('lt');
+    const wrapper = mount(component as typeof Calendar, { props: { placeholder: september } });
+
+    expect(wrapper.findAll('th').map(cell => cell.text())).toEqual(['pr', 'an', 'tr', 'kt', 'pn', 'št', 'sk']);
+  });
+
+  it('names months in full, since short Lithuanian months are numbers', () => {
+    const wrapper = mount(Calendar, { props: { placeholder: september, locale: 'lt' } });
+
+    expect(wrapper.findAll('select[aria-label="Mėnuo"] option')[8]?.text()).toBe('Rugsėjis');
   });
 
   it('start the week on Monday', () => {

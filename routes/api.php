@@ -36,6 +36,7 @@ use App\Http\Controllers\Api\Admin\NavigationLinkApiController;
 use App\Http\Controllers\Api\Admin\PendingUploadApiController;
 use App\Http\Controllers\Api\Admin\PermalinkPreviewApiController;
 use App\Http\Controllers\Api\Admin\ProblemApiController;
+use App\Http\Controllers\Api\Admin\ProblemCategoryApiController;
 use App\Http\Controllers\Api\Admin\PushSubscriptionApiController;
 use App\Http\Controllers\Api\Admin\RecordAbilitiesApiController;
 use App\Http\Controllers\Api\Admin\ReservationApiController;
@@ -56,11 +57,14 @@ use App\Http\Controllers\Api\Admin\UserAttributionApiController;
 use App\Http\Controllers\Api\Admin\UserMergePreviewApiController;
 use App\Http\Controllers\Api\Admin\UserPreferencesApiController;
 use App\Http\Controllers\Api\Admin\UserSearchApiController;
+use App\Http\Controllers\Api\Admin\WeatherApiController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\TextBoxSubmissionController;
+use App\Http\Middleware\KeepFlashForNextPage;
 use App\Services\Typesense\TypesenseManager;
+use App\Support\TrashCollections;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -132,8 +136,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
     | - Data is loaded on initial page render
     |
     */
-    Route::prefix('admin')->name('admin.')->middleware(['web', 'auth', 'throttle:admin'])->withoutMiddleware('throttle:api')->group(function (): void {
-        Route::get('season-tree/weather', [SeasonTreeApiController::class, 'weather'])->name('seasonTree.weather');
+    Route::prefix('admin')->name('admin.')->middleware(['web', KeepFlashForNextPage::class, 'auth', 'throttle:admin'])->withoutMiddleware('throttle:api')->group(function (): void {
+        Route::get('weather', WeatherApiController::class)->name('weather.show');
         Route::get('season-tree/badges', [SeasonTreeApiController::class, 'badges'])->name('seasonTree.badges');
         Route::middleware('throttle:seasonTree')->group(function (): void {
             Route::put('season-tree/{year}/ornament', [SeasonTreeApiController::class, 'save'])->whereNumber('year')->name('seasonTree.ornament.save');
@@ -156,6 +160,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('duties', [DutyApiController::class, 'store'])->name('duties.store');
         Route::post('institutions', [InstitutionApiController::class, 'store'])->name('institutions.store');
         Route::get('problems', [ProblemApiController::class, 'index'])->name('problems.index');
+        Route::get('problemCategories/{problemCategory}/problems', [ProblemCategoryApiController::class, 'problems'])->name('problemCategories.problems');
         Route::get('forms', [FormApiController::class, 'index'])->name('forms.index');
         Route::get('banners', [BannerApiController::class, 'index'])->name('banners.index');
         Route::get('eventTypes', [EventTypeApiController::class, 'index'])->name('eventTypes.index');
@@ -169,6 +174,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('trash/{collection}', [TrashApiController::class, 'index'])
             ->whereIn('collection', array_keys(TrashApiController::COLLECTIONS))
             ->name('trash.index');
+        Route::get('trash/{collection}/abilities', [TrashApiController::class, 'abilities'])
+            ->whereIn('collection', array_keys(TrashCollections::MODELS))
+            ->name('trash.abilities');
 
         // Tasks
         Route::get('tasks', [TaskApiController::class, 'index'])->name('tasks.index');
@@ -197,7 +205,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
         // ViSAK tenant timeline, Gantt rows and windowed meetings, and paginated representative activity
         Route::get('visak/statistics/{group}', [AtstovavimasApiController::class, 'statistics'])
-            ->whereIn('group', ['overview', 'coverage', 'meetings'])->name('visak.statistics');
+            ->whereIn('group', ['overview', 'coverage', 'meetings', 'records', 'comparison', 'templates'])->name('visak.statistics');
         Route::get('visak/timeline', [AtstovavimasApiController::class, 'timeline'])->name('visak.timeline');
         Route::get('visak/timeline/history', [AtstovavimasApiController::class, 'statusHistory'])->name('visak.timeline.history');
         Route::get('visak/rep-metrics', [AtstovavimasApiController::class, 'repMetrics'])->name('visak.repMetrics');
@@ -226,6 +234,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
         // Institutions
         Route::get('institutions/{institution}/preview', [InstitutionApiController::class, 'preview'])->name('institutions.preview');
+        Route::get('institutions/{institution}/pending-agenda-items', [InstitutionApiController::class, 'pendingAgendaItems'])->name('institutions.pendingAgendaItems');
+        Route::get('institutions/{institution}/agenda-templates', [InstitutionApiController::class, 'agendaTemplates'])->name('institutions.agendaTemplates');
         Route::get('institutions/{institution}/member-terms', [InstitutionApiController::class, 'memberTerms'])->name('institutions.memberTerms');
 
         Route::get('agenda-items/{agendaItem}/editable', [AgendaItemApiController::class, 'editable'])->name('agendaItems.editable');
@@ -275,6 +285,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::post('files', [FileApiController::class, 'store'])->name('files.store');
             Route::get('files/search', [FileApiController::class, 'search'])->name('files.search');
             Route::get('files/allowed-types', [FileApiController::class, 'allowedTypes'])->name('files.allowedTypes');
+            Route::post('files/archive', [FileApiController::class, 'archive'])->middleware('throttle:20,1')->name('files.archive');
             Route::get('files/thumbnail', [FileApiController::class, 'thumbnail'])->name('files.thumbnail');
         });
 
@@ -297,6 +308,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         // selector (page/news/calendar/institution/document), so NavigationForm never
         // has to assemble Ziggy routes from raw record fields itself.
         Route::post('navigation/resolve-url', [NavigationLinkApiController::class, 'resolveUrl'])->name('navigation.resolveUrl');
+        Route::post('navigation/describe-url', [NavigationLinkApiController::class, 'describeUrl'])->name('navigation.describeUrl');
 
         // Institution follow management
         Route::prefix('institutions')->name('institutions.')->group(function (): void {

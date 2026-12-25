@@ -8,6 +8,8 @@ export interface ContentDisplayType {
   allowedWidths?: BlockWidth[];
   selfSpaced?: boolean;
   usesSectionChrome?: boolean;
+  /** Always left aligned: the section options offer no alignment. */
+  fixedAlign?: boolean;
   bandRole?: 'flow' | 'band' | ((options?: Record<string, unknown> | null) => 'flow' | 'band');
   serverResolved?: true;
   display: Component;
@@ -216,6 +218,7 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     selfSpaced: true,
     bandRole: 'band',
     usesSectionChrome: true,
+    fixedAlign: true,
     display: defineAsyncComponent(() => import('../RCPersonQuote/PersonQuoteDisplay.vue')),
     skeleton: { height: 'min-h-[200px]' },
   },
@@ -223,7 +226,6 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     value: 'timetable',
     defaultWidth: 'prose',
     allowedWidths: ['prose', 'content', 'wide'],
-    selfSpaced: true,
     display: defineAsyncComponent(() => import('../RCTimetable/TimetableDisplay.vue')),
     skeleton: { height: 'min-h-[120px]' },
   },

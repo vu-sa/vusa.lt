@@ -9,7 +9,7 @@ import { commonStubs } from '@/tests/stubs';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 describe('ShowForm', () => {
-  it('renders the public form fact as a new-tab external link with an external icon', () => {
+  it.each([true, false])('gates Delete (%s) and renders the public form link', (canDelete) => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale: 'lt' } }));
     const wrapper = mount(ShowForm, {
       props: {
@@ -24,17 +24,18 @@ describe('ShowForm', () => {
         } as unknown as App.Entities.Form,
         exportUrl: null,
         publicUrl: 'https://www.vusa.lt/registracija/nariai',
-        can: { update: true, export: false },
+        can: { update: true, export: false, delete: canDelete },
       },
       global: {
         stubs: {
           ...commonStubs,
           RecordActivity: true,
-          SimpleDataTable: true,
+          RegistrationTable: true,
         },
       },
     });
 
+    expect(wrapper.find('[data-testid="dropdown-menu-content"] [data-action="delete"]').exists()).toBe(canDelete);
     const link = wrapper.get('[data-fact="public"] a');
     expect(link.attributes('href')).toBe('https://www.vusa.lt/registracija/nariai');
     expect(link.attributes('data-testid')).toBeUndefined();
@@ -65,7 +66,7 @@ describe('ShowForm', () => {
         },
         exportUrl: null,
         publicUrl: null,
-        can: { update: false, export: false },
+        can: { update: false, export: false, delete: false },
       },
       global: { stubs: { ...commonStubs, RecordActivity: true } },
     });

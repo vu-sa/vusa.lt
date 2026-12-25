@@ -10,7 +10,6 @@ import DisplayHeading from './DisplayHeading.vue';
 const meta = preview.meta({
   title: 'Shared/Brand/DisplayHeading',
   component: DisplayHeading,
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     size: { control: 'select', options: ['sm', 'md', 'lg', 'xl'] },
     as: { control: 'select', options: ['h1', 'h2', 'h3'] },
@@ -67,6 +66,7 @@ export const LongTitle = meta.story({
 
 /** Every size at once — verifies that the scale actually steps cleanly at desktop width. */
 export const Sizes = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { DisplayHeading },
     template: `

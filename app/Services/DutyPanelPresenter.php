@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Actions\Duties\BuildDutyLineage;
+use App\Enums\StudyLanguage;
 use App\Models\Duty;
 use App\Models\FileableFile;
 use App\Models\Pivots\Dutiable;
@@ -58,7 +59,7 @@ class DutyPanelPresenter
 
     /**
      * @param  Collection<int, StudyProgram>  $programs
-     * @return list<array{id: string, name: string, degree: string, tenant_id: int, created_at: string, updated_at: string, deleted_at: string|null}>
+     * @return list<array{id: string, name: string, degree: string, languages: list<StudyLanguage>|null, tenant_id: int, created_at: string, updated_at: string, deleted_at: string|null}>
      */
     public static function studyPrograms(Collection $programs): array
     {
@@ -69,6 +70,7 @@ class DutyPanelPresenter
                 'id' => $program->id,
                 'name' => (string) $program->name,
                 'degree' => $program->degree,
+                'languages' => $program->languages?->values()->all(),
                 'tenant_id' => $program->tenant_id,
                 'created_at' => $attributes['created_at'],
                 'updated_at' => $attributes['updated_at'],
@@ -79,7 +81,7 @@ class DutyPanelPresenter
         return $payload;
     }
 
-    /** @return array{events: list<array{kind: 'rename', date: string, name: string|null}|array{kind: 'took_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null, can_fold: bool}>}|array{kind: 'handed_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null}>}>, predecessorTerms: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null}, duty_name: string|null, via_duty_id: string}>, suggestedLinkDate: string} */
+    /** @return array{events: list<array{kind: 'rename', date: string, name: string|null}|array{kind: 'took_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null, can_fold: bool, fold_blocked_reason: string|null}>}|array{kind: 'handed_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null}>}>, predecessorTerms: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null}, duty_name: string|null, via_duty_id: string}>, suggestedLinkDate: string} */
     public static function lineage(Duty $duty, ?User $user): array
     {
         return BuildDutyLineage::execute($duty, $user);

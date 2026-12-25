@@ -1,7 +1,7 @@
 <template>
-  <div class="relative space-y-4">
+  <div class="@container/rc-block relative space-y-4">
     <RCAddPlaceholder v-if="editable && !element.json_content.length" :label="$t('rich-content.add_image')" @click="addEmptyImage" />
-    <div v-else class="grid grid-cols-6 gap-3 sm:gap-4">
+    <div v-else class="grid grid-cols-6 gap-3 @xl/rc-block:gap-4">
       <div v-for="(image, index) in element.json_content" :key="index"
         :class="[
           tileClass(image.colspan, index),
@@ -118,16 +118,16 @@ function openLightbox(index: number): void {
 
 // Literal classes, so Tailwind's scanner sees every candidate.
 const DESKTOP_CLASS: Record<ImageGrid['json_content'][number]['colspan'], string> = {
-  'col-span-2': 'sm:col-span-2 sm:h-40',
-  'col-span-3': 'sm:col-span-3 sm:h-40',
-  'col-span-4': 'sm:col-span-4 sm:h-40',
-  'col-span-full': 'sm:col-span-6 sm:h-60',
+  'col-span-2': '@xl/rc-block:col-span-2 @xl/rc-block:h-40',
+  'col-span-3': '@xl/rc-block:col-span-3 @xl/rc-block:h-40',
+  'col-span-4': '@xl/rc-block:col-span-4 @xl/rc-block:h-40',
+  'col-span-full': '@xl/rc-block:col-span-6 @xl/rc-block:h-60',
 };
 
 const spansOnPhone = computed(() => phoneSpans(props.element.json_content.map(image => image.colspan)));
 
 function tileClass(colspan: ImageGrid['json_content'][number]['colspan'], index: number): string[] {
-  return ['aspect-3/2 sm:aspect-auto', spansOnPhone.value[index] === 'half' ? 'col-span-3' : 'col-span-6', DESKTOP_CLASS[colspan]];
+  return ['aspect-3/2 @xl/rc-block:aspect-auto', spansOnPhone.value[index] === 'half' ? 'col-span-3' : 'col-span-6', DESKTOP_CLASS[colspan]];
 }
 
 function updateImage(index: number, patch: Partial<ImageGrid['json_content'][number]>): void {

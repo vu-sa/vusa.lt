@@ -38,7 +38,7 @@
   <div
     v-if="canImpersonate && !isImpersonating && !dismissed"
     data-slot="impersonation-launcher"
-    class="border-b border-border bg-secondary/50 print:hidden"
+    class="border-b border-border bg-(--inset) print:hidden"
   >
     <div class="mx-auto flex w-full max-w-7xl items-center justify-end gap-2 px-4 py-1 sm:px-6 lg:px-8">
       <Popover v-model:open="popoverOpen">
@@ -67,11 +67,14 @@
                 <X class="size-4" />
               </Button>
             </div>
-            <Input
+            <SearchField
               v-model="searchQuery"
+              size="sm"
+              :loading="searching"
               data-slot="impersonation-search-input"
               :placeholder="$t('Ieškok pagal vardą, el. paštą ar pareigas…')"
               @input="debouncedSearch"
+              @clear="searchResults = []"
             />
           </div>
           <div class="max-h-60 overflow-y-auto">
@@ -136,8 +139,8 @@ import { LogOut, UserCog, X } from '@lucide/vue';
 
 import { apiRequest } from '@/Composables/apiRequest';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { reloadDocument } from '@/Utils/reloadDocument';
 

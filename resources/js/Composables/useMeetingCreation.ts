@@ -33,7 +33,12 @@ export interface MeetingFormData {
 }
 
 export interface AgendaItemFormData {
+  /** Empty for a templated row: the server builds the title from `template_data`. */
   title: string;
+  template?: string;
+  template_data?: Record<string, string | null>;
+  /** The earlier item in another body this one continues. */
+  origin_item_id?: string;
   is_private?: boolean;
   description?: string;
   order: number;
@@ -66,8 +71,7 @@ export function toLocalDateTime(date: Date): string {
     + `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 }
 
-export function useMeetingCreation() {
-  const submitting = ref(false);
+export function useMeetingCreation(submitting = ref(false)) {
   const errors = ref<Record<string, string>>({});
 
   /**

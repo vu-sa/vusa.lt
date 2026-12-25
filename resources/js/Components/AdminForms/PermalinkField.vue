@@ -1,58 +1,13 @@
 <template>
   <div class="flex flex-col gap-2" data-slot="form-field">
-    <Label :for="expanded ? id : undefined" :class="cn('flex items-center gap-1.5 text-sm font-semibold text-muted-foreground', labelClass)">
+    <Label :for="id" :class="cn('flex items-center gap-1.5 text-sm font-(--label-weight) text-foreground', labelClass)">
       {{ label ?? $t('Nuoroda') }}
     </Label>
 
-    <div v-if="!expanded" class="flex min-h-11 items-center gap-1 text-sm" data-testid="permalink-collapsed">
-      <Link2 class="mr-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      <span class="min-w-0 truncate font-mono text-muted-foreground" :title="fullUrl">{{ fullUrl }}</span>
-      <Button
-        variant="ghost"
-        size="icon"
-        type="button"
-        class="u-touch shrink-0"
-        :aria-label="$t('Kopijuoti nuorodą')"
-        :title="$t('Kopijuoti nuorodą')"
-        @click="copyUrl"
-      >
-        <Copy v-if="!copied" class="size-4" />
-        <Check v-else class="size-4 text-status-success" />
-      </Button>
-      <Button
-        v-if="viewUrl"
-        variant="ghost"
-        size="icon"
-        as="a"
-        :href="viewUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="u-touch shrink-0"
-        :aria-label="$t('Atidaryti puslapį')"
-        :title="$t('Atidaryti puslapį')"
-      >
-        <ExternalLink class="size-4" />
-      </Button>
-      <Button
-        v-if="!disabled"
-        variant="link"
-        size="sm"
-        voice="sentence"
-        type="button"
-        class="u-touch shrink-0"
-        :aria-label="$t('Keisti nuorodą')"
-        data-testid="permalink-edit"
-        @click="expand"
-      >
-        {{ $t('Keisti') }}
-      </Button>
-    </div>
-
     <div
-      v-else
       :class="[
-        'flex min-h-11 items-stretch border border-border bg-secondary/50 text-sm transition-colors',
-        'focus-within:bg-background focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
+        'flex min-h-11 items-stretch overflow-hidden rounded-md border border-border bg-field text-sm transition-[color,background-color,border-color,box-shadow]',
+        'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
         inputValidationClass,
       ]"
     >
@@ -73,7 +28,7 @@
         variant="ghost"
         size="icon"
         type="button"
-        class="h-auto w-11 shrink-0 border-l border-border"
+        class="h-auto w-11 shrink-0 rounded-none border-l border-border focus-visible:ring-inset"
         :aria-label="$t('Kopijuoti nuorodą')"
         :title="$t('Kopijuoti nuorodą')"
         @click="copyUrl"
@@ -82,14 +37,14 @@
         <Check v-else class="size-4 text-status-success" />
       </Button>
       <Button
-        v-if="viewUrl"
+        v-if="viewUrl && !changed"
         variant="ghost"
         size="icon"
         as="a"
         :href="viewUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="h-auto w-11 shrink-0 border-l border-border"
+        class="h-auto w-11 shrink-0 rounded-none border-l border-border focus-visible:ring-inset"
         :aria-label="$t('Atidaryti puslapį')"
         :title="$t('Atidaryti puslapį')"
       >
@@ -97,7 +52,7 @@
       </Button>
     </div>
 
-    <p v-if="hint" class="max-w-prose text-xs leading-snug text-pretty text-muted-foreground">
+    <p v-if="hint" class="text-xs leading-snug text-pretty text-muted-foreground">
       {{ hint }}
     </p>
 
@@ -106,26 +61,23 @@
       {{ explanation }}
     </p>
 
-    <Alert v-if="warning" class="border-status-attention-border bg-status-attention-surface text-status-attention">
-      <AlertTriangle class="h-4 w-4" />
-      <AlertTitle>{{ $t('Dėmesio') }}</AlertTitle>
-      <AlertDescription>
-        {{ warning }}
-      </AlertDescription>
+    <Alert v-if="changed && keepOldUrlLabel" variant="attention" :icon="false" class="py-0">
+      <Label class="col-span-full flex min-h-11 items-center gap-2.5 leading-snug font-normal">
+        <Checkbox v-model="keepOldUrl" data-testid="keep-old-url" />
+        {{ keepOldUrlLabel }}
+      </Label>
     </Alert>
-
-    <!-- Old addresses: out of sight until the link is being edited. -->
-    <slot v-if="expanded" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { useClipboard } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { AlertTriangle, Check, Copy, ExternalLink, Info, Link2 } from '@lucide/vue';
+import { Check, Copy, ExternalLink, Info, Link2 } from '@lucide/vue';
 
-import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
+import { Alert } from '@/Components/ui/alert';
+import { Checkbox } from '@/Components/ui/checkbox';
 import { Label } from '@/Components/ui/label';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
@@ -141,23 +93,23 @@ const props = withDefaults(defineProps<{
   /** Overrides the default "Nuoroda" label — useful when several fields sit side by side. */
   label?: string;
   labelClass?: string;
-  /** A serious warning shown below the field, e.g. when editing the permalink breaks the old URL. */
-  warning?: string;
+  /** The address differs from the saved one, so there is no page behind it to open yet. */
+  changed?: boolean;
+  /** Names the record the old address leads to; left out where old addresses always stop working. */
+  keepOldUrlLabel?: string;
   /** Mirrors FormFieldWrapper validation wiring. */
   validating?: boolean;
   valid?: boolean;
   invalid?: boolean;
   hint?: string;
-  /** One line with the address until it is edited; an invalid permalink always shows its field. */
-  collapsible?: boolean;
 }>(), {
   id: 'permalink',
   permalink: undefined,
   viewUrl: undefined,
   explanation: undefined,
+  keepOldUrlLabel: undefined,
   label: undefined,
   labelClass: undefined,
-  warning: undefined,
   hint: undefined,
 });
 
@@ -166,19 +118,8 @@ const emit = defineEmits<{
   (e: 'change', value: unknown): void;
 }>();
 
-const editing = ref(false);
-const expanded = computed(() => !props.collapsible || editing.value);
-
-// Stays open once corrected, or the field would vanish under the cursor.
-watch(() => props.invalid, (invalid) => {
-  editing.value ||= Boolean(invalid);
-}, { immediate: true });
-
-async function expand(): Promise<void> {
-  editing.value = true;
-  await nextTick();
-  document.getElementById(props.id)?.focus();
-}
+/** Whether a changed address leaves a redirect behind. */
+const keepOldUrl = defineModel<boolean>('keepOldUrl', { default: true });
 
 const copied = ref(false);
 const { copy } = useClipboard();

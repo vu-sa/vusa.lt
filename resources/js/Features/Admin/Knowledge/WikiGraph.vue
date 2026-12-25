@@ -1,9 +1,9 @@
 <template>
   <div class="flex flex-col gap-3" data-slot="wiki-graph">
-    <div ref="wrapper" class="relative h-[calc(100dvh-16rem)] min-h-[440px] w-full overflow-hidden border border-border bg-secondary/30">
+    <div ref="wrapper" class="relative h-[calc(100dvh-16rem)] min-h-[440px] w-full overflow-hidden rounded-lg border border-border bg-(--inset)">
       <svg ref="svgRef" class="size-full cursor-grab touch-none active:cursor-grabbing" :aria-label="$t('learning.wiki.graph_canvas')" role="group" />
 
-      <div class="absolute top-3 right-3 flex flex-col border border-border bg-background/95 backdrop-blur">
+      <div class="absolute top-3 right-3 flex flex-col rounded-md border border-border bg-background/95 backdrop-blur">
         <button type="button" :aria-label="$t('learning.wiki.graph_zoom_in')" :title="$t('learning.wiki.graph_zoom_in')" class="flex size-9 items-center justify-center text-foreground hover:bg-accent pointer-coarse:size-11" @click="zoomBy(1.3)">
           <Plus class="size-4" aria-hidden="true" />
         </button>

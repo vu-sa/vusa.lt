@@ -16,11 +16,11 @@ return [
         ],
         'pradzia' => [
             'title' => 'Mano',
-            'description' => 'Your work, tasks and notifications',
+            'description' => 'Everything about you and your work at VU SR',
         ],
         'atstovavimas' => [
             'title' => 'ViSAK',
-            'description' => 'Meetings, institutions, agendas',
+            'description' => 'VU SR representation in one place',
         ],
         'rezervacijos' => [
             'title' => 'Reservations',
@@ -69,6 +69,7 @@ return [
     'trail' => [
         'agenda_item' => 'Item :position',
         'open_section' => 'Open list: :section',
+        'pages_of' => 'Pages in :section',
     ],
 
     'account' => [
@@ -99,11 +100,14 @@ return [
         'results' => 'Results',
     ],
 
-    'section_children' => [
-        'kelias' => [
-            'path' => 'Learning path',
-            'library' => 'Library',
-        ],
+    // Menu entries that hold several pages and are not named after the first one.
+    'menu' => [
+        'uzklausos' => 'Requests',
+        'stebesena' => 'Monitoring',
+        'meniu_ir_nuorodos' => 'Menu and links',
+        'failai_ir_dokumentai' => 'Files and documents',
+        'atsakomybes_ir_leidimai' => 'Responsibilities and permissions',
+        'turinio_tvarkymas' => 'Content management',
     ],
 
     'sections' => [
@@ -114,7 +118,7 @@ return [
         'rodykle' => 'A–Z index',
         'wiki_biblioteka' => 'Library',
         'apzvalga' => 'Overview',
-        'padaliniu_apzvalga' => 'Units',
+        'padaliniu_apzvalga' => 'Units overview',
         'statistika' => 'Statistics',
         'uzduotys' => 'Tasks',
         'pranesimai' => 'Notifications',
@@ -127,7 +131,7 @@ return [
         'problemos' => 'Problems',
         'tikslai' => 'Goals',
         'pareigybiu_laikotarpiai' => 'Period manager',
-        'uzduociu_suvestine' => 'Tasks',
+        'uzduociu_suvestine' => 'Unit tasks',
         'institucijos_grafas' => 'Institution graph',
         'problemu_kategorijos' => 'Problem categories',
         'rezervacijos' => 'Reservations',
@@ -164,7 +168,7 @@ return [
         'laisku_eile' => 'Mail queue',
         'laisku_perziura' => 'Mail previews',
         'rep_metrics' => 'Representative metrics',
-        'pagalbos_uzklausos' => 'Support requests',
+        'pagalbos_uzklausos' => 'Received requests',
     ],
 
     'section_descriptions' => [
@@ -251,6 +255,7 @@ return [
         'new_knowledge_item' => ['title' => 'New Wiki entry', 'description' => 'A term, document or explanation for reps'],
         'new_institution_type' => ['title' => 'New institution type', 'description' => 'Institution grouping, representation and relationships'],
         'new_duty_type' => ['title' => 'New duty type', 'description' => 'Duty grouping and granted responsibilities'],
+        'import_study_programs' => ['title' => 'Update the list'],
         'merge' => [
             'title' => 'Merge records',
         ],
@@ -289,6 +294,10 @@ return [
         'duty_update' => [
             'title' => 'Duty update',
             'description' => 'Update members across several duties at once',
+        ],
+        'curator_update' => [
+            'title' => 'Mentor update',
+            'description' => 'Hand mentor duties over to new members',
         ],
         'mailing_list' => [
             'title' => 'Mailing list',

@@ -4,6 +4,7 @@ use App\Models\Reservation;
 use App\Models\Resource;
 use App\Models\Tenant;
 use Carbon\Carbon;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -75,7 +76,7 @@ test('validates that start is before end', function (): void {
 
 test('availability query count stays constant from one reservation to six', function (): void {
     $viewerTenant = Tenant::query()->where('id', '!=', $this->tenant->id)->firstOrFail();
-    $viewer = makeTenantUserWithRole('Išteklių administratorius', $viewerTenant);
+    $viewer = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $viewerTenant);
     $participant = makeUser($this->tenant);
     $start = now()->subDays(3)->startOfDay();
     $end = $start->copy()->addHours(12);

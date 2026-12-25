@@ -82,7 +82,13 @@ class TaskController extends AdminController
             return back()->with('error', __('messages.task.automatic_not_markable'));
         }
 
-        $task->completed_at = $request->safe()->boolean('completed') ? now() : null;
+        $completed = $request->safe()->boolean('completed');
+
+        if (! $completed && $task->loadMissing('taskable')->taskable === null) {
+            return back()->with('error', __('messages.task.cannot_reopen_without_subject'));
+        }
+
+        $task->completed_at = $completed ? now() : null;
 
         $task->save();
 

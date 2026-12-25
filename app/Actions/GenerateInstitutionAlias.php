@@ -20,6 +20,9 @@ class GenerateInstitutionAlias
     /** The central office's contacts page, looked up by alias in ContactController. */
     public const string CENTRAL_OFFICE_ALIAS = 'centrinis-biuras';
 
+    /** The `/kontaktai/{segment}` path showing a padalinys's board. */
+    public const string BOARD_SEGMENT = 'valdyba';
+
     public static function execute(string $name, ?Tenant $tenant, ?string $excludeId = null): string
     {
         return self::firstFree(
@@ -90,6 +93,8 @@ class GenerateInstitutionAlias
         return [
             ...LocalizedRouteSlugs::accepted('studentRepsString'),
             ...SystemDutyType::publicSegments(),
+            self::BOARD_SEGMENT,
+            'mentors',
         ];
     }
 

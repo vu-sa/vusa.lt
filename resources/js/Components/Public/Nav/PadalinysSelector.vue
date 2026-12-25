@@ -73,68 +73,47 @@
       <div v-if="viewMode === 'list'" class="padalinys-list">
         <ScrollArea class="h-[350px]">
           <div class="overflow-hidden">
-            <template v-for="option in options_padaliniai" :key="option.key">
-              <!--
-                A unit with a photo renders as one of the mega menu's image items: the picture is
-                the row's ground behind a scrim, with the name laid over it. Units without one
-                keep the plain lettered row, so the list stays scannable either way.
-              -->
-              <button
-                type="button"
-                :class="[
-                  'group relative flex w-full cursor-pointer items-center gap-3 text-left transition-colors',
-                  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                  option.primary_institution?.image_url ? 'min-h-[4.5rem] bg-ink p-4' : 'px-4 py-2.5 hover:bg-secondary',
-                  isActivePadalinys(option.key) && !option.primary_institution?.image_url && 'bg-secondary',
-                ]"
-                @click="handleSelectPadalinys(option.key)"
-              >
-                <!-- No rail: the active row is marked the same way a hovered one is (colour +
-                     checkmark), not by a persistent left border. -->
-                <template v-if="option.primary_institution?.image_url">
-                  <img
-                    :src="option.primary_institution.image_url"
-                    alt=""
-                    class="absolute inset-0 size-full object-cover opacity-60"
-                    :style="{ objectPosition: option.primary_institution.image_focal_point ?? '50% 30%' }"
-                  >
-                  <span class="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-ink/30" />
-                </template>
-
-                <Avatar v-else class="size-9 shrink-0 rounded-none">
-                  <!-- `rounded-none` explicitly: the primitive's base is `rounded-full`, which is a
-                       literal and so survives the public surface's zeroed radius scale. The design
-                       has no circles. -->
-                  <AvatarFallback class="rounded-none bg-secondary text-[0.6875rem] font-bold uppercase tracking-wide text-foreground">
-                    {{ option.key.substring(0, 2).toUpperCase() }}
-                  </AvatarFallback>
-                </Avatar>
-
-                <span class="relative z-10 min-w-0 flex-1">
-                  <span
-                    class="block truncate text-sm font-bold transition-colors"
-                    :class="rowNameClass(option)"
-                  >
-                    {{ option.label }}
-                  </span>
-                  <!-- The main office's unit name and short name are both "VU SA"; showing both
-                       stacks the same words twice. -->
-                  <span
-                    v-if="secondaryLabel(option)"
-                    class="block truncate text-xs"
-                    :class="option.primary_institution?.image_url ? 'text-white/70' : 'text-muted-foreground'"
-                  >
-                    {{ secondaryLabel(option) }}
-                  </span>
+            <button
+              v-for="option in options_padaliniai"
+              :key="option.key"
+              type="button"
+              :class="[
+                'group flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-secondary',
+                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                isActivePadalinys(option.key) && 'bg-secondary',
+              ]"
+              @click="handleSelectPadalinys(option.key)"
+            >
+              <span class="flex h-11 w-16 shrink-0 items-center justify-center overflow-hidden bg-secondary" data-slot="unit-thumbnail">
+                <img
+                  v-if="option.primary_institution?.image_url"
+                  :src="option.primary_institution.image_url"
+                  alt=""
+                  loading="lazy"
+                  class="size-full object-cover"
+                  :style="{ objectPosition: option.primary_institution.image_focal_point ?? '50% 30%' }"
+                >
+                <span v-else class="text-xs font-bold uppercase tracking-wide text-muted-foreground" aria-hidden="true">
+                  {{ option.key.substring(0, 4) }}
                 </span>
+              </span>
 
-                <IFluentCheckmark24Regular
-                  v-if="isActivePadalinys(option.key)"
-                  class="relative z-10 size-4 shrink-0"
-                  :class="option.primary_institution?.image_url ? 'text-brand-fill' : 'text-brand'"
-                />
-              </button>
-            </template>
+              <span class="min-w-0 flex-1">
+                <span
+                  class="block truncate text-sm font-bold transition-colors group-hover:text-brand"
+                  :class="isActivePadalinys(option.key) ? 'text-brand' : 'text-foreground'"
+                >
+                  {{ option.label }}
+                </span>
+                <!-- The main office's unit name and short name are both "VU SA"; showing both
+                     stacks the same words twice. -->
+                <span v-if="secondaryLabel(option)" class="block truncate text-xs text-muted-foreground">
+                  {{ secondaryLabel(option) }}
+                </span>
+              </span>
+
+              <IFluentCheckmark24Regular v-if="isActivePadalinys(option.key)" class="size-4 shrink-0 text-brand" />
+            </button>
           </div>
         </ScrollArea>
       </div>
@@ -183,7 +162,6 @@ import { useHoverPopover } from '@/Composables/useHoverPopover';
 import { Button } from '@/Components/ui/button';
 import { ScrollArea } from '@/Components/ui/scroll-area';
 import { Popover, PopoverTrigger, PopoverContent } from '@/Components/ui/popover';
-import { Avatar, AvatarFallback } from '@/Components/ui/avatar';
 import { Skeleton } from '@/Components/ui/skeleton';
 
 import PadalinysMap from './PadalinysMap.vue';
@@ -196,7 +174,7 @@ import IFluentCheckmark24Regular from '~icons/fluent/checkmark-24-regular';
 
 interface Props {
   /** Button size variant - affects padding and height */
-  size: 'tiny' | 'small' | 'medium';
+  size?: 'small' | 'medium';
   /** Additional options to prepend to the dropdown list */
   prependOptions?: Array<TenantOption>;
   /** Override default label when on main tenant (instead of "Padaliniai") */
@@ -258,21 +236,6 @@ function secondaryLabel(option: TenantOption): string {
   const shortName = $t(option.primary_institution?.short_name ?? '');
 
   return shortName.trim().toLowerCase() === (option.label ?? '').trim().toLowerCase() ? '' : shortName;
-}
-
-/**
- * The active row is marked with the same colour a hover would use, permanently — there is no
- * separate rail/border treatment for "selected" any more.
- */
-function rowNameClass(option: TenantOption): string {
-  const hasImage = Boolean(option.primary_institution?.image_url);
-  const brandClass = hasImage ? 'text-brand-fill' : 'text-brand';
-
-  if (isActivePadalinys(option.key)) {
-    return brandClass;
-  }
-
-  return `${hasImage ? 'text-white' : 'text-foreground'} group-hover:${brandClass}`;
 }
 
 const isDisabled = computed(() => options_padaliniai.value.length === 0);

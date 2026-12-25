@@ -1,11 +1,10 @@
 <template>
-  <!-- Over the page and the top bar (z-40); dialogs (z-50) stay above. Named for view transitions, or page visits
-       would lift the named chrome over it. Faded by hand, not with <Transition>: a leaving component is unmounted
+  <!-- Behind the page, over the winter backdrop. Faded by hand, not with <Transition>: a leaving component is unmounted
        at once, and the flakes would stop mid-fade. -->
   <div
     v-if="shown"
     :class="[
-      'pointer-events-none fixed inset-0 z-45 transition-opacity duration-[2500ms] ease-in [view-transition-name:season-snow]',
+      'pointer-events-none fixed inset-0 -z-10 transition-opacity duration-[2500ms] ease-in',
       gusting ? 'opacity-100' : 'opacity-0',
     ]"
     aria-hidden="true"
@@ -21,8 +20,9 @@
 <script setup lang="ts">
 import { onUnmounted, ref, watch } from 'vue';
 
+import SnowFall from '@/Features/Admin/Appearance/falling/SnowFall.vue';
+
 import { useSeasonSnow } from '../useSeasonSnow';
-import SnowFall from '../weather/SnowFall.vue';
 
 const FADE_FALLBACK_MS = 2600;
 

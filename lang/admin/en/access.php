@@ -41,6 +41,8 @@ return [
         'ex_officio' => 'Ex officio',
         'represents' => 'Representing: :tenant',
         'roles' => 'Responsibilities: :roles',
+        'responsibilities' => 'Responsibilities',
+        'toggle_responsibilities' => 'Toggle responsibilities for “:duty”',
     ],
     'duty_period' => 'your time in office',
     'own_institutions' => 'Own institutions, all terms',

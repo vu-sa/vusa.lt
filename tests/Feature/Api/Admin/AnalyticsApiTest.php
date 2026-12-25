@@ -4,6 +4,7 @@ use App\Models\Calendar;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -52,7 +53,7 @@ test('returns tenant-scoped totals, series and top pages', function (): void {
     fakeUmami();
 
     $tenant = Tenant::query()->first();
-    $user = makeTenantUser('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
 
     $response = asUser($user)->getJson(
         route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id])
@@ -75,7 +76,7 @@ test('scopes the upstream request to the tenant hostname', function (): void {
     fakeUmami();
 
     $tenant = Tenant::query()->first();
-    $user = makeTenantUser('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
 
     asUser($user)->getJson(route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id]))
         ->assertSuccessful();
@@ -92,7 +93,7 @@ test('forbids reading a tenant the user does not manage', function (): void {
     $ownTenant = Tenant::query()->first();
     $otherTenant = Tenant::query()->where('id', '!=', $ownTenant->id)->first();
 
-    $user = makeTenantUser('Komunikacijos koordinatorius', $ownTenant);
+    $user = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $ownTenant);
 
     asUser($user)->getJson(
         route('api.v1.admin.analytics.overview', ['tenant_id' => $otherTenant->id])
@@ -105,7 +106,7 @@ test('reports unavailable instead of failing when umami is down', function (): v
     ]);
 
     $tenant = Tenant::query()->first();
-    $user = makeTenantUser('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
 
     asUser($user)->getJson(route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id]))
         ->assertSuccessful()
@@ -118,7 +119,7 @@ test('reports unavailable when the api is not configured', function (): void {
     config()->set('services.umami.api_url', null);
 
     $tenant = Tenant::query()->first();
-    $user = makeTenantUser('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
 
     asUser($user)->getJson(route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id]))
         ->assertSuccessful()
@@ -145,7 +146,7 @@ test('re-authenticates once when the cached token has expired', function (): voi
     ]);
 
     $tenant = Tenant::query()->first();
-    $user = makeTenantUser('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
 
     asUser($user)->getJson(route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id]))
         ->assertSuccessful()
@@ -157,7 +158,7 @@ test('re-authenticates once when the cached token has expired', function (): voi
 
 test('rejects an unknown period', function (): void {
     $tenant = Tenant::query()->first();
-    $user = makeTenantUser('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
 
     asUser($user)->getJson(
         route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id, 'period' => 'forever'])
@@ -296,7 +297,7 @@ describe('traffic sources and top pages', function (): void {
 
         $tenant = Tenant::query()->first();
 
-        asUser(makeTenantUser('Komunikacijos koordinatorius', $tenant))
+        asUser(makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant))
             ->getJson(route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id]))
             ->assertSuccessful()
             ->assertJsonPath('data.sources.channels.0', ['channel' => 'organicSocial', 'visitors' => 30])
@@ -309,13 +310,16 @@ describe('traffic sources and top pages', function (): void {
         $tenant = Tenant::query()->first();
         $news = News::factory()->create(['tenant_id' => $tenant->id, 'lang' => 'lt', 'permalink' => 'populiari']);
 
-        fakeUmamiMetrics(['path' => [['x' => '/lt/naujiena/populiari', 'y' => 50], ['x' => '/lt', 'y' => 20]]]);
+        fakeUmamiMetrics(['path' => [['x' => '/lt/naujiena/populiari', 'y' => 50], ['x' => '/lt', 'y' => 20], ['x' => '/lt/dokumentai', 'y' => 5]]]);
 
-        asUser(makeTenantUser('Komunikacijos koordinatorius', $tenant))
+        asUser(makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant))
             ->getJson(route('api.v1.admin.analytics.overview', ['tenant_id' => $tenant->id]))
             ->assertSuccessful()
             ->assertJsonPath('data.topPages.0.title', $news->title)
             ->assertJsonPath('data.topPages.0.editUrl', route('news.edit', $news->id))
+            ->assertJsonPath('data.topPages.0.kind', 'news')
+            ->assertJsonPath('data.topPages.1.kind', 'home')
+            ->assertJsonPath('data.topPages.2.kind', 'other')
             ->assertJsonPath('data.topPages.1.title', null)
             ->assertJsonPath('data.topPages.1.editUrl', null);
     });
@@ -344,7 +348,7 @@ describe('content analytics over time', function (): void {
             && str_contains((string) $request['path'], 'christmas-event'));
     });
 
-    test('reports the first week for content published since tracking began', function (): void {
+    test('counts content published since tracking began in full', function (): void {
         fakeUmami();
 
         $tenant = Tenant::query()->first();
@@ -356,11 +360,10 @@ describe('content analytics over time', function (): void {
             ->getJson(route('api.v1.admin.analytics.content', ['type' => 'news', 'id' => $news->id]))
             ->assertSuccessful()
             ->assertJsonPath('data.partial', false)
-            ->assertJsonPath('data.firstWeek', 120)
             ->assertJsonPath('data.since', now()->subDays(20)->toDateString());
     });
 
-    test('leaves the first week unknown for content older than tracking', function (): void {
+    test('marks the total of content older than tracking as partial', function (): void {
         fakeUmami();
 
         $tenant = Tenant::query()->first();
@@ -372,7 +375,6 @@ describe('content analytics over time', function (): void {
             ->getJson(route('api.v1.admin.analytics.content', ['type' => 'news', 'id' => $news->id]))
             ->assertSuccessful()
             ->assertJsonPath('data.partial', true)
-            ->assertJsonPath('data.firstWeek', null)
             ->assertJsonPath('data.since', '2026-07-26');
     });
 });
@@ -385,7 +387,7 @@ describe('list view counts', function (): void {
 
         fakeUmamiMetrics(['path' => [['x' => '/lt/naujiena/skaitoma', 'y' => 42]]]);
 
-        asUser(makeTenantUser('Komunikacijos koordinatorius', $tenant))
+        asUser(makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant))
             ->getJson(route('api.v1.admin.analytics.views', ['type' => 'news', 'ids' => [$read->id, $unread->id]]))
             ->assertSuccessful()
             ->assertJsonPath('data.available', true)
@@ -404,7 +406,7 @@ describe('list view counts', function (): void {
 
         fakeUmamiMetrics(['path' => []]);
 
-        $response = asUser(makeTenantUser('Komunikacijos koordinatorius', $ownTenant))
+        $response = asUser(makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $ownTenant))
             ->getJson(route('api.v1.admin.analytics.views', ['type' => 'news', 'ids' => [$own->id, $foreign->id]]))
             ->assertSuccessful();
 
@@ -418,7 +420,7 @@ describe('list view counts', function (): void {
         $fullList = array_map(fn (int $i): array => ['x' => "/lt/puslapis-{$i}", 'y' => 5], range(1, 1000));
         fakeUmamiMetrics(['path' => $fullList]);
 
-        asUser(makeTenantUser('Komunikacijos koordinatorius', $tenant))
+        asUser(makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant))
             ->getJson(route('api.v1.admin.analytics.views', ['type' => 'news', 'ids' => [$news->id]]))
             ->assertSuccessful()
             ->assertJsonPath("data.views.{$news->id}", null);

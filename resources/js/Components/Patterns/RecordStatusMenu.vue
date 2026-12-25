@@ -9,7 +9,7 @@
       <button
         type="button"
         :class="[
-          'relative inline-flex items-center gap-1.5 rounded-md border bg-background/60 px-2 py-1 text-[13px] font-semibold leading-none transition-colors hover:bg-background before:absolute before:-inset-y-3 before:inset-x-0',
+          'relative inline-flex items-center gap-1.5 rounded-md border bg-background/80 px-2 py-1 text-[13px] font-semibold leading-none transition-colors hover:bg-background before:absolute before:-inset-y-3 before:inset-x-0',
           'focus-visible:outline-2 focus-visible:outline-ring aria-disabled:opacity-60',
           statusRoleParts[current.role].border, statusRoleParts[current.role].text,
         ]"

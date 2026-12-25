@@ -16,7 +16,7 @@ class MeetingController extends PublicController
         // Get shared public data
         $this->getBanners();
         $this->getTenantLinks();
-        $this->shareOtherLangURL('publicMeetings.index');
+        $this->shareOtherLangURL('publicMeetings.index', $this->subdomain);
 
         // Create SEO metadata
         $this->applyPageHead(

@@ -70,7 +70,7 @@ describe('problem collection guidance', () => {
     const actions: AdminRecordAction[] = wrapper.findComponent(collection).props('rowActions')({ id: 'p1', title: 'Problema', can_update: true });
 
     expect(actions.find(action => action.key === 'open')).toMatchObject({ primary: true, icon: ArrowUpRight, href: route('problems.show', 'p1') });
-    expect(actions.find(action => action.key === 'edit')).toMatchObject({ menuOnly: true, href: route('problems.edit', 'p1') });
+    expect(actions.find(action => action.key === 'edit')).toMatchObject({ role: 'edit', href: route('problems.edit', 'p1') });
     wrapper.unmount();
   });
 });

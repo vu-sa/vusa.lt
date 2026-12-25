@@ -14,6 +14,11 @@ return [
     'restore_conflict' => 'The record could not be restored — another record took its value while it was deleted.',
     'restored' => 'Record restored successfully!',
 
+    'bulk_restored' => 'Records restored: :count.',
+    'bulk_permanently_deleted' => 'Records permanently deleted: :count.',
+    'bulk_skipped' => 'Failed: :count. Reason for the first record: :reason',
+    'selection_changed' => 'Some of the selected records have already been restored or deleted. Select them again.',
+
     'cancel' => 'Cancel',
     'permanently_delete' => 'Delete permanently',
     'permanently_deleted' => 'Record permanently deleted.',
@@ -78,5 +83,4 @@ return [
 
     'type_to_confirm' => 'Type this text to confirm:',
     'confirmation_label' => 'Confirmation text',
-    'confirmation_placeholder' => 'Type the required text',
 ];

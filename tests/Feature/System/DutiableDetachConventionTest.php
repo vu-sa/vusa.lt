@@ -4,7 +4,7 @@
  * Dutiable integrity convention tests
  *
  * Delete dutiable rows through the model layer
- * (`$user->dutiables()->get()->each->delete()`, see `UserController::forceDelete`).
+ * (`$user->dutiables()->get()->each->delete()`, see `ForceDeleteRecord`).
  * `detach()` on the `->using(Dutiable::class)` relations does fire model events,
  * but a relation declared without `->using()` would delete raw rows and skip
  * `DutiableChanged` and the ex-officio cascade, so this test keeps every

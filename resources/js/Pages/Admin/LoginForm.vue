@@ -61,7 +61,7 @@
           >
         </div>
 
-        <p class="text-xs font-semibold uppercase tracking-[0.06em] text-brand">
+        <p class="text-xs u-caps text-brand">
           {{ $t('Prisijungimas') }}
         </p>
         <h1 class="mt-3 text-pretty text-3xl font-semibold leading-tight text-foreground">
@@ -149,7 +149,7 @@
               {{ $t('forms.fields.email') }}
             </label>
             <div class="relative">
-              <Mail class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Mail class="pointer-events-none absolute z-1 left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 id="email"
                 v-model="form.email"
@@ -176,13 +176,12 @@
               </label>
             </div>
             <div class="relative">
-              <Lock class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Lock class="pointer-events-none absolute z-1 left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 id="password"
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
                 required
-                placeholder="••••••••"
                 autocomplete="current-password"
                 :class="[
                   'w-full border border-input bg-card py-2.5 pl-9 pr-11 text-sm text-foreground',

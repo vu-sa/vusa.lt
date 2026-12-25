@@ -154,7 +154,7 @@ return [
     ],
 
     'exclusions' => [
-        'intro' => 'These addresses are kept off the list even if a source matches them.',
+        'intro' => 'These addresses are kept off the list even if a source matches them. Where a name is shown, the person stays off even if their address changes.',
         'add' => 'Add exclusion',
         'remove' => 'Remove',
         'empty' => 'No exclusions.',

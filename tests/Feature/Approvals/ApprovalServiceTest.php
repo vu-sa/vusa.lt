@@ -11,6 +11,7 @@ use App\Models\ResourceCategory;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Services\ApprovalService;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -22,7 +23,7 @@ beforeEach(function (): void {
     $this->user = makeUser($this->tenant);
 
     $this->resourceManager = makeUser($this->tenant);
-    $this->resourceManager->duties()->first()->assignRole('Išteklių administratorius');
+    $this->resourceManager->duties()->first()->assignRole(ResponsibilitySeeder::RESERVATIONS);
 
     $this->category = ResourceCategory::factory()->create();
     $this->resource = Resource::factory()->create([

@@ -6,13 +6,13 @@ use App\Actions\GenerateUniqueSlug;
 use App\Enums\LocaleEnum;
 use App\Enums\PageLayoutEnum;
 use App\Http\Requests\Concerns\HasImageValidation;
+use App\Http\Requests\Concerns\NormalizesLegacyPageLayout;
 use App\Http\Requests\Concerns\ValidatesContentParts;
 use App\Models\Page;
 use App\Rules\SoftDeleteRules;
 use App\Rules\UniqueAmongTrashed;
 use App\Rules\ValidPageParent;
 use App\Rules\ValidTranslationPair;
-use App\Support\LocalizedRouteSlugs;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
@@ -23,6 +23,7 @@ use Illuminate\Validation\Rules\Enum;
 class UpdatePageRequest extends FormRequest
 {
     use HasImageValidation;
+    use NormalizesLegacyPageLayout;
     use ValidatesContentParts;
 
     /**
@@ -48,7 +49,7 @@ class UpdatePageRequest extends FormRequest
             'pairing_confirmation' => ['nullable', 'string', 'size:64'],
             'content.parts.*.key' => ['nullable', 'string', 'max:100'],
             'highlights' => ['nullable', 'array', 'max:3'],
-            'highlights.*' => ['nullable', 'string', 'max:500'],
+            'highlights.*' => ['nullable', 'string', 'max:10000'],
             'meta_description' => ['nullable', 'string', 'max:500'],
             'title' => 'required|string|max:200',
             'lang' => ['required', new Enum(LocaleEnum::class)],
@@ -58,6 +59,7 @@ class UpdatePageRequest extends FormRequest
                 fn (string $attribute, mixed $value, Closure $fail) => $this->assertPermalinkNotReserved((string) $value, $fail),
                 fn (string $attribute, mixed $value, Closure $fail) => $this->assertPermalinkNotRetiredByAnother((string) $value, $fail),
             ],
+            'keep_old_url' => 'sometimes|boolean',
             'parent_id' => [
                 'nullable', 'integer', SoftDeleteRules::existsLive('pages'),
                 new ValidPageParent(
@@ -108,7 +110,7 @@ class UpdatePageRequest extends FormRequest
     }
 
     /**
-     * Reject typing a permalink that collides with a system route segment, while letting
+     * Reject typing a permalink that collides with a system route segment or an old PKP alias, while letting
      * existing pages save without forcing a rename when their permalink is unchanged.
      */
     private function assertPermalinkNotReserved(string $permalink, Closure $fail): void
@@ -117,7 +119,7 @@ class UpdatePageRequest extends FormRequest
             return;
         }
 
-        if (LocalizedRouteSlugs::isReservedPagePermalink($permalink)) {
+        if (GenerateUniqueSlug::isReservedForPages($permalink)) {
             $fail(__('validation.page_permalink_reserved'));
         }
     }

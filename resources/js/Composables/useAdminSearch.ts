@@ -1,4 +1,4 @@
-import { ref, computed, watch } from 'vue';
+import { computed, watch } from 'vue';
 
 import { useAdminSearchSession } from '@/Search/admin/searchSession';
 import { buildAdminSearchParams } from '@/Search/admin/Config/collectionSearchConfig';
@@ -6,20 +6,7 @@ import { documentWithMatch, type HighlightedHit } from '@/Search/core/matches';
 import { facetSearches, mergeDisjunctiveFacets } from '@/Search/core/facets';
 import { ErrorUtils } from '@/Search/core/services/SearchErrorUtils';
 import { buildProfileParams } from '@/Search/core/profiles';
-import type { MultiSearchResults } from '@/Search/core/types';
-
-/**
- * Admin Search Types
- */
-interface AdminSearchResult {
-  id: string;
-  title?: string;
-  description?: string;
-  start_time?: number;
-  tenant_id?: number;
-  tenant_name?: string;
-  [key: string]: unknown;
-}
+import type { AdminSearchConfig, MultiSearchResults } from '@/Search/core/types';
 
 /** The part of a Typesense search result the admin search reads. */
 interface CollectionSearchResult {
@@ -29,32 +16,20 @@ interface CollectionSearchResult {
   facet_counts?: Array<{ field_name: string; counts: Array<{ value: string; count: number }> }>;
 }
 
-interface SearchState {
-  results: AdminSearchResult[];
-  isLoading: boolean;
-  error: string | null;
-  totalHits: number;
-  query: string;
+interface MultiSearchResponse {
+  status: number;
+  results: Array<CollectionSearchResult & { error?: string; code?: number }>;
+  errorText?: string;
 }
+
+const RATE_LIMITED = 'Too many requests. Please wait a moment.';
 
 export const useAdminSearch = () => {
   const session = useAdminSearchSession();
   const { config, isConfigLoading, configError, rateLimitedUntil, isRateLimited, hasExpired, fetchConfig, refreshConfig } = session;
   let searchAbortController: AbortController | null = null;
 
-  // Search state
-  const searchState = ref<SearchState>({
-    results: [],
-    isLoading: false,
-    error: null,
-    totalHits: 0,
-    query: '',
-  });
-
-  watch(session.generation, () => {
-    searchAbortController?.abort();
-    searchState.value = { results: [], isLoading: false, error: null, totalHits: 0, query: '' };
-  }, { flush: 'sync' });
+  watch(session.generation, () => searchAbortController?.abort(), { flush: 'sync' });
 
   // Computed
   const isReady = computed(() => config.value !== null && !configError.value);
@@ -123,205 +98,113 @@ export const useAdminSearch = () => {
 
   const isSuperAdmin = computed(() => config.value?.isSuperAdmin ?? false);
 
+  /** The config to build a request from, loaded or renewed first when needed. */
+  const currentConfig = async (): Promise<AdminSearchConfig> => {
+    if (isRateLimited.value) throw new Error(RATE_LIMITED);
+    if (!config.value) await fetchConfig();
+    if (hasExpired.value) await refreshConfig();
+    if (!config.value) throw new Error(configError.value || 'No search configuration available');
+
+    return config.value;
+  };
+
+  /** Sends a request, and once more when its keys were refused; `send` builds the body so the retry carries the new keys. */
+  const sendWithCurrentKeys = async <R extends { status: number }>(send: (requestConfig: AdminSearchConfig) => Promise<R>): Promise<R> => {
+    const response = await send(await currentConfig());
+    if (response.status !== 401) return response;
+
+    console.warn('Search authentication failed, refreshing keys...');
+    await refreshConfig();
+
+    return config.value ? send(config.value) : response;
+  };
+
+  /** Aborts the previous search; a retry keeps its turn only while no newer search has taken it. */
+  const claimSearch = (request: { controller?: AbortController }): AbortSignal => {
+    if (request.controller && searchAbortController !== request.controller) throw new DOMException('Search was cancelled', 'AbortError');
+    searchAbortController?.abort();
+    request.controller = searchAbortController = new AbortController();
+
+    return request.controller.signal;
+  };
+
+  const limitRate = (retryAfter?: string | null) => {
+    rateLimitedUntil.value = Date.now() + parseInt(retryAfter || '5', 10) * 1000;
+  };
+
   /**
-   * One collection search sent as POST /multi_search. A GET query string is capped at 4000
-   * characters, which a long `filter_by` (a "Sekamos" list of ~150+ ids) exceeds with a 400.
-   * The per-search key keeps the collection's scoped filter; the header key only opens the endpoint.
+   * POST, because a GET query string is capped at 4000 characters and a long `filter_by` (a
+   * "Sekamos" list of ~150+ ids) exceeds it. Each search carries its collection's scoped key;
+   * the header key only opens the endpoint.
    */
-  const postCollectionSearch = async (
-    baseUrl: string,
-    collectionName: string,
-    apiKey: string,
-    params: URLSearchParams,
+  const postMultiSearch = async (
+    requestConfig: AdminSearchConfig,
+    headerKey: string,
+    searches: Array<Record<string, unknown>>,
     signal?: AbortSignal,
-    facetFilters: Record<string, string> = {},
-    initialFacetFilterBy?: string,
-  ): Promise<{ status: number; initialFacets?: CollectionSearchResult['facet_counts']; data?: CollectionSearchResult; errorText?: string; retryAfter?: string | null }> => {
-    const base = Object.entries(config.value?.collections ?? {}).find(([, entry]) => entry.name === collectionName)?.[0] ?? collectionName;
-    const requestConfig = config.value;
+  ): Promise<MultiSearchResponse> => {
+    const node = requestConfig.nodes?.[0];
+    if (!node) throw new Error('No Typesense nodes configured');
+
     const generation = session.generation.value;
-    const profiled = buildAdminSearchParams(base, requestConfig, Object.fromEntries(params));
-    const searches: Array<Record<string, unknown>> = facetSearches(profiled, facetFilters).map(search => ({ 'collection': collectionName, 'x-typesense-api-key': apiKey, ...search }));
+    const response = await fetch(`${node.protocol}://${node.host}:${node.port}/multi_search`, {
+      method: 'POST',
+      headers: { 'X-TYPESENSE-API-KEY': headerKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ searches }),
+      signal,
+    });
+    session.assertCurrent(generation);
+
+    if (!response.ok) {
+      if (response.status === 429) limitRate(response.headers.get('retry-after'));
+      return { status: response.status, results: [], errorText: await response.text() };
+    }
+
+    const results = (await response.json())?.results ?? [];
+    session.assertCurrent(generation);
+
+    return { status: 200, results };
+  };
+
+  /** One collection search, with the extra searches its facet counts need. */
+  const postCollectionSearch = async (
+    requestConfig: AdminSearchConfig,
+    collection: string,
+    params: Record<string, string>,
+    { signal, facetFilters = {}, initialFacetFilterBy }: {
+      signal?: AbortSignal;
+      facetFilters?: Record<string, string>;
+      initialFacetFilterBy?: string;
+    } = {},
+  ): Promise<{ status: number; data?: CollectionSearchResult; initialFacets?: CollectionSearchResult['facet_counts']; errorText?: string }> => {
+    const entry = requestConfig.collections[collection];
+    if (!entry?.key?.trim()) throw new Error(`No API key available for collection: ${collection}`);
+
+    const profiled = buildAdminSearchParams(collection, requestConfig, params);
+    const searches: Array<Record<string, unknown>> = facetSearches(profiled, facetFilters)
+      .map(search => ({ 'collection': entry.name || collection, 'x-typesense-api-key': entry.key, ...search }));
     const needsFacetUniverse = initialFacetFilterBy !== undefined
       && (String(profiled.q).trim() !== '*' || String(profiled.filter_by ?? '') !== initialFacetFilterBy);
     if (needsFacetUniverse) {
       searches.push({ ...searches[0], q: '*', filter_by: initialFacetFilterBy, per_page: 0, page: 1, max_facet_values: 100 });
     }
-    const response = await fetch(`${baseUrl}/multi_search`, {
-      method: 'POST',
-      headers: {
-        'X-TYPESENSE-API-KEY': config.value?.headerKey || apiKey,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        searches,
-      }),
-      signal,
-    });
 
-    session.assertCurrent(generation);
-    if (!response.ok) {
-      if (response.status === 429) rateLimitedUntil.value = Date.now() + parseInt(response.headers.get('retry-after') || '5', 10) * 1000;
-      return { status: response.status, errorText: await response.text(), retryAfter: response.headers.get('retry-after') };
-    }
-
-    const results = (await response.json())?.results ?? [];
-    session.assertCurrent(generation);
-    const result = results[0];
+    const { status, results, errorText } = await postMultiSearch(requestConfig, requestConfig.headerKey || entry.key, searches, signal);
+    if (status !== 200) return { status, errorText };
 
     // multi_search answers 200 and reports each search's failure inside its result.
-    if (!result || result.error) {
-      if (result?.code === 429) rateLimitedUntil.value = Date.now() + 5000;
-      return { status: result?.code ?? 500, errorText: result?.error ?? 'Empty search response' };
+    const [result] = results;
+    const failed = results.find(({ error }) => error);
+    if (!result || failed) {
+      if (failed?.code === 429) limitRate();
+      return { status: failed?.code ?? 500, errorText: failed?.error ?? 'Empty search response' };
     }
 
     const universe = needsFacetUniverse ? results.at(-1) : result;
-    const failedFacet = results.slice(1).find((result: { error?: string; code?: number }) => result.error);
-    if (failedFacet) {
-      if (failedFacet.code === 429) rateLimitedUntil.value = Date.now() + 5000;
-      return { status: failedFacet.code ?? 500, errorText: failedFacet.error };
-    }
     const initialFacets = initialFacetFilterBy !== undefined ? universe?.facet_counts ?? [] : undefined;
     if (Object.keys(facetFilters).length) result.facet_counts = mergeDisjunctiveFacets(result.facet_counts ?? [], Object.keys(facetFilters), results.slice(1));
+
     return { status: 200, data: result, initialFacets };
-  };
-
-  /**
-   * Perform a search against a collection
-   */
-  const search = async (
-    collection: string,
-    query: string,
-    options: {
-      queryBy?: string;
-      filterBy?: string;
-      sortBy?: string;
-      perPage?: number;
-      page?: number;
-      facetBy?: string;
-      _retryCount?: number;
-    } = {},
-  ): Promise<void> => {
-    if (isRateLimited.value) {
-      searchState.value.error = 'Too many requests. Please wait a moment.';
-      return;
-    }
-
-    // Ensure we have a valid config
-    if (!config.value) {
-      await fetchConfig();
-    }
-
-    // Check for expiration
-    if (hasExpired.value) {
-      await refreshConfig();
-    }
-
-    if (!config.value) {
-      searchState.value.error = configError.value || 'No search configuration available';
-      return;
-    }
-
-    // Get the API key for this specific collection
-    const apiKey = getCollectionApiKey(collection);
-    if (!apiKey) {
-      searchState.value.error = `No API key available for collection: ${collection}`;
-      return;
-    }
-
-    searchState.value.isLoading = true;
-    searchState.value.error = null;
-    searchState.value.query = query;
-
-    try {
-      const node = config.value.nodes?.[0];
-      if (!node) {
-        throw new Error('No Typesense nodes configured');
-      }
-
-      const baseUrl = `${node.protocol}://${node.host}:${node.port}`;
-
-      // Get the full collection name (with prefix)
-      const collectionName = config.value.collections[collection]?.name || collection;
-
-      const searchParams = new URLSearchParams({
-        q: query || '*',
-        ...(options.queryBy ? { query_by: options.queryBy } : {}),
-        per_page: String(options.perPage || 20),
-        page: String(options.page || 1),
-      });
-
-      if (options.filterBy) {
-        searchParams.append('filter_by', options.filterBy);
-      }
-
-      if (options.sortBy) {
-        searchParams.append('sort_by', options.sortBy);
-      }
-
-      if (options.facetBy) {
-        searchParams.append('facet_by', options.facetBy);
-      }
-
-      const response = await postCollectionSearch(baseUrl, collectionName, apiKey, searchParams);
-
-      if (response.status !== 200) {
-        // Handle 401 - expired or invalid key
-        if (response.status === 401 && (options._retryCount ?? 0) < 1) {
-          await refreshConfig();
-          // Retry the search once
-          if (config.value) {
-            return search(collection, query, { ...options, _retryCount: 1 });
-          }
-        }
-
-        throw new Error(`Typesense error: ${response.status} - ${response.errorText}`);
-      }
-
-      const data = response.data ?? {};
-
-      searchState.value.results = (data.hits?.map(hit => documentWithMatch(hit)) || []) as AdminSearchResult[];
-      searchState.value.totalHits = data.found || 0;
-    }
-    catch (error: unknown) {
-      // Use ErrorUtils for consistent error handling
-      if (ErrorUtils.isAbortError(error)) {
-        return; // Don't update state for aborted requests
-      }
-      const searchError = ErrorUtils.fromError(error, 'search');
-      searchState.value.error = searchError.userMessage;
-      searchState.value.results = [];
-      searchState.value.totalHits = 0;
-    }
-    finally {
-      searchState.value.isLoading = false;
-    }
-  };
-
-  /**
-   * Search meetings collection
-   */
-  const searchMeetings = async (query: string, options: {
-    perPage?: number;
-    page?: number;
-    filterBy?: string;
-  } = {}): Promise<void> => {
-    return search('meetings', query, {
-      ...options,
-    });
-  };
-
-  /**
-   * Search agenda items collection
-   */
-  const searchAgendaItems = async (query: string, options: {
-    perPage?: number;
-    page?: number;
-    filterBy?: string;
-  } = {}): Promise<void> => {
-    return search('agenda_items', query, {
-      ...options,
-    });
   };
 
   /**
@@ -342,120 +225,55 @@ export const useAdminSearch = () => {
   const multiSearch = async <Collection extends string>(
     query: string,
     collections: readonly { id: Collection; limit: number }[],
-    retryCount = 0,
   ): Promise<MultiSearchResults<Collection>> => {
-    // Check rate limit before doing anything
-    if (isRateLimited.value) {
-      throw new Error('Too many requests. Please wait a moment.');
-    }
-
-    // Ensure we have a valid config
-    if (!config.value) {
-      await fetchConfig();
-    }
-
-    // Check for expiration
-    if (hasExpired.value) {
-      await refreshConfig();
-    }
-
-    if (!config.value) {
-      throw new Error(configError.value || 'No search configuration available');
-    }
-
-    searchAbortController?.abort();
-
-    const requestConfig = config.value;
-    const searches: Array<Record<string, unknown>> = [];
-    const searchOrder: Collection[] = [];
-    for (const { id, limit } of collections) {
-      const entry = requestConfig.collections[id];
-      const profile = requestConfig.searchProfiles?.[id];
-      if (!entry?.hasAccess || !entry.key || !profile) continue;
-
-      searches.push({
-        ...buildProfileParams(profile, { q: query || '*' }, requestConfig.searchLocale),
-        'collection': entry.name,
-        'per_page': limit,
-        'x-typesense-api-key': entry.key,
-      });
-      searchOrder.push(id);
-    }
-
-    if (searches.length === 0) return {};
-
-    const node = requestConfig.nodes?.[0];
-    if (!node) throw new Error('No Typesense nodes configured');
-
-    const baseUrl = `${node.protocol}://${node.host}:${node.port}`;
-    const generation = session.generation.value;
-    searchAbortController = new AbortController();
-    const { signal } = searchAbortController;
+    const request: { controller?: AbortController } = {};
+    let searchOrder: Collection[] = [];
 
     try {
-      // Use the dedicated header key for multi_search endpoint authentication
-      // Individual searches use their own collection-scoped keys via x-typesense-api-key
-      const headerApiKey = requestConfig.headerKey;
-      if (!headerApiKey) {
-        throw new Error('No header API key available for search');
-      }
+      const response = await sendWithCurrentKeys(async (requestConfig) => {
+        const signal = claimSearch(request);
 
-      const response = await fetch(`${baseUrl}/multi_search`, {
-        method: 'POST',
-        headers: {
-          'X-TYPESENSE-API-KEY': headerApiKey,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ searches }),
-        signal,
+        const searches: Array<Record<string, unknown>> = [];
+        searchOrder = [];
+        for (const { id, limit } of collections) {
+          const entry = requestConfig.collections[id];
+          const profile = requestConfig.searchProfiles?.[id];
+          if (!entry?.hasAccess || !entry.key || !profile) continue;
+
+          searches.push({
+            ...buildProfileParams(profile, { q: query || '*' }, requestConfig.searchLocale),
+            'collection': entry.name,
+            'per_page': limit,
+            'x-typesense-api-key': entry.key,
+          });
+          searchOrder.push(id);
+        }
+
+        if (searches.length === 0) return { status: 200, results: [] };
+        if (!requestConfig.headerKey) throw new Error('No header API key available for search');
+
+        return postMultiSearch(requestConfig, requestConfig.headerKey, searches, signal);
       });
 
-      session.assertCurrent(generation);
-      if (!response.ok) {
-        // Handle 401 - expired or invalid key (retry once only)
-        if (response.status === 401 && retryCount < 1) {
-          console.warn('Search authentication failed, refreshing keys...');
-          await refreshConfig();
-          // Retry once after refreshing with incremented retry count
-          if (config.value) {
-            return multiSearch(query, collections, retryCount + 1);
-          }
-        }
-
-        // If we already retried, or no config, throw the error
-        if (response.status === 401) {
-          const errorText = await response.text();
-          console.error('Search authentication error after retry:', errorText);
-          throw new Error('Paieškos autentifikacija nepavyko. Pabandyk perkrauti puslapį.');
-        }
-
-        // Handle 403 - forbidden (scoped key doesn't allow this operation)
-        if (response.status === 403) {
-          const errorText = await response.text();
-          console.error('Search forbidden:', errorText);
-          throw new Error('Neturi prieigos prie paieškos. Pabandyk perkrauti puslapį.');
-        }
-
-        // Handle 429 - rate limited
-        if (response.status === 429) {
-          const retryAfter = parseInt(response.headers.get('retry-after') || '5', 10);
-          rateLimitedUntil.value = Date.now() + retryAfter * 1000;
-          throw new Error('Too many requests. Please wait a moment.');
-        }
-
-        const errorText = await response.text();
-        throw new Error(`Search request failed: ${response.status} - ${errorText}`);
+      if (response.status === 401) {
+        console.error('Search authentication error after retry:', response.errorText);
+        throw new Error('Paieškos autentifikacija nepavyko. Pabandyk perkrauti puslapį.');
       }
-
-      const data = await response.json();
-      session.assertCurrent(generation);
+      // The scoped key does not allow this operation.
+      if (response.status === 403) {
+        console.error('Search forbidden:', response.errorText);
+        throw new Error('Neturi prieigos prie paieškos. Pabandyk perkrauti puslapį.');
+      }
+      if (response.status === 429) throw new Error(RATE_LIMITED);
+      if (response.status !== 200) throw new Error(`Search request failed: ${response.status} - ${response.errorText}`);
+      if (searchOrder.length === 0) return {};
 
       // Initialize empty results
       const results: MultiSearchResults<Collection> = {};
 
       // Map results back to their collections based on search order
       searchOrder.forEach((collectionKey, index) => {
-        const searchResult = data.results?.[index];
+        const searchResult = response.results[index];
         if (searchResult?.error) {
           console.warn(`${collectionKey} search error:`, searchResult.error);
           return;
@@ -493,7 +311,7 @@ export const useAdminSearch = () => {
       throw new Error(searchError.userMessage, { cause: error });
     }
     finally {
-      if (searchAbortController?.signal === signal) searchAbortController = null;
+      if (searchAbortController === request.controller) searchAbortController = null;
     }
   };
 
@@ -514,7 +332,6 @@ export const useAdminSearch = () => {
       queryBy?: string; // Fields to search (defaults by collection)
       perPage?: number;
       page?: number;
-      _retryCount?: number; // Internal retry counter
     },
   ): Promise<{
     hits: T[];
@@ -534,96 +351,35 @@ export const useAdminSearch = () => {
       queryBy,
       perPage = 24,
       page = 1,
-      _retryCount = 0,
     } = options;
 
-    // Check rate limit
-    if (isRateLimited.value) {
-      throw new Error('Too many requests. Please wait a moment.');
-    }
-
-    // Ensure we have a valid config
-    if (!config.value) {
-      await fetchConfig();
-    }
-
-    // Check for expiration
-    if (hasExpired.value) {
-      await refreshConfig();
-    }
-
-    if (!config.value) {
-      throw new Error(configError.value || 'No search configuration available');
-    }
-
-    // Cancel any in-flight search
-    if (searchAbortController) {
-      searchAbortController.abort();
-    }
-    searchAbortController = new AbortController();
-    const { signal } = searchAbortController;
-
-    // Get the API key for this collection
-    const apiKey = getCollectionApiKey(collection);
-    if (!apiKey) {
-      throw new Error(`No API key available for collection: ${collection}`);
-    }
-
-    const node = config.value.nodes?.[0];
-    if (!node) {
-      throw new Error('No Typesense nodes configured');
-    }
-
-    const baseUrl = `${node.protocol}://${node.host}:${node.port}`;
-
-    // Get the full collection name (with prefix)
-    const collectionName = config.value.collections[collection]?.name || collection;
-
-    // Build search params
-    const searchParams = new URLSearchParams({
-      q: query || '*',
-      ...(queryBy ? { query_by: queryBy } : {}),
-      per_page: String(perPage),
-      page: String(page),
-      facet_by: facetBy,
-      max_facet_values: options.includeInitialFacets ? '100' : '50',
-    });
-
-    if (filterBy) {
-      searchParams.append('filter_by', filterBy);
-    }
-
-    if (sortBy) {
-      searchParams.append('sort_by', sortBy);
-    }
+    const request: { controller?: AbortController } = {};
 
     try {
-      const response = await postCollectionSearch(baseUrl, collectionName, apiKey, searchParams, signal, options.facetFilters, options.includeInitialFacets ? options.initialFacetFilterBy ?? '' : undefined);
+      const response = await sendWithCurrentKeys(async (requestConfig) => {
+        const signal = claimSearch(request);
 
-      if (response.status !== 200) {
-        // Handle 401 - expired or invalid key (retry once)
-        if (response.status === 401 && _retryCount < 1) {
-          console.warn('Search authentication failed, refreshing keys...');
-          await refreshConfig();
-          if (config.value) {
-            return searchWithFacets(collection, query, { ...options, _retryCount: _retryCount + 1 });
-          }
-        }
+        return postCollectionSearch(requestConfig, collection, {
+          q: query || '*',
+          ...(queryBy ? { query_by: queryBy } : {}),
+          per_page: String(perPage),
+          page: String(page),
+          facet_by: facetBy,
+          max_facet_values: options.includeInitialFacets ? '100' : '50',
+          ...(filterBy ? { filter_by: filterBy } : {}),
+          ...(sortBy ? { sort_by: sortBy } : {}),
+        }, {
+          signal,
+          facetFilters: options.facetFilters,
+          initialFacetFilterBy: options.includeInitialFacets ? options.initialFacetFilterBy ?? '' : undefined,
+        });
+      });
 
-        if (response.status === 401) {
-          throw new Error('Search authentication failed. Please reload the page.');
-        }
+      if (response.status === 401) throw new Error('Search authentication failed. Please reload the page.');
+      if (response.status === 429) throw new Error(RATE_LIMITED);
+      if (response.status !== 200) throw new Error(`Search failed: ${response.status} - ${response.errorText}`);
 
-        if (response.status === 429) {
-          const retryAfter = parseInt(response.retryAfter || '5', 10);
-          rateLimitedUntil.value = Date.now() + retryAfter * 1000;
-          throw new Error('Too many requests. Please wait a moment.');
-        }
-
-        throw new Error(`Search failed: ${response.status} - ${response.errorText}`);
-      }
-
-      if (signal.aborted) throw new DOMException('Search was cancelled', 'AbortError');
+      if (request.controller?.signal.aborted) throw new DOMException('Search was cancelled', 'AbortError');
       const data = response.data ?? {};
 
       return {
@@ -645,93 +401,7 @@ export const useAdminSearch = () => {
       throw new Error(searchError.userMessage, { cause: error });
     }
     finally {
-      if (searchAbortController?.signal === signal) searchAbortController = null;
-    }
-  };
-
-  /**
-   * Load all facet values for a collection.
-   * Uses q='*' and per_page=0 to get facet counts without results.
-   * Useful for populating initial filter options.
-   */
-  const loadInitialFacets = async (
-    collection: string,
-    facetBy: string,
-    options: {
-      filterBy?: string; // Optional base filter (e.g., for tenant scoping)
-      queryBy?: string; // Fields to search (defaults to id)
-      _retryCount?: number; // Internal retry counter
-    } = {},
-  ): Promise<Array<{
-    field_name: string;
-    counts: Array<{ value: string; count: number }>;
-  }>> => {
-    const { _retryCount = 0 } = options;
-    // Check rate limit
-    if (isRateLimited.value) {
-      throw new Error('Too many requests. Please wait a moment.');
-    }
-
-    // Ensure we have a valid config
-    if (!config.value) {
-      await fetchConfig();
-    }
-
-    if (hasExpired.value) {
-      await refreshConfig();
-    }
-
-    if (!config.value) {
-      throw new Error(configError.value || 'No search configuration available');
-    }
-
-    // Get the API key for this collection
-    const apiKey = getCollectionApiKey(collection);
-    if (!apiKey) {
-      throw new Error(`No API key available for collection: ${collection}`);
-    }
-
-    const node = config.value.nodes?.[0];
-    if (!node) {
-      throw new Error('No Typesense nodes configured');
-    }
-
-    const baseUrl = `${node.protocol}://${node.host}:${node.port}`;
-    const collectionName = config.value.collections[collection]?.name || collection;
-
-    // Build params for facet-only query
-    const searchParams = new URLSearchParams({
-      q: '*',
-      ...(options.queryBy ? { query_by: options.queryBy } : {}),
-      per_page: '0', // Don't need actual results
-      facet_by: facetBy,
-      max_facet_values: '100',
-    });
-
-    if (options.filterBy) {
-      searchParams.append('filter_by', options.filterBy);
-    }
-
-    try {
-      const response = await postCollectionSearch(baseUrl, collectionName, apiKey, searchParams);
-
-      if (response.status !== 200) {
-        if (response.status === 401 && _retryCount < 1) {
-          await refreshConfig();
-          const refreshedKey = getCollectionApiKey(collection);
-          if (config.value && refreshedKey) {
-            return loadInitialFacets(collection, facetBy, { ...options, _retryCount: _retryCount + 1 });
-          }
-        }
-
-        throw new Error(`Failed to load facets: ${response.status} - ${response.errorText}`);
-      }
-
-      return response.data?.facet_counts || [];
-    }
-    catch (error) {
-      console.error('Failed to load initial facets:', error);
-      return [];
+      if (searchAbortController === request.controller) searchAbortController = null;
     }
   };
 
@@ -774,15 +444,15 @@ export const useAdminSearch = () => {
   };
 
   const searchFacetValues = async (collection: string, field: string, text: string, options: { query: string; filterBy?: string; queryBy?: string; signal?: AbortSignal }) => {
-    if (isRateLimited.value) throw new Error('Too many requests. Please wait a moment.');
-    if (!config.value) await fetchConfig();
-    if (hasExpired.value) await refreshConfig();
-    const cfg = config.value;
-    const entry = cfg?.collections[collection];
-    const node = cfg?.nodes[0];
-    if (!entry?.key || !node) throw new Error('Search configuration unavailable');
-    const params = new URLSearchParams({ q: options.query, ...(options.queryBy ? { query_by: options.queryBy } : {}), facet_by: field, facet_query: `${field}:${text}`, per_page: '0', max_facet_values: '100', filter_by: options.filterBy || '' });
-    const response = await postCollectionSearch(`${node.protocol}://${node.host}:${node.port}`, entry.name, entry.key, params, options.signal);
+    const response = await sendWithCurrentKeys(requestConfig => postCollectionSearch(requestConfig, collection, {
+      q: options.query,
+      ...(options.queryBy ? { query_by: options.queryBy } : {}),
+      facet_by: field,
+      facet_query: `${field}:${text}`,
+      per_page: '0',
+      max_facet_values: '100',
+      filter_by: options.filterBy || '',
+    }, { signal: options.signal }));
     if (response.status !== 200) throw new Error(response.errorText || 'Facet search failed');
     return response.data?.facet_counts?.find(facet => facet.field_name === field)?.counts ?? [];
   };
@@ -792,7 +462,6 @@ export const useAdminSearch = () => {
     config,
     isConfigLoading,
     configError,
-    searchState,
     isRateLimited,
 
     // Computed
@@ -804,16 +473,12 @@ export const useAdminSearch = () => {
     // Methods
     fetchConfig,
     refreshConfig,
-    search,
-    searchMeetings,
-    searchAgendaItems,
     multiSearch,
     initialize,
 
     // Faceted search methods
     searchWithFacets,
     searchFacetValues,
-    loadInitialFacets,
 
     // Per-collection helpers
     getCollectionApiKey,

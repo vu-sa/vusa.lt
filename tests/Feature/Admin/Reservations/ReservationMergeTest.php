@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\ResourceCapacityCalculator;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -82,6 +83,29 @@ it('moves intact bookings, comments, tasks and participants, then redirects the 
     asUser(User::factory()->create())->get(route('reservations.show', $this->source))->assertForbidden();
 });
 
+it('keeps participants whose account is in the trash', function (bool $alreadyParticipates): void {
+    $deleted = User::factory()->create(['name' => 'Deleted Participant']);
+    $this->source->users()->attach($deleted);
+    if ($alreadyParticipates) {
+        $this->target->users()->attach($deleted);
+    }
+    $task = Task::factory()->for($this->source, 'taskable')->create(['action_type' => ActionType::Pickup, 'completed_at' => null]);
+    $deleted->delete();
+
+    $preview = asUser($this->actor)->postJson(route('api.v1.admin.reservations.mergePreview'), $this->payload)
+        ->assertOk()
+        ->assertJsonPath('data.records.0.gains', [])
+        ->json('data');
+    expect(collect($preview['participants'])->firstWhere('name', 'Deleted Participant'))->toMatchArray(['name' => 'Deleted Participant', 'deleted' => true]);
+
+    $this->post(route('reservations.mergeReservations'), [...$this->payload, 'preview_token' => $preview['preview_token']])
+        ->assertSessionHas('success');
+
+    expect($task->users()->withTrashed()->whereKey($deleted->id)->exists())->toBeFalse();
+    $deleted->restore();
+    expect($this->target->users()->whereKey($deleted->id)->count())->toBe(1);
+})->with(['only in the merged reservation' => false, 'in both' => true]);
+
 it('rejects a stale preview without moving records', function (): void {
     $token = asUser($this->actor)->postJson(route('api.v1.admin.reservations.mergePreview'), $this->payload)
         ->assertOk()->json('data.preview_token');
@@ -141,7 +165,7 @@ it('rolls back the merge if task reconciliation fails', function (): void {
 it('allows a unit resource administrator to merge managed bookings within their scope', function (): void {
     $tenant = Tenant::query()->firstOrFail();
     $otherTenant = Tenant::query()->whereKeyNot($tenant->id)->firstOrFail();
-    $manager = makeTenantUserWithRole('Išteklių administratorius', $tenant);
+    $manager = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $tenant);
     $local = Resource::factory()->for($tenant)->create();
     $foreign = Resource::factory()->for($otherTenant)->create();
 

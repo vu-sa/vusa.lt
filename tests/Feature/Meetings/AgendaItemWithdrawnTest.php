@@ -9,6 +9,7 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
 use App\Services\MeetingCompletionService;
 use App\Tasks\Handlers\AgendaCompletionTaskHandler;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -23,7 +24,7 @@ beforeEach(function (): void {
     $this->meeting = Meeting::factory()->create();
     $this->meeting->institutions()->attach($this->institution);
 
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 });
 
 test('withdrawn is an accepted agenda item type', function (): void {

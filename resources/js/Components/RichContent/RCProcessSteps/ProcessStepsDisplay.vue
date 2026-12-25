@@ -8,14 +8,14 @@
     :editable @update:header="updateOptions"
   >
     <div v-if="steps.length > 0">
-      <ol :class="['grid gap-8 sm:gap-10', COLUMN_CLASS[columns]]">
+      <ol :class="['grid gap-8 @xl/rc-block:gap-10', COLUMN_CLASS[columns]]">
         <li v-for="(step, index) in steps" :key="index" class="relative border-t-2 border-brand pt-5">
           <div v-if="editable && steps.length > 1" class="absolute right-0 top-2 z-10">
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              class="size-6 text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+              class="size-6 text-muted-foreground hover:bg-status-danger-surface hover:text-status-danger"
               :title="$t('rich-content.remove_step')"
               data-rc-interactive
               data-rc-step-remove
@@ -39,7 +39,7 @@
             toolbar="bubble"
             html
             class="rc-step-title-editor mt-3 text-lg font-bold text-foreground"
-            :placeholder="$t('rich-content.enter_step_title')"
+            :placeholder="$t('rich-content.step_title')"
             data-rc-step-title
             data-rc-interactive
             @update:model-value="updateStep(index, { title: ($event as string) ?? '' })"
@@ -60,7 +60,7 @@
             toolbar="bubble"
             html
             class="rc-step-text-editor mt-2 text-pretty leading-relaxed text-muted-foreground"
-            :placeholder="$t('rich-content.enter_step_text')"
+            :placeholder="$t('rich-content.step_text')"
             data-rc-step-text
             data-rc-interactive
             @update:model-value="updateStep(index, { text: ($event as string) ?? '' })"
@@ -158,9 +158,9 @@ function updateOptions(patch: { title?: string; subtitle?: string; eyebrow?: str
 }
 
 const COLUMN_CLASS: Record<number, string> = {
-  2: 'sm:grid-cols-2',
-  3: 'sm:grid-cols-2 lg:grid-cols-3',
-  4: 'sm:grid-cols-2 lg:grid-cols-4',
+  2: '@xl/rc-block:grid-cols-2',
+  3: '@xl/rc-block:grid-cols-2 @min-[52rem]/rc-block:grid-cols-3',
+  4: '@xl/rc-block:grid-cols-2 @min-[60rem]/rc-block:grid-cols-4',
 };
 
 const steps = computed(() => props.element.json_content ?? []);

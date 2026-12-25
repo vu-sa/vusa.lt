@@ -4,6 +4,7 @@ use App\Models\Institution;
 use App\Models\Problem;
 use App\Models\ProblemCategory;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ beforeEach(function (): void {
     [$this->tenant, $this->otherTenant] = Tenant::query()->inRandomOrder()->take(2)->get();
 
     $this->user = makeUser($this->tenant);
-    $this->coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
     $this->admin = makeAdminUser($this->tenant);
 
     $this->problem = Problem::factory()->create([
@@ -417,7 +418,7 @@ describe('creating', function (): void {
 
 describe('deleting', function (): void {
     test('a representative cannot delete, a coordinator deletes and restores in their padalinys only', function (): void {
-        $representative = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+        $representative = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant);
 
         asUser($representative)->delete(route('problems.destroy', $this->problem))->assertForbidden();
         asUser($this->coordinator)->delete(route('problems.destroy', $this->otherTenantProblem))->assertForbidden();

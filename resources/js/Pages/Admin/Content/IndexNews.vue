@@ -5,22 +5,18 @@
     collection="news"
     :eyebrow
     :title="$t('Naujienos')"
-    :lead="isTrash
-      ? $t('Ištrintos naujienos. Atkurk tai, ko dar reikia.')
-      : $t('Visos padalinių naujienos ir jų juodraščiai. Filtruok pagal padalinį, kalbą ar būseną.')"
+    :lead="isTrash ? $t('Ištrintos naujienos. Atkurk tai, ko dar reikia.') : undefined"
     default-view="table"
     :item-key="newsKey"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[56rem]"
     :selectable="canBulkEdit"
-    :trash="{ count: deletedCount, active: isTrash }"
+    :trash="{ resource: 'news', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti naujienų')"
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
     <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('news.create')">
           <Plus aria-hidden="true" />
           {{ $t('Nauja naujiena') }}
@@ -34,10 +30,10 @@
           <CollectionStatusIcon :status="newsStatus(item)" />
         </template>
         <div class="flex items-start justify-between gap-3">
-          <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches" :title="item.title" :href="isTrash ? undefined : route('news.edit', item.id)" :sub="stripHtml(item.short)" />
+          <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches" :title="item.title" :clickable="view === 'preview'" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('news.edit', item.id)" :sub="stripHtml(item.short)" />
         </div>
         <p class="mt-0.5 text-xs text-muted-foreground">
-          {{ [dateOf(item), item.tenant_shortname, languageLabel(item.lang)].filter(Boolean).join(' · ') }}
+          {{ [isTrash ? null : dateOf(item), item.tenant_shortname, languageLabel(item.lang)].filter(Boolean).join(' · ') }}
         </p>
       </CollectionRow>
     </template>
@@ -47,7 +43,7 @@
         :title-matches="item._searchTitleMatches"
         :title="item.title"
         title-lines="wrap"
-        :href="isTrash ? undefined : route('news.edit', item.id)"
+        :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('news.edit', item.id)"
       />
       <span v-else-if="column.key === 'tenant'" class="text-muted-foreground">{{ item.tenant_shortname ?? '—' }}</span>
       <span v-else-if="column.key === 'lang'" class="text-muted-foreground">{{ languageLabel(item.lang) }}</span>
@@ -184,6 +180,7 @@ const rowAbilities = useRowAbilities('news', () => (isTrash ? [] : source.items.
 
 const actions = useCollectionRecordActions<NewsRow>({
   source,
+  canEdit: item => rowAbilities.can(item.id, 'update'),
   routePrefix: 'news',
   canDuplicate: () => canCreate.value,
   canDelete: item => rowAbilities.can(item.id, 'delete'),
@@ -224,7 +221,7 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'tenant', label: $t('Padalinys'), class: 'w-32' },
   { key: 'lang', label: $t('Kalba'), class: 'w-28' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
-  { key: 'date', label: isTrash ? $t('Ištrinta') : $t('Paskelbimo laikas'), class: 'w-32', sortField: isTrash ? 'deleted_at' : 'publish_time' },
+  ...(isTrash ? [] : [{ key: 'date', label: $t('Paskelbimo laikas'), class: 'w-32', sortField: 'publish_time' }]),
   ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },

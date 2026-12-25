@@ -1,14 +1,15 @@
 import { router, usePage } from '@inertiajs/vue3';
-import { useDark } from '@vueuse/core';
 import { loadLanguageAsync } from 'laravel-vue-i18n';
 import { computed } from 'vue';
+
+import { useColorScheme } from '@/Composables/useColorScheme';
 
 import type { PageProps } from '@/Types/index';
 
 /** What the desktop account menu and the phone's Meniu both offer, so the two stay in step. */
 export function useShellAccountActions() {
   const page = usePage<PageProps>();
-  const isDark = useDark();
+  const { isDark } = useColorScheme();
   const otherLanguage = computed(() => (page.props.app?.locale === 'en' ? 'Lietuvių' : 'English'));
 
   const reportProblemHref = computed(() => {

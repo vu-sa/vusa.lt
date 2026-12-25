@@ -134,6 +134,14 @@ return [
     'meeting_agenda_items_accusative' => ':count klausimą|:count klausimus|:count klausimų',
     'quoted' => '„:text“',
     'list_and' => 'ir',
+    'agenda_items_waiting_count' => [
+        'one' => ':count klausimą',
+        'few' => ':count klausimus',
+        'many' => ':count klausimų',
+    ],
+    'agenda_items_waiting_title' => ':institution perdavė :items',
+    'agenda_items_waiting_body' => 'Laukia svarstymo: :receiver',
+    'agenda_items_waiting_action' => 'Peržiūrėti klausimus',
     'meeting_agenda_completed_title' => 'Darbotvarkė užpildyta: :institution',
     'meeting_agenda_completed_body' => 'Užpildyta visa darbotvarkė – :items.',
     'meeting_agenda_completed_body_with_user' => ':user užpildė visą darbotvarkę – :items.',
@@ -247,6 +255,10 @@ return [
             'label' => 'Sukurtas naujas posėdis',
             'description' => 'Kai posėdis sukuriamas institucijoje, kurioje atstovauji, kurią koordinuoji ar kuruoji.',
         ],
+        'agenda_items_waiting' => [
+            'label' => 'Laukia svarstymo',
+            'description' => 'Kai kita institucija perduoda klausimus tavo institucijai. Pranešimą gauna dabartiniai sekretoriai, o jei jų nėra – studentų atstovai.',
+        ],
         'meeting_agenda_completed' => [
             'label' => 'Užpildyta posėdžio darbotvarkė',
             'description' => 'Kai koordinuojamos ar kuruojamos institucijos posėdžio darbotvarkė užpildoma iki galo.',
@@ -261,7 +273,7 @@ return [
         ],
         'reservation_status_changed' => [
             'label' => 'Pasikeitė rezervacijos būsena',
-            'description' => 'Kai tavo rezervuotas išteklius paimamas, grąžinamas ar pasikeičia kita jo būsena.',
+            'description' => 'Kai tavo rezervuotas išteklius paimamas, grąžinamas ar pasikeičia kita jo būsena. Apie rezervacijas, pasibaigusias daugiau nei prieš 14 d., nepranešama.',
         ],
         'assigned_to_resource' => [
             'label' => 'Tave pridėjo prie rezervacijos',
@@ -386,7 +398,7 @@ return [
         'how_quiet' => 'Nuo 22:00 iki 07:00 push pranešimai ir suvestinės laukia ryto; skubūs laiškai siunčiami iškart.',
         'how_mute' => 'Nutildžius nesiunčiami laiškai, push ir suvestinės, išskyrus registracijų laiškus pareigybės el. paštu.',
         'how_tasks' => 'Užduočių pranešimus gauna tie, kam užduotis priskirta ir kas vis dar turi pareigas toje institucijoje. Jei kadencijai paskirti sekretoriai, posėdžių užduotys tenka jiems, o ne visiems atstovams. Automatinės užduotys sukuriamos be atskiro pranešimo, o priminimai siunčiami artėjant terminui.',
-        'how_meetings' => 'Posėdžių priminimai siunčiami visiems, kurie posėdžio dieną turi pareigas institucijoje, ir tos kadencijos sekretoriams. Apie naują posėdį sužino koordinatoriai ir tie, kam tenka darbotvarkės užduotis (išskyrus posėdį sukūrusįjį), apie užpildytą darbotvarkę – tik koordinatoriai.',
+        'how_meetings' => 'Posėdžių priminimai siunčiami visiems, kurie posėdžio dieną turi pareigas institucijoje, ir tos kadencijos sekretoriams. Apie naują posėdį sužino koordinatoriai ir tie, kam tenka darbotvarkės užduotis (išskyrus posėdį sukūrusįjį), apie užpildytą darbotvarkę – tik koordinatoriai. Apie perduotus klausimus sužino dabartiniai sekretoriai, o jei jų nėra – studentų atstovai.',
         'how_followed' => 'Sekamų institucijų pranešimus gauni tik tada, kai tų pačių žinių negauni dėl pareigų. Nebenori jų gauti – nebesek institucijos.',
         'how_reservations' => 'Prašymus peržiūrėti gauna rezervacijų administravimo paskirtį turintys žmonės. Pasikeitus atsakingiems žmonėms, nebaigtos peržiūros ir jų priminimai perduodami dabartiniams. Rezervacijos dalyviai sužino apie būsenos pasikeitimą.',
         'how_self' => 'Apie savo paties veiksmą (patvirtinimą, užduoties uždarymą, būsenos pakeitimą) pranešimo negauni.',

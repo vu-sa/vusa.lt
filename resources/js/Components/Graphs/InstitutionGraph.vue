@@ -1,31 +1,19 @@
 <template>
   <div
     ref="wrapper"
-    class="relative h-[calc(100vh-13rem)] min-h-[480px] w-full overflow-hidden rounded-xl border bg-zinc-50/60 dark:bg-zinc-900/40"
+    class="relative h-[calc(100vh-13rem)] min-h-[480px] w-full overflow-hidden rounded-xl border bg-(--inset)"
   >
     <svg ref="svgRef" class="size-full cursor-grab active:cursor-grabbing" />
 
     <!-- Mode toggle -->
-    <div
-      v-if="hasTypeMode"
-      class="absolute left-3 top-3 flex gap-0.5 rounded-lg border bg-background/90 p-1 text-xs font-medium shadow-sm backdrop-blur"
-    >
-      <button
-        type="button"
-        class="rounded-md px-2.5 py-1 transition-colors"
-        :class="mode === 'institutions' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent'"
-        @click="setMode('institutions')"
-      >
-        {{ $t('Institucijos') }}
-      </button>
-      <button
-        type="button"
-        class="rounded-md px-2.5 py-1 transition-colors"
-        :class="mode === 'types' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent'"
-        @click="setMode('types')"
-      >
-        {{ $t('Tipai') }}
-      </button>
+    <div v-if="hasTypeMode" class="absolute left-3 top-3">
+      <SegmentedToggle
+        voice="sentence"
+        :model-value="mode"
+        :options="modeOptions"
+        :label="$t('Rodinys')"
+        @update:model-value="setMode"
+      />
     </div>
 
     <!-- Zoom controls -->
@@ -33,7 +21,7 @@
       <button
         type="button"
         :title="$t('Priartinti')"
-        class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent"
+        class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground backdrop-blur transition-colors hover:bg-accent"
         @click="zoomBy(1.3)"
       >
         <Plus class="size-4" />
@@ -41,7 +29,7 @@
       <button
         type="button"
         :title="$t('Atitolinti')"
-        class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent"
+        class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground backdrop-blur transition-colors hover:bg-accent"
         @click="zoomBy(1 / 1.3)"
       >
         <Minus class="size-4" />
@@ -49,7 +37,7 @@
       <button
         type="button"
         :title="$t('Atstatyti vaizdą')"
-        class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent"
+        class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground backdrop-blur transition-colors hover:bg-accent"
         @click="resetZoom"
       >
         <Maximize class="size-4" />
@@ -57,7 +45,7 @@
     </div>
 
     <!-- Legend -->
-    <div class="absolute bottom-3 left-3 rounded-lg border bg-background/90 p-3 text-xs shadow-sm backdrop-blur">
+    <div class="absolute bottom-3 left-3 rounded-lg border bg-background/90 p-3 text-xs backdrop-blur">
       <p class="mb-1.5 font-semibold text-muted-foreground">
         {{ $t(legendTitle) }}
       </p>
@@ -87,7 +75,7 @@
       <p class="text-muted-foreground">
         {{ tooltip.subtitle }}
       </p>
-      <p v-if="tooltip.bidirectional" class="mt-0.5 flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+      <p v-if="tooltip.bidirectional" class="mt-0.5 flex items-center gap-1 text-status-success">
         <ArrowLeftRight class="size-3" /> {{ $t('relationships.graph.bidirectional') }}
       </p>
     </div>
@@ -118,6 +106,7 @@ import {
 import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowLeftRight, ArrowRight, Maximize, Minus, Plus } from '@lucide/vue';
 
+import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
@@ -173,6 +162,10 @@ const svgRef = ref<SVGSVGElement | null>(null);
 /** 'institutions' shows concrete institutions; 'types' shows the type-to-type relations. */
 const mode = ref<GraphMode>('institutions');
 const hasTypeMode = computed(() => (props.types?.length ?? 0) > 0);
+const modeOptions = computed(() => [
+  { value: 'institutions' as const, label: $t('Institucijos') },
+  { value: 'types' as const, label: $t('Tipai') },
+]);
 
 const activeNodesRaw = computed(() => (mode.value === 'types' ? (props.types ?? []) : props.institutions));
 const activeEdgesRaw = computed(() => (mode.value === 'types' ? (props.typeRelationships ?? []) : props.institutionRelationships));
@@ -468,7 +461,7 @@ function render() {
     .append('circle')
     .attr('r', nodeRadius)
     .attr('stroke-width', 1.5)
-    .attr('class', 'fill-vusa-red stroke-white dark:fill-vusa-yellow dark:stroke-zinc-900');
+    .attr('class', 'fill-brand-fill stroke-background');
 
   nodeSelection
     .append('text')
@@ -476,7 +469,7 @@ function render() {
     .attr('y', '0.31em')
     .attr('paint-order', 'stroke')
     .attr('stroke-width', 3)
-    .attr('class', 'text-[13px] font-semibold fill-zinc-800 stroke-zinc-50 dark:fill-zinc-100 dark:stroke-zinc-900')
+    .attr('class', 'text-[13px] font-semibold fill-foreground stroke-background')
     .text(d => d.label);
 
   nodeSelection.filter(d => Boolean(d.inactive))

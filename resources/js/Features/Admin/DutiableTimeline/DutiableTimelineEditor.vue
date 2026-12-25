@@ -27,7 +27,7 @@
           size="xs"
           variant="outline"
           class="mr-auto pointer-coarse:min-h-11 lg:hidden"
-          @click="panelOpen = true"
+          @click="openPanel"
         >
           <PanelRight class="size-3.5" />
           {{ $t('dutiables.timeline.dock.open_panel') }}
@@ -162,18 +162,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, shallowRef, toRef, watch } from 'vue';
+import { computed, ref, toRef, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { PanelRight } from '@lucide/vue';
 
+import { useBelow } from '@/Composables/useAtLeast';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { Button } from '@/Components/ui/button';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { EmptyState } from '@/Components/Patterns';
-import { isDarkModeActive } from '@/Components/Graphs/ganttColors';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 
 import { bandLadder } from './cadencePools';
@@ -184,7 +184,7 @@ import DutiableTimelineSelectionPanel from './DutiableTimelineSelectionPanel.vue
 import DutiableTimelineSidePanel from './DutiableTimelineSidePanel.vue';
 import DutiableTimelineSuggestions from './DutiableTimelineSuggestions.vue';
 import DutiableTimelineToolbar from './DutiableTimelineToolbar.vue';
-import { getTimelineColors } from './timelineColors';
+import { timelineColors } from './timelineColors';
 import type { FilterOption } from './DutiableTimelineFilterMenu.vue';
 import { useDutiableDiagnostics } from './composables/useDutiableDiagnostics';
 import { useDutiableLayout, type RowSortMode } from './composables/useDutiableLayout';
@@ -235,10 +235,17 @@ const activeId = ref<string | null>(null);
 const processing = ref(false);
 /** The phone sheet only; the desktop panel is always open. */
 const panelOpen = ref(false);
+const isCompact = useBelow('lg');
+
+function openPanel() {
+  if (isCompact.value) panelOpen.value = true;
+}
+
+watch(isCompact, (compact) => {
+  if (!compact) panelOpen.value = false;
+});
 const cadenceFilter = ref<string[]>([]);
 const tenantFilter = ref<string[]>([]);
-
-const timelineColors = shallowRef(getTimelineColors(isDarkModeActive()));
 
 const { rows, groups, cadences, scope, meta, domain, diagnostics, isFetching, execute } = useDutiableTimelineData(
   toRef(props, 'scopeType'),
@@ -454,7 +461,7 @@ function toggleGroupSelection(key: string): void {
 
 // On a phone the panel is a closed sheet, so picking a bar has to bring it up.
 watch(activeId, (id) => {
-  if (id !== null) panelOpen.value = true;
+  if (id !== null) openPanel();
 });
 
 function selectRow(rowId: string): void {
@@ -594,18 +601,6 @@ function onRemove(rowId: string): void {
     onFinish: () => { processing.value = false; },
   }));
 }
-
-// The palette is read once per render, so a theme flip needs an explicit nudge here too.
-let themeObserver: MutationObserver | null = null;
-
-onMounted(() => {
-  themeObserver = new MutationObserver(() => {
-    timelineColors.value = getTimelineColors(isDarkModeActive());
-  });
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
-});
-
-onUnmounted(() => themeObserver?.disconnect());
 
 // A filter that hides the selected row would leave the dock describing something the
 // user can no longer see.

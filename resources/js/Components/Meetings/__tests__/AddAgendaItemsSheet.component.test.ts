@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from '@inertiajs/vue3';
 
 import AddAgendaItemsSheet from '@/Components/Meetings/AddAgendaItemsSheet.vue';
+import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
+import { staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -50,6 +52,36 @@ describe('AddAgendaItemsSheet', () => {
       startTimes: ['10:00', null],
       endTimes: ['10:30', null],
     }, expect.anything());
+  });
+
+  it('turns pasted lines into template rows to check, never straight into public titles', async () => {
+    const wrapper = mountSheet({ initialMode: 'paste', agendaTemplateSchemas: [staffEvaluationTemplate] });
+
+    await wrapper.find('#agenda-paste').setValue('10.00 Jonas Jonaitis, docentas, atestacija');
+    await wrapper.find('form').trigger('submit');
+
+    expect(router.post).not.toHaveBeenCalled();
+    expect(wrapper.findAll('[data-testid="templated-agenda-row"]')).toHaveLength(1);
+
+    await wrapper.find('form').trigger('submit');
+    expect(router.post).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+      agendaItemTitles: [null],
+      templates: ['staff_evaluation'],
+      templateData: [expect.objectContaining({ full_name: 'Jonas Jonaitis', position: 'Docentas', procedure: 'attestation' })],
+      startTimes: ['10:00'],
+    }), expect.anything());
+  });
+
+  it('starts with the requested waiting item once the deferred list arrives, keeping a line already typed', async () => {
+    const wrapper = mountSheet({ initialPendingId: handoffCase.facultyItemId });
+    await wrapper.find('[data-slot="agenda-items-editor"] input').setValue('Kiti klausimai');
+    await wrapper.setProps({ pending: pendingForCentral() });
+    await wrapper.find('form').trigger('submit');
+
+    const payload = vi.mocked(router.post).mock.calls[0]![1] as Record<string, unknown[]>;
+    expect(payload.originItemIds).toHaveLength(2);
+    expect(payload.originItemIds).toContain(handoffCase.facultyItemId);
+    expect(payload.agendaItemTitles).toContain('Kiti klausimai');
   });
 
   it('fetches earlier agendas only when that mode is opened', async () => {

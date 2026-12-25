@@ -1,7 +1,7 @@
 <template>
   <ActionWindowScreen :title="$t('action_window.check_in.until.title')" :subtitle>
     <!-- Explanation, not a warning: nothing is wrong, so it takes no status colour. -->
-    <div class="mb-4 flex gap-3 rounded-md border border-border bg-secondary p-3">
+    <div class="mb-4 flex gap-3 border border-border u-inset p-3">
       <Info class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <div class="text-sm">
         <p class="font-medium text-foreground">
@@ -72,11 +72,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { CalendarOff, CalendarSearch, ChevronLeft, Info } from '@lucide/vue';
 
-import { useActionWindow } from '@/Composables/useActionWindow';
+import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { useActionWindowData } from '@/Composables/useActionWindowData';
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
@@ -177,9 +177,9 @@ const presets = computed(() => {
     });
 });
 
-const custom = ref(false);
-const startDate = ref<Date>(toPickerDate(today));
-const endDate = ref<Date>(toPickerDate(addDays(today, 14)));
+const custom = useScreenState('custom', () => false);
+const startDate = useScreenState<Date>('startDate', () => toPickerDate(today));
+const endDate = useScreenState<Date>('endDate', () => toPickerDate(addDays(today, 14)));
 
 watch(from, (value) => {
   startDate.value = toPickerDate(value);

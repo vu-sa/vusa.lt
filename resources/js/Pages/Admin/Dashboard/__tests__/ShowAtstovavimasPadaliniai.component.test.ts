@@ -68,7 +68,7 @@ vi.mock('@vueuse/core', async (importOriginal) => {
 
   return {
     ...(await importOriginal<typeof VueUse>()),
-    useMediaQuery: () => viewport.wide,
+    useMediaQuery: (query: string) => query === '(min-width: 48rem)' ? viewport.wide : computed(() => false),
     useIntersectionObserver: (_target: unknown, callback: (entries: Array<{ isIntersecting: boolean }>) => void) => {
       viewport.observers.push(callback);
     },

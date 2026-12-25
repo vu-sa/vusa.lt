@@ -11,31 +11,26 @@
 
     <div
       :class="[
-        'grid grid-cols-1 border-y border-border',
+        'grid grid-cols-1 u-panel',
         hasSidebar && 'lg:grid-cols-[260px_minmax(0,1fr)]',
-        props.selectionMode && 'border-x',
       ]"
     >
       <FileManagerSidebar
         v-if="hasSidebar"
-        :active-view
-        :directories="displayedDirectories"
+        :directories="treeDirectories"
         :current-path="props.path"
-        :starred-count="starredEntries.length"
-        :files-count="(props.files ?? []).length"
-        :total-size
-        :can-create-folder="abilities.createDirectory"
         :actions-for="folderActions"
-        @update:active-view="setActiveView"
+        :accepts-drop="abilities.upload"
         @open-folder="openFolderPath"
         @folder-action="handleFolderAction"
-        @create-folder="openCreateFolder"
+        @drop-files="handleFileUpload"
       />
 
-      <section class="flex min-w-0 flex-col bg-background" :aria-label="$t('files.ui.files')">
+      <section :class="['flex min-w-0 flex-col', hasSidebar && 'border-border lg:border-l']" :aria-label="$t('files.ui.files')">
         <FileManagerHeader
           ref="headerRef"
           :path="props.path"
+          :beside-sidebar="hasSidebar"
           :search
           :search-everywhere
           :searching="props.searching"
@@ -43,7 +38,6 @@
           :show-upload-toggle="props.selectionMode && props.allowUploadInSelection"
           :type-filter
           :type-counts
-          :folder-count="shownDirectories.length"
           :total-count="baseFiles.length"
           :sort-key
           :sort-dir
@@ -88,10 +82,10 @@
           :total-files="displayedFiles.length"
           :has-more="visibleFiles.length < displayedFiles.length"
           :folders="displayedDirectories"
+          :folders-in-sidebar="hasSidebar"
           :view
           :selected-file
           :checked
-          :starred="starredSet"
           :all-checked
           :selection-mode="props.selectionMode"
           :loading="props.listLoading"
@@ -122,17 +116,14 @@
       :count-label="$t('files.ui.checked')"
       @clear="clearChecked"
     >
-      <Button variant="outline" voice="sentence" size="sm" @click="starChecked">
-        <Star class="size-4" aria-hidden="true" />
-        <span class="hidden sm:inline">{{ $t('files.ui.star') }}</span>
-      </Button>
-      <Button variant="outline" voice="sentence" size="sm" @click="downloadChecked">
-        <Download class="size-4" aria-hidden="true" />
-        <span class="hidden sm:inline">{{ $t('files.ui.download') }}</span>
+      <Button variant="outline" voice="sentence" size="sm" :disabled="downloading" @click="downloadChecked">
+        <Spinner v-if="downloading" class="size-4" />
+        <Download v-else class="size-4" aria-hidden="true" />
+        <span class="max-sm:sr-only">{{ $t('files.ui.download') }}</span>
       </Button>
       <Button v-if="abilities.update" variant="outline" voice="sentence" size="sm" @click="moveTarget = [...checked]">
         <FolderInput class="size-4" aria-hidden="true" />
-        <span class="hidden sm:inline">{{ $t('files.ui.move') }}</span>
+        <span class="max-sm:sr-only">{{ $t('files.ui.move') }}</span>
       </Button>
       <Button
         v-if="abilities.delete"
@@ -143,17 +134,15 @@
         @click="pendingDelete = { kind: 'files', paths: [...checked] }"
       >
         <Trash2 class="size-4" aria-hidden="true" />
-        <span class="hidden sm:inline">{{ $t('files.ui.delete') }}</span>
+        <span class="max-sm:sr-only">{{ $t('files.ui.delete') }}</span>
       </Button>
     </CollectionSelectionBar>
 
     <FilePropertiesDrawer
       :file="selectedEntry"
       :selection-mode="props.selectionMode"
-      :is-starred="selectedEntry ? starredSet.has(selectedEntry.path) : false"
       :abilities
       @preview="selectedEntry && (previewPath = selectedEntry.path)"
-      @toggle-star="selectedEntry && toggleStar(selectedEntry)"
       @insert="selectedEntry && emit('fileSelected', selectedEntry.path, 'insert')"
       @delete="selectedEntry && (pendingDelete = { kind: 'file', paths: [selectedEntry.path] })"
       @rename="selectedEntry && (renameTarget = { path: selectedEntry.path, name: selectedEntry.name, isFolder: false })"
@@ -204,17 +193,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowLeft, Download, FolderInput, Star, Trash2 } from '@lucide/vue';
+import { ArrowLeft, Download, FolderInput, Trash2 } from '@lucide/vue';
 
 import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
 import FileUploadArea from '@/Components/FileUpload/FileUploadArea.vue';
 import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
+import { EMPTY_STATE_HEADING_KEY } from '@/Components/Patterns/emptyState';
 import TopProgressBar from '@/Components/Patterns/TopProgressBar.vue';
 import { Button } from '@/Components/ui/button';
+import { Spinner } from '@/Components/ui/spinner';
 import { SessionExpiredError } from '@/Composables/apiRequest';
 import { uploadFiles, type UploadedFileResult } from '@/Composables/useFileUpload';
 import { useToasts } from '@/Composables/useToasts';
@@ -230,9 +221,8 @@ import FilePropertiesDrawer from './Components/FilePropertiesDrawer.vue';
 import MoveDialog from './Components/MoveDialog.vue';
 import RenameDialog from './Components/RenameDialog.vue';
 import { downloadPaths, fileActionsFor, folderActionsFor, type FolderLike } from './fileActions';
-import type { ActiveView, DirectoryEntry, FileEntry, FileManagerAbilities, FileManagerViewState, FileViewMode } from './types';
+import type { DirectoryEntry, FileEntry, FileManagerAbilities, FileManagerViewState, FileViewMode } from './types';
 import { useFileChecks } from './useFileChecks';
-import { useStarredFiles } from './useStarredFiles';
 import { FILE_PAGE_SIZE, useFileView } from './useFileView';
 import { previewKind, publicUrl, relativeToRoot } from './utils';
 
@@ -242,7 +232,6 @@ const props = withDefaults(defineProps<{
   directories: DirectoryEntry[];
   files: FileEntry[];
   path: string;
-  small?: boolean;
   /** Picking a file for an editor: clicks choose instead of opening details. */
   selectionMode?: boolean;
   allowUploadInSelection?: boolean;
@@ -266,8 +255,9 @@ const props = withDefaults(defineProps<{
   initialState: () => ({}),
 });
 
+provide(EMPTY_STATE_HEADING_KEY, 'h2');
+
 const emit = defineEmits<{
-  back: [];
   changeDirectory: [directory: string];
   fileSelected: [file: string, source: 'browse' | 'insert' | 'upload'];
   update: [path: string];
@@ -281,20 +271,15 @@ const { copy } = useClipboard({ legacy: true });
 const headerRef = ref<InstanceType<typeof FileManagerHeader> | null>(null);
 const uploadAreaRef = ref<InstanceType<typeof FileUploadArea> | null>(null);
 
-const starred = useStarredFiles();
-const starredEntries = starred.entries;
-const starredSet = starred.paths;
-
 const {
   search,
   searchEverywhere,
   typeFilter,
   sortKey,
   sortDir,
-  activeView,
   visibleCount,
   isRecursiveSearch,
-  shownDirectories,
+  treeDirectories,
   displayedDirectories,
   baseFiles,
   typeCounts,
@@ -308,7 +293,6 @@ const {
   files: () => props.files ?? [],
   directories: () => props.directories ?? [],
   searchResults: () => props.searchResults,
-  starredEntries,
   initialState: props.initialState,
 });
 
@@ -325,7 +309,7 @@ const pendingDelete = ref<PendingDelete | null>(null);
 const renameTarget = ref<{ path: string; name: string; isFolder: boolean } | null>(null);
 const moveTarget = ref<string[] | null>(null);
 
-const hasSidebar = computed(() => !props.small && !props.selectionMode);
+const hasSidebar = computed(() => !props.selectionMode);
 const abilities = computed(() => props.abilities);
 
 const previewableFiles = computed(() => displayedFiles.value.filter(file => previewKind(file.name) !== null));
@@ -337,19 +321,14 @@ const selectedEntry = computed<FileEntry | null>(() => {
     ?? null;
 });
 
-const totalSize = computed(() => (props.files ?? []).reduce((sum, file) => sum + (file.size || 0), 0));
-
 const checks = useFileChecks(displayedFiles);
 const { checked, allChecked } = checks;
 
 const currentFolderLabel = computed(() => relativeToRoot(props.path).split('/').pop() || $t('files.ui.root'));
 
-const listTitle = computed(() => {
-  if (isRecursiveSearch.value) return $t('files.ui.search_everywhere_title', { search: search.value.trim() });
-  if (activeView.value === 'starred') return $t('files.ui.view_starred');
-  if (activeView.value === 'recent') return $t('files.ui.recent_title', { folder: currentFolderLabel.value });
-  return undefined;
-});
+const listTitle = computed(() => (isRecursiveSearch.value
+  ? $t('files.ui.search_everywhere_title', { search: search.value.trim() })
+  : undefined));
 
 const viewState = computed<FileManagerViewState>(() => ({
   q: search.value,
@@ -382,7 +361,7 @@ watch(() => props.path, () => {
 /** A file that disappeared (deleted, moved, renamed) cannot stay open or ticked. */
 watch(() => props.files, (files) => {
   const present = new Set((files ?? []).map(file => file.path));
-  if (selectedFile.value && !present.has(selectedFile.value) && activeView.value === 'browse' && !isRecursiveSearch.value) {
+  if (selectedFile.value && !present.has(selectedFile.value) && !isRecursiveSearch.value) {
     selectedFile.value = null;
   }
   checks.keepOnly(present);
@@ -405,13 +384,7 @@ function openCreateFolder() {
 
 defineExpose({ openUpload, openCreateFolder });
 
-function setActiveView(next: ActiveView) {
-  activeView.value = next;
-  clearChecked();
-}
-
 function openFolderPath(path: string) {
-  activeView.value = 'browse';
   search.value = '';
   if (path !== props.path) {
     emit('changeDirectory', path);
@@ -483,7 +456,7 @@ function clearChecked() {
 
 /* --- Actions ------------------------------------------------------------ */
 
-const fileActions = (file: FileEntry) => fileActionsFor(file, starredSet.value.has(file.path), abilities.value);
+const fileActions = (file: FileEntry) => fileActionsFor(file, abilities.value);
 const folderActions = (directory: FolderLike) => folderActionsFor(directory, abilities.value);
 
 function handleFileAction(key: string, file: FileEntry) {
@@ -501,10 +474,7 @@ function handleFileAction(key: string, file: FileEntry) {
       window.open(publicUrl(file.path), '_blank', 'noopener');
       break;
     case 'download':
-      downloadPaths([file.path]);
-      break;
-    case 'star':
-      toggleStar(file);
+      void downloadPaths([file.path]);
       break;
     case 'rename':
       renameTarget.value = { path: file.path, name: file.name, isFolder: false };
@@ -527,40 +497,40 @@ function handleFolderAction(key: string, directory: FolderLike) {
   }
 }
 
-function toggleStar(file: FileEntry) {
-  starred.toggle(file, props.path);
-}
-
-function starChecked() {
-  const count = starred.star(displayedFiles.value.filter(file => checked.value.has(file.path)), props.path);
-  toasts.success($t('files.ui.starred_count', { count: String(count) }));
-}
-
 function copyLink(file: FileEntry) {
   void copy(`${window.location.origin}${publicUrl(file.path)}`).then(() => {
     toasts.success($t('files.ui.link_copied'));
   });
 }
 
-function downloadChecked() {
-  downloadPaths([...checked.value]);
+const downloading = ref(false);
+
+async function downloadChecked() {
+  downloading.value = true;
+  try {
+    await downloadPaths([...checked.value]);
+  }
+  catch (error) {
+    if (!(error instanceof SessionExpiredError)) toasts.error(error instanceof Error ? error.message : $t('files.errors.archive_failed'));
+  }
+  finally {
+    downloading.value = false;
+  }
 }
 
 /* --- Rename, move, delete ---------------------------------------------- */
 
 function handleRenamed(from: string, to: string) {
   renameTarget.value = null;
-  starred.rename(from, to);
   if (selectedFile.value === from) {
     selectedFile.value = to;
   }
   afterMutation();
 }
 
-function handleMoved(destination: string) {
+function handleMoved() {
   const moved = new Set(moveTarget.value ?? []);
   moveTarget.value = null;
-  starred.move([...moved], destination);
   if (selectedFile.value && moved.has(selectedFile.value)) {
     selectedFile.value = null;
   }
@@ -586,7 +556,6 @@ function confirmDelete() {
         selectedFile.value = null;
       }
       checks.keepOnly(new Set([...checked.value].filter(path => !removed.has(path))));
-      starred.forget(pending.paths);
       afterMutation();
     },
     onFinish: () => {

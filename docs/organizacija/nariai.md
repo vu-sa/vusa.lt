@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Nariai
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Management/UserActivityRequestsTest.php
   - resources/js/Components/Public/__tests__/ContactWithPhoto.component.test.ts
@@ -86,9 +86,9 @@ išsaugomo laikotarpio nuotrauka, o jei jos nebuvo – prijungiamo laikotarpio n
 2. **Padalinys nustatomas iš pareigybių.** Platformoje narys nepriklauso padaliniui tiesioginiu lauku – nario padaliniai
    nustatomi pagal jo einamas pareigybes.
 3. **Nariai be pareigų istorijos.** Nariai, kurie niekada neturėjo pareigybės laikotarpio, sąraše žymimi
-   **Be padalinio**. Juos mato Centrinio biuro komunikacijos koordinatorius, Centrinio biuro studentų
-   atstovų koordinatorius ir Superadministratorius. Padalinio koordinatoriai mato savo padalinyje
-   esamas, buvusias ar suplanuotas pareigas turinčius narius.
+   **Be padalinio**. Juos mato **Matyti visas VU SA atstovavimo veiklas**, **Revizuoti VU SA veiklą**,
+   **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius. Padalinio koordinatoriai mato
+   savo padalinyje esamas, buvusias ar suplanuotas pareigas turinčius narius.
 
 ### Tapatybės ir prieigos apsauga {#apsauga}
 
@@ -100,12 +100,12 @@ Siekiant apsaugoti narių paskyras nuo netyčinio ar piktavališko perėmimo, si
 - **El. pašto keitimas**: prisijungimo el. paštas savo paskyros formoje užrakintas. Jį keičia
   Superadministratorius arba atitinkamą nario administravimo prieigą turintis koordinatorius. Padalinio koordinatorius kito nario el. paštą gali pakeisti tik tuo atveju,
   jei visi šio nario padaliniai (įskaitant tuos, kuriuose jis ėjo pareigas anksčiau) įeina į koordinatoriaus administruojamus
-  padalinius ir narys neturi tiesioginių administratoriaus rolių. Jei narys kada nors ėjo pareigas kitame padalinyje,
+  padalinius ir narys neturi tiesioginių atsakomybių. Jei narys kada nors ėjo pareigas kitame padalinyje,
   laukelis rodomas su spyna ir paaiškinimu, kad tapatybė apsaugota.
 - **Savęs užsirakinimo apsauga**: jei administratorius bando redaguoti savo paties profilį taip, kad
-  prarastų kurią nors savo rolę, sistema nieko neišsaugo, parodo perspėjimą apie prieigos pasikeitimą ir
+  prarastų kurią nors savo atsakomybę, sistema nieko neišsaugo, parodo perspėjimą apie prieigos pasikeitimą ir
   laukia aiškaus patvirtinimo. Patvirtinus pakeitimas išsaugomas ir atveriama Pradžia. Superadministratorius
-  perspėjamas tik tada, kai šalina savo Super Admin rolę.
+  perspėjamas tik tada, kai šalina savo Super Admin atsakomybę.
 - **Savęs trynimo blokavimas**: administratorius negali ištrinti savo paties paskyros.
 
 ## Veiksmai
@@ -119,7 +119,7 @@ Narių sąraše (`/mano/users`) pateikiama visų pasiekiamų narių suvestinė:
   Stulpelis **Atnaujinta** rodo, kada paskutinį kartą keisti nario duomenys; prisijungimai, nustatymai ir
   pranešimų pasirinkimai jo nekeičia.
 - **Greitieji filtrai „Dabartiniai“ ir „Buvę“**: dabartiniai šiandien eina bent vienas pareigas, buvę –
-  turi pareigų istoriją, bet visi jų laikotarpiai pasibaigę. Paskyros, turinčios tik roles, nėra nei viena, nei kita.
+  turi pareigų istoriją, bet visi jų laikotarpiai pasibaigę. Paskyros, turinčios tik tiesiogines atsakomybes, nėra nei viena, nei kita.
 - **Greitasis filtras „Galimi dublikatai“** – atrenka matomus narius, kurių vardas ir pavardė sutampa
   su kitu neištrintu profiliu, atsižvelgiant į žodžių tvarką, lietuviškas raides ir papildomus vardus.
   Kitas profilis gali priklausyti kitam padaliniui: filtras neišplečia tavo prieigos ir neatskleidžia jo duomenų.
@@ -220,12 +220,12 @@ Sujungti galima tik to paties asmens įrašus:
 
 - **vardai ir pavardės turi sutapti** – žodžių tvarka, lietuviškos raidės ir antrasis vardas nesvarbūs
   („Jonas Čiurlionis“ ir „Ciurlionis Jonas“ sutampa, „Jonas Jonaitis“ ir „Jonas Petraitis“ – ne);
-- prijungiamas įrašas negali turėti tiesiogiai priskirtų rolių ar teisių;
+- prijungiamas įrašas negali turėti tiesiogiai priskirtų atsakomybių ar teisių;
 - prijungiamo įrašo dabartines ir būsimas rankiniu būdu skirtas pareigas turi galėti priskirti
   paliekamai paskyrai.
 
 Superadministratorius gali sujungti ir įrašus, kurių vardai nesutampa – tai daroma iš narių
-sąrašo, nes redagavimo formoje rodomi tik to paties vardo įrašai. Tiesiogiai priskirtų rolių ar teisių draudimas galioja visiems.
+sąrašo, nes redagavimo formoje rodomi tik to paties vardo įrašai. Tiesiogiai priskirtų atsakomybių ar teisių draudimas galioja visiems.
 
 **Nario redagavimo formoje** viršuje rodoma, jei sistemoje yra kitas to paties vardo įrašas. Jei turi teisę
 juos sujungti, prie įrašo matomas mygtukas **Sujungti**; jei ne – paaiškinama, kodėl.
@@ -253,53 +253,54 @@ Sujungus:
   nuotrauką, ji išlieka ir profilio nuotrauka jos nepakeičia;
 - išsaugomi perkeliamuose turinio juodraščiuose naudojami, dar nepriskirti nuotraukų įkėlimai;
 - prijungti įrašai **ištrinami visam laikui** – į šiukšlinę jie nepatenka ir atkurti jų negalima;
-- prisijungti galima tik pasirinktu el. paštu, kiti sujungtų įrašų adresai prisijungti nebeleidžia.
+- prisijungti galima tik pasirinktu el. paštu, kiti sujungtų įrašų adresai prisijungti nebeleidžia;
+- jei palikto įrašo prisijungimo el. pašto keisti negali, prijungtų įrašų „Microsoft“ prisijungimas ir naršyklės
+  pranešimai neperkeliami.
 
 ### Šiukšlinė ir galutinis trynimas {#trynimas}
 
 - Pasirinkus **Ištrinti narį**, profilis perkeliamas į šiukšlinę. Narys nebegali prisijungti prie platformos, tačiau jo buvusi veiklos istorija išlieka.
 - Ištrintą narį galima bet kada **atkurti** šiukšlinės rodinyje paspaudus **Atkurti**.
 - **Trynimas visam laikui yra blokuojamas**, jei narys sistemoje yra palikęs komentarų, pranešimų
-  „Posėdžio nebuvo“ arba problemų.
+  „Posėdžio nebuvo“ arba problemų, net jei tos problemos jau šiukšlinėje.
+- Ištrynus narį visam laikui, jo priimti rezervacijų sprendimai lieka istorijoje su jo vardu ir pavarde.
 
 ### Veiklos užklausos {#veiklos-uzklausos}
 
-Nario puslapio skiltis **Veiklos užklausos** rodo jam gautas užklausas apie tas institucijas, kurių veiklos gali klausti. Padalinio studentų atstovų ir komunikacijos koordinatoriai mato savo administruojamų institucijų užklausas, o Centrinio biuro atitinkami koordinatoriai – visų padalinių. Institucijai studentų atstovų koordinavimo atsakomybę turintis narys mato tos institucijos užklausas, jei gali atverti nario puslapį. Vien nario profilio skaitymo prieigos nepakanka.
+Nario puslapio skiltis **Veiklos užklausos** rodo jam gautas užklausas apie tas institucijas, kurių veiklos gali klausti. Atsakomybės **Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** ir **Redaguoti savo iniciatyvų informaciją ir resursus** leidžia matyti savo administruojamų institucijų užklausas, o **Pilnai administruoti ir matyti vusa.lt** bei superadministratorius – visų padalinių. Institucijai studentų atstovų koordinavimo atsakomybę turintis narys mato tos institucijos užklausas, jei gali atverti nario puslapį. Vien nario profilio skaitymo prieigos nepakanka.
 
 Jei narys dirba keliuose padaliniuose, kito padalinio užklausos savaime neatskleidžiamos. Skiltis nerodoma, kai nėra matomų užklausų. Po institucijos pavadinimu rodoma, ko klausta ir už kokį laikotarpį. Koordinatorius mato būseną, atsakymą arba užbaigimo priežastį ir susijusius įrašus; atsakyti kito gavėjo vardu negalima. Savo gautas užklausas kiekvienas narys pasiekia per [Mano veiklos užklausas](/mano/paskyra-ir-prieiga#veiklos-uzklausos).
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys | Komunikacijos koordinatorius | Studentų atstovų koordinatorius | Centrinio biuro koordinatoriai | Superadministratorius |
+| Veiksmas | Bet kuris narys | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Matyti visas VU SA atstovavimo veiklas, Revizuoti VU SA veiklą | Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|---|---|
 | Matyti savo profilį | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti padalinio narius | – | ✓ | ✓ | ✓, visų padalinių | ✓ |
-| Matyti paskyras be pareigų istorijos | – | – | – | ✓ | ✓ |
-| Sukurti naują narį | – | ✓ | ✓ | ✓ | ✓ |
-| Redaguoti nario kontaktus ir nuotrauką | tik savo | ✓, savo padalinio | ✓, savo padalinio | ✓ | ✓ |
-| Keisti nario el. paštą | – | ✓, tik jei narys priklauso tik šiam padaliniui | ✓, tik jei narys priklauso tik šiam padaliniui | ✓ | ✓ |
+| Matyti padalinio narius | – | ✓ | ✓, visų padalinių | ✓, visų padalinių | ✓ |
+| Matyti paskyras be pareigų istorijos | – | – | ✓ | ✓ | ✓ |
+| Sukurti naują narį | – | ✓ | – | ✓ | ✓ |
+| Redaguoti nario kontaktus ir nuotrauką | tik savo | ✓, savo padalinio | tik savo | ✓ | ✓ |
+| Keisti nario el. paštą | – | ✓, tik jei narys priklauso tik šiam padaliniui | – | ✓ (išskyrus superadministratorių) | ✓ |
 | Keisti nario vardą ir pavardę | – | – | – | – | ✓ |
-| Priskirti padalinio pareigybes | – | ✓ | ✓ | ✓ | ✓ |
-| Sujungti to paties asmens įrašus | – | ✓, tik savo padaliniui priklausančius | ✓, tik savo padaliniui priklausančius | ✓ | ✓ |
+| Priskirti padalinio pareigybes | – | ✓ | – | ✓ | ✓ |
+| Sujungti to paties asmens įrašus | – | ✓, tik savo padaliniui priklausančius | – | ✓ | ✓ |
 | Suteikti ar atimti superadministratoriaus teises | – | – | – | – | ✓ |
 | Generuoti / trinti slaptažodį | – | – | – | – | ✓ |
-| Ištrinti narį į šiukšlinę | – | ✓, tik savo padaliniui priklausantį narį | ✓, tik savo padaliniui priklausantį narį | ✓ | ✓ |
-| Ištrinti narį visam laikui (jei nėra blokatorių) | – | – | – | – | ✓ |
-
-Centrinio biuro koordinatoriai lentelėje – **Centrinio biuro komunikacijos koordinatorius** ir
-**Centrinio biuro studentų atstovų koordinatorius**.
+| Ištrinti narį į šiukšlinę / atkurti | – | ✓, tik savo padaliniui priklausantį narį | – | ✓ | ✓ |
+| Ištrinti narį visam laikui (jei nėra blokatorių) | – | – | – | ✓ | ✓ |
 
 ::: warning Bendrų narių apsauga
 Jei narys praeityje ar šiuo metu turi pareigybių keliuose padaliniuose, vieno padalinio koordinatorius
 negali pakeisti jo prisijungimo el. pašto ar ištrinti paskyros. Tokiems veiksmams reikalinga visų
-nario padalinių prieiga arba kreipimasis į Centrinio biuro koordinatorių / Superadministratorių.
+nario padalinių prieiga arba kreipimasis į narį su atsakomybe **Pilnai administruoti ir matyti
+vusa.lt** arba superadministratorių.
 :::
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 | Kada | Kas nutinka | Kas gauna |
 |---|---|---|
-| Paskyrai priskiriamas pareigybės laikotarpis | Narys įgyja pareigybės roles ir prieigos teises | Paskirtas narys |
+| Paskyrai priskiriamas pareigybės laikotarpis | Narys įgyja pareigybės atsakomybes ir prieigos teises | Paskirtas narys |
 | Baigiasi pareigybės laikotarpio pabaigos data | Prieiga iš šio laikotarpio nustoja galioti | Buvęs narys |
 | Sukuriamas naujas narys | Įrašomi duomenys; **pranešimai ar el. laiškai nesiunčiami** | Niekas |
 | Sukuriamas slaptažodis | Slaptažodis parodomas vieną kartą ekrane administratoriui; el. paštu nesiunčiamas | Administratorius |

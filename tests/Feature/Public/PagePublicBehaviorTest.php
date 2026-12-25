@@ -5,7 +5,9 @@ use App\Models\Navigation;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\Tenant;
+use App\Services\ContentResolution\ContentPartResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -14,6 +16,19 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->mainTenant = Tenant::main();
     $this->unitTenant = Tenant::query()->where('alias', '!=', 'vusa')->firstOrFail();
+});
+
+test('the public cache is flushed only once the page is committed', function (): void {
+    $page = Page::factory()->for($this->mainTenant)->create(['lang' => 'lt']);
+    $cached = fn () => Cache::tags([ContentPartResolver::CACHE_TAG]);
+    $cached()->put('probe', 'old');
+
+    DB::transaction(function () use ($page, $cached): void {
+        $page->update(['title' => 'Naujas pavadinimas']);
+        expect($cached()->get('probe'))->toBe('old');
+    });
+
+    expect($cached()->get('probe'))->toBeNull();
 });
 
 describe('page publicTranslation and cache invalidation (F-23)', function (): void {
@@ -144,21 +159,21 @@ describe('wrong-locale canonical 301 redirects (R5-04)', function (): void {
 describe('breadcrumbs navigation scoping and inactive parents (R5-09)', function (): void {
     test('navigationItemId matches only the page tenant and language, never another tenant or inactive item', function (): void {
         $wwwNav = Navigation::factory()->create([
-            'name' => 'Apie mus',
+            'url' => '/lt/apie-mus-padalinys',
             'lang' => 'lt',
             'padalinys_id' => $this->mainTenant->id,
             'is_active' => true,
         ]);
 
         $unitInactiveNav = Navigation::factory()->create([
-            'name' => 'Apie mus',
+            'url' => '/lt/apie-mus-padalinys',
             'lang' => 'lt',
             'padalinys_id' => $this->unitTenant->id,
             'is_active' => false,
         ]);
 
         $unitEnNav = Navigation::factory()->create([
-            'name' => 'Apie mus',
+            'url' => '/lt/apie-mus-padalinys',
             'lang' => 'en',
             'padalinys_id' => $this->unitTenant->id,
             'is_active' => true,
@@ -177,7 +192,7 @@ describe('breadcrumbs navigation scoping and inactive parents (R5-09)', function
             ->assertInertia(fn (Assert $page) => $page->where('navigationItemId', null));
 
         $unitLtNav = Navigation::factory()->create([
-            'name' => 'Apie mus',
+            'url' => '/lt/apie-mus-padalinys',
             'lang' => 'lt',
             'padalinys_id' => $this->unitTenant->id,
             'is_active' => true,

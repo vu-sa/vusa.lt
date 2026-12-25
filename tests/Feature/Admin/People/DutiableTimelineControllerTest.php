@@ -1,13 +1,18 @@
 <?php
 
+use App\Actions\CollapseOverlappingDutiables;
 use App\Actions\Dutiables\BuildDutiableTimeline;
 use App\Events\DutiableChanged;
+use App\Http\Resources\CommentResource;
 use App\Models\Cadence;
+use App\Models\Comment;
 use App\Models\Duty;
 use App\Models\Institution;
+use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
 use App\Models\Role;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Spatie\Activitylog\Models\Activity;
@@ -17,7 +22,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
-    $role = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $role->givePermissionTo([
         'duties.read.padalinys',
         'duties.update.padalinys',
@@ -29,7 +34,7 @@ beforeEach(function (): void {
 
     $this->manager = makeUser($this->tenant);
     $this->duty = $this->manager->duties()->first();
-    $this->duty->assignRole('Komunikacijos koordinatorius');
+    $this->duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     $this->holder = makeUser($this->tenant);
 
@@ -92,14 +97,15 @@ describe('the roles the guide names', function (): void {
 
         expect($this->row->fresh()->start_date->toDateString())->toBe($canEdit ? '2024-07-01' : '2024-05-18');
     })->with([
-        'Komunikacijos koordinatorius' => ['Komunikacijos koordinatorius', true, true],
-        'Studentų atstovų koordinatorius' => ['Studentų atstovų koordinatorius', true, true],
-        'Centrinio biuro komunikacijos koordinatorius' => ['Centrinio biuro komunikacijos koordinatorius', true, true],
-        'Centrinio biuro studentų atstovų koordinatorius' => ['Centrinio biuro studentų atstovų koordinatorius', true, true],
-        'Studentų atstovas' => ['Studentų atstovas', false, false],
+        ResponsibilitySeeder::UNIT_COMMUNICATION => [ResponsibilitySeeder::UNIT_COMMUNICATION, true, true],
+        ResponsibilitySeeder::UNIT_LEADERSHIP => [ResponsibilitySeeder::UNIT_LEADERSHIP, true, true],
+        ResponsibilitySeeder::REP_COORDINATION => [ResponsibilitySeeder::REP_COORDINATION, true, true],
+        ResponsibilitySeeder::FULL_ADMIN => [ResponsibilitySeeder::FULL_ADMIN, true, true],
+        ResponsibilitySeeder::CENTRAL_REP_VIEWER => [ResponsibilitySeeder::CENTRAL_REP_VIEWER, true, false],
+        ResponsibilitySeeder::REPRESENTATION => [ResponsibilitySeeder::REPRESENTATION, false, false],
     ]);
 
-    test('a central office coordinator also moves periods in another padalinys', function (): void {
+    test('a full administrator also moves periods in another padalinys', function (): void {
         $otherTenant = Tenant::query()->where('id', '!=', $this->tenant->id)->firstOrFail();
         $stranger = makeUser($otherTenant);
         $strangerRow = Dutiable::factory()->create([
@@ -110,7 +116,7 @@ describe('the roles the guide names', function (): void {
         ]);
 
         $central = makeUser($this->tenant);
-        $central->duties()->first()->syncRoles(['Centrinio biuro studentų atstovų koordinatorius']);
+        $central->duties()->first()->syncRoles([ResponsibilitySeeder::FULL_ADMIN]);
 
         asUser($central)->post(route('dutiables.timeline.apply'), applyTimeline([[
             'type' => 'set_dates', 'row_ids' => [$strangerRow->id], 'start_date' => '2024-07-01',
@@ -124,7 +130,7 @@ describe('the roles the guide names', function (): void {
         $this->duty->assignableTenants()->attach($otherTenant->id);
 
         $crossAdmin = makeUser($otherTenant);
-        $crossAdmin->duties()->first()->syncRoles(['Komunikacijos koordinatorius']);
+        $crossAdmin->duties()->first()->syncRoles([ResponsibilitySeeder::UNIT_COMMUNICATION]);
 
         $crossMember = makeUser($otherTenant);
         $crossRow = Dutiable::factory()->create([
@@ -146,7 +152,7 @@ describe('the roles the guide names', function (): void {
         $this->duty->assignableTenants()->attach($otherTenant->id);
 
         $crossAdmin = makeUser($otherTenant);
-        $crossAdmin->duties()->first()->syncRoles(['Komunikacijos koordinatorius']);
+        $crossAdmin->duties()->first()->syncRoles([ResponsibilitySeeder::UNIT_COMMUNICATION]);
 
         // $this->row belongs to $this->holder who sits in $this->tenant (the owning tenant).
         asUser($crossAdmin)->post(route('dutiables.timeline.apply'), applyTimeline([[
@@ -541,6 +547,73 @@ describe('merging stints', function (): void {
         ])->assertRedirect();
 
         expect($this->earlier->fresh()->additional_email)->toBe('pirmininkas@vusa.lt');
+    });
+
+    test('merging terms keeps comment duty attribution on the surviving term', function (): void {
+        $meeting = Meeting::factory()->hasAttached($this->duty->institution)->create();
+        $comment = Comment::factory()->create([
+            'commentable_type' => 'meeting',
+            'commentable_id' => $meeting->id,
+            'user_id' => $this->holder->id,
+            'author_dutiable_id' => $this->later->id,
+        ]);
+
+        asUserWithInertia($this->manager)->post(route('dutiables.timeline.merge'), [
+            'row_ids' => [$this->earlier->id, $this->later->id],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $fresh = $comment->fresh()->load('authorDutiable.duty.institution.tenant');
+        $serialized = new CommentResource($fresh)->toArray(request());
+
+        expect($fresh->author_dutiable_id)->toBe($this->earlier->id)
+            ->and($serialized['author_duty'])->not->toBeNull()
+            ->and($serialized['author_duty']['dutiable_id'])->toBe($this->earlier->id);
+    });
+
+    test('splitting a term across several survivors assigns each comment to the covering or closest survivor', function (): void {
+        $meeting = Meeting::factory()->hasAttached($this->duty->institution)->create();
+        $loser = Dutiable::factory()->create([
+            'duty_id' => $this->duty->id,
+            'dutiable_id' => $this->holder->id,
+            'start_date' => '2022-07-01',
+            'end_date' => '2024-06-30',
+        ]);
+        $coveredEarly = Comment::factory()->create([
+            'commentable_type' => 'meeting',
+            'commentable_id' => $meeting->id,
+            'user_id' => $this->holder->id,
+            'author_dutiable_id' => $loser->id,
+            'created_at' => '2023-02-15 10:00:00',
+        ]);
+        $coveredLate = Comment::factory()->create([
+            'commentable_type' => 'meeting',
+            'commentable_id' => $meeting->id,
+            'user_id' => $this->holder->id,
+            'author_dutiable_id' => $loser->id,
+            'created_at' => '2024-01-10 10:00:00',
+        ]);
+        $gapCloserToEarly = Comment::factory()->create([
+            'commentable_type' => 'meeting',
+            'commentable_id' => $meeting->id,
+            'user_id' => $this->holder->id,
+            'author_dutiable_id' => $loser->id,
+            'created_at' => '2023-07-10 10:00:00',
+        ]);
+        $gapCloserToLate = Comment::factory()->create([
+            'commentable_type' => 'meeting',
+            'commentable_id' => $meeting->id,
+            'user_id' => $this->holder->id,
+            'author_dutiable_id' => $loser->id,
+            'created_at' => '2023-08-25 10:00:00',
+        ]);
+
+        CollapseOverlappingDutiables::repointComments($loser, collect([$this->earlier, $this->later]));
+        $loser->delete();
+
+        expect($coveredEarly->fresh()->author_dutiable_id)->toBe($this->earlier->id)
+            ->and($coveredLate->fresh()->author_dutiable_id)->toBe($this->later->id)
+            ->and($gapCloserToEarly->fresh()->author_dutiable_id)->toBe($this->earlier->id)
+            ->and($gapCloserToLate->fresh()->author_dutiable_id)->toBe($this->later->id);
     });
 
     test('two different holders cannot be merged', function (): void {

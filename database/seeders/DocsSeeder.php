@@ -6,7 +6,6 @@ use App\Actions\PairTranslatedRecord;
 use App\Enums\AgendaItemType;
 use App\Enums\InstitutionActivityCampaign;
 use App\Enums\MeetingType;
-use App\Enums\ResponsibilityPurpose;
 use App\Enums\ResponsibilityScope;
 use App\Events\MeetingFullyCreated;
 use App\Models\Cadence;
@@ -192,7 +191,7 @@ class DocsSeeder extends Seeder
             'name' => ['lt' => 'Komunikacijos koordinatorė', 'en' => 'Communication coordinator'],
             'description' => ['lt' => '', 'en' => ''],
         ]);
-        $duty->assignRole('Komunikacijos koordinatorius');
+        $duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
         User::factory()->create(['name' => 'Džinė Vizli', 'email' => self::COMMUNICATION_COORDINATOR_EMAIL])
             ->duties()->attach($duty, ['start_date' => now()->subYear()]);
@@ -376,27 +375,23 @@ class DocsSeeder extends Seeder
         $board = $this->institution($tenant, 'Hogvartso SA padalinio valdyba', 'Hogwarts SR unit board', 'Valdyba');
         $board->types()->attach($vusaBodyType);
 
-        $coordinationRole = Role::firstOrCreate(
-            ['purpose' => ResponsibilityPurpose::StudentRepCoordination],
-            ['name' => 'studentu-atstovu-koordinavimas', 'title' => ['lt' => 'Studentų atstovų koordinavimas', 'en' => 'Student representative coordination'], 'guard_name' => 'web'],
-        );
-
         foreach ([
-            [self::COORDINATOR_EMAIL, 'Luna Geranorė', 'Studentų atstovų koordinatorė', 'Student representative coordinator', 'Studentų atstovų koordinatorius'],
-            [self::CENTRAL_COORDINATOR_EMAIL, 'Albas Dumbldoras', 'Centrinio biuro studentų atstovų koordinatorius', 'Central office student representative coordinator', 'Centrinio biuro studentų atstovų koordinatorius'],
+            [self::COORDINATOR_EMAIL, 'Luna Geranorė', 'Studentų atstovų koordinatorė', 'Student representative coordinator', ResponsibilitySeeder::REP_COORDINATION],
+            [self::CENTRAL_COORDINATOR_EMAIL, 'Albas Dumbldoras', 'Centrinio biuro studentų atstovų koordinatorius', 'Central office student representative coordinator', ResponsibilitySeeder::CENTRAL_REP_VIEWER],
         ] as [$email, $name, $dutyLt, $dutyEn, $role]) {
             $duty = Duty::factory()->for($board)->create([
                 'name' => ['lt' => $dutyLt, 'en' => $dutyEn],
                 'description' => ['lt' => '', 'en' => ''],
             ]);
-            $duty->assignRole($role);
 
             if ($email === self::COORDINATOR_EMAIL) {
                 $duty->responsibilityGrants()->firstOrCreate([
-                    'role_id' => $coordinationRole->id,
+                    'role_id' => Role::findByName($role)->id,
                     'scope_type' => ResponsibilityScope::Tenant->value,
                     'scope_id' => (string) $tenant->id,
                 ]);
+            } else {
+                $duty->assignRole($role);
             }
 
             User::factory()->create(['name' => $name, 'email' => $email])
@@ -450,10 +445,8 @@ class DocsSeeder extends Seeder
             'name' => ['lt' => 'Administratorius', 'en' => 'Administrator'],
             'description' => ['lt' => '', 'en' => ''],
         ]);
-        $managerDuty->assignRole(RoleResourceManagerSeeder::NAME);
-        (new RoleReservationHandlerSeeder)->run();
         $managerDuty->responsibilityGrants()->firstOrCreate([
-            'role_id' => Role::forPurpose(ResponsibilityPurpose::ReservationHandling)->id,
+            'role_id' => Role::findByName(ResponsibilitySeeder::RESERVATIONS)->id,
             'scope_type' => 'tenant',
             'scope_id' => (string) $tenant->id,
         ]);
@@ -575,7 +568,6 @@ class DocsSeeder extends Seeder
             Dutiable::factory()->create([
                 'duty_id' => $duty->id,
                 'dutiable_id' => $people[$name]->id,
-                'study_program_id' => null,
                 'additional_email' => null,
                 'additional_photo' => null,
                 'additional_photo_focal_point' => null,

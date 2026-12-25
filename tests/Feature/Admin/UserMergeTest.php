@@ -10,7 +10,9 @@ use App\Models\Comment;
 use App\Models\CommentReaction;
 use App\Models\Duty;
 use App\Models\Institution;
+use App\Models\Meeting;
 use App\Models\PendingUpload;
+use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
 use App\Models\Problem;
 use App\Models\Reservation;
@@ -19,13 +21,16 @@ use App\Models\Tenant;
 use App\Models\TreeOrnament;
 use App\Models\TreeOrnamentHeart;
 use App\Models\User;
+use App\Models\UserMicrosoftIdentity;
 use App\Services\ModelAuthorizer;
 use App\Services\RepStatisticsCache;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
 
 pest()->use(RefreshDatabase::class);
@@ -33,7 +38,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->institution = $this->admin->duties()->first()->institution;
 });
 
@@ -128,12 +133,12 @@ describe('merge guard', function (): void {
     test('refuses a source with a directly assigned role, even for a super admin', function (string $actorRole): void {
         $kept = makeNamedUser($this->tenant);
         $merged = makeNamedUser($this->tenant);
-        $merged->assignRole(Role::query()->where('name', 'Komunikacijos koordinatorius')->firstOrFail());
+        $merged->assignRole(Role::query()->where('name', ResponsibilitySeeder::UNIT_COMMUNICATION)->firstOrFail());
 
         // Holding a direct role puts the record beyond a unit admin, so use the central role.
         $actor = $actorRole === 'super admin'
             ? makeAdminUser($this->tenant)
-            : makeTenantUserWithRole('Centrinio biuro komunikacijos koordinatorius', $this->tenant);
+            : makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
 
         mergeUsers($actor, $kept, $merged)->assertSessionHasErrors('source_user_ids.0');
 
@@ -178,26 +183,46 @@ describe('login email', function (): void {
         $this->assertModelExists($source);
     })->with(['shared', 'super admin']);
 
-    test('can merge into a protected account when keeping its login unchanged', function (): void {
+    test('a coordinator can merge into a protected account and drops the source login and push subscription', function (): void {
         $kept = makeNamedUser($this->tenant);
         $kept->assignRole(config('permission.super_admin_role_name'));
         $source = makeNamedUser($this->tenant);
+        $keptIdentity = UserMicrosoftIdentity::factory()->for($kept)->create();
+        $sourceIdentity = UserMicrosoftIdentity::factory()->for($source)->create();
+        $keptSubscription = $kept->updatePushSubscription('https://push.example.com/kept', 'key', 'token', 'aes128gcm');
+        $sourceSubscription = $source->updatePushSubscription('https://push.example.com/source', 'key', 'token', 'aes128gcm');
 
         mergeUsers($this->admin, $kept, $source)->assertSessionHasNoErrors();
 
-        expect($kept->fresh()->email)->toBe($kept->email);
+        $activity = Activity::query()->where('event', 'users_merged')->sole();
+        expect($kept->fresh()->email)->toBe($kept->email)
+            ->and($kept->microsoftIdentities()->sole()->id)->toBe($keptIdentity->id)
+            ->and($kept->pushSubscriptions()->sole()->id)->toBe($keptSubscription->id)
+            ->and($activity->properties['logins'])->toBe('dropped')
+            ->and($activity->properties->toJson())->not->toContain($sourceIdentity->microsoft_object_id, $sourceIdentity->principal_name);
         $this->assertModelMissing($source);
+        $this->assertModelMissing($sourceIdentity);
+        $this->assertModelMissing($sourceSubscription);
     });
 
-    test('a super admin can choose a source login for another super admin', function (): void {
+    test('an actor who may edit the kept identity moves the login and push subscription', function (bool $protected): void {
         $kept = makeNamedUser($this->tenant);
-        $kept->assignRole(config('permission.super_admin_role_name'));
         $source = makeNamedUser($this->tenant);
+        $identity = UserMicrosoftIdentity::factory()->for($source)->create();
+        $subscription = $source->updatePushSubscription('https://push.example.com/source', 'key', 'token', 'aes128gcm');
+        $actor = $this->admin;
+        if ($protected) {
+            $kept->assignRole(config('permission.super_admin_role_name'));
+            $actor = makeAdminUser($this->tenant);
+        }
 
-        mergeUsers(makeAdminUser($this->tenant), $kept, $source, $source->email)->assertSessionHasNoErrors();
+        mergeUsers($actor, $kept, $source, $source->email)->assertSessionHasNoErrors();
 
-        expect($kept->fresh()->email)->toBe($source->email);
-    });
+        expect($kept->fresh()->email)->toBe($source->email)
+            ->and($kept->microsoftIdentities()->sole()->id)->toBe($identity->id)
+            ->and($kept->pushSubscriptions()->sole()->id)->toBe($subscription->id)
+            ->and(Activity::query()->where('event', 'users_merged')->sole()->properties['logins'])->toBe('moved');
+    })->with(['coordinator with an ordinary account' => [false], 'super admin with a protected account' => [true]]);
 
     test('the kept record signs in with the chosen address of a merged record', function (): void {
         $kept = makeNamedUser($this->tenant);
@@ -216,6 +241,18 @@ describe('login email', function (): void {
 
         mergeUsers($this->admin, $kept, $merged, 'someone.else@vusa.lt')->assertSessionHasErrors('login_email');
     });
+});
+
+test('keeps agenda confirmations attributed to the merged account', function (): void {
+    $kept = makeNamedUser($this->tenant);
+    $source = makeNamedUser($this->tenant);
+    $item = AgendaItem::factory()->for(Meeting::factory())->confirmed()->create(['confirmed_by' => $source->id]);
+    $confirmedAt = $item->confirmed_at;
+
+    mergeUsers($this->admin, $kept, $source)->assertRedirect()->assertSessionHasNoErrors();
+
+    expect($item->refresh()->confirmedBy->is($kept))->toBeTrue()
+        ->and($item->confirmed_at->equalTo($confirmedAt))->toBeTrue();
 });
 
 describe('merging dutiables', function (): void {
@@ -422,7 +459,7 @@ describe('merging dutiables', function (): void {
         $kept->forceFill(['phone' => '+37060000000', 'profile_photo_path' => '/p.jpg', 'profile_photo_focal_point' => '50% 50%'])->save();
         $merged = makeNamedUser($this->tenant);
         $duty = Duty::factory()->create(['institution_id' => $this->institution->id]);
-        $duty->assignRole('Komunikacijos koordinatorius');
+        $duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
         Dutiable::factory()->forDuty($duty)->forUser($merged)->create(['start_date' => now()->subDay(), 'end_date' => null]);
 
         // Warm the kept user's cached duties before the merge.
@@ -668,4 +705,39 @@ test('merging users publishes assignment changes for the moved rows after commit
     Event::assertDispatched(DutiableChanged::class,
         fn (DutiableChanged $event) => $event->dutiableRowId === $row->id && $event->modelId === $kept->id && ! $event->wasDeleted);
     expect($metric('after'))->toBe('after');
+});
+
+describe('records changed since the merge was opened', function (): void {
+    test('a kept account another merge has just removed is refused', function (): void {
+        $kept = makeNamedUser($this->tenant);
+        $source = makeNamedUser($this->tenant);
+        $term = $source->dutiables()->first();
+        User::query()->findOrFail($kept->id)->forceDelete();
+
+        expect(fn () => MergeUsers::execute($kept, collect([$source]), $kept->email, $this->admin))
+            ->toThrow(ValidationException::class, __('users.merge.stale'))
+            ->and($term->fresh()->dutiable_id)->toBe($source->id);
+        $this->assertModelExists($source);
+    });
+
+    test('a role given to the merged account in the meantime is refused', function (): void {
+        $kept = makeNamedUser($this->tenant);
+        $source = makeNamedUser($this->tenant);
+        $source->roles;
+        User::query()->findOrFail($source->id)->assignRole(Role::factory()->create());
+
+        expect(fn () => MergeUsers::execute($kept, collect([$source]), $kept->email, $this->admin))
+            ->toThrow(ValidationException::class, __('users.merge.direct_roles', ['name' => $source->name]));
+        $this->assertModelExists($source);
+    });
+
+    test('a merged account renamed in the meantime is refused', function (): void {
+        $kept = makeNamedUser($this->tenant);
+        $source = makeNamedUser($this->tenant);
+        User::query()->whereKey($source->id)->update(['name' => 'Petras Petraitis']);
+
+        expect(fn () => MergeUsers::execute($kept, collect([$source]), $kept->email, $this->admin))
+            ->toThrow(ValidationException::class);
+        $this->assertModelExists($source);
+    });
 });

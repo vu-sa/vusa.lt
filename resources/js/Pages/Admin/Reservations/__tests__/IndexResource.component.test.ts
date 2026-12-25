@@ -121,7 +121,7 @@ describe('resource managed quick filter', () => {
     const collection = wrapper.findComponent(CollectionPage);
     const actions = collection.props('rowActions')({ id: 'r1', name_lt: 'Išteklius' });
 
-    expect(actions).toEqual([]);
+    expect(actions).toEqual([expect.objectContaining({ key: 'copy-link', clipboard: { text: route('resources.show', 'r1') } })]);
     expect(collection.props('columns')).toEqual(expect.arrayContaining([
       expect.objectContaining({ key: 'created_at', defaultHidden: true, sortField: 'created_at' }),
       expect.objectContaining({ key: 'updated_at', defaultHidden: true, sortField: 'updated_at' }),

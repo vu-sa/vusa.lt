@@ -3,11 +3,16 @@ import { router } from '@inertiajs/vue3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
+import { uploadFiles } from '@/Composables/useFileUpload';
 import { commonStubs } from '@/tests/stubs';
 
 import FileManager from '../FileManager.vue';
 import { folderActionsFor } from '../fileActions';
 import type { DirectoryEntry, FileEntry } from '../types';
+
+vi.mock('@/Composables/useFileUpload', () => ({
+  uploadFiles: vi.fn().mockResolvedValue({ uploaded: [], failed: [] }),
+}));
 
 const directories: DirectoryEntry[] = [
   { path: 'public/files/images', name: 'images', type: 'directory', items: 3 },
@@ -24,6 +29,7 @@ const wrappers: ReturnType<typeof mount>[] = [];
 
 beforeEach(() => {
   localStorage.clear();
+  vi.mocked(uploadFiles).mockClear();
 });
 
 afterEach(() => {
@@ -74,12 +80,12 @@ function fileNames(wrapper: ReturnType<typeof mount>) {
 }
 
 describe('FileManager', () => {
-  it('lists the folder\'s files with the sidebar views', () => {
+  it('lists the folder\'s files beside the folder tree', () => {
     const wrapper = mountManager();
 
     expect(wrapper.text()).toContain('photo.jpg');
     expect(wrapper.text()).toContain('report.pdf');
-    expect(wrapper.text()).toContain('files.ui.view_recent');
+    expect(wrapper.get('[data-slot="file-manager-sidebar"]').text()).toContain('images');
   });
 
   it('renders thumbnails in the table view, not only type icons', async () => {
@@ -100,6 +106,64 @@ describe('FileManager', () => {
     await folder!.trigger('click');
 
     expect(wrapper.emitted('changeDirectory')?.[0]).toEqual(['public/files/images']);
+  });
+
+  it('keeps the folder tree when a type filter narrows the files', async () => {
+    const wrapper = mountManager();
+
+    await wrapper.findComponent({ name: 'TypeFilterMenu' }).vm.$emit('update:modelValue', 'pdf');
+
+    expect(wrapper.get('[data-slot="file-manager-sidebar"]').text()).toContain('images');
+    expect(wrapper.find('[data-slot="folder-strip"]').exists()).toBe(false);
+  });
+
+  it('uploads files dropped on a tree folder into that folder', async () => {
+    const wrapper = mountManager();
+    const folder = wrapper.get('[data-slot="file-manager-sidebar"]').findAll('li').find(item => item.text().includes('images'))!;
+    const file = new File(['x'], 'photo.png', { type: 'image/png' });
+
+    await folder.trigger('drop', { dataTransfer: { files: [file] } });
+
+    expect(uploadFiles).toHaveBeenCalledWith([file], 'public/files/images');
+  });
+
+  it('ignores files dropped on the tree by someone who may not upload', async () => {
+    const wrapper = mountManager({ abilities: { upload: false, createDirectory: false, deleteDirectory: false, update: false, delete: false } });
+
+    await wrapper.get('[data-slot="file-manager-sidebar"] li').trigger('drop', { dataTransfer: { files: [new File(['x'], 'photo.png')] } });
+
+    expect(uploadFiles).not.toHaveBeenCalled();
+  });
+
+  it('ignores files dropped on a folder above the open one, where upload rights are unknown', async () => {
+    const wrapper = mountManager({ path: 'public/files/images' });
+
+    await wrapper.get('[data-slot="file-manager-sidebar"] li').trigger('drop', { dataTransfer: { files: [new File(['x'], 'photo.png')] } });
+
+    expect(uploadFiles).not.toHaveBeenCalled();
+  });
+
+  it('offers to search every folder only while something is typed', async () => {
+    const wrapper = mountManager();
+    expect(wrapper.text()).not.toContain('files.ui.search_everywhere');
+
+    await wrapper.get('input[type="search"]').setValue('photo');
+
+    expect(wrapper.text()).toContain('files.ui.search_everywhere');
+  });
+
+  it('goes back to searching the open folder once the search is cleared', async () => {
+    const wrapper = mountManager();
+    const everywhere = () => wrapper.findAll('button').find(button => button.text().includes('files.ui.search_everywhere'))!;
+    const input = wrapper.get('input[type="search"]');
+
+    await input.setValue('photo');
+    await everywhere().trigger('click');
+    expect(everywhere().attributes('aria-pressed')).toBe('true');
+    await input.setValue('');
+    await input.setValue('photo');
+
+    expect(everywhere().attributes('aria-pressed')).toBe('false');
   });
 
   it('offers delete only on an empty folder and posts it to the folder route', async () => {
@@ -129,7 +193,7 @@ describe('FileManager', () => {
     });
     const wrapper = mountManager();
 
-    await wrapper.findAll('[data-slot="file-item"] button[aria-label="report.pdf"]')[0].trigger('click');
+    await wrapper.findAll('[data-slot="file-item"] button').find(button => button.text().includes('report.pdf'))!.trigger('click');
     expect(wrapper.findComponent({ name: 'FilePropertiesDrawer' }).props('file')).toMatchObject({ name: 'report.pdf' });
 
     respondToUsageScan([usageOf('public/files/report.pdf')]);
@@ -146,7 +210,7 @@ describe('FileManager', () => {
   it('keeps file delete locked until the usage check has run', async () => {
     const wrapper = mountManager();
 
-    await wrapper.findAll('[data-slot="file-item"] button[aria-label="report.pdf"]')[0].trigger('click');
+    await wrapper.findAll('[data-slot="file-item"] button').find(button => button.text().includes('report.pdf'))!.trigger('click');
     wrapper.findComponent({ name: 'FilePropertiesDrawer' }).vm.$emit('delete');
     await wrapper.vm.$nextTick();
 
@@ -199,7 +263,7 @@ describe('FileManager', () => {
   });
 
   it('drops a stale type from the URL when it falls back to all', () => {
-    const wrapper = mountManager({ initialState: { type: 'obsolete' } });
+    const wrapper = mountManager({ initialState: { type: 'folder' } });
 
     expect(wrapper.emitted('stateChange')?.[0]?.[0]).toMatchObject({ type: 'all' });
   });

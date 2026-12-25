@@ -23,8 +23,6 @@ export interface CenterLineRenderContext {
   axisHeight: number;
   /** Locale for date formatting */
   locale?: string;
-  /** Whether dark mode is active */
-  isDarkMode?: boolean;
   /** Callback to navigate to today */
   onNavigateToToday?: () => void;
 }
@@ -40,7 +38,7 @@ export interface CenterLineManager {
  * Create and render the center line with date indicator
  */
 export function createCenterLine(ctx: CenterLineRenderContext): CenterLineManager {
-  const { container, rightScroll, x, colors, marginLeft, axisHeight, locale = 'lt', isDarkMode = false, onNavigateToToday } = ctx;
+  const { container, rightScroll, x, colors, marginLeft, axisHeight, locale = 'lt', onNavigateToToday } = ctx;
 
   // Remove existing center line elements
   container.querySelectorAll('.gantt-center-line, .gantt-center-date').forEach(el => el.remove());
@@ -123,9 +121,7 @@ export function createCenterLine(ctx: CenterLineRenderContext): CenterLineManage
   </svg>`;
   // Compute hover background (slightly darker/lighter than base)
   const btnBaseBg = colors.centerDateBorder;
-  const btnHoverBg = isDarkMode
-    ? 'oklch(0.955 0.004 85 / 25%)' // --foreground, dark
-    : 'oklch(0.17 0.008 70 / 25%)'; // --foreground, light
+  const btnHoverBg = colors.centerButtonHover;
   resetBtn.style.cssText = `
     display: none;
     align-items: center;

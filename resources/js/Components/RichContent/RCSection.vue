@@ -5,7 +5,7 @@
        `band.classes` already carries `relative scroll-mt-32` for an actual band. A
        `plain` block has no ground, but may carry its author-selected vertical padding. -->
   <component :is="band?.isBand === false ? 'div' : 'section'" :class="band?.classes ?? []">
-    <div :class="['container relative z-10 mx-auto px-4', INNER_CLASS[inner]]">
+    <div :class="['@container/rc-block relative z-10 mx-auto w-full px-(--rc-inset,1rem)', INNER_CLASS[inner]]">
       <SectionHeader v-if="!editable && title" :id="headingId" :title :subtitle :eyebrow :align :level="headingLevel" :show-separator :inverted="band?.tint === 'emphasis'" />
 
       <!-- Editable: same fields SectionHeader.vue renders, but click-to-edit. Unlike the
@@ -24,13 +24,13 @@
             </EyebrowLabel>
             <RCInlineText
               :as="`h${resolvedLevel}`"
-              :model-value="title ?? ''" editable :placeholder="$t('rich-content.enter_section_title')"
+              :model-value="title ?? ''" editable :placeholder="$t('rich-content.title')"
               :class="['u-display scroll-mt-32 text-balance', inverted ? 'text-current' : 'text-foreground', SECTION_HEADING_SIZE_CLASS[resolvedLevel]]"
               @update:model-value="$emit('update:header', { title: $event })"
             />
             <p v-if="subtitle || editable" :class="['mt-4 max-w-2xl leading-relaxed', inverted ? 'text-current/75' : 'text-muted-foreground', align === 'start' ? '' : 'mx-auto']">
               <RCInlineText as="span" :model-value="subtitle ?? ''" editable
-                :placeholder="$t('rich-content.enter_section_subtitle')" @update:model-value="$emit('update:header', { subtitle: $event })" />
+                :placeholder="$t('rich-content.subtitle')" @update:model-value="$emit('update:header', { subtitle: $event })" />
             </p>
           </div>
         </div>
@@ -112,7 +112,7 @@ const inverted = computed(() => props.band?.tint === 'emphasis');
 // Mirrors SectionHeader.vue's own rootClass — kept in sync manually since the editable
 // branch can't delegate to that `ui/` primitive (it has no editing concept of its own).
 const headerRootClass = computed(() => [
-  props.showSeparator ? 'mb-10 md:mb-12' : 'mb-6 md:mb-8',
+  props.showSeparator ? 'mb-10 @min-[44rem]/rc-block:mb-12' : 'mb-6 @min-[44rem]/rc-block:mb-8',
   props.align === 'start' ? 'text-left' : 'text-center',
 ]);
 </script>

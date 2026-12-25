@@ -21,7 +21,7 @@
       data-slot="facet-popover-content"
     >
       <div class="flex min-h-10 items-center justify-between gap-3 border-b border-border px-3 py-2">
-        <span class="text-xs font-semibold uppercase tracking-[0.06em] text-foreground">
+        <span class="text-xs u-caps text-foreground">
           {{ displayLabel }}
           <span v-if="mode === 'checkbox' && badgeCount > 0" class="text-brand">({{ badgeCount }})</span>
         </span>
@@ -31,16 +31,16 @@
             type="button"
             :class="headerActionClass"
             data-slot="facet-popover-select-all"
-            @click="emit('selectAll', options.map(option => option.value))"
+            @click="chooseAll"
           >
             {{ $t('Žymėti visus') }}
           </button>
           <button
-            v-if="clearable && selected.length > 0"
+            v-if="(clearable || draft) && current.length > 0"
             type="button"
             :class="headerActionClass"
             data-slot="facet-popover-clear"
-            @click="emit('clear')"
+            @click="draft ? (picked = []) : emit('clear')"
           >
             {{ $t('Išvalyti') }}
           </button>
@@ -50,7 +50,8 @@
       <slot>
         <FacetOptionList
           :options
-          :selected
+          :selected="current"
+          :only="draft"
           :label="displayLabel"
           :field
           :searchable
@@ -58,8 +59,12 @@
           :mode
           :capitalize
           @toggle="onToggle"
+          @only="pickOnly"
         />
       </slot>
+      <p v-if="draft && current.length === 0" class="border-t border-border px-3 py-2 text-xs text-muted-foreground" role="status">
+        {{ $t('search.facet_none_is_all') }}
+      </p>
     </PopoverContent>
   </Popover>
 </template>
@@ -67,7 +72,7 @@
 <script setup lang="ts">
 import { ChevronDown } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, ref, type HTMLAttributes } from 'vue';
+import { computed, ref, watch, type HTMLAttributes } from 'vue';
 
 import { controlCountClass, controlVariants } from '@/Components/ui/control';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
@@ -94,6 +99,8 @@ const props = withDefaults(defineProps<{
   clearable?: boolean;
   /** Shows Žymėti visus in the header; the caller sets every value from `selectAll` at once. */
   selectAll?: boolean;
+  /** Collects the choice and emits it once, as `apply`, when the popover closes; every row also gets „Tik šis“. */
+  draft?: boolean;
   capitalize?: boolean;
   /** Overrides the "something is selected" fill, e.g. for a radio whose default is not a filter. */
   active?: boolean;
@@ -118,6 +125,8 @@ const emit = defineEmits<{
   toggle: [value: string];
   clear: [];
   selectAll: [values: string[]];
+  /** Only with `draft`: the values picked by the time it closed, if they changed. */
+  apply: [values: string[]];
 }>();
 
 defineSlots<{
@@ -128,11 +137,44 @@ defineSlots<{
 
 const isOpen = ref(false);
 const badgeCount = computed(() => props.count ?? props.selected.length);
-const hasUnselected = computed(() => props.options.some(option => !props.selected.includes(String(option.value))));
+const picked = ref<string[]>([]);
+const current = computed(() => (props.draft && isOpen.value ? picked.value : props.selected));
+const hasUnselected = computed(() => props.options.some(option => !current.value.includes(String(option.value))));
 const headerActionClass = 'text-xs font-medium text-muted-foreground transition-colors hover:text-brand pointer-coarse:min-h-11';
 const displayLabel = computed(() => (props.capitalize ? capitalizeFirst(props.label) : props.label));
 
+watch(isOpen, (open) => {
+  if (!props.draft) {
+    return;
+  }
+  if (open) {
+    picked.value = [...props.selected];
+  }
+  else if (picked.value.length !== props.selected.length || picked.value.some(value => !props.selected.includes(value))) {
+    emit('apply', picked.value);
+  }
+}, { flush: 'sync' });
+
+function chooseAll(): void {
+  const all = props.options.map(option => String(option.value));
+  if (props.draft) {
+    picked.value = all;
+  }
+  else {
+    emit('selectAll', all);
+  }
+}
+
+function pickOnly(value: string): void {
+  picked.value = [value];
+  isOpen.value = false;
+}
+
 function onToggle(value: string): void {
+  if (props.draft) {
+    picked.value = picked.value.includes(value) ? picked.value.filter(entry => entry !== value) : [...picked.value, value];
+    return;
+  }
   emit('toggle', value);
   if (props.mode === 'radio') {
     isOpen.value = false;

@@ -27,6 +27,20 @@ describe('MemberTermRow', () => {
     expect(popover.props('photoOverride')).toBeUndefined();
   });
 
+  it('lists every programme and whole level the term covers', async () => {
+    const wrapper = mount(MemberTermRow, {
+      props: {
+        user: { ...user, pivot: { study_degrees: ['MA'], study_programs: [{ name: 'Genetika' }, { name: 'Biologija' }] } },
+        canManage: false,
+      },
+      global: { stubs: { UserPopover: true } },
+    });
+
+    expect(wrapper.get('[data-testid="member-term-study-scope"]').text()).toMatch(/, Genetika, Biologija$/);
+    await wrapper.setProps({ user });
+    expect(wrapper.find('[data-testid="member-term-study-scope"]').exists()).toBe(false);
+  });
+
   it.each([true, false])('renders the member name with user index access %s', (canReadUsers) => {
     vi.mocked(usePage).mockReturnValue(createMockPage({
       app: { path: 'mano/duties/1' },

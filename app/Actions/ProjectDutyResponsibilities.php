@@ -86,10 +86,11 @@ class ProjectDutyResponsibilities
      */
     private static function desiredRoleIds(array $dutyIds): array
     {
-        $direct = DB::table('responsibility_grants')
-            ->where('grantee_type', MorphMap::alias(Duty::class))
-            ->whereIn('grantee_id', $dutyIds)
-            ->get(['grantee_id as duty_id', 'role_id']);
+        $direct = DB::table('responsibility_grants as grants')
+            ->join('duties', 'duties.id', '=', 'grants.grantee_id')
+            ->where('grants.grantee_type', MorphMap::alias(Duty::class))
+            ->whereIn('duties.id', $dutyIds)
+            ->get(['duties.id as duty_id', 'grants.role_id']);
 
         // A trashed duty keeps what was given to it by hand, but no longer inherits.
         $rolesByType = self::rolesByReachedType();

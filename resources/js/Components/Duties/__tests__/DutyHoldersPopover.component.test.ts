@@ -56,9 +56,25 @@ describe('DutyHoldersPopover', () => {
       const holders = Array.from({ length: count }, (_, index) => makeHolder({ id: String(index) }));
       const wrapper = mount(DutyHoldersPopover, { props: { holders, canManage: true }, global: { stubs } });
 
-      expect(wrapper.get('[data-slot="duty-holders-trigger"] > span:first-child').text()).toBe(label);
+      const trigger = wrapper.get('[data-slot="duty-holders-trigger"]');
+      expect(trigger.get('[aria-hidden="true"] > span').text()).toBe(label);
+      // The spoken name starts with the visible words, so voice control finds the button by them.
+      expect(trigger.get('.sr-only').text()).toMatch(new RegExp(`^${label}: `));
     },
   );
+
+  it('shows only avatars in narrow rows and opens members in a new tab from a form', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({
+      app: { path: 'mano/institutions/1/edit' },
+      auth: { can: { index: { user: true } } },
+    }));
+    const wrapper = mount(DutyHoldersPopover, { props: { holders: [makeHolder()], avatarsOnly: true, newTab: true }, global: { stubs } });
+
+    expect(wrapper.get('[data-slot="duty-holders-trigger"] [aria-hidden="true"]').text()).not.toContain('Užima');
+    const link = wrapper.get('.popover-content a');
+    expect(link.attributes('href')).toContain('users.show');
+    expect(link.attributes('target')).toBe('_blank');
+  });
 
   it('links holder rows only when in admin context with user index access', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({

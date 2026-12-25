@@ -12,11 +12,11 @@
     </Field>
 
     <!-- Preview if URL is valid -->
-    <div v-if="isValidSpotifyUrl" class="rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800/50">
-      <p class="mb-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+    <div v-if="isValidSpotifyUrl" class="rounded-lg border border-border bg-(--inset) p-3">
+      <p class="mb-2 text-xs font-medium text-muted-foreground">
         {{ $t('rich-content.preview') }}
       </p>
-      <div class="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
+      <div class="flex items-center gap-2 text-sm text-status-success">
         <IFluentCheckmark24Regular class="h-4 w-4" />
         {{ $t('rich-content.valid_url') }}
       </div>
@@ -51,14 +51,14 @@
         </Field>
         <Field>
           <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
-          <Input :model-value="modelValue.title" type="text" :placeholder="$t('rich-content.enter_title')"
+          <Input :model-value="modelValue.title" type="text" :placeholder="$t('rich-content.example_title')"
             @update:model-value="patch({ title: String($event) })" />
         </Field>
       </div>
 
       <Field>
         <FieldLabel>{{ $t('Tekstas') }}</FieldLabel>
-        <TiptapEditor :model-value="modelValue.body ?? {}" preset="compact"
+        <TiptapEditor :model-value="modelValue.body ?? {}" preset="full"
           @update:model-value="patch({ body: $event })" />
       </Field>
 
@@ -76,7 +76,7 @@
           </TiptapImageButton>
           <div v-else class="relative">
             <img :src="modelValue.panelImage" alt="" class="aspect-video w-full max-w-sm rounded-lg object-cover">
-            <Button size="icon-sm" variant="ghost" class="absolute right-1 top-1 rounded-full bg-white/80 dark:bg-zinc-900/80"
+            <Button size="icon-sm" variant="ghost" class="absolute right-1 top-1 rounded-full bg-popover/80"
               @click="patch({ panelImage: '' })">
               <IFluentDismiss20Regular />
             </Button>
@@ -98,7 +98,7 @@
             <div class="flex flex-col gap-3">
               <Field>
                 <FieldLabel>{{ $t('rich-content.button_text') }}</FieldLabel>
-                <Input :model-value="item.text" type="text" :placeholder="$t('rich-content.enter_button_text')"
+                <Input :model-value="item.text" type="text" :placeholder="$t('rich-content.example_button_text')"
                   @update:model-value="update({ ...item, text: $event })" />
               </Field>
               <Field>

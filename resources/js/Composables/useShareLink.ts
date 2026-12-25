@@ -34,19 +34,27 @@ export function useShareLink() {
       }
     }
 
+    await copy(url);
+  };
+
+  async function copy(
+    text: string,
+    success = $t('common.link_copied'),
+    error = $t('common.link_copy_failed'),
+  ): Promise<void> {
     if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
-      toasts.error($t('common.link_copy_failed'));
+      toasts.error(error);
       return;
     }
 
     try {
-      await navigator.clipboard.writeText(url);
-      toasts.success($t('common.link_copied'));
+      await navigator.clipboard.writeText(text);
+      toasts.success(success);
     }
     catch {
-      toasts.error($t('common.link_copy_failed'));
+      toasts.error(error);
     }
-  };
+  }
 
-  return { share };
+  return { share, copy };
 }

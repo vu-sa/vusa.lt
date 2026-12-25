@@ -21,7 +21,7 @@
     </header>
     <div class="grid min-w-0 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <aside class="min-w-0 border-b border-border py-4 lg:border-r lg:border-b-0 lg:pr-4">
-        <Input v-model="search" :aria-label="$t('mail_previews.search')" :placeholder="$t('mail_previews.search')" type="search" />
+        <SearchField v-model="search" size="sm" :placeholder="$t('mail_previews.search')" />
         <div class="mt-4 max-h-72 overflow-y-auto lg:max-h-[calc(100vh-18rem)]">
           <section v-for="[group, items] in groups" :key="group" class="mb-4">
             <h2 class="px-2 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -41,22 +41,28 @@
       </aside>
       <section class="min-w-0 py-4 lg:pl-5" :aria-label="$t('mail_previews.preview')">
         <div class="flex flex-wrap gap-3 border-b border-border pb-4">
-          <FormSegmentedControl v-model="width" class="w-full sm:w-auto" :label="$t('mail_previews.width')" test-id-prefix="width" :options="[
-            { value: 390, label: $t('mail_previews.phone'), icon: Smartphone },
-            { value: 640, label: $t('mail_previews.desktop'), icon: Monitor },
-          ]" />
-          <FormSegmentedControl v-model="format" class="w-full sm:w-auto" :label="$t('mail_previews.format')" test-id-prefix="format" :options="[
-            { value: 'html', label: $t('mail_previews.html') }, { value: 'text', label: $t('mail_previews.text') },
-          ]" />
-          <FormSegmentedControl v-model="locale" class="w-full sm:w-auto" :label="$t('mail_previews.locale')" test-id-prefix="locale" :options="[
-            { value: 'lt', label: $t('mail_previews.lt') }, { value: 'en', label: $t('mail_previews.en') },
-          ]" />
+          <div class="w-full sm:w-auto">
+            <FormSegmentedControl v-model="width" :label="$t('mail_previews.width')" test-id-prefix="width" :options="[
+              { value: 390, label: $t('mail_previews.phone'), icon: Smartphone },
+              { value: 640, label: $t('mail_previews.desktop'), icon: Monitor },
+            ]" />
+          </div>
+          <div class="w-full sm:w-auto">
+            <FormSegmentedControl v-model="format" :label="$t('mail_previews.format')" test-id-prefix="format" :options="[
+              { value: 'html', label: $t('mail_previews.html') }, { value: 'text', label: $t('mail_previews.text') },
+            ]" />
+          </div>
+          <div class="w-full sm:w-auto">
+            <FormSegmentedControl v-model="locale" :label="$t('mail_previews.locale')" test-id-prefix="locale" :options="[
+              { value: 'lt', label: $t('mail_previews.lt') }, { value: 'en', label: $t('mail_previews.en') },
+            ]" />
+          </div>
         </div>
         <template v-if="selected">
           <p class="break-words py-4 text-sm font-semibold" data-testid="subject">
             {{ selected.subjects[locale] }}
           </p>
-          <div class="max-w-full overflow-x-auto border border-border bg-secondary p-2">
+          <div class="max-w-full overflow-x-auto border border-border u-inset p-2">
             <iframe :src :title="$t('mail_previews.preview')" sandbox="" referrerpolicy="no-referrer" :style="{ width: `${width}px` }" class="mx-auto block h-[70vh] min-h-96 border-0 bg-background" />
           </div>
         </template>
@@ -74,8 +80,8 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import FormSegmentedControl from '@/Components/Patterns/FormSegmentedControl.vue';
 import { EmptyState } from '@/Components/Patterns';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
 
 interface Preview {
   key: string;

@@ -45,7 +45,7 @@ describe('toFlow', () => {
   it('picks the language, styles by kind and marks dashed edges', () => {
     const { nodes, edges } = toFlow(graph, 'en');
 
-    expect(nodes[0]).toMatchObject({ type: 'multiple-handle', position: { x: 5, y: 0 }, data: { label: 'Council', nodeClass: expect.stringContaining('bg-vusa-yellow') } });
+    expect(nodes[0]).toMatchObject({ type: 'multiple-handle', position: { x: 5, y: 0 }, data: { label: 'Council', nodeClass: expect.stringContaining('bg-brand-amber') } });
     expect(nodes[1]).toMatchObject({ type: 'parent', style: { width: '200px', height: '100px' } });
     expect(edges[0]).toMatchObject({ label: 'Elects', type: 'smoothstep', class: 'structure-edge--dashed' });
     expect(toFlow(graph, 'lt').nodes[0]!.position).toEqual({ x: 0, y: 0 });

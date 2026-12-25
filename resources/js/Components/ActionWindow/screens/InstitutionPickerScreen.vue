@@ -4,7 +4,7 @@
     :subtitle="draft.calendarEvent ? $t('action_window.institution.subtitle_internal') : $t('action_window.institution.subtitle')"
   >
     <div v-if="showSearch" class="pb-3">
-      <Input v-model="query" :placeholder="$t('action_window.institution.search')" />
+      <SearchField v-model="query" :placeholder="$t('action_window.institution.search')" />
     </div>
 
     <div v-if="isLoading" class="flex flex-col gap-2">
@@ -52,16 +52,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Landmark, Search as SearchIcon } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
-import { useActionWindow } from '@/Composables/useActionWindow';
+import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { useActionWindowData, type ActionWindowInstitution } from '@/Composables/useActionWindowData';
 import { describeInstitutionActivity, describeUntrackedInstitutionActivity } from '@/Components/Institutions/institutionActivity';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { EmptyState } from '@/Components/Patterns';
-import { Input } from '@/Components/ui/input';
 import { Skeleton } from '@/Components/ui/skeleton';
 
 import { useWindowDates } from '../useWindowDates';
@@ -77,7 +77,7 @@ const { current, draft, advance, goTo, setInstitution } = useActionWindow();
 const { institutions: ownInstitutions, institutionSearch, isLoading, error, load } = useActionWindowData();
 const dates = useWindowDates();
 
-const query = ref('');
+const query = useScreenState('query', () => '');
 
 // A meeting created from a calendar event is announced by it, and only VU SA's own bodies are.
 const institutions = computed(() =>

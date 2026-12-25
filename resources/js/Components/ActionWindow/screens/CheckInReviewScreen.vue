@@ -18,8 +18,9 @@
     </dl>
 
     <div class="mt-4 space-y-2">
-      <Label>{{ $t('action_window.check_in.review.note') }}</Label>
+      <Label :for="`${uid}-note`">{{ $t('action_window.check_in.review.note') }}</Label>
       <Textarea
+        :id="`${uid}-note`"
         :model-value="draft.checkIn.note"
         :placeholder="$t('action_window.check_in.review.note_placeholder')"
         rows="3"
@@ -36,10 +37,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, useId } from 'vue';
 import { router } from '@inertiajs/vue3';
 
-import { useActionWindow, type ScreenId } from '@/Composables/useActionWindow';
+import { useActionWindow, useScreenState, type ScreenId } from '@/Composables/useActionWindow';
 import { invalidateActionWindowData } from '@/Composables/useActionWindowData';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
@@ -49,10 +50,11 @@ import ActionWindowScreen from '../ActionWindowScreen.vue';
 import ReviewRow from '../ReviewRow.vue';
 import { useWindowDates } from '../useWindowDates';
 
+const uid = useId();
 const { draft, stack, editFromHere, close, updateCheckIn } = useActionWindow();
 
 const dates = useWindowDates();
-const submitting = ref(false);
+const submitting = useScreenState('submitting', () => false);
 
 const isOnStack = (id: ScreenId) => stack.some(frame => frame.id === id);
 

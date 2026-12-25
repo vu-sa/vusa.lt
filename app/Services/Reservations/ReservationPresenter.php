@@ -21,6 +21,7 @@ final class ReservationPresenter
 {
     public const array EAGER_LOADS = [
         'resources.tenant:id,shortname',
+        'resources.media',
         'users:id,name,email,profile_photo_path',
     ];
 
@@ -32,12 +33,12 @@ final class ReservationPresenter
      *     merge?: array{keep: bool, remove: bool},
      *     users: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
      *     resources: list<array{
-     *         id: string, name: string, tenant: array{id: int, shortname: string},
+     *         id: string, name: string, image_url: string|null, photo_url: string|null, tenant: array{id: int, shortname: string},
      *         pivot: array{
      *             id: int, reservation_id: string, resource_id: string,
      *             start_time: string|null, end_time: string|null, returned_at: string|null, updated_at: string,
      *             quantity: int, state: string, state_properties: array{tagType: string, description: string},
-     *             approvable: bool, backtrackable: bool, cancellable: bool
+     *             approvable: bool, backtrackable: bool, cancellable: bool, lendable: bool
      *         }
      *     }>
      * }>
@@ -94,9 +95,9 @@ final class ReservationPresenter
      *     start_time: string, end_time: string, created_at: string, updated_at: string,
      *     users: list<array{id: string, name: string, email: string|null, phone: string|null, profile_photo_path: string|null}>,
      *     resources: list<array{
-     *         id: string, name: string, image_url: string|null, location: string|null, identifier: string|null, capacity: int,
+     *         id: string, name: string, image_url: string|null, photo_url: string|null, location: string|null, identifier: string|null, capacity: int,
      *         tenant: array{id: int, shortname: string},
-     *         managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
+     *         managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null, phone: string|null}>,
      *         lowestCapacityAtDateTimeRange: int,
      *         can_edit: bool,
      *         pivot: array{
@@ -104,12 +105,12 @@ final class ReservationPresenter
      *             start_time: string|null, end_time: string|null, returned_at: string|null,
      *             created_at: string, updated_at: string,
      *             quantity: int, state: string,
-     *             approvable: bool, backtrackable: bool, cancellable: bool,
+     *             approvable: bool, backtrackable: bool, cancellable: bool, lendable: bool,
      *             approvals: list<array{
      *                 id: string, decision: string, step: int, notes: string|null,
      *                 created_at: string, reverted_at: string|null, reversion_notes: string|null,
-     *                 user: array{id: string, name: string, profile_photo_path: string|null}|null,
-     *                 reverted_by: array{id: string, name: string, profile_photo_path: string|null}|null
+     *                 user: array{id: string|null, name: string, profile_photo_path: string|null}|null,
+     *                 reverted_by: array{id: string|null, name: string, profile_photo_path: string|null}|null
      *             }>
      *         }
      *     }>
@@ -240,7 +241,7 @@ final class ReservationPresenter
 
     /**
      * @param  Collection<int, int|string>  $managedTenantIds
-     * @return array{approvable: bool, backtrackable: bool, cancellable: bool}
+     * @return array{approvable: bool, backtrackable: bool, cancellable: bool, lendable: bool}
      */
     private static function pivotFlags(ReservationResource $pivot, Resource $resource, Collection $managedTenantIds, bool $isParticipant): array
     {
@@ -256,18 +257,20 @@ final class ReservationPresenter
                         && $approval->reverted_at === null
                 ),
             'cancellable' => $isParticipant && in_array($state, ['created', 'reserved'], true),
+            // A manager has the full hand-over action instead.
+            'lendable' => $isParticipant && ! $managed && $state === 'reserved',
         ];
     }
 
     /**
      * @param  Collection<int, int|string>  $managedTenantIds
      * @return array{
-     *     id: string, name: string, tenant: array{id: int, shortname: string},
+     *     id: string, name: string, image_url: string|null, photo_url: string|null, tenant: array{id: int, shortname: string},
      *     pivot: array{
      *         id: int, reservation_id: string, resource_id: string,
      *         start_time: string|null, end_time: string|null, returned_at: string|null, updated_at: string,
      *         quantity: int, state: string, state_properties: array{tagType: string, description: string},
-     *         approvable: bool, backtrackable: bool, cancellable: bool
+     *         approvable: bool, backtrackable: bool, cancellable: bool, lendable: bool
      *     }
      * }
      */
@@ -275,10 +278,13 @@ final class ReservationPresenter
     {
         $pivot = $resource->pivot;
         $flags = self::pivotFlags($pivot, $resource, $managedTenantIds, $isParticipant);
+        $image = $resource->imageData('images');
 
         return [
             'id' => $resource->id,
             'name' => $resource->name,
+            'image_url' => $image['thumb'] ?? null,
+            'photo_url' => $image['url'] ?? null,
             'tenant' => [
                 'id' => $resource->tenant->id,
                 'shortname' => $resource->tenant->shortname,
@@ -303,9 +309,9 @@ final class ReservationPresenter
     /**
      * @param  Collection<int, int|string>  $managedTenantIds
      * @return array{
-     *     id: string, name: string, image_url: string|null, location: string|null, identifier: string|null, capacity: int,
+     *     id: string, name: string, image_url: string|null, photo_url: string|null, location: string|null, identifier: string|null, capacity: int,
      *     tenant: array{id: int, shortname: string},
-     *     managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
+     *     managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null, phone: string|null}>,
      *     lowestCapacityAtDateTimeRange: int,
      *     can_edit: bool,
      *     pivot: array{
@@ -313,12 +319,12 @@ final class ReservationPresenter
      *         start_time: string|null, end_time: string|null, returned_at: string|null,
      *         created_at: string, updated_at: string,
      *         quantity: int, state: string,
-     *         approvable: bool, backtrackable: bool, cancellable: bool,
+     *         approvable: bool, backtrackable: bool, cancellable: bool, lendable: bool,
      *         approvals: list<array{
      *             id: string, decision: string, step: int, notes: string|null,
      *             created_at: string, reverted_at: string|null, reversion_notes: string|null,
-     *             user: array{id: string, name: string, profile_photo_path: string|null}|null,
-     *             reverted_by: array{id: string, name: string, profile_photo_path: string|null}|null
+     *             user: array{id: string|null, name: string, profile_photo_path: string|null}|null,
+     *             reverted_by: array{id: string|null, name: string, profile_photo_path: string|null}|null
      *         }>
      *     }
      * }
@@ -333,10 +339,13 @@ final class ReservationPresenter
         $pivot = $resource->pivot;
         $flags = self::pivotFlags($pivot, $resource, $managedTenantIds, $isParticipant);
 
+        $image = $resource->imageData('images');
+
         return [
             'id' => (string) $resource->id,
             'name' => (string) $resource->name,
-            'image_url' => $resource->getFirstMediaUrl('images') ?: null,
+            'image_url' => $image['thumb'] ?? null,
+            'photo_url' => $image['url'] ?? null,
             'location' => $resource->location,
             'identifier' => $resource->identifier,
             'capacity' => (int) $resource->capacity,
@@ -344,7 +353,7 @@ final class ReservationPresenter
                 'id' => (int) $resource->tenant->id,
                 'shortname' => (string) $resource->tenant->shortname,
             ],
-            'managers' => ResourcePresenter::managers($resource),
+            'managers' => ResourcePresenter::managers($resource, withPhone: true),
             'lowestCapacityAtDateTimeRange' => $lowestCapacity,
             // Per resource: `resources.update.padalinys` is tenant-scoped, so one flag would be wrong.
             'can_edit' => $user->can('update', $resource),
@@ -370,8 +379,8 @@ final class ReservationPresenter
      * @return list<array{
      *     id: string, decision: string, step: int, notes: string|null,
      *     created_at: string, reverted_at: string|null, reversion_notes: string|null,
-     *     user: array{id: string, name: string, profile_photo_path: string|null}|null,
-     *     reverted_by: array{id: string, name: string, profile_photo_path: string|null}|null
+     *     user: array{id: string|null, name: string, profile_photo_path: string|null}|null,
+     *     reverted_by: array{id: string|null, name: string, profile_photo_path: string|null}|null
      * }>
      */
     private static function formatApprovals(Collection $approvals): array
@@ -386,19 +395,23 @@ final class ReservationPresenter
                 'created_at' => $approval->created_at->toJSON(),
                 'reverted_at' => $approval->reverted_at?->toJSON(),
                 'reversion_notes' => $approval->reversion_notes,
-                'user' => $approval->user ? [
-                    'id' => (string) $approval->user->id,
-                    'name' => $approval->user->name,
-                    'profile_photo_path' => $approval->user->profile_photo_path,
-                ] : null,
-                'reverted_by' => $approval->revertedBy ? [
-                    'id' => (string) $approval->revertedBy->id,
-                    'name' => $approval->revertedBy->name,
-                    'profile_photo_path' => $approval->revertedBy->profile_photo_path,
-                ] : null,
+                'user' => self::approvalActor($approval->user, $approval->user_name),
+                'reverted_by' => self::approvalActor($approval->revertedBy, $approval->reverted_by_name),
             ])
             ->values()
             ->all();
+    }
+
+    /** @return array{id: string|null, name: string, profile_photo_path: string|null}|null */
+    public static function approvalActor(?User $user, ?string $savedName): ?array
+    {
+        $name = $user->name ?? $savedName;
+
+        return $name === null ? null : [
+            'id' => $user?->id,
+            'name' => $name,
+            'profile_photo_path' => $user?->profile_photo_path,
+        ];
     }
 
     /**
@@ -503,7 +516,7 @@ final class ReservationPresenter
             'resource_id' => $resource->id,
             'name' => $resource->name,
             'tenant_shortname' => $resource->tenant->shortname,
-            'image_url' => $resource->getFirstMediaUrl('images') ?: null,
+            'image_url' => $resource->imageData('images')['thumb'] ?? null,
             'capacity' => (int) $resource->capacity,
             'quantity' => $item->quantity,
             'available' => $available === null ? null : max(0, $available),

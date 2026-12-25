@@ -3,7 +3,7 @@
        facets stack in a bottom sheet (.ai/rules/js-pages-admin.md). -->
   <div
     v-if="(inline || isAtLeastMd) && open && (facets.length > 0 || trash)"
-    class="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3"
+    class="flex flex-wrap items-center gap-2"
     data-slot="collection-filter-bar"
   >
     <FacetPopover
@@ -51,7 +51,7 @@
         <CollectionQuickFilters :filters="quickFilters" wrap @toggle="id => emit('quickFilter', id)" />
         <section v-for="facet in facets" :key="facet.field">
           <div class="mb-1 flex items-center justify-between gap-3">
-            <h3 class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            <h3 class="text-2xs u-caps text-muted-foreground">
               {{ capitalize(facet.label) }}
             </h3>
             <button

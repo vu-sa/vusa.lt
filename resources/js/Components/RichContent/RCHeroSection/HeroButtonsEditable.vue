@@ -1,12 +1,12 @@
 <template>
   <div class="relative">
-    <p v-if="variant === 'banner'" class="absolute bottom-full left-0 mb-2 text-xs text-zinc-500 dark:text-zinc-400">
+    <p v-if="variant === 'banner'" class="absolute bottom-full left-0 mb-2 text-xs text-muted-foreground">
       {{ $t('rich-content.hero_banner_buttons_hint') }}
     </p>
     <div
       :class="[
-        'relative flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center 2xl:gap-4',
-        center ? 'items-center sm:justify-center' : 'items-start',
+        'relative flex flex-col gap-3 @xl/rc-block:flex-row @xl/rc-block:flex-wrap @xl/rc-block:items-center 2xl:@4xl/rc-block:gap-4',
+        center ? 'items-center @xl/rc-block:justify-center' : 'items-start',
         buttons?.length ? props.class : undefined,
       ]"
     >

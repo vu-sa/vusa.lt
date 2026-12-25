@@ -37,7 +37,7 @@ const WELCOMED = { [WELCOME_TOUR_ID]: '2026-11-01T00:00:00Z' };
 function mountIntro(season: unknown = ADVENT, decorations = true, progress: Record<string, string> = WELCOMED) {
   vi.mocked(usePage).mockReturnValue(createMockPage({
     season,
-    auth: { user: { tutorial_progress: progress, ui_preferences: { seasonal_decorations: decorations, seasonal_weather: true } } },
+    auth: { user: { tutorial_progress: progress, ui_preferences: { seasonal_decorations: decorations } } },
   }) as ReturnType<typeof usePage>);
 
   return mount(defineComponent({
@@ -130,7 +130,7 @@ describe('useSeasonIntro', () => {
     expect(tour.options!.steps()).toHaveLength(4);
   });
 
-  it('puts both season switches in the first dialog and saves a change', async () => {
+  it('puts the decorations switch in the first dialog and saves a change', async () => {
     vi.mocked(fetch).mockResolvedValue(new Response(null, { status: 204 }));
     mountIntro();
     const dom = popover();
@@ -138,8 +138,8 @@ describe('useSeasonIntro', () => {
 
     const boxes = dom.wrapper.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
     expect([...dom.wrapper.querySelectorAll('[data-preference]')].map(row => row.getAttribute('data-preference')))
-      .toEqual(['seasonal-decorations', 'seasonal-weather']);
-    expect([...boxes].map(box => box.checked)).toEqual([true, true]);
+      .toEqual(['seasonal-decorations']);
+    expect([...boxes].map(box => box.checked)).toEqual([true]);
 
     boxes[0]!.checked = false;
     boxes[0]!.dispatchEvent(new Event('change'));

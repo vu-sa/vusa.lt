@@ -5,24 +5,20 @@
     collection="pages"
     :eyebrow
     :title="$t('Puslapiai')"
-    :lead="isTrash
-      ? $t('Ištrinti svetainės puslapiai. Atkurk tai, ko dar reikia.')
-      : $t('Visi svetainės puslapiai vienoje vietoje. Filtruok pagal padalinį ar kalbą ir redaguok turinį.')"
+    :lead="isTrash ? $t('Ištrinti svetainės puslapiai. Atkurk tai, ko dar reikia.') : undefined"
     default-view="table"
     :item-key="pageKey"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[55rem]"
     :selectable="canBulkEdit"
-    :trash="{ count: deletedCount, active: isTrash }"
+    :trash="{ resource: 'pages', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti pagal pavadinimą ar adresą')"
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
     <template #actions>
       <DropdownMenu v-if="homepageTenants.length > 0 && !isTrash">
         <DropdownMenuTrigger as-child>
-          <Button variant="outline" size="lg">
+          <Button variant="outline">
             <House aria-hidden="true" />
             {{ $t('Pagrindinis puslapis') }}
           </Button>
@@ -35,7 +31,7 @@
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('pages.create')">
           <Plus aria-hidden="true" />
           {{ $t('Naujas puslapis') }}
@@ -49,10 +45,10 @@
           <CollectionStatusIcon :status="pageStatus(item)" />
         </template>
         <div class="flex items-start justify-between gap-3">
-          <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches" :title="item.title" :href="isTrash ? undefined : route('pages.edit', item.id)" :clickable="isTrash && view === 'preview'" />
+          <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches" :title="item.title" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('pages.edit', item.id)" :clickable="view === 'preview'" />
         </div>
         <p class="mt-0.5 text-xs text-muted-foreground">
-          {{ [dateOf(item), item.tenant_shortname, languageLabel(item.lang)].filter(Boolean).join(' · ') }}
+          {{ [isTrash ? null : dateOf(item), item.tenant_shortname, languageLabel(item.lang)].filter(Boolean).join(' · ') }}
         </p>
       </CollectionRow>
     </template>
@@ -90,7 +86,7 @@
         :title-matches="item._searchTitleMatches"
         :title="item.title"
         title-lines="wrap"
-        :href="isTrash ? undefined : route('pages.edit', item.id)"
+        :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('pages.edit', item.id)"
       />
       <span v-else-if="column.key === 'tenant'" class="block truncate text-muted-foreground" :title="item.tenant_shortname">{{ item.tenant_shortname ?? '—' }}</span>
       <span v-else-if="column.key === 'lang'" class="text-muted-foreground">{{ languageLabel(item.lang) }}</span>
@@ -104,7 +100,6 @@
           @update:model-value="value => publishing.setPublished([String(item.id)], value === 'published')"
         />
       </div>
-      <span v-else-if="column.key === 'date'" class="tabular-nums text-muted-foreground">{{ dateOf(item) }}</span>
       <ContentViewsCell v-else-if="column.key === 'views'" :state="contentViews.stateOf(item.id)" />
       <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
@@ -207,6 +202,7 @@ const rowAbilities = useRowAbilities('pages', () => (isTrash ? [] : source.items
 
 const actions = useCollectionRecordActions<PageRow>({
   source,
+  canEdit: item => rowAbilities.can(item.id, 'update'),
   routePrefix: 'pages',
   canDelete: item => rowAbilities.can(item.id, 'delete'),
   canRestore: item => Boolean(item.abilities?.restore),
@@ -227,7 +223,7 @@ function actionsFor(item: PageRow): CollectionRowAction[] {
 
   return [
     ...rowActions.filter(action => action.key.startsWith('edit:')),
-    ...(viewUrl ? [{ key: `view:${item.id}`, label: $t('Peržiūrėti'), icon: Eye, href: viewUrl, external: true }] : []),
+    ...(viewUrl ? [{ key: `view:${item.id}`, group: 'view' as const, label: $t('Peržiūrėti'), icon: Eye, href: viewUrl, external: true }] : []),
     ...rowActions.filter(action => !action.key.startsWith('edit:')),
   ];
 }
@@ -261,7 +257,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'tenant', label: $t('Padalinys'), class: 'w-28' },
   { key: 'lang', label: $t('Kalba'), class: 'w-24' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
-  ...(isTrash ? [{ key: 'date', label: $t('Ištrinta'), class: 'w-28', sortField: 'deleted_at' }] : []),
   ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },

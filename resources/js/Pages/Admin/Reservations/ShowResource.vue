@@ -17,7 +17,7 @@
           type="button"
           class="block cursor-zoom-in border border-border hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           :aria-label="$t('reservations.resource.open_photo', { number: '1' })"
-          @click="openPhoto(0, $event)"
+          @click="lightbox?.open(0, $event)"
         >
           <img :src="resource.images[0]" alt="" class="size-16 object-cover sm:size-20" data-testid="resource-identity-image">
         </button>
@@ -94,17 +94,19 @@
           </OverviewSection>
 
           <OverviewSection v-if="resource.images.length > 0" variant="home" :title="$t('reservations.resource.photos')" :icon="ImageIcon">
-            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              <button
-                v-for="(image, index) in resource.images"
-                :key="image"
-                type="button"
-                class="block cursor-zoom-in border border-border hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                :aria-label="$t('reservations.resource.open_photo', { number: String(index + 1) })"
-                @click="openPhoto(index, $event)"
-              >
-                <MediaImage :image="resource.images_media?.[index]" sizes="(min-width: 1024px) 240px, 45vw" :src="image" alt="" loading="lazy" class="aspect-square w-full object-cover" />
-              </button>
+            <div class="@container/photos">
+              <div class="grid grid-cols-2 gap-2 @sm/photos:grid-cols-3">
+                <button
+                  v-for="(image, index) in resource.images"
+                  :key="image"
+                  type="button"
+                  class="block cursor-zoom-in border border-border hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  :aria-label="$t('reservations.resource.open_photo', { number: String(index + 1) })"
+                  @click="lightbox?.open(index, $event)"
+                >
+                  <MediaImage :image="resource.images_media?.[index]" sizes="(min-width: 1024px) 240px, 45vw" :src="image" alt="" loading="lazy" class="aspect-square w-full object-cover" />
+                </button>
+              </div>
             </div>
           </OverviewSection>
         </div>
@@ -114,7 +116,7 @@
         <Deferred data="history">
           <template #fallback>
             <div class="max-w-3xl space-y-2" data-testid="resource-history-skeleton">
-              <div v-for="n in 3" :key="n" class="h-14 animate-pulse border-b border-border bg-secondary/60" />
+              <Skeleton v-for="n in 3" :key="n" class="h-14" />
             </div>
           </template>
 
@@ -148,23 +150,7 @@
       </template>
     </RecordPage>
 
-    <VueEasyLightbox
-      v-if="mounted && resource.images.length"
-      teleport="body"
-      :visible="photoIndex !== null"
-      :imgs="resource.images"
-      :index="photoIndex ?? 0"
-      rotate-disabled
-      scroll-disabled
-      loop
-      @hide="closePhoto"
-    >
-      <template #close-btn="{ close }">
-        <button ref="photoCloseButton" type="button" class="btn__close" :aria-label="$t('Uždaryti')" @click="close">
-          <X class="size-6" aria-hidden="true" />
-        </button>
-      </template>
-    </VueEasyLightbox>
+    <PhotoLightbox ref="lightbox" :images="resource.images" />
 
     <ReservationCartBar />
     <ReservationCartSheet />
@@ -182,12 +168,11 @@
 
 <script setup lang="ts">
 import { Deferred, router } from '@inertiajs/vue3';
-import { useClipboard, useMounted } from '@vueuse/core';
+import { useClipboard } from '@vueuse/core';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Ban, CalendarClock, CalendarPlus, Check, Clock, Edit3, FileText, Image as ImageIcon, Link2, PackageCheck, PackageX, Plus, Trash2, X } from '@lucide/vue';
-import VueEasyLightbox from 'vue-easy-lightbox';
+import { Ban, CalendarClock, CalendarPlus, Check, Clock, Edit3, FileText, Image as ImageIcon, Link2, PackageCheck, PackageX, Plus, Trash2 } from '@lucide/vue';
 import { toast } from 'vue-sonner';
-import { capitalize, computed, nextTick, ref, watch } from 'vue';
+import { capitalize, computed, ref, useTemplateRef, watch } from 'vue';
 
 import type { ImageData } from '@/Types/media';
 import MediaImage from '@/Components/Brand/MediaImage.vue';
@@ -199,8 +184,10 @@ import ResourceManagers from '@/Components/Reservations/ResourceManagers.vue';
 import ReservationCartSheet from '@/Components/Reservations/ReservationCartSheet.vue';
 import { formatReservationPeriod } from '@/Components/Reservations/reservationPeriod';
 import ResourceBookingRow, { type ResourceBooking } from '@/Components/Reservations/ResourceBookingRow.vue';
+import PhotoLightbox from '@/Components/Shared/PhotoLightbox.vue';
 import type { ReservationCart, ResourceManager } from '@/Components/Reservations/types';
 import { useReservationCart } from '@/Components/Reservations/useReservationCart';
+import { Skeleton } from '@/Components/ui/skeleton';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 import { useResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import { ModelEnum } from '@/Types/enums';
@@ -234,22 +221,7 @@ const props = defineProps<{
 
 const currentSection = ref('availability');
 const deleteOpen = ref(false);
-const mounted = useMounted();
-const photoIndex = ref<number | null>(null);
-const photoCloseButton = ref<HTMLButtonElement | null>(null);
-let photoTrigger: HTMLButtonElement | null = null;
-
-function openPhoto(index: number, event: MouseEvent): void {
-  photoTrigger = event.currentTarget instanceof HTMLButtonElement ? event.currentTarget : null;
-  photoIndex.value = index;
-  void nextTick(() => photoCloseButton.value?.focus());
-}
-
-function closePhoto(): void {
-  photoIndex.value = null;
-  photoTrigger?.focus();
-  photoTrigger = null;
-}
+const lightbox = useTemplateRef<InstanceType<typeof PhotoLightbox>>('lightbox');
 
 const { period, hasDraft, quantityOf, add, startWith, openSheet } = useReservationCart();
 
@@ -329,15 +301,15 @@ const primaryAction = computed<RecordAction | undefined>(() => {
 
 const overflowActions = computed<RecordAction[]>(() => {
   const actions: RecordAction[] = [
-    { key: 'copy-link', label: $t('reservations.resource.copy_link'), icon: Link2 },
+    { key: 'copy-link', group: 'view' as const, label: $t('reservations.resource.copy_link'), icon: Link2 },
   ];
 
   if (props.can.update) {
-    actions.push({ key: 'edit', label: $t('reservations.resource.edit'), icon: Edit3, href: route('resources.edit', props.resource.id) });
+    actions.push({ key: 'edit', group: 'edit', label: $t('reservations.resource.edit'), icon: Edit3, href: route('resources.edit', props.resource.id) });
   }
 
   if (props.can.delete) {
-    actions.push({ key: 'delete', label: $t('reservations.resource.delete'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('reservations.resource.delete'), icon: Trash2, destructive: true });
   }
 
   return actions;

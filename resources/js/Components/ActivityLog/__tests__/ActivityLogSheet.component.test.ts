@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 
@@ -56,7 +56,7 @@ describe('ActivityLogSheet', () => {
     mockFetch.mockResolvedValue(jsonResponse({
       success: true,
       data: [],
-      meta: { cursor: { next: null, prev: null, per_page: 25, has_more: false } },
+      meta: { cursor: { next: null, prev: null, per_page: 25, has_more: false }, has_related: true },
     }));
   });
 
@@ -119,9 +119,22 @@ describe('ActivityLogSheet', () => {
     expect(calls).toHaveLength(2);
     expect(String(calls[1][0])).toContain('scope=self');
   });
-});
 
-async function flushPromises(): Promise<void> {
-  await Promise.resolve();
-  await Promise.resolve();
-}
+  test('offers no scope filter for a record with nothing beneath it', async () => {
+    mockFetch.mockResolvedValue(jsonResponse({
+      success: true,
+      data: [],
+      meta: { cursor: { next: null, prev: null, per_page: 25, has_more: false }, has_related: false },
+    }));
+    const wrapper = mount(ActivityLogSheet, {
+      props: { subjectType: 'calendar', subjectId: '1' },
+      global: { stubs: sheetStubs },
+    });
+
+    await wrapper.findComponent(SheetStub).vm.$emit('update:open', true);
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('activity.empty');
+    expect(wrapper.text()).not.toContain('activity.filter.scope_self');
+  });
+});

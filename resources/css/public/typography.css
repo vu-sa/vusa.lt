@@ -31,27 +31,27 @@
 
   /* Rich content typography with proper spacing and enhanced styling */
   h1 {
-    @apply scroll-mt-32 text-4xl font-bold tracking-tight lg:text-5xl mb-6 mt-0 first:mt-0;
+    @apply scroll-mt-32 text-4xl font-bold tracking-normal lg:text-5xl mb-6 mt-0 first:mt-0;
   }
 
   h2 {
-    @apply scroll-mt-32 border-b border-zinc-200 dark:border-zinc-600 pb-2 text-3xl font-bold tracking-tight transition-colors mb-4 mt-8 first:mt-0;
+    @apply scroll-mt-32 text-[1.625em] font-bold leading-tight tracking-normal mb-4 mt-8 first:mt-0;
   }
 
   h3 {
-    @apply scroll-mt-32 text-2xl font-bold tracking-tight mb-3 mt-6 first:mt-0;
+    @apply scroll-mt-32 text-[1.3em] font-bold leading-tight tracking-normal mb-3 mt-6 first:mt-0;
   }
 
   h4 {
-    @apply scroll-mt-32 text-xl font-bold tracking-tight mb-2 mt-5 first:mt-0;
+    @apply scroll-mt-32 text-[1.125em] font-bold leading-tight tracking-normal mb-2 mt-5 first:mt-0;
   }
 
   h5 {
-    @apply scroll-mt-32 text-lg font-bold tracking-tight mb-2 mt-4 first:mt-0;
+    @apply scroll-mt-32 text-lg font-bold tracking-normal mb-2 mt-4 first:mt-0;
   }
 
   h6 {
-    @apply scroll-mt-32 text-base font-bold tracking-tight mb-2 mt-3 first:mt-0;
+    @apply scroll-mt-32 text-base font-bold tracking-normal mb-2 mt-3 first:mt-0;
   }
 
   table p {
@@ -94,10 +94,9 @@
   around the old `flex flex-col gap-4` rich content wrappers.
 
   `.rc-prose-editing` is the *editing* surface (TiptapEditor's ProseMirror root,
-  opted in via `<TiptapEditor prose-style>`) — sharing one declaration block with
+  every preset but `marks`) — sharing one declaration block with
   `.rc-prose` means the WYSIWYG editor and the published output cannot drift in
-  flow/heading scale/link treatment the way they used to (editor: tiptap-base.css's
-  `margin: .4rem 0`, h2 1.5rem; display: this block's `1.25em` flow, h2 `2em`).
+  flow/heading scale/link treatment.
 */
 .rc-prose,
 .rc-prose-editing {
@@ -160,8 +159,7 @@
      into the HTML: stored content still carries the preset's old `text-blue-500`
      (~3.6:1 on zinc-50, ~4.4:1 on zinc-900 — both under the 4.5:1 AA floor), and
      this block is unlayered, so it outranks any Tailwind utility on the element and
-     corrects legacy content too. `--brand` replaces the old `vusa-red`/`vusa-red-on-dark`
-     pair: it already swaps per theme, so one rule now covers what needed two. */
+     corrects legacy content too. */
   a {
     @apply underline break-words underline-offset-2 decoration-1 font-medium;
     @apply text-brand;
@@ -169,6 +167,16 @@
 
   a:hover {
     @apply decoration-2;
+  }
+
+  /* "Show as button" in the link dialog. Mirrors `Button variant="brand"`; stored HTML cannot use the component.
+     Always square: it is public content, also while it is written in admin. */
+  a.rc-button {
+    @apply my-1 inline-flex min-h-11 items-center justify-center rounded-none bg-brand-fill px-5 py-2 text-xs font-(--label-weight) uppercase leading-tight tracking-wide text-brand-foreground no-underline transition-colors;
+  }
+
+  a.rc-button:is(:hover, :focus-visible) {
+    background-color: color-mix(in oklab, var(--brand-fill) var(--button-hover-mix), var(--button-fill-tint));
   }
 
   /* A wiki link (`[[`) stays ink with a dotted brand underline, so a link to another article
@@ -205,11 +213,11 @@
     }
 
     h2 {
-      @apply border-b border-border pb-1.5 text-2xl font-bold tracking-tight;
+      @apply border-b border-border pb-1.5 text-2xl font-bold tracking-normal;
     }
 
     h3 {
-      @apply text-xl font-bold tracking-tight;
+      @apply text-xl font-bold tracking-normal;
     }
 
     h4 {
@@ -242,27 +250,32 @@
   }
 
   h1 {
-    @apply text-4xl font-bold tracking-tight lg:text-5xl;
+    @apply text-4xl font-bold tracking-normal lg:text-5xl;
   }
 
+  /* In `em`, so a 14px form field and a 17px article keep the same proportions. That puts them
+     outside the `--text-*` scale `.reading-scale` redefines, hence the explicit multiplier. */
   h2 {
-    @apply border-b border-border pb-2 text-3xl font-bold tracking-tight transition-colors;
+    @apply font-bold leading-tight tracking-normal;
+    font-size: calc(1.625em * var(--reading-scale, 1));
   }
 
   h3 {
-    @apply text-2xl font-bold tracking-tight;
+    @apply font-bold leading-tight tracking-normal;
+    font-size: calc(1.3em * var(--reading-scale, 1));
   }
 
   h4 {
-    @apply text-xl font-bold tracking-tight;
+    @apply font-bold leading-tight tracking-normal;
+    font-size: calc(1.125em * var(--reading-scale, 1));
   }
 
   h5 {
-    @apply text-lg font-bold tracking-tight;
+    @apply text-lg font-bold tracking-normal;
   }
 
   h6 {
-    @apply text-base font-bold tracking-tight;
+    @apply text-base font-bold tracking-normal;
   }
 
   /* Not dead code, despite `.rc-prose` giving descendant `p` no margin of its own:
@@ -416,34 +429,38 @@
    surface renders the same heading treatment as the published output. */
 .rc-prose :is(h1, h2, h3, h4, h5, h6).rc-h-sm,
 .rc-prose-editing :is(h1, h2, h3, h4, h5, h6).rc-h-sm {
-  @apply text-lg sm:text-xl font-bold tracking-tight border-none pb-0;
+  @apply text-lg sm:text-xl font-bold tracking-normal;
 }
 
 .rc-prose :is(h1, h2, h3, h4, h5, h6).rc-h-md,
 .rc-prose-editing :is(h1, h2, h3, h4, h5, h6).rc-h-md {
-  @apply text-xl sm:text-2xl md:text-3xl font-bold tracking-tight leading-tight border-none pb-0;
+  @apply text-xl sm:text-2xl md:text-3xl font-bold tracking-normal leading-tight;
 }
 
 .rc-prose :is(h1, h2, h3, h4, h5, h6).rc-h-lg,
 .rc-prose-editing :is(h1, h2, h3, h4, h5, h6).rc-h-lg {
-  @apply text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight leading-tight border-none pb-0;
+  @apply text-2xl sm:text-3xl md:text-4xl font-bold tracking-normal leading-tight;
 }
 
 .rc-prose :is(h1, h2, h3, h4, h5, h6).rc-h-xl,
 .rc-prose-editing :is(h1, h2, h3, h4, h5, h6).rc-h-xl {
-  @apply text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight border-none pb-0;
+  @apply text-3xl sm:text-4xl md:text-5xl font-bold tracking-normal leading-tight;
 }
 
-.rc-h-accent-red {
-  @apply text-vusa-red;
+/* The longer selector beats the public heading colour, which would otherwise win. */
+.rc-h-accent-red,
+[data-surface="public"] :is(.rc-prose, .rc-prose-editing) .rc-h-accent-red {
+  @apply text-brand;
 }
 
-.rc-h-accent-yellow {
-  @apply text-vusa-yellow-dark dark:text-vusa-yellow;
+.rc-h-accent-yellow,
+[data-surface="public"] :is(.rc-prose, .rc-prose-editing) .rc-h-accent-yellow {
+  @apply text-status-attention;
 }
 
-.rc-h-accent-zinc {
-  @apply text-zinc-500 dark:text-zinc-400;
+.rc-h-accent-zinc,
+[data-surface="public"] :is(.rc-prose, .rc-prose-editing) .rc-h-accent-zinc {
+  @apply text-muted-foreground;
 }
 
 /* Authorable heading top spacing (App\Tiptap\CustomHeading, CustomHeading.ts) —
@@ -544,50 +561,38 @@ table:is(.rc-table, .border-collapse.table-auto) {
   @apply rounded-full px-3 py-1;
 }
 
+.rc-tag-plain {
+  @apply text-muted-foreground;
+}
+
 .rc-tag-zinc.rc-tag-filled {
-  @apply bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300;
+  @apply bg-secondary text-muted-foreground;
 }
 
 .rc-tag-zinc::before {
-  @apply bg-zinc-500;
-}
-
-.rc-tag-zinc.rc-tag-plain {
-  @apply text-zinc-500 dark:text-zinc-400;
+  @apply bg-muted-foreground;
 }
 
 .rc-tag-red.rc-tag-filled {
-  @apply bg-vusa-red/10 text-vusa-red dark:bg-vusa-red/20;
+  @apply bg-brand/10 text-brand;
 }
 
 .rc-tag-red::before {
-  @apply bg-vusa-red;
-}
-
-.rc-tag-red.rc-tag-plain {
-  @apply text-vusa-red;
+  @apply bg-brand-fill;
 }
 
 .rc-tag-yellow.rc-tag-filled {
-  @apply bg-vusa-yellow/10 text-vusa-yellow-dark dark:bg-vusa-yellow/20 dark:text-vusa-yellow;
+  @apply bg-brand-amber/15 text-status-attention;
 }
 
 .rc-tag-yellow::before {
-  @apply bg-vusa-yellow;
-}
-
-.rc-tag-yellow.rc-tag-plain {
-  @apply text-zinc-500 dark:text-zinc-400;
+  @apply bg-brand-amber;
 }
 
 .rc-tag-green.rc-tag-filled {
-  @apply bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400;
+  @apply bg-status-success-surface text-status-success;
 }
 
 .rc-tag-green::before {
-  @apply bg-green-500;
-}
-
-.rc-tag-green.rc-tag-plain {
-  @apply text-zinc-500 dark:text-zinc-400 italic;
+  @apply bg-status-success;
 }

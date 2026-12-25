@@ -9,7 +9,7 @@
              model renders as always-unchecked. -->
         <div class="flex items-center gap-3">
           <Switch :model-value="asBoolean(options.autoplay)" @update:model-value="patchOption('autoplay', $event)" />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">
+          <span class="text-sm text-foreground">
             {{ $t('rich-content.enable_autoplay') }}
           </span>
         </div>
@@ -26,17 +26,17 @@
             class="w-24"
             @update:model-value="patchOption('autoplayDelay', Number($event))"
           />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">{{ $t('rich-content.milliseconds') }}</span>
+          <span class="text-sm text-foreground">{{ $t('rich-content.milliseconds') }}</span>
         </div>
         <div class="flex items-center gap-3">
           <Switch :model-value="asBoolean(options.showArrows ?? true)" @update:model-value="patchOption('showArrows', $event)" />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">
+          <span class="text-sm text-foreground">
             {{ $t('rich-content.show_arrows') }}
           </span>
         </div>
         <div class="flex items-center gap-3">
           <Switch :model-value="asBoolean(options.showIndicators ?? true)" @update:model-value="patchOption('showIndicators', $event)" />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">
+          <span class="text-sm text-foreground">
             {{ $t('rich-content.show_indicators') }}
           </span>
         </div>
@@ -101,7 +101,7 @@
               <Input
                 :model-value="item.eyebrow"
                 type="text"
-                :placeholder="$t('rich-content.enter_eyebrow')"
+                :placeholder="$t('rich-content.example_eyebrow')"
                 @update:model-value="update({ ...item, eyebrow: $event })"
               />
             </Field>
@@ -111,7 +111,7 @@
               <Input
                 :model-value="item.title"
                 type="text"
-                :placeholder="$t('rich-content.enter_title')"
+                :placeholder="$t('rich-content.example_title')"
                 @update:model-value="update({ ...item, title: $event })"
               />
             </Field>
@@ -121,7 +121,7 @@
               <Input
                 :model-value="item.subtitle"
                 type="text"
-                :placeholder="$t('rich-content.enter_subtitle')"
+                :placeholder="$t('rich-content.example_subtitle')"
                 @update:model-value="update({ ...item, subtitle: $event })"
               />
             </Field>
@@ -131,7 +131,6 @@
               <TiptapEditor
                 :model-value="item.description"
                 preset="full"
-                prose-style
                 @update:model-value="update({ ...item, description: $event })"
               />
             </Field>
@@ -165,7 +164,7 @@
               <Input
                 :model-value="item.imageAlt"
                 type="text"
-                :placeholder="$t('rich-content.enter_image_alt_text')"
+                :placeholder="$t('rich-content.example_image_alt_text')"
                 @update:model-value="update({ ...item, imageAlt: $event })"
               />
             </Field>
@@ -230,7 +229,7 @@
                       <Input
                         :model-value="buttonItem.text"
                         type="text"
-                        :placeholder="$t('rich-content.enter_button_text')"
+                        :placeholder="$t('rich-content.example_button_text')"
                         @update:model-value="updateButton({ ...buttonItem, text: $event })"
                       />
                     </Field>
@@ -284,6 +283,7 @@
         </DialogHeader>
         <FocalPointPicker
           v-if="activeFocalSlide?.imageSrc"
+          titled
           :image-url="activeFocalSlide.imageSrc"
           :model-value="activeFocalSlide.objectPosition ?? null"
           @update:model-value="(val: string) => updateFocalPoint(val)"

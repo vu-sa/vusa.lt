@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-4" data-slot="representative-share-bar">
+  <div class="@container/share flex flex-col gap-4" data-slot="representative-share-bar">
     <!-- The bar shows proportion at a glance; the legend below carries the numbers and the controls. -->
     <div class="flex h-2.5 w-full gap-px bg-muted" aria-hidden="true">
       <span
@@ -10,7 +10,7 @@
         :data-segment="segment.key"
       />
     </div>
-    <ul class="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-4">
+    <ul class="grid grid-cols-2 gap-x-6 gap-y-1 @lg/share:grid-cols-4">
       <li v-for="segment in segments" :key="segment.key">
         <div class="flex flex-col items-start gap-1 py-2" :data-legend="segment.key">
           <span class="text-2xl font-semibold leading-none tabular-nums">{{ segment.value }}</span>

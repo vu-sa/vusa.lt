@@ -122,6 +122,7 @@ const baseMeeting: Meeting = {
   type: MeetingType.InPerson,
   meeting_kind: null,
   inherited_meeting_kind: MeetingKind.Sitting,
+  agenda_template_schemas: [],
   title_noun: 'posėdis',
   description: { lt: '', en: '' },
   institutions: [],
@@ -628,6 +629,40 @@ describe('ShowMeeting.vue', () => {
     });
 
     expect(wrapper.get('[data-slot="record-actions"]').text()).toContain('Papildyti');
+  });
+
+  it('confirms every filled-in item at once when nothing else is missing', async () => {
+    const wrapper = createWrapper({
+      completion: { status: 'incomplete', missingActions: ['a2', 'a5'].map((id, index) => ({ type: 'agenda_item_confirmation_missing', agenda_item_id: id, title: 'x', position: index + 1 })) },
+    });
+    expect(wrapper.get('[data-fact="status"] dd').text()).toContain('agenda_confirmation.items_unconfirmed');
+    expect(wrapper.text().split('agenda_confirmation.confirm_all')).toHaveLength(2);
+
+    await wrapper.get('[data-testid="meeting-unconfirmed"] button').trigger('click');
+    expect(router.post).not.toHaveBeenCalled();
+
+    const review = wrapper.findAllComponents(ConfirmDialog).find(dialog => dialog.props('title').startsWith('agenda_confirmation.all_title'))!;
+    expect(review.props('open')).toBe(true);
+    review.vm.$emit('confirm');
+
+    expect(router.post).toHaveBeenCalledWith(expect.stringContaining('/mocked/meetings.agendaConfirmation.store'), {}, expect.objectContaining({ preserveScroll: true }));
+  });
+
+  it('leads to what is not filled in before what is only unconfirmed', async () => {
+    const wrapper = createWrapper({
+      completion: {
+        status: 'incomplete',
+        missingActions: [
+          { type: 'agenda_item_confirmation_missing', agenda_item_id: 'a2', title: 'x', position: 2 },
+          { type: 'agenda_item_type_missing', agenda_item_id: 'a5', title: 'Kita', position: 5 },
+        ],
+      },
+    });
+
+    expect(wrapper.find('[data-testid="meeting-unconfirmed"] button').exists()).toBe(true);
+    await wrapper.findAll('[data-slot="record-actions"] button').find(button => button.text() === 'Papildyti')!.trigger('click');
+
+    expect(router.visit).toHaveBeenCalledWith('/mocked/agendaItems.edit?agendaItem=a5&mode=edit&focus=type');
   });
 
   it('opens the first incomplete item from the primary action', async () => {

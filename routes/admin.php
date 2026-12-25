@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\UpdateLastAction;
+use App\Support\TrashCollections;
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,7 @@ Route::get('profile', [ProfileController::class, 'userSettings'])->name('profile
 Route::get('profile/activity-requests', [ProfileController::class, 'activityRequests'])->name('profile.activityRequests');
 Route::get('profile/roles', [ProfileController::class, 'roles'])->name('profile.roles');
 Route::get('profile/notifications', [ProfileController::class, 'notificationSettings'])->name('profile.notifications');
+Route::get('profile/appearance', [ProfileController::class, 'appearance'])->name('profile.appearance');
 Route::inertia('administration', 'Admin/ShowAdministration')->name('administration');
 Route::get('dashboard/atstovavimas', [AtstovavimasDashboardController::class, 'atstovavimas'])->name('dashboard.atstovavimas');
 Route::get('dashboard/atstovavimas/padaliniai', [AtstovavimasDashboardController::class, 'padaliniai'])->name('dashboard.atstovavimas.padaliniai');
@@ -98,6 +100,12 @@ Route::softDeletes('studyPrograms', StudyProgramController::class);
 Route::softDeletes('studySets', StudySetController::class);
 Route::softDeletes('tags', TagController::class);
 Route::softDeletes('users', UserController::class);
+Route::patch('trash/{collection}', [TrashController::class, 'bulkRestore'])
+    ->whereIn('collection', array_keys(TrashCollections::MODELS))
+    ->name('trash.bulkRestore');
+Route::delete('trash/{collection}', [TrashController::class, 'bulkForceDelete'])
+    ->whereIn('collection', array_keys(TrashCollections::MODELS))
+    ->name('trash.bulkForceDelete');
 
 Route::scopeBindings()->group(function (): void {
     Route::delete('institutions/{institution}/public-urls/{publicUrl}', [InstitutionController::class, 'destroyPublicUrl'])->name('institutions.publicUrls.destroy');
@@ -161,6 +169,9 @@ Route::patch('calendar/{calendar}/index', [CalendarController::class, 'updateInd
 Route::post('calendar/{calendar}/duplicate', [CalendarController::class, 'duplicate'])->name('calendar.duplicate');
 Route::resource('agendaItems', AgendaItemController::class)->except(['create']);
 Route::post('agendaItems/reorder', [AgendaItemController::class, 'reorder'])->name('agendaItems.reorder');
+Route::post('agendaItems/{agendaItem}/confirmation', [AgendaItemConfirmationController::class, 'store'])->name('agendaItems.confirmation.store');
+Route::delete('agendaItems/{agendaItem}/confirmation', [AgendaItemConfirmationController::class, 'destroy'])->name('agendaItems.confirmation.destroy');
+Route::post('meetings/{meeting}/agenda-confirmation', [AgendaItemConfirmationController::class, 'storeForMeeting'])->name('meetings.agendaConfirmation.store');
 Route::post('agendaItems/{agendaItem}/problems', [AgendaItemProblemController::class, 'store'])->name('agendaItems.problems.store');
 Route::delete('agendaItems/{agendaItem}/problems/{problem}', [AgendaItemProblemController::class, 'destroy'])->name('agendaItems.problems.destroy');
 Route::resource('votes', VoteController::class)->except(['index', 'create', 'show', 'edit']);
@@ -269,6 +280,10 @@ Route::resource('dutiables', DutiableController::class)->only(['store', 'edit', 
 /** @deprecated Merge records from the study-program list instead. */
 Route::get('studyPrograms/merge', fn () => to_route('studyPrograms.index')->with('info', __('shell.merge.redirect')))->name('studyPrograms.merge');
 Route::post('studyPrograms/merge', [StudyProgramController::class, 'mergeStudyPrograms'])->name('studyPrograms.mergeStudyPrograms');
+Route::get('studyPrograms/import', [StudyProgramImportController::class, 'show'])->name('studyPrograms.import.show');
+Route::post('studyPrograms/import/preview', [StudyProgramImportController::class, 'preview'])->name('studyPrograms.import.preview');
+Route::post('studyPrograms/import/apply', [StudyProgramImportController::class, 'apply'])->name('studyPrograms.import.apply');
+Route::delete('studyPrograms/import', [StudyProgramImportController::class, 'discard'])->name('studyPrograms.import.discard');
 Route::resource('studyPrograms', StudyProgramController::class)->except(['show']);
 Route::resource('studySets', StudySetController::class)->except(['show']);
 Route::post('institutions/reorderDuties', [InstitutionController::class, 'reorderDuties'])->name('institutions.reorderDuties');
@@ -277,7 +292,7 @@ Route::resource('institutions', InstitutionController::class);
 Route::get('tenants/{tenant}/main-page/edit', [TenantController::class, 'editMainPage'])->name('tenants.editMainPage');
 Route::post('tenants/{tenant}/main-page', [TenantController::class, 'updateMainPage'])->name('tenants.updateMainPage');
 
-Route::resource('tenants', TenantController::class)->only(['index', 'store', 'update', 'destroy']);
+Route::resource('tenants', TenantController::class)->except(['show']);
 
 Route::get('forms/{form}/export', [FormController::class, 'export'])->name('forms.export');
 Route::resource('forms', FormController::class);
@@ -314,6 +329,8 @@ Route::delete('mailingLists/{mailingList}/sources/{source}', [MailingListSourceC
 Route::post('mailingLists/{mailingList}/exclusions', [MailingListExclusionController::class, 'store'])->name('mailingLists.exclusions.store');
 Route::delete('mailingLists/{mailingList}/exclusions/{exclusion}', [MailingListExclusionController::class, 'destroy'])->name('mailingLists.exclusions.destroy');
 
+Route::post('institutions/{institution}/pending-agenda-items/{agendaItem}/dismissal', [PendingAgendaItemDismissalController::class, 'store'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.dismiss');
+Route::delete('institutions/{institution}/pending-agenda-items/{agendaItem}/dismissal', [PendingAgendaItemDismissalController::class, 'destroy'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.restore');
 Route::post('institutions/{institution}/links', [InstitutionLinkController::class, 'store'])->name('institutions.links.store');
 Route::resource('institutionLinks', InstitutionLinkController::class)->only(['update', 'destroy']);
 Route::post('institutionTypes/{type}/links', [InstitutionTypeLinkController::class, 'store'])->name('institutionTypes.links.store');

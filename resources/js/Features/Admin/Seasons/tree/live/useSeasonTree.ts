@@ -1,8 +1,8 @@
-import { router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 
 import { apiRequest } from '@/Composables/useApi';
+import { parseDate } from '@/Utils/dateTime';
 
 import { setOrnamentBadge } from '../../avatar/useOrnamentBadges';
 import type { EmblemTexts } from '../ornament/ornamentText';
@@ -18,6 +18,7 @@ import { useSeasonTreeChannel } from './useSeasonTreeChannel';
 export interface SeasonTreeProps {
   year: number;
   locked: boolean;
+  locksAt?: string | null;
   ornaments: TreeOrnamentData[];
   heartedIds: string[];
   mine: SeasonTreeMine;
@@ -31,9 +32,14 @@ export interface SeasonTreeProps {
 
 /** An unseen turtle's carry is dropped after this much silence: it has no presence id to leave with. */
 const ALIAS_CARRY_TTL_MS = 10_000;
+// setTimeout overflows 32-bit signed ms and fires at once; cap and re-arm.
+const MAX_TIMEOUT_MS = 2_147_483_647;
 
 /** Everything the tree page knows and does: the ornaments, your own, hearts and the live channel. */
 export function useSeasonTree(props: SeasonTreeProps) {
+  const lockTime = computed(() => parseDate(props.locksAt)?.getTime() ?? null);
+  const lockPassed = ref(lockTime.value !== null && Date.now() >= lockTime.value);
+  const locked = computed(() => props.locked || lockPassed.value);
   const ornaments = reactive(new Map<string, TreeOrnamentData>(props.ornaments.map(o => [o.id, o])));
   const hearted = ref(new Set(props.heartedIds));
   const mine = ref<SeasonTreeMine>(props.mine);
@@ -105,6 +111,9 @@ export function useSeasonTree(props: SeasonTreeProps) {
       }
     },
     onCarry: (carry) => {
+      if (locked.value) {
+        return;
+      }
       carried.set(carry.user.id, carry);
       if (carry.user.alias) {
         clearTimeout(aliasTimers.get(carry.user.id));
@@ -138,8 +147,8 @@ export function useSeasonTree(props: SeasonTreeProps) {
     }
   };
 
-  const hang = async (rest: { x: number; y: number }) => {
-    if (busy.value) {
+  const hang = async (rest: { x: number; y: number }): Promise<TreeOrnamentData | null> => {
+    if (busy.value || locked.value) {
       return null;
     }
     const saved = await run(() => api.hang({
@@ -154,25 +163,21 @@ export function useSeasonTree(props: SeasonTreeProps) {
       y: rest.y,
     }));
     if (saved) {
-      ornaments.set(saved.id, saved);
-      markFresh(saved.id);
-      setOrnamentBadge(saved.user.id, {
-        kind: saved.kind,
-        color: saved.color,
-        second_color: saved.second_color,
-        finish: saved.finish,
+      const { mine: nextMine, ...ornament } = saved;
+      ornaments.set(ornament.id, ornament);
+      markFresh(ornament.id);
+      setOrnamentBadge(ornament.user.id, {
+        kind: ornament.kind,
+        color: ornament.color,
+        second_color: ornament.second_color,
+        finish: ornament.finish,
       });
-      mine.value = { ...mine.value, ornament: saved };
-      // The adjust window and cooldown are the server's to say.
-      router.reload({
-        only: ['mine'],
-        onSuccess: (visit) => {
-          mine.value = (visit.props as unknown as SeasonTreeProps).mine;
-        },
-      });
+      mine.value = nextMine ?? { ...mine.value, ornament };
+      channel.whisperDrop(hand.value.id);
+      return ornament;
     }
     channel.whisperDrop(hand.value.id);
-    return saved;
+    return null;
   };
 
   /** Opens a calendar door; its ornament joins the collection. Returns what was behind it. */
@@ -189,7 +194,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
         ...advent.value,
         doors: advent.value.doors.map(door => (door.day === day ? { ...door, kind: opened.kind, opened: true } : door)),
       };
-      if (!props.locked) {
+      if (!locked.value) {
         const ownKind = mine.value.ornament?.kind;
         const allowedKinds = ownKind && !opened.allowedKinds.includes(ownKind)
           ? [...opened.allowedKinds, ownKind]
@@ -292,7 +297,7 @@ export function useSeasonTree(props: SeasonTreeProps) {
         return;
       }
       asTurtle.value = on;
-      if (!props.locked) {
+      if (!locked.value) {
         channel.disconnect();
         await channel.connect(on);
       }
@@ -302,17 +307,93 @@ export function useSeasonTree(props: SeasonTreeProps) {
     }
   };
 
+  let lockTimer: ReturnType<typeof setTimeout> | null = null;
+  let watchingVisibility = false;
+
+  const clearLockTimer = () => {
+    if (lockTimer !== null) {
+      clearTimeout(lockTimer);
+      lockTimer = null;
+    }
+  };
+
+  const clearAliasTimers = () => {
+    for (const timer of aliasTimers.values()) {
+      clearTimeout(timer);
+    }
+    aliasTimers.clear();
+  };
+
+  const teardownLockWatch = () => {
+    clearLockTimer();
+    if (watchingVisibility && typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      watchingVisibility = false;
+    }
+  };
+
+  const lockNow = () => {
+    lockPassed.value = true;
+    teardownLockWatch();
+    clearAliasTimers();
+    carried.clear();
+    channel.disconnect();
+  };
+
+  const armLockTimer = () => {
+    clearLockTimer();
+    if (locked.value || lockTime.value === null) {
+      return;
+    }
+    const remaining = lockTime.value - Date.now();
+    if (remaining <= 0) {
+      lockNow();
+      return;
+    }
+    lockTimer = setTimeout(armLockTimer, Math.min(remaining, MAX_TIMEOUT_MS));
+  };
+
+  const onVisibilityChange = () => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      armLockTimer();
+    }
+  };
+
+  watch(() => props.locked, (isLocked) => {
+    if (isLocked && !lockPassed.value) {
+      lockNow();
+    }
+  });
+
   const list = computed(() => [...ornaments.values()]);
   /** Every hanging, newest first; the greeting rides along when there is one. */
   const timeline = computed(() => [...list.value].sort((a, b) => b.hung_at.localeCompare(a.hung_at)));
 
   onMounted(() => {
-    if (!props.locked) {
-      channel.connect(asTurtle.value);
+    if (locked.value) {
+      return;
     }
+    if (lockTime.value !== null) {
+      if (lockTime.value <= Date.now()) {
+        lockNow();
+        return;
+      }
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        watchingVisibility = true;
+      }
+      armLockTimer();
+    }
+    channel.connect(asTurtle.value);
+  });
+
+  onBeforeUnmount(() => {
+    teardownLockWatch();
+    clearAliasTimers();
   });
 
   return {
+    locked,
     ornaments: list,
     timeline,
     fresh,

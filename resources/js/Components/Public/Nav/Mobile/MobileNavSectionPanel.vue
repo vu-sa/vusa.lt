@@ -22,7 +22,7 @@ defineEmits<{
 }>();
 
 // Mobile has no room for the desktop's multi-column layout — flatten every
-// column into a single vertical list; `divider`/`category-link` rows still
+// column into a single vertical list; `divider`/`heading` rows still
 // carry the visual grouping.
 const flatLinks = computed(() => props.item.links.flat());
 </script>

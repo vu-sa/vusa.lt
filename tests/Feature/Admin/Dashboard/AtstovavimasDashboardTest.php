@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AgendaItemTemplate;
 use App\Enums\InstitutionScope;
 use App\Enums\ResponsibilityPurpose;
 use App\Models\Cadence;
@@ -17,6 +18,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Vote;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -26,7 +28,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->user = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
 });
 
@@ -156,6 +158,31 @@ describe('atstovavimas dashboard', function (): void {
             ->assertJsonPath('props.userInstitutions.0.incomplete_meetings_count', 3);
     });
 
+    test('the incomplete count includes missing template answers and missing confirmations', function (): void {
+        $institution = $this->user->current_duties()->first()->institution;
+        $answers = ['full_name' => 'Vardenis Pavardenis', 'position' => 'professor', 'procedure' => 'competition'];
+
+        foreach ([
+            [null, now()],
+            [['position' => 'professor', 'procedure' => 'competition'], now()],
+            [[...$answers, 'full_name' => null], now()],
+            [[...$answers, 'full_name' => ''], now()],
+            [$answers, null],
+            [$answers, now()],
+        ] as [$data, $confirmedAt]) {
+            $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => now()->subYear()]);
+            AgendaItem::factory()->for($meeting)->informational()->create([
+                'template' => AgendaItemTemplate::StaffEvaluation,
+                'template_data' => $data,
+                'confirmed_at' => $confirmedAt,
+            ]);
+        }
+
+        asUserWithInertia($this->user)->getJson(route('dashboard.atstovavimas'))
+            ->assertOk()
+            ->assertJsonPath('props.userInstitutions.0.incomplete_meetings_count', 5);
+    });
+
     test('followed institutions load with the secondary group, upcoming meetings on first paint', function (): void {
         $followed = Institution::factory()->for($this->tenant)->create();
         $this->admin->followedInstitutions()->attach($followed);
@@ -260,7 +287,7 @@ describe('atstovavimas dashboard', function (): void {
     });
 
     test('the central student representative coordinator gets statistics for every padalinys and can view tenant tasks', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         $representationalCount = Tenant::query()->representational()->count();
 
         asUserWithInertia($coordinator)
@@ -552,7 +579,7 @@ describe('atstovavimas tenant isolation', function (): void {
         // Give Communication Coordinators the institutions.read.padalinys permission
         // This replaces the old role-based visibility settings
         $permission = Permission::firstOrCreate(['name' => 'institutions.read.padalinys', 'guard_name' => 'web']);
-        $coordinatorRole = Role::where('name', 'Komunikacijos koordinatorius')->first();
+        $coordinatorRole = Role::where('name', ResponsibilitySeeder::UNIT_COMMUNICATION)->first();
         if ($coordinatorRole && ! $coordinatorRole->hasPermissionTo($permission)) {
             $coordinatorRole->givePermissionTo($permission);
         }

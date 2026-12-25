@@ -6,15 +6,15 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field>
         <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
-        <Input :model-value="options.title" type="text" :placeholder="$t('rich-content.enter_section_title')" @update:model-value="patchOptions({ title: $event })" />
+        <Input :model-value="options.title" type="text" :placeholder="$t('rich-content.example_section_title')" @update:model-value="patchOptions({ title: $event })" />
       </Field>
       <Field>
         <FieldLabel>{{ $t('rich-content.subtitle') }}</FieldLabel>
-        <Input :model-value="options.subtitle" type="text" :placeholder="$t('rich-content.enter_section_subtitle')" @update:model-value="patchOptions({ subtitle: $event })" />
+        <Input :model-value="options.subtitle" type="text" :placeholder="$t('rich-content.example_section_subtitle')" @update:model-value="patchOptions({ subtitle: $event })" />
       </Field>
       <Field>
         <FieldLabel>{{ $t('rich-content.section_eyebrow') }}</FieldLabel>
-        <Input :model-value="options.eyebrow" type="text" :placeholder="$t('rich-content.enter_section_eyebrow')" @update:model-value="patchOptions({ eyebrow: $event })" />
+        <Input :model-value="options.eyebrow" type="text" :placeholder="$t('rich-content.example_section_eyebrow')" @update:model-value="patchOptions({ eyebrow: $event })" />
       </Field>
       <Field>
         <FieldLabel>{{ $t('rich-content.section_heading_level') }}</FieldLabel>
@@ -35,7 +35,7 @@
           </SelectContent>
         </Select>
       </Field>
-      <Field>
+      <Field v-if="!fixedAlign">
         <FieldLabel>{{ $t('rich-content.section_align') }}</FieldLabel>
         <Select :model-value="options.align" @update:model-value="patchOptions({ align: $event as SectionOptions['align'] })">
           <SelectTrigger>
@@ -80,7 +80,11 @@ import type { SectionOptions } from '@/Types/contentParts';
 
 import RCPresentationPicker from './RCPresentationPicker.vue';
 
-defineProps<{ presentationDisabled?: boolean }>();
+defineProps<{
+  presentationDisabled?: boolean;
+  /** The block always aligns to the left, so there is nothing to choose. */
+  fixedAlign?: boolean;
+}>();
 
 const options = defineModel<SectionOptions>({ required: true });
 

@@ -11,12 +11,15 @@
  *      it grants nothing a controller does not already allow)
  */
 
+use App\Models\Form;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\AdminNavigation\AdminNavigationCatalog;
 use App\Services\ModelAuthorizer;
 use App\Services\Permissions\PermissionMapBuilder;
 use App\Services\Permissions\PermissionMatrixPresenter;
+use App\Settings\FormSettings;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -55,7 +58,7 @@ const EXCLUDED_FROM_CATALOG = [
  * menu or Pagalba, or are legacy redirects that never render (`SearchController`'s own docblocks).
  */
 const WORKSPACELESS_ROUTES = [
-    'administration', 'profile', 'profile.notifications',
+    'administration', 'profile', 'profile.appearance', 'profile.notifications',
     'seasonTree.show',
     'search.index', 'search.agendaItems', 'search.institutions',
     'search.meetings', 'search.resources', 'representatives.index',
@@ -141,10 +144,7 @@ function catalogVisitableSections(AdminNavigationCatalog $catalog, User $user): 
 {
     return collect($catalog->for($user)['workspaces'])
         ->flatMap(fn (array $workspace) => $workspace['sections'])
-        ->flatMap(fn (array $section) => [
-            ['routeName' => $section['routeName'], 'routeParams' => $section['routeParams']],
-            ...array_map(fn (array $child) => ['routeName' => $child['routeName'], 'routeParams' => []], $section['children']),
-        ])
+        ->map(fn (array $section) => ['routeName' => $section['routeName'], 'routeParams' => $section['routeParams']])
         ->unique(fn (array $section) => $section['routeName'].json_encode($section['routeParams']))
         ->values()
         ->all();
@@ -178,7 +178,7 @@ describe('per-persona visibility', function (): void {
         // still gets a foothold in Rezervacijos. Active institutions, public meetings, their agenda items
         // documents and problems are open to every admin too (the viewAny() of each policy).
         expect(catalogSummary($this->catalog, $user))->toEqual([
-            'pradzia' => ['apzvalga', 'kelias', 'uzduotys', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
+            'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
             'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
@@ -191,17 +191,23 @@ describe('per-persona visibility', function (): void {
                 'label' => 'shell.workspaces.pradzia.title',
                 'description' => 'shell.workspaces.pradzia.description',
                 'sections' => [
-                    ['key' => 'apzvalga', 'label' => 'shell.sections.apzvalga', 'routeName' => 'dashboard', 'routeParams' => [], 'entityType' => null, 'description' => null, 'collectionActions' => [], 'matches' => ['dashboard'], 'startsGroup' => false, 'children' => []],
-                    ['key' => 'kelias', 'label' => 'shell.sections.kelias', 'routeName' => 'learningPath.show', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.kelias', 'collectionActions' => [], 'matches' => ['learningPath.*', 'learningSteps.show'], 'startsGroup' => false, 'children' => []],
-                    ['key' => 'uzduotys', 'label' => 'shell.sections.uzduotys', 'routeName' => 'tasks.index', 'routeParams' => [], 'entityType' => 'task', 'description' => 'shell.section_descriptions.uzduotys', 'collectionActions' => [], 'matches' => ['tasks.index'], 'startsGroup' => false, 'children' => []],
-                    ['key' => 'atsakomybes', 'label' => 'shell.sections.atsakomybes', 'routeName' => 'profile.roles', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.atsakomybes', 'collectionActions' => [], 'matches' => ['profile.roles'], 'startsGroup' => false, 'children' => []],
-                    ['key' => 'veiklos_uzklausos', 'label' => 'shell.sections.veiklos_uzklausos', 'routeName' => 'profile.activityRequests', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.veiklos_uzklausos', 'collectionActions' => [], 'matches' => ['profile.activityRequests'], 'startsGroup' => false, 'children' => []],
-                    ['key' => 'mano_uzklausos', 'label' => 'shell.sections.mano_uzklausos', 'routeName' => 'mySupportRequests.index', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.mano_uzklausos', 'collectionActions' => [], 'matches' => ['mySupportRequests.*'], 'startsGroup' => false, 'children' => []],
+                    ['key' => 'apzvalga', 'label' => 'shell.sections.apzvalga', 'routeName' => 'dashboard', 'routeParams' => [], 'entityType' => null, 'description' => null, 'collectionActions' => [], 'matches' => ['dashboard']],
+                    ['key' => 'uzduotys', 'label' => 'shell.sections.uzduotys', 'routeName' => 'tasks.index', 'routeParams' => [], 'entityType' => 'task', 'description' => 'shell.section_descriptions.uzduotys', 'collectionActions' => [], 'matches' => ['tasks.index']],
+                    ['key' => 'kelias', 'label' => 'shell.sections.kelias', 'routeName' => 'learningPath.show', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.kelias', 'collectionActions' => [], 'matches' => ['learningPath.*', 'learningSteps.show']],
+                    ['key' => 'atsakomybes', 'label' => 'shell.sections.atsakomybes', 'routeName' => 'profile.roles', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.atsakomybes', 'collectionActions' => [], 'matches' => ['profile.roles']],
+                    ['key' => 'veiklos_uzklausos', 'label' => 'shell.sections.veiklos_uzklausos', 'routeName' => 'profile.activityRequests', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.veiklos_uzklausos', 'collectionActions' => [], 'matches' => ['profile.activityRequests']],
+                    ['key' => 'mano_uzklausos', 'label' => 'shell.sections.mano_uzklausos', 'routeName' => 'mySupportRequests.index', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.mano_uzklausos', 'collectionActions' => [], 'matches' => ['mySupportRequests.*']],
+                ],
+                'menu' => [
+                    ['key' => 'apzvalga', 'label' => 'shell.sections.apzvalga', 'startsGroup' => false, 'sections' => ['apzvalga']],
+                    ['key' => 'uzduotys', 'label' => 'shell.sections.uzduotys', 'startsGroup' => false, 'sections' => ['uzduotys']],
+                    ['key' => 'kelias', 'label' => 'shell.sections.kelias', 'startsGroup' => false, 'sections' => ['kelias']],
+                    ['key' => 'atsakomybes', 'label' => 'shell.sections.atsakomybes', 'startsGroup' => true, 'sections' => ['atsakomybes']],
+                    ['key' => 'uzklausos', 'label' => 'shell.menu.uzklausos', 'startsGroup' => false, 'sections' => ['veiklos_uzklausos', 'mano_uzklausos']],
                 ],
                 'createActions' => [
                     ['key' => 'new_support_request', 'label' => 'shell.actions.new_support_request.title', 'description' => 'shell.actions.new_support_request.description', 'entityType' => null, 'target' => ['kind' => 'route', 'routeName' => 'mySupportRequests.create']],
                 ],
-                'quickSections' => [],
                 'experimental' => false,
             ])
             ->and($payload['workspaces'][3])->toEqual([
@@ -210,12 +216,16 @@ describe('per-persona visibility', function (): void {
                 'description' => 'shell.workspaces.wiki.description',
                 'experimental' => true,
                 'sections' => [
-                    ['key' => 'wiki', 'label' => 'shell.sections.wiki', 'routeName' => 'knowledgeBase.show', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki', 'collectionActions' => [], 'matches' => ['knowledgeBase.show', 'knowledgeSections.show'], 'startsGroup' => false, 'children' => []],
-                    ['key' => 'wiki_mine', 'label' => 'shell.sections.wiki_mine', 'routeName' => 'knowledgeBase.mine', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki_mine', 'collectionActions' => [], 'matches' => ['knowledgeBase.mine'], 'startsGroup' => false, 'children' => []],
-                    ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'routeName' => 'knowledgeItems.alphabet', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.rodykle', 'collectionActions' => [], 'matches' => ['knowledgeItems.alphabet', 'knowledgeItems.show'], 'startsGroup' => false, 'children' => []],
-                    ['key' => 'wiki_graph', 'label' => 'shell.sections.wiki_graph', 'routeName' => 'knowledgeBase.graph', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki_graph', 'collectionActions' => [], 'matches' => ['knowledgeBase.graph'], 'startsGroup' => false, 'children' => []],
+                    ['key' => 'wiki', 'label' => 'shell.sections.wiki', 'routeName' => 'knowledgeBase.show', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki', 'collectionActions' => [], 'matches' => ['knowledgeBase.show', 'knowledgeSections.show']],
+                    ['key' => 'wiki_mine', 'label' => 'shell.sections.wiki_mine', 'routeName' => 'knowledgeBase.mine', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki_mine', 'collectionActions' => [], 'matches' => ['knowledgeBase.mine']],
+                    ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'routeName' => 'knowledgeItems.alphabet', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.rodykle', 'collectionActions' => [], 'matches' => ['knowledgeItems.alphabet', 'knowledgeItems.show']],
+                    ['key' => 'wiki_graph', 'label' => 'shell.sections.wiki_graph', 'routeName' => 'knowledgeBase.graph', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki_graph', 'collectionActions' => [], 'matches' => ['knowledgeBase.graph']],
                 ],
-                'quickSections' => [],
+                'menu' => [
+                    ['key' => 'wiki', 'label' => 'shell.sections.wiki', 'startsGroup' => false, 'sections' => ['wiki']],
+                    ['key' => 'wiki_mine', 'label' => 'shell.sections.wiki_mine', 'startsGroup' => false, 'sections' => ['wiki_mine']],
+                    ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'startsGroup' => false, 'sections' => ['rodykle', 'wiki_graph']],
+                ],
                 'createActions' => [],
             ])
             ->and($payload['workspaces'][2]['createActions'])->toEqual([
@@ -223,29 +233,13 @@ describe('per-persona visibility', function (): void {
             ]);
     });
 
-    test('ViSAK exposes Padaliniai as a workspace-picker quick section only for users with tenant-wise visibility', function (): void {
-        $rep = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
-        $coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
-
-        $repVisak = collect($this->catalog->for($rep)['workspaces'])->firstWhere('key', 'atstovavimas');
-        $coordinatorVisak = collect($this->catalog->for($coordinator)['workspaces'])->firstWhere('key', 'atstovavimas');
-
-        expect($repVisak['quickSections'])->toBe([])
-            ->and($coordinatorVisak['quickSections'])->toBe([[
-                'key' => 'padaliniu_apzvalga',
-                'label' => 'shell.sections.padaliniu_apzvalga',
-                'routeName' => 'dashboard.atstovavimas.padaliniai',
-                'routeParams' => [],
-            ]]);
-    });
-
     test('a plain Student Representative sees no Sistema or Organizacija workspace', function (): void {
-        $user = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+        $user = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant);
 
         // Which meetings and institutions the rep gets is the scoped search key's job, not the catalog's.
         // The institution graph is a padalinys view; a rep reads only their own institutions.
         expect(catalogSummary($this->catalog, $user))->toEqual([
-            'pradzia' => ['apzvalga', 'kelias', 'uzduotys', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
+            'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
             'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
@@ -257,24 +251,24 @@ describe('per-persona visibility', function (): void {
         $duty = $user->duties()->first();
         $duty->pivot->end_date = null;
         $duty->pivot->save();
-        $duty->assignRole('Studentų atstovas');
-        $duty->assignRole('Komunikacijos koordinatorius');
+        $duty->assignRole(ResponsibilitySeeder::REPRESENTATION);
+        $duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
         expect(catalogSummary($this->catalog, $user))->toEqual([
-            'pradzia' => ['apzvalga', 'kelias', 'uzduotys', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
+            'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
             'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
-            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'pareigybiu_laikotarpiai', 'institucijos_grafas'],
+            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
-            'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'baneriai', 'greitosios_nuorodos', 'failai'],
-            'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'studiju_programos', 'formos'],
+            'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai'],
+            'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'pareigybiu_laikotarpiai', 'institucijos', 'studiju_programos', 'formos'],
         ]);
     });
 
     test('a resources administrator gets Rezervacijos management and nothing to administer elsewhere', function (): void {
-        $user = makeTenantUserWithRole('Išteklių administratorius', $this->tenant);
+        $user = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $this->tenant);
 
         expect(catalogSummary($this->catalog, $user))->toEqual([
-            'pradzia' => ['apzvalga', 'kelias', 'uzduotys', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
+            'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
             'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
@@ -285,21 +279,21 @@ describe('per-persona visibility', function (): void {
     test('problem categories are managed only by those who edit problems in every padalinys', function (): void {
         $keysFor = fn (User $user): array => collect(collect($this->catalog->for($user)['workspaces'])->firstWhere('key', 'atstovavimas')['sections'] ?? [])->pluck('key')->all();
 
-        expect($keysFor(makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant)))->toContain('problemos')->not->toContain('problemu_kategorijos')
-            ->and($keysFor(makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant)))->toContain('problemu_kategorijos');
+        expect($keysFor(makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant)))->toContain('problemos')->not->toContain('problemu_kategorijos')
+            ->and($keysFor(makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant)))->toContain('problemu_kategorijos');
     });
 
     test('a super admin sees every workspace and every section', function (): void {
         $user = makeAdminUser($this->tenant);
 
         expect(catalogSummary($this->catalog, $user))->toEqual([
-            'pradzia' => ['apzvalga', 'kelias', 'uzduotys', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
-            'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph', 'wiki_biblioteka'],
-            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'uzduociu_suvestine', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'pareigybiu_laikotarpiai', 'institucijos_grafas', 'problemu_kategorijos'],
+            'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
+            'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph', 'wiki_biblioteka', 'kelio_zingsniai'],
+            'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'uzduociu_suvestine', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'problemu_kategorijos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
-            'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'baneriai', 'navigacija', 'greitosios_nuorodos', 'renginiu_tipai', 'zymos', 'failai', 'dokumentai', 'studiju_rinkiniai'],
-            'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'padaliniai', 'studiju_programos', 'konferencijos', 'kelio_zingsniai', 'formos'],
-            'sistema' => ['apzvalga', 'roles', 'leidimai', 'tipai', 'instituciju_tipai', 'pareigybiu_tipai', 'nustatymai', 'sistemos_busena', 'laisku_eile', 'laisku_perziura', 'pagalbos_uzklausos'],
+            'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'zymos', 'kalendorius', 'renginiu_tipai', 'navigacija', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai'],
+            'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'pareigybiu_laikotarpiai', 'institucijos', 'padaliniai', 'studiju_programos', 'formos', 'konferencijos'],
+            'sistema' => ['apzvalga', 'roles', 'leidimai', 'tipai', 'instituciju_tipai', 'pareigybiu_tipai', 'nustatymai', 'pagalbos_uzklausos', 'sistemos_busena', 'laisku_eile', 'laisku_perziura'],
         ]);
     });
 
@@ -312,7 +306,7 @@ describe('per-persona visibility', function (): void {
             ->and($frontend['areas'])->toBe(array_column($workspaces, 'key'));
 
         $matrixRows = collect($frontend['resources'])->whereNotNull('model')->keyBy('model');
-        $secondaryEntries = ['atstovavimas:task', 'svetaine:document'];
+        $secondaryEntries = ['atstovavimas:task', 'svetaine:document', 'organizacija:institution'];
 
         foreach ($workspaces as $workspace) {
             $navModels = collect($workspace['sections'])
@@ -333,50 +327,22 @@ describe('per-persona visibility', function (): void {
         }
     });
 
-    test('Mano kelias has no children and step management lives in Organizacija', function (): void {
-        $plain = makeUser($this->tenant);
-        $admin = makeAdminUser($this->tenant);
+    test('step management lives in Wiki, beside the article library', function (): void {
+        $workspaces = collect($this->catalog->for(makeTenantUserWithPermissions(['learningSteps.create.padalinys', 'knowledgeItems.create.padalinys', 'duties.read.padalinys'], $this->tenant))['workspaces']);
+        $wiki = $workspaces->firstWhere('key', 'wiki');
 
-        $plainWorkspace = $this->catalog->for($plain)['workspaces'][0];
-        $adminWorkspace = $this->catalog->for($admin)['workspaces'][0];
-        $adminWiki = collect($this->catalog->for($admin)['workspaces'])->firstWhere('key', 'wiki');
-        $adminOrganizacija = collect($this->catalog->for($admin)['workspaces'])->firstWhere('key', 'organizacija');
-
-        expect($plainWorkspace['sections'][1]['key'])->toBe('kelias')
-            ->and($plainWorkspace['sections'][1]['children'])->toBe([])
-            ->and($adminWorkspace['sections'][1]['children'])->toBe([])
-            ->and(array_column($plainWorkspace['createActions'], 'key'))->toBe(['new_support_request'])
-            ->and(array_column($adminWorkspace['createActions'], 'key'))->toBe(['new_support_request'])
-            ->and(catalogSummary($this->catalog, $plain))->not->toHaveKey('organizacija')
-            ->and(array_column($adminOrganizacija['sections'], 'key'))->toContain('kelio_zingsniai')
-            ->and(array_column($adminOrganizacija['createActions'], 'key'))->toContain('new_learning_step')
-            ->and(array_column($adminWiki['createActions'], 'key'))->toBe(['new_knowledge_item'])
-            ->and(collect($adminWiki['sections'])->firstWhere('key', 'wiki_biblioteka'))->toEqual([
-                'key' => 'wiki_biblioteka', 'label' => 'shell.sections.wiki_biblioteka', 'routeName' => 'knowledgeItems.index', 'routeParams' => [], 'entityType' => 'knowledge_item', 'description' => 'shell.section_descriptions.wiki_biblioteka', 'collectionActions' => [], 'matches' => ['knowledgeItems.index', 'knowledgeItems.create', 'knowledgeItems.edit'], 'startsGroup' => false, 'children' => [],
-            ]);
-
-        $cached = Cache::get(AdminNavigationCatalog::CACHE_PREFIX.$plain->id);
-        expect($cached['payload']['workspaces'][0]['sections'][1]['children'])->toBe($plainWorkspace['sections'][1]['children']);
-    });
-
-    test('a step manager sees Kelio žingsniai and its create action in Organizacija', function (): void {
-        $manager = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
-        $workspaces = collect($this->catalog->for($manager)['workspaces']);
-        $organizacija = $workspaces->firstWhere('key', 'organizacija');
-
-        expect(collect($organizacija['sections'])->firstWhere('key', 'kelio_zingsniai'))->toEqual([
-            'key' => 'kelio_zingsniai', 'label' => 'shell.sections.kelio_zingsniai', 'routeName' => 'learningSteps.index', 'routeParams' => [], 'entityType' => 'learning_step', 'description' => 'shell.section_descriptions.kelio_zingsniai', 'collectionActions' => [], 'matches' => ['learningSteps.index', 'learningSteps.create', 'learningSteps.edit'], 'startsGroup' => false, 'children' => [],
+        expect(collect($wiki['sections'])->firstWhere('key', 'kelio_zingsniai'))->toEqual([
+            'key' => 'kelio_zingsniai', 'label' => 'shell.sections.kelio_zingsniai', 'routeName' => 'learningSteps.index', 'routeParams' => [], 'entityType' => 'learning_step', 'description' => 'shell.section_descriptions.kelio_zingsniai', 'collectionActions' => [], 'matches' => ['learningSteps.index', 'learningSteps.create', 'learningSteps.edit'],
         ])
-            ->and(collect($organizacija['createActions'])->firstWhere('key', 'new_learning_step'))->toEqual([
+            ->and(collect($wiki['createActions'])->firstWhere('key', 'new_learning_step'))->toEqual([
                 'key' => 'new_learning_step', 'label' => 'shell.actions.new_learning_step.title', 'description' => 'shell.actions.new_learning_step.description', 'entityType' => 'learning_step', 'target' => ['kind' => 'route', 'routeName' => 'learningSteps.create'],
             ])
+            ->and(array_column($workspaces->firstWhere('key', 'organizacija')['sections'], 'key'))->not->toContain('kelio_zingsniai')
             ->and(array_column($workspaces->firstWhere('key', 'pradzia')['createActions'], 'key'))->toBe(['new_support_request']);
-    });
 
-    test('ViSAK separates its own views from the collections, starting at Institucijos', function (): void {
-        $atstovavimas = collect($this->catalog->for(makeAdminUser($this->tenant))['workspaces'])->firstWhere('key', 'atstovavimas');
-
-        expect(collect($atstovavimas['sections'])->where('startsGroup', true)->pluck('key')->all())->toBe(['institucijos']);
+        $member = collect($this->catalog->for(makeUser($this->tenant))['workspaces'])->firstWhere('key', 'wiki');
+        expect(array_column($member['sections'], 'key'))->not->toContain('kelio_zingsniai')
+            ->and($member['createActions'])->toBe([]);
     });
 
     test('every section but an overview carries a tile description', function (): void {
@@ -402,6 +368,74 @@ describe('per-persona visibility', function (): void {
             ->and($this->catalog->opensWorkspace(makeAdminUser($this->tenant), 'sistema'))->toBeTrue();
     });
 
+});
+
+describe('menu', function (): void {
+    /** @return Collection<string, Collection<int, array<string, mixed>>> workspace key => menu entries */
+    function catalogMenus(AdminNavigationCatalog $catalog, User $user): Collection
+    {
+        return collect($catalog->for($user)['workspaces'])->mapWithKeys(fn (array $workspace) => [$workspace['key'] => collect($workspace['menu'])]);
+    }
+
+    test('every page is in exactly one entry, in the order of the page list', function (string $persona): void {
+        $this->tenant->update(['goals_enabled' => true]);
+        $user = $persona === 'superAdmin' ? makeAdminUser($this->tenant) : makeTenantUserWithRole($persona, $this->tenant);
+
+        foreach ($this->catalog->for($user)['workspaces'] as $workspace) {
+            expect(collect($workspace['menu'])->flatMap(fn (array $entry) => $entry['sections'])->all())
+                ->toBe(array_column($workspace['sections'], 'key'), "Workspace [{$workspace['key']}] has a page outside its menu")
+                ->and($workspace['menu'][0]['startsGroup'])->toBeFalse();
+        }
+    })->with(['superAdmin', ResponsibilitySeeder::UNIT_COMMUNICATION, ResponsibilitySeeder::RESERVATIONS, ResponsibilitySeeder::REPRESENTATION]);
+
+    test('the registration forms sit under Nariai', function (): void {
+        $settings = app(FormSettings::class);
+        $settings->member_registration_form_id = Form::factory()->for($this->tenant)->create()->id;
+        $settings->save();
+
+        $nariai = catalogMenus($this->catalog, makeAdminUser($this->tenant))['organizacija']->firstWhere('key', 'nariai');
+
+        expect($nariai['sections'])->toBe(['nariai', 'registracija_nariai']);
+    });
+
+    test('no workspace asks for a long list', function (): void {
+        $this->tenant->update(['goals_enabled' => true]);
+
+        expect(catalogMenus($this->catalog, makeAdminUser($this->tenant))->map->count()->all())->toEqual([
+            'pradzia' => 5, 'atstovavimas' => 7, 'rezervacijos' => 3, 'svetaine' => 7, 'organizacija' => 8, 'sistema' => 6, 'wiki' => 4,
+        ]);
+    });
+
+    test('an entry left with one page is named after that page', function (): void {
+        $member = catalogMenus($this->catalog, makeUser($this->tenant))['atstovavimas'];
+        $admin = catalogMenus($this->catalog, makeAdminUser($this->tenant))['atstovavimas'];
+
+        expect($member[1])->toBe(['key' => 'padaliniu_apzvalga', 'label' => 'shell.sections.padaliniu_apzvalga', 'startsGroup' => false, 'sections' => ['padaliniu_apzvalga']])
+            ->and($admin[1]['label'])->toBe('shell.menu.stebesena');
+    });
+
+    test('Organizacija lists Institucijos only for those who look after a padalinys', function (): void {
+        expect(catalogMenus($this->catalog, makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant))['organizacija']->pluck('key')->all())->toContain('institucijos')
+            ->and(catalogMenus($this->catalog, makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant)))->not->toHaveKey('organizacija');
+    });
+
+    test('one name never means two different pages', function (string $locale): void {
+        $this->tenant->update(['goals_enabled' => true]);
+        $workspaces = collect($this->catalog->for(makeAdminUser($this->tenant))['workspaces']);
+
+        $clashes = $workspaces
+            ->flatMap(fn (array $workspace) => collect($workspace['menu'])->map(fn (array $entry): array => [
+                'name' => trans($entry['label'], [], $locale),
+                'route' => collect($workspace['sections'])->firstWhere('key', $entry['sections'][0])['routeName'],
+            ]))
+            ->reject(fn (array $entry): bool => $entry['name'] === trans('shell.sections.apzvalga', [], $locale))
+            ->groupBy('name')
+            ->filter(fn (Collection $entries): bool => $entries->pluck('route')->unique()->count() > 1)
+            ->keys()
+            ->all();
+
+        expect($clashes)->toBeEmpty();
+    })->with(['lt', 'en']);
 });
 
 describe('route-coverage guard', function (): void {
@@ -456,9 +490,9 @@ describe('route resolution', function (): void {
         'representative record' => ['representatives.show', 'atstovavimas', 'padaliniu_apzvalga'],
         'learning path' => ['learningPath.show', 'pradzia', 'kelias'],
         'step record' => ['learningSteps.show', 'pradzia', 'kelias'],
-        'step library' => ['learningSteps.index', 'organizacija', 'kelio_zingsniai'],
-        'step creation' => ['learningSteps.create', 'organizacija', 'kelio_zingsniai'],
-        'step editor' => ['learningSteps.edit', 'organizacija', 'kelio_zingsniai'],
+        'step library' => ['learningSteps.index', 'wiki', 'kelio_zingsniai'],
+        'step creation' => ['learningSteps.create', 'wiki', 'kelio_zingsniai'],
+        'step editor' => ['learningSteps.edit', 'wiki', 'kelio_zingsniai'],
         'Wiki home' => ['knowledgeBase.show', 'wiki', 'wiki'],
         'section page' => ['knowledgeSections.show', 'wiki', 'wiki'],
         'articles for you' => ['knowledgeBase.mine', 'wiki', 'wiki_mine'],
@@ -486,11 +520,11 @@ describe('route resolution', function (): void {
     test('no admin route resolves into two workspaces', function (): void {
         $workspaces = $this->catalog->for(makeAdminUser($this->tenant))['workspaces'];
 
-        // Listed in ViSAK (everyone) and Svetainė (managers); the shell keeps the active workspace.
-        $sharedRoutes = ['documents.index', 'documents.show', 'documents.edit'];
+        // Listed in ViSAK (everyone) and Svetainė or Organizacija (managers); the shell keeps the active workspace.
+        $sharedRoutes = ['documents.*', 'institutions.*'];
 
         $ambiguous = adminGetRouteNames()
-            ->reject(fn (string $name) => in_array($name, $sharedRoutes, true))
+            ->reject(fn (string $name) => Str::is($sharedRoutes, $name))
             ->filter(fn (string $name) => collect(catalogCandidates($workspaces, $name))->pluck('workspace')->unique()->count() > 1)
             ->values()
             ->all();
@@ -528,8 +562,8 @@ describe('access parity', function (): void {
         /** @var User $user */
         $user = match ($factory) {
             'plain' => makeUser($this->tenant),
-            'rep' => makeTenantUserWithRole('Studentų atstovas', $this->tenant),
-            'resources' => makeTenantUserWithRole('Išteklių administratorius', $this->tenant),
+            'rep' => makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant),
+            'resources' => makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $this->tenant),
             'superAdmin' => makeAdminUser($this->tenant),
         };
 
@@ -578,7 +612,7 @@ describe('caching', function (): void {
 
         expect(catalogSummary($this->catalog, $user))->not->toHaveKey('organizacija');
 
-        $duty->assignRole('Komunikacijos koordinatorius');
+        $duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
         // Assigning a role straight to a duty (the test fixture's shortcut, not a flow the app
         // itself exposes) invalidates neither cache on its own: `PermissionMapBuilder`'s own

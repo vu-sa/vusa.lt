@@ -9,7 +9,7 @@
     data-slot="season-tree-hero"
   >
     <span class="mb-7 flex flex-col items-end whitespace-nowrap text-right">
-      <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{{ $t('season.card.title') }}</span>
+      <span class="text-2xs font-bold uppercase tracking-[0.2em] text-muted-foreground">{{ $t('season.card.title') }}</span>
       <span class="mt-1 text-sm font-bold text-foreground underline-offset-4 group-hover:underline" data-slot="season-tree-card-action">
         {{ tree.locked || tree.mineHung ? $t('season.card.view') : $t('season.card.hang') }}
       </span>

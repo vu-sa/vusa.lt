@@ -44,13 +44,13 @@ Before planning or editing, check every row for a glob matching the file's path 
 | resources/js/Pages/Admin/**, app/Http/Controllers/Admin/**, app/Http/Middleware/HandleInertiaRequests.php | .ai/rules/middleware.md |
 | database/migrations/**, tests/Feature/Migrations/** | .ai/rules/migrations.md |
 | app/Models/**, app/Models/Tenant.php, app/Models/Calendar.php | .ai/rules/models.md |
-| app/Services/NavigationService.php, app/Http/Requests/NavigationRequest.php, app/Http/Controllers/Admin/NavigationController.php, app/Models/Navigation.php | .ai/rules/navigation.md |
+| app/Services/NavigationService.php, app/Http/Requests/NavigationRequest.php, app/Http/Controllers/Admin/NavigationController.php, app/Models/Navigation.php, resources/js/Features/Admin/NavigationBuilder/** | .ai/rules/navigation.md |
 | app/Http/Controllers/SitemapController.php, app/Models/News.php | .ai/rules/news-sitemap.md |
 | app/Notifications/**, app/Mail/**, app/Enums/NotificationType.php, app/Services/Notifications/**, app/Listeners/HandleTaskCreated.php, app/Listeners/QueueNotificationForDigest.php, app/Tasks/Subscribers/**, app/Actions/Schedulable/TaskNotifier.php, app/Console/Commands/Send*.php, resources/js/Pages/Admin/ShowNotificationSettings.vue | .ai/rules/notifications.md |
 | resources/css/components/turtle-loader.css, resources/views/turtle-loader.blade.php, resources/js/admin.ts, resources/js/public.ts, resources/views/app.blade.php | .ai/rules/page-loader.md |
 | app/Services/**/*Presenter.php, app/Http/Resources/**, app/Http/Controllers/**, resources/js/Pages/** | .ai/rules/payloads.md |
 | app/Support/Permissions/**, app/Services/Permissions/PermissionMatrixPresenter.php, app/Policies/**, app/Enums/ModelEnum.php, app/Actions/Permissions/**, app/Console/Commands/*Permissions.php, database/seeders/ModelPermissionSeeder.php, resources/js/Features/Admin/PermissionMatrix/** | .ai/rules/permissions.md |
-| resources/js/Components/AdminForms/**, resources/js/Components/RichContent/**, resources/js/Components/Pickers/**, resources/js/Components/Search/**, resources/js/Components/ui/single-select/**, resources/js/Pages/Admin/**, resources/js/Components/ui/native-select/**, resources/js/Components/ui/date-picker/**, resources/js/Components/ui/time-picker/** | .ai/rules/pickers.md |
+| resources/js/Components/AdminForms/**, resources/js/Components/RichContent/**, resources/js/Components/Pickers/**, resources/js/Components/Search/**, resources/js/Components/ui/single-select/**, resources/js/Pages/Admin/**, resources/js/Components/ui/native-select/**, resources/js/Components/ui/date-picker/**, resources/js/Components/ui/time-picker/**, resources/js/Components/ui/picker-field/** | .ai/rules/pickers.md |
 | app/Providers/** | .ai/rules/providers.md |
 | app/Http/Controllers/Public/**, app/Http/Controllers/PublicController.php, app/Providers/AppServiceProvider.php | .ai/rules/public-head.md |
 | resources/js/**/Public/** | .ai/rules/public.md |
@@ -67,3 +67,4 @@ Before planning or editing, check every row for a glob matching the file's path 
 | tests/**, database/factories/** | .ai/rules/tests.md |
 | app/Services/Typesense/**, app/Console/Commands/GenerateTypesenseSearchKey.php, app/Models/**, config/scout.php, resources/js/Search/** | .ai/rules/typesense.md |
 | app/Http/Controllers/Admin/UserController.php, app/Policies/UserPolicy.php, app/Http/Requests/UpdateUserRequest.php, app/Models/User.php, app/Http/Middleware/UpdateLastAction.php, app/Http/Resources/UserRowResource.php | .ai/rules/users.md |
+| resources/js/Components/Statistics/**, resources/js/Components/Overview/**, resources/js/Components/Analytics/**, resources/js/Features/Admin/**, resources/js/Pages/Admin/** | .ai/rules/visual-text.md |

@@ -1,8 +1,10 @@
 import preview from '#storybook/preview';
+import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty } from '@/mocks/agendaHandoffFixtures';
+import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { people, problems } from '@/Pages/Admin/recordPageFixtures';
-import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
-import { AgendaItemType, GoalStatus } from '@/Types/enums';
-import type { MeetingRepresentative } from '@/Types/MeetingPage';
+import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { AgendaItemType, GoalStatus, MeetingType } from '@/Types/enums';
+import type { MeetingRepresentative, RedactedAgendaItem } from '@/Types/MeetingPage';
 
 import ShowAgendaItem from './ShowAgendaItem.vue';
 
@@ -54,6 +56,25 @@ const siblings = (count: number) => Array.from({ length: count }, (_, index) => 
   missing: index === 2 ? { type: 'agenda_item_type_missing', agenda_item_id: 'item-3', title: 'Klausimas 3', position: 3 } : null,
 }));
 
+/** The staff evaluation both commissions consider: the central one starts with the person only. */
+const evaluation = (institution: { id: string; name: string }, startTime: string, votes: unknown[], opinion: string | null, handoff: object, page: Record<string, unknown> = {}): Omit<Scenario, 'label'> => {
+  const meeting = { id: STORY_MEETING_ID, title: 'Posėdis', start_time: startTime, institutions: [institution] };
+
+  return {
+    item: voting(votes, {
+      title: { lt: handoffCase.title, en: '' },
+      is_private: true,
+      template: staffEvaluationTemplate.key,
+      template_data: { ...handoffCase.data, student_opinion: opinion },
+      template_schema: staffEvaluationTemplate,
+      meeting,
+    }),
+    page: { meetingContext: meeting, meetingAgendaTemplateSchemas: [staffEvaluationTemplate], handoff, ...page },
+  };
+};
+const atFaculty = (state: 'waiting' | 'decided') =>
+  evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], 'Studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.', handoffFromFaculty(state), { confirmation: facultyConfirmation(true) });
+
 const scenarios = {
   unset: { label: 'No type' },
   informational: { label: 'Informational', item: { type: AgendaItemType.Informational } },
@@ -88,11 +109,41 @@ const scenarios = {
   public: { label: 'Public', item: { type: AgendaItemType.Informational }, page: { publicVisibility: { mode: 'public_page', url: 'https://www.vusa.lt' } } },
   calendar_event: { label: 'Public through an event', item: { type: AgendaItemType.Informational }, page: { publicVisibility: { mode: 'calendar_event', url: 'https://www.vusa.lt' } } },
   internal_item: { label: 'Internal item of a public meeting', item: { type: AgendaItemType.Informational, is_private: true }, page: { publicVisibility: { mode: 'public_page', url: 'https://www.vusa.lt' } } },
-  private: { label: 'Redacted', item: { is_private: true, title: { lt: 'Vidinis klausimas', en: '' } }, page: { isRedacted: true, abilities: { update: false, delete: false } } },
+  private: { label: 'Redacted' },
   first: { label: 'First item', item: { id: 'item-1', order: 1, title: { lt: 'Darbotvarkės tvirtinimas', en: '' } } },
   last: { label: 'Last item', item: { id: 'item-3', order: 3, title: { lt: 'Kiti klausimai', en: '' } } },
   only: { label: 'Only item', item: { id: 'item-1', order: 1 }, page: { siblingAgendaItems: siblings(1) } },
   many: { label: 'Item 2 of 24', page: { siblingAgendaItems: siblings(24) } },
+  templated: {
+    label: 'Filled in from a template',
+    item: voting([vote(0, 'positive', 'negative', null)], {
+      title: { lt: 'Minerva Makgonagal — profesorius (atestacija)', en: '' },
+      is_private: true,
+      template: staffEvaluationTemplate.key,
+      description: { lt: 'Kandidatas dėsto tris dalykus.', en: '' },
+      template_data: { procedure: 'attestation', position: 'Profesorius', full_name: 'Minerva Makgonagal', student_opinion: 'Studentai prašė daugiau grįžtamojo ryšio.' },
+      template_schema: staffEvaluationTemplate,
+    }),
+    page: { meetingAgendaTemplateSchemas: [staffEvaluationTemplate, publicTemplate] },
+  },
+  ready_to_confirm: {
+    label: 'Accepted, not confirmed yet',
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], 'Studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.', { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
+  },
+  ready_without_position: {
+    label: 'Ready, student position empty',
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], null, { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
+  },
+  ready_rejected: {
+    label: 'Rejected, not confirmed yet',
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'negative', 'negative', 'positive')], 'Studentai prašė daugiau grįžtamojo ryšio.', { from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), passes_to: [] } }),
+  },
+  passed_on: { label: 'Accepted, waiting at the next body', ...atFaculty('waiting') },
+  passed_on_decided: { label: 'Accepted, decided by the next body', ...atFaculty('decided') },
+  considered_before: {
+    label: 'Considered by another body before',
+    ...evaluation(handoffCase.central, handoffCase.centralMeeting, [vote(0, null, null, null)], null, handoffAtCentral, { confirmation: { ...facultyConfirmation(false), ready: false, passes_to: [] } }),
+  },
   cannot_delete: { label: 'May edit, not delete', item: { type: AgendaItemType.Informational }, page: { abilities: { update: true, delete: false } } },
 } satisfies Record<string, Scenario>;
 
@@ -113,6 +164,34 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           ...(args.state === JOINT ? [{ id: 'institution-2', name: 'VU Matematikos ir informatikos fakulteto taryba' }] : []),
         ],
       };
+
+      if (args.state === 'private') {
+        const agendaItem = { id: 'item-2', order: 2, is_private: true, is_redacted: true, title: 'Vidinis klausimas' } satisfies Omit<RedactedAgendaItem, 'can'>;
+        const publicSiblings = siblings(3).map(({ id, order, title, brought_by_students, start_time, end_time }) => ({
+          id,
+          order,
+          title,
+          brought_by_students,
+          start_time,
+          end_time,
+          meeting_id: meeting.id,
+          type: AgendaItemType.Informational,
+          is_private: false,
+          description: null,
+          student_position: null,
+          main_vote: null,
+          votes: [],
+        }));
+
+        return {
+          agendaItem,
+          siblingAgendaItems: [publicSiblings[0]!, agendaItem, publicSiblings[2]!],
+          meetingContext: { id: meeting.id, title: meeting.title, start_time: meeting.start_time, type: MeetingType.Remote },
+          readOnly: true,
+          isRedacted: true,
+          abilities: { update: false, delete: false },
+        };
+      }
 
       return {
         agendaItem: {
@@ -147,8 +226,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     },
   }),
   title: 'Admin/Record pages/Agenda item',
+  component: ShowAgendaItem,
   tags: ['record-page', '!autodocs'],
-});
+} as RecordPageStoryMeta);
 
 export default meta;
 
@@ -156,6 +236,26 @@ const PHONE = { viewport: { value: 'phone', isRotated: false } };
 
 /** The type is missing: the button that sets it asks for attention. */
 export const WithoutType = meta.story();
+
+/** Its body offers templates and this item uses one. */
+export const Templated = meta.story({ args: { state: 'templated' } });
+
+export const ReadyToConfirm = meta.story({ args: { state: 'ready_to_confirm' } });
+
+export const ReadyWithoutPosition = meta.story({ args: { state: 'ready_without_position' } });
+
+export const ReadyToConfirmPhone = meta.story({ args: { state: 'ready_to_confirm' }, globals: PHONE });
+
+/** Nothing is passed on, but the recording still has to be confirmed. */
+export const RejectedReadyToConfirm = meta.story({ args: { state: 'ready_rejected' } });
+
+export const PassedOn = meta.story({ args: { state: 'passed_on' } });
+
+export const PassedOnDecided = meta.story({ args: { state: 'passed_on_decided' } });
+
+export const ConsideredBefore = meta.story({ args: { state: 'considered_before' } });
+
+export const ConsideredBeforePhone = meta.story({ args: { state: 'considered_before' }, globals: PHONE });
 
 export const WithoutTypePhone = meta.story({ globals: PHONE });
 

@@ -1,6 +1,6 @@
 <template>
   <CellTooltip :text="tooltipText" :enabled="isTruncated">
-    <Badge ref="el" :variant :class="['truncate max-w-full inline-block', badgeClass]">
+    <Badge ref="el" :variant :class="['block truncate max-w-full', badgeClass]">
       {{ displayText }}
     </Badge>
   </CellTooltip>

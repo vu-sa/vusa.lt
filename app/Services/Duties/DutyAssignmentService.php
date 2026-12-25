@@ -8,6 +8,7 @@ use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\User;
 use App\Support\Dutiables\DutiablePeriods;
+use App\Support\Dutiables\DutiableQuotaPeriods;
 use App\Support\Dutiables\DutyAssignmentActor;
 use App\Support\MorphMap;
 use Closure;
@@ -18,6 +19,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @phpstan-import-type Period from DutiablePeriods
+ * @phpstan-import-type Seat from DutiableQuotaPeriods
+ */
 class DutyAssignmentService
 {
     /** @var array<string, Closure>|null */
@@ -65,7 +70,7 @@ class DutyAssignmentService
             unset($attributes['assignment_origin']);
             $attributes['start_date'] = isset($attributes['start_date'])
                 ? Carbon::parse($attributes['start_date'])->toDateString()
-                : $this->newTermStartDate($duty, $userId, $tenantId);
+                : $this->newTermStartDate($duty, $userId, $tenantId, lock: true);
             $end = isset($attributes['end_date']) ? Carbon::parse($attributes['end_date'])->toDateString() : null;
 
             $this->validateDateOrder($attributes['start_date'], $end, $dateAttribute);
@@ -197,14 +202,15 @@ class DutyAssignmentService
             ->whereIn('dutiable_id', User::query()->select('id'));
     }
 
-    /** @param list<string> $dutyIds
+    /**
+     * @param  list<string>  $dutyIds
      * @param  list<int>  $tenantIds
      * @return \Illuminate\Database\Eloquent\Collection<int, Dutiable>
      */
     public static function quotaSeatRows(array $dutyIds, array $tenantIds): \Illuminate\Database\Eloquent\Collection
     {
         return self::quotaSeatQuery()->whereIn('duty_id', $dutyIds)->whereIn('tenant_id', $tenantIds)
-            ->get(['duty_id', 'tenant_id', 'dutiable_id', 'via_dutiable_id']);
+            ->get(['duty_id', 'tenant_id', 'dutiable_id', 'via_dutiable_id', 'start_date', 'end_date']);
     }
 
     /** @return Collection<int, int> */
@@ -215,23 +221,35 @@ class DutyAssignmentService
     }
 
     /**
-     * @param  list<string>|null  $addedUserIds  Null counts the committed and pending writes under the duty lock.
-     * @param  list<string>  $freedUserIds
+     * @param  list<Seat>|null  $addedSeats  Null reads the written seats under the duty lock.
+     * @param  list<Period>  $windows
+     * @param  array<string, string>  $removalLastDays
+     * @param  list<string>  $editedRowIds
      */
-    public function exceedsTenantQuota(Duty $duty, int $tenantId, int $quota, ?array $addedUserIds, array $freedUserIds = []): bool
+    public function exceedsTenantQuota(Duty $duty, int $tenantId, int $quota, ?array $addedSeats, array $windows, array $removalLastDays = [], array $editedRowIds = []): bool
     {
         $query = $this->quotaSeats($duty)->where('tenant_id', $tenantId);
-        if ($addedUserIds === null) {
-            return $query->lockForUpdate()->pluck('dutiable_id')->unique()->count() > $quota;
+        $rows = ($addedSeats === null ? $query->lockForUpdate() : $query)
+            ->get(['id', 'dutiable_id', 'via_dutiable_id', 'start_date', 'end_date']);
+
+        $seats = $addedSeats ?? [];
+        foreach ($rows as $row) {
+            if (in_array($row->id, $editedRowIds, true)) {
+                continue;
+            }
+
+            $seat = DutiableQuotaPeriods::seat($row);
+            $lastDay = $removalLastDays[strtolower($seat['user_id'])] ?? null;
+            if ($lastDay !== null && ! $seat['ex_officio']) {
+                if ($lastDay < $seat['start_date']) {
+                    continue;
+                }
+                $seat['end_date'] = min($lastDay, $seat['end_date'] ?? $lastDay);
+            }
+            $seats[] = $seat;
         }
 
-        $seats = $query->get(['dutiable_id', 'via_dutiable_id']);
-        $occupied = $seats->pluck('dutiable_id')->unique()->all();
-        $freedUserIds = array_diff($freedUserIds, $seats->whereNotNull('via_dutiable_id')->pluck('dutiable_id')->all());
-        $remaining = array_diff($occupied, $freedUserIds);
-        $added = array_diff(array_unique($addedUserIds), $remaining);
-
-        return $added !== [] && count($remaining) + count($added) > $quota;
+        return DutiableQuotaPeriods::peak($seats, $windows) > $quota;
     }
 
     public function tenantQuota(Duty $duty, int $tenantId): ?int
@@ -241,38 +259,50 @@ class DutyAssignmentService
         return $quota === null ? null : (int) $quota;
     }
 
-    public function enforceTenantQuota(Duty $duty, ?int $tenantId, ?User $actor, string $attribute): void
+    /** @param list<Period> $windows */
+    public function enforceTenantQuota(Duty $duty, ?int $tenantId, ?User $actor, string $attribute, array $windows): void
     {
-        if ($tenantId === null || $actor === null || $actor->can('update', $duty)) {
+        if ($windows === [] || $tenantId === null || $actor === null || $actor->can('update', $duty)) {
             return;
         }
 
         $quota = $duty->assignableTenants()->newPivotQuery()->where('tenant_id', $tenantId)->lockForUpdate()->value('quota');
-        if ($quota !== null && $this->exceedsTenantQuota($duty, $tenantId, (int) $quota, null)) {
+        if ($quota !== null && $this->exceedsTenantQuota($duty, $tenantId, (int) $quota, null, $windows)) {
             throw ValidationException::withMessages([$attribute => __('dutiables.assign.quota_exceeded', ['quota' => $quota])]);
         }
     }
 
-    public function allocatesSeat(Dutiable $row, ?string $endDate, ?int $tenantId): bool
+    /** @return list<Period> */
+    public function addedSeatPeriods(Dutiable $row, ?string $startDate, ?string $endDate, ?int $tenantId): array
     {
-        $today = today()->toDateString();
+        if ($tenantId === null || $row->via_dutiable_id !== null || $row->dutiable_type !== MorphMap::alias(User::class)) {
+            return [];
+        }
 
-        return $tenantId !== null && $row->via_dutiable_id === null
-            && $row->dutiable_type === MorphMap::alias(User::class)
-            && ($endDate ?? $today) >= $today
-            && ($row->tenant_id !== $tenantId || ! DutiablePeriods::grantsAccess($row));
+        $after = DutiableQuotaPeriods::dates($startDate ?? $row->start_date->toDateString(), $endDate);
+
+        return $row->tenant_id !== $tenantId ? [$after] : DutiableQuotaPeriods::addedDays(DutiablePeriods::dates($row), $after);
+    }
+
+    public function wizardTermToEdit(Duty $duty, string $userId, ?int $tenantId, ?string $termId, bool $lock = false): ?Dutiable
+    {
+        $query = $this->manualTerms($duty->id, $userId, $tenantId)->notEnded()
+            ->when($termId !== null, fn ($terms) => $terms->whereKey($termId))
+            ->orderBy('start_date')->orderBy('id');
+
+        return ($lock ? $query->lockForUpdate() : $query)->first();
     }
 
     /** @param Builder<Dutiable> $query */
     public function endTerms(Builder $query, DateTimeInterface|string|null $endDate = null, string $attribute = 'end_date', ?User $actor = null): void
     {
-        $lastDay = Carbon::parse($endDate ?? today()->subDay())->toDateString();
+        $lastDay = DutiableQuotaPeriods::removalLastDay($endDate);
         $terms = $query->orderBy('id')->lockForUpdate()->get();
 
         foreach ($terms as $term) {
             if ($term->start_date->toDateString() > $lastDay) {
                 DutyAssignmentActor::as($actor, fn () => $term->delete());
-            } elseif ($term->end_date?->toDateString() !== $lastDay) {
+            } elseif ($term->end_date === null || $term->end_date->toDateString() > $lastDay) {
                 $this->validateTermEdit($term, null, $lastDay, $term->tenant_id, $attribute);
                 DutyAssignmentActor::as($actor, fn () => $term->update(['end_date' => $lastDay]));
             }
@@ -295,19 +325,20 @@ class DutyAssignmentService
             }
 
             $members = User::whereKey([...$toRemove, ...$toAdd])->get();
-            $this->auditMemberships(collect([$duty]), $members, function () use ($duty, $toRemove, $toAdd, $tenantId): void {
+            $windows = $this->auditMemberships(collect([$duty]), $members, function () use ($duty, $toRemove, $toAdd, $tenantId): array {
                 foreach ($toRemove as $userId) {
                     $this->endTerms($this->manualTerms($duty->id, $userId, $tenantId)->notEnded());
                 }
 
+                $windows = [];
                 foreach ($toAdd as $userId) {
-                    $this->startTerm($duty, $userId, $tenantId, audit: false);
+                    $windows[] = DutiablePeriods::dates($this->startTerm($duty, $userId, $tenantId, audit: false));
                 }
+
+                return $windows;
             }, actor: $actor);
 
-            if ($toAdd !== []) {
-                $this->enforceTenantQuota($duty, $tenantId, $actor, $quotaAttribute);
-            }
+            $this->enforceTenantQuota($duty, $tenantId, $actor, $quotaAttribute, $windows);
         });
     }
 
@@ -323,12 +354,13 @@ class DutyAssignmentService
         }
     }
 
-    private function newTermStartDate(Duty $duty, string $userId, ?int $tenantId): string
+    public function newTermStartDate(Duty $duty, string $userId, ?int $tenantId, bool $lock = false): string
     {
-        $lastEnd = Dutiable::query()->where('duty_id', $duty->id)
+        $query = Dutiable::query()->where('duty_id', $duty->id)
             ->where('dutiable_type', MorphMap::alias(User::class))->where('dutiable_id', $userId)
             ->when($tenantId === null, fn ($query) => $query->whereNull('tenant_id'), fn ($query) => $query->where('tenant_id', $tenantId))
-            ->whereNotNull('end_date')->orderByDesc('end_date')->lockForUpdate()->value('end_date');
+            ->whereNotNull('end_date')->orderByDesc('end_date');
+        $lastEnd = ($lock ? $query->lockForUpdate() : $query)->value('end_date');
         $start = today()->toDateString();
 
         // The end date is inclusive, so a returning member's new period must start after it (closures included).

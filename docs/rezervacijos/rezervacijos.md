@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Rezervacijos
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Responsibilities/ReservationHandlingTest.php
   - tests/Feature/Tasks/Subscribers/ApprovalTaskSubscriberTest.php
@@ -16,7 +16,6 @@ tests:
   - tests/Feature/Tasks/Subscribers/ReservationTaskSubscriberTest.php
   - resources/js/Components/Reservations/__tests__/ReservationCart.component.test.ts
   - resources/js/Components/Reservations/__tests__/ReservationDecisionDialog.component.test.ts
-  - resources/js/Components/Reservations/__tests__/ReservationLifecycleTrack.component.test.ts
   - resources/js/Components/Reservations/__tests__/ReservationResourceList.component.test.ts
   - resources/js/Components/Reservations/__tests__/ReservationStateSummary.component.test.ts
   - resources/js/Pages/Admin/Dashboard/__tests__/ShowReservations.component.test.ts
@@ -119,7 +118,7 @@ suvestinė.
 | Būsena | Reikšmė | Kas toliau |
 |---|---|---|
 | **pateikta** | Užklausa pateikta, laukiama valdytojo sprendimo. | Valdytojas **tvirtina** → rezervuota, arba **atmeta** → atmesta. Teikėjas gali **atšaukti**. |
-| **rezervuota** | Valdytojas patvirtino, daiktas laukia atsiėmimo. | Valdytojas **išduoda** → paskolinta. Teikėjas gali **atšaukti**. |
+| **rezervuota** | Valdytojas patvirtino, daiktas laukia atsiėmimo. | Valdytojas **išduoda** arba teikėjas pažymi, kad pasiėmė → paskolinta. Teikėjas gali **atšaukti**. |
 | **paskolinta** | Daiktas atiduotas teikėjui. | Valdytojas pažymi **grąžinta**. |
 | **grąžinta** | Daiktas grąžintas, užfiksuotas grąžinimo laikas. | Galutinė būsena. |
 | **atmesta** | Valdytojas atmetė užklausą. Priežastis – pastabose arba komentaruose. | Galutinė būsena. |
@@ -141,8 +140,8 @@ Išteklių datos, kiekiai, būsenos, sprendimai ir komentarai perkeliami į pali
 
 </ChangelogNote>
 
-1. Rezervacijų sąraše spausk **Sujungti rezervacijas** ir pažymėk įrašus. Jei pažymėjai vieną, paliekamos rezervacijos ieškok pagal pavadinimą.
-2. Spausk **Sujungti**, pasirink paliekamą įrašą ir patikrink, kurie teikėjai gaus prieigą prie sujungtos informacijos. Jei reikia, pakeisk aprašymą.
+1. Rezervacijų sąraše pažymėk įrašus ir apačioje atsiradusioje juostoje spausk **Sujungti**. Mygtukas rodomas, kai pažymėtus įrašus galima sujungti.
+2. Jei pažymėjai vieną, paliekamos rezervacijos ieškok pagal pavadinimą. Jei kelis, pasirink paliekamą įrašą. Patikrink, kurie teikėjai gaus prieigą prie sujungtos informacijos. Teikėjai, kurių paskyros ištrintos, taip pat išlieka ir pažymėti „paskyra ištrinta“. Jei reikia, pakeisk aprašymą.
 3. Patvirtink sujungimą. Paliekamas pasirinkto įrašo pavadinimas, o kiti pasirinkti įrašai pašalinami.
 
 Sujungti galima, kai gali peržiūrėti visus pasirinktus įrašus, keisti paliekamą rezervaciją ir ištrinti kitas. Rezervacijos teikėjas gali ištrinti savo įrašą, kol visi jo ištekliai dar laukia pirmojo sprendimo.
@@ -156,9 +155,15 @@ Rezervacijų sąraše (`/mano/reservations`) pateikiama visų pasiekiamų rezerv
 - **Mano rezervacijos** – rezervacijos, kurių teikėjas esi tu (rodoma, jei turi teisę matyti ir kitų rezervacijas).
 - **Administruoju** – visos rezervacijos, kuriose yra bent vienas tavo padalinio išteklius.
 
-Šoniniuose filtruose galima papildomai filtruoti pagal konkrečią būseną arba pasirinkti **Vėluoja grąžinti**.
+Šoniniuose filtruose galima papildomai filtruoti pagal konkrečią būseną arba pasirinkti **Terminas pasibaigęs** – taip randamos visos neužbaigtos rezervacijos, kurių laikas jau praėjo.
 
 ### Rezervacijos puslapis {#rezervacijos-puslapis}
+
+<ChangelogNote date="2026-12-25" title="Ištekliai pagal kitą žingsnį">
+
+Vietoj eigos juostos prie kiekvieno ištekliaus rodoma viena visos rezervacijos eiga, o ištekliai sugrupuoti pagal tai, ko jie laukia.
+
+</ChangelogNote>
 
 <ChangelogNote date="2026-12-01" title="Atnaujintas rezervacijos puslapis">
 
@@ -168,13 +173,22 @@ Aprašymas rodomas tiesiai puslapyje virš išteklių, ištekliai grupuojami pag
 
 Rezervacijos puslapyje (`/mano/reservations/{id}`) svarbiausia informacija pateikiama viename vaizde:
 
-- **Kam reikia?** – rezervacijos aprašymas matomas iškart virš išteklių sąrašo.
-- **Ištekliai pagal padalinį** – kiekvieno padalinio grupės viršuje vieną kartą rodomi **Atsakingi** su nuotraukomis ir, kai aktualu, bendras padalinio veiksmas (pvz., **Tvirtinti**, **Išduoti**, **Grąžinti**).
-- **Kiekvieno ištekliaus eiga** – 4 žingsnių juosta (pateikta → rezervuota → paskolinta → grąžinta). Atskiras laikotarpis rodomas tik tada, kai jis skiriasi nuo visos rezervacijos laikotarpio; sprendimų istorija išskleidžiama prie ištekliaus.
+- **Aprašymas** – kam reikia išteklių, parašyta iškart po pavadinimu.
+- **Rezervacijos eiga** – virš išteklių matyti keturi žingsniai (pateikta → rezervuota → paskolinta → grąžinta) ir kiek išteklių yra prie kiekvieno. Atmesti ir atšaukti ištekliai suskaičiuojami atskirai.
+- **Ištekliai pagal padalinį** – kiekvieno padalinio viršuje vieną kartą rodomi **Atsakingi**. Užvedus pelę ar paspaudus vardą, matyti el. paštas ir telefono numeris.
+- **Ištekliai pagal kitą žingsnį** – padalinio ištekliai sugrupuoti pagal tai, ko laukia, pvz., **Laukia patvirtinimo**, **Paruošta atsiimti**, **Paskolinta**, o šalia parašyta atsiėmimo ar grąžinimo data. Atskiras laikotarpis rodomas tik tada, kai jis skiriasi nuo visos rezervacijos laikotarpio.
+- **Veiksmai** – prie kiekvieno ištekliaus matyti vienas mygtukas, pvz., **Tvirtinti**, o kiti veiksmai yra meniu „…“. Kai tą patį veiksmą galima atlikti su keliais ištekliais iš karto, bendras mygtukas su jų skaičiumi rodomas puslapio viršuje arba prie žingsnio.
+- **Nuotrauka** – paspaudus ištekliaus nuotrauką, ji atsiveria didelė, o rodyklėmis galima peržiūrėti ir kitų išteklių nuotraukas.
 - **Informacija** – šoniniame skydelyje rodomas bendras laikotarpis, pateikimo data ir **Rezervacijos dalyviai** su el. paštu bei telefono numeriu. Išteklių pridėjimas ar redagavimas ir dalyvių pridėjimas atveriami šoniniame lange.
 - **Įspėjimai** – jei rezervacijos laikas pasibaigęs, o dalis išteklių neuždaryti, puslapio viršuje rodomas vienas bendras vėlavimo pranešimas.
 
 ### Valdytojo sprendimai
+
+<ChangelogNote date="2026-12-25" title="Paskolinimą gali pažymėti ir teikėjas">
+
+Pasiėmus patvirtintą išteklių, nebereikia laukti, kol jį paskolintu pažymės valdytojas.
+
+</ChangelogNote>
 
 <ChangelogNote date="2026-09-14" title="Klaidingą sprendimą galima grąžinti vienu žingsniu">
 
@@ -182,14 +196,21 @@ Rezervacijos puslapyje (`/mano/reservations/{id}`) svarbiausia informacija patei
 
 </ChangelogNote>
 
-<DocScreenshot name="reservation-decisions" alt="Rezervacijos puslapis: kiekvienas išteklius su savo būsena ir kitu veiksmu – Grąžinti, Išduoti, Tvirtinti" caption="Kiekvienas rezervacijos išteklius turi savo būseną ir savo kitą veiksmą." />
+<DocScreenshot name="reservation-decisions" alt="Rezervacijos puslapis: kiekvienas išteklius su savo būsena ir kitu veiksmu – Grąžinta, Išduoti, Tvirtinti" caption="Kiekvienas rezervacijos išteklius turi savo būseną ir savo kitą veiksmą." />
 
 Rezervacijos puslapyje ir apžvalgoje prie kiekvieno išteklio valdytojas mato vieną mygtuką – kitą
-leistiną veiksmą: **Tvirtinti** (pateikta), **Išduoti** (rezervuota) arba **Grąžinti** (paskolinta).
+leistiną veiksmą: **Tvirtinti** (pateikta), **Išduoti** (rezervuota) arba **Grąžinta** (paskolinta).
 **Atmesti**, atšaukti, redaguoti ir pašalinti galima per meniu **⋯** šalia. Veiksmus galima atlikti
 ir su keliais pasirinktais ištekliais iš karto.
 
+- **Pasiėmei pats.** Rezervacijos dalyviai patvirtintą išteklių gali patys pažymėti mygtuku **Pažymėti kaip
+  paskolintą**. Grąžinimą patvirtina valdytojas; jis gali ir atšaukti klaidingą žymėjimą. Istorijoje matyti, kas pažymėjo.
+- **Kai laikas jau pasibaigė.** Neišduotų išteklių tvirtinti ar išduoti nebesiūloma. Nepatvirtintą
+  užklausą galima **Atmesti**, o patvirtintą, bet neatsiimtą išteklių – pažymėti **Neatsiėmė** (jis
+  atšaukiamas). Jei išteklius vis dėlto buvo paimtas ir grąžintas, meniu **⋯** pasirink **Grąžinta**.
 - **Dalinis patvirtinimas.** Kai rezervacijoje yra keli daiktai arba daiktai iš kelių padalinių, kiekvieno padalinio administratorius sprendžia dėl savų daiktų nepriklausomai nuo kitų (nepatvirtinti daiktai lieka laukti sprendimo, o rezervacijos būsena tampa „Mišri“).
+- **Jau pakeisti daiktai.** Jei kol buvo atvertas puslapis kažkas jau pakeitė daikto būseną, tavo sprendimas tam daiktui
+  nepritaikomas ir parodomas pranešimas. Įkelk puslapį iš naujo ir pasitikrink.
 - **Pastabos.** Prie kiekvieno sprendimo galima parašyti pastabą. Atmetant ji tampa priežastimi,
   kurią mato teikėjas.
 - **Užbaigti.** Iš karto perkelia išteklius į būseną „grąžinta“, praleisdamas likusius žingsnius.
@@ -224,18 +245,21 @@ pakeitimai neišsaugomi ir forma parodo klaidą. Galima rezervuoti ir kitų pada
 
 ## Kas ką gali {#teises}
 
-Čia svarbios dvi rolės: rezervacijos **teikėjas** ir
-[išteklių administratorius](/rezervacijos/#istekliu-administratorius).
+Čia svarbios rezervacijos **teikėjo** ir
+[išteklių administravimo](/rezervacijos/#istekliu-administratorius) teisės.
 
-| Veiksmas | Bet kuris narys | Teikėjas | Išteklių administratorius |
-|---|---|---|---|
-| Sukurti rezervaciją | ✓ | ✓ | ✓ |
-| Matyti rezervaciją | – | ✓ | ✓, jei joje yra jo padalinio daiktų |
-| Pridėti ar keisti išteklius, pridėti teikėjų | – | ✓ | – |
-| Atšaukti išteklių (kol neišduotas) | – | ✓ | – |
-| Tvirtinti, atmesti, išduoti, grąžinti, užbaigti | – | – | ✓, tik savo padalinio daiktus |
-| Atšaukti paskutinį veiksmą | – | – | ✓, tik savo padalinio daiktus |
-| Ištrinti rezervaciją | – | ✓, kol nė vienas daiktas nepatvirtintas | – |
+| Veiksmas | Bet kuris narys | Teikėjas | Administruoti padalinio rezervacijas ir resursus, Vadovauti padaliniui, Redaguoti savo iniciatyvų informaciją ir resursus | Valdyti VU SA rezervacijos sistemą, Pilnai administruoti ir matyti vusa.lt |
+|---|---|---|---|---|
+| Sukurti rezervaciją | ✓ | ✓ | ✓ | ✓ |
+| Matyti rezervaciją | – | ✓ | ✓, savo padalinio daiktų ar teikėjų | ✓, visų padalinių |
+| Pridėti ar keisti išteklius, pridėti teikėjų | – | ✓ | ✓, savo padalinio | ✓, visų padalinių |
+| Atšaukti išteklių (kol neišduotas) | – | ✓ | – | – |
+| Tvirtinti, atmesti, išduoti, grąžinti, užbaigti | – | – | ✓, tik savo padalinio daiktus | ✓, visų padalinių daiktus |
+| Atšaukti paskutinį veiksmą | – | – | ✓, tik savo padalinio daiktus | ✓, visų padalinių daiktus |
+| Ištrinti rezervaciją | – | ✓, kol nė vienas daiktas nepatvirtintas | ✓, savo padalinio | ✓, visų padalinių |
+
+**Revizuoti VU SA veiklą** leidžia peržiūrėti visų padalinių rezervacijas (be redagavimo ir
+sprendimų).
 
 Užbaigiant kelis pasirinktus išteklius vienu veiksmu, visų jų būsenos išlieka, jei bent vieno ištekliaus
 negalima atverti dėl teisių.
@@ -282,7 +306,7 @@ lieka susieta su žmonėmis, kurie tuos sprendimus priėmė.
 | Kada | Kas gauna | Ką |
 |---|---|---|
 | Pateikiama rezervacija arba pridedamas išteklius | Rezervacijų administravimo paskirtį tam padaliniui turintys žmonės | Pranešimą „laukia patvirtinimo“ ir **tvirtinimo užduotį** |
-| Pasikeičia išteklio būsena | Visi teikėjai, išskyrus pakeitusįjį | Pranešimą su nauja būsena |
+| Pasikeičia išteklio būsena | Visi teikėjai, išskyrus pakeitusįjį | Pranešimą su nauja būsena. Jei ištekliaus laikas pasibaigė daugiau nei prieš 14 d., nepranešama |
 | Išteklius tampa „rezervuota“ | Teikėjai | Užduotį **„Atsiimti rezervacijos išteklius“**, kurios terminas yra vėliausias atsiėmimo laikas |
 | Išteklius tampa „paskolinta“ | Teikėjai | Užduotį **„Grąžinti rezervacijos išteklius“**, kurios terminas yra vėliausias grąžinimo laikas |
 | Visi ištekliai atsiimti / grąžinti | Teikėjai | Užduotis pažymima atlikta automatiškai |

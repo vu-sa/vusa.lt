@@ -19,43 +19,39 @@
                last one needs the same bottom edge as the rest, not a missing one. -->
           <AccordionItem :value="`item-${index + 1}`"
             class="min-w-0 flex-1 overflow-hidden rounded-lg border border-border bg-card last:border-b">
-            <!-- `as="div"` while editable: RCInlineText's contenteditable would otherwise
-                 nest inside a native <button>, which steals click focus from the caret.
-                 The row itself stays the toggle (same as public) — clicking the label
-                 specifically stops propagation so it places the caret instead of also
-                 collapsing the item; clicking anywhere else in the row still toggles,
-                 using the accordion's own trigger/chevron, not a bespoke control. -->
-            <!-- `data-slot="accordion-trigger"` (built into ui/accordion/AccordionTrigger.vue)
-                 is the real interactive element — this component's own attrs fall through
-                 to its <AccordionHeader> wrapper instead, one level up. -->
-            <AccordionTrigger
-              :as="editable ? 'div' : 'button'"
-              class="px-4 py-3 text-left hover:bg-secondary/60 sm:px-6 sm:py-4 [&[data-state=open]]:bg-secondary/60"
-              :class="editable ? 'cursor-pointer' : undefined"
-            >
-              <span v-if="!editable" class="text-sm font-medium text-foreground sm:text-base">{{ item.label }}</span>
-              <RCInlineText v-else
-                as="span" class="text-sm font-medium text-foreground sm:text-base"
-                :model-value="item.label" :editable :placeholder="$t('rich-content.enter_accordion_title')"
-                @click.stop
+            <!-- While editable the label sits beside the trigger: inside a <button> it could not hold
+                 the caret, and a <div> trigger can be neither focused nor announced. -->
+            <div v-if="editable" class="flex items-center hover:bg-secondary/60 has-[[data-slot=accordion-trigger][data-state=open]]:bg-secondary/60">
+              <RCInlineText
+                as="span" class="min-w-0 flex-1 py-3 pl-4 text-sm font-medium text-foreground @xl/rc-block:py-4 @xl/rc-block:pl-6 @xl/rc-block:text-base"
+                :model-value="item.label" :editable :placeholder="$t('rich-content.title')"
                 @update:model-value="updateItem(index, { ...item, label: $event })"
               />
+              <AccordionTrigger class="min-h-11 min-w-11 items-center justify-center px-4 py-3 @xl/rc-block:px-6">
+                <span class="sr-only">{{ $t('Išskleisti') }}: {{ item.label }}</span>
+              </AccordionTrigger>
+            </div>
+            <AccordionTrigger
+              v-else
+              class="px-4 py-3 text-left hover:bg-secondary/60 @xl/rc-block:px-6 @xl/rc-block:py-4 [&[data-state=open]]:bg-secondary/60"
+            >
+              <span class="text-sm font-medium text-foreground @xl/rc-block:text-base">{{ item.label }}</span>
             </AccordionTrigger>
-            <AccordionContent class="px-4 pb-4 pt-2 sm:px-6 sm:pb-6">
+            <AccordionContent class="px-4 pb-4 pt-2 @xl/rc-block:px-6 @xl/rc-block:pb-6">
               <div
-                class="text-muted-foreground mt-3 leading-relaxed text-sm sm:text-base
+                class="text-muted-foreground mt-3 leading-relaxed text-sm @xl/rc-block:text-base
                   [&_a]:text-brand [&_a]:decoration-brand
-                  dark:[&_a]:text-red-400 dark:[&_a]:decoration-red-400
-                  [&_a:hover]:text-red-700 dark:[&_a:hover]:text-red-300
+                  [&_a:hover]:text-brand/80
                 "
               >
                 <div v-if="editable && activeInlineField === contentFieldId(index)" data-rc-interactive data-rc-accordion-live-content>
                   <TiptapEditor
-                    :model-value="item.content" preset="full" prose-style
+                    :model-value="item.content" preset="full"
                     :placeholder="$t('rich-content.content')"
                     @update:model-value="updateItem(index, { ...item, content: $event })"
                   />
                 </div>
+                <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- a click swaps in the live editor -->
                 <div v-else-if="editable" data-rc-interactive data-rc-accordion-content @click="$emit('claim-inline-field', contentFieldId(index))">
                   <p v-if="!hasContent(item.content)" class="italic text-muted-foreground/60">
                     {{ $t('rich-content.content') }}
@@ -79,7 +75,7 @@
             :class="[
               'mt-1 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground',
               'opacity-0 transition-opacity group-hover:opacity-100',
-              'hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400',
+              'hover:bg-status-danger-surface hover:text-status-danger',
             ]"
             data-rc-interactive
             data-rc-accordion-remove-item

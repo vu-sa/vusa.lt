@@ -12,6 +12,7 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
 use App\Models\User;
 use Carbon\Carbon;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -51,6 +52,30 @@ test('it returns the caller institutions with their activity status', function (
         ->and($institutions[0]['name'])->toBe($this->institution->name)
         ->and($institutions[0]['tracks_periodicity'])->toBeTrue()
         ->and($institutions[0]['activity_status'])->toHaveKeys(['status', 'requires_action', 'priority']);
+});
+
+test('the wizard receives the agenda template schema for a selected institution', function (): void {
+    $type = InstitutionType::factory()->create(['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]]);
+    $this->institution->types()->attach($type);
+
+    asUser($this->user)->getJson(route('api.v1.admin.actionWindow.context'))
+        ->assertOk()
+        ->assertJsonPath('data.institutions.0.agenda_template_schemas.0.key', 'staff_evaluation')
+        ->assertJsonPath('data.institutions.0.agenda_template_schemas.0.fields.0.key', 'full_name')
+        ->assertJsonPath('data.institutions.0.agenda_template_schemas.0.fields.2.options.0.value', 'attestation');
+});
+
+test('the wizard reads the templates of another institution only when the caller may create its meeting', function (): void {
+    $type = InstitutionType::factory()->create(['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]]);
+    $other = Institution::factory()->for($this->tenant)->create();
+    $other->types()->attach($type);
+    $url = route('api.v1.admin.institutions.agendaTemplates', $other);
+
+    asUser($this->user)->getJson($url)->assertForbidden();
+
+    asUser(makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant))->getJson($url)
+        ->assertOk()
+        ->assertJsonPath('data.0.key', 'staff_evaluation');
 });
 
 test('untracked institutions carry requires_action false and sort after tracked ones', function (): void {
@@ -254,7 +279,7 @@ describe('wider institution search', function (): void {
     });
 
     test('it opens, scoped to their tenants, for a tenant-wide coordinator', function (): void {
-        $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
         $response = asUser($coordinator)
             ->getJson(route('api.v1.admin.actionWindow.context'))

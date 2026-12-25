@@ -1,12 +1,7 @@
 <template>
   <CalendarPrev
     data-slot="calendar-prev-button"
-    :class="cn(
-      'flex size-8 items-center justify-center border border-border bg-background',
-      'text-foreground transition-colors hover:border-foreground/30 hover:bg-secondary/60',
-      'disabled:pointer-events-none disabled:opacity-30',
-      props.class,
-    )"
+    :class="cn(calendarArrowClass, props.class)"
     v-bind="forwardedProps"
   >
     <slot>
@@ -21,6 +16,8 @@ import { CalendarPrev, type CalendarPrevProps, useForwardProps } from 'reka-ui';
 import { computed, type HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
+
+import { calendarArrowClass } from './variants';
 
 const props = defineProps<CalendarPrevProps & { class?: HTMLAttributes['class'] }>();
 

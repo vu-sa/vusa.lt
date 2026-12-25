@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Nustatymai
-last_reviewed: 2026-11-26
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Season/SeasonTest.php
   - tests/Feature/Season/SeasonCountdownTest.php
@@ -25,8 +25,8 @@ tests:
 # Nustatymai
 
 Skiltis **Nustatymai** (`/mano/settings`) skirta platformos formų, posėdžių, kadencijų ir kitiems
-nustatymams tvarkyti. Ją gali atverti superadministratorius ir nariai, turintys nustatymų valdymui
-pasirinktą rolę. Institucijų kadencijas taip pat galima tvarkyti turint teisę redaguoti instituciją.
+nustatymams tvarkyti. Ją gali atverti superadministratorius ir nariai, turintys nustatymų peržiūros
+arba valdymo teisę. Institucijų kadencijas taip pat galima tvarkyti turint teisę redaguoti instituciją.
 
 <DocScreenshot name="sistema-settings" alt="Platformos nustatymų puslapis su sričių kortelėmis" caption="Nustatymai suskirstyti į atskiras sritis: kadencijos, paskirtys, formos, posėdžiai, atstovavimas, dokumentai ir svetainė." href="/mano/settings" />
 
@@ -46,9 +46,11 @@ birželio 30 d. Kadencijos tvarkomos adresu `/mano/settings/cadences`.
   superadministratorius ir narys, kurio atsakomybė turi teisę keisti nustatymus. Dvi bendros
   kadencijos negali prasidėti tą pačią dieną.
 - **Institucijos kadencijos** – kai institucija renkama kitu ritmu. Jas savo padalinio institucijoms
-  kuria **Komunikacijos koordinatorius** ir **Studentų atstovų koordinatorius** (Centrinio biuro
-  koordinatoriai – visoms). Kitų padalinių institucijų ir bendrų kadencijų jie keisti negali. Jei
-  institucija turi bent vieną savą kadenciją, bendros jai **visai nebetaikomos**.
+  kuria **Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio informaciją**,
+  **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** ir **Redaguoti savo iniciatyvų
+  informaciją ir resursus**, o visų padalinių – **Pilnai administruoti ir matyti vusa.lt** bei
+  superadministratorius. Kitų padalinių institucijų ir bendrų kadencijų padalinio atsakomybės keisti
+  negali. Jei institucija turi bent vieną savą kadenciją, bendros jai **visai nebetaikomos**.
 - Kadencijos ribą galima susieti su **posėdžiu** (pvz., rinkimų konferencija): tada jos data imama iš
   posėdžio ir pasikeičia, kai perkeliamas posėdis.
 - Numatytosios pradžios ir pabaigos dienos (mėnuo ir diena) nurodomos tame pačiame puslapyje ir
@@ -80,9 +82,20 @@ Adresas: `/mano/settings/purposes`. Puslapis turi dvi dalis:
   koordinavimu*, *narių registracija* ir *rezervacijų administravimu*. Pagal jas sistema randa žmones – kam siųsti užduotis,
   registracijas ir pranešimus. Viena atsakomybė gali atlikti tik vieną paskirtį. Kaip tai veikia,
   aprašyta [Atsakomybėse](/pagrindai/atsakomybes#paskirtys).
-- **Viešieji kontaktai**: kurie pareigybių tipai rodomi kaip *Koordinatoriai*, *Kuratoriai* ir
-  *Mentoriai* padalinių kontaktų puslapiuose. Nuorodos (`/kontaktai/koordinatoriai` ir kt.)
+- **Viešieji kontaktai**: kurie pareigybių tipai rodomi kaip *Koordinatoriai* ir *Kuratoriai*
+  padalinių kontaktų puslapiuose. Mentoriai yra kuratoriai, kuruojantys
+  [anglų kalba](/organizacija/pareigybes#kuravimo-kalba), todėl atskiro tipo jiems nereikia. Nuorodos (`/kontaktai/koordinatoriai` ir kt.)
   nesikeičia. Kol tipas nepasirinktas, naudojamas tipas su ta pačia nuoroda.
+
+Čia pat pasirenkamas **valdybos institucijų tipas**. Padalinio, turinčio aktyvią šio tipo ar jo potipio
+instituciją, kontaktuose atsiranda kortelė *Valdyba* (`/kontaktai/valdyba`) su jos nariais ir nuoroda į
+atskirą valdybos puslapį. Šio institucijų tipo ištrinti negalima.
+
+<ChangelogNote date="2026-12-25" title="Valdyba padalinio kontaktuose">
+
+Valdybos nariai rodomi padalinio kontaktų puslapyje, šalia koordinatorių ir kuratorių.
+
+</ChangelogNote>
 
 Pareigybės tipo lauke pasirinkimų galima ieškoti įvedus tekstą.
 
@@ -122,9 +135,12 @@ nurodo, pagal kurį institucijų tipą sudaromas viešas puslapis **Studentų at
 Palikus „Nepasirinkta (išjungta)“, puslapis **Studentų atstovai** bus tuščias, o kontaktų paieškoje bus rodomos tik standartinės institucijų kortelės. Atstovavimo rodiklius lemia aukščiau pažymėti organai,
 o ne šis tipas.
 
-**Tipai, rodomi po vieną instituciją** – kuriems šakninio tipo potipiams [**ViSAK → Statistika**](app:/mano/dashboard/atstovavimas/statistika)
+**Tipai, rodomi po vieną instituciją** – kuriems šakninio tipo potipiams [**ViSAK → Stebėsena → Statistika**](app:/mano/dashboard/atstovavimas/statistika)
 skiria atskirą grafiką su kvadratėliu kiekvienai institucijai (pvz., SPK). Kitų tipų institucijos
 sumuojamos: vienas kvadratėlis padalinio ir tipo sankirtoje.
+
+**Tipai, kuruojantys studijų programas** – kurių tipų ir jų potipių institucijoms (pvz., SPK) galima nurodyti
+[studijų programas](/organizacija/studiju-programos#komitetai).
 
 ### Dokumentų nustatymai {#dokumentai}
 
@@ -203,14 +219,15 @@ paslėpti sveikinimai į laišką nepatenka.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Komunikacijos ar studentų atstovų koordinatorius | Narys, galintis keisti nustatymus | Superadministratorius |
+| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Revizuoti VU SA veiklą, Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|
-| Keisti formų, posėdžių, dokumentų, atstovavimo, svetainės nustatymus ir sistemos paskirtis | – | ✓ | ✓ |
-| Kurti ir keisti bendras VU SA kadencijas | – | ✓ | ✓ |
-| Kurti ir keisti savo padalinio institucijų kadencijas | ✓ Savo padalinyje | Tik jei gali redaguoti instituciją | ✓ |
+| Peržiūrėti nustatymų puslapius | – | ✓ | ✓ |
+| Keisti formų, posėdžių, dokumentų, atstovavimo, svetainės nustatymus ir sistemos paskirtis | – | – | ✓ |
+| Kurti ir keisti bendras VU SA kadencijas | – | – | ✓ |
+| Kurti ir keisti institucijų kadencijas | ✓, savo padalinyje | **Pilnai administruoti ir matyti vusa.lt** – visų padalinių | ✓ |
 
-Lentelė rodo įprastą koordinatoriaus prieigą. Jei jo atsakomybė turi teisę keisti nustatymus, jis
-įgyja ir atitinkamą nustatymų prieigą.
+Nustatymus ir bendras kadencijas taip pat gali keisti narys, kurio atsakomybei atskirai suteikta
+teisė **Nustatymai · redaguoti · visur**.
 
 Superadministratorius gali tvarkyti visus nustatymus. Institucijų kadencijoms kurti pakanka
 teisės redaguoti instituciją. Vien teisės keisti nustatymus tam nepakanka.

@@ -30,6 +30,13 @@ describe('FacetOptionList', () => {
     expect(wrapper.emitted('toggle')?.[0]).toEqual(['2']);
   });
 
+  // A tick that inherits the row's dark text flashes dark while the box fades in.
+  it('gives the checkbox its tick colour before it is ticked', () => {
+    const wrapper = mount(FacetOptionList, { props: { options: options(1), selected: [] } });
+
+    expect(wrapper.get('button[role="checkbox"] [aria-hidden="true"]').classes()).toContain('text-brand-foreground');
+  });
+
   it('renders single-choice rows in radio mode', () => {
     const wrapper = mount(FacetOptionList, { props: { options: options(2), selected: ['0'], mode: 'radio', label: 'Kadencija' } });
 
@@ -65,6 +72,35 @@ describe('FacetPopover', () => {
 
     await wrapper.setProps({ selected: ['0', '1', '2'] });
     expect(document.querySelector('[data-slot="facet-popover-select-all"]')).toBeNull();
+    wrapper.unmount();
+  });
+
+  it('collects a draft and hands it over once, on closing', async () => {
+    const wrapper = await open({ draft: true, selected: ['0', '1', '2'] });
+    const content = () => document.querySelector('[data-slot="facet-popover-content"]')!;
+    content().querySelector<HTMLButtonElement>('[data-slot="facet-popover-clear"]')?.click();
+    await flushPromises();
+    expect(content().textContent).toContain('search.facet_none_is_all');
+    content().querySelector<HTMLButtonElement>('[data-value="1"]')?.click();
+    await flushPromises();
+    expect(wrapper.emitted('apply')).toBeUndefined();
+
+    await wrapper.get('[data-slot="facet-popover-trigger"]').trigger('click');
+    expect(wrapper.emitted('apply')).toEqual([[['1']]]);
+    expect(wrapper.emitted('toggle')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('picks only one row and closes, and says nothing when a draft did not change', async () => {
+    const wrapper = await open({ draft: true, selected: ['0', '1', '2'] });
+    document.querySelector<HTMLButtonElement>('[data-only="2"]')?.click();
+    await flushPromises();
+    expect(wrapper.emitted('apply')).toEqual([[['2']]]);
+
+    await wrapper.setProps({ selected: ['2'] });
+    await wrapper.get('[data-slot="facet-popover-trigger"]').trigger('click');
+    await wrapper.get('[data-slot="facet-popover-trigger"]').trigger('click');
+    expect(wrapper.emitted('apply')).toHaveLength(1);
     wrapper.unmount();
   });
 

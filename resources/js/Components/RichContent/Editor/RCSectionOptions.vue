@@ -12,10 +12,10 @@
         Wrapped in a bordered panel so the collapsed state is clearly discoverable — a
         bare text label here is easy to miss among the block's own editing controls. -->
   <Collapsible v-else v-model:open="open"
-    class="overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50/60 dark:border-zinc-700/60 dark:bg-zinc-800/30">
+    class="overflow-hidden rounded-lg border border-border bg-(--inset)">
     <CollapsibleTrigger as-child>
       <button type="button"
-        class="flex w-full items-center gap-2 px-3 py-2.5 text-left transition-colors hover:bg-zinc-100/80 dark:hover:bg-zinc-800/50">
+        class="flex w-full items-center gap-2 px-3 py-2.5 text-left transition-colors hover:bg-accent">
         <SlidersHorizontal class="size-4 shrink-0 text-muted-foreground" />
         <span class="flex-1 text-sm font-medium leading-none select-none">
           {{ $t('rich-content.section_options') }}
@@ -26,8 +26,8 @@
       </button>
     </CollapsibleTrigger>
     <CollapsibleContent>
-      <div class="border-t border-zinc-200 p-3 dark:border-zinc-700/60">
-        <RCSectionOptionsFields v-model="options" />
+      <div class="border-t border-border p-3">
+        <RCSectionOptionsFields v-model="options" :fixed-align />
       </div>
     </CollapsibleContent>
   </Collapsible>
@@ -62,7 +62,7 @@ import RCSectionOptionsFields from './RCSectionOptionsFields.vue';
 // and only SectionEditor opts out via `:collapsible="false"`. Vue coerces an absent
 // boolean prop to false, so the default must be explicit — hence the lint exception.
 // eslint-disable-next-line vue/no-boolean-default
-withDefaults(defineProps<{ collapsible?: boolean }>(), { collapsible: true });
+withDefaults(defineProps<{ collapsible?: boolean; fixedAlign?: boolean }>(), { collapsible: true });
 
 const options = defineModel<SectionOptions>({ required: true });
 

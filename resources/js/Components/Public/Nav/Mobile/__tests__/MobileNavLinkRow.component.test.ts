@@ -27,7 +27,7 @@ describe('MobileNavLinkRow.vue', () => {
       url: '/stovyklos',
       image: '/img/camp.jpg',
       description: 'Prisijunk prie mūsų',
-      type: 'full-height-background-link',
+      type: 'card',
     });
 
     const img = wrapper.find('img');
@@ -38,8 +38,8 @@ describe('MobileNavLinkRow.vue', () => {
     expect(wrapper.text()).toContain('Prisijunk prie mūsų');
   });
 
-  it('renders a category-link as an eyebrow, not as a heavier link', () => {
-    const wrapper = createWrapper({ name: 'Dokumentai', url: '/dokumentai', type: 'category-link' });
+  it('renders a linked heading as an eyebrow, not as a heavier link', () => {
+    const wrapper = createWrapper({ name: 'Dokumentai', url: '/dokumentai', type: 'heading' });
 
     expect(wrapper.find('a').classes().join(' ')).toContain('u-eyebrow');
   });

@@ -70,6 +70,7 @@ test('duty type contacts show current holders of matching duties once', function
             ->where('contacts.0.id', $holder->id)
             ->has('contacts.0.duties', 2)
             ->where('contacts.0.duties.0.id', $rootDuty->id)
+            ->where('contacts.0.duties.0.languages', null)
             ->where('contacts.0.duties.1.id', $childDuty->id));
 });
 

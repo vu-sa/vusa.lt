@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col gap-5">
-    <RCSectionOptions v-model="options" />
+    <RCSectionOptions v-model="options" fixed-align />
 
     <Field>
       <FieldLabel>{{ $t('rich-content.person_quote_person') }}</FieldLabel>
@@ -14,11 +14,11 @@
         :confirm-label="$t('rich-content.confirm_selection')"
         @confirm="onConfirm">
         <template #trigger>
-          <Button type="button" variant="outline" class="w-full justify-between font-normal">
+          <Button type="button" variant="field" class="w-full">
             <span class="truncate" :class="{ 'text-muted-foreground': !content.snapshot.name }">
               {{ content.snapshot.name || $t('rich-content.select_person') }}
             </span>
-            <IFluentChevronDown24Regular class="size-4 opacity-50" />
+            <IFluentChevronUpDown24Regular class="size-4 opacity-50" />
           </Button>
         </template>
       </CollectionSelectDialog>
@@ -26,19 +26,19 @@
 
     <div v-if="content.snapshot.photoUrl" class="flex items-center gap-3">
       <img :src="content.snapshot.photoUrl" :alt="content.snapshot.name"
-        class="size-12 rounded-full object-cover ring-2 ring-white shadow dark:ring-zinc-800">
-      <span class="text-sm text-zinc-500 dark:text-zinc-400">{{ $t('rich-content.person_quote_photo_hint') }}</span>
+        class="size-12 rounded-full object-cover ring-2 ring-background shadow">
+      <span class="text-sm text-muted-foreground">{{ $t('rich-content.person_quote_photo_hint') }}</span>
     </div>
 
     <Field>
       <FieldLabel>{{ $t('rich-content.person_quote_attribution') }}</FieldLabel>
-      <Input v-model="content.snapshot.attribution" type="text" :placeholder="$t('rich-content.enter_attribution')" />
+      <Input v-model="content.snapshot.attribution" type="text" :placeholder="$t('rich-content.example_attribution')" />
       <div v-if="attributionSuggestions.length > 0" class="mt-1.5 flex flex-wrap gap-1.5">
         <button
           v-for="suggestion in attributionSuggestions"
           :key="suggestion"
           type="button"
-          class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-600 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+          class="rounded-full bg-(--inset) px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           @click="content.snapshot.attribution = suggestion">
           {{ suggestion }}
         </button>
@@ -47,12 +47,12 @@
 
     <Field>
       <FieldLabel>{{ $t('rich-content.person_quote_quote') }}</FieldLabel>
-      <TiptapEditor v-model="quote" preset="minimal" prose-style />
+      <TiptapEditor v-model="quote" preset="minimal" />
     </Field>
 
     <label class="flex items-center gap-2 text-sm">
       <Checkbox v-model="options.showAvatar" />
-      <span class="text-zinc-700 dark:text-zinc-300">{{ $t('rich-content.person_quote_show_avatar') }}</span>
+      <span class="text-foreground">{{ $t('rich-content.person_quote_show_avatar') }}</span>
     </label>
   </div>
 </template>

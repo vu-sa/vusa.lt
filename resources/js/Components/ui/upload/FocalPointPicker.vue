@@ -1,39 +1,33 @@
 <template>
   <div class="space-y-3">
-    <div class="flex items-center justify-between">
-      <Label class="text-sm font-medium text-muted-foreground">
-        {{ $t('Fokuso taškas') }}
-      </Label>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        class="h-7 text-xs"
-        @click="resetToDefault"
-      >
-        {{ $t('Atstatyti') }}
-      </Button>
-    </div>
+    <Label v-if="!titled" class="text-sm font-medium text-muted-foreground">
+      {{ $t('Fokuso taškas') }}
+    </Label>
 
     <div
       ref="containerRef"
-      class="relative cursor-crosshair overflow-hidden rounded-lg border-2 border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800"
-      @mousedown="handleMouseDown"
-      @mousemove="handleMouseMove"
-      @mouseup="handleMouseUp"
-      @mouseleave="handleMouseUp"
+      role="slider"
+      tabindex="0"
+      :aria-label="$t('Fokuso taškas')"
+      :aria-valuenow="Math.round(currentX)"
+      :aria-valuetext="displayValue"
+      class="relative cursor-crosshair touch-none overflow-hidden rounded-md border border-border bg-muted outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+      @pointerdown="startDrag"
+      @pointermove="drag"
+      @pointerup="isDragging = false"
+      @pointercancel="isDragging = false"
+      @keydown="nudge"
     >
       <img
         :src="imageUrl"
-        alt="Focal point preview"
+        alt=""
         class="block h-auto w-full select-none"
         draggable="false"
-        @load="handleImageLoad"
       >
 
       <!-- Simple circle indicator -->
       <div
-        class="pointer-events-none absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/90 bg-vusa-red/90 shadow-lg ring-2 ring-black/20"
+        class="pointer-events-none absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/90 bg-brand-fill/90 shadow-lg ring-2 ring-black/20"
         :style="{
           left: `${currentX}%`,
           top: `${currentY}%`,
@@ -41,10 +35,15 @@
       />
     </div>
 
-    <p class="text-xs text-muted-foreground">
-      {{ $t('Spustelėk arba vilk paveikslėlį, kad nustatytum fokuso tašką.') }}
-      <span class="font-mono text-foreground">{{ displayValue }}</span>
-    </p>
+    <div class="flex items-center justify-between gap-4">
+      <p class="text-xs text-muted-foreground">
+        {{ $t('Spustelėk arba vilk paveikslėlį, kad nustatytum fokuso tašką.') }}
+        <span class="tabular-nums whitespace-nowrap text-foreground">{{ displayValue }}</span>
+      </p>
+      <Button type="button" variant="outline" size="sm" voice="sentence" class="shrink-0 pointer-coarse:h-11" @click="resetToDefault">
+        {{ $t('Atstatyti') }}
+      </Button>
+    </div>
   </div>
 </template>
 
@@ -57,6 +56,8 @@ import { Label } from '@/Components/ui/label';
 const props = defineProps<{
   imageUrl: string;
   modelValue?: string | null;
+  /** The surrounding dialog already names it. */
+  titled?: boolean;
 }>();
 
 const emit = defineEmits<(e: 'update:modelValue', value: string) => void>();
@@ -64,7 +65,6 @@ const emit = defineEmits<(e: 'update:modelValue', value: string) => void>();
 const DEFAULT_VALUE = '50% 30%';
 
 const containerRef = ref<HTMLDivElement | null>(null);
-const imageLoaded = ref(false);
 const isDragging = ref(false);
 
 function parseValue(value?: string | null): { x: number; y: number } {
@@ -94,11 +94,7 @@ const displayValue = computed(() => {
   return `${Math.round(x)}% ${Math.round(y)}%`;
 });
 
-function handleImageLoad() {
-  imageLoaded.value = true;
-}
-
-function updatePositionFromEvent(event: MouseEvent) {
+function updatePositionFromEvent(event: PointerEvent) {
   const container = containerRef.value;
   if (!container) return;
 
@@ -112,18 +108,28 @@ function updatePositionFromEvent(event: MouseEvent) {
   emit('update:modelValue', `${Math.round(clampedX)}% ${Math.round(clampedY)}%`);
 }
 
-function handleMouseDown(event: MouseEvent) {
+function startDrag(event: PointerEvent) {
   isDragging.value = true;
+  // Keeps the drag going when the pointer leaves the image.
+  containerRef.value?.setPointerCapture?.(event.pointerId);
   updatePositionFromEvent(event);
 }
 
-function handleMouseMove(event: MouseEvent) {
+function drag(event: PointerEvent) {
   if (!isDragging.value) return;
   updatePositionFromEvent(event);
 }
 
-function handleMouseUp() {
-  isDragging.value = false;
+const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+function nudge(event: KeyboardEvent) {
+  const step = STEPS[event.key];
+  if (!step) return;
+
+  event.preventDefault();
+  const size = event.shiftKey ? 10 : 2;
+  const move = (value: number, by: number) => Math.round(Math.max(0, Math.min(100, value + by * size)));
+  emit('update:modelValue', `${move(currentX.value, step[0])}% ${move(currentY.value, step[1])}%`);
 }
 
 function resetToDefault() {

@@ -39,8 +39,6 @@
     :quick-filters
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[72rem]"
     :search-placeholder="$t('Ieškoti dokumentų...')"
     @row-action="(item, key) => selectRowAction(key, item)"
     @quick-filter="toggleQuickFilter"
@@ -48,7 +46,7 @@
     <template #row="{ item, actions: recordActions, view }">
       <CollectionRow :spotlight="item === source?.items.value[0]" :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" data-slot="document-collection-row" @select="key => selectRowAction(key, item)">
         <div class="flex min-w-0 flex-1 items-center gap-3">
-          <div class="flex size-10 shrink-0 items-center justify-center border border-border bg-muted text-muted-foreground">
+          <div class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
             <DocumentIcon class="size-5" />
           </div>
           <div class="min-w-0 flex-1">
@@ -63,13 +61,13 @@
               </component>
               <span
                 v-if="view !== 'preview' && item.language"
-                class="border border-border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
+                class="rounded-sm border border-border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
               >
                 {{ item.language === 'Lietuvių' ? 'LT' : item.language === 'Anglų' ? 'EN' : item.language }}
               </span>
             </div>
             <div class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span v-if="view !== 'preview' && item.content_type" class="border border-border bg-muted/60 px-1 py-0.5">
+              <span v-if="view !== 'preview' && item.content_type" class="rounded-sm border border-border bg-muted px-1 py-0.5">
                 <SearchMatch :match="item._searchFieldMatches?.content_type" :title="item.content_type" />
               </span>
               <span v-if="view !== 'preview' && item.content_type && institutionName(item)" aria-hidden="true">·</span>
@@ -103,7 +101,7 @@
       </div>
 
       <span v-else-if="column.key === 'content_type'" class="truncate text-xs">
-        <span v-if="item.content_type" class="border border-border bg-muted/60 px-1.5 py-0.5">
+        <span v-if="item.content_type" class="rounded-sm border border-border bg-muted px-1.5 py-0.5">
           <SearchMatch :match="item._searchFieldMatches?.content_type" :title="item.content_type" />
         </span>
         <span v-else class="text-muted-foreground">—</span>
@@ -117,7 +115,7 @@
       <span v-else-if="column.key === 'language'">
         <span
           v-if="item.language"
-          class="border border-border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
+          class="rounded-sm border border-border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
         >
           {{ item.language === 'Lietuvių' ? 'LT' : item.language === 'Anglų' ? 'EN' : item.language }}
         </span>
@@ -276,18 +274,18 @@ function formatDocDate(timestamp?: number | null): string {
 const asList = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 
 const quickFilters = computed<CollectionQuickFilter[]>(() => {
-  const chosenCategories = asList(source?.filters.value.content_type_category);
+  const chosenCategories = asList(source?.filters.value.content_type);
 
   return (props.importantContentTypes || []).map(type => ({
     id: `ct_${type}`,
-    label: quickFilterLabel(type, source?.facets?.value.find(facet => facet.field === 'content_type_category')?.values.find(value => value.value === type)?.count ?? 0),
+    label: quickFilterLabel(type, source?.facets?.value.find(facet => facet.field === 'content_type')?.values.find(value => value.value === type)?.count ?? 0),
     active: chosenCategories.includes(type),
   }));
 });
 
 function toggleQuickFilter(id: string): void {
   if (id.startsWith('ct_')) {
-    source?.toggleFilter('content_type_category', id.replace('ct_', ''));
+    source?.toggleFilter('content_type', id.replace('ct_', ''));
   }
 }
 

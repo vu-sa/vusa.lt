@@ -16,10 +16,10 @@
             class="group relative overflow-visible rounded-lg border-2 p-1.5 text-left transition-all duration-200"
             :class="[
               variant === variantOption.value
-                ? 'border-vusa-red bg-red-50/50 ring-2 ring-vusa-red/20 dark:bg-red-950/20'
-                : 'border-border hover:border-zinc-300 dark:hover:border-zinc-600'
+                ? 'border-brand bg-brand/5 ring-2 ring-brand/20'
+                : 'border-border hover:border-foreground/30'
             ]" @click="setVariant(variantOption.value)">
-            <div class="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-vusa-red text-white shadow-md transition-all"
+            <div class="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand-fill text-brand-foreground shadow-md transition-all"
               :class="variant === variantOption.value ? 'scale-100 opacity-100' : 'scale-75 opacity-0'">
               <IFluentCheckmark12Regular class="h-2 w-2" />
             </div>

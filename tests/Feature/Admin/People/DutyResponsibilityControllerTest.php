@@ -11,6 +11,7 @@ use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
 use Database\Factories\RoleFactory;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -24,7 +25,7 @@ beforeEach(function (): void {
     Role::factory()->create(['name' => 'Atsakomybių valdytojas'])
         ->givePermissionTo(['duties.update.padalinys', 'duties.read.padalinys', 'roles.update.*', 'roles.read.*']);
     $this->manager = makeTenantUserWithRole('Atsakomybių valdytojas', $this->tenant);
-    $this->editor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->editor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->member = makeUser($this->tenant);
     $this->duty = Duty::factory()->for(Institution::factory()->for($this->tenant))->create();
 });
@@ -35,6 +36,9 @@ function coordinationFor(Role $role, Tenant $tenant): array
 }
 
 test('a responsibility manager grants and removes a scoped responsibility with activity records', function (): void {
+    // Seeding the type grant logged one already.
+    Activity::forSubject($this->coordination)->delete();
+
     asUser($this->manager)
         ->post(route('duties.responsibilities.store', $this->duty), coordinationFor($this->coordination, $this->tenant))
         ->assertRedirect()
@@ -69,7 +73,7 @@ test('a responsibility manager grants and removes a scoped responsibility with a
 });
 
 test('a duty editor may pass on a responsibility they hold, but nothing beyond it', function (): void {
-    $theirs = Role::query()->where('name', 'Komunikacijos koordinatorius')->firstOrFail();
+    $theirs = Role::query()->where('name', ResponsibilitySeeder::UNIT_COMMUNICATION)->firstOrFail();
     $wider = Role::factory()->create();
     $widerGrant = ResponsibilityGrant::factory()->forDuty($this->duty)->of($wider)->create();
 

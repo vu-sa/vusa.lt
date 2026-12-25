@@ -4,6 +4,7 @@ use App\Enums\CalendarHeroStyleEnum;
 use App\Enums\InstitutionScope;
 use App\Enums\MeetingKind;
 use App\Enums\MeetingType;
+use App\Models\Activity;
 use App\Models\Calendar;
 use App\Models\Document;
 use App\Models\EventType;
@@ -11,6 +12,7 @@ use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Tenant;
+use App\Support\MeetingTitle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -117,6 +119,8 @@ test('changing a meeting kind or type updates both announcement title translatio
 
 test('the calendar form is told which meeting the event announces', function (): void {
     $event = Calendar::factory()->for($this->tenant)->create(['meeting_id' => $this->meeting->id]);
+    Document::factory()->for($this->institution)->create(['meeting_id' => $this->meeting->id]);
+    Document::factory()->pending()->for($this->institution)->create(['meeting_id' => $this->meeting->id]);
 
     asUser($this->admin)
         ->get(route('calendar.edit', $event))
@@ -124,6 +128,7 @@ test('the calendar form is told which meeting the event announces', function ():
         ->assertInertia(fn (Assert $page) => $page
             ->where('meeting.id', $this->meeting->id)
             ->where('meeting.trashed', false)
+            ->where('meeting.documents_count', 1)
             ->has('meeting.institution_name'));
 });
 
@@ -313,4 +318,113 @@ test('meeting_id cannot be set through the ordinary calendar form', function ():
     // The rest of the payload went through, so the omission is the rule doing its job.
     expect($event->fresh()->getTranslation('title', 'lt'))->toBe('Pakeista')
         ->and($event->fresh()->meeting_id)->toBeNull();
+});
+
+describe('linking a meeting while creating an event', function (): void {
+    beforeEach(function (): void {
+        $this->payload = fn (Meeting $meeting): array => [
+            'title' => ['lt' => 'Parlamento posėdis', 'en' => ''],
+            'description' => ['lt' => 'Aprašymas', 'en' => ''],
+            'date' => '2020-01-01 10:00:00',
+            'end_date' => '2020-01-02 10:00:00',
+            'tenant_id' => $this->tenant->id,
+            'meeting_id' => $meeting->id,
+        ];
+    });
+
+    test('the event announces the meeting and takes its time', function (): void {
+        $this->meeting->update(['end_time' => $this->meeting->start_time->copy()->addHours(2)]);
+
+        asUser($this->admin)->post(route('calendar.store'), ($this->payload)($this->meeting))
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        $event = $this->meeting->fresh()->calendarEvent;
+
+        expect($event)->not->toBeNull()
+            ->and($event->date->equalTo($this->meeting->fresh()->start_time))->toBeTrue()
+            ->and($event->end_date->equalTo($this->meeting->fresh()->end_time))->toBeTrue();
+    });
+
+    test('refuses an external body\'s meeting', function (): void {
+        asUser($this->admin)->post(route('calendar.store'), ($this->payload)(externalMeeting($this->tenant)))
+            ->assertSessionHasErrors(['meeting_id' => __('meetings.announce.external_not_allowed')]);
+    });
+
+    test('refuses a meeting that already has an event', function (): void {
+        Calendar::factory()->for($this->tenant)->create(['meeting_id' => $this->meeting->id]);
+
+        asUser($this->admin)->post(route('calendar.store'), ($this->payload)($this->meeting))
+            ->assertSessionHasErrors(['meeting_id' => __('meetings.announce.already_announced')]);
+    });
+
+    test('refuses a meeting the user may not change', function (): void {
+        $user = makeUser($this->tenant);
+        $user->givePermissionTo('calendars.create.padalinys');
+
+        asUser($user)->post(route('calendar.store'), ($this->payload)($this->meeting))
+            ->assertSessionHasErrors(['meeting_id' => __('meetings.announce.link_unavailable')]);
+
+        expect($this->meeting->fresh()->calendarEvent)->toBeNull();
+    });
+});
+
+describe('change history', function (): void {
+    beforeEach(function (): void {
+        $this->history = fn (string $type, Calendar|Meeting $record): array => asUser($this->admin)
+            ->getJson(route('api.v1.admin.activityLog.index', ['subjectType' => $type, 'subjectId' => $record->id]))
+            ->assertOk()->json('data');
+        $this->meetingLabel = fn (): string => MeetingTitle::for($this->meeting, 'lt')." ({$this->institution->name})";
+        // The meeting's own history, as [event title, 'attached'|'detached'], oldest first.
+        $this->links = fn (): array => Activity::forSubject($this->meeting)->forEvent('relation_updated')->oldest('id')->get()
+            ->where('properties.relation', 'calendar_event')
+            ->map(fn (Activity $entry): array => $entry->properties['attached'] !== []
+                ? [$entry->properties['attached'][0]['label'], 'attached']
+                : [$entry->properties['detached'][0]['label'], 'detached'])
+            ->values()->all();
+    });
+
+    test('an announcement names its meeting, and the meeting names the event', function (): void {
+        asUser($this->admin)->post(route('meetings.calendarEvent.store', $this->meeting))->assertRedirect();
+        $event = $this->meeting->fresh()->calendarEvent;
+
+        $onEvent = collect(($this->history)('calendar', $event))->firstWhere('event', 'relation_updated');
+        $onMeeting = collect(($this->history)('meeting', $this->meeting))->firstWhere('relation_change.relation', 'calendar_event');
+
+        expect($onEvent['relation_change'])->toMatchArray(['label' => 'Posėdis', 'attached' => [['id' => $this->meeting->id, 'label' => ($this->meetingLabel)()]]])
+            ->and($onMeeting['relation_change'])->toMatchArray(['label' => 'Renginys kalendoriuje', 'attached' => [['id' => (string) $event->id, 'label' => $event->title]]])
+            ->and($onMeeting['causer']['id'])->toBe((string) $this->admin->id);
+    });
+
+    test('linking and unlinking an existing event shows in both histories', function (): void {
+        $event = Calendar::factory()->for($this->tenant)->create(['title' => ['lt' => 'Renginys', 'en' => 'Event']]);
+
+        asUser($this->admin)->post(route('meetings.calendarEvent.store', $this->meeting), ['calendar_id' => $event->id])->assertRedirect();
+        asUser($this->admin)->delete(route('meetings.calendarEvent.destroy', $this->meeting))->assertRedirect();
+
+        $changes = collect(($this->history)('calendar', $event))->pluck('changes')->flatten(1)->where('key', 'meeting_id')->values();
+
+        expect(($this->links)())->toBe([['Renginys', 'attached'], ['Renginys', 'detached']])
+            ->and($changes->map(fn (array $change): array => [$change['old_display'], $change['new_display']])->all())
+            ->toBe([[($this->meetingLabel)(), null], [null, ($this->meetingLabel)()]]);
+    });
+
+    test('deleting, restoring and purging a linked event is recorded once each', function (): void {
+        $event = Calendar::factory()->for($this->tenant)->create(['title' => ['lt' => 'Renginys', 'en' => 'Event'], 'meeting_id' => $this->meeting->id]);
+
+        $event->delete();
+        $event->restore();
+        $event->delete();
+        $event->forceDelete();
+
+        expect(array_column(($this->links)(), 1))->toBe(['attached', 'detached', 'attached', 'detached']);
+    });
+
+    test('an edited description shows its text in the edited language', function (): void {
+        $event = Calendar::factory()->for($this->tenant)->create(['description' => ['lt' => '<p>Tekstas</p>', 'en' => '<p>Old text</p>']]);
+
+        $event->setTranslation('description', 'en', '<p>New text</p>')->save();
+
+        $change = collect(($this->history)('calendar', $event))->pluck('changes')->flatten(1)->sole();
+        expect($change)->toMatchArray(['key' => 'description.en', 'label' => 'Aprašymas (EN)', 'type' => 'diff', 'old_display' => 'Old text', 'new_display' => 'New text']);
+    });
 });

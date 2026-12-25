@@ -4,14 +4,14 @@
     <div v-if="change.attached.length > 0" class="flex flex-wrap items-center gap-1">
       <Plus class="h-3.5 w-3.5 text-status-success" aria-hidden="true" />
       <span class="text-xs text-muted-foreground">{{ $t('activity.attached') }}:</span>
-      <Badge v-for="item in change.attached" :key="item.id" variant="success" size="tiny">
+      <Badge v-for="item in change.attached" :key="item.id" variant="success">
         {{ item.label }}
       </Badge>
     </div>
     <div v-if="change.detached.length > 0" class="flex flex-wrap items-center gap-1">
       <Minus class="h-3.5 w-3.5 text-status-danger" aria-hidden="true" />
       <span class="text-xs text-muted-foreground">{{ $t('activity.detached') }}:</span>
-      <Badge v-for="item in change.detached" :key="item.id" variant="destructive" size="tiny">
+      <Badge v-for="item in change.detached" :key="item.id" variant="destructive">
         {{ item.label }}
       </Badge>
     </div>

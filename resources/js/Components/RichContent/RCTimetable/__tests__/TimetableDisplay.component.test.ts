@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { Timetable } from '@/Types/contentParts';
 
@@ -42,7 +42,7 @@ describe('TimetableDisplay', () => {
     expect(wrapper.text()).toContain('rich-content.no_timetable_rows');
   });
 
-  it('renders inline editable controls when editable is true', () => {
+  it('renders inline editable controls when editable is true', async () => {
     const wrapper = mount(TimetableDisplay, {
       props: {
         element: makeElement([
@@ -58,7 +58,12 @@ describe('TimetableDisplay', () => {
       },
     });
 
-    expect(wrapper.find('input[type="time"]').exists()).toBe(true);
+    await vi.dynamicImportSettled();
+    const [start] = wrapper.findAll('[data-slot="picker-field"] input');
+    await start!.setValue('11:45');
+
+    const [updated] = wrapper.emitted('update:element')!.at(-1) as [{ json_content: { startTime: string }[] }];
+    expect(updated.json_content[0]!.startTime).toBe('11:45');
     expect(wrapper.findAll('.inline-text-mock').length).toBeGreaterThanOrEqual(1);
   });
 });

@@ -92,6 +92,52 @@ test('the meeting stays public through the type list even without an announcemen
     $this->get(publicMeetingUrl($this->meeting))->assertOk();
 });
 
+test('the public meeting page sends only a name and photo per representative', function (): void {
+    app(MeetingSettings::class)->fill([
+        'public_meeting_institution_type_ids' => [$this->vusaType->id],
+    ])->save();
+    $duty = Duty::factory()->for($this->institution)->create();
+    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
+    $representative = User::factory()->create(['phone' => '+37060000000', 'profile_photo_path' => null]);
+    $representative->duties()->attach($duty, [
+        'start_date' => now()->subMonth()->toDateString(),
+        'end_date' => null,
+        'additional_email' => 'asmeninis@example.com',
+    ]);
+
+    $this->get(publicMeetingUrl($this->meeting))
+        ->assertOk()
+        ->assertDontSee($representative->email)
+        ->assertDontSee('asmeninis@example.com')
+        ->assertDontSee('+37060000000')
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('representatives', 1)
+            ->has('representatives.0', fn (Assert $row) => $row
+                ->where('id', $representative->id)
+                ->where('name', $representative->name)
+                ->where('profile_photo_path', null))
+            ->has('institution', fn (Assert $institution) => $institution
+                ->where('id', $this->institution->id)
+                ->whereType('name', 'string')));
+});
+
+test('a joint meeting links to previous and next meetings of the institution that makes it public', function (): void {
+    app(MeetingSettings::class)->fill([
+        'public_meeting_institution_type_ids' => [$this->vusaType->id],
+    ])->save();
+    $privateBody = Institution::factory()->for($this->tenant)->create();
+    $jointMeeting = Meeting::factory()->create(['start_time' => now()->addDays(10)]);
+    $jointMeeting->institutions()->attach($privateBody, ['created_at' => now()->subMinute()]);
+    $jointMeeting->institutions()->attach($this->institution, ['created_at' => now()]);
+    Meeting::factory()->create(['start_time' => now()->addDays(5)])->institutions()->attach($privateBody);
+
+    $this->get(publicMeetingUrl($jointMeeting))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('institution.id', $this->institution->id)
+            ->where('previousMeeting.id', $this->meeting->id));
+});
+
 test('published documents reach the public meeting page, unshared ones do not', function (): void {
     app(MeetingSettings::class)->fill([
         'public_meeting_institution_type_ids' => [$this->vusaType->id],
@@ -147,30 +193,6 @@ test('the calendar event page links to the meeting page once settings make it re
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('meeting.is_publicly_visible', true));
-});
-
-test('the calendar event page links to sibling announcements for the same institution', function (): void {
-    $event = publishEventFor($this->meeting, $this->tenant);
-
-    $earlierMeeting = Meeting::factory()->create(['start_time' => now()->subDays(10)]);
-    $earlierMeeting->institutions()->attach($this->institution);
-    $earlierEvent = publishEventFor($earlierMeeting, $this->tenant);
-
-    $laterMeeting = Meeting::factory()->create(['start_time' => now()->addDays(10)]);
-    $laterMeeting->institutions()->attach($this->institution);
-    $laterEvent = publishEventFor($laterMeeting, $this->tenant);
-
-    // A different institution's announcement must never show up as a sibling.
-    $otherInstitution = Institution::factory()->for($this->tenant)->create();
-    $otherMeeting = Meeting::factory()->create(['start_time' => now()->addDays(1)]);
-    $otherMeeting->institutions()->attach($otherInstitution);
-    publishEventFor($otherMeeting, $this->tenant);
-
-    $this->get(meetingCalendarEventUrl($event))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('previousMeetingEvent.id', $earlierEvent->id)
-            ->where('nextMeetingEvent.id', $laterEvent->id));
 });
 
 test('an ordinary event carries no meeting', function (): void {

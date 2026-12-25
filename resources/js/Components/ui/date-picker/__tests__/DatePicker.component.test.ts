@@ -1,6 +1,6 @@
-import { mount } from '@vue/test-utils';
-import { CalendarDateTime } from '@internationalized/date';
-import { computed } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
+import { CalendarDate, CalendarDateTime } from '@internationalized/date';
+import { computed, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useCoarsePointer } from '@/Composables/useCoarsePointer';
@@ -39,6 +39,26 @@ describe('admin date and time pickers', () => {
     expect(input.element.value).toBe('2026-10-20');
     expect(wrapper.emitted('update:modelValue')).toEqual([[new Date('2026-10-20T12:00:00Z')]]);
     expect(wrapper.emitted('change')).toEqual([[new Date('2026-10-20T12:00:00Z')]]);
+  });
+
+  it('opens from a click into the text and keeps the caret there', async () => {
+    const wrapper = mount(DatePicker, { props: { modelValue: '2026-09-19' }, attachTo: document.body });
+    const input = wrapper.find('input');
+    input.element.focus();
+
+    await input.trigger('click');
+    await flushPromises();
+
+    expect(document.querySelector('[data-slot="popover-content"]')).not.toBeNull();
+    expect(document.activeElement).toBe(input.element);
+
+    await input.setValue('2026-10-20');
+    await input.trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([[new Date('2026-10-20T12:00:00Z')]]);
+    expect(document.querySelector('[data-slot="popover-content"]')).toBeNull();
+    wrapper.unmount();
   });
 
   it.each(['2026-09-1', '2026-02-30', '2026-09-20extra'])('reverts invalid text %s on blur without clearing the model', async (value) => {
@@ -133,28 +153,12 @@ describe('admin date and time pickers', () => {
     expect(date.toISOString()).toBe('2026-09-19T12:00:00.000Z');
   });
 
-  it.each([
-    [undefined, 'h-11', 'size-11'],
-    ['sm', 'h-9', 'size-9'],
-  ] as const)('sizes the calendar button to the field (size %s)', (size, inputHeight, buttonSize) => {
-    const wrapper = mount(DatePicker, { props: { size } });
-
-    expect(wrapper.find('input').classes()).toContain(inputHeight);
-    expect(wrapper.find('button').classes()).toContain(buttonSize);
-  });
-
   it.each([new Date(Number.NaN), 'invalid'])('treats an invalid model value (%s) as empty', (modelValue) => {
     const wrapper = mount(DateTimePicker, { props: { modelValue } });
 
-    expect(wrapper.findAll('input').map(input => input.element.value)).toEqual(['', '']);
+    expect(wrapper.findAll('input').map(input => input.element.value)).toEqual(['']);
     expect(wrapper.emitted('update:modelValue')).toBeUndefined();
     wrapper.unmount();
-  });
-
-  it('renders date and time as separate controls', () => {
-    const wrapper = mount(DateTimePicker, { props: { modelValue: new Date(2026, 8, 19, 18) } });
-
-    expect(wrapper.findAll('input')).toHaveLength(2);
   });
 });
 
@@ -163,4 +167,89 @@ it('puts form validation attributes on the date input', () => {
 
   expect(wrapper.find('input').attributes()).toMatchObject({ 'required': '', 'aria-invalid': 'true', 'aria-describedby': 'date-error' });
   expect(wrapper.attributes('aria-describedby')).toBeUndefined();
+});
+
+describe('DateTimePicker typing', () => {
+  const mountMoment = (props: InstanceType<typeof DateTimePicker>['$props'] = {}) => {
+    const wrapper = mount(DateTimePicker, {
+      props: {
+        'modelValue': new Date('2026-09-14T07:30:00Z'),
+        'timeZone': 'Europe/Vilnius',
+        ...props,
+        'onUpdate:modelValue': (value: Date | null) => { void wrapper.setProps({ modelValue: value }); },
+      },
+    });
+    const input = wrapper.find('input');
+    const type = async (value: string) => {
+      await input.setValue(value);
+      await input.trigger('blur');
+      await nextTick();
+    };
+    const saved = () => (wrapper.emitted('update:modelValue') ?? []).map(([value]) => (value as Date | null)?.toISOString() ?? null);
+
+    return { input, type, saved };
+  };
+
+  it('shows and saves the wall clock of its own time zone', async () => {
+    const { input, type, saved } = mountMoment();
+    expect(input.element.value).toBe('2026-09-14 10:30');
+
+    await type('2026-12-01 09:15');
+
+    expect(saved()).toEqual(['2026-12-01T07:15:00.000Z']);
+  });
+
+  it('keeps the time when only a date is typed, and starts at noon when there is none', async () => {
+    const existing = mountMoment();
+    await existing.type('2026-09-15');
+    expect(existing.saved()).toEqual(['2026-09-15T07:30:00.000Z']);
+
+    const empty = mountMoment({ modelValue: null });
+    await empty.type('2026-09-15');
+    expect(empty.input.element.value).toBe('2026-09-15 12:00');
+  });
+
+  it.each(['2026-02-31 10:00', '2026-09-14 25:00', 'rytoj', '2026-09-01 10:00', ''])('puts back the saved moment for "%s"', async (typed) => {
+    const { input, type, saved } = mountMoment({ minDate: new CalendarDate(2026, 9, 10) });
+
+    await type(typed);
+
+    expect(saved()).toEqual([]);
+    expect(input.element.value).toBe('2026-09-14 10:30');
+  });
+
+  it('empties a clearable moment', async () => {
+    const { type, saved } = mountMoment({ clearable: true });
+
+    await type('');
+
+    expect(saved()).toEqual([null]);
+  });
+});
+
+describe('picking', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('closes the calendar once a day is picked', async () => {
+    const wrapper = mount(DatePicker, { props: { modelValue: '2026-09-14' }, attachTo: document.body });
+
+    await wrapper.find('button[aria-label="Pasirinkti datą"]').trigger('click');
+    await flushPromises();
+    document.querySelector<HTMLElement>('[data-value="2026-09-17"]')!.click();
+    await flushPromises();
+
+    expect((wrapper.emitted('update:modelValue')!.at(-1)![0] as Date).toISOString()).toBe('2026-09-17T12:00:00.000Z');
+    expect(document.querySelector('[data-value="2026-09-17"]')).toBeNull();
+    wrapper.unmount();
+  });
+
+  it('puts the range label target on the field itself', () => {
+    const wrapper = mount(DateRangePicker, {
+      props: { id: 'period', modelValue: { start: new CalendarDate(2026, 9, 14), end: new CalendarDate(2026, 9, 20) } },
+    });
+
+    expect(wrapper.find('button#period').text()).toBe('2026-09-14 – 2026-09-20');
+  });
 });

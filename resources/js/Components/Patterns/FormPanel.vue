@@ -1,14 +1,17 @@
 <template>
   <section
     :aria-labelledby="headingId"
-    :class="cn('rounded-lg border border-border bg-background', props.class)"
+    :class="cn('u-panel', props.class)"
     data-slot="form-panel"
   >
     <Collapsible v-if="collapsible" v-slot="{ open: isOpen }" v-model:open="open" :unmount-on-hide="false">
       <div class="relative">
-        <h2 :class="cn('text-[11px] font-semibold uppercase tracking-[0.06em] text-brand', titleClass)">
+        <h2 :class="cn('text-[15px] leading-5 font-medium tracking-normal text-brand', titleClass)">
           <CollapsibleTrigger
-            class="flex min-h-11 w-full items-center gap-2 rounded-lg px-4 py-3 text-left uppercase transition-colors hover:bg-secondary/50 focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
+            :class="[
+              isOpen ? 'rounded-t-lg' : 'rounded-lg',
+              'flex min-h-11 w-full items-center gap-2 px-4 py-3 text-left transition-colors hover:bg-secondary/50 focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none',
+            ]"
             data-slot="form-panel-trigger"
           >
             <component :is="icon" v-if="icon" class="size-4 shrink-0 text-brand" aria-hidden="true" />
@@ -18,7 +21,7 @@
             </span>
             <span
               v-if="summary && !isOpen"
-              class="min-w-0 truncate text-xs font-normal tracking-normal text-muted-foreground normal-case"
+              class="min-w-0 truncate text-xs font-normal text-muted-foreground"
               data-slot="form-panel-summary"
             >
               {{ summary }}
@@ -51,13 +54,13 @@
     <template v-else>
       <header class="flex items-center gap-2 border-b border-border px-4 py-3">
         <component :is="icon" v-if="icon" class="size-4 shrink-0 text-brand" aria-hidden="true" />
-        <h2 :id="headingId" :class="cn('text-[11px] font-semibold uppercase tracking-[0.06em] text-brand', titleClass)">
+        <h2 :id="headingId" :class="cn('text-[15px] leading-5 font-medium tracking-normal text-brand', titleClass)">
           {{ title }}
         </h2>
         <span v-if="count !== undefined && count !== null" class="shrink-0 text-xs font-normal text-muted-foreground">
           ({{ count }})
         </span>
-        <div v-if="$slots.action" class="ml-auto">
+        <div v-if="$slots.action" class="ml-auto flex items-center">
           <slot name="action" />
         </div>
       </header>

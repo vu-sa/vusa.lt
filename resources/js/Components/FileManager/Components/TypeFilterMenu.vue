@@ -3,7 +3,7 @@
     <DropdownMenuTrigger as-child>
       <button
         type="button"
-        :class="controlVariants({ voice: 'sentence', active: modelValue !== 'all' })"
+        :class="controlVariants({ size: 'md', voice: 'sentence', active: modelValue !== 'all' })"
         data-slot="type-filter-trigger"
       >
         <component :is="activeOption.icon" class="size-4" aria-hidden="true" />
@@ -27,7 +27,7 @@
         <span class="min-w-0 flex-1">
           <span class="flex items-center justify-between gap-2">
             <span :class="['text-sm', modelValue === option.id && 'font-semibold text-brand']">{{ option.label }}</span>
-            <span class="font-mono text-xs text-muted-foreground tabular-nums">{{ option.count }}</span>
+            <span class="text-xs text-muted-foreground tabular-nums">{{ option.count }}</span>
           </span>
           <span v-if="option.extensions" class="mt-0.5 block truncate text-xs text-muted-foreground" :title="option.extensionsTitle">
             {{ option.extensions }}
@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Check, ChevronDown, Files, Folder } from '@lucide/vue';
+import { Check, ChevronDown, Files } from '@lucide/vue';
 
 import { controlVariants } from '@/Components/ui/control';
 import {
@@ -69,7 +69,6 @@ const props = defineProps<{
   modelValue: TypeFilter;
   /** Files of each kind in the current listing. */
   counts: Partial<Record<TypeFilter, number>>;
-  folderCount: number;
   totalCount: number;
 }>();
 
@@ -81,7 +80,6 @@ const SHOWN_EXTENSIONS = 6;
 
 const options = computed<TypeOption[]>(() => [
   { id: 'all', label: $t('files.kinds.all'), icon: Files, count: props.totalCount },
-  { id: 'folder', label: $t('files.kinds.folder'), icon: Folder, count: props.folderCount },
   ...TYPE_FILTER_KINDS.map((kind) => {
     const extensions = extensionsForKind(kind).map(ext => ext.toUpperCase());
     return {

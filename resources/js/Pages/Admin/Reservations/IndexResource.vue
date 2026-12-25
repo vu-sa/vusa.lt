@@ -13,8 +13,6 @@
       :item-key="resourceKey"
       :columns
       table-fixed
-      actions-width="w-44"
-      table-min-width="min-w-[68rem]"
       :search-placeholder="$t('Ieškoti išteklių')"
       @quick-filter="toggleQuickFilter"
       @row-action="(_item, key) => collectionActions.select(key)"
@@ -44,7 +42,7 @@
         <!-- The name link stretches over the whole card; the footer controls sit above it. -->
         <article
           :class="[
-            'group relative flex h-full flex-col border border-border bg-card transition-colors hover:border-foreground/40',
+            'group relative flex h-full flex-col overflow-hidden u-panel transition-colors hover:border-foreground/40',
             'has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-2 has-[[data-card-link]:focus-visible]:outline-ring',
           ]"
           data-slot="resource-collection-card"
@@ -216,6 +214,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { capitalize, computed, onMounted, watch } from 'vue';
 
+import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
@@ -367,7 +366,8 @@ onMounted(() => {
   window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
 });
 const rowActions = (item: ResourceSearchResult): AdminRecordAction[] => [
-  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: true, href: route('resources.edit', item.id) }] : []),
+  collectionCopyLinkAction(route('resources.show', item.id)),
+  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('resources.edit', item.id) }] : []),
   ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${nameOf(item)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
 ];
 

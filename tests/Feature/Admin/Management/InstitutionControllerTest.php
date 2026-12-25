@@ -13,6 +13,7 @@ use App\Models\InstitutionSecretary;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Pivots\Dutiable;
 use App\Models\Problem;
 use App\Models\StudyProgram;
 use App\Models\Task;
@@ -21,6 +22,7 @@ use App\Models\User;
 use App\Services\Institutions\InstitutionPresenter;
 use App\Settings\MeetingSettings;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -36,7 +38,7 @@ beforeEach(function (): void {
 
 describe('reorderDuties', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     });
 
     test('persists the new order for each duty in a single batch', function (): void {
@@ -244,7 +246,7 @@ describe('unauthorized access', function (): void {
 
 describe('authorized access', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     });
 
     test('each optional tab returns only the props explicitly requested', function (array $only): void {
@@ -605,7 +607,7 @@ describe('authorized access', function (): void {
     test('someone who may only view the institution is never sent the management group', function (): void {
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
         $viewer = makeUser($this->tenant);
-        $viewer->duties()->first()->assignRole('Studentų atstovas');
+        $viewer->duties()->first()->assignRole(ResponsibilitySeeder::REPRESENTATION);
         $viewer->duties()->first()->update(['institution_id' => $institution->id]);
 
         asUserWithInertia($viewer)->get(route('institutions.show', $institution))
@@ -813,6 +815,9 @@ describe('authorized access', function (): void {
 
     test('can access institution edit page', function (): void {
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
+        Duty::factory()->for($institution)->create(['name' => ['lt' => 'Sekretorius', 'en' => 'Secretary'], 'order' => 2]);
+        $chair = Duty::factory()->for($institution)->create(['name' => ['lt' => 'Pirmininkas', 'en' => 'Chair'], 'order' => 1]);
+        $holder = User::factory()->hasAttached($chair, ['start_date' => now()->subMonth()], 'duties')->create();
 
         $response = asUser($this->admin)->get(route('institutions.edit', $institution));
 
@@ -820,6 +825,11 @@ describe('authorized access', function (): void {
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/People/EditInstitution')
                 ->has('institution')
+                ->where('duties.0.name', 'Pirmininkas')
+                ->where('duties.0.current_users.0.id', $holder->id)
+                ->missing('duties.0.current_users.0.email')
+                ->where('duties.1.name', 'Sekretorius')
+                ->has('duties.1.current_users', 0)
             );
     });
 
@@ -872,7 +882,7 @@ describe('authorized access', function (): void {
 
 describe('validation', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     });
 
     test('requires name for store', function (): void {
@@ -956,7 +966,7 @@ describe('validation', function (): void {
 
 describe('relationships', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     });
 
     test('cannot edit institution from different tenant', function (): void {
@@ -974,7 +984,7 @@ describe('relationships', function (): void {
 
 describe('meeting_periodicity_days', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     });
 
     test('can store institution with meeting_periodicity_days', function (): void {
@@ -1229,7 +1239,7 @@ describe('institution search indexing', function (): void {
 
 describe('padalinys, deletion and trash', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $this->otherTenant = Tenant::factory()->create();
     });
 
@@ -1264,8 +1274,8 @@ describe('padalinys, deletion and trash', function (): void {
         expect($ownInstitution->fresh()->trashed())->toBeFalse();
     });
 
-    test('a student representative coordinator creates and edits institutions but cannot delete them', function (): void {
-        $coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    test('an initiative administrator creates and edits institutions but cannot delete them', function (): void {
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::INITIATIVE, $this->tenant);
         $institution = Institution::factory()->for($this->tenant)->create();
 
         asUser($coordinator)->get(route('institutions.create'))->assertOk();
@@ -1317,7 +1327,7 @@ describe('padalinys, deletion and trash', function (): void {
 
 describe('alias', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     });
 
     $update = fn (Institution $institution, string $name, string $alias): array => [
@@ -1412,7 +1422,7 @@ describe('alias', function (): void {
 });
 
 test('institution overview batches private agenda access for a padalinys coordinator', function (): void {
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $institution = Institution::factory()->for($this->tenant)->create();
     $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => now()->subDays(3)]);
     $addItems = fn (int $count) => AgendaItem::factory()->for($meeting)->count($count)->create(['is_private' => true]);
@@ -1444,4 +1454,17 @@ test('institution overview batches private agenda access for a padalinys coordin
     $addItems(4);
 
     expect($measure(5))->toBe($small);
+});
+
+test('the institution picker includes retired programmes on current terms from other faculties', function (): void {
+    $institution = Institution::factory()->for($this->tenant)->create();
+    $duty = Duty::factory()->for($institution)->create();
+    $offered = StudyProgram::factory()->forTenant($this->tenant)->create();
+    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $assigned = StudyProgram::factory()->retired()->create();
+    Dutiable::factory()->forDuty($duty)->withStudyProgram($assigned)->create(['end_date' => today()]);
+
+    $ids = collect(InstitutionPresenter::management($institution)['studyPrograms'])->pluck('id');
+
+    expect($ids)->toContain($offered->id, $assigned->id)->not->toContain($unassigned->id);
 });

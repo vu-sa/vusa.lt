@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Užduočių suvestinė
-last_reviewed: 2026-10-28
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Tasks/TaskSummaryTest.php
   - tests/Feature/Admin/Dashboard/UserTasksTest.php
@@ -12,7 +12,7 @@ tests:
 
 # Užduočių suvestinė
 
-**ViSAK → Užduotys** (`/mano/tasks/summary`) yra tas pats užduočių sąrašas kaip
+**ViSAK → Stebėsena → Padalinių užduotys** (`/mano/tasks/summary`) yra tas pats užduočių sąrašas kaip
 [Mano → Užduotys](/mano/uzduotys), tik rodomos ne tavo, o **visų padalinio atstovų** užduotys. Čia
 koordinatorius mato, kas vėluoja ir kam kokia užduotis priskirta.
 
@@ -47,12 +47,15 @@ užduotys**.
 
 ## Kas ką gali {#teises}
 
-| Rolė | Ką mato suvestinėje |
+| Atsakomybė | Ką mato suvestinėje |
 |---|---|
-| Centrinio biuro studentų atstovų koordinatorius | Visų padalinių posėdžių ir institucijų užduotis. Rezervacijų užduočių nemato – jas tvarko [išteklių administratoriai](/rezervacijos/#istekliu-administratorius) |
-| Studentų atstovų koordinatorius, Studentų atstovas | Suvestinė neprieinama. Savo užduotis mato [Mano → Užduotys](/mano/uzduotys) |
-| Kiti nariai | Suvestinė neprieinama, skiltis nerodoma |
+| **Vadovauti padaliniui** | Savo padalinio posėdžių, institucijų ir rezervacijų užduotis |
+| **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** | Savo padalinio posėdžių ir institucijų užduotis. Rezervacijų užduočių nemato – jas tvarko [išteklių administratoriai](/rezervacijos/#istekliu-administratorius) |
+| **Matyti visas VU SA atstovavimo veiklas** | Visų padalinių posėdžių ir institucijų užduotis (tik peržiūra). Rezervacijų užduočių nemato |
+| **Revizuoti VU SA veiklą** | Visų padalinių posėdžių, institucijų ir rezervacijų užduotis (tik peržiūra) |
+| **Pilnai administruoti ir matyti vusa.lt** | Visų padalinių posėdžių, institucijų ir rezervacijų užduotis |
+| **Atstovauti studentams (-ėms) savo darinyje** ir kiti nariai | Suvestinė neprieinama, skiltis nerodoma. Savo užduotis mato [Mano → Užduotys](/mano/uzduotys) |
 
 Matyti užduotį suvestinėje dar nereiškia, kad galima ją pažymėti atlikta: žymimasis langelis rodomas tik
-prie užduočių, kurias leidžiama keisti (naudotojas yra atsakingas arba jo rolė leidžia keisti padalinio
-užduotis). Plačiau – [Užduotys: Kas ką gali](/mano/uzduotys#teises).
+prie užduočių, kurias leidžiama keisti (naudotojas yra atsakingas arba jo atsakomybė leidžia keisti
+padalinio ar visų padalinių užduotis). Plačiau – [Užduotys: Kas ką gali](/mano/uzduotys#teises).

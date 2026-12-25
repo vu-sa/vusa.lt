@@ -1,21 +1,22 @@
-import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TimePicker } from '@/Components/ui/time-picker';
+
+const clearButton = 'button[aria-label="Išvalyti"]';
 
 describe('TimePicker', () => {
   it('keeps the same input room whether or not a time is set, so the field never narrows', async () => {
     const wrapper = mount(TimePicker, { props: { clearable: true } });
 
-    expect(wrapper.find('input').classes()).toContain('pr-11');
-    expect(wrapper.find('button').exists()).toBe(false);
+    expect(wrapper.find('input').classes()).toContain('pr-9');
+    expect(wrapper.find(clearButton).exists()).toBe(false);
 
     await wrapper.setProps({ modelValue: { hour: 14, minute: 30 } });
 
-    expect(wrapper.find('input').classes()).toContain('pr-11');
-    expect(wrapper.find('button').classes()).toContain('absolute');
+    expect(wrapper.find('input').classes()).toContain('pr-9');
 
-    await wrapper.find('button').trigger('click');
+    await wrapper.find(clearButton).trigger('click');
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([undefined]);
   });
 });
@@ -95,26 +96,56 @@ it('labels the input itself, so a form label and screen readers reach the field'
   expect(wrapper.find('input').attributes()).toMatchObject({ 'id': 'start', 'aria-label': 'Pradžia' });
 });
 
-describe('TimePicker suggestions', () => {
-  const options = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('option').map(option => option.attributes('value'));
+describe('TimePicker list', () => {
+  const openList = async (props: InstanceType<typeof TimePicker>['$props']) => {
+    const wrapper = mount(TimePicker, { props, attachTo: document.body });
+    await wrapper.find('button[aria-label="Pasirinkti laiką"]').trigger('click');
+    await flushPromises();
+    const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')];
 
-  it('offers the whole day by default', () => {
-    const list = options(mount(TimePicker, { props: { minuteStep: 30 } }));
+    return { wrapper, options, times: options.map(option => option.textContent?.trim()) };
+  };
 
-    expect(list[0]).toBe('00:00');
-    expect(list.at(-1)).toBe('23:30');
+  // jsdom has no layout to scroll.
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = vi.fn();
   });
 
-  it('starts at the anchor, rounded down to the step, and runs the given hours forward', () => {
-    const list = options(mount(TimePicker, { props: { minuteStep: 15, suggestFrom: { hour: 14, minute: 10 }, suggestionHours: 2 } }));
-
-    expect(list[0]).toBe('14:00');
-    expect(list.at(-1)).toBe('16:00');
+  afterEach(() => {
+    document.body.innerHTML = '';
   });
 
-  it('stops at the end of the day', () => {
-    const list = options(mount(TimePicker, { props: { minuteStep: 30, suggestFrom: { hour: 22, minute: 0 } } }));
+  it('offers the whole day by default', async () => {
+    const { wrapper, times } = await openList({ minuteStep: 30 });
 
-    expect(list.at(-1)).toBe('23:30');
+    expect(times[0]).toBe('00:00');
+    expect(times.at(-1)).toBe('23:30');
+    wrapper.unmount();
+  });
+
+  it('starts at the anchor, rounded down to the step, and runs the given hours forward', async () => {
+    const { wrapper, times } = await openList({ minuteStep: 15, suggestFrom: { hour: 14, minute: 10 }, suggestionHours: 2 });
+
+    expect(times[0]).toBe('14:00');
+    expect(times.at(-1)).toBe('16:00');
+    wrapper.unmount();
+  });
+
+  it('stops at the last allowed hour', async () => {
+    const { wrapper, times } = await openList({ minuteStep: 30, hourRange: [7, 22], suggestFrom: { hour: 20, minute: 0 } });
+
+    expect(times.at(-1)).toBe('22:30');
+    wrapper.unmount();
+  });
+
+  it('saves the picked time and closes', async () => {
+    const { wrapper, options } = await openList({ minuteStep: 30 });
+
+    options[3]!.click();
+    await flushPromises();
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([[{ hour: 1, minute: 30 }]]);
+    expect(document.querySelector('[role="option"]')).toBeNull();
+    wrapper.unmount();
   });
 });

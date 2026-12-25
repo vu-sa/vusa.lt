@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Enums\VoteValue;
 use App\Http\Requests\Concerns\NormalizesTranslatableInput;
 use App\Rules\TranslatableField;
+use App\Support\AgendaTemplates\AgendaTemplateDefinition;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class UpdateAgendaItemRequest extends FormRequest
@@ -31,9 +34,23 @@ class UpdateAgendaItemRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules(): array
     {
-        return [
+        $item = $this->route('agendaItem');
+        $changesTemplate = $this->has('template');
+        $allowedTemplates = $changesTemplate ? ($item->meeting?->agendaTemplates() ?? []) : [];
+        if ($item->template !== null) {
+            $allowedTemplates[] = $item->template;
+        }
+
+        $requestedTemplate = $this->input('template');
+        $template = $changesTemplate
+            ? (is_string($requestedTemplate) ? AgendaItemTemplate::tryFrom($requestedTemplate) : null)
+            : $item->template;
+        $definition = in_array($template, $allowedTemplates, true) ? $template?->definition() : null;
+
+        $rules = [
+            'template' => ['bail', 'nullable', 'string', Rule::in(array_column($allowedTemplates, 'value'))],
             // Lithuanian is the source language; English stays optional.
             'title' => ['sometimes', 'array', new TranslatableField(['lt'])],
             'title.lt' => 'required_with:title|string',
@@ -47,7 +64,7 @@ class UpdateAgendaItemRequest extends FormRequest
             'description.en' => 'nullable|string',
             'order' => 'sometimes|integer|min:1',
             'brought_by_students' => 'nullable|boolean',
-            'type' => ['nullable', new Enum(AgendaItemType::class)],
+            'type' => ['nullable', Rule::enum(AgendaItemType::class)->only($definition?->types() ?? AgendaItemType::cases())],
             'student_position' => 'nullable|array',
             'student_position.lt' => 'nullable|string|max:5000',
             'student_position.en' => 'nullable|string|max:5000',
@@ -75,6 +92,33 @@ class UpdateAgendaItemRequest extends FormRequest
             'votes.*.note.lt' => 'nullable|string|max:2000',
             'votes.*.note.en' => 'nullable|string|max:2000',
             'votes.*.order' => 'nullable|integer|min:0',
+        ];
+
+        foreach ($this->ignoredTemplateFields($definition) as $ignored) {
+            $rules[$ignored] = 'exclude';
+
+            foreach (['lt', 'en'] as $locale) {
+                unset($rules["{$ignored}.{$locale}"]);
+            }
+        }
+
+        return $rules + ($this->has('template_data') ? ($definition?->optionalRules() ?? []) : []);
+    }
+
+    /** @return list<string> */
+    public function ignoredTemplateFields(?AgendaTemplateDefinition $definition): array
+    {
+        if ($definition === null) {
+            return $this->has('template_data')
+                ? ['template_data', 'title', 'public_title', 'is_private']
+                : ['template_data'];
+        }
+
+        return [
+            'title',
+            ...$definition->replacesStandardFields(),
+            ...array_keys($definition->fixedValues()),
+            ...($definition->alwaysPrivate() ? ['is_private', 'public_title'] : []),
         ];
     }
 

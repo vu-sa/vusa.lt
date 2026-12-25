@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'confirm' => 'Patvirtinti',
+    'confirm_and_pass' => 'Patvirtinti ir perduoti',
+    'confirm_all' => 'Patvirtinti visus (:count)',
+    'undo' => 'Atšaukti patvirtinimą',
+    'unconfirmed' => 'Nepatvirtinta',
+    'confirmed' => 'Patvirtinta',
+    'passes_to' => 'Patvirtinus klausimas iš karto lauks svarstymo čia: :institutions. Ten bus išsiųstas pranešimas.',
+    'completes' => 'Tik patvirtintas klausimas laikomas užbaigtu.',
+    'change_later' => 'Vėliau pakeitus duomenis ar balsavimą, reikės patvirtinti iš naujo.',
+    'review' => 'Prieš patvirtinimą peržiūrėk, ar viskas teisinga, ir papildyk, ko trūksta.',
+    'fill_first' => 'Patvirtinti galėsi, kai bus užpildyta tai, ko trūksta.',
+    'check_votes' => 'Balsavimo rezultatas',
+    'check_type' => 'Klausimo tipas',
+    'check_missing' => 'trūksta',
+    'check_empty' => 'neužpildyta',
+    'fill' => 'Užpildyti',
+    'alert_title' => 'Peržiūrėk ir patvirtink užpildytus klausimus',
+    'alert_body' => 'Kol jie nepatvirtinti, posėdis lieka neužpildytas, o priimti klausimai neperduodami toliau.',
+    'all_title' => 'Patvirtinti :count klausimą?|Patvirtinti :count klausimus?|Patvirtinti :count klausimų?',
+    'all_body' => 'Pirmiausia peržiūrėk, ar šių klausimų duomenys, balsavimas ir studentų pozicija teisingi ir nieko netrūksta. Priimti klausimai, kuriuos toliau svarsto kita institucija, bus iš karto jai perduoti.',
+    'items_unconfirmed' => ':count nepatvirtintas klausimas|:count nepatvirtinti klausimai|:count nepatvirtintų klausimų',
+    'template_setting' => 'Patvirtinimas',
+    'template_required' => 'Užpildytą klausimą reikia patvirtinti',
+    'template_not_required' => 'Nereikia',
+];

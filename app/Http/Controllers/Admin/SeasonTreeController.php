@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\BuildTaskIndexQuery;
-use App\Actions\ResolveOrnamentKinds;
 use App\Http\Controllers\AdminController;
 use App\Models\AdventDoor;
-use App\Models\SeasonUnlock;
 use App\Models\Task;
 use App\Models\TreeOrnament;
 use App\Models\TreeOrnamentHeart;
@@ -14,11 +12,11 @@ use App\Models\User;
 use App\Services\EmblemPresenter;
 use App\Services\ModelAuthorizer;
 use App\Services\SeasonRewards;
+use App\Services\SeasonTreeMinePresenter;
 use App\Services\TreeOrnamentPresenter;
 use App\Settings\SeasonSettings;
 use App\Support\ActiveSeason;
 use App\Support\AdventCalendar;
-use App\Support\OrnamentLooks;
 use App\Support\Season;
 use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
@@ -50,7 +48,7 @@ class SeasonTreeController extends AdminController
         $own = $ornaments->firstWhere('user_id', $user->id);
         $progress = $live ? $rewards->progress($user, $tree->year, record: ! $locked) : null;
         $advent = $live ? $this->advent($tree, $user, $now) : null;
-        $allowedKinds = $this->allowedKinds($user, $tree->year, $own, $locked);
+        $allowedKinds = SeasonTreeMinePresenter::allowedKinds($user, $tree->year, $own, $locked);
         $emblems = $this->emblems($allowedKinds, $advent, $ornaments);
 
         return Inertia::render('Admin/Season/ShowSeasonTree', [
@@ -62,7 +60,15 @@ class SeasonTreeController extends AdminController
             'ornaments' => TreeOrnamentPresenter::ornaments($ornaments, $user, $emblems),
             'heartedIds' => TreeOrnamentHeart::query()->where('user_id', $user->id)
                 ->whereIn('tree_ornament_id', $ornaments->modelKeys())->pluck('tree_ornament_id')->all(),
-            'mine' => $this->minePayload($own, $user, $emblems, $allowedKinds, $progress, $settings, $now),
+            'mine' => SeasonTreeMinePresenter::present(
+                own: $own,
+                user: $user,
+                allowedKinds: $allowedKinds,
+                tiers: SeasonTreeMinePresenter::tiersFromProgress($progress),
+                settings: $settings,
+                now: $now,
+                emblems: $emblems,
+            ),
             // Which task lists would show what is missing; a link never opens an empty own list.
             'rewards' => $progress === null ? null : [...$progress, 'tasks' => [
                 'mine' => BuildTaskIndexQuery::hasOpenCountedReport($user, $authorizer),
@@ -98,21 +104,6 @@ class SeasonTreeController extends AdminController
         return $tree;
     }
 
-    /** @return list<string> */
-    private function allowedKinds(User $user, int $year, ?TreeOrnament $own, bool $locked): array
-    {
-        if ($locked) {
-            return [];
-        }
-
-        $kinds = ResolveOrnamentKinds::execute($user, $year);
-        if ($own !== null && ! in_array($own->kind, $kinds, true)) {
-            $kinds[] = $own->kind;
-        }
-
-        return $kinds;
-    }
-
     /**
      * @param  list<string>  $allowedKinds
      * @param  array{today: int|null, doors: list<array{day: int, kind: string|null, opensAt: string, opened: bool, empty: bool}>}|null  $advent
@@ -124,37 +115,6 @@ class SeasonTreeController extends AdminController
         $openedDoorKinds = $advent === null ? [] : array_values(array_filter(array_column($advent['doors'], 'kind')));
 
         return EmblemPresenter::forKinds([...$allowedKinds, ...$openedDoorKinds, ...$ornaments->pluck('kind')->all()]);
-    }
-
-    /**
-     * @param  array<string, array{name: string, description: string, hung: string|null}>  $emblems
-     * @param  list<string>  $allowedKinds
-     * @param  array{personal: array{unlocked: bool, green: int, total: int}, padalinys: array{unlocked: bool, tenant: string|null, tenants: list<array{name: string, green: int, total: int, needed: int}>}}|null  $progress
-     * @return array<string, mixed>
-     */
-    private function minePayload(
-        ?TreeOrnament $own,
-        User $user,
-        array $emblems,
-        array $allowedKinds,
-        ?array $progress,
-        SeasonSettings $settings,
-        CarbonInterface $now,
-    ): array {
-        $adjustUntil = $own?->hung_at->addMinutes($settings->ornament_adjust_minutes);
-        $rehangAt = $own?->hung_at->addHours($settings->ornament_cooldown_hours);
-        $tiers = $progress === null ? [] : array_keys(array_filter([
-            SeasonUnlock::PERSONAL => $progress['personal']['unlocked'],
-            SeasonUnlock::PADALINYS => $progress['padalinys']['unlocked'],
-        ]));
-
-        return [
-            'ornament' => $own === null ? null : TreeOrnamentPresenter::ornament($own, $user, $emblems),
-            'allowedKinds' => $allowedKinds,
-            'allowedLooks' => OrnamentLooks::allowed($tiers),
-            'adjustUntil' => $adjustUntil?->greaterThan($now) ? $adjustUntil->toIso8601String() : null,
-            'rehangAt' => $rehangAt?->greaterThan($now) ? $rehangAt->toIso8601String() : null,
-        ];
     }
 
     /** @return array{today: int|null, doors: list<array{day: int, kind: string|null, opensAt: string, opened: bool, empty: bool}>} */

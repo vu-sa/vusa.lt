@@ -23,10 +23,10 @@
       />
     </svg>
 
-    <!-- Snow in the band follows the chosen city's actual weather, concentrated around the fir tree. -->
-    <div v-if="weatherOn && (weather?.snow ?? 0) > 0" class="season-enter-fade pointer-events-none absolute inset-0 -z-5 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8" data-slot="hero-snow">
+    <!-- Snow in the band falls as it does over the background, concentrated around the fir tree. -->
+    <div v-if="snow > 0" class="season-enter-fade pointer-events-none absolute inset-0 -z-5 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8" data-slot="hero-snow">
       <div class="hero-tree-snow relative ml-auto h-full w-80 -mr-4 sm:-mr-6 lg:-mr-8">
-        <SnowFall :intensity="weather?.snow ?? 0" :wind="weather?.wind ?? 0" :density="0.5" />
+        <SnowFall :intensity="snow" :wind :density="0.5" />
       </div>
     </div>
 
@@ -81,11 +81,11 @@
 <script setup lang="ts">
 import { useId } from 'vue';
 
-import { seededRandom } from '../tree/seededRandom';
+import { seededRandom } from '@/Utils/seededRandom';
+import SnowFall from '@/Features/Admin/Appearance/falling/SnowFall.vue';
+import { useBackgroundWeather } from '@/Features/Admin/Appearance/useAppearance';
+
 import type { OrnamentKind } from '../tree/ornament/types';
-import { useSeason } from '../useSeason';
-import SnowFall from '../weather/SnowFall.vue';
-import { useSeasonWeather } from '../weather/useSeasonWeather';
 
 import DecorOrnament from './DecorOrnament.vue';
 import FirBough from './FirBough.vue';
@@ -137,8 +137,7 @@ const BOKEH = Array.from({ length: 11 }, () => ({
 }));
 
 const uid = useId();
-const { weatherOn } = useSeason();
-const { weather } = useSeasonWeather(() => weatherOn.value);
+const { snow, wind } = useBackgroundWeather();
 const { sparkling, sparkle } = useSparkle();
 </script>
 

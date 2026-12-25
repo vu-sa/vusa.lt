@@ -4,7 +4,7 @@
 
 ```
 A list of many things of one kind (an admin index)?   → Layouts/CollectionPage + a collection source
-A small table inside another page (a record, a sheet)? → Tables/SimpleDataTable
+A small table inside another page (a record, a sheet)? → its own component beside the page, from ui/table
 ```
 
 There is no third option. `IndexTablePage` and `ServerDataTable` were removed; don't recreate them.
@@ -48,11 +48,10 @@ backed by `<prefix>.bulkStatus` / `<prefix>.bulkDestroy` and `Requests/Content/B
 duplicate / restore / permanent delete come from `useCollectionRecordActions` with
 `CollectionConfirmAction` for the dialog.
 
-## SimpleDataTable
+## Embedded tables
 
-Client-side TanStack table for embedded use (< ~100 rows): `:data` + `:columns` (`DataTableColumn<TData>[]` from `@/Components/ui/data-table/dataTableFeatures`).
-It composes `ui/data-table/DataTable.vue` directly for local search, sorting and pagination.
-Use `#filters` for facets over the supplied rows and `#empty` for a custom empty state.
+Write them for their page with `ui/table`. `Pages/Admin/Forms/Components/RegistrationTable.vue` is the
+example with local search, sorting, filters and paging. Extract a shared table once a second page needs one.
 
 ## Gotchas
 

@@ -30,6 +30,14 @@ describe('MultiSelect', () => {
     wrapper.unmount();
   });
 
+  it('offers no way to take off a locked value', () => {
+    const wrapper = mount(MultiSelect, { props: { modelValue: options.slice(0, 2), options, lockedValues: ['MIF'] } });
+    const removals = wrapper.findAll('button .sr-only').map(label => label.text());
+
+    expect(removals.filter(text => text.includes('MIF'))).toEqual([]);
+    expect(removals.filter(text => text.includes('FilF'))).toHaveLength(1);
+  });
+
   it('wraps every tag when no limit is set', () => {
     const wrapper = mount(MultiSelect, { props: { modelValue: options, options } });
 

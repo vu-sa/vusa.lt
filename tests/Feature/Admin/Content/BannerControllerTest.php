@@ -4,6 +4,7 @@ use App\Actions\Media\AddImageMedia;
 use App\Actions\Media\SyncImageMedia;
 use App\Models\Banner;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -16,7 +17,7 @@ beforeEach(function (): void {
     Storage::fake('spatieMediaLibrary');
     $this->tenant = Tenant::query()->first();
     $this->user = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
     $this->banner = Banner::factory()->for($this->tenant)->create([
         'title' => 'Test baneris',
@@ -392,7 +393,7 @@ describe('tenant isolation', function (): void {
     beforeEach(function (): void {
         $this->otherTenant = Tenant::query()->where('id', '!=', $this->tenant->id)->first();
         $this->otherBanner = Banner::factory()->for($this->otherTenant)->create();
-        $this->otherAdmin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->otherTenant);
+        $this->otherAdmin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->otherTenant);
     });
 
     test('user only sees banners from their tenant', function (): void {

@@ -1,6 +1,6 @@
 <template>
   <!-- The Wiki home's own meter, counting up from where you were. -->
-  <div class="w-[min(356px,calc(100vw-2rem))] border border-border bg-popover p-4 text-popover-foreground" role="status" data-slot="wiki-progress-toast">
+  <div class="w-[min(356px,calc(100vw-2rem))] rounded-lg border border-border bg-popover p-4 text-popover-foreground" role="status" data-slot="wiki-progress-toast">
     <WikiProgressSummary :done="progress.done" :total="progress.total" :from="progress.previousDone" block />
     <p class="mt-3 flex items-start gap-2 text-sm leading-snug">
       <CheckCheck class="mt-0.5 size-4 shrink-0 text-status-success" aria-hidden="true" />

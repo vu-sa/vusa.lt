@@ -8,6 +8,7 @@ use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Models\News;
+use App\Models\Pivots\Dutiable;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
@@ -360,18 +361,19 @@ test('a study-program-ordered duty sorts by programme and puts it on the card', 
     $informatician = User::factory()->create();
 
     $duty->users()->attach($withoutProgram, ['start_date' => now()]);
-    $duty->users()->attach($mathematician, ['study_program_id' => $mathematics->id, 'start_date' => now()]);
-    $duty->users()->attach($informatician, ['study_program_id' => $informatics->id, 'start_date' => now()]);
+    Dutiable::factory()->forDuty($duty)->forUser($mathematician)->active()->create(['study_program_ids' => [$mathematics->id]]);
+    Dutiable::factory()->forDuty($duty)->forUser($informatician)->active()->create(['study_program_ids' => [$informatics->id]]);
 
     $this->get(route('contacts.institution', ['subdomain' => 'www', 'lang' => 'lt', 'institution' => $institution->id]))
         ->assertInertia(fn (Assert $page) => $page
             ->has('contacts', 3)
+            ->where('curatorSections', null)
             ->where('contacts.0.id', $informatician->id)
-            ->where('contacts.0.duties.0.pivot.study_program.name', 'Computer Science')
+            ->where('contacts.0.duties.0.pivot.study_programs.0.name', 'Computer Science')
             ->where('contacts.0.duties.0.contact_tenant', null)
             ->where('contacts.1.id', $mathematician->id)
             ->where('contacts.2.id', $withoutProgram->id)
-            ->where('contacts.2.duties.0.pivot.study_program', null)
+            ->where('contacts.2.duties.0.pivot.study_programs', [])
         );
 });
 
@@ -509,16 +511,16 @@ test('duty type contacts page shows a study-program-ordered duty as one grid', f
     $user3 = User::factory()->create();
 
     // Attach users to duty with study programs
-    $duty->users()->attach($user1, ['study_program_id' => $studyProgram1->id, 'start_date' => now()]);
-    $duty->users()->attach($user2, ['study_program_id' => $studyProgram1->id, 'start_date' => now()]);
-    $duty->users()->attach($user3, ['study_program_id' => $studyProgram2->id, 'start_date' => now()]);
+    Dutiable::factory()->forDuty($duty)->forUser($user1)->active()->create(['study_program_ids' => [$studyProgram1->id]]);
+    Dutiable::factory()->forDuty($duty)->forUser($user2)->active()->create(['study_program_ids' => [$studyProgram1->id]]);
+    Dutiable::factory()->forDuty($duty)->forUser($user3)->active()->create(['study_program_ids' => [$studyProgram2->id]]);
 
     $this->get(route('contacts.dutyType', ['subdomain' => 'www', 'lang' => 'lt', 'type' => 'koordinatoriai']))
         ->assertInertia(fn (Assert $page) => $page
             ->component('Public/Contacts/ShowInstitution')
             ->has('institution')
             ->has('contacts', 3)
-            ->where('contacts.0.duties.0.pivot.study_program.name', 'Computer Science')
+            ->where('contacts.0.duties.0.pivot.study_programs.0.name', 'Computer Science')
             ->missing('contactSections')
         );
 });

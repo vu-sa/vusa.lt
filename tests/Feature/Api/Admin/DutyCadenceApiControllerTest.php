@@ -4,6 +4,7 @@ use App\Models\Cadence;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 
@@ -13,7 +14,7 @@ beforeEach(function (): void {
     Carbon::setTestNow('2026-09-20');
 
     $this->tenant = Tenant::query()->first();
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->institution = Institution::factory()->for($this->tenant)->create();
     $this->duty = Duty::factory()->for($this->institution)->create();
 });
@@ -55,7 +56,7 @@ test('someone who cannot staff the duty is refused', function (): void {
 });
 
 test('an admin of another tenant is refused', function (): void {
-    $otherAdmin = makeTenantUserWithRole('Komunikacijos koordinatorius', Tenant::query()->whereKeyNot($this->tenant->id)->first());
+    $otherAdmin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, Tenant::query()->whereKeyNot($this->tenant->id)->first());
 
     asUser($otherAdmin)
         ->getJson(route('api.v1.admin.duties.cadences', $this->duty))

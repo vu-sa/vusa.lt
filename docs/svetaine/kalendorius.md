@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Kalendorius
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-25
 tests:
   - resources/js/Pages/Admin/__tests__/ContentCollectionPublishing.component.test.ts
   - resources/js/Components/Collection/__tests__/CollectionStatusIcon.component.test.ts
@@ -71,17 +71,17 @@ Sąraše (`/mano/calendar`) pateikiami visi tavo pasiekiami renginiai:
 
 Viršuje spausk **Naujas renginys** (arba eik adresu `/mano/calendar/create`):
 
-1. **Pavadinimas** – įrašyk renginio pavadinimą lietuviškai ir, jei reikia, angliškai.
-2. **Pagrindinė nuotrauka** – rodoma renginio kortelėje ir renginio puslapio viršuje.
-3. **Data ir laikas** – nurodyk pradžią. Jei renginys turi aiškią pabaigą, spausk **Pridėti pabaigą**.
-4. **Vieta** – pasirink **Vietoje** ir įrašyk adresą arba **Nuotoliniu**. Nuotolinio renginio prisijungimo nuorodą įrašyk kaip renginio nuorodą. Viešame puslapyje prie adreso rodoma nuoroda į „Google Maps“.
-5. **Aprašymas** – pateik programą, registracijos reikalavimus ir kitą svarbią informaciją.
-6. **Papildomi laukai** – formos apačioje atskirais mygtukais pridėk galerijos nuotraukų, renginio (registracijos) nuorodą ar Facebook nuorodą. Užpildyti laukai rodomi iškart.
-7. **Paskelbimas** – pasirink būseną, padalinį ir renginio tipą. Rašant pavadinimą tipas parenkamas pagal raktinius žodžius (pvz., „posėdis“, „mokymai“, „stovykla“), kol pats jo nepakeiti; automatiškai parinktas tipas pažymimas. Patikrink ir, jei reikia, parink kitą tipą arba **Be tipo** (jei reikia naujo tipo, jį sukuria centrinis biuras skiltyje [Renginių tipai](/svetaine/renginiu-tipai)).
-8. **Renginio nustatymai** ir **Papildomi nustatymai** – suskleistose skiltyse keičiamas organizatorius, auditorija, žymos ir renginio vaizdas. Dabartiniai pasirinkimai matomi skilties antraštėje. Jei renginys skirtas ir tarptautiniams studentams, pasirink auditoriją **Visi studentai**.
+1. **Pavadinimas** – įrašyk renginio pavadinimą lietuviškai. Kai renginys skirtas visiems studentams, pavadinimas būtinas ir anglų kalba.
+2. **Renginio laikas** – nurodyk pradžią. Jei renginys turi aiškią pabaigą, spausk **Pridėti pabaigą**: pasiūloma valanda po pradžios, o laiką gali pakeisti.
+3. **Pagrindinė nuotrauka** – rodoma renginio kortelėje ir renginio puslapio viršuje.
+4. **Vieta** – pasirink **Vietoje** ir įrašyk adresą arba **Nuotoliniu**. Po vieta esančiame lauke **Renginio nuoroda** gali įrašyti registracijos formos, renginio puslapio arba nuotolinio prisijungimo nuorodą. Viešame puslapyje prie adreso rodoma nuoroda į „Google Maps“.
+5. **Aprašymas** – pateik programą, registracijos reikalavimus ir kitą svarbią informaciją. Jei renginys skirtas visiems studentams ir turi lietuvišką aprašymą, reikia ir angliško.
+6. **Papildomi laukai** – formos apačioje atskirais mygtukais pridėk galerijos nuotraukų (gali pasirinkti kelias iš karto) ar Facebook nuorodą. Užpildyti laukai rodomi iškart. Jei gali kurti posėdžius, mygtuku **Susieti su posėdžiu** pasirink VU SA darinio posėdį: renginys perims jo laiką, o paskelbus renginį jo puslapyje bus rodomi posėdžio darbotvarkės klausimai, dokumentai ir nuoroda į posėdžio puslapį. Kiek klausimų ir viešų dokumentų turi posėdis, matyti išsaugoto renginio skiltyje **Susietas posėdis**.
+7. **Paskelbimas** – pasirink būseną, padalinį, renginio tipą ir auditoriją. Pasirinkus **Visi studentai**, renginys rodomas lietuviškos ir angliškos svetainės kalendoriuose, o pasirinkus **Tik LT** – tik lietuviškos. Kur renginys bus matomas, parašyta skilties apačioje. Pasirinkus **Visi studentai**, būtinas pavadinimas anglų kalba, o jei yra lietuviškas aprašymas – ir angliškas aprašymas: be jų renginio išsaugoti nepavyks, net ir kaip juodraščio. Rašant pavadinimą tipas parenkamas pagal raktinius žodžius (pvz., „posėdis“, „mokymai“, „stovykla“), kol pats jo nepakeiti; automatiškai parinktas tipas pažymimas. Patikrink ir, jei reikia, parink kitą tipą arba **Be tipo** (jei reikia naujo tipo, jį sukuria centrinis biuras skiltyje [Renginių tipai](/svetaine/renginiu-tipai)).
+8. **Renginio nustatymai** ir **Papildomi nustatymai** – suskleistose skiltyse keičiamas organizatorius, žymos ir renginio vaizdas. Dabartiniai pasirinkimai matomi skilties antraštėje.
 9. Spausk **Išsaugoti**.
 
-Redaguojant renginį jo nuoroda rodoma viena eilute; spausk **Keisti**, kad ją pakeistum arba matytum ankstesnius viešus adresus.
+Redaguojant renginį jo nuorodą gali pakeisti lauke **Nuoroda**; po juo matomi ankstesni vieši adresai. Prie jau išsaugoto renginio įrašius pavadinimą anglų kalba, angliška nuoroda sukuriama automatiškai.
 
 <ChangelogNote date="2026-12-01" title="Trumpesnė renginio forma">
 
@@ -105,21 +105,23 @@ Galima ir atvirkščiai: renginio formoje paspaudus **Sukurti posėdį iš rengi
 
 - **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Renginys pašalinamas iš viešo kalendoriaus ir perkeliamas į šiukšlinę.
 - **Atkūrimas:** šiukšlinės rodinyje pasirink **Atkurti**.
-- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Kartu pašalinami visi susiję nuotraukų failai ir nuorodos (veiksmas prieinamas superadministratoriui).
+- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Kartu pašalinami visi susiję nuotraukų failai ir nuorodos (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be rolės | Komunikacijos koordinatorius | Centrinio biuro komunikacijos koordinatorius | Superadministratorius |
-|---|---|---|---|---|
-| Matyti kalendoriaus sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) | ✓ |
-| Sukurti naują renginį | – | ✓ (savo padaliniui) | ✓ (visai organizacijai) | ✓ |
-| Redaguoti ir dubliuoti renginį | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Kurti renginį iš posėdžio puslapio | – | ✓ (jei administruoja posėdį) | ✓ | ✓ |
-| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Ištrinti visam laikui | – | – | – | ✓ |
+| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Registruoti padalinio susirinkimus ir dokumentus, Redaguoti savo iniciatyvų informaciją ir resursus | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+|---|---|---|---|
+| Matyti kalendoriaus sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) |
+| Sukurti naują renginį | – | ✓ (savo padaliniui) | ✓ (visai organizacijai) |
+| Redaguoti ir dubliuoti renginį | – | ✓ (savo padalinio) | ✓ (visų) |
+| Kurti renginį iš posėdžio puslapio | – | ✓ (jei gali redaguoti posėdį) | ✓ |
+| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Ištrinti visam laikui | – | – | ✓ |
+
+**Revizuoti VU SA veiklą** mato visų padalinių renginius, o kuria, redaguoja ir trina savo padalinio renginius.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 - **iCal srauto sinchronizavimas:** visi pakeitimai (datos korekcija, vietos pasikeitimas) akimirksniu atsinaujina viešame prenumeratos sraute `/kalendorius/ics`.
 - **Automatinis filtravimas:** renginiui pasibaigus, jis automatiškai paslepiamas iš pagrindinio puslapio „Artimiausi renginiai“ sąrašo per 10 minučių.
-- **Nuorodų istorija:** pakeitus renginio datą ar pavadinimą, senas viešas adresas išsaugomas ir automatiškai nukreipia į naująjį adresą.
+- **Nuorodų istorija:** pakeitus renginio datą ar pavadinimą, senas viešas adresas išsaugomas ir automatiškai nukreipia į naująjį adresą. Keičiant nuorodą, tai galima išjungti nuėmus varnelę **Sena nuoroda ir toliau nukreips į šį renginį**.

@@ -22,8 +22,15 @@ export interface CollectionColumn {
   defaultHidden?: boolean;
 }
 
+/** Keys of `App\Support\TrashCollections::MODELS`. */
+export type TrashResource = 'banners' | 'calendar' | 'duties' | 'dutyTypes' | 'eventTypes' | 'forms' | 'institutions'
+  | 'institutionTypes' | 'meetings' | 'navigation' | 'news' | 'pages' | 'problems' | 'quickLinks' | 'resources'
+  | 'studyPrograms' | 'studySets' | 'tags' | 'users';
+
 /** Trash is a filter over the same collection (.ai/rules/js-pages-admin.md), not its own page. */
 export interface CollectionTrash {
+  /** Whose bulk restore and permanent delete the trash view offers. */
+  resource: TrashResource;
   /** Soft-deleted records the viewer may restore; the control hides at zero. */
   count: number;
   active: boolean;

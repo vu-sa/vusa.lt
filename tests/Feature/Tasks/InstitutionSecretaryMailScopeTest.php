@@ -153,19 +153,14 @@ test('auto-completing the agenda tells the secretary, not the members', function
         ->and(scheduledMailFor($member))->toBeEmpty());
 });
 
-test('a repopulated completion keeps the bell without adding a digest in the queue worker', function (bool $alreadyOpen): void {
+test('a repopulated completion keeps the bell without adding a digest in the queue worker', function (): void {
     nominateSecretary($this->institution, $this->cadence, $this->secretary);
     $this->secretary->update(['notification_preferences' => [
         'types' => [NotificationType::TaskAutoCompleted->value => ['email' => 'digest']],
     ]]);
 
-    if ($alreadyOpen) {
-        $meeting = meetingNeedingItsAgendaFilled($this->institution);
-        $meeting->agendaItems()->toBase()->update(['type' => AgendaItemType::Informational->value]);
-    } else {
-        $meeting = Meeting::factory()->hasAttached($this->institution)->create(['start_time' => now()]);
-        AgendaItem::factory()->createQuietly(['meeting_id' => $meeting->id, 'type' => AgendaItemType::Informational]);
-    }
+    $meeting = meetingNeedingItsAgendaFilled($this->institution);
+    $meeting->agendaItems()->toBase()->update(['type' => AgendaItemType::Informational->value]);
 
     $queue = Queue::fake([SendQueuedNotifications::class]);
     $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true])->assertSuccessful();
@@ -179,7 +174,19 @@ test('a repopulated completion keeps the bell without adding a digest in the que
 
     expect(receivedBy($this->secretary))->toContain(TaskAutoCompletedNotification::class)
         ->and(scheduledMailFor($this->secretary))->not->toContain(TaskAutoCompletedNotification::class);
-})->with(['already open' => [true], 'newly created' => [false]]);
+});
+
+test('repopulating an already complete meeting without a task creates nothing and notifies nobody', function (): void {
+    nominateSecretary($this->institution, $this->cadence, $this->secretary);
+    $meeting = Meeting::factory()->hasAttached($this->institution)->create(['start_time' => now()]);
+    AgendaItem::factory()->createQuietly(['meeting_id' => $meeting->id, 'type' => AgendaItemType::Informational]);
+
+    $queue = Queue::fake([SendQueuedNotifications::class]);
+    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true])->assertSuccessful();
+
+    expect($meeting->tasks()->exists())->toBeFalse();
+    $queue->assertNotPushed(SendQueuedNotifications::class);
+});
 
 test('a task reopened after the nomination is re-staffed, and mails only the secretary', function (): void {
     // The production case: the task was assigned and completed while the body still

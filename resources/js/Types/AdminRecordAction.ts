@@ -1,5 +1,7 @@
 import type { Component } from 'vue';
 
+export type AdminRecordActionGroup = 'edit' | 'work' | 'view' | 'personal' | 'change' | 'delete';
+
 export interface AdminRecordAction {
   key: string;
   label: string;
@@ -10,11 +12,21 @@ export interface AdminRecordAction {
   external?: boolean;
   /** Native same-tab navigation for pages outside the Inertia app. */
   plain?: boolean;
-  role?: 'open' | 'edit';
+  role?: 'open' | 'edit' | 'delete';
+  group?: AdminRecordActionGroup;
+  clipboard?: { text: string; success?: string; error?: string };
   primary?: boolean;
   /** Stays in ⋯ even where its role would earn it a button of its own. */
   menuOnly?: boolean;
   destructive?: boolean;
   disabled?: boolean;
   loading?: boolean;
+}
+
+export function resolveActionGroup(action: AdminRecordAction): AdminRecordActionGroup {
+  const [key] = action.key.split(':', 1);
+  if (action.role === 'delete' || key === 'delete' || key === 'forceDelete') return 'delete';
+  if (action.group) return action.group;
+  if (action.role === 'open' || action.role === 'edit') return 'edit';
+  return action.destructive ? 'change' : 'work';
 }

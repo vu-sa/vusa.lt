@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Kategorijos
-last_reviewed: 2026-09-30
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Reservations/ResourceCategoryControllerTest.php
   - tests/Feature/Api/Admin/ResourceCategoryApiControllerTest.php
@@ -30,7 +30,9 @@ atitinkamą teisę.
 
 ## Kas ką gali {#teises}
 
-Kategorijas mato ir tvarko
-[išteklių administratoriai](/rezervacijos/#istekliu-administratorius). Kadangi kategorijos bendros,
-bet kurio padalinio administratorius gali sukurti ar pervadinti kategoriją, kurią naudoja ir kiti.
-Prieš trindamas kategoriją, pasitark su kitais padaliniais.
+Kategorijas mato ir tvarko atsakomybės **Administruoti padalinio rezervacijas ir resursus**,
+**Vadovauti padaliniui**, **Redaguoti savo iniciatyvų informaciją ir resursus**, **Valdyti VU SA
+rezervacijos sistemą** ir **Pilnai administruoti ir matyti vusa.lt** (taip pat superadministratorius;
+plačiau – [Išteklių administravimas](/rezervacijos/#istekliu-administratorius)). Kadangi
+kategorijos bendros, bet kurio padalinio administratorius gali sukurti ar pervadinti kategoriją,
+kurią naudoja ir kiti. Prieš trindamas kategoriją, pasitark su kitais padaliniais.

@@ -18,6 +18,8 @@ class HtmlSanitizerService
 
     private readonly HtmlSanitizer $inlineMarksSanitizer;
 
+    private readonly HtmlSanitizer $inlineMarksWithLinksSanitizer;
+
     public function __construct()
     {
         $this->commentSanitizer = new HtmlSanitizer($this->commentConfig());
@@ -29,6 +31,14 @@ class HtmlSanitizerService
             ->allowRelativeLinks()
             ->blockElement('p')
             ->withMaxInputLength(10_000));
+        $this->inlineMarksWithLinksSanitizer = new HtmlSanitizer((new HtmlSanitizerConfig)
+            ->allowElement('strong')->allowElement('b')->allowElement('em')->allowElement('i')->allowElement('u')
+            ->allowElement('a', ['href'])
+            ->allowLinkSchemes(['https', 'http', 'mailto'])
+            ->allowRelativeLinks()
+            ->forceAttribute('a', 'rel', 'noopener noreferrer nofollow')
+            ->blockElement('p')
+            ->withMaxInputLength(20_000));
     }
 
     /**
@@ -70,6 +80,13 @@ class HtmlSanitizerService
         $sanitized = $this->inlineMarksSanitizer->sanitize($html);
 
         return trim((string) preg_replace('#<a\b(?![^>]*\bdata-knowledge-id=)[^>]*>(.*?)</a>#s', '$1', $sanitized));
+    }
+
+    public function sanitizeInlineMarksWithLinks(string $html): string
+    {
+        $sanitized = $this->inlineMarksWithLinksSanitizer->sanitize($html);
+
+        return trim((string) preg_replace('#<a rel="noopener noreferrer nofollow">(.*?)</a>#s', '$1', $sanitized));
     }
 
     /**

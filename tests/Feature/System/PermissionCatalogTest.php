@@ -193,7 +193,7 @@ test('rows follow the order of the admin navigation within their workspace', fun
         ->and($keys->search('meetings'))->toBeLessThan($keys->search('goals'))
         ->and($keys->search('users'))->toBeLessThan($keys->search('duties'))
         ->and($keys->search('settings'))->toBeLessThan($keys->search('knowledgeItems'))
-        ->and($keys->last())->toBe('knowledgeItems');
+        ->and($keys->last())->toBe('learningSteps');
 });
 
 test('the editor is told which resources have a trash', function (): void {
@@ -205,7 +205,7 @@ test('the editor is told which resources have a trash', function (): void {
 
 test('learning curation is scoped while reading belongs to every member', function (): void {
     expect(PermissionCatalog::abilities()['learningSteps']['update'])->toBe(['padalinys', '*'])
-        ->and(PermissionMatrixPresenter::areaOf('learningSteps'))->toBe('organizacija')
+        ->and(PermissionMatrixPresenter::areaOf('learningSteps'))->toBe('wiki')
         ->and(PermissionCatalog::isGrantable('learningSteps.read.padalinys'))->toBeFalse()
         ->and(PermissionCatalog::isGrantable('learningSteps.update.own'))->toBeFalse()
         ->and(BaselineAccess::RESOURCES)->toContain('learningSteps');

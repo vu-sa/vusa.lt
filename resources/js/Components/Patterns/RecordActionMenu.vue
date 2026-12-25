@@ -19,7 +19,7 @@
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <template v-for="(action, index) in sortedActions" :key="action.key">
-          <DropdownMenuSeparator v-if="startsDestructiveGroup(index)" />
+          <DropdownMenuSeparator v-if="startsDangerous(index)" />
           <DropdownMenuItem
             :data-action="action.key"
             :disabled="action.disabled || action.loading"
@@ -51,7 +51,7 @@
         <Button
           variant="outline" size="icon" voice="sentence"
           :class="['pointer-coarse:size-11 md:hidden', triggerSize === 'default' && 'size-11', triggerSize === 'row' && 'size-8']"
-          :aria-label="menuLabel" :title="menuLabel"
+          :aria-label="menuLabel" :title="menuLabel" data-testid="record-overflow-sheet-trigger"
         >
           <MoreHorizontal class="size-4" aria-hidden="true" />
         </Button>
@@ -60,7 +60,7 @@
         <SheetHeader><SheetTitle>{{ menuLabel }}</SheetTitle></SheetHeader>
         <div class="grid px-4 pb-6">
           <template v-for="(action, index) in sortedActions" :key="action.key">
-            <div v-if="startsDestructiveGroup(index)" class="my-2 border-t border-border" role="separator" />
+            <div v-if="startsDangerous(index)" class="my-2 border-t border-border" role="separator" />
             <Button
               :data-action="action.key" variant="ghost" voice="sentence"
               :as-child="Boolean(action.href)"
@@ -99,10 +99,11 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
+import { useShareLink } from '@/Composables/useShareLink';
 import { Button } from '@/Components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/Components/ui/sheet';
-import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { resolveActionGroup, type AdminRecordAction, type AdminRecordActionGroup } from '@/Types/AdminRecordAction';
 import { safeHref } from '@/Utils/safeHref';
 
 const props = defineProps<{ actions: AdminRecordAction[]; triggerSize?: 'compact' | 'default' | 'row'; label?: string; spotlight?: boolean }>();
@@ -113,10 +114,13 @@ function dismissSpotlight(): void {
   if (props.spotlight) void featureSpotlight.dismiss();
 }
 const menuLabel = computed(() => props.label ?? $t('Daugiau veiksmų'));
-const sortedActions = computed(() => [...props.actions.filter(action => !action.destructive), ...props.actions.filter(action => action.destructive)]);
-const startsDestructiveGroup = (index: number) => index > 0
-  && sortedActions.value[index]?.destructive
-  && !sortedActions.value[index - 1]?.destructive;
+const groups: AdminRecordActionGroup[] = ['edit', 'work', 'view', 'personal', 'change', 'delete'];
+const sortedActions = computed(() => [...props.actions].sort((a, b) =>
+  groups.indexOf(resolveActionGroup(a)) - groups.indexOf(resolveActionGroup(b))));
+const isDangerous = (action: AdminRecordAction) => ['change', 'delete'].includes(resolveActionGroup(action));
+const startsDangerous = (index: number) => index > 0
+  && isDangerous(sortedActions.value[index]!) && !isDangerous(sortedActions.value[index - 1]!);
+const { copy } = useShareLink();
 
 function guardLink(action: AdminRecordAction, event: MouseEvent): void {
   if (action.disabled || action.loading) {
@@ -129,6 +133,10 @@ function guardLink(action: AdminRecordAction, event: MouseEvent): void {
 function select(action: AdminRecordAction): void {
   if (action.disabled || action.loading) return;
   sheetOpen.value = false;
-  if (!action.href) emit('select', action.key);
+  if (action.clipboard) {
+    const { text, success, error } = action.clipboard;
+    void copy(text, success, error);
+  }
+  else if (!action.href) emit('select', action.key);
 }
 </script>

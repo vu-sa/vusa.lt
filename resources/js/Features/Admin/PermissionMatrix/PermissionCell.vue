@@ -19,7 +19,7 @@
       :data-cell="`${resource.key}.${ability}`"
       @update:model-value="emit('update', ($event || null) as PermissionScope | null)"
     />
-    <p v-if="ability === 'delete' && !resource.softDeletes" class="mt-0.5 text-[11px] text-muted-foreground" data-testid="cell-permanent">
+    <p v-if="ability === 'delete' && !resource.softDeletes" class="mt-0.5 text-2xs text-muted-foreground" data-testid="cell-permanent">
       {{ $t('responsibilities.matrix.abilities.delete_permanent_hint') }}
     </p>
   </div>

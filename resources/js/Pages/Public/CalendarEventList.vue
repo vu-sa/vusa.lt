@@ -31,48 +31,11 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
           <!-- Left side: Date tabs -->
           <div class="flex flex-wrap items-center gap-3">
-            <div class="inline-flex h-10 border border-border bg-background p-0.5">
-              <button
-                type="button"
-                :class="[
-                  'h-full px-4 text-xs font-bold uppercase tracking-wide transition-colors flex items-center justify-center',
-                  tab === 'upcoming'
-                    ? 'bg-brand-fill text-brand-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
-                ]"
-                @click="setTab('upcoming')"
-              >
-                {{ $t('Būsimi') }}
-              </button>
-              <button
-                type="button"
-                :class="[
-                  'h-full px-4 text-xs font-bold uppercase tracking-wide transition-colors flex items-center justify-center',
-                  tab === 'past'
-                    ? 'bg-brand-fill text-brand-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
-                ]"
-                @click="setTab('past')"
-              >
-                {{ $t('Praėję') }}
-              </button>
-              <button
-                type="button"
-                :class="[
-                  'h-full px-4 text-xs font-bold uppercase tracking-wide transition-colors flex items-center justify-center',
-                  tab === 'all'
-                    ? 'bg-brand-fill text-brand-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
-                ]"
-                @click="setTab('all')"
-              >
-                {{ $t('Visi') }}
-              </button>
-            </div>
+            <SegmentedToggle :model-value="tab" :options="tabOptions" :label="$t('Renginiai')" @update:model-value="setTab" />
           </div>
 
           <!-- Total count indicator on desktop -->
-          <div class="hidden text-xs font-mono uppercase tracking-wider text-muted-foreground sm:block">
+          <div class="hidden text-xs uppercase tracking-wider text-muted-foreground sm:block">
             <template v-if="!isLoading">
               {{ $t('Rasta :count renginių', { count: totalHits }) }}
             </template>
@@ -84,29 +47,19 @@
           <PublicSearchInput v-model="query" :placeholder="`${$t('Ieškoti pagal pavadinimą')}...`" />
 
           <!-- Filter Button (opens filter popovers row) -->
-          <button
-            type="button"
-            :class="[
-              'inline-flex h-11 items-center justify-center gap-2 border px-5 text-xs font-bold uppercase tracking-wide transition-colors shrink-0',
-              showFilterBar || activeFilterCount > 0
-                ? 'border-brand text-brand bg-brand/5 hover:bg-brand/10'
-                : 'border-border bg-background text-foreground hover:border-brand hover:text-brand',
-            ]"
-            @click="showFilterBar = !showFilterBar"
+          <FilterToggle
+            :open="showFilterBar"
+            :active="showFilterBar || activeFilterCount > 0"
+            :count="activeFilterCount"
+            @toggle="showFilterBar = !showFilterBar"
           >
-            <IFluentFilter20Regular class="size-4" />
-            <span>{{ $t('Filtrai') }}</span>
-            <span
-              v-if="activeFilterCount > 0"
-              class="flex size-4 items-center justify-center bg-brand-fill text-brand-foreground text-[0.625rem] font-mono leading-none"
-            >
-              {{ activeFilterCount }}
-            </span>
-            <IFluentChevronDown16Regular
-              class="size-3.5 transition-transform duration-200"
-              :class="{ 'rotate-180': showFilterBar }"
-            />
-          </button>
+            <template #icon>
+              <IFluentFilter20Regular class="size-4" />
+            </template>
+            <template #trailing>
+              <IFluentChevronDown16Regular :class="['size-3.5 transition-transform duration-200', showFilterBar && 'rotate-180']" />
+            </template>
+          </FilterToggle>
 
           <PublicSortMenu v-model="sortBy" :options="sortOptions" default-value="relevance" />
         </div>
@@ -168,72 +121,17 @@
 
         <!-- Active Filter Chips -->
         <div v-if="hasActiveFilters" class="flex flex-wrap items-center gap-2 pt-1">
-          <span class="text-xs font-bold uppercase tracking-wider text-muted-foreground mr-1">
-            {{ $t('calendar.filters.active') }}:
-          </span>
-
-          <!-- Search term chip -->
-          <TagChip
-            v-if="query.trim()"
-            variant="muted"
-            removable
-            class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-            :label="`&quot;${query.trim()}&quot;`"
-            @remove="query = ''"
-          />
-
-          <!-- Event type chips -->
-          <TagChip
-            v-for="type in selectedEventTypes"
-            :key="`type-${type}`"
-            variant="muted"
-            removable
-            class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-            :label="eventTypeLabel(type)"
-            @remove="toggleEventType(type)"
-          />
-
-          <!-- Tenant chips -->
-          <TagChip
-            v-for="t in selectedTenants"
-            :key="`tenant-${t}`"
-            variant="muted"
-            removable
-            class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-            :label="t"
-            @remove="toggleTenant(t)"
-          />
-
-          <!-- Year chips -->
-          <TagChip
-            v-for="yr in selectedYears"
-            :key="`year-${yr}`"
-            variant="muted"
-            removable
-            class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-            :label="String(yr)"
-            @remove="toggleYear(yr)"
-          />
-
-          <!-- Remote only chip -->
-          <TagChip
-            v-if="isRemoteOnly"
-            variant="muted"
-            removable
-            class="normal-case font-medium text-xs tracking-normal bg-background text-foreground"
-            :label="$t('Tik nuotoliniai')"
-            @remove="toggleRemote"
-          />
-
-          <!-- Clear all button -->
-          <button
-            type="button"
-            class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:text-brand ml-1"
-            @click="clearFilters"
+          <ActiveFilterChips
+            class="flex-wrap"
+            :chips="activeChips"
+            :label="$t('calendar.filters.active')"
+            @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
+            @clear="clearFilters"
           >
-            <IFluentDelete20Regular class="size-3.5" />
-            <span>{{ $t('Išvalyti visus') }}</span>
-          </button>
+            <template #remove-icon>
+              <IFluentDismiss16Regular aria-hidden="true" />
+            </template>
+          </ActiveFilterChips>
         </div>
       </div>
 
@@ -291,25 +189,18 @@
         </div>
 
         <!-- Load More Button -->
-        <div
-          v-if="hasMore"
-          class="mt-12 flex justify-center"
+        <LoadMoreButton
+          class="mt-12"
+          voice="brand"
+          :has-more
+          :loading="isLoadingMore"
+          :label="isLoadingMore ? $t('Kraunama...') : $t('Rodyti daugiau renginių')"
+          @load="loadMore"
         >
-          <Button
-            voice="brand"
-            variant="outline"
-            size="lg"
-            :disabled="isLoadingMore"
-            @click="loadMore"
-          >
-            <IFluentArrowSync20Regular
-              v-if="isLoadingMore"
-              class="size-4 animate-spin"
-            />
-            <span v-if="isLoadingMore">{{ $t('Kraunama...') }}</span>
-            <span v-else>{{ $t('Rodyti daugiau renginių') }}</span>
-          </Button>
-        </div>
+          <template #spinner>
+            <IFluentArrowSync20Regular class="size-4 animate-spin" />
+          </template>
+        </LoadMoreButton>
       </div>
     </section>
 
@@ -332,7 +223,10 @@ import { useCalendarSearch, type CalendarSearchSort } from '@/Composables/useCal
 import { TenantType } from '@/Types/enums';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import { PageTitleBand, PublicEmptyState, PublicSearchInput, PublicSortMenu, type PublicSortOption } from '@/Components/Public/Base';
-import TagChip from '@/Components/Brand/TagChip.vue';
+import ActiveFilterChips from '@/Components/Shared/ActiveFilterChips.vue';
+import FilterToggle from '@/Components/Shared/FilterToggle.vue';
+import LoadMoreButton from '@/Components/Shared/LoadMoreButton.vue';
+import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import EventCard from '@/Components/Public/Calendar/EventCard.vue';
 import CalendarFilterPopover, { type FilterOption } from '@/Components/Public/Calendar/CalendarFilterPopover.vue';
 import CalendarSyncModal from '@/Components/Public/CalendarSyncModal.vue';
@@ -341,9 +235,9 @@ import { Button } from '@/Components/ui/button';
 import IFluentCalendarLtr24Regular from '~icons/fluent/calendar-ltr-24-regular';
 import IFluentArrowSync20Regular from '~icons/fluent/arrow-sync-20-regular';
 import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
+import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
 import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
 import IFluentGlobe20Regular from '~icons/fluent/globe-20-regular';
-import IFluentDelete20Regular from '~icons/fluent/delete-20-regular';
 import IFluentArrowSort24Regular from '~icons/fluent/arrow-sort-24-regular';
 import IFluentArrowSortDownLines24Regular from '~icons/fluent/arrow-sort-down-lines-24-regular';
 import IFluentArrowSortUpLines24Regular from '~icons/fluent/arrow-sort-up-lines-24-regular';
@@ -471,4 +365,17 @@ const yearOptions = computed<FilterOption[]>(() => {
   }
   return fallback;
 });
+const tabOptions = computed(() => [
+  { value: 'upcoming' as const, label: $t('Būsimi') },
+  { value: 'past' as const, label: $t('Praėję') },
+  { value: 'all' as const, label: $t('Visi') },
+]);
+
+const activeChips = computed<{ id: string; label: string; remove: () => void }[]>(() => [
+  ...(query.value.trim() ? [{ id: 'query', label: `"${query.value.trim()}"`, remove: () => { query.value = ''; } }] : []),
+  ...(selectedEventTypes.value ?? []).map(value => ({ id: `0-${value}`, label: eventTypeLabel(value), remove: () => toggleEventType(value) })),
+  ...(selectedTenants.value ?? []).map(value => ({ id: `1-${value}`, label: value, remove: () => toggleTenant(value) })),
+  ...(selectedYears.value ?? []).map(value => ({ id: `2-${value}`, label: String(value), remove: () => toggleYear(value) })),
+  ...(isRemoteOnly.value ? [{ id: 'remote', label: $t('Tik nuotoliniai'), remove: toggleRemote }] : []),
+]);
 </script>

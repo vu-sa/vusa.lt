@@ -29,6 +29,7 @@ kitą nurodo tekste, o Wiki turi savo sritį darbo sričių pasirinkime.
 | [Rodyklė A–Ž](/wiki/straipsniai#rodykle) | `/mano/knowledge/a-z` | Visi |
 | [Sąvokų žemėlapis](/wiki/straipsniai#zemelapis) | `/mano/knowledge/graph` | Visi |
 | [Biblioteka](/wiki/straipsniai#biblioteka) | `/mano/knowledge/library` | Wiki redaktoriai ir Mokymosi kelio tvarkytojai |
+| Kelio žingsniai | `/mano/learning/library` | Turintys teisę kurti arba redaguoti kelio žingsnius; [gidas](/mano/kelias#teises) |
 
 Wiki taip pat pasiekiama iš [Mokymosi kelio](/mano/kelias): kelio viršuje esantis blokas rodo, kiek tau
 būtinų įrašų jau perskaityta, ir siūlo kitą skaitinį.

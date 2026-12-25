@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\UserMicrosoftIdentity;
 use App\Services\Typesense\TypesenseScopedKeyService;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
@@ -310,6 +311,36 @@ describe('Microsoft identity linking', function (): void {
 
         $this->assertGuest();
     });
+
+    test('a Microsoft login dropped during a protected merge does not open the kept account', function (string $principal, bool $opensKept): void {
+        $tenant = Tenant::query()->firstOrFail();
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
+        $kept = makeUser($tenant);
+        $kept->forceFill(['name' => 'Vardenis Pavardenis', 'email' => 'vardenis.pavardenis@gmc.stud.vu.lt'])->save();
+        $kept->assignRole(config('permission.super_admin_role_name'));
+        $source = makeUser($tenant);
+        $source->forceFill(['name' => $kept->name, 'email' => 'kitas.adresas@example.com'])->save();
+        UserMicrosoftIdentity::factory()->for($source)->create([
+            'microsoft_tenant_id' => VU_MICROSOFT_TENANT,
+            'microsoft_object_id' => 'merged-object',
+            'principal_name' => $source->email,
+        ]);
+
+        asUser($coordinator)->post(route('users.mergeUsers'), [
+            'kept_user_id' => $kept->id,
+            'source_user_ids' => [$source->id],
+            'login_email' => $kept->email,
+        ])->assertSessionHasNoErrors();
+        auth()->logout();
+
+        fakeVuMicrosoftLogin($principal, $source->name, 'merged-object');
+        $this->get(route('microsoft.callback'));
+
+        $opensKept ? $this->assertAuthenticatedAs($kept) : $this->assertGuest();
+    })->with([
+        'the removed address' => ['kitas.adresas@example.com', false],
+        'the address of the kept account itself' => ['vardenis.pavardenis@gmc.stud.vu.lt', true],
+    ]);
 
     test('a login through a duty email links no identity', function (): void {
         $user = User::factory()->create();

@@ -1,13 +1,14 @@
 <template>
-  <Combobox v-model="selectedItems" multiple :filter-function :open="isOpen" @update:open="isOpen = $event">
+  <Combobox v-model="selectedItems" multiple :by="valueField" :filter-function :open="isOpen" @update:open="isOpen = $event">
     <ComboboxAnchor
       :class="cn(
-        'relative flex min-h-11 w-full items-center gap-1.5 border border-border bg-secondary/50 px-3 py-2 text-sm transition-colors',
-        'focus-within:bg-background focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 focus-within:outline-none',
+        'relative flex min-h-11 w-full items-center gap-1.5 rounded-md border border-border bg-field px-3 py-2 text-sm transition-[color,background-color,border-color,box-shadow]',
+        'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 focus-within:outline-none',
         compact ? 'flex-nowrap overflow-hidden' : 'flex-wrap',
-        disabled && 'cursor-not-allowed opacity-50',
+        disabled && 'u-field-disabled',
         props.class,
       )"
+      :aria-disabled="disabled || undefined"
       @click="openFromField"
     >
       <!-- Selected tags -->
@@ -15,13 +16,13 @@
         v-for="item in visibleItems"
         :key="getItemValue(item)"
         variant="secondary"
-        :class="['flex items-center gap-1 pr-1', compact ? 'min-w-0 shrink overflow-hidden' : 'shrink-0']"
+        :class="['flex items-center gap-1', isLocked(item) ? 'text-muted-foreground' : 'pr-1', compact ? 'min-w-0 shrink overflow-hidden' : 'shrink-0']"
       >
         <slot name="selected-item" :item>
           <span class="max-w-[150px] truncate">{{ getItemLabel(item) }}</span>
         </slot>
         <button
-          v-if="!disabled"
+          v-if="!disabled && !isLocked(item)"
           type="button"
           class="ml-0.5 rounded-full p-0.5 outline-none hover:bg-muted-foreground/20"
           @click.prevent.stop="removeItem(item)"
@@ -43,7 +44,10 @@
       <!-- Search input -->
       <ComboboxInput
         v-if="!disabled"
+        :id
         v-model="searchTerm"
+        :aria-label
+        :aria-labelledby="id || ariaLabel ? undefined : fieldLabelId"
         :class="compact ? 'min-w-6' : 'min-w-[80px]'"
         class="flex-1 bg-transparent text-sm placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         :placeholder="selectedItems.length === 0 ? placeholder : ''"
@@ -59,7 +63,7 @@
     </ComboboxAnchor>
 
     <!-- Dropdown list using ComboboxList which wraps Portal + Content -->
-    <ComboboxList class="min-w-[var(--reka-popper-anchor-width)] w-full">
+    <ComboboxList :aria-labelledby="fieldLabelId" :aria-label="fieldLabelId ? undefined : (ariaLabel ?? placeholder)" class="min-w-[var(--reka-popper-anchor-width)] w-full">
       <ComboboxViewport class="max-h-60 overflow-y-auto p-1 w-full">
         <ComboboxEmpty class="flex flex-col items-center justify-center py-6 text-center text-sm text-muted-foreground">
           <p>{{ emptyText }}</p>
@@ -74,13 +78,15 @@
           </p>
           <ComboboxVirtualizer
             v-else
-            v-slot="{ option }"
+            v-slot="{ option, virtualizer }"
             :options="virtualOptions"
             :estimate-size
             :text-content="(opt: T) => getItemLabel(opt)"
           >
             <ComboboxItem
+              :ref="measureRow(virtualizer)"
               :value="option"
+              :disabled="isLocked(option)"
               class="w-full pr-8"
             >
               <slot name="option" :item="option">
@@ -99,6 +105,7 @@
             v-for="item in options"
             :key="getItemValue(item)"
             :value="item"
+            :disabled="isLocked(item)"
             class="w-full pr-8"
           >
             <slot name="option" :item>
@@ -129,11 +136,17 @@ import {
   ComboboxTrigger,
   ComboboxViewport,
   ComboboxEmpty,
+  measureRow,
 } from '@/Components/ui/combobox';
 import { Badge } from '@/Components/ui/badge';
+import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { cn } from '@/Utils/Shadcn/utils';
 
+const fieldLabelId = useFieldLabel();
+
 const props = withDefaults(defineProps<{
+  id?: string;
+  ariaLabel?: string;
   /** The v-model value - array of selected items */
   modelValue: T[];
   /** Available options to select from */
@@ -151,11 +164,15 @@ const props = withDefaults(defineProps<{
   class?: HTMLAttributes['class'];
   /** Threshold for enabling virtualization (default: 50) */
   virtualizationThreshold?: number;
-  /** Estimated size of each item for virtualization (default: 40) */
+  /** Height assumed until a row is measured (default: 40) */
   estimateSize?: number;
   /** Keep the field one line tall: show this many tags, then "+N" (the list still shows every selection). */
   maxVisibleTags?: number;
+  /** Values of selected items that cannot be taken off. */
+  lockedValues?: (string | number)[];
 }>(), {
+  id: undefined,
+  ariaLabel: undefined,
   labelField: 'label',
   valueField: 'id',
   placeholder: 'Select items...',
@@ -165,6 +182,7 @@ const props = withDefaults(defineProps<{
   virtualizationThreshold: 50,
   estimateSize: 40,
   maxVisibleTags: undefined,
+  lockedValues: () => [],
 });
 
 const emit = defineEmits<(e: 'update:modelValue', value: T[]) => void>();
@@ -210,6 +228,8 @@ const virtualOptions = computed<T[]>(() => {
 const getItemValue = (item: T): string | number => {
   return item[props.valueField] ?? item;
 };
+
+const isLocked = (item: T) => props.lockedValues.includes(getItemValue(item));
 
 // Filter function for combobox search
 const filterFunction = (options: T[], searchTerm: string): T[] => {

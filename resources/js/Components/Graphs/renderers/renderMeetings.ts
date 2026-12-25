@@ -324,7 +324,7 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
     const meetingContent = (d: ParsedMeeting, agendaState?: 'ready' | 'loading' | 'failed') => {
       const content = buildMeetingTooltipContent(d, labelFor, fmt, fmtDateOnly, agendaState);
       if (isRequested(d)) {
-        content.html += `<div class="mt-1.5 pt-1.5 border-t border-current/20 text-[11px]" style="color: ${colors.activityRequest}">${$t('activity_requests.gantt.records_requested')}</div>`;
+        content.html += `<div class="mt-1.5 pt-1.5 border-t border-current/20 text-2xs" style="color: ${colors.activityRequest}">${$t('activity_requests.gantt.records_requested')}</div>`;
       }
       return content;
     };

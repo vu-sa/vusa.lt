@@ -2,7 +2,7 @@ import type { VariantProps } from 'class-variance-authority';
 import { cva } from 'class-variance-authority';
 
 export const tagChipVariants = cva(
-  'inline-flex items-center px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.14em]',
+  'inline-flex items-center px-2.5 py-1 text-2xs font-bold uppercase tracking-[0.14em]',
   {
     variants: {
       variant: {

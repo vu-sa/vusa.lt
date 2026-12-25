@@ -14,17 +14,17 @@
     <!-- Loading skeleton -->
     <div v-else-if="isLoading && hits.length === 0" class="space-y-1 p-2">
       <div v-for="i in 8" :key="i" class="flex items-center gap-3 px-3 py-2.5">
-        <div class="size-10 animate-pulse bg-muted/50" />
+        <Skeleton class="size-10" />
         <div class="flex-1 space-y-2">
-          <div class="h-4 w-3/4 animate-pulse bg-muted/50" />
-          <div class="h-3 w-1/2 animate-pulse bg-muted/30" />
+          <Skeleton class="h-4 w-3/4" />
+          <Skeleton class="h-3 w-1/2" />
         </div>
       </div>
     </div>
 
     <!-- Empty -->
     <div v-else-if="hits.length === 0" class="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-      <div class="mb-4 flex size-12 items-center justify-center bg-muted/50">
+      <div class="mb-4 flex size-12 items-center justify-center bg-(--inset)">
         <component :is="hasSearched ? SearchX : Sparkles" class="size-6 text-muted-foreground/50" />
       </div>
       <p class="text-sm font-medium text-foreground">
@@ -66,6 +66,7 @@ import { Clock, Sparkles, SearchX, Loader2 } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { Skeleton } from '@/Components/ui/skeleton';
 
 import SearchResultListItem from './SearchResultListItem.vue';
 

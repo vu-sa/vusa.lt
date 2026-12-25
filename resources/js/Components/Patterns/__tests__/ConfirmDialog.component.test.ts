@@ -53,16 +53,12 @@ describe('ConfirmDialog.vue', () => {
     expect(events).toEqual(['confirm', 'open:false']);
   });
 
-  it('gives a destructive confirm its own dark twin, since the default variant has one', () => {
-    const wrapper = mountDialog({ destructive: true });
-    const classes = confirmButton(wrapper).classes();
+  it('confirms in brand, and in the danger colour when destructive', () => {
+    expect(confirmButton(mountDialog()).classes()).toContain('bg-brand-fill');
 
+    const classes = confirmButton(mountDialog({ destructive: true })).classes();
     expect(classes).toContain('bg-destructive');
-    expect(classes).toContain('dark:bg-destructive');
-  });
-
-  it('leaves a non-destructive confirm neutral', () => {
-    expect(confirmButton(mountDialog()).classes()).not.toContain('bg-destructive');
+    expect(classes).not.toContain('bg-brand-fill');
   });
 
   it('keeps an irreversible confirm disabled until the exact text is typed', async () => {

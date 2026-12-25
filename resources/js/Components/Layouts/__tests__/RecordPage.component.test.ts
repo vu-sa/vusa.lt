@@ -408,13 +408,16 @@ describe('RecordPage', () => {
   });
 
   /** Rarely needed, and about the whole record — so it waits in ⋯ rather than beside the comments. */
-  it('offers the change history in the ⋯ menu, before destructive actions', async () => {
+  it('puts history with view actions before following and deletion, without repeating the visible Edit', async () => {
     const wrapper = mount(RecordPage, {
       props: {
         title: 'Senato posėdis',
         entityType: 'meeting',
+        primaryAction: { key: 'edit', label: 'Redaguoti' },
         overflowActions: [
-          { key: 'copy-link', label: 'Kopijuoti nuorodą' },
+          { key: 'follow', group: 'personal', label: 'Sekti' },
+          { key: 'edit', group: 'edit', label: 'Redaguoti' },
+          { key: 'copy-link', group: 'view', label: 'Kopijuoti nuorodą' },
           { key: 'delete', label: 'Šalinti', destructive: true },
         ],
         historySubject: { type: 'meeting', id: 'm1' },
@@ -429,7 +432,9 @@ describe('RecordPage', () => {
 
     const labels = wrapper.find('[data-testid="dropdown-menu-content"]').text();
     expect(labels.indexOf('activity.title')).toBeGreaterThan(labels.indexOf('Kopijuoti nuorodą'));
-    expect(labels.indexOf('activity.title')).toBeLessThan(labels.indexOf('Šalinti'));
+    expect(labels.indexOf('activity.title')).toBeLessThan(labels.indexOf('Sekti'));
+    expect(labels.indexOf('Sekti')).toBeLessThan(labels.indexOf('Šalinti'));
+    expect(labels).not.toContain('Redaguoti');
 
     await wrapper.find('[data-testid="dropdown-menu-content"]').findAll('button')
       .find(button => button.text().includes('activity.title'))!

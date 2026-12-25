@@ -14,6 +14,7 @@ use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\MeetingCompletionService;
 use App\Services\RepStatisticsScope;
 use App\States\ReservationResource\Lent;
 use App\States\ReservationResource\Reserved;
@@ -22,8 +23,7 @@ use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\AgendaCompletionTaskHandler;
 use App\Tasks\Handlers\AgendaCreationTaskHandler;
 use App\Tasks\Handlers\PeriodicityGapTaskHandler;
-use App\Tasks\Handlers\PickupTaskHandler;
-use App\Tasks\Handlers\ReturnTaskHandler;
+use App\Tasks\Handlers\ReservationTaskHandler;
 use App\ValueObjects\InstitutionActivityStatusData;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -63,13 +63,13 @@ class RepopulateTasks extends Command
 
     public function __construct(
         protected PeriodicityGapTaskHandler $periodicityGapHandler,
-        protected PickupTaskHandler $pickupHandler,
-        protected ReturnTaskHandler $returnHandler,
+        protected ReservationTaskHandler $reservationHandler,
         protected AgendaCreationTaskHandler $agendaCreationHandler,
         protected AgendaCompletionTaskHandler $agendaCompletionHandler,
         protected ResolveActivityRequestEligibility $activityEligibility,
         protected ResolveActivityRequestRecipients $activityRecipients,
         protected SendInstitutionActivityRequests $activityRequests,
+        protected MeetingCompletionService $completionService,
     ) {
         parent::__construct();
     }
@@ -288,7 +288,7 @@ class RepopulateTasks extends Command
     }
 
     /**
-     * A deactivated institution owes no more reports. Deleted ones take their tasks with them (HasTasks).
+     * A deactivated institution owes no more reports. Deleted ones drop their open tasks (HasTasks).
      *
      * @param  list<string>  $activeInstitutionIds
      */
@@ -372,8 +372,7 @@ class RepopulateTasks extends Command
      */
     protected function repopulatePickupTask(Reservation $reservation, $resources, bool $dryRun): array
     {
-        // findOrCreate is already idempotent - it returns existing task
-        $existingTask = $this->pickupHandler->findExistingTask($reservation);
+        $existingTask = $this->reservationHandler->findExistingTask($reservation, ActionType::Pickup);
 
         if ($existingTask) {
             return ['created' => 0, 'skipped' => 1];
@@ -388,21 +387,18 @@ class RepopulateTasks extends Command
         // Get earliest start time from resources
         $dueDate = $resources->min('start_time');
 
-        $this->pickupHandler->findOrCreate(
+        $task = $this->reservationHandler->findOrCreate(
+            actionType: ActionType::Pickup,
             name: __('Atsiimti rezervacijos išteklius'),
             model: $reservation,
             users: $reservation->users,
             dueDate: $dueDate?->toDateTimeString(),
         );
 
-        // Update total items to match actual count
-        $task = $this->pickupHandler->findExistingTask($reservation);
-        if ($task) {
-            $metadata = $task->metadata ?? ['items_total' => 0, 'items_completed' => 0];
-            $metadata['items_total'] = $resources->count();
-            $task->metadata = $metadata;
-            $task->save();
-        }
+        $metadata = $task->metadata ?? ['items_total' => 0, 'items_completed' => 0];
+        $metadata['items_total'] = $resources->count();
+        $task->metadata = $metadata;
+        $task->save();
 
         $this->line("    ✓ Created pickup task for reservation #{$reservation->id}");
 
@@ -414,7 +410,7 @@ class RepopulateTasks extends Command
      */
     protected function repopulateReturnTask(Reservation $reservation, $resources, bool $dryRun): array
     {
-        $existingTask = $this->returnHandler->findExistingTask($reservation);
+        $existingTask = $this->reservationHandler->findExistingTask($reservation, ActionType::Return);
 
         if ($existingTask) {
             return ['created' => 0, 'skipped' => 1];
@@ -429,21 +425,18 @@ class RepopulateTasks extends Command
         // Get latest end time from resources
         $dueDate = $resources->max('end_time');
 
-        $this->returnHandler->findOrCreate(
+        $task = $this->reservationHandler->findOrCreate(
+            actionType: ActionType::Return,
             name: __('Grąžinti rezervacijos išteklius'),
             model: $reservation,
             users: $reservation->users,
             dueDate: $dueDate?->toDateTimeString(),
         );
 
-        // Update total items to match actual count
-        $task = $this->returnHandler->findExistingTask($reservation);
-        if ($task) {
-            $metadata = $task->metadata ?? ['items_total' => 0, 'items_completed' => 0];
-            $metadata['items_total'] = $resources->count();
-            $task->metadata = $metadata;
-            $task->save();
-        }
+        $metadata = $task->metadata ?? ['items_total' => 0, 'items_completed' => 0];
+        $metadata['items_total'] = $resources->count();
+        $task->metadata = $metadata;
+        $task->save();
 
         $this->line("    ✓ Created return task for reservation #{$reservation->id}");
 
@@ -501,75 +494,98 @@ class RepopulateTasks extends Command
             }
 
             $hasCancelledAgendaTask = (bool) $meeting->getAttribute('has_cancelled_agenda_task');
+            $result = $meeting->agendaItems->isEmpty()
+                ? $this->repopulateAgendaCreationTask($meeting, $representatives, $hasCancelledAgendaTask, $dryRun)
+                : $this->repopulateAgendaCompletionTask($meeting, $representatives, $hasCancelledAgendaTask, $dryRun);
 
-            // Handle meetings without agenda items - need creation task
-            if ($meeting->agendaItems->isEmpty()) {
-                $existingTask = $meeting->tasks->firstWhere('action_type', ActionType::AgendaCreation);
-
-                if ($existingTask || $hasCancelledAgendaTask) {
-                    $skipped++;
-
-                    continue;
-                }
-
-                if ($dryRun) {
-                    $this->line("    → Would create agenda creation task for meeting #{$meeting->id}");
-                    $created++;
-
-                    continue;
-                }
-
-                $this->agendaCreationHandler->findOrCreate(
-                    name: __('Sukurti posėdžio darbotvarkės klausimus'),
-                    meeting: $meeting,
-                    users: $representatives,
-                    dueDate: $meeting->start_time->addDays(3)->toDateString(),
-                );
-
-                $this->line("    ✓ Created agenda creation task for meeting #{$meeting->id}");
-                $created++;
-            } else {
-                // Has agenda items - check if completion task needed
-                $existingTask = $meeting->tasks->firstWhere('action_type', ActionType::AgendaCompletion);
-
-                if ($existingTask || $hasCancelledAgendaTask || $meeting->getAttribute('has_completed_agenda_task')) {
-                    // Resync so tasks written under older completion rules stop showing a stale percentage.
-                    if ($existingTask && ! $dryRun) {
-                        $existingTask->update(['due_date' => $meeting->start_time->addDays(7)->toDateString()]);
-                        $this->agendaCompletionHandler->updateProgressForMeeting(
-                            $meeting,
-                            skipDigest: true,
-                            agendaItems: $meeting->agendaItems,
-                            task: $existingTask,
-                        );
-                    }
-
-                    $skipped++;
-
-                    continue;
-                }
-
-                if ($dryRun) {
-                    $this->line("    → Would create agenda completion task for meeting #{$meeting->id}");
-                    $created++;
-
-                    continue;
-                }
-
-                $this->agendaCompletionHandler->findOrCreate(
-                    name: __('Užpildyti darbotvarkės klausimų informaciją'),
-                    meeting: $meeting,
-                    users: $representatives,
-                    dueDate: $meeting->start_time->addDays(7)->toDateString(),
-                    skipDigest: true,
-                    agendaItems: $meeting->agendaItems,
-                );
-
-                $this->line("    ✓ Created agenda completion task for meeting #{$meeting->id}");
-                $created++;
-            }
+            $created += $result['created'];
+            $skipped += $result['skipped'];
         }
 
         return ['created' => $created, 'skipped' => $skipped];
+    }
+
+    /**
+     * @param  Collection<int, User>  $representatives
+     * @return array{created: int, skipped: int}
+     */
+    private function repopulateAgendaCreationTask(
+        Meeting $meeting,
+        Collection $representatives,
+        bool $hasCancelledAgendaTask,
+        bool $dryRun,
+    ): array {
+        $existingTask = $meeting->tasks->firstWhere('action_type', ActionType::AgendaCreation);
+
+        if ($existingTask || $hasCancelledAgendaTask) {
+            return ['created' => 0, 'skipped' => 1];
+        }
+
+        if ($dryRun) {
+            $this->line("    → Would create agenda creation task for meeting #{$meeting->id}");
+
+            return ['created' => 1, 'skipped' => 0];
+        }
+
+        $this->agendaCreationHandler->findOrCreate(
+            name: __('Sukurti posėdžio darbotvarkės klausimus'),
+            meeting: $meeting,
+            users: $representatives,
+            dueDate: $meeting->start_time->addDays(3)->toDateString(),
+        );
+
+        $this->line("    ✓ Created agenda creation task for meeting #{$meeting->id}");
+
+        return ['created' => 1, 'skipped' => 0];
+    }
+
+    /**
+     * @param  Collection<int, User>  $representatives
+     * @return array{created: int, skipped: int}
+     */
+    private function repopulateAgendaCompletionTask(
+        Meeting $meeting,
+        Collection $representatives,
+        bool $hasCancelledAgendaTask,
+        bool $dryRun,
+    ): array {
+        $existingTask = $meeting->tasks->firstWhere('action_type', ActionType::AgendaCompletion);
+
+        if ($existingTask
+            || $hasCancelledAgendaTask
+            || $meeting->getAttribute('has_completed_agenda_task')
+            || $this->completionService->calculate($meeting) === 'complete') {
+            // Resync so tasks written under older completion rules stop showing a stale percentage.
+            if ($existingTask && ! $dryRun) {
+                $existingTask->update(['due_date' => $meeting->start_time->addDays(7)->toDateString()]);
+                $this->agendaCompletionHandler->updateProgressForMeeting(
+                    $meeting,
+                    skipDigest: true,
+                    agendaItems: $meeting->agendaItems,
+                    task: $existingTask,
+                );
+            }
+
+            return ['created' => 0, 'skipped' => 1];
+        }
+
+        if ($dryRun) {
+            $this->line("    → Would create agenda completion task for meeting #{$meeting->id}");
+
+            return ['created' => 1, 'skipped' => 0];
+        }
+
+        $this->agendaCompletionHandler->findOrCreate(
+            name: __('Užpildyti darbotvarkės klausimų informaciją'),
+            meeting: $meeting,
+            users: $representatives,
+            dueDate: $meeting->start_time->addDays(7)->toDateString(),
+            skipDigest: true,
+            agendaItems: $meeting->agendaItems,
+        );
+
+        $this->line("    ✓ Created agenda completion task for meeting #{$meeting->id}");
+
+        return ['created' => 1, 'skipped' => 0];
     }
 }

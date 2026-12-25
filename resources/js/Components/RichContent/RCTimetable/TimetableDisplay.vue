@@ -1,129 +1,97 @@
 <template>
-  <div
-    v-if="rows.length || editable"
-    class="overflow-hidden border border-border bg-secondary/30"
-  >
-    <div class="flex items-center justify-between border-b border-border bg-secondary/40 px-5 py-3">
-      <div class="flex items-center gap-2">
-        <IFluentClock20Regular class="size-4 text-brand" />
-        <RCInlineText
-          v-if="editable"
-          as="h3"
-          class="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground"
-          :model-value="element.options?.title ?? ''"
-          :editable
-          :placeholder="$t('Tvarkaraštis')"
-          @click.stop
-          @update:model-value="updateTitle"
-        />
-        <h3 v-else class="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-          {{ heading }}
-        </h3>
-      </div>
-      <Button
-        v-if="editable && rows.length"
-        variant="ghost"
-        size="sm"
-        class="h-7 text-xs text-muted-foreground hover:text-foreground"
-        data-rc-interactive
-        @click="addRow"
-      >
-        <IFluentAdd12Regular class="mr-1 size-3.5" />
-        {{ $t('rich-content.add_timetable_row') }}
-      </Button>
+  <div v-if="rows.length || editable" class="@container/rc-block">
+    <!-- Same heading and hairline list as an event's agenda (PublicAgendaList). -->
+    <div class="mb-4 border-l-2 border-brand pl-3">
+      <RCInlineText
+        v-if="editable"
+        as="h3"
+        class="u-display text-lg font-bold tracking-tight text-foreground @md/rc-block:text-xl"
+        :model-value="element.options?.title ?? ''"
+        :editable
+        :placeholder="$t('Tvarkaraštis')"
+        @click.stop
+        @update:model-value="updateTitle"
+      />
+      <h3 v-else class="u-display text-lg font-bold tracking-tight text-foreground @md/rc-block:text-xl">
+        {{ heading }}
+      </h3>
     </div>
 
-    <!-- Empty state when editable and 0 rows -->
-    <div
-      v-if="editable && !rows.length"
-      class="flex flex-col items-center justify-center p-8 text-center"
-      data-rc-interactive
-    >
-      <IFluentClock20Regular class="mb-2 size-8 text-muted-foreground" />
-      <p class="text-sm font-medium text-foreground">
-        {{ $t('rich-content.no_timetable_rows') }}
-      </p>
-      <Button variant="outline" size="sm" class="mt-3" @click="addRow">
-        <IFluentAdd12Regular class="mr-1 size-3.5" />
-        {{ $t('rich-content.add_timetable_row') }}
-      </Button>
-    </div>
-
-    <!-- Rows list -->
-    <div v-else class="divide-y divide-border">
-      <div
+    <p v-if="!rows.length" class="border-y border-border py-6 text-center text-sm text-muted-foreground">
+      {{ $t('rich-content.no_timetable_rows') }}
+    </p>
+    <ol v-else class="divide-y divide-border border-y border-border">
+      <li
         v-for="(row, index) in rows"
         :key="index"
-        class="group/row flex items-center gap-4 px-5 py-3 transition-colors hover:bg-secondary/20"
+        :class="[
+          'group/row grid grid-cols-1 gap-x-6 gap-y-1 py-4 @md/rc-block:items-baseline',
+          editable ? '@md/rc-block:grid-cols-[8.5rem_1fr_auto]' : '@md/rc-block:grid-cols-[5rem_1fr]',
+        ]"
       >
-        <!-- Time display / inputs -->
-        <div v-if="editable" class="flex w-32 shrink-0 items-center gap-1 tabular-nums text-sm font-bold text-brand" data-rc-interactive>
-          <input
-            type="time"
-            :value="row.startTime"
-            class="w-14 rounded border border-transparent bg-transparent p-0.5 text-center font-bold text-brand hover:border-border focus:border-brand focus:bg-background focus:outline-none"
-            @change="updateRowTime(index, 'startTime', ($event.target as HTMLInputElement).value)"
-          >
-          <span>–</span>
-          <input
-            type="time"
-            :value="row.endTime"
-            class="w-14 rounded border border-transparent bg-transparent p-0.5 text-center font-bold text-brand hover:border-border focus:border-brand focus:bg-background focus:outline-none"
-            @change="updateRowTime(index, 'endTime', ($event.target as HTMLInputElement).value)"
-          >
-        </div>
-        <span v-else class="w-28 shrink-0 text-base font-bold tabular-nums text-brand">{{ timeRangeLabel(row) }}</span>
-
-        <!-- Title -->
-        <div class="min-w-0 flex-1">
-          <RCInlineText
-            v-if="editable"
-            as="span"
-            class="block truncate text-sm font-medium text-foreground"
-            :model-value="row.title"
-            :editable
-            :placeholder="$t('rich-content.enter_title')"
-            @click.stop
-            @update:model-value="updateRowTitle(index, $event)"
+        <div v-if="editable" class="flex items-center gap-1 tabular-nums" data-rc-interactive>
+          <TimePicker
+            variant="ghost"
+            size="xs"
+            class="w-15 font-bold"
+            clearable
+            :aria-label="$t('rich-content.start_time')"
+            :model-value="parseTimeValue(row.startTime)"
+            @update:model-value="time => updateRowTime(index, 'startTime', formatTimeValue(time))"
           />
-          <span v-else class="block truncate text-sm font-medium text-foreground">{{ row.title }}</span>
+          <span class="text-muted-foreground" aria-hidden="true">–</span>
+          <TimePicker
+            variant="ghost"
+            size="xs"
+            class="w-15 text-muted-foreground"
+            clearable
+            :aria-label="$t('rich-content.end_time')"
+            :model-value="parseTimeValue(row.endTime)"
+            @update:model-value="time => updateRowTime(index, 'endTime', formatTimeValue(time))"
+          />
         </div>
+        <!-- In a narrow column the times share a line above the title; otherwise the end sits under the start. -->
+        <p v-else class="flex items-baseline gap-1.5 tabular-nums @md/rc-block:flex-col @md/rc-block:gap-0">
+          <time class="text-lg leading-snug font-bold text-foreground">{{ trimSeconds(row.startTime) }}</time>
+          <time v-if="row.endTime" class="text-sm text-muted-foreground before:content-['–']">{{ trimSeconds(row.endTime) }}</time>
+        </p>
 
-        <!-- Row actions when editable -->
+        <RCInlineText
+          v-if="editable"
+          as="p"
+          class="min-w-0 text-pretty text-lg leading-snug font-medium text-foreground"
+          :model-value="row.title"
+          :editable
+          :placeholder="$t('rich-content.title')"
+          @click.stop
+          @update:model-value="updateRowTitle(index, $event)"
+        />
+        <p v-else class="min-w-0 text-pretty text-lg leading-snug font-medium text-foreground">
+          {{ row.title }}
+        </p>
+
         <div
           v-if="editable"
-          class="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover/row:opacity-100"
+          class="flex shrink-0 items-center transition-opacity pointer-fine:opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100"
           data-rc-interactive
         >
-          <button
-            type="button"
-            class="rounded p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
-            :disabled="index === 0"
-            :title="$t('rich-content.move_up')"
-            @click.stop="moveRow(index, -1)"
-          >
-            <IFluentArrowUp12Regular class="size-3.5" />
-          </button>
-          <button
-            type="button"
-            class="rounded p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
-            :disabled="index === rows.length - 1"
-            :title="$t('rich-content.move_down')"
-            @click.stop="moveRow(index, 1)"
-          >
-            <IFluentArrowDown12Regular class="size-3.5" />
-          </button>
-          <button
-            type="button"
-            class="rounded p-1 text-muted-foreground hover:text-destructive"
-            :title="$t('rich-content.delete')"
-            @click.stop="removeRow(index)"
-          >
-            <IFluentDelete12Regular class="size-3.5" />
-          </button>
+          <Button type="button" variant="ghost" size="icon-sm" :disabled="index === 0" :title="$t('rich-content.move_up')" :aria-label="$t('rich-content.move_up')" @click.stop="moveRow(index, -1)">
+            <IFluentArrowUp12Regular />
+          </Button>
+          <Button type="button" variant="ghost" size="icon-sm" :disabled="index === rows.length - 1" :title="$t('rich-content.move_down')" :aria-label="$t('rich-content.move_down')" @click.stop="moveRow(index, 1)">
+            <IFluentArrowDown12Regular />
+          </Button>
+          <Button type="button" variant="ghost" size="icon-sm" class="hover:text-destructive" :title="$t('rich-content.delete')" :aria-label="$t('rich-content.delete')" @click.stop="removeRow(index)">
+            <IFluentDelete12Regular />
+          </Button>
         </div>
-      </div>
-    </div>
+      </li>
+    </ol>
+
+    <Button v-if="editable" type="button" variant="ghost" size="sm" class="mt-2" data-rc-interactive @click="addRow">
+      <IFluentAdd12Regular />
+      {{ $t('rich-content.add_timetable_row') }}
+    </Button>
   </div>
 </template>
 
@@ -133,8 +101,8 @@ import { computed, defineAsyncComponent } from 'vue';
 
 import type { Timetable } from '@/Types/contentParts';
 import { Button } from '@/Components/ui/button';
+import { formatTimeValue, parseTimeValue } from '@/Components/ui/time-picker/timeValue';
 
-import IFluentClock20Regular from '~icons/fluent/clock20-regular';
 import IFluentAdd12Regular from '~icons/fluent/add-12-regular';
 import IFluentArrowUp12Regular from '~icons/fluent/arrow-up-12-regular';
 import IFluentArrowDown12Regular from '~icons/fluent/arrow-down-12-regular';
@@ -144,6 +112,7 @@ import IFluentDelete12Regular from '~icons/fluent/delete-12-regular';
 // full-screen editor's inline-text control into every public page that renders a
 // timetable, which never reaches this branch at all.
 const RCInlineText = defineAsyncComponent(() => import('../Editor/Fullscreen/RCInlineText.vue'));
+const TimePicker = defineAsyncComponent(() => import('@/Components/ui/time-picker/TimePicker.vue'));
 
 const props = defineProps<{
   element: Timetable;
@@ -171,11 +140,6 @@ const rows = computed<Timetable['json_content']>(() => {
 });
 
 const heading = computed(() => (props.element.options?.title as string | undefined) ?? $t('Tvarkaraštis'));
-
-function timeRangeLabel(row: Timetable['json_content'][number]): string {
-  const start = trimSeconds(row.startTime);
-  return row.endTime ? `${start}–${trimSeconds(row.endTime)}` : start;
-}
 
 function updateTitle(title: string): void {
   emit('update:element', {

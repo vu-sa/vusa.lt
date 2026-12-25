@@ -13,6 +13,7 @@ use App\Models\Tenant;
 use App\Models\Vote;
 use App\Settings\MeetingSettings;
 use App\Support\LocalizedRouteSlugs;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -29,7 +30,7 @@ beforeEach(function (): void {
     $this->meeting = Meeting::factory()->create(['start_time' => '2026-05-14 10:00:00']);
     $this->meeting->institutions()->attach($this->institution);
 
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 });
 
 /** The published announcement, which is what opens the agenda to the public. */

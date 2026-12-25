@@ -2,8 +2,9 @@
   <Link
     :href
     :class="cn(
-      'group flex items-center gap-2.5 rounded-lg border border-border bg-card px-2.5 py-2',
+      'group flex items-center gap-2.5 u-panel px-2.5 py-2',
       interactiveCardClass,
+      'active:bg-secondary data-loading:bg-secondary',
       props.class,
     )"
     data-slot="entity-link-card"
@@ -12,7 +13,7 @@
     <slot name="leading">
       <div
         v-if="icon"
-        class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted"
+        class="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted"
       >
         <component :is="icon" class="h-5 w-5 text-muted-foreground" />
       </div>
@@ -21,7 +22,7 @@
     <div class="min-w-0 flex-1 leading-tight">
       <p
         v-if="eyebrow"
-        class="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground"
+        class="text-2xs font-semibold uppercase tracking-wide text-muted-foreground"
       >
         {{ eyebrow }}
       </p>
@@ -36,7 +37,7 @@
     </div>
 
     <slot name="trailing">
-      <ChevronRight class="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+      <ChevronRight class="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary group-data-loading:u-pending-icon" />
     </slot>
   </Link>
 </template>

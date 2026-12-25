@@ -3,10 +3,10 @@
     <Sheet :open @update:open="requestOpenChange">
       <SheetContent
         data-slot="sheet-form"
-        :side="isMobile ? 'bottom' : 'right'"
+        :side
         :class="[
           'flex flex-col p-0',
-          isMobile ? 'h-[92dvh] max-h-[92dvh]' : 'w-full sm:max-w-xl',
+          sizeClasses,
         ]"
         @open-auto-focus="focusInitialField"
       >
@@ -22,13 +22,7 @@
 
           <slot name="body">
             <div class="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
-              <div v-if="availableLocales.length > 1" class="space-y-2">
-                <FormLocaleSwitch v-model:locale="locale" :available-locales :missing-locale-counts />
-                <p v-if="localeNote" class="flex items-center gap-1.5 text-xs font-medium text-status-attention" data-testid="form-locale-note">
-                  <Languages class="size-3.5 shrink-0" />
-                  {{ localeNote }}
-                </p>
-              </div>
+              <FormLocaleSwitch v-if="availableLocales.length > 1" v-model:locale="locale" :available-locales :missing-locale-counts />
               <FormRequiredNote :note="requiredNote" />
               <slot />
 
@@ -87,7 +81,7 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { Languages, Loader2 } from '@lucide/vue';
+import { Loader2 } from '@lucide/vue';
 import { ref } from 'vue';
 
 import FormLocaleSwitch from '@/Components/Patterns/FormLocaleSwitch.vue';
@@ -102,7 +96,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/Components/ui/sheet';
-import { useIsMobile } from '@/Composables/useIsMobile';
+import { useSheetSide } from '@/Composables/useSheetSide';
 
 const props = withDefaults(defineProps<{
   open: boolean;
@@ -123,12 +117,9 @@ const props = withDefaults(defineProps<{
   /** Opt-in, as on `FormPage`: bind `v-model:locale` and bind fields to `form.x[locale]`. */
   availableLocales?: Array<'lt' | 'en'>;
   missingLocaleCounts?: Record<string, number>;
-  /** Under the switch, e.g. what editing the other language means here. */
-  localeNote?: string;
 }>(), {
   availableLocales: () => [],
   missingLocaleCounts: () => ({}),
-  localeNote: undefined,
   description: undefined,
   createdAt: undefined,
   updatedAt: undefined,
@@ -145,7 +136,7 @@ const emit = defineEmits<{
 
 const locale = defineModel<'lt' | 'en'>('locale', { default: 'lt' });
 
-const isMobile = useIsMobile();
+const { side, sizeClasses } = useSheetSide();
 const discardOpen = ref(false);
 
 const focusInitialField = (event: Event) => {

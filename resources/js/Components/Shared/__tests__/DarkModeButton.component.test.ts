@@ -7,7 +7,7 @@ import DarkModeButton from '@/Components/Shared/DarkModeButton.vue';
 beforeEach(async () => {
   localStorage.setItem('vueuse-color-scheme', 'light');
   document.documentElement.classList.remove('dark');
-  document.head.innerHTML = '<meta id="theme-color" name="theme-color" content="#ffffff">';
+  document.head.innerHTML = '<meta id="theme-color" name="theme-color" content="#f5f3ef">';
   await nextTick();
 });
 
@@ -25,6 +25,6 @@ describe('DarkModeButton.vue', () => {
 
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content'))
-      .toBe('#252528');
+      .toBe('#090807');
   });
 });

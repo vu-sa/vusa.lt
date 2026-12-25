@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -17,7 +18,7 @@ test('the public site is open to guests and the root redirects to a language', f
 
 test('a communication coordinator opens the dashboard and news', function (): void {
     $coordinator = makeUser(Tenant::query()->first());
-    $coordinator->duties()->first()->assignRole('Komunikacijos koordinatorius');
+    $coordinator->duties()->first()->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     asUser($coordinator)->get(route('dashboard'))->assertOk();
     asUser($coordinator)->get(route('news.index'))->assertOk();

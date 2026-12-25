@@ -38,6 +38,7 @@ use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
 use NotificationChannels\WebPush\HasPushSubscriptions;
@@ -295,7 +296,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
     {
         return $this->morphToMany(Duty::class, 'dutiable')
             ->using(Dutiable::class)
-            ->withPivot(['id', 'via_dutiable_id', 'tenant_id', 'start_date', 'end_date', 'additional_photo', 'additional_photo_focal_point', 'additional_email', 'use_original_duty_name', 'description', 'study_program_id']);
+            ->withPivot(['id', 'via_dutiable_id', 'tenant_id', 'start_date', 'end_date', 'additional_photo', 'additional_photo_focal_point', 'additional_email', 'use_original_duty_name', 'description', 'study_degrees', 'study_program_note', 'languages']);
     }
 
     public function previous_duties(): MorphToMany
@@ -412,6 +413,10 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
 
         static::forceDeleting(function (User $user): void {
             $user->cascadingOrnamentYears = TreeOrnament::query()->where('user_id', $user->id)->pluck('year')->all();
+            $user->getConnection()->table('approvals')->where('user_id', $user->id)
+                ->update(['user_name' => $user->name, 'updated_at' => DB::raw('updated_at')]);
+            $user->getConnection()->table('approvals')->where('reverted_by_id', $user->id)
+                ->update(['reverted_by_name' => $user->name, 'updated_at' => DB::raw('updated_at')]);
         });
         static::forceDeleted(function (User $user): void {
             $years = $user->cascadingOrnamentYears;
@@ -552,7 +557,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
         return $this->forceDeleteReasonFor([
             'trash.blockers.comments' => $this->countedRelation('authoredComments'),
             'trash.blockers.check_ins' => $this->countedRelation('institutionCheckIns'),
-            'trash.blockers.reported_problems' => $this->countedRelation('createdProblems'),
+            'trash.blockers.reported_problems' => $this->countedWithTrashed('createdProblems'),
         ]);
     }
 

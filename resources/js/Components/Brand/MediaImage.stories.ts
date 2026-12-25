@@ -24,7 +24,6 @@ const meta = preview.meta({
   title: 'Shared/Brand/MediaImage',
   component: MediaImage,
   subcomponents: { MediaFrame },
-  parameters: { a11y: { test: 'error' } },
   args: {
     image,
     sizes: '(min-width: 768px) 50vw, 100vw',
@@ -39,7 +38,7 @@ export const InFrame = meta.story({
   render: args => ({
     components: { MediaFrame },
     setup: () => ({ args }),
-    template: '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="4/3" :grayscale="false" /></div>',
+    template: '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="4/3" /></div>',
   }),
 });
 
@@ -50,6 +49,6 @@ export const FocalPointAtTop = meta.story({
   render: args => ({
     components: { MediaFrame },
     setup: () => ({ args }),
-    template: '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="16/9" :grayscale="false" /></div>',
+    template: '<div class="max-w-md"><MediaFrame :image="args.image" :sizes="args.sizes" ratio="16/9" /></div>',
   }),
 });

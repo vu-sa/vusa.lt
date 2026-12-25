@@ -2,12 +2,12 @@
 
 namespace App\Http\Traits;
 
+use App\Actions\Trash\ForceDeleteRecord;
+use App\Actions\Trash\RestoreRecord;
 use App\Contracts\GuardsForceDelete;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Shared restore / permanent-delete behaviour for admin controllers of
@@ -44,16 +44,8 @@ trait HandlesSoftDeletes
     {
         $this->assertSoftDeletable($model);
 
-        // Restoring an already-active record is a no-op rather than an error, so a
-        // double-submitted form does not surface a confusing failure.
-        if (method_exists($model, 'trashed') && $model->trashed()) {
-            try {
-                $model->restore(); // @phpstan-ignore method.notFound
-            } catch (QueryException $exception) {
-                report($exception);
-
-                return back()->with('error', __('trash.restore_conflict'));
-            }
+        if (($reason = RestoreRecord::execute($model)) !== null) {
+            return back()->with('error', $reason);
         }
 
         return back()->with('success', $message ?? __('trash.restored'));
@@ -71,34 +63,15 @@ trait HandlesSoftDeletes
      * and are refused with an explanation. The QueryException fallback covers references
      * no model declares: a restricting foreign key must surface as an error toast, never
      * as a 500.
-     *
-     * @param  (\Closure(Model): void)|null  $before  Detach/cleanup that must happen for the
-     *                                                delete to succeed. It runs after the blocker check and inside the
-     *                                                transaction, so a refused or failed delete cannot leave the model
-     *                                                stripped of the relations it still needs.
      */
-    protected function forceDeleteModel(Model $model, ?string $message = null, ?\Closure $before = null): RedirectResponse
+    protected function forceDeleteModel(Model $model, ?string $message = null): RedirectResponse
     {
         $this->assertSoftDeletable($model);
 
         abort_unless($model->trashed(), 403, __('trash.must_be_deleted_first')); // @phpstan-ignore method.notFound
 
-        if ($model instanceof GuardsForceDelete && ($reason = $model->forceDeleteBlockedReason()) !== null) {
+        if (($reason = ForceDeleteRecord::execute($model)) !== null) {
             return back()->with('error', $reason);
-        }
-
-        try {
-            DB::transaction(function () use ($model, $before): void {
-                if ($before) {
-                    $before($model);
-                }
-
-                $model->forceDelete();
-            });
-        } catch (QueryException $exception) {
-            report($exception);
-
-            return back()->with('error', __('trash.blocked.has_related_records'));
         }
 
         return back()->with('success', $message ?? __('trash.permanently_deleted'));

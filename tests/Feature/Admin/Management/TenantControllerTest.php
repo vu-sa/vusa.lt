@@ -3,6 +3,7 @@
 use App\Enums\TenantType;
 use App\Models\Content;
 use App\Models\Institution;
+use App\Models\Problem;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -21,6 +22,11 @@ describe('unauthorized access', function (): void {
 
     test('cannot index tenants', function (): void {
         asUser($this->user)->get(route('tenants.index'))->assertStatus(403);
+    });
+
+    test('cannot open the create and edit pages', function (): void {
+        asUser($this->user)->get(route('tenants.create'))->assertStatus(403);
+        asUser($this->user)->get(route('tenants.edit', $this->tenant))->assertStatus(403);
     });
 
     test('cannot store tenant', function (): void {
@@ -67,11 +73,33 @@ describe('authorized access', function (): void {
                 ->where('tenants.0.can.delete', true)
                 ->has('tenants.0.created_at')
                 ->has('tenants.0.updated_at')
-                ->has('tenants.0.shortname_vu')
-                ->has('tenants.0.primary_institution_id')
+                ->has('tenants.0.primary_institution')
                 ->has('tenants')
             );
     });
+
+    test('can open the create page', function (): void {
+        asUser($this->admin)->get(route('tenants.create'))
+            ->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->component('Admin/People/CreateTenant'));
+    });
+
+    test('the edit page carries the tenant and lets a super admin delete any type', function (TenantType $type): void {
+        $institution = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => 'Padalinio institucija', 'en' => 'Unit institution']]);
+        $this->tenant->update(['type' => $type, 'primary_institution_id' => $institution->id]);
+
+        asUser($this->admin)->get(route('tenants.edit', $this->tenant))
+            ->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Admin/People/EditTenant')
+            ->where('canDelete', true)
+            ->whereType('tenant.id', 'integer')
+            ->whereType('tenant.goals_enabled', 'boolean')
+            ->whereType('tenant.shortname_vu', ['string', 'null'])
+            ->where('tenant.type', $type->value)
+            ->where('tenant.primary_institution_id', $institution->id)
+            ->where('tenant.primary_institution.name', 'Padalinio institucija')
+            ->where('tenant.primary_institution.tenant.id', $this->tenant->id)
+            );
+    })->with([[TenantType::Padalinys], [TenantType::Pkp]]);
 
     test('can store tenant', function (): void {
         $tenantData = [
@@ -83,12 +111,44 @@ describe('authorized access', function (): void {
 
         $response = asUser($this->admin)->post(route('tenants.store'), $tenantData);
 
-        $response->assertRedirect();
+        $response->assertRedirect(route('tenants.edit', Tenant::query()->firstWhere('alias', 'test-tenant')));
 
         $this->assertDatabaseHas('tenants', [
             'alias' => 'test-tenant',
             'shortname' => 'Test',
         ]);
+    });
+
+    test('creates the main institution from the tenant details when asked', function (TenantType $type, string $slug): void {
+        asUser($this->admin)->post(route('tenants.store'), [
+            'fullname' => 'VU SA Naujame fakultete', 'shortname' => 'VU SA NF', 'type' => $type->value, 'alias' => 'nf', 'create_institution' => true,
+        ])->assertSessionHasNoErrors();
+
+        $tenant = Tenant::query()->firstWhere('alias', 'nf');
+        $institution = $tenant->primary_institution;
+
+        expect($institution->tenant_id)->toBe($tenant->id)
+            ->and($institution->getTranslation('name', 'lt'))->toBe('VU SA Naujame fakultete')
+            ->and($institution->getTranslation('short_name', 'lt'))->toBe('VU SA NF')
+            ->and($institution->alias)->toBe('nf')
+            ->and($institution->types->pluck('slug')->all())->toBe([$slug]);
+    })->with([[TenantType::Padalinys, 'padaliniai'], [TenantType::Pkp, 'pkp']]);
+
+    test('refuses details another institution already uses only when creating one', function (): void {
+        Institution::factory()->for($this->tenant)->create(['alias' => 'nf', 'name' => ['lt' => 'VU SA NF', 'en' => 'NF']]);
+        $data = ['fullname' => 'VU SA NF', 'shortname' => 'NF', 'type' => 'padalinys', 'alias' => 'nf'];
+
+        asUser($this->admin)->post(route('tenants.store'), [...$data, 'create_institution' => true])
+            ->assertSessionHasErrors(['fullname', 'alias']);
+        expect(Tenant::query()->where('alias', 'nf')->exists())->toBeFalse();
+
+        asUser($this->admin)->post(route('tenants.store'), $data)->assertSessionHasNoErrors();
+        expect(Tenant::query()->firstWhere('alias', 'nf')->primary_institution_id)->toBeNull();
+    });
+
+    test('says which characters the technical tag allows', function (): void {
+        asUser($this->admin)->post(route('tenants.store'), ['fullname' => 'A', 'shortname' => 'B', 'type' => 'padalinys', 'alias' => 'Naujas ąž'])
+            ->assertSessionHasErrors(['alias' => __('forms.validation.tenant_alias_format')]);
     });
 
     test('can update tenant', function (): void {
@@ -101,9 +161,9 @@ describe('authorized access', function (): void {
             'alias' => 'updated-tenant',
         ];
 
-        $response = asUser($this->admin)->put(route('tenants.update', $tenant), $updateData);
+        $response = asUser($this->admin)->from(route('tenants.edit', $tenant))->put(route('tenants.update', $tenant), $updateData);
 
-        $response->assertRedirect();
+        $response->assertRedirect(route('tenants.edit', $tenant));
 
         $this->assertDatabaseHas('tenants', [
             'id' => $tenant->id,
@@ -112,8 +172,8 @@ describe('authorized access', function (): void {
         ]);
     });
 
-    test('can delete tenant', function (): void {
-        $tenant = Tenant::factory()->create();
+    test('can delete an empty tenant of any type', function (TenantType $type): void {
+        $tenant = Tenant::factory()->create(['type' => $type]);
 
         $response = asUser($this->admin)->delete(route('tenants.destroy', $tenant));
 
@@ -122,6 +182,28 @@ describe('authorized access', function (): void {
         $this->assertDatabaseMissing('tenants', [
             'id' => $tenant->id,
         ]);
+    })->with([[TenantType::Padalinys], [TenantType::Pkp]]);
+
+    test('keeps a tenant whose records the database would delete with it, even from the trash', function (): void {
+        $tenant = Tenant::factory()->create();
+        $problem = Problem::factory()->for($tenant)->create();
+        $problem->delete();
+
+        asUser($this->admin)->from(route('tenants.index'))->delete(route('tenants.destroy', $tenant))
+            ->assertRedirect(route('tenants.index'))
+            ->assertSessionHas('error', __('messages.tenant.has_records'));
+        $this->assertModelExists($tenant);
+        $this->assertSoftDeleted($problem);
+    });
+
+    test('explains why a tenant with its own institution cannot be deleted', function (): void {
+        $tenant = Tenant::factory()->create(['type' => TenantType::Pkp]);
+        Institution::factory()->for($tenant)->create();
+
+        asUser($this->admin)->from(route('tenants.edit', $tenant))->delete(route('tenants.destroy', $tenant))
+            ->assertRedirect(route('tenants.edit', $tenant))
+            ->assertSessionHas('error', __('messages.tenant.has_records'));
+        $this->assertModelExists($tenant);
     });
 
     test('homepage editor falls back to Lithuanian for an invalid locale', function (mixed $locale): void {

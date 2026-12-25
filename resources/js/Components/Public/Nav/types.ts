@@ -15,28 +15,23 @@ export interface NavLink {
   icon?: string;
   image?: string;
   description?: string;
-  type?: 'link' | 'block-link' | 'category-link' | 'full-height-background-link' | 'divider' | 'heading';
+  type?: 'link' | 'card' | 'heading' | 'divider';
   small_text?: string;
   badge_variant?: NavBadgeVariant;
   featured?: boolean;
   new_tab?: boolean;
-  col_span?: 1 | 2 | 3;
   /** Brand eyebrow above an image card's headline. */
   eyebrow?: string;
   /** Call-to-action label under an image card's copy, e.g. "Registruokis". */
   cta?: string;
-  /** `card` (default, full-bleed background) or `thumbnail` (small leading image). */
-  image_render?: 'card' | 'thumbnail';
   /** Image-card height. `short` is the default; `tall` is for a column's single feature card. */
   image_height?: 'short' | 'tall';
   image_overlay?: 'none' | 'light' | 'medium' | 'heavy';
   image_blur?: 0 | 2 | 4 | 8;
-  /** Raw CSS `object-position`, e.g. `"50% 30%"` — set via FocalPointPicker. */
+  /** Raw CSS `object-position`, e.g. `"50% 30%"` — set with the focal point picker. */
   image_focal?: string;
   image_gradient?: 'none' | 'bottom' | 'full';
 }
-
-export type NavLinkType = Exclude<NavLink['type'], 'divider' | 'heading' | undefined>;
 
 export interface NavItem {
   id: string;

@@ -1,19 +1,19 @@
 <template>
   <div class="space-y-6">
     <!-- Selected institution header -->
-    <div class="flex items-center gap-3 p-3.5 sm:p-4 border border-border bg-muted/40">
-      <div class="flex size-9 items-center justify-center border border-border bg-background shrink-0">
+    <div v-if="!curatorGroup" class="flex items-center gap-3 p-3.5 sm:p-4 border border-border u-inset">
+      <div class="flex size-9 items-center justify-center rounded-md border border-border bg-background shrink-0">
         <InstitutionIcon class="size-4 text-foreground" />
       </div>
       <div class="flex-1 min-w-0">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <p class="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
           {{ $t('Pasirinkta institucija') }}
         </p>
         <p class="font-semibold text-sm text-foreground truncate">
           {{ wizard.state.institution?.name }}
         </p>
       </div>
-      <Button variant="outline" size="sm" @click="wizard.previousStep()">
+      <Button variant="outline" size="sm" @click="context ? context.goBack() : wizard.previousStep()">
         <Edit3 class="size-3.5 mr-1.5" />
         {{ $t('Keisti') }}
       </Button>
@@ -33,10 +33,11 @@
 
         <!-- Duty Name -->
         <div class="space-y-1.5">
-          <Label class="text-xs font-semibold">{{ $t('Pavadinimas') }} *</Label>
+          <Label :for="`${uid}-name`" class="text-xs font-semibold">{{ $t('Pavadinimas') }} *</Label>
           <Input
+            :id="`${uid}-name`"
             v-model="http.name.lt"
-            :placeholder="$t('Pareigybės pavadinimas lietuvių kalba')"
+            :placeholder="$t('pvz. Koordinatorius')"
             :class="{ 'border-destructive': createErrors['name.lt'] }"
           />
           <p v-if="createErrors['name.lt']" class="text-xs text-destructive">
@@ -84,10 +85,10 @@
               v-for="type in dutyTypes"
               :key="type.id"
               type="button"
-              class="inline-flex items-center px-3 py-1.5 text-xs font-semibold border transition-colors"
+              class="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold border transition-colors"
               :class="http.types.includes(String(type.id))
                 ? 'border-brand-fill bg-brand-fill text-brand-foreground'
-                : 'border-border bg-background hover:bg-accent text-foreground'"
+                : 'u-control text-foreground'"
               @click="toggleType(String(type.id))"
             >
               {{ type.title }}
@@ -109,20 +110,22 @@
           <CollapsibleContent class="p-3 pt-0 space-y-4 border-t border-border mt-1">
             <!-- English Name -->
             <div class="space-y-1.5 pt-2">
-              <Label class="text-xs font-semibold">{{ $t('Pavadinimas anglų kalba') }}</Label>
+              <Label :for="`${uid}-name-en`" class="text-xs font-semibold">{{ $t('Pavadinimas anglų kalba') }}</Label>
               <Input
+                :id="`${uid}-name-en`"
                 v-model="http.name.en"
-                :placeholder="$t('Duty name in English')"
+                placeholder="e.g. Coordinator"
               />
             </div>
 
             <!-- Email -->
             <div class="space-y-1.5">
-              <Label class="text-xs font-semibold">{{ $t('El. paštas') }}</Label>
+              <Label :for="`${uid}-email`" class="text-xs font-semibold">{{ $t('El. paštas') }}</Label>
               <Input
+                :id="`${uid}-email`"
                 v-model="http.email"
                 type="email"
-                :placeholder="$t('pareigybe@vusa.lt')"
+                placeholder="pareigybe@vusa.lt"
                 :class="{ 'border-destructive': createErrors['email'] }"
               />
               <p v-if="createErrors['email']" class="text-xs text-destructive">
@@ -132,10 +135,11 @@
 
             <!-- Description -->
             <div class="space-y-1.5">
-              <Label class="text-xs font-semibold">{{ $t('Aprašymas') }}</Label>
+              <Label :for="`${uid}-description`" class="text-xs font-semibold">{{ $t('Aprašymas') }}</Label>
               <Input
+                :id="`${uid}-description`"
                 v-model="http.description.lt"
-                :placeholder="$t('Pareigybės aprašymas')"
+                :placeholder="$t('pvz. Rūpinasi komunikacija ir renginiais')"
               />
             </div>
           </CollapsibleContent>
@@ -158,27 +162,14 @@
     <!-- Regular duty selection view -->
     <template v-else>
       <!-- Search input -->
-      <div class="relative">
-        <Search class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-        <Input
-          v-model="searchQuery"
-          :placeholder="$t('Ieškoti pareigybės...')"
-          class="pl-9 pr-9 h-10"
-        />
-        <Button
-          v-if="searchQuery"
-          variant="ghost"
-          size="icon"
-          class="absolute right-1 top-1/2 -translate-y-1/2 size-8"
-          @click="clearSearch"
-        >
-          <X class="size-3.5" />
-        </Button>
-      </div>
+      <SearchField
+        v-model="searchQuery"
+        :placeholder="$t('Ieškoti pareigybės...')"
+      />
 
       <!-- Create duty button -->
       <Button
-        v-if="canCreateDuty"
+        v-if="canCreateDuty && !curatorGroup"
         variant="outline"
         class="w-full border-dashed"
         @click="openCreateForm"
@@ -194,13 +185,13 @@
             v-for="duty in sortedDuties"
             :key="duty.id"
             type="button"
-            class="group w-full text-left border border-border bg-card p-3.5 sm:p-4 transition-colors hover:border-foreground/30 hover:bg-muted/40 pointer-coarse:py-4"
+            class="group w-full text-left u-panel p-3.5 sm:p-4 transition-colors hover:border-foreground/30 hover:bg-foreground/[0.05] pointer-coarse:py-4"
             @click="selectDuty(duty)"
           >
             <div class="flex items-start gap-3.5">
               <!-- Icon plate -->
               <div
-                class="size-10 flex items-center justify-center border border-border bg-muted text-muted-foreground shrink-0 transition-colors"
+                class="size-10 flex items-center justify-center rounded-md border border-border bg-muted text-muted-foreground shrink-0 transition-colors"
                 :class="{
                   'border-status-attention-border bg-status-attention-surface text-status-attention': isEmptyDuty(duty),
                 }"
@@ -216,7 +207,7 @@
                   </p>
                   <span
                     v-if="isEmptyDuty(duty)"
-                    class="shrink-0 border border-status-attention-border bg-status-attention-surface px-2 py-0.5 text-xs font-medium text-status-attention"
+                    class="shrink-0 rounded-sm border border-status-attention-border bg-status-attention-surface px-2 py-0.5 text-xs font-medium text-status-attention"
                   >
                     {{ $t('Neužimta') }}
                   </span>
@@ -240,7 +231,7 @@
                     <div
                       v-for="user in duty.current_or_upcoming_users.slice(0, 3)"
                       :key="user.id"
-                      class="size-6 border border-background bg-muted flex items-center justify-center text-[10px] font-semibold overflow-hidden"
+                      class="size-6 border border-background bg-muted flex items-center justify-center text-2xs font-semibold overflow-hidden"
                       :title="user.name"
                     >
                       <img
@@ -253,7 +244,7 @@
                     </div>
                     <div
                       v-if="duty.current_or_upcoming_users.length > 3"
-                      class="size-6 border border-background bg-muted flex items-center justify-center text-[10px] font-semibold"
+                      class="size-6 border border-background bg-muted flex items-center justify-center text-2xs font-semibold"
                     >
                       +{{ duty.current_or_upcoming_users.length - 3 }}
                     </div>
@@ -284,21 +275,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, inject, type ComputedRef, type DeepReadonly } from 'vue';
+import { ref, computed, inject, type ComputedRef, type DeepReadonly, useId } from 'vue';
 import { usePage, useHttp } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
-  Search,
   Users,
   ChevronRight,
-  X,
   Edit3,
   Plus,
   ChevronDown,
   Loader2,
 } from '@lucide/vue';
 
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
 import { ScrollArea } from '@/Components/ui/scroll-area';
@@ -313,6 +303,16 @@ import DuplicateDutyWarning from '@/Components/AdminForms/DuplicateDutyWarning.v
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { initials } from '@/Utils/String';
 
+import type { CuratorGroup } from './useDutyWizardSteps';
+import { DUTY_WIZARD_CONTEXT } from './wizardContext';
+
+const uid = useId();
+const props = defineProps<{
+  /** Kuratorius mode: offer just these duties of one padalinys. */
+  curatorGroup?: CuratorGroup | null;
+}>();
+
+const context = inject(DUTY_WIZARD_CONTEXT, undefined);
 const wizard = inject<ReturnType<typeof useDutyUserWizard>>('dutyUserWizard')!;
 const dutyTypesRef = inject<ComputedRef<App.Entities.DutyType[]> | App.Entities.DutyType[]>('dutyTypes', []);
 
@@ -395,6 +395,8 @@ const createDuty = () => {
 };
 
 const duties = computed(() => {
+  if (props.curatorGroup) return props.curatorGroup.duties.map(({ duty }) => duty as DeepReadonly<App.Entities.Duty>);
+
   return wizard.state.institution?.duties || [];
 });
 
@@ -412,13 +414,21 @@ const sortedDuties = computed(() => {
   return [...filteredDuties.value].sort((a, b) => {
     const emptyFirst = Number(isEmptyDuty(b)) - Number(isEmptyDuty(a));
 
-    return emptyFirst || (a.name?.toString() || '').localeCompare(b.name?.toString() || '');
+    // Old kuratorius duties without people are leftovers, not vacancies.
+    return (props.curatorGroup ? -emptyFirst : emptyFirst) || (a.name?.toString() || '').localeCompare(b.name?.toString() || '');
   });
 });
 
 const selectDuty = (duty: DeepReadonly<App.Entities.Duty>) => {
-  wizard.setDuty(duty);
-  wizard.nextStep();
+  const proceed = () => {
+    const institution = props.curatorGroup?.duties.find(candidate => candidate.duty.id === duty.id)?.institution;
+    if (institution) wizard.setInstitution(institution);
+    wizard.setDuty(duty);
+    wizard.nextStep();
+  };
+
+  if (context && wizard.state.duty?.id !== duty.id) context.confirmDiscard(proceed);
+  else proceed();
 };
 
 const clearSearch = () => {

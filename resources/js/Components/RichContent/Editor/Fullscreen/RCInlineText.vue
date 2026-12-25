@@ -121,7 +121,7 @@ watch(() => props.modelValue, (value) => {
 <style scoped>
 .rc-inline-editable:empty:before {
   content: attr(data-placeholder);
-  opacity: 0.4;
+  opacity: 0.7;
   pointer-events: none;
 }
 </style>

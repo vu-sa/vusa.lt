@@ -11,6 +11,7 @@ use App\Notifications\TaskAssignedNotification;
 use App\Services\MailPreview\MailPreviewCatalog;
 use App\Services\MailPreview\MailPreviewRenderer;
 use App\Services\MailPreview\MailPreviewSamples;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
@@ -50,7 +51,7 @@ test('all three routes deny a user without the system permission', function (): 
 });
 
 test('a tenant administrator without viewAny Role cannot preview mail', function (): void {
-    $user = makeTenantUserWithRole('Išteklių administratorius', $this->tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $this->tenant);
     expect($user->can('viewAny', Role::class))->toBeFalse();
 
     foreach (previewRoutes($user) as $url) {

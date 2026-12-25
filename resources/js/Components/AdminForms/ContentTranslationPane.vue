@@ -6,7 +6,7 @@
       <label class="flex min-h-11 items-center gap-2 text-sm">
         <Checkbox :model-value="published" @update:model-value="setPublished(Boolean($event))" />{{ kind === 'news' && status === contentStatuses.scheduled ? $t('Suplanuota') : $t('editor.published') }}
       </label>
-      <DateTimePicker v-if="kind === 'news'" v-model="publishTimeDate" variant="popover" clearable :placeholder="$t('editor.publish_time')" />
+      <DateTimePicker v-if="kind === 'news'" v-model="publishTimeDate" clearable :placeholder="$t('editor.publish_time')" :aria-label="$t('editor.publish_time')" />
       <p v-if="kind === 'news' && published && status !== contentStatuses.published" class="w-full text-xs text-muted-foreground">
         {{ publishTimeDate
           ? $t('Naujiena taps vieša :date. Nuo tada veiks ir jos nuoroda.', { date: formatDateTime(publishTimeDate) })
@@ -16,7 +16,7 @@
         {{ Object.values(context.form.errors).join(' · ') }}
       </p>
     </div>
-    <ContentRecoveryPanel v-if="recovery" :editor="recovery" hide-status />
+    <ContentRecoveryPanel v-if="recovery" :editor="recovery" attached />
     <div
       v-if="form && source && !form.id && !copied"
       class="flex shrink-0 flex-wrap items-center justify-between gap-x-3 border-b border-border px-3 text-xs text-muted-foreground"
@@ -40,17 +40,17 @@
           <ChevronRight :class="['size-4 shrink-0 transition-transform', detailsOpen && 'rotate-90']" aria-hidden="true" />
           <span class="truncate">{{ $t('editor.translation_details') }}</span>
         </button>
-        <ContentRecoveryStatus v-if="recovery" :editor="recovery" />
+        <span v-if="context.form.isDirty && recovery?.copyKept.value" class="shrink-0 text-xs text-muted-foreground">{{ $t('Neišsaugota') }} · {{ $t('editor.copy_kept') }}</span>
       </div>
       <div v-show="detailsOpen" :id="detailsId" class="max-h-56 space-y-3 overflow-y-auto px-3 pb-3">
-        <FormFieldWrapper v-if="kind === 'news'" :id="`short-${context.form.lang}`" :label="$t('Įvadinis tekstas')" :error="context.form.errors.short" :max-length="200">
-          <TiptapEditor v-model="context.form.short" preset="marks" disable-links :max-characters="200" html framed />
+        <FormFieldWrapper v-if="kind === 'news'" :id="`short-${context.form.lang}`" :label="$t('Įvadinis tekstas')" :error="context.form.errors.short" :char-count="stripHtmlTags(context.form.short ?? '').trim().length" :max-length="200">
+          <TiptapEditor v-model="context.form.short" preset="marks" disable-links :max-characters="200" html framed :placeholder="$t('pvz. Registracija vyksta iki rugsėjo 14 d., vietų skaičius ribotas.')" />
         </FormFieldWrapper>
         <FormFieldWrapper v-else :id="`description-${context.form.lang}`" :label="$t('Meta aprašymas')" :error="context.form.errors.meta_description">
           <Textarea v-model="context.form.meta_description" />
         </FormFieldWrapper>
         <FormFieldWrapper :id="`highlights-${context.form.lang}`" :label="$t('Svarbiausi punktai')">
-          <OrderedListInput v-model="context.form.highlights" :max="3" input-type="textarea" :placeholder="$t('Įvesk svarbų punktą...')" :empty-text="$t('Dar nepridėta jokių punktų')" :add-first-text="$t('Pridėti pirmą punktą')" :add-text="$t('Pridėti punktą')" />
+          <HighlightsInput v-model="context.form.highlights" />
         </FormFieldWrapper>
       </div>
     </div>
@@ -69,6 +69,7 @@ import { cloneTranslation, TRANSLATION_TEXT_FIELDS, useContentEditor, type Conte
 import { contentStatuses } from '@/Constants/statusIcons';
 import { newsStatus } from '@/Search/admin/Utils/newsStatus';
 import { formatDateTime } from '@/Utils/dateTime';
+import { stripHtmlTags } from '@/Utils/String';
 import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
 import type { ContentPart } from '@/Components/RichContent/Types';
 import RCFullscreenEditor from '@/Components/RichContent/Editor/Fullscreen/RCFullscreenEditor.vue';
@@ -76,13 +77,12 @@ import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
-import { OrderedListInput } from '@/Components/ui/ordered-list-input';
 import DateTimePicker from '@/Components/ui/date-picker/DateTimePicker.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
-import ContentRecoveryStatus from './ContentRecoveryStatus.vue';
 import ContentRecoveryPanel from './ContentRecoveryPanel.vue';
+import HighlightsInput from './HighlightsInput.vue';
 
 const props = defineProps<{ kind: ContentKind; initial?: ContentEditorData; existing?: ContentEditorContext; source?: ContentEditorContext; draftIdentity?: string; afterSave?: (data: ContentEditorData) => Promise<void> }>();
 const form = props.existing ? null : useForm<ContentEditorData>({ id: undefined, content_version: undefined, permalink: '', pairing_confirmation: undefined, ...props.initial });

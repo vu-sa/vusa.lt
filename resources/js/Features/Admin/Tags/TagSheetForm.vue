@@ -20,7 +20,7 @@
       required
       :error="form.errors[`name.${locale}`] ?? form.errors.name"
     >
-      <Input id="tag-name" v-model="form.name[locale]" :class="fieldSurfaceClass" />
+      <Input id="tag-name" v-model="form.name[locale]" :placeholder="FIELD_EXAMPLES.tag[locale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -32,8 +32,7 @@
       <Input
         id="tag-alias"
         :model-value="form.alias ?? ''"
-        :placeholder="$t('Pvz: stipendijos')"
-        :class="fieldSurfaceClass"
+        placeholder="stipendijos"
         @update:model-value="value => form.alias = String(value) || null"
       />
     </FormFieldWrapper>
@@ -43,7 +42,7 @@
       :label="$t('Aprašymas')"
       :error="form.errors[`description.${locale}`] ?? form.errors.description"
     >
-      <TiptapEditor :key="locale" v-model="form.description[locale]" tools="description" html />
+      <TiptapEditor :key="locale" v-model="form.description[locale]" :lang="locale" tools="description" html />
     </FormFieldWrapper>
 
     <div class="flex items-center gap-2 border-y border-border py-3">
@@ -125,11 +124,11 @@ import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { useApi } from '@/Composables/useApi';
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 interface TagInput {
   created_at?: string | null;

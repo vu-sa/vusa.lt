@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Enums\StudyLanguage;
 use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\MergeCandidatesRequest;
 use App\Models\Duty;
 use App\Models\Reservation;
+use App\Models\Resource;
 use App\Models\StudyProgram;
 use App\Models\Tag;
 use App\Models\User;
@@ -72,7 +74,7 @@ class MergeCandidateApiController extends ApiController
             'users' => User::query()->where(fn (Builder $builder) => $builder
                 ->whereLike('name', "%{$query}%", false)
                 ->orWhereLike('email', "%{$query}%", false))->orderBy('name'),
-            'reservations' => Reservation::query()->with(['users', 'resources', ...Reservation::TENANT_RELATIONS])
+            'reservations' => Reservation::query()->with(['users', 'resources.media', ...Reservation::TENANT_RELATIONS])
                 ->whereLike('name', "%{$query}%", false)->orderBy('name')->orderBy('id'),
             'duties' => Duty::query()->with('institution:id,name')->whereLike('name', "%{$query}%", false)->orderBy('name'),
             'study-programs' => StudyProgram::query()->with('tenant:id,shortname')->whereLike('name', "%{$query}%", false)->orderBy('name'),
@@ -83,7 +85,7 @@ class MergeCandidateApiController extends ApiController
         };
     }
 
-    /** @return array{id: string|int, label: string, context: string|null} */
+    /** @return array{id: string|int, label: string, context: string|null, photos?: list<string>, languages?: list<StudyLanguage>|null} */
     private function candidate(string $type, Model $candidate): array
     {
         return match ($type) {
@@ -98,6 +100,9 @@ class MergeCandidateApiController extends ApiController
                 'context' => $candidate instanceof Reservation
                     ? $candidate->start_time->format('Y-m-d').' – '.$candidate->end_time->format('Y-m-d')
                     : null,
+                'photos' => $candidate instanceof Reservation
+                    ? $candidate->resources->map(fn (Resource $resource): ?string => $resource->imageData('images')['thumb'] ?? null)->filter()->values()->all()
+                    : [],
             ],
             'duties' => [
                 'id' => $candidate->getKey(),
@@ -108,6 +113,7 @@ class MergeCandidateApiController extends ApiController
                 'id' => $candidate->getKey(),
                 'label' => $candidate instanceof StudyProgram ? $candidate->name : '',
                 'context' => $candidate instanceof StudyProgram ? $candidate->tenant->shortname : null,
+                'languages' => $candidate instanceof StudyProgram ? $candidate->languages?->values()->all() : null,
             ],
             'tags' => [
                 'id' => $candidate->getKey(),

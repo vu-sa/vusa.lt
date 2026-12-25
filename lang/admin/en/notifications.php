@@ -134,6 +134,14 @@ return [
     'meeting_agenda_items_accusative' => ':count item|:count items',
     'quoted' => '“:text”',
     'list_and' => 'and',
+    'agenda_items_waiting_count' => [
+        'one' => ':count item',
+        'few' => ':count items',
+        'many' => ':count items',
+    ],
+    'agenda_items_waiting_title' => ':institution passed on :items',
+    'agenda_items_waiting_body' => 'Waiting for: :receiver',
+    'agenda_items_waiting_action' => 'View items',
     'meeting_agenda_completed_title' => 'Agenda completed: :institution',
     'meeting_agenda_completed_body' => 'The whole agenda is filled in – :items.',
     'meeting_agenda_completed_body_with_user' => ':user filled in the whole agenda – :items.',
@@ -247,6 +255,10 @@ return [
             'label' => 'New meeting created',
             'description' => 'When a meeting is created in an institution you represent, coordinate or oversee.',
         ],
+        'agenda_items_waiting' => [
+            'label' => 'Items waiting for consideration',
+            'description' => 'When another institution passes items to your institution. Current secretaries receive this notice, or current student representatives if no secretary is appointed.',
+        ],
         'meeting_agenda_completed' => [
             'label' => 'Meeting agenda filled in',
             'description' => 'When the agenda of a meeting you coordinate or oversee is complete.',
@@ -261,7 +273,7 @@ return [
         ],
         'reservation_status_changed' => [
             'label' => 'Reservation status changed',
-            'description' => 'When a resource you reserved is picked up, returned or changes status.',
+            'description' => 'When a resource you reserved is picked up, returned or changes status. Reservations that ended more than 14 days ago are left out.',
         ],
         'assigned_to_resource' => [
             'label' => 'Added to a reservation',
@@ -386,7 +398,7 @@ return [
         'how_quiet' => 'From 22:00 to 07:00, push notifications and digests wait until morning; urgent emails still go at once.',
         'how_mute' => 'While muted, no emails, push or digests are sent, except registration emails to a duty inbox.',
         'how_tasks' => 'Task notifications go to the people the task is assigned to who still hold a duty in that institution. When secretaries are appointed for the term, meeting tasks go to them rather than to every representative. Automatic tasks are created without a separate notice; reminders follow as the deadline approaches.',
-        'how_meetings' => 'Meeting reminders go to everyone holding a duty in the institution on the meeting day, and to that term\'s secretaries. Coordinators and whoever carries the agenda task hear about a new meeting (except the person who created it); only coordinators hear about a filled-in agenda.',
+        'how_meetings' => 'Meeting reminders go to everyone holding a duty in the institution on the meeting day, and to that term\'s secretaries. Coordinators and whoever carries the agenda task hear about a new meeting (except the person who created it); only coordinators hear about a filled-in agenda. Items passed on by another institution go to current secretaries, or to student representatives if no secretary is appointed.',
         'how_followed' => 'Followed-institution notices reach you only when your duties do not already bring you the same news. Unfollow the institution to stop receiving these notices.',
         'how_reservations' => 'Review requests go to people holding the reservation-handling purpose. Outstanding reviews and their reminders follow current holders after a handover. Reservation participants hear about status changes.',
         'how_self' => 'You are never notified about your own action (an approval, closing a task, a status change).',

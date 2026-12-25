@@ -46,6 +46,9 @@ class AtstovavimasSettings extends Settings
     /** @var list<int> Types ViSAK statistics draw one square per institution in their own chart (e.g. SPK). Other types are summed per unit. */
     public array $per_body_type_ids = [];
 
+    /** @var list<int> Types whose institutions look after study programmes (SPK). Subtypes count too. */
+    public array $study_program_committee_type_ids = [];
+
     public static function group(): string
     {
         return 'atstovavimas';
@@ -153,14 +156,27 @@ class AtstovavimasSettings extends Settings
      */
     private function studentRepTypeIdsFrom(Collection $types): Collection
     {
-        $rootId = $this->student_rep_root_type_id;
-        if ($rootId === null || ! $types->contains('id', $rootId)) {
-            return collect();
-        }
+        return $this->withDescendants($types, array_filter([$this->student_rep_root_type_id]));
+    }
 
+    /** @return list<int> */
+    public function studyProgramCommitteeTypeIds(): array
+    {
+        return $this->study_program_committee_type_ids === []
+            ? []
+            : $this->withDescendants(InstitutionType::query()->get(['id', 'parent_id']), $this->study_program_committee_type_ids)->all();
+    }
+
+    /**
+     * @param  Collection<int, InstitutionType>  $types
+     * @param  array<int, int>  $rootIds
+     * @return Collection<int, int>
+     */
+    private function withDescendants(Collection $types, array $rootIds): Collection
+    {
         $children = $types->groupBy('parent_id');
-        $ids = [$rootId => true];
-        $pending = [$rootId];
+        $pending = array_values(array_intersect($rootIds, $types->pluck('id')->all()));
+        $ids = array_fill_keys($pending, true);
         while ($pending !== []) {
             foreach ($children->get(array_pop($pending), []) as $child) {
                 if (! isset($ids[$child->id])) {

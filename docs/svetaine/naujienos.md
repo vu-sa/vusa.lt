@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-last_reviewed: 2026-11-07
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Public/NewsArticlePayloadTest.php
   - resources/js/Components/News/__tests__/NewsPreview.component.test.ts
@@ -67,7 +67,7 @@ Nuo įprastų [puslapių](/svetaine/puslapiai) naujienos skiriasi keliais esmini
 
 ## Turinio redagavimas {#turinio-redagavimas}
 
-Naujienos turinio blokai redaguojami taip pat kaip [puslapiuose](/svetaine/puslapiai#turinio-redagavimas): telefone prieš įterpdamas bloką matai jo peržiūrą, o nuotraukų ir tvarkaraščio papildomi nustatymai atsidaro tame pačiame redaktoriuje.
+Naujienos turinio blokai redaguojami taip pat kaip [puslapiuose](/svetaine/puslapiai#turinio-redagavimas): telefone prieš įterpdamas bloką matai jo peržiūrą, o nuotraukų ir tvarkaraščio papildomi nustatymai atsidaro tame pačiame redaktoriuje. Taip pat pildomi ir [svarbiausi punktai](/svetaine/puslapiai#svarbiausi-punktai).
 
 ## Išsaugojimas ir paskelbimas {#issaugojimas}
 
@@ -77,9 +77,9 @@ Sėkmingą išsaugojimą patvirtina pranešimas **Išsaugota**.
 
 Įvadiniame tekste gali būti iki 200 matomų simbolių. Formatavimo žymos į šį skaičių neįtraukiamos. Senesnį ilgesnį įvadą gali palikti nepakeistą; pakeistas įvadas turi tilpti į ribą. Viso ekrano **Išsaugoti** išsaugo ir likusius naujienos laukus.
 
-## Atkūrimo kopijos ir kalbos {#atkurimas}
+## Neišsaugoti pakeitimai ir kalbos {#atkurimas}
 
-Redaguojant saugomos privačios įrenginio bei serverio atkūrimo kopijos. Jos nepaskelbia naujienos. Grįžus į formą galima pasirinkti **Atkurti kopiją**; jei išsaugota versija pasikeitė, mygtukas **Peržiūrėti dabartinę versiją** leidžia pasirinkti, kurią kopiją tęsti. [Atkūrimo eiga](/svetaine/puslapiai#atkurimas) vienoda puslapiams ir naujienoms.
+Redaguojant saugomos privačios įrenginio bei serverio atkūrimo kopijos. Jos nepaskelbia naujienos. Grįžus į formą, neišsaugoti pakeitimai jau būna joje; pasirinkti versiją reikia tik tada, kai jos skiriasi. [Neišsaugoti pakeitimai](/svetaine/puslapiai#atkurimas) puslapiuose ir naujienose veikia vienodai.
 
 **Palyginti ir redaguoti** atveria abi kalbas greta, o telefone leidžia persijungti. Kiekviena versija turi savo įvadą, svarbiausius punktus, paskelbimo laiką ir išsaugojimą. **Sukurti versiją kita kalba** atveria tuščią juodraštį, į kurį galima nukopijuoti dabartinį turinį; išsaugojus versijos susiejamos. [Kalbų versijų eiga](/svetaine/puslapiai#kalbu-versijos).
 
@@ -128,18 +128,20 @@ Pažymėjęs kelias naujienas varnelėmis, viršutinėje juostoje gali atlikti g
 
 - **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Naujiena paslepiama iš viešos svetainės.
 - **Atkūrimas:** šiukšlinės rodinyje pasirink **Atkurti**.
-- **Ištrinti visam laikui:** pašalina įrašą ir jo turinio blokus negrįžtamai (veiksmas prieinamas superadministratoriui).
+- **Ištrinti visam laikui:** pašalina įrašą ir jo turinio blokus negrįžtamai (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be rolės | Komunikacijos koordinatorius | Centrinio biuro komunikacijos koordinatorius | Superadministratorius |
-|---|---|---|---|---|
-| Matyti naujienų sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) | ✓ |
-| Kurti naujienas | – | ✓ (savo padaliniui) | ✓ (visiems) | ✓ |
-| Redaguoti, dubliuoti, skelbti | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Susieti kalbų versijas | – | ✓ (jei gali redaguoti abu įrašus) | ✓ | ✓ |
-| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Ištrinti visam laikui | – | – | – | ✓ |
+| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+|---|---|---|---|
+| Matyti naujienų sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) |
+| Kurti naujienas | – | ✓ (savo padaliniui) | ✓ (visiems) |
+| Redaguoti, dubliuoti, skelbti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Susieti kalbų versijas | – | ✓ (jei gali redaguoti abu įrašus) | ✓ |
+| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Ištrinti visam laikui | – | – | ✓ |
+
+**Revizuoti VU SA veiklą** mato visų padalinių naujienas, o kuria, redaguoja ir trina savo padalinio naujienas.
 
 ::: info Kalbų versijų redagavimas
 Susieti galima tik to paties padalinio įrašus skirtingomis kalbomis. Susiedamas kalbų versijas turi turėti teisę redaguoti abu susiejamus įrašus ir kitus įrašus, kurių ryšys būtų pakeistas.
@@ -148,5 +150,5 @@ Susieti galima tik to paties padalinio įrašus skirtingomis kalbomis. Susiedama
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 - **Suplanuotas paskelbimas:** suplanavus naujieną ateities datai, sistema automatiškai pradeda ją rodyti naujienų srautuose nuo nurodytos minutės be jokio papildomo rankinio veiksmo.
-- **Kanoniniai nukreipimai:** pakeitus naujienos adresą, ankstesnė nuoroda lieka galioti ir automatiškai nukreipia į naująjį. Pakeitus tik pavadinimą, adresas nesikeičia.
+- **Kanoniniai nukreipimai:** pakeitus naujienos adresą, ankstesnė nuoroda lieka galioti ir automatiškai nukreipia į naująjį, nebent nuimi varnelę **Sena nuoroda ir toliau nukreips į šią naujieną**. Pakeitus tik pavadinimą, adresas nesikeičia.
 - **Automatinis juodraščio saugojimas:** privačios kopijos serveryje ir naršyklėje padeda tęsti nebaigtą darbą. Jei kopijos išsaugoti nepavyksta, formoje rodomas perspėjimas.

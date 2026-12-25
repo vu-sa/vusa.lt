@@ -10,11 +10,14 @@
     :class="cn(
       'relative inline-flex shrink-0 items-center gap-1 text-sm leading-5 font-semibold transition-colors',
       tone === 'brand' ? 'text-brand hover:text-foreground' : 'text-muted-foreground hover:text-foreground',
+      'active:text-foreground data-loading:text-foreground data-loading:[&>svg:last-child]:u-pending-icon',
       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
       'disabled:pointer-events-none disabled:opacity-50',
       'pointer-coarse:min-h-11 pointer-coarse:min-w-11',
+      attention && 'rounded-md border border-brand bg-brand/5 px-2 text-brand hover:bg-brand/10 motion-safe:animate-attention-wash [.a11y-contrast_&]:bg-background',
       props.class,
     )"
+    :data-attention="attention || undefined"
     data-slot="section-header-action"
     @click="emit('click', $event)"
   >
@@ -42,6 +45,8 @@ const props = withDefaults(defineProps<{
   trailingChevron?: boolean;
   /** `muted` for a secondary header action beside a brand one, such as "Keisti tvarką". */
   tone?: 'brand' | 'muted';
+  /** Points out the action a link sent the reader here for, like `RecordNextActions`. */
+  attention?: boolean;
   disabled?: boolean;
   class?: HTMLAttributes['class'];
 }>(), {

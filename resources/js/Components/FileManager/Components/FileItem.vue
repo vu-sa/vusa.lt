@@ -1,7 +1,7 @@
 <template>
   <div
     :class="[
-      'group relative flex flex-col border bg-background transition-colors',
+      'group relative flex flex-col overflow-hidden border u-inset transition-colors',
       checked || selected
         ? 'border-brand ring-1 ring-brand'
         : 'border-border hover:border-muted-foreground/40',
@@ -12,7 +12,6 @@
       type="button"
       class="flex min-w-0 flex-col text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
       :aria-pressed="selectionMode ? undefined : (checked || selected)"
-      :aria-label="item.name"
       @click="$emit('click', $event)"
       @dblclick="$emit('dblclick')"
     >
@@ -26,7 +25,6 @@
       <span class="flex min-w-0 flex-col gap-0.5 py-2 pr-10 pl-2.5">
         <span class="truncate text-sm font-medium text-foreground" :title="item.name">{{ item.name }}</span>
         <span class="flex items-center gap-1 truncate text-xs text-muted-foreground">
-          <Star v-if="starred" class="size-3 shrink-0 fill-status-attention text-status-attention" :aria-label="$t('files.ui.starred')" />
           <span class="uppercase">{{ extension }}</span>
           <span aria-hidden="true">·</span>
           <span>{{ formatBytes(item.size) }}</span>
@@ -59,8 +57,12 @@
       variant="outline"
       size="icon-sm"
       :class="[
-        'absolute top-1.5 right-1.5 bg-background/95',
-        'opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100',
+        'absolute top-1.5 right-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100',
+        // The picker has no ⋯ menu or details sheet, so the eye is its only way to a preview.
+        selectionMode ? 'pointer-coarse:opacity-100' : 'pointer-coarse:hidden',
+        // Opaque in every state: the outline's own tints let the photo swallow the icon.
+        '[--button-outline-fill:var(--background)] [--button-outline-hover-fill:color-mix(in_oklab,var(--foreground)_10%,var(--background))]',
+        '[--button-outline-active-fill:color-mix(in_oklab,var(--foreground)_18%,var(--background))]',
       ]"
       :title="$t('files.ui.preview')"
       :aria-label="$t('files.ui.preview_name', { name: item.name })"
@@ -82,7 +84,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Eye, Star } from '@lucide/vue';
+import { Eye } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
@@ -100,7 +102,6 @@ const props = withDefaults(defineProps<{
   selected?: boolean;
   /** Ticked for a bulk action. */
   checked?: boolean;
-  starred?: boolean;
   /** Something is ticked, so every checkbox stays visible. */
   showCheckbox?: boolean;
   selectionMode?: boolean;

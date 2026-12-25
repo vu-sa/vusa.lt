@@ -3,7 +3,6 @@
     collection="knowledgeItems"
     :eyebrow="$t('shell.workspaces.wiki.title')"
     :title="$t('learning.pages.knowledge_library')"
-    :lead="$t('learning_library.knowledge.lead')"
     :source
     :columns
     :item-key="stepKey"
@@ -11,8 +10,6 @@
     :quick-filters
     default-view="table"
     table-fixed
-    actions-width="w-48"
-    table-min-width="min-w-[60rem]"
     :search-placeholder="$t('learning_library.knowledge.search_placeholder')"
     @quick-filter="toggleQuickFilter"
     @row-action="(item, key) => selectRowAction(key, item)"
@@ -198,7 +195,7 @@ const columns = computed<CollectionColumn[]>(() => [
 const rowActions = (step: KnowledgeLibraryItem): CollectionRowAction[] => [
   { key: 'open', role: 'open' as const, primary: true, label: $t('Atidaryti'), icon: ArrowUpRight, href: route('knowledgeItems.show', step.id) },
   ...(step.canUpdate
-    ? [{ key: 'edit', role: 'edit' as const, menuOnly: true, label: $t('Redaguoti'), icon: Pencil, href: route('knowledgeItems.edit', step.id) }]
+    ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('knowledgeItems.edit', step.id) }]
     : []),
 ];
 

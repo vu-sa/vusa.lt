@@ -308,7 +308,7 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
     {
         return $this->morphedByMany(User::class, 'dutiable')
             ->using(Dutiable::class)
-            ->withPivot(['id', 'via_dutiable_id', 'tenant_id', 'start_date', 'end_date', 'additional_photo', 'additional_photo_focal_point', 'additional_email', 'use_original_duty_name', 'description', 'study_program_id', 'study_program_note']);
+            ->withPivot(['id', 'via_dutiable_id', 'tenant_id', 'start_date', 'end_date', 'additional_photo', 'additional_photo_focal_point', 'additional_email', 'use_original_duty_name', 'description', 'study_degrees', 'study_program_note', 'languages']);
     }
 
     public function current_users(): MorphToMany
@@ -563,6 +563,9 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
                 FileableNameUpdated::dispatch($duty);
             }
         });
+
+        // Trashing keeps direct grants for a restore; no foreign key removes them with the duty.
+        static::forceDeleting(fn (Duty $duty) => $duty->responsibilityGrants()->get()->each->delete());
 
         static::deleted(function (Duty $duty): void {
             $duty->reindexRelatedSearchDocuments();

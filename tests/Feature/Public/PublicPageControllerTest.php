@@ -150,7 +150,7 @@ test('page returns 404 when page does not exist', function (): void {
     $response->assertStatus(404);
 });
 
-test('page with navigation item renders successfully', function (): void {
+test('page with navigation item renders successfully', function (string $menuUrl): void {
     $content = Content::factory()->create();
     ContentPart::factory()->create([
         'content_id' => $content->id,
@@ -166,10 +166,9 @@ test('page with navigation item renders successfully', function (): void {
         'is_active' => true, // Ensure page is active for public access
     ]);
 
-    // Create matching navigation item
-    $navigationItem = Navigation::factory()->create([
-        'name' => 'Navigation Test Page',
-    ]);
+    Navigation::factory()->create(['name' => 'Navigation Test Page', 'url' => 'https://www.vusa.lt/lt/kitas-puslapis']);
+    Navigation::factory()->create(['url' => '/lt/navigation-test-page', 'extra_attributes' => ['location' => 'footer']]);
+    $navigationItem = Navigation::factory()->create(['name' => 'Kitoks pavadinimas', 'url' => $menuUrl]);
 
     $response = $this->get(route('page', ['subdomain' => 'www', 'lang' => 'lt', 'permalink' => 'navigation-test-page']));
 
@@ -180,7 +179,10 @@ test('page with navigation item renders successfully', function (): void {
             ->where('navigationItemId', $navigationItem->id)
             ->where('page.title', 'Navigation Test Page')
     );
-});
+})->with([
+    'production link' => 'https://www.vusa.lt/lt/navigation-test-page/',
+    'relative link' => '/lt/navigation-test-page',
+]);
 
 test('page with children renders section listing', function (): void {
     $content = Content::factory()->create();

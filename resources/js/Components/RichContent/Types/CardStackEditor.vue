@@ -9,7 +9,7 @@
              model renders as always-unchecked. -->
         <div class="flex items-center gap-3">
           <Switch :model-value="asBoolean(options.autoplay)" @update:model-value="options.autoplay = $event" />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">
+          <span class="text-sm text-foreground">
             {{ $t('rich-content.enable_autoplay') }}
           </span>
         </div>
@@ -25,14 +25,14 @@
             step="1000"
             class="w-24"
           />
-          <span class="text-sm text-zinc-700 dark:text-zinc-300">{{ $t('rich-content.milliseconds') }}</span>
+          <span class="text-sm text-foreground">{{ $t('rich-content.milliseconds') }}</span>
         </div>
         <Field>
           <FieldLabel>{{ $t('rich-content.hint_text') }}</FieldLabel>
           <Input
             v-model="options.hintText"
             type="text"
-            :placeholder="$t('rich-content.enter_hint_text')"
+            :placeholder="$t('rich-content.example_hint_text')"
           />
         </Field>
       </div>
@@ -61,7 +61,7 @@
               <Input
                 :model-value="item.title"
                 type="text"
-                :placeholder="$t('rich-content.enter_title')"
+                :placeholder="$t('rich-content.example_title')"
                 @update:model-value="update({ ...item, title: $event })"
               />
             </Field>
@@ -71,7 +71,7 @@
               <Input
                 :model-value="item.description"
                 type="text"
-                :placeholder="$t('rich-content.enter_description')"
+                :placeholder="$t('rich-content.example_description')"
                 @update:model-value="update({ ...item, description: $event })"
               />
             </Field>

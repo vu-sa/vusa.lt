@@ -1,12 +1,12 @@
 <template>
   <div class="space-y-4">
-    <!-- Upload Area -->
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- dropping is extra; the file input inside takes keyboard and click -->
     <div
       :class="[
         'relative border-2 border-dashed rounded-lg p-8 text-center transition-colors',
         isDragOver
-          ? 'border-vusa-red bg-vusa-red/5'
-          : 'border-muted-foreground hover:border-vusa-red hover:bg-muted/50'
+          ? 'border-brand bg-brand/5'
+          : 'border-muted-foreground hover:border-brand hover:bg-muted/50'
       ]"
       @drop="handleDrop"
       @dragover.prevent
@@ -18,6 +18,7 @@
         multiple
         class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
         :accept="acceptString"
+        aria-label="Įkelk failus"
         @change="handleFileSelect"
       >
 
@@ -28,7 +29,7 @@
             Įkelk failus
           </p>
           <p class="text-sm text-muted-foreground mt-1">
-            Vilk failus čia arba <span class="text-vusa-red font-medium">spustelėk pasirinkimui</span>
+            Vilk failus čia arba <span class="text-brand font-medium">spustelėk pasirinkimui</span>
           </p>
           <div class="mt-2 space-y-1">
             <p class="text-xs text-muted-foreground">
@@ -45,9 +46,9 @@
     <!-- Selected Files List -->
     <div v-if="selectedFiles.length > 0" class="space-y-3">
       <div class="flex items-center justify-between">
-        <h4 class="text-sm font-medium text-foreground">
+        <p class="text-sm font-medium text-foreground">
           Pasirinkti failai ({{ selectedFiles.length }})
-        </h4>
+        </p>
         <Button variant="outline" size="sm" @click="clearFiles">
           <IFluentDismiss24Regular class="h-4 w-4 mr-1" />
           Išvalyti
@@ -58,7 +59,7 @@
         <div
           v-for="(file, index) in selectedFiles"
           :key="index"
-          class="flex items-center gap-3 p-3 rounded-md border border-border bg-muted/30"
+          class="flex items-center gap-3 p-3 border border-border u-inset"
         >
           <component
             :is="getFileIcon(file.name)"
@@ -75,6 +76,7 @@
           <Button
             variant="ghost"
             size="sm"
+            :aria-label="`${$t('Pašalinti')}: ${file.name}`"
             class="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
             @click="removeFile(index)"
           >

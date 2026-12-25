@@ -3,6 +3,7 @@
 use App\Models\Tag;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -24,7 +25,7 @@ beforeEach(function (): void {
 function makeTagAdmin($tenant): User
 {
     $user = makeUser($tenant);
-    $user->duties()->first()->assignRole('Centrinio biuro komunikacijos koordinatorius');
+    $user->duties()->first()->assignRole(ResponsibilitySeeder::FULL_ADMIN);
 
     return $user;
 }
@@ -85,7 +86,7 @@ describe('auth: admin user with permissions', function (): void {
             ->get(route('tags.index'))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Admin/Content/IndexTag')
+                ->component('Admin/Taxonomies/IndexTag')
                 ->where('abilities.update', true)
                 ->where('abilities.delete', true)
                 ->has('tags.data')

@@ -6,6 +6,7 @@ use App\Models\ContentPart;
 use App\Models\Page;
 use App\Models\Tenant;
 use App\Services\ContentEditorService;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -20,7 +21,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $tenant = Tenant::main();
 
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
 
     $this->page = Page::factory()->for($tenant)->create(['title' => 'Bandomasis puslapis']);
     // Drop the factory's default tiptap part so the hero block is the only one — keeps
@@ -194,7 +195,7 @@ it('shows the published hero without editing affordances in full-screen preview 
     $page->click('button:has-text("Redaguoti turinį")');
     waitForInertiaRender($page, '[data-rc-interactive]');
 
-    $page->click('button[title="Peržiūrėti"][aria-pressed="false"]');
+    $page->click('[data-testid="fullscreen-toolbar"] [role="radio"]:has-text("Peržiūra")');
     $page->page()->unstrict(
         fn (Pest\Browser\Playwright\Page $playwrightPage) => $playwrightPage->waitForSelector(
             '[data-rc-interactive]',
@@ -216,9 +217,7 @@ it('restores a private server copy and saves it only after an explicit save', fu
         'snapshot' => $snapshot, 'revision' => 1,
     ]);
     $page = loginAsAdmin($this->admin, "/mano/pages/{$this->page->id}/edit");
-    waitForInertiaRender($page, '[data-testid=content-recovery] button:has-text("Atkurti kopiją")');
-    $page->click('[data-testid=content-recovery] button:has-text("Atkurti kopiją")');
-    waitForInertiaRender($page, '[data-slot=content-recovery-status] [role=status]:has-text("Atkūrimo kopija išsaugota")');
+    waitForInertiaRender($page, '[data-testid=content-recovery]:has-text("Tęsi neišsaugotus pakeitimus")');
     expect($this->page->fresh()->title)->toBe('Bandomasis puslapis');
     $page->click('[data-testid=form-page-save]');
     waitForInertiaRender($page, '[role=status]:has-text("Visi pakeitimai išsaugoti")');
@@ -243,9 +242,9 @@ it('edits paired languages independently in the comparison workspace', function 
     $page = loginAsAdmin($this->admin, "/mano/pages/{$this->page->id}/edit");
     waitForInertiaRender($page, 'button:has-text("Palyginti ir redaguoti")');
     $page->click('button:has-text("Palyginti ir redaguoti")');
-    waitForInertiaRender($page, '[data-testid=translation-pane-en] .tiptap[contenteditable=true]');
-    $page->page()->locator('[data-testid=translation-pane-lt] .tiptap[contenteditable=true]')->fill('LT updated');
-    $page->page()->locator('[data-testid=translation-pane-en] .tiptap[contenteditable=true]')->fill('EN updated');
+    waitForInertiaRender($page, '[data-testid=translation-pane-en] [data-rc-fullscreen-scroll] .tiptap[contenteditable=true]');
+    $page->page()->locator('[data-testid=translation-pane-lt] [data-rc-fullscreen-scroll] .tiptap[contenteditable=true]')->fill('LT updated');
+    $page->page()->locator('[data-testid=translation-pane-en] [data-rc-fullscreen-scroll] .tiptap[contenteditable=true]')->fill('EN updated');
     $page->click('[data-testid=translation-pane-en] [data-testid=fullscreen-save]');
     waitForInertiaRender($page, '[data-testid=translation-pane-en][data-save-state=saved]');
     expect($other->fresh()->content->parts->first()->json_content['content'][0]['content'][0]['text'])->toBe('EN updated')
@@ -258,6 +257,33 @@ it('edits paired languages independently in the comparison workspace', function 
     $page->click('[data-testid=translation-locale-en]');
     expect($page->script('document.querySelector("[data-testid=translation-pane-en]").getBoundingClientRect().width <= 390'))->toBeTrue();
     $page->assertNoJavaScriptErrors();
+});
+
+it('keeps a full-width band inside its own translation pane', function (): void {
+    $this->page->content->parts()->delete();
+    $this->page->content->parts()->create([
+        'type' => 'number-stat-section', 'order' => 0,
+        'json_content' => [['endNumber' => 100, 'label' => 'atstovų']], 'options' => ['title' => 'Skaičiai'],
+    ]);
+    $other = Page::factory()->for($this->page->tenant)->create(['lang' => 'en', 'is_active' => false]);
+    PairTranslatedRecord::execute($this->page, $other->id);
+    $page = loginAsAdmin($this->admin, "/mano/pages/{$this->page->id}/edit", 1440, 900);
+    waitForInertiaRender($page, 'button:has-text("Palyginti ir redaguoti")');
+    $page->click('button:has-text("Palyginti ir redaguoti")');
+    waitForInertiaRender($page, '[data-testid=translation-pane-lt] .rc-viewport');
+
+    foreach ([1180, 1440] as $width) {
+        $page->resize($width, 900);
+        expect($page->script(<<<'JS'
+        (() => {
+          const pane = document.querySelector('[data-testid=translation-pane-lt]').getBoundingClientRect();
+          return [...document.querySelectorAll('[data-testid=translation-pane-lt] .rc-viewport')].every((band) => {
+            const box = band.getBoundingClientRect();
+            return box.left >= pane.left - 1 && box.right <= pane.right + 1;
+          });
+        })()
+        JS))->toBeTrue();
+    }
 });
 
 it('creates an unpublished language copy from current edits without losing the source changes', function (): void {
@@ -287,7 +313,7 @@ it('starts a new language version blank and copies the source only on request', 
     $page = loginAsAdmin($this->admin, "/mano/pages/{$this->page->id}/edit");
     waitForInertiaRender($page, 'button:has-text("Sukurti versiją kita kalba")');
     $page->click('button:has-text("Sukurti versiją kita kalba")');
-    waitForInertiaRender($page, '[data-testid=translation-pane-en] .tiptap[contenteditable=true]');
+    waitForInertiaRender($page, '[data-testid=translation-pane-en] [data-rc-fullscreen-scroll] .tiptap[contenteditable=true]');
     $input = $page->page()->locator('[data-testid=translation-pane-en] input[data-slot=input]');
     expect($input->inputValue())->toBeEmpty()
         ->and($page->script('document.querySelector("[data-testid=translation-pane-en] [role=alert]") === null'))->toBeTrue()

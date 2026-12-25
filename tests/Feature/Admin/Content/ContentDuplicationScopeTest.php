@@ -4,6 +4,7 @@ use App\Models\Calendar;
 use App\Models\News;
 use App\Models\Role;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -44,7 +45,7 @@ test('duplication requires creation access in the source tenant even with global
 
 test('duplication preserves the source tenant when both permissions allow it', function (string $model, string $resource, string $routeName): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $source = $model::factory()->for($tenant)->create();
     $before = $model::count();
 

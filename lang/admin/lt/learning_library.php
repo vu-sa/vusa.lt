@@ -21,7 +21,6 @@ return [
         'name' => 'Pavadinimas',
         'description_label' => 'Aprašymas',
         'description_hint' => 'Vienas sakinys po skyriaus pavadinimu wiki pradžioje.',
-        'editing_english' => 'Redaguoji anglišką versiją',
         'no_english' => 'nėra anglų k.',
         'articles' => '{0} Įrašų nėra|{1} :count įrašas|[2,9] :count įrašai|[10,*] :count įrašų',
         'empty' => 'Skyrių dar nėra.',
@@ -37,7 +36,6 @@ return [
         'collections' => 'Rinkiniai',
     ],
     'library' => [
-        'lead' => 'Visi atstovų kelio žingsniai pagal auditoriją, rūšį ir svarbą.',
         'new_step' => 'Naujas žingsnis',
         'search_placeholder' => 'Ieškoti žingsnių',
         'inactive' => 'Neaktyvus',
@@ -78,7 +76,6 @@ return [
         ],
     ],
     'knowledge' => [
-        'lead' => 'Visi wiki įrašai pagal auditoriją, skyrių ir svarbą.',
         'new_item' => 'Naujas įrašas',
         'search_placeholder' => 'Ieškoti įrašų',
         'empty_title' => 'Wiki dar tuščias',
@@ -101,10 +98,9 @@ return [
     ],
     'fields' => [
         'action' => 'Mygtukas',
-        'action_hint' => 'Neprivaloma: nuveda atstovą ten, kur žingsnį atlikti. Žingsnį atstovas pažymi pats.',
+        'action_hint' => 'Neprivaloma: nuveda atstovą ten, kur žingsnį atlikti. Tinka platformos puslapis (/mano/…) arba pilnas adresas (https://…). Žingsnį atstovas pažymi pats.',
         'action_label' => 'Mygtuko tekstas',
         'action_url' => 'Nuoroda',
-        'action_url_hint' => 'Platformos puslapis (/mano/…) arba pilnas adresas (https://…)',
         'section' => 'Skyrius',
         'kind' => 'Rūšis',
         'kind_hint' => 'Veiksmas – padaryti per kadenciją; pasiruošimas – kartojamas prieš kiekvieną posėdį',

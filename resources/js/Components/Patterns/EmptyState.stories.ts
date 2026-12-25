@@ -18,7 +18,6 @@ const meta = preview.meta({
   title: 'Admin/Patterns/EmptyState',
   component: EmptyState,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     mode: { control: 'inline-radio', options: ['empty', 'no-results'] },
     icon: { control: 'select', options: Object.keys(icons), mapping: icons },

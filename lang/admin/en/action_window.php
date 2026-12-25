@@ -53,6 +53,7 @@ return [
         ],
     ],
     'report' => [
+        'none' => 'You cannot record activity for this institution. Ask your coordinator.',
         'title' => 'Report activity',
         'meeting' => [
             'title' => 'Record a meeting',
@@ -117,7 +118,8 @@ return [
             'subtitle' => 'You can add to the agenda later as well.',
             'add' => 'List the questions',
             'add_description' => 'Write down what will be discussed.',
-            'placeholder' => 'Question title',
+            'item_label' => 'Item :n',
+            'placeholder' => 'e.g. Tuition fees',
             'add_another' => 'Add a question',
             'remove' => 'Remove question',
             'bulk' => 'Paste the whole agenda',
@@ -168,7 +170,7 @@ return [
             'change_people' => 'Change representatives',
             'change_institutions' => 'Change institutions',
             'note' => 'Message to recipients',
-            'note_placeholder' => 'E.g. “Please answer by Friday – we are preparing a report.”',
+            'note_placeholder' => 'e.g. “Please answer by Friday – we are preparing a report.”',
             'no_sign_in' => 'Recipients can reply without signing in. Their answer is saved after they confirm it.',
             'submit' => 'Send questions (:count)',
         ],

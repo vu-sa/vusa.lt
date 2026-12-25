@@ -17,9 +17,9 @@ export function headingSizeOptions(): { value: HeadingSize; label: string }[] {
 export function headingAccentOptions(): { value: HeadingAccent; label: string; swatch?: string }[] {
   return [
     { value: 'none', label: $t('rich-content.heading_accent_none') },
-    { value: 'red', label: $t('rich-content.colors.red'), swatch: 'bg-red-500' },
-    { value: 'yellow', label: $t('rich-content.colors.yellow'), swatch: 'bg-yellow-500' },
-    { value: 'zinc', label: $t('rich-content.colors.gray'), swatch: 'bg-zinc-500' },
+    { value: 'red', label: $t('rich-content.colors.red'), swatch: 'bg-brand-fill' },
+    { value: 'yellow', label: $t('rich-content.colors.yellow'), swatch: 'bg-brand-amber' },
+    { value: 'zinc', label: $t('rich-content.colors.gray'), swatch: 'bg-muted-foreground' },
   ];
 }
 
@@ -42,13 +42,13 @@ export function alignmentOptions(): { value: TextAlignValue; label: string }[] {
 
 export function tagColorOptions(): { value: RCTagColor; label: string; swatch: string }[] {
   return [
-    { value: 'zinc', label: $t('rich-content.colors.gray'), swatch: 'bg-zinc-500' },
-    { value: 'red', label: $t('rich-content.colors.red'), swatch: 'bg-red-500' },
-    { value: 'yellow', label: $t('rich-content.colors.yellow'), swatch: 'bg-yellow-500' },
-    { value: 'green', label: $t('rich-content.colors.green'), swatch: 'bg-green-500' },
+    { value: 'zinc', label: $t('rich-content.colors.gray'), swatch: 'bg-muted-foreground' },
+    { value: 'red', label: $t('rich-content.colors.red'), swatch: 'bg-brand-fill' },
+    { value: 'yellow', label: $t('rich-content.colors.yellow'), swatch: 'bg-brand-amber' },
+    { value: 'green', label: $t('rich-content.colors.green'), swatch: 'bg-status-success' },
   ];
 }
 
-export function headingLevelLabel(level: 'paragraph' | 2 | 3 | 4): string {
+export function headingLevelLabel(level: 'paragraph' | 2 | 3 | 4 | '2' | '3' | '4'): string {
   return level === 'paragraph' ? $t('rich-content.heading_paragraph') : $t(`rich-content.heading_level_${level}`);
 }

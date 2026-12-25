@@ -49,6 +49,7 @@ class ApprovalController extends AdminController
                 $validated['notes'] ?? null,
                 $validated['step'] ?? null,
                 $validated['quantity'] ?? null,
+                $validated['expected_state'],
             );
 
             $message = match ($decision) {
@@ -81,7 +82,7 @@ class ApprovalController extends AdminController
             // Same coarse gate as store(); bulkApprove() still applies canBeApprovedBy() per item.
             ->each(fn ($approvable) => $this->authorize('view', $approvable));
 
-        $result = $this->approvalService->bulkApprove($approvables, $user, $decision, $notes, $step);
+        $result = $this->approvalService->bulkApprove($approvables, $user, $decision, $notes, $step, $validated['expected_states']);
         $approvals = $result['approvals'];
         $errors = $result['errors'];
 
@@ -102,6 +103,8 @@ class ApprovalController extends AdminController
         if (! empty($errors)) {
             $skipped = count($errors);
             $message .= ' '.__(':skipped praleišta dėl klaidų.', ['skipped' => $skipped]);
+
+            return back()->with(['success' => $message, 'toast_description' => implode(' ', array_unique($errors))]);
         }
 
         return back()->with('success', $message);
@@ -173,6 +176,7 @@ class ApprovalController extends AdminController
             $reservationResources,
             $user,
             $validated['notes'] ?? null,
+            $validated['expected_states'],
         );
 
         $count = $result['approvals']->count();

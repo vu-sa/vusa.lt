@@ -11,6 +11,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 
@@ -89,7 +90,7 @@ describe('tasks.summary listing', function (): void {
 
 describe('tasks.summary completion filter', function (): void {
     test('hides completed tasks unless they are asked for', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         $done = orphanTaskFor($coordinator);
         $done->update(['completed_at' => now()]);
 
@@ -99,7 +100,7 @@ describe('tasks.summary completion filter', function (): void {
     });
 
     test('shows both when the filter is set to all', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         $done = orphanTaskFor($coordinator);
         $done->update(['completed_at' => now()]);
         orphanTaskFor($coordinator);
@@ -112,7 +113,7 @@ describe('tasks.summary completion filter', function (): void {
 
 describe('tasks.summary taskable_type filter', function (): void {
     test('narrows to institution tasks without hiding a meeting task from the same list', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         $institutionTask = orphanTaskFor($coordinator);
         $meetingTask = summaryMeetingTaskFor($coordinator, $this->institution);
 
@@ -127,7 +128,7 @@ describe('tasks.summary taskable_type filter', function (): void {
         // This is the "view meeting tasks" link from ShowAtstovavimas: a periodicity-gap task
         // (taskable=institution) is exactly as much "about a meeting" as an agenda task
         // (taskable=meeting), so asking for meeting-related work should surface both.
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         $institutionTask = orphanTaskFor($coordinator);
         $meetingTask = summaryMeetingTaskFor($coordinator, $this->institution);
 
@@ -141,7 +142,7 @@ describe('tasks.summary taskable_type filter', function (): void {
     test('accepts a single hand-typed value the same as an array', function (): void {
         // A bookmarked or hand-typed URL carries `?taskable_type=meeting`, not
         // `taskable_type[]=meeting` — IndexTasksRequest::prepareForValidation() normalizes it.
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         $meetingTask = summaryMeetingTaskFor($coordinator, $this->institution);
         orphanTaskFor($coordinator);
 
@@ -153,7 +154,7 @@ describe('tasks.summary taskable_type filter', function (): void {
     });
 
     test('counts pending, overdue and assigned tasks for the chips regardless of the active filter', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         orphanTaskFor($coordinator)->update(['due_date' => now()->subDay()]);
         summaryMeetingTaskFor($coordinator, $this->institution);
         orphanTaskFor($coordinator)->update(['completed_at' => now()]);
@@ -239,7 +240,7 @@ describe('tasks.summary scope', function (): void {
     });
 
     test('lists unassigned institution tasks and keeps personal tasks out of the summary', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         $unassigned = Task::factory()->create(['taskable_type' => 'institution', 'taskable_id' => $this->institution->id]);
         $aboutUser = summaryTaskFor($coordinator, ['taskable_type' => 'user', 'taskable_id' => $coordinator->id]);
         $listed = summaryMeetingTaskFor($coordinator, $this->institution);
@@ -272,7 +273,7 @@ describe('tasks.summary scope', function (): void {
     });
 
     test('shows the central student representative coordinator the tasks of every padalinys', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
         $ownTask = summaryMeetingTaskFor(makeUser($this->tenant), $this->institution);
         $otherTask = summaryMeetingTaskFor(makeUser($otherTenant), Institution::factory()->for($otherTenant)->create());
@@ -284,8 +285,8 @@ describe('tasks.summary scope', function (): void {
             ->and($ids)->toContain($otherTask->id);
     });
 
-    test('refuses a padalinys student representative coordinator, who only has their own tasks', function (): void {
-        $coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    test('refuses an editor of the unit website, who only has their own tasks', function (): void {
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
         asUser($coordinator)->get(route('tasks.summary'))->assertForbidden();
     });
@@ -305,7 +306,7 @@ describe('tasks.summary filters', function (): void {
     });
 
     test('narrows to a chosen padalinys the viewer may read', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
         $ownTask = summaryMeetingTaskFor(makeUser($otherTenant), $this->institution);
         summaryMeetingTaskFor(makeUser($this->tenant), Institution::factory()->for($otherTenant)->create());
@@ -318,8 +319,8 @@ describe('tasks.summary filters', function (): void {
 });
 
 describe('tasks.summary deletion offer', function (): void {
-    test('lets the central student representative coordinator delete manual and automatic tasks alike', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    test('lets a full administrator delete manual and automatic tasks alike', function (): void {
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
         $assignee = makeUser($this->tenant);
         $manual = summaryMeetingTaskFor($assignee, $this->institution, ActionType::Manual);
         $automatic = summaryMeetingTaskFor($assignee, $this->institution, ActionType::AgendaCompletion);
@@ -344,5 +345,74 @@ describe('tasks.summary completion offer', function (): void {
 
         expect($readerView[0]['can_update'])->toBeFalse()
             ->and($assigneeView[0]['can_update'])->toBeTrue();
+    });
+});
+
+describe('finished tasks of a trashed meeting', function (): void {
+    test('renders in the completed task index with its name, no subject link, and not counted as open', function (): void {
+        $assignee = makeUser($this->tenant);
+        $task = summaryMeetingTaskFor($assignee, $this->institution, ActionType::Manual);
+        $task->update(['name' => 'Patikrinti protokolą', 'completed_at' => now()]);
+        $task->taskable->delete();
+
+        $pendingView = asUser($assignee)->get(route('tasks.index'))->assertOk()->viewData('page')['props'];
+        expect($pendingView['data'])->toBeEmpty()
+            ->and($pendingView['taskCounts']['pending'])->toBe(0)
+            ->and($pendingView['taskCounts']['completed'])->toBe(1);
+
+        $completedView = asUser($assignee)->get(route('tasks.index', ['completion' => 'completed']))->assertOk()->viewData('page')['props'];
+        expect($completedView['data'])->toHaveCount(1)
+            ->and($completedView['data'][0]['id'])->toBe($task->id)
+            ->and($completedView['data'][0]['name'])->toBe('Patikrinti protokolą')
+            ->and($completedView['data'][0]['taskable'])->toBeNull()
+            ->and($completedView['data'][0]['can_update'])->toBeFalse();
+    });
+
+    test('stays visible in tasks.summary only to readers who could see the meeting before it was trashed', function (): void {
+        Role::create(['name' => 'Task reader', 'guard_name' => 'web'])->givePermissionTo('tasks.read.padalinys');
+        Role::create(['name' => 'Meeting task reader', 'guard_name' => 'web'])->givePermissionTo(['tasks.read.padalinys', 'meetings.read.padalinys']);
+        $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+
+        $assignee = makeUser($this->tenant);
+        $otherDuty = Duty::factory()->for(Institution::factory()->for($otherTenant))->create();
+        $assignee->duties()->attach($otherDuty, ['start_date' => today()->subMonth(), 'end_date' => null]);
+
+        $task = summaryMeetingTaskFor($assignee, $this->institution, ActionType::AgendaCompletion);
+        $task->update(['completed_at' => now()]);
+        $task->taskable->delete();
+
+        $authorized = makeTenantUserWithRole('Meeting task reader', $this->tenant);
+        $noMeetingAccess = makeTenantUserWithRole('Task reader', $this->tenant);
+        $wrongTenant = makeTenantUserWithRole('Meeting task reader', $otherTenant);
+
+        expect(Gate::forUser($authorized)->allows('view', $task))->toBeTrue()
+            ->and(Gate::forUser($noMeetingAccess)->allows('view', $task))->toBeFalse()
+            ->and(Gate::forUser($wrongTenant)->allows('view', $task))->toBeFalse();
+
+        $authorizedView = asUser($authorized)->get(route('tasks.summary', ['completion' => 'completed']))->assertOk()->viewData('page')['props'];
+        expect(array_column($authorizedView['data'], 'id'))->toBe([$task->id])
+            ->and($authorizedView['data'][0]['taskable'])->toBeNull();
+
+        foreach ([$noMeetingAccess, $wrongTenant] as $unauthorized) {
+            $view = asUser($unauthorized)->get(route('tasks.summary', ['completion' => 'completed']))->assertOk()->viewData('page')['props'];
+            expect($view['data'])->toBeEmpty();
+        }
+    });
+
+    test('cannot be reopened while its meeting is in the trash', function (): void {
+        $assignee = makeUser($this->tenant);
+        $superAdmin = makeAdminUser($this->tenant);
+        $task = summaryMeetingTaskFor($assignee, $this->institution, ActionType::Manual);
+        $completedAt = now()->startOfSecond();
+        $task->update(['completed_at' => $completedAt]);
+        $task->taskable->delete();
+
+        foreach ([$assignee, $superAdmin] as $actor) {
+            asUser($actor)->post(route('tasks.updateCompletionStatus', $task), ['completed' => false])
+                ->assertRedirect()
+                ->assertSessionHas('error');
+
+            expect($task->fresh()->completed_at?->equalTo($completedAt))->toBeTrue();
+        }
     });
 });

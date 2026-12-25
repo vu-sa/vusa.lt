@@ -1,8 +1,13 @@
 ---
 doc_status: reviewed
 title: Darbotvarkės klausimai
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-25
 tests:
+  - tests/Feature/Meetings/AgendaItemConfirmationTest.php
+  - tests/Feature/Meetings/PendingAgendaItemsTest.php
+  - resources/js/Components/AgendaItems/__tests__/PendingAgendaItems.component.test.ts
+  - tests/Feature/Meetings/AgendaItemTemplateTest.php
+  - resources/js/Components/AgendaItems/__tests__/AgendaItemTemplateFields.component.test.ts
   - tests/Feature/Permissions/MeetingPermissionsTest.php
   - tests/Feature/Admin/Search/SearchVisibilityParityTest.php
   - tests/Browser/AgendaItemPrivacyTest.php
@@ -171,6 +176,9 @@ Klausimas **užpildytas**, kai:
   balsavime užpildyti visi reikiami laukai (VU SA dariniuose – tik sprendimas). Jei pagrindinio
   nėra, laukai turi būti užpildyti visuose balsavimuose.
 
+[Klausimui pagal šabloną](#sablonai) dar reikia privalomų šablono laukų; kol jie neužpildyti,
+darbotvarkėje rodoma **Trūksta šablono laukų**.
+
 Kai pagrindinis pažymėtas, kiti balsavimai užpildymui įtakos neturi. Ta pati taisyklė taikoma posėdžio
 [būsenai](/visak/posedziai#busena), užpildymo užduočiai ir sąrašo filtrui **Užpildymo būsena**.
 
@@ -199,6 +207,109 @@ dar kažko trūksta, rodo posėdžio darbotvarkė.
   gali rašyti vienu metu: kiekvieno pakeitimai sujungiami, o ne perrašomi. Jei pastabų nepavyksta
   įkelti, laukas lieka užrakintas, kol spaudi **Bandyti dar kartą**.
 
+### Klausimai pagal šabloną {#sablonai}
+
+<ChangelogNote date="2026-12-25" title="Darbotvarkės klausimų šablonai">
+
+Kai kurių institucijų klausimus galima pildyti pagal šabloną.
+
+</ChangelogNote>
+
+Kai kurių tipų institucijoms, pvz., PAK, siūlomi klausimų **šablonai**. Pridedant klausimą
+pasirenkama, pagal kurį šabloną jis pildomas, arba **Paprastas klausimas**. Toje pačioje
+darbotvarkėje gali būti ir vienų, ir kitų. Bendrame kelių institucijų posėdyje siūlomi visų jų
+šablonai.
+
+- **Šablono laukai** – vietoj laisvo aprašymo pildomi iš anksto nustatyti laukai; privalomi
+  pažymėti formoje. Pavadinimas sudaromas automatiškai.
+- **Privatumas** – priklauso nuo šablono. Klausimo pagal šabloną **Darbuotojo atestacija ar
+  konkursas** paviešinti negalima: viešame posėdžio ar renginio puslapyje rodoma tik „Uždaras klausimas“.
+- **Klausimo tipas** – šablonas gali jį parinkti iš karto. Darbuotojo atestacija ar konkursas pradedamas
+  kaip **Klausimas su balsavimu**, o prireikus tipą galima pakeisti. **Pertrauka** klausimui pagal
+  šabloną nesiūloma.
+- **Studentų iškeltas klausimas** – šiame šablone neklausiama: tokie klausimai niekada nežymimi kaip
+  iškelti studentų.
+- **Studentų pozicija** – šiame šablone pildoma atskirais laukais. Jei studentai balsavo prieš ar
+  susilaikė, forma primena ją pagrįsti.
+
+Klausimus galima ir **įklijuoti**: pasirink, pagal kurį šabloną pildomos eilutės, ir spausk
+**Toliau**. Kiekviena eilutė tampa klausimu, kurio laukus dar galima pataisyti prieš pridedant. Jei
+eilutėje parašytos pareigos, procedūra ar laikas (pvz., „Vardas Pavardė, docentas, atestacija“),
+jie užpildomi automatiškai.
+
+Jau sukurto klausimo šabloną galima pakeisti: meniu **⋯** → **Keisti šabloną**. Jei klausimas jau turėjo
+aprašymą ar studentų poziciją, kuriuos pakeičia šablono laukai, senas tekstas lieka klausimo puslapyje
+(**Ankstesnis aprašymas**, **Ankstesnė studentų pozicija**). Atsisakius šablono,
+jo laukai ištrinami, pavadinimas pakeičiamas bendru, o klausimas lieka privatus.
+
+Kokie šablonai siūlomi, platformos administratorius pažymi institucijos tipo formoje. Ten pat,
+paspaudus akies ženkliuką, matyti šablono laukai, privatumas, klausimo tipai ir ar klausimą reikia
+patvirtinti.
+
+### Užpildyto klausimo patvirtinimas {#patvirtinimas}
+
+<ChangelogNote date="2026-12-25" title="Klausimo patvirtinimas">
+
+Klausimas pagal šabloną laikomas užbaigtu ir perduodamas toliau tik tada, kai jį kas nors patvirtina.
+
+</ChangelogNote>
+
+Darbuotojo atestacijos ar konkurso klausimą, kai jis užpildytas, reikia **patvirtinti**. Taip pažymima, kad
+viskas įrašyta ir daugiau nesikeis. Tai nėra antro žmogaus pritarimas: patvirtinti gali kiekvienas, kas gali
+klausimą redaguoti – jį užpildęs atstovas arba koordinatorius.
+
+Prieš patvirtinimą:
+
+1. Peržiūrėk vardą ir pavardę, pareigas, procedūrą ir balsavimo rezultatą. Šiuos duomenis užpildyti būtina.
+2. Papildyk studentų poziciją. Patvirtinti galima ir be jos, bet vėliau ji padeda suprasti, kodėl studentai
+   taip balsavo.
+3. Klausimo puslapio dėžutėje **Nepatvirtinta** pasitikrink, ar nieko netrūksta. Prie tuščių dalių yra mygtukas
+   **Užpildyti**.
+
+Tada:
+
+- **Vienas klausimas** – toje pačioje dėžutėje spausk **Patvirtinti**. Jei klausimą toliau svarstys kita
+  institucija, mygtukas vadinasi **Patvirtinti ir perduoti**, o šalia nurodyta kam.
+- **Visas posėdis** – posėdžio puslapio viršuje, pranešime apie nepatvirtintus klausimus, spausk **Patvirtinti visus**, peržiūrėk klausimų sąrašą ir patvirtink.
+  Patvirtinami tik užpildyti klausimai.
+
+Kol klausimas nepatvirtintas, posėdžio darbotvarkė laikoma neužpildyta. Tvirtinti reikia ir nepriimtus ar
+atidėtus klausimus.
+
+Patvirtintame klausime matyti, kas ir kada jį patvirtino. Pakeitus klausimo tipą, šabloną, jo laukus ar
+balsavimo rezultatą, patvirtinimas nuimamas ir klausimą reikia patvirtinti iš naujo. Pastabos, komentarai ir
+laikas patvirtinimo nekeičia. Suklydus galima spausti **Atšaukti patvirtinimą**.
+
+### Klausimai iš kitos institucijos {#laukiantys}
+
+<ChangelogNote date="2026-12-25" title="Laukiantys klausimai">
+
+Vienoje institucijoje priimtas ir patvirtintas klausimas pats atsiranda kitos institucijos laukiančiųjų sąraše.
+
+</ChangelogNote>
+
+Kai kuriuos klausimus po vienos institucijos svarsto kita. Pavyzdžiui, fakulteto komisijoje priimtas
+profesorius toliau svarstomas Centrinėje priėmimo komisijoje. Jei tai numatyta
+[institucijų ryšyje](/sistema/rysiai#perduodami-klausimai), klausimas, kurio sprendimas – **Priimtas**, jį
+[patvirtinus](#patvirtinimas) kitoje institucijoje pažymimas **Laukia svarstymo**.
+
+Laukiantys klausimai rodomi:
+
+- institucijos puslapio santraukoje ir ViSAK apžvalgoje (savo institucijų);
+- fiksuojant posėdį – pasirinkus **Pridėti laukiančius klausimus**;
+- pridedant klausimus prie jau sukurto posėdžio.
+
+Paspaudus klausimą, jo vardas ir pavardė, pareigos ir procedūra įrašomi į naują eilutę, kurią dar galima
+pataisyti. Balsavimas ir studentų pozicija neperkeliami: naujos institucijos atstovai juos pildo patys.
+
+Abu klausimai lieka susieti. Naujajame rodomas **Ankstesnis svarstymas** su sprendimu ir studentų balsu,
+o ankstesniame – kas klausimą **Toliau svarsto**. Atverti kitą klausimą gali tik tie, kas turi prieigą prie
+jo posėdžio.
+
+Jei klausimo svarstyti nereikia, jo meniu **⋯** spausk **Nereikia svarstyti**. Tokie klausimai lieka sąrašo
+apačioje, iš kur juos galima **Grąžinti**. Jei patvirtinimas nuimamas ar posėdis ištrinamas, klausimas iš
+laukiančiųjų dingsta pats. Į kitos institucijos posėdį jau įtrauktas klausimas ten lieka. Ištrynus naująjį klausimą, ankstesnis vėl laukia.
+
 ## Veiksmai
 
 ### Rezultato žymėjimas
@@ -211,7 +322,9 @@ Kairėje nuo pavadinimo esančiame numerio žymeklyje (`X / Y`) galima atverti v
 ### Klausimų pridėjimas ir tvarka
 
 Klausimai pridedami posėdžio puslapyje (žr. [Posėdžiai](/visak/posedziai)); nauji atsiranda
-darbotvarkės gale. Tvarką keisk posėdžio darbotvarkėje (**Keisti tvarką**).
+darbotvarkės gale. PAK posėdyje eilutės pildomos pagal šabloną.
+**Kitas klausimas** prideda įprastą klausimą su pavadinimu (pvz., darbotvarkės
+tvirtinimą). Tvarką keisk posėdžio darbotvarkėje (**Keisti tvarką**).
 
 ### Ištrynimas {#istrynimas}
 
@@ -243,18 +356,19 @@ klausimų ir nesuteikia prieigos prie neviešo jų turinio. Vien posėdžio per�
 neviešiems klausimams neužtenka – jų peržiūra tikrinama atskirai.
 
 
-| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Studentų atstovas | Studentų atstovų / Komunikacijos koordinatorius | Centrinio biuro studentų atstovų koordinatorius |
-|---|---|---|---|---|---|
-| Matyti viešo posėdžio klausimus (be pastabų) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti klausimą su pastabomis | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓ |
-| Pridėti klausimų | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓ |
-| Keisti tvarką | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓ |
-| Žymėti rezultatą, redaguoti, ištrinti | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓ |
-| Susieti ir atsieti problemas | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓ |
+| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Atstovauti studentams (-ėms) savo darinyje, Registruoti padalinio susirinkimus ir dokumentus | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
+|---|---|---|---|---|---|---|
+| Matyti viešo posėdžio klausimus (be pastabų) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Matyti klausimą su pastabomis | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, visų padalinių | ✓ |
+| Pridėti klausimų | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Keisti tvarką | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Žymėti rezultatą, redaguoti, ištrinti | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Susieti ir atsieti problemas | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
 
 Institucijos narys posėdžio metu – žmogus, kuris posėdžio dieną ėjo pareigas jo institucijoje, net
 jei jo pareigos jau baigėsi. Jis klausimus pildo taip pat, kaip ir patį posėdį; jo pakeitimai matomi
-posėdžio istorijoje.
+posėdžio istorijoje. **Revizuoti VU SA veiklą** mato visų padalinių klausimus, o tvarko tik savo
+institucijų posėdžių klausimus.
 
 <ChangelogNote date="2026-10-20" title="Darbotvarkę pildo ir buvę nariai">
 
@@ -271,6 +385,11 @@ posėdį.
   atnaujinama kaskart išsaugojus klausimą ar balsavimą. Užpildžius visus, užduotis užbaigiama, o
   koordinatoriai ir institucijos sekėjai gauna pranešimą, kad darbotvarkė užpildyta.
 - Jei užpildytas klausimas vėl tampa nepilnas (pvz., pakeistas į Balsavimą), užduotis atveriama.
+
+- Kai kita institucija perduoda [klausimų](#laukiantys), pranešimą gauna juos svarstysiančios institucijos
+  dabartiniai sekretoriai, o jei jų nėra – studentų atstovai. Jis siunčiamas iš karto, kai klausimas
+  [patvirtinamas](#patvirtinimas), o patvirtinus kelis klausimus kartu ateina vienas; žmonių vardai jame nerašomi. Ar pranešimas ateis ir el. paštu, pasirenkama
+  [pranešimų nustatymuose](/mano/pranesimai).
 
 Kai darbotvarkėje yra vidaus klausimų, pranešimas apie jos užpildymą siunčiamas tik visus juos
 skaityti galintiems gavėjams.

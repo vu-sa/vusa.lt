@@ -81,78 +81,35 @@ class AtstovavimasDashboardService
      * @param  list<int>  $tenantIds
      * @return array{points: list<array>, missingDates: list<string>, pending: bool, baselineDate: string|null}
      */
-    public function tenantStatusHistory(array $tenantIds, int $days, bool $refresh = false): array
+    public function tenantStatusHistory(array $tenantIds, CarbonImmutable $from, CarbonImmutable $to, bool $refresh = false): array
     {
         $today = CarbonImmutable::today();
-        $dates = [];
-        for ($offset = $days - 1; $offset >= 0; $offset--) {
-            $dates[] = $today->subDays($offset);
+        $lastClosedDay = $to->min($today->subDay());
+        $closed = ['points' => [], 'missing' => []];
+
+        if ($from->lte($lastClosedDay)) {
+            $scope = 'closed-statuses:'.implode(',', $tenantIds).':'.$from->toDateString().':'.$lastClosedDay->toDateString();
+            $closed = RepStatisticsCache::remember(
+                $scope,
+                fn (): array => $this->closedStatusHistory($tenantIds, $from, $lastClosedDay),
+                history: true,
+                refresh: $refresh,
+                tenantIds: $tenantIds,
+            );
         }
 
-        // Closed days never change, so the cache holds the finished points, not the snapshot models.
-        $closed = RepStatisticsCache::remember('closed-statuses:'.implode(',', $tenantIds).':'.$days, function () use ($tenantIds, $dates, $today): array {
-            $stored = InstitutionStatusSnapshot::query()
-                ->whereIn('tenant_id', $tenantIds)
-                ->whereBetween('taken_on', [$dates[0]->toDateString(), $today->subDay()->toDateString()])
-                ->get()
-                ->groupBy(fn (InstitutionStatusSnapshot $snapshot): string => $snapshot->taken_on->toDateString());
-
-            $points = [];
-            $missing = [];
-            foreach ($dates as $date) {
-                $key = $date->toDateString();
-                $snapshots = $stored->get($key, collect());
-                if ($date->isToday()) {
-                    continue;
-                }
-                if ($snapshots->count() !== count($tenantIds)) {
-                    $missing[] = $key;
-
-                    continue;
-                }
-                $counts = collect(InstitutionStatusSnapshot::SUMMED_COLUMNS)->mapWithKeys(fn (string $column): array => [$column => (int) $snapshots->sum($column)])->all();
-                foreach (['held', 'registered'] as $kind) {
-                    if ($snapshots->every(fn ($row) => $row->meeting_ids !== null)) {
-                        $counts['meetings_'.$kind] = $snapshots->flatMap(fn ($row) => $row->meeting_ids[$kind] ?? [])->unique()->count();
-                    }
-                }
-                $points[$key] = ['date' => $key, ...$counts, 'reconstructed' => $snapshots->contains('is_reconstructed', true)];
-            }
-
-            $previous = $stored->get($today->subDay()->toDateString(), collect());
-            $previousStatuses = $previous->count() === count($tenantIds) && $previous->every(fn ($row) => $row->institution_statuses !== null)
-                ? $previous->flatMap(fn ($row) => $row->institution_statuses)->all()
-                : null;
-
-            return ['points' => $points, 'missing' => $missing, 'previousStatuses' => $previousStatuses];
-        }, history: true, refresh: $refresh, tenantIds: $tenantIds);
-
-        if ($closed['missing'] !== []) {
-            ReconstructInstitutionStatusHistory::dispatch($closed['missing'][0], end($closed['missing']))->afterCommit();
+        foreach (collect($closed['missing'])->groupBy(fn (string $date): string => substr($date, 0, 7)) as $month) {
+            ReconstructInstitutionStatusHistory::dispatch($month->first(), $month->last())->afterCommit();
         }
 
-        $live = RepStatisticsCache::remember('status-today:'.implode(',', $tenantIds), function () use ($tenantIds, $today, $closed): array {
-            $result = $this->replayDays($tenantIds, [$today]);
-            if ($closed['previousStatuses'] !== null) {
-                $after = $result[$today->toDateString()]['institution_statuses'];
-                $result[$today->toDateString()] = [
-                    ...$result[$today->toDateString()],
-                    ...$this->snapshots->transitions(array_map(InstitutionActivityStatus::from(...), $closed['previousStatuses']), array_map(InstitutionActivityStatus::from(...), $after)),
-                ];
-            }
-
-            return $result;
-        }, refresh: $refresh, tenantIds: $tenantIds);
-
-        $points = [];
-        foreach ($dates as $date) {
-            $key = $date->toDateString();
-
-            if ($date->isToday()) {
-                $points[] = ['date' => $key, ...Arr::except($live[$key], ['institution_statuses', 'meeting_ids']), 'reconstructed' => false];
-            } elseif (isset($closed['points'][$key])) {
-                $points[] = $closed['points'][$key];
-            }
+        $points = $closed['points'];
+        if ($to->equalTo($today)) {
+            $points[] = RepStatisticsCache::remember(
+                'status-today:'.implode(',', $tenantIds).':'.$today->toDateString(),
+                fn (): array => $this->liveStatusPoint($tenantIds, $today),
+                refresh: $refresh,
+                tenantIds: $tenantIds,
+            );
         }
 
         return [
@@ -165,32 +122,63 @@ class AtstovavimasDashboardService
 
     /**
      * @param  list<int>  $tenantIds
-     * @param  list<CarbonImmutable>  $dates  ascending, not necessarily consecutive
-     * @return array<string, array<string, int|array>>
+     * @return array{points: list<array>, missing: list<string>}
      */
-    private function replayDays(array $tenantIds, array $dates): array
+    private function closedStatusHistory(array $tenantIds, CarbonImmutable $from, CarbonImmutable $to): array
     {
-        if ($dates === []) {
-            return [];
+        $stored = InstitutionStatusSnapshot::query()
+            ->whereIn('tenant_id', $tenantIds)
+            ->whereBetween('taken_on', [$from->toDateString(), $to->toDateString()])
+            ->get(['taken_on', 'is_reconstructed', 'meeting_ids', ...InstitutionStatusSnapshot::SUMMED_COLUMNS])
+            ->groupBy(fn (InstitutionStatusSnapshot $snapshot): string => $snapshot->taken_on->toDateString());
+
+        $points = [];
+        $missing = [];
+        for ($date = $from; $date->lte($to); $date = $date->addDay()) {
+            $key = $date->toDateString();
+            $snapshots = $stored->get($key, collect());
+            if ($snapshots->count() !== count($tenantIds)) {
+                $missing[] = $key;
+
+                continue;
+            }
+
+            $counts = collect(InstitutionStatusSnapshot::SUMMED_COLUMNS)->mapWithKeys(fn (string $column): array => [$column => (int) $snapshots->sum($column)])->all();
+            if ($snapshots->every(fn ($row) => $row->meeting_ids !== null)) {
+                foreach (['held', 'registered'] as $kind) {
+                    $counts['meetings_'.$kind] = $snapshots->flatMap(fn ($row) => $row->meeting_ids[$kind] ?? [])->unique()->count();
+                }
+            }
+
+            $points[] = ['date' => $key, ...$counts, 'reconstructed' => $snapshots->contains('is_reconstructed', true)];
         }
 
+        return ['points' => $points, 'missing' => $missing];
+    }
+
+    /** @param list<int> $tenantIds */
+    private function liveStatusPoint(array $tenantIds, CarbonImmutable $today): array
+    {
+        $key = $today->toDateString();
         $institutions = $this->replay->institutionsForTenants($tenantIds);
-        $summaries = [];
+        $summary = $this->snapshots->summarizeDays($institutions, [$today])[$key];
+        $previous = InstitutionStatusSnapshot::query()
+            ->whereIn('tenant_id', $tenantIds)
+            ->where('taken_on', $today->subDay()->toDateString())
+            ->get(['institution_statuses']);
 
-        // Entering and leaving compare a day with the one before it, so each run of days replays together.
-        $run = [];
-        foreach ([...$dates, null] as $date) {
-            if ($run !== [] && ($date === null || ! $date->subDay()->isSameDay(end($run)))) {
-                $summaries += $this->snapshots->summarizeDays($institutions, $run);
-                $run = [];
-            }
-
-            if ($date !== null) {
-                $run[] = $date;
-            }
+        if ($previous->count() === count($tenantIds) && $previous->every(fn ($row) => $row->institution_statuses !== null)) {
+            $before = $previous->flatMap(fn ($row) => $row->institution_statuses)->all();
+            $summary = [
+                ...$summary,
+                ...$this->snapshots->transitions(
+                    array_map(InstitutionActivityStatus::from(...), $before),
+                    array_map(InstitutionActivityStatus::from(...), $summary['institution_statuses']),
+                ),
+            ];
         }
 
-        return $summaries;
+        return ['date' => $key, ...Arr::except($summary, ['institution_statuses', 'meeting_ids']), 'reconstructed' => false];
     }
 
     /**
@@ -395,7 +383,7 @@ class AtstovavimasDashboardService
             ->filter(fn (Institution $institution): bool => $access[$institution->id] === self::PROJECTION_FULL)
             ->flatMap(fn (Institution $institution) => $institution->meetings)->all());
         $fullMeetings->load([
-            'agendaItems:id,meeting_id,type,is_private',
+            'agendaItems:id,meeting_id,type,is_private,template,template_data,confirmed_at',
             'agendaItems.votes:id,agenda_item_id,decision,student_vote,student_benefit,is_main,is_consensus',
             'institutions.types',
         ]);

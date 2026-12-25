@@ -28,7 +28,7 @@
           </div>
 
           <!-- Rows of their own: the buttons centre on the title alone, and an expanding description never moves them. -->
-          <p :class="['row-start-2 flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em]', mainColumn(), eyebrowClass]" data-slot="record-eyebrow">
+          <p :class="['row-start-2 flex min-w-0 items-center gap-2 text-xs u-caps', mainColumn(), eyebrowClass]" data-slot="record-eyebrow">
             <component :is="eyebrowIcon ?? entityDefinition?.icon" v-if="eyebrowIcon || entityDefinition" class="size-4 shrink-0" aria-hidden="true" />
             {{ eyebrow ?? $t(resolvedEntityLabel) }}
             <span v-if="eyebrowSrLabel" class="sr-only">{{ eyebrowSrLabel }}</span>
@@ -227,7 +227,7 @@
         :class="[STICKY_UNDER_CHROME_CLASS, 'mt-7 border-b border-border bg-transparent py-3 md:hidden']"
         data-slot="record-section-switcher"
       >
-        <label :for="switcherId" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+        <label :for="switcherId" class="mb-1.5 block text-2xs u-caps text-muted-foreground">
           {{ $t('Rodyti') }}
         </label>
         <NativeSelect :id="switcherId" :model-value="mobileSection" :options="switcherOptions" @update:model-value="pickMobileSection" @change="selectSection(($event.target as HTMLSelectElement).value)" />
@@ -272,7 +272,7 @@
                 :id="`record-section-${recordId}-${section.value}`"
                 :class="[
                   'mb-4 flex items-center gap-2 text-xl font-semibold text-foreground',
-                  sectionLayout !== 'stacked' && 'md:hidden',
+                  sectionLayout !== 'stacked' && 'md:sr-only',
                   hasTabs && 'max-md:sr-only',
                 ]"
               >
@@ -320,10 +320,11 @@
 import type { Component } from 'vue';
 import { computed, nextTick, provide, ref, useId, useSlots, watch } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { useMediaQuery, useResizeObserver } from '@vueuse/core';
+import { useResizeObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronLeft, ChevronRight, History } from '@lucide/vue';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
 import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { QUIET_EMPTY_STATE_KEY } from '@/Components/Patterns/emptyState';
@@ -454,7 +455,7 @@ if (props.sectionQueryKey) {
   }
 }
 
-const isDesktop = useMediaQuery('(min-width: 768px)');
+const isDesktop = useAtLeast('md');
 const switcherId = useId();
 // A link to a section other than the first (`?tab=`) opens just that section on a phone too.
 const mobileSection = computed({ get: () => currentSection.value, set: (value) => {
@@ -640,17 +641,11 @@ watch(() => props.title, () => {
 });
 
 const menuActions = computed<RecordAction[]>(() => {
-  if (!props.historySubject) {
-    return props.overflowActions;
-  }
-
-  // Before the destructive entries, which conventionally close the menu.
-  const history: RecordAction = { key: '__history', label: $t('activity.title'), icon: History };
-  const firstDestructive = props.overflowActions.findIndex(action => action.destructive);
-
-  return firstDestructive === -1
-    ? [...props.overflowActions, history]
-    : [...props.overflowActions.slice(0, firstDestructive), history, ...props.overflowActions.slice(firstDestructive)];
+  const actions = props.overflowActions.filter(action =>
+    action.key !== props.primaryAction?.key || (action.key !== 'edit' && action.role !== 'edit'));
+  return props.historySubject
+    ? [...actions, { key: '__history', group: 'view', label: $t('activity.title'), icon: History }]
+    : actions;
 });
 
 const allFacts = computed<RecordFact[]>(() => (props.status

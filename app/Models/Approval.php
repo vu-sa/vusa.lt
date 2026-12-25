@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $approvable_type
  * @property string $approvable_id
- * @property string $user_id
+ * @property string|null $user_id
  * @property ApprovalDecision $decision
  * @property int $step
  * @property string|null $notes
@@ -25,6 +25,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $reversion_notes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property string|null $user_name
+ * @property string|null $reverted_by_name
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read \Illuminate\Database\Eloquent\Model|\Eloquent|null $approvable
  * @property-read User|null $revertedBy
@@ -69,12 +71,12 @@ class Approval extends Model
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     public function revertedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reverted_by_id');
+        return $this->belongsTo(User::class, 'reverted_by_id')->withTrashed();
     }
 
     /**

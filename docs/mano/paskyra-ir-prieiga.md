@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Paskyra ir prieiga
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Auth/AuthControllerTest.php
   - resources/js/Components/Institutions/__tests__/UserActivityRequestHistory.component.test.ts
@@ -31,7 +31,7 @@ juose rodomi tavo duomenys.
 ## Kaip tai veikia
 
 Paskyros duomenys ir pareigybių suteikiama prieiga tvarkomi atskirai.
-Pakeitus kontaktus nauja rolė nesuteikiama, o rolių peržiūra nekeičia pareigų datų.
+Pakeitus kontaktus nauja atsakomybė nesuteikiama, o atsakomybių peržiūra nekeičia pareigų datų.
 
 ### Prisijungimas {#prisijungimas}
 
@@ -73,31 +73,56 @@ Pasikeitus pareigoms arba neberandant skilties, pirmiausia verta patikrinti **At
 Atverk **Atsakomybės ir pareigybės** (`/mano/profile/roles`). Čia rasi:
 
 - dabartines, būsimas ir buvusias pareigas su institucijomis bei datomis;
-- per pareigybes gautas ir tiesiogiai paskyrai priskirtas roles;
+- per pareigybes gautas ir tiesiogiai paskyrai suteiktas atsakomybes;
 - prieinamas darbo sritis ir jų skiltis su nuorodomis;
 - datuotą pareigų pradžios ir pabaigos istoriją;
 - žymas apie iš kitos pareigybės kylančias (*ex-officio*) ar kito padalinio atstovavimo pareigas.
 
-<DocScreenshot name="my-roles" alt="Atsakomybės ir pareigybės: dabartinės pareigybės su datomis ir rolėmis, žemiau – kokias darbo sritis ir skiltis gali atverti" caption="Atstovė mato savo tris pareigybes ir skiltis, kurias jos jai atveria." href="/mano/profile/roles" />
+Dabartinės pareigybės rodomos pirmos ir iš karto atvertos: matyti kiekvienos atsakomybės ir jų
+aprašymai. Būsimos ir pasibaigusios pareigybės suskleistos; rodyklė eilutės gale jas atveria.
+
+<DocScreenshot name="my-roles" alt="Atsakomybės ir pareigybės: dabartinės pareigybės su datomis ir atsakomybėmis, žemiau – kokias darbo sritis ir skiltis gali atverti" caption="Atstovė mato savo tris pareigybes ir skiltis, kurias jos jai atveria." href="/mano/profile/roles" />
 
 Jei tavo pareigos prasidės ateityje, prieigą gali gauti jau dabar, kad spėtum pasiruošti.
 Narių sąrašuose narys vis tiek rodomas tik nuo pareigų pradžios. Pabaigos diena dar įskaitoma. Tikslios taisyklės aprašytos
 skyriuje [Datos ir narystės taisyklės](/pagrindai/padaliniai-ir-pareigybes#datos),
-o bazinės galimybės be papildomos rolės – [Teisės ir rolės](/pagrindai/teises#bazine-prieiga).
+o bazinės galimybės be papildomos atsakomybės – [Teisės ir atsakomybės](/pagrindai/teises#bazine-prieiga).
 
-Jei skilties trūksta, verta patikrinti pareigų datas bei roles ir kreiptis į administratorių.
-Šiame puslapyje rolės ar pareigos nepriskiriamos.
+Jei skilties trūksta, verta patikrinti pareigų datas bei atsakomybes ir kreiptis į administratorių.
+Šiame puslapyje atsakomybės ar pareigos nepriskiriamos.
 
 ### Nustatymai ir pagalba {#pagalba}
 
 - **Pranešimų nustatymai**: čia pasirenkamos laiškų ir įrenginio pranešimų parinktys. Jų taisyklės
   aprašytos [Pranešimų pagrinduose](/pagrindai/pranesimai).
 - **Kalba**: kalbą galima perjungti tiesiogiai paskyros meniu.
-- **Išvaizda**: galima perjungti temą arba atverti prieinamumo valdiklius
-  (plačiau – [Platforma](/pagrindai/platforma#spalvos-zenklai-ir-formos)).
+- **Išvaizda**: galima perjungti temą, atverti prieinamumo valdiklius arba
+  [Išvaizdos puslapį](#isvaizda).
 - **Pagalba**: čia galima atverti gidą, **Parodyk, kaip veikia** turą arba **Pranešti apie vusa.lt problemą**.
   Problemos pranešimui pridedamas dabartinis puslapio adresas ir naršyklės kontekstas.
-  Savo pagalbos užklausas rasi srities **Mano** skiltyje **Pagalbos užklausos**, o jų matomumas bei sprendimo eiga aprašyti [Pagalbos užklausose](/sistema/pagalbos-uzklausos).
+  Savo pagalbos užklausas rasi srityje **Mano**, skiltyje **Užklausos → Pagalbos užklausos**, o jų matomumas bei sprendimo eiga aprašyti [Pagalbos užklausose](/sistema/pagalbos-uzklausos).
+
+### Išvaizda {#isvaizda}
+
+<ChangelogNote date="2026-12-25" title="Mano VU SA išvaizda">
+
+Fonas, sniegas ir lietus, oras ir Pradžios nuotrauka pasirenkami viename puslapyje ir nebepriklauso nuo žiemos sezono.
+
+</ChangelogNote>
+
+Puslapyje **Išvaizda** (`/mano/profile/appearance`) pasirinkimai pritaikomi iš karto:
+
+- **Tema**: šviesi, tamsi arba tokia kaip įrenginio.
+- **Fonas**: **Automatinis** žiemos sezonu rodo žiemą, o kitu metu lieka paprastas. **Paprastas** ir
+  **Žiema** galioja ištisus metus. Įjungus didelį kontrastą, fono piešinys nerodomas.
+- **Sniegas ir lietus**: matomi tik su piešiniu fone. Jie gali kristi pagal tikrą orą, nesirodyti arba,
+  pasirinkus žiemos foną, gali visada snigti. Formose, darbo lentose ir sumažinus judesį niekas nekrenta.
+- **Oras**: ar rodyti orą Pradžioje ir kurio miesto – Vilniaus, Kauno ar Šiaulių. Duomenys iš meteo.lt.
+- **Pradžios nuotrauka**: automatinė, bendruomenės arba bet kurio padalinio nuotrauka;
+  ji gali būti žema, vidutinė arba aukšta.
+
+Tema ir miestas įsimenami naršyklėje, todėl telefone ir kompiuteryje gali skirtis. Kiti pasirinkimai
+išsaugomi paskyroje.
 
 ### Prieinamumo nustatymai {#prieinamumas}
 
@@ -147,5 +172,5 @@ Prie galiojančios neatsakytos užklausos **Atsakyti** atveria tą patį atsakym
 ## Kas ką gali {#teises}
 
 Kiekvienas prisijungęs narys peržiūri savo paskyrą bei prieigą ir keičia savo leidžiamus
-kontaktinius duomenis. Kitų narių pareigos ir rolės tvarkomos per tam skirtus
-[Organizacijos puslapius](/organizacija/), turint atitinkamą rolę.
+kontaktinius duomenis. Kitų narių pareigos ir atsakomybės tvarkomos per tam skirtus
+[Organizacijos puslapius](/organizacija/), turint atitinkamą atsakomybę.

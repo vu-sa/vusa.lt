@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Dokumentai
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Resources/DocumentControllerTest.php
   - tests/Feature/Admin/Resources/DocumentPublicationTest.php
@@ -63,7 +63,7 @@ Posėdžio dokumentų susiejimas aprašytas [Posėdžių gide](/visak/posedziai)
 
 <ChangelogNote date="2026-10-02" title="Dokumentų archyvas pasiekiamas visiems nariams">
 
-Dokumentus naršyk be valdytojo rolės. SharePoint tikrinimas, paskelbimas ir slėpimas lieka
+Dokumentus naršyk be valdytojo atsakomybės. SharePoint tikrinimas, paskelbimas ir slėpimas lieka
 juos tvarkantiems; pirmą kartą sąrašas atrenkamas pagal tavo padalinius ir centrinę VU SA.
 
 </ChangelogNote>
@@ -124,7 +124,7 @@ SharePoint nuorodos (**.url**). Nuotraukos, vaizdo įrašai, maketų failai (pvz
 archyvai (.zip, .rar) lieka tik SharePoint. Kitame SharePoint aplanke esantis failas taip pat
 neįtraukiamas, nebent jis jau buvo dokumentas anksčiau.
 
-Padalinys lemia, kas failą mato ir tvarko: padalinio dokumentų valdytojas mato tik savo padalinio
+Padalinys lemia, kas failą mato ir tvarko: padalinio dokumentus tvarkantis narys mato tik savo padalinio
 failus. Failas be padalinio rodomas tik visų padalinių dokumentus tvarkantiems.
 
 Failui grįžus į SharePoint (pvz., atkūrus iš šiukšlinės), jis vėl įgauna ankstesnę būseną.
@@ -216,7 +216,7 @@ sukuriama.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris prisijungęs narys | Padalinio dokumentų valdytojas | Savo institucijų dokumentus tvarkantis | Super Admin |
+| Veiksmas | Bet kuris prisijungęs narys | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Registruoti padalinio susirinkimus ir dokumentus | Savo institucijų dokumentus tvarkantis | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
 |---|---|---|---|---|
 | Naršyti paskelbtus dokumentus ir atverti viešas nuorodas | ✓ | ✓ | ✓ | ✓ |
 | Tikrinti SharePoint iš karto | – | ✓ | ✓ | ✓ |
@@ -231,8 +231,8 @@ Kitų padalinių paskelbti failai sąraše rodomi, bet jų būsena nekeičiama.
 „Savo institucijų“. Tai skirta organams, veikiantiems padalinio viduje, pvz., Revizijos komisijai:
 jos nariai tvarko tik failus, kurių SharePoint „Padalinys“ yra Revizijos komisija, o ne visus
 centrinės VU SA failus. Failas priskiriamas institucijai, kurios pavadinimas ar trumpinys sutampa
-su SharePoint nurodytu padaliniu. Failą be padalinio gali paskelbti tik Super Admin, todėl kitiems
-pirmiausia reikia užpildyti padalinį SharePoint.
+su SharePoint nurodytu padaliniu. Failą be padalinio gali paskelbti tik **Pilnai administruoti ir
+matyti vusa.lt** ir superadministratorius, todėl kitiems pirmiausia reikia užpildyti padalinį SharePoint.
 
 <ChangelogNote date="2026-10-26" title="Dokumentus galima tvarkyti pagal instituciją">
 
@@ -241,8 +241,9 @@ centrinės VU SA dokumentus.
 
 </ChangelogNote>
 
-**Padalinio dokumentų valdytojas** – atskira rolė. Vien išteklių administratoriaus rolė
-nesuteikia dokumentų valdymo.
+**Revizuoti VU SA veiklą** leidžia matyti visų padalinių paskelbtus dokumentus ir tvarkyti savo
+padalinio dokumentus. Vien atsakomybė **Administruoti padalinio rezervacijas ir resursus**
+dokumentų valdymo nesuteikia.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

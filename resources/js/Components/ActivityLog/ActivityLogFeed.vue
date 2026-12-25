@@ -1,12 +1,12 @@
 <template>
   <div>
     <div v-if="loading" class="space-y-4">
-      <div v-for="i in 3" :key="i" class="animate-pulse space-y-2">
+      <div v-for="i in 3" :key="i" class="space-y-2">
         <div class="flex items-center gap-2">
-          <div class="h-6 w-6 bg-muted" />
-          <div class="h-4 w-24 bg-muted" />
+          <Skeleton class="size-6" />
+          <Skeleton class="h-4 w-24" />
         </div>
-        <div class="ml-8 h-10 w-full bg-muted/60" />
+        <Skeleton class="ml-8 h-10" />
       </div>
     </div>
 
@@ -37,6 +37,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import { Button } from '@/Components/ui/button';
 import type { ActivityEntry } from '@/Types/activityLog';
+import { Skeleton } from '@/Components/ui/skeleton';
 
 import ActivityLogEntry from './ActivityLogEntry.vue';
 

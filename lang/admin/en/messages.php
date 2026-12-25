@@ -66,6 +66,10 @@ return [
     ],
 
     'agenda_item' => [
+        'confirmed' => 'Agenda item confirmed',
+        'confirmed_many' => 'Confirmed :count agenda item|Confirmed :count agenda items',
+        'confirmation_removed' => 'Confirmation removed',
+        'not_filled' => 'Fill in all agenda item fields and the vote first',
         'created_many' => 'Agenda items created successfully!',
         'reordered' => 'Agenda item order updated successfully!',
         'notes_saved' => 'Notes saved.',
@@ -105,6 +109,10 @@ return [
         'email_updated' => 'Duty email updated successfully!',
     ],
 
+    'tenant' => [
+        'has_records' => 'This unit cannot be deleted: it still has institutions, news or other records.',
+    ],
+
     'institution' => [
         'cannot_delete_own' => 'You cannot delete an institution you belong to!',
     ],
@@ -137,11 +145,12 @@ return [
 
     'study_program' => [
         'merged' => 'Study programmes merged successfully.',
-        'in_use' => 'Cannot delete this study programme. It is currently assigned to :count duty assignment(s).',
+        'in_use' => 'Cannot delete this study programme. It is currently assigned to :count duty assignment(s). Its edit page lists where it is used.',
     ],
 
     'task' => [
         'automatic_not_markable' => 'This task completes automatically and cannot be marked manually.',
+        'cannot_reopen_without_subject' => 'Cannot reopen this task because its record has been deleted.',
         'status_updated' => 'Task status updated successfully.',
     ],
 

@@ -1,11 +1,13 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Editor } from '@tiptap/core';
 import { StarterKit } from '@tiptap/starter-kit';
+
+import { elements } from '@/mocks/editorFixtures';
 
 import { CustomHeading } from '../CustomHeading';
 import { TextAlign } from '../TextAlign';
 import { RCTag } from '../RCTag';
-import { createCompactExtensions, createFullExtensions, createMarksExtensions } from '../extensions/presets';
+import { createFullExtensions, createMarksExtensions } from '../extensions/presets';
 import { toCssWidth } from '../imageResizeNodeView';
 
 /**
@@ -164,14 +166,11 @@ describe('RCTag', () => {
   });
 });
 
-describe('createCompactExtensions (content-grid cells, etc.)', () => {
-  // Regression test for a real bug: content-grid's tiptap cell editor uses the
-  // `compact` preset, which didn't register `RCTag`/`TextAlign`. ProseMirror throws
-  // "There is no mark type rcTag in this schema" while building a doc from JSON that
-  // contains an unregistered mark — which crashed the *whole* editor instance the
-  // moment it tried to load seeded content that used a tag, not just the tag itself.
+describe('createFullExtensions with text stored by the former compact preset', () => {
+  // Grid cells and Spotify texts were saved with that preset. An unregistered mark or node makes
+  // ProseMirror refuse the whole document, not just the part that uses it.
   it('loads a doc containing a tag mark and an aligned heading without throwing', () => {
-    const editor = new Editor({ extensions: createCompactExtensions() });
+    const editor = new Editor({ extensions: createFullExtensions() });
     editors.push(editor);
 
     expect(() => editor.commands.setContent({
@@ -195,7 +194,7 @@ describe('createCompactExtensions (content-grid cells, etc.)', () => {
   });
 
   it('lets an author apply a tag and set alignment through the same commands the toolbar uses', () => {
-    const editor = new Editor({ extensions: createCompactExtensions() });
+    const editor = new Editor({ extensions: createFullExtensions() });
     editors.push(editor);
 
     editor.commands.setContent('<p>Aktyvi narė</p>');
@@ -205,6 +204,23 @@ describe('createCompactExtensions (content-grid cells, etc.)', () => {
 
     editor.chain().setNodeSelection(0).updateAttributes('paragraph', { align: 'center' }).run();
     expect(editor.getHTML()).toContain('rc-align-center');
+  });
+});
+
+describe('stored HTML', () => {
+  // Regression: some extensions write wrappers they have no rule to read, so saved tables and videos opened locked.
+  it.each(Object.entries({
+    ...elements,
+    tableWithHead: '<table><colgroup><col></colgroup><thead><tr><th><p>a</p></th></tr></thead><tbody><tr><td><p>b</p></td></tr></tbody></table>',
+    video: '<video src="/a.mp4" controls="true"></video>',
+  }))('reopens its own output: %s', (_name, content) => {
+    const saved = new Editor({ extensions: createFullExtensions(), content });
+    const onContentError = vi.fn();
+    const reopened = new Editor({ extensions: createFullExtensions(), content: saved.getHTML(), enableContentCheck: true, onContentError });
+    editors.push(saved, reopened);
+
+    expect(onContentError).not.toHaveBeenCalled();
+    expect(reopened.getHTML()).toBe(saved.getHTML());
   });
 });
 

@@ -14,6 +14,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Settings\FormSettings;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -83,6 +84,7 @@ function makeCoordinator(Tenant $tenant): User
     $duty = $user->duties()->first();
     $duty->pivot->end_date = null;
     $duty->pivot->save();
+    stripPurposePermissions(ResponsibilityPurpose::StudentRepCoordination);
     ResponsibilityGrant::factory()->forDuty($duty)->forTenant($tenant)->create();
 
     return $user;
@@ -110,7 +112,7 @@ describe('member registration form access', function (): void {
     });
 
     test('a user who can read forms for a tenant can still view it', function (): void {
-        $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
         asUser($user)
             ->get(route('forms.show', $this->memberForm))
@@ -147,7 +149,7 @@ describe('member registration form access', function (): void {
     });
 
     test('a tenant form reader sees tenant forms and both shared registration forms', function (): void {
-        $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $tenantForm = Form::factory()->for($this->tenant)->create();
         $otherTenant = Tenant::factory()->create(['type' => 'padalinys']);
         Form::factory()->for($otherTenant)->create();
@@ -322,7 +324,7 @@ describe('student rep registration form access', function (): void {
 
 describe('registration export visibility', function (): void {
     test('a central tenant editor exports only visible member registrations in id order', function (): void {
-        $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->centralTenant);
+        $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->centralTenant);
         $visible = Registration::factory()->for($this->memberForm)->create();
         $hidden = Registration::factory()->for($this->memberForm)->create();
         $laterVisible = Registration::factory()->for($this->memberForm)->create();
@@ -347,7 +349,7 @@ describe('registration export visibility', function (): void {
     });
 
     test('a central tenant editor exports only visible student representative registrations', function (): void {
-        $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->centralTenant);
+        $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->centralTenant);
         $visibleInstitution = $user->duties()->first()->institution;
         $hiddenInstitution = Institution::factory()->for($this->tenant)->create();
         $visible = createInstitutionRegistration($this->studentRepForm, $this->studentInstitutionField, $visibleInstitution);

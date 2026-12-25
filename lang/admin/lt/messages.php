@@ -68,6 +68,10 @@ return [
     ],
 
     'agenda_item' => [
+        'confirmed' => 'Klausimas patvirtintas',
+        'confirmed_many' => 'Patvirtintas :count klausimas|Patvirtinti :count klausimai|Patvirtinta :count klausimų',
+        'confirmation_removed' => 'Patvirtinimas atšauktas',
+        'not_filled' => 'Pirmiausia užpildyk visus klausimo laukus ir balsavimą',
         'created_many' => 'Darbotvarkės punktai sukurti sėkmingai!',
         'reordered' => 'Darbotvarkės punktų tvarka pakeista sėkmingai!',
         'notes_saved' => 'Pastabos išsaugotos.',
@@ -107,6 +111,10 @@ return [
         'email_updated' => 'Pareigybės el. paštas sėkmingai atnaujintas!',
     ],
 
+    'tenant' => [
+        'has_records' => 'Padalinio ištrinti negalima: jam dar priklauso institucijų, naujienų ar kitų įrašų.',
+    ],
+
     'institution' => [
         'cannot_delete_own' => 'Negalima ištrinti institucijos, kurioje esate!',
     ],
@@ -139,11 +147,12 @@ return [
 
     'study_program' => [
         'merged' => 'Studijų programos sėkmingai sujungtos.',
-        'in_use' => 'Negalima ištrinti studijų programos. Ji priskirta :count pareigybės laikotarpiui (-iams).',
+        'in_use' => 'Negalima ištrinti studijų programos. Ji priskirta :count pareigybės laikotarpiui (-iams). Kam ji priskirta, matysi programos redagavimo puslapyje.',
     ],
 
     'task' => [
         'automatic_not_markable' => 'Ši užduotis užsibaigia automatiškai ir negali būti pažymėta rankiniu būdu.',
+        'cannot_reopen_without_subject' => 'Negalima grąžinti užduoties į neatliktas, nes jos įrašas ištrintas.',
         'status_updated' => 'Užduoties būsena sėkmingai atnaujinta.',
     ],
 

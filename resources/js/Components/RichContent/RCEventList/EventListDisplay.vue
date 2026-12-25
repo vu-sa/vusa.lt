@@ -24,10 +24,7 @@
               :href="safeHref(event.href)"
               class="relative z-20 -mx-2.5 flex items-start gap-3 p-2.5 transition-colors hover:bg-secondary/60"
             >
-              <div class="flex min-w-11 flex-col items-center justify-center border border-border px-2 py-1.5 text-center text-brand">
-                <span class="text-[0.5625rem] font-semibold uppercase leading-none">{{ formatMonthAbbr(event.date, { locale }) }}</span>
-                <span class="mt-0.5 text-base font-bold leading-none tabular-nums">{{ dayOfMonth(event.date) }}</span>
-              </div>
+              <DatePlate v-if="event.date" :date="event.date" size="sm" />
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-medium text-foreground transition-colors group-hover:text-brand">
                   {{ dateSpan(event).primary }}
@@ -65,41 +62,18 @@
       </RCFeatureCard>
     </div>
 
-    <!-- Flat chronological list — the design's scannable event row: a ruled date block, the
-         title, and its when/where on one line, separated by hairlines rather than boxed. -->
-    <ul v-else>
+    <HairlineList v-else-if="!isEmpty" as="ul" :class="element.options?.title && element.options?.showSeparator !== false ? 'border-t-0' : undefined">
       <li v-for="event in items" :key="event.id">
-        <SmartLink
+        <EventRow
+          :title="event.title"
+          :date="event.date ?? ''"
+          :end-date="event.endDate"
+          :all-day="event.isAllDay"
+          :location="event.location"
           :href="safeHref(event.href)"
-          class="group flex items-center gap-4 border-b border-border py-5 transition-colors hover:bg-background sm:gap-6"
-        >
-          <div class="flex w-14 shrink-0 flex-col items-center justify-center border border-border bg-background py-2 text-foreground transition-colors group-hover:border-brand sm:w-16">
-            <span class="text-2xl font-bold leading-none tabular-nums">{{ dayOfMonth(event.date) }}</span>
-            <span class="mt-1 text-[0.625rem] font-bold uppercase tracking-wide text-muted-foreground">
-              {{ formatMonthAbbr(event.date, { locale }) }}
-            </span>
-          </div>
-
-          <div class="min-w-0 flex-1">
-            <h3 class="text-pretty font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
-              {{ event.title }}
-            </h3>
-            <div class="mt-1.5 flex flex-col gap-1 text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-4">
-              <span class="flex items-center gap-1.5">
-                <IFluentCalendarLtr20Regular class="size-3.5 shrink-0" />
-                {{ dateSpan(event).primary }}
-              </span>
-              <span v-if="event.location" class="flex items-center gap-1.5">
-                <IFluentLocation20Regular class="size-3.5 shrink-0" />
-                <span class="truncate">{{ event.location }}</span>
-              </span>
-            </div>
-          </div>
-
-          <IFluentArrowRight16Regular class="hidden size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-brand sm:block" />
-        </SmartLink>
+        />
       </li>
-    </ul>
+    </HairlineList>
 
     <!-- Empty state: a ruled panel, same language as the rows above it. -->
     <div v-if="isEmpty" class="border border-border bg-secondary/40 py-16 text-center">
@@ -120,8 +94,10 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { usePage } from '@inertiajs/vue3';
 
 import type { EventListResolved, EventListResolvedItem } from '@/Types/contentParts';
+import { DatePlate, HairlineList } from '@/Components/Public/Base';
+import EventRow from '@/Components/Public/Calendar/EventRow.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
-import { formatDateWith, formatEventDateSpan, formatMonthAbbr } from '@/Utils/dateTime';
+import { formatEventDateSpan } from '@/Utils/dateTime';
 import { LocaleEnum } from '@/Types/enums';
 import { safeHref } from '@/Utils/safeHref';
 
@@ -171,8 +147,6 @@ const isEmpty = computed(() => (props.resolved?.meta?.total ?? 0) === 0);
 
 const dateSpan = (event: EventListResolvedItem) =>
   formatEventDateSpan(event.date, event.endDate, { allDay: event.isAllDay, locale: locale.value });
-
-const dayOfMonth = (date: string | null) => formatDateWith(date, { day: 'numeric' });
 
 function coverImageFor(items: EventListResolvedItem[]): string | null {
   return items.find(item => item.imageUrl)?.imageUrl ?? null;

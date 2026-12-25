@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import type { SearchMatchDocument } from '@/Search/core/matches';
 import { FilterUtils, quoteFilterValue } from '@/Search/core/services/FilterUtils';
 import { listingDateSort, useListingSearch, type FacetOption, type ListingSearchSort } from '@/Search/public/composables/useListingSearch';
+import { CALENDAR_COLLECTION, CALENDAR_SEARCH_DEFAULTS } from '@/Search/public/calendar';
 import { parseDate, todayIso } from '@/Utils/dateTime';
 
 export type { FacetOption };
@@ -65,11 +66,10 @@ export function useCalendarSearch(options: UseCalendarSearchOptions = {}) {
 
     // Tab date condition
     if (tab.value === 'upcoming') {
-      conditions.push(`(date:>=${startOfToday} || end_date:>=${startOfToday})`);
+      conditions.push(`ends_at:>=${startOfToday}`);
     }
     else if (tab.value === 'past') {
-      // Typesense cannot express `end_date IS NULL || end_date < T` without a dedicated effective_end_date field.
-      conditions.push(`date:<${startOfToday}`);
+      conditions.push(`ends_at:<${startOfToday}`);
     }
 
     // Locale condition for international events
@@ -103,7 +103,7 @@ export function useCalendarSearch(options: UseCalendarSearchOptions = {}) {
   };
 
   const { items: events, ...listing } = useListingSearch<CalendarEventDocument, CalendarEventDocument>({
-    collection: 'calendar',
+    collection: CALENDAR_COLLECTION,
     perPage,
     unavailableMessage: 'Typesense is not configured',
     filters: { type: selectedEventTypes, tenant: selectedTenants, year: selectedYears },
@@ -121,8 +121,9 @@ export function useCalendarSearch(options: UseCalendarSearchOptions = {}) {
     },
     buildFilters: buildFilterConditions,
     buildSort: (sort, hasQuery) => listingDateSort('date', sort, hasQuery, tab.value === 'upcoming' ? 'asc' : 'desc'),
-    queryBy: 'title,title_lt,title_en,description,location',
-    queryByWeights: '10,8,8,3,2',
+    // Calendar listing also searches description and location beyond the shared defaults.
+    queryBy: `${CALENDAR_SEARCH_DEFAULTS.query_by},description,location`,
+    queryByWeights: `${CALENDAR_SEARCH_DEFAULTS.query_by_weights},3,2`,
     mapDocument: document => document,
   });
 

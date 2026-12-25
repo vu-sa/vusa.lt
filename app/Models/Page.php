@@ -5,9 +5,11 @@ namespace App\Models;
 use App\Actions\PairTranslatedRecord;
 use App\Contracts\ImageMediaOwner;
 use App\Enums\PageLayoutEnum;
+use App\Models\Traits\HasHighlights;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasPublicSearchMirror;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\Traits\RetiresPublicUrls;
 use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\PublicUrlService;
 use App\Services\Typesense\SearchText;
@@ -16,7 +18,6 @@ use App\Support\PublicCacheTags;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
@@ -44,7 +46,7 @@ use Spatie\Sitemap\Tags\Url;
  * @property int|null $parent_id
  * @property int $sort_order
  * @property bool $is_active
- * @property array<array-key, mixed>|null $highlights
+ * @property array $highlights
  * @property string $layout
  * @property bool $show_table_of_contents
  * @property bool $show_title
@@ -80,7 +82,7 @@ use Spatie\Sitemap\Tags\Url;
 #[Unguarded]
 class Page extends Model implements ImageMediaOwner, Sitemapable
 {
-    use HasFactory, HasImageMedia, HasPublicSearchMirror, LogsModelActivity, Searchable, SoftDeletes;
+    use HasFactory, HasHighlights, HasImageMedia, HasPublicSearchMirror, LogsModelActivity, RetiresPublicUrls, Searchable, SoftDeletes;
 
     #[\Override]
     protected function casts(): array
@@ -101,12 +103,6 @@ class Page extends Model implements ImageMediaOwner, Sitemapable
     protected static function booted()
     {
         static::saving(function ($page): void {
-            // Ensure highlights is limited to 3 items
-            if (is_array($page->highlights) && count($page->highlights) > 3) {
-                $page->highlights = array_slice($page->highlights, 0, 3);
-            }
-
-            // See News::booted() — coerce rather than fail; the request layer validates.
             $page->layout = (PageLayoutEnum::tryFrom((string) $page->layout) ?? PageLayoutEnum::default())->value;
         });
 
@@ -165,21 +161,6 @@ class Page extends Model implements ImageMediaOwner, Sitemapable
         return PublicPage::class;
     }
 
-    /**
-     * Get the highlights, ensuring max 3 items.
-     */
-    protected function highlights(): Attribute
-    {
-        return Attribute::make(get: function ($value) {
-            $highlights = is_string($value) ? json_decode($value, true) : $value;
-            if (! is_array($highlights)) {
-                return [];
-            }
-
-            return array_slice(array_filter($highlights), 0, 3);
-        });
-    }
-
     private function flushPublicCaches(): void
     {
         $tags = PublicCacheTags::pagesOf($this);
@@ -194,9 +175,12 @@ class Page extends Model implements ImageMediaOwner, Sitemapable
             }
         }
 
-        Cache::tags(array_unique($tags))->flush();
-        Cache::tags([ContentPartResolver::CACHE_TAG])->flush();
-        SiteSettings::forgetCachedPrivacyPageUrls();
+        // After commit, so a request during the save cannot refill the cache with the old page.
+        DB::afterCommit(function () use ($tags): void {
+            Cache::tags(array_unique($tags))->flush();
+            Cache::tags([ContentPartResolver::CACHE_TAG])->flush();
+            SiteSettings::forgetCachedPrivacyPageUrls();
+        });
     }
 
     /**

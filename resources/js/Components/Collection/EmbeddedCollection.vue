@@ -62,8 +62,6 @@
       :sort-options="source.sortOptions.value"
       :total="source.total.value"
       :table-fixed
-      :actions-width
-      :table-min-width
       @row-action="(item, key) => emit('rowAction', item, key)"
       @row-navigate="(item, key) => emit('rowNavigate', item, key)"
       @clear="clearAll"
@@ -85,10 +83,10 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { useMediaQuery } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
+import { useAtLeast } from '@/Composables/useAtLeast';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
 import { useCollectionControls } from '@/Composables/useCollectionControls';
 import { useCollectionView, type CollectionViewMode } from '@/Composables/useCollectionView';
@@ -114,16 +112,12 @@ const props = withDefaults(defineProps<{
   rowActions?: (item: T) => AdminRecordAction[];
   searchPlaceholder?: string;
   tableFixed?: boolean;
-  actionsWidth?: string;
-  tableMinWidth?: string;
 }>(), {
   defaultView: 'rows',
   quickFilters: undefined,
   columns: undefined,
   rowActions: undefined,
   searchPlaceholder: undefined,
-  actionsWidth: undefined,
-  tableMinWidth: undefined,
 });
 
 const emit = defineEmits<{
@@ -138,7 +132,7 @@ defineSlots<{
   empty?: () => unknown;
 }>();
 
-const isAtLeastMd = useMediaQuery('(min-width: 768px)');
+const isAtLeastMd = useAtLeast('md');
 
 const { view, availableViews, setView, filtersOpen } = useCollectionView({
   collection: props.collection,

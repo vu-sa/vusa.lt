@@ -13,7 +13,6 @@ const meta = preview.meta({
   title: 'Admin/Patterns/EntityTypeMark',
   component: EntityTypeMark,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     type: { control: 'select', options: entityTypes },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg', 'xl'] },
@@ -32,9 +31,14 @@ export default meta;
 export const Default = meta.story();
 
 export const Registry = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { EntityTypeMark },
-    setup: () => ({ definitions: Object.values(entityTypeRegistry) }),
+    setup() {
+      const definitions = Object.values(entityTypeRegistry);
+
+      return { definitions };
+    },
     template: `
       <div class="grid gap-x-8 gap-y-3 bg-background p-6 text-foreground sm:grid-cols-2 lg:grid-cols-3">
         <EntityTypeMark

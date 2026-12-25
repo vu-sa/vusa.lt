@@ -18,8 +18,6 @@ export interface DragSelectionRenderContext {
   dragState: DragSelectionState;
   /** Color palette */
   colors: GanttColors;
-  /** Whether dark mode is active */
-  isDarkMode: boolean;
 }
 
 /**
@@ -27,7 +25,7 @@ export interface DragSelectionRenderContext {
  */
 export function setupDragSelectionPattern(
   defs: d3.Selection<SVGDefsElement, unknown, null, undefined>,
-  isDarkMode: boolean,
+  colors: GanttColors,
 ): void {
   // Remove existing pattern if present (for re-renders)
   defs.select('#dragSelectionPattern').remove();
@@ -45,7 +43,7 @@ export function setupDragSelectionPattern(
   pattern.append('rect')
     .attr('width', 8)
     .attr('height', 8)
-    .attr('fill', isDarkMode ? 'rgba(59, 130, 246, 0.15)' : 'rgba(59, 130, 246, 0.1)');
+    .attr('fill', colors.selectionFill);
 
   // Stripes
   pattern.append('line')
@@ -53,7 +51,7 @@ export function setupDragSelectionPattern(
     .attr('y1', 0)
     .attr('x2', 0)
     .attr('y2', 8)
-    .attr('stroke', isDarkMode ? 'rgba(59, 130, 246, 0.5)' : 'rgba(59, 130, 246, 0.4)')
+    .attr('stroke', colors.selectionStripe)
     .attr('stroke-width', 4);
 }
 
@@ -64,7 +62,7 @@ export function setupDragSelectionPattern(
  * to update the selection rectangle position.
  */
 export function renderDragSelection(ctx: DragSelectionRenderContext): void {
-  const { g, x, dragState, colors, isDarkMode } = ctx;
+  const { g, x, dragState, colors } = ctx;
 
   // Remove existing selection rectangle
   g.selectAll('.drag-selection-rect').remove();
@@ -94,7 +92,7 @@ export function renderDragSelection(ctx: DragSelectionRenderContext): void {
     .attr('width', width)
     .attr('height', dragState.rowHeight - 4) // Small padding from row bottom
     .attr('fill', 'url(#dragSelectionPattern)')
-    .attr('stroke', isDarkMode ? 'rgba(59, 130, 246, 0.7)' : 'rgba(59, 130, 246, 0.6)')
+    .attr('stroke', colors.selection)
     .attr('stroke-width', 1.5)
     .attr('stroke-dasharray', '4,2');
 
@@ -104,7 +102,7 @@ export function renderDragSelection(ctx: DragSelectionRenderContext): void {
     .attr('x2', x1)
     .attr('y1', dragState.y)
     .attr('y2', dragState.y + dragState.rowHeight)
-    .attr('stroke', isDarkMode ? 'rgba(59, 130, 246, 0.9)' : 'rgba(59, 130, 246, 0.8)')
+    .attr('stroke', colors.selection)
     .attr('stroke-width', 2);
 
   // End marker line
@@ -113,7 +111,7 @@ export function renderDragSelection(ctx: DragSelectionRenderContext): void {
     .attr('x2', x2)
     .attr('y1', dragState.y)
     .attr('y2', dragState.y + dragState.rowHeight)
-    .attr('stroke', isDarkMode ? 'rgba(59, 130, 246, 0.9)' : 'rgba(59, 130, 246, 0.8)')
+    .attr('stroke', colors.selection)
     .attr('stroke-width', 2);
 
   // Date label (floating above selection)
@@ -129,7 +127,7 @@ export function renderDragSelection(ctx: DragSelectionRenderContext): void {
     .attr('text-anchor', 'middle')
     .attr('font-size', 10)
     .attr('font-weight', 500)
-    .attr('fill', isDarkMode ? 'rgba(59, 130, 246, 1)' : 'rgba(37, 99, 235, 1)')
+    .attr('fill', colors.selection)
     .text(labelText);
 }
 

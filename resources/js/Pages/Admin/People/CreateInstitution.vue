@@ -4,6 +4,8 @@
     :assignable-tenants
     :institution
     :institution-types
+    :committee-type-ids
+    :study-programs
     @submit:form="handleSubmit"
   />
 </template>
@@ -11,11 +13,13 @@
 <script setup lang="ts">
 import type { InertiaForm } from '@inertiajs/vue3';
 
-import InstitutionForm from '@/Components/AdminForms/InstitutionForm.vue';
+import InstitutionForm, { type InstitutionStudyProgram } from '@/Components/AdminForms/InstitutionForm.vue';
 
 defineProps<{
   assignableTenants: Array<App.Entities.Tenant>;
   institutionTypes: App.Entities.InstitutionType[];
+  committeeTypeIds: number[];
+  studyPrograms: InstitutionStudyProgram[];
 }>();
 
 const institution = {

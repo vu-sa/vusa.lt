@@ -2,6 +2,15 @@ import type { RawFacet } from '@/Search/core/facets';
 import type { TypesenseClient, TypesenseSearchResponse } from '@/Search/core/services/SearchClientFactory';
 import type { MeetingSearchFilters, MeetingFacet, ProcessedMeetingSearchResult } from '@/Types/MeetingSearchTypes';
 
+import {
+  MEETING_BROWSE_SORT,
+  MEETING_COLLECTION,
+  MEETING_FACET_BY,
+  MEETING_RELEVANCE_SORT,
+  meetingQueryBy,
+  meetingSearchDefaults,
+} from './meetings';
+
 /**
  * Meeting Search Service - handles Typesense API interactions for meeting search
  * Adapted from DocumentSearchService for meeting-specific requirements
@@ -11,7 +20,7 @@ export class MeetingSearchService {
   private collection: string;
 
   constructor(private searchClient: Pick<TypesenseClient, 'search'>, collectionName?: string, private getLocale = () => 'lt') {
-    this.collection = collectionName || 'public_meetings';
+    this.collection = collectionName || MEETING_COLLECTION;
   }
 
   /**
@@ -30,14 +39,12 @@ export class MeetingSearchService {
     this.abortController = new AbortController();
 
     const locale = this.getLocale();
-    const institutionNameField = `institution_name_${locale}`;
 
     // Build search parameters
     const searchParams: Record<string, unknown> = {
+      ...meetingSearchDefaults(locale),
       q: filters.query.trim() || '*',
-      query_by: `title,description,${institutionNameField}`,
-      query_by_weights: '10,5,3',
-      facet_by: 'year,month,tenant_shortname,institution_type_title',
+      facet_by: MEETING_FACET_BY,
       max_facet_values: 50,
       per_page: perPage,
       page: isLoadMore ? currentPage + 1 : 1,
@@ -74,12 +81,11 @@ export class MeetingSearchService {
     this.abortController = new AbortController();
 
     const locale = this.getLocale();
-    const institutionNameField = `institution_name_${locale}`;
 
     const searchParams: Record<string, unknown> = {
       q: '*',
-      query_by: `title,description,${institutionNameField}`,
-      facet_by: 'year,month,tenant_shortname,institution_type_title',
+      query_by: meetingQueryBy(locale),
+      facet_by: MEETING_FACET_BY,
       max_facet_values: 50,
       per_page: 1, // We only need facets, not results
     };
@@ -108,11 +114,11 @@ export class MeetingSearchService {
       case 'date_asc':
         return 'start_time:asc';
       case 'date_desc':
-        return 'start_time:desc';
+        return MEETING_BROWSE_SORT;
       default:
         return filters.query && filters.query.trim() !== '*'
-          ? '_text_match:desc,start_time:desc'
-          : 'start_time:desc';
+          ? MEETING_RELEVANCE_SORT
+          : MEETING_BROWSE_SORT;
     }
   }
 

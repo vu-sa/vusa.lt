@@ -35,11 +35,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ChevronLeft, Clock, Clock4 } from '@lucide/vue';
 
-import { useActionWindow } from '@/Composables/useActionWindow';
+import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { useActionWindowData } from '@/Composables/useActionWindowData';
 import { toLocalDateTime } from '@/Composables/useMeetingCreation';
 import { Button } from '@/Components/ui/button';
@@ -82,8 +82,8 @@ const options = computed(() => {
   ];
 });
 
-const custom = ref(false);
-const pickedTime = ref<TimeValue>({ hour: chosenDay.value.getHours(), minute: chosenDay.value.getMinutes() });
+const custom = useScreenState('custom', () => false);
+const pickedTime = useScreenState<TimeValue>('pickedTime', () => ({ hour: chosenDay.value.getHours(), minute: chosenDay.value.getMinutes() }));
 
 const applyTime = (hour: number, minute: number) => {
   const date = new Date(chosenDay.value);

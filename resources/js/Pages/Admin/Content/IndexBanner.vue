@@ -5,22 +5,20 @@
     collection="banners"
     :eyebrow="isDeleted ? $t('Ištrinti baneriai') : $t('shell.workspaces.svetaine.title')"
     :title="isDeleted ? $t('Ištrinti baneriai') : $t('Baneriai')"
-    :lead="isDeleted ? $t('Peržiūrėk ištrintus banerius arba atkurk juos.') : $t('Tvarkyk reklaminius skydelius ir partnerių banerius.')"
+    :lead="isDeleted ? $t('Peržiūrėk ištrintus banerius arba atkurk juos.') : undefined"
     default-view="table"
     :available-views="['table', 'rows']"
     :item-key="bannerKey"
-    :trash="{ count: deletedCount ?? 0, active: isDeleted }"
+    :trash="{ resource: 'banners', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[56rem]"
     :quick-filters
     :search-placeholder="$t('Ieškoti banerių…')"
     @row-action="(item, key) => selectRowAction(key, item)"
     @quick-filter="id => source.toggleFilter(id, '1')"
   >
     <template #actions>
-      <Button v-if="canCreate && !isDeleted" as-child variant="brand" size="lg">
+      <Button v-if="canCreate && !isDeleted" as-child variant="brand">
         <Link :href="route('banners.create')">
           <Plus aria-hidden="true" />
           {{ $t('Naujas baneris') }}
@@ -35,7 +33,7 @@
             <HoverCardTrigger as-child>
               <button
                 type="button"
-                class="size-10 shrink-0 overflow-hidden border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
+                class="size-10 shrink-0 overflow-hidden rounded-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
                 :aria-label="`${$t('Peržiūrėti')} · ${item.title}`"
               >
                 <img :src="item.image_url" :alt="item.title" class="size-full object-cover">
@@ -45,13 +43,13 @@
               <img :src="item.image_url" :alt="item.title" class="max-h-72 w-full object-contain">
             </HoverCardContent>
           </HoverCard>
-          <div v-else class="flex size-10 shrink-0 items-center justify-center border border-border bg-muted text-muted-foreground">
+          <div v-else class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
             <ImageIcon class="size-5" />
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <Link
-                v-if="!isDeleted"
+                v-if="!isDeleted && rowAbilities.can(item.id, 'update')"
                 :href="route('banners.edit', item.id)"
                 data-collection-open
                 class="truncate font-semibold hover:text-brand"
@@ -88,7 +86,7 @@
           <HoverCardTrigger as-child>
             <button
               type="button"
-              class="size-8 shrink-0 overflow-hidden border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
+              class="size-8 shrink-0 overflow-hidden rounded-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
               :aria-label="`${$t('Peržiūrėti')} · ${item.title}`"
             >
               <img :src="item.image_url" :alt="item.title" class="size-full object-cover">
@@ -98,11 +96,11 @@
             <img :src="item.image_url" :alt="item.title" class="max-h-72 w-full object-contain">
           </HoverCardContent>
         </HoverCard>
-        <div v-else class="flex size-8 shrink-0 items-center justify-center border border-border bg-muted text-muted-foreground">
+        <div v-else class="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
           <ImageIcon class="size-4" />
         </div>
         <Link
-          v-if="!isDeleted"
+          v-if="!isDeleted && rowAbilities.can(item.id, 'update')"
           :href="route('banners.edit', item.id)"
           data-collection-open
           class="block min-w-0 whitespace-normal wrap-anywhere font-semibold hover:text-brand"
@@ -135,7 +133,7 @@
         :status="item.is_active ? bannerStatuses.active : bannerStatuses.inactive"
         :model-value="item.is_active ? 'active' : 'inactive'"
         :options="statusOptions"
-        :editable="canCreate && !isDeleted"
+        :editable="rowAbilities.can(item.id, 'update') && !isDeleted"
         @update:model-value="value => updateStatus(item, value === 'active')"
       />
       <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
@@ -171,6 +169,7 @@ import { ExternalLink, Image as ImageIcon, Pencil, Plus, RotateCcw, Trash2 } fro
 import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
 
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
@@ -216,7 +215,9 @@ const rowActions = (item: BannerRow): CollectionRowAction[] => isDeleted.value
       { key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value },
       ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
     ]
-  : [{ key: 'edit', role: 'edit', label: $t('Redaguoti'), icon: Pencil, href: route('banners.edit', item.id) }];
+  : rowAbilities.can(item.id, 'update')
+    ? [{ key: 'edit', role: 'edit', label: $t('Redaguoti'), icon: Pencil, href: route('banners.edit', item.id) }]
+    : [];
 
 function selectRowAction(key: string, item: BannerRow): void {
   if (key === 'restore') restoreBanner(item);
@@ -259,6 +260,8 @@ const source = useDatabaseCollectionSource<BannerRow>({
   preserveUrlKeys: ['showDeleted'],
   facets,
 });
+
+const rowAbilities = useRowAbilities('banners', () => isDeleted.value ? [] : source.items.value.map(item => item.id));
 
 const statusOptions = [
   { value: 'active', status: bannerStatuses.active },

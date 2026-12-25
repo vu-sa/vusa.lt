@@ -1,18 +1,20 @@
 import { expect, userEvent, waitFor } from 'storybook/test';
+import { onBeforeUnmount } from 'vue';
 
 import preview from '#storybook/preview';
 import HomeHero from '@/Components/Home/HomeHero.vue';
 import MobileContextBar from '@/Components/Layouts/Shell/MobileContextBar.vue';
 import SectionTabs from '@/Components/Layouts/Shell/SectionTabs.vue';
 import { pradzia } from '@/Components/Layouts/Shell/__tests__/fixtures';
+import WinterScene from '@/Features/Admin/Appearance/scenes/WinterScene.vue';
+import { phoneStory } from '@/mocks/phoneStory';
 import { usePage } from '@/mocks/inertia.storybook';
 import { withPageProps } from '@/mocks/withPageProps';
 
 import { sampleOrnaments } from '../sampleOrnaments';
 import SeasonTreeHero from '../SeasonTreeHero.vue';
 import SnowGust from '../snow/SnowGust.vue';
-
-import WinterSky from './WinterSky.vue';
+import { useSeasonSnow } from '../useSeasonSnow';
 
 const defaults = usePage().props;
 
@@ -20,7 +22,7 @@ const defaults = usePage().props;
 const meta = preview.meta({
   title: 'Admin/Seasons/Decoration',
   component: SeasonTreeHero,
-  subcomponents: { SectionTabs, MobileContextBar, SnowGust, WinterSky },
+  subcomponents: { SectionTabs, MobileContextBar, SnowGust, WinterScene },
   tags: ['seasonal'],
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },
@@ -48,7 +50,7 @@ export const TabsGarland = meta.story({
 });
 
 export const PhoneContextBar = meta.story({
-  globals: { surface: 'admin', viewport: { value: 'phone', isRotated: false } },
+  ...phoneStory,
   render: () => ({
     components: { MobileContextBar },
     setup: () => ({ activeWorkspace: pradzia, activeSection: pradzia.sections[1] }),
@@ -64,7 +66,7 @@ export const HeroTree = meta.story({
     template: `
       <div class="@container/shell bg-background text-foreground">
         <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 md:pt-6 lg:px-8">
-          <HomeHero greeting="Labas, Gabija" :image="null">
+          <HomeHero v-for="height in ['low', 'medium', 'high']" :key="height" greeting="Labas, Gabija" :image="null" :height class="mb-8">
             <template #aside><SeasonTreeHero :tree /></template>
           </HomeHero>
         </div>
@@ -75,12 +77,18 @@ export const HeroTree = meta.story({
 
 /** Clicking the middle ornament triggers a temporary snow gust across the shell. */
 export const SnowEasterEgg = meta.story({
+  globals: { background: 'plain' },
   render: () => ({
-    components: { SectionTabs, SnowGust, WinterSky },
-    setup: () => ({ workspace: pradzia, activeSection: pradzia.sections[0] }),
+    components: { SectionTabs, SnowGust, WinterScene },
+    setup() {
+      const { stop } = useSeasonSnow();
+      stop();
+      onBeforeUnmount(stop);
+      return { workspace: pradzia, activeSection: pradzia.sections[0] };
+    },
     template: `
       <div class="isolate min-h-96 bg-background text-foreground">
-        <WinterSky :preview="null" />
+        <div class="fixed inset-0 -z-10"><WinterScene :cloud-cover="0" /></div>
         <SnowGust />
         <SectionTabs :workspace :active-section />${page}
       </div>
@@ -92,7 +100,9 @@ export const SnowEasterEgg = meta.story({
       expect(found).not.toBeNull();
       return found!;
     });
+    await expect(egg).toHaveAttribute('aria-pressed', 'false');
     await userEvent.click(egg);
-    await waitFor(() => expect(canvasElement.querySelector('[data-slot="season-snow-gust"] [data-slot="snow-fall"]')).not.toBeNull());
+    await waitFor(() => expect(egg).toHaveAttribute('aria-pressed', 'true'));
+    await waitFor(() => expect(canvasElement.querySelector('[data-slot="season-snow-gust"] [data-slot="snow-fall"]')).toBeVisible());
   },
 });

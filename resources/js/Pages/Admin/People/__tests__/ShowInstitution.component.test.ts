@@ -367,7 +367,7 @@ describe('ShowInstitution.vue', () => {
 
   it.each([
     [InstitutionScope.Vusa, 'text-brand'],
-    [InstitutionScope.University, 'text-[#78003F] dark:text-[#B46A7A]'],
+    [InstitutionScope.University, 'text-university'],
   ])('colours the eyebrow by scope: %s', (governance_scope, eyebrowClass) => {
     expect(record(createWrapper({ governance_scope })).props('eyebrowClass')).toBe(eyebrowClass);
   });
@@ -603,7 +603,8 @@ describe('ShowInstitution.vue', () => {
       additional_email: 'term@example.test',
       use_original_duty_name: true,
       description: { lt: 'Aprašymas', en: 'Description' },
-      study_program_id: null,
+      study_programs: [],
+      study_degrees: [],
       study_program_note: null,
       created_at: '2026-01-01T00:00:00Z',
       updated_at: '2026-01-01T00:00:00Z',

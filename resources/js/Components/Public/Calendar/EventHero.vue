@@ -18,23 +18,20 @@
 
       <div class="flex items-end gap-5">
         <!-- Date plate: hidden on mobile, visible from sm up -->
-        <div
+        <DatePlate
           v-if="event.date"
-          class="hidden shrink-0 flex-col items-center border border-border bg-secondary/60 px-5 py-3 text-foreground sm:flex"
+          :date="event.date"
+          size="lg"
+          class="hidden bg-background sm:flex"
           data-slot="hero-date-plate"
-        >
-          <span class="text-4xl font-bold leading-none tabular-nums lg:text-5xl">{{ dayNumber }}</span>
-          <span class="mt-1.5 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-brand">
-            {{ monthAbbr }}
-          </span>
-        </div>
+        />
 
         <!-- Title lockup -->
         <div class="border-l-2 border-brand pl-5 sm:pl-7">
           <div class="flex flex-wrap items-center gap-2">
             <span
               v-if="tagLabel"
-              class="text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-brand"
+              class="text-2xs font-bold uppercase tracking-[0.2em] text-brand"
               data-slot="hero-tag"
             >
               {{ tagLabel }}
@@ -42,12 +39,12 @@
             <span v-if="tagLabel && statusLabel" class="text-xs text-muted-foreground/60">·</span>
             <span
               v-if="statusLabel"
-              class="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground"
+              class="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground"
               data-slot="hero-status"
             >
               <span
                 class="size-1.5 rounded-full"
-                :class="isLive ? 'bg-emerald-500 animate-pulse' : (isPast ? 'bg-zinc-400' : 'bg-brand')"
+                :class="isLive ? 'bg-status-success animate-pulse' : (isPast ? 'bg-status-neutral' : 'bg-brand')"
               />
               {{ statusLabel }}
             </span>
@@ -84,23 +81,20 @@
       <div class="grid gap-8 md:grid-cols-2 md:items-center">
         <div class="flex items-end gap-5">
           <!-- Date plate: hidden on mobile, visible from sm up -->
-          <div
+          <DatePlate
             v-if="event.date"
-            class="hidden shrink-0 flex-col items-center border border-border bg-secondary/60 px-5 py-3 text-foreground sm:flex"
+            :date="event.date"
+            size="lg"
+            class="hidden bg-background sm:flex"
             data-slot="hero-date-plate"
-          >
-            <span class="text-4xl font-bold leading-none tabular-nums lg:text-5xl">{{ dayNumber }}</span>
-            <span class="mt-1.5 font-mono text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-brand">
-              {{ monthAbbr }}
-            </span>
-          </div>
+          />
 
           <!-- Title lockup -->
           <div class="border-l-2 border-brand pl-5 sm:pl-7">
             <div class="flex flex-wrap items-center gap-2">
               <span
                 v-if="tagLabel"
-                class="text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-brand"
+                class="text-2xs font-bold uppercase tracking-[0.2em] text-brand"
                 data-slot="hero-tag"
               >
                 {{ tagLabel }}
@@ -108,12 +102,12 @@
               <span v-if="tagLabel && statusLabel" class="text-xs text-muted-foreground/60">·</span>
               <span
                 v-if="statusLabel"
-                class="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground"
+                class="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground"
                 data-slot="hero-status"
               >
                 <span
                   class="size-1.5 rounded-full"
-                  :class="isLive ? 'bg-emerald-500 animate-pulse' : (isPast ? 'bg-zinc-400' : 'bg-brand')"
+                  :class="isLive ? 'bg-status-success animate-pulse' : (isPast ? 'bg-status-neutral' : 'bg-brand')"
                 />
                 {{ statusLabel }}
               </span>
@@ -184,23 +178,20 @@
 
         <div class="flex items-end gap-5">
           <!-- Date plate: hidden on mobile, visible from sm up -->
-          <div
+          <DatePlate
             v-if="event.date"
-            class="hidden shrink-0 flex-col items-center border border-brand bg-background/80 px-5 py-3 text-foreground backdrop-blur-sm sm:flex"
+            :date="event.date"
+            size="lg"
+            class="hidden sm:flex"
             data-slot="hero-date-plate"
-          >
-            <span class="text-4xl font-bold leading-none tabular-nums lg:text-5xl">{{ dayNumber }}</span>
-            <span class="mt-1.5 text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-brand">
-              {{ monthAbbr }}
-            </span>
-          </div>
+          />
 
           <!-- Title lockup -->
           <div class="border-l-2 border-brand pl-5 sm:pl-7">
             <div class="flex flex-wrap items-center gap-2">
               <span
                 v-if="tagLabel"
-                class="text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-brand"
+                class="text-2xs font-bold uppercase tracking-[0.2em] text-brand"
                 data-slot="hero-tag"
               >
                 {{ tagLabel }}
@@ -208,12 +199,12 @@
               <span v-if="tagLabel && statusLabel" class="text-xs text-muted-foreground/60">·</span>
               <span
                 v-if="statusLabel"
-                class="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground"
+                class="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground"
                 data-slot="hero-status"
               >
                 <span
                   class="size-1.5 rounded-full"
-                  :class="isLive ? 'bg-emerald-500 animate-pulse' : (isPast ? 'bg-zinc-400' : 'bg-brand')"
+                  :class="isLive ? 'bg-status-success animate-pulse' : (isPast ? 'bg-status-neutral' : 'bg-brand')"
                 />
                 {{ statusLabel }}
               </span>
@@ -237,9 +228,9 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 
+import DatePlate from '@/Components/Brand/DatePlate.vue';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import { useEventStatus } from '@/Composables/useEventStatus';
-import { formatDateWith, formatMonthAbbr } from '@/Utils/dateTime';
 import { LocaleEnum } from '@/Types/enums';
 import type { ImageData } from '@/Types/media';
 
@@ -274,12 +265,6 @@ const variant = computed<HeroVariant>(() => {
 
 const eventTitle = computed(() =>
   Array.isArray(props.event.title) ? props.event.title.join(' ') : String(props.event.title ?? ''));
-
-const dayNumber = computed(() =>
-  props.event.date ? formatDateWith(props.event.date, { day: 'numeric' }, { locale: locale.value }) : '');
-
-const monthAbbr = computed(() =>
-  props.event.date ? formatMonthAbbr(props.event.date, { locale: locale.value }) : '');
 
 const tagLabel = computed(() => {
   if (props.event.event_type?.name) return props.event.event_type.name;

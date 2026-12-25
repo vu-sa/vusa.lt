@@ -1,13 +1,14 @@
 <template>
-  <div class="overflow-hidden rounded-sm" data-slot="navigation-tiles-frame">
-    <RuledGrid as="ul" :columns="{ base: 2, lg: columns }" top-rule="cells" data-slot="navigation-tiles">
-      <li v-for="item in items" :key="item.key" :class="['flex', PANEL_GROUND_CLASS]">
+  <div :class="PANEL_CLASS" data-slot="navigation-tiles-frame">
+    <!-- The frame clips the outermost dividers, so only its own rounded border shows; a short last row fills the width. -->
+    <ul class="-mr-px -mb-px flex flex-wrap" data-slot="navigation-tiles">
+      <li v-for="item in items" :key="item.key" :class="['flex min-w-0 grow basis-1/2 border-r border-b border-border', LG_BASIS[columns]]">
         <Link
           :href="item.href"
           prefetch
           :class="[
             'group flex w-full items-start gap-3 p-4 text-left sm:p-5',
-            'transition-colors hover:bg-foreground/[0.05]',
+            'transition-colors hover:bg-foreground/[0.05] active:bg-foreground/[0.09] data-loading:bg-foreground/[0.09]',
             'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
           ]"
           :data-tile="item.key"
@@ -25,12 +26,13 @@
             :class="[
               'mt-0.5 size-4 shrink-0 -translate-x-1 text-muted-foreground opacity-0 transition-all',
               'group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100',
+              'group-data-loading:translate-x-0 group-data-loading:opacity-100 group-data-loading:u-pending-icon',
             ]"
             aria-hidden="true"
           />
         </Link>
       </li>
-    </RuledGrid>
+    </ul>
   </div>
 </template>
 
@@ -39,9 +41,7 @@ import { Link } from '@inertiajs/vue3';
 import { ArrowRight } from '@lucide/vue';
 import type { Component } from 'vue';
 
-import { RuledGrid } from '@/Components/Brand';
-
-import { PANEL_GROUND_CLASS } from './panel';
+import { PANEL_CLASS } from './panel';
 
 export interface NavigationTileItem {
   key: string;
@@ -59,6 +59,8 @@ withDefaults(defineProps<{
 }>(), {
   columns: 4,
 });
+
+const LG_BASIS = { 2: 'lg:basis-1/2', 3: 'lg:basis-1/3', 4: 'lg:basis-1/4' };
 
 const emit = defineEmits<{
   navigate: [key: string];

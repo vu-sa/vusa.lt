@@ -5,8 +5,7 @@
       density === 'compact'
         ? 'flex flex-wrap gap-2'
         : [
-          'max-md:divide-y max-md:divide-border/60 max-md:rounded-lg max-md:border max-md:border-border/80 max-md:bg-card/60 max-md:backdrop-blur-sm',
-          'max-md:[.a11y-contrast_&]:bg-card max-md:[.a11y-contrast_&]:backdrop-blur-none',
+          'max-md:divide-y max-md:divide-border/60 max-md:u-panel',
           // Equal widths across the whole row, whatever each value's length; a wrapped last row fills up too.
           'md:flex md:flex-wrap md:gap-2.5',
         ],
@@ -33,11 +32,11 @@
       :data-fact="fact.key"
       :data-status-role="fact.status?.role ?? fact.tone"
     >
-      <dt :class="density === 'compact' ? 'sr-only' : ['text-[11px] font-semibold uppercase tracking-[0.06em] md:leading-none', fact.labelClass ?? 'text-muted-foreground']">
+      <dt :class="density === 'compact' ? 'sr-only' : 'text-2xs u-caps text-muted-foreground md:leading-none'">
         {{ fact.label }}
       </dt>
 
-      <dd :class="['min-w-0 font-medium leading-snug break-words text-foreground', density === 'compact' ? 'text-[13px]' : 'text-sm md:mt-1.5']">
+      <dd :class="['min-w-0 font-medium leading-snug break-words text-foreground', density === 'compact' ? 'text-[13px]' : 'text-sm md:mt-1']">
         <slot :name="`fact-${fact.key}`" :fact>
           <span v-if="density === 'compact'" class="flex items-center gap-2">
             <component :is="fact.status?.icon ?? fact.icon" v-if="fact.status || fact.icon" :class="['size-4 shrink-0', fact.status ? statusRoleParts[fact.status.role].text : 'text-muted-foreground']" aria-hidden="true" />
@@ -68,10 +67,10 @@
           <span v-else>{{ fact.value }}</span>
           <template v-if="density === 'default'">
             <!-- A status names the state; its value (when it happened) still has to be readable. -->
-            <span v-if="fact.status && fact.value != null" class="block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-value">
+            <span v-if="fact.status && fact.value != null" class="mt-0.5 block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-value">
               {{ fact.value }}
             </span>
-            <span v-if="fact.detail" class="block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-detail">
+            <span v-if="fact.detail" class="mt-0.5 block text-xs leading-snug font-normal text-muted-foreground" data-slot="fact-detail">
               {{ fact.detail }}
             </span>
           </template>
@@ -105,10 +104,6 @@ export interface RecordFact {
   tone?: StatusRole;
   /** Renders as plain inline text in a compact strip — no card border or surface. */
   plain?: boolean;
-  /** An identity tint, e.g. whose organ an institution is. */
-  surfaceClass?: string;
-  borderClass?: string;
-  labelClass?: string;
   href?: string;
   /** Opens in a new tab (e.g. the public page); internal hrefs are Inertia visits. */
   external?: boolean;
@@ -156,7 +151,7 @@ const surfaceOf = (fact: RecordFact) => {
   return role
     ? [statusRoleFrostedSurface[role], statusRoleParts[role].border]
     : props.density === 'compact'
-      ? [fact.surfaceClass ?? 'bg-card/60 [.a11y-contrast_&]:bg-card', fact.borderClass ?? 'border-border/80']
-      : [fact.surfaceClass ?? 'md:bg-card/60 md:[.a11y-contrast_&]:bg-card', fact.borderClass ?? 'md:border-border/80'];
+      ? 'u-panel-ground border-border/80'
+      : 'md:u-panel-ground md:border-border/80';
 };
 </script>

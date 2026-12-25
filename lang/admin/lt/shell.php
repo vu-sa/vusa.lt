@@ -16,11 +16,11 @@ return [
         ],
         'pradzia' => [
             'title' => 'Mano',
-            'description' => 'Tavo darbai, užduotys ir pranešimai',
+            'description' => 'Viskas, kas susiję su tavimi ir tavo veikla',
         ],
         'atstovavimas' => [
             'title' => 'ViSAK',
-            'description' => 'Posėdžiai, institucijos, darbotvarkės',
+            'description' => 'VU SA atstovavimas vienoje vietoje',
         ],
         'rezervacijos' => [
             'title' => 'Rezervacijos',
@@ -69,6 +69,7 @@ return [
     'trail' => [
         'agenda_item' => ':position punktas',
         'open_section' => 'Atidaryti sąrašą: :section',
+        'pages_of' => 'Skilties „:section“ puslapiai',
     ],
 
     'account' => [
@@ -99,11 +100,14 @@ return [
         'results' => 'Rezultatai',
     ],
 
-    'section_children' => [
-        'kelias' => [
-            'path' => 'Mokymosi kelias',
-            'library' => 'Biblioteka',
-        ],
+    // Menu entries that hold several pages and are not named after the first one.
+    'menu' => [
+        'uzklausos' => 'Užklausos',
+        'stebesena' => 'Stebėsena',
+        'meniu_ir_nuorodos' => 'Meniu ir nuorodos',
+        'failai_ir_dokumentai' => 'Failai ir dokumentai',
+        'atsakomybes_ir_leidimai' => 'Atsakomybės ir leidimai',
+        'turinio_tvarkymas' => 'Turinio tvarkymas',
     ],
 
     'sections' => [
@@ -114,7 +118,7 @@ return [
         'rodykle' => 'Rodyklė A–Ž',
         'wiki_biblioteka' => 'Biblioteka',
         'apzvalga' => 'Apžvalga',
-        'padaliniu_apzvalga' => 'Padaliniai',
+        'padaliniu_apzvalga' => 'Padalinių apžvalga',
         'statistika' => 'Statistika',
         'uzduotys' => 'Užduotys',
         'pranesimai' => 'Pranešimai',
@@ -127,7 +131,7 @@ return [
         'problemos' => 'Problemos',
         'tikslai' => 'Tikslai',
         'pareigybiu_laikotarpiai' => 'Laikotarpių tvarkyklė',
-        'uzduociu_suvestine' => 'Užduotys',
+        'uzduociu_suvestine' => 'Padalinių užduotys',
         'institucijos_grafas' => 'Institucijų grafas',
         'problemu_kategorijos' => 'Problemų kategorijos',
         'rezervacijos' => 'Rezervacijos',
@@ -164,7 +168,7 @@ return [
         'laisku_eile' => 'Laiškų eilė',
         'laisku_perziura' => 'Laiškų peržiūra',
         'rep_metrics' => 'Atstovų rodikliai',
-        'pagalbos_uzklausos' => 'Pagalbos užklausos',
+        'pagalbos_uzklausos' => 'Gautos užklausos',
     ],
 
     'section_descriptions' => [
@@ -251,6 +255,7 @@ return [
         'new_knowledge_item' => ['title' => 'Naujas Wiki įrašas', 'description' => 'Sąvoka, dokumentas ar paaiškinimas atstovams'],
         'new_institution_type' => ['title' => 'Naujas institucijos tipas', 'description' => 'Institucijų grupavimas, atstovavimas ir ryšiai'],
         'new_duty_type' => ['title' => 'Naujas pareigybės tipas', 'description' => 'Pareigybių grupavimas ir suteikiamos atsakomybės'],
+        'import_study_programs' => ['title' => 'Atnaujinti sąrašą'],
         'merge' => [
             'title' => 'Sujungti įrašus',
         ],
@@ -289,6 +294,10 @@ return [
         'duty_update' => [
             'title' => 'Pareigybių atnaujinimas',
             'description' => 'Atnaujink narius keliose pareigybėse iš karto',
+        ],
+        'curator_update' => [
+            'title' => 'Kuratorių atnaujinimas',
+            'description' => 'Perduok kuratorių pareigas naujiems nariams',
         ],
         'mailing_list' => [
             'title' => 'Konferencija',

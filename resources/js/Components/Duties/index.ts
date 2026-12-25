@@ -1,7 +1,6 @@
 export { default as DutyHolderCard } from './DutyHolderCard.vue';
 export { default as DutyLabel } from './DutyLabel.vue';
 export { default as InflectedDutyName } from './InflectedDutyName.vue';
-export { default as DutySummaryCard } from './DutySummaryCard.vue';
 export { default as DutyLineageTimeline } from './DutyLineageTimeline.vue';
 export type { DutyLineageEvent, LineageLinkedDuty } from './DutyLineageTimeline.vue';
 export { default as MyDutyTermRow } from './MyDutyTermRow.vue';

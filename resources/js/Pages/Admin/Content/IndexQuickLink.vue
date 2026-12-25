@@ -13,10 +13,8 @@
     :item-key="link => String(link.id)"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[61rem]"
     :quick-filters="languageFilters"
-    :trash="{ count: deletedCount ?? 0, active: isTrash }"
+    :trash="{ resource: 'quickLinks', count: deletedCount ?? 0, active: isTrash }"
     :keep-params="['tenant_id', 'language']"
     :search-placeholder="$t('Ieškoti nuorodų')"
     @row-action="(item, key) => selectAction(item, key)"
@@ -26,14 +24,13 @@
       <Button
         v-if="!isTrash && reorderTenants.length > 0 && quickLinks.length > 0"
         variant="outline"
-        size="lg"
         data-testid="reorder-button"
         @click="openReorder()"
       >
         <ArrowUpDown aria-hidden="true" />
         {{ $t('Keisti tvarką') }}
       </Button>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" size="lg" data-testid="inline-create-button">
+      <Button v-if="canCreate && !isTrash" as-child variant="brand" data-testid="inline-create-button">
         <Link :href="createHref">
           <Plus aria-hidden="true" />
           {{ $t('Nauja nuoroda') }}
@@ -49,7 +46,7 @@
         <div class="min-w-0 flex-1">
           <CollectionPrimaryCell
             :title="item.text"
-            :href="isTrash ? undefined : route('quickLinks.edit', item.id)"
+            :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('quickLinks.edit', item.id)"
             :sub="[tenantLabel(item.tenant_id), item.lang?.toUpperCase(), item.link].filter(Boolean).join(' · ')"
             mono
           />
@@ -61,7 +58,7 @@
     <template #cell="{ item, column }">
       <div v-if="column.key === 'text'" class="flex items-center gap-3">
         <QuickLinkIconMark :icon="item.icon" />
-        <CollectionPrimaryCell :title="item.text" :href="isTrash ? undefined : route('quickLinks.edit', item.id)" />
+        <CollectionPrimaryCell :title="item.text" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('quickLinks.edit', item.id)" />
       </div>
       <span v-else-if="column.key === 'link'" class="font-mono text-xs text-muted-foreground">{{ item.link }}</span>
       <span v-else-if="column.key === 'tenant'" class="text-xs">{{ tenantLabel(item.tenant_id) }}</span>
@@ -110,9 +107,9 @@
       >
         <span
           class="handle flex size-9 shrink-0 cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing pointer-coarse:size-11"
-          :aria-label="$t('Vilkti')"
+          aria-hidden="true"
         >
-          <GripVertical class="size-4" aria-hidden="true" />
+          <GripVertical class="size-4" />
         </span>
         <span class="w-6 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{{ index + 1 }}</span>
         <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.text }}</span>
@@ -163,6 +160,7 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState, SheetForm, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
+import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import type { StatusPresentation } from '@/Constants/statusIcons';
@@ -230,8 +228,12 @@ const source = useLocalCollectionSource<QuickLinkRow>({
   ],
 });
 
+const rowAbilities = useRowAbilities('quickLinks', () => isTrash ? [] : source.items.value.map(item => item.id));
+
 const actions = useCollectionRecordActions({
   source,
+  canEdit: item => rowAbilities.can(item.id, 'update'),
+  canDelete: item => rowAbilities.can(item.id, 'delete'),
   routePrefix: 'quickLinks',
   canForceDelete: () => canForceDelete.value,
 });
@@ -313,7 +315,9 @@ function moveItem(index: number, direction: -1 | 1): void {
   }
 
   const [item] = orderedLinks.value.splice(index, 1);
-  orderedLinks.value.splice(target, 0, item);
+  if (item) {
+    orderedLinks.value.splice(target, 0, item);
+  }
 }
 
 function saveOrder(): void {

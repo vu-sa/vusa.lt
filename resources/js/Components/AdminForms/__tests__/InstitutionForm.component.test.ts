@@ -23,7 +23,6 @@ const stubs = {
     emits: ['submit'],
     template: '<form data-testid="form-page" :data-mode="mode" @submit.prevent="$emit(\'submit\')"><h1>{{ title }}</h1><slot /><slot name="aside" /><slot name="advanced" /><slot name="danger-zone" /></form>',
   },
-  FormSection: { props: ['title'], template: '<section :data-section="title"><slot /></section>' },
   TypeTreeMultiSelect: true,
   TiptapEditor: true,
   ImageUpload: true,
@@ -114,6 +113,27 @@ describe('InstitutionForm.vue', () => {
     expect(barTitle).not.toBe('VU SA MIF');
   });
 
+  it('asks a committee for its study programmes, its own unit first, and only then', () => {
+    const studyPrograms = [
+      { id: 'p1', name: 'Fizika', degree: 'BA', tenant_id: 9, tenant: 'VU SA MIF' },
+      { id: 'p2', name: 'Chemija', degree: 'MA', tenant_id: 2, tenant: 'VU SA FF' },
+    ];
+    wrapper = mountForm({ committeeTypeIds: [2], studyPrograms });
+    expect(wrapper.find('#institution-study-programs').exists()).toBe(false);
+    wrapper.unmount();
+
+    wrapper = mountForm({ institution: { ...institution, types: [2] }, committeeTypeIds: [2], studyPrograms });
+    expect(wrapper.findComponent({ name: 'MultiSelect' }).props('options')).toEqual([
+      { value: 'p2', label: 'Chemija (MA)' },
+      { value: 'p1', label: 'Fizika (BA) · VU SA MIF' },
+    ]);
+    wrapper.unmount();
+
+    // A linked programme stays visible after the type changes.
+    wrapper = mountForm({ institution: { ...institution, study_program_ids: ['p2'] }, committeeTypeIds: [2], studyPrograms });
+    expect(wrapper.findComponent({ name: 'MultiSelect' }).props('modelValue')).toEqual([{ value: 'p2', label: 'Chemija (MA)' }]);
+  });
+
   it('edits in edit mode and creates in create mode', () => {
     wrapper = mountForm();
     expect(wrapper.find('[data-testid="form-page"]').attributes('data-mode')).toBe('edit');
@@ -126,19 +146,16 @@ describe('InstitutionForm.vue', () => {
   it('keeps duties, terms and secretaries out of the form — they are managed on the record', () => {
     wrapper = mountForm();
 
-    const sections = wrapper.findAll('[data-section]').map(section => section.attributes('data-section'));
-
-    expect(sections).toEqual(['Pagrindinė informacija', 'Kaip su ja susisiekti?']);
     expect(wrapper.text()).not.toContain('Pareigybės');
   });
 
   it('asks for contact details only for a body VU SA runs itself', () => {
     wrapper = mountForm();
-    expect(wrapper.find('[data-section="Kaip su ja susisiekti?"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="institution-contact-fields"]').exists()).toBe(true);
     wrapper.unmount();
 
     wrapper = mountForm({ institution: { ...institution, types: [2] } });
-    expect(wrapper.find('[data-section="Kaip su ja susisiekti?"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="institution-contact-fields"]').exists()).toBe(false);
   });
 
   it('hands the form to the page on submit', async () => {
@@ -201,6 +218,21 @@ describe('InstitutionForm.vue', () => {
       expect(wrapper.getComponent(PermalinkField).props('disabled')).toBe(true);
     });
 
+    it('takes up the saved address and asks afresh after a save', async () => {
+      const actual = await vi.importActual<typeof Inertia>('@inertiajs/vue3');
+      vi.mocked(useForm).mockImplementationOnce(actual.useForm);
+      wrapper = mountForm({ institution: withAddress });
+      const field = wrapper.getComponent(PermalinkField);
+
+      field.vm.$emit('update:permalink', 'mano-adresas');
+      field.vm.$emit('update:keepOldUrl', false);
+      await wrapper.vm.$nextTick();
+      expect(field.props()).toMatchObject({ changed: true, keepOldUrl: false });
+
+      await wrapper.setProps({ institution: { ...withAddress, alias: 'mano-adresas' } });
+      expect(field.props()).toMatchObject({ changed: false, keepOldUrl: true, permalink: 'mano-adresas' });
+    });
+
     it('warns that a rename moves an untouched alias, but not once the alias is hand-edited', async () => {
       const actual = await vi.importActual<typeof Inertia>('@inertiajs/vue3');
       vi.mocked(useForm).mockImplementationOnce(actual.useForm);
@@ -209,11 +241,32 @@ describe('InstitutionForm.vue', () => {
 
       await wrapper.get('input#institution-name').setValue('VU FF Taryba');
       expect(wrapper.findComponent(PermalinkPreviewHint).exists()).toBe(true);
-      expect(wrapper.getComponent(PermalinkField).props('warning')).toBeTruthy();
+      expect(wrapper.getComponent(PermalinkField).props('changed')).toBe(true);
 
       wrapper.getComponent(PermalinkField).vm.$emit('update:permalink', 'mano-adresas');
       await wrapper.vm.$nextTick();
       expect(wrapper.findComponent(PermalinkPreviewHint).exists()).toBe(false);
     });
+  });
+
+  it.each([
+    [7, 'Keisti tvarką', true],
+    [1, 'Pareigybės', false],
+  ])('lists the duties with a link to the record (%i duties)', (count, label, hasRest) => {
+    wrapper = mountForm({ duties: Array.from({ length: count }, (_, index) => ({ id: `d${index}`, name: `Pareigybė ${index}`, can_view: index > 0 })) });
+
+    const panel = wrapper.get('[data-testid="institution-duties-panel"]');
+    const link = panel.get('[data-slot="section-header-action"]');
+    expect(panel.findAll('li')).toHaveLength(Math.min(count, 5));
+    expect(link.text()).toBe(label);
+    expect(link.attributes('target')).toBe('_blank');
+    expect(panel.find('[data-testid="institution-duties-rest"]').exists()).toBe(hasRest);
+    // The first duty may not be opened by this user, so it stays plain text.
+    expect(panel.findAll('li a')).toHaveLength(Math.min(count, 5) - 1);
+  });
+
+  it('leaves the duties panel out while creating', () => {
+    wrapper = mountForm({ rememberKey: 'CreateInstitution', duties: [] });
+    expect(wrapper.find('[data-testid="institution-duties-panel"]').exists()).toBe(false);
   });
 });

@@ -589,6 +589,24 @@ describe('DutyForm informational seat count', () => {
     expect((wrapper.get('input#places_to_occupy').element as HTMLInputElement).value).toBe('1');
   });
 
+  it('leads another unit to the record, where its representatives are managed, and offers nothing to save', () => {
+    const wrapper = mountForm(emptyDuty({
+      id: 'duty-1',
+      assignable_tenants: [{ id: 2, pivot: { quota: 2 } }],
+      current_users: [
+        { id: 'u1', name: 'Ieva', pivot: { id: 't1', tenant_id: 2 } },
+        { id: 'u2', name: 'Jonas', pivot: { id: 't2', tenant_id: 3 } },
+      ],
+    }), { canEditDuty: false, actingAssignableTenantIds: [2], assignableTenants: [{ id: 2, shortname: 'VU SA IF' }] }, {
+      FormPage: { name: 'FormPage', props: ['mode'], template: '<div><slot /><aside v-if="$slots.aside"><slot name="aside" /></aside></div>' },
+    });
+
+    expect(wrapper.findComponent({ name: 'FormPage' }).props('mode')).toBe('view');
+    expect(wrapper.find('aside').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="assignable-tenants-manage"]').attributes('href')).toContain('duties.show');
+    expect(wrapper.findComponent({ name: 'DutyHoldersPopover' }).props('holders')).toEqual([expect.objectContaining({ name: 'Ieva' })]);
+  });
+
   it('hides seat editing controls from delegated editors', () => {
     const wrapper = mountForm(emptyDuty({ places_to_occupy: 38 }), { canEditDuty: false });
     expect(wrapper.find('input#places_to_occupy').exists()).toBe(false);

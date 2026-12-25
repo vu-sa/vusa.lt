@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-3 lg:gap-4" data-slot="document-folder-browser">
+  <div ref="browser" class="flex min-w-0 flex-col gap-3 lg:gap-4" data-slot="document-folder-browser">
     <Head :title />
 
     <CollectionTitleBand :eyebrow :title :lead>
@@ -16,20 +16,14 @@
           :is-dismissed="layoutSpotlight.isDismissed.value"
           @dismiss="layoutSpotlight.dismiss()"
         >
-          <div :class="segmentGroupClass" role="group" :aria-label="$t('Rodinys')" data-slot="document-layout-switch">
-            <button
-              v-for="option in layoutOptions"
-              :key="option.value"
-              type="button"
-              :class="segmentVariants({ active: effectiveLayout === option.value })"
-              :aria-pressed="effectiveLayout === option.value"
-              :disabled="option.value === 'folders' && status === 'removed'"
-              @click="setLayout(option.value)"
-            >
-              <component :is="option.icon" aria-hidden="true" />
-              {{ option.label }}
-            </button>
-          </div>
+          <SegmentedToggle
+            voice="sentence"
+            :model-value="effectiveLayout"
+            :options="layoutOptions.map(option => ({ ...option, disabled: option.value === 'folders' && status === 'removed' }))"
+            :label="$t('Rodinys')"
+            data-slot="document-layout-switch"
+            @update:model-value="setLayout"
+          />
         </SpotlightPopover>
 
         <!-- Files gone from SharePoint are listed from the whole archive, so no folder applies. -->
@@ -44,17 +38,11 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div class="relative min-w-0 flex-1 basis-64">
-          <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <input
-            v-model="search"
-            type="search"
-            :placeholder="$t('Ieškoti šiame aplanke...')"
-            :aria-label="$t('Ieškoti šiame aplanke...')"
-            autocomplete="off"
-            :class="[searchFieldClass, 'bg-secondary/40 text-base md:text-sm']"
-          >
-        </div>
+        <SearchField
+          v-model="search"
+          :placeholder="$t('Ieškoti šiame aplanke...')"
+          class="flex-1 basis-64"
+        />
         <Select v-if="contentTypes.length > 0" :model-value="contentType ?? ALL_TYPES" @update:model-value="setContentType">
           <SelectTrigger class="w-full sm:w-56" :aria-label="$t('Rūšis')">
             <SelectValue />
@@ -82,113 +70,116 @@
     <CollectionSkeleton v-else-if="!listing" />
 
     <!-- The bar overlays the list, so loading a folder never pushes it down. -->
-    <div v-else class="relative -mt-3 lg:-mt-4">
+    <div v-else :class="['relative', !tableShown && '-mt-3 lg:-mt-4']">
       <TopProgressBar :active="loading" class="absolute inset-x-0 top-0 z-10" />
 
       <template v-if="listing.folders.length > 0 || listing.files.length > 0">
         <!-- Fixed layout: a long title or path wraps or truncates instead of widening the table. -->
-        <Table v-if="isAtLeastMd" class="table-fixed" data-slot="document-folder-table">
-          <TableHeader>
-            <TableRow>
-              <TableHead v-if="selectableFiles.length > 0" class="w-10">
-                <Checkbox :model-value="allSelected" :aria-label="$t('Pažymėti visus')" @update:model-value="toggleAll" />
-              </TableHead>
-              <TableHead>{{ $t('Pavadinimas') }}</TableHead>
-              <TableHead class="w-28">
-                {{ $t('Data') }}
-              </TableHead>
-              <TableHead class="w-36 xl:w-44">
-                {{ $t('Rūšis') }}
-              </TableHead>
-              <TableHead class="w-36 xl:w-44">
-                {{ $t('Institucija') }}
-              </TableHead>
-              <TableHead class="w-40">
-                {{ $t('Būsena') }}
-              </TableHead>
-              <TableHead class="w-44">
-                <span class="sr-only">{{ $t('Veiksmai') }}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow v-for="folder in listing.folders" :key="folder.path" class="cursor-pointer" data-slot="document-folder" @click="openFolder(folder.path)">
-              <TableCell v-if="selectableFiles.length > 0" />
-              <TableCell colspan="4">
-                <!-- The row is clickable for pointers; the button makes it reachable by keyboard. -->
-                <button type="button" class="inline-flex min-h-11 max-w-full items-center gap-2 font-medium hover:text-brand" @click.stop="openFolder(folder.path)">
-                  <Folder class="size-4 shrink-0 text-brand" aria-hidden="true" />
-                  <span class="truncate">{{ folder.name }}</span>
-                </button>
-              </TableCell>
-              <TableCell colspan="2" class="text-right text-xs text-muted-foreground">
-                {{ folderSummary(folder.counts) }}
-              </TableCell>
-            </TableRow>
-            <TableRow v-for="file in listing.files" :key="file.id" data-slot="document-file" :class="file.removed_from_sharepoint_at && 'text-muted-foreground [&_a]:text-muted-foreground'">
-              <TableCell v-if="selectableFiles.length > 0">
-                <Checkbox
-                  v-if="isSelectable(file)"
-                  :model-value="selectedIds.has(file.id)"
-                  :aria-label="$t('Pažymėti')"
-                  @update:model-value="toggleSelected(file.id)"
-                />
-              </TableCell>
-              <TableCell>
-                <component :is="fileHref(file) ? 'a' : 'span'" :href="safeHref(fileHref(file))" class="line-clamp-2 font-medium break-words hover:text-brand" data-collection-open>
-                  <CircleX v-if="file.removed_from_sharepoint_at" class="mr-1.5 inline size-4" :title="$t('Pašalintas iš SharePoint')" aria-hidden="true" />
-                  <span v-if="file.removed_from_sharepoint_at" class="sr-only">{{ $t('Pašalintas iš SharePoint') }}:</span>
-                  {{ file.title || file.name }}
-                </component>
-                <p
-                  v-if="folderOf(file)"
-                  class="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
-                  :title="file.sharepoint_path ?? undefined"
-                  data-slot="document-file-folder"
-                >
-                  <Folder class="size-3 shrink-0" aria-hidden="true" />
-                  <span class="truncate">{{ folderOf(file) }}</span>
-                </p>
-                <p v-if="linkState(file) === 'failed'" class="flex flex-wrap items-center gap-x-2 text-xs text-status-danger" data-slot="document-link-failed">
-                  {{ $t('Nepavyko sukurti viešos nuorodos') }}
-                  <button
-                    v-if="file.can.update"
-                    type="button"
-                    class="font-semibold underline underline-offset-2 pointer-coarse:min-h-11 disabled:opacity-50"
-                    :disabled="busyIds.has(file.id)"
-                    :title="file.sync_error_message ?? undefined"
-                    @click="retryLink(file)"
-                  >
-                    {{ $t('Bandyti dar kartą') }}
+        <TableFrame v-if="showTable" ref="tableFrame" data-slot="document-folder-table">
+          <Table class="table-fixed" :style="{ minWidth: `calc(${TABLE_COLUMNS_REM}rem + ${actionsWidth})` }">
+            <TableHeader>
+              <TableRow>
+                <TableHead v-if="selectableFiles.length > 0" class="w-10">
+                  <Checkbox :model-value="allSelected" :aria-label="$t('Pažymėti visus')" @update:model-value="toggleAll" />
+                </TableHead>
+                <TableHead>{{ $t('Pavadinimas') }}</TableHead>
+                <TableHead class="w-28">
+                  {{ $t('Data') }}
+                </TableHead>
+                <TableHead class="w-36 xl:w-44">
+                  {{ $t('Rūšis') }}
+                </TableHead>
+                <TableHead class="w-36 xl:w-44">
+                  {{ $t('Institucija') }}
+                </TableHead>
+                <TableHead class="w-40">
+                  {{ $t('Būsena') }}
+                </TableHead>
+                <TableHead :class="headClass()" :style="{ width: actionsWidth }">
+                  <span class="sr-only">{{ $t('Veiksmai') }}</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="folder in listing.folders" :key="folder.path" class="cursor-pointer" data-slot="document-folder" @click="openFolder(folder.path)">
+                <TableCell v-if="selectableFiles.length > 0" />
+                <TableCell colspan="4">
+                  <!-- The row is clickable for pointers; the button makes it reachable by keyboard. -->
+                  <button type="button" class="inline-flex min-h-11 max-w-full items-center gap-2 font-medium hover:text-brand" @click.stop="openFolder(folder.path)">
+                    <Folder class="size-4 shrink-0 text-brand" aria-hidden="true" />
+                    <span class="truncate">{{ folder.name }}</span>
                   </button>
-                </p>
-                <p v-else-if="linkState(file) === 'pending'" class="text-xs text-muted-foreground" data-slot="document-link-pending">
-                  {{ $t('Vieša nuoroda dar nesukurta') }}
-                </p>
-                <p v-if="file.problems.length > 0" class="text-xs text-status-attention" data-slot="document-problems">
-                  {{ problemSummary(file) }}
-                </p>
-              </TableCell>
-              <TableCell class="text-xs tabular-nums">
-                {{ file.document_date ? formatDate(file.document_date) : '—' }}
-              </TableCell>
-              <TableCell class="text-xs break-words">
-                {{ file.content_type ?? '—' }}
-              </TableCell>
-              <TableCell class="text-xs break-words">
-                {{ file.institution?.name ?? '—' }}
-              </TableCell>
-              <TableCell>
-                <DocumentFileStatus :file :busy="busyIds.has(file.id)" @status="requestStatus" />
-              </TableCell>
-              <TableCell>
-                <DocumentFileActions :file @delete="requestDelete([$event])" />
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
+                </TableCell>
+                <TableCell colspan="2" class="text-right text-xs text-muted-foreground">
+                  {{ folderSummary(folder.counts) }}
+                </TableCell>
+              </TableRow>
+              <TableRow v-for="file in listing.files" :key="file.id" data-slot="document-file" class="group" :class="file.removed_from_sharepoint_at && 'text-muted-foreground [&_a]:text-muted-foreground'">
+                <TableCell v-if="selectableFiles.length > 0">
+                  <Checkbox
+                    v-if="isSelectable(file)"
+                    :model-value="selectedIds.has(file.id)"
+                    :aria-label="$t('Pažymėti')"
+                    @update:model-value="toggleSelected(file.id)"
+                  />
+                </TableCell>
+                <TableCell>
+                  <component :is="fileHref(file) ? 'a' : 'span'" :href="safeHref(fileHref(file))" class="line-clamp-2 font-medium break-words hover:text-brand" data-collection-open>
+                    <CircleX v-if="file.removed_from_sharepoint_at" class="mr-1.5 inline size-4" :title="$t('Pašalintas iš SharePoint')" aria-hidden="true" />
+                    <span v-if="file.removed_from_sharepoint_at" class="sr-only">{{ $t('Pašalintas iš SharePoint') }}:</span>
+                    {{ file.title || file.name }}
+                  </component>
+                  <p
+                    v-if="folderOf(file)"
+                    class="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
+                    :title="file.sharepoint_path ?? undefined"
+                    data-slot="document-file-folder"
+                  >
+                    <Folder class="size-3 shrink-0" aria-hidden="true" />
+                    <span class="truncate">{{ folderOf(file) }}</span>
+                  </p>
+                  <p v-if="linkState(file) === 'failed'" class="flex flex-wrap items-center gap-x-2 text-xs text-status-danger" data-slot="document-link-failed">
+                    {{ $t('Nepavyko sukurti viešos nuorodos') }}
+                    <button
+                      v-if="file.can.update"
+                      type="button"
+                      class="font-semibold underline underline-offset-2 pointer-coarse:min-h-11 disabled:opacity-50"
+                      :disabled="busyIds.has(file.id)"
+                      :title="file.sync_error_message ?? undefined"
+                      @click="retryLink(file)"
+                    >
+                      {{ $t('Bandyti dar kartą') }}
+                    </button>
+                  </p>
+                  <p v-else-if="linkState(file) === 'pending'" class="text-xs text-muted-foreground" data-slot="document-link-pending">
+                    {{ $t('Vieša nuoroda dar nesukurta') }}
+                  </p>
+                  <p v-if="file.problems.length > 0" class="text-xs text-status-attention" data-slot="document-problems">
+                    {{ problemSummary(file) }}
+                  </p>
+                </TableCell>
+                <TableCell class="text-xs tabular-nums">
+                  {{ file.document_date ? formatDate(file.document_date) : '—' }}
+                </TableCell>
+                <TableCell class="text-xs break-words">
+                  {{ file.content_type ?? '—' }}
+                </TableCell>
+                <TableCell class="text-xs break-words">
+                  {{ file.institution?.name ?? '—' }}
+                </TableCell>
+                <TableCell>
+                  <DocumentFileStatus :file :busy="busyIds.has(file.id)" @status="requestStatus" />
+                </TableCell>
+                <TableCell :class="cellClass()">
+                  <div ref="actionGroups" class="ml-auto w-max">
+                    <DocumentFileActions :file @delete="requestDelete([$event])" />
+                  </div>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </TableFrame>
 
-        <!-- The table needs width; on a phone the rows are the view. -->
         <ul v-else class="divide-y divide-border border-b border-border" data-slot="document-folder-list">
           <li v-for="folder in listing.folders" :key="folder.path">
             <button
@@ -339,24 +330,27 @@
 
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { refDebounced, useMediaQuery, useStorage } from '@vueuse/core';
+import { refDebounced, useElementSize, useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { CircleX, ChevronRight, Eye, EyeOff, Folder, FolderTree, List, Search, Trash2, TriangleAlert } from '@lucide/vue';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { CircleX, ChevronRight, Eye, EyeOff, Folder, FolderTree, List, Trash2, TriangleAlert } from '@lucide/vue';
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { apiRequest } from '@/Composables/apiRequest';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
+import TableFrame from '@/Components/Collection/TableFrame.vue';
+import { useActionsColumn } from '@/Components/Collection/useActionsColumn';
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
 import { DocumentIcon } from '@/Components/icons';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { CollectionSkeleton, ConfirmDialog, EmptyState, TopProgressBar } from '@/Components/Patterns';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { searchFieldClass, segmentGroupClass, segmentVariants } from '@/Components/ui/control';
+import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import { useApiMutation } from '@/Composables/useApi';
@@ -420,7 +414,14 @@ const layoutOptions = computed(() => [
   { value: 'folders' as const, label: $t('Aplankai'), icon: FolderTree },
 ]);
 
-const isAtLeastMd = useMediaQuery('(min-width: 768px)');
+const MIN_TABLE_WIDTH = 992;
+const { width } = useElementSize(useTemplateRef<HTMLElement>('browser'), undefined, { box: 'border-box' });
+const showTable = computed(() => width.value >= MIN_TABLE_WIDTH);
+/** The other columns at their narrowest, with 16rem for the title. */
+const TABLE_COLUMNS_REM = 53.5;
+const tableFrame = useTemplateRef<InstanceType<typeof TableFrame>>('tableFrame');
+const tableShown = computed(() => tableFrame.value !== null);
+const { actionGroups, actionsWidth, headClass, cellClass } = useActionsColumn(computed(() => tableFrame.value?.scroller ?? null));
 const search = ref('');
 const debouncedSearch = refDebounced(search, 300);
 /**

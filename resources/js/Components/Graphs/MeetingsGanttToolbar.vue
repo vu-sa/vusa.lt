@@ -1,7 +1,7 @@
 <template>
   <div class="mb-2 flex flex-wrap items-center justify-between gap-3" data-slot="meetings-gantt-toolbar">
     <div class="flex min-w-0 flex-wrap items-center gap-2">
-      <Badge variant="outline" class="shrink-0 text-xs">
+      <Badge variant="outline" class="shrink-0">
         {{ $t('Institucijų') }}: {{ institutionCount }}
       </Badge>
       <!-- The legend is too long for a popover, so it keeps its dialog behind the same button. -->
@@ -17,10 +17,10 @@
       >
         <Info class="size-3.5" />
       </Button>
-      <Badge v-if="showOnlyWithActivity" variant="secondary" class="text-xs">
+      <Badge v-if="showOnlyWithActivity" variant="secondary">
         {{ $t('Tik su veikla') }}
       </Badge>
-      <Badge v-if="showOnlyWithPublicMeetings" variant="secondary" class="text-xs">
+      <Badge v-if="showOnlyWithPublicMeetings" variant="secondary">
         <Globe aria-hidden="true" />
         {{ $t('Viešos institucijos') }}
       </Badge>

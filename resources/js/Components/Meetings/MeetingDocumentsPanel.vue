@@ -71,7 +71,7 @@
                  filed in both — so say which this one is. -->
             <span
               v-if="languageLabel(document)"
-              class="border border-border px-1 py-px text-[11px] font-semibold uppercase tracking-wide"
+              class="border border-border px-1 py-px text-2xs font-semibold uppercase tracking-wide"
             >{{ languageLabel(document) }}</span>
             <span>
               {{ document.content_type }}

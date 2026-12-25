@@ -3,7 +3,7 @@
        keeps the content measure. `rc-viewport` escapes the rich-content canvas (see canvas.css). -->
   <section
     :id="anchorId ? `rc-${anchorId}` : undefined"
-    class="rc-viewport relative isolate scroll-mt-32 overflow-hidden border-b border-border bg-ink"
+    class="@container/rc-block rc-viewport relative isolate scroll-mt-32 overflow-hidden border-b border-border bg-ink"
     data-slot="hero-carousel"
     v-on="autoplay.events"
   >
@@ -67,7 +67,7 @@
            right, both inside the content measure so they line up with the copy above them.
            The bar itself is click-through so it never steals a drag from the carousel. -->
       <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-5 pb-5 sm:px-6 lg:px-8">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-5 pb-5 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8">
           <div v-if="indicatorsEnabled" class="pointer-events-auto flex items-center gap-2">
             <button
               v-for="(slide, index) in slides"
@@ -182,9 +182,9 @@ const emit = defineEmits<(e: 'update:element', value: HeroCarousel) => void>();
  * news section below it.
  */
 const HEIGHT_CLASS = {
-  sm: 'min-h-[28rem] sm:min-h-[30rem] lg:min-h-[32rem]',
-  md: 'min-h-[34rem] sm:min-h-[36rem] lg:min-h-[40rem]',
-  lg: 'min-h-[40rem] sm:min-h-[44rem] lg:min-h-[48rem]',
+  sm: 'min-h-[28rem] @xl/rc-block:min-h-[30rem] @min-[52rem]/rc-block:min-h-[32rem]',
+  md: 'min-h-[34rem] @xl/rc-block:min-h-[36rem] @min-[52rem]/rc-block:min-h-[40rem]',
+  lg: 'min-h-[40rem] @xl/rc-block:min-h-[44rem] @min-[52rem]/rc-block:min-h-[48rem]',
 } as const;
 
 const carouselApi = ref<UnwrapRefCarouselApi>();

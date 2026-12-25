@@ -15,9 +15,11 @@
       {{ $t('visak.statistics.vacancy.unstaffed') }}
     </li>
     <li class="inline-flex items-center gap-1.5">
-      <span class="relative size-3 border border-muted-foreground" aria-hidden="true">
-        <span class="absolute -top-px -right-px size-1.5 bg-status-danger" />
-      </span>
+      <svg class="size-3.5" viewBox="0 0 14 14" aria-hidden="true">
+        <rect x="1" y="1" width="12" height="12" rx="2" class="fill-secondary stroke-muted-foreground/50" />
+        <path d="M4 0H14V10Z" class="fill-card" />
+        <path d="M6.5 0.5H12Q13.5 0.5 13.5 2V7.5Z" :class="colorMode === 'status' ? 'fill-foreground' : 'fill-status-attention'" />
+      </svg>
       {{ $t('visak.statistics.vacancy.some_vacant') }}
     </li>
     <li class="inline-flex items-center gap-1.5">

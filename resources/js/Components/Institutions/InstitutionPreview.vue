@@ -43,7 +43,7 @@
       :empty="!data?.last_meetings?.length"
       :empty-message="$t('Nėra posėdžių')"
     >
-      <ol class="divide-y divide-border border-y border-border">
+      <ol class="divide-y divide-border">
         <li v-for="meeting in data?.last_meetings" :key="meeting.id" class="py-2">
           <Link
             :href="route('meetings.show', meeting.id)"

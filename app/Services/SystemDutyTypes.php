@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class SystemDutyTypes
 {
-    private const string CACHE_KEY = 'system_duty_types:v1';
+    private const string CACHE_KEY = 'system_duty_types:v2';
 
     /** @var array<string, int|null>|null */
     private ?array $ids = null;
@@ -46,13 +46,13 @@ class SystemDutyTypes
     }
 
     /**
-     * IDs of the curator and mentor types and their subtypes; a programme belongs to these duties.
+     * IDs of the curator type and its subtypes; a programme belongs to these duties.
      *
      * @return list<int>
      */
     public function curatorIds(): array
     {
-        return Cache::rememberForever(self::CACHE_KEY.':curator_ids', fn (): array => $this->idsWithDescendants(SystemDutyType::Curator, SystemDutyType::Mentor));
+        return Cache::rememberForever(self::CACHE_KEY.':curator_ids', fn (): array => $this->idsWithDescendants(SystemDutyType::Curator));
     }
 
     /**

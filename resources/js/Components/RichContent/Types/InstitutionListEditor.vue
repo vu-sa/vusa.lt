@@ -2,12 +2,12 @@
   <div class="flex flex-col gap-4">
     <Field>
       <FieldLabel>{{ $t('rich-content.eyebrow') }}</FieldLabel>
-      <Input v-model="modelValue!.eyebrow" type="text" :placeholder="$t('rich-content.enter_eyebrow')" />
+      <Input v-model="modelValue!.eyebrow" type="text" :placeholder="$t('rich-content.example_eyebrow')" />
     </Field>
 
     <Field>
       <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
-      <Input v-model="modelValue!.title" type="text" :placeholder="$t('rich-content.enter_title')" />
+      <Input v-model="modelValue!.title" type="text" :placeholder="$t('rich-content.example_title')" />
     </Field>
 
     <InstitutionListOptionsFields v-model="options" />

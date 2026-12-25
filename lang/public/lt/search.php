@@ -5,6 +5,8 @@ return [
     'facet_search' => 'Ieškok filtro parinkties',
     'facet_search_error' => 'Parinkčių paieška nepavyko. Bandyk dar kartą.',
     'facet_search_loading' => 'Ieškoma parinkčių…',
+    'facet_only' => 'Tik šis',
+    'facet_none_is_all' => 'Nieko nepažymėjus rodoma viskas.',
     'filters_spotlight_title' => 'Ieškok filtro parinkčių',
     // Search interface
     'search' => 'Paieška',
@@ -275,6 +277,7 @@ return [
     'contact_singular' => 'kontaktas',
     'contacts_plural' => 'kontaktai',
     'more_representatives' => '+ dar :count atstovas|+ dar :count atstovai|+ dar :count atstovų',
+    'more_members' => '+ dar :count narys|+ dar :count nariai|+ dar :count narių',
 
     // Search page navigation
     'go_to_documents' => 'Eiti į dokumentų paiešką',
@@ -291,6 +294,10 @@ return [
     'all_search_prompt' => 'Pradėkite rašyti, kad surastumėte turinį',
     'result_singular' => 'rezultatas',
     'result_plural' => 'rezultatai',
+    'results_count' => ':count rezultatas|:count rezultatai|:count rezultatų',
+    'questions_count' => ':count klausimas|:count klausimai|:count klausimų',
+    'academic_year' => ':year mokslo metai',
+    'student_position_agreed' => 'Studentų pozicijai pritarta :agreed iš :count karto|Studentų pozicijai pritarta :agreed iš :count kartų|Studentų pozicijai pritarta :agreed iš :count kartų',
     'view_all' => 'Rodyti visus',
 
     // Unified search section headings

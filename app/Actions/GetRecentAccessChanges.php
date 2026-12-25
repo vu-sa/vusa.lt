@@ -42,11 +42,10 @@ class GetRecentAccessChanges
             ->get()
             ->filter(fn (Dutiable $term): bool => $term->duty !== null);
 
-        // Review-created boundaries describe repaired history, not a change in access.
         $suppressed = Activity::query()
             ->where('subject_type', (new Dutiable)->getMorphClass())
             ->whereIn('subject_id', $terms->pluck('id'))
-            ->where('event', 'ex_officio_reviewed')
+            ->whereIn('event', ['ex_officio_reviewed', MergeDuties::SEAT_FOLDED_EVENT])
             ->get()
             ->groupBy('subject_id');
 

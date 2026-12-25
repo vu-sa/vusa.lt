@@ -5,20 +5,17 @@
     collection="forms"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
     :title="$t('Formos')"
-    :lead="$t('Kurk ir valdyk narių registracijas, apklausas ir grįžtamojo ryšio formas.')"
     default-view="table"
     :available-views="['table', 'rows']"
     :item-key="formKey"
-    :trash="{ count: deletedCount ?? 0, active: isDeleted }"
+    :trash="{ resource: 'forms', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     table-fixed
-    actions-width="w-44"
-    table-min-width="min-w-[81rem]"
     :search-placeholder="$t('Ieškoti formų…')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
     <template #actions>
-      <Button v-if="can.create && !isDeleted" as-child variant="brand" size="lg">
+      <Button v-if="can.create && !isDeleted" as-child variant="brand">
         <Link :href="route('forms.create')">
           <Plus aria-hidden="true" />
           {{ $t('Nauja forma') }}
@@ -114,10 +111,11 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { ArrowUpRight, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
+import { ExternalLink, ArrowUpRight, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
 
+import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import type { CollectionColumn } from '@/Components/Collection/types';
@@ -140,6 +138,7 @@ interface FormRow {
   tenant_id: number;
   path: FormTranslation;
   publish_time: string | null;
+  public_url: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -180,7 +179,9 @@ const rowActions = (item: FormRow): CollectionRowAction[] => isDeleted.value
     ]
   : [
       { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('forms.show', item.id) },
-      ...(item.can?.update ? [{ key: 'edit', role: 'edit' as const, menuOnly: true, label: $t('Redaguoti'), icon: Pencil, href: route('forms.edit', item.id) }] : []),
+      ...(item.can?.update ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('forms.edit', item.id) }] : []),
+      ...(item.public_url ? [{ key: 'public', group: 'view' as const, label: $t('Atidaryti viešą formą'), icon: ExternalLink, href: item.public_url, external: true }] : []),
+      collectionCopyLinkAction(route('forms.show', item.id)),
       ...(item.can?.delete ? [{ key: `delete:${item.id}:${localizedName(item)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
     ];
 
@@ -231,7 +232,7 @@ const source = useDatabaseCollectionSource<FormRow>({
     { value: 'registrations_count:asc', label: $t('Mažiausiai registracijų') },
   ],
   preserveUrlKeys: ['showDeleted'],
-  facets: facets.value,
+  facets,
 });
 
 const columns = computed<CollectionColumn[]>(() => [

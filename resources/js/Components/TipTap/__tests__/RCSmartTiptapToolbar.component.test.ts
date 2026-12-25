@@ -135,6 +135,16 @@ describe('RCSmartTiptapToolbar', () => {
     wrapper.unmount();
   });
 
+  it('carries the table tools itself while the cursor is in a table', () => {
+    const mountToolbar = (inTable: boolean) => mount(RCSmartTiptapToolbar, {
+      props: { editor: makeMockEditor({ isActive: vi.fn((name: string) => inTable && name === 'table') }) },
+      global: { stubs: { TiptapFormattingButtons: true, TiptapLinkButton: true, TiptapImageButton: true, TiptapTableTools: true } },
+    });
+
+    expect(mountToolbar(false).findComponent({ name: 'TiptapTableTools' }).exists()).toBe(false);
+    expect(mountToolbar(true).findComponent({ name: 'TiptapTableTools' }).exists()).toBe(true);
+  });
+
   it('repositions when a nested fullscreen viewport scrolls', async () => {
     const scrollContainer = document.createElement('div');
     scrollContainer.style.overflowY = 'auto';

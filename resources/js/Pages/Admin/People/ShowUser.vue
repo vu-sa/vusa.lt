@@ -18,7 +18,9 @@
     <template #subtitle>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
         <span v-if="subtitle">{{ subtitle }}</span>
-        <span v-if="pronounsBadge" class="border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium">{{ pronounsBadge }}</span>
+        <Badge v-if="pronounsBadge" variant="outline">
+          {{ pronounsBadge }}
+        </Badge>
       </div>
     </template>
 
@@ -206,9 +208,11 @@ import { Briefcase, CalendarClock, CalendarRange, Copy, Edit3, History, KeyRound
 import UserActivityRequestHistory, { type UserActivityRequestHistory as RequestHistory } from '@/Components/Institutions/UserActivityRequestHistory.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
+import type { AssignmentTerm } from '@/Types/DutyAssignment';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import { CollectionSkeleton, ConfirmDialog, EmptyState, FormToggleRow, OverviewSection, RecordAlert } from '@/Components/Patterns';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
@@ -408,20 +412,20 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
   if (canEdit.value) {
-    actions.push({ key: 'edit', label: $t('Redaguoti'), icon: Edit3 });
-    actions.push({ key: 'timeline', label: $t('dutiables.timeline.open'), icon: CalendarRange });
+    actions.push({ key: 'edit', group: 'edit', label: $t('Redaguoti'), icon: Edit3 });
+    actions.push({ key: 'timeline', group: 'view', label: $t('dutiables.timeline.open'), icon: CalendarRange });
   }
 
   if (canManagePasswords.value) {
-    actions.push({ key: 'generate-password', label: $t('Generuoti naują slaptažodį'), icon: KeyRound });
+    actions.push({ key: 'generate-password', group: 'work', label: $t('Generuoti naują slaptažodį'), icon: KeyRound });
 
     if (props.user.has_password) {
-      actions.push({ key: 'delete-password', label: $t('Ištrinti slaptažodį'), icon: Trash2, destructive: true });
+      actions.push({ key: 'delete-password', group: 'change', label: $t('Ištrinti slaptažodį'), icon: Trash2, destructive: true });
     }
   }
 
   if (canDelete.value) {
-    actions.push({ key: 'delete', label: $t('Ištrinti narį'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti narį'), icon: Trash2, destructive: true });
   }
 
   return actions;
@@ -483,7 +487,7 @@ const copyPassword = () => {
 
 const assignSheetOpen = ref(false);
 const sheetDuty = ref<(App.Entities.Duty & Record<string, unknown>) | null>(null);
-const sheetDutiable = ref<(App.Entities.Dutiable & Record<string, unknown>) | null>(null);
+const sheetDutiable = ref<AssignmentTerm | null>(null);
 const sheetUser = computed(() => props.user as unknown as App.Entities.User);
 
 const openAssignSheet = () => {
@@ -494,7 +498,7 @@ const openAssignSheet = () => {
 
 const openTermSheet = (duty: UserDuty) => {
   sheetDuty.value = duty as unknown as App.Entities.Duty & Record<string, unknown>;
-  sheetDutiable.value = (duty.pivot ?? null) as (App.Entities.Dutiable & Record<string, unknown>) | null;
+  sheetDutiable.value = (duty.pivot ?? null) as AssignmentTerm | null;
   assignSheetOpen.value = true;
 };
 

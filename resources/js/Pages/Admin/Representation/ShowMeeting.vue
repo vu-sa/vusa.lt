@@ -49,6 +49,23 @@
       </Button>
     </template>
 
+    <template v-if="unconfirmedCount" #alert>
+      <RecordAlert :icon="BadgeCheck" :title="$t('agenda_confirmation.alert_title')" data-testid="meeting-unconfirmed">
+        {{ $t('agenda_confirmation.alert_body') }}
+        <template #actions>
+          <Button
+            :variant="onlyConfirmationsLeft ? 'brand' : 'outline'"
+            voice="sentence"
+            class="max-sm:w-full"
+            :disabled="confirming"
+            @click="showConfirmItems = true"
+          >
+            {{ confirmLabel }}
+          </Button>
+        </template>
+      </RecordAlert>
+    </template>
+
     <template #fact-institution>
       <span v-if="meeting.institutions.length" class="flex min-w-0 items-center gap-2">
         <component :is="institutionIcon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -84,7 +101,7 @@
         <button
           v-if="!readOnly"
           type="button"
-          class="relative -my-1 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground before:absolute before:-inset-2.5 hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          :class="[inlineIconButtonClass, '-my-1']"
           :aria-label="$t('meetings.visibility.trigger')"
           :title="$t('meetings.visibility.trigger')"
           data-testid="meeting-visibility-explain"
@@ -179,6 +196,9 @@
       :meeting-id="meeting.id"
       :initial-mode="agendaSheetMode"
       :recent-agendas
+      :pending="pendingAgendaItems"
+      :initial-pending-id="requestedPendingId"
+      :agenda-template-schemas="meeting.agenda_template_schemas"
     />
 
     <AttachMeetingInstitutionDialog
@@ -189,11 +209,25 @@
     />
 
     <ConfirmDialog
+      v-model:open="showConfirmItems"
+      :title="$tChoice('agenda_confirmation.all_title', unconfirmedCount, { count: String(unconfirmedCount) })"
+      :description="$t('agenda_confirmation.all_body')"
+      :confirm-label="$t('agenda_confirmation.confirm')"
+      @confirm="confirmItems"
+    >
+      <ul class="max-h-60 divide-y divide-border overflow-y-auto border-y border-border text-sm">
+        <li v-for="action in unconfirmedActions" :key="action.agenda_item_id" class="py-2 wrap-anywhere">
+          {{ action.title }}
+        </li>
+      </ul>
+    </ConfirmDialog>
+
+    <ConfirmDialog
       v-model:open="showDeleteDialog"
       :title="$t('Šalinti posėdį?')"
       :description="abilities?.discard
         ? $t('Posėdis tuščias ir ką tik sukurtas, todėl bus ištrintas visam laikui.')
-        : $t('Posėdis bus perkeltas į šiukšlinę, o jo užduotys pašalintos. Atkūrus posėdį, neužbaigta užduotis grįš.')"
+        : $t('Posėdis bus perkeltas į šiukšlinę, o jo neužbaigtos užduotys pašalintos. Atkūrus posėdį, neužbaigta darbotvarkės užduotis grįš.')"
       :confirm-label="$t('Šalinti posėdį')"
       destructive
       @confirm="handleMeetingDelete"
@@ -220,20 +254,20 @@ import { ref, computed, watch, onMounted, defineAsyncComponent, nextTick } from 
 import { Link, router, WhenVisible } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Link2, MessageSquare, Plus, Trash2 } from '@lucide/vue';
+import { BadgeCheck, CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Inbox, Link2, MessageSquare, Plus, Trash2 } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import { inlineIconButtonClass } from '@/Components/ui/control';
 import { useToasts } from '@/Composables/useToasts';
-import { InstitutionScope, LocaleEnum, ModelEnum } from '@/Types/enums';
+import { InstitutionScope, ModelEnum } from '@/Types/enums';
 import type { AttachableMeetingInstitution, LinkedMeetingDocument, MeetingAbilities, MeetingCompletion, MeetingFile, MeetingInstitution, MeetingNavigation, MeetingRecord, MeetingRepresentative } from '@/Types/MeetingPage';
 import type { TaskRow } from '@/Types/TaskRow';
-import { genitivizeEveryWord } from '@/Utils/String';
-import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
-import { formatMeetingDateTime, formatMeetingTimeOnly } from '@/Utils/MeetingDisplay';
+import { meetingRecordTitleParts } from '@/Components/Meetings/meetingRecordTitle';
+import { formatMeetingTimeOnly } from '@/Utils/MeetingDisplay';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { meetingCompletionStatuses } from '@/Constants/statusIcons';
 import RecordPage, { type RecordAction, type RecordFact } from '@/Components/Layouts/RecordPage.vue';
-import { RecordNextActions, type RecordNextAction } from '@/Components/Patterns';
+import { RecordAlert, RecordNextActions, type RecordNextAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Skeleton } from '@/Components/ui/skeleton';
 import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
@@ -241,9 +275,10 @@ import MeetingAgendaPanel from '@/Components/Meetings/MeetingAgendaPanel.vue';
 import AttachMeetingInstitutionDialog from '@/Components/Meetings/AttachMeetingInstitutionDialog.vue';
 import { useOptionalPanelProps } from '@/Composables/useOptionalPanelProps';
 import { formatDateFact } from '@/Utils/dateTime';
-import { isAgendaItemAction, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
+import { isAgendaItemAction, isConfirmationAction, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import { meetingTypeIcons } from '@/Components/Meetings/meetingTypeIcons';
 import MeetingDatePlate from '@/Components/Meetings/MeetingDatePlate.vue';
+import type { PendingAgendaItems } from '@/Types/PendingAgendaItem';
 import AddAgendaItemsSheet, { type AddAgendaMode, type RecentAgenda } from '@/Components/Meetings/AddAgendaItemsSheet.vue';
 import MeetingForm from '@/Components/AdminForms/MeetingForm.vue';
 import AnnounceMeetingDialog from '@/Components/Meetings/AnnounceMeetingDialog.vue';
@@ -273,6 +308,8 @@ const props = withDefaults(defineProps<{
   /** Unpublished SharePoint files this meeting could link. */
   pendingDocuments?: DocumentFolderRow[];
   recentAgendas?: RecentAgenda[] | null;
+  /** Deferred; absent when no other body passes items on to this meeting's. */
+  pendingAgendaItems?: PendingAgendaItems;
   files?: MeetingFile[];
   incompleteTasksCount: number;
   commentsCount?: number;
@@ -296,6 +333,7 @@ const props = withDefaults(defineProps<{
   documents: undefined,
   pendingDocuments: undefined,
   recentAgendas: undefined,
+  pendingAgendaItems: undefined,
   files: undefined,
   commentsCount: 0,
 });
@@ -397,6 +435,8 @@ const showMeetingModal = ref(false);
 const showAgendaSheet = ref(false);
 const agendaSheetMode = ref<AddAgendaMode>('lines');
 const showDeleteDialog = ref(false);
+/** The waiting item an institution's page sent the reader here to add (`?action=add&pending=`). */
+const requestedPendingId = ref<string | null>(null);
 
 const openAgendaSheet = (mode: AddAgendaMode) => {
   agendaSheetMode.value = mode;
@@ -454,7 +494,11 @@ const statusDetail = computed(() => {
   if (props.completion.status === 'complete') return $t('meetings.completion.agenda_complete');
   if (props.completion.status !== 'incomplete') return null;
 
-  const incomplete = new Set(props.completion.missingActions.filter(isAgendaItemAction).map(action => action.agenda_item_id)).size;
+  if (onlyConfirmationsLeft.value) {
+    return $tChoice('agenda_confirmation.items_unconfirmed', unconfirmedCount.value, { count: String(unconfirmedCount.value) });
+  }
+
+  const incomplete = new Set(props.completion.missingActions.filter(isAgendaItemAction).filter(action => !isConfirmationAction(action)).map(action => action.agenda_item_id)).size;
 
   return incomplete
     ? $tChoice('meetings.completion.items_missing', incomplete, { count: String(incomplete) })
@@ -472,7 +516,33 @@ const recordFacts = computed<RecordFact[]>(() => [
   { key: 'visibility', label: $t('Matomumas'), plain: true, value: meetingVisibilityLabel(props.publicVisibility) },
 ]);
 
+const unconfirmedActions = computed(() => props.completion.missingActions.filter(isAgendaItemAction).filter(isConfirmationAction));
+const unconfirmedCount = computed(() => unconfirmedActions.value.length);
+const showConfirmItems = ref(false);
+const onlyConfirmationsLeft = computed(() => unconfirmedCount.value > 0 && unconfirmedCount.value === props.completion.missingActions.length);
+const confirmLabel = computed(() => {
+  return unconfirmedCount.value === 1
+    ? $t('agenda_confirmation.confirm')
+    : $t('agenda_confirmation.confirm_all', { count: String(unconfirmedCount.value) });
+});
+
+const confirming = ref(false);
+const confirmItems = () => {
+  if (confirming.value) return;
+  confirming.value = true;
+  router.post(route('meetings.agendaConfirmation.store', props.meeting.id), {}, {
+    preserveScroll: true,
+    except: ['documents', 'pendingDocuments'],
+    onFinish: () => {
+      confirming.value = false;
+    },
+  });
+};
+
 const primaryAction = computed<RecordAction | undefined>(() => {
+  // The alert leads then, and editing stays the icon button.
+  if (onlyConfirmationsLeft.value) return undefined;
+
   // The server lists only what this viewer may fill in.
   if (props.completion.missingActions.length) {
     return { key: 'complete', label: $t('Papildyti'), icon: Plus };
@@ -502,26 +572,37 @@ watch(() => props.meeting.id, () => {
   commentsRevealed.value = false;
 });
 
-const fillActions = computed<RecordNextAction[]>(() => (!props.readOnly && !showActivity.value
-  ? [{
-      key: 'comment',
-      label: $t('Pridėti komentarą'),
-      icon: getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare,
-      run: revealComments,
-    }]
-  : []));
+const fillActions = computed<RecordNextAction[]>(() => [
+  ...(props.abilities.createAgendaItems && props.pendingAgendaItems?.items.length
+    ? [{
+        key: 'pending-agenda',
+        label: `${$t('pending_agenda.choice')} · ${props.pendingAgendaItems.items.length}`,
+        icon: Inbox,
+        run: () => openAgendaSheet('lines'),
+      }]
+    : []),
+  ...(!props.readOnly && !showActivity.value
+    ? [{
+        key: 'comment',
+        label: $t('Pridėti komentarą'),
+        icon: getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare,
+        run: revealComments,
+      }]
+    : []),
+]);
 
 const overflowActions = computed<RecordAction[]>(() => {
   const actions: RecordAction[] = [];
 
   if (props.abilities.attachInstitution) {
-    actions.push({ key: 'attach-institution', label: $t('Pridėti instituciją'), icon: Link2 });
+    actions.push({ key: 'attach-institution', group: 'work', label: $t('Pridėti instituciją'), icon: Link2 });
   }
 
   if (props.abilities.update && (props.meeting.institutions?.length ?? 0) > 1) {
     props.meeting.institutions?.forEach((institution) => {
       actions.push({
         key: `detach-institution:${institution.id}`,
+        group: 'change',
         label: `${$t('Pašalinti instituciją')}: ${institution.name}`,
         icon: Link2,
         destructive: true,
@@ -530,16 +611,16 @@ const overflowActions = computed<RecordAction[]>(() => {
   }
 
   if (props.abilities.update && isInternalBody.value && !calendarEvent.value) {
-    actions.push({ key: 'announce', label: $t('Paskelbti kalendoriuje'), icon: CalendarPlus });
+    actions.push({ key: 'announce', group: 'work', label: $t('Paskelbti kalendoriuje'), icon: CalendarPlus });
   }
   else if (props.abilities.update && calendarEvent.value) {
-    actions.push({ key: 'unlink-calendar', label: $t('Atsieti nuo kalendoriaus'), icon: CalendarX });
+    actions.push({ key: 'unlink-calendar', group: 'change', label: $t('Atsieti nuo kalendoriaus'), icon: CalendarX });
   }
 
-  actions.push({ key: 'copy-link', label: $t('Kopijuoti nuorodą'), icon: Copy });
+  actions.push({ key: 'copy-link', group: 'view', label: $t('Kopijuoti nuorodą'), icon: Copy });
 
   if (props.abilities.delete) {
-    actions.push({ key: 'delete', label: $t('Šalinti posėdį'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Šalinti posėdį'), icon: Trash2, destructive: true });
   }
 
   return actions;
@@ -568,11 +649,13 @@ onMounted(() => {
   // `?action=add-bulk` from the action window's "paste the whole agenda" choice).
   if (urlAction === 'add' || urlAction === 'add-bulk') {
     currentTab.value = 'agenda';
+    requestedPendingId.value = params?.get('pending') ?? null;
     setTimeout(() => {
       openAgendaSheet(urlAction === 'add-bulk' ? 'paste' : 'lines');
       if (typeof window !== 'undefined') {
         const url = new URL(window.location.href);
         url.searchParams.delete('action');
+        url.searchParams.delete('pending');
         window.history.replaceState({}, '', url.toString());
       }
     }, 100);
@@ -584,22 +667,16 @@ const mainInstitution: MeetingInstitution | string
   = props.meeting.institutions?.[0] ?? 'Be institucijos';
 
 const titleParts = computed(() => {
-  const locale = getActiveLanguage() === 'en' ? LocaleEnum.EN : LocaleEnum.LT;
-  const datePart = formatMeetingDateTime(props.meeting, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }, locale);
-  const noun = props.meeting.title_noun ?? $t('posėdis');
-
-  const name = getTranslatedValue(soleInstitution.value?.name, locale);
+  const { before, institution, after } = meetingRecordTitleParts({
+    ...props.meeting,
+    noun: props.meeting.title_noun ?? $t('posėdis'),
+    institution: soleInstitution.value?.name,
+  });
 
   return {
-    before: datePart,
-    institution: soleInstitution.value && name
-      ? { id: soleInstitution.value.id, name: locale === LocaleEnum.LT ? genitivizeEveryWord(name) : name }
-      : null,
-    after: noun,
+    before,
+    institution: soleInstitution.value && institution ? { id: soleInstitution.value.id, name: institution } : null,
+    after,
   };
 });
 
@@ -636,7 +713,7 @@ const handleMissingAction = (action: MeetingMissingAction) => {
   router.visit(route('agendaItems.edit', {
     agendaItem: action.agenda_item_id,
     mode: 'edit',
-    focus: action.type === 'agenda_item_type_missing' ? 'type' : 'votes',
+    focus: { agenda_item_type_missing: 'type', agenda_item_details_missing: 'details', agenda_item_vote_missing: 'votes', agenda_item_confirmation_missing: 'confirm' }[action.type],
   }));
 };
 
@@ -645,7 +722,7 @@ const { copy: copyUrl } = useClipboard({ legacy: true });
 
 const handleRecordAction = (action: string) => {
   if (action === 'complete') {
-    const [next] = props.completion.missingActions;
+    const next = props.completion.missingActions.find(missing => !isConfirmationAction(missing));
     if (next) handleMissingAction(next);
     return;
   }

@@ -49,6 +49,7 @@
         <li v-for="exclusion in exclusions" :key="exclusion.id" class="flex min-h-11 items-center justify-between gap-3 py-2">
           <span class="min-w-0">
             <span class="block truncate text-sm">{{ exclusion.email }}</span>
+            <span v-if="exclusion.person_name" class="block truncate text-xs text-muted-foreground">{{ exclusion.person_name }}</span>
             <span v-if="exclusion.note" class="block text-xs text-muted-foreground">{{ exclusion.note }}</span>
           </span>
           <Button
@@ -70,7 +71,7 @@
         <FormFieldWrapper
           id="mailing-list-exclusion" :label="$t('mailing_lists.sheet.email')" :error="exclusionForm.errors.email" class="min-w-0 flex-1"
         >
-          <Input id="mailing-list-exclusion" v-model="exclusionForm.email" type="email" />
+          <Input id="mailing-list-exclusion" v-model="exclusionForm.email" type="email" placeholder="vardas.pavarde@vusa.lt" />
         </FormFieldWrapper>
         <Button type="submit" variant="outline" voice="sentence" class="u-touch" :disabled="!exclusionForm.email || exclusionForm.processing">
           {{ $t('mailing_lists.exclusions.add') }}

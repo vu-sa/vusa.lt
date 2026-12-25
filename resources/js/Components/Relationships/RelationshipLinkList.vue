@@ -56,6 +56,7 @@
     :record-name
     :link="editing"
     :kinds
+    :pass-templates
     :type-options
   />
 
@@ -83,7 +84,7 @@ import { Button } from '@/Components/ui/button';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { InstitutionTypeLinkScope } from '@/Types/enums';
 
-import type { RelationKindOption, RelationshipLinkRow, RelationshipSubject, RelationshipTypeOption } from './types';
+import type { PassTemplateOption, RelationKindOption, RelationshipLinkRow, RelationshipSubject, RelationshipTypeOption } from './types';
 import RelationshipLinkSheet from './RelationshipLinkSheet.vue';
 
 const props = defineProps<{
@@ -93,6 +94,7 @@ const props = defineProps<{
   links: RelationshipLinkRow[];
   canManage: boolean;
   kinds: RelationKindOption[];
+  passTemplates?: PassTemplateOption[];
   typeOptions?: RelationshipTypeOption[];
 }>();
 

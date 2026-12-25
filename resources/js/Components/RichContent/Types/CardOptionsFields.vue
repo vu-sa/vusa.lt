@@ -1,7 +1,7 @@
 <template>
   <Field>
     <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
-    <Input :model-value="options.title" type="text" :placeholder="$t('rich-content.enter_title')" @update:model-value="patchOptions({ title: $event })" />
+    <Input :model-value="options.title" type="text" :placeholder="$t('rich-content.example_title')" @update:model-value="patchOptions({ title: $event })" />
   </Field>
 </template>
 

@@ -1,3 +1,5 @@
+import type { PassTemplateOption } from '@/Components/Relationships/types';
+import type { InstitutionPendingAgendaItems } from '@/Types/PendingAgendaItem';
 import type { TaskRow } from '@/Types/TaskRow';
 import type { DutyAssignmentPicker } from '@/Types/DutyAssignment';
 import type { ActionType, InstitutionActivityAnswer, InstitutionActivityCampaign, InstitutionActivityStatus, InstitutionRelationKind, InstitutionScope, MeetingType } from '@/Types/enums';
@@ -23,7 +25,8 @@ export interface InstitutionMemberTerm {
   additional_email: string | null;
   use_original_duty_name: boolean;
   description: { lt: string; en: string } | null;
-  study_program_id: string | null;
+  study_programs: { id: string; name: string; degree: string; languages: string[] | null }[];
+  study_degrees: string[];
   study_program_note: { lt: string; en: string } | null;
   created_at: string;
   updated_at: string;
@@ -254,6 +257,7 @@ export interface InstitutionStudyProgram {
 /** The props of `Pages/Admin/People/ShowInstitution.vue`, as `InstitutionController::show` sends them. */
 export interface ShowInstitutionPageProps {
   overviewDuties?: InstitutionPageDuty[];
+  committeePrograms?: { id: string; name: string; degree: string; can_update: boolean }[];
   upcomingMeeting?: InstitutionPageMeeting | null;
   institution: InstitutionPageData;
   overview: InstitutionOverviewData;
@@ -269,6 +273,9 @@ export interface ShowInstitutionPageProps {
   relatedInstitutions?: InstitutionPageRelatedInstitution[];
   institutionLinks?: InstitutionLinkRow[];
   relationKinds: { value: InstitutionRelationKind; label: string }[];
+  passTemplates?: PassTemplateOption[];
+  /** Deferred; absent when no other body passes items on to this one. */
+  pendingAgendaItems?: InstitutionPendingAgendaItems;
   files?: InstitutionFile[];
   management?: InstitutionManagement | null;
   subscription: { is_followed: boolean; is_duty_based: boolean } | null;

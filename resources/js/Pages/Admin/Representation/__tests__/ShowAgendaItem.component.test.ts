@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import ShowAgendaItem from '@/Pages/Admin/Representation/ShowAgendaItem.vue';
+import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { commonStubs } from '@/tests/stubs';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
@@ -20,7 +21,8 @@ beforeEach(() => {
 const stubs = {
   ...commonStubs,
   AgendaItemNotesSidebar: { template: '<div data-testid="notes" />' },
-  AgendaItemSheetForm: { name: 'AgendaItemSheetForm', props: ['open', 'form', 'canDelete', 'defaultStartTime', 'focusField'], template: '<div data-testid="sheet" :data-open="open" />' },
+  AgendaItemSheetForm: { name: 'AgendaItemSheetForm', props: ['open', 'form', 'canDelete', 'defaultStartTime', 'focusField', 'templateSchema'], template: '<div data-testid="sheet" :data-open="open" />' },
+  AgendaItemTemplateDialog: { name: 'AgendaItemTemplateDialog', props: ['open', 'schemas', 'selected'], emits: ['change'], template: '<div />' },
   AgendaItemTypeDialog: { name: 'AgendaItemTypeDialog', props: ['open', 'form'], template: '<div data-testid="type-dialog" :data-open="open" />' },
   AgendaItemVotesSheetForm: { name: 'AgendaItemVotesSheetForm', props: ['open', 'form'], template: '<div data-testid="votes-sheet" :data-open="open" />' },
   RecordActivity: { name: 'RecordActivity', emits: ['cancelEmpty'], template: '<div data-testid="activity" />' },
@@ -81,6 +83,153 @@ const createWrapper = (props: Record<string, unknown> = {}) =>
   });
 
 describe('ShowAgendaItem.vue', () => {
+  describe('confirming', () => {
+    const ready = { ready: true, confirmed_at: null, confirmed_by: null, passes_to: ['Centrinė komisija'] };
+    const row = '[data-slot="agenda-item-confirmation"]';
+
+    it('offers to confirm once the item is filled in', async () => {
+      expect(createWrapper().find(row).exists()).toBe(false);
+      const unfilled = createWrapper({ confirmation: { ...ready, ready: false } }).get(row);
+      expect(unfilled.text()).toContain('agenda_confirmation.fill_first');
+      expect(unfilled.find('[data-testid="agenda-item-confirm"]').exists()).toBe(false);
+
+      const button = createWrapper({ confirmation: ready }).get('[data-testid="agenda-item-confirm"]');
+      expect(button.text()).toBe('agenda_confirmation.confirm_and_pass');
+      await button.trigger('click');
+
+      expect(router.post).toHaveBeenCalledWith(expect.stringContaining('/mocked/agendaItems.confirmation.store'), {}, expect.objectContaining({ except: ['goalLinks'] }));
+    });
+
+    it.each([
+      ['confirming', ready],
+      ['undoing', { ...ready, confirmed_at: '2026-12-01T10:00:00Z', confirmed_by: 'Luna Meilūnaitė' }],
+    ])('saves a pending answer before %s', async (_, confirmation) => {
+      vi.mocked(router.post).mockClear();
+      vi.mocked(router.delete).mockClear();
+      const wrapper = createWrapper({ confirmation });
+      const { form } = wrapper.getComponent({ name: 'AgendaItemSheetForm' }).props() as { form: { isDirty: boolean; patch: unknown } };
+      form.isDirty = true;
+
+      await wrapper.findAll(`${row} button`).at(-1)!.trigger('click');
+
+      expect(form.patch).toHaveBeenCalled();
+      expect(router.post).not.toHaveBeenCalled();
+      expect(router.delete).not.toHaveBeenCalled();
+    });
+
+    it('lists what to look over, and what is still empty', () => {
+      const agendaItem = {
+        ...baseAgendaItem,
+        type: 'voting',
+        template: 'staff_evaluation',
+        template_schema: staffEvaluationTemplate,
+        template_data: { full_name: 'Jonas Jonaitis', position: 'professor', procedure: 'attestation' },
+        votes: [{ id: 'v1', is_main: true, is_consensus: false, decision: 'positive', student_vote: 'positive', student_benefit: null, title: {}, note: {}, order: 0 }],
+      };
+      const checks = createWrapper({ agendaItem, confirmation: { ...ready, ready: false } }).findAll(`${row} [data-check]`);
+
+      expect(checks.map(check => [check.attributes('data-check'), check.attributes('data-done')])).toEqual([['details', 'true'], ['votes', 'false'], ['student_position', 'false']]);
+      expect(checks[1]!.text()).toContain('agenda_confirmation.check_missing');
+      expect(checks[2]!.text()).toContain('agenda_confirmation.check_empty');
+    });
+
+    it('says who confirmed it and lets only an editor undo that', async () => {
+      const confirmation = { ready: true, confirmed_at: '2026-12-01T10:00:00Z', confirmed_by: 'Luna Meilūnaitė', passes_to: [] };
+      const reader = createWrapper({ confirmation, abilities: { update: false, delete: false } });
+      expect(reader.get(row).text()).toContain('Luna Meilūnaitė');
+      expect(reader.find(`${row} button`).exists()).toBe(false);
+
+      await createWrapper({ confirmation }).get(`${row} button`).trigger('click');
+      expect(router.delete).toHaveBeenCalledWith(expect.stringContaining('/mocked/agendaItems.confirmation.destroy'), expect.anything());
+    });
+  });
+
+  describe('changing the template', () => {
+    const templates = [staffEvaluationTemplate, publicTemplate];
+    const templated = { ...baseAgendaItem, is_private: true, template: 'staff_evaluation', template_data: { full_name: 'Jonas Jonaitis' }, template_schema: staffEvaluationTemplate };
+    const sheet = (wrapper: ReturnType<typeof createWrapper>) => wrapper.findComponent({ name: 'AgendaItemSheetForm' });
+    const dialog = (wrapper: ReturnType<typeof createWrapper>) => wrapper.findComponent({ name: 'AgendaItemTemplateDialog' });
+    const confirm = (wrapper: ReturnType<typeof createWrapper>) => wrapper.findAllComponents({ name: 'ConfirmDialog' })
+      .find(candidate => candidate.props('title') === 'agenda_templates.ui.change_title')!;
+
+    it('shows what the template identifies the item by', () => {
+      const facts = createWrapper({ agendaItem: { ...templated, template_data: { full_name: 'Jonas Jonaitis', procedure: 'attestation' } }, meetingAgendaTemplateSchemas: templates })
+        .get('[data-testid="agenda-item-template-facts"]');
+
+      expect(facts.findAll('dd').map(value => value.text())).toEqual(['Jonas Jonaitis', '—', 'Atestacija']);
+    });
+
+    it('shows the sections of the item’s own template, not the first one’s', () => {
+      const wrapper = createWrapper({
+        agendaItem: { ...baseAgendaItem, template: 'budget', template_data: { year: '2027', source: 'budget' }, template_schema: publicTemplate },
+        meetingAgendaTemplateSchemas: templates,
+      });
+
+      expect(wrapper.get('[data-testid="agenda-item-template-group-funding"]').text()).toContain('Biudžeto lėšos');
+      expect(wrapper.find('[data-testid="agenda-item-template-group-student_position"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="agenda-item-description"]').exists()).toBe(false);
+      expect(wrapper.text()).toContain('meetings.item.student_position');
+    });
+
+    it('opens the sheet with the chosen template on an ordinary item', async () => {
+      const wrapper = createWrapper({ meetingAgendaTemplateSchemas: templates });
+      expect(dialog(wrapper).props('selected')).toBeNull();
+
+      dialog(wrapper).vm.$emit('change', 'budget');
+      await wrapper.vm.$nextTick();
+      expect(sheet(wrapper).props('open')).toBe(true);
+      expect(sheet(wrapper).props('templateSchema').key).toBe('budget');
+    });
+
+    it('asks before leaving a template, and opens the next one only after that', async () => {
+      const wrapper = createWrapper({ agendaItem: templated, meetingAgendaTemplateSchemas: templates });
+
+      dialog(wrapper).vm.$emit('change', 'budget');
+      await wrapper.vm.$nextTick();
+      expect(sheet(wrapper).props('open')).toBe(false);
+      expect(confirm(wrapper).props('open')).toBe(true);
+
+      confirm(wrapper).vm.$emit('confirm');
+      await wrapper.vm.$nextTick();
+      expect(sheet(wrapper).props('templateSchema').key).toBe('budget');
+    });
+
+    it('puts the saved template back when the sheet closes without a conversion', async () => {
+      const wrapper = createWrapper({ agendaItem: templated, meetingAgendaTemplateSchemas: templates });
+      dialog(wrapper).vm.$emit('change', 'budget');
+      await wrapper.vm.$nextTick();
+      confirm(wrapper).vm.$emit('confirm');
+      await wrapper.vm.$nextTick();
+      sheet(wrapper).props('form').template = 'budget';
+
+      sheet(wrapper).vm.$emit('update:open', false);
+      await wrapper.vm.$nextTick();
+      expect(sheet(wrapper).props('form').template).toBe('staff_evaluation');
+      expect(sheet(wrapper).props('form').template_data).toEqual({ full_name: 'Jonas Jonaitis' });
+    });
+
+    it('keeps text the template hides readable for editors only', () => {
+      const agendaItem = { ...templated, description: { lt: 'Senas aprašymas', en: '' } };
+      const former = '[data-testid="agenda-item-former-description"]';
+
+      expect(createWrapper({ agendaItem, meetingAgendaTemplateSchemas: templates }).get(former).text()).toContain('Senas aprašymas');
+      expect(createWrapper({ agendaItem, abilities: { update: false, delete: false } }).find(former).exists()).toBe(false);
+      expect(createWrapper().find(former).exists()).toBe(false);
+    });
+
+    it('opens the first vote of an item whose template made it a voting one, without marking it unsaved', () => {
+      const form = sheet(createWrapper({ agendaItem: { ...templated, votes: [] }, meetingAgendaTemplateSchemas: templates })).props('form');
+
+      expect(form.votes).toHaveLength(1);
+      expect(form.isDirty).toBeFalsy();
+    });
+
+    it('still offers the item its own template after the type dropped it', () => {
+      const wrapper = createWrapper({ agendaItem: templated, meetingAgendaTemplateSchemas: [] });
+      expect(dialog(wrapper).props('schemas').map((schema: { key: string }) => schema.key)).toEqual(['staff_evaluation']);
+    });
+  });
+
   it('names every empty part at the end of the item, each opening its editor', async () => {
     const wrapper = createWrapper({
       agendaItem: { ...baseAgendaItem, description: { lt: '', en: '' } },

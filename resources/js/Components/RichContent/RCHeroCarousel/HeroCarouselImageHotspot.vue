@@ -6,9 +6,9 @@
         ref="spotlightRef"
         type="button"
         :class="[
-          'size-3 shrink-0 rounded-full bg-vusa-red shadow-[0_0_0_4px_rgb(var(--vusa-red)/0.2)]',
+          'size-3 shrink-0 rounded-full bg-brand-fill shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand)_20%,transparent)]',
           'animate-pulse transition-transform hover:scale-125 focus-visible:scale-125',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vusa-red focus-visible:ring-offset-2',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
         ]"
         data-rc-interactive
         :aria-label="$t('rich-content.edit_image')"
@@ -50,7 +50,7 @@
               <Input
                 :model-value="slide.imageAlt ?? ''"
                 type="text"
-                :placeholder="$t('rich-content.enter_image_alt_text')"
+                :placeholder="$t('rich-content.example_image_alt_text')"
                 @update:model-value="patchSlide({ imageAlt: $event as string })"
               />
             </Field>

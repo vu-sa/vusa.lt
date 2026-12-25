@@ -10,6 +10,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -55,7 +56,7 @@ beforeEach(function (): void {
     }
 
     // Create roles
-    $this->communicationCoordinatorRole = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $this->communicationCoordinatorRole = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $this->superAdminRole = Role::firstOrCreate(['name' => config('permission.super_admin_role_name'), 'guard_name' => 'web']);
 
     $this->communicationCoordinatorRole->givePermissionTo([
@@ -84,7 +85,7 @@ beforeEach(function (): void {
     ]);
 
     // Assign role to the duty
-    $fileManagerDuty->assignRole('Komunikacijos koordinatorius');
+    $fileManagerDuty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     $this->superAdmin = User::factory()->create();
     $this->superAdmin->assignRole(config('permission.super_admin_role_name'));

@@ -7,6 +7,7 @@ use App\Models\Resource;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\Media\ImageConversions;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
@@ -22,7 +23,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->resourceManager = makeUser($this->tenant);
-    $this->resourceManager->duties()->first()->assignRole('Išteklių administratorius');
+    $this->resourceManager->duties()->first()->assignRole(ResponsibilitySeeder::RESERVATIONS);
 
     $this->resource = Resource::factory()->for($this->tenant)->create([
         'identifier' => 'OLD-CODE',

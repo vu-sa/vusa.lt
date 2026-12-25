@@ -4,7 +4,6 @@ return [
     'missing_form_option_source' => 'Choose a form with a selection field that uses this data source: :source.',
     // Settings index page
     'title' => 'Settings',
-    'description' => 'Manage system settings and configurations.',
 
     // Settings categories
     'categories' => [
@@ -90,6 +89,8 @@ return [
         'student_rep_type_note' => 'Without a selected type, the “Student representatives” page will be empty and contacts search will only show standard institution cards. Representation metrics do not depend on this selection.',
         'per_body_types_label' => 'Types shown one body at a time',
         'per_body_types_hint' => 'Statistics shows one square per institution of these types in a separate chart for each type (e.g. study committees). Other types are grouped by unit. Choose a direct subtype of the root type to use this view.',
+        'program_committee_types_label' => 'Types that look after study programmes',
+        'program_committee_types_hint' => 'Institutions of these types and their subtypes (e.g. study programme committees) can list their study programmes in the edit form. The study programme form offers the same institutions.',
         'counted_scopes_title' => 'Which bodies the metrics count',
         'counted_scopes_description' => 'Unit statistics (representatives, meeting registration, institution status) only count institutions of the ticked bodies. The meetings chart still shows every institution.',
         'counted_scopes_label' => 'Counted bodies',
@@ -114,11 +115,11 @@ return [
         'move_up' => 'Move up',
         'move_down' => 'Move down',
         'remove' => 'Remove',
-        'phrases_label' => 'Show when searching',
+        'phrases_label' => 'Show when searching (separate phrases with commas)',
         'add_recommendation' => 'Add a document',
         'when_empty' => 'Also show when the search is empty',
         'pause' => 'Turn off for now',
-        'phrases_placeholder' => 'comma-separated phrases, e.g. statutes, VU SA statutes',
+        'phrases_placeholder' => 'e.g. statutes, VU SA statutes',
         'change_document' => 'change document',
         'phrases_required' => 'Enter at least one phrase or tick “Also show when the search is empty”.',
     ],
@@ -143,14 +144,13 @@ return [
                 'label' => 'Curators',
                 'drives' => 'The /kontaktai/kuratoriai page and the study programme field when you assign a member to a curator duty.',
             ],
-            'mentor' => [
-                'label' => 'Mentors',
-                'drives' => 'The English /contacts/mentors page and the study programme field when you assign a member to a mentor duty.',
-            ],
             'delete_blocked' => 'This type cannot be deleted: it is used as :parts (Settings → System purposes).',
         ],
+        'board' => [
+            'label' => 'Board',
+            'drives' => 'The Board tab on a padalinys contact page (/kontaktai/valdyba). It shows the members of the padalinys institution of this type or its subtypes.',
+        ],
         'one_each' => 'A responsibility can fulfil only one purpose.',
-        'curator_not_mentor' => 'Choose different types for curators and mentors.',
     ],
 
     // Messages

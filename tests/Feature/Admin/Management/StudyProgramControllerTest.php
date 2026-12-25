@@ -1,8 +1,12 @@
 <?php
 
+use App\Models\Duty;
+use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
+use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -18,7 +22,7 @@ beforeEach(function (): void {
     $this->otherTenant = Tenant::query()->where('id', '!=', $this->tenant->id)->first();
 
     $this->user = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->superAdmin = makeAdminUser();
 
     $this->studyProgram = StudyProgram::factory()->create([
@@ -202,6 +206,7 @@ describe('validation', function (): void {
 
         $data = [
             'name' => ['lt' => 'Naujas kursas', 'en' => 'New Course'],
+            'languages' => ['en', 'lt'],
             'degree' => 'BA',
             'tenant_id' => $this->tenant->id,
         ];
@@ -216,14 +221,17 @@ describe('validation', function (): void {
 
         $created = StudyProgram::where('name->lt', $data['name']['lt'])->sole();
         $response->assertRedirectToRoute('studyPrograms.edit', $created)->assertSessionHas('success');
+        expect($created->toArray()['languages'])->toBe(['lt', 'en']);
         asUser($this->admin)->get(route('studyPrograms.edit', $created))->assertOk();
     });
 
     test('update modifies study program with valid data', function (): void {
+        $this->studyProgram->update(['languages' => ['en']]);
         $this->actingAs($this->admin);
 
         $data = [
             'name' => ['lt' => 'Atnaujintas kursas', 'en' => 'Updated Course'],
+            'languages' => [],
             'degree' => 'MA',
             'tenant_id' => $this->tenant->id,
         ];
@@ -232,28 +240,30 @@ describe('validation', function (): void {
         $response->assertStatus(302);
 
         $this->studyProgram->refresh();
-        expect($this->studyProgram->degree)->toBe('MA')
+        expect($this->studyProgram->getRawOriginal('languages'))->toBeNull()
+            ->and($this->studyProgram->degree)->toBe('MA')
             ->and($this->studyProgram->getTranslation('name', 'lt'))->toBe('Atnaujintas kursas');
     });
 
     test('cannot delete study program when in use by dutiables', function (): void {
-        Dutiable::factory()->create(['study_program_id' => $this->studyProgram->id]);
+        Dutiable::factory()->create(['study_program_ids' => [$this->studyProgram->id]]);
 
         asUser($this->admin)->delete(route('studyPrograms.destroy', $this->studyProgram))
             ->assertRedirect()->assertSessionHas('error');
         $this->assertNotSoftDeleted($this->studyProgram);
     });
 
-    test('study program name must be unique within tenant', function (): void {
-        $this->actingAs($this->admin);
-
-        $response = $this->post(route('studyPrograms.store'), [
-            'name' => $this->studyProgram->name, // Duplicate name
-            'degree' => 'MA',
+    test('an uncoded name must be unique within its tenant and degree', function (): void {
+        $payload = [
+            'name' => $this->studyProgram->getTranslations('name'),
+            'degree' => $this->studyProgram->degree,
             'tenant_id' => $this->tenant->id,
-        ]);
-        $response->assertStatus(302);
-        $response->assertSessionHasErrors(['name.lt']);
+        ];
+
+        asUser($this->admin)->post(route('studyPrograms.store'), $payload)->assertSessionHasErrors('name.lt');
+        $this->post(route('studyPrograms.store'), array_replace($payload, ['degree' => 'MA']))->assertSessionHasNoErrors();
+        $this->post(route('studyPrograms.store'), $payload + ['state_code' => '  6121cx004  '])->assertSessionHasNoErrors();
+        expect(StudyProgram::where('state_code', '6121CX004')->exists())->toBeTrue();
     });
 
     test('study program handles special characters in name', function (): void {
@@ -299,7 +309,7 @@ describe('merge functionality', function (): void {
 
         // Create dutiable for source program to test migration
         $dutiable = Dutiable::factory()->create([
-            'study_program_id' => $sourceProgram->id,
+            'study_program_ids' => [$sourceProgram->id],
         ]);
 
         $originalSourceId = $sourceProgram->id;
@@ -318,7 +328,7 @@ describe('merge functionality', function (): void {
 
         // Verify dutiable was migrated to target program
         $dutiable->refresh();
-        expect($dutiable->study_program_id)->toBe($targetProgram->id)->not->toBe($originalSourceId);
+        expect($dutiable->studyPrograms->modelKeys())->toBe([$targetProgram->id]);
     });
 
     test('cannot merge study programs with invalid data', function (): void {
@@ -370,4 +380,134 @@ describe('client-side collection', function (): void {
         expect($programs->pluck('id'))->toContain($trashed->id)
             ->and($programs->every(fn (array $program): bool => $program['deleted_at'] !== null))->toBeTrue();
     });
+});
+
+test('programme language lists are validated on both writes', function (mixed $languages, string $error): void {
+    $payload = [
+        'name' => ['lt' => 'Kalbų programa', 'en' => 'Language programme'],
+        'degree' => 'BA',
+        'tenant_id' => $this->tenant->id,
+        'languages' => $languages,
+    ];
+
+    asUser($this->admin)->post(route('studyPrograms.store'), $payload)->assertSessionHasErrors($error);
+    $this->put(route('studyPrograms.update', $this->studyProgram), $payload)->assertSessionHasErrors($error);
+})->with([
+    'scalar' => ['en', 'languages'],
+    'unknown language' => [['fr'], 'languages.0'],
+    'duplicate' => [['en', 'en'], 'languages.1'],
+]);
+
+test('merging programmes preserves the effective languages of every term', function (?array $sourceLanguages, ?array $targetLanguages, ?array $override): void {
+    $source = StudyProgram::factory()->for($this->tenant)->create(['languages' => $sourceLanguages]);
+    $target = StudyProgram::factory()->for($this->tenant)->create(['languages' => $targetLanguages]);
+    $term = Dutiable::factory()->create(['study_program_ids' => [$source->id]]);
+    $explicitTerm = Dutiable::factory()->create(['study_program_ids' => [$source->id], 'languages' => ['en']]);
+    $updatedAt = $term->getRawOriginal('updated_at');
+
+    asUser($this->admin)->post(route('studyPrograms.merge'), [
+        'target_study_program_id' => $target->id,
+        'source_study_program_ids' => [$source->id],
+    ])->assertSessionHasNoErrors();
+
+    $term->refresh()->load('studyPrograms');
+    expect($term->studyPrograms->modelKeys())->toBe([$target->id])
+        ->and($term->getRawOriginal('updated_at'))->toBe($updatedAt)
+        ->and($term->toArray()['languages'])->toBe($override)
+        ->and($term->effectiveLanguages())->toBe($sourceLanguages ?? ['lt'])
+        ->and($explicitTerm->fresh()->toArray()['languages'])->toBe(['en']);
+})->with([
+    'English source, unspecified target' => [['en'], null, ['en']],
+    'unspecified source, English target' => [null, ['en'], ['lt']],
+    'unspecified source, Lithuanian target' => [null, ['lt'], null],
+]);
+
+test('state codes remain reserved in the bin and updating a retired record preserves its retirement date', function (): void {
+    $reserved = StudyProgram::factory()->withStateCode('6121CX004')->create();
+    $reserved->delete();
+    $payload = [
+        'name' => ['lt' => 'Bandomoji programa'],
+        'degree' => 'BA',
+        'tenant_id' => $this->tenant->id,
+        'state_code' => '6121CX004',
+    ];
+
+    asUser($this->admin)->post(route('studyPrograms.store'), $payload)->assertSessionHasErrors('state_code');
+
+    $retiredAt = now()->subMonth()->startOfSecond();
+    $this->studyProgram->update(['retired_at' => $retiredAt]);
+    $this->put(route('studyPrograms.update', $this->studyProgram),
+        array_replace($payload, ['state_code' => null, 'is_offered' => false]),
+    )->assertSessionHasNoErrors();
+
+    expect($this->studyProgram->refresh()->retired_at->equalTo($retiredAt))->toBeTrue();
+});
+
+test('manual merge transfers a lone code and refuses different codes', function (): void {
+    $target = StudyProgram::factory()->forTenant($this->tenant)->create();
+    $source = StudyProgram::factory()->forTenant($this->tenant)->withStateCode('6121CX004')->create();
+    $other = StudyProgram::factory()->forTenant($this->tenant)->withStateCode('6121CX005')->create();
+
+    asUser($this->admin)->post(route('studyPrograms.merge'), [
+        'target_study_program_id' => $target->id,
+        'source_study_program_ids' => [$source->id],
+    ])->assertSessionHasNoErrors();
+    expect($target->refresh()->state_code)->toBe('6121CX004')
+        ->and($source->refresh()->state_code)->toBeNull();
+    $this->assertSoftDeleted($source);
+
+    $this->post(route('studyPrograms.merge'), [
+        'target_study_program_id' => $target->id,
+        'source_study_program_ids' => [$other->id],
+    ])->assertSessionHasErrors('source_study_program_ids');
+    $this->assertNotSoftDeleted($other);
+    expect($other->refresh()->state_code)->toBe('6121CX005');
+});
+
+test('merging keeps the first target position and preserves the languages of the whole term', function (): void {
+    $source = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['lt', 'other']]);
+    $target = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['en']]);
+    $other = StudyProgram::factory()->for($this->tenant)->create(['languages' => ['en']]);
+    $term = Dutiable::factory()->create([
+        'study_program_ids' => [$source->id, $other->id, $target->id],
+        'updated_at' => '2024-01-02 03:04:05',
+    ]);
+
+    asUser($this->admin)->post(route('studyPrograms.merge'), [
+        'target_study_program_id' => $target->id,
+        'source_study_program_ids' => [$source->id],
+    ])->assertSessionHasNoErrors();
+
+    expect($term->refresh()->studyPrograms->modelKeys())->toBe([$target->id, $other->id])
+        ->and($term->toArray()['languages'])->toBe(['lt', 'en'])
+        ->and($term->getRawOriginal('updated_at'))->toBe('2024-01-02 03:04:05');
+});
+
+test('the edit page lists where the programme is used and only counts duties the viewer cannot open', function (): void {
+    $term = function (Tenant $tenant, array $attributes): Dutiable {
+        $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
+
+        return Dutiable::factory()->create([
+            'duty_id' => $duty->id, 'dutiable_id' => User::factory()->create()->id,
+            'study_program_ids' => [$this->studyProgram->id], ...$attributes,
+        ]);
+    };
+    $ended = $term($this->tenant, ['start_date' => '2020-01-01', 'end_date' => '2021-01-01']);
+    $current = $term($this->tenant, ['start_date' => '2024-01-01', 'end_date' => null]);
+    $term($this->otherTenant, ['start_date' => '2024-01-01', 'end_date' => null]);
+    $ended->user->delete();
+
+    asUser($this->admin)->get(route('studyPrograms.edit', $this->studyProgram))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('usage.terms', 2)
+            ->where('usage.hidden_count', 1)
+            ->where('usage.terms.0.id', $current->id)
+            ->where('usage.terms.0.duty.id', $current->duty_id)
+            ->where('usage.terms.0.person.id', $current->dutiable_id)
+            ->where('usage.terms.1.id', $ended->id)
+            ->where('usage.terms.1.person.id', null)
+            ->whereType('usage.terms.1.person.name', 'string'));
+
+    asUser($this->superAdmin)->get(route('studyPrograms.edit', $this->studyProgram))
+        ->assertInertia(fn (Assert $page) => $page->has('usage.terms', 3)->where('usage.hidden_count', 0));
 });

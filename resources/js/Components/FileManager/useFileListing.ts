@@ -73,12 +73,6 @@ export function useFileListing(initialPath = 'public/files', extensions?: string
     return runSearch(query, currentPath.value);
   }
 
-  async function back() {
-    const segments = currentPath.value.split('/');
-    if (segments.length > 2) segments.pop();
-    await fetchListing(segments.join('/'));
-  }
-
   // Initial fetch
   fetchListing(initialPath);
 
@@ -94,6 +88,5 @@ export function useFileListing(initialPath = 'public/files', extensions?: string
     fetch: fetchListing,
     search,
     clearSearch,
-    back,
   };
 }

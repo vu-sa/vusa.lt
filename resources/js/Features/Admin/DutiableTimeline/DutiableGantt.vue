@@ -18,7 +18,7 @@
         a gesture about these names, and it read as unrelated sitting out in the toolbar.
       -->
       <div
-        class="flex shrink-0 items-center gap-1 border-b border-border bg-muted/40 px-1.5"
+        class="flex shrink-0 items-center gap-1 border-b border-border bg-(--inset) px-1.5"
         :style="{ height: `${HEADER_HEIGHT}px` }"
         data-tour="timeline-controls"
       >
@@ -115,7 +115,7 @@
                 <Badge
                   variant="secondary"
                   data-slot="group-row-count"
-                  class="ml-auto shrink-0 px-1 py-0 text-xs font-normal"
+                  class="ml-auto shrink-0"
                 >
                   {{ groupSummaries.get(lane.key)!.count }}
                 </Badge>
@@ -204,18 +204,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, shallowRef, watch, nextTick } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
 import * as d3 from 'd3';
 import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowDownNarrowWide, ChevronRight, ChevronsDownUp, ChevronsUpDown, Link2 } from '@lucide/vue';
 
+import { useBelow } from '@/Composables/useAtLeast';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { renderTodayLine } from '@/Components/Graphs/renderers/renderTodayLine';
 import { renderBackground } from '@/Components/Graphs/renderers/renderBackground';
 import { useColumnResize } from '@/Components/Graphs/composables/useColumnResize';
 import { horizontalScrollbarSize } from '@/Components/Graphs/scrollbarSize';
-import { getGanttColors, isDarkModeActive } from '@/Components/Graphs/ganttColors';
+import { ganttColors } from '@/Components/Graphs/ganttColors';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -230,7 +231,7 @@ import { Badge } from '@/Components/ui/badge';
 
 import { timelineDutyName } from './dutyNames';
 import { formatDuration } from './duration';
-import { getTimelineColors } from './timelineColors';
+import { timelineColors } from './timelineColors';
 import DutiableExtrasBadge from './DutiableExtrasBadge.vue';
 import { renderCadenceBands, renderCadenceLabels } from './renderers/renderCadenceBands';
 import { renderCollapsedGroupBars } from './renderers/renderCollapsedGroupBars';
@@ -294,10 +295,8 @@ const chartSvg = ref<SVGSVGElement | null>(null);
 const headerSvg = ref<SVGSVGElement | null>(null);
 
 // A phone cannot spare 260px of names, or the chart is left a sliver; the handle still widens it.
-const labelWidth = ref(typeof window !== 'undefined' && window.innerWidth < 640 ? 150 : 260);
+const labelWidth = ref(useBelow('sm').value ? 150 : 260);
 const scrollTop = ref(0);
-const colors = shallowRef(getGanttColors(isDarkModeActive()));
-const timelineColors = shallowRef(getTimelineColors(isDarkModeActive()));
 
 /** Below this the name is what matters; extras and duration would squeeze it to nothing. */
 const narrowLabels = computed(() => labelWidth.value < 200);
@@ -415,7 +414,7 @@ function render(): void {
     layoutRows: props.layoutRows.map(r => ({ key: r.key, type: r.type, top: r.top, height: r.height })),
     innerWidth,
     innerHeight,
-    colors: colors.value,
+    colors: ganttColors,
     minTime: props.domain[0],
     maxTime: props.domain[1],
     rowTop: props.rowTop,
@@ -428,8 +427,8 @@ function render(): void {
     g,
     x,
     innerHeight,
-    colors: colors.value,
-    timelineColors: timelineColors.value,
+    colors: ganttColors,
+    timelineColors,
     cadences: props.bandCadences,
     highlightedIds: props.highlightedCadenceIds,
   });
@@ -437,15 +436,15 @@ function render(): void {
     g,
     x,
     innerHeight,
-    colors: colors.value,
-    timelineColors: timelineColors.value,
+    colors: ganttColors,
+    timelineColors,
     monthWidthPx: props.monthWidthPx,
   });
   renderTodayLine({
     g,
     x,
     innerHeight,
-    colors: colors.value,
+    colors: ganttColors,
     minTime: props.domain[0],
     maxTime: props.domain[1],
     showTodayLine: true,
@@ -453,7 +452,7 @@ function render(): void {
 
   renderTimelineDiagnostics({
     g,
-    timelineColors: timelineColors.value,
+    timelineColors,
     layoutRows: props.layoutRows,
     severityByRow: props.diagnosticSeverityByRow,
   });
@@ -461,8 +460,8 @@ function render(): void {
   renderDutiableBars({
     g,
     x,
-    colors: colors.value,
-    timelineColors: timelineColors.value,
+    colors: ganttColors,
+    timelineColors,
     layoutRows: props.layoutRows,
     innerWidth,
     selectedIds: props.selectedIds,
@@ -473,7 +472,7 @@ function render(): void {
   renderCollapsedGroupBars({
     g,
     x,
-    timelineColors: timelineColors.value,
+    timelineColors,
     layoutRows: props.layoutRows,
     collapsed: props.collapsed,
     summaries: props.groupSummaries,
@@ -489,11 +488,11 @@ function render(): void {
   header.selectAll('*').remove();
   const hg = header.append('g');
 
-  renderMonthHeader({ g: hg, x, colors: colors.value, monthWidthPx: props.monthWidthPx, headerHeight: HEADER_HEIGHT });
+  renderMonthHeader({ g: hg, x, colors: ganttColors, monthWidthPx: props.monthWidthPx, headerHeight: HEADER_HEIGHT });
   renderCadenceLabels({
     g: hg,
     x,
-    colors: colors.value,
+    colors: ganttColors,
     cadences: props.bandCadences,
     highlightedIds: props.highlightedCadenceIds,
     y: 26,
@@ -576,7 +575,7 @@ function drawGhost(state: BarDragState | null): void {
   renderDragGhost({
     layer: ghostLayer,
     x: scale.value,
-    colors: colors.value,
+    colors: ganttColors,
     innerWidth: chartWidth.value,
     innerHeight: props.totalHeight,
     state,
@@ -608,26 +607,15 @@ const drag = useBarDrag({
   }))),
 });
 
-let themeObserver: MutationObserver | null = null;
-
 onMounted(async () => {
   await nextTick();
   render();
   drag.attach();
   scrollToToday();
-
-  // The palette is read once per render, so a theme flip needs an explicit nudge.
-  themeObserver = new MutationObserver(() => {
-    colors.value = getGanttColors(isDarkModeActive());
-    timelineColors.value = getTimelineColors(isDarkModeActive());
-    requestRender();
-  });
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
 });
 
 onUnmounted(() => {
   if (frame !== null) cancelAnimationFrame(frame);
-  themeObserver?.disconnect();
   drag.detach();
 });
 

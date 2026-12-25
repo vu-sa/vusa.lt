@@ -20,7 +20,7 @@
       required
       :error="form.errors[`name.${locale}`] ?? form.errors.name"
     >
-      <Input id="category-name" v-model="form.name[locale]" :placeholder="RESOURCE_CATEGORY_PLACEHOLDERS.name[locale]" :class="fieldSurfaceClass" />
+      <Input id="category-name" v-model="form.name[locale]" :placeholder="RESOURCE_CATEGORY_PLACEHOLDERS.name[locale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -28,7 +28,7 @@
       :label="$t('forms.fields.description')"
       :error="form.errors[`description.${locale}`] ?? form.errors.description"
     >
-      <Textarea id="category-description" v-model="form.description[locale]" rows="3" :placeholder="RESOURCE_CATEGORY_PLACEHOLDERS.description[locale]" :class="fieldSurfaceClass" />
+      <Textarea id="category-description" v-model="form.description[locale]" rows="3" :placeholder="RESOURCE_CATEGORY_PLACEHOLDERS.description[locale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -36,9 +36,7 @@
       :label="$t('Ikona')"
       :error="form.errors.icon"
     >
-      <Suspense>
-        <FluentIconSelect :icon="form.icon" @update:icon="value => form.icon = value" />
-      </Suspense>
+      <IconPicker id="category-icon" :icon="form.icon" @update:icon="value => form.icon = value" />
     </FormFieldWrapper>
   </SheetForm>
 </template>
@@ -46,10 +44,9 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 
-import FluentIconSelect from '@/Components/AdminForms/FluentIconSelect.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import IconPicker from '@/Components/AdminForms/IconPicker.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';

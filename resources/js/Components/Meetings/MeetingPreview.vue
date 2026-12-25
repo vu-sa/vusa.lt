@@ -54,7 +54,7 @@
       :empty="!data?.agenda_items?.length"
       :empty-message="$t('Nėra darbotvarkės klausimų')"
     >
-      <ol class="divide-y divide-border border-y border-border">
+      <ol class="divide-y divide-border">
         <li v-for="(item, index) in data?.agenda_items" :key="item.id">
           <Link
             :href="route('agendaItems.show', item.id)"
