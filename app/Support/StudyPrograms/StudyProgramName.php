@@ -4,7 +4,7 @@ namespace App\Support\StudyPrograms;
 
 final class StudyProgramName
 {
-    private const GROUP = '/(?<![\pL\d])(\d+)(?:\s*ir\s*(\d+))?\s*gr\b\.?/iu';
+    private const string GROUP = '/(?<![\pL\d])(\d+)(?:\s*ir\s*(\d+))?\s*gr\b\.?/iu';
 
     public static function normalize(string $name): string
     {

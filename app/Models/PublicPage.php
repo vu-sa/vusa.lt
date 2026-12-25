@@ -28,7 +28,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property int|null $parent_id
  * @property int $sort_order
  * @property bool $is_active
- * @property list<string> $highlights
+ * @property array $highlights
  * @property string $layout
  * @property bool $show_table_of_contents
  * @property bool $show_title

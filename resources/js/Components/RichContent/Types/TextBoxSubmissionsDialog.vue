@@ -75,7 +75,9 @@
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle destructive>{{ $t('rich-content.text_box_delete_all_confirm_title') }}</AlertDialogTitle>
+                  <AlertDialogTitle destructive>
+                    {{ $t('rich-content.text_box_delete_all_confirm_title') }}
+                  </AlertDialogTitle>
                   <AlertDialogDescription>{{ $t('rich-content.text_box_delete_all_confirm_description') }}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -205,7 +207,9 @@
   <AlertDialog v-model:open="showDeleteOneDialog">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle destructive>{{ $t('rich-content.text_box_delete_confirm_title') }}</AlertDialogTitle>
+        <AlertDialogTitle destructive>
+          {{ $t('rich-content.text_box_delete_confirm_title') }}
+        </AlertDialogTitle>
         <AlertDialogDescription>{{ $t('rich-content.text_box_delete_confirm_description') }}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>

@@ -433,7 +433,7 @@ describe('menu', function (): void {
             ->keys()
             ->all();
 
-        expect($clashes)->toBe([]);
+        expect($clashes)->toBeEmpty();
     })->with(['lt', 'en']);
 });
 

@@ -63,8 +63,8 @@ final class StudyProgramImportPresenter
                 'name' => $program->name,
                 'degree' => $program->degree,
                 'tenant' => self::tenant($catalogue, $program),
-                'terms_count' => (int) $program->terms_count,
-                'current_terms_count' => (int) $program->current_terms_count,
+                'terms_count' => (int) $program->getAttribute('terms_count'),
+                'current_terms_count' => (int) $program->getAttribute('current_terms_count'),
                 'candidates' => $candidates,
                 'parts' => [
                     'state_codes' => $comparison->parts[$id]['state_codes'] ?? [],
@@ -86,8 +86,8 @@ final class StudyProgramImportPresenter
                 'id' => $id,
                 'name' => (string) $program->name,
                 'tenant' => self::tenant($catalogue, $program),
-                'terms_count' => (int) $program->terms_count,
-                'current_terms_count' => (int) $program->current_terms_count,
+                'terms_count' => (int) $program->getAttribute('terms_count'),
+                'current_terms_count' => (int) $program->getAttribute('current_terms_count'),
                 'state_codes' => $parts['state_codes'],
                 'degrees' => $parts['degrees'],
             ];
@@ -157,7 +157,7 @@ final class StudyProgramImportPresenter
                     'name' => $program->name,
                     'degree' => $program->degree,
                     'tenant' => self::tenant($catalogue, $program),
-                    'terms_count' => (int) $program->terms_count,
+                    'terms_count' => (int) $program->getAttribute('terms_count'),
                     'kept' => $offset === 0,
                 ];
             }

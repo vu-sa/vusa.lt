@@ -3,10 +3,10 @@ import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import TenantForm, { type EditableTenant, type TenantInstitution } from '../TenantForm.vue';
-
 import { CollectionSelectDialog, normalizeHit } from '@/Components/Pickers';
 import { createMockForm } from '@/tests/helpers/createMockForm';
+
+import TenantForm, { type EditableTenant, type TenantInstitution } from '../TenantForm.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('laravel-vue-i18n', () => import('@/mocks/i18n'));

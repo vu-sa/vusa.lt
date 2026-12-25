@@ -561,7 +561,7 @@ describe('merging stints', function (): void {
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $fresh = $comment->fresh()->load('authorDutiable.duty.institution.tenant');
-        $serialized = (new CommentResource($fresh))->toArray(request());
+        $serialized = new CommentResource($fresh)->toArray(request());
 
         expect($fresh->author_dutiable_id)->toBe($this->earlier->id)
             ->and($serialized['author_duty'])->not->toBeNull()

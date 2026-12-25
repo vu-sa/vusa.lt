@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Pivots\AgendaItem;
 use App\Services\ActivityRootResolver;
 use App\Support\MorphMap;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -39,6 +40,7 @@ use Illuminate\Support\Collection;
  * @property-read Model|null $rootSubject
  * @property-read Model|null $subject
  *
+ * @method static Builder<static>|Activity beneath(\Illuminate\Database\Eloquent\Model $record)
  * @method static Builder<static>|Activity causedBy(\Illuminate\Database\Eloquent\Model $causer)
  * @method static Builder<static>|Activity forEvent(\Spatie\Activitylog\Enums\ActivityEvent|string $event)
  * @method static Builder<static>|Activity forRoot(string $type, string $id)
@@ -74,7 +76,8 @@ class Activity extends \Spatie\Activitylog\Models\Activity
      *
      * @param  Builder<Activity>  $query
      */
-    public function scopeBeneath(Builder $query, Model $record): Builder
+    #[Scope]
+    protected function beneath(Builder $query, Model $record): Builder
     {
         return $query->whereNotMorphedTo('subject', $record)->where(function (Builder $query) use ($record): void {
             $query->forRoot($record->getMorphClass(), (string) $record->getKey());

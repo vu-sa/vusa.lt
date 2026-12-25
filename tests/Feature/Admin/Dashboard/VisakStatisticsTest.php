@@ -576,15 +576,15 @@ test('records reconcile distinct joint meetings with the meeting totals and with
         ->assertJsonPath('data.meetings.1.filled', false)
         ->json('data.meetings');
 
-    expect(array_is_list($records[0]['institution_ids']))->toBeTrue();
-    expect($records[0]['institution_ids'])->toEqualCanonicalizing([$committee->id, $council->id]);
+    expect(array_is_list($records[0]['institution_ids']))->toBeTrue()
+        ->and($records[0]['institution_ids'])->toEqualCanonicalizing([$committee->id, $council->id]);
     $analytics = asUser($this->coordinator)->getJson(route($route, ['group' => 'meetings']))->assertOk()->json('data');
     foreach ($records[0]['votes'] as $bucket => $count) {
         expect($count + $records[1]['votes'][$bucket])->toBe($analytics['outcomes']['totals'][$bucket]);
     }
     expect(array_sum(array_column($records, 'discussed')))->toBe($analytics['outcomes']['totals']['discussed']);
     foreach ($analytics['format_totals'] as $format => $total) {
-        expect(count(array_keys(array_column($records, 'format'), $format === 'unset' ? null : $format, true)))->toBe($total);
+        expect(array_keys(array_column($records, 'format'), $format === 'unset' ? null : $format, true))->toHaveCount($total);
     }
 
     asUser($this->coordinator)->getJson(route($route, ['group' => 'records', 'type_ids' => [$this->committee->id]]))
@@ -699,8 +699,7 @@ test('comparison pools rates across padaliniai and returns only rounded averages
         ],
     ]);
     foreach ($tenants->slice(1) as $foreign) {
-        $response->assertDontSee($foreign->shortname)
-            ->assertDontSee('"tenant_id":'.$foreign->id, escape: false);
+        $response->assertDontSee($foreign->shortname)->assertDontSeeHtml('"tenant_id":'.$foreign->id);
     }
     $response->assertDontSee('Comparison council')->assertDontSee('Foreign council');
 

@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Editor } from '@tiptap/core';
 import { StarterKit } from '@tiptap/starter-kit';
 
+import { elements } from '@/mocks/editorFixtures';
+
 import { CustomHeading } from '../CustomHeading';
 import { TextAlign } from '../TextAlign';
 import { RCTag } from '../RCTag';
-import { elements } from '@/mocks/editorFixtures';
-
 import { createFullExtensions, createMarksExtensions } from '../extensions/presets';
 import { toCssWidth } from '../imageResizeNodeView';
 

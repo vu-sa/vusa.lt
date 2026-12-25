@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { Editor } from '@tiptap/core';
 
 import { createMarksExtensions } from '../extensions/presets';
-
 import {
   shouldShowImageBubbleMenu,
   shouldShowLinkBubbleMenu,

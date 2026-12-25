@@ -144,6 +144,7 @@ import type { ImageData } from '@/Types/media';
 import { formatDate, parseDate } from '@/Utils/dateTime';
 
 import HighlightsCallout from '../HighlightsCallout.vue';
+
 import NewsCard from './NewsCard.vue';
 
 import IFluentArrowLeft16Regular from '~icons/fluent/arrow-left-16-regular';

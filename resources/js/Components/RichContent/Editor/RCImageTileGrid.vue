@@ -118,8 +118,8 @@
           <DialogTitle>{{ $t('rich-content.set_focal_point') }}</DialogTitle>
         </DialogHeader>
         <FocalPointPicker
-          titled
           v-if="focalPointImage && getSrc(focalPointImage)"
+          titled
           :image-url="getSrc(focalPointImage)!"
           :model-value="focalPointImage.objectPosition ?? null"
           @update:model-value="(val: string) => updateAt(focalPointIndex!, { objectPosition: val } as Partial<T>)"

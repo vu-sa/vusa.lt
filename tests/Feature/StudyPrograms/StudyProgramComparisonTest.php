@@ -52,7 +52,7 @@ TEXT);
 
     expect($result->linked['6211CX009']->programIds)->toBe([$coded->id, $group->id])
         ->and($result->undecided[$chemistry->id])->toBe(['6121CX001', '6211CX003'])
-        ->and($result->undecided[$wrongTenant->id])->toBe([])
+        ->and($result->undecided[$wrongTenant->id])->toBeEmpty()
         ->and($result->notListed)->toBe([$absent->id])
         ->and($result->deregistered)->toHaveKey('retire:'.$closed->id)
         ->and($result->changed['6211CX010']->changes)->toContain(['field' => 'offered', 'from' => 'false', 'to' => 'true'])
@@ -82,7 +82,7 @@ test('namesakes in two units are not merged when the source gives no faculty', f
 
     $result = BuildStudyProgramChanges::execute($registry, null, StudyProgramQueries::load());
 
-    expect($result->linked)->toBe([])
+    expect($result->linked)->toBeEmpty()
         ->and($result->undecided)->toMatchArray([$rows[0]->id => ['6121LX017'], $rows[1]->id => ['6121LX017']]);
 });
 
@@ -110,7 +110,7 @@ test('a list-only update does not replace the name of a coded programme', functi
 
     expect($result->changed['6211NX017']->changes)->toBe([
         ['field' => 'languages', 'from' => null, 'to' => 'en'],
-    ])->and($result->notListed)->toBe([]);
+    ])->and($result->notListed)->toBeEmpty();
 });
 
 test('a stored master programme is not split into its bachelor namesake', function (): void {

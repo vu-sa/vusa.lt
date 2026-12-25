@@ -194,10 +194,10 @@ import type { ImageData } from '@/Types/media';
 import { useDuplicateUserCheck } from '@/Components/AdminForms/useDuplicateUserCheck';
 import { ModelEnum } from '@/Types/enums';
 
-import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
-
 import FormFieldWrapper from './FormFieldWrapper.vue';
 import DuplicateUserWarning, { type DuplicateUserMatch } from './DuplicateUserWarning.vue';
+
+import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 
 const props = withDefaults(defineProps<{
   user: App.Entities.User;

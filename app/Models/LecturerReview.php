@@ -6,6 +6,7 @@ use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
 use Database\Factories\LecturerReviewFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property bool $is_visible
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read StudySetCourse $course
  * @property-read array $translatable_columns_from
  * @property-read mixed $translations

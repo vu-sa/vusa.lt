@@ -307,8 +307,8 @@ describe('batch update users', function (): void {
             ...$change, 'study_program_ids' => [], 'study_degrees' => null,
         ]]])->assertSessionHasNoErrors();
 
-        expect($term->refresh()->studyPrograms->modelKeys())->toBe([])
-            ->and($term->studyDegreeValues())->toBe([]);
+        expect($term->refresh()->studyPrograms->modelKeys())->toBeEmpty()
+            ->and($term->studyDegreeValues())->toBeEmpty();
     });
 
     test('batch assignment ignores a submitted informational seat count', function (): void {
@@ -606,7 +606,7 @@ test('a handover keeps the dates and submitted study details and leaves personal
         ->and($incomingTerm->studyDegreeValues())->toBe(['BA'])
         ->and($incomingTerm->assignedLanguages())->toBe(['en'])
         ->and($incomingTerm->getTranslations('study_program_note'))->toBe($note)
-        ->and($incomingTerm->getTranslations('description'))->toBe([])
+        ->and($incomingTerm->getTranslations('description'))->toBeEmpty()
         ->and($incomingTerm->additional_email)->toBeNull()
         ->and($incomingTerm->additional_photo)->toBeNull();
 });
@@ -771,26 +771,26 @@ test('the wizard returns manageable curator subtypes and full term details with 
     $holders = collect($duties[$this->duty->id]['current_or_upcoming_users'])->keyBy('pivot.id');
     $pivot = $holders[$term->id]['pivot'];
 
-    expect($holders[$term->id]['profile_photo_focal_point'])->toBe('35% 45%');
-    expect($pivot)->toMatchArray([
-        'id' => $term->id,
-        'start_date' => $term->start_date->toDateString(),
-        'end_date' => null,
-        'via_dutiable_id' => null,
-        'tenant_id' => null,
-        'study_degrees' => ['BA'],
-        'languages' => ['lt', 'en'],
-        'study_program_note' => ['lt' => '', 'en' => 'English note'],
-        'description' => ['lt' => '<p>Aprašymas</p>', 'en' => '<p>Description</p>'],
-        'additional_email' => 'curator@example.com',
-        'additional_photo' => '/uploads/curator.jpg',
-    ]);
-    expect($pivot['study_programs'])->toHaveCount(1)
-        ->and($pivot['study_programs'][0]['id'])->toBe($programme->id);
-    expect($holders[$blank->id]['pivot'])->toMatchArray(['study_program_note' => null, 'description' => null]);
-    expect($duties[$unmanaged->id]['current_or_upcoming_users'][0]['pivot'])->toMatchArray([
-        'id' => $private->id, 'study_program_note' => null, 'description' => null, 'additional_email' => null,
-    ]);
+    expect($holders[$term->id]['profile_photo_focal_point'])->toBe('35% 45%')
+        ->and($pivot)->toMatchArray([
+            'id' => $term->id,
+            'start_date' => $term->start_date->toDateString(),
+            'end_date' => null,
+            'via_dutiable_id' => null,
+            'tenant_id' => null,
+            'study_degrees' => ['BA'],
+            'languages' => ['lt', 'en'],
+            'study_program_note' => ['lt' => '', 'en' => 'English note'],
+            'description' => ['lt' => '<p>Aprašymas</p>', 'en' => '<p>Description</p>'],
+            'additional_email' => 'curator@example.com',
+            'additional_photo' => '/uploads/curator.jpg',
+        ])
+        ->and($pivot['study_programs'])->toHaveCount(1)
+        ->and($pivot['study_programs'][0]['id'])->toBe($programme->id)
+        ->and($holders[$blank->id]['pivot'])->toMatchArray(['study_program_note' => null, 'description' => null])
+        ->and($duties[$unmanaged->id]['current_or_upcoming_users'][0]['pivot'])->toMatchArray([
+            'id' => $private->id, 'study_program_note' => null, 'description' => null, 'additional_email' => null,
+        ]);
 });
 
 test('adding a temporary user refuses a term photo', function (): void {

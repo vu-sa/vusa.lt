@@ -159,7 +159,7 @@ describe('merging assignments', function (): void {
         ])->assertSessionHasNoErrors();
 
         $fresh = $comment->fresh()->load('authorDutiable.duty.institution.tenant');
-        $serialized = (new CommentResource($fresh))->toArray(request());
+        $serialized = new CommentResource($fresh)->toArray(request());
 
         expect($fresh->author_dutiable_id)->toBe($keptTerm->id)
             ->and($serialized['author_duty'])->not->toBeNull()
@@ -338,9 +338,8 @@ describe('merging what the duty owns', function (): void {
             ->and($history->assignment_origin)->toBe('manual')
             ->and($history->start_date->toDateString())->toBe('2026-01-01')
             ->and($history->end_date->toDateString())->toBe('2026-02-28')
-            ->and($history->additional_email)->toBe('seat@example.com');
-
-        expect($person->current_or_upcoming_duties()->whereKey($this->target->id)->exists())->toBeTrue();
+            ->and($history->additional_email)->toBe('seat@example.com')
+            ->and($person->current_or_upcoming_duties()->whereKey($this->target->id)->exists())->toBeTrue();
         DB::transaction(fn () => app(DutyAssignmentService::class)->endTerms(Dutiable::whereKey($term->id)));
         expect($person->current_or_upcoming_duties()->whereKey($this->target->id)->exists())->toBeFalse();
     })->with(['from kept', 'to kept', 'between sources']);

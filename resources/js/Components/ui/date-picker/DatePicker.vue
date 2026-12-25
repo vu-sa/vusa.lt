@@ -1,8 +1,8 @@
 <template>
   <PickerField
-    v-slot="{ focusPicker }"
     v-bind="$attrs"
     :id
+    v-slot="{ focusPicker }"
     v-model:open="open"
     :icon="CalendarIcon"
     :mode="isCoarsePointer ? 'native' : 'type'"

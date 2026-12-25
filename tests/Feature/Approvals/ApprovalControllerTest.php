@@ -668,8 +668,8 @@ describe('a person on the reservation', function (): void {
 
         ($this->decide)($this->user, $from);
 
-        expect($this->reservationResource->fresh()->state->getValue())->toBe($to);
-        expect($this->reservationResource->approvals()->where('user_id', $this->user->id)->count())->toBe($from === $to ? 0 : 1);
+        expect($this->reservationResource->fresh()->state->getValue())->toBe($to)
+            ->and($this->reservationResource->approvals()->where('user_id', $this->user->id)->count())->toBe($from === $to ? 0 : 1);
     })->with([
         'pending stays pending' => ['created', 'created'],
         'approved becomes lent' => ['reserved', 'lent'],

@@ -37,9 +37,9 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import { Button } from '@/Components/ui/button';
 import type { ActivityEntry } from '@/Types/activityLog';
+import { Skeleton } from '@/Components/ui/skeleton';
 
 import ActivityLogEntry from './ActivityLogEntry.vue';
-import { Skeleton } from '@/Components/ui/skeleton';
 
 withDefaults(defineProps<{
   entries: ActivityEntry[];

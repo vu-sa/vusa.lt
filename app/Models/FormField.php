@@ -32,6 +32,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $options_model_field
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, FieldResponse> $fieldResponses
  * @property-read Form|null $form
  * @property-read array $translatable_columns_from

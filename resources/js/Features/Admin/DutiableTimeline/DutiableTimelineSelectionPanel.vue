@@ -137,7 +137,9 @@
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle destructive>{{ $t('dutiables.timeline.review.detach') }}</AlertDialogTitle>
+                <AlertDialogTitle destructive>
+                  {{ $t('dutiables.timeline.review.detach') }}
+                </AlertDialogTitle>
                 <AlertDialogDescription>{{ $t('dutiables.timeline.review.detach_description') }}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -318,7 +320,9 @@
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle destructive>{{ $t('dutiables.timeline.actions.remove_title') }}</AlertDialogTitle>
+              <AlertDialogTitle destructive>
+                {{ $t('dutiables.timeline.actions.remove_title') }}
+              </AlertDialogTitle>
               <AlertDialogDescription>
                 {{ $t('dutiables.timeline.actions.remove_description', {
                   holder: row.holder_name ?? '—',

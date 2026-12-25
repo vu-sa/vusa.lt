@@ -281,8 +281,8 @@
         <DialogTitle>{{ $t('Fokuso taškas') }}</DialogTitle>
       </DialogHeader>
       <FocalPointPicker
-        titled
         v-if="showFocalPointModal && previewUrl"
+        titled
         :image-url="previewUrl"
         :model-value="currentFocalPoint"
         @update:model-value="setFocalPoint"

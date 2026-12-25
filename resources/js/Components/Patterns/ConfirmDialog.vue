@@ -2,7 +2,9 @@
   <AlertDialog :open @update:open="emit('update:open', $event)">
     <AlertDialogContent @open-auto-focus="focusTypedConfirmation">
       <AlertDialogHeader>
-        <AlertDialogTitle :destructive>{{ title }}</AlertDialogTitle>
+        <AlertDialogTitle :destructive>
+          {{ title }}
+        </AlertDialogTitle>
         <AlertDialogDescription v-if="description">
           {{ description }}
         </AlertDialogDescription>

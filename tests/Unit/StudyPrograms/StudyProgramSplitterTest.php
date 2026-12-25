@@ -55,8 +55,8 @@ test('combines specialisations with one code and resolves a name without its tra
 });
 
 test('never proposes a programme whose degree differs from the stored degree', function (): void {
-    expect(splitStudyProgrammeName('Skandinavistika', DegreeEnum::MA))->toBeNull();
-    expect(splitStudyProgrammeName('Skandinavistika', DegreeEnum::PHD))->toBeNull();
+    expect(splitStudyProgrammeName('Skandinavistika', DegreeEnum::MA))->toBeNull()
+        ->and(splitStudyProgrammeName('Skandinavistika', DegreeEnum::PHD))->toBeNull();
 
     $combined = splitStudyProgrammeName('Slauga / Tarptautinio verslo vadyba', DegreeEnum::MA);
     expect($combined['state_codes'])->toBe(['6211GX003', '6211LX001'])

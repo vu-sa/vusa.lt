@@ -42,7 +42,9 @@
             >
               {{ term.institutionName }}
             </Link>
-            <template v-else-if="term.institutionName">{{ term.institutionName }}</template>
+            <template v-else-if="term.institutionName">
+              {{ term.institutionName }}
+            </template>
             <template v-if="term.tenant">
               <span v-if="term.institutionName" aria-hidden="true"> · </span>{{ term.tenant }}
             </template>

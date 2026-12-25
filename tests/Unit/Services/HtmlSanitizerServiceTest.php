@@ -154,11 +154,8 @@ describe('inline marks with links', function (): void {
 
         $clean = $this->sanitizer->sanitizeInlineMarksWithLinks($html);
 
-        expect(html_entity_decode($clean, ENT_QUOTES | ENT_HTML5, 'UTF-8'))->toContain('href="'.$url.'"');
-        expect($clean)
-            ->toContain(' rel="noopener noreferrer nofollow">Link</a>')
-            ->not->toContain('target=')
-            ->not->toContain('data-knowledge-id=');
+        expect(html_entity_decode($clean, ENT_QUOTES | ENT_HTML5, 'UTF-8'))->toContain('href="'.$url.'"')
+            ->and($clean)->toContain(' rel="noopener noreferrer nofollow">Link</a>')->not->toContain('target=')->not->toContain('data-knowledge-id=');
     })->with(['https://vusa.lt', 'http://vusa.lt', 'mailto:info@vusa.lt', '/apie']);
 });
 

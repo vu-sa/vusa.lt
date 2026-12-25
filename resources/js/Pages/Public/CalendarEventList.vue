@@ -192,7 +192,7 @@
         <LoadMoreButton
           class="mt-12"
           voice="brand"
-          :has-more="hasMore"
+          :has-more
           :loading="isLoadingMore"
           :label="isLoadingMore ? $t('Kraunama...') : $t('Rodyti daugiau renginių')"
           @load="loadMore"

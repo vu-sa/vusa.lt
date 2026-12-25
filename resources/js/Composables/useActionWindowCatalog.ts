@@ -4,8 +4,9 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Building2, CalendarOff, CalendarPlus, CalendarRange, GraduationCap, Landmark, LayoutGrid, MailQuestion, MessageSquareWarning, PencilLine, Settings2, Target, UserCog, type LucideIcon } from '@lucide/vue';
 
 import type { ScreenId } from '@/Composables/useActionWindow';
-import type { PageProps } from '@/Types/index';
 import { changeDutyNameEndings } from '@/Utils/String';
+
+import type { PageProps } from '@/Types/index';
 
 export interface ActionWindowAction {
   key: string;

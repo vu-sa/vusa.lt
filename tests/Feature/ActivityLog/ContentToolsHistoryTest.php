@@ -124,5 +124,5 @@ test('saving a form or a study set unchanged records nothing', function (): void
         'reviews' => [],
     ])->assertSessionHasNoErrors();
 
-    expect(Activity::query()->pluck('attribute_changes', 'subject_type')->all())->toBe([]);
+    expect(Activity::query()->pluck('attribute_changes', 'subject_type')->all())->toBeEmpty();
 });

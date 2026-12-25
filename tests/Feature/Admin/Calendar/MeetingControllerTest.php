@@ -1070,7 +1070,7 @@ describe('editing a meeting', function (): void {
         app()->instance(MeetingSearchLock::class, new class($meeting, $lockedMeetingId) extends MeetingSearchLock
         {
             public function __construct(
-                private Meeting $target,
+                private readonly Meeting $target,
                 public ?string &$lockedId,
             ) {}
 

@@ -122,7 +122,7 @@ declare global {
       id: string
       approvable_type: string
       approvable_id: string
-      user_id: string
+      user_id?: string | null
       decision: ApprovalDecision
       step: number
       notes?: string | null
@@ -131,6 +131,8 @@ declare global {
       reversion_notes?: string | null
       created_at?: string | null
       updated_at?: string | null
+      user_name?: string | null
+      reverted_by_name?: string | null
       // relations
       approvable?: Approval
       user?: User
@@ -490,7 +492,6 @@ declare global {
       start_date: string
       end_date?: string | null
       study_program_note?: Array<unknown> | null
-      languages?: string[] | null
       additional_email?: string | null
       additional_photo?: string | null
       additional_photo_focal_point?: string | null
@@ -498,9 +499,10 @@ declare global {
       use_original_duty_name: boolean
       created_at: string
       updated_at: string
-      study_degrees?: string[] | null
       ended_by_institution_deactivation?: boolean
       assignment_origin: string
+      languages?: string[] | null
+      study_degrees?: string[] | null
       // mutators
       translatable_columns_from: Array<unknown>
       translations: unknown
@@ -515,8 +517,8 @@ declare global {
       tenants?: Tenant
       media?: Media[]
       // counts
-      derived_dutiables_count: number
       study_programs_count: number
+      derived_dutiables_count: number
       media_count: number
       // exists
       duty_exists: boolean
@@ -867,17 +869,20 @@ declare global {
       tenant?: Tenant
       comments?: Comment[]
       root_comments?: Comment[]
+      activities_as_subject?: Activity[]
       // counts
       form_fields_count: number
       registrations_count: number
       comments_count: number
       root_comments_count: number
+      activities_as_subject_count: number
       // exists
       form_fields_exists: boolean
       registrations_exists: boolean
       tenant_exists: boolean
       comments_exists: boolean
       root_comments_exists: boolean
+      activities_as_subject_exists: boolean
     }
 
     export interface FormField {
@@ -905,11 +910,14 @@ declare global {
       // relations
       form?: Form
       field_responses?: FieldResponse[]
+      activities_as_subject?: Activity[]
       // counts
       field_responses_count: number
+      activities_as_subject_count: number
       // exists
       form_exists: boolean
       field_responses_exists: boolean
+      activities_as_subject_exists: boolean
     }
 
     export interface Goal {
@@ -987,6 +995,7 @@ declare global {
       cadences?: Cadence[]
       types?: InstitutionType[]
       responsibility_grants?: ResponsibilityGrant[]
+      study_programs?: StudyProgram[]
       tenant?: Tenant
       public_urls?: PublicUrl[]
       tenants?: Tenant
@@ -1014,6 +1023,7 @@ declare global {
       cadences_count: number
       types_count: number
       responsibility_grants_count: number
+      study_programs_count: number
       public_urls_count: number
       documents_count: number
       check_ins_count: number
@@ -1037,6 +1047,7 @@ declare global {
       cadences_exists: boolean
       types_exists: boolean
       responsibility_grants_exists: boolean
+      study_programs_exists: boolean
       tenant_exists: boolean
       public_urls_exists: boolean
       tenants_exists: boolean
@@ -1538,9 +1549,12 @@ declare global {
       translations: unknown
       // relations
       course?: StudySetCourse
+      activities_as_subject?: Activity[]
       // counts
+      activities_as_subject_count: number
       // exists
       course_exists: boolean
+      activities_as_subject_exists: boolean
     }
 
     export interface MailingList {
@@ -1602,11 +1616,13 @@ declare global {
       updated_at?: string | null
       // relations
       mailing_list?: MailingList
+      user?: User
       activities_as_subject?: Activity[]
       // counts
       activities_as_subject_count: number
       // exists
       mailing_list_exists: boolean
+      user_exists: boolean
       activities_as_subject_exists: boolean
     }
 
@@ -1777,7 +1793,7 @@ declare global {
       tenant_id: number
       publish_time?: string | null
       main_points?: string | null
-      highlights?: unknown | null
+      highlights?: Array<unknown> | null
       show_breadcrumbs: boolean
       read_more?: string | null
       draft?: boolean | null
@@ -1838,7 +1854,7 @@ declare global {
       parent_id?: number | null
       sort_order: number
       is_active: boolean
-      highlights?: unknown | null
+      highlights?: Array<unknown> | null
       layout: string
       show_table_of_contents: boolean
       show_title: boolean
@@ -2026,6 +2042,7 @@ declare global {
       meetings?: Meeting[]
       cadences?: Cadence[]
       responsibility_grants?: ResponsibilityGrant[]
+      study_programs?: StudyProgram[]
       tenant?: Tenant
       public_urls?: PublicUrl[]
       tenants?: Tenant
@@ -2053,6 +2070,7 @@ declare global {
       meetings_count: number
       cadences_count: number
       responsibility_grants_count: number
+      study_programs_count: number
       public_urls_count: number
       documents_count: number
       check_ins_count: number
@@ -2076,6 +2094,7 @@ declare global {
       meetings_exists: boolean
       cadences_exists: boolean
       responsibility_grants_exists: boolean
+      study_programs_exists: boolean
       tenant_exists: boolean
       public_urls_exists: boolean
       tenants_exists: boolean
@@ -2171,7 +2190,7 @@ declare global {
       tenant_id: number
       publish_time?: string | null
       main_points?: string | null
-      highlights?: unknown | null
+      highlights?: Array<unknown> | null
       show_breadcrumbs: boolean
       read_more?: string | null
       draft?: boolean | null
@@ -2215,7 +2234,7 @@ declare global {
       parent_id?: number | null
       sort_order: number
       is_active: boolean
-      highlights?: unknown | null
+      highlights?: Array<unknown> | null
       layout: string
       show_table_of_contents: boolean
       show_title: boolean
@@ -2285,9 +2304,12 @@ declare global {
       deleted_at?: string | null
       // relations
       tenant?: Tenant
+      activities_as_subject?: Activity[]
       // counts
+      activities_as_subject_count: number
       // exists
       tenant_exists: boolean
+      activities_as_subject_exists: boolean
     }
 
     export interface Registration {
@@ -2462,16 +2484,19 @@ declare global {
       tenant?: Tenant
       category?: ResourceCategory
       media?: Media[]
+      activities_as_subject?: Activity[]
       // counts
       reservations_count: number
       active_reservations_count: number
       media_count: number
+      activities_as_subject_count: number
       // exists
       reservations_exists: boolean
       active_reservations_exists: boolean
       tenant_exists: boolean
       category_exists: boolean
       media_exists: boolean
+      activities_as_subject_exists: boolean
     }
 
     export interface ResourceCategory {
@@ -2642,13 +2667,13 @@ declare global {
       id: string
       name: Array<unknown>
       degree: string
-      state_code?: string | null
-      retired_at?: string | null
-      languages?: string[] | null
       tenant_id: number
       created_at: string
       updated_at: string
       deleted_at?: string | null
+      languages?: string[] | null
+      state_code?: string | null
+      retired_at?: string | null
       // mutators
       force_delete_blocked_reason: string
       translatable_columns_from: Array<unknown>
@@ -2656,11 +2681,17 @@ declare global {
       // relations
       tenant?: Tenant
       dutiables?: Dutiable[]
+      institutions?: Institution[]
+      activities_as_subject?: Activity[]
       // counts
       dutiables_count: number
+      institutions_count: number
+      activities_as_subject_count: number
       // exists
       tenant_exists: boolean
       dutiables_exists: boolean
+      institutions_exists: boolean
+      activities_as_subject_exists: boolean
     }
 
     export interface StudySet {
@@ -2682,13 +2713,16 @@ declare global {
       tenant?: Tenant
       courses?: StudySetCourse[]
       reviews?: LecturerReview[]
+      activities_as_subject?: Activity[]
       // counts
       courses_count: number
       reviews_count: number
+      activities_as_subject_count: number
       // exists
       tenant_exists: boolean
       courses_exists: boolean
       reviews_exists: boolean
+      activities_as_subject_exists: boolean
     }
 
     export interface StudySetCourse {
@@ -2708,11 +2742,14 @@ declare global {
       // relations
       study_set?: StudySet
       reviews?: LecturerReview[]
+      activities_as_subject?: Activity[]
       // counts
       reviews_count: number
+      activities_as_subject_count: number
       // exists
       study_set_exists: boolean
       reviews_exists: boolean
+      activities_as_subject_exists: boolean
     }
 
     export interface SupportRequest {

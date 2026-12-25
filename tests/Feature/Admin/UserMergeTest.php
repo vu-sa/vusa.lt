@@ -700,9 +700,8 @@ describe('records changed since the merge was opened', function (): void {
         User::query()->findOrFail($kept->id)->forceDelete();
 
         expect(fn () => MergeUsers::execute($kept, collect([$source]), $kept->email, $this->admin))
-            ->toThrow(ValidationException::class, __('users.merge.stale'));
-
-        expect($term->fresh()->dutiable_id)->toBe($source->id);
+            ->toThrow(ValidationException::class, __('users.merge.stale'))
+            ->and($term->fresh()->dutiable_id)->toBe($source->id);
         $this->assertModelExists($source);
     });
 

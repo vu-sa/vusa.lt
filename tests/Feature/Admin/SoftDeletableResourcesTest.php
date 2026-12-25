@@ -279,7 +279,7 @@ describe('soft deletable admin resources', function (): void {
 
         expect(data_get($props, $prop.'.0.deleted_at'))->not->toBeNull();
     })->with([
-        'users' => ['users.index', 'users.data', fn (Tenant $tenant): Model => makeUser($tenant)],
+        'users' => ['users.index', 'users.data', makeUser(...)],
         'duties' => ['duties.index', 'duties.data', fn (Tenant $tenant): Model => Duty::factory()->for(Institution::factory()->for($tenant))->create()],
         'problems' => ['problems.index', 'data', fn (Tenant $tenant): Model => Problem::factory()->for($tenant)->create()],
         'forms' => ['forms.index', 'forms.data', fn (Tenant $tenant): Model => Form::factory()->for($tenant)->create()],

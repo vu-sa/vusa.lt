@@ -27,6 +27,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, StudySetCourse> $courses
  * @property-read array $translatable_columns_from
  * @property-read Collection<int, LecturerReview> $reviews

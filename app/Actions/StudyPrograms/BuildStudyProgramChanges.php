@@ -260,8 +260,8 @@ final class BuildStudyProgramChanges
     public static function sortMatches(array $rows): array
     {
         usort($rows, fn (StudyProgram $a, StudyProgram $b): int => [
-            $a->state_code === null, -(int) $a->terms_count, $a->id,
-        ] <=> [$b->state_code === null, -(int) $b->terms_count, $b->id]);
+            $a->state_code === null, -(int) $a->getAttribute('terms_count'), $a->id,
+        ] <=> [$b->state_code === null, -(int) $b->getAttribute('terms_count'), $b->id]);
 
         return $rows;
     }
@@ -313,7 +313,7 @@ final class BuildStudyProgramChanges
             $rows[] = [
                 $program->id, $program->state_code, $translations, $program->degree, $program->tenant_id,
                 $program->languages, $program->getRawOriginal('deleted_at'), $program->getRawOriginal('retired_at'),
-                (int) $program->terms_count, (int) $program->current_terms_count,
+                (int) $program->getAttribute('terms_count'), (int) $program->getAttribute('current_terms_count'),
             ];
         }
 

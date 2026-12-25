@@ -58,7 +58,9 @@
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle destructive>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
+              <AlertDialogTitle destructive>
+                {{ $t('navigation.builder.delete_confirm_title') }}
+              </AlertDialogTitle>
               <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -135,7 +137,9 @@
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle destructive>{{ $t('navigation.builder.delete_confirm_title') }}</AlertDialogTitle>
+            <AlertDialogTitle destructive>
+              {{ $t('navigation.builder.delete_confirm_title') }}
+            </AlertDialogTitle>
             <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

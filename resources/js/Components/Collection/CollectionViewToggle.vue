@@ -1,7 +1,7 @@
 <template>
   <SegmentedToggle
-    voice="sentence"
     v-if="views.length > 1"
+    voice="sentence"
     :model-value
     :options
     :size

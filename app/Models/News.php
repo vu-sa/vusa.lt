@@ -57,7 +57,7 @@ use Spatie\Sitemap\Tags\Url;
  * @property int $tenant_id
  * @property Carbon|null $publish_time
  * @property string|null $main_points
- * @property list<string> $highlights
+ * @property array $highlights
  * @property bool $show_breadcrumbs
  * @property string|null $read_more
  * @property int|null $draft

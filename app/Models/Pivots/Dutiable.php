@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -42,7 +43,6 @@ use Staudenmeir\EloquentHasManyDeep\HasManyDeep;
 use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 
 /**
- * @property \Illuminate\Support\Collection<int, StudyLanguage>|null $languages
  * @property string $id
  * @property string|null $via_dutiable_id
  * @property string $duty_id
@@ -51,7 +51,6 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string $dutiable_type
  * @property Carbon $start_date
  * @property Carbon|null $end_date
- * @property \Illuminate\Support\Collection<int, DegreeEnum>|null $study_degrees
  * @property array|string|null $study_program_note
  * @property string|null $additional_email
  * @property string|null $additional_photo
@@ -62,12 +61,14 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property Carbon $updated_at
  * @property bool $ended_by_institution_deactivation
  * @property string $assignment_origin
+ * @property \Illuminate\Support\Collection|null $languages
+ * @property \Illuminate\Support\Collection<int, DegreeEnum>|null $study_degrees
  * @property-read Collection<int, Dutiable> $derivedDutiables
  * @property-read Model|null $dutiable
  * @property-read Duty|null $duty
  * @property-read array $translatable_columns_from
  * @property-read MediaCollection<int, Media> $media
- * @property-write list<string>|null $study_program_ids
+ * @property-write array|null $study_program_ids
  * @property-read Collection<int, StudyProgram> $studyPrograms
  * @property-read Tenant|null $tenant
  * @property-read Collection<int, Tenant> $tenants
@@ -296,10 +297,14 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
             ->withTrashed()->withPivot('position')->orderByPivot('position')->orderBy('study_programs.id');
     }
 
-    /** @param list<string>|null $ids */
-    public function setStudyProgramIdsAttribute(?array $ids): void
+    /** @return Attribute<never, list<string>|null> */
+    protected function studyProgramIds(): Attribute
     {
-        $this->pendingStudyProgramIds = $ids ?? [];
+        return Attribute::make(set: function (?array $ids) {
+            $this->pendingStudyProgramIds = $ids ?? [];
+
+            return [];
+        });
     }
 
     /** @param list<string> $ids */

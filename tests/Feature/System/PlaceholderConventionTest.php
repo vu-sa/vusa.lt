@@ -35,7 +35,7 @@ function textFieldPlaceholders(): array
     return $found;
 }
 
-test('text field placeholders are examples, not instructions or raw keys', function () {
+test('text field placeholders are examples, not instructions or raw keys', function (): void {
     $placeholders = textFieldPlaceholders();
     $problems = [];
 
@@ -50,5 +50,5 @@ test('text field placeholders are examples, not instructions or raw keys', funct
     }
 
     expect($placeholders)->not->toBeEmpty()
-        ->and($problems)->toBe([]);
+        ->and($problems)->toBeEmpty();
 });

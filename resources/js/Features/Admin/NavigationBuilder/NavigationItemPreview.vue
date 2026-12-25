@@ -65,7 +65,6 @@ import type { NavItem } from '@/Components/Public/Nav/types';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
-
 import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
 
 import { toPreviewLink } from './toPreviewItem';

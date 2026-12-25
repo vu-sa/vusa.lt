@@ -69,28 +69,28 @@
           </nav>
           <div data-surface="public" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip bg-background text-foreground font-sans">
             <div ref="toolbarPortalRef" data-rc-smart-toolbar-portal />
-          <div ref="scrollRoot" data-rc-fullscreen-scroll class="rc-host min-h-0 flex-1 scroll-pt-16 overflow-y-auto overscroll-contain">
-            <main ref="canvasRef" class="rc-canvas mx-auto py-20 md:py-28" style="--rc-measure: 44rem">
-              <RCFullscreenCanvasGroup v-for="group in groups" :key="getBlockKey(group.element)" v-model:contents="contents" :group :resolved="resolvedByBlockKey" :bands="bandMap" :preview="isPreviewing" @insert="insertAt" @more="openInsertMenuAt" @move="moveBlock" @remove="removeAt" @form="sideBySideContent = $event" />
+            <div ref="scrollRoot" data-rc-fullscreen-scroll class="rc-host min-h-0 flex-1 scroll-pt-16 overflow-y-auto overscroll-contain">
+              <main ref="canvasRef" class="rc-canvas mx-auto py-20 md:py-28" style="--rc-measure: 44rem">
+                <RCFullscreenCanvasGroup v-for="group in groups" :key="getBlockKey(group.element)" v-model:contents="contents" :group :resolved="resolvedByBlockKey" :bands="bandMap" :preview="isPreviewing" @insert="insertAt" @more="openInsertMenuAt" @move="moveBlock" @remove="removeAt" @form="sideBySideContent = $event" />
 
-              <p v-if="(contents?.length ?? 0) === 0 && !isPreviewing" class="py-16 text-center text-sm text-muted-foreground">
-                {{ $t('rich-content.fullscreen_empty') }}
-              </p>
+                <p v-if="(contents?.length ?? 0) === 0 && !isPreviewing" class="py-16 text-center text-sm text-muted-foreground">
+                  {{ $t('rich-content.fullscreen_empty') }}
+                </p>
 
-              <!-- Trailing insert affordance: doubles as "add the first block" when the
+                <!-- Trailing insert affordance: doubles as "add the first block" when the
                document is empty (appendType/insertAt(0) are the same operation on an
                empty array), so no separate empty-state control is needed. Always visible
                (not hover-only) — it's the one spot with no block below it whose hover a
                user could stumble onto to discover the control. -->
-              <div v-if="!isPreviewing" class="relative">
-                <RCInsertAffordance
-                  :quick-add-types
-                  always-visible
-                  @insert="appendType($event)"
-                  @more="openInsertMenuAt(contents?.length ?? 0)"
-                />
-              </div>
-            </main>
+                <div v-if="!isPreviewing" class="relative">
+                  <RCInsertAffordance
+                    :quick-add-types
+                    always-visible
+                    @insert="appendType($event)"
+                    @more="openInsertMenuAt(contents?.length ?? 0)"
+                  />
+                </div>
+              </main>
             </div>
           </div>
         </div>

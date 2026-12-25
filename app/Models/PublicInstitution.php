@@ -71,6 +71,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read Collection<int, Comment> $rootComments
  * @property-read Collection<int, User> $secretaries
  * @property-read Collection<int, InstitutionSecretary> $secretaryAssignments
+ * @property-read Collection<int, StudyProgram> $studyPrograms
  * @property-read Collection<int, Task> $tasks
  * @property-read Collection<int, Task> $tasksFromMeetings
  * @property-read Tenant|null $tenant
@@ -86,6 +87,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static Builder<static>|PublicInstitution newModelQuery()
  * @method static Builder<static>|PublicInstitution newQuery()
  * @method static Builder<static>|PublicInstitution onlyTrashed()
+ * @method static Builder<static>|PublicInstitution pkpAlias(string $alias)
  * @method static Builder<static>|PublicInstitution query()
  * @method static Builder<static>|PublicInstitution whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
  * @method static Builder<static>|PublicInstitution whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')

@@ -76,108 +76,108 @@
       <template v-if="listing.folders.length > 0 || listing.files.length > 0">
         <!-- Fixed layout: a long title or path wraps or truncates instead of widening the table. -->
         <TableFrame v-if="showTable" ref="tableFrame" data-slot="document-folder-table">
-        <Table class="table-fixed" :style="{ minWidth: `calc(${TABLE_COLUMNS_REM}rem + ${actionsWidth})` }">
-          <TableHeader>
-            <TableRow>
-              <TableHead v-if="selectableFiles.length > 0" class="w-10">
-                <Checkbox :model-value="allSelected" :aria-label="$t('Pažymėti visus')" @update:model-value="toggleAll" />
-              </TableHead>
-              <TableHead>{{ $t('Pavadinimas') }}</TableHead>
-              <TableHead class="w-28">
-                {{ $t('Data') }}
-              </TableHead>
-              <TableHead class="w-36 xl:w-44">
-                {{ $t('Rūšis') }}
-              </TableHead>
-              <TableHead class="w-36 xl:w-44">
-                {{ $t('Institucija') }}
-              </TableHead>
-              <TableHead class="w-40">
-                {{ $t('Būsena') }}
-              </TableHead>
-              <TableHead :class="headClass()" :style="{ width: actionsWidth }">
-                <span class="sr-only">{{ $t('Veiksmai') }}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow v-for="folder in listing.folders" :key="folder.path" class="cursor-pointer" data-slot="document-folder" @click="openFolder(folder.path)">
-              <TableCell v-if="selectableFiles.length > 0" />
-              <TableCell colspan="4">
-                <!-- The row is clickable for pointers; the button makes it reachable by keyboard. -->
-                <button type="button" class="inline-flex min-h-11 max-w-full items-center gap-2 font-medium hover:text-brand" @click.stop="openFolder(folder.path)">
-                  <Folder class="size-4 shrink-0 text-brand" aria-hidden="true" />
-                  <span class="truncate">{{ folder.name }}</span>
-                </button>
-              </TableCell>
-              <TableCell colspan="2" class="text-right text-xs text-muted-foreground">
-                {{ folderSummary(folder.counts) }}
-              </TableCell>
-            </TableRow>
-            <TableRow v-for="file in listing.files" :key="file.id" data-slot="document-file" class="group" :class="file.removed_from_sharepoint_at && 'text-muted-foreground [&_a]:text-muted-foreground'">
-              <TableCell v-if="selectableFiles.length > 0">
-                <Checkbox
-                  v-if="isSelectable(file)"
-                  :model-value="selectedIds.has(file.id)"
-                  :aria-label="$t('Pažymėti')"
-                  @update:model-value="toggleSelected(file.id)"
-                />
-              </TableCell>
-              <TableCell>
-                <component :is="fileHref(file) ? 'a' : 'span'" :href="safeHref(fileHref(file))" class="line-clamp-2 font-medium break-words hover:text-brand" data-collection-open>
-                  <CircleX v-if="file.removed_from_sharepoint_at" class="mr-1.5 inline size-4" :title="$t('Pašalintas iš SharePoint')" aria-hidden="true" />
-                  <span v-if="file.removed_from_sharepoint_at" class="sr-only">{{ $t('Pašalintas iš SharePoint') }}:</span>
-                  {{ file.title || file.name }}
-                </component>
-                <p
-                  v-if="folderOf(file)"
-                  class="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
-                  :title="file.sharepoint_path ?? undefined"
-                  data-slot="document-file-folder"
-                >
-                  <Folder class="size-3 shrink-0" aria-hidden="true" />
-                  <span class="truncate">{{ folderOf(file) }}</span>
-                </p>
-                <p v-if="linkState(file) === 'failed'" class="flex flex-wrap items-center gap-x-2 text-xs text-status-danger" data-slot="document-link-failed">
-                  {{ $t('Nepavyko sukurti viešos nuorodos') }}
-                  <button
-                    v-if="file.can.update"
-                    type="button"
-                    class="font-semibold underline underline-offset-2 pointer-coarse:min-h-11 disabled:opacity-50"
-                    :disabled="busyIds.has(file.id)"
-                    :title="file.sync_error_message ?? undefined"
-                    @click="retryLink(file)"
-                  >
-                    {{ $t('Bandyti dar kartą') }}
+          <Table class="table-fixed" :style="{ minWidth: `calc(${TABLE_COLUMNS_REM}rem + ${actionsWidth})` }">
+            <TableHeader>
+              <TableRow>
+                <TableHead v-if="selectableFiles.length > 0" class="w-10">
+                  <Checkbox :model-value="allSelected" :aria-label="$t('Pažymėti visus')" @update:model-value="toggleAll" />
+                </TableHead>
+                <TableHead>{{ $t('Pavadinimas') }}</TableHead>
+                <TableHead class="w-28">
+                  {{ $t('Data') }}
+                </TableHead>
+                <TableHead class="w-36 xl:w-44">
+                  {{ $t('Rūšis') }}
+                </TableHead>
+                <TableHead class="w-36 xl:w-44">
+                  {{ $t('Institucija') }}
+                </TableHead>
+                <TableHead class="w-40">
+                  {{ $t('Būsena') }}
+                </TableHead>
+                <TableHead :class="headClass()" :style="{ width: actionsWidth }">
+                  <span class="sr-only">{{ $t('Veiksmai') }}</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="folder in listing.folders" :key="folder.path" class="cursor-pointer" data-slot="document-folder" @click="openFolder(folder.path)">
+                <TableCell v-if="selectableFiles.length > 0" />
+                <TableCell colspan="4">
+                  <!-- The row is clickable for pointers; the button makes it reachable by keyboard. -->
+                  <button type="button" class="inline-flex min-h-11 max-w-full items-center gap-2 font-medium hover:text-brand" @click.stop="openFolder(folder.path)">
+                    <Folder class="size-4 shrink-0 text-brand" aria-hidden="true" />
+                    <span class="truncate">{{ folder.name }}</span>
                   </button>
-                </p>
-                <p v-else-if="linkState(file) === 'pending'" class="text-xs text-muted-foreground" data-slot="document-link-pending">
-                  {{ $t('Vieša nuoroda dar nesukurta') }}
-                </p>
-                <p v-if="file.problems.length > 0" class="text-xs text-status-attention" data-slot="document-problems">
-                  {{ problemSummary(file) }}
-                </p>
-              </TableCell>
-              <TableCell class="text-xs tabular-nums">
-                {{ file.document_date ? formatDate(file.document_date) : '—' }}
-              </TableCell>
-              <TableCell class="text-xs break-words">
-                {{ file.content_type ?? '—' }}
-              </TableCell>
-              <TableCell class="text-xs break-words">
-                {{ file.institution?.name ?? '—' }}
-              </TableCell>
-              <TableCell>
-                <DocumentFileStatus :file :busy="busyIds.has(file.id)" @status="requestStatus" />
-              </TableCell>
-              <TableCell :class="cellClass()">
-                <div ref="actionGroups" class="ml-auto w-max">
-                  <DocumentFileActions :file @delete="requestDelete([$event])" />
-                </div>
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
+                </TableCell>
+                <TableCell colspan="2" class="text-right text-xs text-muted-foreground">
+                  {{ folderSummary(folder.counts) }}
+                </TableCell>
+              </TableRow>
+              <TableRow v-for="file in listing.files" :key="file.id" data-slot="document-file" class="group" :class="file.removed_from_sharepoint_at && 'text-muted-foreground [&_a]:text-muted-foreground'">
+                <TableCell v-if="selectableFiles.length > 0">
+                  <Checkbox
+                    v-if="isSelectable(file)"
+                    :model-value="selectedIds.has(file.id)"
+                    :aria-label="$t('Pažymėti')"
+                    @update:model-value="toggleSelected(file.id)"
+                  />
+                </TableCell>
+                <TableCell>
+                  <component :is="fileHref(file) ? 'a' : 'span'" :href="safeHref(fileHref(file))" class="line-clamp-2 font-medium break-words hover:text-brand" data-collection-open>
+                    <CircleX v-if="file.removed_from_sharepoint_at" class="mr-1.5 inline size-4" :title="$t('Pašalintas iš SharePoint')" aria-hidden="true" />
+                    <span v-if="file.removed_from_sharepoint_at" class="sr-only">{{ $t('Pašalintas iš SharePoint') }}:</span>
+                    {{ file.title || file.name }}
+                  </component>
+                  <p
+                    v-if="folderOf(file)"
+                    class="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
+                    :title="file.sharepoint_path ?? undefined"
+                    data-slot="document-file-folder"
+                  >
+                    <Folder class="size-3 shrink-0" aria-hidden="true" />
+                    <span class="truncate">{{ folderOf(file) }}</span>
+                  </p>
+                  <p v-if="linkState(file) === 'failed'" class="flex flex-wrap items-center gap-x-2 text-xs text-status-danger" data-slot="document-link-failed">
+                    {{ $t('Nepavyko sukurti viešos nuorodos') }}
+                    <button
+                      v-if="file.can.update"
+                      type="button"
+                      class="font-semibold underline underline-offset-2 pointer-coarse:min-h-11 disabled:opacity-50"
+                      :disabled="busyIds.has(file.id)"
+                      :title="file.sync_error_message ?? undefined"
+                      @click="retryLink(file)"
+                    >
+                      {{ $t('Bandyti dar kartą') }}
+                    </button>
+                  </p>
+                  <p v-else-if="linkState(file) === 'pending'" class="text-xs text-muted-foreground" data-slot="document-link-pending">
+                    {{ $t('Vieša nuoroda dar nesukurta') }}
+                  </p>
+                  <p v-if="file.problems.length > 0" class="text-xs text-status-attention" data-slot="document-problems">
+                    {{ problemSummary(file) }}
+                  </p>
+                </TableCell>
+                <TableCell class="text-xs tabular-nums">
+                  {{ file.document_date ? formatDate(file.document_date) : '—' }}
+                </TableCell>
+                <TableCell class="text-xs break-words">
+                  {{ file.content_type ?? '—' }}
+                </TableCell>
+                <TableCell class="text-xs break-words">
+                  {{ file.institution?.name ?? '—' }}
+                </TableCell>
+                <TableCell>
+                  <DocumentFileStatus :file :busy="busyIds.has(file.id)" @status="requestStatus" />
+                </TableCell>
+                <TableCell :class="cellClass()">
+                  <div ref="actionGroups" class="ml-auto w-max">
+                    <DocumentFileActions :file @delete="requestDelete([$event])" />
+                  </div>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
         </TableFrame>
 
         <ul v-else class="divide-y divide-border border-b border-border" data-slot="document-folder-list">

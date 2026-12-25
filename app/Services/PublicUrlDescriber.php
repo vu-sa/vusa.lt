@@ -35,7 +35,7 @@ class PublicUrlDescriber
         'document.short' => 'documents',
     ];
 
-    public function __construct(private PublicUrlService $publicUrls, private Router $router) {}
+    public function __construct(private readonly PublicUrlService $publicUrls, private readonly Router $router) {}
 
     /** @return array{kind: string, type: string|null, title: string|null, host: string|null, state: string|null} */
     public function describe(string $url): array

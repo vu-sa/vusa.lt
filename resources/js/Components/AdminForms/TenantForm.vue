@@ -61,7 +61,7 @@
           :confirm-label="$t('Pasirinkti')"
           :clear-label="$t('Išvalyti')"
           :base-filter-by="`tenant_ids:[${tenant.id}]`"
-          :initial-hits="initialHits"
+          :initial-hits
           :empty-message="$t('forms.tenants.no_institutions')"
           :search-placeholder="$t('Ieškoti institucijos pagal pavadinimą...')"
           @confirm="hits => selectInstitution(hits[0])"

@@ -34,7 +34,9 @@
     <AlertDialog v-model:open="deleteDialogOpen">
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle destructive>{{ $t('tasks.delete_confirm_title') }}</AlertDialogTitle>
+          <AlertDialogTitle destructive>
+            {{ $t('tasks.delete_confirm_title') }}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {{ $t('tasks.delete_confirm_description', { name: taskPendingDeletion?.name ?? '' }) }}
           </AlertDialogDescription>

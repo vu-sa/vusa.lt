@@ -547,7 +547,7 @@ test('new ex officio seats carry language details and retain their own later edi
     $seat = $source->derivedDutiables()->sole();
 
     expect($seat->effectiveLanguages())->toBe(['en'])
-        ->and($seat->studyPrograms->modelKeys())->toBe([]);
+        ->and($seat->studyPrograms->modelKeys())->toBeEmpty();
 
     $seat->update(['languages' => ['lt']]);
     $source->update(['end_date' => '2026-12-01']);

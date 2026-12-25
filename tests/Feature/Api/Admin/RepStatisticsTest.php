@@ -99,7 +99,7 @@ test('long type history samples backwards from the end and omits daily flows', f
         expect(array_intersect(array_keys($point), [
             'entered_attention', 'left_attention', 'population_added', 'population_removed',
             'meetings_held', 'meetings_registered', 'check_ins_registered',
-        ]))->toBe([]);
+        ]))->toBeEmpty();
     }
 
     asUser($admin)->getJson(route('api.v1.admin.visak.timeline.history', [...$scope, 'from' => today()->subDays(179)->toDateString()]))

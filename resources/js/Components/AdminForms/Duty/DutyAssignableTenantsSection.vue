@@ -11,8 +11,8 @@
       <MultiSelect
         v-if="canEditDuty"
         id="assignable-tenants"
-        :aria-label="$t('forms.fields.assignable_tenants')"
         v-model="selectedTenants"
+        :aria-label="$t('forms.fields.assignable_tenants')"
         :options="tenants"
         label-field="shortname"
         value-field="id"

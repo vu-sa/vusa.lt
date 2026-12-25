@@ -95,12 +95,9 @@ test('the curator cutover preserves terms and consolidates legacy type reference
         ->and($mentor->fresh()->getRawOriginal('updated_at'))->toBe($oldTimestamp)
         ->and($curator->fresh()->parent_id)->toBeNull()
         ->and($subtype->fresh()->parent_id)->toBe($curator->id)
-        ->and($subtype->fresh()->getRawOriginal('updated_at'))->toBe($oldTimestamp);
-
-    expect(DB::table('role_can_attach_duty_types')->whereIn('role_id', [$sharedRole->id, $movedRole->id])->pluck('duty_type_id')->all())
-        ->toBe([$curator->id, $curator->id]);
-    expect(DB::table('responsibility_grants')->whereIn('role_id', [$sharedRole->id, $movedRole->id])->pluck('grantee_id')->all())
-        ->toBe([(string) $curator->id, (string) $curator->id]);
+        ->and($subtype->fresh()->getRawOriginal('updated_at'))->toBe($oldTimestamp)
+        ->and(DB::table('role_can_attach_duty_types')->whereIn('role_id', [$sharedRole->id, $movedRole->id])->pluck('duty_type_id')->all())->toBe([$curator->id, $curator->id])
+        ->and(DB::table('responsibility_grants')->whereIn('role_id', [$sharedRole->id, $movedRole->id])->pluck('grantee_id')->all())->toBe([(string) $curator->id, (string) $curator->id]);
     $this->assertDatabaseHas('responsibility_grants', ['role_id' => $movedRole->id, 'updated_at' => $oldTimestamp]);
     $this->assertDatabaseHas('settings', ['group' => 'duty_types', 'name' => 'coordinator_type_id', 'payload' => (string) $curator->id]);
     $this->assertDatabaseHas('model_has_roles', ['model_type' => 'duty', 'model_id' => $curatorDuty->id, 'role_id' => $movedRole->id]);

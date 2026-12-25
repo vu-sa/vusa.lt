@@ -16,8 +16,8 @@ use Illuminate\Support\Carbon;
 /**
  * @property string $id
  * @property string $mailing_list_id
- * @property string $email
  * @property string|null $user_id
+ * @property string $email
  * @property string|null $note
  * @property string|null $created_by
  * @property Carbon|null $created_at

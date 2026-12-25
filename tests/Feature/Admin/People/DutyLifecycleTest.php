@@ -312,8 +312,8 @@ describe('folding a link into a rename', function (): void {
             ->assertSessionHasErrors(['succession' => $reason]);
 
         $link = DutySuccession::query()->findOrFail($this->linkId);
-        expect(fn () => FoldPredecessorIntoRename::execute($link, $this->admin))->toThrow(ValidationException::class, $reason);
-        expect($this->duty->roles()->whereKey($role->id)->exists())->toBeFalse()
+        expect(fn () => FoldPredecessorIntoRename::execute($link, $this->admin))->toThrow(ValidationException::class, $reason)
+            ->and($this->duty->roles()->whereKey($role->id)->exists())->toBeFalse()
             ->and($this->duty->formerNames()->exists())->toBeFalse()
             ->and($this->term->fresh()->duty_id)->toBe($this->oldName->id);
         $this->assertModelExists($link);

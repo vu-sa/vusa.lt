@@ -4,10 +4,10 @@
     <DatePicker :aria-label="$t('Laikotarpio pabaiga')" :model-value="internalValue?.end" :min-date="internalValue?.start ?? minDate" :max-date :disabled @update:model-value="value => updateRange('end', value)" @blur="emit('blur')" />
   </div>
   <PickerField
-    v-slot="{ focusPicker }"
     v-else
     v-bind="$attrs"
     :id
+    v-slot="{ focusPicker }"
     v-model:open="open"
     :icon="CalendarIcon"
     mode="press"

@@ -17,6 +17,7 @@
 
 <script setup lang="ts">
 import { Skeleton } from '@/Components/ui/skeleton';
+
 withDefaults(defineProps<{
   title: string;
   count?: number;

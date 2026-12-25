@@ -104,9 +104,9 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Collection<int, Comment> $rootComments
  * @property-read Collection<int, User> $secretaries
  * @property-read Collection<int, InstitutionSecretary> $secretaryAssignments
+ * @property-read Collection<int, StudyProgram> $studyPrograms
  * @property-read Collection<int, Task> $tasks
  * @property-read Collection<int, Task> $tasksFromMeetings
- * @property-read Collection<int, StudyProgram> $studyPrograms
  * @property-read Tenant|null $tenant
  * @property-read Tenant|null $tenants
  * @property-read mixed $translations
@@ -121,6 +121,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @method static Builder<static>|Institution newModelQuery()
  * @method static Builder<static>|Institution newQuery()
  * @method static Builder<static>|Institution onlyTrashed()
+ * @method static Builder<static>|Institution pkpAlias(string $alias)
  * @method static Builder<static>|Institution query()
  * @method static Builder<static>|Institution whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
  * @method static Builder<static>|Institution whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')

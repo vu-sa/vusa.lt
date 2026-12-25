@@ -43,19 +43,19 @@
         <div class="flex flex-wrap gap-3 border-b border-border pb-4">
           <div class="w-full sm:w-auto">
             <FormSegmentedControl v-model="width" :label="$t('mail_previews.width')" test-id-prefix="width" :options="[
-            { value: 390, label: $t('mail_previews.phone'), icon: Smartphone },
-            { value: 640, label: $t('mail_previews.desktop'), icon: Monitor },
-          ]" />
+              { value: 390, label: $t('mail_previews.phone'), icon: Smartphone },
+              { value: 640, label: $t('mail_previews.desktop'), icon: Monitor },
+            ]" />
           </div>
           <div class="w-full sm:w-auto">
             <FormSegmentedControl v-model="format" :label="$t('mail_previews.format')" test-id-prefix="format" :options="[
-            { value: 'html', label: $t('mail_previews.html') }, { value: 'text', label: $t('mail_previews.text') },
-          ]" />
+              { value: 'html', label: $t('mail_previews.html') }, { value: 'text', label: $t('mail_previews.text') },
+            ]" />
           </div>
           <div class="w-full sm:w-auto">
             <FormSegmentedControl v-model="locale" :label="$t('mail_previews.locale')" test-id-prefix="locale" :options="[
-            { value: 'lt', label: $t('mail_previews.lt') }, { value: 'en', label: $t('mail_previews.en') },
-          ]" />
+              { value: 'lt', label: $t('mail_previews.lt') }, { value: 'en', label: $t('mail_previews.en') },
+            ]" />
           </div>
         </div>
         <template v-if="selected">

@@ -30,6 +30,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Comment> $comments
  * @property-read Collection<int, FormField> $formFields
  * @property-read string|null $force_delete_blocked_reason

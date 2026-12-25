@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Casts\StudyLanguages;
 use App\Contracts\GuardsForceDelete;
-use App\Enums\StudyLanguage;
 use App\Models\Pivots\Dutiable;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasTranslations;
@@ -23,38 +22,37 @@ use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Support\LogOptions;
 
 /**
- * @property \Illuminate\Support\Collection<int, StudyLanguage>|null $languages
  * @property string $id
  * @property array|string $name
- * @property string|null $state_code
- * @property Carbon|null $retired_at
  * @property string $degree
  * @property int $tenant_id
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
+ * @property \Illuminate\Support\Collection|null $languages
+ * @property string|null $state_code
+ * @property Carbon|null $retired_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, Dutiable> $dutiables
- * @property-read Collection<int, Institution> $institutions
- * @property-read int|null $terms_count
- * @property-read int|null $current_terms_count
  * @property-read string|null $force_delete_blocked_reason
  * @property-read array $translatable_columns_from
+ * @property-read Collection<int, Institution> $institutions
  * @property-read Tenant $tenant
  * @property-read mixed $translations
  *
  * @method static \Database\Factories\StudyProgramFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram offered()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram onlyTrashed()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram whereLocale(string $column, string $locale)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram whereLocales(string $column, array $locales)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram whereTranslationLike(array|string $columns, string $search, ?array $locales = null)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram withTrashed(bool $withTrashed = true)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|StudyProgram withoutTrashed()
+ * @method static Builder<static>|StudyProgram newModelQuery()
+ * @method static Builder<static>|StudyProgram newQuery()
+ * @method static Builder<static>|StudyProgram offered()
+ * @method static Builder<static>|StudyProgram onlyTrashed()
+ * @method static Builder<static>|StudyProgram query()
+ * @method static Builder<static>|StudyProgram whereJsonContainsLocale(string $column, string $locale, ?mixed $value, string $operand = '=')
+ * @method static Builder<static>|StudyProgram whereJsonContainsLocales(string $column, array $locales, ?mixed $value, string $operand = '=')
+ * @method static Builder<static>|StudyProgram whereLocale(string $column, string $locale)
+ * @method static Builder<static>|StudyProgram whereLocales(string $column, array $locales)
+ * @method static Builder<static>|StudyProgram whereTranslationLike(array|string $columns, string $search, ?array $locales = null)
+ * @method static Builder<static>|StudyProgram withTrashed(bool $withTrashed = true)
+ * @method static Builder<static>|StudyProgram withoutTrashed()
  *
  * @mixin \Eloquent
  */

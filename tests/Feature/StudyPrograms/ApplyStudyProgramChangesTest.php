@@ -59,7 +59,7 @@ test('apply preserves explicit source languages, inherits the corrected target l
     $this->assertSoftDeleted($explicit);
 
     $again = BuildStudyProgramChanges::execute($registry, $admission, StudyProgramQueries::load());
-    expect($again->new + $again->linked + $again->changed + $again->deregistered)->toBe([]);
+    expect($again->new + $again->linked + $again->changed + $again->deregistered)->toBeEmpty();
 });
 
 test('apply resolves manual links before creating and restores other codes held in the bin', function (): void {
@@ -86,7 +86,7 @@ TEXT);
         ->and($trashed->retired_at)->toBeNull();
 
     $again = BuildStudyProgramChanges::execute(null, $admission, StudyProgramQueries::load());
-    expect($again->new + $again->linked + $again->changed + $again->deregistered)->toBe([]);
+    expect($again->new + $again->linked + $again->changed + $again->deregistered)->toBeEmpty();
 });
 
 test('a new programme without a faculty waits until its unit is chosen', function (): void {
@@ -121,9 +121,8 @@ test('apply refuses decisions on coded programmes even with a current fingerprin
 
     expect(fn () => ApplyStudyProgramChanges::execute($this->actor, null, $admission, $preview->fingerprint,
         decisions: [$coded->id => ['action' => 'retire']],
-    ))->toThrow(ValidationException::class);
-
-    expect($coded->refresh()->retired_at)->toBeNull();
+    ))->toThrow(ValidationException::class)
+        ->and($coded->refresh()->retired_at)->toBeNull();
 });
 
 test('apply retires deregistered programmes and leaves a skipped item alone', function (): void {
@@ -180,9 +179,9 @@ test('combined rows can be skipped and split targets can be restored or created 
     $preview = fn () => BuildStudyProgramChanges::execute($registry, null, StudyProgramQueries::load());
     $key = 'split:'.$source->id;
 
-    expect($preview()->combined[$key]['state_codes'])->toBe(['6011GX001', '6121GX002']);
-    expect(ApplyStudyProgramChanges::execute($this->actor, $registry, null, $preview()->fingerprint, skipped: [$key])['split'])->toBe(0);
-    expect($source->fresh()->trashed())->toBeFalse();
+    expect($preview()->combined[$key]['state_codes'])->toBe(['6011GX001', '6121GX002'])
+        ->and(ApplyStudyProgramChanges::execute($this->actor, $registry, null, $preview()->fingerprint, skipped: [$key])['split'])->toBe(0)
+        ->and($source->fresh()->trashed())->toBeFalse();
 
     $counts = ApplyStudyProgramChanges::execute($this->actor, $registry, null, $preview()->fingerprint, skipped: ['6011GX001']);
     $medicine = StudyProgram::where('state_code', '6011GX001')->sole();
@@ -193,9 +192,8 @@ test('combined rows can be skipped and split targets can be restored or created 
         ->and($term->refresh()->studyPrograms->modelKeys())->toBe([$existing->id, $medicine->id, $nursing->id])
         ->and($term->studyDegreeValues())->toBe(['BA', 'MA'])
         ->and($term->toArray()['languages'])->toBe(['lt', 'en'])
-        ->and($term->getRawOriginal('updated_at'))->toBe('2024-01-02 03:04:05');
-
-    expect(array_sum(ApplyStudyProgramChanges::execute($this->actor, $registry, null, $preview()->fingerprint)))->toBe(0);
+        ->and($term->getRawOriginal('updated_at'))->toBe('2024-01-02 03:04:05')
+        ->and(array_sum(ApplyStudyProgramChanges::execute($this->actor, $registry, null, $preview()->fingerprint)))->toBe(0);
 });
 
 test('a split decision can use the programme linked in the same import and keep the matched specialisation', function (): void {
@@ -210,10 +208,10 @@ test('a split decision can use the programme linked in the same import and keep 
     ]);
     $preview = BuildStudyProgramChanges::execute($registry, $admission, StudyProgramQueries::load());
 
-    expect($preview->parts[$source->id]['unrecognised'])->toBe(['Nežinoma']);
-    expect(fn () => ApplyStudyProgramChanges::execute($this->actor, $registry, $admission, $preview->fingerprint,
-        decisions: [$source->id => ['action' => 'split', 'state_codes' => ['6121NX999']]],
-    ))->toThrow(ValidationException::class);
+    expect($preview->parts[$source->id]['unrecognised'])->toBe(['Nežinoma'])
+        ->and(fn () => ApplyStudyProgramChanges::execute($this->actor, $registry, $admission, $preview->fingerprint,
+            decisions: [$source->id => ['action' => 'split', 'state_codes' => ['6121NX999']]],
+        ))->toThrow(ValidationException::class);
 
     $counts = ApplyStudyProgramChanges::execute($this->actor, $registry, $admission, $preview->fingerprint, decisions: [
         $source->id => ['action' => 'split', 'state_codes' => ['6121NX001'], 'degrees' => ['BA']],

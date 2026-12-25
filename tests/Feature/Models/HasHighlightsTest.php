@@ -27,8 +27,8 @@ test('highlights are sanitized and limited on create and update', function (stri
     expect($record->highlights)->toBe($expected)
         ->and(json_decode($record->getRawOriginal('highlights'), true))->toBe($expected)
         ->and($record->toArray()['highlights'])->toBe($expected)
-        ->and($publicModel::findOrFail($record->id)->highlights)->toBe($expected);
-    expect($record->fill(['highlights' => $expected])->isDirty('highlights'))->toBeFalse();
+        ->and($publicModel::findOrFail($record->id)->highlights)->toBe($expected)
+        ->and($record->fill(['highlights' => $expected])->isDirty('highlights'))->toBeFalse();
 
     $record->update(['highlights' => ['<p>New <a href="/news" onclick="bad()">link</a></p>', '&nbsp;', '<p><script>bad()</script></p>']]);
 

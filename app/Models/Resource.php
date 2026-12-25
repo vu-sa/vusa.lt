@@ -46,6 +46,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read ReservationResource|null $pivot
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Reservation> $active_reservations
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Activity> $activitiesAsSubject
  * @property-read ResourceCategory|null $category
  * @property-read string|null $force_delete_blocked_reason
  * @property-read array $translatable_columns_from
