@@ -6,9 +6,13 @@ use App\Models\Content;
 use App\Models\ContentPart;
 use App\Models\News;
 use App\Models\Tag;
+use App\Support\Media\ImageConversions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Spatie\MediaLibrary\Conversions\FileManipulator;
+use Spatie\MediaLibrary\Conversions\Jobs\PerformConversionsJob;
 
 pest()->use(RefreshDatabase::class);
 
@@ -266,15 +270,51 @@ describe('DuplicateNewsAction', function (): void {
             ->and($duplicatedNews->id)->not()->toBe($originalNews->id);
     });
 
-    test('gives the copy its own image', function (): void {
+    test('copies all image sizes immediately and keeps them after the original is purged', function (): void {
         Storage::fake('spatieMediaLibrary');
+        config(['media-library.queue_conversions_by_default' => false]);
         $originalNews = News::factory()->create();
         $original = app(AddImageMedia::class)->execute($originalNews, UploadedFile::fake()->image('photo.png'), 'image');
 
+        config(['media-library.queue_conversions_by_default' => true]);
+        Queue::fake([PerformConversionsJob::class]);
+
         $duplicatedNews = DuplicateNewsAction::execute($originalNews);
         $copy = $duplicatedNews->getFirstMedia('image');
+        $conversions = array_keys(ImageConversions::WIDTHS);
+        $copiedPaths = array_map($copy->getPathRelativeToRoot(...), $conversions);
 
-        expect($copy)->not->toBeNull()
-            ->and($copy->id)->not->toBe($original->id);
+        expect($copy->id)->not->toBe($original->id)
+            ->and(ImageConversions::areComplete($copy))->toBeTrue();
+        Storage::disk($copy->conversions_disk)->assertExists($copiedPaths);
+        Queue::assertNothingPushed();
+
+        $originalNews->forceDelete();
+
+        Storage::disk($original->disk)->assertMissing($original->getPathRelativeToRoot());
+        Storage::disk($copy->disk)->assertExists($copy->getPathRelativeToRoot());
+        Storage::disk($copy->conversions_disk)->assertExists($copiedPaths);
+    });
+
+    test('queues a missing conversion and keeps the sizes it could copy', function (): void {
+        Storage::fake('spatieMediaLibrary');
+        config(['media-library.queue_conversions_by_default' => false]);
+        $originalNews = News::factory()->create();
+        $original = app(AddImageMedia::class)->execute($originalNews, UploadedFile::fake()->image('photo.png'), 'image');
+        Storage::disk($original->conversions_disk)->delete($original->getPathRelativeToRoot('wide'));
+
+        config(['media-library.queue_conversions_by_default' => true]);
+        Queue::fake([PerformConversionsJob::class]);
+
+        $copy = DuplicateNewsAction::execute($originalNews)->getFirstMedia('image');
+
+        expect($copy->hasGeneratedConversion('wide'))->toBeFalse()
+            ->and($copy->hasGeneratedConversion('thumb'))->toBeTrue();
+        Storage::disk($copy->conversions_disk)->assertExists($copy->getPathRelativeToRoot('thumb'));
+        Queue::assertPushed(PerformConversionsJob::class, 1);
+        Queue::pushed(PerformConversionsJob::class)->sole()->handle(app(FileManipulator::class));
+
+        expect(ImageConversions::areComplete($copy->refresh()))->toBeTrue();
+        Storage::disk($copy->conversions_disk)->assertExists($copy->getPathRelativeToRoot('wide'));
     });
 });

@@ -5,9 +5,12 @@ use App\Actions\Media\AddImageMedia;
 use App\Models\Calendar;
 use App\Models\Meeting;
 use App\Models\Tag;
+use App\Support\Media\ImageConversions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Spatie\MediaLibrary\Conversions\Jobs\PerformConversionsJob;
 
 pest()->use(RefreshDatabase::class);
 
@@ -95,6 +98,33 @@ describe('DuplicateCalendarAction', function (): void {
         expect($copiedMedia)->not->toBeNull()
             ->and($copiedMedia->id)->not->toBe($originalMedia->id)
             ->and($copiedMedia->file_name)->toBe($originalMedia->file_name);
+    });
+
+    test('refreshes a copied event once after all its images are available', function (): void {
+        Storage::fake('spatieMediaLibrary');
+        config(['media-library.queue_conversions_by_default' => false]);
+        $event = Calendar::factory()->create();
+        $adder = app(AddImageMedia::class);
+        $adder->execute($event, UploadedFile::fake()->image('main.png'), 'main_image');
+        $adder->execute($event, UploadedFile::fake()->image('first.png'), 'images');
+        $adder->execute($event, UploadedFile::fake()->image('second.png'), 'images');
+
+        config(['media-library.queue_conversions_by_default' => true]);
+        Queue::fake([PerformConversionsJob::class]);
+
+        $imageCountsAtRefresh = [];
+        Calendar::saving(function (Calendar $calendar) use (&$imageCountsAtRefresh): void {
+            if ($calendar->exists) {
+                $imageCountsAtRefresh[] = $calendar->media()->get()->filter(ImageConversions::areComplete(...))->count();
+            }
+        });
+
+        $copy = DuplicateCalendarAction::execute($event);
+
+        expect($imageCountsAtRefresh)->toBe([3])
+            ->and($copy->getMedia('images'))->toHaveCount(2)
+            ->and($copy->getMedia('main_image'))->toHaveCount(1);
+        Queue::assertNothingPushed();
     });
 
     test('continues the permalink series in both languages', function (): void {

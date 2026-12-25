@@ -3,9 +3,12 @@
 namespace App\Actions;
 
 use App\Actions\Calendar\ResolveCalendarPermalink;
+use App\Actions\Media\RefreshImageMedia;
 use App\Models\Calendar;
+use App\Support\Media\ImageConversions;
 use App\Support\StagingProtection;
 use Illuminate\Support\Facades\DB;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class DuplicateCalendarAction
 {
@@ -48,9 +51,13 @@ class DuplicateCalendarAction
             if ($calendar->media->isNotEmpty()) {
                 StagingProtection::ensureDiskIsWritable(config('media-library.disk_name'));
 
-                // Read from disk rather than downloading the site's own URL.
-                foreach ($calendar->media as $media) {
-                    $media->copy($newCalendar, $media->collection_name);
+                $copies = $calendar->media->map(
+                    fn (Media $media): Media => $media->copyWithConversions($newCalendar, $media->collection_name),
+                );
+
+                if ($copies->every(ImageConversions::areComplete(...))) {
+                    $newCalendar->unsetRelation('media');
+                    DB::afterCommit(fn () => RefreshImageMedia::execute($newCalendar, $copies->first()->collection_name));
                 }
             }
 

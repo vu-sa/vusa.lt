@@ -2,10 +2,9 @@
 
 namespace App\Listeners;
 
+use App\Actions\Media\RefreshImageMedia;
 use App\Contracts\ImageMediaOwner;
-use App\Services\ContentResolution\ContentPartResolver;
 use App\Support\Media\ImageConversions;
-use Illuminate\Support\Facades\Cache;
 use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
 
 /**
@@ -22,9 +21,6 @@ class RefreshImageCacheAfterConversion
             return;
         }
 
-        $collection = $event->media->collection_name;
-        $owner->refreshImageCache($collection);
-        $owner->afterImageMediaChanged($collection);
-        Cache::tags([ContentPartResolver::CACHE_TAG])->flush();
+        RefreshImageMedia::execute($owner, $event->media->collection_name);
     }
 }
