@@ -1,7 +1,7 @@
 <template>
   <div class="contacts-page">
     <PageTitleBand
-      :eyebrow="pageEyebrow"
+      :eyebrow="page.props.tenant?.shortname"
       :title="$t('Kontaktai')"
       :lead="$t('search.institution_page_description')"
     >
@@ -9,17 +9,8 @@
         <PublicBreadcrumbs variant="inline" />
       </template>
 
-      <template #actions>
-        <SmartLink
-          :href="route('contacts.studentRepresentatives', { subdomain: 'www', lang: $page.props.app?.locale })"
-          :class="[
-            'inline-flex h-10 items-center gap-1.5 border border-border bg-background px-4',
-            'text-xs font-bold uppercase tracking-wider text-foreground hover:border-brand hover:text-brand transition-colors',
-          ]"
-        >
-          <span>{{ $t('VU SA studentų atstovai (-ės)') }}</span>
-          <IFluentArrowRight16Regular class="size-3.5" />
-        </SmartLink>
+      <template v-if="tabs.length > 1" #tabs>
+        <LinkTabs :tabs :active="activeTab" :label="$t('Kontaktai')" :rule="false" />
       </template>
     </PageTitleBand>
 
@@ -27,22 +18,6 @@
     <section class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8">
       <!-- Search, Filter Controls & View Mode -->
       <div class="space-y-4" data-nosnippet>
-        <div v-if="rootTypes.length > 0" class="hidden flex-wrap items-center gap-1.5 pb-1 sm:flex">
-          <span class="mr-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {{ $t('Kategorijos') }}:
-          </span>
-          <button
-            v-for="type in rootTypes"
-            :key="`quick-${type.slug}`"
-            type="button"
-            :aria-pressed="isTypeSelected(type.slug)"
-            :class="controlVariants({ size: 'sm', voice: 'sentence', active: isTypeSelected(type.slug) })"
-            @click="searchController.toggleType(type.slug)"
-          >
-            {{ type.title }}
-          </button>
-        </div>
-
         <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <PublicSearchInput v-model="searchInput" :placeholder="$t('search.search_institutions_placeholder')" />
 
@@ -67,23 +42,6 @@
           v-show="showFilterBar"
           class="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3"
         >
-          <!-- On phones the quick categories live here instead of above the search -->
-          <div v-if="rootTypes.length > 0" data-testid="quick-types-panel" class="flex w-full flex-wrap items-center gap-1.5 pb-1 sm:hidden">
-            <span class="mr-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              {{ $t('Kategorijos') }}:
-            </span>
-            <button
-              v-for="type in rootTypes"
-              :key="`quick-panel-${type.slug}`"
-              type="button"
-              :aria-pressed="isTypeSelected(type.slug)"
-              :class="controlVariants({ size: 'sm', voice: 'sentence', active: isTypeSelected(type.slug) })"
-              @click="searchController.toggleType(type.slug)"
-            >
-              {{ type.title }}
-            </button>
-          </div>
-
           <!-- Tenant / Padalinys Filter Popover -->
           <PublicFilterPopover
             :label="$t('Padalinys')"
@@ -129,38 +87,22 @@
         </div>
       </div>
 
-      <div class="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border pb-4">
-        <div class="flex items-center gap-3">
-          <span class="flex size-8 items-center justify-center border border-brand/40 bg-brand/10 text-brand">
-            <IFluentBuilding20Regular class="size-4" />
-          </span>
-          <h2 class="text-sm font-bold uppercase tracking-[0.18em] text-foreground">
-            {{ $t('Kontaktai') }}
-          </h2>
-          <span class="text-xs text-muted-foreground tabular-nums">
-            {{ totalHits }} {{ $t('search.results') }}
-          </span>
-        </div>
-
-        <div v-if="isSearching" class="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span class="size-2 animate-pulse bg-brand-fill" />
-          <span>{{ $t('search.searching') }}</span>
-        </div>
-      </div>
+      <p class="mt-8 border-b border-border pb-3 text-sm text-muted-foreground" role="status">
+        {{ isSearching ? $t('search.searching') : $tChoice('search.results_count', totalHits, { count: String(totalHits) }) }}
+      </p>
 
       <!-- Results -->
       <div class="mt-6">
         <!-- Initial Loading Skeletons -->
-        <div v-if="isSearching && !hasResults" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div v-if="isSearching && !hasResults" class="grid items-start grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           <InstitutionResultsSkeleton
             v-for="i in 6"
             :key="`skeleton-${i}`"
-            view-mode="grid"
           />
         </div>
 
         <!-- Empty State -->
-        <PublicEmptyState v-else-if="!hasResults && !isSearching" heading-tag="h3" :title="$t('search.no_institutions_found')" :description="$t('search.no_institutions_criteria')">
+        <PublicEmptyState v-else-if="!hasResults && !isSearching" heading-tag="h2" :title="$t('search.no_institutions_found')" :description="$t('search.no_institutions_criteria')">
           <template #icon>
             <IFluentBuilding20Regular aria-hidden="true" />
           </template>
@@ -172,17 +114,19 @@
         </PublicEmptyState>
 
         <!-- Results Grid -->
-        <div v-else class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div v-else class="grid items-start grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           <template v-for="institution in institutions" :key="institution.id">
             <StudentRepInstitutionCard
               v-if="isStudentRepInstitution(institution)"
               :institution
               :omit-type-slugs="filters.types"
+              heading-tag="h2"
             />
             <NewInstitutionCard
               v-else
               :institution
               :omit-type-slugs="filters.types"
+              heading-tag="h2"
             />
           </template>
         </div>
@@ -192,7 +136,6 @@
           <InstitutionResultsSkeleton
             v-for="i in 3"
             :key="`more-skeleton-${i}`"
-            view-mode="grid"
           />
         </div>
 
@@ -212,20 +155,18 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { useDebounceFn, useStorage } from '@vueuse/core';
 
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
 import { useInstitutionSearch } from '@/Composables/useInstitutionSearch';
-import { PageTitleBand, PublicEmptyState, PublicSearchInput } from '@/Components/Public/Base';
+import { LinkTabs, type LinkTab, PageTitleBand, PublicEmptyState, PublicSearchInput } from '@/Components/Public/Base';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import ActiveFilterChips from '@/Components/Shared/ActiveFilterChips.vue';
 import FilterToggle from '@/Components/Shared/FilterToggle.vue';
 import LoadMoreButton from '@/Components/Shared/LoadMoreButton.vue';
 import PublicFilterPopover, { type FilterOption } from '@/Components/Public/Base/PublicFilterPopover.vue';
 import { Button } from '@/Components/ui/button';
-import { controlVariants } from '@/Components/ui/control';
-import SmartLink from '@/Components/Public/SmartLink.vue';
 import NewInstitutionCard from '@/Components/Public/Institutions/NewInstitutionCard.vue';
 import StudentRepInstitutionCard from '@/Components/Public/Institutions/StudentRepInstitutionCard.vue';
 import InstitutionResultsSkeleton from '@/Components/Public/Search/InstitutionResultsSkeleton.vue';
@@ -234,7 +175,6 @@ import { TenantType } from '@/Types/enums';
 import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
 import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
 import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
-import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
 import IFluentPeople16Regular from '~icons/fluent/people-16-regular';
 import IFluentBuilding20Regular from '~icons/fluent/building-20-regular';
 
@@ -247,6 +187,8 @@ interface InstitutionTypeNode {
 interface Props {
   institutionTypes?: InstitutionTypeNode[];
   studentRepTypeSlugs?: string[];
+  tabs?: LinkTab[];
+  activeTab?: string;
 }
 
 interface SearchInstitutionItem {
@@ -259,6 +201,8 @@ interface SearchInstitutionItem {
 const props = withDefaults(defineProps<Props>(), {
   institutionTypes: () => [],
   studentRepTypeSlugs: () => [],
+  tabs: () => [],
+  activeTab: 'all',
 });
 
 const isStudentRepInstitution = (inst: SearchInstitutionItem): boolean => {
@@ -281,7 +225,8 @@ const searchController = useInstitutionSearch({
 });
 const {
   results: institutions,
-  isSearching,
+  isSearching: isQuerying,
+  isLoadingFacets,
   isLoadingMore,
   hasResults,
   hasMoreResults,
@@ -289,6 +234,8 @@ const {
   facets,
   filters,
 } = searchController;
+// The filters load before the first search; until then nothing has been looked for yet.
+const isSearching = computed(() => isQuerying.value || isLoadingFacets.value);
 
 const showFilterBar = useStorage('vusa-show-filters-expanded', false);
 const searchInput = ref('');
@@ -302,12 +249,6 @@ function applyCurrentTenantFilter(): void {
 
   filters.value.tenants = [tenant.shortname];
 }
-
-// Computed eyebrow
-const pageEyebrow = computed(() => {
-  const tenantName = page.props.tenant?.name;
-  return tenantName ? `${tenantName} · ${$t('Kontaktai')}` : $t('Kontaktai');
-});
 
 // Breadcrumbs in band placement per redesign
 usePageBreadcrumbs(
@@ -323,10 +264,6 @@ usePageBreadcrumbs(
 
 const getTypeLabel = (typeSlug: string) => {
   return props.institutionTypes.find(type => type.slug === typeSlug)?.title || typeSlug;
-};
-
-const isTypeSelected = (slug: string) => {
-  return filters.value.types?.includes(slug) || false;
 };
 
 // Tenant options computed from facets

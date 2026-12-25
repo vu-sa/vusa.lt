@@ -2,7 +2,7 @@
   <div class="meetings-page">
     <!-- Page Title Band per v0 redesign -->
     <PageTitleBand
-      :eyebrow="pageEyebrow"
+      :eyebrow="page.props.tenant?.shortname"
       :title="$t('search.meeting_search_title')"
       :lead="$t('search.meeting_page_description')"
     >
@@ -97,27 +97,14 @@
         </div>
       </div>
 
-      <!-- Results Count Bar -->
-      <div class="mt-8 flex items-center justify-between border-b border-border pb-3">
-        <div class="text-xs uppercase tracking-wider text-muted-foreground">
-          <span v-if="isSearching">
-            {{ $t('search.searching') }}
-          </span>
-          <span v-else>
-            {{ totalHits }} {{ $t('search.results') }}
-          </span>
-        </div>
+      <p class="mt-8 border-b border-border pb-3 text-sm text-muted-foreground" role="status">
+        {{ isSearching ? $t('search.searching') : $tChoice('search.results_count', totalHits, { count: String(totalHits) }) }}
+      </p>
 
-        <div v-if="isSearching" class="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span class="size-2 animate-pulse bg-brand-fill" />
-          <span>{{ $t('search.searching') }}</span>
-        </div>
-      </div>
-
-      <!-- Results List -->
-      <div class="mt-6">
+      <!-- Results List: the count bar above draws its first line -->
+      <div>
         <!-- Initial Loading Skeletons -->
-        <HairlineList v-if="isSearching && !hasResults" as="ul">
+        <HairlineList v-if="isSearching && !hasResults" as="ul" class="border-t-0">
           <MeetingResultsSkeleton
             v-for="i in 6"
             :key="`skeleton-${i}`"
@@ -125,7 +112,7 @@
         </HairlineList>
 
         <!-- Empty State -->
-        <PublicEmptyState v-else-if="!hasResults && !isSearching" :title="$t('search.no_meetings_found')" :description="$t('search.no_results_criteria')">
+        <PublicEmptyState v-else-if="!hasResults && !isSearching" class="mt-8" :title="$t('search.no_meetings_found')" :description="$t('search.no_results_criteria')">
           <template #icon>
             <IFluentCalendarLtr24Regular aria-hidden="true" />
           </template>
@@ -137,7 +124,7 @@
         </PublicEmptyState>
 
         <!-- Results List -->
-        <HairlineList v-else as="ul">
+        <HairlineList v-else as="ul" class="border-t-0">
           <MeetingCompactListItem
             v-for="meeting in meetings"
             :key="meeting.id"
@@ -146,7 +133,7 @@
         </HairlineList>
 
         <!-- Loading More Spinner / Skeleton -->
-        <HairlineList v-if="isLoadingMore" as="ul" class="mt-4">
+        <HairlineList v-if="isLoadingMore" as="ul" class="border-t-0">
           <MeetingResultsSkeleton
             v-for="i in 2"
             :key="`more-skeleton-${i}`"
@@ -169,7 +156,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
+import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { useDebounceFn, useStorage } from '@vueuse/core';
 
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
@@ -236,12 +223,6 @@ function applyCurrentTenantFilter(): void {
 
   filters.value.tenants = [tenant.shortname];
 }
-
-// Computed eyebrow
-const pageEyebrow = computed(() => {
-  const tenantName = page.props.tenant?.name;
-  return tenantName ? `${tenantName} · ${$t('search.meeting_search_title')}` : $t('search.meeting_search_title');
-});
 
 const sortOptions: PublicSortOption<MeetingSearchSort>[] = [
   { value: 'relevance', label: $t('Pagal aktualumą'), icon: IFluentArrowSort24Regular },

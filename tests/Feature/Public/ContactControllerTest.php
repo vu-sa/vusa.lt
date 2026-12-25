@@ -12,6 +12,7 @@ use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\SystemDutyTypes;
+use App\Settings\AtstovavimasSettings;
 use App\Settings\DutyTypeSettings;
 use App\Support\LocalizedRouteSlugs;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -241,13 +242,71 @@ test('student representative listings send only the card fields of current holde
     $this->get(route('contacts.category', ['subdomain' => 'www', 'lang' => 'lt', 'type' => $type->slug]))
         ->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('Public/Contacts/ShowStudentReps')
-        ->missing('types.0.institutions.0.duties')
+        ->has('types.0.institutions.0', fn (Assert $row) => $row->hasAll(['id', 'name', 'alias', 'tenant', 'representatives']))
         ->has('types.0.institutions.0.representatives', 1, fn (Assert $person) => $person
             ->where('id', (string) $holder->id)
             ->where('name', $holder->name)
             ->where('email', 'term@example.com')
             ->whereType('photo', 'string|null')
             ->whereType('focal_point', 'string|null')));
+});
+
+describe('unit filter of representative bodies', function (): void {
+    beforeEach(function (): void {
+        $this->type = InstitutionType::factory()->create(['slug' => 'atstovu-organas']);
+        $this->unit = Tenant::where('alias', 'mif')->firstOrFail();
+
+        foreach (['Centrinis organas' => Tenant::main(), 'MIF organas' => $this->unit] as $name => $tenant) {
+            Institution::factory()->for($tenant)->create(['name' => ['lt' => $name, 'en' => $name], 'is_active' => true])
+                ->types()->attach($this->type);
+        }
+    });
+
+    test('opens on the site\'s own default and follows the chosen unit', function (string $subdomain, array $query, ?string $unit, array $names): void {
+        $this->get(route('contacts.category', ['subdomain' => $subdomain, 'lang' => 'lt', 'type' => $this->type->slug, ...$query]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('unit', $unit)
+                ->where('types.0.institutions', fn ($institutions): bool => collect($institutions)->pluck('name')->all() === $names));
+    })->with([
+        'www lists every unit' => ['www', [], null, ['Centrinis organas', 'MIF organas']],
+        'a unit site lists its own' => ['mif', [], 'mif', ['MIF organas']],
+        'one unit chosen on www' => ['www', ['padalinys' => 'mif'], 'mif', ['MIF organas']],
+        'every unit chosen on a unit site' => ['mif', ['padalinys' => 'visi'], null, ['Centrinis organas', 'MIF organas']],
+        'an unknown unit falls back to the default' => ['mif', ['padalinys' => 'nera-tokio'], 'mif', ['MIF organas']],
+        'an old link to every unit' => ['mif', ['all' => '1'], null, ['Centrinis organas', 'MIF organas']],
+        'an old link to the central bodies' => ['www', ['all' => '0'], 'vusa', ['Centrinis organas']],
+    ]);
+
+    test('the student representatives page filters the same way', function (): void {
+        app(AtstovavimasSettings::class)->fill(['student_rep_root_type_id' => $this->type->id])->save();
+        AtstovavimasSettings::clearStudentRepTypeCache();
+
+        $this->get(route('contacts.studentRepresentatives', ['subdomain' => 'www', 'lang' => 'lt', 'padalinys' => 'mif']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('activeTab', 'student-representatives')
+                ->where('unit', 'mif')
+                ->has('types.0.institutions', 1));
+    });
+
+    test('a tab leads to every root type with more than one body and stays on the site', function (): void {
+        $single = InstitutionType::factory()->create(['slug' => 'vienintelis']);
+        Institution::factory()->for(Tenant::main())->create(['is_active' => true])->types()->attach($single);
+
+        $this->get(route('contacts', ['subdomain' => 'mif', 'lang' => 'lt']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('activeTab', 'all')
+                ->where('tabs.0.key', 'all')
+                ->where('tabs', function ($tabs): bool {
+                    $tab = collect($tabs)->firstWhere('key', 'atstovu-organas');
+
+                    return $tab !== null
+                        && str_contains((string) $tab['href'], '//mif.')
+                        && ! collect($tabs)->contains('key', 'vienintelis');
+                }));
+    });
 });
 
 describe('board tab', function (): void {

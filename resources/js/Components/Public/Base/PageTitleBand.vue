@@ -1,5 +1,5 @@
 <template>
-  <SectionBand spacing="none" divider="bottom" :class="cn('py-10 sm:py-12 lg:py-16', props.class)" data-slot="page-title-band">
+  <SectionBand spacing="none" divider="bottom" :class="cn('pt-10 sm:pt-12 lg:pt-16', $slots.tabs ? 'pb-0' : 'pb-10 sm:pb-12 lg:pb-16', props.class)" data-slot="page-title-band">
     <div v-if="$slots.breadcrumbs" class="mb-6">
       <slot name="breadcrumbs" />
     </div>
@@ -24,6 +24,9 @@
       <div v-if="$slots.actions" class="shrink-0">
         <slot name="actions" />
       </div>
+    </div>
+    <div v-if="$slots.tabs" class="mt-6 lg:mt-8" data-nosnippet>
+      <slot name="tabs" />
     </div>
   </SectionBand>
 </template>

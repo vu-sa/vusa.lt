@@ -1,7 +1,7 @@
 <template>
   <div class="contacts-category-page">
     <PageTitleBand
-      :eyebrow="pageEyebrow"
+      :eyebrow="page.props.tenant?.shortname"
       :title="typeTitle"
       :lead="typeDescription || undefined"
     >
@@ -9,31 +9,14 @@
         <PublicBreadcrumbs variant="inline" />
       </template>
 
-      <template #actions>
-        <SmartLink
-          :href="route('contacts', { subdomain: 'www', lang: currentLocale })"
-          :class="[
-            'inline-flex h-10 items-center gap-1.5 border border-border bg-background px-4',
-            'text-xs font-bold uppercase tracking-wider text-foreground hover:border-brand hover:text-brand transition-colors',
-          ]"
-        >
-          <span>{{ $t('Visi kontaktai') }}</span>
-          <IFluentArrowRight16Regular class="size-3.5" />
-        </SmartLink>
+      <template v-if="tabs.length > 1" #tabs>
+        <LinkTabs :tabs :active="activeTab" :label="$t('Kontaktai')" :rule="false" />
       </template>
     </PageTitleBand>
 
     <!-- Main Content -->
     <section class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <!-- Results Count Bar -->
-      <div class="flex items-center justify-between border-b border-border pb-3">
-        <div class="text-xs uppercase tracking-wider text-muted-foreground">
-          {{ institutions.length }} {{ $t('search.results') }}
-        </div>
-      </div>
-
-      <!-- Results Grid -->
-      <div v-if="institutions.length > 0" class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div v-if="institutions.length > 0" class="grid items-start grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         <NewInstitutionCard
           v-for="institution in institutions"
           :key="institution.id"
@@ -43,31 +26,15 @@
         />
       </div>
 
-      <!-- Empty State -->
-      <div
+      <PublicEmptyState
         v-else
-        class="mt-6 border border-border bg-card p-12 text-center"
+        :title="$t('No contacts available')"
+        :description="$t('There are currently no contacts available for this category.')"
       >
-        <div class="mx-auto max-w-md space-y-3">
-          <h2 class="text-base font-bold text-foreground">
-            {{ $t('No contacts available') }}
-          </h2>
-          <p class="text-sm text-muted-foreground">
-            {{ $t('There are currently no contacts available for this category.') }}
-          </p>
-          <div class="pt-2">
-            <SmartLink
-              :href="route('contacts', { subdomain: 'www', lang: currentLocale })"
-              :class="[
-                'inline-flex h-9 items-center justify-center border border-border bg-background px-4',
-                'text-xs font-bold uppercase tracking-wider text-foreground hover:border-brand hover:text-brand transition-colors',
-              ]"
-            >
-              {{ $t('Visi kontaktai') }}
-            </SmartLink>
-          </div>
-        </div>
-      </div>
+        <template #icon>
+          <IFluentPeople16Regular aria-hidden="true" />
+        </template>
+      </PublicEmptyState>
     </section>
   </div>
 </template>
@@ -77,33 +44,23 @@ import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import PageTitleBand from '@/Components/Public/Base/PageTitleBand.vue';
+import { LinkTabs, type LinkTab, PageTitleBand, PublicEmptyState } from '@/Components/Public/Base';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
-import SmartLink from '@/Components/Public/SmartLink.vue';
 import NewInstitutionCard from '@/Components/Public/Institutions/NewInstitutionCard.vue';
 import { toPlainText } from '@/Components/Public/Institutions/useInstitutionCard';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
 import { TypeIcon } from '@/Components/icons';
 
 import IFluentPeople16Regular from '~icons/fluent/people-16-regular';
-import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
 
 const props = defineProps<{
   institutions: App.Entities.Institution[];
   type: App.Entities.InstitutionType;
+  tabs: LinkTab[];
+  activeTab: string;
 }>();
 
 const page = usePage();
-
-const currentLocale = computed(() => {
-  return (page.props.app as { locale?: string } | undefined)?.locale || 'lt';
-});
-
-// Computed eyebrow matching ShowContacts.vue
-const pageEyebrow = computed(() => {
-  const tenantName = (page.props.tenant as { name?: string } | undefined)?.name;
-  return tenantName ? `${tenantName} · ${$t('Kontaktai')}` : $t('Kontaktai');
-});
 
 // Title & description helpers
 const typeTitle = computed(() => {

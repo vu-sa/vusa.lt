@@ -2,7 +2,7 @@
   <!-- The title is a stretched link rather than the whole card being one: the social links
        inside would otherwise be nested <a>s, which the parser splits apart in SSR markup. -->
   <article
-    class="group relative flex h-full min-w-0 flex-col border border-border bg-card transition-colors duration-200 hover:border-brand"
+    class="group relative flex min-w-0 flex-col border border-border bg-card transition-colors duration-200 hover:border-brand"
     data-slot="institution-card"
   >
     <MediaFrame

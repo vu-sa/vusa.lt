@@ -56,6 +56,26 @@ beforeEach(function (): void {
     ]);
 });
 
+test('the public institution page counts questions without sending them or a private outcome', function (): void {
+    $this->meeting->update(['start_time' => now()->subDay()]);
+    $open = AgendaItem::factory()->for($this->meeting)->create(['title' => ['lt' => 'Viešas klausimas', 'en' => 'Public item'], 'type' => AgendaItemType::Voting]);
+    Vote::factory()->for($open, 'agendaItem')->create([
+        'is_main' => true, 'is_consensus' => false, 'decision' => 'negative', 'student_vote' => 'positive',
+    ]);
+
+    $this->get(route('contacts.institution', ['subdomain' => 'www', 'lang' => 'lt', 'institution' => $this->institution->id]))
+        ->assertOk()
+        ->assertDontSee('Viešas klausimas')
+        ->assertDontSee('Originalus neviešas pavadinimas')
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('meetingYears.0.meetings.0', fn (Assert $row) => $row
+                ->where('id', (string) $this->meeting->id)
+                ->where('questions', 2)
+                ->where('agreed', 0)
+                ->where('decided', 1)
+                ->hasAll(['type', 'start_time'])));
+});
+
 test('public pages receive only the agenda placeholder even for an internal reader', function (bool $signedIn): void {
     if ($signedIn) {
         asUser($this->coordinator);

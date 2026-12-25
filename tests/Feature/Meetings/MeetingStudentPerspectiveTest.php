@@ -94,7 +94,7 @@ test('the completion facet counts VU SA meetings that only recorded an outcome a
         ->and($incomplete->toSearchableArray()['completion_status'])->toBe('incomplete');
 });
 
-test('the public institution page carries the meeting scope for agenda statuses', function (): void {
+test('the public institution page counts no student position for a VU SA body', function (): void {
     $meeting = meetingWithDecisionOnlyVote(InstitutionScope::Vusa);
     $meeting->update(['start_time' => now()->subDay()]);
     $institution = $meeting->institutions()->first();
@@ -110,7 +110,11 @@ test('the public institution page carries the meeting scope for agenda statuses'
     ]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('currentYearMeetings.meetings.0.requires_student_perspective', false)
-            ->where('currentYearMeetings.meetings.0.outcome_summary.vote_alignment_status', 'neutral')
-            ->missing('currentYearMeetings.meetings.0.completion_status'));
+            ->has('meetingYears.0.meetings', 1, fn (Assert $row) => $row
+                ->where('id', (string) $meeting->id)
+                ->whereType('type', ['string', 'null'])
+                ->whereType('start_time', 'string')
+                ->where('questions', 1)
+                ->where('agreed', 0)
+                ->where('decided', 0)));
 });

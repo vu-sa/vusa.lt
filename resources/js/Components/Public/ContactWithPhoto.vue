@@ -2,7 +2,7 @@
   <article
     data-slot="public-contact-card"
     :class="[
-      'group relative flex min-w-0 bg-white/40 transition-colors hover:bg-black/[0.03] dark:bg-black/40 dark:hover:bg-black/55',
+      'group relative flex min-w-0 u-panel',
       compact ? 'gap-4 p-4' : 'flex-col p-5 sm:p-6',
     ]"
   >
@@ -24,7 +24,7 @@
     <div :class="['flex min-w-0 flex-1 flex-col justify-between', !compact && 'mt-5']">
       <div>
         <!-- Name -->
-        <component :is="compact ? 'h4' : 'h3'" :class="['text-base font-bold leading-tight text-foreground', !compact && 'sm:text-lg']">
+        <component :is="section ? 'h4' : 'h3'" :class="['text-base font-bold leading-tight text-foreground', !compact && 'sm:text-lg']">
           {{ contact.name }}
           <span v-if="contact.show_pronouns" class="text-xs font-normal text-muted-foreground">
             ({{ contact.pronouns }})
@@ -156,6 +156,8 @@ import { safeHref } from '@/Utils/safeHref';
 
 import InfoPopover from '../Shared/InfoPopover.vue';
 
+import { contactPhoto, type ContactWithPhoto } from './Institutions/contactPhoto';
+
 import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 import IFluentPerson24Regular from '~icons/fluent/person-24-regular';
 import IFluentPhone20Regular from '~icons/fluent/phone-20-regular';
@@ -235,30 +237,5 @@ const showAdditionalInfo = (duty: ContactDuty) => {
   return parts.length > 0 ? `(${parts.join(', ')})` : null;
 };
 
-interface PhotoPivot {
-  additional_photo?: string | null;
-  additional_photo_focal_point?: string | null;
-  photo_media?: ImageData | null;
-}
-
-// The first assignment decides: its own photo wins, otherwise the profile photo. Url, srcset and
-// focal point always come from the same photo. Object.values since `duties` may be keyed.
-function photoSource(media: ImageData | null | undefined, url?: string | null, focal?: string | null) {
-  return {
-    url: media?.url || url || '',
-    media: media ?? null,
-    focal: media?.focal_point ?? focal ?? '50% 30%',
-  };
-}
-
-const photo = computed(() => {
-  const pivot = (Object.values(props.contact.duties ?? []).find(duty => duty.pivot)?.pivot
-    ?? props.contact.pivot) as PhotoPivot | undefined;
-
-  if (pivot?.photo_media?.url || pivot?.additional_photo) {
-    return photoSource(pivot.photo_media, pivot.additional_photo, pivot.additional_photo_focal_point);
-  }
-
-  return photoSource(props.contact.profile_photo_media, props.contact.profile_photo_path, props.contact.profile_photo_focal_point);
-});
+const photo = computed(() => contactPhoto(props.contact as ContactWithPhoto));
 </script>

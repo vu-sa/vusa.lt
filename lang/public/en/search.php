@@ -293,6 +293,10 @@ return [
     'all_search_prompt' => 'Start typing to find content',
     'result_singular' => 'result',
     'result_plural' => 'results',
+    'results_count' => ':count result|:count results',
+    'questions_count' => ':count question|:count questions',
+    'academic_year' => ':year academic year',
+    'student_position_agreed' => 'The student position was adopted :agreed out of :count time|The student position was adopted :agreed out of :count times',
     'view_all' => 'View all',
 
     // Unified search section headings

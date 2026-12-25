@@ -3,11 +3,13 @@
 namespace App\Services;
 
 use App\Enums\AgendaItemType;
+use App\Enums\MeetingType;
 use App\Enums\TenantType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\User;
 use App\Models\Vote;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 
@@ -181,6 +183,49 @@ class AgendaItemPresenter
             ...Arr::only($meeting->toArray(), ['id', 'title', 'description', 'type', 'start_time', 'end_time', 'requires_student_perspective']),
             'outcome_summary' => Arr::only($meeting->outcomeSummary(), ['vote_alignment_status', 'outcome_positive', 'outcome_negative', 'outcome_neutral']),
             'agenda_items' => $meeting->agendaItems->map(fn (AgendaItem $item): array => self::publicItem($item))->all(),
+        ];
+    }
+
+    /**
+     * A body's meetings as list rows by academic year (from 1 September), in the order given. Only counts leave the
+     * server: the questions themselves are on each meeting's page.
+     *
+     * @param  Collection<int, Meeting>  $meetings  with agendaItems.votes and institutions.types loaded
+     * @return list<array{year: string, meetings: list<array{id: string, type: MeetingType|null, start_time: string, questions: int, agreed: int, decided: int}>}>
+     */
+    public static function publicMeetingYears(Collection $meetings): array
+    {
+        $years = [];
+
+        foreach ($meetings as $meeting) {
+            $start = $meeting->start_time;
+            $firstYear = $start->month >= 9 ? $start->year : $start->year - 1;
+            $year = $firstYear.'-'.($firstYear + 1);
+
+            $years[$year] ??= ['year' => $year, 'meetings' => []];
+            $years[$year]['meetings'][] = self::publicMeetingRow($meeting);
+        }
+
+        return array_values($years);
+    }
+
+    /**
+     * @return array{id: string, type: MeetingType|null, start_time: string, questions: int, agreed: int, decided: int}
+     */
+    private static function publicMeetingRow(Meeting $meeting): array
+    {
+        $outcome = $meeting->outcomeSummary();
+
+        return [
+            'id' => (string) $meeting->id,
+            'type' => $meeting->type,
+            'start_time' => $meeting->start_time->toIso8601String(),
+            'questions' => $meeting->agendaItems->count(),
+            'agreed' => $outcome['outcome_aligned'],
+            // A body without a student position can still have mixed votes; they say nothing about students.
+            'decided' => $meeting->requiresStudentPerspective()
+                ? $outcome['outcome_aligned'] + $outcome['outcome_misaligned'] + $outcome['outcome_mixed']
+                : 0,
         ];
     }
 }

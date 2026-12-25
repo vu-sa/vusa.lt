@@ -2,7 +2,8 @@
   <div class="min-w-0">
     <p
       v-if="eyebrow.length > 0"
-      class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs leading-snug font-bold uppercase tracking-[0.18em] text-brand"
+      :class="size === 'sm' ? 'mb-1.5' : 'mb-3'"
+      class="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs leading-snug font-bold uppercase tracking-[0.18em] text-brand"
       data-slot="institution-card-eyebrow"
     >
       <template v-for="(part, index) in eyebrow" :key="part">
@@ -10,7 +11,7 @@
         <span>{{ part }}</span>
       </template>
     </p>
-    <component :is="headingTag" class="text-pretty break-words text-2xl font-bold leading-tight tracking-tight text-foreground transition-colors group-hover:text-brand">
+    <component :is="headingTag" :class="['text-pretty break-words font-bold leading-tight tracking-tight text-foreground transition-colors group-hover:text-brand', size === 'sm' ? 'text-lg' : 'text-2xl']">
       <SmartLink
         :href
         class="plain outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-brand"
@@ -29,7 +30,9 @@ withDefaults(defineProps<{
   href: string;
   title: string;
   headingTag?: 'h2' | 'h3';
+  size?: 'sm' | 'default';
 }>(), {
   headingTag: 'h3',
+  size: 'default',
 });
 </script>

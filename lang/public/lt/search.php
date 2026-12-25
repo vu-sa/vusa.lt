@@ -293,6 +293,10 @@ return [
     'all_search_prompt' => 'Pradėkite rašyti, kad surastumėte turinį',
     'result_singular' => 'rezultatas',
     'result_plural' => 'rezultatai',
+    'results_count' => ':count rezultatas|:count rezultatai|:count rezultatų',
+    'questions_count' => ':count klausimas|:count klausimai|:count klausimų',
+    'academic_year' => ':year mokslo metai',
+    'student_position_agreed' => 'Studentų pozicijai pritarta :agreed iš :count karto|Studentų pozicijai pritarta :agreed iš :count kartų|Studentų pozicijai pritarta :agreed iš :count kartų',
     'view_all' => 'Rodyti visus',
 
     // Unified search section headings
