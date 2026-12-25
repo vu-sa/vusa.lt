@@ -4,6 +4,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 export type MeetingMissingAction =
   | { type: 'agenda_missing' }
   | { type: 'agenda_item_type_missing'; agenda_item_id: string; title: string; position: number }
+  | { type: 'agenda_item_details_missing'; agenda_item_id: string; title: string; position: number }
   | {
     type: 'agenda_item_vote_missing';
     agenda_item_id: string;
@@ -27,6 +28,10 @@ const FIELD_KEYS = {
 export function missingFieldsLabel(action: MeetingMissingAction): string {
   if (action.type === 'agenda_missing') {
     return '';
+  }
+
+  if (action.type === 'agenda_item_details_missing') {
+    return $t('agenda_templates.ui.details_missing');
   }
 
   const fields = action.type === 'agenda_item_type_missing'

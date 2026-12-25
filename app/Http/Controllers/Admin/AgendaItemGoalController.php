@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Requests\Goals\LinkAgendaItemGoalRequest;
 use App\Models\Goal;
 use App\Models\Pivots\AgendaItem;
+use App\Services\AgendaItemPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 
@@ -22,7 +23,9 @@ class AgendaItemGoalController extends AdminController
         $agendaItem->loadMissing('meeting');
 
         $goal->steps()->firstOrCreate(['agenda_item_id' => $agendaItem->id], [
-            'title' => $agendaItem->getTranslations('title') ?: ['lt' => (string) $agendaItem->title],
+            'title' => $agendaItem->is_private
+                ? ['lt' => AgendaItemPresenter::publicTitle($agendaItem, 'lt'), 'en' => AgendaItemPresenter::publicTitle($agendaItem, 'en')]
+                : ($agendaItem->getTranslations('title') ?: ['lt' => (string) $agendaItem->title]),
             'happened_on' => ($agendaItem->meeting->start_time ?? now())->toDateString(),
             'created_by' => $request->user()->id,
         ]);

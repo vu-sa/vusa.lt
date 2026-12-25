@@ -4,6 +4,7 @@ namespace App\Listeners;
 
 use App\Enums\CommentKind;
 use App\Events\CommentPosted;
+use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\ReservationResource;
 use App\Notifications\CommentPostedNotification;
 use App\Services\CommentRecipientResolver;
@@ -37,6 +38,13 @@ class NotifyUsersOfComment implements ShouldQueue
 
         if ($objectClassName === class_basename(ReservationResource::class)) {
             $objectName = $commentable->reservation->name;
+        }
+
+        if ($commentable instanceof AgendaItem) {
+            $definition = $commentable->template?->definition();
+            if ($definition?->alwaysPrivate()) {
+                $objectName = $definition->publicTitle(app()->getLocale());
+            }
         }
 
         $routeName = Str::of($objectClassName)->lcfirst()->plural().'.show';

@@ -1,3 +1,15 @@
+export enum AcademicPosition {
+    Professor = 'professor',
+    AssociateProfessor = 'associate_professor',
+    Assistant = 'assistant',
+    JuniorAssistant = 'junior_assistant',
+    SeniorLecturer = 'senior_lecturer',
+    Lecturer = 'lecturer',
+    ChiefResearcher = 'chief_researcher',
+    SeniorResearcher = 'senior_researcher',
+    Researcher = 'researcher',
+    JuniorResearcher = 'junior_researcher',
+}
 export enum ActionType {
     Manual = 'manual',
     Approval = 'approval',
@@ -20,6 +32,9 @@ export enum ActivityRequestSkipReason {
     RecordsComplete = 'records_complete',
     CheckInActive = 'check_in_active',
     AlreadyAsked = 'already_asked',
+}
+export enum AgendaItemTemplate {
+    StaffEvaluation = 'staff_evaluation',
 }
 export enum AgendaItemType {
     Voting = 'voting',
@@ -409,6 +424,10 @@ export enum SharepointScopeEnum {
     ORGANIZATION = 'ORGANIZATION',
     USERS = 'USERS',
 }
+export enum StaffEvaluationProcedure {
+    Attestation = 'attestation',
+    Competition = 'competition',
+}
 export enum StudyLanguage {
     Lithuanian = 'lt',
     English = 'en',
@@ -440,6 +459,11 @@ export enum SystemMaintenanceAction {
     RefreshInstitutionActivity = 'refresh-institution-activity',
     SyncSharepointDocuments = 'sync-sharepoint-documents',
     ReindexSearch = 'reindex-search',
+}
+export enum TemplateFieldKind {
+    Select = 'select',
+    Text = 'text',
+    Textarea = 'textarea',
 }
 export enum TenantType {
     Pagrindinis = 'pagrindinis',

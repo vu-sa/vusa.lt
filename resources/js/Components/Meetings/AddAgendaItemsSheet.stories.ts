@@ -1,5 +1,6 @@
 import preview from '#storybook/preview';
 import { sheetForm } from '@/mocks/formStory';
+import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { overlayStory } from '@/mocks/overlayStory';
 
 import AddAgendaItemsSheet from './AddAgendaItemsSheet.vue';
@@ -22,6 +23,10 @@ export default meta;
 
 export const OneByOne = meta.story();
 
+export const WithTemplates = meta.story({ args: { agendaTemplateSchemas: [staffEvaluationTemplate, publicTemplate] } });
+
 export const Paste = meta.story({ args: { initialMode: 'paste' } });
+
+export const PasteWithTemplates = meta.story({ args: { initialMode: 'paste', agendaTemplateSchemas: [staffEvaluationTemplate, publicTemplate] } });
 
 export const FromPreviousMeeting = meta.story({ args: { initialMode: 'previous' } });

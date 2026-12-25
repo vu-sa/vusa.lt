@@ -67,6 +67,9 @@ export interface AgendaItemFormData {
   start_time: string | null;
   end_time: string | null;
   votes: EditableVote[];
+  /** `AgendaItemTemplate` value; a templated item edits `template_data` instead of the free-text fields. */
+  template: string | null;
+  template_data: Record<string, string | null> | null;
 }
 
 /** The item as the server sends it to an editor: every translation, with its votes. */
@@ -80,6 +83,8 @@ export interface EditableAgendaItemSource {
   brought_by_students?: boolean | null;
   start_time?: string | null;
   end_time?: string | null;
+  template?: string | null;
+  template_data?: Record<string, string | null> | null;
   votes?: Array<{
     id?: string | null;
     is_main?: boolean | null;
@@ -105,6 +110,8 @@ export function agendaItemFormData(item: EditableAgendaItemSource): AgendaItemFo
     // The columns are TIME (`HH:MM:SS`); the inputs and the validator both speak `HH:MM`.
     start_time: item.start_time ? String(item.start_time).slice(0, 5) : null,
     end_time: item.end_time ? String(item.end_time).slice(0, 5) : null,
+    template: item.template ?? null,
+    template_data: item.template_data ?? null,
     votes: (item.votes ?? []).map((vote): EditableVote => ({
       id: vote.id,
       is_main: vote.is_main ?? false,
@@ -141,6 +148,17 @@ function adoptCreatedVoteIds(baseline: AgendaItemFormData, sentVotes: EditableVo
   });
 }
 
+/** Changing the template makes the server replace the title and privacy; the form must not post the old ones back. */
+function adoptServerTitle(form: InertiaForm<AgendaItemFormData>, baseline: AgendaItemFormData, item: unknown, agendaItemId: string): void {
+  if (typeof item !== 'object' || item === null || (item as { id?: unknown }).id !== agendaItemId) {
+    return;
+  }
+
+  const { title, public_title, is_private } = agendaItemFormData(item as EditableAgendaItemSource);
+  Object.assign(baseline, { title, public_title, is_private });
+  Object.assign(form, { title: { ...title }, public_title: { ...public_title }, is_private });
+}
+
 /**
  * Debounced auto-save for the agenda item editor.
  *
@@ -159,6 +177,8 @@ export function useAgendaItemAutosave(
   const pending: Array<() => void> = [];
 
   const snapshot = () => JSON.stringify(form.data());
+  let savedTemplate = form.template;
+  let savedTemplateData = JSON.stringify(form.template_data ?? null);
 
   const submit = (onSaved?: () => void) => {
     if (onSaved) {
@@ -175,10 +195,19 @@ export function useAgendaItemAutosave(
     const sentVotes = [...form.votes];
     let saved = false;
 
+    const sentTemplate = form.template;
+    const sentTemplateData = JSON.stringify(form.template_data ?? null);
+
     form
-      .transform(data => ({
+      .transform(({ template, template_data, title, ...data }) => ({
         ...data,
+        // The server builds a templated title; a stale copy would bring back a name another editor removed.
+        ...(template ? {} : { title }),
         votes: data.votes.map((vote, index) => ({ ...vote, order: index })),
+        // Sent only on a change: an unrelated save from a stale tab must not undo another editor's conversion.
+        ...(template === savedTemplate ? {} : { template }),
+        // Sent only on a change: data an older version of the template accepted must not block a vote.
+        ...(template && (template !== savedTemplate || sentTemplateData !== savedTemplateData) ? { template_data } : {}),
       }))
       .patch(route('agendaItems.update', agendaItemId), {
         preserveScroll: true,
@@ -187,6 +216,11 @@ export function useAgendaItemAutosave(
         onSuccess: (page) => {
           saved = true;
           const baseline = JSON.parse(sent) as AgendaItemFormData;
+          if (sentTemplate !== savedTemplate) {
+            adoptServerTitle(form, baseline, page.props.agendaItem, agendaItemId);
+          }
+          savedTemplate = sentTemplate;
+          savedTemplateData = sentTemplateData;
           const flashData = page.props.flash?.data;
           if (flashData && typeof flashData === 'object' && 'voteIds' in flashData) {
             adoptCreatedVoteIds(baseline, sentVotes, flashData.voteIds);

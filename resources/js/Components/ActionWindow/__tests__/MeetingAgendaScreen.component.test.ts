@@ -1,12 +1,23 @@
-import { describe, it, expect, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 
 import MeetingAgendaScreen from '@/Components/ActionWindow/screens/MeetingAgendaScreen.vue';
 import { createActionWindowProvider, type ActionWindowContext } from '@/Composables/useActionWindow';
+import { apiRequest } from '@/Composables/useApi';
+import { staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { commonStubs } from '@/tests/stubs';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+vi.mock('@/Composables/useActionWindowData', async importOriginal => ({
+  ...await importOriginal<object>(),
+  useActionWindowData: () => ({ institutions: { value: [] }, load: vi.fn() }),
+}));
+vi.mock('@/Composables/useApi', async importOriginal => ({ ...await importOriginal<object>(), apiRequest: vi.fn() }));
+
+beforeEach(() => {
+  vi.mocked(apiRequest).mockResolvedValue({ ok: true, data: [] } as never);
+});
 
 const mountScreen = () => {
   let window!: ActionWindowContext;
@@ -27,6 +38,34 @@ const choices = (wrapper: ReturnType<typeof mount>) =>
   wrapper.findAll('[data-slot="action-choice-button"]');
 
 describe('MeetingAgendaScreen.vue', () => {
+  it('asks the server for the templates of a body that is not the caller’s own', async () => {
+    vi.mocked(apiRequest).mockResolvedValue({ ok: true, data: [staffEvaluationTemplate] } as never);
+    const { wrapper, window } = mountScreen();
+    await choices(wrapper)[0]!.trigger('click');
+    expect(wrapper.find('[data-slot="agenda-items-editor"]').exists()).toBe(false);
+
+    await flushPromises();
+    expect(wrapper.find('[data-slot="agenda-items-editor"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="agenda-template-staff_evaluation"]').exists()).toBe(true);
+
+    window.setAgendaItems([
+      { title: '', template: 'staff_evaluation', order: 1, is_private: true } as never,
+      { title: 'Kiti klausimai', description: '', order: 2, is_private: false },
+    ]);
+    window.setInstitution({ id: '2', name: 'VU SA GMC' });
+    expect(window.draft.agendaItems).toMatchObject([{ title: 'Kiti klausimai', order: 1 }]);
+  });
+
+  it('never falls back to the public editor when the templates cannot be read', async () => {
+    vi.mocked(apiRequest).mockResolvedValue({ ok: false } as never);
+    const { wrapper } = mountScreen();
+    await choices(wrapper)[0]!.trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="agenda-items-editor"]').exists()).toBe(false);
+  });
+
   it('explains later privacy editing without visibility controls during creation', async () => {
     const { wrapper, window } = mountScreen();
     await choices(wrapper)[0]!.trigger('click');

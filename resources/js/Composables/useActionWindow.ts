@@ -322,6 +322,12 @@ export function createActionWindowProvider(): ActionWindowContext {
   };
 
   const setInstitution = (institution: ActionWindowInstitutionRef) => {
+    if (draft.institution && draft.institution.id !== institution.id) {
+      // Templates belong to the body, and the server refuses another body's.
+      draft.agendaItems = draft.agendaItems
+        .filter(item => !item.template)
+        .map((item, index) => ({ ...item, order: index + 1 }));
+    }
     draft.institution = institution;
     draft.meeting.institution_id = institution.id;
   };

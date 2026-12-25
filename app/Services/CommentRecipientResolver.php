@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Comment;
+use App\Models\Pivots\AgendaItem;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -35,7 +36,7 @@ class CommentRecipientResolver
             return collect();
         }
 
-        return User::query()->whereIn('id', $ids)->get();
+        return $this->visibleRecipients(User::query()->whereIn('id', $ids)->get(), $comment->commentable);
     }
 
     /**
@@ -63,10 +64,21 @@ class CommentRecipientResolver
             ->map(fn ($id) => (string) $id)
             ->all();
 
-        return $base
+        return $this->visibleRecipients($base, $commentable)
             ->reject(fn (User $user) => in_array((string) $user->id, $excludedIds, true))
             ->unique('id')
             ->values();
+    }
+
+    /**
+     * @param  Collection<int, User>  $users
+     * @return Collection<int, User>
+     */
+    private function visibleRecipients(Collection $users, ?Model $commentable): Collection
+    {
+        return $commentable instanceof AgendaItem
+            ? $users->filter(fn (User $user): bool => $user->can('view', $commentable))->values()
+            : $users;
     }
 
     /**

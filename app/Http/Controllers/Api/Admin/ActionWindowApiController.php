@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Actions\ActivityRequests\ResolveCheckInStarts;
 use App\Actions\GetTenantsForUpserts;
+use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingType;
 use App\Http\Controllers\Api\ApiController;
 use App\Models\Institution;
@@ -125,6 +126,7 @@ class ActionWindowApiController extends ApiController
                     'tenant_shortname' => $institution->tenant?->shortname,
                     // Decides whether the window may offer to announce the meeting publicly.
                     'is_internal' => $institution->governance_scope->isInternal(),
+                    'agenda_template_schemas' => AgendaItemTemplate::schemas($institution->agendaTemplates()),
                     'meeting_pattern' => $this->meetingPattern($institution),
                     'activity_status' => $status,
                     'check_in_from' => $checkInStarts[(string) $institution->id]['from'] ?? null,

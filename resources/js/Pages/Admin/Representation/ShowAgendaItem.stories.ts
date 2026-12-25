@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { people, problems } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { AgendaItemType, GoalStatus, MeetingType } from '@/Types/enums';
@@ -93,6 +94,18 @@ const scenarios = {
   last: { label: 'Last item', item: { id: 'item-3', order: 3, title: { lt: 'Kiti klausimai', en: '' } } },
   only: { label: 'Only item', item: { id: 'item-1', order: 1 }, page: { siblingAgendaItems: siblings(1) } },
   many: { label: 'Item 2 of 24', page: { siblingAgendaItems: siblings(24) } },
+  templated: {
+    label: 'Filled in from a template',
+    item: voting([vote(0, 'positive', 'negative', null)], {
+      title: { lt: 'Minerva Makgonagal — profesorius (atestacija)', en: '' },
+      is_private: true,
+      template: staffEvaluationTemplate.key,
+      description: { lt: 'Kandidatas dėsto tris dalykus.', en: '' },
+      template_data: { procedure: 'attestation', position: 'Profesorius', full_name: 'Minerva Makgonagal', student_opinion: 'Studentai prašė daugiau grįžtamojo ryšio.' },
+      template_schema: staffEvaluationTemplate,
+    }),
+    page: { meetingAgendaTemplateSchemas: [staffEvaluationTemplate, publicTemplate] },
+  },
   cannot_delete: { label: 'May edit, not delete', item: { type: AgendaItemType.Informational }, page: { abilities: { update: true, delete: false } } },
 } satisfies Record<string, Scenario>;
 
@@ -185,6 +198,9 @@ const PHONE = { viewport: { value: 'phone', isRotated: false } };
 
 /** The type is missing: the button that sets it asks for attention. */
 export const WithoutType = meta.story();
+
+/** Its body offers templates and this item uses one. */
+export const Templated = meta.story({ args: { state: 'templated' } });
 
 export const WithoutTypePhone = meta.story({ globals: PHONE });
 

@@ -8,6 +8,7 @@ use App\Contracts\Commentable;
 use App\Contracts\GuardsForceDelete;
 use App\Contracts\ImageMediaOwner;
 use App\Contracts\SharepointFileableContract;
+use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingKind;
 use App\Enums\TenantType;
 use App\Events\FileableNameUpdated;
@@ -621,6 +622,46 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
             ->map(fn ($type) => MeetingKind::tryFrom((string) ($type->extra_attributes['meeting_kind'] ?? '')))
             ->first(fn (?MeetingKind $kind) => $kind !== null)
             ?? MeetingKind::Sitting;
+    }
+
+    /** @return list<AgendaItemTemplate> */
+    public function agendaTemplates(): array
+    {
+        $this->loadMissing('types');
+
+        return self::agendaTemplatesForTypes($this->types);
+    }
+
+    /**
+     * @param  iterable<InstitutionType>  $types
+     * @return list<AgendaItemTemplate>
+     */
+    public static function agendaTemplatesForTypes(iterable $types): array
+    {
+        $offered = [];
+
+        foreach ($types as $type) {
+            $templates = $type->extra_attributes['agenda_templates'] ?? null;
+
+            if (! is_array($templates) || ! array_is_list($templates)) {
+                continue;
+            }
+
+            foreach ($templates as $template) {
+                if (is_string($template)) {
+                    $offered[$template] = true;
+                }
+            }
+        }
+
+        $result = [];
+        foreach (AgendaItemTemplate::cases() as $template) {
+            if (isset($offered[$template->value])) {
+                $result[] = $template;
+            }
+        }
+
+        return $result;
     }
 
     /**

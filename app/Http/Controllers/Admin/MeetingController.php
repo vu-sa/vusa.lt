@@ -115,7 +115,9 @@ class MeetingController extends AdminController
             if (isset($validatedData['agendaItems']) && is_array($validatedData['agendaItems'])) {
                 foreach ($validatedData['agendaItems'] as $agendaItemData) {
                     AgendaItem::create([
-                        'title' => ['lt' => $agendaItemData['title']],
+                        'title' => ['lt' => $agendaItemData['title'] ?? ''],
+                        'template' => $agendaItemData['template'] ?? null,
+                        'template_data' => $agendaItemData['template_data'] ?? null,
                         'description' => isset($agendaItemData['description'])
                             ? ['lt' => $agendaItemData['description']]
                             : null,

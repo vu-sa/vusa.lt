@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\AgendaItemTemplate;
 use App\Enums\InstitutionRelationKind;
 use App\Enums\ResponsibilityScope;
 use App\Events\SearchRelationChanged;
@@ -53,6 +54,7 @@ class InstitutionTypeController extends AdminController
         return Inertia::render('Admin/Taxonomies/CreateType', [
             'typeKind' => 'institutionType',
             'contentTypes' => InstitutionType::select('id', 'title', 'parent_id')->get(),
+            'agendaTemplates' => AgendaItemTemplate::schemas(AgendaItemTemplate::cases()),
         ]);
     }
 
@@ -131,6 +133,7 @@ class InstitutionTypeController extends AdminController
             'typeKind' => 'institutionType',
             'contentType' => $type->toFullArray(),
             'contentTypes' => InstitutionType::select('id', 'title', 'parent_id')->get(),
+            'agendaTemplates' => AgendaItemTemplate::schemas(AgendaItemTemplate::cases()),
         ]);
     }
 

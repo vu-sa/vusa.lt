@@ -1,5 +1,5 @@
 <template>
-  <TypeForm :type-kind :remember-key="`Create${typeKind}`" :content-types :type @submit:form="submit" />
+  <TypeForm :type-kind :remember-key="`Create${typeKind}`" :content-types :agenda-templates :type @submit:form="submit" />
 </template>
 
 <script setup lang="ts">
@@ -7,10 +7,12 @@ import { computed } from 'vue';
 import type { InertiaForm } from '@inertiajs/vue3';
 
 import TypeForm from '@/Components/AdminForms/TypeForm.vue';
+import type { AgendaTemplateSchema } from '@/Types/AgendaTemplate';
 
 const props = defineProps<{
   typeKind: 'institutionType' | 'dutyType';
   contentTypes: Array<App.Entities.InstitutionType | App.Entities.DutyType>;
+  agendaTemplates?: AgendaTemplateSchema[];
 }>();
 const type = computed(() => ({
   title: { lt: '', en: '' },

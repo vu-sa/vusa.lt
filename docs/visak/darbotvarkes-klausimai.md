@@ -1,8 +1,10 @@
 ---
 doc_status: reviewed
 title: Darbotvarkės klausimai
-last_reviewed: 2026-11-08
+last_reviewed: 2026-12-07
 tests:
+  - tests/Feature/Meetings/AgendaItemTemplateTest.php
+  - resources/js/Components/AgendaItems/__tests__/AgendaItemTemplateFields.component.test.ts
   - tests/Feature/Permissions/MeetingPermissionsTest.php
   - tests/Feature/Admin/Search/SearchVisibilityParityTest.php
   - tests/Browser/AgendaItemPrivacyTest.php
@@ -171,6 +173,9 @@ Klausimas **užpildytas**, kai:
   balsavime užpildyti visi reikiami laukai (VU SA dariniuose – tik sprendimas). Jei pagrindinio
   nėra, laukai turi būti užpildyti visuose balsavimuose.
 
+[Klausimui pagal šabloną](#sablonai) dar reikia privalomų šablono laukų; kol jie neužpildyti,
+darbotvarkėje rodoma **Trūksta šablono laukų**.
+
 Kai pagrindinis pažymėtas, kiti balsavimai užpildymui įtakos neturi. Ta pati taisyklė taikoma posėdžio
 [būsenai](/visak/posedziai#busena), užpildymo užduočiai ir sąrašo filtrui **Užpildymo būsena**.
 
@@ -199,6 +204,44 @@ dar kažko trūksta, rodo posėdžio darbotvarkė.
   gali rašyti vienu metu: kiekvieno pakeitimai sujungiami, o ne perrašomi. Jei pastabų nepavyksta
   įkelti, laukas lieka užrakintas, kol spaudi **Bandyti dar kartą**.
 
+### Klausimai pagal šabloną {#sablonai}
+
+<ChangelogNote date="2026-12-25" title="Darbotvarkės klausimų šablonai">
+
+Kai kurių institucijų klausimus galima pildyti pagal šabloną.
+
+</ChangelogNote>
+
+Kai kurių tipų institucijoms, pvz., PAK, siūlomi klausimų **šablonai**. Pridedant klausimą
+pasirenkama, pagal kurį šabloną jis pildomas, arba **Paprastas klausimas**. Toje pačioje
+darbotvarkėje gali būti ir vienų, ir kitų. Bendrame kelių institucijų posėdyje siūlomi visų jų
+šablonai.
+
+- **Šablono laukai** – vietoj laisvo aprašymo pildomi iš anksto nustatyti laukai; privalomi
+  pažymėti formoje. Pavadinimas sudaromas automatiškai.
+- **Privatumas** – priklauso nuo šablono. Klausimo pagal šabloną **Darbuotojo atestacija ar
+  konkursas** paviešinti negalima: viešame posėdžio ar renginio puslapyje rodoma tik „Uždaras klausimas“.
+- **Klausimo tipas** – šablonas gali jį parinkti iš karto. Darbuotojo atestacija ar konkursas pradedamas
+  kaip **Klausimas su balsavimu**, o prireikus tipą galima pakeisti. **Pertrauka** klausimui pagal
+  šabloną nesiūloma.
+- **Studentų iškeltas klausimas** – šiame šablone neklausiama: tokie klausimai niekada nežymimi kaip
+  iškelti studentų.
+- **Studentų pozicija** – šiame šablone pildoma atskirais laukais. Jei studentai balsavo prieš ar
+  susilaikė, forma primena ją pagrįsti.
+
+Klausimus galima ir **įklijuoti**: pasirink, pagal kurį šabloną pildomos eilutės, ir spausk
+**Toliau**. Kiekviena eilutė tampa klausimu, kurio laukus dar galima pataisyti prieš pridedant. Jei
+eilutėje parašytos pareigos, procedūra ar laikas (pvz., „Vardas Pavardė, docentas, atestacija“),
+jie užpildomi automatiškai.
+
+Jau sukurto klausimo šabloną galima pakeisti: meniu **⋯** → **Keisti šabloną**. Jei klausimas jau turėjo
+aprašymą ar studentų poziciją, kuriuos pakeičia šablono laukai, senas tekstas lieka klausimo puslapyje
+(**Ankstesnis aprašymas**, **Ankstesnė studentų pozicija**). Atsisakius šablono,
+jo laukai ištrinami, pavadinimas pakeičiamas bendru, o klausimas lieka privatus.
+
+Kokie šablonai siūlomi, platformos administratorius pažymi institucijos tipo formoje. Ten pat,
+paspaudus akies ženkliuką, matyti šablono laukai, privatumas ir klausimo tipai.
+
 ## Veiksmai
 
 ### Rezultato žymėjimas
@@ -211,7 +254,9 @@ Kairėje nuo pavadinimo esančiame numerio žymeklyje (`X / Y`) galima atverti v
 ### Klausimų pridėjimas ir tvarka
 
 Klausimai pridedami posėdžio puslapyje (žr. [Posėdžiai](/visak/posedziai)); nauji atsiranda
-darbotvarkės gale. Tvarką keisk posėdžio darbotvarkėje (**Keisti tvarką**).
+darbotvarkės gale. PAK posėdyje eilutės pildomos pagal šabloną.
+**Kitas klausimas** prideda įprastą klausimą su pavadinimu (pvz., darbotvarkės
+tvirtinimą). Tvarką keisk posėdžio darbotvarkėje (**Keisti tvarką**).
 
 ### Ištrynimas {#istrynimas}
 

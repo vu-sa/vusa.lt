@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Visak\GetTenantMeetingStatistics;
+use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Enums\InstitutionScope;
 use App\Enums\MeetingType;
@@ -18,6 +19,7 @@ use App\Models\User;
 use App\Models\Vote;
 use App\Services\AdminNavigation\AdminNavigationCatalog;
 use App\Settings\AtstovavimasSettings;
+use App\Support\AgendaTemplates\StaffEvaluationTemplate;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -518,6 +520,32 @@ test('shared meeting statistics and the workbook omit private votes and withhold
 
     $workbook = visakStatisticsWorkbook(asUser($this->coordinator)->get(route('dashboard.atstovavimas.statistika.export'))->assertOk());
     expect($workbook->getSheet(3)->getCell('B2')->getValue())->toBe(0);
+});
+
+test('meeting statistics use the saved template answers when counting complete meetings', function (): void {
+    app()->instance(StaffEvaluationTemplate::class, new class extends StaffEvaluationTemplate
+    {
+        public function alwaysPrivate(): bool
+        {
+            return false;
+        }
+    });
+    $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Statistikos SPK');
+    $complete = ['full_name' => 'Vardenis Pavardenis', 'position' => 'professor', 'procedure' => 'competition'];
+
+    foreach ([$complete, array_diff_key($complete, ['full_name' => true])] as $data) {
+        $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-10 10:00:00']);
+        AgendaItem::factory()->for($meeting)->informational()->create([
+            'template' => AgendaItemTemplate::StaffEvaluation,
+            'template_data' => $data,
+            'is_private' => false,
+        ]);
+    }
+
+    visakStatisticsData($this->coordinator, 'meetings')
+        ->where('total_meetings', 2)
+        ->where('meetings_by_type.0.complete', 1)
+        ->where('meetings_by_type.0.incomplete', 1);
 });
 
 test('statistics datasets require authentication and a known group', function (): void {

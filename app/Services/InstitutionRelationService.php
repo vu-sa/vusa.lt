@@ -207,7 +207,7 @@ class InstitutionRelationService
 
         $loaded = Institution::query()->when($activeOnly, fn ($query) => $query->active())->whereIn('id', $authorizedIds)->with([
             ...$base,
-            'meetings.agendaItems:id,meeting_id,title,type,brought_by_students,order,is_private,public_title',
+            'meetings.agendaItems:id,meeting_id,title,type,brought_by_students,order,is_private,public_title,template,template_data',
             'meetings.agendaItems.votes:id,agenda_item_id,title,decision,student_vote,student_benefit,is_main,is_consensus',
         ])->get()->merge(Institution::query()->when($activeOnly, fn ($query) => $query->active())->whereIn('id', $restrictedIds)->with($base)->get());
 
