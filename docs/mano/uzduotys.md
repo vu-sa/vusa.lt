@@ -43,8 +43,8 @@ ir susijusį **objektą** (posėdį, rezervaciją, instituciją arba žmogų).
 
 ### Rankinės ir automatinės užduotys {#automatines}
 
-**Rankinę** užduotį sukuria žmogus, o atliktą ją pažymi atsakingasis. **Automatinę** užduotį sukuria
-sistema. Ji užbaigiama pati, kai atliekamas su ja susijęs darbas, todėl pažymėti jos atlikta rankiniu
+Šiuo metu visas naujas užduotis sukuria sistema, rankiniu būdu jų pridėti negalima. Anksčiau žmogaus
+sukurtą **rankinę** užduotį atlikta pažymi atsakingasis. **Automatinę** užduotį sukuria sistema. Ji užbaigiama pati, kai atliekamas su ja susijęs darbas, todėl pažymėti jos atlikta rankiniu
 būdu negalima.
 
 | Užduotis | Kada sukuriama | Kam | Terminas | Kada užbaigiama |
@@ -145,7 +145,6 @@ eilutėje arba meniu **⋯**. Jei gali matyti ir padalinio užduotis, sąraše r
 |---|---|---|---|---|---|---|
 | Matyti savo užduotis | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Matyti kitų narių užduotis | – | – | ✓, savo padalinio | ✓, savo padalinio | ✓, visų padalinių | ✓, visų padalinių |
-| Sukurti rankinę užduotį | – | – | – | ✓, sau arba savo padalinio įrašui | – | ✓ |
 | Pažymėti rankinę užduotį atlikta ar grąžinti | – | ✓ | tik savo | ✓, savo padalinio | tik savo | ✓ |
 | Pažymėti automatinę užduotį atlikta | – | – | – | – | – | – |
 | Ištrinti rankinę ar automatinę užduotį | – | – | ✓, savo padalinio | ✓, savo padalinio | – | ✓ |
@@ -160,12 +159,6 @@ kad ją būtų galima užbaigti ar ištrinti.
 
 Atsakingas už užduotį jos ištrinti negali. Ištrinti gali tik turintys užduočių trynimo teisę – ir
 automatinę užduotį, pvz., kai ji nebegali užsibaigti pati, nes ištrintas jos objektas.
-
-Rankinę užduotį sukurti gali tik turintys užduočių kūrimo teisę (**Vadovauti padaliniui**,
-**Pilnai administruoti ir matyti vusa.lt** arba superadministratorius) – sau arba matomai institucijai,
-posėdžiui ar rezervacijai. Kitam žmogui asmeninės užduoties sukurti negalima. Atsakomybės
-**Atstovauti studentams (-ėms) savo darinyje**, **Koordinuoti studentų (-čių) atstovus (-es)
-padalinyje** ir **Matyti visas VU SA atstovavimo veiklas** užduočių kurti neleidžia.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
