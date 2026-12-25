@@ -30,7 +30,7 @@
         <a
           :href="route('calendar.list', { lang: locale })"
           data-calendar-all-events
-          class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-foreground transition-colors hover:text-brand"
+          class="hidden items-center gap-2 text-xs font-bold uppercase tracking-wide text-foreground transition-colors hover:text-brand @xl/rc-block:inline-flex"
         >
           <IFluentCalendarLtr20Regular class="size-4" />
           {{ $t('Visi renginiai') }}
@@ -49,11 +49,10 @@
         </div>
       </div>
 
-      <div v-else-if="error" class="flex flex-col items-center justify-center py-12 text-center">
-        <IFluentWarning20Regular class="mb-4 size-8 text-destructive" />
-        <p class="mb-2 font-medium text-destructive">
-          {{ $t("Nepavyko užkrauti kalendoriaus įvykių") }}
-        </p>
+      <div v-else-if="error" class="mt-8 flex flex-col items-start gap-4">
+        <Alert variant="destructive" :icon="IFluentWarning20Regular">
+          <AlertTitle>{{ $t("Nepavyko įkelti renginių") }}</AlertTitle>
+        </Alert>
         <Button voice="brand" variant="outline" size="sm" @click="refresh">
           <IFluentArrowSync16Regular class="size-4" />
           {{ $t("Bandyti dar kartą") }}
@@ -103,6 +102,7 @@ import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import EventRow from '@/Components/Public/Calendar/EventRow.vue';
+import { Alert, AlertTitle } from '@/Components/ui/alert';
 import { Button } from '@/Components/ui/button';
 import { EyebrowLabel, HairlineList } from '@/Components/Public/Base';
 import CalendarSyncModal from '@/Components/Public/CalendarSyncModal.vue';
@@ -114,6 +114,8 @@ import { LocaleEnum } from '@/Types/enums';
 import type { BandResolution } from '@/Components/RichContent/bandLayout';
 import { BAND_GROUND_CLASS, BAND_PADDING } from '@/Components/RichContent/sectionClasses';
 import RCInlineText from '@/Components/RichContent/Editor/Fullscreen/RCInlineText.vue';
+
+import IFluentWarning20Regular from '~icons/fluent/warning-20-regular';
 
 interface CalendarEvent {
   id: number;
