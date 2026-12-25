@@ -27,7 +27,19 @@
     <AgendaItemsEditor v-else-if="mode === 'lines'" v-model="lines" v-model:private-flags="privateFlags" />
 
     <FormFieldWrapper
-      v-else-if="mode === 'paste'"
+      v-if="mode === 'paste' && agendaTemplateSchemas?.length"
+      id="agenda-paste-template"
+      :label="$t('agenda_templates.ui.paste_as')"
+    >
+      <NativeSelect
+        id="agenda-paste-template"
+        v-model="pasteAs"
+        :options="pasteOptions"
+        data-testid="agenda-paste-template"
+      />
+    </FormFieldWrapper>
+    <FormFieldWrapper
+      v-if="mode === 'paste'"
       id="agenda-paste"
       :label="$t('meetings.agenda.paste_label')"
       :hint="$t('meetings.agenda.paste_hint')"
@@ -41,7 +53,7 @@
       />
     </FormFieldWrapper>
 
-    <div v-else class="space-y-3">
+    <div v-if="mode === 'previous'" class="space-y-3">
       <p class="text-sm text-muted-foreground">
         {{ $t('meetings.agenda.previous_hint') }}
       </p>
@@ -82,7 +94,7 @@
         </span>
       </li>
     </ol>
-    <p v-if="mode !== 'lines'" class="text-xs text-muted-foreground">
+    <p v-if="mode !== 'lines' && !pasteSchema" class="text-xs text-muted-foreground">
       {{ $t('meetings.privacy.creation_hint') }}
     </p>
   </SheetForm>
@@ -97,9 +109,10 @@ import { ClipboardPaste, History, ListPlus } from '@lucide/vue';
 import AgendaItemsEditor from '@/Components/ActionWindow/AgendaItemsEditor.vue';
 import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
-import { filledTemplatedRows, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
+import { agendaRowFromLine, filledTemplatedRows, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
+import { NativeSelect } from '@/Components/ui/native-select';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { Textarea } from '@/Components/ui/textarea';
 import { formatDate } from '@/Utils/dateTime';
@@ -133,6 +146,8 @@ const lines = ref<string[]>(['']);
 const privateFlags = ref<boolean[]>([]);
 const pasted = ref('');
 const templatedRows = ref<TemplatedAgendaRow[]>([]);
+const PLAIN = 'plain';
+const pasteAs = ref<string>();
 const errors = ref<Record<string, string>>({});
 const processing = ref(false);
 const loadingRecent = ref(false);
@@ -147,6 +162,22 @@ const modeOptions = computed<FormSegmentOption<AddAgendaMode>[]>(() => [
 watch(templatedRows, () => {
   errors.value = {};
 }, { deep: true });
+
+const pasteOptions = computed(() => [
+  ...(props.agendaTemplateSchemas ?? []).map(schema => ({ value: schema.key, label: schema.label })),
+  { value: PLAIN, label: $t('agenda_templates.ui.plain') },
+]);
+
+// Starts on a template: a pasted list of names must not become public titles because nobody touched the choice.
+watch(() => props.agendaTemplateSchemas, (schemas) => {
+  if (!pasteOptions.value.some(option => option.value === pasteAs.value)) {
+    pasteAs.value = schemas?.[0]?.key ?? PLAIN;
+  }
+}, { immediate: true });
+
+const pasteSchema = computed(() => (mode.value === 'paste'
+  ? props.agendaTemplateSchemas?.find(schema => schema.key === pasteAs.value)
+  : undefined));
 
 const templatedMode = computed(() => mode.value === 'lines' && Boolean(props.agendaTemplateSchemas?.length));
 
@@ -176,9 +207,11 @@ const items = computed<Array<ParsedAgendaLine & { is_private: boolean }>>(() => 
 
 const itemCount = computed(() => (templatedMode.value ? filledTemplatedRows(templatedRows.value).length : items.value.length));
 
-const submitLabel = computed(() => (itemCount.value
-  ? `${$t('meetings.agenda.submit')} (${itemCount.value})`
-  : $t('meetings.agenda.submit')));
+const submitLabel = computed(() => {
+  const label = $t(pasteSchema.value ? 'action_window.common.continue' : 'meetings.agenda.submit');
+
+  return itemCount.value ? `${label} (${itemCount.value})` : label;
+});
 
 const formatRecentDate = (value: string | null) => formatDate(value, { format: 'full', locale: getActiveLanguage() }) || '—';
 
@@ -209,6 +242,15 @@ const payload = () => (templatedMode.value
 
 const submit = () => {
   if (itemCount.value === 0) {
+    return;
+  }
+
+  // A template's required fields are rarely all in the pasted line, so the rows are checked before they are added.
+  const schema = pasteSchema.value;
+  if (schema) {
+    templatedRows.value = [...filledTemplatedRows(templatedRows.value), ...items.value.map(item => agendaRowFromLine(schema, item))];
+    pasted.value = '';
+    mode.value = 'lines';
     return;
   }
 

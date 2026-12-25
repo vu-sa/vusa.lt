@@ -91,6 +91,13 @@ describe('ShowAgendaItem.vue', () => {
     const confirm = (wrapper: ReturnType<typeof createWrapper>) => wrapper.findAllComponents({ name: 'ConfirmDialog' })
       .find(candidate => candidate.props('title') === 'agenda_templates.ui.change_title')!;
 
+    it('shows what the template identifies the item by', () => {
+      const facts = createWrapper({ agendaItem: { ...templated, template_data: { full_name: 'Jonas Jonaitis', procedure: 'attestation' } }, meetingAgendaTemplateSchemas: templates })
+        .get('[data-testid="agenda-item-template-facts"]');
+
+      expect(facts.findAll('dd').map(value => value.text())).toEqual(['Jonas Jonaitis', '—', 'Atestacija']);
+    });
+
     it('opens the sheet with the chosen template on an ordinary item', async () => {
       const wrapper = createWrapper({ meetingAgendaTemplateSchemas: templates });
       expect(dialog(wrapper).props('selected')).toBeNull();

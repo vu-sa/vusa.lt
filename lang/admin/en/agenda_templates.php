@@ -59,6 +59,7 @@ return [
         'details_missing' => 'Template fields missing',
         'details_fill' => 'Fill in the template fields',
         'plain' => 'Ordinary item',
+        'paste_as' => 'Each line is',
         'change' => 'Change template',
         'change_title' => 'Change the template?',
         'to_plain_body' => 'The template fields will be deleted and the title replaced with a generic one. The item stays private until you publish it yourself.',

@@ -60,8 +60,8 @@ test('the wizard receives the agenda template schema for a selected institution'
     asUser($this->user)->getJson(route('api.v1.admin.actionWindow.context'))
         ->assertOk()
         ->assertJsonPath('data.institutions.0.agenda_template_schemas.0.key', 'staff_evaluation')
-        ->assertJsonPath('data.institutions.0.agenda_template_schemas.0.fields.0.key', 'procedure')
-        ->assertJsonPath('data.institutions.0.agenda_template_schemas.0.fields.0.options.0.value', 'attestation');
+        ->assertJsonPath('data.institutions.0.agenda_template_schemas.0.fields.0.key', 'full_name')
+        ->assertJsonPath('data.institutions.0.agenda_template_schemas.0.fields.2.options.0.value', 'attestation');
 });
 
 test('untracked institutions carry requires_action false and sort after tracked ones', function (): void {

@@ -223,6 +223,11 @@ darbotvarkėje gali būti ir vienų, ir kitų.
 - **Studentų pozicija** – šiame šablone pildoma atskirais laukais. Jei studentai balsavo prieš ar
   susilaikė, forma primena ją pagrįsti.
 
+Klausimus galima ir **įklijuoti**: pasirink, pagal kurį šabloną pildomos eilutės, ir spausk
+**Toliau**. Kiekviena eilutė tampa klausimu, kurio laukus dar galima pataisyti prieš pridedant. Jei
+eilutėje parašytos pareigos, procedūra ar laikas (pvz., „Vardas Pavardė, docentas, atestacija“),
+jie užpildomi automatiškai.
+
 Jau sukurto klausimo šabloną galima pakeisti: meniu **⋯** → **Keisti šabloną**. Atsisakius šablono,
 jo laukai ištrinami, pavadinimas pakeičiamas bendru, o klausimas lieka privatus.
 

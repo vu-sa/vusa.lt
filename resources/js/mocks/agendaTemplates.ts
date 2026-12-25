@@ -20,9 +20,9 @@ export const staffEvaluationTemplate: AgendaTemplateSchema = {
   title_example: 'Minerva Makgonagal — profesorius (atestacija)',
   replaces: ['description', 'student_position'],
   fields: [
-    field('procedure', 'Procedūra', { kind: 'select', required: true, options: [{ value: 'attestation', label: 'atestacija' }, { value: 'competition', label: 'konkursas pareigoms eiti' }] }),
-    field('position', 'Pareigos', { kind: 'select', required: true, options: ['profesorius', 'docentas', 'asistentas', 'jaunesnysis asistentas', 'lektorius', 'mokslo darbuotojas'].map(label => ({ value: label, label })) }),
     field('full_name', 'Vardas ir pavardė', { required: true, help: 'Pilnas vardas ir pavardė, be inicialų.' }),
+    field('position', 'Pareigos', { kind: 'select', required: true, options: ['Profesorius', 'Docentas', 'Asistentas', 'Jaunesnysis asistentas', 'Lektorius', 'Mokslo darbuotojas'].map(label => ({ value: label, label })) }),
+    field('procedure', 'Procedūra', { kind: 'select', required: true, options: [{ value: 'attestation', label: 'Atestacija' }, { value: 'competition', label: 'Konkursas pareigoms eiti' }] }),
     field('student_opinion', 'Studentų nuomonė', { kind: 'textarea', group: 'student_position', help: 'Kodėl studentai balsavo taip, kaip balsavo.' }),
   ],
 };

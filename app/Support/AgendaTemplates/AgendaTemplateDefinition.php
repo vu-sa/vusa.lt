@@ -4,6 +4,7 @@ namespace App\Support\AgendaTemplates;
 
 use App\Enums\AgendaItemTemplate;
 use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 abstract class AgendaTemplateDefinition
@@ -79,7 +80,7 @@ abstract class AgendaTemplateDefinition
 
             foreach ($field->options === null ? [] : $field->options::cases() as $option) {
                 $value = (string) $option->value;
-                $options[] = ['value' => $value, 'label' => method_exists($option, 'label') ? $option->label() : $value];
+                $options[] = ['value' => $value, 'label' => Str::ucfirst(method_exists($option, 'label') ? $option->label() : $value)];
             }
 
             $fields[] = [

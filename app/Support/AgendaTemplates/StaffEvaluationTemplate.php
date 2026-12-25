@@ -18,9 +18,9 @@ class StaffEvaluationTemplate extends AgendaTemplateDefinition
     public function fields(): array
     {
         return [
-            new TemplateField('procedure', TemplateFieldKind::Select, StaffEvaluationProcedure::class, required: true),
-            new TemplateField('position', TemplateFieldKind::Select, AcademicPosition::class, required: true),
             new TemplateField('full_name', TemplateFieldKind::Text, required: true, maxLength: 255),
+            new TemplateField('position', TemplateFieldKind::Select, AcademicPosition::class, required: true),
+            new TemplateField('procedure', TemplateFieldKind::Select, StaffEvaluationProcedure::class, required: true),
             new TemplateField('student_opinion', TemplateFieldKind::Textarea, group: 'student_position', maxLength: 5000),
             new TemplateField('student_grounds', TemplateFieldKind::Textarea, group: 'student_position', maxLength: 5000),
             new TemplateField('evaluation_form_notes', TemplateFieldKind::Textarea, group: 'student_position', maxLength: 5000),

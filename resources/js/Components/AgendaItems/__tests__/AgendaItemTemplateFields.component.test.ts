@@ -6,7 +6,7 @@ import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vu
 import AgendaTemplateSheet from '@/Components/AgendaItems/AgendaTemplateSheet.vue';
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
 import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
-import { templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
+import { agendaRowFromLine, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
 import { createMockForm } from '@/tests/helpers/createMockForm';
 import { commonStubs, stubSheetForm } from '@/tests/stubs';
 
@@ -48,8 +48,7 @@ describe('AgendaItemTemplateFields', () => {
       global: { stubs: commonStubs },
     });
 
-    // Two options fit a segmented control; ten need a select.
-    expect(wrapper.find('[data-testid="template-procedure-attestation"]').exists()).toBe(true);
+    expect(wrapper.find('select#agenda-template-procedure').findAll('option')).toHaveLength(3);
     expect(wrapper.find('select#agenda-template-position').findAll('option')).toHaveLength(11);
 
     await wrapper.get('input#agenda-template-full_name').setValue('Žydrūnė Šimkūnaitė');
@@ -83,6 +82,22 @@ describe('TemplatedAgendaRowsEditor', () => {
       agendaItemTitles: [null, 'Kiti klausimai'],
       templates: ['staff_evaluation', null],
       templateData: [{ procedure: 'attestation', position: 'position_1', full_name: 'Jonas Jonaitis', student_opinion: null }, null],
+      startTimes: [null, null],
+      endTimes: [null, null],
+    });
+  });
+
+  it.each([
+    ['Minerva Makgonagal — jaunesnysis asistentas (atestacija)', 'Minerva Makgonagal', 'junior', 'attestation'],
+    ['Konkursas: Ona Kazlauskaitė-Petrė, asistentas', 'Ona Kazlauskaitė-Petrė', 'assistant', 'competition'],
+    ['Jonas Jonaitis', 'Jonas Jonaitis', null, null],
+  ])('reads the options named in a pasted line: %s', (title, fullName, position, procedure) => {
+    const positioned = { ...schema, fields: schema.fields.map(item => (item.key === 'position' ? { ...item, options: [{ value: 'assistant', label: 'Asistentas' }, { value: 'junior', label: 'Jaunesnysis asistentas' }] } : item)) };
+
+    expect(agendaRowFromLine(positioned, { title, startTime: '10:00', endTime: null })).toMatchObject({
+      template: 'staff_evaluation',
+      data: { full_name: fullName, position, procedure },
+      startTime: '10:00',
     });
   });
 

@@ -19,6 +19,9 @@
               <Lock class="size-3.5" aria-hidden="true" />
               {{ $t('agenda_templates.ui.private_short') }}
             </p>
+            <span v-if="row.startTime" class="text-xs tabular-nums text-muted-foreground">
+              {{ row.endTime ? `${row.startTime}–${row.endTime}` : row.startTime }}
+            </span>
           </div>
           <template v-for="field in textFields(row)" :key="field.key">
             <Input
@@ -33,27 +36,17 @@
             />
           </template>
           <div class="grid gap-2 sm:grid-cols-2">
-            <template v-for="field in selectFields(row)" :key="field.key">
-              <FormSegmentedControl
-                v-if="field.options.length <= 5"
-                :model-value="row.data[field.key] ?? ''"
-                :options="field.options"
-                :label="field.label"
-                :test-id-prefix="`row-${index}-${field.key}`"
-                class="h-auto [&>button]:min-h-11"
-                @update:model-value="(value: string) => setField(index, field.key, value)"
-              />
-              <NativeSelect
-                v-else
-                :model-value="row.data[field.key] ?? ''"
-                :options="field.options"
-                :placeholder="field.label"
-                :aria-label="field.label"
-                :error="errorFor(index, field.key)"
-                :data-field="field.key"
-                @update:model-value="(value: string | number | null | undefined) => setField(index, field.key, value)"
-              />
-            </template>
+            <NativeSelect
+              v-for="field in selectFields(row)"
+              :key="field.key"
+              :model-value="row.data[field.key] ?? ''"
+              :options="field.options"
+              :placeholder="field.label"
+              :aria-label="field.label"
+              :error="errorFor(index, field.key)"
+              :data-field="field.key"
+              @update:model-value="(value: string | number | null | undefined) => setField(index, field.key, value)"
+            />
           </div>
           <p v-for="message in rowErrors(index)" :key="message" class="text-sm text-destructive" role="alert">
             {{ message }}
@@ -91,7 +84,6 @@
 import { computed } from 'vue';
 import { Lock, X } from '@lucide/vue';
 
-import { FormSegmentedControl } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';

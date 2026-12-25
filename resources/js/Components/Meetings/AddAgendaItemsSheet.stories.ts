@@ -27,4 +27,6 @@ export const WithTemplates = meta.story({ args: { agendaTemplateSchemas: [staffE
 
 export const Paste = meta.story({ args: { initialMode: 'paste' } });
 
+export const PasteWithTemplates = meta.story({ args: { initialMode: 'paste', agendaTemplateSchemas: [staffEvaluationTemplate, publicTemplate] } });
+
 export const FromPreviousMeeting = meta.story({ args: { initialMode: 'previous' } });

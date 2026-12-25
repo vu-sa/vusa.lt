@@ -10,16 +10,8 @@
         :error="errorFor(field)"
         :required="field.required"
       >
-        <FormSegmentedControl
-          v-if="field.kind === 'select' && field.options.length <= 5"
-          :model-value="model[field.key] ?? ''"
-          :options="field.options"
-          :label="field.label"
-          :test-id-prefix="`template-${field.key}`"
-          @update:model-value="(value: string) => set(field.key, value)"
-        />
         <NativeSelect
-          v-else-if="field.kind === 'select'"
+          v-if="field.kind === 'select'"
           :id="fieldId(field)"
           :model-value="model[field.key] ?? ''"
           :options="field.options"
@@ -90,7 +82,6 @@
 import { computed } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import { FormSegmentedControl } from '@/Components/Patterns';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';

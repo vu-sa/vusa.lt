@@ -141,6 +141,28 @@
           </template>
         </RecordNextActions>
 
+        <OverviewSection
+          v-if="templateSchema && templateFacts.some(fact => fact.value)"
+          variant="home"
+          :title="templateSchema.label"
+          :icon="ClipboardList"
+          data-testid="agenda-item-template-facts"
+        >
+          <template v-if="canUpdate" #actions>
+            <SectionHeaderAction :icon="PenLine" :label="$t('Redaguoti')" @click="editTemplateFacts" />
+          </template>
+          <dl class="-mt-3 divide-y divide-border border-b border-border text-sm">
+            <div v-for="fact in templateFacts" :key="fact.key" class="grid grid-cols-[8rem_1fr] gap-x-4 py-3 sm:grid-cols-[10rem_1fr]">
+              <dt class="text-muted-foreground">
+                {{ fact.label }}
+              </dt>
+              <dd class="min-w-0 break-words font-medium text-foreground">
+                {{ fact.value ?? '—' }}
+              </dd>
+            </div>
+          </dl>
+        </OverviewSection>
+
         <AgendaItemBody
           :form
           :editable="canUpdate"
@@ -330,7 +352,7 @@ import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
 import AgendaItemTemplateDialog from '@/Components/AgendaItems/AgendaItemTemplateDialog.vue';
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
-import { isTemplateFilled, templateFieldGroups, type AgendaTemplateData, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
+import { isTemplateFilled, optionLabel, templateFieldGroups, type AgendaTemplateData, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import { agendaItemTypeOptions } from '@/Components/AgendaItems/agendaItemTypes';
 import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
@@ -541,6 +563,16 @@ const alwaysPrivate = computed(() => templateSchema.value?.always_private ?? fal
 const isTemplated = computed(() => templateSchema.value !== null);
 const isPrivate = computed(() => alwaysPrivate.value || form.is_private);
 const templateFilled = computed(() => !templateSchema.value || isTemplateFilled(templateSchema.value, form.template_data));
+const templateFacts = computed(() => (templateSchema.value
+  ? templateFieldGroups(templateSchema.value).identity.map((field) => {
+      const value = form.template_data?.[field.key]?.trim() || null;
+      return { key: field.key, label: field.label, value: field.kind === 'select' ? optionLabel(field, value) : value };
+    })
+  : []));
+const editTemplateFacts = () => {
+  sheetFocusField.value = 'details';
+  sheetOpen.value = true;
+};
 const reasoningFields = computed(() => (templateSchema.value
   ? templateFieldGroups(templateSchema.value).groups.flatMap(group => group.fields).filter(field => form.template_data?.[field.key]?.trim())
   : []));

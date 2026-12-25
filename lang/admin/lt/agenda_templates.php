@@ -59,6 +59,7 @@ return [
         'details_missing' => 'Trūksta šablono laukų',
         'details_fill' => 'Užpildyti šablono laukus',
         'plain' => 'Paprastas klausimas',
+        'paste_as' => 'Kiekviena eilutė yra',
         'change' => 'Keisti šabloną',
         'change_title' => 'Keisti šabloną?',
         'to_plain_body' => 'Šablono laukai bus ištrinti, o pavadinimas pakeistas bendru. Klausimas liks privatus, kol pats jo nepaviešinsi.',
