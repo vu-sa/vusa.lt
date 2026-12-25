@@ -6,7 +6,7 @@ use App\Services\CityWeather;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class ShowSeasonWeatherRequest extends FormRequest
+class ShowWeatherRequest extends FormRequest
 {
     public function authorize(): bool
     {

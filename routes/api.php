@@ -57,6 +57,7 @@ use App\Http\Controllers\Api\Admin\UserAttributionApiController;
 use App\Http\Controllers\Api\Admin\UserMergePreviewApiController;
 use App\Http\Controllers\Api\Admin\UserPreferencesApiController;
 use App\Http\Controllers\Api\Admin\UserSearchApiController;
+use App\Http\Controllers\Api\Admin\WeatherApiController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\NewsController;
@@ -136,7 +137,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
     |
     */
     Route::prefix('admin')->name('admin.')->middleware(['web', KeepFlashForNextPage::class, 'auth', 'throttle:admin'])->withoutMiddleware('throttle:api')->group(function (): void {
-        Route::get('season-tree/weather', [SeasonTreeApiController::class, 'weather'])->name('seasonTree.weather');
+        Route::get('weather', WeatherApiController::class)->name('weather.show');
         Route::get('season-tree/badges', [SeasonTreeApiController::class, 'badges'])->name('seasonTree.badges');
         Route::middleware('throttle:seasonTree')->group(function (): void {
             Route::put('season-tree/{year}/ornament', [SeasonTreeApiController::class, 'save'])->whereNumber('year')->name('seasonTree.ornament.save');

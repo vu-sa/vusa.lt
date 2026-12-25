@@ -1,8 +1,9 @@
 <template>
   <section
-    class="relative isolate flex min-h-32 flex-col justify-center sm:min-h-36"
-    :class="$slots.aside && 'md:min-h-44'"
+    class="relative isolate flex flex-col justify-center"
+    :class="[HEIGHTS[height], $slots.aside && height === 'low' && 'md:min-h-44']"
     data-slot="home-hero"
+    :data-height="height"
   >
     <div class="home-hero-backdrop absolute inset-0 -z-10 overflow-hidden rounded-sm sm:left-[48%]" data-slot="home-hero-backdrop">
       <img
@@ -26,8 +27,8 @@
       :class="$slots.aside && 'md:pt-12'"
     >
       <!-- The right side of the band, for something the page stands there (the winter tree). -->
-      <!-- z-2: above the seasonal snowdrift (z-1), so the tree stands on the snow. -->
-      <div v-if="$slots.aside" class="dark absolute inset-y-0 right-4 z-2 hidden pt-3 sm:right-6 md:block lg:right-8" data-slot="home-hero-aside">
+      <!-- z-2: above the seasonal snowdrift (z-1), so the tree stands on the snow. Below xl it keeps one size: a taller tree would push its text off the photo. -->
+      <div v-if="$slots.aside" class="dark absolute inset-y-0 right-4 z-2 hidden pt-3 max-xl:top-auto max-xl:h-44 sm:right-6 md:block lg:right-8" data-slot="home-hero-aside">
         <slot name="aside" />
       </div>
 
@@ -38,7 +39,7 @@
         <p class="mt-1 text-sm first-letter:uppercase text-muted-foreground" data-testid="hero-date">
           {{ today }}
         </p>
-        <!-- On its own line under the date, for a note about the day (the season's weather). -->
+        <!-- On its own line under the date, for a note about the day (the weather). -->
         <div v-if="$slots.meta" class="mt-1">
           <slot name="meta" />
         </div>
@@ -53,14 +54,22 @@ import { computed } from 'vue';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { communityPhotos } from '@/Constants/communityPhotos';
 import { SeasonalAnchor } from '@/Features/Admin/Seasons';
+import type { HeroHeight } from '@/Types/enums';
 import { VILNIUS_TIMEZONE } from '@/Utils/dateTime';
 
 import type { HomeHeroImage } from './types';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   greeting: string;
   image: HomeHeroImage | null;
-}>();
+  height?: `${HeroHeight}`;
+}>(), { height: 'low' });
+
+const HEIGHTS: Record<`${HeroHeight}`, string> = {
+  low: 'min-h-32 sm:min-h-36',
+  medium: 'min-h-48 sm:min-h-56',
+  high: 'min-h-64 sm:min-h-80',
+};
 
 const { locale } = useDateFormatter();
 
@@ -85,14 +94,9 @@ const today = computed(() => new Intl.DateTimeFormat(locale.value, {
 
 <style scoped>
 .home-hero-backdrop {
-  --home-hero-ground: var(--background);
+  /* Opaque, in the scene's own tint, so drifting clouds stay behind the photo without a paper seam against the sky. */
+  --home-hero-ground: var(--app-background-tint, var(--background));
   background-color: var(--home-hero-ground);
-}
-
-/* Match the ambient winter sky's upper-viewport tint so the opaque hero backdrop blocks
-   drifting clouds behind the photo without leaving a warm-paper seam against the blue sky. */
-:global([data-slot="admin-shell"]:has([data-slot="winter-sky-backdrop"])) .home-hero-backdrop {
-  --home-hero-ground: color-mix(in oklab, var(--season-sky-ambient) 27%, var(--background));
 }
 
 .home-hero-aside-wash {

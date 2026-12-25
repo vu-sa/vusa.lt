@@ -57,7 +57,7 @@ const EXCLUDED_FROM_CATALOG = [
  * menu or Pagalba, or are legacy redirects that never render (`SearchController`'s own docblocks).
  */
 const WORKSPACELESS_ROUTES = [
-    'administration', 'profile', 'profile.notifications',
+    'administration', 'profile', 'profile.appearance', 'profile.notifications',
     'seasonTree.show',
     'search.index', 'search.agendaItems', 'search.institutions',
     'search.meetings', 'search.resources', 'representatives.index',

@@ -7,13 +7,11 @@ use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\Api\Admin\OpenAdventDoorRequest;
 use App\Http\Requests\Api\Admin\SaveTreeOrnamentRequest;
 use App\Http\Requests\Api\Admin\SaveTreePictureRequest;
-use App\Http\Requests\Api\Admin\ShowSeasonWeatherRequest;
 use App\Http\Requests\Api\Admin\ShowTreeOrnamentHeartsRequest;
 use App\Http\Requests\Api\Admin\ToggleTreeOrnamentGreetingVisibilityRequest;
 use App\Http\Requests\Api\Admin\ToggleTreeOrnamentHeartRequest;
 use App\Http\Requests\Api\Admin\UpdateTreeOrnamentGreetingRequest;
 use App\Models\TreeOrnament;
-use App\Services\CityWeather;
 use App\Services\EmblemPresenter;
 use App\Services\SeasonRewards;
 use App\Services\SeasonTreeMinePresenter;
@@ -87,11 +85,6 @@ class SeasonTreeApiController extends ApiController
     }
 
     /** The weather the tree follows, for the city the viewer picked (Vilnius by default). */
-    public function weather(ShowSeasonWeatherRequest $request, CityWeather $weather): JsonResponse
-    {
-        return $this->jsonSuccess($weather->current($request->validated('city') ?? 'vilnius'));
-    }
-
     // Authorized in SaveTreePictureRequest: super admins save the picture the Christmas greeting shows.
     public function picture(SaveTreePictureRequest $request, int $year, SeasonTreePicture $pictures): JsonResponse
     {

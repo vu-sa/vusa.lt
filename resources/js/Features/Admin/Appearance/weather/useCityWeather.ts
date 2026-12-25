@@ -3,19 +3,19 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { apiRequest } from '@/Composables/useApi';
 
-import { SEASON_CITIES, type SeasonCity, type SeasonWeather } from './types';
+import { WEATHER_CITIES, type WeatherCity, type CityWeather } from './types';
 
 /** Matches the server's cache window; asking more often would only return the same answer. */
 const REFRESH_MS = 10 * 60 * 1000;
 
-const stored = useStorage<SeasonCity>('vusa-season-tree-city', 'vilnius');
-const city = ref<SeasonCity>(SEASON_CITIES.includes(stored.value) ? stored.value : 'vilnius');
-const weather = ref<SeasonWeather | null>(null);
+const stored = useStorage<WeatherCity>('vusa-season-tree-city', 'vilnius');
+const city = ref<WeatherCity>(WEATHER_CITIES.includes(stored.value) ? stored.value : 'vilnius');
+const weather = ref<CityWeather | null>(null);
 /** Everyone currently showing the weather; one fetch serves them all. */
 const consumers = new Set<() => boolean>();
 let timer: ReturnType<typeof setInterval> | null = null;
 let listening = false;
-let loadedFor: SeasonCity | null = null;
+let loadedFor: WeatherCity | null = null;
 let loadedAt = 0;
 
 const wanted = () => [...consumers].some(enabled => enabled());
@@ -38,7 +38,7 @@ const load = async (force = false) => {
   loadedFor = asked;
   loadedAt = Date.now();
   try {
-    const result = await apiRequest<SeasonWeather>(route('api.v1.admin.seasonTree.weather', { city: asked }));
+    const result = await apiRequest<CityWeather>(route('api.v1.admin.weather.show', { city: asked }));
     if (city.value === asked) {
       weather.value = result.ok ? result.data : null;
     }
@@ -65,10 +65,10 @@ const onVisibilityChange = () => {
 watch(city, () => load(true));
 
 /**
- * The weather the season follows. The city is the viewer's own choice, kept in this browser
+ * The weather the background, Pradžia and the winter tree follow. The city is the viewer's own choice, kept in this browser
  * (Vilnius until they pick another); nothing is stored on the account.
  */
-export function useSeasonWeather(enabled: () => boolean) {
+export function useCityWeather(enabled: () => boolean) {
   onMounted(() => {
     consumers.add(enabled);
     timer ??= setInterval(refresh, REFRESH_MS);
@@ -95,7 +95,7 @@ export function useSeasonWeather(enabled: () => boolean) {
 
   watch(enabled, () => load());
 
-  const choose = (next: SeasonCity) => {
+  const choose = (next: WeatherCity) => {
     city.value = next;
     stored.value = next;
   };

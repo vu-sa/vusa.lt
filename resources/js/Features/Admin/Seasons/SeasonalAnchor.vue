@@ -18,9 +18,7 @@ const PACKS: Record<string, Partial<Record<SeasonalAnchorName, Component>>> = {
   advent: ADVENT_ANCHORS,
 };
 
-const { season, decorationsOn, weatherOn } = useSeason();
+const { season, decorationsOn } = useSeason();
 
-/** The winter sky follows its own switch; every other piece follows the decorations. */
-const shown = computed(() => (props.name === 'winter-sky' ? weatherOn.value : decorationsOn.value));
-const piece = computed(() => (shown.value && season.value ? PACKS[season.value.key]?.[props.name] ?? null : null));
+const piece = computed(() => (decorationsOn.value && season.value ? PACKS[season.value.key]?.[props.name] ?? null : null));
 </script>

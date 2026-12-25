@@ -534,7 +534,7 @@ test('tree writes enforce per-user limits while allowing catch-up door opens and
     $this->putJson($ornament, treeOrnamentInput())->assertTooManyRequests();
     // Interactive catch-up actions (opening doors / hearting) keep their own headroom.
     $this->postJson($door)->assertOk();
-    $this->getJson(route('api.v1.admin.seasonTree.weather', ['city' => 'invalid']))
+    $this->getJson(route('api.v1.admin.weather.show', ['city' => 'invalid']))
         ->assertUnprocessable()->assertJsonValidationErrors('city');
 
     asUser($second)->putJson($ornament, treeOrnamentInput())->assertOk();

@@ -45,15 +45,15 @@
 </template>
 
 <script setup lang="ts">
-import { useDark } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { nextTick, ref, useId } from 'vue';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+import { useColorScheme } from '@/Composables/useColorScheme';
 
 const uid = useId();
 // The same preference the shell's account menu toggles.
-const isDark = useDark();
+const { isDark } = useColorScheme();
 const { isReducedMotion } = useAccessibilityPreferences();
 const setting = ref(false);
 

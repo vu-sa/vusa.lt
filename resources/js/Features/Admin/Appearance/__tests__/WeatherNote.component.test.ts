@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 
-import WeatherNote from '../WeatherNote.vue';
+import WeatherNote from '../weather/WeatherNote.vue';
 
 describe('WeatherNote', () => {
   beforeEach(() => localStorage.clear());
@@ -12,13 +12,13 @@ describe('WeatherNote', () => {
     const wrapper = mountNote();
     const temperature = wrapper.get('[data-slot="weather-temperature"]');
 
-    expect(temperature.text()).not.toContain('season.tree.weather_feels_like');
+    expect(temperature.text()).not.toContain('appearance.weather.feels_like');
     await temperature.trigger('click');
-    expect(temperature.text()).toContain('season.tree.weather_feels_like');
-    expect(mountNote().get('[data-slot="weather-temperature"]').text()).toContain('season.tree.weather_feels_like');
+    expect(temperature.text()).toContain('appearance.weather.feels_like');
+    expect(mountNote().get('[data-slot="weather-temperature"]').text()).toContain('appearance.weather.feels_like');
 
     await temperature.trigger('click');
-    expect(temperature.text()).not.toContain('season.tree.weather_feels_like');
+    expect(temperature.text()).not.toContain('appearance.weather.feels_like');
   });
 
   it('shows the measured temperature when the station reports no feels-like one', () => {
@@ -34,10 +34,10 @@ describe('WeatherNote', () => {
       props: { city: 'kaunas', weather: { city: 'kaunas', snow: 2, condition: 'snow', cloudCover: 90, wind: 5.6, isDay: true, temperature: -3.4 } },
     }).text();
 
-    expect(text).toContain('season.tree.city_kaunas');
+    expect(text).toContain('appearance.city.kaunas');
     expect(text).toContain('−3°');
-    expect(text).toContain('season.tree.weather_snow');
-    expect(text).toContain('season.tree.weather_wind');
+    expect(text).toContain('appearance.weather.snow');
+    expect(text).toContain('appearance.weather.wind');
   });
 
   it('leaves the condition out rather than showing a raw key when an older payload lacks it', () => {
@@ -49,7 +49,7 @@ describe('WeatherNote', () => {
   it('still offers the city choice when there is no weather to show', () => {
     const wrapper = mount(WeatherNote, { props: { city: 'siauliai', weather: null } });
 
-    expect(wrapper.find('[data-slot="weather-city"]').text()).toContain('season.tree.city_siauliai');
+    expect(wrapper.find('[data-slot="weather-city"]').text()).toContain('appearance.city.siauliai');
   });
 
   it('names the data source only where asked to', () => {

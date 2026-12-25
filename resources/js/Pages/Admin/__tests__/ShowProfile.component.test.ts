@@ -189,9 +189,11 @@ describe('ShowProfile.vue', () => {
 
     // Flush link rows for related pages
     const links = wrapper.findAll('[data-testid="inertia-link"]');
-    expect(links.length).toBe(2);
-    expect(links[0].attributes('href')).toContain('profile.notifications');
-    expect(links[1].attributes('href')).toContain('profile.roles');
+    expect(links.map(link => link.attributes('href'))).toEqual([
+      expect.stringContaining('profile.appearance'),
+      expect.stringContaining('profile.notifications'),
+      expect.stringContaining('profile.roles'),
+    ]);
   });
 
   it('opens accessibility settings, dismisses the spotlight and applies reduced motion', async () => {

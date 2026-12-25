@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { shownCloudCover } from '../types';
+import { shownCloudCover } from '../weather/types';
 
 describe('shownCloudCover', () => {
   it('draws no clouds when the weather reads clear, however much cover is reported', () => {

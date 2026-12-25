@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Measured weather in a VU city for the winter tree, so the page can snow, cloud over and drift with the
- * real place. Hourly station observations of meteo.lt (LHMT), not a forecast model; the source must be named.
+ * Measured weather in a VU city, so the background and the winter tree can snow, rain, cloud over and drift
+ * with the real place. Hourly station observations of meteo.lt (LHMT), not a forecast model; the source must be named.
  */
 class CityWeather
 {
@@ -33,15 +33,15 @@ class CityWeather
     private const int MAX_AGE_HOURS = 3;
 
     /** Bump when the cached shape changes, so a deploy never serves an entry missing a field. */
-    private const string CACHE_VERSION = 'v4';
+    private const string CACHE_VERSION = 'v5';
 
     /**
-     * @return array{city: string, snow: int, condition: string, cloudCover: int, wind: float, isDay: bool, temperature: float, feelsLike: float|null}|null
+     * @return array{city: string, snow: int, rain: int, condition: string, cloudCover: int, wind: float, isDay: bool, temperature: float, feelsLike: float|null}|null
      */
     public function current(string $city = 'vilnius'): ?array
     {
         $city = array_key_exists($city, self::CITIES) ? $city : 'vilnius';
-        $key = 'season-tree:weather:'.self::CACHE_VERSION.':'.$city;
+        $key = 'city-weather:'.self::CACHE_VERSION.':'.$city;
 
         $cached = Cache::get($key);
 
@@ -77,7 +77,7 @@ class CityWeather
     }
 
     /**
-     * @return array{city: string, snow: int, condition: string, cloudCover: int, wind: float, isDay: bool, temperature: float, feelsLike: float|null}|null
+     * @return array{city: string, snow: int, rain: int, condition: string, cloudCover: int, wind: float, isDay: bool, temperature: float, feelsLike: float|null}|null
      */
     private function fetch(string $city): ?array
     {
@@ -101,6 +101,7 @@ class CityWeather
         return [
             'city' => $city,
             'snow' => self::snow($code),
+            'rain' => self::condition($code, $cloudCover) === 'rain' ? self::strength((string) $code) : 0,
             'condition' => self::condition($code, $cloudCover),
             'cloudCover' => $cloudCover,
             'wind' => round((float) ($observation['windSpeed'] ?? 0), 1),
@@ -134,8 +135,12 @@ class CityWeather
     /** 0 none, 1 light, 2 moderate, 3 heavy. */
     private static function snow(?string $code): int
     {
+        return $code !== null && str_contains($code, 'snow') ? self::strength($code) : 0;
+    }
+
+    private static function strength(string $code): int
+    {
         return match (true) {
-            $code === null || ! str_contains($code, 'snow') => 0,
             str_contains($code, 'light') => 1,
             str_contains($code, 'heavy') => 3,
             default => 2,

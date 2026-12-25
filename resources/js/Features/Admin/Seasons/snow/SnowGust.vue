@@ -20,8 +20,9 @@
 <script setup lang="ts">
 import { onUnmounted, ref, watch } from 'vue';
 
+import SnowFall from '@/Features/Admin/Appearance/falling/SnowFall.vue';
+
 import { useSeasonSnow } from '../useSeasonSnow';
-import SnowFall from '../weather/SnowFall.vue';
 
 const FADE_FALLBACK_MS = 2600;
 

@@ -313,7 +313,8 @@ kurioms reikia dėmesio.
 ### Tema ir įrenginiai
 
 - Platforma pagal nutylėjimą atsidaro **šviesia tema**. Tamsią temą galima įjungti per savo vardą
-  → **Išvaizda → Tamsi tema**; pasirinkimas išsaugomas.
+  → **Išvaizda → Tamsi tema**; pasirinkimas išsaugomas. Fonas, oras ir Pradžios nuotrauka keičiami
+  [Išvaizdos puslapyje](/mano/paskyra-ir-prieiga#isvaizda).
 - Prieinamumo valdikliai (teksto dydis, kontrastas, nuorodų pabraukimas, sumažintas judesys)
   pasiekiami per **Išvaizda → Prieinamumas** – plačiau
   [Paskyroje ir prieigoje](/mano/paskyra-ir-prieiga#prieinamumas).

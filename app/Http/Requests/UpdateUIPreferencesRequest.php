@@ -2,10 +2,16 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\AppBackground;
+use App\Enums\AppPrecipitation;
+use App\Enums\HeroHeight;
 use App\Rules\SafeUrl;
+use App\Services\Appearance\HeroPhotos;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class UpdateUIPreferencesRequest extends FormRequest
 {
@@ -26,7 +32,15 @@ class UpdateUIPreferencesRequest extends FormRequest
     {
         return [
             'seasonal_decorations' => ['sometimes', 'boolean'],
-            'seasonal_weather' => ['sometimes', 'boolean'],
+            'background' => ['sometimes', Rule::enum(AppBackground::class)],
+            'precipitation' => ['sometimes', Rule::enum(AppPrecipitation::class)],
+            'hero_weather' => ['sometimes', 'boolean'],
+            'hero_height' => ['sometimes', Rule::enum(HeroHeight::class)],
+            'hero_photo' => ['sometimes', 'bail', 'string', 'max:64', function (string $attribute, string $value, Closure $fail): void {
+                if ($value !== HeroPhotos::AUTO && app(HeroPhotos::class)->find($value) === null) {
+                    $fail('validation.exists')->translate(['attribute' => $attribute]);
+                }
+            }],
             'season_tree_alias' => ['sometimes', 'boolean'],
             'pinned_pages' => ['nullable', 'array'],
             'pinned_pages.*.route' => ['required_with:pinned_pages', 'string'],
@@ -34,5 +48,17 @@ class UpdateUIPreferencesRequest extends FormRequest
             'pinned_pages.*.title' => ['nullable', 'string', 'max:255'],
             'pinned_pages.*.url' => ['nullable', 'string', 'max:2048', new SafeUrl],
         ];
+    }
+
+    /** @return array{background?: string, precipitation?: string, hero_weather?: bool, hero_height?: string, hero_photo?: string} */
+    public function appearance(): array
+    {
+        $appearance = $this->safe()->only(['background', 'precipitation', 'hero_weather', 'hero_height', 'hero_photo']);
+
+        if (isset($appearance['hero_weather'])) {
+            $appearance['hero_weather'] = $this->safe()->boolean('hero_weather');
+        }
+
+        return $appearance;
     }
 }

@@ -5,7 +5,6 @@ import { usePage } from '@inertiajs/vue3';
 
 import { commonStubs } from '@/tests/stubs';
 import { router } from '@/mocks/inertia.mock';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { SeasonAvatarBadge } from '@/Features/Admin/Seasons';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -84,7 +83,7 @@ describe('ShellAccountMenu', () => {
 
     expect(links.some(l => l.attributes('href')?.includes('/profile') || l.text().includes('shell.chrome.account'))).toBe(true);
     expect(links.some(l => l.text().includes('shell.account.notifications'))).toBe(true);
-    expect(wrapper.findComponent(SpotlightPopover).exists()).toBe(false);
+    expect(wrapper.get('[data-slot="appearance-link"]').attributes('href')).toContain('profile.appearance');
   });
 
   it('renders submenu triggers for appearance, help, and about without duplicating my support requests', () => {

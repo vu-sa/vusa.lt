@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 
-import { useSeasonWeather } from '../useSeasonWeather';
+import { useCityWeather } from '../weather/useCityWeather';
 
 const REFRESH_MS = 10 * 60 * 1000;
 
@@ -19,10 +19,10 @@ function weatherResponse(city: string) {
 
 function mountConsumer(initiallyEnabled = true) {
   const enabled = ref(initiallyEnabled);
-  let sky!: ReturnType<typeof useSeasonWeather>;
+  let sky!: ReturnType<typeof useCityWeather>;
   const wrapper = mount(defineComponent({
     setup() {
-      sky = useSeasonWeather(() => enabled.value);
+      sky = useCityWeather(() => enabled.value);
       return () => h('div');
     },
   }));
@@ -38,7 +38,7 @@ function mountConsumer(initiallyEnabled = true) {
   };
 }
 
-describe('useSeasonWeather', () => {
+describe('useCityWeather', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-10T12:00:00Z'));

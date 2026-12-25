@@ -4,9 +4,9 @@
     :title="$t('Mano VU SA')"
   >
     <template #hero>
-      <HomeHero :greeting :image="heroImage">
-        <template v-if="season && weatherOn" #meta>
-          <SeasonHeroWeather />
+      <HomeHero :greeting :image="heroImage" :height="heroHeight">
+        <template v-if="heroWeather" #meta>
+          <HeroWeather />
         </template>
         <template v-if="isDesktopHome && ((season && decorationsOn) || (seasonCountdown && seasonalDecorations))" #aside>
           <Deferred v-if="season && decorationsOn" data="seasonTree">
@@ -120,7 +120,8 @@ import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import type { ReservationCartSummary } from '@/Components/Reservations/types';
 import { CollectionSkeleton, OverviewStatusList } from '@/Components/Patterns';
 import { addressivize } from '@/Utils/String';
-import { SeasonCountdown, SeasonHeroWeather, SeasonTreeCard, SeasonTreeHero, useSeason, type SeasonTreeSummary } from '@/Features/Admin/Seasons';
+import { HeroWeather } from '@/Features/Admin/Appearance';
+import { SeasonCountdown, SeasonTreeCard, SeasonTreeHero, useSeason, type SeasonTreeSummary } from '@/Features/Admin/Seasons';
 import { useProductTour } from '@/Composables/useProductTour';
 import { provideTour } from '@/Composables/useTourProvider';
 import { useActionWindow, type ActionWindowInstitutionRef } from '@/Composables/useActionWindow';
@@ -158,10 +159,10 @@ const props = defineProps<{
   seasonCountdown?: { startsAt: string } | null;
 }>();
 
-const { season, decorationsOn, weatherOn } = useSeason();
+const { season, decorationsOn } = useSeason();
 const isDesktopHome = useAtLeast('md');
 // Not `decorationsOn`: it needs an active season, and the countdown only runs before one.
-const { savingSeasonalDecorations, seasonalDecorations } = useUIPreferences();
+const { heroHeight, heroWeather, savingSeasonalDecorations, seasonalDecorations } = useUIPreferences();
 
 watch(() => decorationsOn.value && !savingSeasonalDecorations.value, (ready) => {
   if (ready && props.seasonTree === undefined) {

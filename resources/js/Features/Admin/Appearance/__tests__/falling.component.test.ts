@@ -2,14 +2,15 @@ import { mount } from '@vue/test-utils';
 import { afterEach, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 
-import SnowFall from '../weather/SnowFall.vue';
+import RainFall from '../falling/RainFall.vue';
+import SnowFall from '../falling/SnowFall.vue';
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
-it('schedules snow only while the canvas has a visible size', async () => {
+it.each([['snow', SnowFall], ['rain', RainFall]])('schedules %s only while the canvas has a visible size', async (_, Falling) => {
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
   let resize: ResizeObserverCallback | undefined;
   vi.stubGlobal('ResizeObserver', class {
@@ -20,7 +21,7 @@ it('schedules snow only while the canvas has a visible size', async () => {
     observe() {}
     disconnect() {}
   });
-  const wrapper = mount(SnowFall, { props: { intensity: 1 } });
+  const wrapper = mount(Falling, { props: { intensity: 1 } });
   await nextTick();
   expect(vi.getTimerCount()).toBe(0);
 

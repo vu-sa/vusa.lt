@@ -109,6 +109,7 @@ export function createInertiaMock(spy: SpyFactory) {
     remember: spy(),
     push: spy(),
     replace: spy(),
+    flushAll: spy(() => {}),
     reload: spy((options?: Parameters<Router['reload']>[0]) => {
       console.log('Inertia router reload:', options);
       return Promise.resolve();

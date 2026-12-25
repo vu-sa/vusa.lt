@@ -1,6 +1,7 @@
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
+import { usePage } from '@/mocks/inertia.storybook';
 import { adminPage, representativeWorkspaces } from '@/mocks/adminPageStory';
 import { actionWindowRoutes, institutionsNeedingAttention, taskRows } from '@/mocks/adminToolFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
@@ -88,5 +89,12 @@ export const Busy = meta.story();
 export const NewMember = meta.story({ args: { state: 'new' } });
 
 export const Loading = meta.story({ parameters: { inertia: { deferred: true } } });
+
+const { auth } = usePage().props as unknown as { auth: { user: Record<string, unknown> } };
+const highPhoto = { pageProps: { auth: { ...auth, user: { ...auth.user, ui_preferences: { hero_height: 'high' } } } } };
+
+export const HighPhoto = meta.story({ parameters: highPhoto });
+
+export const HighPhotoPhone = meta.story({ ...phoneStory, parameters: highPhoto });
 
 export const BusyPhone = meta.story({ ...phoneStory });

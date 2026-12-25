@@ -84,12 +84,11 @@ Papuošimai, žiemos fonas, bendra eglutė, advento kalendorius ir atrakinamos p
 
 </ChangelogNote>
 
-### Papuošimai ir žiemos fonas {#papuosimai}
+### Papuošimai {#papuosimai}
 
-**Šventines dekoracijas** ir **Žiemos foną** (kuriame sniegas krenta pagal pasirinkto miesto –
-Vilniaus, Kauno ar Šiaulių – orą iš meteo.lt) galima įjungti arba išjungti atskirai eglutės
-mygtuku šalia varpelio, paskyros meniu **Išvaizda** arba profilio puslapyje. Formose ir darbo
-lentose sniegas ir žaisliukai nerodomi.
+**Šventines dekoracijas** galima įjungti arba išjungti eglutės mygtuku šalia varpelio, paskyros meniu
+**Išvaizda** arba profilio puslapyje. Formose ir darbo lentose žaisliukai nerodomi. Žiemos fonas ir
+sniegas pasirenkami atskirai, [Išvaizdos puslapyje](/mano/paskyra-ir-prieiga#isvaizda).
 
 ### Bendra eglutė {#eglute}
 

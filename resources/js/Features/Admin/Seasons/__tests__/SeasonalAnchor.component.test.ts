@@ -15,8 +15,7 @@ const advent = { key: 'advent', year: 2026, treeLocked: false };
 
 const mountAnchor = async (
   season: typeof advent | null,
-  preferences: { seasonal_decorations?: boolean; seasonal_weather?: boolean } = {},
-  name: 'context-bar' | 'winter-sky' = 'context-bar',
+  preferences: { seasonal_decorations?: boolean } = {},
 ) => {
   vi.mocked(usePage).mockReturnValue(createMockPage({
     season,
@@ -26,7 +25,7 @@ const mountAnchor = async (
   const Host = defineComponent({
     setup: () => {
       createUIPreferencesProvider();
-      return () => h(SeasonalAnchor, { name });
+      return () => h(SeasonalAnchor, { name: 'context-bar' });
     },
   });
   const wrapper = mount(Host);
@@ -41,18 +40,6 @@ describe('SeasonalAnchor', () => {
 
   it('renders nothing when the person switched decorations off', async () => {
     expect((await mountAnchor(advent, { seasonal_decorations: false })).find('[data-seasonal-anchor]').exists()).toBe(false);
-  });
-
-  it('keeps the winter sky when only the decorations are off', async () => {
-    const wrapper = await mountAnchor(advent, { seasonal_decorations: false }, 'winter-sky');
-
-    expect(wrapper.find('[data-anchor="winter-sky"]').exists()).toBe(true);
-  });
-
-  it('drops the winter sky when the winter background switch is off', async () => {
-    const wrapper = await mountAnchor(advent, { seasonal_decorations: true, seasonal_weather: false }, 'winter-sky');
-
-    expect(wrapper.find('[data-seasonal-anchor]').exists()).toBe(false);
   });
 
   it('loads the visual-only mobile garland for context-bar in season', async () => {
