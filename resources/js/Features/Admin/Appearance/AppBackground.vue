@@ -14,6 +14,8 @@
 </template>
 
 <script setup lang="ts">
+import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
+
 import RainFall from './falling/RainFall.vue';
 import SnowFall from './falling/SnowFall.vue';
 import { useBackgroundWeather } from './useAppearance';
@@ -21,6 +23,7 @@ import { shownCloudCover } from './weather/types';
 
 const DENSITY = 0.4;
 
+const { contrast } = useAccessibilityPreferences();
 /** The easter egg's gust is the shell's `SnowGust`, so this layer follows only the weather and the person's choice. */
-const { background, weather, snow, rain, wind } = useBackgroundWeather();
+const { background, weather, snow, rain, wind } = useBackgroundWeather(() => !contrast.value); // high contrast hides the scene in CSS
 </script>

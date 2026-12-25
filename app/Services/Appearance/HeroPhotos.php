@@ -70,7 +70,7 @@ final class HeroPhotos
             return isset(self::COMMUNITY[$key]) ? $this->communityPhoto($key) : null;
         }
 
-        if ($source !== 'tenant' || ! ctype_digit($key)) {
+        if ($source !== 'tenant' || preg_match('/^[1-9]\d*$/D', $key) !== 1) {
             return null;
         }
 

@@ -14,11 +14,17 @@ test('people who had switched the winter background off get a plain page without
         'updated_at' => $updatedAt,
     ]);
 
-    (require database_path('migrations/2026_12_25_000000_replace_seasonal_weather_preference.php'))->up();
+    $migration = require database_path('migrations/2026_12_25_000000_replace_seasonal_weather_preference.php');
+    $migration->up();
 
     $user->refresh();
     expect($user->ui_preferences)->not->toHaveKey('seasonal_weather')
         ->toMatchArray(['background' => $background, 'hero_weather' => $heroWeather, 'seasonal_decorations' => false])
+        ->and($user->getRawOriginal('updated_at'))->toBe($updatedAt);
+
+    $migration->down();
+    $stored = json_decode($user->refresh()->getRawOriginal('ui_preferences'), true);
+    expect($stored['seasonal_weather'] ?? true)->toBe($on)
         ->and($user->getRawOriginal('updated_at'))->toBe($updatedAt);
 })->with([
     'off' => [false, 'plain', false],

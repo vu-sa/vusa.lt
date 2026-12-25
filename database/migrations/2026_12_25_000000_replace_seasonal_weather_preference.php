@@ -32,8 +32,12 @@ return new class extends Migration
             });
     }
 
+    /** The old switch defaults to on, so whoever has both parts off needs it stored again. */
     public function down(): void
     {
-        // The old switch is not restored: its default was on, and the new choices say more than it did.
+        DB::table('users')
+            ->where('ui_preferences->background', 'plain')
+            ->where('ui_preferences->hero_weather', false)
+            ->update(['ui_preferences->seasonal_weather' => false, 'updated_at' => DB::raw('updated_at')]);
     }
 };

@@ -11,7 +11,7 @@ import {
   type ComputedRef,
   type InjectionKey,
 } from 'vue';
-import { usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { apiRequest } from '@/Composables/apiRequest';
@@ -133,7 +133,7 @@ function persist(routeName: string, body: Record<string, unknown>): void {
  * One choice, applied at once and saved behind it. Changes made while a save runs go out after it,
  * and a refused save returns to the last saved value.
  */
-function savedPreference<T extends string | boolean>(key: string, initial: T) {
+function savedPreference<T extends string | boolean>(key: string, initial: T, onSaved?: () => void) {
   const current = shallowRef<T>(initial);
   const saving = ref(false);
   let saved = initial;
@@ -145,7 +145,10 @@ function savedPreference<T extends string | boolean>(key: string, initial: T) {
     }
 
     saving.value = true;
+    // A failed request may still have reached the server, so a newer choice always goes out after it.
+    let uncertain: boolean;
     do {
+      uncertain = false;
       const requested = current.value;
       const result = await apiRequest(route('api.v1.admin.user-preferences.update'), {
         method: 'PATCH',
@@ -153,16 +156,28 @@ function savedPreference<T extends string | boolean>(key: string, initial: T) {
       }).catch(() => null);
       if (result?.ok) {
         saved = requested;
+        onSaved?.();
       }
       else if (current.value === requested) {
         current.value = saved;
         break;
       }
-    } while (current.value !== saved);
+      else {
+        uncertain = true;
+      }
+    } while (uncertain || current.value !== saved);
     saving.value = false;
   };
 
   return { value: computed(() => current.value), saving: computed(() => saving.value), set };
+}
+
+/** Pradžia arrives with its photo, so a copy prefetched before the change would show the old one. */
+function refreshHeroPhoto(): void {
+  router.flushAll();
+  if (usePage().component === 'Admin/ShowAdminHome') {
+    router.reload({ only: ['heroImage'] });
+  }
 }
 
 /**
@@ -174,7 +189,7 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
   const background = savedPreference('background', server.background);
   const precipitation = savedPreference('precipitation', server.precipitation);
   const heroWeather = savedPreference('hero_weather', server.heroWeather);
-  const heroPhoto = savedPreference('hero_photo', server.heroPhoto);
+  const heroPhoto = savedPreference('hero_photo', server.heroPhoto, refreshHeroPhoto);
 
   // Recently visited — local mirror, seeded from server, kept in sync optimistically.
   const recentRaw = ref<StoredRecentPage[]>([...server.recent]);

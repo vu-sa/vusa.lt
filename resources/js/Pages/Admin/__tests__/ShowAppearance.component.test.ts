@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
@@ -60,6 +60,23 @@ describe('ShowAppearance', () => {
 
     expect(checked()).toBe('tenant:1');
     expect(saved()).toEqual([{ hero_photo: 'tenant:1' }]);
+    expect(router.flushAll).toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('sends the newest choice after a lost response, even when it equals the last saved one', async () => {
+    let loseResponse!: () => void;
+    fetchSpy.mockImplementationOnce(() => new Promise((_, reject) => {
+      loseResponse = () => reject(new TypeError('Failed to fetch'));
+    }));
+    const wrapper = await mountPage({ background: 'plain', hero_weather: false });
+
+    await wrapper.get('input[name="app-background"][value="winter"]').setValue();
+    await wrapper.get('input[name="app-background"][value="plain"]').setValue();
+    loseResponse();
+    await flushPromises();
+
+    expect(saved()).toEqual([{ background: 'winter' }, { background: 'plain' }]);
     wrapper.unmount();
   });
 

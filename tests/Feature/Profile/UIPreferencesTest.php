@@ -176,7 +176,7 @@ describe('appearance', function (): void {
             ->assertUnprocessable()->assertJsonValidationErrors($key);
     })->with([
         ['background', 'beach'], ['precipitation', 'hail'], ['hero_weather', 'maybe'],
-        ['hero_photo', 'community:nobody'], ['hero_photo', 'tenant:999999'], ['hero_photo', '/images/any.jpg'],
+        ['hero_photo', 'community:nobody'], ['hero_photo', 'tenant:999999'], ['hero_photo', 'tenant:0001'], ['hero_photo', '/images/any.jpg'],
     ]);
 });
 
