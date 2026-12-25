@@ -1,3 +1,5 @@
+import type { AgendaItemType } from '@/Types/enums';
+
 /** Mirrors `AgendaTemplateDefinition::schema()`: the server owns the fields, the editor only renders them. */
 export interface AgendaTemplateField {
   key: string;
@@ -20,6 +22,11 @@ export interface AgendaTemplateSchema {
   title_example: string;
   fields: AgendaTemplateField[];
   replaces: string[];
+  /** Item types the template allows. */
+  types: Array<`${AgendaItemType}`>;
+  default_type: `${AgendaItemType}` | null;
+  /** Item flags the template answers itself, so the form does not ask. */
+  fixed: Partial<Record<string, boolean>>;
 }
 
 export type AgendaTemplateData = Record<string, string | null>;

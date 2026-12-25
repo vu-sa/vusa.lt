@@ -3,11 +3,12 @@
 namespace App\Support\AgendaTemplates;
 
 use App\Enums\AgendaItemTemplate;
+use App\Enums\AgendaItemType;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** @phpstan-type AgendaTemplateSchema array{key: string, label: string, always_private: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string, aliases: list<string>}>}>, replaces: list<string>} */
+/** @phpstan-type AgendaTemplateSchema array{key: string, label: string, always_private: bool, title_hint: string, title_example: string, fields: list<array{key: string, kind: string, required: bool, group: string|null, max_length: int|null, label: string, help: string|null, options: list<array{value: string, label: string, aliases: list<string>}>}>, replaces: list<string>, types: list<AgendaItemType>, default_type: AgendaItemType|null, fixed: array<string, bool>} */
 abstract class AgendaTemplateDefinition
 {
     abstract protected function template(): AgendaItemTemplate;
@@ -32,6 +33,28 @@ abstract class AgendaTemplateDefinition
 
     /** @return list<string> */
     abstract public function replacesStandardFields(): array;
+
+    /** @return list<AgendaItemType> */
+    public function types(): array
+    {
+        return array_values(array_filter(AgendaItemType::cases(), fn (AgendaItemType $type): bool => $type !== AgendaItemType::Break));
+    }
+
+    /** The type a new item starts with; null leaves the choice to the editor. */
+    public function defaultType(): ?AgendaItemType
+    {
+        return null;
+    }
+
+    /**
+     * Item flags the template answers itself, so nobody is asked.
+     *
+     * @return array<string, bool>
+     */
+    public function fixedValues(): array
+    {
+        return [];
+    }
 
     /** @return array<string, mixed> */
     public function rules(string $prefix = 'template_data'): array
@@ -67,6 +90,12 @@ abstract class AgendaTemplateDefinition
     public function isFilled(array $data): bool
     {
         return array_all($this->fields(), fn (TemplateField $field): bool => ! $field->required || filled($data[$field->key] ?? null));
+    }
+
+    /** @param array<string, string|null> $data */
+    public function groupHasAnswers(string $group, array $data): bool
+    {
+        return array_any($this->fields(), fn (TemplateField $field): bool => $field->group === $group && filled($data[$field->key] ?? null));
     }
 
     /** @return AgendaTemplateSchema */
@@ -111,6 +140,9 @@ abstract class AgendaTemplateDefinition
             'title_example' => __("agenda_templates.{$key}.title_example"),
             'fields' => $fields,
             'replaces' => $this->replacesStandardFields(),
+            'types' => $this->types(),
+            'default_type' => $this->defaultType(),
+            'fixed' => $this->fixedValues(),
         ];
     }
 }

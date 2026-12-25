@@ -75,7 +75,7 @@
       </div>
     </FormFieldWrapper>
 
-    <label class="flex cursor-pointer items-center gap-3 text-sm text-foreground pointer-coarse:min-h-11">
+    <label v-if="!isFixed('brought_by_students')" class="flex cursor-pointer items-center gap-3 text-sm text-foreground pointer-coarse:min-h-11">
       <Checkbox v-model="draft.brought_by_students" />
       {{ $t('meetings.item.brought_by_students') }}
     </label>
@@ -247,12 +247,18 @@ function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+const startingType = (): AgendaItemType | null => {
+  const { type } = props.form;
+  const schema = props.templateSchema;
+  return !schema || (type && schema.types.includes(type)) ? type : schema.default_type;
+};
+
 const fromForm = (): TextDraft => clone({
   title: props.form.title,
-  type: props.form.type,
+  type: startingType(),
   is_private: props.form.is_private ?? false,
   public_title: props.form.public_title ?? { lt: '', en: '' },
-  brought_by_students: props.form.brought_by_students,
+  brought_by_students: props.templateSchema?.fixed.brought_by_students ?? props.form.brought_by_students,
   description: props.form.description,
   student_position: props.form.student_position,
   start_time: props.form.start_time ?? props.defaultStartTime,
@@ -263,8 +269,8 @@ const fromForm = (): TextDraft => clone({
 
 const draft = reactive<TextDraft>(fromForm());
 
-const typeOptions = agendaItemTypeOptions();
-const typeIcon = computed(() => typeOptions.find(option => option.value === draft.type)?.icon);
+const typeOptions = computed(() => agendaItemTypeOptions(props.templateSchema?.types));
+const typeIcon = computed(() => typeOptions.value.find(option => option.value === draft.type)?.icon);
 const draftType = computed<AgendaItemType | ''>({
   get: () => draft.type ?? '',
   set: (value) => { draft.type = value || null; },
@@ -299,6 +305,7 @@ const initialFocus = computed(() => {
 const templateErrors = computed(() => props.form.errors as Partial<Record<string, string>>);
 
 const replacesField = (field: string) => props.templateSchema?.replaces.includes(field) ?? false;
+const isFixed = (field: string) => field in (props.templateSchema?.fixed ?? {});
 const hasTranslatedFields = computed(() => !props.templateSchema
   || !props.templateSchema.always_private
   || !replacesField('description')

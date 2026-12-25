@@ -12,6 +12,7 @@ use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
 use App\Models\Vote;
+use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
 use App\Settings\MeetingSettings;
 use App\Support\AgendaTemplates\StaffEvaluationTemplate;
@@ -158,6 +159,72 @@ test('saving a templated item forces privacy and generates its titles', function
         ->and($item->activitiesAsSubject()->get()->pluck('attribute_changes')->toJson(JSON_UNESCAPED_UNICODE))
         ->not->toContain($this->evaluationData['full_name']);
 });
+
+test('the template starts the type and answers its fixed flags on both creation routes', function (): void {
+    asUser($this->editor)->post(route('agendaItems.store'), [
+        'meeting_id' => $this->meeting->id,
+        'agendaItemTitles' => [null, 'Kiti klausimai'],
+        'templates' => ['staff_evaluation', null],
+        'templateData' => [$this->evaluationData, null],
+        'broughtByStudentsFlags' => [true, true],
+    ])->assertSessionHasNoErrors();
+
+    [$templated, $plain] = $this->meeting->agendaItems()->orderBy('order')->get()->all();
+    expect($templated->type)->toBe(AgendaItemType::Voting)
+        ->and($templated->brought_by_students)->toBeFalse()
+        ->and($plain->type)->toBeNull()
+        ->and($plain->brought_by_students)->toBeTrue();
+
+    asUser($this->editor)->post(route('meetings.store'), [
+        'start_time' => now()->addDays(2)->format('Y-m-d H:i'),
+        'institution_id' => $this->institution->id,
+        'type' => 'in-person',
+        'agendaItems' => [['order' => 1, 'template' => 'staff_evaluation', 'template_data' => $this->evaluationData, 'brought_by_students' => true]],
+    ])->assertSessionHasNoErrors();
+
+    $created = AgendaItem::query()->where('meeting_id', '!=', $this->meeting->id)->sole();
+    expect($created->type)->toBe(AgendaItemType::Voting)
+        ->and($created->brought_by_students)->toBeFalse();
+});
+
+test('a templated item refuses a break and ignores a posted fixed flag', function (): void {
+    $item = AgendaItem::factory()->for($this->meeting)->create([
+        'template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData, 'type' => AgendaItemType::Deferred,
+    ]);
+
+    asUser($this->editor)->patch(route('agendaItems.update', $item), ['type' => 'break'])->assertSessionHasErrors('type');
+    asUser($this->editor)->patch(route('agendaItems.update', $item), ['type' => 'withdrawn', 'brought_by_students' => true])->assertSessionHasNoErrors();
+
+    expect($item->refresh()->type)->toBe(AgendaItemType::Withdrawn)
+        ->and($item->brought_by_students)->toBeFalse();
+});
+
+test('applying a template replaces a type it does not offer and keeps one it does', function (AgendaItemType $before, AgendaItemType $after): void {
+    $item = AgendaItem::factory()->for($this->meeting)->create(['type' => $before, 'brought_by_students' => true]);
+
+    $item->update(['template' => AgendaItemTemplate::StaffEvaluation, 'template_data' => $this->evaluationData]);
+
+    expect($item->refresh()->type)->toBe($after)
+        ->and($item->brought_by_students)->toBeFalse();
+})->with([
+    'break' => [AgendaItemType::Break, AgendaItemType::Voting],
+    'deferred' => [AgendaItemType::Deferred, AgendaItemType::Deferred],
+]);
+
+test('the agenda list marks answers from the template, not the text it hides', function (array $data, bool $hasPosition): void {
+    $item = AgendaItem::factory()->for($this->meeting)->create([
+        'template' => AgendaItemTemplate::StaffEvaluation,
+        'template_data' => $data,
+        'description' => ['lt' => 'Ankstesnis aprašymas'],
+        'student_position' => ['lt' => 'Ankstesnė pozicija'],
+    ]);
+
+    expect(AgendaItemPresenter::forMeetingList($item->load('votes'), $this->editor))
+        ->toMatchArray(['has_description' => false, 'has_student_position' => $hasPosition]);
+})->with([
+    'answered' => [['full_name' => 'Žydrūnė Šimkūnaitė', 'student_opinion' => 'Pritariame'], true],
+    'unanswered' => [['full_name' => 'Žydrūnė Šimkūnaitė'], false],
+]);
 
 test('converting a public item evicts search before persisting the privacy change', function (): void {
     $item = AgendaItem::factory()->for($this->meeting)->create(['is_private' => false]);

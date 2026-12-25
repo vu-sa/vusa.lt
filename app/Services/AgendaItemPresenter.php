@@ -55,6 +55,9 @@ class AgendaItemPresenter
             ];
         }
 
+        $definition = $item->template?->definition();
+        $replaced = $definition?->replacesStandardFields() ?? [];
+
         return [
             'id' => $item->id,
             'order' => $item->order,
@@ -67,10 +70,12 @@ class AgendaItemPresenter
             'votes' => $votes,
             'comments_count' => (int) $item->getAttribute('comments_count'),
             'has_notes' => (bool) $item->getAttribute('has_notes'),
-            'has_description' => self::hasTranslation($item, 'description'),
-            'has_student_position' => self::hasTranslation($item, 'student_position'),
+            'has_description' => ! in_array('description', $replaced, true) && self::hasTranslation($item, 'description'),
+            'has_student_position' => $definition !== null && in_array('student_position', $replaced, true)
+                ? $definition->groupHasAnswers('student_position', $item->template_data ?? [])
+                : self::hasTranslation($item, 'student_position'),
             'template' => $item->template,
-            'template_complete' => $item->template?->definition()->isFilled($item->template_data ?? []) ?? true,
+            'template_complete' => $definition?->isFilled($item->template_data ?? []) ?? true,
         ];
     }
 

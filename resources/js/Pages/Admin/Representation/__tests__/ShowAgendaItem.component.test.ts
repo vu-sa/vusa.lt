@@ -147,6 +147,22 @@ describe('ShowAgendaItem.vue', () => {
       expect(sheet(wrapper).props('form').template_data).toEqual({ full_name: 'Jonas Jonaitis' });
     });
 
+    it('keeps text the template hides readable for editors only', () => {
+      const agendaItem = { ...templated, description: { lt: 'Senas aprašymas', en: '' } };
+      const former = '[data-testid="agenda-item-former-description"]';
+
+      expect(createWrapper({ agendaItem, meetingAgendaTemplateSchemas: templates }).get(former).text()).toContain('Senas aprašymas');
+      expect(createWrapper({ agendaItem, abilities: { update: false, delete: false } }).find(former).exists()).toBe(false);
+      expect(createWrapper().find(former).exists()).toBe(false);
+    });
+
+    it('opens the first vote of an item whose template made it a voting one, without marking it unsaved', () => {
+      const form = sheet(createWrapper({ agendaItem: { ...templated, votes: [] }, meetingAgendaTemplateSchemas: templates })).props('form');
+
+      expect(form.votes).toHaveLength(1);
+      expect(form.isDirty).toBeFalsy();
+    });
+
     it('still offers the item its own template after the type dropped it', () => {
       const wrapper = createWrapper({ agendaItem: templated, meetingAgendaTemplateSchemas: [] });
       expect(dialog(wrapper).props('schemas').map((schema: { key: string }) => schema.key)).toEqual(['staff_evaluation']);

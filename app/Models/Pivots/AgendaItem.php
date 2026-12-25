@@ -197,6 +197,13 @@ class AgendaItem extends Pivot implements Commentable
         }
 
         $definition = $this->template->definition();
+        if ($this->type === null || ! in_array($this->type, $definition->types(), true)) {
+            $this->type = $definition->defaultType();
+        }
+        foreach ($definition->fixedValues() as $attribute => $value) {
+            $this->setAttribute($attribute, $value);
+        }
+
         $switchingTemplate = $previous !== null && $templateChanged;
         if ($definition->alwaysPrivate()) {
             $this->is_private = true;

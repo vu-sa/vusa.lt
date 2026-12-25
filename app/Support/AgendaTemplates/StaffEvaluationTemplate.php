@@ -4,6 +4,7 @@ namespace App\Support\AgendaTemplates;
 
 use App\Enums\AcademicPosition;
 use App\Enums\AgendaItemTemplate;
+use App\Enums\AgendaItemType;
 use App\Enums\StaffEvaluationProcedure;
 use App\Enums\TemplateFieldKind;
 use App\Rules\FullPersonName;
@@ -53,5 +54,15 @@ class StaffEvaluationTemplate extends AgendaTemplateDefinition
     public function replacesStandardFields(): array
     {
         return ['description', 'student_position'];
+    }
+
+    public function defaultType(): AgendaItemType
+    {
+        return AgendaItemType::Voting;
+    }
+
+    public function fixedValues(): array
+    {
+        return ['brought_by_students' => false];
     }
 }

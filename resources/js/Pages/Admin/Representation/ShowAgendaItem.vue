@@ -222,6 +222,19 @@
         </OverviewSection>
 
         <OverviewSection
+          v-for="former in formerTexts"
+          :key="former.key"
+          variant="home"
+          :title="former.label"
+          :icon="former.icon"
+          :data-testid="`agenda-item-former-${former.key}`"
+        >
+          <p class="max-w-prose whitespace-pre-line text-sm leading-relaxed text-foreground">
+            {{ former.text }}
+          </p>
+        </OverviewSection>
+
+        <OverviewSection
           v-if="problems.length || canUpdate"
           variant="home"
           :empty="!problems.length"
@@ -292,7 +305,7 @@
       @change="changeTemplate"
     />
 
-    <AgendaItemTypeDialog v-if="canUpdate" v-model:open="typeDialogOpen" :form :meeting />
+    <AgendaItemTypeDialog v-if="canUpdate" v-model:open="typeDialogOpen" :form :meeting :allowed-types="templateSchema?.types" />
 
     <AgendaItemVotesSheetForm
       v-if="canUpdate"
@@ -375,7 +388,7 @@ import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { agendaItemStatuses, statusRoleParts } from '@/Constants/statusIcons';
 import { getAgendaItemStatus } from '@/Composables/useAgendaItemStyling';
 import { enterAgendaItem } from '@/Composables/useRecordTrail';
-import { agendaItemFormData, useAgendaItemAutosave, type AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
+import { agendaItemFormData, createVote, useAgendaItemAutosave, type AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { ModelEnum } from '@/Types/enums';
@@ -547,7 +560,12 @@ const defaultStartTimeFromPreviousItem = (): string | null => {
   return previous?.end_time ? String(previous.end_time).slice(0, 5) : null;
 };
 
-const form = useForm<AgendaItemFormData>(agendaItemFormData(props.agendaItem));
+const initialForm = agendaItemFormData(props.agendaItem);
+// A template sets the type on creation, so the first vote is opened here as choosing the type would.
+if (initialForm.template && initialForm.type === 'voting' && initialForm.votes.length === 0 && props.abilities.update) {
+  initialForm.votes.push(createVote());
+}
+const form = useForm<AgendaItemFormData>(initialForm);
 
 // A tap is a whole answer, so it saves quickly; the sheet saves on its own button.
 const { saveStatus, saveThen } = useAgendaItemAutosave(form, props.agendaItem.id, 700, ['goalLinks']);
@@ -603,6 +621,14 @@ const displayTitle = computed(() => {
 });
 const descriptionText = computed(() => form.description.lt || form.description.en);
 const studentPositionText = computed(() => form.student_position.lt || form.student_position.en);
+
+/** Text written before the item took a template that has its own fields for it; only its editors are shown it. */
+const formerTexts = computed(() => (canUpdate.value
+  ? [
+      { key: 'description', label: $t('agenda_templates.ui.former_description'), icon: FileText, text: descriptionText.value },
+      { key: 'student_position', label: $t('agenda_templates.ui.former_student_position'), icon: MessageSquareQuote, text: studentPositionText.value },
+    ].filter(({ key, text }) => replacesField(key) && text)
+  : []));
 
 const isVoting = computed(() => form.type === 'voting');
 

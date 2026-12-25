@@ -19,6 +19,9 @@ export const staffEvaluationTemplate: AgendaTemplateSchema = {
   title_hint: 'Pavadinimas sudaromas iš vardo, pareigų ir procedūros.',
   title_example: 'Minerva Makgonagal — profesorius (atestacija)',
   replaces: ['description', 'student_position'],
+  types: ['voting', 'informational', 'deferred', 'withdrawn'],
+  default_type: 'voting',
+  fixed: { brought_by_students: false },
   fields: [
     field('full_name', 'Vardas ir pavardė', { required: true, help: 'Pilnas vardas ir pavardė, be inicialų.' }),
     field('position', 'Pareigos', { kind: 'select', required: true, options: ['Profesorius', 'Docentas', 'Asistentas', 'Jaunesnysis asistentas', 'Lektorius', 'Mokslo darbuotojas'].map(label => ({ value: label, label, aliases: [] })) }),
@@ -35,6 +38,9 @@ export const publicTemplate: AgendaTemplateSchema = {
   title_hint: 'Pavadinimas sudaromas iš metų.',
   title_example: '2027 m. biudžetas',
   replaces: ['description'],
+  types: ['voting', 'informational'],
+  default_type: null,
+  fixed: {},
   fields: [
     field('year', 'Metai', { required: true }),
     field('source', 'Šaltinis', { kind: 'select', group: 'funding', options: [{ value: 'budget', label: 'Biudžeto lėšos', aliases: [] }] }),

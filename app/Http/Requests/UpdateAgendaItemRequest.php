@@ -64,7 +64,7 @@ class UpdateAgendaItemRequest extends FormRequest
             'description.en' => 'nullable|string',
             'order' => 'sometimes|integer|min:1',
             'brought_by_students' => 'nullable|boolean',
-            'type' => ['nullable', new Enum(AgendaItemType::class)],
+            'type' => ['nullable', Rule::enum(AgendaItemType::class)->only($definition?->types() ?? AgendaItemType::cases())],
             'student_position' => 'nullable|array',
             'student_position.lt' => 'nullable|string|max:5000',
             'student_position.en' => 'nullable|string|max:5000',
@@ -117,6 +117,7 @@ class UpdateAgendaItemRequest extends FormRequest
         return [
             'title',
             ...$definition->replacesStandardFields(),
+            ...array_keys($definition->fixedValues()),
             ...($definition->alwaysPrivate() ? ['is_private', 'public_title'] : []),
         ];
     }

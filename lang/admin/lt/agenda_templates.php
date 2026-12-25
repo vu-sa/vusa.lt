@@ -51,6 +51,10 @@ return [
         'student_position' => 'Studentų pozicija',
     ],
     'ui' => [
+        'former_description' => 'Ankstesnis aprašymas',
+        'former_student_position' => 'Ankstesnė studentų pozicija',
+        'always_no' => 'Visada ne',
+        'always_yes' => 'Visada taip',
         'group_empty' => 'Dar neužpildyta.',
         'group_fill' => 'Užpildyti',
         'reasoning_hint' => 'Balsavus prieš ar susilaikius, verta pagrįsti studentų poziciją.',

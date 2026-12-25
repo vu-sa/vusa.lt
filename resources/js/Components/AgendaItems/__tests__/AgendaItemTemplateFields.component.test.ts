@@ -34,6 +34,9 @@ const schema: AgendaTemplateSchema = {
   title_hint: 'Sudaromas iš vardo.',
   title_example: 'Minerva Makgonagal — profesorius',
   replaces: ['description', 'student_position'],
+  types: ['voting', 'informational', 'deferred', 'withdrawn'],
+  default_type: 'voting',
+  fixed: { brought_by_students: false },
   fields: [
     field('procedure', 'select', { required: true, options: [{ value: 'attestation', label: 'atestacija', aliases: [] }, { value: 'competition', label: 'konkursas pareigoms eiti', aliases: ['konkursas'] }] }),
     field('position', 'select', { required: true, options: positions }),

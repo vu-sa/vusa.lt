@@ -36,7 +36,7 @@ Frontend counterpart: `useAgendaItemStyling.ts` mirrors the case list (`getAgend
 
 ## Agenda item templates
 
-Institution types offer a list of agenda templates, and each row names its own template if it uses one. Privacy comes from the template definition. `MeetingCompletionService::itemIsComplete()` also checks the template's required fields.
+Institution types offer a list of agenda templates, and each row names its own template if it uses one. Privacy, the allowed and starting `type`, and fixed flags (`fixedValues()`) come from the template definition, and `AgendaItem::normalizeTemplate()` applies them on every save. `MeetingCompletionService::itemIsComplete()` also checks the template's required fields.
 
 Persisted field keys, option values and template enum cases are permanent. Rename them through a migration. Retire a template by removing it from the offered list and keeping its enum case.
 

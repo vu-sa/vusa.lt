@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
+import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { commonStubs, stubSheetForm } from '@/tests/stubs';
 
 import { createAgendaItemForm } from './createAgendaItemForm';
@@ -28,6 +29,28 @@ function factory(props: Record<string, unknown> = {}) {
 }
 
 describe('AgendaItemSheetForm', () => {
+  it('takes the type and fixed answers from the template', async () => {
+    const { wrapper, form } = factory({ templateSchema: staffEvaluationTemplate });
+    const select = wrapper.get<HTMLSelectElement>('select#agenda-item-sheet-type');
+
+    expect(select.element.value).toBe('voting');
+    expect(select.find('option[value="break"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('meetings.item.brought_by_students');
+
+    form.brought_by_students = true;
+    await wrapper.setProps({ open: false });
+    await wrapper.setProps({ open: true });
+    await wrapper.get('form').trigger('submit');
+    expect(form.brought_by_students).toBe(false);
+  });
+
+  it('asks what the template does not answer', () => {
+    const { wrapper } = factory({ templateSchema: publicTemplate });
+
+    expect(wrapper.get<HTMLSelectElement>('select#agenda-item-sheet-type').element.value).toBe('');
+    expect(wrapper.text()).toContain('meetings.item.brought_by_students');
+  });
+
   it('edits the type with the rest of the item, only applying it on save', async () => {
     const { wrapper, form } = factory();
 

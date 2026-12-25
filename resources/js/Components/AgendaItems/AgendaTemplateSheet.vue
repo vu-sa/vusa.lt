@@ -29,6 +29,25 @@
               {{ $t(schema.always_private ? 'agenda_templates.ui.private_short' : 'agenda_templates.ui.private_optional') }}
             </dd>
           </div>
+          <div data-testid="agenda-template-types">
+            <dt class="text-muted-foreground">
+              {{ $t('meetings.item.type') }}
+            </dt>
+            <dd v-if="defaultTypeLabel" class="mt-0.5 text-foreground">
+              {{ defaultTypeLabel }}
+            </dd>
+            <dd class="mt-0.5 text-xs text-muted-foreground">
+              {{ typeOptions.map(option => option.label).join(' · ') }}
+            </dd>
+          </div>
+          <div v-if="'brought_by_students' in schema.fixed" data-testid="agenda-template-fixed">
+            <dt class="text-muted-foreground">
+              {{ $t('meetings.item.brought_by_students') }}
+            </dt>
+            <dd class="mt-0.5 text-foreground">
+              {{ $t(schema.fixed.brought_by_students ? 'agenda_templates.ui.always_yes' : 'agenda_templates.ui.always_no') }}
+            </dd>
+          </div>
         </dl>
 
         <section v-for="section in sections" :key="section.key" class="border-t border-border pt-4">
@@ -62,6 +81,7 @@ import { Eye, Lock } from '@lucide/vue';
 
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 
+import { agendaItemTypeOptions } from './agendaItemTypes';
 import { templateFieldGroups, type AgendaTemplateSchema } from './agendaTemplates';
 
 /** What a template asks for. Read-only: templates are defined in code. */
@@ -73,6 +93,9 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:open': [value: boolean];
 }>();
+
+const typeOptions = computed(() => agendaItemTypeOptions(props.schema.types));
+const defaultTypeLabel = computed(() => typeOptions.value.find(({ value }) => value === props.schema.default_type)?.label);
 
 const sections = computed(() => {
   const { identity, groups } = templateFieldGroups(props.schema);

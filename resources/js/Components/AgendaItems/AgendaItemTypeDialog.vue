@@ -59,6 +59,8 @@ const props = defineProps<{
   form: InertiaForm<AgendaItemFormData>;
   /** Words the question for an email or in-person meeting, past or upcoming; undated when absent. */
   meeting?: AgendaItemTypeMeeting | null;
+  /** The types the item's template offers; all of them without one. */
+  allowedTypes?: AgendaItemType[];
 }>();
 
 const emit = defineEmits<{
@@ -66,7 +68,7 @@ const emit = defineEmits<{
 }>();
 
 const isMobile = useIsMobile();
-const options = agendaItemTypeOptions();
+const options = computed(() => agendaItemTypeOptions(props.allowedTypes));
 const onOpenChange = computed(() => {
   const fromMobile = isMobile.value;
   return (open: boolean) => {

@@ -51,6 +51,10 @@ return [
         'student_position' => 'Students’ position',
     ],
     'ui' => [
+        'former_description' => 'Previous description',
+        'former_student_position' => 'Previous student position',
+        'always_no' => 'Always no',
+        'always_yes' => 'Always yes',
         'group_empty' => 'Not filled in yet.',
         'group_fill' => 'Fill in',
         'reasoning_hint' => 'Students voted against or abstained: it’s worth explaining their position.',

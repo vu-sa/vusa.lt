@@ -221,6 +221,11 @@ darbotvarkėje gali būti ir vienų, ir kitų. Bendrame kelių institucijų pos�
   pažymėti formoje. Pavadinimas sudaromas automatiškai.
 - **Privatumas** – priklauso nuo šablono. Klausimo pagal šabloną **Darbuotojo atestacija ar
   konkursas** paviešinti negalima: viešame posėdžio ar renginio puslapyje rodoma tik „Uždaras klausimas“.
+- **Klausimo tipas** – šablonas gali jį parinkti iš karto. Darbuotojo atestacija ar konkursas pradedamas
+  kaip **Klausimas su balsavimu**, o prireikus tipą galima pakeisti. **Pertrauka** klausimui pagal
+  šabloną nesiūloma.
+- **Studentų iškeltas klausimas** – šiame šablone neklausiama: tokie klausimai niekada nežymimi kaip
+  iškelti studentų.
 - **Studentų pozicija** – šiame šablone pildoma atskirais laukais. Jei studentai balsavo prieš ar
   susilaikė, forma primena ją pagrįsti.
 
@@ -229,11 +234,13 @@ Klausimus galima ir **įklijuoti**: pasirink, pagal kurį šabloną pildomos eil
 eilutėje parašytos pareigos, procedūra ar laikas (pvz., „Vardas Pavardė, docentas, atestacija“),
 jie užpildomi automatiškai.
 
-Jau sukurto klausimo šabloną galima pakeisti: meniu **⋯** → **Keisti šabloną**. Atsisakius šablono,
+Jau sukurto klausimo šabloną galima pakeisti: meniu **⋯** → **Keisti šabloną**. Jei klausimas jau turėjo
+aprašymą ar studentų poziciją, kuriuos pakeičia šablono laukai, senas tekstas lieka klausimo puslapyje
+(**Ankstesnis aprašymas**, **Ankstesnė studentų pozicija**). Atsisakius šablono,
 jo laukai ištrinami, pavadinimas pakeičiamas bendru, o klausimas lieka privatus.
 
 Kokie šablonai siūlomi, platformos administratorius pažymi institucijos tipo formoje. Ten pat,
-paspaudus akies ženkliuką, matyti šablono laukai ir privatumas.
+paspaudus akies ženkliuką, matyti šablono laukai, privatumas ir klausimo tipai.
 
 ## Veiksmai
 

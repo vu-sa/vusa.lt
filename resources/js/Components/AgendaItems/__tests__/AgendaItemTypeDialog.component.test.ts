@@ -32,6 +32,16 @@ describe('AgendaItemTypeDialog', () => {
     expect(choice(wrapper, 'voting').attributes('aria-pressed')).toBe('false');
   });
 
+  it('offers only the types the template allows', () => {
+    const wrapper = mount(AgendaItemTypeDialog, {
+      props: { open: true, form: createAgendaItemForm({ type: 'voting', votes: [] }), allowedTypes: ['voting', 'deferred'] },
+      global: { stubs: { ...commonStubs, VisuallyHidden: { template: '<span><slot /></span>' } } },
+    });
+
+    expect(wrapper.find('[data-testid="agenda-item-type-deferred"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="agenda-item-type-break"]').exists()).toBe(false);
+  });
+
   it('records the choice and closes, since choosing is the whole answer', async () => {
     const { wrapper, form } = factory();
 

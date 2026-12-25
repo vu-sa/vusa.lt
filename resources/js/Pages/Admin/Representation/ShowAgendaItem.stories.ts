@@ -100,6 +100,7 @@ const scenarios = {
       title: { lt: 'Minerva Makgonagal — profesorius (atestacija)', en: '' },
       is_private: true,
       template: staffEvaluationTemplate.key,
+      description: { lt: 'Kandidatas dėsto tris dalykus.', en: '' },
       template_data: { procedure: 'attestation', position: 'Profesorius', full_name: 'Minerva Makgonagal', student_opinion: 'Studentai prašė daugiau grįžtamojo ryšio.' },
       template_schema: staffEvaluationTemplate,
     }),
