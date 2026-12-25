@@ -19,7 +19,7 @@ use Microsoft\Graph\Generated\Models\Permission;
                             {--csv= : Write the affected files to this new CSV file}')]
 class AuditDocumentPermissionsCommand extends Command
 {
-    private const int CHUNK = 100;
+    private const int CHUNK = 20;
 
     public function handle(): int
     {
@@ -35,6 +35,12 @@ class AuditDocumentPermissionsCommand extends Command
 
         if ($limit !== null && (! ctype_digit($limit) || (int) $limit === 0)) {
             $this->error('--limit must be a positive number.');
+
+            return self::INVALID;
+        }
+
+        if (blank($csv) && $this->input->hasParameterOption('--csv')) {
+            $this->error('--csv needs a file name, for example --csv=permissions.csv.');
 
             return self::INVALID;
         }
@@ -115,6 +121,10 @@ class AuditDocumentPermissionsCommand extends Command
             foreach ($items as $driveItemId => $permissions) {
                 $stripped[$driveItemId] = $this->isStripped($permissions);
             }
+
+            // Graph's response objects reference each other; uncollected, they exhaust memory within a few hundred files.
+            unset($items, $permissions);
+            gc_collect_cycles();
 
             $bar->advance($chunk->count());
         }

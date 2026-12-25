@@ -110,3 +110,10 @@ test('refuses to overwrite an existing CSV', function (): void {
 
     expect(file_get_contents($this->csv))->toBe('keep');
 });
+
+test('refuses --csv without a file name', function (): void {
+    auditedDocument('unchecked');
+    auditWithPermissions(fn (): array => ['items' => [], 'transient' => []]);
+
+    $this->artisan('sharepoint:audit-document-permissions --csv')->expectsOutputToContain('needs a file name')->assertExitCode(2);
+});
