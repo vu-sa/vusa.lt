@@ -13,10 +13,10 @@
             :key="index"
             class="block rounded-sm hover:scale-125"
             :href="item.href"
-            :aria-label="item.href ? [item.title, item.note].filter(Boolean).join(', ') : undefined"
-            v-on="mark(item.title, item.note)"
+            :aria-label="item.href ? [item.title, item.note, ...(item.entries ?? []).map(entry => `${entry.label}: ${entry.value}`)].filter(Boolean).join(', ') : undefined"
+            v-on="mark(item.title, item.note, item.entries)"
           >
-            <svg :width="size" :height="size" viewBox="-7 -7 14 14" class="block overflow-visible" aria-hidden="true"><rect x="-8" y="-8" width="16" height="16" fill="transparent" /><StateMark :state="item.state" :square :flag="item.flag" /></svg>
+            <svg :width="size" :height="size" viewBox="-7 -7 14 14" class="block overflow-visible" aria-hidden="true"><rect x="-8" y="-8" width="16" height="16" fill="transparent" /><StateMark :state="item.state" :square :second="item.second" /></svg>
           </component>
         </span>
       </li>
@@ -29,14 +29,15 @@
 import { Link } from '@inertiajs/vue3';
 
 import StatisticsTooltip from '../StatisticsTooltip.vue';
+import type { TooltipEntry } from '../types';
 
-import type { MarkState } from './plotTones';
+import type { MarkState, PlotState } from './plotTones';
 import StateMark from './StateMark.vue';
 import { useMarkTooltip } from './useMarkTooltip';
 
 /** One mark per vote, seat or institution, so the size of a group shows as well as its mix. */
 withDefaults(defineProps<{
-  groups: Array<{ key: string; label: string; figure: string; marks: Array<{ state: MarkState; title: string; note?: string; flag?: boolean; href?: string }> }>;
+  groups: Array<{ key: string; label: string; figure: string; marks: Array<{ state: MarkState; title: string; note?: string; second?: PlotState; href?: string; entries?: TooltipEntry[] }> }>;
   label: string;
   square?: boolean;
   size?: number;

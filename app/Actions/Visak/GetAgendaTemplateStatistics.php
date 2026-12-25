@@ -15,9 +15,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Templated items are private, so each viewer gets only those they may open, uncached and without free-text answers.
+ * Templated items are private, so each viewer gets only those they may open, uncached. The title can name a person.
  *
- * @phpstan-type TemplateRecord array{url: string, date: string, institution: string, tenant_id: int|null, values: array<string, string|null>, decision: string|null, student_vote: string|null, passed: 'waiting'|'listed'|null}
+ * @phpstan-type TemplateRecord array{title: string, url: string, date: string, institution: string, tenant_id: int|null, values: array<string, string|null>, decision: string|null, student_vote: string|null, passed: 'waiting'|'listed'|null}
  * @phpstan-type TemplateDimension array{key: string, label: string, options: list<array{value: string, label: string}>}
  * @phpstan-type TemplateStatistics array{key: string, label: string, dimensions: list<TemplateDimension>, items: list<TemplateRecord>, plain: int}
  */
@@ -108,6 +108,7 @@ class GetAgendaTemplateStatistics
             $decision = $item->sharedOutcomeValue('decision');
             $studentVote = $item->sharedOutcomeValue('student_vote');
             $records[] = [
+                'title' => (string) $item->title,
                 'url' => route('agendaItems.show', $item->id),
                 'date' => $item->meeting->start_time->copy()->setTimezone('Europe/Vilnius')->toDateString(),
                 'institution' => (string) $institution->name,

@@ -8,6 +8,7 @@ import AgendaTemplatePanel from '../AgendaTemplatePanel.vue';
 import type { TemplateRecord, TemplateStatistics } from '../types';
 
 const record = (values: Partial<TemplateRecord>): TemplateRecord => ({
+  title: 'Vardenis Pavardenis — profesorius (atestacija)',
   url: '/mano/agendaItems/1',
   date: '2026-10-10',
   institution: 'Komisija',
@@ -32,13 +33,14 @@ function mountPanel(items: TemplateRecord[], single = false) {
 }
 
 describe('AgendaTemplatePanel', () => {
-  it('groups items in the field’s order and flags those the students voted against', () => {
+  it('groups items in the field’s order and splits those the students voted otherwise on', () => {
     const wrapper = mountPanel([record({ values: { position: 'assistant' }, decision: 'negative' }), record({}), record({ values: { position: null }, decision: null })]);
     const groups = wrapper.getComponent(StateClusters).props('groups');
 
     expect(groups.map(({ key, figure }) => [key, figure])).toEqual([['professor', '1'], ['assistant', '1'], ['unknown', '1']]);
-    expect(groups[1]!.marks[0]).toMatchObject({ state: 'bad', flag: true, href: '/mano/agendaItems/1' });
-    expect(groups[2]!.marks[0]).toMatchObject({ state: 'open', flag: false });
+    expect(groups[1]!.marks[0]).toMatchObject({ state: 'bad', second: 'good', title: 'Vardenis Pavardenis — profesorius (atestacija)', href: '/mano/agendaItems/1' });
+    expect(groups[0]!.marks[0]!.second).toBeUndefined();
+    expect(groups[2]!.marks[0]).toMatchObject({ state: 'open', second: undefined });
   });
 
   it('offers units only when several are compared', () => {

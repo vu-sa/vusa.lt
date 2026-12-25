@@ -145,9 +145,9 @@ Rodinys priklauso nuo to, kiek padalinių pasirinkta:
 | Atstovai | Pareigybės pagal padalinį | Atstovai ir neužimtos pareigybės kiekvienoje institucijoje |
 
 **Klausimai pagal šabloną.** Filtre pasirinkus institucijų tipą, kuris turi [klausimų šabloną](/visak/darbotvarkes-klausimai#sablonai)
-(pvz., PAK), kortelėje **Apžvalga** atsiranda to šablono diagrama. Kiekvienas kvadratas yra vienas svarstymas: matyti, ar jis
-priimtas ir ar studentai balsavo kitaip. Kvadratus galima sugrupuoti pagal pareigas, procedūrą arba padalinį, o paspaudus
-atveriamas pats klausimas. Vardai diagramoje nerodomi, o skaičiuojami tik tie klausimai, kuriuos gali atverti. **Be šablono**
+(pvz., PAK), kortelėje **Apžvalga** atsiranda to šablono diagrama. Kiekvienas kvadratas yra vienas svarstymas, o
+spalva rodo sprendimą. Jei studentai balsavo kitaip, kvadratas perskirtas: viršuje sprendimas, apačioje studentų balsas. Kvadratus galima sugrupuoti pagal pareigas, procedūrą arba padalinį, o paspaudus
+atveriamas pats klausimas. Užvedus pelę matyti klausimo pavadinimas ir balsai. Rodomi tik tie klausimai, kuriuos gali atverti. **Be šablono**
 rodo, kiek balsuotų klausimų į diagramą nepatenka, nes jų šablono laukai neužpildyti.
 
 <ChangelogNote date="2026-12-25" title="Statistika pagal klausimo šabloną">

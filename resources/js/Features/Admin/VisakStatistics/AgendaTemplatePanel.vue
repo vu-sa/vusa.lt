@@ -21,6 +21,9 @@
     </template>
     <template #info>
       <p>{{ $t('visak.statistics.panels.template.about') }}</p>
+      <p v-if="template.items.some(differs)">
+        {{ $t('visak.statistics.panels.template.split') }}
+      </p>
       <p>{{ $t('visak.statistics.panels.template.access') }}</p>
       <p v-if="template.plain > 0">
         {{ $t('visak.statistics.panels.template.plain_note') }}
@@ -34,7 +37,7 @@ import { FileCheck2 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
-import type { MarkState } from '@/Components/Statistics/charts/plotTones';
+import type { MarkState, PlotState } from '@/Components/Statistics/charts/plotTones';
 import StateClusters from '@/Components/Statistics/charts/StateClusters.vue';
 import StateKey from '@/Components/Statistics/charts/StateKey.vue';
 import ChartPanel from '@/Components/Statistics/ChartPanel.vue';
@@ -60,7 +63,8 @@ const views = computed(() => (props.template.items.length === 0
       ...(props.single ? [] : [{ id: UNIT, label: text('unit') }]),
     ]));
 
-const stateOf = ({ decision }: TemplateRecord): MarkState => (decision === 'positive' ? 'good' : decision === 'negative' ? 'bad' : decision === null ? 'open' : 'mid');
+const voteState = (vote: string): PlotState => (vote === 'positive' ? 'good' : vote === 'negative' ? 'bad' : 'mid');
+const stateOf = ({ decision }: TemplateRecord): MarkState => (decision === null ? 'open' : voteState(decision));
 const differs = (item: TemplateRecord) => item.decision !== null && item.student_vote !== null && item.decision !== item.student_vote;
 
 /** A percentage of a handful of people says more than is known, so few are shown as a count. */
@@ -85,9 +89,12 @@ const figures = computed(() => {
   ].filter(({ shown }) => shown).map(({ key, value }) => ({ key, value, label: text(key) }));
 });
 
+/** The students' vote, only where it adds something to the decision. */
+const secondOf = (item: TemplateRecord) => (item.student_vote !== null && differs(item) ? voteState(item.student_vote) : undefined);
+
 const stateKey = computed(() => [
   ...markStates.filter(state => props.template.items.some(item => stateOf(item) === state)).map(state => ({ state, label: text(state) })),
-  ...(props.template.items.some(differs) ? [{ state: 'good' as const, flag: true, label: text('differs') }] : []),
+  ...props.template.items.filter(differs).slice(0, 1).map(item => ({ state: stateOf(item), second: secondOf(item), label: text('differs') })),
 ]);
 
 /** Items by the chosen field in the field's own order, so a filter never reshuffles the groups. */
@@ -110,10 +117,14 @@ const groupsBy = (view: string) => split(view).map(({ key, label, items }) => ({
   figure: String(items.length),
   marks: markStates.flatMap(state => items.filter(item => stateOf(item) === state).map(item => ({
     state,
-    flag: differs(item),
+    second: secondOf(item),
     href: item.url,
-    title: item.institution,
-    note: [formatRecordDate(item.date), text(state), differs(item) ? text('differs') : null].filter(Boolean).join(' · '),
+    title: item.title,
+    note: `${item.institution} · ${formatRecordDate(item.date)}`,
+    entries: [
+      { key: 'decision', label: text('decision'), value: text(state) },
+      ...(item.student_vote === null ? [] : [{ key: 'students', label: text('students'), value: text(`vote.${voteState(item.student_vote)}`) }]),
+    ],
   }))),
 }));
 

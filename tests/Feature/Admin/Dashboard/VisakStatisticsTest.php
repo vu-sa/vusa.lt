@@ -682,7 +682,7 @@ function visakTemplatedItem(Institution $institution, array $data, string $decis
     return $item;
 }
 
-test('template statistics appear for a picked type that offers a template, without the person’s name', function (): void {
+test('template statistics appear for a picked type that offers a template', function (): void {
     $this->committee->update(['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]]);
     $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Komisija');
     $other = visakStatisticsInstitution($this->tenant, $this->council, 'Taryba');
@@ -702,6 +702,7 @@ test('template statistics appear for a picked type that offers a template, witho
         ->assertJsonPath('data.templates.0.dimensions.*.key', ['position', 'procedure'])
         ->assertJsonPath('data.templates.0.plain', 1)
         ->assertJsonPath('data.templates.0.items', [[
+            'title' => $item->title,
             'url' => route('agendaItems.show', $item),
             'date' => '2026-10-10',
             'institution' => 'Komisija',
@@ -711,7 +712,7 @@ test('template statistics appear for a picked type that offers a template, witho
             'student_vote' => 'positive',
             'passed' => null,
         ]])
-        ->assertDontSee('Šimkūnaitė')->assertDontSee('Privatūs argumentai');
+        ->assertDontSee('Privatūs argumentai');
 });
 
 test('template statistics leave out items the reader may not open', function (): void {
@@ -723,7 +724,8 @@ test('template statistics leave out items the reader may not open', function ():
     asUser($reader)->getJson(route('api.v1.admin.visak.statistics', ['group' => 'templates', 'tenant_ids' => [$this->tenant->id], 'type_ids' => [$this->committee->id]]))
         ->assertOk()
         ->assertJsonCount(1, 'data.templates')
-        ->assertJsonPath('data.templates.0.items', []);
+        ->assertJsonPath('data.templates.0.items', [])
+        ->assertDontSee('Šimkūnaitė');
 });
 
 test('template statistics tell which items wait at another body and keep their query count', function (): void {

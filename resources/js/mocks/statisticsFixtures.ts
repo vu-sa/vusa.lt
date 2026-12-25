@@ -505,6 +505,8 @@ const agendaItems = [
 /** The type whose bodies offer the staff evaluation template. */
 export const templatedTypeId = 4;
 
+const positionNames: Record<string, string> = { professor: 'Profesorius', associate_professor: 'Docentas', assistant: 'Asistentas', chief_researcher: 'Vyriausiasis mokslo darbuotojas' };
+
 export function templatesFor(unitIds: number[]): StatisticsTemplates {
   const positions = ['professor', 'associate_professor', 'associate_professor', 'assistant', 'assistant', 'chief_researcher'];
   const items = unitIds.flatMap(unitInstitutions).filter(({ typeId }) => typeId === templatedTypeId).flatMap((institution) => {
@@ -517,12 +519,16 @@ export function templatesFor(unitIds: number[]): StatisticsTemplates {
       const decision = roll < 0.78 ? 'positive' : roll < 0.9 ? 'negative' : roll < 0.95 ? 'neutral' : null;
       const onward = decision === 'positive' && ['professor', 'chief_researcher'].includes(position);
 
+      const procedure = random() < 0.55 ? 'attestation' : 'competition';
+      const person = `${firstNames[(institution.tenantId + index * 5) % firstNames.length]} ${lastNames[(institution.tenantId * 3 + index) % lastNames.length]}`;
+
       return {
+        title: `${person} — ${positionNames[position]!.toLowerCase()} (${procedure === 'attestation' ? 'atestacija' : 'konkursas pareigoms eiti'})`,
         url: `/mano/agendaItems/${institution.id}-${index}`,
         date: dateOfWeek(9 + index * 3, 2),
         institution: `${unitShortname(institution.tenantId).replace('VU SA', 'VU')} PAK`,
         tenant_id: institution.tenantId,
-        values: { position, procedure: random() < 0.55 ? 'attestation' : 'competition' },
+        values: { position, procedure },
         decision,
         student_vote: random() < 0.82 ? decision ?? 'positive' : 'negative',
         passed: onward ? (random() < 0.5 ? 'waiting' as const : 'listed' as const) : null,
@@ -536,7 +542,7 @@ export function templatesFor(unitIds: number[]): StatisticsTemplates {
       key: 'staff_evaluation',
       label: 'Darbuotojo atestacija ar konkursas',
       dimensions: [
-        { key: 'position', label: 'Pareigos', options: [['professor', 'Profesorius'], ['associate_professor', 'Docentas'], ['assistant', 'Asistentas'], ['chief_researcher', 'Vyriausiasis mokslo darbuotojas']].map(([value, label]) => ({ value: value!, label: label! })) },
+        { key: 'position', label: 'Pareigos', options: Object.entries(positionNames).map(([value, label]) => ({ value, label })) },
         { key: 'procedure', label: 'Procedūra', options: [{ value: 'attestation', label: 'Atestacija' }, { value: 'competition', label: 'Konkursas pareigoms eiti' }] },
       ],
       items,

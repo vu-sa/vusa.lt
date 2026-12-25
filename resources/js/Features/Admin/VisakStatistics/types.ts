@@ -214,8 +214,9 @@ export interface StatisticsRecords {
   meetings: StatisticsMeetingRecord[];
 }
 
-/** One templated item the viewer may open. It never carries the person's name. */
+/** One templated item, sent only to those who may open it: the title can name a person. */
 export interface TemplateRecord {
+  title: string;
   url: string;
   date: string;
   institution: string;
