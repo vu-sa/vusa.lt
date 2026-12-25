@@ -144,6 +144,7 @@
           <MultiSelect
             v-model="selectedCategories"
             :options="categoryOptions"
+            value-field="value"
             :placeholder="capitalize($tChoice('entities.problem.categories', 2))"
           >
             <template #option="{ item }">

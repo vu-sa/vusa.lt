@@ -1,7 +1,7 @@
 import type * as Inertia from '@inertiajs/vue3';
 import { useForm } from '@inertiajs/vue3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 
 import InstitutionForm from '@/Components/AdminForms/InstitutionForm.vue';
 import PermalinkField from '@/Components/AdminForms/PermalinkField.vue';
@@ -132,6 +132,29 @@ describe('InstitutionForm.vue', () => {
     // A linked programme stays visible after the type changes.
     wrapper = mountForm({ institution: { ...institution, study_program_ids: ['p2'] }, committeeTypeIds: [2], studyPrograms });
     expect(wrapper.findComponent({ name: 'MultiSelect' }).props('modelValue')).toEqual([{ value: 'p2', label: 'Chemija (MA)' }]);
+  });
+
+  it('selects several study programmes, marking only the chosen ones', async () => {
+    // jsdom has no layout, so it has no scrollIntoView for the list to call.
+    Element.prototype.scrollIntoView = vi.fn();
+    const studyPrograms = ['Fizika', 'Chemija', 'Biologija'].map((name, index) => ({ id: `p${index}`, name, degree: 'BA', tenant_id: 2, tenant: 'VU SA FF' }));
+    wrapper = mount(InstitutionForm, {
+      props: { institution: { ...institution, types: [2] }, institutionTypes: types, assignableTenants: [], committeeTypeIds: [2], studyPrograms } as never,
+      global: { stubs },
+      attachTo: document.body,
+    });
+    const options = () => [...document.body.querySelectorAll<HTMLElement>('[role="option"]')];
+    const chosen = () => options().filter(option => option.getAttribute('aria-selected') === 'true').map(option => option.textContent?.trim());
+
+    await wrapper.get('input#institution-study-programs').trigger('click');
+    await flushPromises();
+    options()[0]?.click();
+    await flushPromises();
+    expect(chosen()).toEqual(['Fizika (BA)']);
+
+    options()[1]?.click();
+    await flushPromises();
+    expect(chosen()).toEqual(['Fizika (BA)', 'Chemija (BA)']);
   });
 
   it('edits in edit mode and creates in create mode', () => {

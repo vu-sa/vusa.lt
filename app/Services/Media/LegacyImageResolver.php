@@ -48,7 +48,8 @@ class LegacyImageResolver
             return new LegacyImageSource(LegacyImageSource::FOREIGN);
         }
 
-        if (! str_starts_with($path, '/') || str_contains($path, '..')) {
+        // Only a whole ".." segment climbs out of the folder; "Vardas P..jpg" is an ordinary name.
+        if (! str_starts_with($path, '/') || in_array('..', explode('/', rawurldecode($path)), true)) {
             return new LegacyImageSource(LegacyImageSource::JUNK);
         }
 

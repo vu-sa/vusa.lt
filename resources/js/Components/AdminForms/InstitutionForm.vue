@@ -187,6 +187,7 @@
             id="institution-study-programs"
             v-model="selectedStudyPrograms"
             :options="studyProgramOptions"
+            value-field="value"
             :placeholder="$t('Pasirink studijų programas')"
             :empty-text="form.tenant_id ? $t('Nieko nerasta') : $t('Pirmiausia pasirink padalinį')"
           >

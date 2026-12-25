@@ -163,7 +163,8 @@ test('a repopulated completion keeps the bell without adding a digest in the que
     $meeting->agendaItems()->toBase()->update(['type' => AgendaItemType::Informational->value]);
 
     $queue = Queue::fake([SendQueuedNotifications::class]);
-    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true])->assertSuccessful();
+    $this->travelTo($meeting->start_time->copy()->subMinute());
+    $this->artisan('tasks:repopulate', ['model' => 'meeting'])->assertSuccessful();
 
     $jobs = $queue->pushed(SendQueuedNotifications::class, fn ($job) => $job->notification instanceof TaskAutoCompletedNotification
         && $job->channels === ['database']);
@@ -182,7 +183,8 @@ test('repopulating an already complete meeting without a task creates nothing an
     AgendaItem::factory()->createQuietly(['meeting_id' => $meeting->id, 'type' => AgendaItemType::Informational]);
 
     $queue = Queue::fake([SendQueuedNotifications::class]);
-    $this->artisan('tasks:repopulate', ['model' => 'meeting', '--include-past' => true])->assertSuccessful();
+    $this->travelTo($meeting->start_time->copy()->subMinute());
+    $this->artisan('tasks:repopulate', ['model' => 'meeting'])->assertSuccessful();
 
     expect($meeting->tasks()->exists())->toBeFalse();
     $queue->assertNotPushed(SendQueuedNotifications::class);
