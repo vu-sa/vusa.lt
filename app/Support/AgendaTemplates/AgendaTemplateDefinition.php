@@ -19,6 +19,27 @@ abstract class AgendaTemplateDefinition
     /** @param array<string, string|null> $data */
     abstract public function title(array $data): ?string;
 
+    public function passFilterField(): ?string
+    {
+        return null;
+    }
+
+    /** @return list<string> */
+    public function carriedFields(): array
+    {
+        return array_column(array_filter($this->fields(), fn (TemplateField $field): bool => $field->required), 'key');
+    }
+
+    /** @return array<string, mixed> */
+    public function carriedRules(string $prefix): array
+    {
+        $rules = $this->rules($prefix);
+        $fields = $this->carriedFields();
+        $rules[$prefix] = ['required', 'array:'.implode(',', $fields)];
+
+        return array_intersect_key($rules, array_flip([$prefix, ...array_map(fn (string $field): string => "{$prefix}.{$field}", $fields)]));
+    }
+
     public function alwaysPrivate(): bool
     {
         return true;

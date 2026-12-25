@@ -312,6 +312,14 @@ class AgendaItem extends Pivot implements Commentable
         return $outcomeVotes->count() === 1 ? $outcomeVotes->first() : null;
     }
 
+    /** A field the outcome votes disagree on has no single value. */
+    public function sharedOutcomeValue(string $field): string|bool|null
+    {
+        $values = $this->outcomeVotes()->pluck($field)->uniqueStrict();
+
+        return $values->count() === 1 ? $values->first() : null;
+    }
+
     /**
      * Get additional (non-main) votes for this agenda item.
      */
@@ -399,9 +407,6 @@ class AgendaItem extends Pivot implements Commentable
 
         /** @var Vote|null $mainVote */
         $mainVote = $this->votes->firstWhere('is_main', true);
-        $outcomeVotes = $this->outcomeVotes();
-        // A field the outcome votes disagree on has no single value to filter by.
-        $sharedValue = fn (string $field): mixed => $outcomeVotes->pluck($field)->unique()->count() === 1 ? $outcomeVotes->first()->{$field} : null;
 
         // An item without a meeting has no institutions to exempt it, so it keeps the full rule.
         $requiresStudentPerspective = $meeting instanceof Meeting ? $meeting->requiresStudentPerspective() : true;
@@ -415,7 +420,9 @@ class AgendaItem extends Pivot implements Commentable
         $searchableArray = [
             ...SearchText::forModel($this),
             'id' => $this->id,
-            'title' => $this->getTranslation('title', 'lt'),
+            'title' => $this->template?->definition()->alwaysPrivate()
+                ? $this->template->definition()->publicTitle('lt')
+                : $this->getTranslation('title', 'lt'),
             'description' => $this->getTranslation('description', 'lt'),
             'order' => $this->order,
             'is_private' => (bool) $this->is_private,
@@ -426,10 +433,10 @@ class AgendaItem extends Pivot implements Commentable
             'has_student_position' => collect($this->getTranslations('student_position'))->contains(fn ($text): bool => trim((string) $text) !== ''),
             'brought_by_students' => (bool) $this->brought_by_students,
 
-            'student_vote' => $sharedValue('student_vote'),
-            'decision' => $sharedValue('decision'),
-            'student_benefit' => $sharedValue('student_benefit'),
-            'is_consensus' => (bool) $sharedValue('is_consensus'),
+            'student_vote' => $this->sharedOutcomeValue('student_vote'),
+            'decision' => $this->sharedOutcomeValue('decision'),
+            'student_benefit' => $this->sharedOutcomeValue('student_benefit'),
+            'is_consensus' => (bool) $this->sharedOutcomeValue('is_consensus'),
 
             // Vote counts
             'votes_count' => $this->votes->count(),

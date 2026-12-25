@@ -91,6 +91,7 @@ class ProfileController extends AdminController
                 'lockedEmail' => $type->lockedEmail()?->value,
                 'email' => $user->emailDeliveryFor($type)->value,
                 'push' => $user->wantsPushFor($type),
+                'supportsPush' => $type->supportsPush(),
             ], $audience->typesFor($user)),
             'notificationPreferences' => [
                 'digest_frequency_hours' => $preferences['digest_frequency_hours'],
@@ -211,7 +212,7 @@ class ProfileController extends AdminController
                 $override['email'] = $choice['email'];
             }
 
-            if (isset($choice['push']) && (bool) $choice['push'] !== $type->defaultPush()) {
+            if ($type->supportsPush() && isset($choice['push']) && (bool) $choice['push'] !== $type->defaultPush()) {
                 $override['push'] = (bool) $choice['push'];
             }
 

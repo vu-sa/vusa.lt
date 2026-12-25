@@ -29,6 +29,16 @@ class StaffEvaluationTemplate extends AgendaTemplateDefinition
         ];
     }
 
+    public function passFilterField(): string
+    {
+        return 'position';
+    }
+
+    public function carriedFields(): array
+    {
+        return ['full_name', 'position', 'procedure'];
+    }
+
     public function rules(string $prefix = 'template_data'): array
     {
         $rules = parent::rules($prefix);

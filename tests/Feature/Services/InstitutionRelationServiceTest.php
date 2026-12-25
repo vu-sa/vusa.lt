@@ -279,3 +279,42 @@ describe('invalidation', function (): void {
             ->and(TypesenseScopedKeyService::visibilityVersion())->not->toBe($keyVersion);
     });
 });
+
+test('pass rules expand separately from the graph and only travel from target to source', function (string $which): void {
+    $direct = null;
+    if ($which !== 'type') {
+        $direct = InstitutionLink::factory()->mutual()->create([
+            'source_institution_id' => $this->source->id,
+            'target_institution_id' => $this->target->id,
+            'kind' => InstitutionRelationKind::Oversees,
+            'passes' => ['staff_evaluation' => ['position' => ['professor']]],
+        ]);
+    }
+
+    if ($which !== 'direct') {
+        $sourceType = InstitutionType::factory()->create();
+        $targetType = InstitutionType::factory()->create();
+        $this->source->types()->attach($sourceType);
+        $this->target->types()->attach($targetType);
+        InstitutionTypeLink::factory()->mutual()->create([
+            'source_type_id' => $sourceType->id,
+            'target_type_id' => $targetType->id,
+            'passes' => ['staff_evaluation' => ['position' => ['chief_researcher']]],
+        ]);
+    }
+
+    $expected = match ($which) {
+        'direct' => ['professor'],
+        'type' => ['chief_researcher'],
+        default => ['professor', 'chief_researcher'],
+    };
+    $rules = relations()->passRules();
+
+    expect($rules[$this->source->id][$this->target->id]['staff_evaluation']['position'])->toBe($expected)
+        ->and($rules[$this->target->id][$this->source->id] ?? null)->toBeNull();
+
+    if ($which === 'combined') {
+        $direct->update(['passes' => ['staff_evaluation' => []]]);
+        expect(relations()->passRules()[$this->source->id][$this->target->id]['staff_evaluation'])->toBe([]);
+    }
+})->with(['direct', 'type', 'combined']);

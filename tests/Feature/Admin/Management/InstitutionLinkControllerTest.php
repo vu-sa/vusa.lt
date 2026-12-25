@@ -144,3 +144,54 @@ describe('institution type links', function (): void {
         expect($link->fresh())->toBeNull();
     });
 });
+
+test('stores pass filters, preserves omitted filters, and accepts both ways to clear them', function (string $kind): void {
+    $typeLink = $kind === 'type';
+    $store = $typeLink ? route('institutionTypes.links.store', $this->type) : route('institutions.links.store', $this->institution);
+    $pair = $typeLink ? ['other_type_id' => $this->type->id] : ['other_institution_id' => $this->other->id];
+    $attributes = ['kind' => 'related', 'mutual' => false];
+    $passes = ['staff_evaluation' => ['position' => ['professor', 'chief_researcher']]];
+
+    asUser($this->manager)->post($store, $pair + $attributes + ['direction' => 'outgoing', 'passes' => $passes])
+        ->assertSessionHasNoErrors();
+
+    $link = $typeLink ? InstitutionTypeLink::query()->sole() : InstitutionLink::query()->sole();
+    $update = route($typeLink ? 'institutionTypeLinks.update' : 'institutionLinks.update', $link);
+    expect($link->passes)->toBe($passes);
+
+    asUser($this->manager)->patch($update, $attributes)->assertSessionHasNoErrors();
+    expect($link->refresh()->passes)->toBe($passes);
+
+    asUser($this->manager)->patch($update, $attributes + ['passes' => ['staff_evaluation' => []]])->assertSessionHasNoErrors();
+    expect($link->refresh()->passes)->toBe(['staff_evaluation' => []])
+        ->and($link->getRawOriginal('passes'))->toBe('{"staff_evaluation":{}}');
+
+    asUser($this->manager)->patch($update, $attributes + ['passes' => []])->assertSessionHasNoErrors();
+    expect($link->refresh()->passes)->toBeNull();
+
+    $link->update(['passes' => $passes]);
+    asUser($this->manager)->patch($update, $attributes + ['passes' => null])->assertSessionHasNoErrors();
+    expect($link->refresh()->passes)->toBeNull();
+})->with(['direct', 'type']);
+
+test('both link forms reject unknown templates, filter keys and option values', function (array $invalid, string $error): void {
+    $payload = ['kind' => 'related', 'mutual' => false, 'passes' => $invalid];
+    $direct = InstitutionLink::factory()->create(['source_institution_id' => $this->institution->id, 'target_institution_id' => $this->other->id]);
+    $type = InstitutionTypeLink::factory()->create();
+
+    asUser($this->manager)->post(route('institutions.links.store', $this->institution), $payload + [
+        'other_institution_id' => $this->other->id, 'direction' => 'outgoing',
+    ])->assertSessionHasErrors($error);
+    asUser($this->manager)->post(route('institutionTypes.links.store', $this->type), $payload + [
+        'other_type_id' => $this->type->id, 'direction' => 'outgoing',
+    ])->assertSessionHasErrors($error);
+    asUser($this->manager)->patch(route('institutionLinks.update', $direct), $payload)->assertSessionHasErrors($error);
+    asUser($this->manager)->patch(route('institutionTypeLinks.update', $type), $payload)->assertSessionHasErrors($error);
+
+    expect($direct->refresh()->passes)->toBeNull()->and($type->refresh()->passes)->toBeNull();
+})->with([
+    'template' => [['unknown' => []], 'passes'],
+    'field' => [['staff_evaluation' => ['procedure' => ['attestation']]], 'passes.staff_evaluation'],
+    'value' => [['staff_evaluation' => ['position' => ['profesorius']]], 'passes.staff_evaluation.position.0'],
+    'not a list' => [['staff_evaluation' => ['position' => ['key' => 'professor']]], 'passes.staff_evaluation.position'],
+]);

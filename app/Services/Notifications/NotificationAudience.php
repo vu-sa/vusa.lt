@@ -3,13 +3,17 @@
 namespace App\Services\Notifications;
 
 use App\Actions\Cadences\ResolveCadenceForInstitution;
+use App\Actions\GetInstitutionIdsUserServes;
+use App\Actions\Meetings\GetAgendaHandoffRecipients;
 use App\Actions\ResolveSeasonGreetingAudience;
 use App\Enums\NotificationType;
 use App\Enums\ResponsibilityPurpose;
+use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionSecretary;
 use App\Models\SupportRequest;
 use App\Models\User;
+use App\Services\Meetings\PendingAgendaItems;
 use App\Services\ResponsibilityResolver;
 use App\Settings\AtstovavimasSettings;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,6 +50,7 @@ class NotificationAudience
             NotificationType::AccessChanged => $this->hasCurrentDuty($user),
             // Reps carrying the agenda task hear about a new meeting; the filled-in agenda is their own work.
             NotificationType::MeetingCreated => $this->hasCurrentDuty($user) || $this->isMeetingOverseer($user),
+            NotificationType::AgendaItemsWaiting => $this->receivesAgendaHandoffs($user),
             NotificationType::MeetingAgendaCompleted => $this->isMeetingOverseer($user),
             NotificationType::ApprovalRequested => $this->isResourceManager($user),
             NotificationType::MemberRegistration => app(ResponsibilityResolver::class)->holdsAnywhere($user, ResponsibilityPurpose::MemberRegistration),
@@ -60,6 +65,14 @@ class NotificationAudience
             NotificationType::SupportRequestInvolved, NotificationType::SupportRequestStatusChanged => true,
             NotificationType::Welcome, NotificationType::TestPush => false,
         };
+    }
+
+    private function receivesAgendaHandoffs(User $user): bool
+    {
+        $receiverIds = array_intersect(GetInstitutionIdsUserServes::execute($user), app(PendingAgendaItems::class)->receiverIds());
+
+        return Institution::query()->whereKey($receiverIds)->get()
+            ->contains(fn (Institution $receiver): bool => GetAgendaHandoffRecipients::execute($receiver)->contains('id', $user->id));
     }
 
     private function hasCurrentDuty(User $user): bool

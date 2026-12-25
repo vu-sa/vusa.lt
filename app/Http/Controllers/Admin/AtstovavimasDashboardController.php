@@ -22,6 +22,7 @@ use App\Models\User;
 use App\Services\Institutions\AtstovavimasInstitutionPresenter;
 use App\Services\Institutions\InstitutionQueries;
 use App\Services\Meetings\GanttTimelineBounds;
+use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\Visak\TenantStatisticsPresenter;
 use App\Settings\AtstovavimasSettings;
 use Illuminate\Http\RedirectResponse;
@@ -65,6 +66,7 @@ class AtstovavimasDashboardController extends AdminController
             'userInstitutions' => fn () => AtstovavimasInstitutionPresenter::rows($userInstitutions(), $user()),
             // The "Mano institucijos" list and its ?mine=1 link share this source: started terms only.
             'ownInstitutionIds' => fn () => GetInstitutionIdsUserServes::execute($user()),
+            'pendingAgendaItems' => Inertia::defer(fn () => PendingAgendaItemsPresenter::forOverview(GetInstitutionIdsUserServes::execute($user()), $user())),
             'mayHaveRelatedInstitutions' => fn () => $userInstitutions()->isNotEmpty(),
             'relatedInstitutions' => Inertia::optional(fn () => AtstovavimasInstitutionPresenter::rows(
                 InstitutionQueries::relatedRepresentativeDashboardInstitutions(

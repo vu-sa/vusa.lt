@@ -21,6 +21,7 @@ enum NotificationType: string
     case InstitutionActivityNotMine = 'institution_activity_not_mine';
     case MeetingCreated = 'meeting_created';
     case MeetingAgendaCompleted = 'meeting_agenda_completed';
+    case AgendaItemsWaiting = 'agenda_items_waiting';
     case FollowedInstitutionActivity = 'followed_institution_activity';
 
     case ApprovalRequested = 'approval_requested';
@@ -52,7 +53,7 @@ enum NotificationType: string
         return match ($this) {
             self::TaskAssigned, self::TaskReminder, self::TaskOverdue, self::TaskAutoCompleted => NotificationCategory::Task,
             self::MeetingReminder, self::InstitutionActivity, self::InstitutionActivityNotMine, self::MeetingCreated,
-            self::MeetingAgendaCompleted, self::FollowedInstitutionActivity => NotificationCategory::Meeting,
+            self::MeetingAgendaCompleted, self::AgendaItemsWaiting, self::FollowedInstitutionActivity => NotificationCategory::Meeting,
             self::ApprovalRequested, self::ReservationStatusChanged,
             self::AssignedToResource, self::ReservationDraftItemTaken => NotificationCategory::Reservation,
             self::CommentMention, self::CommentActivity => NotificationCategory::Comment,
@@ -110,6 +111,11 @@ enum NotificationType: string
             self::MemberRegistration, self::StudentRepRegistration => EmailDelivery::Immediate,
             default => null,
         };
+    }
+
+    public function supportsPush(): bool
+    {
+        return $this !== self::AgendaItemsWaiting;
     }
 
     public function defaultPush(): bool

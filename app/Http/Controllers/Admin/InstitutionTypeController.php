@@ -18,6 +18,7 @@ use App\Models\InstitutionType;
 use App\Models\InstitutionTypeLink;
 use App\Models\ResponsibilityGrant;
 use App\Services\InstitutionRelationService;
+use App\Services\Institutions\InstitutionPassTemplatesPresenter;
 use App\Support\MorphMap;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -113,6 +114,7 @@ class InstitutionTypeController extends AdminController
             'responsibleDuties' => $responsibleDuties,
             'typeLinks' => app(InstitutionRelationService::class)->typeLinksOf($type),
             'relationKinds' => fn () => $canManageLinks ? InstitutionRelationKind::options() : [],
+            'passTemplates' => fn () => InstitutionPassTemplatesPresenter::options($canManageLinks),
             'typeOptions' => fn () => $canManageLinks
                 ? InstitutionType::query()->orderBy('id')->get(['id', 'title', 'parent_id'])
                     ->map(fn (InstitutionType $option) => ['id' => (string) $option->id, 'name' => $option->title, 'parent_id' => $option->parent_id === null ? null : (string) $option->parent_id])

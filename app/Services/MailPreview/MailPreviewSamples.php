@@ -84,6 +84,9 @@ class MailPreviewSamples
             NotificationType::TaskOverdue->value => fn () => new Notifications\TaskOverdueNotification(collect([$task(), $this->task('Atnaujinti kontaktus', 'Update the contacts', $institution())])),
             NotificationType::TaskAutoCompleted->value => fn () => new Notifications\TaskAutoCompletedNotification($task(), $this->text('Sprendimas priimtas', 'Decision made'), $user()),
             NotificationType::MeetingCreated->value => fn () => new Notifications\MeetingCreatedNotification($meeting()),
+            NotificationType::AgendaItemsWaiting->value => fn () => new Notifications\AgendaItemsWaitingNotification(
+                $institution(), $this->institution('VU MIF priėmimo komisija', 'VU MIF admissions committee'), 2,
+            ),
             NotificationType::MeetingAgendaCompleted->value => fn () => new Notifications\MeetingAgendaCompletedNotification($meeting(), $user()),
             NotificationType::FollowedInstitutionActivity->value => fn () => new Notifications\MeetingCreatedNotification($meeting())->viaFollow(),
             NotificationType::MeetingReminder->value => fn () => new Notifications\MeetingReminderNotification($meeting(), 2),
@@ -193,7 +196,7 @@ class MailPreviewSamples
         return match ($scenario) {
             'single' => ['meeting' => [$meeting]],
             'grouped' => [
-                'meeting' => [...array_slice($meetings, 0, 3), $item('meeting_agenda_completed')],
+                'meeting' => [...array_slice($meetings, 0, 3), $item('meeting_agenda_completed'), $item('agenda_items_waiting')],
                 'task' => [
                     $item('task_assigned'),
                     new Notifications\TaskAssignedNotification($this->task('Atnaujinti kontaktus', 'Update the contacts', $this->institution()), $this->user())->toDigestItem($this->user()),

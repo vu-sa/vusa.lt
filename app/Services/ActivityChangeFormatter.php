@@ -6,6 +6,7 @@ use App\Enums\ModelEnum;
 use App\Models\Activity;
 use App\Models\ContentPart;
 use App\Models\Meeting;
+use App\Models\Pivots\AgendaItem;
 use App\Models\Role;
 use App\Support\ActivityFields;
 use App\Support\Auditables;
@@ -401,6 +402,10 @@ class ActivityChangeFormatter
 
         if ($subject instanceof Role) {
             return $subject->displayTitle();
+        }
+
+        if ($subject instanceof AgendaItem && $subject->template?->definition()->alwaysPrivate()) {
+            return $subject->template->definition()->publicTitle(app()->getLocale());
         }
 
         if ($subject instanceof ContentPart) {

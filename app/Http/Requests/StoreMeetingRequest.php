@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Actions\Meetings\CreateAgendaItems;
 use App\Enums\AgendaItemTemplate;
 use App\Enums\MeetingType;
 use App\Http\Requests\Concerns\NormalizesTranslatableInput;
@@ -112,21 +113,27 @@ class StoreMeetingRequest extends FormRequest
 
                 $value = $row['template'] ?? null;
                 $template = is_string($value) ? AgendaItemTemplate::tryFrom($value) : null;
-                $definition = in_array($template, $allowed, true) ? $template->definition() : null;
+                $hasOrigin = is_string($row['origin_item_id'] ?? null);
+                $definition = $template !== null && ($hasOrigin || in_array($template, $allowed, true)) ? $template->definition() : null;
                 $replacesDescription = in_array('description', $definition?->replacesStandardFields() ?? [], true);
 
                 $dataRules = ['template_data' => ['nullable', Rule::in([])]];
                 if ($definition !== null) {
                     $dataRules = [];
-                    foreach ($definition->optionalRules("{$attribute}.template_data") as $key => $rule) {
+                    $prefix = "{$attribute}.template_data";
+                    $templateRules = $hasOrigin ? $definition->carriedRules($prefix) : $definition->optionalRules($prefix);
+                    foreach ($templateRules as $key => $rule) {
                         $dataRules[substr($key, strlen($attribute) + 1)] = $rule;
                     }
                 }
 
                 return [
                     'title' => $definition === null ? 'required|string|max:255' : 'nullable|string|max:255',
-                    'template' => ['bail', 'nullable', 'string', Rule::in($allowedValues)],
-                    'description' => $replacesDescription ? 'exclude' : 'nullable|string|max:1000',
+                    'origin_item_id' => ['nullable', 'ulid'],
+                    'template' => $hasOrigin
+                        ? ['bail', 'required', 'string', Rule::enum(AgendaItemTemplate::class)]
+                        : ['bail', 'nullable', 'string', Rule::in($allowedValues)],
+                    'description' => ($replacesDescription || $hasOrigin) ? 'exclude' : 'nullable|string|max:1000',
                     'order' => 'required|integer|min:1',
                     'brought_by_students' => 'nullable|boolean',
                     'is_private' => 'sometimes|boolean',
@@ -138,6 +145,19 @@ class StoreMeetingRequest extends FormRequest
         ];
     }
 
+    /** @return array<string, array{origin: string, template: string|null}> */
+    public function handoffSelections(): array
+    {
+        $selections = [];
+        foreach ($this->validated('agendaItems') ?? [] as $index => $row) {
+            if (isset($row['origin_item_id'])) {
+                $selections["agendaItems.{$index}.origin_item_id"] = ['origin' => $row['origin_item_id'], 'template' => $row['template'] ?? null];
+            }
+        }
+
+        return $selections;
+    }
+
     /**
      * Only VU SA's own bodies are announced in the public calendar, so neither a new
      * announcement nor one the meeting is created from may belong to an external body.
@@ -147,6 +167,11 @@ class StoreMeetingRequest extends FormRequest
     public function after(): array
     {
         return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isEmpty()) {
+                    CreateAgendaItems::destinations([$this->validated('institution_id')], $this->handoffSelections(), $this->user());
+                }
+            },
             function (Validator $validator): void {
                 $announces = $this->boolean('announce_in_calendar');
                 $fromEvent = $this->filled('calendar_id');
