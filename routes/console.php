@@ -71,6 +71,10 @@ Schedule::job(new SyncFileableFilesJob)
 // =====================================================================
 
 // Process notification digests - runs hourly to check user preferences
+Schedule::command('agenda-items:notify-waiting')
+    ->hourly()
+    ->withoutOverlapping();
+
 Schedule::command('notifications:send-digests')
     ->hourly()
     ->name('notification-digests')

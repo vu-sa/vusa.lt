@@ -4,7 +4,7 @@
       <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
         <p class="flex items-baseline gap-1.5">
           <span class="text-2xl leading-none font-semibold tabular-nums">{{ rate === null ? `${counts.good} / ${total}` : `${rate}%` }}</span>
-          <ChangeMark v-if="rate !== null && previous?.rates.aligned != null" :by="rate - Math.round(previous.rates.aligned)" :against="previous.label" />
+          <ChangeMark v-if="rate !== null && previous?.rates.aligned != null" :by="rate - Math.round(previous.rates.aligned)" unit="points" :against="previous.label" />
         </p>
         <Link v-if="counts.open > 0" :href="fillHref" class="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:underline pointer-coarse:min-h-11" data-testid="votes-open">
           {{ $t('visak.statistics.panels.votes.open') }} <span class="font-semibold text-foreground tabular-nums">{{ counts.open }}</span>

@@ -32,6 +32,7 @@
         type="button"
         :class="[barButtonClass, 'w-12 shrink-0 justify-center border-l border-border text-muted-foreground']"
         :aria-label="$t('shell.chrome.search')"
+        @pointerenter="preloadPalette(page.props.auth?.user?.id)"
         @click="toggleSearch"
       >
         <Search class="size-5" aria-hidden="true" />
@@ -110,6 +111,7 @@ import { computed, ref, watch } from 'vue';
 import { Button } from '@/Components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { holdsSection, innerPages, menuItemHref, menuItems, sectionHref, SHELL_PREFETCH_CACHE_FOR, type AdminSection, type AdminWorkspace } from '@/Composables/useAdminNavigation';
+import { preloadPalette } from '@/Components/CommandPalette/loadPaletteResults';
 import { useCommandPalette } from '@/Composables/useCommandPalette';
 import { useRecordTrail } from '@/Composables/useRecordTrail';
 import { menuItemIcon } from '@/Constants/adminSections';

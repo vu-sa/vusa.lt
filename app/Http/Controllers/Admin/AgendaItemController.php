@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\GetUserTenantShortnames;
+use App\Actions\Meetings\CreateAgendaItems;
 use App\Enums\AgendaItemTemplate;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\EditAgendaItemRequest;
@@ -19,6 +20,7 @@ use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
 use App\Services\MeetingPanelPresenter;
 use App\Services\MeetingRepresentativeResolver;
+use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\Typesense\MeetingSearchLock;
 use App\Support\Experiments\GoalsExperiment;
 use App\Tasks\Subscribers\MeetingTaskSubscriber;
@@ -51,16 +53,21 @@ class AgendaItemController extends AdminController
         $titles = $validatedData['agendaItemTitles'] ?? [];
         $templates = $validatedData['templates'] ?? [];
         $templateData = $validatedData['templateData'] ?? [];
+        $selections = $request->handoffSelections();
         $indices = array_keys($titles + $templates);
         sort($indices);
 
         // Serialised per meeting: two reps adding items at once would otherwise read the same max order.
-        app(MeetingSearchLock::class)->run($validatedData['meeting_id'], fn () => DB::transaction(function () use ($validatedData, $indices, $titles, $templates, $templateData): void {
-            $maxOrder = AgendaItem::where('meeting_id', $validatedData['meeting_id'])->max('order') ?? 0;
+        app(MeetingSearchLock::class)->run($validatedData['meeting_id'], fn () => DB::transaction(function () use ($request, $selections, $validatedData, $indices, $titles, $templates, $templateData): void {
+            CreateAgendaItems::lockOrigins($selections);
+            $meeting = Meeting::query()->findOrFail($validatedData['meeting_id']);
+            $receivers = $selections === [] ? [] : $meeting->institutions()->pluck('institutions.id')->all();
+            $destinations = CreateAgendaItems::destinations($receivers, $selections, $request->user());
+            $maxOrder = $meeting->agendaItems()->max('order') ?? 0;
+            $rows = [];
 
             foreach ($indices as $index) {
-                AgendaItem::create([
-                    'meeting_id' => $validatedData['meeting_id'],
+                $rows["originItemIds.{$index}"] = [
                     'title' => ['lt' => $titles[$index] ?? ''],
                     'template' => $templates[$index] ?? null,
                     'template_data' => $templateData[$index] ?? null,
@@ -69,8 +76,10 @@ class AgendaItemController extends AdminController
                     'is_private' => $validatedData['privateFlags'][$index] ?? false,
                     'start_time' => $validatedData['startTimes'][$index] ?? null,
                     'end_time' => $validatedData['endTimes'][$index] ?? null,
-                ]);
+                ];
             }
+
+            CreateAgendaItems::execute($meeting, $rows, $selections, $destinations);
         }));
 
         return back()->with(['success' => __('messages.agenda_item.created_many')]);
@@ -139,6 +148,10 @@ class AgendaItemController extends AdminController
             ->values();
 
         return Inertia::render('Admin/Representation/ShowAgendaItem', [
+            ...($readOnly ? [] : [
+                'handoff' => fn () => PendingAgendaItemsPresenter::handoff($agendaItem, $request->user()),
+                'confirmation' => fn () => AgendaItemPresenter::confirmation($agendaItem, $meetingCompletionService),
+            ]),
             'agendaItem' => AgendaItemPresenter::editable($agendaItem, includeTemplateData: ! $readOnly),
             'siblingAgendaItems' => $siblingAgendaItems,
             'commentsCount' => (int) ($meeting->agendaItems->firstWhere('id', $agendaItem->id)->comments_count ?? 0),

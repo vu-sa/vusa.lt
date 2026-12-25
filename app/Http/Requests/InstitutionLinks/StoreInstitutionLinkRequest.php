@@ -5,14 +5,13 @@ namespace App\Http\Requests\InstitutionLinks;
 use App\Enums\InstitutionRelationKind;
 use App\Models\Institution;
 use App\Models\InstitutionLink;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
  * Links the institution in the URL with another one, in either direction.
  */
-class StoreInstitutionLinkRequest extends FormRequest
+class StoreInstitutionLinkRequest extends InstitutionPassesRequest
 {
     public function rules(): array
     {
@@ -22,6 +21,7 @@ class StoreInstitutionLinkRequest extends FormRequest
         return [
             'other_institution_id' => ['required', 'string', Rule::exists('institutions', 'id')->withoutTrashed(), Rule::notIn([$institution->id])],
             'direction' => ['required', Rule::in(['outgoing', 'incoming'])],
+            ...$this->passRules(),
             'kind' => ['required', Rule::enum(InstitutionRelationKind::class)],
             'mutual' => ['boolean'],
         ];
@@ -52,7 +52,7 @@ class StoreInstitutionLinkRequest extends FormRequest
     }
 
     /**
-     * @return array{source_institution_id: string, target_institution_id: string, kind: string, mutual: bool}
+     * @return array{source_institution_id: string, target_institution_id: string, kind: string, mutual: bool, passes?: array<string, object>|null}
      */
     public function linkAttributes(): array
     {
@@ -66,6 +66,7 @@ class StoreInstitutionLinkRequest extends FormRequest
             'target_institution_id' => $outgoing ? $other : $institution->id,
             'kind' => (string) $this->validated('kind'),
             'mutual' => $this->boolean('mutual'),
+            ...$this->passAttributes(),
         ];
     }
 }

@@ -2,7 +2,7 @@ import { shallowRef, ref, watch, type Ref } from 'vue';
 
 import { apiRequest } from '@/Composables/useApi';
 
-import type { StatisticsComparison, StatisticsCoverage, StatisticsMeetings, StatisticsOverview, StatisticsRecords } from './types';
+import type { StatisticsComparison, StatisticsCoverage, StatisticsMeetings, StatisticsOverview, StatisticsRecords, StatisticsTemplates } from './types';
 
 interface StatisticsDatasets {
   overview: StatisticsOverview;
@@ -10,6 +10,7 @@ interface StatisticsDatasets {
   meetings: StatisticsMeetings;
   records: StatisticsRecords;
   comparison: StatisticsComparison;
+  templates: StatisticsTemplates;
 }
 
 export interface StatisticsQuery {

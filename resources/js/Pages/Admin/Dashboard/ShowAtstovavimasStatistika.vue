@@ -63,6 +63,11 @@
             </template>
           </OverviewNumbers>
 
+          <template v-if="templates">
+            <AgendaTemplatePanel v-for="template in shownTemplates" :key="template.key" :template :tenants="tenantFilterOptions" :single="singleUnit" />
+          </template>
+          <StatisticsLoadState v-else-if="templatesFailed" failed @retry="retryTemplates" />
+
           <InstitutionCoveragePanels v-if="coverage?.totals.institutions_total" :statistics="coverage" />
           <EmptyState v-else-if="coverage" :icon="ChartColumn" :title="$t('visak.statistics.empty_coverage')" />
           <StatisticsLoadState v-else :failed="coverageFailed" @retry="retryCoverage" />
@@ -153,6 +158,7 @@ import PageTabs from '@/Components/Patterns/PageTabs.vue';
 import { Button } from '@/Components/ui/button';
 import { controlVariants } from '@/Components/ui/control';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
+import AgendaTemplatePanel from '@/Features/Admin/VisakStatistics/AgendaTemplatePanel.vue';
 import InstitutionCoveragePanels from '@/Features/Admin/VisakStatistics/InstitutionCoveragePanels.vue';
 import InstitutionStatusTrendPanel from '@/Features/Admin/VisakStatistics/InstitutionStatusTrendPanel.vue';
 import MeetingRhythmPanel from '@/Features/Admin/VisakStatistics/MeetingRhythmPanel.vue';
@@ -402,6 +408,10 @@ const { data: coverage, failed: coverageFailed, retry: retryCoverage } = useStat
 const { data: meetings } = useStatisticsDataset('meetings', datasetFilters, computed(() => enabled.value && view.value === 'posedziai'));
 const { data: records, failed: recordsFailed, retry: retryRecords } = useStatisticsDataset('records', datasetFilters, recordsNeeded);
 const { data: comparison, failed: comparisonFailed, retry: retryComparison } = useStatisticsDataset('comparison', datasetFilters, recordsNeeded);
+
+/** A picked type may offer agenda templates, whose answers the general charts cannot show. */
+const { data: templates, failed: templatesFailed, retry: retryTemplates } = useStatisticsDataset('templates', datasetFilters, computed(() => enabled.value && view.value === 'apzvalga' && props.selectedTypeIds.length > 0));
+const shownTemplates = computed(() => templates.value?.templates.filter(template => template.items.length > 0 || template.plain > 0) ?? []);
 
 const rows = computed(() => (coverage.value ? statisticsRows(coverage.value, records.value?.meetings ?? []) : []));
 const fillHref = computed(() => route('meetings.index', {

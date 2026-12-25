@@ -76,6 +76,10 @@ trait HasNotificationPreferences
 
     public function wantsPushFor(NotificationType $type): bool
     {
+        if (! $type->supportsPush()) {
+            return false;
+        }
+
         if (! $type->isConfigurable()) {
             return $type->defaultPush();
         }

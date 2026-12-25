@@ -6,20 +6,20 @@ use App\Enums\InstitutionRelationKind;
 use App\Enums\InstitutionTypeLinkScope;
 use App\Models\InstitutionType;
 use App\Models\InstitutionTypeLink;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
  * Links the type in the URL with another type — or with itself, which relates same-type institutions.
  */
-class StoreInstitutionTypeLinkRequest extends FormRequest
+class StoreInstitutionTypeLinkRequest extends InstitutionPassesRequest
 {
     public function rules(): array
     {
         return [
             'other_type_id' => ['required', 'integer', Rule::exists('institution_types', 'id')->withoutTrashed()],
             'direction' => ['required', Rule::in(['outgoing', 'incoming'])],
+            ...$this->passRules(),
             'kind' => ['required', Rule::enum(InstitutionRelationKind::class)],
             'mutual' => ['boolean'],
             'scope' => ['sometimes', Rule::enum(InstitutionTypeLinkScope::class)],
@@ -38,7 +38,7 @@ class StoreInstitutionTypeLinkRequest extends FormRequest
     }
 
     /**
-     * @return array{source_type_id: int, target_type_id: int, kind: string, mutual: bool, scope: string}
+     * @return array{source_type_id: int, target_type_id: int, kind: string, mutual: bool, scope: string, passes?: array<string, object>|null}
      */
     public function linkAttributes(): array
     {
@@ -46,6 +46,7 @@ class StoreInstitutionTypeLinkRequest extends FormRequest
             ...$this->pairKey(),
             'kind' => (string) $this->validated('kind'),
             'mutual' => $this->boolean('mutual'),
+            ...$this->passAttributes(),
         ];
     }
 

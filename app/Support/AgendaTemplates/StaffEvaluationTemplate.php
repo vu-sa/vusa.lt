@@ -16,6 +16,12 @@ class StaffEvaluationTemplate extends AgendaTemplateDefinition
         return AgendaItemTemplate::StaffEvaluation;
     }
 
+    #[\Override]
+    public function requiresConfirmation(): bool
+    {
+        return true;
+    }
+
     public function fields(): array
     {
         return [
@@ -27,6 +33,16 @@ class StaffEvaluationTemplate extends AgendaTemplateDefinition
             new TemplateField('evaluation_form_notes', TemplateFieldKind::Textarea, group: 'student_position', maxLength: 5000),
             new TemplateField('other_members_arguments', TemplateFieldKind::Textarea, group: 'student_position', maxLength: 5000),
         ];
+    }
+
+    public function passFilterField(): string
+    {
+        return 'position';
+    }
+
+    public function carriedFields(): array
+    {
+        return ['full_name', 'position', 'procedure'];
     }
 
     public function rules(string $prefix = 'template_data'): array

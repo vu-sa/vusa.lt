@@ -39,7 +39,7 @@ class AtstovavimasApiController extends ApiController
     ) {}
 
     /**
-     * @param  'overview'|'coverage'|'meetings'|'records'|'comparison'  $group  constrained by the route
+     * @param  'overview'|'coverage'|'meetings'|'records'|'comparison'|'templates'  $group  constrained by the route
      */
     #[Authorize('viewAny', Meeting::class)]
     public function statistics(VisakStatisticsRequest $request, string $group): JsonResponse
@@ -54,6 +54,13 @@ class AtstovavimasApiController extends ApiController
             return $this->jsonSuccess([
                 'period' => $period,
                 'meetings' => GetTenantMeetingStatistics::records($user, $tenantIds, $from, $to, $typeIds),
+            ])->header('Cache-Control', 'private, no-store');
+        }
+
+        if ($group === 'templates') {
+            return $this->jsonSuccess([
+                'period' => $period,
+                'templates' => GetTenantMeetingStatistics::templates($user, $tenantIds, $from, $to, $typeIds),
             ])->header('Cache-Control', 'private, no-store');
         }
 

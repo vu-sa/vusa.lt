@@ -21,6 +21,7 @@ export const staffEvaluationTemplate: AgendaTemplateSchema = {
   replaces: ['description', 'student_position'],
   types: ['voting', 'informational', 'deferred', 'withdrawn'],
   default_type: 'voting',
+  requires_confirmation: true,
   fixed: { brought_by_students: false },
   fields: [
     field('full_name', 'Vardas ir pavardė', { required: true, help: 'Pilnas vardas ir pavardė, be inicialų.' }),
@@ -40,6 +41,7 @@ export const publicTemplate: AgendaTemplateSchema = {
   replaces: ['description'],
   types: ['voting', 'informational'],
   default_type: null,
+  requires_confirmation: false,
   fixed: {},
   fields: [
     field('year', 'Metai', { required: true }),

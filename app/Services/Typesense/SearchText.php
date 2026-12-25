@@ -32,7 +32,15 @@ class SearchText
 
         $fields = self::fieldsFor($model);
         if ($model instanceof AgendaItem) {
-            $fields = array_diff($fields, $model->template?->definition()->replacesStandardFields() ?? []);
+            $definition = $model->template?->definition();
+            if ($definition?->alwaysPrivate()) {
+                return [
+                    'search_text_lt' => self::plain($definition->publicTitle('lt')),
+                    'search_text_en' => self::plain($definition->publicTitle('en')),
+                ];
+            }
+
+            $fields = array_diff($fields, $definition?->replacesStandardFields() ?? []);
         }
 
         foreach (['lt', 'en'] as $locale) {

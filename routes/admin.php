@@ -169,6 +169,9 @@ Route::patch('calendar/{calendar}/index', [CalendarController::class, 'updateInd
 Route::post('calendar/{calendar}/duplicate', [CalendarController::class, 'duplicate'])->name('calendar.duplicate');
 Route::resource('agendaItems', AgendaItemController::class)->except(['create']);
 Route::post('agendaItems/reorder', [AgendaItemController::class, 'reorder'])->name('agendaItems.reorder');
+Route::post('agendaItems/{agendaItem}/confirmation', [AgendaItemConfirmationController::class, 'store'])->name('agendaItems.confirmation.store');
+Route::delete('agendaItems/{agendaItem}/confirmation', [AgendaItemConfirmationController::class, 'destroy'])->name('agendaItems.confirmation.destroy');
+Route::post('meetings/{meeting}/agenda-confirmation', [AgendaItemConfirmationController::class, 'storeForMeeting'])->name('meetings.agendaConfirmation.store');
 Route::post('agendaItems/{agendaItem}/problems', [AgendaItemProblemController::class, 'store'])->name('agendaItems.problems.store');
 Route::delete('agendaItems/{agendaItem}/problems/{problem}', [AgendaItemProblemController::class, 'destroy'])->name('agendaItems.problems.destroy');
 Route::resource('votes', VoteController::class)->except(['index', 'create', 'show', 'edit']);
@@ -326,6 +329,8 @@ Route::delete('mailingLists/{mailingList}/sources/{source}', [MailingListSourceC
 Route::post('mailingLists/{mailingList}/exclusions', [MailingListExclusionController::class, 'store'])->name('mailingLists.exclusions.store');
 Route::delete('mailingLists/{mailingList}/exclusions/{exclusion}', [MailingListExclusionController::class, 'destroy'])->name('mailingLists.exclusions.destroy');
 
+Route::post('institutions/{institution}/pending-agenda-items/{agendaItem}/dismissal', [PendingAgendaItemDismissalController::class, 'store'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.dismiss');
+Route::delete('institutions/{institution}/pending-agenda-items/{agendaItem}/dismissal', [PendingAgendaItemDismissalController::class, 'destroy'])->whereUlid('agendaItem')->name('institutions.pendingAgendaItems.restore');
 Route::post('institutions/{institution}/links', [InstitutionLinkController::class, 'store'])->name('institutions.links.store');
 Route::resource('institutionLinks', InstitutionLinkController::class)->only(['update', 'destroy']);
 Route::post('institutionTypes/{type}/links', [InstitutionTypeLinkController::class, 'store'])->name('institutionTypes.links.store');

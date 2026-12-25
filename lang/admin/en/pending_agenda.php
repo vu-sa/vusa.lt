@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Waiting to be considered',
+    'choice' => 'Add waiting items',
+    'add_all' => 'Add all',
+    'from' => 'From: :institution',
+    'add_to_meeting' => 'Add to the :date meeting',
+    'record' => 'Record a meeting',
+    'open_origin' => 'Open the earlier item',
+    'dismiss' => 'Won’t be considered',
+    'dismissed' => 'Won’t be considered',
+    'restore' => 'Restore',
+    'previous' => 'Considered earlier',
+    'next' => 'Considered next by',
+    'decision' => 'Decision',
+    'student_vote' => 'Students',
+    'next_waiting' => 'Waiting to be considered',
+    'next_dismissed' => 'Won’t be considered',
+    'next_listed' => ':date meeting',
+    'passes' => 'Items passed on',
+    'passes_hint' => 'Items accepted by :from will wait here: :to.',
+    'passes_all' => 'With nothing ticked, all are passed on.',
+    'passes_other' => 'The other institution',
+    'side_units' => 'units',
+    'side_main' => 'central',
+];

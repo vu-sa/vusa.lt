@@ -222,7 +222,7 @@ describe('ActionWindow.vue', () => {
       window.open({ flow: 'meeting.create', institution: { id: '1', name: 'MIF SPK' } });
       await settle(wrapper);
 
-      expect(wrapper.findAll('[data-slot="action-window-progress"] > span')).toHaveLength(4);
+      expect(wrapper.findAll('[data-slot="action-window-progress"] > span')).toHaveLength(5);
     });
 
     it('counts the institution step when the user actually picked one', async () => {
@@ -230,13 +230,13 @@ describe('ActionWindow.vue', () => {
       window.open({ flow: 'meeting.create' });
       await settle(wrapper);
 
-      // Reached through the picker, so it is part of this run's five steps — the
+      // Reached through the picker, so it is part of this run's six steps — the
       // dots must not renumber just because the stack started elsewhere.
-      expect(wrapper.findAll('[data-slot="action-window-progress"] > span')).toHaveLength(5);
+      expect(wrapper.findAll('[data-slot="action-window-progress"] > span')).toHaveLength(6);
 
       window.goTo('meeting.type');
       await settle(wrapper);
-      expect(wrapper.findAll('[data-slot="action-window-progress"] > span')).toHaveLength(5);
+      expect(wrapper.findAll('[data-slot="action-window-progress"] > span')).toHaveLength(6);
     });
 
     /**

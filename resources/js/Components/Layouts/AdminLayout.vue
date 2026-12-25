@@ -50,7 +50,8 @@ import { createCommandPaletteProvider } from '@/Composables/useCommandPalette';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { createStartFmProvider } from '@/Composables/useStartFm';
 
-const AdminCommandPalette = defineAsyncComponent(() => import('@/Components/CommandPalette/AdminCommandPalette.vue'));
+import AdminCommandPalette from '@/Components/CommandPalette/AdminCommandPalette.vue';
+import { loadPaletteResults } from '@/Components/CommandPalette/loadPaletteResults';
 import ActionWindow from '@/Components/ActionWindow/ActionWindow.vue';
 
 const KeyboardShortcutsDialog = defineAsyncComponent(() => import('@/Components/Layouts/Shell/KeyboardShortcutsDialog.vue'));
@@ -87,6 +88,12 @@ createShellFocusProvider();
 const { isOpen: commandPaletteOpen } = createCommandPaletteProvider({
   recentPages: uiPreferences.recentPages,
   clearRecent: uiPreferences.clearRecent,
+});
+// Once the page has settled, so the first Ctrl+K has its results ready. Safari has no requestIdleCallback.
+onMounted(() => {
+  const preload = () => void loadPaletteResults().catch(() => {});
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(preload, { timeout: 3000 });
+  else setTimeout(preload, 1000);
 });
 const radio = createStartFmProvider();
 const bottomChromeStyle = computed(() => ({

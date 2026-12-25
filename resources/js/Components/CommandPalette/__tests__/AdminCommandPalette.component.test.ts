@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { ref } from 'vue';
 import { Plus } from '@lucide/vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 
 import { apiRequest } from '@/Composables/apiRequest';
 import { useAdminSearch } from '@/Composables/useAdminSearch';
@@ -13,6 +13,7 @@ import { KnowledgeItemKind } from '@/Types/enums';
 
 import { useCommandActions } from '../useCommandActions';
 import AdminCommandPalette from '../AdminCommandPalette.vue';
+import { forgetPersonalRecords, loadPersonalRecords, rememberedPersonalRecords } from '../personalRecords';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/apiRequest', () => ({ apiRequest: vi.fn() }));
@@ -23,8 +24,9 @@ vi.mock('../useCommandActions', () => ({ useCommandActions: vi.fn() }));
 vi.mock('@/Search/admin/useWikiLinkTargets', () => ({ loadWikiLinkTargets: vi.fn() }));
 
 beforeEach(() => {
+  forgetPersonalRecords();
   vi.useFakeTimers();
-  vi.mocked(apiRequest).mockResolvedValue({ data: [] } as Awaited<ReturnType<typeof apiRequest>>);
+  vi.mocked(apiRequest).mockResolvedValue({ ok: true, data: [] } as Awaited<ReturnType<typeof apiRequest>>);
   vi.mocked(useCommandPalette).mockReturnValue({ isOpen: ref(true), query: ref(''), recentItems: ref([]), close: vi.fn() } as ReturnType<typeof useCommandPalette>);
   vi.mocked(useUIPreferences).mockReturnValue({ isPinned: vi.fn(), togglePin: vi.fn(), pinnedPages: ref([]) } as unknown as ReturnType<typeof useUIPreferences>);
   vi.mocked(loadWikiLinkTargets).mockResolvedValue([]);
@@ -134,6 +136,7 @@ describe('admin palette relevance', () => {
         SearchHitRow: { props: ['hit'], template: '<div data-testid="result">{{ hit.title }}</div>' },
       } },
     });
+    await vi.dynamicImportSettled();
     await wrapper.get('input').setValue(query);
     await vi.advanceTimersByTimeAsync(301);
     await flushPromises();
@@ -167,6 +170,7 @@ describe('admin palette Wiki results', () => {
         PaletteRow: { props: ['title', 'value'], template: '<div data-testid="palette-row" :data-value="value">{{ title }}</div>' },
       } },
     });
+    await vi.dynamicImportSettled();
     await flushPromises();
     await wrapper.get('input').setValue('kvor');
     await vi.advanceTimersByTimeAsync(301);
@@ -179,6 +183,7 @@ describe('admin palette Wiki results', () => {
 it('shows personal records on open and every matching create command while search loads', async () => {
   const href = '/mano/institutions/1';
   vi.mocked(apiRequest).mockResolvedValue({
+    ok: true,
     data: [{ id: '1', kind: 'followed', title: 'Universiteto senatas', context: null, href }],
   } as Awaited<ReturnType<typeof apiRequest>>);
   vi.mocked(useAdminSearch).mockReturnValue({
@@ -209,6 +214,7 @@ it('shows personal records on open and every matching create command while searc
     } },
   });
 
+  await vi.dynamicImportSettled();
   await flushPromises();
   expect(wrapper.find('[data-group="shell.palette.actions"]').exists()).toBe(false);
   expect(wrapper.find('[data-group="shell.palette.create"]').exists()).toBe(false);
@@ -230,4 +236,75 @@ it('shows personal records on open and every matching create command while searc
   await wrapper.get('input').setValue('   ');
   expect(wrapper.find('[data-group="shell.palette.create"]').exists()).toBe(false);
   wrapper.unmount();
+});
+
+describe('opening the palette', () => {
+  const mountPalette = () => mount(AdminCommandPalette, {
+    global: { stubs: {
+      PaletteDialog: { template: '<div><slot /></div>' },
+      PaletteList: { template: '<div><slot /></div>' },
+      PaletteGroup: { props: ['heading'], template: '<section :data-group="heading"><slot /></section>' },
+      ListboxItem: { template: '<div><slot /></div>' },
+    } },
+  });
+  const personal = '[data-group="shell.palette.personal"]';
+  const skeleton = '[data-slot="palette-skeleton"]';
+
+  beforeEach(() => {
+    vi.mocked(useCommandActions).mockReturnValue({ actions: ref([]), filterActions: () => [], activeWorkspace: ref(undefined) } as unknown as ReturnType<typeof useCommandActions>);
+    vi.mocked(useAdminSearch).mockReturnValue({
+      multiSearch: vi.fn().mockResolvedValue({}),
+      initialize: vi.fn(),
+      isRateLimited: ref(false),
+      getDirectInstitutionIds: () => [],
+    } as unknown as ReturnType<typeof useAdminSearch>);
+  });
+
+  it('shows the last personal records at once while fresh ones load', async () => {
+    const userId = usePage().props.auth?.user?.id;
+    rememberedPersonalRecords(userId, [{ id: '1', kind: 'assigned', title: 'MIF taryba', context: null, href: '/mano/institutions/1' }]);
+    vi.mocked(apiRequest).mockReturnValue(new Promise(() => {}));
+    const wrapper = mountPalette();
+    await vi.dynamicImportSettled();
+
+    expect(wrapper.get(personal).text()).toContain('MIF taryba');
+    expect(rememberedPersonalRecords('someone-else')).toBeNull();
+    wrapper.unmount();
+  });
+
+  it('reuses records loaded just before opening, but never another user\'s or a failed load', async () => {
+    vi.mocked(apiRequest).mockClear();
+    await Promise.all([loadPersonalRecords(1), loadPersonalRecords(1)]);
+    expect(apiRequest).toHaveBeenCalledTimes(1);
+
+    await loadPersonalRecords(2);
+    expect(apiRequest).toHaveBeenCalledTimes(2);
+
+    vi.advanceTimersByTime(10_001);
+    vi.mocked(apiRequest).mockRejectedValueOnce(new Error('offline'));
+    expect(await loadPersonalRecords(2)).toBeNull();
+    await loadPersonalRecords(2);
+    expect(apiRequest).toHaveBeenCalledTimes(4);
+  });
+
+  it('stops waiting when the personal records fail to load', async () => {
+    vi.mocked(apiRequest).mockRejectedValue(new Error('offline'));
+    const wrapper = mountPalette();
+    await vi.dynamicImportSettled();
+    await flushPromises();
+
+    expect(wrapper.find(skeleton).exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('takes typing before the results have loaded', async () => {
+    // Last in the file: the later imports would be separate copies.
+    vi.resetModules();
+    const { default: FreshPalette } = await import('../AdminCommandPalette.vue');
+    const wrapper = mount(FreshPalette, { global: { stubs: { PaletteDialog: { template: '<div><slot /></div>' } } } });
+
+    expect(wrapper.find('input').exists()).toBe(true);
+    expect(wrapper.find(skeleton).exists()).toBe(true);
+    wrapper.unmount();
+  });
 });

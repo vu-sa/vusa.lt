@@ -26,7 +26,7 @@ const inWindow = (step: number): Decorator => () => ({
   setup: () => ({ step, identity: { entity: ModelEnum.MEETING, label: 'action_window.flows.new_meeting' } }),
   template: `
     <div class="flex h-[560px] w-[560px] max-w-full flex-col overflow-hidden rounded-md border border-border bg-popover text-popover-foreground">
-      <ActionWindowHeader :identity :progress="{ step, total: 5 }" :can-go-back="step > 1" />
+      <ActionWindowHeader :identity :progress="{ step, total: 6 }" :can-go-back="step > 1" />
       <story />
     </div>`,
 });

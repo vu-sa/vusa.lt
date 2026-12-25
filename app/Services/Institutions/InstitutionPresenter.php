@@ -347,7 +347,7 @@ class InstitutionPresenter
         return $rows;
     }
 
-    /** @return list<array{id: int, created_at: string|null, updated_at: string|null, other: array{id: string, name: string|null, is_active: bool}, direction: 'outgoing'|'incoming', kind: InstitutionRelationKind, kind_label: string, mutual: bool}> */
+    /** @return list<array{id: int, created_at: string|null, updated_at: string|null, other: array{id: string, name: string|null, is_active: bool}, direction: 'outgoing'|'incoming', kind: InstitutionRelationKind, kind_label: string, mutual: bool, passes: array<string, object>|null}> */
     public static function institutionLinks(Institution $institution): array
     {
         $rows = [];
@@ -361,6 +361,7 @@ class InstitutionPresenter
                 'kind' => InstitutionRelationKind::from($row['kind']),
                 'kind_label' => $row['kind_label'],
                 'mutual' => $row['mutual'],
+                'passes' => $row['passes'],
             ];
         }
 

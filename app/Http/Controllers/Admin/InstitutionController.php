@@ -28,7 +28,10 @@ use App\Models\PublicUrl;
 use App\Services\AtstovavimasDashboardService;
 use App\Services\InstitutionActivityStatusService;
 use App\Services\Institutions\InstitutionDeactivationService;
+use App\Services\Institutions\InstitutionPassTemplatesPresenter;
 use App\Services\Institutions\InstitutionPresenter;
+use App\Services\Meetings\PendingAgendaItems;
+use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\StudyPrograms\ProgramCommitteePresenter;
@@ -167,7 +170,7 @@ class InstitutionController extends AdminController
             ->select(['meetings.id', 'title', 'start_time', 'type', 'meetings.created_at'])
             ->withCount('agendaItems')
             ->with([
-                'agendaItems' => fn ($query) => $query->select(['id', 'meeting_id', 'order', 'is_private', 'type', 'template', 'template_data'])->chaperone('meeting'),
+                'agendaItems' => fn ($query) => $query->select(['id', 'meeting_id', 'order', 'is_private', 'type', 'template', 'template_data', 'confirmed_at'])->chaperone('meeting'),
                 'agendaItems.votes:id,agenda_item_id,is_main,decision,student_vote,student_benefit,is_consensus',
                 'institutions:id',
                 'tenants',
@@ -181,7 +184,10 @@ class InstitutionController extends AdminController
         $overviewMeetings = fn () => once(fn () => ! $showsMeetings() ? collect() : $loadMeetings($meetingQuery()->where('start_time', '<=', now())->limit(3)));
         $canViewActivityRequests = app(GetInstitutionActivityRequestHistory::class)->visible($institution, $request->user());
 
+        $hasPassRules = app(PendingAgendaItems::class)->hasRules([$institution->id]);
+
         return Inertia::render('Admin/People/ShowInstitution', [
+            ...($hasPassRules ? ['pendingAgendaItems' => Inertia::defer(fn () => PendingAgendaItemsPresenter::forInstitution($institution, $request->user()))] : []),
             'institution' => fn () => InstitutionPresenter::forShow($loadInstitution(), $readOnly()),
             'canViewActivityRequests' => $canViewActivityRequests,
             ...($canViewActivityRequests ? ['activityRequests' => Inertia::optional(fn () => InstitutionPresenter::activityRequests($institution, $request->user(), $request->historyPage()))] : []),
@@ -198,6 +204,7 @@ class InstitutionController extends AdminController
             'relatedInstitutions' => Inertia::optional(fn () => $readOnly() ? [] : InstitutionPresenter::relatedInstitutions($institution)),
             'institutionLinks' => Inertia::optional(fn () => $readOnly() ? [] : InstitutionPresenter::institutionLinks($institution)),
             'relationKinds' => fn () => InstitutionPresenter::relationKinds($request->user()->can('create', InstitutionLink::class)),
+            'passTemplates' => fn () => InstitutionPassTemplatesPresenter::options($request->user()->can('create', InstitutionLink::class)),
             'can' => fn () => InstitutionPresenter::abilities($institution, $request->user(), $readOnly()),
             'management' => Inertia::optional(fn () => $request->user()->can('update', $institution)
                 ? InstitutionPresenter::management($institution) : null),

@@ -4,6 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import PaletteField from '../PaletteField.vue';
 
 const toggle = vi.hoisted(() => vi.fn());
+const preloadPalette = vi.hoisted(() => vi.fn());
+
+vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
+vi.mock('@/Components/CommandPalette/loadPaletteResults', () => ({ preloadPalette }));
 
 vi.mock('@/Composables/useCommandPalette', () => ({
   useCommandPalette: () => ({ toggle }),
@@ -23,5 +27,15 @@ describe('PaletteField', () => {
     await buttons[0].trigger('click');
     await buttons[1].trigger('click');
     expect(toggle).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads the palette ahead when the field is pointed at or focused', async () => {
+    const [field] = mount(PaletteField).findAll('button');
+
+    await field!.trigger('pointerenter');
+    await field!.trigger('focus');
+
+    expect(preloadPalette).toHaveBeenCalledTimes(2);
+    expect(toggle).not.toHaveBeenCalled();
   });
 });

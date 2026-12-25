@@ -6,10 +6,12 @@ use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Enums\MeetingType;
 use App\Enums\TenantType;
+use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\User;
 use App\Models\Vote;
+use App\Services\Meetings\PendingAgendaItems;
 use App\Support\AgendaTemplates\AgendaTemplateDefinition;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
@@ -82,6 +84,28 @@ class AgendaItemPresenter
     private static function hasTranslation(AgendaItem $item, string $field): bool
     {
         return array_any($item->getTranslations($field), fn ($value) => is_string($value) && trim($value) !== '');
+    }
+
+    /** @return array{ready: bool, confirmed_at: string|null, confirmed_by: string|null, passes_to: list<string>}|null */
+    public static function confirmation(AgendaItem $item, MeetingCompletionService $completion): ?array
+    {
+        if ($item->template?->definition()->requiresConfirmation() !== true) {
+            return null;
+        }
+
+        $ready = $completion->itemIsFilled($item, $item->meeting?->requiresStudentPerspective() ?? true);
+        $receivers = $ready && $item->confirmed_at === null
+            ? app(PendingAgendaItems::class)->receiversOnceConfirmed($item)
+            : [];
+
+        $item->loadMissing('confirmedBy:id,name');
+
+        return [
+            'ready' => $ready,
+            'confirmed_at' => $item->confirmed_at?->toISOString(),
+            'confirmed_by' => $item->confirmedBy?->name,
+            'passes_to' => array_map(fn (Institution $receiver): string => (string) $receiver->name, $receivers),
+        ];
     }
 
     public static function canRead(AgendaItem $item, ?User $user): bool

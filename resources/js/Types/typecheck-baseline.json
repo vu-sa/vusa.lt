@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1562,
+  "total": 1560,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -296,8 +296,6 @@
     "resources/js/Components/Public/Search/MeetingCompactListItem.vue | TS2769 | No overload matches this call.": 2,
     "resources/js/Components/Public/Search/UnifiedResultItem.vue | TS2769 | No overload matches this call.": 3,
     "resources/js/Components/Public/__tests__/PublicAgendaList.component.test.ts | TS2322 | Type '{ id: string; order: number; title: string; type: string; description: null; start_time: null; end_time: null; brought_by_students: boolean; main_vote: null; votes: never[]; }' is not assignable to type 'AgendaItem'.": 1,
-    "resources/js/Components/Relationships/RelationshipLinkSheet.vue | TS2339 | Property 'other_institution_id' does not exist on type 'FormDataErrors<{ other_id: string; direction: Direction; kind: string; mutual: boolean; scope: InstitutionTypeLinkScope; }>'.": 1,
-    "resources/js/Components/Relationships/RelationshipLinkSheet.vue | TS2339 | Property 'other_type_id' does not exist on type 'FormDataErrors<{ other_id: string; direction: Direction; kind: string; mutual: boolean; scope: InstitutionTypeLinkScope; }>'.": 1,
     "resources/js/Components/Relationships/__tests__/RelationshipLinkList.component.test.ts | TS2532 | Object is possibly 'undefined'.": 4,
     "resources/js/Components/Reservations/ReservationDecisionDialog.vue | TS2322 | Type 'number' is not assignable to type 'string'.": 1,
     "resources/js/Components/Reservations/ReservationDecisionDialog.vue | TS2345 | Argument of type 'Record<string, unknown>' is not assignable to parameter of type 'RequestPayload | undefined'.": 1,

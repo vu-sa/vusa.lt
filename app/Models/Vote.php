@@ -6,6 +6,9 @@ use App\Enums\VoteValue;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
+use App\Services\Typesense\MeetingSearchLock;
+use App\Tasks\Subscribers\MeetingTaskSubscriber;
+use Closure;
 use Database\Factories\VoteFactory;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\Touches;
@@ -18,6 +21,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Vote model - represents a single vote outcome within an agenda item.
@@ -88,6 +92,59 @@ class Vote extends Model
             'is_consensus' => 'boolean',
             'order' => 'integer',
         ];
+    }
+
+    #[\Override]
+    public function save(array $options = []): bool
+    {
+        if ($this->exists && ! $this->isDirty(['decision', 'student_vote', 'student_benefit', 'is_consensus', 'is_main'])) {
+            return parent::save($options);
+        }
+
+        return $this->writeOutcome(fn () => parent::save($options));
+    }
+
+    #[\Override]
+    public function delete(): ?bool
+    {
+        return $this->exists ? $this->writeOutcome(fn () => parent::delete()) : parent::delete();
+    }
+
+    /**
+     * @template TResult of bool|null
+     *
+     * @param  Closure(): TResult  $write
+     * @return TResult
+     */
+    private function writeOutcome(Closure $write): ?bool
+    {
+        $meetingId = AgendaItem::query()->whereKey($this->agenda_item_id)->value('meeting_id');
+        if ($meetingId === null) {
+            return $write();
+        }
+
+        return app(MeetingSearchLock::class)->run($meetingId, fn () => DB::transaction(function () use ($write): ?bool {
+            $item = AgendaItem::query()->whereKey($this->agenda_item_id)->lockForUpdate()->firstOrFail();
+            $batched = AgendaItem::isIgnoringTouch();
+            $saved = null;
+            $writeAndInvalidate = function () use ($item, $write, $batched, &$saved): void {
+                $saved = $write();
+                if ($saved && ! $item->clearConfirmation() && ! $batched) {
+                    $item->touch();
+                }
+            };
+
+            if ($batched) {
+                $writeAndInvalidate();
+            } else {
+                AgendaItem::withoutTouching($writeAndInvalidate);
+                if ($saved) {
+                    app(MeetingTaskSubscriber::class)->refreshAgendaProgress($item->meeting);
+                }
+            }
+
+            return $saved;
+        }));
     }
 
     protected static function newFactory(): Factory

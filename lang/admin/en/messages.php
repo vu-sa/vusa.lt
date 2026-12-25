@@ -66,6 +66,10 @@ return [
     ],
 
     'agenda_item' => [
+        'confirmed' => 'Agenda item confirmed',
+        'confirmed_many' => 'Confirmed :count agenda item|Confirmed :count agenda items',
+        'confirmation_removed' => 'Confirmation removed',
+        'not_filled' => 'Fill in all agenda item fields and the vote first',
         'created_many' => 'Agenda items created successfully!',
         'reordered' => 'Agenda item order updated successfully!',
         'notes_saved' => 'Notes saved.',

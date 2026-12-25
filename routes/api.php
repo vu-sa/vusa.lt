@@ -205,7 +205,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
         // ViSAK tenant timeline, Gantt rows and windowed meetings, and paginated representative activity
         Route::get('visak/statistics/{group}', [AtstovavimasApiController::class, 'statistics'])
-            ->whereIn('group', ['overview', 'coverage', 'meetings', 'records', 'comparison'])->name('visak.statistics');
+            ->whereIn('group', ['overview', 'coverage', 'meetings', 'records', 'comparison', 'templates'])->name('visak.statistics');
         Route::get('visak/timeline', [AtstovavimasApiController::class, 'timeline'])->name('visak.timeline');
         Route::get('visak/timeline/history', [AtstovavimasApiController::class, 'statusHistory'])->name('visak.timeline.history');
         Route::get('visak/rep-metrics', [AtstovavimasApiController::class, 'repMetrics'])->name('visak.repMetrics');
@@ -234,6 +234,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
         // Institutions
         Route::get('institutions/{institution}/preview', [InstitutionApiController::class, 'preview'])->name('institutions.preview');
+        Route::get('institutions/{institution}/pending-agenda-items', [InstitutionApiController::class, 'pendingAgendaItems'])->name('institutions.pendingAgendaItems');
         Route::get('institutions/{institution}/agenda-templates', [InstitutionApiController::class, 'agendaTemplates'])->name('institutions.agendaTemplates');
         Route::get('institutions/{institution}/member-terms', [InstitutionApiController::class, 'memberTerms'])->name('institutions.memberTerms');
 

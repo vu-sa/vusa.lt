@@ -49,6 +49,23 @@
       </Button>
     </template>
 
+    <template v-if="unconfirmedCount" #alert>
+      <RecordAlert :icon="BadgeCheck" :title="$t('agenda_confirmation.alert_title')" data-testid="meeting-unconfirmed">
+        {{ $t('agenda_confirmation.alert_body') }}
+        <template #actions>
+          <Button
+            :variant="onlyConfirmationsLeft ? 'brand' : 'outline'"
+            voice="sentence"
+            class="max-sm:w-full"
+            :disabled="confirming"
+            @click="showConfirmItems = true"
+          >
+            {{ confirmLabel }}
+          </Button>
+        </template>
+      </RecordAlert>
+    </template>
+
     <template #fact-institution>
       <span v-if="meeting.institutions.length" class="flex min-w-0 items-center gap-2">
         <component :is="institutionIcon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -179,6 +196,8 @@
       :meeting-id="meeting.id"
       :initial-mode="agendaSheetMode"
       :recent-agendas
+      :pending="pendingAgendaItems"
+      :initial-pending-id="requestedPendingId"
       :agenda-template-schemas="meeting.agenda_template_schemas"
     />
 
@@ -188,6 +207,20 @@
       :attached-ids="institutionIds"
       :available-institutions="availableInstitutionsForAttach"
     />
+
+    <ConfirmDialog
+      v-model:open="showConfirmItems"
+      :title="$tChoice('agenda_confirmation.all_title', unconfirmedCount, { count: String(unconfirmedCount) })"
+      :description="$t('agenda_confirmation.all_body')"
+      :confirm-label="$t('agenda_confirmation.confirm')"
+      @confirm="confirmItems"
+    >
+      <ul class="max-h-60 divide-y divide-border overflow-y-auto border-y border-border text-sm">
+        <li v-for="action in unconfirmedActions" :key="action.agenda_item_id" class="py-2 wrap-anywhere">
+          {{ action.title }}
+        </li>
+      </ul>
+    </ConfirmDialog>
 
     <ConfirmDialog
       v-model:open="showDeleteDialog"
@@ -221,7 +254,7 @@ import { ref, computed, watch, onMounted, defineAsyncComponent, nextTick } from 
 import { Link, router, WhenVisible } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Link2, MessageSquare, Plus, Trash2 } from '@lucide/vue';
+import { BadgeCheck, CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Inbox, Link2, MessageSquare, Plus, Trash2 } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
@@ -234,7 +267,7 @@ import { formatMeetingTimeOnly } from '@/Utils/MeetingDisplay';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { meetingCompletionStatuses } from '@/Constants/statusIcons';
 import RecordPage, { type RecordAction, type RecordFact } from '@/Components/Layouts/RecordPage.vue';
-import { RecordNextActions, type RecordNextAction } from '@/Components/Patterns';
+import { RecordAlert, RecordNextActions, type RecordNextAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Skeleton } from '@/Components/ui/skeleton';
 import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
@@ -242,9 +275,10 @@ import MeetingAgendaPanel from '@/Components/Meetings/MeetingAgendaPanel.vue';
 import AttachMeetingInstitutionDialog from '@/Components/Meetings/AttachMeetingInstitutionDialog.vue';
 import { useOptionalPanelProps } from '@/Composables/useOptionalPanelProps';
 import { formatDateFact } from '@/Utils/dateTime';
-import { isAgendaItemAction, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
+import { isAgendaItemAction, isConfirmationAction, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import { meetingTypeIcons } from '@/Components/Meetings/meetingTypeIcons';
 import MeetingDatePlate from '@/Components/Meetings/MeetingDatePlate.vue';
+import type { PendingAgendaItems } from '@/Types/PendingAgendaItem';
 import AddAgendaItemsSheet, { type AddAgendaMode, type RecentAgenda } from '@/Components/Meetings/AddAgendaItemsSheet.vue';
 import MeetingForm from '@/Components/AdminForms/MeetingForm.vue';
 import AnnounceMeetingDialog from '@/Components/Meetings/AnnounceMeetingDialog.vue';
@@ -274,6 +308,8 @@ const props = withDefaults(defineProps<{
   /** Unpublished SharePoint files this meeting could link. */
   pendingDocuments?: DocumentFolderRow[];
   recentAgendas?: RecentAgenda[] | null;
+  /** Deferred; absent when no other body passes items on to this meeting's. */
+  pendingAgendaItems?: PendingAgendaItems;
   files?: MeetingFile[];
   incompleteTasksCount: number;
   commentsCount?: number;
@@ -297,6 +333,7 @@ const props = withDefaults(defineProps<{
   documents: undefined,
   pendingDocuments: undefined,
   recentAgendas: undefined,
+  pendingAgendaItems: undefined,
   files: undefined,
   commentsCount: 0,
 });
@@ -398,6 +435,8 @@ const showMeetingModal = ref(false);
 const showAgendaSheet = ref(false);
 const agendaSheetMode = ref<AddAgendaMode>('lines');
 const showDeleteDialog = ref(false);
+/** The waiting item an institution's page sent the reader here to add (`?action=add&pending=`). */
+const requestedPendingId = ref<string | null>(null);
 
 const openAgendaSheet = (mode: AddAgendaMode) => {
   agendaSheetMode.value = mode;
@@ -455,7 +494,11 @@ const statusDetail = computed(() => {
   if (props.completion.status === 'complete') return $t('meetings.completion.agenda_complete');
   if (props.completion.status !== 'incomplete') return null;
 
-  const incomplete = new Set(props.completion.missingActions.filter(isAgendaItemAction).map(action => action.agenda_item_id)).size;
+  if (onlyConfirmationsLeft.value) {
+    return $tChoice('agenda_confirmation.items_unconfirmed', unconfirmedCount.value, { count: String(unconfirmedCount.value) });
+  }
+
+  const incomplete = new Set(props.completion.missingActions.filter(isAgendaItemAction).filter(action => !isConfirmationAction(action)).map(action => action.agenda_item_id)).size;
 
   return incomplete
     ? $tChoice('meetings.completion.items_missing', incomplete, { count: String(incomplete) })
@@ -473,7 +516,33 @@ const recordFacts = computed<RecordFact[]>(() => [
   { key: 'visibility', label: $t('Matomumas'), plain: true, value: meetingVisibilityLabel(props.publicVisibility) },
 ]);
 
+const unconfirmedActions = computed(() => props.completion.missingActions.filter(isAgendaItemAction).filter(isConfirmationAction));
+const unconfirmedCount = computed(() => unconfirmedActions.value.length);
+const showConfirmItems = ref(false);
+const onlyConfirmationsLeft = computed(() => unconfirmedCount.value > 0 && unconfirmedCount.value === props.completion.missingActions.length);
+const confirmLabel = computed(() => {
+  return unconfirmedCount.value === 1
+    ? $t('agenda_confirmation.confirm')
+    : $t('agenda_confirmation.confirm_all', { count: String(unconfirmedCount.value) });
+});
+
+const confirming = ref(false);
+const confirmItems = () => {
+  if (confirming.value) return;
+  confirming.value = true;
+  router.post(route('meetings.agendaConfirmation.store', props.meeting.id), {}, {
+    preserveScroll: true,
+    except: ['documents', 'pendingDocuments'],
+    onFinish: () => {
+      confirming.value = false;
+    },
+  });
+};
+
 const primaryAction = computed<RecordAction | undefined>(() => {
+  // The alert leads then, and editing stays the icon button.
+  if (onlyConfirmationsLeft.value) return undefined;
+
   // The server lists only what this viewer may fill in.
   if (props.completion.missingActions.length) {
     return { key: 'complete', label: $t('Papildyti'), icon: Plus };
@@ -503,14 +572,24 @@ watch(() => props.meeting.id, () => {
   commentsRevealed.value = false;
 });
 
-const fillActions = computed<RecordNextAction[]>(() => (!props.readOnly && !showActivity.value
-  ? [{
-      key: 'comment',
-      label: $t('Pridėti komentarą'),
-      icon: getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare,
-      run: revealComments,
-    }]
-  : []));
+const fillActions = computed<RecordNextAction[]>(() => [
+  ...(props.abilities.createAgendaItems && props.pendingAgendaItems?.items.length
+    ? [{
+        key: 'pending-agenda',
+        label: `${$t('pending_agenda.choice')} · ${props.pendingAgendaItems.items.length}`,
+        icon: Inbox,
+        run: () => openAgendaSheet('lines'),
+      }]
+    : []),
+  ...(!props.readOnly && !showActivity.value
+    ? [{
+        key: 'comment',
+        label: $t('Pridėti komentarą'),
+        icon: getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare,
+        run: revealComments,
+      }]
+    : []),
+]);
 
 const overflowActions = computed<RecordAction[]>(() => {
   const actions: RecordAction[] = [];
@@ -570,11 +649,13 @@ onMounted(() => {
   // `?action=add-bulk` from the action window's "paste the whole agenda" choice).
   if (urlAction === 'add' || urlAction === 'add-bulk') {
     currentTab.value = 'agenda';
+    requestedPendingId.value = params?.get('pending') ?? null;
     setTimeout(() => {
       openAgendaSheet(urlAction === 'add-bulk' ? 'paste' : 'lines');
       if (typeof window !== 'undefined') {
         const url = new URL(window.location.href);
         url.searchParams.delete('action');
+        url.searchParams.delete('pending');
         window.history.replaceState({}, '', url.toString());
       }
     }, 100);
@@ -632,7 +713,7 @@ const handleMissingAction = (action: MeetingMissingAction) => {
   router.visit(route('agendaItems.edit', {
     agendaItem: action.agenda_item_id,
     mode: 'edit',
-    focus: { agenda_item_type_missing: 'type', agenda_item_details_missing: 'details', agenda_item_vote_missing: 'votes' }[action.type],
+    focus: { agenda_item_type_missing: 'type', agenda_item_details_missing: 'details', agenda_item_vote_missing: 'votes', agenda_item_confirmation_missing: 'confirm' }[action.type],
   }));
 };
 
@@ -641,7 +722,7 @@ const { copy: copyUrl } = useClipboard({ legacy: true });
 
 const handleRecordAction = (action: string) => {
   if (action === 'complete') {
-    const [next] = props.completion.missingActions;
+    const next = props.completion.missingActions.find(missing => !isConfirmationAction(missing));
     if (next) handleMissingAction(next);
     return;
   }

@@ -14,8 +14,10 @@ use App\Models\Problem;
 use App\Models\PublicMeeting;
 use App\Models\Tenant;
 use App\Models\Traits\HasComments;
+use App\Models\Traits\HasConfirmation;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\User;
 use App\Models\Vote;
 use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
@@ -70,6 +72,9 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property-read Meeting|null $meeting
  * @property AgendaItemTemplate|null $template
  * @property array<string, string|null>|null $template_data
+ * @property Carbon|null $confirmed_at
+ * @property string|null $confirmed_by
+ * @property-read User|null $confirmedBy
  * @property-read AgendaItemNote|null $note
  * @property-read Collection<int, Problem> $problems
  * @property-read Collection<int, Comment> $rootComments
@@ -92,13 +97,13 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  *
  * @mixin \Eloquent
  */
-#[Hidden(['template_data'])]
+#[Hidden(['template_data', 'confirmed_at', 'confirmed_by', 'confirmedBy'])]
 #[Table(name: 'agenda_items')]
 #[Touches(['meeting'])]
 #[Unguarded]
 class AgendaItem extends Pivot implements Commentable
 {
-    use HasComments, HasFactory, HasRelationships, HasUlids, LogsModelActivity, Searchable;
+    use HasComments, HasConfirmation, HasFactory, HasRelationships, HasUlids, LogsModelActivity, Searchable;
     use HasTranslations {
         toArray as private translatedArray;
         setAttribute as private translatedSetAttribute;
@@ -124,7 +129,7 @@ class AgendaItem extends Pivot implements Commentable
     /** The change history outlives the item's privacy, so it never records the person or the reasoning. */
     public function getActivitylogOptions(): LogOptions
     {
-        $excluded = ['template_data'];
+        $excluded = ['template_data', 'confirmed_at', 'confirmed_by'];
         if ($this->template !== null || $this->getRawOriginal('template') !== null) {
             $excluded[] = 'title';
         }
@@ -148,6 +153,7 @@ class AgendaItem extends Pivot implements Commentable
     {
         return app(MeetingSearchLock::class)->run((string) $this->meeting_id, function () use ($options): bool {
             $this->normalizeTemplate();
+            $this->invalidateChangedConfirmation();
             $visibilityChanged = $this->isDirty('is_private');
             $meeting = ($visibilityChanged || $this->is_private) ? $this->meeting : null;
             $publicMeeting = $meeting ? PublicMeeting::query()->find($meeting->id) : null;
@@ -157,6 +163,7 @@ class AgendaItem extends Pivot implements Commentable
                 $this->evictFromSearch($meeting, $publicMeeting);
             }
 
+            $confirmationCleared = $this->isDirty('confirmed_at') && $this->confirmed_at === null;
             $saved = parent::save($options);
 
             if ($saved && ($visibilityChanged || $this->is_private)) {
@@ -168,6 +175,10 @@ class AgendaItem extends Pivot implements Commentable
                 if ($publicMeeting?->shouldBeSearchable()) {
                     $publicMeeting->searchableUsing()->update(new Collection([$publicMeeting]));
                 }
+            }
+
+            if ($saved && $confirmationCleared) {
+                $this->refreshAfterQuietReopening();
             }
 
             return $saved;
@@ -263,6 +274,7 @@ class AgendaItem extends Pivot implements Commentable
             'type' => AgendaItemType::class,
             'template' => AgendaItemTemplate::class,
             'template_data' => 'array',
+            'confirmed_at' => 'datetime',
             'brought_by_students' => 'boolean',
             'is_private' => 'boolean',
         ];
@@ -275,6 +287,8 @@ class AgendaItem extends Pivot implements Commentable
 
     /**
      * Get all votes for this agenda item.
+     *
+     * @return HasMany<Vote, $this>
      */
     public function votes(): HasMany
     {
@@ -310,6 +324,14 @@ class AgendaItem extends Pivot implements Commentable
         $outcomeVotes = $this->outcomeVotes();
 
         return $outcomeVotes->count() === 1 ? $outcomeVotes->first() : null;
+    }
+
+    /** A field the outcome votes disagree on has no single value. */
+    public function sharedOutcomeValue(string $field): string|bool|null
+    {
+        $values = $this->outcomeVotes()->pluck($field)->uniqueStrict();
+
+        return $values->count() === 1 ? $values->first() : null;
     }
 
     /**
@@ -399,9 +421,6 @@ class AgendaItem extends Pivot implements Commentable
 
         /** @var Vote|null $mainVote */
         $mainVote = $this->votes->firstWhere('is_main', true);
-        $outcomeVotes = $this->outcomeVotes();
-        // A field the outcome votes disagree on has no single value to filter by.
-        $sharedValue = fn (string $field): mixed => $outcomeVotes->pluck($field)->unique()->count() === 1 ? $outcomeVotes->first()->{$field} : null;
 
         // An item without a meeting has no institutions to exempt it, so it keeps the full rule.
         $requiresStudentPerspective = $meeting instanceof Meeting ? $meeting->requiresStudentPerspective() : true;
@@ -415,7 +434,9 @@ class AgendaItem extends Pivot implements Commentable
         $searchableArray = [
             ...SearchText::forModel($this),
             'id' => $this->id,
-            'title' => $this->getTranslation('title', 'lt'),
+            'title' => $this->template?->definition()->alwaysPrivate()
+                ? $this->template->definition()->publicTitle('lt')
+                : $this->getTranslation('title', 'lt'),
             'description' => $this->getTranslation('description', 'lt'),
             'order' => $this->order,
             'is_private' => (bool) $this->is_private,
@@ -426,10 +447,10 @@ class AgendaItem extends Pivot implements Commentable
             'has_student_position' => collect($this->getTranslations('student_position'))->contains(fn ($text): bool => trim((string) $text) !== ''),
             'brought_by_students' => (bool) $this->brought_by_students,
 
-            'student_vote' => $sharedValue('student_vote'),
-            'decision' => $sharedValue('decision'),
-            'student_benefit' => $sharedValue('student_benefit'),
-            'is_consensus' => (bool) $sharedValue('is_consensus'),
+            'student_vote' => $this->sharedOutcomeValue('student_vote'),
+            'decision' => $this->sharedOutcomeValue('decision'),
+            'student_benefit' => $this->sharedOutcomeValue('student_benefit'),
+            'is_consensus' => (bool) $this->sharedOutcomeValue('is_consensus'),
 
             // Vote counts
             'votes_count' => $this->votes->count(),

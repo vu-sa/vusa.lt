@@ -12,6 +12,7 @@ import type {
   StatisticsPeriod,
   StatisticsRecords,
   StatisticsRepresentatives,
+  StatisticsTemplates,
   StatisticsTenant,
   StatisticsType,
 } from '@/Features/Admin/VisakStatistics/types';
@@ -60,7 +61,7 @@ export const cadenceOptions = [
 export const statisticsTypes: StatisticsType[] = [
   { id: 2, title: 'Fakulteto taryba', short_name: 'Taryba', per_body: false },
   { id: 3, title: 'Dekanatas', short_name: 'Dekanatas', per_body: false },
-  { id: 4, title: 'Atestacijos ir etikos komisija', short_name: 'AEK', per_body: false },
+  { id: 4, title: 'Priėmimo-atestacijos komisija', short_name: 'PAK', per_body: false },
   { id: 5, title: 'Stipendijų komisija', short_name: 'Stipend.', per_body: false },
   { id: 1, title: 'Studijų programos komitetas', short_name: 'SPK', per_body: true },
 ];
@@ -283,8 +284,11 @@ const institutionRow = (institution: FixtureInstitution): StatisticsInstitution 
   duties_vacant: institution.vacant,
 });
 
-function tenantRow(tenantId: number): StatisticsTenant {
-  const institutions = unitInstitutions(tenantId);
+/** The page's type filter; no picked type means all of them. */
+const ofTypes = (institutions: FixtureInstitution[], typeIds: number[]) => (typeIds.length === 0 ? institutions : institutions.filter(({ typeId }) => typeIds.includes(typeId)));
+
+function tenantRow(tenantId: number, typeIds: number[]): StatisticsTenant {
+  const institutions = ofTypes(unitInstitutions(tenantId), typeIds);
   const { meetings_count, duties_total, duties_vacant } = countsOf(institutions);
 
   return {
@@ -342,12 +346,14 @@ export interface StatisticsDatasets {
 }
 
 /** What the three statistics endpoints answer for the picked units. */
-export function statisticsFor(unitIds: number[] = allUnitIds): StatisticsDatasets {
-  const institutions = unitIds.flatMap(unitInstitutions);
-  const tenants = unitIds.map(tenantRow);
+export function statisticsFor(unitIds: number[] = allUnitIds, typeIds: number[] = []): StatisticsDatasets {
+  const institutionsIn = (id: number) => ofTypes(unitInstitutions(id), typeIds);
+  const types = typeIds.length === 0 ? statisticsTypes : statisticsTypes.filter(type => typeIds.includes(type.id));
+  const institutions = unitIds.flatMap(institutionsIn);
+  const tenants = unitIds.map(id => tenantRow(id, typeIds));
   const totals = { ...countsOf(institutions), joint_meetings_count: 0, representatives: representativesOf(institutions) };
-  const byTenant = <T>(value: (institutions: FixtureInstitution[]) => T) => unitIds.map(id => ({ tenant_id: id, shortname: unitShortname(id), ...value(unitInstitutions(id)) }));
-  const byType = <T>(value: (institutions: FixtureInstitution[]) => T) => statisticsTypes.map(type => ({
+  const byTenant = <T>(value: (institutions: FixtureInstitution[]) => T) => unitIds.map(id => ({ tenant_id: id, shortname: unitShortname(id), ...value(institutionsIn(id)) }));
+  const byType = <T>(value: (institutions: FixtureInstitution[]) => T) => types.map(type => ({
     type_id: type.id,
     title: type.title,
     ...value(institutions.filter(institution => institution.typeId === type.id)),
@@ -359,7 +365,7 @@ export function statisticsFor(unitIds: number[] = allUnitIds): StatisticsDataset
       totals,
       tenants: tenants.map(({ id, shortname, duties_total, duties_vacant, representatives, institutions: rows }) => ({ id, shortname, duties_total, duties_vacant, representatives, institutions_total: rows.length })),
     },
-    coverage: { period: statisticsPeriod, types: statisticsTypes, tenants, totals },
+    coverage: { period: statisticsPeriod, types, tenants, totals },
     meetings: {
       period: statisticsPeriod,
       total_meetings: totals.meetings_count,
@@ -411,12 +417,10 @@ function ratesOf(institutions: FixtureInstitution[], past = false): UnitRates {
 }
 
 export const unitRates = (tenantId: number): UnitRates => ratesOf(unitInstitutions(tenantId));
-export const previousUnitRates = (tenantId: number): UnitRates => ratesOf(previousByUnit.get(tenantId) ?? [], true);
-export const averageRates: UnitRates = ratesOf(allUnitIds.flatMap(unitInstitutions));
 
 /** The period's daily tallies, drifting from many overdue institutions to fewer. */
-export function statusHistoryFor(unitIds: number[] = allUnitIds, days = 173): InstitutionStatusHistory {
-  const all = sum(unitIds.map(id => unitInstitutions(id).length));
+export function statusHistoryFor(unitIds: number[] = allUnitIds, typeIds: number[] = [], days = 173): InstitutionStatusHistory {
+  const all = sum(unitIds.map(id => ofTypes(unitInstitutions(id), typeIds).length));
   const random = randomFrom(all + days);
   const end = new Date('2026-12-20T12:00:00Z');
 
@@ -451,10 +455,10 @@ export function statusHistoryFor(unitIds: number[] = allUnitIds, days = 173): In
   };
 }
 
-export function recordsFor(unitIds: number[]): StatisticsRecords {
+export function recordsFor(unitIds: number[], typeIds: number[] = []): StatisticsRecords {
   return {
     period: statisticsPeriod,
-    meetings: unitIds.flatMap(unitInstitutions).flatMap(institution => institution.meetings.map((meeting, index) => {
+    meetings: ofTypes(unitIds.flatMap(unitInstitutions), typeIds).flatMap(institution => institution.meetings.map((meeting, index) => {
       const { aligned, mixed, neutral, misaligned, unknown, discussed } = meeting.outcome;
 
       return {
@@ -470,14 +474,14 @@ export function recordsFor(unitIds: number[]): StatisticsRecords {
   };
 }
 
-export function comparisonFor(unitIds: number[]): StatisticsComparison {
-  const before = (ids: number[]) => ids.flatMap(id => previousByUnit.get(id) ?? []);
+export function comparisonFor(unitIds: number[], typeIds: number[] = []): StatisticsComparison {
+  const before = (ids: number[]) => ofTypes(ids.flatMap(id => previousByUnit.get(id) ?? []), typeIds);
   const { met, aligned, timely, filled } = ratesOf(before(unitIds), true);
 
   return {
     period: statisticsPeriod,
-    rates: ratesOf(unitIds.flatMap(unitInstitutions)),
-    averages: { units: allUnitIds.length, rates: averageRates },
+    rates: ratesOf(ofTypes(unitIds.flatMap(unitInstitutions), typeIds)),
+    averages: { units: allUnitIds.length, rates: ratesOf(ofTypes(allUnitIds.flatMap(unitInstitutions), typeIds)) },
     previous: {
       label: '2025–2026',
       rates: { met, aligned, timely, filled },
@@ -485,7 +489,7 @@ export function comparisonFor(unitIds: number[]): StatisticsComparison {
       units: unitIds.map((id) => {
         const outcome = outcomesOf(before([id]));
 
-        return { tenant_id: id, aligned: previousUnitRates(id).aligned, votes: outcome.aligned + outcome.misaligned + outcome.mixed + outcome.neutral + outcome.unknown };
+        return { tenant_id: id, aligned: ratesOf(before([id]), true).aligned, votes: outcome.aligned + outcome.misaligned + outcome.mixed + outcome.neutral + outcome.unknown };
       }),
     },
   };
@@ -498,17 +502,67 @@ const agendaItems = [
   { id: '4', title: 'Pasirenkamųjų dalykų sąrašas', type: 'voting', votes: [] },
 ];
 
+/** The type whose bodies offer the staff evaluation template. */
+export const templatedTypeId = 4;
+
+const positionNames: Record<string, string> = { professor: 'Profesorius', associate_professor: 'Docentas', assistant: 'Asistentas', chief_researcher: 'Vyriausiasis mokslo darbuotojas' };
+
+export function templatesFor(unitIds: number[]): StatisticsTemplates {
+  const positions = ['professor', 'associate_professor', 'associate_professor', 'assistant', 'assistant', 'chief_researcher'];
+  const items = unitIds.flatMap(unitInstitutions).filter(({ typeId }) => typeId === templatedTypeId).flatMap((institution) => {
+    const random = randomFrom(institution.tenantId * 31 + 5);
+    random();
+
+    return Array.from({ length: 2 + Math.floor(random() * 4) }, (_, index) => {
+      const position = positions[Math.floor(random() * positions.length)]!;
+      const roll = random();
+      const decision = roll < 0.78 ? 'positive' : roll < 0.9 ? 'negative' : roll < 0.95 ? 'neutral' : null;
+      const onward = decision === 'positive' && ['professor', 'chief_researcher'].includes(position);
+
+      const procedure = random() < 0.55 ? 'attestation' : 'competition';
+      const person = `${firstNames[(institution.tenantId + index * 5) % firstNames.length]} ${lastNames[(institution.tenantId * 3 + index) % lastNames.length]}`;
+
+      return {
+        title: `${person} — ${positionNames[position]!.toLowerCase()} (${procedure === 'attestation' ? 'atestacija' : 'konkursas pareigoms eiti'})`,
+        url: `/mano/agendaItems/${institution.id}-${index}`,
+        date: dateOfWeek(9 + index * 3, 2),
+        institution: `${unitShortname(institution.tenantId).replace('VU SA', 'VU')} PAK`,
+        tenant_id: institution.tenantId,
+        values: { position, procedure },
+        decision,
+        student_vote: random() < 0.82 ? decision ?? 'positive' : 'negative',
+        passed: onward ? (random() < 0.5 ? 'waiting' as const : 'listed' as const) : null,
+      };
+    });
+  });
+
+  return {
+    period: statisticsPeriod,
+    templates: [{
+      key: 'staff_evaluation',
+      label: 'Darbuotojo atestacija ar konkursas',
+      dimensions: [
+        { key: 'position', label: 'Pareigos', options: Object.entries(positionNames).map(([value, label]) => ({ value, label })) },
+        { key: 'procedure', label: 'Procedūra', options: [{ value: 'attestation', label: 'Atestacija' }, { value: 'competition', label: 'Konkursas pareigoms eiti' }] },
+      ],
+      items,
+      plain: 6,
+    }],
+  };
+}
+
 /** The ViSAK statistics page's requests, answered for the picked units. */
-export function statisticsRoutes(unitIds: number[] = allUnitIds): ApiRoutes {
-  const datasets = statisticsFor(unitIds);
+export function statisticsRoutes(unitIds: number[] = allUnitIds, typeIds: number[] = []): ApiRoutes {
+  const datasets = statisticsFor(unitIds, typeIds);
 
   return {
     'visak.statistics?group=overview': { data: datasets.overview },
     'visak.statistics?group=coverage': { data: datasets.coverage },
     'visak.statistics?group=meetings': { data: datasets.meetings },
-    'visak.statistics?group=records': { data: recordsFor(unitIds) },
-    'visak.statistics?group=comparison': { data: comparisonFor(unitIds) },
-    'visak.timeline.history': { data: statusHistoryFor(unitIds) },
+    'visak.statistics?group=records': { data: recordsFor(unitIds, typeIds) },
+    'visak.statistics?group=comparison': { data: comparisonFor(unitIds, typeIds) },
+    'visak.statistics?group=templates': { data: templatesFor(unitIds) },
+    'visak.timeline.history': { data: statusHistoryFor(unitIds, typeIds) },
     'atstovavimas.meetings.agenda': { data: { agenda_items: agendaItems, agenda_items_count: agendaItems.length } },
   };
 }

@@ -3,7 +3,8 @@
 namespace Database\Factories;
 
 use App\Enums\AgendaItemType;
-use App\Models\AgendaItem;
+use App\Models\Pivots\AgendaItem;
+use App\Models\User;
 use Database\Factories\Concerns\HasTranslatableFactory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -14,7 +15,7 @@ class AgendaItemFactory extends Factory
 {
     use HasTranslatableFactory;
 
-    protected $model = \App\Models\Pivots\AgendaItem::class;
+    protected $model = AgendaItem::class;
 
     /**
      * Define the model's default state.
@@ -29,6 +30,11 @@ class AgendaItemFactory extends Factory
             'description' => $this->faker->optional()->passthrough($this->translatable()),
             'type' => null, // Default to unset type, requiring user to select
         ];
+    }
+
+    public function confirmed(): static
+    {
+        return $this->state(fn (): array => ['confirmed_at' => now(), 'confirmed_by' => User::factory()]);
     }
 
     /**

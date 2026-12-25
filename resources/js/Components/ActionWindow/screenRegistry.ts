@@ -42,9 +42,8 @@ export const ACTION_WINDOW_SCREENS: Record<ScreenId, Component> = {
 };
 
 /**
- * Ordered *steps* per flow. A step can be reached by more than one screen — picking a
- * custom date splits "when" across a calendar and a clock, but the user is still on the
- * same step and the dots must not jump.
+ * Ordered *steps* per flow. A step can hold more than one screen: a calendar or a search
+ * opened from its step splits that segment into parts, so every tap still moves the bar.
  *
  * The institution step is skipped when the caller already knows the institution, so it
  * counts only when the stack actually visited it. Every other skip is declared by the
@@ -54,7 +53,8 @@ export const ACTION_WINDOW_SCREENS: Record<ScreenId, Component> = {
 const MEETING_FLOW: ScreenId[][] = [
   ['meeting.institution', 'meeting.institution.search'],
   ['meeting.type'],
-  ['meeting.when', 'meeting.date', 'meeting.time'],
+  ['meeting.when', 'meeting.date'],
+  ['meeting.time'],
   ['meeting.agenda'],
   ['meeting.review'],
 ];
@@ -77,6 +77,8 @@ const FLOWS: ScreenId[][][] = [MEETING_FLOW, CHECK_IN_FLOW, ACTIVITY_REQUEST_FLO
 export interface FlowProgress {
   step: number;
   total: number;
+  /** Screens opened within the current step; the last one is where the user is. */
+  parts?: number;
 }
 
 export function flowProgress(
@@ -94,7 +96,13 @@ export function flowProgress(
   const steps = withoutInstitution.filter(screens => !screens.every(id => skipped.includes(id)));
   const index = steps.findIndex(screens => screens.includes(current));
 
-  return index < 0 ? null : { step: index + 1, total: steps.length };
+  if (index < 0) {
+    return null;
+  }
+
+  const parts = visited.filter(id => steps[index]!.includes(id)).length;
+
+  return { step: index + 1, total: steps.length, parts: Math.max(parts, 1) };
 }
 
 /**

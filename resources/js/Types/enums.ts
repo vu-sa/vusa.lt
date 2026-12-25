@@ -325,6 +325,7 @@ export enum NotificationType {
     InstitutionActivityNotMine = 'institution_activity_not_mine',
     MeetingCreated = 'meeting_created',
     MeetingAgendaCompleted = 'meeting_agenda_completed',
+    AgendaItemsWaiting = 'agenda_items_waiting',
     FollowedInstitutionActivity = 'followed_institution_activity',
     ApprovalRequested = 'approval_requested',
     ReservationStatusChanged = 'reservation_status_changed',

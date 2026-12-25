@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'confirm' => 'Confirm',
+    'confirm_and_pass' => 'Confirm and pass on',
+    'confirm_all' => 'Confirm all (:count)',
+    'undo' => 'Undo confirmation',
+    'unconfirmed' => 'Not confirmed',
+    'confirmed' => 'Confirmed',
+    'passes_to' => 'Once confirmed, the item will wait for consideration at: :institutions. They will be notified.',
+    'completes' => 'Only a confirmed item counts as finished.',
+    'change_later' => 'If the details or votes change later, it will need confirming again.',
+    'review' => 'Before confirming, check that everything is correct and add what is missing.',
+    'fill_first' => 'You can confirm once what is missing is filled in.',
+    'check_votes' => 'Voting result',
+    'check_type' => 'Item type',
+    'check_missing' => 'missing',
+    'check_empty' => 'not filled in',
+    'fill' => 'Fill in',
+    'alert_title' => 'Review and confirm the filled-in items',
+    'alert_body' => 'Until they are confirmed, the meeting stays unfinished and accepted items are not passed on.',
+    'all_title' => 'Confirm :count item?|Confirm :count items?',
+    'all_body' => 'First check that the details, votes and student position of these items are correct and nothing is missing. Accepted items that another institution considers next will be passed on right away.',
+    'items_unconfirmed' => ':count unconfirmed item|:count unconfirmed items',
+    'template_setting' => 'Confirmation',
+    'template_required' => 'A filled-in item needs confirming',
+    'template_not_required' => 'Not needed',
+];

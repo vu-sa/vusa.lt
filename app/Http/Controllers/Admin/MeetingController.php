@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\AnnounceMeetingInCalendar;
 use App\Actions\GetRecentlyChangedMeetings;
 use App\Actions\GetUserTenantShortnames;
+use App\Actions\Meetings\CreateAgendaItems;
 use App\Enums\InstitutionScope;
 use App\Enums\MeetingType;
 use App\Events\MeetingFullyCreated;
@@ -29,6 +30,8 @@ use App\Services\MeetingCompletionService;
 use App\Services\MeetingPanelPresenter;
 use App\Services\MeetingPresenter;
 use App\Services\MeetingRepresentativeResolver;
+use App\Services\Meetings\PendingAgendaItems;
+use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\SeasonRewards;
 use App\Services\Typesense\MeetingSearchLock;
@@ -37,6 +40,7 @@ use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class MeetingController extends AdminController
@@ -71,10 +75,13 @@ class MeetingController extends AdminController
     public function store(StoreMeetingRequest $request)
     {
         $validatedData = $request->safe();
+        $selections = $request->handoffSelections();
 
         DB::beginTransaction();
 
         try {
+            CreateAgendaItems::lockOrigins($selections);
+            $destinations = CreateAgendaItems::destinations([$validatedData['institution_id']], $selections, $request->user());
             $meetingType = $validatedData['type'] ?? null;
 
             // Created from an existing announcement: the meeting takes over the event's
@@ -111,25 +118,21 @@ class MeetingController extends AdminController
                 SeasonRewards::forgetTenant($institution->tenant_id);
             }
 
-            // Create agenda items if provided
-            if (isset($validatedData['agendaItems']) && is_array($validatedData['agendaItems'])) {
-                foreach ($validatedData['agendaItems'] as $agendaItemData) {
-                    AgendaItem::create([
-                        'title' => ['lt' => $agendaItemData['title'] ?? ''],
-                        'template' => $agendaItemData['template'] ?? null,
-                        'template_data' => $agendaItemData['template_data'] ?? null,
-                        'description' => isset($agendaItemData['description'])
-                            ? ['lt' => $agendaItemData['description']]
-                            : null,
-                        'order' => $agendaItemData['order'],
-                        'brought_by_students' => $agendaItemData['brought_by_students'] ?? false,
-                        'is_private' => $agendaItemData['is_private'] ?? false,
-                        'start_time' => $agendaItemData['start_time'] ?? null,
-                        'end_time' => $agendaItemData['end_time'] ?? null,
-                        'meeting_id' => $meeting->id,
-                    ]);
-                }
+            $rows = [];
+            foreach ($validatedData['agendaItems'] ?? [] as $index => $agendaItemData) {
+                $rows["agendaItems.{$index}.origin_item_id"] = [
+                    'title' => ['lt' => $agendaItemData['title'] ?? ''],
+                    'template' => $agendaItemData['template'] ?? null,
+                    'template_data' => $agendaItemData['template_data'] ?? null,
+                    'description' => isset($agendaItemData['description']) ? ['lt' => $agendaItemData['description']] : null,
+                    'order' => $agendaItemData['order'],
+                    'brought_by_students' => $agendaItemData['brought_by_students'] ?? false,
+                    'is_private' => $agendaItemData['is_private'] ?? false,
+                    'start_time' => $agendaItemData['start_time'] ?? null,
+                    'end_time' => $agendaItemData['end_time'] ?? null,
+                ];
             }
+            CreateAgendaItems::execute($meeting, $rows, $selections, $destinations);
 
             if ($validatedData['announce_in_calendar'] ?? false) {
                 AnnounceMeetingInCalendar::execute($meeting);
@@ -151,6 +154,10 @@ class MeetingController extends AdminController
 
             return redirect()->route('meetings.show', $parameters)->with(['success' => __('messages.meeting.created')]);
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+
+            throw $e;
         } catch (\Throwable $e) {
             // \Throwable, not \Exception: a \TypeError (or any other \Error) between
             // beginTransaction() and commit() must still roll back, or the transaction depth
@@ -219,7 +226,11 @@ class MeetingController extends AdminController
             ->values()
             ->all());
 
+        $receiverIds = $canCreateAgendaItems() ? $meeting->institutions->modelKeys() : [];
+        $hasPassRules = $receiverIds !== [] && app(PendingAgendaItems::class)->hasRules($receiverIds);
+
         return Inertia::render('Admin/Representation/ShowMeeting', [
+            ...($hasPassRules ? ['pendingAgendaItems' => Inertia::defer(fn () => PendingAgendaItemsPresenter::forMeeting($receiverIds, request()->user()))] : []),
             'meeting' => fn () => MeetingPresenter::forShow($loadMeeting(), request()->user(), $readOnly(), $agendaItemAbilities),
             'readOnly' => fn (): bool => $readOnly(),
             'files' => Inertia::optional(fn () => MeetingPanelPresenter::files($meeting, $readOnly())),

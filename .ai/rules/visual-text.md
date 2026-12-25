@@ -11,7 +11,7 @@ paths:
 
 ## Visuals carry no sentences
 A chart, number tile, legend, chart panel or scroll story shows a title, numbers, axis and row names, and labels of one to three words. Marks, position, icons and arrows say the rest.
-- A change is `Patterns/ChangeMark` beside the figure („39% ↑7“), never words on a line of their own. Its words are for hover and screen readers, which is enough for "never colour alone".
+- A change is `Patterns/ChangeMark` beside the figure („39% ↑7“), never words on a line of their own. It is green when better and red when worse: pass `lower-is-better` where a drop is good, `unit="points"` between two percentages and `from` for a count. Its words are for hover and screen readers, which is enough for "never colour alone".
 - Counts behind a rate („124 / 322“) go in the tooltip or the ⓘ, not under the figure.
 - An explanation goes behind `Patterns/InfoHint` (the `#info` slot of `StatisticsPanel` and `ChartPanel`), in one or two plain sentences. A panel with nothing to explain has no ⓘ.
 - A footer holds only short technical context without which the figures would be misread, e.g. „Mažiau nei 10 balsavimų: IF 3 / 3“.

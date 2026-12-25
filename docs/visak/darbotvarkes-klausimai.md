@@ -1,8 +1,11 @@
 ---
 doc_status: reviewed
 title: Darbotvarkės klausimai
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-25
 tests:
+  - tests/Feature/Meetings/AgendaItemConfirmationTest.php
+  - tests/Feature/Meetings/PendingAgendaItemsTest.php
+  - resources/js/Components/AgendaItems/__tests__/PendingAgendaItems.component.test.ts
   - tests/Feature/Meetings/AgendaItemTemplateTest.php
   - resources/js/Components/AgendaItems/__tests__/AgendaItemTemplateFields.component.test.ts
   - tests/Feature/Permissions/MeetingPermissionsTest.php
@@ -240,7 +243,72 @@ aprašymą ar studentų poziciją, kuriuos pakeičia šablono laukai, senas teks
 jo laukai ištrinami, pavadinimas pakeičiamas bendru, o klausimas lieka privatus.
 
 Kokie šablonai siūlomi, platformos administratorius pažymi institucijos tipo formoje. Ten pat,
-paspaudus akies ženkliuką, matyti šablono laukai, privatumas ir klausimo tipai.
+paspaudus akies ženkliuką, matyti šablono laukai, privatumas, klausimo tipai ir ar klausimą reikia
+patvirtinti.
+
+### Užpildyto klausimo patvirtinimas {#patvirtinimas}
+
+<ChangelogNote date="2026-12-25" title="Klausimo patvirtinimas">
+
+Klausimas pagal šabloną laikomas užbaigtu ir perduodamas toliau tik tada, kai jį kas nors patvirtina.
+
+</ChangelogNote>
+
+Darbuotojo atestacijos ar konkurso klausimą, kai jis užpildytas, reikia **patvirtinti**. Taip pažymima, kad
+viskas įrašyta ir daugiau nesikeis. Tai nėra antro žmogaus pritarimas: patvirtinti gali kiekvienas, kas gali
+klausimą redaguoti – jį užpildęs atstovas arba koordinatorius.
+
+Prieš patvirtinimą:
+
+1. Peržiūrėk vardą ir pavardę, pareigas, procedūrą ir balsavimo rezultatą. Šiuos duomenis užpildyti būtina.
+2. Papildyk studentų poziciją. Patvirtinti galima ir be jos, bet vėliau ji padeda suprasti, kodėl studentai
+   taip balsavo.
+3. Klausimo puslapio dėžutėje **Nepatvirtinta** pasitikrink, ar nieko netrūksta. Prie tuščių dalių yra mygtukas
+   **Užpildyti**.
+
+Tada:
+
+- **Vienas klausimas** – toje pačioje dėžutėje spausk **Patvirtinti**. Jei klausimą toliau svarstys kita
+  institucija, mygtukas vadinasi **Patvirtinti ir perduoti**, o šalia nurodyta kam.
+- **Visas posėdis** – posėdžio puslapio viršuje, pranešime apie nepatvirtintus klausimus, spausk **Patvirtinti visus**, peržiūrėk klausimų sąrašą ir patvirtink.
+  Patvirtinami tik užpildyti klausimai.
+
+Kol klausimas nepatvirtintas, posėdžio darbotvarkė laikoma neužpildyta. Tvirtinti reikia ir nepriimtus ar
+atidėtus klausimus.
+
+Patvirtintame klausime matyti, kas ir kada jį patvirtino. Pakeitus klausimo tipą, šabloną, jo laukus ar
+balsavimo rezultatą, patvirtinimas nuimamas ir klausimą reikia patvirtinti iš naujo. Pastabos, komentarai ir
+laikas patvirtinimo nekeičia. Suklydus galima spausti **Atšaukti patvirtinimą**.
+
+### Klausimai iš kitos institucijos {#laukiantys}
+
+<ChangelogNote date="2026-12-25" title="Laukiantys klausimai">
+
+Vienoje institucijoje priimtas ir patvirtintas klausimas pats atsiranda kitos institucijos laukiančiųjų sąraše.
+
+</ChangelogNote>
+
+Kai kuriuos klausimus po vienos institucijos svarsto kita. Pavyzdžiui, fakulteto komisijoje priimtas
+profesorius toliau svarstomas Centrinėje priėmimo komisijoje. Jei tai numatyta
+[institucijų ryšyje](/sistema/rysiai#perduodami-klausimai), klausimas, kurio sprendimas – **Priimtas**, jį
+[patvirtinus](#patvirtinimas) kitoje institucijoje pažymimas **Laukia svarstymo**.
+
+Laukiantys klausimai rodomi:
+
+- institucijos puslapio santraukoje ir ViSAK apžvalgoje (savo institucijų);
+- fiksuojant posėdį – pasirinkus **Pridėti laukiančius klausimus**;
+- pridedant klausimus prie jau sukurto posėdžio.
+
+Paspaudus klausimą, jo vardas ir pavardė, pareigos ir procedūra įrašomi į naują eilutę, kurią dar galima
+pataisyti. Balsavimas ir studentų pozicija neperkeliami: naujos institucijos atstovai juos pildo patys.
+
+Abu klausimai lieka susieti. Naujajame rodomas **Ankstesnis svarstymas** su sprendimu ir studentų balsu,
+o ankstesniame – kas klausimą **Toliau svarsto**. Atverti kitą klausimą gali tik tie, kas turi prieigą prie
+jo posėdžio.
+
+Jei klausimo svarstyti nereikia, jo meniu **⋯** spausk **Nereikia svarstyti**. Tokie klausimai lieka sąrašo
+apačioje, iš kur juos galima **Grąžinti**. Jei patvirtinimas nuimamas ar posėdis ištrinamas, klausimas iš
+laukiančiųjų dingsta pats. Į kitos institucijos posėdį jau įtrauktas klausimas ten lieka. Ištrynus naująjį klausimą, ankstesnis vėl laukia.
 
 ## Veiksmai
 
@@ -316,6 +384,11 @@ posėdį.
   atnaujinama kaskart išsaugojus klausimą ar balsavimą. Užpildžius visus, užduotis užbaigiama, o
   koordinatoriai ir institucijos sekėjai gauna pranešimą, kad darbotvarkė užpildyta.
 - Jei užpildytas klausimas vėl tampa nepilnas (pvz., pakeistas į Balsavimą), užduotis atveriama.
+
+- Kai kita institucija perduoda [klausimų](#laukiantys), pranešimą gauna juos svarstysiančios institucijos
+  dabartiniai sekretoriai, o jei jų nėra – studentų atstovai. Jis siunčiamas iš karto, kai klausimas
+  [patvirtinamas](#patvirtinimas), o patvirtinus kelis klausimus kartu ateina vienas; žmonių vardai jame nerašomi. Ar pranešimas ateis ir el. paštu, pasirenkama
+  [pranešimų nustatymuose](/mano/pranesimai).
 
 Kai darbotvarkėje yra vidaus klausimų, pranešimas apie jos užpildymą siunčiamas tik visus juos
 skaityti galintiems gavėjams.

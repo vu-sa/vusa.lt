@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Laukia svarstymo',
+    'choice' => 'Pridėti laukiančius klausimus',
+    'add_all' => 'Pridėti visus',
+    'from' => 'Iš: :institution',
+    'add_to_meeting' => 'Įtraukti į :date posėdį',
+    'record' => 'Fiksuoti posėdį',
+    'open_origin' => 'Atidaryti ankstesnį klausimą',
+    'dismiss' => 'Nereikia svarstyti',
+    'dismissed' => 'Nereikia svarstyti',
+    'restore' => 'Grąžinti',
+    'previous' => 'Ankstesnis svarstymas',
+    'next' => 'Toliau svarsto',
+    'decision' => 'Sprendimas',
+    'student_vote' => 'Studentai',
+    'next_waiting' => 'Laukia svarstymo',
+    'next_dismissed' => 'Nesvarstys',
+    'next_listed' => ':date posėdis',
+    'passes' => 'Perduodami klausimai',
+    'passes_hint' => ':from priimti klausimai lauks svarstymo čia: :to.',
+    'passes_all' => 'Nieko nepažymėjus, perduodami visi.',
+    'passes_other' => 'Kita institucija',
+    'side_units' => 'padaliniai',
+    'side_main' => 'centrinė',
+];

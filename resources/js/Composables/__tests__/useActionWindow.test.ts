@@ -264,6 +264,16 @@ describe('useActionWindow', () => {
       expect(window.draft.meeting.calendar_id).toBeUndefined();
     });
 
+    it('leaves the hour out of an email decision', () => {
+      const window = openedOn({ flow: 'meeting.create' });
+
+      window.updateMeeting({ type: 'email' });
+      expect(window.skippedScreens.value).toEqual(['meeting.time']);
+
+      window.updateMeeting({ type: 'remote' });
+      expect(window.skippedScreens.value).toEqual([]);
+    });
+
     it('clears a previous draft so a second run does not inherit the first', () => {
       const window = openedOn({ flow: 'meeting.create', institution: { id: '1', name: 'MIF SPK' } });
       window.updateMeeting({ type: 'remote' });

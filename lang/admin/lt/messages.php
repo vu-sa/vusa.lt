@@ -68,6 +68,10 @@ return [
     ],
 
     'agenda_item' => [
+        'confirmed' => 'Klausimas patvirtintas',
+        'confirmed_many' => 'Patvirtintas :count klausimas|Patvirtinti :count klausimai|Patvirtinta :count klausimų',
+        'confirmation_removed' => 'Patvirtinimas atšauktas',
+        'not_filled' => 'Pirmiausia užpildyk visus klausimo laukus ir balsavimą',
         'created_many' => 'Darbotvarkės punktai sukurti sėkmingai!',
         'reordered' => 'Darbotvarkės punktų tvarka pakeista sėkmingai!',
         'notes_saved' => 'Pastabos išsaugotos.',

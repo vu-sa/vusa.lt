@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from '@inertiajs/vue3';
 
 import AddAgendaItemsSheet from '@/Components/Meetings/AddAgendaItemsSheet.vue';
+import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
 import { staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { commonStubs } from '@/tests/stubs';
 
@@ -69,6 +70,18 @@ describe('AddAgendaItemsSheet', () => {
       templateData: [expect.objectContaining({ full_name: 'Jonas Jonaitis', position: 'Docentas', procedure: 'attestation' })],
       startTimes: ['10:00'],
     }), expect.anything());
+  });
+
+  it('starts with the requested waiting item once the deferred list arrives, keeping a line already typed', async () => {
+    const wrapper = mountSheet({ initialPendingId: handoffCase.facultyItemId });
+    await wrapper.find('[data-slot="agenda-items-editor"] input').setValue('Kiti klausimai');
+    await wrapper.setProps({ pending: pendingForCentral() });
+    await wrapper.find('form').trigger('submit');
+
+    const payload = vi.mocked(router.post).mock.calls[0]![1] as Record<string, unknown[]>;
+    expect(payload.originItemIds).toHaveLength(2);
+    expect(payload.originItemIds).toContain(handoffCase.facultyItemId);
+    expect(payload.agendaItemTitles).toContain('Kiti klausimai');
   });
 
   it('fetches earlier agendas only when that mode is opened', async () => {

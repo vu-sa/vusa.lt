@@ -4,7 +4,7 @@
   <Dialog v-bind="forwarded">
     <DialogContent
       close-at="corner"
-      class="gap-0 overflow-hidden p-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:border-0 sm:max-w-xl"
+      class="gap-0 overflow-hidden p-0 duration-100 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:border-0 sm:max-w-xl"
     >
       <!-- Inside the content: Reka names the dialog by the title it finds there. -->
       <DialogHeader class="sr-only">

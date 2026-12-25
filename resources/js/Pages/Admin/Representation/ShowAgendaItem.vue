@@ -163,6 +163,8 @@
           </dl>
         </OverviewSection>
 
+        <AgendaItemHandoffSections v-if="handoff?.from" :handoff part="from" />
+
         <AgendaItemBody
           :form
           :editable="canUpdate"
@@ -233,6 +235,19 @@
             {{ former.text }}
           </p>
         </OverviewSection>
+
+        <!-- After everything it asks to look over. -->
+        <AgendaItemConfirmationRow
+          v-if="confirmation && (confirmation.confirmed_at || canUpdate)"
+          :confirmation
+          :checks="confirmationChecks"
+          :editable="canUpdate"
+          :processing="confirming || (confirmationQueued && form.processing)"
+          @confirm="confirmItem"
+          @undo="undoConfirmation"
+        />
+
+        <AgendaItemHandoffSections v-if="handoff?.to.length" :handoff part="to" />
 
         <OverviewSection
           v-if="problems.length || canUpdate"
@@ -362,6 +377,8 @@ import { useAtLeast } from '@/Composables/useAtLeast';
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
+import AgendaItemConfirmationRow, { type ConfirmationCheck } from '@/Components/AgendaItems/AgendaItemConfirmation.vue';
+import AgendaItemHandoffSections from '@/Components/AgendaItems/AgendaItemHandoffSections.vue';
 import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
 import AgendaItemTemplateDialog from '@/Components/AgendaItems/AgendaItemTemplateDialog.vue';
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
@@ -386,12 +403,13 @@ import { Button } from '@/Components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { agendaItemStatuses, statusRoleParts } from '@/Constants/statusIcons';
-import { getAgendaItemStatus } from '@/Composables/useAgendaItemStyling';
+import { getAgendaItemStatus, getOutcomeVotes, isVoteComplete } from '@/Composables/useAgendaItemStyling';
 import { enterAgendaItem } from '@/Composables/useRecordTrail';
 import { agendaItemFormData, createVote, useAgendaItemAutosave, type AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { ModelEnum } from '@/Types/enums';
+import type { AgendaItemConfirmation, AgendaItemHandoff } from '@/Types/PendingAgendaItem';
 import type { MeetingRepresentative } from '@/Types/MeetingPage';
 import { formatDate, formatTime } from '@/Utils/dateTime';
 import { isEmailMeeting } from '@/Utils/MeetingDisplay';
@@ -447,6 +465,8 @@ const props = withDefaults(defineProps<{
   goalLinks?: { goals: LinkedGoal[]; options: LinkedGoal[] };
   /** The body's template, offered to turn a plain item into a templated one. */
   meetingAgendaTemplateSchemas?: AgendaTemplateSchema[];
+  handoff?: AgendaItemHandoff | null;
+  confirmation?: AgendaItemConfirmation | null;
 }>(), {
   representatives: () => [],
   commentsCount: undefined,
@@ -456,6 +476,8 @@ const props = withDefaults(defineProps<{
   meetingContext: undefined,
   requiresStudentPerspective: true,
   meetingAgendaTemplateSchemas: () => [],
+  handoff: null,
+  confirmation: null,
 });
 
 // Empty parts leave the content and offer themselves in the row under the facts.
@@ -727,6 +749,53 @@ const openTypeDialog = () => {
   typeDialogOpen.value = true;
 };
 
+const confirming = ref(false);
+const confirmationQueued = ref(false);
+watch(() => form.processing, (processing) => {
+  if (!processing) {
+    confirmationQueued.value = false;
+  }
+});
+const confirmationVisit = {
+  preserveScroll: true,
+  except: ['goalLinks'],
+  onFinish: () => {
+    confirming.value = false;
+  },
+};
+
+// A late autosave would remove the confirmation, so a pending tap is saved first.
+const saveThenVisit = (visit: () => void) => {
+  confirmationQueued.value = true;
+  saveThen(() => {
+    confirming.value = true;
+    visit();
+  });
+};
+const confirmItem = () => saveThenVisit(() => router.post(route('agendaItems.confirmation.store', props.agendaItem.id), {}, confirmationVisit));
+const undoConfirmation = () => saveThenVisit(() => router.delete(route('agendaItems.confirmation.destroy', props.agendaItem.id), confirmationVisit));
+
+const scrollToVotes = () => document.getElementById('agenda-item-votes')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+const confirmationChecks = computed<ConfirmationCheck[]>(() => {
+  if (!templateSchema.value) return [];
+  const outcomeVotes = getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision, student_vote, student_benefit }) => ({ is_main, decision, student_vote, student_benefit })) });
+
+  return [
+    { key: 'details', label: templateFacts.value.map(fact => fact.label).join(', '), done: templateFilled.value, run: editTemplateFacts },
+    ...(form.type ? [] : [{ key: 'type', label: $t('agenda_confirmation.check_type'), done: false, run: openTypeDialog }]),
+    ...(isVoting.value
+      ? [{ key: 'votes', label: $t('agenda_confirmation.check_votes'), done: outcomeVotes.length > 0 && outcomeVotes.every(vote => isVoteComplete(vote, props.requiresStudentPerspective)), run: scrollToVotes }]
+      : []),
+    ...templateGroups.value.map(group => ({
+      key: group.key,
+      label: group.label,
+      done: group.fields.length > 0,
+      optional: true,
+      run: () => templateFillAction('reasoning', '', group.icon)?.run(),
+    })),
+  ];
+});
+
 const nextActions = computed<RecordNextAction[]>(() => [
   ...(canUpdate.value && !templateFilled.value
     ? [{ key: 'fill-details', label: $t('agenda_templates.ui.details_fill'), icon: ListChecks, attention: true, run: () => templateFillAction('details', '', ListChecks)?.run() }]
@@ -855,12 +924,13 @@ onMounted(() => {
     return;
   }
 
-  if (requestedFocus !== 'votes') {
+  const focusTarget = { votes: 'agenda-item-votes', confirm: 'agenda-item-confirmation' }[requestedFocus ?? ''];
+  if (!focusTarget) {
     return;
   }
 
   void nextTick(() => {
-    document.getElementById('agenda-item-votes')?.scrollIntoView({ block: 'center' });
+    document.getElementById(focusTarget)?.scrollIntoView({ block: 'center' });
   });
 });
 </script>

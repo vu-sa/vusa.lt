@@ -13,8 +13,16 @@ describe('ActionWindowHeader', () => {
 
     expect(wrapper.text()).toContain('action_window.flows.new_meeting');
     expect(wrapper.text()).toContain('action_window.common.step 3 / 5');
-    const current = wrapper.findAll('[data-slot="action-window-progress"] > span').map(step => step.classes().includes('bg-brand-fill'));
+    const current = wrapper.findAll('[data-slot="action-window-progress"] > span').map(step => step.find('.bg-brand-fill').exists());
     expect(current).toEqual([false, false, true, false, false]);
+  });
+
+  it('splits the current step when a screen was opened within it', () => {
+    const wrapper = mount(ActionWindowHeader, { props: { identity, progress: { step: 2, total: 3, parts: 2 } } });
+
+    const steps = wrapper.findAll('[data-slot="action-window-progress"] > span');
+    expect(steps.map(step => step.findAll('span').length)).toEqual([1, 2, 1]);
+    expect(steps[1]!.findAll('span').map(part => part.classes().includes('bg-brand-fill'))).toEqual([false, true]);
   });
 
   it('can always be closed, and goes back only when there is somewhere to go', async () => {

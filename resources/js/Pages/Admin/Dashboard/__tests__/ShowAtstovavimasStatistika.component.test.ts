@@ -175,6 +175,7 @@ function mountPage(props: Partial<PageProps> = {}, state: 'ready' | 'loading' | 
       meetings: state === 'empty' ? { ...statistics, total_meetings: 0 } : statistics,
       records: { period, meetings: state === 'empty' ? [] : meetings },
       comparison,
+      templates: undefined,
     };
     return { data: ref(state === 'loading' ? undefined : datasets[group]) as never, failed: ref(false), retry: vi.fn() };
   });
@@ -362,7 +363,16 @@ describe('statistics navigation', () => {
     mountPage();
     const needed = Object.fromEntries(vi.mocked(useStatisticsDataset).mock.calls.map(([group, , enabled]) => [group, enabled.value]));
 
-    expect(needed).toEqual({ overview: false, coverage: true, meetings: false, records: false, comparison: false });
+    expect(needed).toEqual({ overview: false, coverage: true, meetings: false, records: false, comparison: false, templates: false });
+  });
+
+  it('asks for template statistics only once a type is picked', () => {
+    const wanted = () => vi.mocked(useStatisticsDataset).mock.calls.filter(([group]) => group === 'templates').at(-1)![2].value;
+
+    mountPage();
+    expect(wanted()).toBe(false);
+    mountPage({ selectedTypeIds: [11] });
+    expect(wanted()).toBe(true);
   });
 
   it('sums up the filters scrolled out of view, naming only what narrows', () => {

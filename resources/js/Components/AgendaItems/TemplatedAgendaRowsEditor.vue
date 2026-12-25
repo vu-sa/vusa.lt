@@ -1,5 +1,7 @@
 <template>
   <div data-slot="templated-agenda-rows" class="space-y-3">
+    <PendingAgendaPicker v-if="pending" v-model="rows" :pending class="pb-3" />
+
     <ol v-if="rows.length" class="divide-y divide-border border-y border-border">
       <li
         v-for="(row, index) in rows"
@@ -18,6 +20,9 @@
             <p v-if="schemaOf(row)?.always_private" class="flex items-center gap-1 text-xs text-muted-foreground" data-testid="templated-rows-private">
               <Lock class="size-3.5" aria-hidden="true" />
               {{ $t('agenda_templates.ui.private_short') }}
+            </p>
+            <p v-if="row.originName" class="text-xs text-muted-foreground" data-testid="templated-row-origin">
+              {{ $t('pending_agenda.from', { institution: row.originName }) }}
             </p>
             <span v-if="row.startTime" class="text-xs tabular-nums text-muted-foreground">
               {{ row.endTime ? `${row.startTime}–${row.endTime}` : row.startTime }}
@@ -94,17 +99,22 @@ import { Lock, X } from '@lucide/vue';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
+import type { PendingAgendaItems } from '@/Types/PendingAgendaItem';
 
 import AgendaTemplateChoices from './AgendaTemplateChoices.vue';
+import PendingAgendaPicker from './PendingAgendaPicker.vue';
 import type { AgendaTemplateSchema } from './agendaTemplates';
 import { filledTemplatedRows, newAgendaRow, type TemplatedAgendaRow } from './templatedAgendaRows';
 
 const props = withDefaults(defineProps<{
   schemas: AgendaTemplateSchema[];
+  /** Items other bodies passed on to this one. */
+  pending?: PendingAgendaItems | null;
   /** Server errors for the rows, keyed `{errorPrefix}.{index}.{field}`. */
   errors?: Partial<Record<string, string>>;
   errorPrefix?: string;
 }>(), {
+  pending: null,
   errors: () => ({}),
   errorPrefix: 'templateData',
 });
@@ -112,7 +122,7 @@ const props = withDefaults(defineProps<{
 const rows = defineModel<TemplatedAgendaRow[]>({ required: true });
 
 const schemaOf = (row: TemplatedAgendaRow) => (row.kind === 'template'
-  ? props.schemas.find(schema => schema.key === row.template)
+  ? [...props.schemas, ...(props.pending?.schemas ?? [])].find(schema => schema.key === row.template)
   : undefined);
 
 // What identifies the item, and whatever the server requires; the rest is filled in on the item after the sitting.
@@ -166,7 +176,7 @@ const rowErrors = (index: number) => {
 
   return [
     ...identityFields(row).map(field => errorFor(index, field.key)),
-    ...['agendaItemTitles', 'templates', props.errorPrefix].map(list => props.errors[`${list}.${position}`]),
+    ...['agendaItemTitles', 'templates', 'originItemIds', props.errorPrefix].map(list => props.errors[`${list}.${position}`]),
   ].filter((message): message is string => Boolean(message));
 };
 </script>

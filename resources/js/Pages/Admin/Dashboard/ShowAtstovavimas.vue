@@ -33,6 +33,17 @@
           :empty-text="$t('Neturi priskirtų institucijų')"
           @record="recordActivityFor"
         />
+        <Deferred data="pendingAgendaItems">
+          <template #fallback />
+          <PendingAgendaItemsSection
+            v-if="pendingAgendaItems?.items.length"
+            variant="default"
+            :pending="pendingAgendaItems"
+            :total="pendingAgendaItems.total"
+            show-receiver
+            :href-for="item => route('institutions.show', item.receiver.id)"
+          />
+        </Deferred>
         <UpcomingMeetingsList :meetings="scopedUpcoming" :total="scopedUpcomingTotal" :href="route('meetings.index')" />
       </div>
 
@@ -127,6 +138,8 @@ import { Button } from '@/Components/ui/button';
 import { OverviewStatusList } from '@/Components/Patterns';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
+import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
+import type { PendingAgendaItem } from '@/Types/PendingAgendaItem';
 import CoordinatorCard from '@/Components/Home/CoordinatorCard.vue';
 import UpcomingMeetingsList from '@/Components/Home/UpcomingMeetingsList.vue';
 import FollowedInstitutionsList from '@/Components/Home/FollowedInstitutionsList.vue';
@@ -164,6 +177,8 @@ const props = defineProps<{
   timelineBounds?: GanttTimelineBounds;
   relatedInstitutions?: AtstovavimasInstitution[];
   mayHaveRelatedInstitutions?: boolean;
+  /** Deferred: items other bodies accepted, waiting for the user's own; the oldest few. */
+  pendingAgendaItems?: { items: PendingAgendaItem[]; total: number };
   canViewTenantOverview: boolean;
   coordinators?: HomeCoordinator[];
   upcomingMeetings: { items: HomeMeeting[]; total: number };

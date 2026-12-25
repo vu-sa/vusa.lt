@@ -48,6 +48,14 @@
               {{ $t(schema.fixed.brought_by_students ? 'agenda_templates.ui.always_yes' : 'agenda_templates.ui.always_no') }}
             </dd>
           </div>
+          <div data-testid="agenda-template-confirmation">
+            <dt class="text-muted-foreground">
+              {{ $t('agenda_confirmation.template_setting') }}
+            </dt>
+            <dd class="mt-0.5 text-foreground">
+              {{ $t(schema.requires_confirmation ? 'agenda_confirmation.template_required' : 'agenda_confirmation.template_not_required') }}
+            </dd>
+          </div>
         </dl>
 
         <section v-for="section in sections" :key="section.key" class="border-t border-border pt-4">

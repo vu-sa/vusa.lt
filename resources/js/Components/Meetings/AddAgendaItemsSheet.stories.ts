@@ -1,5 +1,6 @@
 import preview from '#storybook/preview';
 import { sheetForm } from '@/mocks/formStory';
+import { pendingForCentral } from '@/mocks/agendaHandoffFixtures';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { overlayStory } from '@/mocks/overlayStory';
 
@@ -24,6 +25,9 @@ export default meta;
 export const OneByOne = meta.story();
 
 export const WithTemplates = meta.story({ args: { agendaTemplateSchemas: [staffEvaluationTemplate, publicTemplate] } });
+
+/** Another body passed items on: a tap turns one into a filled row. */
+export const WithWaitingItems = meta.story({ args: { pending: pendingForCentral() } });
 
 export const Paste = meta.story({ args: { initialMode: 'paste' } });
 
