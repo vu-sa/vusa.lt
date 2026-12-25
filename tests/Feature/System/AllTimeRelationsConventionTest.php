@@ -250,6 +250,9 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/LearningInstitutionContactsPresenter.php' => ['->duties' => 1, "'duties" => 1],
     // Meeting tenants, permission-scoped duties and historical terms bounded to meeting dates.
     'app/Services/MeetingAccessService.php' => ['->tenants' => 1, '->duties' => 2, "'duties" => 1],
+    // Tenants of the meeting an item was decided in, not of a person.
+    'app/Services/Meetings/PendingAgendaItems.php' => ['->tenants' => 1, "'tenants'" => 1],
+    'app/Services/Meetings/PendingAgendaItemsPresenter.php' => ["'tenants'" => 1],
     // Both duty queries restrict terms to the meeting date.
     'app/Services/MeetingRepresentativeResolver.php' => ["'duties" => 4],
     // PermissionScope results, computed tenant sets and the cache of non-ended duties.

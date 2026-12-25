@@ -24,6 +24,7 @@ final class MorphMap
     public const array MAP = [
         'activity' => Models\Activity::class,
         'agenda_item' => Models\Pivots\AgendaItem::class,
+        'agenda_item_handoff' => Models\AgendaItemHandoff::class,
         'agenda_item_note' => Models\AgendaItemNote::class,
         'approval' => Models\Approval::class,
         'approval_flow' => Models\ApprovalFlow::class,
