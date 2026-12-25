@@ -10,6 +10,7 @@ use App\Http\Requests\Api\Admin\UpdateRecordActivityRequest;
 use App\Http\Requests\StoreInstitutionRequest;
 use App\Models\Duty;
 use App\Models\Institution;
+use App\Models\Meeting;
 use App\Models\User;
 use App\Services\InstitutionRelationService;
 use App\Services\Institutions\InstitutionDeactivationService;
@@ -35,6 +36,13 @@ class InstitutionApiController extends ApiController
         return $this->jsonSuccess(['is_active' => (bool) $institution->fresh()->is_active], $this->entityMessage('updated', 'institution'));
     }
 
+    /** For the meeting wizard, when the body is not among the caller's own: whoever may create its meeting may read it. */
+    #[Authorize('createFor', [Meeting::class, 'institution'])]
+    public function agendaTemplates(Institution $institution): JsonResponse
+    {
+        return $this->jsonSuccess(AgendaItemTemplate::schemas($institution->agendaTemplates()));
+    }
+
     #[Authorize('view', 'institution')]
     public function preview(Institution $institution): JsonResponse
     {
@@ -51,7 +59,6 @@ class InstitutionApiController extends ApiController
         $viewer = request()->user();
 
         return $this->jsonSuccess([
-            'agenda_template_schemas' => AgendaItemTemplate::schemas($institution->agendaTemplates()),
             'types' => $institution->types
                 ->map(fn ($type) => [
                     'id' => (string) $type->id,

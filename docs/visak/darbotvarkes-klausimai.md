@@ -214,7 +214,8 @@ Kai kurių institucijų klausimus galima pildyti pagal šabloną.
 
 Kai kurių tipų institucijoms, pvz., PAK, siūlomi klausimų **šablonai**. Pridedant klausimą
 pasirenkama, pagal kurį šabloną jis pildomas, arba **Paprastas klausimas**. Toje pačioje
-darbotvarkėje gali būti ir vienų, ir kitų.
+darbotvarkėje gali būti ir vienų, ir kitų. Bendrame kelių institucijų posėdyje siūlomi visų jų
+šablonai.
 
 - **Šablono laukai** – vietoj laisvo aprašymo pildomi iš anksto nustatyti laukai; privalomi
   pažymėti formoje. Pavadinimas sudaromas automatiškai.

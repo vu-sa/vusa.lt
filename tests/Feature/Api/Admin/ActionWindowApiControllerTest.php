@@ -64,6 +64,19 @@ test('the wizard receives the agenda template schema for a selected institution'
         ->assertJsonPath('data.institutions.0.agenda_template_schemas.0.fields.2.options.0.value', 'attestation');
 });
 
+test('the wizard reads the templates of another institution only when the caller may create its meeting', function (): void {
+    $type = InstitutionType::factory()->create(['extra_attributes' => ['agenda_templates' => ['staff_evaluation']]]);
+    $other = Institution::factory()->for($this->tenant)->create();
+    $other->types()->attach($type);
+    $url = route('api.v1.admin.institutions.agendaTemplates', $other);
+
+    asUser($this->user)->getJson($url)->assertForbidden();
+
+    asUser(makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant))->getJson($url)
+        ->assertOk()
+        ->assertJsonPath('data.0.key', 'staff_evaluation');
+});
+
 test('untracked institutions carry requires_action false and sort after tracked ones', function (): void {
     $vusaType = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
     $internal = Institution::factory()->for($this->tenant)->create(['name' => ['lt' => 'AAA Valdyba', 'en' => 'AAA Board']]);

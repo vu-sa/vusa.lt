@@ -7,6 +7,7 @@ import AgendaTemplateSheet from '@/Components/AgendaItems/AgendaTemplateSheet.vu
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
 import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import { agendaRowFromLine, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
+import { publicTemplate } from '@/mocks/agendaTemplates';
 import { createMockForm } from '@/tests/helpers/createMockForm';
 import { commonStubs, stubSheetForm } from '@/tests/stubs';
 
@@ -24,7 +25,7 @@ const field = (key: string, kind: 'select' | 'text' | 'textarea', extra: Partial
   ...extra,
 });
 
-const positions = Array.from({ length: 10 }, (_, index) => ({ value: `position_${index}`, label: `Pareigos ${index}` }));
+const positions = Array.from({ length: 10 }, (_, index) => ({ value: `position_${index}`, label: `Pareigos ${index}`, aliases: [] }));
 
 const schema: AgendaTemplateSchema = {
   key: 'staff_evaluation',
@@ -34,7 +35,7 @@ const schema: AgendaTemplateSchema = {
   title_example: 'Minerva Makgonagal — profesorius',
   replaces: ['description', 'student_position'],
   fields: [
-    field('procedure', 'select', { required: true, options: [{ value: 'attestation', label: 'atestacija' }, { value: 'competition', label: 'konkursas' }] }),
+    field('procedure', 'select', { required: true, options: [{ value: 'attestation', label: 'atestacija', aliases: [] }, { value: 'competition', label: 'konkursas pareigoms eiti', aliases: ['konkursas'] }] }),
     field('position', 'select', { required: true, options: positions }),
     field('full_name', 'text', { required: true }),
     field('student_opinion', 'textarea', { group: 'student_position' }),
@@ -92,7 +93,7 @@ describe('TemplatedAgendaRowsEditor', () => {
     ['Konkursas: Ona Kazlauskaitė-Petrė, asistentas', 'Ona Kazlauskaitė-Petrė', 'assistant', 'competition'],
     ['Jonas Jonaitis', 'Jonas Jonaitis', null, null],
   ])('reads the options named in a pasted line: %s', (title, fullName, position, procedure) => {
-    const positioned = { ...schema, fields: schema.fields.map(item => (item.key === 'position' ? { ...item, options: [{ value: 'assistant', label: 'Asistentas' }, { value: 'junior', label: 'Jaunesnysis asistentas' }] } : item)) };
+    const positioned = { ...schema, fields: schema.fields.map(item => (item.key === 'position' ? { ...item, options: [{ value: 'assistant', label: 'Asistentas', aliases: [] }, { value: 'junior', label: 'Jaunesnysis asistentas', aliases: [] }] } : item)) };
 
     expect(agendaRowFromLine(positioned, { title, startTime: '10:00', endTime: null })).toMatchObject({
       template: 'staff_evaluation',
@@ -120,6 +121,25 @@ describe('TemplatedAgendaRowsEditor', () => {
   });
 
   const publicSchema: AgendaTemplateSchema = { ...schema, key: 'budget', label: 'Biudžetas', always_private: false, fields: [field('amount', 'text')] };
+
+  it('shows an error on an ordinary row, and asks for a required field from any group', () => {
+    const grouped: AgendaTemplateSchema = { ...publicSchema, fields: [field('amount', 'text'), field('source', 'select', { group: 'funding', required: true }), field('note', 'textarea', { group: 'funding' })] };
+    const wrapper = mount(TemplatedAgendaRowsEditor, {
+      props: {
+        schemas: [grouped],
+        modelValue: [
+          { key: 'a', kind: 'other', title: 'Kiti klausimai' },
+          { key: 'b', kind: 'template', template: 'budget', data: { amount: '100', source: null, note: null } },
+        ],
+        errors: { 'agendaItemTitles.0': 'Per ilgas pavadinimas.' },
+      },
+      global: { stubs: commonStubs },
+    });
+
+    expect(wrapper.findAll('[data-testid="templated-agenda-row"]')[0]!.text()).toContain('Per ilgas pavadinimas.');
+    expect(wrapper.find('[data-field="source"]').exists()).toBe(true);
+    expect(wrapper.find('[data-field="note"]').exists()).toBe(false);
+  });
 
   it('starts with a choice of templates and adds a row for the chosen one', async () => {
     const wrapper = mount(TemplatedAgendaRowsEditor, {
@@ -159,6 +179,18 @@ describe('AgendaTemplateSheet', () => {
 });
 
 describe('AgendaItemSheetForm with a template', () => {
+  it('keeps the standard fields a template does not replace, and renders its groups by field kind', () => {
+    const form = createMockForm({ title: { lt: '', en: '' }, is_private: false, public_title: { lt: '', en: '' }, description: { lt: '', en: '' }, student_position: { lt: '', en: '' }, template: publicTemplate.key, template_data: {}, votes: [] });
+    const wrapper = mount(AgendaItemSheetForm, {
+      props: { open: true, form: form as never, saveThen: vi.fn(), templateSchema: publicTemplate },
+      global: { stubs: { ...commonStubs, SheetForm: stubSheetForm, LocaleFlag: { template: '<span />' } } },
+    });
+
+    expect(wrapper.find('#agenda-item-description').exists()).toBe(false);
+    expect(wrapper.find('#agenda-item-student-position').exists()).toBe(true);
+    expect(wrapper.find('select#agenda-item-template-source').exists()).toBe(true);
+  });
+
   it('lets the editor decide on privacy when the template does not', () => {
     const form = createMockForm({ title: { lt: '', en: '' }, is_private: false, public_title: { lt: '', en: '' }, description: { lt: '', en: '' }, student_position: { lt: '', en: '' }, template: 'staff_evaluation', template_data: {}, votes: [] });
     const wrapper = mount(AgendaItemSheetForm, {

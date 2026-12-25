@@ -170,29 +170,30 @@
           @manage-votes="votesSheetOpen = true" />
 
         <OverviewSection
-          v-if="templateSchema"
-          :empty="!reasoningFields.length"
-          :empty-text="$t(reasoningExpected ? 'agenda_templates.ui.reasoning_hint' : 'agenda_templates.ui.reasoning_empty')"
-          :empty-action="templateFillAction('reasoning', $t('agenda_templates.ui.reasoning_fill'), MessageSquareQuote)"
+          v-for="group in templateGroups"
+          :key="group.key"
+          :empty="!group.fields.length"
+          :empty-text="group.expected ? $t('agenda_templates.ui.reasoning_hint') : $t('agenda_templates.ui.group_empty')"
+          :empty-action="templateFillAction('reasoning', $t('agenda_templates.ui.group_fill'), group.icon)"
           variant="home"
-          :title="$t('agenda_templates.ui.reasoning_title')"
-          :icon="MessageSquareQuote"
-          data-testid="agenda-item-template-reasoning"
+          :title="group.label"
+          :icon="group.icon"
+          :data-testid="`agenda-item-template-group-${group.key}`"
         >
           <dl class="max-w-prose space-y-4">
-            <div v-for="field in reasoningFields" :key="field.key">
+            <div v-for="field in group.fields" :key="field.key">
               <dt class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {{ field.label }}
               </dt>
               <dd class="mt-1 whitespace-pre-line text-sm leading-relaxed text-foreground">
-                {{ form.template_data?.[field.key] }}
+                {{ field.value }}
               </dd>
             </div>
           </dl>
         </OverviewSection>
 
         <OverviewSection
-          v-if="!templateSchema"
+          v-if="!replacesField('description')"
           :empty="!descriptionText"
           :empty-text="$t('meetings.item.description_empty')"
           :empty-action="fillAction('description', $t('meetings.item.description_add'), FileText)"
@@ -207,7 +208,7 @@
         </OverviewSection>
 
         <OverviewSection
-          v-if="requiresStudentPerspective && !templateSchema"
+          v-if="requiresStudentPerspective && !replacesField('student_position')"
           :empty="!studentPositionText"
           :empty-text="$t('meetings.item.student_position_empty')"
           :empty-action="fillAction('student_position', $t('meetings.item.student_position_add'), MessageSquareQuote)"
@@ -352,7 +353,7 @@ import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
 import AgendaItemTemplateDialog from '@/Components/AgendaItems/AgendaItemTemplateDialog.vue';
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
 import AgendaItemSheetForm from '@/Components/AgendaItems/AgendaItemSheetForm.vue';
-import { isTemplateFilled, optionLabel, templateFieldGroups, type AgendaTemplateData, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
+import { isTemplateFilled, optionLabel, templateFieldGroups, type AgendaTemplateData, type AgendaTemplateField, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import { agendaItemTypeOptions } from '@/Components/AgendaItems/agendaItemTypes';
 import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
@@ -563,24 +564,34 @@ const alwaysPrivate = computed(() => templateSchema.value?.always_private ?? fal
 const isTemplated = computed(() => templateSchema.value !== null);
 const isPrivate = computed(() => alwaysPrivate.value || form.is_private);
 const templateFilled = computed(() => !templateSchema.value || isTemplateFilled(templateSchema.value, form.template_data));
+const templateValue = (field: AgendaTemplateField) => {
+  const value = form.template_data?.[field.key]?.trim() || null;
+  return field.kind === 'select' ? optionLabel(field, value) : value;
+};
 const templateFacts = computed(() => (templateSchema.value
-  ? templateFieldGroups(templateSchema.value).identity.map((field) => {
-      const value = form.template_data?.[field.key]?.trim() || null;
-      return { key: field.key, label: field.label, value: field.kind === 'select' ? optionLabel(field, value) : value };
-    })
+  ? templateFieldGroups(templateSchema.value).identity.map(field => ({ key: field.key, label: field.label, value: templateValue(field) }))
   : []));
+const replacesField = (field: string) => templateSchema.value?.replaces.includes(field) ?? false;
 const editTemplateFacts = () => {
   sheetFocusField.value = 'details';
   sheetOpen.value = true;
 };
-const reasoningFields = computed(() => (templateSchema.value
-  ? templateFieldGroups(templateSchema.value).groups.flatMap(group => group.fields).filter(field => form.template_data?.[field.key]?.trim())
-  : []));
 // Voting against or abstaining is what the coordinator most needs explained.
 const reasoningExpected = computed(() => {
   const vote = form.votes.find(candidate => candidate.is_main) ?? form.votes[0];
   return vote?.student_vote === 'negative' || vote?.student_vote === 'neutral';
 });
+
+// A reader without the data gets no sections: "not filled in" would be wrong for them.
+const templateGroups = computed(() => (templateSchema.value && (canUpdate.value || form.template_data)
+  ? templateFieldGroups(templateSchema.value).groups.map(({ key, fields }) => ({
+      key,
+      label: $t(`agenda_templates.groups.${key}`),
+      icon: key === 'student_position' ? MessageSquareQuote : FileText,
+      expected: key === 'student_position' && reasoningExpected.value,
+      fields: fields.map(field => ({ key: field.key, label: field.label, value: templateValue(field) })).filter(field => field.value),
+    }))
+  : []));
 
 /** The read view is Lithuanian, falling back to English; a templated title is built by the server on save. */
 const displayTitle = computed(() => {
@@ -762,7 +773,7 @@ const changeTemplate = (template: string | null) => {
   }
 };
 
-const leaveTemplate = () => {
+const leaveTemplate = async () => {
   if (nextTemplate.value) {
     leaveTemplateOpen.value = false;
     startConversion(nextTemplate.value);
@@ -771,6 +782,8 @@ const leaveTemplate = () => {
 
   form.template = null;
   form.template_data = null;
+  // Inertia recalculates isDirty through a watcher before saveThen decides whether to submit.
+  await nextTick();
   saveThen(() => {
     leaveTemplateOpen.value = false;
   });

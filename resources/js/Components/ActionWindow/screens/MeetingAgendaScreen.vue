@@ -24,6 +24,18 @@
       />
     </ActionChoiceList>
 
+    <div v-else-if="schemasFailed" class="space-y-3" role="alert">
+      <p class="text-sm text-destructive">
+        {{ $t('action_window.common.error') }}
+      </p>
+      <Button type="button" variant="outline" size="sm" class="pointer-coarse:h-11" @click="loadSchemas">
+        {{ $t('Bandyti dar kartą') }}
+      </Button>
+    </div>
+    <!-- Never the plain editor while unsure: its rows are public, and a templated body's hold names. -->
+    <div v-else-if="!schemasReady" class="space-y-2" aria-busy="true">
+      <Skeleton v-for="index in 3" :key="index" class="h-11 w-full" />
+    </div>
     <template v-else-if="templateSchemas.length">
       <TemplatedAgendaRowsEditor v-model="templatedRows" :schemas="templateSchemas" />
       <p v-if="showIncomplete" class="mt-3 text-sm text-destructive" role="alert">
@@ -38,7 +50,7 @@
           <ChevronLeft class="size-4" />
           {{ $t('action_window.common.back') }}
         </Button>
-        <ActionWindowPrimaryButton class="flex-1" @click="submit">
+        <ActionWindowPrimaryButton class="flex-1" :disabled="!schemasReady" @click="submit">
           {{ $t('action_window.common.continue') }}
         </ActionWindowPrimaryButton>
       </div>
@@ -50,12 +62,14 @@
 import { computed, onMounted, watch } from 'vue';
 import { ChevronLeft, ClipboardPaste, ListPlus, SkipForward } from '@lucide/vue';
 
-import { isTemplateFilled, templateDataFor } from '@/Components/AgendaItems/agendaTemplates';
+import { isTemplateFilled, templateDataFor, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
 import { filledTemplatedRows, trimmed, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
 import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { useActionWindowData } from '@/Composables/useActionWindowData';
+import { apiRequest } from '@/Composables/useApi';
 import { Button } from '@/Components/ui/button';
+import { Skeleton } from '@/Components/ui/skeleton';
 import type { AgendaItemFormData } from '@/Composables/useMeetingCreation';
 
 import ActionChoiceButton from '../ActionChoiceButton.vue';
@@ -67,9 +81,29 @@ import AgendaItemsEditor from '../AgendaItemsEditor.vue';
 const { draft, advance, setAgendaItems, updateMeeting } = useActionWindow();
 const { institutions, load } = useActionWindowData();
 
-onMounted(load);
+const ownInstitution = computed(() => institutions.value.find(institution => institution.id === draft.institution?.id));
+const fetchedSchemas = useScreenState<AgendaTemplateSchema[] | null>('fetchedSchemas', () => null);
+const schemasFailed = useScreenState('schemasFailed', () => false);
 
-const templateSchemas = computed(() => institutions.value.find(institution => institution.id === draft.institution?.id)?.agenda_template_schemas ?? []);
+// The window's data covers only the caller's own bodies; a coordinator may pick any other.
+const loadSchemas = async () => {
+  schemasFailed.value = false;
+  await load();
+  if (ownInstitution.value || fetchedSchemas.value || !draft.institution) return;
+
+  const response = await apiRequest<AgendaTemplateSchema[]>(route('api.v1.admin.institutions.agendaTemplates', draft.institution.id));
+  if (response.ok && response.data) {
+    fetchedSchemas.value = response.data;
+  }
+  else {
+    schemasFailed.value = true;
+  }
+};
+
+onMounted(loadSchemas);
+
+const schemasReady = computed(() => Boolean(ownInstitution.value || fetchedSchemas.value));
+const templateSchemas = computed(() => ownInstitution.value?.agenda_template_schemas ?? fetchedSchemas.value ?? []);
 const templatedRows = useScreenState<TemplatedAgendaRow[]>('templatedRows', () => []);
 const showIncomplete = useScreenState('showIncomplete', () => false);
 

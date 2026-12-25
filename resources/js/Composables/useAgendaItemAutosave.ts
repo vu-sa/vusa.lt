@@ -148,6 +148,17 @@ function adoptCreatedVoteIds(baseline: AgendaItemFormData, sentVotes: EditableVo
   });
 }
 
+/** Changing the template makes the server replace the title and privacy; the form must not post the old ones back. */
+function adoptServerTitle(form: InertiaForm<AgendaItemFormData>, baseline: AgendaItemFormData, item: unknown, agendaItemId: string): void {
+  if (typeof item !== 'object' || item === null || (item as { id?: unknown }).id !== agendaItemId) {
+    return;
+  }
+
+  const { title, public_title, is_private } = agendaItemFormData(item as EditableAgendaItemSource);
+  Object.assign(baseline, { title, public_title, is_private });
+  Object.assign(form, { title: { ...title }, public_title: { ...public_title }, is_private });
+}
+
 /**
  * Debounced auto-save for the agenda item editor.
  *
@@ -167,6 +178,7 @@ export function useAgendaItemAutosave(
 
   const snapshot = () => JSON.stringify(form.data());
   let savedTemplate = form.template;
+  let savedTemplateData = JSON.stringify(form.template_data ?? null);
 
   const submit = (onSaved?: () => void) => {
     if (onSaved) {
@@ -184,14 +196,18 @@ export function useAgendaItemAutosave(
     let saved = false;
 
     const sentTemplate = form.template;
+    const sentTemplateData = JSON.stringify(form.template_data ?? null);
 
     form
-      .transform(({ template, template_data, ...data }) => ({
+      .transform(({ template, template_data, title, ...data }) => ({
         ...data,
+        // The server builds a templated title; a stale copy would bring back a name another editor removed.
+        ...(template ? {} : { title }),
         votes: data.votes.map((vote, index) => ({ ...vote, order: index })),
         // Sent only on a change: an unrelated save from a stale tab must not undo another editor's conversion.
         ...(template === savedTemplate ? {} : { template }),
-        ...(template ? { template_data } : {}),
+        // Sent only on a change: data an older version of the template accepted must not block a vote.
+        ...(template && (template !== savedTemplate || sentTemplateData !== savedTemplateData) ? { template_data } : {}),
       }))
       .patch(route('agendaItems.update', agendaItemId), {
         preserveScroll: true,
@@ -199,8 +215,12 @@ export function useAgendaItemAutosave(
         except,
         onSuccess: (page) => {
           saved = true;
-          savedTemplate = sentTemplate;
           const baseline = JSON.parse(sent) as AgendaItemFormData;
+          if (sentTemplate !== savedTemplate) {
+            adoptServerTitle(form, baseline, page.props.agendaItem, agendaItemId);
+          }
+          savedTemplate = sentTemplate;
+          savedTemplateData = sentTemplateData;
           const flashData = page.props.flash?.data;
           if (flashData && typeof flashData === 'object' && 'voteIds' in flashData) {
             adoptCreatedVoteIds(baseline, sentVotes, flashData.voteIds);

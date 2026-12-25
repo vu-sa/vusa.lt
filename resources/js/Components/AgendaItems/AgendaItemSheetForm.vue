@@ -9,7 +9,7 @@
     :processing="form.processing"
     :dirty
     :initial-focus
-    :available-locales="templateSchema ? undefined : ['lt', 'en']"
+    :available-locales="hasTranslatedFields ? ['lt', 'en'] : undefined"
     :missing-locale-counts
     @update:open="emit('update:open', $event)"
     @cancel="load"
@@ -90,7 +90,7 @@
       :reasoning-expected
     />
 
-    <FormFieldWrapper v-if="!templateSchema" id="agenda-item-description" :label="$t('meetings.item.description')" :hint="publicHint">
+    <FormFieldWrapper v-if="!replacesField('description')" id="agenda-item-description" :label="$t('meetings.item.description')" :hint="publicHint">
       <Textarea
         id="agenda-item-description"
         v-model="draft.description[locale]"
@@ -99,7 +99,7 @@
     </FormFieldWrapper>
 
     <FormFieldWrapper
-      v-if="requiresStudentPerspective && !templateSchema"
+      v-if="requiresStudentPerspective && !replacesField('student_position')"
       id="agenda-item-student-position"
       :label="$t('meetings.item.student_position')"
       :hint="publicHint"
@@ -298,10 +298,15 @@ const initialFocus = computed(() => {
 
 const templateErrors = computed(() => props.form.errors as Partial<Record<string, string>>);
 
-const missingLocaleCounts = computed(() => ({
-  lt: draft.title.lt?.trim() ? 0 : 1,
-  en: draft.title.en?.trim() ? 0 : 1,
-}));
+const replacesField = (field: string) => props.templateSchema?.replaces.includes(field) ?? false;
+const hasTranslatedFields = computed(() => !props.templateSchema
+  || !props.templateSchema.always_private
+  || !replacesField('description')
+  || (props.requiresStudentPerspective && !replacesField('student_position')));
+
+const missingLocaleCounts = computed(() => (props.templateSchema
+  ? undefined
+  : { lt: draft.title.lt?.trim() ? 0 : 1, en: draft.title.en?.trim() ? 0 : 1 })); // A templated title has no translations to miss.
 
 const titleError = computed(() => props.form.errors[`title.${locale.value}` as keyof typeof props.form.errors]
   ?? props.form.errors.title);

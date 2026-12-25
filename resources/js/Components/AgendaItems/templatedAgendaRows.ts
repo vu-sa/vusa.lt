@@ -27,11 +27,14 @@ export function agendaRowFromLine(schema: AgendaTemplateSchema, line: ParsedAgen
 
   for (const field of identity.filter(({ kind }) => kind === 'select')) {
     // Longest first, or "jaunesnysis asistentas" would be read as "asistentas".
-    for (const option of [...field.options].sort((a, b) => b.label.length - a.label.length)) {
-      const label = option.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const pattern = new RegExp(`(?<!\\p{L})${label}(?!\\p{L})`, 'iu');
+    const names = field.options
+      .flatMap(option => [option.label, ...option.aliases].map(name => ({ name, value: option.value })))
+      .sort((a, b) => b.name.length - a.name.length);
+    for (const { name, value } of names) {
+      const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pattern = new RegExp(`(?<!\\p{L})${escaped}(?!\\p{L})`, 'iu');
       if (pattern.test(rest)) {
-        data[field.key] = option.value;
+        data[field.key] = value;
         rest = rest.replace(pattern, '');
         break;
       }

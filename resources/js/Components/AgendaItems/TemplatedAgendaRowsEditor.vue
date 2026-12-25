@@ -60,6 +60,9 @@
             :aria-label="$t('agenda_templates.ui.plain')"
             @update:model-value="(value: string | number) => setTitle(index, String(value))"
           />
+          <p v-for="message in rowErrors(index)" :key="message" class="mt-2 text-sm text-destructive" role="alert">
+            {{ message }}
+          </p>
         </div>
 
         <Button
@@ -77,6 +80,10 @@
     </ol>
 
     <AgendaTemplateChoices :schemas :compact="rows.length > 0" @choose="add" />
+
+    <p v-if="rows.some(row => row.kind === 'other')" class="text-xs text-muted-foreground" data-testid="templated-rows-plain-hint">
+      {{ $t('meetings.privacy.creation_hint') }}
+    </p>
   </div>
 </template>
 
@@ -89,7 +96,7 @@ import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 
 import AgendaTemplateChoices from './AgendaTemplateChoices.vue';
-import { templateFieldGroups, type AgendaTemplateSchema } from './agendaTemplates';
+import type { AgendaTemplateSchema } from './agendaTemplates';
 import { filledTemplatedRows, newAgendaRow, type TemplatedAgendaRow } from './templatedAgendaRows';
 
 const props = withDefaults(defineProps<{
@@ -108,10 +115,10 @@ const schemaOf = (row: TemplatedAgendaRow) => (row.kind === 'template'
   ? props.schemas.find(schema => schema.key === row.template)
   : undefined);
 
-// Only what identifies the item is asked here; grouped fields are filled in on the item after the sitting.
+// What identifies the item, and whatever the server requires; the rest is filled in on the item after the sitting.
 const identityFields = (row: TemplatedAgendaRow) => {
   const schema = schemaOf(row);
-  return schema ? templateFieldGroups(schema).identity : [];
+  return schema?.fields.filter(field => field.group === null || field.required) ?? [];
 };
 const textFields = (row: TemplatedAgendaRow) => identityFields(row).filter(field => field.kind !== 'select');
 const selectFields = (row: TemplatedAgendaRow) => identityFields(row).filter(field => field.kind === 'select');
@@ -154,8 +161,12 @@ const errorFor = (index: number, key: string) => {
 
 const rowErrors = (index: number) => {
   const row = rows.value[index];
-  return (row ? identityFields(row) : [])
-    .map(field => errorFor(index, field.key))
-    .filter((message): message is string => Boolean(message));
+  const position = payloadIndex.value[index] ?? -1;
+  if (!row || position === -1) return [];
+
+  return [
+    ...identityFields(row).map(field => errorFor(index, field.key)),
+    ...['agendaItemTitles', 'templates', props.errorPrefix].map(list => props.errors[`${list}.${position}`]),
+  ].filter((message): message is string => Boolean(message));
 };
 </script>

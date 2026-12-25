@@ -98,6 +98,18 @@ describe('ShowAgendaItem.vue', () => {
       expect(facts.findAll('dd').map(value => value.text())).toEqual(['Jonas Jonaitis', '—', 'Atestacija']);
     });
 
+    it('shows the sections of the item’s own template, not the first one’s', () => {
+      const wrapper = createWrapper({
+        agendaItem: { ...baseAgendaItem, template: 'budget', template_data: { year: '2027', source: 'budget' }, template_schema: publicTemplate },
+        meetingAgendaTemplateSchemas: templates,
+      });
+
+      expect(wrapper.get('[data-testid="agenda-item-template-group-funding"]').text()).toContain('Biudžeto lėšos');
+      expect(wrapper.find('[data-testid="agenda-item-template-group-student_position"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="agenda-item-description"]').exists()).toBe(false);
+      expect(wrapper.text()).toContain('meetings.item.student_position');
+    });
+
     it('opens the sheet with the chosen template on an ordinary item', async () => {
       const wrapper = createWrapper({ meetingAgendaTemplateSchemas: templates });
       expect(dialog(wrapper).props('selected')).toBeNull();

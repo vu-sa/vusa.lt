@@ -21,8 +21,8 @@ export const staffEvaluationTemplate: AgendaTemplateSchema = {
   replaces: ['description', 'student_position'],
   fields: [
     field('full_name', 'Vardas ir pavardė', { required: true, help: 'Pilnas vardas ir pavardė, be inicialų.' }),
-    field('position', 'Pareigos', { kind: 'select', required: true, options: ['Profesorius', 'Docentas', 'Asistentas', 'Jaunesnysis asistentas', 'Lektorius', 'Mokslo darbuotojas'].map(label => ({ value: label, label })) }),
-    field('procedure', 'Procedūra', { kind: 'select', required: true, options: [{ value: 'attestation', label: 'Atestacija' }, { value: 'competition', label: 'Konkursas pareigoms eiti' }] }),
+    field('position', 'Pareigos', { kind: 'select', required: true, options: ['Profesorius', 'Docentas', 'Asistentas', 'Jaunesnysis asistentas', 'Lektorius', 'Mokslo darbuotojas'].map(label => ({ value: label, label, aliases: [] })) }),
+    field('procedure', 'Procedūra', { kind: 'select', required: true, options: [{ value: 'attestation', label: 'Atestacija', aliases: [] }, { value: 'competition', label: 'Konkursas pareigoms eiti', aliases: ['konkursas'] }] }),
     field('student_opinion', 'Studentų nuomonė', { kind: 'textarea', group: 'student_position', help: 'Kodėl studentai balsavo taip, kaip balsavo.' }),
   ],
 };
@@ -35,5 +35,8 @@ export const publicTemplate: AgendaTemplateSchema = {
   title_hint: 'Pavadinimas sudaromas iš metų.',
   title_example: '2027 m. biudžetas',
   replaces: ['description'],
-  fields: [field('year', 'Metai', { required: true })],
+  fields: [
+    field('year', 'Metai', { required: true }),
+    field('source', 'Šaltinis', { kind: 'select', group: 'funding', options: [{ value: 'budget', label: 'Biudžeto lėšos', aliases: [] }] }),
+  ],
 };

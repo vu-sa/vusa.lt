@@ -42,8 +42,8 @@ return [
                 'help' => 'Į ką atkreiptas dėmesys vertinimo formoje ir akademinės veiklos apraše.',
             ],
             'other_members_arguments' => [
-                'label' => 'Kitų PAK narių argumentai',
-                'help' => 'Kaip savo sprendimą argumentavo kiti PAK nariai.',
+                'label' => 'Kitų komisijos narių argumentai',
+                'help' => 'Kaip savo sprendimą argumentavo kiti komisijos nariai.',
             ],
         ],
     ],
@@ -51,10 +51,9 @@ return [
         'student_position' => 'Studentų pozicija',
     ],
     'ui' => [
+        'group_empty' => 'Dar neužpildyta.',
+        'group_fill' => 'Užpildyti',
         'reasoning_hint' => 'Balsavus prieš ar susilaikius, verta pagrįsti studentų poziciją.',
-        'reasoning_empty' => 'Studentų pozicija dar neužpildyta.',
-        'reasoning_fill' => 'Užpildyti studentų poziciją',
-        'reasoning_title' => 'Studentų pozicija',
         'remove_row' => 'Pašalinti eilutę',
         'details_missing' => 'Trūksta šablono laukų',
         'details_fill' => 'Užpildyti šablono laukus',

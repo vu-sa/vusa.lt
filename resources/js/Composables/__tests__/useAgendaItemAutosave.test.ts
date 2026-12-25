@@ -75,7 +75,44 @@ describe('useAgendaItemAutosave', () => {
 
     autosave.submit();
     expect(payload).not.toHaveProperty('template');
-    expect(payload).toHaveProperty('template_data');
+    expect(payload).not.toHaveProperty('template_data');
+  });
+
+  it('never posts a templated title, and takes the server’s one when the template is removed', () => {
+    const personal = 'Minerva Makgonagal — profesorius (atestacija)';
+    const { form } = fakeForm();
+    Object.assign(form, { title: { lt: personal, en: '' }, public_title: { lt: '', en: '' }, is_private: false, template: 'staff_evaluation', template_data: { full_name: 'Minerva Makgonagal' } });
+    const live = form as unknown as AgendaItemFormData;
+    form.data = (() => ({ title: live.title, public_title: live.public_title, is_private: live.is_private, type: live.type, votes: live.votes, template: live.template, template_data: live.template_data })) as typeof form.data;
+    let payload: Record<string, unknown> = {};
+    form.transform = ((callback: (data: unknown) => Record<string, unknown>) => {
+      payload = callback(form.data());
+      return form;
+    }) as typeof form.transform;
+    const autosave = effectScope().run(() => useAgendaItemAutosave(form as unknown as InertiaForm<AgendaItemFormData>, 'item-1'))!;
+    const respondWith = (agendaItem: unknown) => {
+      const options = form.patch.mock.calls.at(-1)![1];
+      options.onSuccess({ props: { flash: { data: null }, agendaItem } } as never);
+      form.processing = false;
+      options.onFinish();
+    };
+
+    live.type = 'informational';
+    autosave.submit();
+    expect(payload).not.toHaveProperty('title');
+    expect(payload).not.toHaveProperty('template_data');
+    respondWith({ id: 'item-1' });
+
+    Object.assign(live, { template: null, template_data: null });
+    autosave.submit();
+    respondWith({ id: 'item-1', title: { lt: 'Uždaras klausimas' }, public_title: { lt: 'Uždaras klausimas' }, is_private: true });
+    expect(live.title.lt).toBe('Uždaras klausimas');
+    expect(live.is_private).toBe(true);
+    expect(form.patch).toHaveBeenCalledTimes(2);
+
+    live.type = 'deferred';
+    autosave.submit();
+    expect(JSON.stringify(payload)).not.toContain('Makgonagal');
   });
 
   it('leaves the given deferred props out of the reload after a save, so their panels keep the scroll', () => {

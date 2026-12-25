@@ -234,6 +234,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
         // Institutions
         Route::get('institutions/{institution}/preview', [InstitutionApiController::class, 'preview'])->name('institutions.preview');
+        Route::get('institutions/{institution}/agenda-templates', [InstitutionApiController::class, 'agendaTemplates'])->name('institutions.agendaTemplates');
         Route::get('institutions/{institution}/member-terms', [InstitutionApiController::class, 'memberTerms'])->name('institutions.memberTerms');
 
         Route::get('agenda-items/{agendaItem}/editable', [AgendaItemApiController::class, 'editable'])->name('agendaItems.editable');

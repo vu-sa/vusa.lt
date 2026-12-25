@@ -10,30 +10,12 @@
         :error="errorFor(field)"
         :required="field.required"
       >
-        <NativeSelect
-          v-if="field.kind === 'select'"
+        <AgendaTemplateFieldInput
           :id="fieldId(field)"
-          :model-value="model[field.key] ?? ''"
-          :options="field.options"
-          :placeholder="$t('Pasirink')"
+          :model-value="model[field.key] ?? null"
+          :field
           :error="errorFor(field)"
-          @update:model-value="(value: string | number | null | undefined) => set(field.key, value)"
-        />
-        <Input
-          v-else-if="field.kind === 'text'"
-          :id="fieldId(field)"
-          :model-value="model[field.key] ?? ''"
-          :maxlength="field.max_length ?? undefined"
-          autocomplete="off"
-          @update:model-value="(value: string | number) => set(field.key, value)"
-        />
-        <Textarea
-          v-else
-          :id="fieldId(field)"
-          :model-value="model[field.key] ?? ''"
-          rows="3"
-          :maxlength="field.max_length ?? undefined"
-          @update:model-value="(value: string | number) => set(field.key, value)"
+          @update:model-value="(value: string | null) => set(field.key, value)"
         />
       </FormFieldWrapper>
     </template>
@@ -65,12 +47,12 @@
           :error="errorFor(field)"
           :required="field.required"
         >
-          <Textarea
+          <AgendaTemplateFieldInput
             :id="fieldId(field)"
-            :model-value="model[field.key] ?? ''"
-            rows="4"
-            :maxlength="field.max_length ?? undefined"
-            @update:model-value="(value: string | number) => set(field.key, value)"
+            :model-value="model[field.key] ?? null"
+            :field
+            :error="errorFor(field)"
+            @update:model-value="(value: string | null) => set(field.key, value)"
           />
         </FormFieldWrapper>
       </section>
@@ -82,10 +64,8 @@
 import { computed } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import { Input } from '@/Components/ui/input';
-import { NativeSelect } from '@/Components/ui/native-select';
-import { Textarea } from '@/Components/ui/textarea';
 
+import AgendaTemplateFieldInput from './AgendaTemplateFieldInput.vue';
 import { templateFieldGroups, type AgendaTemplateData, type AgendaTemplateField, type AgendaTemplateSchema } from './agendaTemplates';
 
 const props = withDefaults(defineProps<{
@@ -115,8 +95,7 @@ const groups = computed(() => layout.value.groups);
 const fieldId = (field: AgendaTemplateField) => `${props.idPrefix}-${field.key}`;
 const errorFor = (field: AgendaTemplateField) => props.errors[`${props.errorPrefix}.${field.key}`];
 
-const set = (key: string, value: string | number | null | undefined) => {
-  const text = value === null || value === undefined ? '' : String(value);
-  model.value = { ...model.value, [key]: text === '' ? null : text };
+const set = (key: string, value: string | null) => {
+  model.value = { ...model.value, [key]: value };
 };
 </script>

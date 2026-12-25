@@ -7,7 +7,8 @@ export interface AgendaTemplateField {
   max_length: number | null;
   label: string;
   help: string | null;
-  options: Array<{ value: string; label: string }>;
+  /** `aliases`: other words a pasted, Lithuanian line may use for the option. */
+  options: Array<{ value: string; label: string; aliases: string[] }>;
 }
 
 export interface AgendaTemplateSchema {
