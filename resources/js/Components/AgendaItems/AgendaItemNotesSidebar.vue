@@ -40,7 +40,7 @@
           {{ presenceLabel }}
         </span>
       </div>
-      <SaveStatusChip :status="notes.saveStatus.value" />
+      <SaveStatusChip v-if="!notes.schemaMismatch.value" :status="notes.saveStatus.value" />
     </div>
 
     <!-- Body -->
@@ -77,6 +77,8 @@
         </div>
       </div>
 
+      <AgendaItemNotesOutdated v-else-if="notes.schemaMismatch.value" class="px-2 py-3" :html="notes.notesHtml.value" />
+
       <!-- While the dialog holds the live editor, the sidebar shows a snapshot. -->
       <div v-else-if="expanded" class="px-2">
         <!-- v-html: server copy sanitized on write (AgendaItemNote::notesHtml); live copy is editor schema output -->
@@ -102,9 +104,10 @@
         :user-color="notes.currentUserColor"
         :representatives="notes.representatives.value"
         @html-change="notes.setHtml"
+        @content-error="notes.reportSchemaMismatch"
       />
 
-      <p v-if="!notes.isHydrating.value && !notes.loadFailed.value && !notes.recoveredDraft.value && !expanded" class="px-2 pt-2 text-xs leading-relaxed text-muted-foreground">
+      <p v-if="!notes.isHydrating.value && !notes.loadFailed.value && !notes.recoveredDraft.value && !notes.schemaMismatch.value && !expanded" class="px-2 pt-2 text-xs leading-relaxed text-muted-foreground">
         <span class="font-semibold">{{ $t('Eksperimentinė funkcija') }}.</span>
         {{ $t('Pažymėk tekstą formatavimui, „/" atveria blokų meniu, „@" pamini atstovą.') }}
       </p>
@@ -137,11 +140,12 @@
             </div>
             <span class="text-xs text-muted-foreground">{{ presenceLabel }}</span>
           </div>
-          <SaveStatusChip :status="notes.saveStatus.value" />
+          <SaveStatusChip v-if="!notes.schemaMismatch.value" :status="notes.saveStatus.value" />
         </div>
 
+        <AgendaItemNotesOutdated v-if="notes.schemaMismatch.value" :html="notes.notesHtml.value" />
         <AgendaItemNotesEditor
-          v-if="expanded"
+          v-else-if="expanded"
           content-class="max-h-[60vh] min-h-64"
           :doc="notes.doc"
           :awareness="notes.awareness"
@@ -149,9 +153,10 @@
           :user-color="notes.currentUserColor"
           :representatives="notes.representatives.value"
           @html-change="notes.setHtml"
+          @content-error="notes.reportSchemaMismatch"
         />
 
-        <p class="text-xs leading-relaxed text-muted-foreground">
+        <p v-if="!notes.schemaMismatch.value" class="text-xs leading-relaxed text-muted-foreground">
           <span class="font-semibold">{{ $t('Eksperimentinė funkcija') }}.</span>
           {{ $t('Pažymėk tekstą formatavimui, „/" atveria blokų meniu, „@" pamini atstovą.') }}
         </p>
@@ -167,6 +172,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Lock, Maximize2, NotebookPen } from '@lucide/vue';
 
 import { formatDateTime } from '@/Utils/dateTime';
+import AgendaItemNotesOutdated from '@/Components/AgendaItems/AgendaItemNotesOutdated.vue';
 import SaveStatusChip from '@/Components/AgendaItems/NotesSaveStatusChip.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import { Badge } from '@/Components/ui/badge';

@@ -146,6 +146,8 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
   const isHydrating = ref(true);
   /** The stored notes could not be loaded; editing stays off so an empty doc cannot be saved over them. */
   const loadFailed = ref(false);
+  /** Another tab wrote content this build cannot represent; nothing is saved until a reload. */
+  const schemaMismatch = ref(false);
   const notesHtml = ref<string>('');
   const representatives = ref<NotesMentionUser[]>([]);
 
@@ -155,6 +157,7 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
   let persistedHtml = '';
   let needsHtmlSync = false;
   const setHtml = (html: string) => {
+    if (schemaMismatch.value) return;
     currentHtml = html;
     notesHtml.value = html;
     if (needsHtmlSync && html !== persistedHtml) {
@@ -193,7 +196,7 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
 
   /** Keepalive lets the versioned PUT outlive the page. */
   async function persist(opts: { keepalive?: boolean } = {}): Promise<void> {
-    if (destroyed) {
+    if (destroyed || schemaMismatch.value) {
       return;
     }
     if (saving && !opts.keepalive) {
@@ -255,7 +258,17 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
     if (saveTimer) {
       clearTimeout(saveTimer);
     }
+    if (schemaMismatch.value) return;
     saveTimer = setTimeout(() => void persist(), SAVE_DEBOUNCE_MS);
+  }
+
+  /** The local draft stays in storage and is offered again after the reload. */
+  function reportSchemaMismatch(): void {
+    schemaMismatch.value = true;
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
   }
 
   /** Immediately flush any unsaved changes (navigation / unmount / tab hidden). */
@@ -410,6 +423,8 @@ export function useAgendaItemNotes(agendaItemId: string, currentUser: CurrentUse
     saveStatus,
     isHydrating,
     loadFailed,
+    schemaMismatch,
+    reportSchemaMismatch,
     recoveredDraft,
     recoveredAt,
     recoveredText,

@@ -6,6 +6,7 @@ return [
         'restore' => 'Sujungti su pastabomis',
         'discard' => 'Atmesti juodraštį',
     ],
+    'note_outdated' => 'Pastabose yra naujesnio formatavimo, kurio šis langas dar neatpažįsta. Atnaujink puslapį ir rašyk toliau.',
     'outcome' => [
         'matched_of' => ':matched iš :total balsavimo sutapo|:matched iš :total balsavimų sutapo|:matched iš :total balsavimų sutapo',
         'votes' => 'balsavimas:|balsavimai:|balsavimų:',
