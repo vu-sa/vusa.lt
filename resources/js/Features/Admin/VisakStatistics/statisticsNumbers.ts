@@ -6,7 +6,7 @@ import { filledDuties } from './statisticsLayout';
 import { voteRate, votesTotal, type VoteCounts } from './statisticsViews';
 import type { StatisticsComparison, StatisticsTotals } from './types';
 
-function changeOf(now: number | null, before: number | null | undefined, unit: '%' | '' = ''): OverviewNumberItem['change'] {
+function changeOf(now: number | null, before: number | null | undefined, unit: '%' | 'points' = 'points'): OverviewNumberItem['change'] {
   if (now === null || before === null || before === undefined || (unit === '%' && before === 0)) {
     return undefined;
   }

@@ -1,14 +1,14 @@
 <template>
   <div class="min-w-0">
     <ul class="divide-y divide-border">
-      <li v-for="rate in rates" :key="rate.key" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 sm:gap-y-2 sm:py-3 sm:grid-cols-[15rem_minmax(0,1fr)_6rem]" v-on="mark(rate.label, percent(rate.value), details(rate))">
+      <li v-for="rate in rates" :key="rate.key" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 sm:gap-y-2 sm:py-3 sm:grid-cols-[15rem_minmax(0,1fr)_8rem]" v-on="mark(rate.label, percent(rate.value), details(rate))">
         <span class="flex items-center gap-3">
           <span class="flex size-8 shrink-0 sm:size-9 items-center justify-center rounded-md bg-secondary"><component :is="rate.icon" class="size-4.5" aria-hidden="true" /></span>
           <span class="min-w-0 text-sm font-semibold">{{ rate.label }}</span>
         </span>
         <span class="flex items-baseline justify-end gap-1.5 sm:order-3">
           <span class="text-xl leading-none font-semibold tabular-nums">{{ rate.instead ?? percent(rate.value) }}</span>
-          <ChangeMark :by="changeOf(rate)?.by" :against="changeOf(rate)?.against" />
+          <ChangeMark :by="changeOf(rate)?.by" unit="points" :against="changeOf(rate)?.against" />
         </span>
         <div class="relative col-span-2 mx-2 h-5 sm:h-7 sm:order-2 sm:col-span-1" aria-hidden="true">
           <span class="absolute inset-x-0 top-1/2 h-px bg-border" />

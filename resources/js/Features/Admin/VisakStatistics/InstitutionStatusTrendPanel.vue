@@ -11,7 +11,7 @@
       <template v-else>
         <p v-if="trend && view !== 'shift'" class="flex items-baseline gap-1.5" data-testid="trend-headline">
           <span class="text-2xl leading-none font-semibold tabular-nums">{{ trend.to }}</span>
-          <ChangeMark :by="trend.to - trend.from" :against="formatRecordDate(points[0]!.date)" />
+          <ChangeMark :by="trend.to - trend.from" :from="trend.from" lower-is-better :against="formatRecordDate(points[0]!.date)" />
           <span class="text-sm text-muted-foreground">{{ $t('visak.statistics.panels.status.overdue') }}</span>
         </p>
         <StateShift v-if="view === 'shift' && shift" :rows="shift.rows" :from="shift.from" :to="shift.to" />

@@ -44,12 +44,15 @@ export const ThreeUnits = meta.story(forUnits([5, 6, 12]));
 export const OneUnit = meta.story(forUnits([oneUnitId], [oneUnitId]));
 
 /** Picking a type that offers an agenda template adds that template's own chart under the main numbers. */
-export const TemplatedType = meta.story({ args: { ...statisticsPageProps(), selectedTypeIds: [templatedTypeId] } });
+export const TemplatedType = meta.story({
+  args: { ...statisticsPageProps(), selectedTypeIds: [templatedTypeId] },
+  parameters: { apiRoutes: statisticsRoutes(undefined, [templatedTypeId]) },
+});
 
 export const TemplatedTypeOneUnitOnPhone = meta.story({
   ...phoneStory,
   args: { ...statisticsPageProps([oneUnitId], [oneUnitId]), selectedTypeIds: [templatedTypeId] },
-  parameters: { ...phoneStory.parameters, apiRoutes: statisticsRoutes([oneUnitId]) },
+  parameters: { ...phoneStory.parameters, apiRoutes: statisticsRoutes([oneUnitId], [templatedTypeId]) },
 });
 
 export const EmptyPeriod = meta.story({ parameters: { apiRoutes: statisticsRoutes([]) } });

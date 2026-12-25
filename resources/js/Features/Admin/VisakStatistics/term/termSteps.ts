@@ -15,7 +15,7 @@ export interface TermStep {
   title: string;
   /** The step's one large number. */
   figure?: string;
-  change?: { by: number; unit?: string };
+  change?: { by: number; unit?: '%' | 'points' };
   facts: TermFact[];
   /** What could be misread, behind the ⓘ. */
   info?: string;

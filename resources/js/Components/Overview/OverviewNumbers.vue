@@ -41,7 +41,7 @@ export interface OverviewNumberItem {
   label: string;
   value: number | string;
   /** Drawn as an arrow and a number beside the value. */
-  change?: { by: number; unit?: string };
+  change?: { by: number; unit?: '%' | 'points' };
   /** Every number is a link to the corresponding detail. */
   href: string;
   /** Only lit while the number is non-zero: a healthy zero is not painted. */

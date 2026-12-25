@@ -45,7 +45,7 @@ return [
         'up' => 'Daugiau',
         'down' => 'Mažiau',
         'flat' => 'Nepakito',
-        'legend' => 'Pokytis nuo :date (p. p.)',
+        'legend' => 'Pokytis nuo :date',
         'since' => 'Nuo :date buvo :value',
     ],
     'status' => [

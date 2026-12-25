@@ -157,8 +157,9 @@ Pasirinkus PAK tipą, statistikoje rodomos darbuotojų atestacijos ir konkursai.
 </ChangelogNote>
 
 **Apžvalgos skaičiai** lyginami su praėjusia kadencija iki tos pačios dienos. Pokytį rodo rodyklė ir skaičius
-šalia: posėdžių skaičiaus – procentais, kitų rodiklių – procentiniais punktais. Jei niekas nepasikeitė arba
-ankstesnės kadencijos duomenų nėra, rodyklės nėra.
+šalia: posėdžių skaičiaus – procentais, kitų rodiklių – procentiniais punktais (p. p.).
+Žalia reiškia, kad padėtis pagerėjo, raudona – kad pablogėjo. Jei niekas nepasikeitė arba ankstesnės kadencijos
+duomenų nėra, rodyklės nėra.
 
 Ko grafikas nepasako pats, paaiškina ⓘ šalia jo pavadinimo.
 

@@ -5,6 +5,7 @@ return [
     'about' => 'Explanation: :title',
     'more_by' => ':count more',
     'fewer_by' => ':count fewer',
+    'points' => 'pp',
     'longest_gap' => 'Gap',
     'in_total' => 'Total',
     'view_of' => 'View: :title',

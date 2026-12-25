@@ -5,6 +5,7 @@ return [
     'about' => 'Paaiškinimas: :title',
     'more_by' => ':count daugiau',
     'fewer_by' => ':count mažiau',
+    'points' => 'p. p.',
     'longest_gap' => 'Pertrauka',
     'in_total' => 'Iš viso',
     'view_of' => 'Rodinys: :title',

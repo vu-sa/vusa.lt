@@ -45,7 +45,7 @@ return [
         'up' => 'Up',
         'down' => 'Down',
         'flat' => 'No change',
-        'legend' => 'Change since :date (pp)',
+        'legend' => 'Change since :date',
         'since' => 'Was :value on :date',
     ],
     'status' => [
