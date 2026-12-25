@@ -104,13 +104,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
 import { Clock, Library, SearchX } from '@lucide/vue';
 
-import { apiRequest } from '@/Composables/apiRequest';
 import { useAdminSearch } from '@/Composables/useAdminSearch';
 import type { MultiSearchResults } from '@/Search/core/types';
 import { useCommandPalette, type RecentItem } from '@/Composables/useCommandPalette';
@@ -132,7 +131,7 @@ import PaletteGroup from './results/PaletteGroup.vue';
 import PaletteSkeleton from './results/PaletteSkeleton.vue';
 import ActionResult from './results/ActionResult.vue';
 import { useCommandActions } from './useCommandActions';
-import { rememberedPersonalRecords, type PersonalRecord } from './personalRecords';
+import { loadPersonalRecords, rememberedPersonalRecords, type PersonalRecord } from './personalRecords';
 
 const isSearching = defineModel<boolean>('searching', { default: false });
 
@@ -257,16 +256,9 @@ watch(searchTerm, (term, _previous, onCleanup) => {
   if (term) performSearch(term, version);
 }, { immediate: true });
 
-const request = new AbortController();
-onBeforeUnmount(() => request.abort());
-
-apiRequest<PersonalRecord[]>(route('api.v1.admin.commandPalette.personalRecords'), { signal: request.signal })
-  .then(({ ok, data }) => ok ? data ?? [] : null)
-  .catch(() => null)
-  .then((records) => {
-    if (request.signal.aborted) return;
-    personalRecords.value = records ? rememberedPersonalRecords(userId, records) : personalRecords.value ?? [];
-  });
+loadPersonalRecords(userId).then((records) => {
+  personalRecords.value = records ?? personalRecords.value ?? [];
+});
 initializeSearch();
 loadWikiLinkTargets().then((index) => {
   wikiIndex.value = index;

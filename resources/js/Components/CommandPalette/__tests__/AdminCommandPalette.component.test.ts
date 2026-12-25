@@ -13,7 +13,7 @@ import { KnowledgeItemKind } from '@/Types/enums';
 
 import { useCommandActions } from '../useCommandActions';
 import AdminCommandPalette from '../AdminCommandPalette.vue';
-import { rememberedPersonalRecords } from '../personalRecords';
+import { forgetPersonalRecords, loadPersonalRecords, rememberedPersonalRecords } from '../personalRecords';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/apiRequest', () => ({ apiRequest: vi.fn() }));
@@ -24,6 +24,7 @@ vi.mock('../useCommandActions', () => ({ useCommandActions: vi.fn() }));
 vi.mock('@/Search/admin/useWikiLinkTargets', () => ({ loadWikiLinkTargets: vi.fn() }));
 
 beforeEach(() => {
+  forgetPersonalRecords();
   vi.useFakeTimers();
   vi.mocked(apiRequest).mockResolvedValue({ ok: true, data: [] } as Awaited<ReturnType<typeof apiRequest>>);
   vi.mocked(useCommandPalette).mockReturnValue({ isOpen: ref(true), query: ref(''), recentItems: ref([]), close: vi.fn() } as ReturnType<typeof useCommandPalette>);
@@ -257,7 +258,6 @@ describe('opening the palette', () => {
       isRateLimited: ref(false),
       getDirectInstitutionIds: () => [],
     } as unknown as ReturnType<typeof useAdminSearch>);
-    rememberedPersonalRecords(undefined, []);
   });
 
   it('shows the last personal records at once while fresh ones load', async () => {
@@ -272,8 +272,22 @@ describe('opening the palette', () => {
     wrapper.unmount();
   });
 
+  it('reuses records loaded just before opening, but never another user\'s or a failed load', async () => {
+    vi.mocked(apiRequest).mockClear();
+    await Promise.all([loadPersonalRecords(1), loadPersonalRecords(1)]);
+    expect(apiRequest).toHaveBeenCalledTimes(1);
+
+    await loadPersonalRecords(2);
+    expect(apiRequest).toHaveBeenCalledTimes(2);
+
+    vi.advanceTimersByTime(10_001);
+    vi.mocked(apiRequest).mockRejectedValueOnce(new Error('offline'));
+    expect(await loadPersonalRecords(2)).toBeNull();
+    await loadPersonalRecords(2);
+    expect(apiRequest).toHaveBeenCalledTimes(4);
+  });
+
   it('stops waiting when the personal records fail to load', async () => {
-    rememberedPersonalRecords('someone-else', []);
     vi.mocked(apiRequest).mockRejectedValue(new Error('offline'));
     const wrapper = mountPalette();
     await vi.dynamicImportSettled();

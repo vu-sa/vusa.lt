@@ -10,6 +10,8 @@
         'transition-colors hover:border-brand hover:text-foreground pointer-coarse:h-11',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
       ]"
+      @pointerenter="preload"
+      @focus="preload"
       @click="toggle"
     >
       <Search class="size-4 shrink-0" />
@@ -23,6 +25,8 @@
       size="icon"
       class="u-touch lg:hidden"
       :aria-label="$t('shell.chrome.search')"
+      @pointerenter="preload"
+      @focus="preload"
       @click="toggle"
     >
       <Search class="size-5" />
@@ -34,11 +38,15 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { Search } from '@lucide/vue';
 import { computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 
+import { preloadPalette } from '@/Components/CommandPalette/loadPaletteResults';
 import { Button } from '@/Components/ui/button';
 import { useCommandPalette } from '@/Composables/useCommandPalette';
 
 const { toggle } = useCommandPalette();
+const page = usePage();
+const preload = () => preloadPalette(page.props.auth?.user?.id);
 
 const shortcut = computed(() => (typeof navigator !== 'undefined' && /mac/i.test(navigator.platform) ? '⌘K' : 'Ctrl K'));
 </script>
