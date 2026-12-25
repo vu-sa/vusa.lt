@@ -11,10 +11,15 @@ class ContentEditorPairingRequest extends FormRequest
     public function authorize(): bool
     {
         abort_unless(in_array($this->route('kind'), ['pages', 'news'], true), 404);
+
+        if (is_array($this->input('record_id'))) {
+            return false;
+        }
+
         $model = $this->route('kind') === 'pages' ? Page::class : News::class;
 
         return $this->filled('record_id')
-            ? $this->user()->can('update', $model::findOrFail($this->input('record_id')))
+            ? $this->user()->can('update', $this->modelOrFail('record_id', $model))
             : $this->user()->can('create', $model);
     }
 

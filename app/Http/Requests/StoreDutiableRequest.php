@@ -32,7 +32,7 @@ class StoreDutiableRequest extends FormRequest
     {
         $duty = $this->duty();
 
-        if ($duty === null) {
+        if ($duty === null || is_array($this->input('user_id'))) {
             return false;
         }
 
@@ -42,9 +42,7 @@ class StoreDutiableRequest extends FormRequest
                 && app(DutyPolicy::class)->managePeople($this->user(), $duty);
         }
 
-        $targetUser = $this->filled('user_id')
-            ? User::query()->find($this->input('user_id'))
-            : null;
+        $targetUser = $this->model('user_id', User::class);
 
         return app(DutyPolicy::class)->managePeople($this->user(), $duty, $targetUser);
     }
@@ -147,7 +145,7 @@ class StoreDutiableRequest extends FormRequest
             ? $sharedTenantIds->first()
             : $sharedTenantIds
                 ->intersect(
-                    User::query()->find($this->input('user_id'))?->current_or_upcoming_tenants()->pluck('tenants.id') ?? collect()
+                    $this->model('user_id', User::class)?->current_or_upcoming_tenants()->pluck('tenants.id') ?? collect()
                 )
                 ->first();
 
@@ -161,7 +159,7 @@ class StoreDutiableRequest extends FormRequest
 
     private function duty(): ?Duty
     {
-        return once(fn () => Duty::query()->find($this->input('duty_id')));
+        return once(fn () => $this->model('duty_id', Duty::class));
     }
 
     private function overlapsExistingTerm(): bool

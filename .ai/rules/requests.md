@@ -17,3 +17,8 @@ Two helpers exist for this; use them instead of hand-rolling:
 When the parent has no tenant_id (Meeting, Reservation), authorize the parent object in `authorize()` instead, and `return true` when it does not resolve so the `exists` rule reports it as a validation error rather than a 403.
 
 Pick the ability by what the role actually holds: StoreTaskRequest checks `view` on the taskable, not `update`, because student reps hold `tasks.create.padalinys` with only `institutions.read.own`.
+
+## Look up request IDs before validation with the request model helpers
+Use `$this->model('record_id', Record::class)` for a single ID and `models()` for an ID list, always with an explicit class. <!-- ref-ignore -->
+Use `modelOrFail()` when a missing record should still return 404.
+Reject arrays with scalar validation or authorization, and apply defaults only when the field is absent.

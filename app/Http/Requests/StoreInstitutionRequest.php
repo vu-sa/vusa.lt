@@ -16,7 +16,7 @@ class StoreInstitutionRequest extends InstitutionRequest
     {
         if (blank($this->input('alias'))) {
             $this->merge([
-                'alias' => GenerateInstitutionAlias::execute((string) $this->input('name.lt'), Tenant::query()->find($this->input('tenant_id'))),
+                'alias' => GenerateInstitutionAlias::execute((string) $this->input('name.lt'), $this->model('tenant_id', Tenant::class)),
             ]);
         }
     }

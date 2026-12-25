@@ -1336,6 +1336,22 @@ describe('alias', function (): void {
         'alias' => $alias,
     ];
 
+    test('rejects an array as the tenant id when generating a new institution alias', function (string $route): void {
+        asUser($this->admin)->postJson(route($route), [
+            'name' => ['lt' => 'Nauja taryba'],
+            'tenant_id' => [$this->tenant->id],
+        ])->assertUnprocessable()->assertJsonValidationErrors('tenant_id');
+    })->with(['institutions.store', 'api.v1.admin.institutions.store']);
+
+    test('rejects an array as the tenant id when regenerating an institution alias', function () use ($update): void {
+        $institution = Institution::factory()->for($this->tenant)->create(['alias' => 'sena-taryba']);
+        $payload = $update($institution, 'Nauja taryba', '');
+        $payload['tenant_id'] = [$this->tenant->id];
+
+        asUser($this->admin)->putJson(route('institutions.update', $institution), $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('tenant_id');
+    });
+
     test('renaming moves an untouched alias along and keeps the old address on record', function () use ($update): void {
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id, 'name' => ['lt' => 'Senas pavadinimas'], 'alias' => 'senas-pavadinimas']);
 

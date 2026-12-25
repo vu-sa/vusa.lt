@@ -42,6 +42,13 @@ beforeEach(function (): void {
 });
 
 describe('vote controller', function (): void {
+    test('rejects an array as the agenda item id when creating a vote', function (): void {
+        asUser(makeAdminUser($this->tenant))->postJson(route('votes.store'), [
+            'agenda_item_id' => [$this->agendaItem->id],
+            'decision' => 'positive',
+        ])->assertForbidden();
+    });
+
     test('admin can create a vote for an agenda item', function (): void {
         $response = asUser($this->admin)
             ->post(route('votes.store'), [

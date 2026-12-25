@@ -92,6 +92,14 @@ test('a duty editor may pass on a responsibility they hold, but nothing beyond i
     expect($this->duty->responsibilityGrants()->pluck('role_id')->all())->toEqualCanonicalizing([$theirs->id, $wider->id]);
 });
 
+test('rejects an array as a responsibility grant id field', function (string $field): void {
+    $payload = coordinationFor($this->coordination, $this->tenant);
+    $payload[$field] = [$payload[$field]];
+
+    asUser($this->manager)->postJson(route('duties.responsibilities.store', $this->duty), $payload)
+        ->assertUnprocessable()->assertJsonValidationErrors($field);
+})->with(['role_id', 'scope_id']);
+
 test('the super admin role can never be granted to a duty', function (): void {
     $superAdmin = Role::findByName(config('permission.super_admin_role_name'));
 

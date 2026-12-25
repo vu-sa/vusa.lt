@@ -14,7 +14,7 @@ class MergeStudyProgramsRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $target = StudyProgram::find($this->input('target_study_program_id'));
+        $target = $this->model('target_study_program_id', StudyProgram::class);
         $sourceIds = (array) $this->input('source_study_program_ids', []);
 
         if (! $target) {
@@ -25,10 +25,9 @@ class MergeStudyProgramsRequest extends FormRequest
             return false;
         }
 
-        $sources = StudyProgram::query()->whereIn('id', $sourceIds)->get();
+        $sources = $this->models('source_study_program_ids', StudyProgram::class);
 
-        return $sources->count() !== count($sourceIds)
-            || $sources->every(fn (StudyProgram $source): bool => $this->user()->can('delete', $source));
+        return $sources->every(fn (StudyProgram $source): bool => $this->user()->can('delete', $source));
     }
 
     /**
@@ -39,9 +38,9 @@ class MergeStudyProgramsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'target_study_program_id' => ['required', SoftDeleteRules::existsLive('study_programs')],
+            'target_study_program_id' => ['required', 'string', SoftDeleteRules::existsLive('study_programs')],
             'source_study_program_ids' => 'required|array|min:1',
-            'source_study_program_ids.*' => ['required', 'distinct', SoftDeleteRules::existsLive('study_programs'), 'different:target_study_program_id'],
+            'source_study_program_ids.*' => ['required', 'string', 'distinct', SoftDeleteRules::existsLive('study_programs'), 'different:target_study_program_id'],
         ];
     }
 

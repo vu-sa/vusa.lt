@@ -30,6 +30,18 @@ function makeTagAdmin($tenant): User
     return $user;
 }
 
+test('rejects an array in a scalar tag merge id', function (bool $targetIsArray, string $field): void {
+    $source = Tag::factory()->create();
+
+    asUser($this->admin)->postJson(route('tags.processMerge'), [
+        'target_tag_id' => $targetIsArray ? [$this->tag->id] : $this->tag->id,
+        'source_tag_ids' => $targetIsArray ? [$source->id] : [[$source->id]],
+    ])->assertUnprocessable()->assertJsonValidationErrors($field);
+})->with([
+    'target id' => [true, 'target_tag_id'],
+    'source id' => [false, 'source_tag_ids.0'],
+]);
+
 describe('auth: simple user without permissions', function (): void {
     test('cannot index tags', function (): void {
         asUser($this->user)
