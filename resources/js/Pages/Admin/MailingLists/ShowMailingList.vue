@@ -60,12 +60,17 @@
         <p v-if="!mailingList.archive_complete" class="mb-4 text-sm text-muted-foreground">
           {{ $t('mailing_lists.archive.importing', { count: String(mailingList.archive_imported), total: String(mailingList.archive_total) }) }}
         </p>
-        <InfiniteScroll data="messages" manual only-next preserve-url>
+        <InfiniteScroll data="messages" manual only-next preserve-url :params="{ onHttpException: () => false }">
           <MailingListArchive :messages="messages?.data ?? []" />
-          <template #next="{ loading, fetch, hasMore }">
-            <Button v-if="hasMore" variant="outline" voice="sentence" :disabled="loading" class="mt-4" @click="fetch">
-              {{ $t(loading ? 'Įkeliama…' : 'Rodyti daugiau') }}
-            </Button>
+          <template #next="{ loading, fetch, hasMore, failed }">
+            <div v-if="hasMore" class="mt-4 flex flex-wrap items-center gap-3">
+              <Button variant="outline" voice="sentence" :disabled="loading" @click="fetch">
+                {{ $t(loading ? 'Įkeliama…' : failed ? 'Bandyti dar kartą' : 'Rodyti daugiau') }}
+              </Button>
+              <p v-if="failed && !loading" role="alert" class="text-sm text-destructive">
+                {{ $t('mailing_lists.archive.load_failed') }}
+              </p>
+            </div>
           </template>
         </InfiniteScroll>
       </Deferred>
