@@ -15,17 +15,13 @@ use App\Http\Middleware\StagingReadOnlyMode;
 use App\Http\Middleware\UpdateLastAction;
 use App\Support\Media\ResizableImage;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
-use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Inertia\Inertia;
 use Laravel\Head\Inertia\ShareHead;
 use Symfony\Component\HttpFoundation\Response;
@@ -89,17 +85,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
 
-        // ExtendPWASession must run after EncryptCookies (it reads the decrypted pwa_mode
-        // cookie) but before StartSession (it adjusts session config before sessions start),
-        // so the web group is defined explicitly instead of extending the framework default.
-        $middleware->group('web', [
-            EncryptCookies::class,
-            AddQueuedCookiesToResponse::class,
-            ExtendPWASession::class,
-            StartSession::class,
-            ShareErrorsFromSession::class,
-            PreventRequestForgery::class,
-            SubstituteBindings::class,
+        // ExtendPWASession reads the decrypted pwa_mode cookie before the session starts.
+        $middleware->insertBeforeInGroup('web', StartSession::class, ExtendPWASession::class);
+        $middleware->web(append: [
             StagingReadOnlyMode::class,
             RewriteUploadsUrl::class,
             SetLocale::class,
