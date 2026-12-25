@@ -84,7 +84,7 @@ gali keisti ir atšaukti savo rezervaciją.
 
 ## Apžvalga {#apzvalga}
 
-<ChangelogNote date="2026-12-22" title="Aiškesnė rezervacijų apžvalga">
+<ChangelogNote date="2026-12-25" title="Aiškesnė rezervacijų apžvalga">
 
 Rezervacijos sugrupuotos pagal tai, ką reikia padaryti: patvirtinti, išduoti, susigrąžinti ar užbaigti. Eilutėje pirmiausia matyti data ir ištekliai, o vėluojančiomis vadinamos tik tos rezervacijos, kurių ištekliai iš tiesų išduoti.
 

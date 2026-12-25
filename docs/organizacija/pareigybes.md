@@ -349,7 +349,7 @@ Paspaudus **Priskirti** pareigybės puslapyje:
 
 #### Kuratoriaus studijų programos {#kuratoriaus-programos}
 
-<ChangelogNote date="2026-12-22" title="Kelios studijų programos">
+<ChangelogNote date="2026-12-25" title="Kelios studijų programos">
 
 Kuratoriui galima priskirti kelias studijų programas arba visą pakopą.
 
@@ -365,7 +365,7 @@ kuratoriai turi atskirą skiltį, o likusieji rodomi pabaigoje, skiltyje **Kiti 
 
 #### Kuravimo kalba {#kuravimo-kalba}
 
-<ChangelogNote date="2026-12-22" title="Kuravimo kalba">
+<ChangelogNote date="2026-12-25" title="Kuravimo kalba">
 
 Kuratoriai ir mentoriai yra viename sąraše, o kalba nurodoma kiekvieno kuratoriaus pareigose.
 

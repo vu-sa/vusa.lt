@@ -83,7 +83,7 @@ padaliniams**, pvz., „Komunikacija“, „Procesai“, „Administracinės pro
 
 Problemų skaičius prie kategorijos atveria pagal ją atrinktą problemų sąrašą.
 
-<ChangelogNote date="2026-12-22" title="Problemos kategorijos peržiūroje">
+<ChangelogNote date="2026-12-25" title="Problemos kategorijos peržiūroje">
 
 Plačiame ekrane įjungus **Peržiūrą**, šalia sąrašo rodoma iki 20 naujausių pasirinktos kategorijos
 problemų su padaliniu ir būsena.

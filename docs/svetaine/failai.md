@@ -90,7 +90,7 @@ Aplankų medis lieka matomas slenkant, failų tipų filtras rodo plėtinius, o l
 
 </ChangelogNote>
 
-<ChangelogNote date="2026-12-24" title="Paprastesnė failų tvarkyklė">
+<ChangelogNote date="2026-12-25" title="Paprastesnė failų tvarkyklė">
 
 Aplankai rodomi vienoje vietoje, o įrankių juosta telpa ir telefone, ir failo pasirinkimo lange.
 

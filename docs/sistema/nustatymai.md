@@ -91,7 +91,7 @@ Adresas: `/mano/settings/purposes`. Puslapis turi dvi dalis:
 instituciją, kontaktuose atsiranda kortelė *Valdyba* (`/kontaktai/valdyba`) su jos nariais ir nuoroda į
 atskirą valdybos puslapį. Šio institucijų tipo ištrinti negalima.
 
-<ChangelogNote date="2026-12-22" title="Valdyba padalinio kontaktuose">
+<ChangelogNote date="2026-12-25" title="Valdyba padalinio kontaktuose">
 
 Valdybos nariai rodomi padalinio kontaktų puslapyje, šalia koordinatorių ir kuratorių.
 

@@ -32,7 +32,7 @@ nario el. paštą nuo pareigybės institucinio adreso. Renkamosioms pareigoms ve
 
 ## Kuratorių atnaujinimas {#kuratoriai}
 
-<ChangelogNote date="2026-12-22" title="Kuratorių atnaujinimas">
+<ChangelogNote date="2026-12-25" title="Kuratorių atnaujinimas">
 Kuratorių pareigybės atveriamos iš karto, o pareigas galima perduoti su studijų programomis, kalba ir pastaba.
 </ChangelogNote>
 
@@ -98,7 +98,7 @@ Jei visi laikotarpiai be pabaigos datos, pirmiausia vieną jų užbaik arba perd
 Dabartinį narį, kurio laikotarpis turi pabaigos datą, galima pridėti ir kitam laikotarpiui. Jis pažymimas
 **Kitas laikotarpis** ir prasideda dieną po dabartinio pabaigos.
 
-<ChangelogNote date="2026-12-22" title="Kitas narys skiriamas iš anksto">
+<ChangelogNote date="2026-12-25" title="Kitas narys skiriamas iš anksto">
 
 Anksčiau pilna kvota neleido skirti naujo nario, kol nesibaigė dabartinio laikotarpis, net jei naujasis turėjo pradėti vėliau.
 

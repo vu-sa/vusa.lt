@@ -92,7 +92,7 @@ ištrinti.
 
 ### Teksto rašymas {#teksto-rasymas}
 
-<ChangelogNote date="2026-12-24" title="Blokai įterpiami įrašius „/“">
+<ChangelogNote date="2026-12-25" title="Blokai įterpiami įrašius „/“">
 
 Naujoje eilutėje įrašius **/**, atsiveria antraščių, sąrašų, paveikslėlių, lentelių ir kitų blokų meniu.
 
@@ -118,7 +118,7 @@ Skiltyje **Svarbiausi punktai** galima įrašyti iki trijų trumpų minčių, ku
 
 ## Neišsaugoti pakeitimai {#atkurimas}
 
-<ChangelogNote date="2026-12-24" title="Neišsaugoti pakeitimai grįžta patys">
+<ChangelogNote date="2026-12-25" title="Neišsaugoti pakeitimai grįžta patys">
 
 Grįžus į formą, neišsaugoti pakeitimai jau būna joje. Rinktis reikia tik tada, kai versijos skiriasi.
 

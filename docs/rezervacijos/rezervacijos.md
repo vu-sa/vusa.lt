@@ -159,7 +159,7 @@ Rezervacijų sąraše (`/mano/reservations`) pateikiama visų pasiekiamų rezerv
 
 ### Rezervacijos puslapis {#rezervacijos-puslapis}
 
-<ChangelogNote date="2026-12-24" title="Ištekliai pagal kitą žingsnį">
+<ChangelogNote date="2026-12-25" title="Ištekliai pagal kitą žingsnį">
 
 Vietoj eigos juostos prie kiekvieno ištekliaus rodoma viena visos rezervacijos eiga, o ištekliai sugrupuoti pagal tai, ko jie laukia.
 
@@ -184,7 +184,7 @@ Rezervacijos puslapyje (`/mano/reservations/{id}`) svarbiausia informacija patei
 
 ### Valdytojo sprendimai
 
-<ChangelogNote date="2026-12-22" title="Paskolinimą gali pažymėti ir teikėjas">
+<ChangelogNote date="2026-12-25" title="Paskolinimą gali pažymėti ir teikėjas">
 
 Pasiėmus patvirtintą išteklių, nebereikia laukti, kol jį paskolintu pažymės valdytojas.
 

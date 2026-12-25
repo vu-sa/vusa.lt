@@ -129,7 +129,7 @@ sužymėti ramiai: rezultatai pasikeičia vieną kartą, kai sąrašą uždarai.
 
 Jei duomenų nepavyksta įkelti, spausk **Bandyti dar kartą**.
 
-<ChangelogNote date="2026-12-24" title="Nauja statistika vienam ir keliems padaliniams">
+<ChangelogNote date="2026-12-25" title="Nauja statistika vienam ir keliems padaliniams">
 
 Kiekviena skiltis atsako į vieną klausimą, o jos antraštėje galima pasirinkti kitą vaizdą, atverti
 tuos pačius skaičius lentele arba atsisiųsti paveikslą (PNG) ar duomenis (CSV).
@@ -179,7 +179,7 @@ nuoroda į neužpildytus posėdžius. Kai balsavimų mažiau nei dešimt, vietoj
 
 #### Kadencijos eiga {#kadencijos-eiga}
 
-<ChangelogNote date="2026-12-24" title="Kadencijos eiga">
+<ChangelogNote date="2026-12-25" title="Kadencijos eiga">
 
 Tie patys duomenys pasakojami po žingsnį slenkant puslapį.
 

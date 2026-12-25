@@ -104,7 +104,7 @@ leidžiamus veiksmus; telefono juostose pasiekiami tie patys pagrindiniai darbai
 
 </ChangelogNote>
 
-<ChangelogNote date="2026-12-22" title="Visi puslapiai viename meniu">
+<ChangelogNote date="2026-12-25" title="Visi puslapiai viename meniu">
 
 Darbo sričių meniu šalia kiekvienos srities rodomos ir jos skiltys. Susiję puslapiai sudėti į vieną
 skiltį, todėl sąrašai trumpesni.
@@ -172,7 +172,7 @@ serveris veiksmo nepatvirtina arba nutrūksta ryšys, grąžinama ankstesnė bū
 Plačiame ekrane įrašo eilutėje rodomas pagrindinis veiksmas (pvz., **Atidaryti**), pieštuko mygtukas,
 jei įrašą gali redaguoti, ir meniu **⋯**. Telefone visi veiksmai yra šiame meniu, o redagavimas – pirmas.
 
-<ChangelogNote date="2026-12-22" title="Vienoda veiksmų tvarka">
+<ChangelogNote date="2026-12-25" title="Vienoda veiksmų tvarka">
 
 Meniu **⋯** sąrašuose ir įrašų puslapiuose sudarytas vienodai: redagavimas, darbai su įrašu, nuorodos
 ir peržiūra, sekimas, o ištrynimas atskirtas ir visada paskutinis. Iš sąrašo galima nukopijuoti

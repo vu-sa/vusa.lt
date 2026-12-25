@@ -181,7 +181,7 @@ Rūšis lemia, ką rodo ir ko reikalauja kiti puslapiai:
 
 ### Studijų programos komiteto programos {#studiju-programos}
 
-<ChangelogNote date="2026-12-22" title="Studijų programų komitetai">
+<ChangelogNote date="2026-12-25" title="Studijų programų komitetai">
 
 Studijų programos komitetui galima nurodyti jo kuruojamas studijų programas.
 

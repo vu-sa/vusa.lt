@@ -51,7 +51,7 @@ nebesiūloma priskiriant narius. Tai keičiama programos formoje, varnele **Siū
 
 ### Dėstymo kalba {#destymo-kalba}
 
-<ChangelogNote date="2026-12-22" title="Studijų programų dėstymo kalba">
+<ChangelogNote date="2026-12-25" title="Studijų programų dėstymo kalba">
 
 Programai nurodoma, kuria kalba ji dėstoma.
 
@@ -66,7 +66,7 @@ Jei nenurodyta nė viena iš jų, laikoma, kad kuruojama lietuviškai. Kitokia k
 
 ### Studijų programos komitetai {#komitetai}
 
-<ChangelogNote date="2026-12-22" title="Studijų programų komitetai">
+<ChangelogNote date="2026-12-25" title="Studijų programų komitetai">
 
 Studijų programą galima susieti su ją kuruojančiais studijų programos komitetais.
 
@@ -111,7 +111,7 @@ Programų sąraše (`/mano/studyPrograms`) pateikiamos visos pasiekiamos studij�
 
 ### Metinis atnaujinimas {#metinis-atnaujinimas}
 
-<ChangelogNote date="2026-12-22" title="Studijų programų sąrašo atnaujinimas">
+<ChangelogNote date="2026-12-25" title="Studijų programų sąrašo atnaujinimas">
 
 Studijų programų sąrašą galima palyginti su oficialiais VU ir registro duomenimis.
 

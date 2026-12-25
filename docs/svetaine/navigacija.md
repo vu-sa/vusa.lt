@@ -65,7 +65,7 @@ Navigacijos valdymo lange (`/mano/navigation`) viršuje rasi du skirtukus: **Ant
 
 ### Nuorodos forma {#nuorodos-forma}
 
-<ChangelogNote date="2026-12-24" title="Nuorodos forma su peržiūra">
+<ChangelogNote date="2026-12-25" title="Nuorodos forma su peržiūra">
 
 Po adresu matyti, kokį įrašą jis atveria, o peržiūra rodo nuorodą tarp kitų jos stulpelio nuorodų.
 

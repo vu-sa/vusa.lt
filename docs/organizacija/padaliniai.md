@@ -95,7 +95,7 @@ ir technine žyme ir iš karto priskiriama kaip pagrindinė. Jei tinkama institu
 Išsaugojus atsiveria padalinio redagavimo puslapis, kuriame pagrindinę instituciją galima pakeisti.
 Jei anksčiau priskirta institucija priklauso kitam padaliniui, prieš išsaugant ją reikia pakeisti arba išvalyti.
 
-<ChangelogNote date="2026-12-24" title="Padalinio forma visame puslapyje">
+<ChangelogNote date="2026-12-25" title="Padalinio forma visame puslapyje">
 Padalinys kuriamas ir redaguojamas atskirame puslapyje, o ne šoniniame lange. Kartu galima sukurti ir jo pagrindinę instituciją.
 </ChangelogNote>
 
