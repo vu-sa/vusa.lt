@@ -49,6 +49,23 @@
       </Button>
     </template>
 
+    <template v-if="unconfirmedCount" #alert>
+      <RecordAlert :icon="BadgeCheck" :title="$t('agenda_confirmation.alert_title')" data-testid="meeting-unconfirmed">
+        {{ $t('agenda_confirmation.alert_body') }}
+        <template #actions>
+          <Button
+            :variant="onlyConfirmationsLeft ? 'brand' : 'outline'"
+            voice="sentence"
+            class="max-sm:w-full"
+            :disabled="confirming"
+            @click="showConfirmItems = true"
+          >
+            {{ confirmLabel }}
+          </Button>
+        </template>
+      </RecordAlert>
+    </template>
+
     <template #fact-institution>
       <span v-if="meeting.institutions.length" class="flex min-w-0 items-center gap-2">
         <component :is="institutionIcon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -105,9 +122,6 @@
         :requires-student-perspective="!isInternalBody"
         :is-public="shownPublicly"
         :missing-actions="completion.missingActions"
-        :confirm-label="onlyConfirmationsLeft ? null : confirmLabel"
-        :confirming
-        @confirm="showConfirmItems = true"
         @add="openAgendaSheet"
       />
       <div v-if="fillActions.length" class="mt-6">
@@ -253,7 +267,7 @@ import { formatMeetingTimeOnly } from '@/Utils/MeetingDisplay';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { meetingCompletionStatuses } from '@/Constants/statusIcons';
 import RecordPage, { type RecordAction, type RecordFact } from '@/Components/Layouts/RecordPage.vue';
-import { RecordNextActions, type RecordNextAction } from '@/Components/Patterns';
+import { RecordAlert, RecordNextActions, type RecordNextAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Skeleton } from '@/Components/ui/skeleton';
 import LabelledUsersFact from '@/Components/Avatars/LabelledUsersFact.vue';
@@ -507,8 +521,6 @@ const unconfirmedCount = computed(() => unconfirmedActions.value.length);
 const showConfirmItems = ref(false);
 const onlyConfirmationsLeft = computed(() => unconfirmedCount.value > 0 && unconfirmedCount.value === props.completion.missingActions.length);
 const confirmLabel = computed(() => {
-  if (!unconfirmedCount.value) return null;
-
   return unconfirmedCount.value === 1
     ? $t('agenda_confirmation.confirm')
     : $t('agenda_confirmation.confirm_all', { count: String(unconfirmedCount.value) });
@@ -528,9 +540,8 @@ const confirmItems = () => {
 };
 
 const primaryAction = computed<RecordAction | undefined>(() => {
-  if (onlyConfirmationsLeft.value) {
-    return { key: 'confirm', label: confirmLabel.value ?? '', icon: BadgeCheck, loading: confirming.value };
-  }
+  // The alert leads then, and editing stays the icon button.
+  if (onlyConfirmationsLeft.value) return undefined;
 
   // The server lists only what this viewer may fill in.
   if (props.completion.missingActions.length) {
@@ -710,10 +721,6 @@ const toasts = useToasts();
 const { copy: copyUrl } = useClipboard({ legacy: true });
 
 const handleRecordAction = (action: string) => {
-  if (action === 'confirm') {
-    showConfirmItems.value = true;
-    return;
-  }
   if (action === 'complete') {
     const next = props.completion.missingActions.find(missing => !isConfirmationAction(missing));
     if (next) handleMissingAction(next);

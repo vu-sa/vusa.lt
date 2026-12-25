@@ -17,6 +17,8 @@ return [
     'check_missing' => 'missing',
     'check_empty' => 'not filled in',
     'fill' => 'Fill in',
+    'alert_title' => 'Review and confirm the filled-in items',
+    'alert_body' => 'Until they are confirmed, the meeting stays unfinished and accepted items are not passed on.',
     'all_title' => 'Confirm :count item?|Confirm :count items?',
     'all_body' => 'First check that the details, votes and student position of these items are correct and nothing is missing. Accepted items that another institution considers next will be passed on right away.',
     'items_unconfirmed' => ':count unconfirmed item|:count unconfirmed items',

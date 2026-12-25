@@ -270,7 +270,7 @@ Tada:
 
 - **Vienas klausimas** – toje pačioje dėžutėje spausk **Patvirtinti**. Jei klausimą toliau svarstys kita
   institucija, mygtukas vadinasi **Patvirtinti ir perduoti**, o šalia nurodyta kam.
-- **Visas posėdis** – posėdžio puslapyje spausk **Patvirtinti visus**, peržiūrėk klausimų sąrašą ir patvirtink.
+- **Visas posėdis** – posėdžio puslapio viršuje, pranešime apie nepatvirtintus klausimus, spausk **Patvirtinti visus**, peržiūrėk klausimų sąrašą ir patvirtink.
   Patvirtinami tik užpildyti klausimai.
 
 Kol klausimas nepatvirtintas, posėdžio darbotvarkė laikoma neužpildyta. Tvirtinti reikia ir nepriimtus ar

@@ -636,9 +636,9 @@ describe('ShowMeeting.vue', () => {
       completion: { status: 'incomplete', missingActions: ['a2', 'a5'].map((id, index) => ({ type: 'agenda_item_confirmation_missing', agenda_item_id: id, title: 'x', position: index + 1 })) },
     });
     expect(wrapper.get('[data-fact="status"] dd').text()).toContain('agenda_confirmation.items_unconfirmed');
-    expect(wrapper.find('[data-testid="agenda-confirm-all"]').exists()).toBe(false);
+    expect(wrapper.text().split('agenda_confirmation.confirm_all')).toHaveLength(2);
 
-    await wrapper.findAll('[data-slot="record-actions"] button').find(button => button.text().startsWith('agenda_confirmation.confirm_all'))!.trigger('click');
+    await wrapper.get('[data-testid="meeting-unconfirmed"] button').trigger('click');
     expect(router.post).not.toHaveBeenCalled();
 
     const review = wrapper.findAllComponents(ConfirmDialog).find(dialog => dialog.props('title').startsWith('agenda_confirmation.all_title'))!;
@@ -659,6 +659,7 @@ describe('ShowMeeting.vue', () => {
       },
     });
 
+    expect(wrapper.find('[data-testid="meeting-unconfirmed"] button').exists()).toBe(true);
     await wrapper.findAll('[data-slot="record-actions"] button').find(button => button.text() === 'Papildyti')!.trigger('click');
 
     expect(router.visit).toHaveBeenCalledWith('/mocked/agendaItems.edit?agendaItem=a5&mode=edit&focus=type');

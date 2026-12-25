@@ -17,6 +17,8 @@ return [
     'check_missing' => 'trūksta',
     'check_empty' => 'neužpildyta',
     'fill' => 'Užpildyti',
+    'alert_title' => 'Peržiūrėk ir patvirtink užpildytus klausimus',
+    'alert_body' => 'Kol jie nepatvirtinti, posėdis lieka neužpildytas, o priimti klausimai neperduodami toliau.',
     'all_title' => 'Patvirtinti :count klausimą?|Patvirtinti :count klausimus?|Patvirtinti :count klausimų?',
     'all_body' => 'Pirmiausia peržiūrėk, ar šių klausimų duomenys, balsavimas ir studentų pozicija teisingi ir nieko netrūksta. Priimti klausimai, kuriuos toliau svarsto kita institucija, bus iš karto jai perduoti.',
     'items_unconfirmed' => ':count nepatvirtintas klausimas|:count nepatvirtinti klausimai|:count nepatvirtintų klausimų',
