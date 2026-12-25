@@ -39,12 +39,13 @@
     </FormFieldWrapper>
 
     <FormFieldWrapper id="agenda-item-sheet-type" :label="$t('meetings.item.type')" :error="form.errors.type">
-      <FormSegmentedControl
+      <NativeSelect
+        id="agenda-item-sheet-type"
         v-model="draftType"
         :options="typeOptions"
-        :label="$t('meetings.item.type')"
-        test-id-prefix="agenda-item-sheet-type"
-        class="h-auto grid-cols-2 sm:grid-cols-3 [&>button]:min-h-10 [&>button]:gap-1.5 [&>button]:px-2 [&>button]:tracking-normal [&>button:first-child]:col-span-2 pointer-coarse:h-auto pointer-coarse:[&>button]:min-h-11 [&_svg]:size-3.5!"
+        :icon="typeIcon"
+        :placeholder="$t('Pasirink')"
+        :error="form.errors.type"
       />
     </FormFieldWrapper>
 
@@ -181,10 +182,11 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { agendaItemTypeOptions, applyAgendaItemType, type AgendaItemType } from '@/Components/AgendaItems/agendaItemTypes';
 import AgendaItemTemplateFields from '@/Components/AgendaItems/AgendaItemTemplateFields.vue';
 import { templateDataFor, templateFieldGroups, type AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
-import { FormSegmentedControl, SheetForm } from '@/Components/Patterns';
+import { SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
+import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';
 import { formatTimeValue, parseTimeValue, TimePicker, type TimeValue } from '@/Components/ui/time-picker';
 import type { AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
@@ -262,10 +264,10 @@ const fromForm = (): TextDraft => clone({
 const draft = reactive<TextDraft>(fromForm());
 
 const typeOptions = agendaItemTypeOptions();
-// FormSegmentedControl needs a value; an unset type simply matches no option.
-const draftType = computed<AgendaItemType>({
-  get: () => draft.type as AgendaItemType,
-  set: (value) => { draft.type = value; },
+const typeIcon = computed(() => typeOptions.find(option => option.value === draft.type)?.icon);
+const draftType = computed<AgendaItemType | ''>({
+  get: () => draft.type ?? '',
+  set: (value) => { draft.type = value || null; },
 });
 const baseline = ref(JSON.stringify(draft));
 const locale = ref<'lt' | 'en'>('lt');

@@ -31,7 +31,7 @@ describe('AgendaItemSheetForm', () => {
   it('edits the type with the rest of the item, only applying it on save', async () => {
     const { wrapper, form } = factory();
 
-    await wrapper.get('[data-testid="agenda-item-sheet-type-break"]').trigger('click');
+    await wrapper.get('select#agenda-item-sheet-type').setValue('break');
     expect(form.type).toBeUndefined();
 
     await wrapper.get('form').trigger('submit');
