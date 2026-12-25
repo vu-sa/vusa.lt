@@ -57,6 +57,7 @@ const READ_ROUTE_EXEMPTIONS = [
     'profile' => 'Loads the acting user’s own profile.',
     'profile.roles' => 'Summarizes the acting user’s own access.',
     'profile.notifications' => 'Reads the acting user’s notification preferences and email choices.',
+    'profile.appearance' => 'Offers public photos; the acting user’s own choices are saved through the preferences API.',
     'dashboard.reservations' => 'Queries the actor’s reservations and reservations with resources in tenants they manage.',
     'notifications.index' => 'Loads notifications through the acting user’s relation.',
     'seasonTree.show' => 'The shared season tree is open to every signed-in user; the actor sees only their own ornament controls and progress.',

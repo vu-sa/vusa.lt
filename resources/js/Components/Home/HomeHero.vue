@@ -38,7 +38,7 @@
         <p class="mt-1 text-sm first-letter:uppercase text-muted-foreground" data-testid="hero-date">
           {{ today }}
         </p>
-        <!-- On its own line under the date, for a note about the day (the season's weather). -->
+        <!-- On its own line under the date, for a note about the day (the weather). -->
         <div v-if="$slots.meta" class="mt-1">
           <slot name="meta" />
         </div>
@@ -85,14 +85,9 @@ const today = computed(() => new Intl.DateTimeFormat(locale.value, {
 
 <style scoped>
 .home-hero-backdrop {
-  --home-hero-ground: var(--background);
+  /* Opaque, in the scene's own tint, so drifting clouds stay behind the photo without a paper seam against the sky. */
+  --home-hero-ground: var(--app-background-tint, var(--background));
   background-color: var(--home-hero-ground);
-}
-
-/* Match the ambient winter sky's upper-viewport tint so the opaque hero backdrop blocks
-   drifting clouds behind the photo without leaving a warm-paper seam against the blue sky. */
-:global([data-slot="admin-shell"]:has([data-slot="winter-sky-backdrop"])) .home-hero-backdrop {
-  --home-hero-ground: color-mix(in oklab, var(--season-sky-ambient) 27%, var(--background));
 }
 
 .home-hero-aside-wash {

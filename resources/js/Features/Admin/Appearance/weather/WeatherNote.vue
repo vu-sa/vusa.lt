@@ -9,18 +9,27 @@
           // A 44px touch target that reaches past the text instead of making the line itself taller.
           'pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5',
         ]"
-        :aria-label="`${$t(`season.tree.city_${city}`)}. ${$t('season.tree.weather_city')}`"
+        :aria-label="`${$t(`appearance.city.${city}`)}. ${$t('appearance.weather.city')}`"
         data-slot="weather-city"
       >
-        {{ $t(`season.tree.city_${city}`) }}
+        {{ $t(`appearance.city.${city}`) }}
         <ChevronDown class="size-3" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" class="rounded-none">
-        <DropdownMenuRadioGroup :model-value="city" @update:model-value="value => emit('choose', value as SeasonCity)">
-          <DropdownMenuRadioItem v-for="option in SEASON_CITIES" :key="option" :value="option" class="rounded-none">
-            {{ $t(`season.tree.city_${option}`) }}
+        <DropdownMenuRadioGroup :model-value="city" @update:model-value="value => emit('choose', value as WeatherCity)">
+          <DropdownMenuRadioItem v-for="option in WEATHER_CITIES" :key="option" :value="option" class="rounded-none">
+            {{ $t(`appearance.city.${option}`) }}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem as-child class="rounded-none">
+          <Link :href="route('profile.appearance')">
+            {{ $t('appearance.manage') }}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem as-child class="rounded-none">
+          <WeatherSource />
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
     <template v-if="weather">
@@ -31,20 +40,20 @@
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           'pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-3.5',
         ]"
-        :title="$t(feelsLikeShown ? 'season.tree.weather_show_measured' : 'season.tree.weather_show_feels_like')"
+        :title="$t(feelsLikeShown ? 'appearance.weather.show_measured' : 'appearance.weather.show_feels_like')"
         data-slot="weather-temperature"
         @click="mode = feelsLikeShown ? 'measured' : 'feels-like'"
       >
-        {{ feelsLikeShown ? $t('season.tree.weather_feels_like', { temperature }) : `${temperature}°` }}
+        {{ feelsLikeShown ? $t('appearance.weather.feels_like', { temperature }) : `${temperature}°` }}
       </button></span>
-      <span v-else class="whitespace-nowrap" :aria-label="$t('season.tree.weather_label')" data-slot="weather-temperature">· {{ temperature }}°</span>
+      <span v-else class="whitespace-nowrap" :aria-label="$t('appearance.weather.label')" data-slot="weather-temperature">· {{ temperature }}°</span>
       <!-- `stacked` (narrow corners): below md the sky and wind take their own line, without a leading dot. -->
       <span v-if="weather.condition || weather.wind >= 1" :class="stacked ? 'max-md:basis-full' : undefined">
         <template v-if="weather.condition">
-          <span :class="stacked ? 'max-md:hidden' : undefined">&#32;· </span><span class="whitespace-nowrap">{{ $t(`season.tree.weather_${weather.condition}`) }}</span>
+          <span :class="stacked ? 'max-md:hidden' : undefined">&#32;· </span><span class="whitespace-nowrap">{{ $t(`appearance.weather.${weather.condition}`) }}</span>
         </template>
         <template v-if="weather.wind >= 1">
-          <span :class="stacked && !weather.condition ? 'max-md:hidden' : undefined">&#32;· </span><span class="whitespace-nowrap">{{ $t('season.tree.weather_wind', { speed: String(Math.round(weather.wind)) }) }}</span>
+          <span :class="stacked && !weather.condition ? 'max-md:hidden' : undefined">&#32;· </span><span class="whitespace-nowrap">{{ $t('appearance.weather.wind', { speed: String(Math.round(weather.wind)) }) }}</span>
         </template>
       </span>
       <!-- A phone's corner has no room for it; the page shows it elsewhere there. -->
@@ -54,6 +63,7 @@
 </template>
 
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { ChevronDown, Cloud, CloudFog, CloudRain, Moon, Snowflake, Sun } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { useStorage } from '@vueuse/core';
@@ -62,17 +72,19 @@ import { computed } from 'vue';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
 
-import { SEASON_CITIES, type SeasonCity, type SeasonWeather } from './types';
+import { WEATHER_CITIES, type WeatherCity, type CityWeather } from './types';
 import WeatherSource from './WeatherSource.vue';
 
 const props = defineProps<{
-  city: SeasonCity;
-  weather: SeasonWeather | null;
+  city: WeatherCity;
+  weather: CityWeather | null;
   /** In a narrow corner: on small screens the details go under the city. */
   stacked?: boolean;
   /** Names the data source under the weather from md up (the Eglutė page). */
@@ -80,7 +92,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  choose: [city: SeasonCity];
+  choose: [city: WeatherCity];
 }>();
 
 const icon = computed(() => {

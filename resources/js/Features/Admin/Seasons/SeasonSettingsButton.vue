@@ -36,22 +36,19 @@
             <span class="block">{{ $t('season.decorations') }}</span>
             <span class="mt-0.5 block text-xs font-normal text-muted-foreground">{{ $t('season.decorations_description') }}</span>
           </CheckControl>
-          <CheckControl
-            data-preference="seasonal-weather"
-            :model-value="seasonalWeather"
-            class="border-b border-border"
-            @update:model-value="setSeasonalWeather"
+          <Link
+            :href="route('profile.appearance')"
+            :class="[LINK_ROW, 'gap-4 border-b border-border py-3.5']"
+            data-slot="season-settings-appearance-link"
+            @click="open = false"
           >
-            <span class="block">{{ $t('season.weather') }}</span>
-            <span class="mt-0.5 block text-xs font-normal text-muted-foreground">{{ $t('season.weather_description') }}</span>
-          </CheckControl>
+            {{ $t('appearance.background_and_weather') }}
+            <ArrowRight class="size-4 text-muted-foreground" aria-hidden="true" />
+          </Link>
 
           <Link
             :href="route('seasonTree.show')"
-            :class="[
-              'u-touch flex items-center justify-between gap-4 px-4 py-3.5 text-sm font-medium text-foreground transition-colors hover:text-brand',
-              'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-            ]"
+            :class="[LINK_ROW, 'gap-4 py-3.5']"
             data-slot="season-settings-tree-link"
             @click="open = false"
           >
@@ -72,20 +69,9 @@
         <span class="block">{{ $t('season.decorations') }}</span>
         <span class="mt-0.5 block text-xs font-normal text-muted-foreground">{{ $t('season.decorations_description') }}</span>
       </CheckControl>
-      <CheckControl
-        data-preference="seasonal-weather"
-        :model-value="seasonalWeather"
-        @update:model-value="setSeasonalWeather"
-      >
-        <span class="block">{{ $t('season.weather') }}</span>
-        <span class="mt-0.5 block text-xs font-normal text-muted-foreground">{{ $t('season.weather_description') }}</span>
-      </CheckControl>
       <Link
         :href="route('seasonTree.show')"
-        :class="[
-          'u-touch flex items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-foreground transition-colors hover:text-brand',
-          'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-        ]"
+        :class="[LINK_ROW, 'gap-3 py-3']"
         data-slot="season-settings-tree-link"
         @click="emit('navigate')"
       >
@@ -113,11 +99,16 @@ import { useUIPreferences } from '@/Composables/useUIPreferences';
 import { FirIcon } from './FirIcon';
 import { useSeason } from './useSeason';
 
-/** The season's two switches: a dialog from the desktop top bar (`icon`) or inline rows in the phone menu (`row`). */
+/** The season's decorations switch and links: a dialog from the desktop top bar (`icon`) or inline rows in the phone menu (`row`). */
 withDefaults(defineProps<{ variant?: 'icon' | 'row' }>(), { variant: 'icon' });
 const emit = defineEmits<{ navigate: [] }>();
 
+const LINK_ROW = [
+  'u-touch flex items-center justify-between px-4 text-sm font-medium text-foreground transition-colors hover:text-brand',
+  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+];
+
 const { season } = useSeason();
-const { seasonalDecorations, setSeasonalDecorations, seasonalWeather, setSeasonalWeather } = useUIPreferences();
+const { seasonalDecorations, setSeasonalDecorations } = useUIPreferences();
 const open = ref(false);
 </script>

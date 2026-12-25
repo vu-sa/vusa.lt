@@ -62,5 +62,6 @@ addGlobalSelect({
     { value: 'plain', title: 'Plain' },
     { value: 'winter', title: 'Winter sky' },
     { value: 'snow', title: 'Winter sky, snowing' },
+    { value: 'rain', title: 'Winter sky, raining' },
   ],
 });

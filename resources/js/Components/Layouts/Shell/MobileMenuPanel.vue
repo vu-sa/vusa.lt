@@ -162,6 +162,14 @@
                 </button>
               </li>
               <li>
+                <Link :href="route('profile.appearance')" :class="ROW_CLASS" data-slot="mobile-menu-appearance" @click="close">
+                  <span class="flex items-center gap-3">
+                    <Wallpaper class="size-5 text-muted-foreground" />
+                    {{ $t('appearance.all_settings') }}
+                  </span>
+                </Link>
+              </li>
+              <li>
                 <button type="button" :class="ROW_CLASS" @click="changeLocale">
                   <span class="flex items-center gap-3">
                     <Languages class="size-5 text-muted-foreground" />
@@ -275,6 +283,7 @@ import {
   Sparkles,
   Sun,
   UserRound,
+  Wallpaper,
   X,
 } from '@lucide/vue';
 import { FocusScope } from 'reka-ui';

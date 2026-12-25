@@ -37,7 +37,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 
-import { seededRandom } from '../tree/seededRandom';
+import { seededRandom } from '@/Utils/seededRandom';
 
 const props = defineProps<{
   /** 0–100 % of the sky covered, as the weather reports it. */

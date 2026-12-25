@@ -15,11 +15,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useDark, useMounted } from '@vueuse/core';
+import { useMounted } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { Button } from '@/Components/ui/button';
 import type { ButtonVariants } from '@/Components/ui/button';
+import { useColorScheme } from '@/Composables/useColorScheme';
 import { applyThemeImmediately } from '@/Composables/useThemeColor';
 
 interface Props {
@@ -29,7 +30,7 @@ interface Props {
 
 defineProps<Props>();
 
-const isDark = useDark();
+const { isDark } = useColorScheme();
 // The stored theme is unknown to the server; show it only once hydration has matched the SSR icon.
 const mounted = useMounted();
 const shownDark = computed(() => mounted.value && isDark.value);

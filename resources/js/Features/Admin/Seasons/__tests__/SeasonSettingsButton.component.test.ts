@@ -38,19 +38,18 @@ describe('SeasonSettingsButton', () => {
     expect((await mountButton(null)).find('[data-slot="season-settings-open"]').exists()).toBe(false);
   });
 
-  it.each([
-    ['seasonal-decorations', { seasonal_decorations: false }],
-    ['seasonal-weather', { seasonal_weather: false }],
-  ])('switching %s off saves only that switch', async (preference, body) => {
+  it('switches only the decorations and leads to the appearance page for the rest', async () => {
     const fetchSpy = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
     vi.stubGlobal('fetch', fetchSpy);
     vi.stubGlobal('route', (name: string) => `/mocked/${name}`);
     const wrapper = await mountButton(advent);
 
     await wrapper.get('[data-slot="season-settings-open"]').trigger('click');
-    await wrapper.get(`[data-preference="${preference}"]`).trigger('click');
+    expect(wrapper.findAll('[data-preference]')).toHaveLength(1);
+    expect(wrapper.get('[data-slot="season-settings-appearance-link"]').attributes('href')).toContain('profile.appearance');
+    await wrapper.get('[data-preference="seasonal-decorations"]').trigger('click');
     await flushPromises();
 
-    expect(sentBodies(fetchSpy)).toEqual([body]);
+    expect(sentBodies(fetchSpy)).toEqual([{ seasonal_decorations: false }]);
   });
 });

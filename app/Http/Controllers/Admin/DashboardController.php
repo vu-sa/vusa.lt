@@ -18,6 +18,7 @@ use App\Models\News;
 use App\Models\Reservation;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\Appearance\HeroPhotos;
 use App\Services\InstitutionActivityStatusService;
 use App\Services\InstitutionRelationService;
 use App\Services\ModelAuthorizer as Authorizer;
@@ -53,12 +54,6 @@ class DashboardController extends AdminController
 
             return $u;
         });
-
-        $heroImage = fn () => once(fn () => $loadUserDuties()->current_duties
-            ->map(fn ($duty) => $duty->institution?->tenant?->primary_institution)
-            ->filter()->unique('id')->lazy()
-            ->map(fn (Institution $institution) => $institution->imageData('image'))
-            ->first(fn ($image) => $image !== null));
 
         $taskStats = fn () => once(function () use ($user) {
             $counts = Task::openTaskCountsFor($user());
@@ -119,10 +114,10 @@ class DashboardController extends AdminController
             'upcomingTasks' => fn () => $upcomingTasks(),
             'upcomingMeetings' => fn () => $upcomingMeetings()['items'],
             'upcomingMeetingsTotal' => fn () => $upcomingMeetings()['total'],
-            'heroImage' => function () use ($heroImage): ?array {
-                $image = $heroImage();
+            'heroImage' => function () use ($loadUserDuties): ?array {
+                $photo = app(HeroPhotos::class)->forUser($loadUserDuties());
 
-                return $image === null ? null : ['url' => $image['url'], 'srcset' => $image['srcset'], 'focalPoint' => $image['focal_point']];
+                return $photo === null ? null : ['url' => $photo['url'], 'srcset' => $photo['srcset'], 'focalPoint' => $photo['focalPoint']];
             },
             'institutionsNeedingAttention' => $institutionsNeedingAttention,
             'upcomingCalendarEvents' => $upcomingCalendarEvents,

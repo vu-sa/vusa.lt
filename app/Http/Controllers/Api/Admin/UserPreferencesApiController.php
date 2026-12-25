@@ -22,9 +22,7 @@ class UserPreferencesApiController extends ApiController
             $user->setSeasonalDecorations($request->safe()->boolean('seasonal_decorations'));
         }
 
-        if ($request->safe()->has('seasonal_weather')) {
-            $user->setSeasonalWeather($request->safe()->boolean('seasonal_weather'));
-        }
+        $user->setAppearance($request->appearance());
 
         if ($request->safe()->has('season_tree_alias')) {
             $user->setSeasonTreeAlias($request->safe()->boolean('season_tree_alias'));

@@ -9,7 +9,7 @@ import type { TypesenseConfig } from '@/Search/core/types';
 import type { DutyPronouns } from '@/Utils/String';
 import type { ZiggyContext } from '@/Utils/ziggyConfig';
 
-import type { LocaleEnum, ModelEnum } from './enums';
+import type { AppBackground, AppPrecipitation, LocaleEnum, ModelEnum } from './enums';
 
 export interface ActiveSeason {
   key: 'advent';
@@ -59,7 +59,10 @@ interface User extends Pick<App.Entities.User, 'id' | 'name' | 'profile_photo_pa
   tutorial_progress: Record<string, string> | [];
   ui_preferences: {
     seasonal_decorations?: boolean;
-    seasonal_weather?: boolean;
+    background?: `${AppBackground}`;
+    precipitation?: `${AppPrecipitation}`;
+    hero_weather?: boolean;
+    hero_photo?: string;
     season_tree_alias?: boolean;
     pinned_pages: StoredPage[];
     recent_pages: StoredRecentPage[];

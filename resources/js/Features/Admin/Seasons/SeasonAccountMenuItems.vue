@@ -1,5 +1,5 @@
 <template>
-  <!-- The season's switches and tree link inside the account menu's Appearance submenu, or the archive link after the season. -->
+  <!-- The season's switch and tree link inside the account menu's Appearance submenu, or the archive link after the season. -->
   <template v-if="season">
     <DropdownMenuSeparator />
     <DropdownMenuCheckboxItem
@@ -9,14 +9,6 @@
       @select.prevent="setSeasonalDecorations(!seasonalDecorations)"
     >
       {{ $t('season.decorations') }}
-    </DropdownMenuCheckboxItem>
-    <DropdownMenuCheckboxItem
-      :model-value="seasonalWeather"
-      data-preference="seasonal-weather"
-      class="cursor-pointer rounded-none py-2 pr-3.5 pl-9 text-sm font-medium"
-      @select.prevent="setSeasonalWeather(!seasonalWeather)"
-    >
-      {{ $t('season.weather') }}
     </DropdownMenuCheckboxItem>
     <DropdownMenuItem as-child :class="ITEM">
       <Link :href="route('seasonTree.show')" data-slot="season-tree-link">
@@ -52,6 +44,6 @@ const ITEM = 'gap-3 px-3.5 py-2 rounded-none cursor-pointer text-sm font-medium'
 
 const page = usePage<PageProps>();
 const { season } = useSeason();
-const { seasonalDecorations, setSeasonalDecorations, seasonalWeather, setSeasonalWeather } = useUIPreferences();
+const { seasonalDecorations, setSeasonalDecorations } = useUIPreferences();
 const archive = computed(() => page.props.seasonArchive ?? null);
 </script>

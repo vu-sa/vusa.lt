@@ -96,11 +96,32 @@ Jei skilties trūksta, verta patikrinti pareigų datas bei roles ir kreiptis į 
 - **Pranešimų nustatymai**: čia pasirenkamos laiškų ir įrenginio pranešimų parinktys. Jų taisyklės
   aprašytos [Pranešimų pagrinduose](/pagrindai/pranesimai).
 - **Kalba**: kalbą galima perjungti tiesiogiai paskyros meniu.
-- **Išvaizda**: galima perjungti temą arba atverti prieinamumo valdiklius
-  (plačiau – [Platforma](/pagrindai/platforma#spalvos-zenklai-ir-formos)).
+- **Išvaizda**: galima perjungti temą, atverti prieinamumo valdiklius arba
+  [Išvaizdos puslapį](#isvaizda).
 - **Pagalba**: čia galima atverti gidą, **Parodyk, kaip veikia** turą arba **Pranešti apie vusa.lt problemą**.
   Problemos pranešimui pridedamas dabartinis puslapio adresas ir naršyklės kontekstas.
   Savo pagalbos užklausas rasi srityje **Mano**, skiltyje **Užklausos → Pagalbos užklausos**, o jų matomumas bei sprendimo eiga aprašyti [Pagalbos užklausose](/sistema/pagalbos-uzklausos).
+
+### Išvaizda {#isvaizda}
+
+<ChangelogNote date="2026-12-25" title="Mano VU SA išvaizda">
+
+Fonas, sniegas ir lietus, oras ir Pradžios nuotrauka pasirenkami viename puslapyje ir nebepriklauso nuo žiemos sezono.
+
+</ChangelogNote>
+
+Puslapyje **Išvaizda** (`/mano/profile/appearance`) pasirinkimai pritaikomi iš karto:
+
+- **Tema**: šviesi, tamsi arba tokia kaip įrenginio.
+- **Fonas**: **Automatinis** žiemos sezonu rodo žiemą, o kitu metu lieka paprastas. **Paprastas** ir
+  **Žiema** galioja ištisus metus. Įjungus didelį kontrastą, fono piešinys nerodomas.
+- **Sniegas ir lietus**: matomi tik su piešiniu fone. Jie gali kristi pagal tikrą orą, nesirodyti arba,
+  pasirinkus žiemos foną, gali visada snigti. Formose, darbo lentose ir sumažinus judesį niekas nekrenta.
+- **Oras**: ar rodyti orą Pradžioje ir kurio miesto – Vilniaus, Kauno ar Šiaulių. Duomenys iš meteo.lt.
+- **Pradžios nuotrauka**: automatinė, bendruomenės arba bet kurio padalinio nuotrauka.
+
+Tema ir miestas įsimenami naršyklėje, todėl telefone ir kompiuteryje gali skirtis. Kiti pasirinkimai
+išsaugomi paskyroje.
 
 ### Prieinamumo nustatymai {#prieinamumas}
 

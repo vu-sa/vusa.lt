@@ -221,7 +221,6 @@
               </DialogTrigger>
             </SpotlightPopover>
           </div>
-          <SeasonProfileFields />
         </FormPanel>
 
         <DialogContent close-at="corner" class="w-80 gap-0 p-0" data-slot="admin-accessibility-dialog">
@@ -231,6 +230,17 @@
           <AccessibilitySettings />
         </DialogContent>
       </Dialog>
+
+      <!-- Išvaizda -->
+      <FormPanel :title="$t('appearance.title')" :icon="Palette">
+        <Button as-child variant="outline" size="sm" voice="sentence" class="self-start">
+          <Link :href="route('profile.appearance')" data-slot="profile-appearance-link">
+            <Palette class="size-3.5 mr-1.5" />
+            {{ $t('appearance.manage') }}
+          </Link>
+        </Button>
+        <SeasonProfileFields />
+      </FormPanel>
 
       <!-- Vadovų nustatymai -->
       <FormPanel
@@ -299,6 +309,7 @@ import {
   Eye,
   Loader2,
   Lock,
+  Palette,
   RefreshCw,
   Settings,
   ShieldCheck,

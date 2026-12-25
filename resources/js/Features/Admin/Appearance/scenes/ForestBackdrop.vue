@@ -38,7 +38,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 
-import { seededRandom } from '../tree/seededRandom';
+import { seededRandom } from '@/Utils/seededRandom';
 
 const props = withDefaults(defineProps<{
   /** `ambient` behind working pages, where the sky must never compete with the content. */

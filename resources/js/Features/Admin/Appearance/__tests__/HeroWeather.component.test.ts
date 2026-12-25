@@ -5,18 +5,15 @@ import { defineComponent, h } from 'vue';
 
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { createMockPage } from '@/tests/helpers/createMockPage';
-
-import HeroWeather from '../weather/HeroWeather.vue';
-import WeatherNote from '../weather/WeatherNote.vue';
+import HeroWeather from '@/Features/Admin/Appearance/weather/HeroWeather.vue';
+import WeatherNote from '@/Features/Admin/Appearance/weather/WeatherNote.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-const advent = { key: 'advent', year: 2026, treeLocked: false };
-
-const mountWeather = async (weatherOn: boolean, body: unknown = { success: true, data: null }) => {
+const mountWeather = async (heroWeather: boolean, body: unknown = { success: true, data: null }) => {
   vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(JSON.stringify(body))));
   vi.stubGlobal('route', (name: string) => `/mocked/${name}`);
-  vi.mocked(usePage).mockReturnValue(createMockPage({ season: advent, auth: { user: { ui_preferences: { seasonal_weather: weatherOn } } } }));
+  vi.mocked(usePage).mockReturnValue(createMockPage({ season: null, auth: { user: { ui_preferences: { background: 'plain', hero_weather: heroWeather } } } }));
   const Host = defineComponent({
     setup: () => {
       createUIPreferencesProvider();
@@ -33,7 +30,7 @@ describe('HeroWeather', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shows only while the winter background is on', async () => {
+  it('shows when it is switched on, whatever the season and background', async () => {
     const enabled = await mountWeather(true);
     expect(enabled.find('[data-slot="hero-weather"]').exists()).toBe(true);
     enabled.unmount();
@@ -43,7 +40,7 @@ describe('HeroWeather', () => {
     disabled.unmount();
   });
 
-  it('changes the city the whole season follows', async () => {
+  it('changes the city the whole app follows', async () => {
     const wrapper = await mountWeather(true);
 
     wrapper.findComponent(WeatherNote).vm.$emit('choose', 'kaunas');

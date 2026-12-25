@@ -18,8 +18,9 @@
 </template>
 
 <script setup lang="ts">
+import SnowFall from '@/Features/Admin/Appearance/falling/SnowFall.vue';
+
 import type { OrnamentKind } from '../tree/ornament/types';
-import SnowFall from '../weather/SnowFall.vue';
 
 import DecorOrnament from './DecorOrnament.vue';
 import FirBough from './FirBough.vue';

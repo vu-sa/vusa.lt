@@ -1,5 +1,5 @@
-/* Winter-season colours for the tree, the decorations and the seasonal turtle loader; muted so
-   they sit on the paper like the rest of the admin, and deep in dark mode so the lights carry it. */
+/* Colours of the winter season and the app backgrounds: the tree, the sky, snow and rain, the decorations and
+   the seasonal turtle loader; muted so they sit on the paper, and deep in dark mode so the lights carry it. */
 @theme inline {
   --color-season-straw: var(--season-straw);
 }
@@ -22,6 +22,7 @@
   --season-snow: oklch(0.985 0.004 240);
   --season-snow-shade: oklch(0.86 0.015 240);
   --season-snowflake: oklch(0.78 0.03 240);
+  --season-rain: oklch(0.66 0.045 240);
   --season-sky: oklch(0.84 0.045 235);
   /* Behind working pages: a paler, greyer blue than the tree page, still deep enough for white clouds. */
   --season-sky-ambient: oklch(0.84 0.034 233);
@@ -50,6 +51,7 @@
   --season-snow: oklch(0.86 0.012 245);
   --season-snow-shade: oklch(0.62 0.02 245);
   --season-snowflake: oklch(0.93 0.01 245);
+  --season-rain: oklch(0.74 0.03 240);
   --season-sky: oklch(0.22 0.04 255);
   --season-sky-ambient: oklch(0.23 0.032 252);
   --season-cloud: oklch(0.34 0.02 255);

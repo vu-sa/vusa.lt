@@ -110,7 +110,7 @@ export function useSeasonIntro() {
       render(vnode, art);
     }).catch(() => {});
   };
-  const { seasonalDecorations, setSeasonalDecorations, seasonalWeather, setSeasonalWeather } = useUIPreferences();
+  const { seasonalDecorations, setSeasonalDecorations } = useUIPreferences();
 
   const tourId = computed(() => (season.value ? `season-${season.value.key}-${season.value.year}` : 'season-none'));
 
@@ -121,13 +121,6 @@ export function useSeasonIntro() {
       description: $t('season.decorations_description'),
       value: () => seasonalDecorations.value,
       set: setSeasonalDecorations,
-    },
-    {
-      key: 'seasonal-weather',
-      label: $t('season.weather'),
-      description: $t('season.weather_description'),
-      value: () => seasonalWeather.value,
-      set: setSeasonalWeather,
     },
   ];
 

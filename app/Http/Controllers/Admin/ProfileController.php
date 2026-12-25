@@ -16,6 +16,7 @@ use App\Http\Requests\UpdateUserSettingsRequest;
 use App\Mail\NotificationDigest;
 use App\Models\User;
 use App\Notifications\TestPushNotification;
+use App\Services\Appearance\HeroPhotos;
 use App\Services\NotificationRouter;
 use App\Services\Notifications\NotificationAudience;
 use Illuminate\Http\JsonResponse;
@@ -57,6 +58,20 @@ class ProfileController extends AdminController
 
         return Inertia::render('Admin/ShowMyRoles', [
             'access' => GetUserAccessSummary::execute($user),
+        ]);
+    }
+
+    /**
+     * Self-scoped, like `roles()`; the choices are saved through the UI preferences API.
+     */
+    public function appearance(HeroPhotos $photos)
+    {
+        $user = User::query()->find(Auth::id()) ?? abort(404);
+
+        return Inertia::render('Admin/ShowAppearance', [
+            'ownPhoto' => $photos->own($user),
+            'tenantPhotos' => $photos->tenants(),
+            'communityPhotos' => $photos->community(),
         ]);
     }
 

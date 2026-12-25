@@ -19,6 +19,7 @@
       {{ $t('accessibility.skip_to_main_content') }}
     </a>
 
+    <AppBackground />
     <SeasonalRoot />
     <StagingWatermark />
     <!-- Here, not on Pradžia, so a snowfall started from the countdown keeps falling across pages. -->
@@ -28,7 +29,7 @@
 
     <div class="relative flex min-h-0 flex-1 flex-col">
       <!-- A view-transition name creates a backdrop root, so the chrome itself owns the blur
-           over both scrolled content and the winter sky behind the tab bar. -->
+           over both scrolled content and the background behind the tab bar. -->
       <div
         ref="chromeRef"
         data-slot="shell-chrome"
@@ -115,6 +116,7 @@ import { useActionWindowCatalog } from '@/Composables/useActionWindowCatalog';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import StartFmPlayer from '@/Components/Shared/StartFmPlayer.vue';
 import { useStartFm } from '@/Composables/useStartFm';
+import { AppBackground } from '@/Features/Admin/Appearance';
 import { SeasonSnowGust, SeasonalRoot, useSeasonSnow } from '@/Features/Admin/Seasons';
 import { SHELL_BOTTOM_ACTIONS_ID, SHELL_MOBILE_ACTIONS_ID, useShellFocus } from '@/Composables/useShellFocus';
 

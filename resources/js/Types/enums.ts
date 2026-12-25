@@ -33,6 +33,16 @@ export enum AllowedFileablesEnum {
     INSTITUTION = 'Institution',
     MEETING = 'Meeting',
 }
+export enum AppBackground {
+    AUTO = 'auto',
+    PLAIN = 'plain',
+    WINTER = 'winter',
+}
+export enum AppPrecipitation {
+    OFF = 'off',
+    WEATHER = 'weather',
+    SNOW = 'snow',
+}
 export enum ApprovalDecision {
     Approved = 'approved',
     Rejected = 'rejected',
@@ -394,6 +404,11 @@ export enum SharepointScopeEnum {
     ORGANIZATION = 'ORGANIZATION',
     USERS = 'USERS',
 }
+export enum StudyLanguage {
+    Lithuanian = 'lt',
+    English = 'en',
+    Other = 'other',
+}
 export enum SupportRequestStatus {
     New = 'new',
     Reviewing = 'reviewing',
@@ -406,11 +421,6 @@ export enum SupportRequestVisibility {
     Private = 'private',
     Roles = 'roles',
     Public = 'public',
-}
-export enum StudyLanguage {
-    Lithuanian = 'lt',
-    English = 'en',
-    Other = 'other',
 }
 export enum SystemDutyType {
     Coordinator = 'coordinator',

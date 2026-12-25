@@ -151,58 +151,33 @@ describe('season tree alias', function (): void {
     });
 });
 
-describe('seasonal weather', function (): void {
-    test('defaults to true', function (): void {
-        expect($this->user->ui_preferences['seasonal_weather'])->toBeTrue();
-    });
-
-    test('the endpoint saves the preference without changing pins or recent pages', function (bool $on): void {
-        $this->user->setSeasonalWeather(! $on);
-        $this->user->setPinnedPages([['route' => 'users.index']]);
-        $this->user->pushRecentPage('news.index');
-
-        asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [
-            'seasonal_weather' => $on,
-        ])->assertNoContent();
-
-        $this->user->refresh();
-        expect($this->user->ui_preferences['seasonal_weather'])->toBe($on)
-            ->and(array_column($this->user->getPinnedPages(), 'route'))->toBe(['users.index'])
-            ->and(array_column($this->user->getRecentPages(), 'route'))->toBe(['news.index']);
-    })->with([false, true]);
-
-    test('rejects a non-boolean preference with 422', function (): void {
-        asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [
-            'seasonal_weather' => 'no thanks',
-        ])->assertUnprocessable()->assertJsonValidationErrors('seasonal_weather');
-
-        expect($this->user->fresh()->ui_preferences['seasonal_weather'])->toBeTrue();
-    });
-
-    test('pin and recent writes from stale instances preserve the seasonal preference', function (): void {
-        $stale = $this->user->fresh();
-        $this->user->setSeasonalWeather(false);
-
-        $stale->setPinnedPages([['route' => 'users.index']]);
-        $stale->pushRecentPage('news.index');
-
-        expect($this->user->fresh()->ui_preferences['seasonal_weather'])->toBeFalse();
-    });
-
-    test('seasonal preferences preserve each other on stale instances', function (): void {
-        $stale = $this->user->fresh();
-        $this->user->setSeasonalWeather(false);
-        $stale->setSeasonalDecorations(false);
-
-        asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [
-            'seasonal_weather' => true,
-        ])->assertNoContent();
-
-        expect($this->user->fresh()->ui_preferences)->toMatchArray([
-            'seasonal_weather' => true,
-            'seasonal_decorations' => false,
+describe('appearance', function (): void {
+    test('starts automatic, by the weather and with it on the hero', function (): void {
+        expect($this->user->ui_preferences)->toMatchArray([
+            'background' => 'auto', 'precipitation' => 'weather', 'hero_weather' => true, 'hero_photo' => 'auto',
         ]);
     });
+
+    test('the endpoint saves one choice and leaves the rest alone', function (string $key, string|bool $value): void {
+        $this->user->setSeasonalDecorations(false);
+        $this->user->setPinnedPages([['route' => 'users.index']]);
+
+        asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [$key => $value])->assertNoContent();
+
+        $before = ['background' => 'auto', 'precipitation' => 'weather', 'hero_weather' => true, 'hero_photo' => 'auto', 'seasonal_decorations' => false];
+        expect($this->user->refresh()->ui_preferences)->toMatchArray([...$before, $key => $value])
+            ->and(array_column($this->user->getPinnedPages(), 'route'))->toBe(['users.index']);
+    })->with([
+        ['background', 'winter'], ['precipitation', 'snow'], ['hero_weather', false], ['hero_photo', 'community:turtle'],
+    ]);
+
+    test('refuses a choice that does not exist', function (string $key, string $value): void {
+        asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [$key => $value])
+            ->assertUnprocessable()->assertJsonValidationErrors($key);
+    })->with([
+        ['background', 'beach'], ['precipitation', 'hail'], ['hero_weather', 'maybe'],
+        ['hero_photo', 'community:nobody'], ['hero_photo', 'tenant:999999'], ['hero_photo', '/images/any.jpg'],
+    ]);
 });
 
 describe('pinned pages', function (): void {

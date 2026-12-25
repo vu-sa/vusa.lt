@@ -8,12 +8,13 @@ import { stubApi } from '@/mocks/emptyApi';
 import { usePage } from '@/mocks/inertia.storybook';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { withPageProps } from '@/mocks/withPageProps';
+
 import type { ActiveSeason } from '@/Types';
 
 const defaults = usePage().props;
 const season: ActiveSeason = { key: 'advent', year: 2026, treeLocked: false };
 const decorationsSwitch = '[data-preference="seasonal-decorations"]';
-const weatherSwitch = '[data-preference="seasonal-weather"]';
+const appearanceLink = '[data-slot="appearance-link"]';
 
 const findVisible = (root: HTMLElement, selector: string) => waitFor(async () => {
   const element = root.querySelector<HTMLElement>(selector);
@@ -22,7 +23,7 @@ const findVisible = (root: HTMLElement, selector: string) => waitFor(async () =>
 });
 
 async function openAppearanceMenu(canvasElement: HTMLElement) {
-  const body = canvasElement.ownerDocument.body;
+  const { body } = canvasElement.ownerDocument;
   await userEvent.click(await findVisible(canvasElement, '[data-slot="account-menu-trigger"]'));
   await userEvent.click(await findVisible(body, '[data-slot="appearance-settings-trigger"]'));
   await findVisible(body, '[data-slot="accessibility-settings-open"]');
@@ -53,7 +54,7 @@ const meta = preview.meta({
 
 export default meta;
 
-/** In season: decorations switch, snow-and-sky switch, and link to the tree. */
+/** In season: decorations switch and link to the tree. */
 export const InSeason = meta.story({
   decorators: [withPageProps({ ...defaults, season, seasonArchive: null })],
   play: async ({ canvasElement }) => {
@@ -63,7 +64,7 @@ export const InSeason = meta.story({
 
     const body = await openAppearanceMenu(canvasElement);
     const decorations = await findVisible(body, decorationsSwitch);
-    await findVisible(body, weatherSwitch);
+    await findVisible(body, appearanceLink);
     await findVisible(body, '[data-slot="season-tree-link"]');
     await expect(decorations).toHaveAttribute('aria-checked', 'true');
     await userEvent.click(decorations);
@@ -71,7 +72,7 @@ export const InSeason = meta.story({
   },
 });
 
-/** After Jan 6: only the archive link back to last winter's tree. */
+/** After Jan 6: the archive link back to last winter's tree. */
 export const AfterTheSeason = meta.story({
   decorators: [withPageProps({ ...defaults, season: null, seasonArchive: { year: 2026 } })],
   play: async ({ canvasElement }) => {
@@ -82,6 +83,6 @@ export const AfterTheSeason = meta.story({
     const body = await openAppearanceMenu(canvasElement);
     await findVisible(body, '[data-slot="season-tree-archive-link"]');
     await expect(body.querySelector(decorationsSwitch)).toBeNull();
-    await expect(body.querySelector(weatherSwitch)).toBeNull();
+    await findVisible(body, appearanceLink);
   },
 });

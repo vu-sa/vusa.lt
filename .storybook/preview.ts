@@ -69,7 +69,7 @@ function fitDesktopFrame(frame: HTMLIFrameElement) {
   }).observe(box);
 }
 
-/** The winter background behind an admin story: `winter` or `snow`. */
+/** The winter background behind an admin story: `winter`, `snow` or `rain`. */
 const winter = ref<string>();
 
 /**
@@ -139,7 +139,7 @@ const withSurfaceAndTheme: Decorator = (story, context) => {
     setup: () => ({ winter, contained: context.viewMode === 'docs' }),
     template: `
       <div data-sb-surface :data-sb-winter="winter" class="bg-background text-foreground ${frameClass}" :class="winter && 'relative isolate'">
-        <WinterBackdrop v-if="winter" :snowing="winter === 'snow'" :contained />
+        <WinterBackdrop v-if="winter" :falling="winter" :contained />
         <story />
       </div>
     `,

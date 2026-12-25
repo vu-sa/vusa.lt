@@ -1,12 +1,11 @@
 <template>
-  <!-- The season's one foothold in the shell: it marks <html> for the seasonal CSS and stands the winter sky behind the app. -->
-  <SeasonalAnchor name="winter-sky" />
+  <!-- The season's one foothold in the shell: it marks <html> for the seasonal CSS and runs the intro. -->
+  <slot />
 </template>
 
 <script setup lang="ts">
 import { watch } from 'vue';
 
-import SeasonalAnchor from './SeasonalAnchor.vue';
 import { useSeasonIntro } from './intro/useSeasonIntro';
 import { useSeason } from './useSeason';
 import { useSeasonSnow } from './useSeasonSnow';

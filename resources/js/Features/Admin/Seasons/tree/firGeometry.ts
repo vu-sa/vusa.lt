@@ -1,4 +1,5 @@
-import { seededRandom } from './seededRandom';
+import { seededRandom } from '@/Utils/seededRandom';
+
 import type { Point, Tier, TreeShape } from './treeShape';
 
 export interface FirTier {

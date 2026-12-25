@@ -124,15 +124,15 @@ import AdventLauncher from '@/Features/Admin/Seasons/tree/calendar/AdventLaunche
 import { emblemTextsKey, type EmblemTexts } from '@/Features/Admin/Seasons/tree/ornament/ornamentText';
 import TreePictureButton from '@/Features/Admin/Seasons/tree/picture/TreePictureButton.vue';
 import TreePanel from '@/Features/Admin/Seasons/tree/panel/TreePanel.vue';
-import ForestBackdrop from '@/Features/Admin/Seasons/weather/ForestBackdrop.vue';
+import ForestBackdrop from '@/Features/Admin/Appearance/scenes/ForestBackdrop.vue';
 import TreeCountdown from '@/Features/Admin/Seasons/tree/TreeCountdown.vue';
 import TreeStage from '@/Features/Admin/Seasons/tree/TreeStage.vue';
 import type { Point } from '@/Features/Admin/Seasons/tree/treeShape';
-import SkyClouds from '@/Features/Admin/Seasons/weather/SkyClouds.vue';
-import { shownCloudCover, type SeasonWeather } from '@/Features/Admin/Seasons/weather/types';
-import { useSeasonWeather } from '@/Features/Admin/Seasons/weather/useSeasonWeather';
-import WeatherNote from '@/Features/Admin/Seasons/weather/WeatherNote.vue';
-import WeatherSource from '@/Features/Admin/Seasons/weather/WeatherSource.vue';
+import SkyClouds from '@/Features/Admin/Appearance/scenes/SkyClouds.vue';
+import { shownCloudCover, type CityWeather } from '@/Features/Admin/Appearance/weather/types';
+import { useCityWeather } from '@/Features/Admin/Appearance/weather/useCityWeather';
+import WeatherNote from '@/Features/Admin/Appearance/weather/WeatherNote.vue';
+import WeatherSource from '@/Features/Admin/Appearance/weather/WeatherSource.vue';
 import { isSameDay } from '@/Utils/dateTime';
 
 // A page of its own: declaring the layout (as none) keeps admin.ts from wrapping it in the shell.
@@ -143,14 +143,14 @@ const props = defineProps<SeasonTreeProps & {
   /** 0 at the season's start, 1 at the lock: how much snow has settled. */
   snowCover?: number;
   /** Preview only (Storybook): weather to show instead of fetching the chosen city's. */
-  weather?: SeasonWeather | null;
+  weather?: CityWeather | null;
 }>();
 
 const tree = useSeasonTree(props);
 const { locked } = tree;
 provide(emblemTextsKey, computed(() => ({ ...props.emblems, ...tree.revealedEmblems })));
 const liveSeason = computed(() => Boolean(tree.advent.value));
-const sky = useSeasonWeather(() => liveSeason.value && props.weather === undefined);
+const sky = useCityWeather(() => liveSeason.value && props.weather === undefined);
 const weather = computed(() => (props.weather === undefined ? sky.weather.value : props.weather));
 const carrying = ref(false);
 /** Remembered per browser. */

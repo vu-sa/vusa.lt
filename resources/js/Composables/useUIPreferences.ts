@@ -4,6 +4,7 @@
 
 import {
   ref,
+  shallowRef,
   computed,
   provide,
   inject,
@@ -17,6 +18,7 @@ import { apiRequest } from '@/Composables/apiRequest';
 import { safeHref } from '@/Utils/safeHref';
 import { resolveActive, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import type { RecentItem } from '@/Composables/useCommandPalette';
+import type { AppBackground, AppPrecipitation } from '@/Types/enums';
 
 import type { PageProps, StoredPage, StoredRecentPage } from '@/Types';
 
@@ -24,8 +26,16 @@ interface UIPreferencesContext {
   seasonalDecorations: ComputedRef<boolean>;
   savingSeasonalDecorations: ComputedRef<boolean>;
   setSeasonalDecorations: (on: boolean) => void;
-  seasonalWeather: ComputedRef<boolean>;
-  setSeasonalWeather: (on: boolean) => void;
+  background: ComputedRef<`${AppBackground}`>;
+  setBackground: (background: `${AppBackground}`) => void;
+  precipitation: ComputedRef<`${AppPrecipitation}`>;
+  setPrecipitation: (precipitation: `${AppPrecipitation}`) => void;
+  /** The weather beside Pradžia's date. */
+  heroWeather: ComputedRef<boolean>;
+  setHeroWeather: (on: boolean) => void;
+  /** `auto` or a photo's key (App\Services\Appearance\HeroPhotos). */
+  heroPhoto: ComputedRef<string>;
+  setHeroPhoto: (key: string) => void;
   recentPages: ComputedRef<RecentItem[]>;
   trackVisit: (routeName: string, params?: Record<string, unknown>, title?: string, url?: string) => void;
   clearRecent: () => void;
@@ -42,7 +52,10 @@ const MAX_PINNED = 10;
 
 interface ServerPrefs {
   seasonalDecorations: boolean;
-  seasonalWeather: boolean;
+  background: `${AppBackground}`;
+  precipitation: `${AppPrecipitation}`;
+  heroWeather: boolean;
+  heroPhoto: string;
   pinned: StoredPage[];
   recent: StoredRecentPage[];
 }
@@ -52,7 +65,10 @@ function readServerPrefs(): ServerPrefs {
 
   return {
     seasonalDecorations: prefs?.seasonal_decorations !== false,
-    seasonalWeather: prefs?.seasonal_weather !== false,
+    background: prefs?.background ?? 'auto',
+    precipitation: prefs?.precipitation ?? 'weather',
+    heroWeather: prefs?.hero_weather !== false,
+    heroPhoto: prefs?.hero_photo ?? 'auto',
     pinned: prefs?.pinned_pages ?? [],
     recent: prefs?.recent_pages ?? [],
   };
@@ -114,66 +130,51 @@ function persist(routeName: string, body: Record<string, unknown>): void {
 }
 
 /**
+ * One choice, applied at once and saved behind it. Changes made while a save runs go out after it,
+ * and a refused save returns to the last saved value.
+ */
+function savedPreference<T extends string | boolean>(key: string, initial: T) {
+  const current = shallowRef<T>(initial);
+  const saving = ref(false);
+  let saved = initial;
+
+  const set = async (next: T) => {
+    current.value = next;
+    if (saving.value) {
+      return;
+    }
+
+    saving.value = true;
+    do {
+      const requested = current.value;
+      const result = await apiRequest(route('api.v1.admin.user-preferences.update'), {
+        method: 'PATCH',
+        body: { [key]: requested },
+      }).catch(() => null);
+      if (result?.ok) {
+        saved = requested;
+      }
+      else if (current.value === requested) {
+        current.value = saved;
+        break;
+      }
+    } while (current.value !== saved);
+    saving.value = false;
+  };
+
+  return { value: computed(() => current.value), saving: computed(() => saving.value), set };
+}
+
+/**
  * Creates the UI preferences provider context (call in AdminLayout).
  */
 export function createUIPreferencesProvider(): UIPreferencesContext {
   const server = readServerPrefs();
-  const seasonalDecorationsRaw = ref(server.seasonalDecorations);
-  const seasonalDecorations = computed(() => seasonalDecorationsRaw.value);
-  const savingDecorations = ref(false);
-  let savedDecorations = server.seasonalDecorations;
-  const seasonalWeatherRaw = ref(server.seasonalWeather);
-  const seasonalWeather = computed(() => seasonalWeatherRaw.value !== false);
-  const savingWeather = ref(false);
-  let savedWeather = server.seasonalWeather;
-
-  const setSeasonalDecorations = async (on: boolean) => {
-    seasonalDecorationsRaw.value = on;
-    if (savingDecorations.value) {
-      return;
-    }
-
-    savingDecorations.value = true;
-    do {
-      const requested = seasonalDecorationsRaw.value;
-      const result = await apiRequest(route('api.v1.admin.user-preferences.update'), {
-        method: 'PATCH',
-        body: { seasonal_decorations: requested },
-      }).catch(() => null);
-      if (result?.ok) {
-        savedDecorations = requested;
-      }
-      else if (seasonalDecorationsRaw.value === requested) {
-        seasonalDecorationsRaw.value = savedDecorations;
-        break;
-      }
-    } while (seasonalDecorationsRaw.value !== savedDecorations);
-    savingDecorations.value = false;
-  };
-
-  const setSeasonalWeather = async (on: boolean) => {
-    seasonalWeatherRaw.value = on;
-    if (savingWeather.value) {
-      return;
-    }
-
-    savingWeather.value = true;
-    do {
-      const requested = seasonalWeatherRaw.value;
-      const result = await apiRequest(route('api.v1.admin.user-preferences.update'), {
-        method: 'PATCH',
-        body: { seasonal_weather: requested },
-      }).catch(() => null);
-      if (result?.ok) {
-        savedWeather = requested;
-      }
-      else if (seasonalWeatherRaw.value === requested) {
-        seasonalWeatherRaw.value = savedWeather;
-        break;
-      }
-    } while (seasonalWeatherRaw.value !== savedWeather);
-    savingWeather.value = false;
-  };
+  const decorations = savedPreference('seasonal_decorations', server.seasonalDecorations);
+  const background = savedPreference('background', server.background);
+  const precipitation = savedPreference('precipitation', server.precipitation);
+  const heroWeather = savedPreference('hero_weather', server.heroWeather);
+  const heroPhoto = savedPreference('hero_photo', server.heroPhoto);
 
   // Recently visited — local mirror, seeded from server, kept in sync optimistically.
   const recentRaw = ref<StoredRecentPage[]>([...server.recent]);
@@ -267,11 +268,17 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
   };
 
   const context: UIPreferencesContext = {
-    seasonalDecorations,
-    savingSeasonalDecorations: computed(() => savingDecorations.value),
-    setSeasonalDecorations,
-    seasonalWeather,
-    setSeasonalWeather,
+    seasonalDecorations: decorations.value,
+    savingSeasonalDecorations: decorations.saving,
+    setSeasonalDecorations: decorations.set,
+    background: background.value,
+    setBackground: background.set,
+    precipitation: precipitation.value,
+    setPrecipitation: precipitation.set,
+    heroWeather: heroWeather.value,
+    setHeroWeather: heroWeather.set,
+    heroPhoto: heroPhoto.value,
+    setHeroPhoto: heroPhoto.set,
     recentPages,
     trackVisit,
     clearRecent,
@@ -304,8 +311,14 @@ export function useUIPreferences(): UIPreferencesContext {
       seasonalDecorations: computed(() => true),
       savingSeasonalDecorations: computed(() => false),
       setSeasonalDecorations: noop,
-      seasonalWeather: computed(() => true),
-      setSeasonalWeather: noop,
+      background: computed(() => 'auto' as const),
+      setBackground: noop,
+      precipitation: computed(() => 'weather' as const),
+      setPrecipitation: noop,
+      heroWeather: computed(() => true),
+      setHeroWeather: noop,
+      heroPhoto: computed(() => 'auto'),
+      setHeroPhoto: noop,
       recentPages: computed(() => []) as ComputedRef<RecentItem[]>,
       trackVisit: noop,
       clearRecent: noop,

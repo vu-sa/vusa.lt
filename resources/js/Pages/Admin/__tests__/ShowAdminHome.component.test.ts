@@ -70,7 +70,7 @@ describe('ShowAdminHome', () => {
   it('reloads the tree after enabling decorations is saved', async () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({
       season: { key: 'advent', year: 2026, treeLocked: false },
-      auth: { user: { ui_preferences: { seasonal_decorations: false, seasonal_weather: false } } },
+      auth: { user: { ui_preferences: { seasonal_decorations: false, hero_weather: false } } },
     }));
     let resolveSave: (response: Response) => void = () => {};
     vi.mocked(fetch).mockReturnValueOnce(new Promise<Response>((resolve) => {

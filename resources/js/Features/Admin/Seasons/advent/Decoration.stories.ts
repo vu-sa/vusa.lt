@@ -6,6 +6,7 @@ import HomeHero from '@/Components/Home/HomeHero.vue';
 import MobileContextBar from '@/Components/Layouts/Shell/MobileContextBar.vue';
 import SectionTabs from '@/Components/Layouts/Shell/SectionTabs.vue';
 import { pradzia } from '@/Components/Layouts/Shell/__tests__/fixtures';
+import WinterScene from '@/Features/Admin/Appearance/scenes/WinterScene.vue';
 import { phoneStory } from '@/mocks/phoneStory';
 import { usePage } from '@/mocks/inertia.storybook';
 import { withPageProps } from '@/mocks/withPageProps';
@@ -15,15 +16,13 @@ import SeasonTreeHero from '../SeasonTreeHero.vue';
 import SnowGust from '../snow/SnowGust.vue';
 import { useSeasonSnow } from '../useSeasonSnow';
 
-import WinterSky from './WinterSky.vue';
-
 const defaults = usePage().props;
 
 /** Advent shell decorations: tab garlands, phone context bar, Pradžia hero tree, and snow easter egg. */
 const meta = preview.meta({
   title: 'Admin/Seasons/Decoration',
   component: SeasonTreeHero,
-  subcomponents: { SectionTabs, MobileContextBar, SnowGust, WinterSky },
+  subcomponents: { SectionTabs, MobileContextBar, SnowGust, WinterScene },
   tags: ['seasonal'],
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },
@@ -80,7 +79,7 @@ export const HeroTree = meta.story({
 export const SnowEasterEgg = meta.story({
   globals: { background: 'plain' },
   render: () => ({
-    components: { SectionTabs, SnowGust, WinterSky },
+    components: { SectionTabs, SnowGust, WinterScene },
     setup() {
       const { stop } = useSeasonSnow();
       stop();
@@ -89,7 +88,7 @@ export const SnowEasterEgg = meta.story({
     },
     template: `
       <div class="isolate min-h-96 bg-background text-foreground">
-        <WinterSky :preview="null" />
+        <div class="fixed inset-0 -z-10"><WinterScene :cloud-cover="0" /></div>
         <SnowGust />
         <SectionTabs :workspace :active-section />${page}
       </div>
