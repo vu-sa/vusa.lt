@@ -80,7 +80,7 @@ final class HeroPhotos
     }
 
     /** The person's choice, or their padalinys' photo when they chose none or it is gone. @return HeroPhoto|null */
-    public function forUser(User $user): ?array
+    public function chosenBy(User $user): ?array
     {
         $choice = $user->ui_preferences['hero_photo'];
         $chosen = is_string($choice) && $choice !== self::AUTO ? $this->find($choice) : null;

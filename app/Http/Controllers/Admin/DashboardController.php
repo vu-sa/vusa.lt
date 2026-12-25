@@ -115,7 +115,7 @@ class DashboardController extends AdminController
             'upcomingMeetings' => fn () => $upcomingMeetings()['items'],
             'upcomingMeetingsTotal' => fn () => $upcomingMeetings()['total'],
             'heroImage' => function () use ($loadUserDuties): ?array {
-                $photo = app(HeroPhotos::class)->forUser($loadUserDuties());
+                $photo = app(HeroPhotos::class)->chosenBy($loadUserDuties());
 
                 return $photo === null ? null : ['url' => $photo['url'], 'srcset' => $photo['srcset'], 'focalPoint' => $photo['focalPoint']];
             },

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1632,
+  "total": 1630,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -821,7 +821,6 @@
     "resources/js/Pages/Admin/__tests__/AccessDenied.component.test.ts | TS2322 | Type 'string' is not assignable to type 'null | undefined'.": 4,
     "resources/js/Pages/Admin/__tests__/ShowNotificationSettings.component.test.ts | TS2322 | Type 'string' is not assignable to type 'null'.": 1,
     "resources/js/Pages/Admin/__tests__/ShowNotificationSettings.component.test.ts | TS2322 | Type '{ notificationTypes: { value: string; section: string; sectionColor: string; sectionModelEnumKey: string; lockedEmail: null; email: string; push: boolean; }[]; notificationPreferences: { digest_frequency_hours: number; digest_send_hour: number; emails: never[]; muted_until: null; reminder_settings: { ...; }; }; avai...' is not assignable to type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { readonly notificationTypes: NotificationTypeOption[]; readonly notificationPreferences: { ...; }; readonly availableEmails: EmailOption[]; readonly defaultEmail: string; } & AllowedComponentProps & ComponentCustomProps'.": 1,
-    "resources/js/Pages/Admin/__tests__/ShowProfile.component.test.ts | TS2532 | Object is possibly 'undefined'.": 2,
     "resources/js/Pages/Admin/__tests__/SystemStatus.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Pages/Public/CalendarEvent.vue | TS2322 | Type 'string | unknown[] | null' is not assignable to type 'string | null'.": 1,
     "resources/js/Pages/Public/CalendarEvent.vue | TS2345 | Argument of type 'LocaleEnum' is not assignable to parameter of type 'ModelEnum'.": 1,
