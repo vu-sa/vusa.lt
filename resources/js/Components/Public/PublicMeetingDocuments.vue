@@ -1,15 +1,15 @@
 <template>
-  <ul class="divide-y divide-border border-y border-border">
+  <ul :class="!compact && 'divide-y divide-border border-y border-border'">
     <li v-for="document in documents" :key="document.id">
       <a
         :href="safeHref(documentUrl(document))"
         target="_blank"
         rel="noopener noreferrer"
-        class="flex items-start gap-3 px-1 py-3 transition-colors hover:bg-secondary/60 sm:px-2"
+        :class="['group flex items-start gap-3', compact ? 'py-1.5' : 'px-1 py-3 transition-colors hover:bg-foreground/[0.05] sm:px-2']"
       >
-        <IFluentDocument20Regular class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <IFluentDocument20Regular v-if="!compact" class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <span class="min-w-0 flex-1">
-          <span class="block text-sm font-medium text-foreground">
+          <span class="block text-sm font-medium text-foreground transition-colors group-hover:text-brand">
             {{ document.title }}
             <!-- Only when the file is not in the page's language: the list falls back to the
                  other locale rather than showing nothing, so say which one this is. -->
@@ -23,7 +23,7 @@
             <template v-if="document.document_date"> · {{ document.document_date }}</template>
           </span>
         </span>
-        <IFluentOpen20Regular class="mt-0.5 size-3.5 shrink-0 text-muted-foreground/60" />
+        <IFluentOpen20Regular v-if="!compact" class="mt-0.5 size-3.5 shrink-0 text-muted-foreground/60" />
       </a>
     </li>
   </ul>
@@ -50,6 +50,8 @@ export interface PublicMeetingDocument {
 
 defineProps<{
   documents: PublicMeetingDocument[];
+  /** Plain lines for a side card, which has its own icon and rules. */
+  compact?: boolean;
 }>();
 
 const page = usePage();

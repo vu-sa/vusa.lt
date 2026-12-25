@@ -149,30 +149,6 @@ test('the calendar event page links to the meeting page once settings make it re
             ->where('meeting.is_publicly_visible', true));
 });
 
-test('the calendar event page links to sibling announcements for the same institution', function (): void {
-    $event = publishEventFor($this->meeting, $this->tenant);
-
-    $earlierMeeting = Meeting::factory()->create(['start_time' => now()->subDays(10)]);
-    $earlierMeeting->institutions()->attach($this->institution);
-    $earlierEvent = publishEventFor($earlierMeeting, $this->tenant);
-
-    $laterMeeting = Meeting::factory()->create(['start_time' => now()->addDays(10)]);
-    $laterMeeting->institutions()->attach($this->institution);
-    $laterEvent = publishEventFor($laterMeeting, $this->tenant);
-
-    // A different institution's announcement must never show up as a sibling.
-    $otherInstitution = Institution::factory()->for($this->tenant)->create();
-    $otherMeeting = Meeting::factory()->create(['start_time' => now()->addDays(1)]);
-    $otherMeeting->institutions()->attach($otherInstitution);
-    publishEventFor($otherMeeting, $this->tenant);
-
-    $this->get(meetingCalendarEventUrl($event))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('previousMeetingEvent.id', $earlierEvent->id)
-            ->where('nextMeetingEvent.id', $laterEvent->id));
-});
-
 test('an ordinary event carries no meeting', function (): void {
     $event = Calendar::factory()->for($this->tenant)->create(['is_draft' => false]);
 

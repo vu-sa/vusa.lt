@@ -1,6 +1,6 @@
 <template>
   <div
-    class="border border-border bg-secondary/40"
+    class="u-panel"
     data-slot="event-details-card"
   >
     <!-- Header -->
@@ -78,6 +78,17 @@
           {{ organizer }}
         </dd>
       </div>
+
+      <!-- Papers of the meeting this event announces -->
+      <div v-if="documents?.length" class="relative py-4 pr-5 pl-12">
+        <dt class="text-2xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          <IFluentDocument20Regular class="absolute top-4.5 left-5 size-4 text-brand" />
+          {{ $t('Dokumentai') }}
+        </dt>
+        <dd class="mt-1">
+          <PublicMeetingDocuments :documents compact />
+        </dd>
+      </div>
     </dl>
 
     <!-- Actions footer -->
@@ -135,6 +146,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 
+import PublicMeetingDocuments, { type PublicMeetingDocument } from '@/Components/Public/PublicMeetingDocuments.vue';
 import Button from '@/Components/ui/button/Button.vue';
 import { formatEventDateSpan } from '@/Utils/dateTime';
 import { useEventStatus } from '@/Composables/useEventStatus';
@@ -143,6 +155,7 @@ import { safeHref } from '@/Utils/safeHref';
 
 import IFluentCalendarLtr20Regular from '~icons/fluent/calendar-ltr-20-regular';
 import IFluentCalendarAdd20Regular from '~icons/fluent/calendar-add-20-regular';
+import IFluentDocument20Regular from '~icons/fluent/document-20-regular';
 import IFluentLocation20Regular from '~icons/fluent/location-20-regular';
 import IFluentPeopleTeam20Regular from '~icons/fluent/people-team-20-regular';
 import IFluentGlobe20Regular from '~icons/fluent/globe-20-regular';
@@ -155,6 +168,7 @@ const props = defineProps<{
   event: App.Entities.Calendar;
   googleLink?: string | null;
   registrationUrl?: string | null;
+  documents?: PublicMeetingDocument[];
 }>();
 
 const page = usePage();

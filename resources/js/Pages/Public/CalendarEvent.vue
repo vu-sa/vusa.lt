@@ -31,88 +31,41 @@
 
           <!-- Agenda: present only when this event stands for a meeting. -->
           <section v-if="meeting">
-            <div class="mb-4 flex items-baseline gap-3 border-l-2 border-brand pl-3">
-              <h2 class="u-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
-                {{ $t("Darbotvarkė") }}
-              </h2>
-            </div>
+            <SectionHeading :title="$t('Darbotvarkė')" class="mb-5">
+              <template v-if="meeting.is_publicly_visible && !isPast" #trailing>
+                <Link :href="meetingUrl" class="font-bold text-brand transition-colors hover:text-foreground">
+                  {{ $t('Posėdžio puslapis') }}
+                </Link>
+              </template>
+            </SectionHeading>
+
+            <template v-if="meeting.is_publicly_visible">
+              <AgendaOutline :items="meeting.agenda_items" :is-upcoming="!isPast" />
+              <Button v-if="isPast" as-child voice="brand" variant="outline" class="mt-6">
+                <Link :href="meetingUrl">
+                  {{ $t('Sprendimai ir balsavimai') }}
+                  <IFluentArrowRight20Regular class="size-4" />
+                </Link>
+              </Button>
+            </template>
+            <!-- No meeting page to send the reader to, so the decisions are shown here. -->
             <PublicAgendaList
+              v-else
               :items="meeting.agenda_items"
               :requires-student-perspective="meeting.requires_student_perspective"
               :is-upcoming="!isPast"
               :show-heading="false"
             />
-            <Link
-              v-if="meeting.is_publicly_visible"
-              :href="meetingUrl"
-              class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground transition-colors hover:text-brand"
-            >
-              {{ $t("Posėdžio puslapis") }}
-              <IFluentArrowRight20Regular class="size-4" />
-            </Link>
-
-            <!-- Sibling announcements for the same institution -->
-            <nav
-              v-if="previousMeetingEvent || nextMeetingEvent"
-              :aria-label="$t('Kiti posėdžiai')"
-              class="mt-6 flex items-center justify-between gap-4 border-t border-border pt-4"
-            >
-              <Link
-                v-if="previousMeetingEvent"
-                :href="getCalendarEvent2Route(previousMeetingEvent, locale)"
-                class="group flex items-center gap-3"
-              >
-                <IFluentArrowLeft20Regular class="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand" />
-                <div class="text-left">
-                  <span class="block text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Ankstesnis posėdis') }}</span>
-                  <span class="block text-sm font-medium text-foreground transition-colors group-hover:text-brand">
-                    {{ siblingEventDate(previousMeetingEvent) }}
-                  </span>
-                </div>
-              </Link>
-              <div v-else />
-
-              <Link
-                v-if="nextMeetingEvent"
-                :href="getCalendarEvent2Route(nextMeetingEvent, locale)"
-                class="group ml-auto flex items-center gap-3"
-              >
-                <div class="text-right">
-                  <span class="block text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Kitas posėdis') }}</span>
-                  <span class="block text-sm font-medium text-foreground transition-colors group-hover:text-brand">
-                    {{ siblingEventDate(nextMeetingEvent) }}
-                  </span>
-                </div>
-                <IFluentArrowRight20Regular class="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand" />
-              </Link>
-            </nav>
-          </section>
-
-          <!-- Meeting documents -->
-          <section v-if="meeting?.documents?.length">
-            <div class="mb-4 flex items-baseline gap-3 border-l-2 border-brand pl-3">
-              <h2 class="u-display text-lg font-bold tracking-tight text-foreground sm:text-xl">
-                {{ $t("Dokumentai") }}
-              </h2>
-            </div>
-            <PublicMeetingDocuments :documents="meeting.documents" />
           </section>
 
           <!-- Image Gallery Section -->
           <section v-if="normalizedImages.length > 1">
-            <div class="mb-6 flex items-baseline gap-3 border-l-2 border-brand pl-3">
-              <h2 class="u-display text-xl font-bold tracking-tight text-foreground lg:text-2xl">
-                {{ $t("Nuotraukos") }}
-              </h2>
-              <span class="tabular-nums text-sm text-muted-foreground">
-                ({{ normalizedImages.length }})
-              </span>
-            </div>
+            <SectionHeading :title="$t('Nuotraukos')" :count="normalizedImages.length" class="mb-6" />
             <PhotoGalleryGridDisplay :element="photoGalleryElement" />
           </section>
 
           <!-- Article Bottom Action Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
+          <div class="border-t border-border pt-6">
             <Link
               :href="route('calendar.list', { lang: locale })"
               class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-foreground transition-colors hover:text-brand"
@@ -120,15 +73,6 @@
               <IFluentArrowLeft20Regular class="size-4" />
               {{ $t('Visi renginiai') }}
             </Link>
-            <Button
-              voice="brand"
-              variant="outline"
-              size="lg"
-              @click="handleShare"
-            >
-              <IFluentShare20Regular class="size-4" />
-              <span>{{ $t('Dalintis') }}</span>
-            </Button>
           </div>
         </div>
 
@@ -140,6 +84,7 @@
             <EventDetailsCard
               :event
               :google-link
+              :documents="meeting?.documents"
             />
           </div>
         </aside>
@@ -215,15 +160,16 @@ import { usePage, Link } from '@inertiajs/vue3';
 import type { ImageData } from '@/Types/media';
 import MediaImage from '@/Components/Brand/MediaImage.vue';
 import Button from '@/Components/ui/button/Button.vue';
+import { SectionHeading } from '@/Components/Public/Base';
 import EventActions from '@/Components/Public/Calendar/EventActions.vue';
 import EventDetailsCard from '@/Components/Public/Calendar/EventDetailsCard.vue';
 import EventHero from '@/Components/Public/Calendar/EventHero.vue';
 import PhotoGalleryGridDisplay from '@/Components/RichContent/RCPhotoGalleryGrid/PhotoGalleryGridDisplay.vue';
+import AgendaOutline from '@/Components/Public/Meetings/AgendaOutline.vue';
 import PublicAgendaList from '@/Components/Public/PublicAgendaList.vue';
-import PublicMeetingDocuments, { type PublicMeetingDocument } from '@/Components/Public/PublicMeetingDocuments.vue';
+import type { PublicMeetingDocument } from '@/Components/Public/PublicMeetingDocuments.vue';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
 import { useEventStatus } from '@/Composables/useEventStatus';
-import { useShareLink } from '@/Composables/useShareLink';
 import { formatDateWith } from '@/Utils/dateTime';
 import { getCalendarEvent2Route } from '@/Utils/Route';
 import type { PhotoGalleryGrid } from '@/Types/contentParts';
@@ -232,7 +178,6 @@ import { LocaleEnum } from '@/Types/enums';
 import IFluentArrowLeft20Regular from '~icons/fluent/arrow-left-20-regular';
 import IFluentArrowRight20Regular from '~icons/fluent/arrow-right-20-regular';
 import IFluentCalendarLtr24Regular from '~icons/fluent/calendar-ltr-24-regular';
-import IFluentShare20Regular from '~icons/fluent/share-20-regular';
 
 const props = defineProps<{
   event: App.Entities.Calendar;
@@ -253,9 +198,6 @@ const props = defineProps<{
      * agenda above regardless; this only gates the link through to the meeting page. */
     is_publicly_visible: boolean;
   } | null;
-  /** Nearest published announcements for the same institution, before/after this one. */
-  previousMeetingEvent?: { id: number; title: string; date: string } | null;
-  nextMeetingEvent?: { id: number; title: string; date: string } | null;
 }>();
 
 const page = usePage();
@@ -292,10 +234,6 @@ const meetingUrl = computed(() => route('publicMeetings.show', {
 /** The call-to-action URL is stored as `cto_url`, not `url`. */
 const registrationUrl = computed(() => (props.event.cto_url ? String(props.event.cto_url) : null));
 
-/** Share link logic */
-const { share } = useShareLink();
-const handleShare = () => share({ title: eventTitle.value });
-
 /** The server already hands these over soonest-first; take top 3 for editorial grid. */
 const otherEvents = computed(() =>
   props.calendar.filter(other => other.id !== props.event.id).slice(0, 3));
@@ -315,16 +253,6 @@ const otherEventTag = (ev: App.Entities.Calendar): string | null =>
 
 const otherEventDate = (ev: App.Entities.Calendar): string =>
   formatDateWith(ev.date, { weekday: 'short', month: 'short', day: 'numeric' }, { locale: locale.value });
-
-/** Full date + time for a sibling announcement, so the prev/next links say when, not just which. */
-const siblingEventDate = (event: { date: string }): string =>
-  formatDateWith(event.date, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }, { locale: locale.value });
 
 interface EventImage {
   id: number;
