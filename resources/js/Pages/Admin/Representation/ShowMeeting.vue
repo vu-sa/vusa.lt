@@ -179,6 +179,8 @@
       :meeting-id="meeting.id"
       :initial-mode="agendaSheetMode"
       :recent-agendas
+      :pending="pendingAgendaItems"
+      :initial-pending-id="requestedPendingId"
       :agenda-template-schemas="meeting.agenda_template_schemas"
     />
 
@@ -221,7 +223,7 @@ import { ref, computed, watch, onMounted, defineAsyncComponent, nextTick } from 
 import { Link, router, WhenVisible } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Link2, MessageSquare, Plus, Trash2 } from '@lucide/vue';
+import { CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Inbox, Link2, MessageSquare, Plus, Trash2 } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
@@ -245,6 +247,7 @@ import { formatDateFact } from '@/Utils/dateTime';
 import { isAgendaItemAction, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import { meetingTypeIcons } from '@/Components/Meetings/meetingTypeIcons';
 import MeetingDatePlate from '@/Components/Meetings/MeetingDatePlate.vue';
+import type { PendingAgendaItems } from '@/Types/PendingAgendaItem';
 import AddAgendaItemsSheet, { type AddAgendaMode, type RecentAgenda } from '@/Components/Meetings/AddAgendaItemsSheet.vue';
 import MeetingForm from '@/Components/AdminForms/MeetingForm.vue';
 import AnnounceMeetingDialog from '@/Components/Meetings/AnnounceMeetingDialog.vue';
@@ -274,6 +277,8 @@ const props = withDefaults(defineProps<{
   /** Unpublished SharePoint files this meeting could link. */
   pendingDocuments?: DocumentFolderRow[];
   recentAgendas?: RecentAgenda[] | null;
+  /** Deferred; absent when no other body passes items on to this meeting's. */
+  pendingAgendaItems?: PendingAgendaItems;
   files?: MeetingFile[];
   incompleteTasksCount: number;
   commentsCount?: number;
@@ -297,6 +302,7 @@ const props = withDefaults(defineProps<{
   documents: undefined,
   pendingDocuments: undefined,
   recentAgendas: undefined,
+  pendingAgendaItems: undefined,
   files: undefined,
   commentsCount: 0,
 });
@@ -398,6 +404,8 @@ const showMeetingModal = ref(false);
 const showAgendaSheet = ref(false);
 const agendaSheetMode = ref<AddAgendaMode>('lines');
 const showDeleteDialog = ref(false);
+/** The waiting item an institution's page sent the reader here to add (`?action=add&pending=`). */
+const requestedPendingId = ref<string | null>(null);
 
 const openAgendaSheet = (mode: AddAgendaMode) => {
   agendaSheetMode.value = mode;
@@ -503,14 +511,24 @@ watch(() => props.meeting.id, () => {
   commentsRevealed.value = false;
 });
 
-const fillActions = computed<RecordNextAction[]>(() => (!props.readOnly && !showActivity.value
-  ? [{
-      key: 'comment',
-      label: $t('Pridėti komentarą'),
-      icon: getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare,
-      run: revealComments,
-    }]
-  : []));
+const fillActions = computed<RecordNextAction[]>(() => [
+  ...(props.abilities.createAgendaItems && props.pendingAgendaItems?.items.length
+    ? [{
+        key: 'pending-agenda',
+        label: `${$t('pending_agenda.choice')} · ${props.pendingAgendaItems.items.length}`,
+        icon: Inbox,
+        run: () => openAgendaSheet('lines'),
+      }]
+    : []),
+  ...(!props.readOnly && !showActivity.value
+    ? [{
+        key: 'comment',
+        label: $t('Pridėti komentarą'),
+        icon: getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare,
+        run: revealComments,
+      }]
+    : []),
+]);
 
 const overflowActions = computed<RecordAction[]>(() => {
   const actions: RecordAction[] = [];
@@ -570,11 +588,13 @@ onMounted(() => {
   // `?action=add-bulk` from the action window's "paste the whole agenda" choice).
   if (urlAction === 'add' || urlAction === 'add-bulk') {
     currentTab.value = 'agenda';
+    requestedPendingId.value = params?.get('pending') ?? null;
     setTimeout(() => {
       openAgendaSheet(urlAction === 'add-bulk' ? 'paste' : 'lines');
       if (typeof window !== 'undefined') {
         const url = new URL(window.location.href);
         url.searchParams.delete('action');
+        url.searchParams.delete('pending');
         window.history.replaceState({}, '', url.toString());
       }
     }, 100);

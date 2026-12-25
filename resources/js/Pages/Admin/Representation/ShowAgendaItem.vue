@@ -234,6 +234,8 @@
           </p>
         </OverviewSection>
 
+        <AgendaItemHandoffSections v-if="handoff" :handoff />
+
         <OverviewSection
           v-if="problems.length || canUpdate"
           variant="home"
@@ -362,6 +364,7 @@ import { useAtLeast } from '@/Composables/useAtLeast';
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
+import AgendaItemHandoffSections from '@/Components/AgendaItems/AgendaItemHandoffSections.vue';
 import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
 import AgendaItemTemplateDialog from '@/Components/AgendaItems/AgendaItemTemplateDialog.vue';
 import AgendaItemTypeDialog from '@/Components/AgendaItems/AgendaItemTypeDialog.vue';
@@ -392,6 +395,7 @@ import { agendaItemFormData, createVote, useAgendaItemAutosave, type AgendaItemF
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { ModelEnum } from '@/Types/enums';
+import type { AgendaItemHandoff } from '@/Types/PendingAgendaItem';
 import type { MeetingRepresentative } from '@/Types/MeetingPage';
 import { formatDate, formatTime } from '@/Utils/dateTime';
 import { isEmailMeeting } from '@/Utils/MeetingDisplay';
@@ -447,6 +451,7 @@ const props = withDefaults(defineProps<{
   goalLinks?: { goals: LinkedGoal[]; options: LinkedGoal[] };
   /** The body's template, offered to turn a plain item into a templated one. */
   meetingAgendaTemplateSchemas?: AgendaTemplateSchema[];
+  handoff?: AgendaItemHandoff | null;
 }>(), {
   representatives: () => [],
   commentsCount: undefined,
@@ -456,6 +461,7 @@ const props = withDefaults(defineProps<{
   meetingContext: undefined,
   requiresStudentPerspective: true,
   meetingAgendaTemplateSchemas: () => [],
+  handoff: null,
 });
 
 // Empty parts leave the content and offer themselves in the row under the facts.

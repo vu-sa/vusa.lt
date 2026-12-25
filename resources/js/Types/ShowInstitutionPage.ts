@@ -1,3 +1,5 @@
+import type { PassTemplateOption } from '@/Components/Relationships/types';
+import type { InstitutionPendingAgendaItems } from '@/Types/PendingAgendaItem';
 import type { TaskRow } from '@/Types/TaskRow';
 import type { DutyAssignmentPicker } from '@/Types/DutyAssignment';
 import type { ActionType, InstitutionActivityAnswer, InstitutionActivityCampaign, InstitutionActivityStatus, InstitutionRelationKind, InstitutionScope, MeetingType } from '@/Types/enums';
@@ -271,6 +273,9 @@ export interface ShowInstitutionPageProps {
   relatedInstitutions?: InstitutionPageRelatedInstitution[];
   institutionLinks?: InstitutionLinkRow[];
   relationKinds: { value: InstitutionRelationKind; label: string }[];
+  passTemplates?: PassTemplateOption[];
+  /** Deferred; absent when no other body passes items on to this one. */
+  pendingAgendaItems?: InstitutionPendingAgendaItems;
   files?: InstitutionFile[];
   management?: InstitutionManagement | null;
   subscription: { is_followed: boolean; is_duty_based: boolean } | null;

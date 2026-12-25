@@ -1,8 +1,10 @@
 ---
 doc_status: reviewed
 title: Darbotvarkės klausimai
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-25
 tests:
+  - tests/Feature/Meetings/PendingAgendaItemsTest.php
+  - resources/js/Components/AgendaItems/__tests__/PendingAgendaItems.component.test.ts
   - tests/Feature/Meetings/AgendaItemTemplateTest.php
   - resources/js/Components/AgendaItems/__tests__/AgendaItemTemplateFields.component.test.ts
   - tests/Feature/Permissions/MeetingPermissionsTest.php
@@ -242,6 +244,36 @@ jo laukai ištrinami, pavadinimas pakeičiamas bendru, o klausimas lieka privatu
 Kokie šablonai siūlomi, platformos administratorius pažymi institucijos tipo formoje. Ten pat,
 paspaudus akies ženkliuką, matyti šablono laukai, privatumas ir klausimo tipai.
 
+### Klausimai iš kitos institucijos {#laukiantys}
+
+<ChangelogNote date="2026-12-25" title="Laukiantys klausimai">
+
+Vienoje institucijoje priimtas klausimas pats atsiranda kitos institucijos laukiančiųjų sąraše.
+
+</ChangelogNote>
+
+Kai kuriuos klausimus po vienos institucijos svarsto kita. Pavyzdžiui, fakulteto komisijoje patvirtintas
+profesorius toliau svarstomas Centrinėje priėmimo komisijoje. Jei tai numatyta
+[institucijų ryšyje](/sistema/rysiai#perduodami-klausimai), klausimas, kurio sprendimas – **Priimtas**, kitoje
+institucijoje pažymimas **Laukia svarstymo**.
+
+Laukiantys klausimai rodomi:
+
+- institucijos puslapio santraukoje ir ViSAK apžvalgoje (savo institucijų);
+- fiksuojant posėdį – pasirinkus **Pridėti laukiančius klausimus**;
+- pridedant klausimus prie jau sukurto posėdžio.
+
+Paspaudus klausimą, jo vardas ir pavardė, pareigos ir procedūra įrašomi į naują eilutę, kurią dar galima
+pataisyti. Balsavimas ir studentų pozicija neperkeliami: naujos institucijos atstovai juos pildo patys.
+
+Abu klausimai lieka susieti. Naujajame rodomas **Ankstesnis svarstymas** su sprendimu ir studentų balsu,
+o ankstesniame – kas klausimą **Toliau svarsto**. Atverti kitą klausimą gali tik tie, kas turi prieigą prie
+jo posėdžio.
+
+Jei klausimo svarstyti nereikia, jo meniu **⋯** spausk **Nereikia svarstyti**. Tokie klausimai lieka sąrašo
+apačioje, iš kur juos galima **Grąžinti**. Jei sprendimas ištaisomas ar posėdis ištrinamas, klausimas iš
+laukiančiųjų dingsta pats. Ištrynus naująjį klausimą, ankstesnis vėl laukia.
+
 ## Veiksmai
 
 ### Rezultato žymėjimas
@@ -316,6 +348,11 @@ posėdį.
   atnaujinama kaskart išsaugojus klausimą ar balsavimą. Užpildžius visus, užduotis užbaigiama, o
   koordinatoriai ir institucijos sekėjai gauna pranešimą, kad darbotvarkė užpildyta.
 - Jei užpildytas klausimas vėl tampa nepilnas (pvz., pakeistas į Balsavimą), užduotis atveriama.
+
+- Kai kita institucija perduoda [klausimų](#laukiantys), pranešimą gauna juos svarstysiančios institucijos
+  dabartiniai sekretoriai, o jei jų nėra – studentų atstovai. Jis siunčiamas ne anksčiau kaip valandą po
+  sprendimo; žmonių vardai jame nerašomi. Ar pranešimas ateis ir el. paštu, pasirenkama
+  [pranešimų nustatymuose](/mano/pranesimai).
 
 Kai darbotvarkėje yra vidaus klausimų, pranešimas apie jos užpildymą siunčiamas tik visus juos
 skaityti galintiems gavėjams.

@@ -22,6 +22,7 @@
       v-if="templatedMode"
       v-model="templatedRows"
       :schemas="agendaTemplateSchemas ?? []"
+      :pending
       :errors
     />
     <AgendaItemsEditor v-else-if="mode === 'lines'" v-model="lines" v-model:private-flags="privateFlags" />
@@ -109,12 +110,13 @@ import { ClipboardPaste, History, ListPlus } from '@lucide/vue';
 import AgendaItemsEditor from '@/Components/ActionWindow/AgendaItemsEditor.vue';
 import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
-import { agendaRowFromLine, filledTemplatedRows, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
+import { agendaRowFromLine, agendaRowFromPending, filledTemplatedRows, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { FormSegmentedControl, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { Textarea } from '@/Components/ui/textarea';
+import type { PendingAgendaItems } from '@/Types/PendingAgendaItem';
 import { formatDate } from '@/Utils/dateTime';
 import { parseAgendaText, type ParsedAgendaLine } from '@/Utils/parseAgendaText';
 
@@ -135,6 +137,10 @@ const props = defineProps<{
   recentAgendas?: RecentAgenda[] | null;
   /** The templates the meeting's body offers: each new line first says which one it uses, if any. */
   agendaTemplateSchemas?: AgendaTemplateSchema[];
+  /** Items other bodies passed on to this meeting's. */
+  pending?: PendingAgendaItems | null;
+  /** A waiting item to start with, when the reader came to add exactly that one. */
+  initialPendingId?: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -179,13 +185,31 @@ const pasteSchema = computed(() => (mode.value === 'paste'
   ? props.agendaTemplateSchemas?.find(schema => schema.key === pasteAs.value)
   : undefined));
 
-const templatedMode = computed(() => mode.value === 'lines' && Boolean(props.agendaTemplateSchemas?.length));
+const templatedMode = computed(() => mode.value === 'lines' && Boolean(props.agendaTemplateSchemas?.length || props.pending?.items.length));
 
 watch(() => [props.open, props.initialMode] as const, ([open, initialMode]) => {
   if (open && initialMode) {
     mode.value = initialMode;
   }
 });
+
+// Waiting items load after the page; a plain line already typed moves into the editor that shows them.
+watch(templatedMode, (templated) => {
+  const typed = lines.value.map((title, index) => ({ title: title.trim(), is_private: Boolean(privateFlags.value[index]) })).filter(line => line.title);
+  if (templated && typed.length) {
+    templatedRows.value = [...templatedRows.value, ...typed.map((line, index) => ({ key: `typed-${index}`, kind: 'other' as const, ...line }))];
+    lines.value = [''];
+    privateFlags.value = [];
+  }
+});
+
+watch(() => [props.open, props.initialPendingId, props.pending] as const, ([open, id, pending]) => {
+  const item = open && id ? pending?.items.find(candidate => candidate.id === id) : undefined;
+  const schema = pending?.schemas.find(candidate => candidate.key === item?.template);
+  if (item && schema && !templatedRows.value.some(row => row.kind === 'template' && row.originItemId === item.id)) {
+    templatedRows.value = [...templatedRows.value, agendaRowFromPending(schema, item)];
+  }
+}, { immediate: true });
 
 watch([mode, () => props.open], ([current, open]) => {
   if (open && current === 'previous' && props.recentAgendas == null && !loadingRecent.value) {

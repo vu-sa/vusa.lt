@@ -87,6 +87,8 @@ export interface ActionWindowDraft {
   calendarEvent?: ActionWindowCalendarEventRef;
   meeting: Partial<MeetingFormData>;
   agendaItems: AgendaItemFormData[];
+  /** A waiting item the meeting is being recorded for, so the agenda screen starts with it. */
+  pendingItemId?: string;
   checkIn: { startDate?: string; endDate?: string; note: string };
   /**
    * A coordinator asking reps "Ar vyko posėdis?" by email, picking either institutions or people.
@@ -115,6 +117,8 @@ export interface OpenOptions {
   institutions?: ActionWindowInstitutionRef[];
   lockActivityRequestInstitutions?: boolean;
   suggestedAt?: Date | string | null;
+  /** Start the agenda with this item another body passed on. */
+  pendingItemId?: string;
   /**
    * Create the meeting from an existing announcement. The event's date becomes the
    * meeting's, so the flow never asks for one, and the two are linked on submit.
@@ -165,6 +169,7 @@ const emptyDraft = (): ActionWindowDraft => ({
   calendarEvent: undefined,
   meeting: { start_time: '', type: undefined, description: '', announce_in_calendar: false },
   agendaItems: [],
+  pendingItemId: undefined,
   checkIn: { startDate: undefined, endDate: undefined, note: '' },
   activityRequest: { filters: { tenantIds: [], governanceScope: null }, selectionLimited: false, institutionsLocked: false, mode: 'institutions', institutions: [], pinned: [], people: [], unchecked: [], campaignType: null, note: '' },
 });
@@ -252,6 +257,8 @@ export function createActionWindowProvider(): ActionWindowContext {
       draft.meeting.institution_id = options.institution.id;
     }
 
+    draft.pendingItemId = options?.pendingItemId;
+
     if (options?.calendarEvent) {
       draft.calendarEvent = options.calendarEvent;
       draft.meeting.calendar_id = options.calendarEvent.id;
@@ -327,6 +334,7 @@ export function createActionWindowProvider(): ActionWindowContext {
       draft.agendaItems = draft.agendaItems
         .filter(item => !item.template)
         .map((item, index) => ({ ...item, order: index + 1 }));
+      draft.pendingItemId = undefined;
     }
     draft.institution = institution;
     draft.meeting.institution_id = institution.id;

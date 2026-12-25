@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import { relationshipSetUp } from '@/mocks/agendaHandoffFixtures';
 import { institutionTypes, timestamps } from '@/mocks/formFixtures';
 import { sheetForm } from '@/mocks/formStory';
 import { overlayStory } from '@/mocks/overlayStory';
@@ -41,3 +42,6 @@ export const Types = meta.story({
     typeOptions: institutionTypes.map(type => ({ id: String(type.id), name: type.title, parent_id: type.parent_id === null ? null : String(type.parent_id) })),
   },
 });
+
+/** Accepted items go on to the body that sees the other one, for the picked positions only. */
+export const PassesAgendaItems = meta.story({ args: relationshipSetUp });

@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import { handoffAtCentral, handoffCase, handoffFromFaculty } from '@/mocks/agendaHandoffFixtures';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { people, problems } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
@@ -55,6 +56,25 @@ const siblings = (count: number) => Array.from({ length: count }, (_, index) => 
   missing: index === 2 ? { type: 'agenda_item_type_missing', agenda_item_id: 'item-3', title: 'Klausimas 3', position: 3 } : null,
 }));
 
+/** The staff evaluation both commissions consider: the central one starts with the person only. */
+const evaluation = (institution: { id: string; name: string }, startTime: string, votes: unknown[], opinion: string | null, handoff: object): Omit<Scenario, 'label'> => {
+  const meeting = { id: STORY_MEETING_ID, title: 'Posėdis', start_time: startTime, institutions: [institution] };
+
+  return {
+    item: voting(votes, {
+      title: { lt: handoffCase.title, en: '' },
+      is_private: true,
+      template: staffEvaluationTemplate.key,
+      template_data: { ...handoffCase.data, student_opinion: opinion },
+      template_schema: staffEvaluationTemplate,
+      meeting,
+    }),
+    page: { meetingContext: meeting, meetingAgendaTemplateSchemas: [staffEvaluationTemplate], handoff },
+  };
+};
+const atFaculty = (state: 'waiting' | 'decided') =>
+  evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], 'Studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.', handoffFromFaculty(state));
+
 const scenarios = {
   unset: { label: 'No type' },
   informational: { label: 'Informational', item: { type: AgendaItemType.Informational } },
@@ -105,6 +125,12 @@ const scenarios = {
       template_schema: staffEvaluationTemplate,
     }),
     page: { meetingAgendaTemplateSchemas: [staffEvaluationTemplate, publicTemplate] },
+  },
+  passed_on: { label: 'Accepted, waiting at the next body', ...atFaculty('waiting') },
+  passed_on_decided: { label: 'Accepted, decided by the next body', ...atFaculty('decided') },
+  considered_before: {
+    label: 'Considered by another body before',
+    ...evaluation(handoffCase.central, handoffCase.centralMeeting, [vote(0, null, null, null)], null, handoffAtCentral),
   },
   cannot_delete: { label: 'May edit, not delete', item: { type: AgendaItemType.Informational }, page: { abilities: { update: true, delete: false } } },
 } satisfies Record<string, Scenario>;
@@ -201,6 +227,14 @@ export const WithoutType = meta.story();
 
 /** Its body offers templates and this item uses one. */
 export const Templated = meta.story({ args: { state: 'templated' } });
+
+export const PassedOn = meta.story({ args: { state: 'passed_on' } });
+
+export const PassedOnDecided = meta.story({ args: { state: 'passed_on_decided' } });
+
+export const ConsideredBefore = meta.story({ args: { state: 'considered_before' } });
+
+export const ConsideredBeforePhone = meta.story({ args: { state: 'considered_before' }, globals: PHONE });
 
 export const WithoutTypePhone = meta.story({ globals: PHONE });
 

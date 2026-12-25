@@ -37,6 +37,8 @@ export interface AgendaItemFormData {
   title: string;
   template?: string;
   template_data?: Record<string, string | null>;
+  /** The earlier item in another body this one continues. */
+  origin_item_id?: string;
   is_private?: boolean;
   description?: string;
   order: number;

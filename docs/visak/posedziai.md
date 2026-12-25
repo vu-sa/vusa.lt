@@ -205,6 +205,8 @@ posėdžio** (paimami ankstesnio posėdžio punktai, kuriuos gali pataisyti). Na
 darbotvarkės gale. Kaip pildyti punktus, aprašyta puslapyje
 [Darbotvarkės klausimai](/visak/darbotvarkes-klausimai).
 
+Jei kita institucija perdavė klausimų, jie siūlomi pirmiausia: [Klausimai iš kitos institucijos](/visak/darbotvarkes-klausimai#laukiantys).
+
 ### Posėdžio keitimas {#keitimas}
 
 - **Redaguoti posėdį** – pakeisti datą, tipą ir aprašymą (lietuviškai ir angliškai). Uždarius

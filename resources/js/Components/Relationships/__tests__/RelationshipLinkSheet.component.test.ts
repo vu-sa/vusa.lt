@@ -48,6 +48,23 @@ describe('RelationshipLinkSheet', () => {
     expect(form.post).toHaveBeenCalledWith(expect.stringContaining('institutionTypes.links.store'), expect.anything());
   });
 
+  it('passes accepted items from the seen body to the one that sees it, for the picked positions', async () => {
+    const passTemplates = [{ key: 'staff_evaluation', label: 'Atestacija', filter: { key: 'position', label: 'Pareigos', options: [{ value: 'professor', label: 'Profesorius' }, { value: 'assistant', label: 'Asistentas' }] } }];
+    const link = { id: 5, other: { id: '9', name: 'VU MIF PAK' }, direction: 'outgoing', kind: 'related', kind_label: 'Susijusi', mutual: false, passes: { staff_evaluation: {} } };
+    const { wrapper, form } = mountSheet({ recordName: 'Centrinė komisija', link, passTemplates });
+
+    expect(wrapper.findComponent({ name: 'PassedAgendaItemsField' }).props()).toMatchObject({ from: 'VU MIF PAK', to: 'Centrinė komisija' });
+
+    // The mocked form keeps its first values through `defaults()`.
+    form.passes = link.passes;
+    await wrapper.vm.$nextTick();
+    await wrapper.findAll('[data-testid="relationship-passes"] fieldset button')[0]!.trigger('click');
+    expect(form.passes).toEqual({ staff_evaluation: { position: ['professor'] } });
+
+    await wrapper.find('[data-testid="relationship-passes-staff_evaluation"] [role="checkbox"]').trigger('click');
+    expect(form.passes).toBeNull();
+  });
+
   it('edits only the kind and mutuality of an existing link', () => {
     const link = { id: 5, other: { id: '9', name: 'Senatas' }, direction: 'outgoing', kind: 'related', kind_label: 'Susijusi', mutual: false, scope: 'main_to_units' };
     const { wrapper, form } = mountSheet({ subject: 'type', recordId: '3', link });

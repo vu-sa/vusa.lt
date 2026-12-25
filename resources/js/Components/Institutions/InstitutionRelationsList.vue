@@ -51,6 +51,7 @@
       :record-name
       :link="editing"
       :kinds
+      :pass-templates
     />
 
     <ConfirmDialog
@@ -79,7 +80,7 @@ import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { ConfirmDialog, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import RelationshipLinkSheet from '@/Components/Relationships/RelationshipLinkSheet.vue';
-import type { RelationKindOption, RelationshipLinkRow } from '@/Components/Relationships/types';
+import type { PassTemplateOption, RelationKindOption, RelationshipLinkRow } from '@/Components/Relationships/types';
 import { useDocsHref } from '@/Composables/useDocsHref';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
@@ -123,6 +124,7 @@ const props = defineProps<{
   recordName: string;
   canManage: boolean;
   kinds: RelationKindOption[];
+  passTemplates?: PassTemplateOption[];
 }>();
 
 // The editor moved here from the retired Sistema → Ryšiai section.

@@ -5,6 +5,7 @@ import { defineComponent, h } from 'vue';
 import MeetingAgendaScreen from '@/Components/ActionWindow/screens/MeetingAgendaScreen.vue';
 import { createActionWindowProvider, type ActionWindowContext } from '@/Composables/useActionWindow';
 import { apiRequest } from '@/Composables/useApi';
+import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
 import { staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { commonStubs } from '@/tests/stubs';
 
@@ -15,17 +16,21 @@ vi.mock('@/Composables/useActionWindowData', async importOriginal => ({
 }));
 vi.mock('@/Composables/useApi', async importOriginal => ({ ...await importOriginal<object>(), apiRequest: vi.fn() }));
 
+const answer = (templates: object, pending: object = { items: [], schemas: [] }) => {
+  vi.mocked(apiRequest).mockImplementation((url => Promise.resolve(String(url).includes('pendingAgendaItems') ? { ok: true, data: pending } : templates)) as typeof apiRequest);
+};
+
 beforeEach(() => {
-  vi.mocked(apiRequest).mockResolvedValue({ ok: true, data: [] } as never);
+  answer({ ok: true, data: [] });
 });
 
-const mountScreen = () => {
+const mountScreen = (options: { pendingItemId?: string } = {}) => {
   let window!: ActionWindowContext;
 
   const wrapper = mount(defineComponent({
     setup() {
       window = createActionWindowProvider();
-      window.open({ flow: 'meeting.create', institution: { id: '1', name: 'VU SA MIF' } });
+      window.open({ flow: 'meeting.create', institution: { id: '1', name: 'VU SA MIF' }, ...options });
       window.goTo('meeting.agenda');
       return () => h(MeetingAgendaScreen);
     },
@@ -38,8 +43,29 @@ const choices = (wrapper: ReturnType<typeof mount>) =>
   wrapper.findAll('[data-slot="action-choice-button"]');
 
 describe('MeetingAgendaScreen.vue', () => {
+  it('offers the items waiting for the body first, and keeps their link in the draft', async () => {
+    answer({ ok: true, data: [] }, pendingForCentral());
+    const { wrapper, window } = mountScreen();
+    await flushPromises();
+
+    await wrapper.find('[data-testid="meeting-agenda-pending"]').trigger('click');
+    await wrapper.findAll('[data-testid="pending-agenda-add"]')[1]!.trigger('click');
+    await wrapper.findAll('button').find(button => button.text().includes('action_window.common.continue'))!.trigger('click');
+
+    expect(window.draft.agendaItems).toMatchObject([{ template: 'staff_evaluation', origin_item_id: handoffCase.facultyItemId, is_private: true }]);
+    expect(window.draft.agendaItems[0]?.template_data).toEqual(handoffCase.data);
+  });
+
+  it('starts with the item the meeting is being recorded for', async () => {
+    answer({ ok: true, data: [] }, pendingForCentral());
+    const { wrapper } = mountScreen({ pendingItemId: handoffCase.facultyItemId });
+    await flushPromises();
+
+    expect(wrapper.findAll('[data-testid="templated-agenda-row"]')).toHaveLength(1);
+  });
+
   it('asks the server for the templates of a body that is not the caller’s own', async () => {
-    vi.mocked(apiRequest).mockResolvedValue({ ok: true, data: [staffEvaluationTemplate] } as never);
+    answer({ ok: true, data: [staffEvaluationTemplate] });
     const { wrapper, window } = mountScreen();
     await choices(wrapper)[0]!.trigger('click');
     expect(wrapper.find('[data-slot="agenda-items-editor"]').exists()).toBe(false);
@@ -57,7 +83,7 @@ describe('MeetingAgendaScreen.vue', () => {
   });
 
   it('never falls back to the public editor when the templates cannot be read', async () => {
-    vi.mocked(apiRequest).mockResolvedValue({ ok: false } as never);
+    answer({ ok: false });
     const { wrapper } = mountScreen();
     await choices(wrapper)[0]!.trigger('click');
     await flushPromises();

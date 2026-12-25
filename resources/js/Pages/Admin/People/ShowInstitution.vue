@@ -58,6 +58,13 @@
     </template>
 
     <template #overview>
+      <PendingAgendaItemsSection
+        v-if="pendingAgendaItems"
+        :pending="pendingAgendaItems"
+        :upcoming-meeting
+        class="mb-10"
+        @record="item => openMeetingWindow(item.id)"
+      />
       <InstitutionOverviewSection
         :institution
         :overview
@@ -108,7 +115,7 @@
           :key="institution.id"
           :institution-id="String(institution.id)"
           :can-record-meeting="can.recordMeeting"
-          @record="openMeetingWindow"
+          @record="() => openMeetingWindow()"
         />
         <div v-else class="space-y-3" data-testid="meetings-skeleton">
           <Skeleton class="h-14" />
@@ -156,6 +163,7 @@
           :record-name="institution.name"
           :can-manage="!!can.manageLinks"
           :kinds="relationKinds ?? []"
+          :pass-templates
           data-testid="institution-relationships"
         />
       </WhenVisible>
@@ -233,6 +241,7 @@
     :record-name="institution.name"
     :link="null"
     :kinds="relationKinds ?? []"
+    :pass-templates
   />
 
   <AddCheckInDialog
@@ -281,6 +290,7 @@ import InstitutionActivityRequestHistory from '@/Components/Institutions/Institu
 import { CadenceSection } from '@/Components/Cadences';
 import InstitutionDutiesSection from '@/Components/Institutions/InstitutionDutiesSection.vue';
 import InstitutionMeetingsCollection from '@/Components/Institutions/InstitutionMeetingsCollection.vue';
+import PendingAgendaItemsSection from '@/Components/AgendaItems/PendingAgendaItemsSection.vue';
 import InstitutionOverviewSection from '@/Components/Institutions/InstitutionOverviewSection.vue';
 import { describeInstitutionRecordActivity, resolveUntrackedRecordActivity } from '@/Components/Institutions/institutionActivity';
 import { institutionScopeTextClass } from '@/Components/Institutions/institutionScope';
@@ -637,8 +647,9 @@ const handleRecordAction = (key: string) => {
 
 const actionWindow = useActionWindow();
 
-const openMeetingWindow = () => actionWindow.open({
+const openMeetingWindow = (pendingItemId?: string) => actionWindow.open({
   flow: 'meeting.create',
+  pendingItemId,
   institution: {
     id: props.institution.id,
     name: props.institution.name,

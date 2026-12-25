@@ -143,6 +143,7 @@
           :links="typeLinks ?? []"
           :can-manage="!!can.manageLinks"
           :kinds="relationKinds ?? []"
+          :pass-templates
           :type-options="typeOptions ?? []"
         />
       </div>
@@ -178,7 +179,7 @@ import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, SheetForm } from '@/Components/Patterns';
-import { RelationshipLinkList, type RelationKindOption, type RelationshipLinkRow, type RelationshipTypeOption } from '@/Components/Relationships';
+import { RelationshipLinkList, type PassTemplateOption, type RelationKindOption, type RelationshipLinkRow, type RelationshipTypeOption } from '@/Components/Relationships';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
@@ -204,6 +205,7 @@ const props = withDefaults(defineProps<{
   /** Institution types only. */
   typeLinks?: RelationshipLinkRow[];
   relationKinds?: RelationKindOption[];
+  passTemplates?: PassTemplateOption[];
   typeOptions?: RelationshipTypeOption[];
   can: { update: boolean; delete: boolean; manageLinks?: boolean; manageAssignments?: boolean; manageResponsibilities?: boolean };
 }>(), {
@@ -212,6 +214,7 @@ const props = withDefaults(defineProps<{
   responsibleDuties: () => [],
   typeLinks: undefined,
   relationKinds: undefined,
+  passTemplates: undefined,
   typeOptions: undefined,
 });
 const grantSpotlight = useFeatureSpotlight('type-responsibility-grants-v1');
