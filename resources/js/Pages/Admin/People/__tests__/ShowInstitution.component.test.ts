@@ -367,7 +367,7 @@ describe('ShowInstitution.vue', () => {
 
   it.each([
     [InstitutionScope.Vusa, 'text-brand'],
-    [InstitutionScope.University, 'text-[#78003F] dark:text-[#B46A7A]'],
+    [InstitutionScope.University, 'text-university'],
   ])('colours the eyebrow by scope: %s', (governance_scope, eyebrowClass) => {
     expect(record(createWrapper({ governance_scope })).props('eyebrowClass')).toBe(eyebrowClass);
   });

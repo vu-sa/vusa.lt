@@ -15,7 +15,7 @@
         <Input
           :model-value="options.title"
           type="text"
-          :placeholder="$t('rich-content.timetable_heading_placeholder')"
+          :placeholder="$t('rich-content.example_timetable_heading')"
           @update:model-value="updateTitle(String($event))"
         />
       </Field>

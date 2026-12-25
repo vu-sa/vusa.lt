@@ -1,38 +1,32 @@
 <template>
   <div
-    class="tiptap-editor"
+    class="tiptap-editor relative focus-within:z-20"
     :class="[
       `tiptap-editor--${preset}`,
-      isFramed && [
-        'tiptap-editor--framed border border-border bg-background transition-colors',
-        'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
-      ],
+      isFramed && ['tiptap-editor--framed', textareaVariants()],
+      compactHeight && 'tiptap-editor--compact-height',
+      // Muted, not half-transparent like a one-line field: a whole text still has to be readable.
+      disabled && 'text-muted-foreground',
     ]"
   >
     <p v-if="contentError" class="p-3 text-sm text-destructive" role="alert">
       {{ $t('editor.unsupported_content') }}
     </p>
-    <template v-if="editor && preset !== 'minimal'">
+    <template v-if="editor && !disabled">
       <TiptapContextMenus
         ref="contextMenus"
         :editor
         :show-bold
         :disable-links="!linksEnabled"
         :wiki-only="wikiLinksOnly"
-        :text-bubble="!showToolbar || tools.headingLevels.length > 0"
+        :text-bubble="!showToolbar"
         :image-menu="preset === 'full'"
+        :button-links="tools.buttonLink"
       />
+      <TiptapInsertDialogs v-if="hasInsertTools(tools) && showToolbar" ref="insertDialogs" :editor />
     </template>
 
-    <div
-      v-if="editor && showToolbar"
-      :class="[
-        'tiptap-toolbar flex flex-nowrap items-center gap-0.5 overflow-x-auto p-1',
-        isFramed ? 'border-b border-border bg-secondary/50' : 'border border-border bg-secondary/50',
-      ]"
-      role="toolbar"
-      :aria-label="$t('rich-content.toolbar')"
-    >
+    <TiptapToolbarRow v-if="editor && showToolbar && !disabled">
       <Select
         v-if="tools.headingLevels.length"
         :model-value="commands.currentHeadingLevel.value"
@@ -71,45 +65,51 @@
         <TiptapListButtons :editor />
       </template>
 
-      <template v-if="hasInsertTools(tools) || hasMoreMenu">
+      <template v-if="hasInsertTools(tools)">
         <Separator orientation="vertical" class="mx-0.5 h-5" />
-        <TiptapInsertMenu v-if="hasInsertTools(tools)" :editor :tools />
-        <TiptapMoreMenu v-if="hasMoreMenu" :editor :tools show-history />
+        <TiptapInsertMenu :editor :tools @open="insertDialogs?.open($event)" />
       </template>
 
-      <div v-if="tools.lists" class="ml-auto hidden items-center gap-0.5 pl-1 sm:flex">
-        <TiptapToolButton
-          :label="$t('rich-content.undo')"
-          :disabled="!editor.can().undo()"
-          @click="editor.chain().focus().undo().run()"
-        >
-          <Undo2 />
-        </TiptapToolButton>
-        <TiptapToolButton
-          :label="$t('rich-content.redo')"
-          :disabled="!editor.can().redo()"
-          @click="editor.chain().focus().redo().run()"
-        >
-          <Redo2 />
-        </TiptapToolButton>
-      </div>
-    </div>
+      <template v-if="hasMoreMenu" #end>
+        <TiptapMoreMenu :editor :tools show-history />
+        <div class="hidden items-center gap-0.5 sm:flex">
+          <TiptapToolButton
+            :label="$t('rich-content.undo')"
+            :disabled="!editor.can().undo()"
+            @click="editor.chain().focus().undo().run()"
+          >
+            <Undo2 />
+          </TiptapToolButton>
+          <TiptapToolButton
+            :label="$t('rich-content.redo')"
+            :disabled="!editor.can().redo()"
+            @click="editor.chain().focus().redo().run()"
+          >
+            <Redo2 />
+          </TiptapToolButton>
+        </div>
+      </template>
+    </TiptapToolbarRow>
 
     <div
+      ref="contentBox"
+      :style="draggedHeight === null ? undefined : { height: `${draggedHeight}px`, maxHeight: 'none' }"
       :class="[
-        'tiptap-content',
-        isResizable ? 'min-h-48 resize-y overflow-auto [&_.ProseMirror]:min-h-full' : 'overflow-hidden',
-        isFramed ? '' : 'border border-border bg-background',
-        { 'tiptap-content--prose': proseStyle },
+        // The editable fills the box, so a click below the last line still lands in it.
+        'tiptap-content flex flex-col [&_.ProseMirror]:grow',
+        { 'min-h-48': isMultiLine },
+        { 'tiptap-content--prose': isProse },
       ]"
     >
-      <EditorContent :editor />
+      <EditorContent :editor class="flex shrink-0 grow flex-col" />
     </div>
+
+    <FieldResizeHandle v-if="isResizable" v-model:height="draggedHeight" :target="contentBox" data-testid="tiptap-resize" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch, onBeforeUnmount, useTemplateRef } from 'vue';
+import { computed, inject, nextTick, ref, watch, onBeforeUnmount, useTemplateRef } from 'vue';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import { type AnyExtension, Extension } from '@tiptap/core';
 import { trans as $t } from 'laravel-vue-i18n';
@@ -117,13 +117,18 @@ import { Link, Undo2, Redo2 } from '@lucide/vue';
 
 import './accessible-image-commands.d.ts';
 
+import { CONTENT_EDITOR_CONTEXT } from '@/Components/RichContent/contentEditorContext';
 import { collectHeadingIds } from '@/Components/RichContent/headingAnchors';
+import { FieldResizeHandle } from '@/Components/ui/field-resize';
 import { Separator } from '@/Components/ui/separator';
+import { textareaVariants } from '@/Components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { latinizeId } from '@/Utils/String';
+import { useFieldLabel } from '@/Composables/useFieldLabel';
 
 import { type EditorPreset, getExtensionsForPreset } from './extensions/presets';
 import { KnowledgeLinkAttribute } from './extensions/KnowledgeLinkAttribute';
+import { Typography } from './extensions/Typography';
 import { linkTargetProvider } from './linkTargets';
 import { useTiptapFileUpload } from './composables/useTiptapFileUpload';
 import { useTiptapCommands } from './composables/useTiptapCommands';
@@ -133,14 +138,19 @@ import { hasInsertTools, profileForPreset, toolsFor, type ToolbarProfile } from 
 import TiptapContextMenus from './TiptapContextMenus.vue';
 import TiptapFormattingButtons from './TiptapFormattingButtons.vue';
 import TiptapListButtons from './TiptapListButtons.vue';
+import { editorSlashItems, SlashMenu } from './slashMenu';
+import TiptapInsertDialogs from './TiptapInsertDialogs.vue';
 import TiptapInsertMenu from './TiptapInsertMenu.vue';
 import TiptapMoreMenu from './TiptapMoreMenu.vue';
 import TiptapToolButton from './TiptapToolButton.vue';
+import TiptapToolbarRow from './TiptapToolbarRow.vue';
 
 import './tiptap-base.css';
 
+const fieldLabelId = useFieldLabel()?.value;
+
 const props = withDefaults(defineProps<{
-  /** Extension schema: 'minimal' | 'marks' | 'compact' | 'full' */
+  /** Extension schema: 'minimal' | 'marks' | 'full' */
   preset?: EditorPreset;
   /** Controls the toolbar offers; defaults to everything the preset supports. */
   tools?: ToolbarProfile;
@@ -154,35 +164,38 @@ const props = withDefaults(defineProps<{
   wikiLinksOnly?: boolean;
   maxCharacters?: number;
   placeholder?: string;
+  /** Language of the text, for spell checking and quotation marks; page and news editors take it from their form. */
+  lang?: string;
+  /** Id of the visible label when the editor is not inside a `FormFieldWrapper`. */
+  labelledby?: string;
   /** Keep controls next to a selection instead of reserving space above the editor. */
   toolbar?: 'inline' | 'bubble';
   /** Hide bold where the surrounding component already enforces a bold display style. */
   showBold?: boolean;
   /**
-   * Style the editing surface with `.rc-prose-editing` — the same flow/heading-scale
-   * rules as the published rich-content output — so what you type looks like what renders.
-   */
-  proseStyle?: boolean;
-  /**
    * One hairline field box with a tinted toolbar row. Defaults on for an inline toolbar;
-   * canvas and comment editors (bubble toolbar, `minimal`) stay unframed.
+   * text edited on the page itself (bubble toolbar) stays unframed.
    */
   framed?: boolean;
   /** Feature extensions (e.g. wiki links); read once when the editor is created. */
   extensions?: AnyExtension[];
   /**
-   * Let the writer drag the field taller, like a textarea. Defaults on for framed multi-line
-   * editors (form description fields); one-line `marks` fields stay fixed.
+   * Let the writer drag the field taller, like a textarea. Defaults on for framed form
+   * fields; editors on the page itself grow with their text.
    */
   resizable?: boolean;
+  /** Starts as tall as one line of text instead of a writing area; for short entries in a list. */
+  compactHeight?: boolean;
+  /** Shows the text in the same field without letting anyone change it. */
+  disabled?: boolean;
 }>(), {
   preset: 'full',
   tools: undefined,
+  lang: undefined,
   html: false,
   disableTables: false,
   toolbar: 'inline',
   showBold: true,
-  proseStyle: false,
   framed: undefined,
   extensions: () => [],
   resizable: undefined,
@@ -192,16 +205,27 @@ const emit = defineEmits<{
   'update:modelValue': [value: string | Record<string, unknown> | null];
 }>();
 
+const insertDialogs = useTemplateRef<InstanceType<typeof TiptapInsertDialogs>>('insertDialogs');
 const contextMenus = useTemplateRef<InstanceType<typeof TiptapContextMenus>>('contextMenus');
 
-const showToolbar = computed(() => props.toolbar !== 'bubble' && props.preset !== 'minimal');
+const showToolbar = computed(() => props.toolbar !== 'bubble');
+/** Longer text reads like the published page; a `marks` line takes the type of the element it sits in. */
+const isProse = computed(() => props.preset !== 'marks');
 const isFramed = computed(() => props.framed ?? showToolbar.value);
-const isResizable = computed(() => props.resizable ?? (isFramed.value && props.preset !== 'marks'));
+const isResizable = computed(() => !props.disabled && (props.resizable ?? isFramed.value));
+const isMultiLine = computed(() => isFramed.value && props.preset === 'full');
+
+const contentBox = useTemplateRef<HTMLElement>('contentBox');
+const draggedHeight = ref<number | null>(null);
+
 const tools = computed(() => toolsFor(props.tools ?? profileForPreset(props.preset), { disableTables: props.disableTables }));
 const hasMoreMenu = computed(() => {
   const t = tools.value;
   return t.lists || t.blockquote || t.clearFormatting || t.alignment || t.tag || t.headingStyle;
 });
+const contentContext = inject(CONTENT_EDITOR_CONTEXT, undefined);
+const contentLang = computed(() => props.lang ?? contentContext?.form.lang ?? 'lt');
+
 const linksEnabled = computed(() => !props.disableLinks && Boolean(editor.value?.schema.marks.link)
   && (!props.wikiLinksOnly || linkTargetProvider(editor.value) !== null));
 
@@ -221,9 +245,10 @@ const LinkShortcut = Extension.create({
   },
 });
 
+const placeholderText = props.placeholder ?? $t(props.preset === 'full' ? 'rich-content.text_placeholder_blocks' : 'rich-content.text_placeholder');
 const extensions = [
   ...getExtensionsForPreset(props.preset, {
-    placeholder: props.placeholder ?? $t('rich-content.text_placeholder'),
+    placeholder: placeholderText,
     maxCharacters: props.maxCharacters ?? null,
     disableTables: props.disableTables,
     disableLinks: props.disableLinks,
@@ -231,12 +256,21 @@ const extensions = [
     onFilePaste: props.preset === 'full' ? handleFilePaste : undefined,
   }),
   LinkShortcut,
+  Typography.configure({ lang: () => contentLang.value }),
+  ...(props.preset === 'full'
+    ? [SlashMenu.configure({
+        // A dialog takes focus, which closes an editor on the page itself, so media stays with the toolbar.
+        items: () => editorSlashItems(tools.value, showToolbar.value ? dialog => insertDialogs.value?.open(dialog) : undefined),
+      })]
+    : []),
   KnowledgeLinkAttribute,
   ...props.extensions,
 ];
 
+const labelId = props.labelledby ?? fieldLabelId;
 const contentError = ref(false);
 const editor = useEditor({
+  editable: !props.disabled,
   enableContentCheck: true,
   onContentError: ({ editor: currentEditor }) => {
     contentError.value = true;
@@ -244,7 +278,19 @@ const editor = useEditor({
   },
   editorProps: {
     attributes: {
-      class: ['focus:outline-none w-full min-h-[80px]', isFramed.value ? 'px-4 py-3 text-sm leading-relaxed' : 'px-3 py-2', props.proseStyle ? 'rc-prose-editing tracking-normal' : ''].filter(Boolean).join(' '),
+      // On the canvas no label stands beside the text, so its placeholder names it.
+      ...(labelId ? { 'aria-labelledby': labelId } : { 'aria-label': placeholderText }),
+      // Long text scrolls, so the keyboard still has to reach it.
+      ...(props.disabled && { 'aria-readonly': 'true', 'tabindex': '0' }),
+      lang: contentLang.value,
+      class: [
+        'focus:outline-none w-full',
+        !props.compactHeight && 'min-h-[80px]',
+        // 16px on a phone: iOS Safari zooms into anything smaller.
+        isFramed.value ? 'text-base leading-relaxed sm:text-sm' : '',
+        props.compactHeight ? 'px-3 py-1' : isFramed.value ? 'px-4 py-3' : 'px-3 py-2',
+        isProse.value && 'rc-prose-editing tracking-normal',
+      ].filter(Boolean).join(' '),
     },
   },
   extensions,
@@ -267,6 +313,8 @@ const editor = useEditor({
 });
 
 const commands = useTiptapCommands(editor);
+
+defineExpose({ focus: () => editor.value?.commands.focus('end') });
 
 // Heading ID generation for TOC support. Anchors the block loaded with survive a retitle;
 // a heading typed now follows its text.
@@ -313,6 +361,8 @@ watch(() => props.modelValue, (value) => {
   if (JSON.stringify(current) !== JSON.stringify(value)) editor.value.commands.setContent(normalizeContent(value), { emitUpdate: false });
 }, { deep: true });
 
+watch(() => props.disabled, disabled => editor.value?.setEditable(!disabled && !contentError.value, false));
+
 onBeforeUnmount(() => {
   clearPendingUploads();
   editor.value?.destroy();
@@ -334,6 +384,11 @@ onBeforeUnmount(() => {
   min-height: 80px;
   max-height: 400px;
   overflow-y: auto;
+}
+
+.tiptap-editor--compact-height .tiptap-content {
+  min-height: 0;
+  max-height: none;
 }
 
 /* Rich-content blocks get more room — a keyhole editing viewport for a full article

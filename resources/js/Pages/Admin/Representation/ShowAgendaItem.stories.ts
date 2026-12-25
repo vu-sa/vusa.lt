@@ -1,8 +1,8 @@
 import preview from '#storybook/preview';
 import { people, problems } from '@/Pages/Admin/recordPageFixtures';
-import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
-import { AgendaItemType, GoalStatus } from '@/Types/enums';
-import type { MeetingRepresentative } from '@/Types/MeetingPage';
+import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { AgendaItemType, GoalStatus, MeetingType } from '@/Types/enums';
+import type { MeetingRepresentative, RedactedAgendaItem } from '@/Types/MeetingPage';
 
 import ShowAgendaItem from './ShowAgendaItem.vue';
 
@@ -88,7 +88,7 @@ const scenarios = {
   public: { label: 'Public', item: { type: AgendaItemType.Informational }, page: { publicVisibility: { mode: 'public_page', url: 'https://www.vusa.lt' } } },
   calendar_event: { label: 'Public through an event', item: { type: AgendaItemType.Informational }, page: { publicVisibility: { mode: 'calendar_event', url: 'https://www.vusa.lt' } } },
   internal_item: { label: 'Internal item of a public meeting', item: { type: AgendaItemType.Informational, is_private: true }, page: { publicVisibility: { mode: 'public_page', url: 'https://www.vusa.lt' } } },
-  private: { label: 'Redacted', item: { is_private: true, title: { lt: 'Vidinis klausimas', en: '' } }, page: { isRedacted: true, abilities: { update: false, delete: false } } },
+  private: { label: 'Redacted' },
   first: { label: 'First item', item: { id: 'item-1', order: 1, title: { lt: 'Darbotvarkės tvirtinimas', en: '' } } },
   last: { label: 'Last item', item: { id: 'item-3', order: 3, title: { lt: 'Kiti klausimai', en: '' } } },
   only: { label: 'Only item', item: { id: 'item-1', order: 1 }, page: { siblingAgendaItems: siblings(1) } },
@@ -113,6 +113,34 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
           ...(args.state === JOINT ? [{ id: 'institution-2', name: 'VU Matematikos ir informatikos fakulteto taryba' }] : []),
         ],
       };
+
+      if (args.state === 'private') {
+        const agendaItem = { id: 'item-2', order: 2, is_private: true, is_redacted: true, title: 'Vidinis klausimas' } satisfies Omit<RedactedAgendaItem, 'can'>;
+        const publicSiblings = siblings(3).map(({ id, order, title, brought_by_students, start_time, end_time }) => ({
+          id,
+          order,
+          title,
+          brought_by_students,
+          start_time,
+          end_time,
+          meeting_id: meeting.id,
+          type: AgendaItemType.Informational,
+          is_private: false,
+          description: null,
+          student_position: null,
+          main_vote: null,
+          votes: [],
+        }));
+
+        return {
+          agendaItem,
+          siblingAgendaItems: [publicSiblings[0]!, agendaItem, publicSiblings[2]!],
+          meetingContext: { id: meeting.id, title: meeting.title, start_time: meeting.start_time, type: MeetingType.Remote },
+          readOnly: true,
+          isRedacted: true,
+          abilities: { update: false, delete: false },
+        };
+      }
 
       return {
         agendaItem: {
@@ -147,8 +175,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     },
   }),
   title: 'Admin/Record pages/Agenda item',
+  component: ShowAgendaItem,
   tags: ['record-page', '!autodocs'],
-});
+} as RecordPageStoryMeta);
 
 export default meta;
 

@@ -117,27 +117,6 @@ class UmamiClient
     }
 
     /**
-     * Totals only, e.g. a record's first week after publishing.
-     *
-     * @param  list<string>  $paths
-     * @return array{pageviews: int, visitors: int, visits: int, bounces: int, totaltime: int}|null
-     */
-    public function totals(string $hostname, array $paths, CarbonInterface $start, CarbonInterface $end): ?array
-    {
-        if (! $this->isConfigured() || $paths === []) {
-            return null;
-        }
-
-        $cacheKey = sprintf('umami.totals.%s.%s.%s.%s', $hostname, md5(implode(',', $paths)), $start->toDateString(), $end->toDateString());
-
-        return Cache::remember($cacheKey, self::RESULT_TTL, function () use ($hostname, $paths, $start, $end) {
-            $stats = $this->get('stats', $this->range($start, $end, ['hostname' => $hostname, 'path' => implode(',', $paths)]));
-
-            return $stats === null ? null : $this->normalizeTotals($stats);
-        });
-    }
-
-    /**
      * Views per path on one hostname, for the view counts in content lists.
      *
      * One call covers a whole list. `complete` is false when the site has more paths than the limit:

@@ -209,12 +209,12 @@ describe('NavigationRootItem.vue — column layout', () => {
   });
 });
 
-describe('NavigationRootItem.vue — full-height-background-link drag restriction', () => {
+describe('NavigationRootItem.vue — card drag restriction', () => {
   beforeEach(() => {
     registeredSortables.length = 0;
   });
 
-  function makeRootWithFullHeight(): AdminNavigationRoot {
+  function makeRootWithCard(): AdminNavigationRoot {
     return {
       id: 2,
       name: 'Root',
@@ -226,35 +226,47 @@ describe('NavigationRootItem.vue — full-height-background-link drag restrictio
       extra_attributes: {},
       cols: 3,
       links: [
-        [{ id: 30, name: 'Hero', url: '/hero', parent_id: 2, lang: 'lt', order: 0, is_active: true, extra_attributes: { type: 'full-height-background-link', column: 1 } }],
+        [{ id: 30, name: 'Hero', url: '/hero', parent_id: 2, lang: 'lt', order: 0, is_active: true, extra_attributes: { type: 'card', column: 1 } }],
         [{ id: 31, name: 'Regular', url: '/reg', parent_id: 2, lang: 'lt', order: 0, is_active: true, extra_attributes: { column: 2 } }],
         [],
       ],
     };
   }
 
-  it('allows dragging a full-height item into an empty column', async () => {
-    mount(NavigationRootItem, { props: { root: makeRootWithFullHeight() }, global: { stubs: alertDialogStubs } });
+  it('allows dragging a card into an empty column', async () => {
+    mount(NavigationRootItem, { props: { root: makeRootWithCard() }, global: { stubs: alertDialogStubs } });
     await nextTick();
 
     const [column1, , column3] = registeredSortables;
-    const draggedFullHeight = { dataset: { linkId: '30' } } as unknown as HTMLElement;
+    const draggedCard = { dataset: { linkId: '30' } } as unknown as HTMLElement;
 
-    expect(column1.onMove({ dragged: draggedFullHeight, from: column1.elRef.value, to: column3.elRef.value })).toBe(true);
+    expect(column1.onMove({ dragged: draggedCard, from: column1.elRef.value, to: column3.elRef.value })).toBe(true);
   });
 
-  it('blocks dragging a full-height item into a column that already has other items', async () => {
-    mount(NavigationRootItem, { props: { root: makeRootWithFullHeight() }, global: { stubs: alertDialogStubs } });
+  it('blocks dragging a card into a column that already has other items', async () => {
+    mount(NavigationRootItem, { props: { root: makeRootWithCard() }, global: { stubs: alertDialogStubs } });
     await nextTick();
 
     const [column1, column2] = registeredSortables;
-    const draggedFullHeight = { dataset: { linkId: '30' } } as unknown as HTMLElement;
+    const draggedCard = { dataset: { linkId: '30' } } as unknown as HTMLElement;
 
-    expect(column1.onMove({ dragged: draggedFullHeight, from: column1.elRef.value, to: column2.elRef.value })).toBe(false);
+    expect(column1.onMove({ dragged: draggedCard, from: column1.elRef.value, to: column2.elRef.value })).toBe(false);
   });
 
-  it('blocks dragging a regular item into a column that already holds a full-height item', async () => {
-    mount(NavigationRootItem, { props: { root: makeRootWithFullHeight() }, global: { stubs: alertDialogStubs } });
+  it('allows stacking a card with other cards', async () => {
+    const root = makeRootWithCard();
+    root.links[1]![0]!.extra_attributes = { type: 'card', column: 2 };
+    mount(NavigationRootItem, { props: { root }, global: { stubs: alertDialogStubs } });
+    await nextTick();
+
+    const [column1, column2] = registeredSortables;
+    const dragged = { dataset: { linkId: '30' } } as unknown as HTMLElement;
+
+    expect(column1!.onMove({ dragged, from: column1!.elRef.value, to: column2!.elRef.value })).toBe(true);
+  });
+
+  it('blocks dragging a regular item into a column that already holds a card', async () => {
+    mount(NavigationRootItem, { props: { root: makeRootWithCard() }, global: { stubs: alertDialogStubs } });
     await nextTick();
 
     const [column1, column2] = registeredSortables;
@@ -264,7 +276,7 @@ describe('NavigationRootItem.vue — full-height-background-link drag restrictio
   });
 
   it('allows dragging a regular item into an empty column', async () => {
-    mount(NavigationRootItem, { props: { root: makeRootWithFullHeight() }, global: { stubs: alertDialogStubs } });
+    mount(NavigationRootItem, { props: { root: makeRootWithCard() }, global: { stubs: alertDialogStubs } });
     await nextTick();
 
     const [, column2, column3] = registeredSortables;
@@ -274,13 +286,13 @@ describe('NavigationRootItem.vue — full-height-background-link drag restrictio
   });
 
   it('always allows a same-column move regardless of type', async () => {
-    mount(NavigationRootItem, { props: { root: makeRootWithFullHeight() }, global: { stubs: alertDialogStubs } });
+    mount(NavigationRootItem, { props: { root: makeRootWithCard() }, global: { stubs: alertDialogStubs } });
     await nextTick();
 
     const [column1] = registeredSortables;
-    const draggedFullHeight = { dataset: { linkId: '30' } } as unknown as HTMLElement;
+    const draggedCard = { dataset: { linkId: '30' } } as unknown as HTMLElement;
 
-    expect(column1.onMove({ dragged: draggedFullHeight, from: column1.elRef.value, to: column1.elRef.value })).toBe(true);
+    expect(column1.onMove({ dragged: draggedCard, from: column1.elRef.value, to: column1.elRef.value })).toBe(true);
   });
 });
 

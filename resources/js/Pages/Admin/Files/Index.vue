@@ -19,7 +19,6 @@
             type="button"
             variant="outline"
             voice="sentence"
-            size="lg"
             :aria-label="$t('files.ui.add_folder')"
             @click="openCreateFolder"
           >
@@ -31,7 +30,7 @@
           v-if="props.abilities.upload"
           type="button"
           variant="brand"
-          size="lg"
+          class="text-sm"
           @click="fileManagerRef?.openUpload()"
         >
           <Upload class="size-4" aria-hidden="true" />
@@ -54,7 +53,6 @@
       :searching
       :initial-state
       @change-directory="visitPath"
-      @back="handleBack"
       @update="handleUpdate"
       @search="handleSearch"
       @state-change="syncUrl"
@@ -79,7 +77,6 @@ import type {
   TypeFilter,
 } from '@/Components/FileManager/types';
 import { useFileSearch } from '@/Components/FileManager/useFileSearch';
-import { parentPath } from '@/Components/FileManager/utils';
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import StagingNote from '@/Components/StagingNote.vue';
@@ -140,10 +137,6 @@ function visitPath(nextPath: string) {
       },
     },
   );
-}
-
-function handleBack() {
-  visitPath(parentPath(props.path));
 }
 
 /** Refresh in place after an upload — not a navigation, so the list stays and history is untouched. */

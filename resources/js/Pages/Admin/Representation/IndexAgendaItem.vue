@@ -5,7 +5,6 @@
     collection="agenda_items"
     :eyebrow="$t('shell.workspaces.atstovavimas.title')"
     :title="$t('Darbotvarkės klausimai')"
-    :lead="$t('Visų posėdžių darbotvarkės klausimai vienoje vietoje.')"
     default-view="rows"
     :item-key="item => String(item.id)"
     :columns

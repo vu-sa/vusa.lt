@@ -1,20 +1,15 @@
 <template>
   <div class="space-y-5" data-slot="permission-matrix">
     <div class="flex flex-wrap items-center gap-2">
-      <div class="relative min-w-56 flex-1 sm:max-w-xs">
-        <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <Input
-          v-model="search"
-          type="search"
-          :placeholder="$t('responsibilities.matrix.search')"
-          :aria-label="$t('responsibilities.matrix.search')"
-          class="pl-9"
-          data-testid="matrix-search"
-        />
-      </div>
+      <SearchField
+        v-model="search"
+        :placeholder="$t('responsibilities.matrix.search')"
+        class="min-w-56 flex-1 sm:max-w-xs"
+        data-testid="matrix-search"
+      />
       <button
         type="button"
-        :class="controlVariants({ active: onlyGranted, voice: 'sentence' })"
+        :class="controlVariants({ size: 'sm', active: onlyGranted, voice: 'sentence' })"
         :aria-pressed="onlyGranted"
         data-testid="matrix-only-granted"
         @click="onlyGranted = !onlyGranted"
@@ -27,7 +22,7 @@
         v-show="areaHasRows(area)"
         :key="area"
         type="button"
-        :class="controlVariants({ active: activeArea === area, voice: 'sentence' })"
+        :class="controlVariants({ size: 'sm', active: activeArea === area, voice: 'sentence' })"
         :aria-pressed="activeArea === area"
         @click="activeArea = activeArea === area ? null : area"
       >
@@ -43,14 +38,14 @@
     <table v-if="visibleAreas.length" class="hidden w-full border-collapse text-sm xl:table" data-testid="matrix-table">
       <thead class="sticky top-[var(--shell-chrome-height,0px)] z-20 bg-background">
         <tr class="border-b border-border">
-          <th scope="col" class="w-[34%] py-2 pr-4 text-left text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+          <th scope="col" class="w-[34%] py-2 pr-4 text-left text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
             {{ $t('responsibilities.matrix.resource') }}
           </th>
           <th
             v-for="ability in ABILITIES"
             :key="ability"
             scope="col"
-            class="px-1 py-2 text-left text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
+            class="px-1 py-2 text-left text-2xs font-semibold tracking-wide text-muted-foreground uppercase"
           >
             {{ abilityLabel(ability) }}
           </th>
@@ -58,7 +53,7 @@
       </thead>
       <tbody v-for="area in visibleAreas" :key="area.key">
         <tr>
-          <th :colspan="ABILITIES.length + 1" scope="rowgroup" class="pt-6 pb-1 text-left text-[11px] font-semibold tracking-wide text-brand uppercase">
+          <th :colspan="ABILITIES.length + 1" scope="rowgroup" class="pt-6 pb-1 text-left text-2xs font-semibold tracking-wide text-brand uppercase">
             {{ $t(`shell.workspaces.${area.key}.title`) }}
           </th>
         </tr>
@@ -96,7 +91,7 @@
     <!-- Phone and narrow tablet: one block per resource, abilities as rows. -->
     <div v-if="visibleAreas.length" class="space-y-8 xl:hidden">
       <section v-for="area in visibleAreas" :key="area.key" class="space-y-4">
-        <h3 class="text-[11px] font-semibold tracking-wide text-brand uppercase">
+        <h3 class="text-2xs font-semibold tracking-wide text-brand uppercase">
           {{ $t(`shell.workspaces.${area.key}.title`) }}
         </h3>
         <div v-for="resource in area.resources" :key="resource.key" class="border-t border-border pt-3">
@@ -161,11 +156,11 @@
 <script setup lang="ts">
 import { computed, ref, toRef } from 'vue';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Lock, Search } from '@lucide/vue';
+import { Lock } from '@lucide/vue';
 
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { controlCountClass, controlVariants } from '@/Components/ui/control';
-import { Input } from '@/Components/ui/input';
 
 import PermissionCell from './PermissionCell.vue';
 import { ABILITIES, abilityLabel, permissionLabel, resourceIcon, resourceLabel } from './permissionLabels';

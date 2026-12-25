@@ -57,7 +57,7 @@
 
     <p
       v-if="trash?.active"
-      class="flex items-center gap-2 border-l-2 border-status-attention bg-status-attention-surface px-4 py-3 text-sm text-status-attention"
+      :class="['flex items-center gap-2 rounded-lg border px-4 py-3 text-sm text-status-attention', noticeToneClass.attention]"
       role="status"
     >
       <Trash2 class="size-4 shrink-0" aria-hidden="true" />
@@ -149,8 +149,10 @@
 import { Head, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Trash2 } from '@lucide/vue';
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue';
 
+import { noticeToneClass } from '@/Components/ui/alert';
+import { EMPTY_STATE_HEADING_KEY } from '@/Components/Patterns/emptyState';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import CollectionActiveChips from '@/Components/Collection/CollectionActiveChips.vue';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
@@ -170,6 +172,8 @@ import { useCollectionControls } from '@/Composables/useCollectionControls';
 import { useCollectionView, type CollectionViewMode } from '@/Composables/useCollectionView';
 import { useListDetailSelection } from '@/Composables/useListDetailSelection';
 import { formatRecordDate } from '@/Utils/dateTime';
+
+provide(EMPTY_STATE_HEADING_KEY, 'h2');
 
 const props = withDefaults(defineProps<{
   source: CollectionSource<T>;

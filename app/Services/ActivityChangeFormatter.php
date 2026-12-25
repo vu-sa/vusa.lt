@@ -5,9 +5,11 @@ namespace App\Services;
 use App\Enums\ModelEnum;
 use App\Models\Activity;
 use App\Models\ContentPart;
+use App\Models\Meeting;
 use App\Models\Role;
 use App\Support\ActivityFields;
 use App\Support\Auditables;
+use App\Support\MeetingTitle;
 use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Casts\AsCollection;
 use Illuminate\Database\Eloquent\Model;
@@ -179,6 +181,15 @@ class ActivityChangeFormatter
 
         foreach ($lookups as $targetClass => $ids) {
             if (! class_exists($targetClass) || ! is_a($targetClass, Model::class, true)) {
+                continue;
+            }
+
+            // A meeting's own title does not say whose it is.
+            if ($targetClass === Meeting::class) {
+                $resolved[$targetClass] = Meeting::withTrashed()->with('institutions')->findMany($ids)
+                    ->mapWithKeys(fn (Meeting $meeting) => [$meeting->id => MeetingTitle::withInstitutions($meeting, app()->getLocale())])
+                    ->all();
+
                 continue;
             }
 
@@ -397,7 +408,7 @@ class ActivityChangeFormatter
         }
 
         if ($subject instanceof Model) {
-            foreach (['title', 'name'] as $attribute) {
+            foreach (['title', 'name', 'label', 'lecturer', 'text'] as $attribute) {
                 $value = $subject->getAttribute($attribute);
 
                 if (is_string($value) && $value !== '') {
@@ -406,9 +417,23 @@ class ActivityChangeFormatter
             }
         }
 
-        $alias = Auditables::aliasFor($activity->subjectClass());
+        // A removed row can still be named from what was logged about it.
+        $logged = $activity->attribute_changes?->get('old') ?? [];
 
-        return Str::headline($alias ?? 'record');
+        foreach (['title', 'name', 'label', 'lecturer'] as $attribute) {
+            $value = $logged[$attribute] ?? null;
+            $names = is_array($value) ? $value : $this->decodeLocaleMap($value);
+            $name = $names === null ? $value : (($names[app()->getLocale()] ?? null) ?: ($names['lt'] ?? null));
+
+            if (is_string($name) && $name !== '') {
+                return $name;
+            }
+        }
+
+        $alias = Auditables::aliasFor($activity->subjectClass()) ?? 'record';
+        $modelKey = 'entities.'.Str::camel($alias).'.model';
+
+        return Lang::has($modelKey) ? Str::ucfirst(trans_choice($modelKey, 1)) : Str::headline($alias);
     }
 
     /**
@@ -493,7 +518,7 @@ class ActivityChangeFormatter
 
     protected function resolveLabel(string $ownerClass, string $key): string
     {
-        $alias = Auditables::aliasFor($ownerClass);
+        $alias = $this->entityKey($ownerClass);
         $candidates = [$key];
 
         if (str_ends_with($key, '_id')) {
@@ -503,14 +528,14 @@ class ActivityChangeFormatter
         if ($alias !== null) {
             foreach ($candidates as $candidate) {
                 if (Lang::has("entities.{$alias}.{$candidate}")) {
-                    return __("entities.{$alias}.{$candidate}");
+                    return Str::ucfirst(__("entities.{$alias}.{$candidate}"));
                 }
             }
         }
 
         foreach ($candidates as $candidate) {
             if (Lang::has("entities.common.{$candidate}")) {
-                return __("entities.common.{$candidate}");
+                return Str::ucfirst(__("entities.common.{$candidate}"));
             }
         }
 
@@ -615,12 +640,16 @@ class ActivityChangeFormatter
 
     protected function enumDisplay(string $ownerClass, string $key, mixed $raw): ?string
     {
+        if (is_array($raw)) {
+            return collect($raw)->map(fn (mixed $item): ?string => $this->enumDisplay($ownerClass, $key, $item))->filter()->implode(', ') ?: null;
+        }
+
         if (! is_scalar($raw)) {
             return null;
         }
 
         $value = (string) $raw;
-        $alias = Auditables::aliasFor($ownerClass);
+        $alias = $this->entityKey($ownerClass);
 
         if ($alias !== null) {
             $optionKey = "entities.{$alias}.{$key}_options.{$value}";
@@ -631,6 +660,14 @@ class ActivityChangeFormatter
         }
 
         return Str::headline($value);
+    }
+
+    /** entities.php keys are camelCase, while some aliases are snake_case. */
+    private function entityKey(string $ownerClass): ?string
+    {
+        $alias = Auditables::aliasFor($ownerClass);
+
+        return $alias === null ? null : Str::camel($alias);
     }
 
     protected function dateDisplay(mixed $raw, string $format): ?string

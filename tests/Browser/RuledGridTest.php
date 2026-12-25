@@ -67,7 +67,7 @@ it('renders institution contact details in a grid without horizontal overflow', 
     foreach ([390, 820, 1180, 1440] as $width) {
         $page->resize($width, 900);
 
-        expect($page->script('document.querySelectorAll("[data-slot=\"ruled-grid\"] > *").length'))->toBe(7)
+        expect($page->script('document.querySelectorAll("[data-slot=\"institution-details\"] > *").length'))->toBe(7)
             ->and($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
     }
 

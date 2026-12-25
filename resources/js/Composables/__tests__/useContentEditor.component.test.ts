@@ -232,15 +232,175 @@ describe('content recovery and saves', () => {
     expect(active.editor.saveError.value).toBe('TypeError: Offline');
   });
 
-  it('offers distinct device and server copies without overwriting them', async () => {
-    storage.mockResolvedValue({ snapshot: { title: 'Device' }, updated_at: new Date().toISOString() });
-    requests.get.mockResolvedValue(success({ snapshot: { title: 'Server' }, updated_at: new Date().toISOString(), revision: 4 }));
+  const copy = (snapshot: ContentEditorData, revision = 0, draft = 1) => ({ id: draft, draft_id: draft, snapshot: { id: 1, content_version: 'old', content: { parts: [] }, ...snapshot }, updated_at: new Date().toISOString(), revision });
+
+  it.each([
+    ['server', undefined, copy({ title: 'Server' }, 4), 'Server'],
+    ['device', copy({ title: 'Device' }), null, 'Device'],
+    ['device, made on top of the server copy', copy({ title: 'Device' }, 4), copy({ title: 'Server' }, 4), 'Device'],
+  ])('continues the unsaved changes kept on the %s', async (_label, local, server, title) => {
+    storage.mockResolvedValue(local);
+    requests.get.mockResolvedValue(success(server));
     const active = session();
     await flushPromises();
-    expect(active.editor.copies.value.map(copy => copy.source)).toEqual(['local', 'server']);
+
+    expect(active.form.title).toBe(title);
+    expect(active.editor.ready.value).toBe(true);
+    expect(active.editor.copies.value).toEqual([]);
+    expect(active.editor.restored.value?.fields).toEqual(['title']);
+  });
+
+  it('asks when another device changed the server copy after this one', async () => {
+    storage.mockResolvedValue(copy({ title: 'Device' }, 3));
+    requests.get.mockResolvedValue(success(copy({ title: 'Server' }, 4)));
+    const active = session();
+    await flushPromises();
+
+    expect(active.editor.copies.value.map(({ source }) => source)).toEqual(['local', 'server']);
     expect(active.form.title).toBe('Original');
     expect(active.editor.ready.value).toBe(false);
     expect(requests.put).not.toHaveBeenCalled();
+  });
+
+  it('asks when the server copy was replaced by a new one with a lower revision', async () => {
+    storage.mockResolvedValue(copy({ title: 'Device' }, 5, 1));
+    requests.get.mockResolvedValue(success(copy({ title: 'Server' }, 1, 2)));
+    const active = session();
+    await flushPromises();
+
+    expect(active.editor.copies.value.map(({ source }) => source)).toEqual(['local', 'server']);
+    expect(requests.put).not.toHaveBeenCalled();
+  });
+
+  it('keeps what was typed before the copies arrived as a choice', async () => {
+    let arrive!: (value: unknown) => void;
+    requests.get.mockImplementation(() => new Promise((resolve) => {
+      arrive = resolve;
+    }));
+    const active = session();
+    await flushPromises();
+    active.form.title = 'Typed early';
+    arrive(success(copy({ title: 'Server' }, 4)));
+    await flushPromises();
+
+    expect(active.form.title).toBe('Typed early');
+    expect(active.editor.copies.value.map(({ snapshot }) => snapshot.title)).toEqual(['Typed early', 'Server']);
+  });
+
+  it('forgets the copies once every edit is undone', async () => {
+    vi.useFakeTimers();
+    try {
+      const active = session();
+      await flushPromises();
+      active.form.title = 'Changed';
+      await flushPromises();
+      await vi.advanceTimersByTimeAsync(2000);
+      storage.mockClear();
+      active.form.title = 'Original';
+      await flushPromises();
+      await vi.advanceTimersByTimeAsync(2000);
+
+      expect(storage).toHaveBeenLastCalledWith(expect.any(String), 'delete');
+      expect(requests.delete).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ body: { revision: 1 } }));
+      expect(active.editor.status.value).toBe('idle');
+    }
+    finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not discard while a save is running', async () => {
+    let finish!: (value: unknown) => void;
+    requests.get.mockResolvedValue(success(copy({ title: 'Server' }, 4)));
+    requests.save.mockImplementation(() => new Promise((resolve) => {
+      finish = resolve;
+    }));
+    const active = session();
+    await flushPromises();
+    const saving = active.editor.save();
+    await flushPromises();
+
+    await active.editor.discard();
+
+    expect(active.form.title).toBe('Server');
+    expect(requests.delete).not.toHaveBeenCalled();
+    finish(success({ id: 1, title: 'Server', content_version: 'new', content: { parts: [] } }));
+    await saving;
+    expect(active.form.content_version).toBe('new');
+  });
+
+  it('keeps edits typed while a finished save meets another device\'s copy', async () => {
+    let finish!: (value: unknown) => void;
+    requests.delete.mockImplementation(() => new Promise((resolve) => {
+      finish = resolve;
+    }));
+    const active = session();
+    await flushPromises();
+    active.form.title = 'Saved';
+    requests.save.mockResolvedValue(success({ id: 1, title: 'Saved', content_version: 'new', content: { parts: [] } }));
+    const saving = active.editor.save();
+    await flushPromises();
+    active.form.title = 'Typed after';
+    finish({ ...failure(409, 'Conflict'), body: { data: copy({ title: 'Other device' }, 2) } });
+    await saving;
+
+    expect(active.editor.copies.value.map(({ snapshot }) => snapshot.title)).toEqual(['Typed after', 'Other device']);
+  });
+
+  it('reads the highlights of older device copies as plain text', async () => {
+    storage.mockResolvedValue(copy({ title: 'Original', highlights: ['<b>A</b> & B'] }));
+    const active = session({ id: 1, title: 'Original', highlights: [], content_version: 'old', content: { parts: [] } });
+    await flushPromises();
+
+    expect(active.form.highlights).toEqual(['&lt;b&gt;A&lt;/b&gt; &amp; B']);
+  });
+
+  it('asks when someone saved a newer version, and saves the chosen copy over it', async () => {
+    requests.get.mockResolvedValue(success(copy({ title: 'Mine', content_version: 'older' }, 4)));
+    const active = session();
+    await flushPromises();
+
+    expect(active.editor.copies.value.map(({ source }) => source)).toEqual(['server', 'saved']);
+    await active.editor.restore(0);
+    expect(active.form.title).toBe('Mine');
+    expect(active.form.content_version).toBe('old');
+  });
+
+  it('ignores a copy that differs only in key order, empty values and block keys', async () => {
+    storage.mockResolvedValue({ snapshot: { content: { parts: [{ json_content: { b: 1, a: 2, overlay: { title: '' } }, type: 'tiptap', id: 5, key: 'x' }] }, meta_description: null, title: 'Original', id: 1, content_version: 'old' }, updated_at: new Date().toISOString() });
+    const active = session({ id: 1, title: 'Original', meta_description: '', content_version: 'old', content: { parts: [{ id: 5, type: 'tiptap', json_content: { a: 2, b: 1 } }] } });
+    await flushPromises();
+
+    expect(active.editor.restored.value).toBeNull();
+    expect(active.editor.ready.value).toBe(true);
+  });
+
+  it('returns to the saved version when the changes are discarded', async () => {
+    requests.get.mockResolvedValue(success(copy({ title: 'Server', parent_id: 9 }, 4)));
+    const active = session();
+    await flushPromises();
+    active.form.title = 'Typed afterwards';
+
+    await active.editor.discard();
+
+    expect(active.form.title).toBe('Original');
+    expect(requests.delete).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ body: { revision: 4 } }));
+    expect(storage).toHaveBeenCalledWith(expect.any(String), 'delete');
+    expect(active.editor.restored.value).toBeNull();
+    expect(active.editor.ready.value).toBe(true);
+  });
+
+  it('keeps the changes when discarding fails', async () => {
+    requests.get.mockResolvedValue(success(copy({ title: 'Server' }, 4)));
+    requests.delete.mockResolvedValue(failure(0, 'Offline'));
+    const active = session();
+    await flushPromises();
+
+    await active.editor.discard();
+
+    expect(active.form.title).toBe('Server');
+    expect(active.editor.restored.value).not.toBeNull();
+    expect(active.editor.ready.value).toBe(true);
   });
 
   it('preserves typing during a save and retains recovery for those newer changes', async () => {
@@ -309,10 +469,23 @@ describe('content recovery and saves', () => {
     storage.mockResolvedValue({ snapshot: { id: 7, title: 'Recovered', content_version: 'saved', content: { parts: [] } }, updated_at: new Date().toISOString() });
     const active = session({ id: undefined, title: '', content_version: undefined, content: { parts: [] } });
     await flushPromises();
-    await active.editor.restore(0);
     requests.save.mockResolvedValue(success({ id: 7, title: 'Recovered', content_version: 'next', content: { parts: [] } }));
     await active.editor.save();
     expect(requests.save).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ method: 'PATCH' }));
+    expect(active.editor.currentId.value).toBe(7);
+  });
+
+  it('discards back to the saved record when its creation form is reopened', async () => {
+    storage.mockResolvedValue(copy({ id: 7, title: 'Typed later', content_version: 'saved' }));
+    requests.get.mockResolvedValueOnce(success(null))
+      .mockResolvedValue(success({ id: 7, title: 'Created', content_version: 'saved', content: { parts: [] } }));
+    const active = session({ id: undefined, title: '', content_version: undefined, content: { parts: [] } });
+    await flushPromises();
+    expect(active.form.title).toBe('Typed later');
+
+    await active.editor.discard();
+
+    expect(active.form.title).toBe('Created');
     expect(active.editor.currentId.value).toBe(7);
   });
 

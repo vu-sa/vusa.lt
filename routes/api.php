@@ -204,7 +204,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
         // ViSAK tenant timeline, Gantt rows and windowed meetings, and paginated representative activity
         Route::get('visak/statistics/{group}', [AtstovavimasApiController::class, 'statistics'])
-            ->whereIn('group', ['overview', 'coverage', 'meetings'])->name('visak.statistics');
+            ->whereIn('group', ['overview', 'coverage', 'meetings', 'records', 'comparison'])->name('visak.statistics');
         Route::get('visak/timeline', [AtstovavimasApiController::class, 'timeline'])->name('visak.timeline');
         Route::get('visak/timeline/history', [AtstovavimasApiController::class, 'statusHistory'])->name('visak.timeline.history');
         Route::get('visak/rep-metrics', [AtstovavimasApiController::class, 'repMetrics'])->name('visak.repMetrics');
@@ -282,6 +282,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::post('files', [FileApiController::class, 'store'])->name('files.store');
             Route::get('files/search', [FileApiController::class, 'search'])->name('files.search');
             Route::get('files/allowed-types', [FileApiController::class, 'allowedTypes'])->name('files.allowedTypes');
+            Route::post('files/archive', [FileApiController::class, 'archive'])->middleware('throttle:20,1')->name('files.archive');
             Route::get('files/thumbnail', [FileApiController::class, 'thumbnail'])->name('files.thumbnail');
         });
 
@@ -304,6 +305,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         // selector (page/news/calendar/institution/document), so NavigationForm never
         // has to assemble Ziggy routes from raw record fields itself.
         Route::post('navigation/resolve-url', [NavigationLinkApiController::class, 'resolveUrl'])->name('navigation.resolveUrl');
+        Route::post('navigation/describe-url', [NavigationLinkApiController::class, 'describeUrl'])->name('navigation.describeUrl');
 
         // Institution follow management
         Route::prefix('institutions')->name('institutions.')->group(function (): void {

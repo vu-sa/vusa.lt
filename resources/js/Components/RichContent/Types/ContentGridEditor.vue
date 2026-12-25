@@ -70,7 +70,7 @@
       <!-- Row management -->
       <div v-for="(row, rowIndex) in json_content" :key="rowIndex" class="flex flex-col gap-4">
         <div
-          class="flex w-full items-center gap-4 rounded-md border bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800/30">
+          class="flex w-full items-center gap-4 rounded-md border border-border bg-(--inset) p-3">
           <h4 class="font-medium">
             {{ $t('Eilutė :number', { number: String(rowIndex + 1) }) }}
           </h4>
@@ -94,7 +94,7 @@
           <!-- Grid content -->
           <div :class="['grid', options.gap || 'gap-4', 'grid-cols-12']">
             <div v-for="(column, colIndex) in row.columns" :key="colIndex"
-              :class="[column.width, 'flex flex-col gap-2 rounded-md border bg-zinc-50/70 p-4 dark:border-zinc-700 dark:bg-zinc-800/20']">
+              :class="[column.width, 'flex flex-col gap-2 rounded-md border border-border bg-(--inset) p-4']">
               <div class="flex items-center gap-4">
                 <FormFieldWrapper id="`width-${rowIndex}-${colIndex}`" :label="$t('Plotis')" class="max-w-[140px]">
                   <Select v-model="column.width">
@@ -140,7 +140,7 @@
               <!-- Content editor based on content type -->
               <div class="mt-2 w-full">
                 <div v-if="column.content.type === 'tiptap'" class="w-full">
-                  <TiptapEditor v-model="column.content.value" preset="compact" />
+                  <TiptapEditor v-model="column.content.value" preset="full" />
                 </div>
                 <div v-else-if="column.content.type === 'image'" class="flex flex-col gap-3">
                   <FormFieldWrapper :id="`image-${rowIndex}-${colIndex}`" :label="$t('rich-content.image')">
@@ -150,14 +150,14 @@
                         {{ $t('rich-content.select_image') }}
                       </TiptapImageButton>
                       <div v-else class="relative">
-                        <img :src="column.content.value" class="aspect-video w-full rounded-lg object-cover"
+                        <img :src="column.content.value" :alt="column.content.alt ?? ''" class="aspect-video w-full rounded-lg object-cover"
                           :style="column.content.objectPosition ? { objectPosition: column.content.objectPosition } : undefined">
                         <div class="absolute top-1 right-1 flex gap-1">
-                          <Button size="icon-sm" variant="ghost" class="rounded-full bg-white/80 dark:bg-zinc-900/80"
+                          <Button size="icon-sm" variant="ghost" class="rounded-full bg-popover/80"
                             @click="openFocalPoint(column)">
                             <IFluentTarget24Regular />
                           </Button>
-                          <Button size="icon-sm" variant="ghost" class="rounded-full bg-white/80 dark:bg-zinc-900/80"
+                          <Button size="icon-sm" variant="ghost" class="rounded-full bg-popover/80"
                             @click="column.content.value = null">
                             <IFluentDismiss20Regular />
                           </Button>
@@ -166,15 +166,15 @@
                     </div>
                   </FormFieldWrapper>
                   <FormFieldWrapper :id="`image-alt-${rowIndex}-${colIndex}`" :label="$t('rich-content.image_alt_text')">
-                    <Input v-model="column.content.alt" type="text" :placeholder="$t('rich-content.image_alt_placeholder')" />
+                    <Input v-model="column.content.alt" type="text" :placeholder="$t('rich-content.example_image_alt_text')" />
                   </FormFieldWrapper>
                   <FormFieldWrapper :id="`image-overlay-${rowIndex}-${colIndex}`" :label="$t('rich-content.overlay_content')">
                     <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <Input :model-value="column.content.overlayContent?.title"
-                        type="text" :placeholder="$t('rich-content.enter_overlay_title')"
+                        type="text" :aria-label="$t('rich-content.overlay_title')" :placeholder="$t('rich-content.example_overlay_title')"
                         @update:model-value="setOverlayField(column, 'title', $event as string)" />
                       <Input :model-value="column.content.overlayContent?.subtitle"
-                        type="text" :placeholder="$t('rich-content.enter_overlay_subtitle')"
+                        type="text" :aria-label="$t('rich-content.overlay_subtitle')" :placeholder="$t('rich-content.example_overlay_subtitle')"
                         @update:model-value="setOverlayField(column, 'subtitle', $event as string)" />
                     </div>
                     <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -231,7 +231,7 @@
                         {{ $t('rich-content.select_image') }}
                       </TiptapImageButton>
                       <div v-else class="relative">
-                        <img :src="cardValue(column).image" class="aspect-video w-full rounded-lg object-cover">
+                        <img :src="cardValue(column).image" alt="" class="aspect-video w-full rounded-lg object-cover">
                         <Button class="absolute top-1 right-1 rounded-full" size="icon-sm" variant="ghost"
                           @click="cardValue(column).image = ''">
                           <IFluentDismiss20Regular />
@@ -262,7 +262,7 @@
             <TooltipProvider v-if="isMaxColumnsReached(row)">
               <Tooltip>
                 <TooltipTrigger as-child>
-                  <span class="ml-2 text-zinc-400 flex items-center">
+                  <span class="ml-2 text-muted-foreground flex items-center">
                     <IFluentInfo16Filled class="mr-1" />
                   </span>
                 </TooltipTrigger>
@@ -292,6 +292,7 @@
         </DialogHeader>
         <FocalPointPicker
           v-if="focalPointColumn?.content?.value"
+          titled
           :image-url="focalPointColumn.content.value"
           :model-value="focalPointColumn.content.objectPosition ?? null"
           @update:model-value="(val: string) => { if (focalPointColumn) focalPointColumn.content.objectPosition = val; }"

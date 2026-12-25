@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('Naujas renginys') : (calendarTitle || $t('Renginys'))"
+    :title="calendarTitle || (isCreate ? $t('Naujas renginys') : $t('Renginys'))"
     :bar-title
     entity-type="calendar"
     required-note
@@ -26,24 +26,21 @@
       <StatusBadge :status="calendar.is_draft ? contentStatuses.draft : contentStatuses.published" />
     </template>
 
-    <template v-if="!isCreate && (meeting || canCreateMeeting)" #locale-addon>
-      <a
-        v-if="meeting"
-        :href="route('meetings.show', { meeting: meeting.id })"
-        target="_blank"
-        rel="noopener noreferrer"
-        :class="[
-          'inline-flex h-11 items-center gap-1.5 border border-border bg-background px-3',
-          'text-xs font-semibold text-foreground transition-colors hover:border-brand hover:text-brand',
-        ]"
-        :title="$t('Peržiūrėti posėdį naujame lange')"
-      >
-        <CalendarClock class="size-3.5 text-brand" />
-        <span>{{ $t('Susietas su posėdžiu') }}</span>
-        <ArrowUpRight class="size-3 text-muted-foreground" />
-      </a>
+    <template v-if="!isCreate && (meeting || canAddMeeting)" #locale-addon>
+      <Button v-if="meeting" as-child variant="outline" class="min-h-11">
+        <a
+          :href="route('meetings.show', { meeting: meeting.id })"
+          target="_blank"
+          rel="noopener noreferrer"
+          :title="$t('Peržiūrėti posėdį naujame lange')"
+        >
+          <CalendarClock class="size-4" aria-hidden="true" />
+          {{ $t('Susietas su posėdžiu') }}
+          <ArrowUpRight class="size-4 text-muted-foreground" aria-hidden="true" />
+        </a>
+      </Button>
       <Button
-        v-if="!meeting && canCreateMeeting"
+        v-if="!meeting && canAddMeeting"
         type="button"
         variant="outline"
         class="min-h-11"
@@ -58,7 +55,7 @@
     <FormFieldWrapper
       id="title"
       :label="$t('forms.fields.title')"
-      :required="activeLocale === 'lt'"
+      :required="activeLocale === 'lt' || form.is_international"
       :char-count="form.title?.[activeLocale]?.length || 0"
       :error="form.errors[`title.${activeLocale}`]"
       :validating="form.validating"
@@ -69,47 +66,90 @@
         id="title"
         v-model="form.title[activeLocale]"
         type="text"
-        :placeholder="$t('Įrašyti renginio pavadinimą...')"
-        :class="['h-11', fieldSurfaceClass]"
+        :placeholder="FIELD_EXAMPLES.event[activeLocale]"
         :disabled="readOnly"
         @change="form.validate(`title.${activeLocale}`)"
       />
+      <PermalinkPreviewHint v-if="isCreate" :preview="permalinkPreview" />
     </FormFieldWrapper>
 
+    <!-- Date & Time + All-day toggle -->
+    <div class="flex flex-col gap-3">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <FormFieldWrapper
+          id="date"
+          :label="showEndDate ? $t('Renginio pradžia') : $t('Renginio laikas')"
+          required
+          :error="form.errors.date"
+          :hint="isTimingLocked ? $t('meetings.announce.timing_locked') : undefined"
+          :valid="form.valid('date')"
+          :invalid="form.invalid('date')"
+        >
+          <DateTimePicker
+            id="date"
+            v-model="startDate"
+            :disabled="readOnly || isTimingLocked"
+            @update:model-value="form.validate('date')"
+          />
+        </FormFieldWrapper>
+
+        <FormFieldWrapper
+          v-if="showEndDate"
+          id="end_date"
+          :label="$t('Renginio pabaiga')"
+          :error="form.errors.end_date"
+        >
+          <DateTimePicker
+            id="end_date"
+            v-model="endDate"
+            clearable
+            :disabled="readOnly || isTimingLocked"
+          />
+        </FormFieldWrapper>
+        <!-- Clears the start date's label and matches its height, so the two line up. -->
+        <div v-else-if="!readOnly && !isTimingLocked" class="flex items-start sm:mt-7">
+          <FillActionButton :label="$t('Pridėti pabaigą')" class="h-11" data-testid="calendar-add-end" @click="reveal('end_date')" />
+        </div>
+      </div>
+
+      <label for="is_all_day" class="flex items-center gap-2 text-sm text-muted-foreground select-none">
+        <Checkbox
+          id="is_all_day"
+          v-model="form.is_all_day"
+          :disabled="readOnly"
+          @update:model-value="isAllDayTouched = true"
+        />
+        <span>{{ $t('Visos dienos renginys') }}</span>
+      </label>
+    </div>
+
     <!-- Permalink & URL history -->
-    <PermalinkField
-      v-if="!isCreate"
-      collapsible
-      :permalink="form.permalink?.[activeLocale]"
-      :base-url="calendarBaseUrl"
-      :view-url="publicCalendarUrl"
-      :label="$t('Nuoroda')"
-      :disabled="readOnly"
-      :warning="permalinkChanged
-        ? $t('Pakeitus nuorodą, sena nuoroda ir toliau nukreips į šį puslapį — nebereikalingas senas nuorodas galėsi ištrinti.')
-        : undefined"
-      :validating="form.validating"
-      :valid="form.valid(`permalink.${activeLocale}`)"
-      :invalid="form.invalid(`permalink.${activeLocale}`) || Boolean(form.errors[`permalink.${activeLocale}`])"
-      @update:permalink="form.permalink = { ...form.permalink, [activeLocale]: $event }"
-      @change="form.validate(`permalink.${activeLocale}`)"
-    >
+    <div v-if="!isCreate" class="flex flex-col gap-2">
+      <PermalinkField
+        v-model:keep-old-url="form.keep_old_url"
+        :permalink="form.permalink?.[activeLocale]"
+        :base-url="calendarBaseUrl"
+        :view-url="publicCalendarUrl"
+        :disabled="readOnly"
+        :changed="permalinkChanged"
+        :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šį renginį')"
+        :validating="form.validating"
+        :valid="form.valid(`permalink.${activeLocale}`)"
+        :invalid="form.invalid(`permalink.${activeLocale}`) || Boolean(form.errors[`permalink.${activeLocale}`])"
+        @update:permalink="form.permalink = { ...form.permalink, [activeLocale]: $event }"
+        @change="form.validate(`permalink.${activeLocale}`)"
+      />
       <PublicUrlHistoryCard
         :urls="combinedPublicUrls"
         :destroy-route="destroyPublicUrl"
       />
-    </PermalinkField>
-    <PermalinkPreviewHint
-      v-else
-      :preview="permalinkPreview"
-    />
+    </div>
 
     <!-- Main photo -->
     <FormFieldWrapper
       v-if="!readOnly || existingMainImageUrl"
       id="main_image_media"
       :label="$t('Pagrindinė nuotrauka')"
-      :hint="$t('Rodoma renginio kortelėje ir viršuje')"
       :error="form.errors['main_image_media.id']"
     >
       <ImageUpload
@@ -128,64 +168,11 @@
       >
     </FormFieldWrapper>
 
-    <!-- Date & Time + All-day toggle -->
-    <div class="flex flex-col gap-3">
-      <div class="grid gap-4 sm:grid-cols-2">
-        <FormFieldWrapper
-          id="date"
-          :label="$t('Renginio pradžia')"
-          required
-          :error="form.errors.date"
-          :hint="meeting ? $t('meetings.announce.timing_locked') : undefined"
-          :valid="form.valid('date')"
-          :invalid="form.invalid('date')"
-        >
-          <DateTimePicker
-            v-model="startDate"
-            variant="popover"
-            :disabled="readOnly || Boolean(meeting)"
-            @update:model-value="form.validate('date')"
-          />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper
-          v-if="showEndDate"
-          id="end_date"
-          :label="$t('Renginio pabaiga')"
-          :error="form.errors.end_date"
-          :hint="$t('Jeigu nenurodytas, renginys rodomas kaip 1 val. trukmės.')"
-        >
-          <div ref="endDateField">
-            <DateTimePicker
-              v-model="endDate"
-              variant="popover"
-              clearable
-              :disabled="readOnly || Boolean(meeting)"
-            />
-          </div>
-        </FormFieldWrapper>
-        <!-- Clears the start date's label, so the button sits beside its control. -->
-        <div v-else-if="!readOnly && !meeting" class="flex items-center sm:mt-5.5 sm:h-11">
-          <FillActionButton :label="$t('Pridėti pabaigą')" data-testid="calendar-add-end" @click="reveal('end_date')" />
-        </div>
-      </div>
-
-      <label for="is_all_day" class="flex items-center gap-2 text-sm text-muted-foreground select-none">
-        <Checkbox
-          id="is_all_day"
-          v-model="form.is_all_day"
-          :disabled="readOnly"
-          @update:model-value="isAllDayTouched = true"
-        />
-        <span>{{ $t('Visos dienos renginys') }}</span>
-      </label>
-    </div>
-
     <!-- Place -->
     <FormFieldWrapper
       id="location"
       :label="$t('Renginio vieta')"
-      :hint="form.is_remote ? $t('Prisijungimo nuorodą įrašyk kaip renginio nuorodą.') : undefined"
+      :hint="form.is_remote ? $t('Prisijungimo nuorodą įrašyk žemiau, prie renginio nuorodos.') : undefined"
     >
       <FormSegmentedControl
         v-model="isRemote"
@@ -200,7 +187,23 @@
         v-model="form.location[activeLocale]"
         type="text"
         :placeholder="$t('pvz. Universiteto g. 3, Vilnius arba Teatro salė')"
-        :class="['h-11', fieldSurfaceClass]"
+        :disabled="readOnly"
+      />
+    </FormFieldWrapper>
+
+    <FormFieldWrapper
+      v-if="showCtoUrl"
+      id="cto_url"
+      :label="$t('Renginio nuoroda')"
+      :hint="$t('Nuoroda į pagrindinį renginio puslapį arba registracijos formą')"
+      :error="form.errors[`cto_url.${activeLocale}`]"
+    >
+      <InputWithIcon
+        id="cto_url"
+        v-model="form.cto_url[activeLocale]"
+        :icon="ExternalLink"
+        type="url"
+        placeholder="https://..."
         :disabled="readOnly"
       />
     </FormFieldWrapper>
@@ -209,17 +212,17 @@
     <FormFieldWrapper
       id="description"
       :label="$t('Aprašymas')"
+      :required="activeLocale === 'en' && needsEnglishDescription"
+      :error="form.errors[`description.${activeLocale}`]"
     >
-      <template v-if="readOnly">
-        <!-- v-html: sanitized on write (Calendar::sanitizedHtmlTranslations) -->
-        <div class="rc-prose tracking-normal" v-html="form.description?.[activeLocale]" />
-      </template>
       <TiptapEditor
-        v-else
+        id="description"
         :key="activeLocale"
         v-model="form.description[activeLocale]"
+        :lang="activeLocale"
         tools="description"
         html
+        :disabled="readOnly"
       />
     </FormFieldWrapper>
 
@@ -234,23 +237,6 @@
     </div>
 
     <FormFieldWrapper
-      v-if="showCtoUrl"
-      id="cto_url"
-      :label="$t('Renginio nuoroda')"
-      :hint="$t('Nuoroda į pagrindinį renginio puslapį arba registracijos formą')"
-      :error="form.errors[`cto_url.${activeLocale}`]"
-    >
-      <Input
-        id="cto_url"
-        v-model="form.cto_url[activeLocale]"
-        type="url"
-        placeholder="https://..."
-        :class="['h-11', fieldSurfaceClass]"
-        :disabled="readOnly"
-      />
-    </FormFieldWrapper>
-
-    <FormFieldWrapper
       v-if="showFacebookUrl"
       id="facebook_url"
       :label="$t('forms.fields.facebook_url')"
@@ -258,18 +244,16 @@
       :valid="form.valid('facebook_url')"
       :invalid="form.invalid('facebook_url')"
     >
-      <div class="flex items-center gap-2">
-        <ISimpleIconsFacebook class="h-4 w-4 shrink-0 text-[#1877F2]" />
-        <Input
-          id="facebook_url"
-          v-model="form.facebook_url"
-          type="url"
-          :disabled="readOnly"
-          placeholder="https://www.facebook.com/events/..."
-          :class="['h-11', fieldSurfaceClass]"
-          @change="form.validate('facebook_url')"
-        />
-      </div>
+      <InputWithIcon
+        id="facebook_url"
+        v-model="form.facebook_url"
+        :icon="ISimpleIconsFacebook"
+        icon-class="text-[#1877F2]"
+        type="url"
+        :disabled="readOnly"
+        placeholder="https://www.facebook.com/events/..."
+        @change="form.validate('facebook_url')"
+      />
     </FormFieldWrapper>
 
     <FormFillActions :actions="fillActions" />
@@ -280,6 +264,7 @@
         :published="!form.is_draft"
         hide-publish-time
         :callout="statusCallout"
+        :disabled="readOnly"
         test-id-prefix="calendar"
         @update:published="form.is_draft = !$event"
       >
@@ -326,7 +311,6 @@
         <FormFieldWrapper
           id="audience"
           :label="$t('Viešinimo auditorija')"
-          :hint="$t('Ar renginys skirtas tarptautiniams studentams')"
           :error="form.errors.is_international"
         >
           <FormSegmentedControl
@@ -339,6 +323,15 @@
         </FormFieldWrapper>
       </ContentPublishPanel>
 
+      <ContentAnalyticsCard v-if="!isCreate && calendar?.id" :id="calendar.id" type="calendar" />
+
+      <CalendarMeetingPicker
+        v-if="showMeetingPicker"
+        v-model="pickedMeeting"
+        v-model:open="isMeetingDialogOpen"
+        :is-draft="Boolean(form.is_draft)"
+        :error="form.errors.meeting_id"
+      />
       <CalendarRelatedMeetingPanel v-if="meeting" :meeting :is-draft="Boolean(form.is_draft)" />
 
       <FormPanel
@@ -358,7 +351,6 @@
             v-model="form.organizer[activeLocale]"
             type="text"
             :placeholder="defaultOrganizer"
-            :class="['h-11', fieldSurfaceClass]"
             :disabled="readOnly"
           />
         </FormFieldWrapper>
@@ -387,8 +379,6 @@
           />
         </div>
       </FormPanel>
-
-      <ContentAnalyticsCard v-if="!isCreate && calendar?.id" :id="calendar.id" type="calendar" />
     </template>
 
     <!-- Danger Zone Slot -->
@@ -404,16 +394,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
-import { useForm, usePage } from '@inertiajs/vue3';
+import { computed, nextTick, ref, useTemplateRef, watch, type Ref } from 'vue';
+import { useForm, usePage, useRemember } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
+import { addHours } from 'date-fns';
 import {
   ArrowUpRight,
   CalendarClock,
+  ExternalLink,
   Globe,
   Images,
   LayoutTemplate,
-  Link2,
   MapPin,
   SlidersHorizontal,
   Video,
@@ -434,22 +425,24 @@ import {
 } from '@/Components/Patterns';
 import { fromNaiveDateTimeString, getZonedParts, isSameDay, parseDate, toNaiveDateTimeString } from '@/Utils/dateTime';
 import { guessEventTypeSlug } from '@/Utils/eventTypeFromTitle';
+import { hasVisibleContent } from '@/Utils/html';
 import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
 import { generateSlug } from '@/Utils/String';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { DateTimePicker } from '@/Components/ui/date-picker';
-import { Input } from '@/Components/ui/input';
+import { Input, InputWithIcon } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Checkbox } from '@/Components/ui/checkbox';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
+import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import VisualOptionSelect from '@/Components/AdminForms/VisualOptionSelect.vue';
 import type { ImageData } from '@/Types/media';
 import { contentStatuses } from '@/Constants/statusIcons';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { resolveTenantPublicHost } from '@/Composables/useTenantSubdomain';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 import TagMultiSelect from './TagMultiSelect.vue';
@@ -458,6 +451,7 @@ import PermalinkPreviewHint from './PermalinkPreviewHint.vue';
 import PermalinkField from './PermalinkField.vue';
 import FormFieldWrapper from './FormFieldWrapper.vue';
 import CalendarGalleryField from './Calendar/CalendarGalleryField.vue';
+import CalendarMeetingPicker from './Calendar/CalendarMeetingPicker.vue';
 import CalendarRelatedMeetingPanel, { type CalendarRelatedMeeting } from './Calendar/CalendarRelatedMeetingPanel.vue';
 import { calendarHeroStyleOptions } from './Calendar/calendarHeroStyles';
 import ContentPublishPanel from './ContentPublishPanel.vue';
@@ -489,6 +483,7 @@ const emit = defineEmits<{
 
 const isCreate = computed(() => !!props.rememberKey);
 const canCreateMeeting = computed(() => Boolean(usePage().props.auth?.can?.create?.meeting));
+const canAddMeeting = computed(() => canCreateMeeting.value && !props.readOnly);
 const { open: openActionWindow } = useActionWindow();
 
 function openMeetingCreation(): void {
@@ -503,6 +498,8 @@ const activeLocale = ref<'lt' | 'en'>('lt');
 const fieldIds: Record<string, string> = {
   'title.lt': 'title',
   'title.en': 'title',
+  'description.lt': 'description',
+  'description.en': 'description',
   'tenant_id': 'tenant',
   'date': 'date',
   'end_date': 'end_date',
@@ -515,11 +512,11 @@ const fieldIds: Record<string, string> = {
   'cto_url.lt': 'cto_url',
   'cto_url.en': 'cto_url',
   'facebook_url': 'facebook_url',
+  'meeting_id': 'meeting_id',
   'permalink.lt': 'permalink',
   'permalink.en': 'permalink',
 };
 
-// Store existing main_image URL for display in MediaUpload
 const existingMainImageUrl = ref<string | null>(props.calendar.main_image_url ?? null);
 
 interface LocalizedText { lt: string; en: string }
@@ -536,6 +533,7 @@ interface CalendarFormData {
   end_date: string | null;
   tenant_id: number | null;
   event_type_id: number | null;
+  meeting_id: string | null;
   is_draft: boolean;
   is_all_day: boolean;
   is_international: boolean;
@@ -544,6 +542,7 @@ interface CalendarFormData {
   main_image_media: ImageData | null;
   images: File[];
   tags: number[];
+  keep_old_url: boolean;
 }
 
 // Prepare form data
@@ -577,6 +576,8 @@ const formData = {
   main_image_media: props.calendar.main_image_media
     ? { ...props.calendar.main_image_media, focal_point: props.calendar.main_image_media.focal_point ?? props.calendar.main_image_focal_point ?? null }
     : null,
+  meeting_id: props.meeting?.id ?? null,
+  keep_old_url: true,
   tags: props.calendar.tags ?? [],
 } as unknown as CalendarFormData;
 
@@ -601,11 +602,52 @@ if (isCreate.value) {
   });
 }
 
+// A meeting chosen for a new event owns its time; the server takes the end from the meeting too.
+const rememberedMeeting = useRemember({ hit: null }, 'CreateCalendarMeeting') as Ref<{ hit: NormalizedSearchHit | null }>;
+const pickedMeeting = computed({
+  get: () => (isCreate.value ? rememberedMeeting.value.hit : null),
+  set: (hit) => {
+    rememberedMeeting.value.hit = hit;
+  },
+});
+const isMeetingDialogOpen = ref(false);
+const isTimingLocked = computed(() => Boolean(props.meeting) || pickedMeeting.value !== null);
+
+watch(pickedMeeting, (hit) => {
+  form.meeting_id = hit?.recordId ?? null;
+  form.clearErrors('meeting_id');
+  if (!hit) {
+    return;
+  }
+
+  const { start_time_formatted: start } = hit.raw as { start_time_formatted: string };
+  isEndSuggested.value = false;
+  form.date = `${start}:00`;
+  form.end_date = null;
+  revealed.value = revealed.value.filter(field => field !== 'end_date');
+  form.validate('meeting_id');
+});
+
+// A newly added end is an hour after the start and follows it until the author sets the end.
+const isEndSuggested = ref(false);
+
+function suggestEnd(): void {
+  const start = fromNaiveDateTimeString(form.date);
+  form.end_date = start ? toNaiveDateTimeString(addHours(start, 1)) : null;
+}
+
+watch(() => form.date, () => {
+  if (isEndSuggested.value) {
+    suggestEnd();
+  }
+});
+
 // Infer all-day only until the author chooses it; preserve saved choices.
 const isAllDayTouched = ref(!isCreate.value);
 
 watch([() => form.date, () => form.end_date], () => {
-  if (isAllDayTouched.value || !form.date || !form.end_date) {
+  // A suggested end past midnight says nothing about the event's length.
+  if (isAllDayTouched.value || isEndSuggested.value || !form.date || !form.end_date) {
     return;
   }
 
@@ -625,7 +667,7 @@ watch([() => form.title?.lt, () => form.title?.en], ([titleLt, titleEn]) => {
     return;
   }
 
-  const slug = guessEventTypeSlug([titleLt, titleEn], Boolean(props.meeting));
+  const slug = guessEventTypeSlug([titleLt, titleEn], isTimingLocked.value);
   const suggestion = props.eventTypes.find(type => type.slug === slug)?.id ?? null;
   if (suggestion !== null && suggestion !== suggestedEventTypeId.value) {
     eventTypeFlashKey.value++;
@@ -644,13 +686,13 @@ const hasErrorIn = (...fields: string[]) => Object.keys(form.errors)
   .some(key => fields.some(field => key === field || key.startsWith(`${field}.`)));
 
 // Optional fields wait behind a button while empty; once shown they stay until the page reloads.
-type OptionalField = 'end_date' | 'images' | 'cto_url' | 'facebook_url';
+type OptionalField = 'end_date' | 'images' | 'facebook_url' | 'meeting_id';
 
 const optionalFieldFilled: Record<OptionalField, () => boolean> = {
   end_date: () => Boolean(form.end_date),
   images: () => Boolean(props.calendar.images?.length),
-  cto_url: () => Boolean(form.cto_url?.lt || form.cto_url?.en),
   facebook_url: () => Boolean(form.facebook_url),
+  meeting_id: () => isCreate.value && pickedMeeting.value !== null,
 };
 
 const revealed = ref<OptionalField[]>((Object.keys(optionalFieldFilled) as OptionalField[])
@@ -659,18 +701,28 @@ const isShown = (field: OptionalField) => revealed.value.includes(field) || hasE
 
 const showEndDate = computed(() => isShown('end_date'));
 const showGallery = computed(() => isShown('images'));
-const showCtoUrl = computed(() => isShown('cto_url'));
+const showCtoUrl = computed(() => !props.readOnly || Boolean(form.cto_url?.lt || form.cto_url?.en));
 const showFacebookUrl = computed(() => isShown('facebook_url'));
 
-const endDateField = useTemplateRef<HTMLElement>('endDateField');
+const showMeetingPicker = computed(() => isCreate.value && isShown('meeting_id'));
+
 const galleryField = useTemplateRef<HTMLElement>('galleryField');
 
 async function reveal(field: OptionalField): Promise<void> {
+  if (field === 'end_date' && !form.end_date) {
+    isEndSuggested.value = true;
+    suggestEnd();
+  }
+
   revealed.value.push(field);
   await nextTick();
-  const containers: Partial<Record<OptionalField, HTMLElement | null>> = { end_date: endDateField.value, images: galleryField.value };
+  const containers: Partial<Record<OptionalField, HTMLElement | null>> = { images: galleryField.value };
   const container = containers[field];
   (container ? container.querySelector<HTMLElement>('button, [tabindex="0"]') : document.getElementById(field))?.focus();
+  if (field === 'meeting_id') {
+    document.getElementById(field)?.scrollIntoView({ block: 'center' });
+    isMeetingDialogOpen.value = true;
+  }
 }
 
 const fillActions = computed<FormFillAction[]>(() => {
@@ -680,8 +732,8 @@ const fillActions = computed<FormFillAction[]>(() => {
 
   return [
     { key: 'images', label: $t('Pridėti galerijos nuotraukų'), icon: Images, shown: showGallery.value },
-    { key: 'cto_url', label: $t('Pridėti renginio nuorodą'), icon: Link2, shown: showCtoUrl.value },
     { key: 'facebook_url', label: $t('Pridėti Facebook nuorodą'), icon: ISimpleIconsFacebook, shown: showFacebookUrl.value },
+    { key: 'meeting_id', label: $t('Susieti su posėdžiu'), icon: CalendarClock, shown: !isCreate.value || !canCreateMeeting.value || showMeetingPicker.value },
   ].filter(action => !action.shown).map(({ key, label, icon }) => ({
     key,
     label,
@@ -702,10 +754,24 @@ const placeOptions = computed<FormSegmentOption<boolean>[]>(() => [
   { value: true, label: $t('Nuotoliniu'), icon: Video, testId: 'remote' },
 ]);
 
+// An event for all students is also on the English site, so it needs English texts; the server requires the same.
+const needsEnglishDescription = computed(() => form.is_international && hasVisibleContent(form.description?.lt));
+
 const missingLocaleCounts = computed(() => ({
   lt: !form.title?.lt ? 1 : 0,
-  en: !form.title?.en ? 1 : 0,
+  en: [
+    form.is_international && !form.title?.en,
+    needsEnglishDescription.value && !hasVisibleContent(form.description?.en),
+  ].filter(Boolean).length,
 }));
+
+watch(() => form.is_international, (isInternational) => {
+  if (!isInternational) {
+    form.clearErrors('title.en', 'description.en');
+  }
+});
+
+watch(() => form.description?.en, () => form.clearErrors('description.en'));
 
 const calendarTitle = computed(() =>
   form.title?.[activeLocale.value] || form.title?.lt || form.title?.en || '');
@@ -724,16 +790,26 @@ const calendarBaseUrl = computed(() => {
   return `${resolveTenantPublicHost(props.calendar?.tenant?.id)}/${lang}/${localizedSlug('calendarString', lang)}/${eventYear.value}`;
 });
 
+const savedPermalink = computed(() => props.calendar?.permalink?.[activeLocale.value]);
+const savedYear = computed(() => getZonedParts(parseDate(props.calendar?.date) ?? new Date()).year);
+
 const publicCalendarUrl = computed(() => {
   if (!props.calendar?.id || props.calendar.is_draft) return undefined;
-  const permalink = form.permalink?.[activeLocale.value];
+  const permalink = savedPermalink.value;
   if (!permalink) return undefined;
 
-  return localizedRoute('calendar.show', { year: eventYear.value, permalink }, activeLocale.value);
+  return localizedRoute('calendar.show', { year: savedYear.value, permalink }, activeLocale.value);
 });
 
-// The redirect note is a consequence of an edit, so it appears only once there is one.
-const permalinkChanged = computed(() => form.permalink?.[activeLocale.value] !== props.calendar?.permalink?.[activeLocale.value]);
+// The year is part of the address too.
+const permalinkChanged = computed(() => Boolean(savedPermalink.value)
+  && (form.permalink?.[activeLocale.value] !== savedPermalink.value || eventYear.value !== savedYear.value));
+
+// A choice made for one save must not silently apply to a later one.
+watch(() => props.calendar?.updated_at, () => {
+  form.keep_old_url = true;
+  form.defaults({ keep_old_url: true });
+});
 
 const permalinkPreview = computed(() => {
   const slug = form.permalink?.[activeLocale.value];
@@ -765,11 +841,19 @@ const destroyPublicUrl = (id: number) => (
 );
 
 const statusCallout = computed(() => {
-  if (form.is_draft) {
-    return $t('Juodraštis matomas tik sistemoje — svetainės lankytojai jo nemato.');
+  if (!form.is_international) {
+    return form.is_draft
+      ? $t('Juodraštį matai tik sistemoje. Paskelbtas renginys bus rodomas tik lietuviškos svetainės kalendoriuje.')
+      : $t('Renginys rodomas tik lietuviškos svetainės kalendoriuje. Angliškoje svetainėje jo nėra.');
   }
 
-  return $t('Paskelbtas renginys matomas viešame kalendoriuje.');
+  const visibility = form.is_draft
+    ? $t('Juodraštį matai tik sistemoje. Paskelbtas renginys bus rodomas lietuviškos ir angliškos svetainės kalendoriuose.')
+    : $t('Renginys rodomas lietuviškos ir angliškos svetainės kalendoriuose.');
+
+  return missingLocaleCounts.value.en === 0
+    ? visibility
+    : `${visibility} ${$t('Įrašyk pavadinimą anglų kalba, o jei yra lietuviškas aprašymas – ir jį.')}`;
 });
 
 const heroStyleOptions = calendarHeroStyleOptions();
@@ -820,6 +904,7 @@ const startDate = computed({
 const endDate = computed({
   get: () => fromNaiveDateTimeString(form.end_date) ?? undefined,
   set: (val: Date | null | undefined) => {
+    isEndSuggested.value = false;
     if (!val) {
       form.end_date = null;
       return;

@@ -76,7 +76,7 @@ describe('MainNavigationMenuContent.vue', () => {
 
   it('makes every mega-menu link label respond to the underline preference', () => {
     const textLink = mountItem(makeItem([[{ name: 'Dokumentai', url: '/dokumentai', type: 'link' }]]));
-    const imageLink = mountItem(makeItem([[{ name: 'Karjera', url: '/karjera', type: 'link', image: '/hero.jpg' }]]));
+    const imageLink = mountItem(makeItem([[{ name: 'Karjera', url: '/karjera', type: 'card', image: '/hero.jpg' }]]));
 
     [textLink, imageLink].forEach((wrapper) => {
       const label = wrapper.find('a span');
@@ -87,8 +87,8 @@ describe('MainNavigationMenuContent.vue', () => {
     });
   });
 
-  it('renders an image as a card by default (image_render unset)', () => {
-    const wrapper = mountItem(makeItem([[{ name: 'Karjera', url: '/karjera', type: 'block-link', image: '/hero.jpg' }]]));
+  it('renders a card with its image under white text', () => {
+    const wrapper = mountItem(makeItem([[{ name: 'Karjera', url: '/karjera', type: 'card', image: '/hero.jpg' }]]));
 
     const img = wrapper.find('img');
     expect(img.exists()).toBe(true);
@@ -96,26 +96,18 @@ describe('MainNavigationMenuContent.vue', () => {
     expect(wrapper.find('.text-white').exists()).toBe(true);
   });
 
-  it('renders an image as a leading thumbnail when image_render is "thumbnail"', () => {
-    const wrapper = mountItem(makeItem([[{
-      name: 'Naujiena',
-      url: '/n',
-      type: 'block-link',
-      image: '/thumb.jpg',
-      image_render: 'thumbnail',
-    }]]));
+  it('links a heading that has an address', () => {
+    const wrapper = mountItem(makeItem([[{ name: 'Parama', url: '/parama', type: 'heading' }]]));
 
-    const img = wrapper.find('img');
-    expect(img.classes()).toContain('size-10');
-    // Thumbnail variant is the text-link branch, not the hero-card branch.
-    expect(wrapper.find('.text-white').exists()).toBe(false);
+    expect(wrapper.get('a').attributes('href')).toBe('/parama');
+    expect(wrapper.find('a .u-eyebrow').exists()).toBe(true);
   });
 
   it('applies the overlay, blur and gradient classes for an image card', () => {
     const wrapper = mountItem(makeItem([[{
       name: 'Hero',
       url: '/h',
-      type: 'full-height-background-link',
+      type: 'card',
       image: '/hero.jpg',
       image_overlay: 'heavy',
       image_blur: 4,
@@ -134,7 +126,7 @@ describe('MainNavigationMenuContent.vue', () => {
     const wrapper = mountItem(makeItem([[{
       name: 'Hero',
       url: '/h',
-      type: 'block-link',
+      type: 'card',
       image: '/hero.jpg',
       image_focal: '20% 80%',
     }]]));
@@ -143,11 +135,14 @@ describe('MainNavigationMenuContent.vue', () => {
     expect(img.attributes('style')).toContain('object-position: 20% 80%');
   });
 
-  it('spans multiple columns via col_span', () => {
-    const wrapper = mountItem(makeItem([[{ name: 'Wide', url: '/w', type: 'block-link', col_span: 2 }]]));
+  it('dims every link but the one being edited', () => {
+    const wrapper = mount(MainNavigationMenuContent, {
+      props: { item: makeItem([[{ id: 1, name: 'Kita', url: '/k' }, { id: 2, name: 'Mano', url: '/m' }]]), isUsedWithoutRoot: true, focusedLinkId: 2 },
+    });
 
-    const link = wrapper.find('a');
-    expect(link.classes()).toContain('lg:col-span-2');
+    const [other, edited] = wrapper.findAll('a');
+    expect(other!.classes()).toContain('opacity-45');
+    expect(edited!.classes()).not.toContain('opacity-45');
   });
 
   it('sets target and rel when new_tab is true', () => {
@@ -168,7 +163,7 @@ describe('MainNavigationMenuContent.vue', () => {
     }]]));
 
     expect(wrapper.text()).toContain('NAUJA');
-    expect(wrapper.find('.before\\:bg-cat-8').exists()).toBe(true);
+    expect(wrapper.find('.bg-cat-8').exists()).toBe(true);
   });
 
   it('marks a featured link with a brand rule', () => {
@@ -199,25 +194,13 @@ describe('MainNavigationMenuContent.vue', () => {
     expect(wrapper.findAll('li').map(column => column.findAll('a').map(link => link.attributes('href')))).toEqual([['/a'], ['/b']]);
   });
 
-  /**
-   * `link` vs `block-link` is a content distinction, not a decorative one: a bare headline packs
-   * tightly, a link that explains itself gets the room for the explanation. They used to differ
-   * only in weight and padding, which is why every existing block-link was migrated down.
-   */
-  it('packs a bare link tighter than one carrying context', () => {
+  it('gives a link with a description more room than a bare one', () => {
     const bare = mountItem(makeItem([[{ name: 'Dokumentai', url: '/d', type: 'link' }]]));
-    const withContext = mountItem(makeItem([[{ name: 'Dokumentai', url: '/d', type: 'block-link', description: 'Visi VU SA dokumentai' }]]));
+    const described = mountItem(makeItem([[{ name: 'Dokumentai', url: '/d', type: 'link', description: 'Visi VU SA dokumentai' }]]));
 
     expect(bare.find('a').classes()).toContain('py-1.5');
-    expect(withContext.find('a').classes()).toContain('py-2.5');
-  });
-
-  it('does not render a description on a bare link, only on one that opted into context', () => {
-    const bare = mountItem(makeItem([[{ name: 'Dokumentai', url: '/d', type: 'link', description: 'Liko duomenyse' }]]));
-    expect(bare.text()).not.toContain('Liko duomenyse');
-
-    const withContext = mountItem(makeItem([[{ name: 'Dokumentai', url: '/d', type: 'block-link', description: 'Visi VU SA dokumentai' }]]));
-    expect(withContext.text()).toContain('Visi VU SA dokumentai');
+    expect(described.find('a').classes()).toContain('py-2.5');
+    expect(described.text()).toContain('Visi VU SA dokumentai');
   });
 
   /**
@@ -226,7 +209,7 @@ describe('MainNavigationMenuContent.vue', () => {
    * made a five-card column overflow.
    */
   it('sizes a lone image card to fill its column and a stack of them compactly', () => {
-    const imageLink = (name: string) => ({ name, url: `/${name}`, type: 'link' as const, image: '/hero.jpg' });
+    const imageLink = (name: string) => ({ name, url: `/${name}`, type: 'card' as const, image: '/hero.jpg' });
 
     const lone = mountItem(makeItem([[imageLink('A')]]));
     expect(lone.find('a').classes()).toEqual(expect.arrayContaining(['min-h-[11rem]', 'flex-1']));
@@ -239,7 +222,7 @@ describe('MainNavigationMenuContent.vue', () => {
 
   it('keeps an authored tall card tall when it is the only one in its column', () => {
     const wrapper = mountItem(makeItem([[
-      { name: 'Feature', url: '/f', type: 'link', image: '/hero.jpg', image_height: 'tall' },
+      { name: 'Feature', url: '/f', type: 'card', image: '/hero.jpg', image_height: 'tall' },
     ]]));
 
     expect(wrapper.find('a').classes()).toContain('min-h-[20rem]');
@@ -250,7 +233,7 @@ describe('MainNavigationMenuContent.vue', () => {
     // must not carry a width of its own — a fixed `lg:w-[650px]` here is what used to make it
     // hug the trigger.
     const wrapper = mount(MainNavigationMenuContent, {
-      props: { item: makeItem([[{ name: 'A', url: '/a', type: 'block-link' }]]), isUsedWithoutRoot: true },
+      props: { item: makeItem([[{ name: 'A', url: '/a', type: 'link' }]]), isUsedWithoutRoot: true },
       global: { stubs: { Icon: iconStub } },
     });
 

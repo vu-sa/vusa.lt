@@ -13,6 +13,8 @@ vi.stubGlobal('route', (name?: string, params?: Record<string, unknown>) =>
 
 const stubs = {
   ...commonStubs,
+  UserPopover: { props: ['user', 'pressable'], template: '<button data-stub="manager">{{ user.name }} {{ user.phone }}</button>' },
+  VueEasyLightbox: { props: ['index', 'visible', 'imgs'], template: '<div v-if="visible" data-testid="lightbox" :data-src="imgs[index].src" />' },
   ReservationDecisionDialog: {
     props: ['open', 'decision', 'targets'],
     template: '<div data-testid="decision-dialog" :data-open="open" :data-decision="decision" :data-pivots="targets.flatMap(t => t.resources.map(r => r.pivot.id)).join(\',\')" />',
@@ -91,16 +93,19 @@ describe('ReservationResourceList', () => {
     expect(wrapper.text()).toContain('Ištekliai dar nepridėti');
   });
 
-  it('renders each item with its lifecycle status role and thumbnail', () => {
-    const withPhoto = { ...item('1', 'created'), image_url: '/img/speaker.jpg' };
+  it('gathers items under the step they wait for, with photos that open full size', async () => {
+    const withPhoto = { ...item('1', 'created'), image_url: '/img/speaker.jpg', photo_url: '/img/speaker-full.jpg' };
     const withoutPhoto = item('2', 'lent');
     const wrapper = mountList([withPhoto, withoutPhoto]);
 
-    const roles = wrapper.findAll('[data-slot="reservation-resource-row"] [data-slot="status-text"]')
-      .map(badge => badge.attributes('data-status-role'));
+    const steps = wrapper.findAll('[data-slot="reservation-step-group"]').map(step => step.attributes('data-step'));
 
-    expect(roles).toEqual(['info', 'progress']);
+    expect(steps).toEqual(['approve', 'takeBack']);
     expect(wrapper.find('img[src="/img/speaker.jpg"]').exists()).toBe(true);
+    expect(wrapper.findAll('[data-testid="open-photo"]')).toHaveLength(1);
+
+    await wrapper.get('[data-testid="open-photo"]').trigger('click');
+    expect(wrapper.get('[data-testid="lightbox"]').attributes('data-src')).toBe('/img/speaker-full.jpg');
   });
 
   it('groups items by unit, lists managers once per unit, and puts manageable units first', () => {
@@ -125,8 +130,8 @@ describe('ReservationResourceList', () => {
 
     expect(groups).toHaveLength(2);
     expect(groups[0]!.text()).toContain('MIF');
-    expect(groups[0]!.findAll('[data-slot="resource-managers"] a')).toHaveLength(1);
-    expect(groups[0]!.find('[data-testid="unit-bulk-action"]').exists()).toBe(true);
+    expect(groups[0]!.findAll('[data-slot="resource-managers"] [data-stub="manager"]')).toHaveLength(1);
+    expect(groups[0]!.find('[data-testid="group-action"]').text()).toContain('(2)');
     expect(groups[1]!.text()).toContain('CHGF');
     expect(groups[1]!.find('[data-slot="foreign-unit-note"]').exists()).toBe(true);
   });
@@ -153,7 +158,7 @@ describe('ReservationResourceList', () => {
     const wrapper = mountList([item('1', 'created', { approvable: true }), item('2', 'created', { approvable: true })]);
 
     await wrapper.findAll('[data-slot="reservation-resource-row"]')[1]!
-      .find('[data-slot="reservation-row-actions"] button').trigger('click');
+      .get('[data-action="approved"]').trigger('click');
 
     const dialog = wrapper.find('[data-testid="decision-dialog"]');
     expect(dialog.attributes('data-open')).toBe('true');
@@ -239,12 +244,12 @@ describe('ReservationResourceList', () => {
     }), item('2', 'created')]);
 
     const rows = wrapper.findAll('[data-slot="reservation-resource-row"]');
-    expect(rows[0]!.find('[data-testid="decision-history-toggle"]').exists()).toBe(true);
-    expect(rows[1]!.find('[data-testid="decision-history-toggle"]').exists()).toBe(false);
+    const row = rows.find(candidate => candidate.text().includes('Resource 1'))!;
+    expect(wrapper.findAll('[data-testid="decision-history-toggle"]')).toHaveLength(1);
 
-    await rows[0]!.get('[data-testid="decision-history-toggle"]').trigger('click');
+    await row.get('[data-testid="decision-history-toggle"]').trigger('click');
 
-    const history = rows[0]!.get('[data-testid="decision-history-list"]');
+    const history = row.get('[data-testid="decision-history-list"]');
     expect(history.findAll('li')).toHaveLength(2);
     expect(history.text()).toContain('Atsiimk 204 kab.');
     expect(history.find('[data-testid="approval-reverted"]').exists()).toBe(true);
@@ -254,9 +259,60 @@ describe('ReservationResourceList', () => {
     const wrapper = mountList([item('1', 'reserved', { lendable: true }), item('2', 'reserved', { lendable: true }), item('3', 'created')]);
     const rows = wrapper.findAll('[data-slot="reservation-resource-row"]');
 
-    expect(rows[0]!.find('[data-action="lent"]').exists()).toBe(true);
-    expect(rows[2]!.find('[data-action="lent"]').exists()).toBe(false);
-    expect(wrapper.get('[data-testid="unit-bulk-action"]').text()).toContain('(2)');
+    const rowFor = (name: string) => rows.find(row => row.text().includes(name))!;
+
+    expect(rowFor('Resource 1').text()).toContain('reservations.actions.mark_lent');
+    expect(rowFor('Resource 3').text()).not.toContain('reservations.actions.mark_lent');
+    expect(wrapper.get('[data-testid="group-action"]').text()).toContain('(2)');
+  });
+
+  describe('always shows one action on a row', () => {
+    const rowButton = '[data-collection-row-action="primary"]';
+    const two = () => [item('1', 'created', { approvable: true }), item('2', 'created', { approvable: true })];
+
+    it('its own, when its step holds nothing else', () => {
+      const wrapper = mountList([item('1', 'created', { approvable: true }), item('2', 'lent', { approvable: true })]);
+
+      expect(wrapper.findAll(rowButton)).toHaveLength(2);
+      expect(wrapper.find('[data-testid="group-action"]').exists()).toBe(false);
+    });
+
+    it('its own beside the shared one, when its step holds several', () => {
+      const wrapper = mountList(two());
+
+      expect(wrapper.findAll(rowButton).map(button => button.attributes('data-action'))).toEqual(['approved', 'approved']);
+      expect(wrapper.findAll('[data-testid="group-action"]')).toHaveLength(1);
+    });
+
+    it('its own, while the header covers the shared one', () => {
+      const wrapper = mountList(two(), { coveredPivotIds: [['1', '2', '3']] });
+
+      expect(wrapper.findAll(rowButton)).toHaveLength(2);
+      expect(wrapper.find('[data-testid="group-action"]').exists()).toBe(false);
+    });
+
+    it('editing, when the page already offers the only item\'s step', () => {
+      const wrapper = mountList([item('1', 'created', { approvable: true })], { coveredPivotIds: [['1']] });
+
+      expect(wrapper.findAll(rowButton).map(button => button.attributes('data-action'))).toEqual(['edit']);
+      expect(wrapper.get('[data-testid="dropdown-menu-content"]').text()).toContain('reservations.actions.approve');
+    });
+
+    it('never a destructive one', () => {
+      const wrapper = mountList([item('1', 'reserved', { cancellable: true })], { canEdit: false });
+
+      expect(wrapper.findAll(rowButton)).toHaveLength(0);
+    });
+  });
+
+  it('offers a plain decision history as the row\'s action and opens it under the item', async () => {
+    const wrapper = mountList([item('1', 'reserved', {}, {
+      approvals: [{ id: 'a1', decision: 'approved', notes: null, reverted_at: null, created_at: '2026-09-20T09:00:00Z', user: { id: 'u1', name: 'Ona' }, reverted_by: null }],
+    })]);
+
+    expect(wrapper.find('[data-testid="decision-history-toggle"]').exists()).toBe(false);
+    await wrapper.get('[data-action="history"]').trigger('click');
+    expect(wrapper.get('[data-testid="decision-history-list"]').text()).toContain('Ona');
   });
 
   it('stops offering it once the reserved time is over', () => {

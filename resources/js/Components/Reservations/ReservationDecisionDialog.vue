@@ -12,17 +12,18 @@
       </DialogHeader>
 
       <div class="flex flex-col gap-4">
-        <div :class="['flex flex-col gap-3 border p-3 text-sm', isDestructive ? 'border-destructive/40' : 'border-border']">
+        <div :class="['flex flex-col gap-3 rounded-md border p-3 text-sm', isDestructive ? 'border-destructive/40' : 'border-border']">
           <div v-for="group in groups" :key="group.state" class="flex flex-col gap-1">
-            <div :class="['font-medium', isDestructive ? 'text-destructive' : 'text-muted-foreground']">
-              {{ group.label }}
-            </div>
-            <ul class="ml-4 flex flex-col gap-0.5">
-              <li v-for="item in group.items" :key="item.key" class="flex items-center gap-2">
-                <span :class="['size-1.5 shrink-0', isDestructive ? 'bg-destructive' : 'bg-foreground']" />
-                <span>{{ item.name }}</span>
-                <span v-if="item.quantity > 1" class="text-muted-foreground">×{{ item.quantity }}</span>
-                <span class="truncate text-xs text-muted-foreground">· {{ item.reservation }}</span>
+            <StatusText :status="group.status" class="gap-1.5 font-medium" />
+            <ul class="ml-5 flex flex-col gap-0.5">
+              <li v-for="item in group.items" :key="item.key" class="flex gap-2">
+                <span :class="['mt-[0.45rem] size-1.5 shrink-0 rounded-xs', isDestructive ? 'bg-destructive' : 'bg-foreground']" />
+                <!-- One run of text, so a long name and its reservation wrap together. -->
+                <span class="min-w-0 break-words">
+                  {{ item.name }}
+                  <span v-if="item.quantity > 1" class="text-muted-foreground">×{{ item.quantity }}</span>
+                  <span class="text-xs text-muted-foreground">· {{ item.reservation }}</span>
+                </span>
               </li>
             </ul>
           </div>
@@ -72,6 +73,7 @@ import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Ban, Check, CheckCheck, PackageCheck, PackageX, Undo2, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
+import { StatusText } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import {
   Dialog,
@@ -82,6 +84,7 @@ import {
 } from '@/Components/ui/dialog';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
+import { reservationResourceStatuses } from '@/Constants/statusIcons';
 import {
   getActionablePivotIds,
   getBacktrackAction,
@@ -176,6 +179,38 @@ const OUTCOME_LABELS: Record<string, string> = {
   not_collected: 'reservations.bulk.will_not_collected',
 };
 
+/** The state each item ends in, whose icon and colour its group carries. */
+const APPROVED_STATE: Partial<Record<ReservationResourceState, ReservationResourceState>> = {
+  created: 'reserved',
+  reserved: 'lent',
+  lent: 'returned',
+};
+
+const BACKTRACKED_STATE: Partial<Record<ReservationResourceState, ReservationResourceState>> = {
+  reserved: 'created',
+  lent: 'reserved',
+  returned: 'lent',
+};
+
+const OUTCOME_STATE = {
+  lent: 'lent',
+  rejected: 'rejected',
+  cancelled: 'cancelled',
+  resolved: 'returned',
+  not_collected: 'cancelled',
+} satisfies Partial<Record<ReservationDecision, ReservationResourceState>>;
+
+function resultingState(from: ReservationResourceState): ReservationResourceState {
+  switch (props.decision) {
+    case 'approved':
+      return APPROVED_STATE[from] ?? from;
+    case 'backtracked':
+      return BACKTRACKED_STATE[from] ?? from;
+    default:
+      return OUTCOME_STATE[props.decision];
+  }
+}
+
 /** Group the affected items by the transition they trigger, so the dialog cannot mislead. */
 const groups = computed(() => {
   const byKey = new Map<string, { key: string; name: string; quantity: number; reservation: string }[]>();
@@ -208,7 +243,9 @@ const groups = computed(() => {
         ? BACKTRACK_LABELS[state as ReservationResourceState]
         : OUTCOME_LABELS[props.decision];
 
-    return { state, label: labelKey ? $t(labelKey) : '', items };
+    const status = reservationResourceStatuses[resultingState(state as ReservationResourceState)];
+
+    return { state, status: { ...status, label: labelKey ?? status.label }, items };
   });
 });
 

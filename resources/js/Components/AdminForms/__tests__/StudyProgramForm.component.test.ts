@@ -94,7 +94,10 @@ describe('StudyProgramForm.vue', () => {
   });
 
   it('renders in create mode when rememberKey is provided', () => {
-    const wrapper = mountForm({ rememberKey: 'CreateStudyProgram' });
+    const wrapper = mountForm({
+      rememberKey: 'CreateStudyProgram',
+      studyProgram: { name: { lt: '', en: '' }, degree: 'BA', tenant_id: 1, languages: null },
+    });
 
     expect(wrapper.find('[data-testid="form-page"]').attributes('data-mode')).toBe('create');
     expect(wrapper.text()).toContain('Nauja studijų programa');
@@ -113,13 +116,10 @@ describe('StudyProgramForm.vue', () => {
     expect(form.languages).toEqual(saved);
   });
 
-  it('places degree and tenant fields in the aside panel with native selects', () => {
+  it('has no side panel without committees and picks degree and tenant with native selects', () => {
     const wrapper = mountForm();
 
-    const asidePanel = wrapper.find('[data-testid="form-panel"]');
-    expect(asidePanel.exists()).toBe(true);
-    expect(asidePanel.find('[data-field="degree"]').exists()).toBe(true);
-    expect(asidePanel.find('[data-field="tenant_id"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="form-panel"]').exists()).toBe(false);
 
     const degreeSelect = wrapper.find('select#degree');
     expect(degreeSelect.exists()).toBe(true);

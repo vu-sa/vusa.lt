@@ -27,7 +27,7 @@ describe('InstitutionStatusTrendChart', () => {
 
   it('shows the empty state when there is no data and it is not loading', () => {
     wrapper = mount(InstitutionStatusTrendChart, {
-      props: { data: [], days: 90, loading: false },
+      props: { data: [], loading: false },
     });
 
     expect(wrapper.text()).toContain('visak.institution_summary.trend_empty');
@@ -36,7 +36,7 @@ describe('InstitutionStatusTrendChart', () => {
 
   it('shows a loading indicator instead of the empty state while the first fetch is pending', () => {
     wrapper = mount(InstitutionStatusTrendChart, {
-      props: { data: [], days: 90, loading: true },
+      props: { data: [], loading: true },
     });
 
     expect(wrapper.text()).not.toContain('visak.institution_summary.trend_empty');
@@ -51,7 +51,7 @@ describe('InstitutionStatusTrendChart', () => {
     // (see template v-else), so the data watcher must wait a tick for Vue to
     // patch the DOM before it can find the ref.
     wrapper = mount(InstitutionStatusTrendChart, {
-      props: { data: [], days: 90, loading: true },
+      props: { data: [], loading: true },
     });
     expect(wrapper.find('[data-testid="trend-chart-svg"]').exists()).toBe(false);
 
@@ -61,50 +61,21 @@ describe('InstitutionStatusTrendChart', () => {
     expect(wrapper.find('[data-slot="institution-trend-skeleton"]').exists()).toBe(false);
   });
 
-  it('renders the chart with the shared inline legend and overview summary once data arrives', () => {
+  it('renders the chart with the shared inline legend once data arrives', () => {
     wrapper = mount(InstitutionStatusTrendChart, {
       props: {
         data: [point('2026-05-01'), point('2026-05-02'), point('2026-05-03')],
-        days: 90,
         loading: false,
       },
     });
 
     expect(wrapper.find('[data-testid="trend-chart-svg"]').exists()).toBe(true);
     expect(wrapper.find('[data-slot="chart-legend"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="chart-summary"]').exists()).toBe(true);
-  });
-
-  it('emits update:days when a range option is clicked', async () => {
-    wrapper = mount(InstitutionStatusTrendChart, {
-      props: {
-        data: [point('2026-05-01')],
-        days: 90,
-        loading: false,
-      },
-    });
-
-    await wrapper.get('[data-testid="trend-range-30"]').trigger('click');
-
-    expect(wrapper.emitted('update:days')).toEqual([[30]]);
-  });
-
-  it('marks the currently selected range button as active', () => {
-    wrapper = mount(InstitutionStatusTrendChart, {
-      props: {
-        data: [point('2026-05-01')],
-        days: 180,
-        loading: false,
-      },
-    });
-
-    expect(wrapper.get('[data-testid="trend-range-180"]').attributes('aria-pressed')).toBe('true');
-    expect(wrapper.get('[data-testid="trend-range-30"]').attributes('aria-pressed')).toBe('false');
   });
 
   it('keeps flow information out of a separate legend', async () => {
     wrapper = mount(InstitutionStatusTrendChart, {
-      props: { data: [point('2026-05-01'), point('2026-05-02')], days: 90, loading: false },
+      props: { data: [point('2026-05-01'), point('2026-05-02')], loading: false },
     });
     expect(wrapper.find('[data-slot="trend-flow-legend"]').exists()).toBe(false);
 
@@ -122,7 +93,6 @@ describe('InstitutionStatusTrendChart', () => {
     wrapper = mount(InstitutionStatusTrendChart, {
       props: {
         data: [point('2026-05-01'), point('2026-05-02'), point('2026-05-03')],
-        days: 90,
         loading: false,
         baselineDate: '2026-05-02',
       },
@@ -137,28 +107,25 @@ describe('InstitutionStatusTrendChart', () => {
     expect(wrapper.find('[data-testid="trend-baseline-marker"]').exists()).toBe(false);
   });
 
-  it('groups flow by the selected interval and offers keyboard inspection of daily counts', async () => {
+  it('marks the flow of each day and offers keyboard inspection of daily counts', async () => {
     wrapper = mount(InstitutionStatusTrendChart, {
       props: {
         data: [
           point('2026-05-04', { left_attention: 2, entered_attention: 1, reconstructed: true }),
           point('2026-05-05', { left_attention: 3, entered_attention: 2, reconstructed: true }),
         ],
-        days: 180,
       },
     });
-    expect(wrapper.findAll('rect[data-direction="1"]')).toHaveLength(1);
-    expect(wrapper.get('rect[data-direction="1"]').attributes('data-count')).toBe('5');
-    expect(wrapper.get('rect[data-direction="-1"]').attributes('data-count')).toBe('3');
-    expect(wrapper.find('[data-slot="trend-reconstruction-legend"]').exists()).toBe(true);
+    expect(wrapper.findAll('rect[data-direction="1"]').map(bar => bar.attributes('data-count'))).toEqual(['2', '3']);
+    expect(wrapper.findAll('rect[data-direction="-1"]').map(bar => bar.attributes('data-count'))).toEqual(['1', '2']);
     expect(wrapper.find('mask').exists()).toBe(false);
-    expect(wrapper.findAll('path[class^=fill-]').map(path => path.attributes('class'))).toEqual([
-      'success',
-      'info',
-      'attention',
-      'danger',
-      'neutral',
-    ].map(color => `fill-[color-mix(in_oklab,var(--status-${color})_28%,var(--status-${color}-surface))]`));
+    expect(wrapper.findAll('path[class^=fill-]').map(path => path.attributes('class')?.split(' ')[0])).toEqual([
+      'fill-plot-good',
+      'fill-plot-b',
+      'fill-plot-mid',
+      'fill-plot-bad',
+      'fill-secondary',
+    ]);
     expect(wrapper.find('[data-testid="trend-count-axis"]').exists()).toBe(true);
     const inspector = wrapper.get('[data-testid="trend-inspector"]');
     await inspector.trigger('focus');
@@ -168,7 +135,7 @@ describe('InstitutionStatusTrendChart', () => {
   });
   it('portals inspection outside the chart and dismisses it on scroll', async () => {
     wrapper = mount(InstitutionStatusTrendChart, {
-      props: { data: [point('2026-05-01'), point('2026-05-02')], days: 90 },
+      props: { data: [point('2026-05-01'), point('2026-05-02')] },
       attachTo: document.body,
     });
     await wrapper.get('[data-testid="trend-inspector"]').trigger('focus');
@@ -181,7 +148,7 @@ describe('InstitutionStatusTrendChart', () => {
 
   it('places the reference label on the left at the right boundary', async () => {
     wrapper = mount(InstitutionStatusTrendChart, {
-      props: { data: [point('2026-05-01'), point('2026-05-02')], days: 90, baselineDate: '2026-05-02' },
+      props: { data: [point('2026-05-01'), point('2026-05-02')], baselineDate: '2026-05-02' },
     });
     await wrapper.vm.$nextTick();
     const label = wrapper.findAll('text').find(element => element.text() === 'metrics.history.baseline_end');
@@ -193,7 +160,6 @@ describe('InstitutionStatusTrendChart', () => {
     wrapper = mount(InstitutionStatusTrendChart, {
       props: {
         data: [point('2026-05-01'), point('2026-05-03')],
-        days: 30,
         missingDates: ['2026-04-30', '2026-05-02'],
       },
     });
@@ -204,26 +170,23 @@ describe('InstitutionStatusTrendChart', () => {
     expect(document.querySelector('[data-slot=trend-tooltip]')?.textContent).toContain('2026-05-03');
   });
 
-  it('redraws flow buckets when the range changes and keeps partial buckets the same width', async () => {
-    wrapper = mount(InstitutionStatusTrendChart, {
-      props: {
-        data: [
-          point('2026-05-01', { left_attention: 1 }),
-          point('2026-05-02', { left_attention: 2 }),
-          point('2026-05-03', { left_attention: 3 }),
-          point('2026-05-04', { left_attention: 4 }),
-          point('2026-05-05', { left_attention: 5 }),
-        ],
-        days: 180,
-      },
-    });
-    let bars = wrapper.findAll('rect[data-direction="1"]');
-    expect(bars.map(bar => bar.attributes('data-count'))).toEqual(['3', '7', '5']);
-    expect(bars.map(bar => bar.attributes('data-until'))).toEqual(['2026-05-02', '2026-05-04', '2026-05-05']);
-    expect(new Set(bars.map(bar => bar.attributes('width'))).size).toBe(1);
-    expect(bars.every(bar => bar.attributes('width') === '4')).toBe(true);
-    await wrapper.setProps({ days: 90 });
-    bars = wrapper.findAll('rect[data-direction="1"]');
-    expect(bars.map(bar => bar.attributes('data-count'))).toEqual(['1', '2', '3', '4', '5']);
+  it('groups the flow of a long period into bars of the same width', () => {
+    const start = new Date('2026-01-01T12:00:00Z');
+    const data = Array.from({ length: 180 }, (_, day) => point(new Date(start.getTime() + day * 86_400_000).toISOString().slice(0, 10), { left_attention: 1 }));
+    wrapper = mount(InstitutionStatusTrendChart, { props: { data } });
+
+    const bars = wrapper.findAll('rect[data-direction="1"]');
+    expect(bars).toHaveLength(90);
+    expect(new Set(bars.map(bar => bar.attributes('data-count')))).toEqual(new Set(['2']));
+    expect(new Set(bars.map(bar => bar.attributes('width')))).toEqual(new Set(['4']));
+  });
+
+  it('keeps the last bar apart when its group of days is cut short', () => {
+    const start = new Date('2026-01-01T12:00:00Z');
+    const data = Array.from({ length: 181 }, (_, day) => point(new Date(start.getTime() + day * 86_400_000).toISOString().slice(0, 10), { left_attention: 1 }));
+    wrapper = mount(InstitutionStatusTrendChart, { props: { data } });
+
+    const edges = wrapper.findAll('rect[data-direction="1"]').map(bar => Number(bar.attributes('x')));
+    expect(edges.every((x, index) => index === 0 || x - edges[index - 1]! > 4)).toBe(true);
   });
 });

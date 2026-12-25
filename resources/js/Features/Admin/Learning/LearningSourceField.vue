@@ -40,13 +40,13 @@
 
         <div v-else class="relative">
           <div class="relative flex items-center">
-            <Search class="pointer-events-none absolute left-3 size-4 text-muted-foreground" aria-hidden="true" />
+            <Search class="pointer-events-none absolute z-1 left-3 size-4 text-muted-foreground" aria-hidden="true" />
             <Input
               :id="`source-doc-search-${locale}`"
               v-model="queries[locale]"
               type="text"
               :placeholder="$t('learning_library.source.search_placeholder')"
-              :class="['pl-9', fieldSurfaceClass]"
+              class="pl-9"
               :data-testid="`document-search-input-${locale}`"
               @focus="search(locale)"
               @input="onInput(locale, $event)"
@@ -55,7 +55,7 @@
 
           <div
             v-if="open[locale] && (searching[locale] || results[locale].length > 0 || queries[locale].trim().length > 0)"
-            class="mt-1 max-h-60 overflow-y-auto border border-border bg-popover text-popover-foreground"
+            class="mt-1 max-h-60 overflow-y-auto rounded-lg border border-border bg-popover text-popover-foreground"
             role="listbox"
             :data-testid="`document-results-${locale}`"
           >
@@ -70,6 +70,7 @@
               :key="doc.id"
               type="button"
               role="option"
+              :aria-selected="selected[locale]?.id === doc.id"
               class="flex min-h-11 w-full items-center justify-between gap-2 border-b border-border px-3 py-2 text-left text-sm last:border-b-0 hover:bg-accent"
               :data-testid="`document-hit-${locale}-${doc.id}`"
               @click="selectDocument(locale, doc)"
@@ -99,7 +100,6 @@
           v-model="sources[locale].url"
           type="url"
           inputmode="url"
-          :class="fieldSurfaceClass"
           :placeholder="$t('learning_library.source.url_placeholder')"
           :data-testid="`source-url-${locale}`"
         />
@@ -120,7 +120,6 @@ import { apiRequest } from '@/Composables/apiRequest';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { FormSegmentedControl, StatusBadge, type FormSegmentOption } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { documentStatuses } from '@/Constants/statusIcons';
 import { DocumentStatus } from '@/Types/enums';

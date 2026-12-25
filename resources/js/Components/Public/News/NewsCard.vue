@@ -15,13 +15,12 @@
       :src="news.image ?? undefined"
       :alt="news.title"
       ratio="16/9"
-      :grayscale="false"
       :eager
       hover-zoom
       :class="size === 'compact' ? 'w-28 shrink-0 sm:w-36' : 'bg-secondary'"
     >
       <template #fallback>
-        <Image v-if="size === 'compact'" class="size-8 text-muted-foreground/50" />
+        <IFluentImage24Regular v-if="size === 'compact'" class="size-8 text-muted-foreground/50" />
         <IFluentImage24Regular v-else class="size-10 text-muted-foreground/50" />
       </template>
     </MediaFrame>
@@ -57,10 +56,8 @@
 </template>
 
 <script setup lang="ts">
-
 import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Image } from '@lucide/vue';
 import { computed } from 'vue';
 
 import SearchMatch from '@/Components/ui/SearchMatch.vue';

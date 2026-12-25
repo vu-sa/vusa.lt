@@ -128,9 +128,9 @@ describe('admin palette relevance', () => {
     const wrapper = mount(AdminCommandPalette, {
       global: { stubs: {
         PaletteDialog: { template: '<div><slot /></div>' },
-        CommandList: { template: '<div><slot /></div>' },
-        CommandGroup: { template: '<div><slot /></div>' },
-        CommandItem: { template: '<div><slot /></div>' },
+        PaletteList: { template: '<div><slot /></div>' },
+        PaletteGroup: { template: '<div><slot /></div>' },
+        ListboxItem: { template: '<div><slot /></div>' },
         SearchHitRow: { props: ['hit'], template: '<div data-testid="result">{{ hit.title }}</div>' },
       } },
     });
@@ -161,9 +161,9 @@ describe('admin palette Wiki results', () => {
     const wrapper = mount(AdminCommandPalette, {
       global: { stubs: {
         PaletteDialog: { template: '<div><slot /></div>' },
-        CommandList: { template: '<div><slot /></div>' },
+        PaletteList: { template: '<div><slot /></div>' },
         PaletteGroup: { template: '<div><slot /></div>' },
-        CommandItem: { template: '<div><slot /></div>' },
+        ListboxItem: { template: '<div><slot /></div>' },
         PaletteRow: { props: ['title', 'value'], template: '<div data-testid="palette-row" :data-value="value">{{ title }}</div>' },
       } },
     });
@@ -203,9 +203,9 @@ it('shows personal records on open and every matching create command while searc
   const wrapper = mount(AdminCommandPalette, {
     global: { stubs: {
       PaletteDialog: { template: '<div><slot /></div>' },
-      CommandList: { template: '<div><slot /></div>' },
+      PaletteList: { template: '<div><slot /></div>' },
       PaletteGroup: { props: ['heading'], template: '<section :data-group="heading"><slot /></section>' },
-      CommandItem: { emits: ['select'], template: `<button @click="$emit('select')"><slot /></button>` },
+      ListboxItem: { emits: ['select'], template: `<button @click="$emit('select')"><slot /></button>` },
     } },
   });
 

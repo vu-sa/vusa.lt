@@ -137,7 +137,6 @@ class AnalyticsApiController extends ApiController
             'available' => false,
             'paths' => $target['paths'] ?? [],
             'totals' => null,
-            'firstWeek' => null,
             'series' => [],
             'sources' => ['channels' => [], 'referrers' => []],
             'since' => $since->toDateString(),
@@ -155,16 +154,10 @@ class AnalyticsApiController extends ApiController
             return $this->jsonSuccess($unavailable);
         }
 
-        // The launch week is only known when it falls inside the tracked period.
-        $firstWeek = $publishedAt->gte($dataSince)
-            ? $this->umami->totals($target['hostname'], $target['paths'], $publishedAt, $publishedAt->copy()->addDays(7)->endOfDay())
-            : null;
-
         return $this->jsonSuccess([
             ...$unavailable,
             'available' => true,
             'totals' => $stats['totals'],
-            'firstWeek' => $firstWeek['pageviews'] ?? null,
             'series' => $stats['series'],
             'sources' => $stats['sources'],
         ]);
@@ -240,7 +233,7 @@ class AnalyticsApiController extends ApiController
 
     /**
      * @param  list<array{path: string, views: int}>  $topPages
-     * @return list<array{path: string, views: int, title: string|null, editUrl: string|null}>
+     * @return list<array{path: string, views: int, kind: 'home'|'news'|'page'|'event'|'other', title: string|null, editUrl: string|null}>
      */
     private function withRecords(Tenant $tenant, array $topPages, User $actor): array
     {
@@ -252,6 +245,13 @@ class AnalyticsApiController extends ApiController
             $rows[] = [
                 'path' => $page['path'],
                 'views' => $page['views'],
+                'kind' => match (true) {
+                    $record instanceof News => 'news',
+                    $record instanceof Page => 'page',
+                    $record instanceof Calendar => 'event',
+                    in_array(trim($page['path'], '/'), ['', 'lt', 'en'], true) => 'home',
+                    default => 'other',
+                },
                 'title' => $record === null ? null : $this->titleOf($record),
                 'editUrl' => $record !== null && $actor->can('update', $record) ? route(self::EDIT_ROUTES[$record::class], $record->id) : null,
             ];

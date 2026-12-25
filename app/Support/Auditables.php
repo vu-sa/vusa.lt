@@ -9,9 +9,12 @@ use App\Models\ContentPart;
 use App\Models\Document;
 use App\Models\Duty;
 use App\Models\DutyType;
+use App\Models\Form;
+use App\Models\FormField;
 use App\Models\Goal;
 use App\Models\Institution;
 use App\Models\InstitutionType;
+use App\Models\LecturerReview;
 use App\Models\MailingList;
 use App\Models\MailingListExclusion;
 use App\Models\MailingListSource;
@@ -21,9 +24,14 @@ use App\Models\News;
 use App\Models\Page;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Problem;
+use App\Models\QuickLink;
 use App\Models\Reservation;
+use App\Models\Resource;
 use App\Models\Role;
 use App\Models\Step;
+use App\Models\StudyProgram;
+use App\Models\StudySet;
+use App\Models\StudySetCourse;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Vote;
@@ -36,8 +44,8 @@ use Illuminate\Database\Eloquent\Model;
  * through this allowlist so arbitrary classes can never be instantiated.
  *
  * TYPES lists the models a show page may request a root activity feed for.
- * SUBJECT_TYPES additionally lists descendants (Vote, AgendaItem,
- * AgendaItemNote) that only ever appear as a `subject` filter value inside a
+ * SUBJECT_TYPES additionally lists descendants (Vote, AgendaItemNote)
+ * that only ever appear as a `subject` filter value inside a
  * root's feed, never as a feed's own root -- see App\Support\ActivityRoots.
  */
 class Auditables
@@ -64,6 +72,12 @@ class Auditables
         'user' => User::class,
         'tenant' => Tenant::class,
         'mailing_list' => MailingList::class,
+        'quick_link' => QuickLink::class,
+        'resource' => Resource::class,
+        'study_program' => StudyProgram::class,
+        'study_set' => StudySet::class,
+        'form' => Form::class,
+        'agendaItem' => AgendaItem::class,
     ];
 
     /**
@@ -71,7 +85,6 @@ class Auditables
      */
     public const SUBJECT_TYPES = self::TYPES + [
         'vote' => Vote::class,
-        'agendaItem' => AgendaItem::class,
         'agendaItemNote' => AgendaItemNote::class,
         // Descendant-only: a body-text block edit is filterable inside its
         // News/Page/Tenant's feed, but ContentPart has no policy of its own
@@ -81,6 +94,9 @@ class Auditables
         'step' => Step::class,
         'mailingListSource' => MailingListSource::class,
         'mailingListExclusion' => MailingListExclusion::class,
+        'formField' => FormField::class,
+        'studySetCourse' => StudySetCourse::class,
+        'lecturerReview' => LecturerReview::class,
     ];
 
     /**

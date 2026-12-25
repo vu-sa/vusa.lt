@@ -41,6 +41,7 @@ it('reloads capacity for the edited same-day period in Vilnius and submits both 
         ResourceSelectDialog: true,
         NumberField: true,
         Popover: { template: '<div><slot /></div>' },
+        PopoverAnchor: { template: '<div><slot /></div>' },
         PopoverTrigger: { template: '<div><slot /></div>' },
         PopoverContent: { template: '<div><slot /></div>' },
         Calendar: true,

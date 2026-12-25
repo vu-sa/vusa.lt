@@ -71,7 +71,7 @@
         <FormFieldWrapper
           id="mailing-list-exclusion" :label="$t('mailing_lists.sheet.email')" :error="exclusionForm.errors.email" class="min-w-0 flex-1"
         >
-          <Input id="mailing-list-exclusion" v-model="exclusionForm.email" type="email" />
+          <Input id="mailing-list-exclusion" v-model="exclusionForm.email" type="email" placeholder="vardas.pavarde@vusa.lt" />
         </FormFieldWrapper>
         <Button type="submit" variant="outline" voice="sentence" class="u-touch" :disabled="!exclusionForm.email || exclusionForm.processing">
           {{ $t('mailing_lists.exclusions.add') }}

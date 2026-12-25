@@ -6,7 +6,6 @@
       'group flex w-36 flex-col items-center gap-2 text-center',
       'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring',
     ]"
-    :aria-label="$t('season.calendar.open')"
     :data-waiting="waiting > 0 || undefined"
     data-slot="advent-launcher"
     @click="emit('open')"
@@ -19,7 +18,7 @@
     >
       <AdventHouseIcon :today />
     </span>
-    <span class="text-[11px] font-bold tracking-[0.2em] text-foreground uppercase [text-shadow:0_0_6px_var(--background)]">{{ $t('season.calendar.title') }}</span>
+    <span class="text-2xs font-bold tracking-[0.2em] text-foreground uppercase [text-shadow:0_0_6px_var(--background)]">{{ $t('season.calendar.title') }}</span>
   </button>
 </template>
 

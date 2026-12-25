@@ -61,7 +61,7 @@ describe('ShellAccountMenu', () => {
     const wrapper = mountMenu();
     const trigger = wrapper.find('button');
 
-    expect(trigger.attributes('aria-label')).toBe('Test User, shell.chrome.account');
+    expect(trigger.get('.sr-only').text()).toBe('Test User, shell.chrome.account');
     expect(trigger.classes()).not.toContain('border-l');
     expect(trigger.text()).toContain('TU'); // Test User initials
     expect(trigger.text()).toContain('Test User');

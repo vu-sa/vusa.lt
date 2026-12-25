@@ -6,7 +6,6 @@ import NewsForm from '@/Components/AdminForms/NewsForm.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import PermalinkField from '@/Components/AdminForms/PermalinkField.vue';
 import PermalinkPreviewHint from '@/Components/AdminForms/PermalinkPreviewHint.vue';
-import SEOPreview from '@/Components/AdminForms/SEOPreview.vue';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
@@ -60,11 +59,10 @@ describe('NewsForm.vue', () => {
             template: '<div :data-field="id"><slot /></div>',
           },
           PermalinkField: {
-            props: ['permalink', 'baseUrl', 'viewUrl', 'warning', 'hint', 'validating', 'valid', 'invalid'],
+            props: ['permalink', 'baseUrl', 'viewUrl', 'changed', 'keepOldUrl', 'hint', 'validating', 'valid', 'invalid'],
             template: '<div data-testid="permalink-field" />',
           },
-          SEOPreview: { template: '<div />', props: ['description'] },
-          OrderedListInput: { template: '<div />' },
+          HighlightsInput: { template: '<div />' },
           Input: { template: '<input />' },
           Button: { template: '<button><slot /></button>' },
           Select: { template: '<div />' },
@@ -160,23 +158,17 @@ describe('NewsForm.vue', () => {
     expect(wrapper.findComponent(PermalinkField).props('viewUrl')).toBeUndefined();
   });
 
-  it('warns about the redirect only once the permalink changes', async () => {
+  it('knows when the permalink differs from the saved one', async () => {
     wrapper = createWrapper();
 
     const field = wrapper.findComponent(PermalinkField);
-    expect(field.props('warning')).toBeUndefined();
+    expect(field.props('changed')).toBe(false);
     expect(field.props('baseUrl')).toBe('www.vusa.test/lt/naujiena');
 
     field.vm.$emit('update:permalink', 'naujas-adresas');
     await wrapper.vm.$nextTick();
 
-    expect(field.props('warning')).toContain('Pakeitus nuorodą');
-  });
-
-  it('shows plain text in the search preview even with nested markup', () => {
-    wrapper = createWrapper({ news: { ...defaultNews, short: '<p>Labas <scr<b>ipt>pasauli</scr<b>ipt></p>' } });
-
-    expect(wrapper.findComponent(SEOPreview).props('description')).toBe('Labas pasauli');
+    expect(field.props('changed')).toBe(true);
   });
 
   it('sets the article language with the language segment', async () => {

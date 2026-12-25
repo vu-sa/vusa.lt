@@ -25,6 +25,7 @@ declare global {
       | 'public_urls'
     > {
     id?: number;
+    updated_at?: string;
     // Form-specific properties (not in base model)
     main_image?: File | string | null;
     main_image_url?: string | null;

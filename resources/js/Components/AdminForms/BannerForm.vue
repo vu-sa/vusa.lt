@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('Naujas baneris') : (form.title || $t('Baneris'))"
+    :title="form.title || (isCreate ? $t('Naujas baneris') : $t('Baneris'))"
     :bar-title
     entity-type="banner"
     :required-note="true"
@@ -32,8 +32,7 @@
           id="title"
           v-model="form.title"
           type="text"
-          :placeholder="$t('forms.placeholders.enter_title')"
-          :class="['h-11', fieldSurfaceClass]"
+          :placeholder="$t('forms.placeholders.banner_title')"
         />
       </FormFieldWrapper>
 
@@ -49,7 +48,6 @@
             v-model="form.link_url"
             type="text"
             placeholder="https://vu.lt"
-            :class="['h-11', fieldSurfaceClass]"
           />
           <Button
             v-if="form.link_url"
@@ -75,7 +73,7 @@
           v-model:image="form.image_media"
           mode="media"
           cropper
-          full-width
+          preview-aspect="logo"
         />
       </FormFieldWrapper>
     </div>
@@ -112,7 +110,6 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormDangerZone, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { contentStatuses, type StatusPresentation } from '@/Constants/statusIcons';
@@ -145,7 +142,7 @@ const barTitle = computed(() =>
   isCreate.value ? $t('Naujas baneris') : (props.banner.title?.trim() || $t('Baneris')));
 
 const currentStatusPresentation = computed<StatusPresentation>(() =>
-  form.is_active ? contentStatuses.published : contentStatuses.draft);
+  props.banner.is_active ? contentStatuses.published : contentStatuses.draft);
 
 const statusCallout = computed(() =>
   form.is_active

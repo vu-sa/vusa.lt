@@ -1,155 +1,108 @@
 <template>
   <div class="institution-page">
-    <!-- Hero Section based on v0 redesign -->
-    <section :class="availableDetails.length === 0 && 'border-b border-border'">
-      <div
-        class="mx-auto max-w-7xl px-5 py-12 sm:px-6 lg:px-8 lg:py-16"
-        :class="institution.image_url ? 'grid grid-cols-1 gap-x-10 gap-y-0 lg:grid-cols-[1.1fr_0.9fr] lg:gap-x-16' : ''"
-      >
-        <div class="flex flex-col justify-center">
-          <!-- Inline Breadcrumbs -->
-          <div class="mb-8">
-            <PublicBreadcrumbs variant="inline" />
+    <section class="border-b border-border">
+      <div :class="['mx-auto max-w-7xl px-5 pt-10 sm:px-6 sm:pt-12 lg:px-8', dutyTypeTabs?.length ? '' : 'pb-10 sm:pb-12']">
+        <PublicBreadcrumbs variant="inline" class="mb-6" />
+
+        <div :class="institution.image_url && 'grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14'">
+          <div class="min-w-0">
+            <DisplayHeading
+              as="h1"
+              :size="String(institution.name).length > 52 ? 'sm' : 'lg'"
+              :eyebrow="institution.tenant?.shortname ?? $t('Kontaktai')"
+              :title="String(institution.name)"
+            />
+            <ExpandableDescription
+              v-if="institution.description"
+              :html="String(institution.description)"
+              class="mt-6 max-w-3xl pl-5.5 sm:pl-6.5"
+            />
           </div>
 
-          <!-- Title lockup with border-l-2 border-brand -->
-          <div class="border-l-2 border-brand pl-5 sm:pl-7">
-            <span class="block text-xs font-bold uppercase tracking-[0.28em] text-brand">
-              {{ institution.tenant?.shortname ?? $t('Kontaktai') }}
-            </span>
-            <h1 :class="institutionTitleClass">
-              {{ institution.name }}
-            </h1>
+          <div v-if="institution.image_url" class="aspect-[3/2] self-start overflow-hidden border border-border bg-secondary">
+            <MediaImage
+              :image="institution.image_media"
+              sizes="(min-width: 1280px) 518px, (min-width: 1024px) 45vw, calc(100vw - 48px)"
+              :src="institution.image_url"
+              :alt="institution.name"
+              class="size-full object-cover"
+              :style="{ objectPosition: institution.image_focal_point ?? '50% 30%' }"
+            />
           </div>
         </div>
 
-        <!-- Right-column photo card (photo only, no text or logo) -->
-        <div
-          v-if="institution.image_url"
-          class="relative mt-8 flex aspect-4/3 overflow-hidden border border-border bg-muted/20 lg:mt-0 lg:max-h-[30rem]"
+        <ul
+          v-if="availableDetails.length > 0"
+          class="mt-10 grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-x-8 gap-y-5"
+          data-slot="institution-details"
         >
-          <MediaImage
-            :image="institution.image_media"
-            sizes="(min-width: 1280px) 518px, (min-width: 1024px) 45vw, calc(100vw - 48px)"
-            :src="institution.image_url"
-            :alt="institution.name"
-            class="size-full object-cover contrast-105"
-            :style="{ objectPosition: institution.image_focal_point ?? '50% 30%' }" />
-        </div>
+          <li v-for="item in availableDetails" :key="item.label" class="flex min-w-0 items-start gap-3">
+            <component :is="item.icon" class="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
+            <div class="min-w-0 leading-snug">
+              <p class="text-xs text-muted-foreground">
+                {{ item.label }}
+              </p>
+              <a
+                v-if="item.href"
+                :href="safeHref(item.href)"
+                :target="item.external ? '_blank' : undefined"
+                :rel="item.external ? 'noopener noreferrer' : undefined"
+                class="mt-0.5 block break-words font-bold text-foreground transition-colors hover:text-brand"
+              >
+                {{ item.value }}
+              </a>
+              <p v-else class="mt-0.5 break-words font-bold text-foreground">
+                {{ item.value }}
+              </p>
+            </div>
+          </li>
+        </ul>
 
-        <div v-if="institution.description" class="mt-6 max-w-3xl pl-5 sm:pl-7 lg:col-span-2 lg:mt-3">
-          <!-- v-html: sanitized on write (Institution::sanitizedHtmlTranslations) -->
-          <div
-            :class="[
-              'typography text-base leading-relaxed text-muted-foreground',
-              hasLongDescription && !showFullDescription && 'line-clamp-8',
-            ]"
-            v-html="institution.description"
-          />
-          <button
-            v-if="hasLongDescription"
-            type="button"
-            class="mt-4 text-sm font-bold text-brand underline decoration-brand/40 underline-offset-4 transition-colors hover:decoration-brand"
-            :aria-expanded="showFullDescription"
-            @click="showFullDescription = !showFullDescription"
-          >
-            {{ showFullDescription ? $t('Rodyti mažiau') : $t('Skaityti daugiau') }}
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section v-if="availableDetails.length > 0">
-      <RuledGrid :columns="detailColumns" align="center" top-rule="cells" class="mx-auto max-w-7xl">
-        <component
-          :is="item.href ? 'a' : 'div'"
-          v-for="item in availableDetails"
-          :key="item.label"
-          :href="safeHref(item.href)"
-          :target="item.external ? '_blank' : undefined"
-          :rel="item.external ? 'noopener noreferrer' : undefined"
-          :class="[
-            'flex flex-col p-6 text-left sm:p-8',
-            item.href && 'group transition-colors hover:bg-secondary/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-          ]"
-        >
-          <component :is="item.icon" class="size-5 text-brand" />
-          <p class="mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {{ item.label }}
-          </p>
-          <p class="mt-1 text-base sm:text-lg font-bold text-foreground group-hover:text-brand transition-colors break-words">
-            {{ item.value }}
-          </p>
-          <p v-if="item.sub" class="mt-1 text-xs text-muted-foreground">
-            {{ item.sub }}
-          </p>
-        </component>
-      </RuledGrid>
-
-      <!-- Separator line with generous margin below contact details -->
-      <div class="mt-10 sm:mt-14 border-b border-border mb-4 sm:mb-6" />
-    </section>
-
-    <!-- Main Content: Duty Tabs & Contacts -->
-    <section class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <!-- Duty Type Tabs for Padalinys -->
-      <div v-if="dutyTypeTabs && dutyTypeTabs.length > 1" class="mb-8 flex flex-wrap items-center gap-2">
-        <SmartLink
-          v-for="tab in dutyTypeTabs"
-          :key="tab.slug"
-          :href="tab.href"
+        <LinkTabs
+          v-if="dutyTypeTabs && dutyTypeTabs.length > 1"
+          class="mt-8"
+          :tabs="dutyTypeTabs.map(({ slug, label, href }) => ({ key: slug, label, href }))"
+          :active="activeDutyTypeTab ?? 'all'"
+          :label="$t('Kontaktai')"
+          :rule="false"
           preserve-scroll
-          :class="[
-            'inline-flex h-8 items-center justify-center px-3.5 text-xs font-bold uppercase tracking-wider transition-colors',
-            activeDutyTypeTab === tab.slug
-              ? 'bg-brand-fill text-brand-foreground'
-              : 'text-muted-foreground hover:text-foreground hover:bg-transparent',
-          ]"
-        >
-          {{ tab.label }}
-        </SmartLink>
+        />
       </div>
+    </section>
 
-      <!-- Contacts section -->
+    <!-- Contacts -->
+    <section class="mx-auto max-w-7xl px-5 py-10 sm:px-6 sm:py-14 lg:px-8">
       <div>
-        <div class="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <h2 class="u-display text-2xl font-bold uppercase tracking-tight text-foreground sm:text-3xl">
-              {{ $t('Kontaktai') }}
-            </h2>
-          </div>
-          <SmartLink
-            v-if="board"
-            :href="board.url"
-            class="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-brand transition-colors hover:text-foreground"
-          >
-            {{ $t('Valdybos puslapis') }}
-            <IFluentArrowRight16Regular class="size-4" />
-          </SmartLink>
-          <div
-            v-if="showLanguageFilter"
-            role="group"
-            :aria-label="$t('Kuravimo kalba')"
-            data-testid="contact-language-filter"
-            class="flex flex-wrap gap-x-5"
-          >
-            <button
-              v-for="option in languageOptions"
-              :key="option.value"
-              type="button"
-              :aria-pressed="contactLanguage === option.value"
-              :class="[
-                'inline-flex min-h-11 items-center border-b-2 text-sm font-bold transition-colors',
-                contactLanguage === option.value
-                  ? 'border-brand text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
-              ]"
-              @click="contactLanguage = option.value"
+        <SectionHeading :title="$t('Kontaktai')" class="mb-6">
+          <template v-if="board || showLanguageFilter" #trailing>
+            <SmartLink
+              v-if="board"
+              :href="board.url"
+              class="inline-flex items-center gap-1.5 font-bold text-brand transition-colors hover:text-foreground"
             >
-              {{ option.label }}
-            </button>
-          </div>
-        </div>
+              {{ $t('Valdybos puslapis') }}
+              <IFluentArrowRight16Regular class="size-4" />
+            </SmartLink>
+            <div
+              v-if="showLanguageFilter"
+              role="group"
+              :aria-label="$t('Kuravimo kalba')"
+              data-testid="contact-language-filter"
+              class="flex flex-wrap gap-2"
+            >
+              <button
+                v-for="option in languageOptions"
+                :key="option.value"
+                type="button"
+                :aria-pressed="contactLanguage === option.value"
+                :class="controlVariants({ size: 'sm', voice: 'sentence', active: contactLanguage === option.value })"
+                @click="contactLanguage = option.value"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+          </template>
+        </SectionHeading>
 
         <!-- Empty state -->
         <EmptyContactsState
@@ -161,7 +114,7 @@
           <section
             v-for="section in shownSections"
             :key="section.key"
-            class="grid gap-x-10 gap-y-4 border-t border-border py-6 lg:grid-cols-[16rem_minmax(0,1fr)]"
+            class="grid gap-x-10 gap-y-4 border-t border-border py-6 first:border-t-0 first:pt-0 lg:grid-cols-[16rem_minmax(0,1fr)]"
           >
             <div>
               <h3 class="text-lg font-bold leading-tight text-foreground">
@@ -190,142 +143,32 @@
             :key="contact.id"
             :contact
             :duties="(contact.duties ?? []) as ContactDuty[]"
+            :compact="smallCards"
           />
         </div>
       </div>
     </section>
 
-    <!-- Meetings Section -->
-    <section v-if="hasMeetings" class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8 border-t border-border">
-      <Collapsible v-model:open="showMeetings">
-        <!-- Section header -->
-        <div class="mb-6 flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <h2 class="u-display text-2xl font-bold uppercase tracking-tight text-foreground sm:text-3xl">
-              {{ $t('Posėdžiai') }}
-            </h2>
-
-            <!-- Info button -->
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger as-child>
-                  <Button
-                    voice="brand"
-                    variant="ghost"
-                    size="sm"
-                    class="size-7 p-0 text-muted-foreground hover:text-foreground"
-                    :aria-label="$t('Apie balsavimo skaidrumą')"
-                    @click.stop="showInfoModal = true"
-                  >
-                    <IFluentInfo16Regular class="size-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{{ $t('Apie balsavimo skaidrumą') }}</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-
-          <CollapsibleTrigger as-child>
-            <Button
-              voice="brand"
-              variant="ghost"
-              size="sm"
-              class="size-8 p-0"
-              :aria-label="$t(showMeetings ? 'Suskleisti' : 'Išskleisti')"
-            >
-              <IFluentChevronDown16Regular
-                class="size-4 transition-transform duration-200"
-                :class="{ 'rotate-180': !showMeetings }"
-              />
-            </Button>
-          </CollapsibleTrigger>
-        </div>
-
-        <CollapsibleContent>
-          <!-- Current academic year -->
-          <div v-if="currentYearMeetings" class="mb-6">
-            <div class="mb-3 flex items-center gap-2">
-              <h3 class="text-sm font-semibold text-muted-foreground">
-                {{ currentYearMeetings.year_label }}
-              </h3>
-              <div class="h-px flex-1 bg-border" />
-            </div>
-            <div class="space-y-3">
-              <MeetingTimelineItem
-                v-for="(meeting, index) in currentYearMeetings.meetings"
-                :key="meeting.id"
-                :vote-alignment="getVoteAlignment(meeting)"
-                :is-last="index === currentYearMeetings.meetings.length - 1"
-              >
-                <MeetingCard :meeting />
-              </MeetingTimelineItem>
-            </div>
-          </div>
-
-          <!-- Previous years toggle -->
-          <Button
-            v-if="previousYearsMeetings && previousYearsMeetings.length > 0 && !showPreviousYears"
-            voice="brand"
-            variant="outline"
-            size="sm"
-            class="mb-4 w-full"
-            @click="showPreviousYears = true"
-          >
-            {{ $t('Rodyti ankstesnius mokslo metus') }}
-          </Button>
-
-          <!-- Previous academic years -->
-          <div v-if="showPreviousYears && previousYearsMeetings">
-            <div
-              v-for="yearGroup in previousYearsMeetings"
-              :key="yearGroup.year_key"
-              class="mb-6"
-            >
-              <div class="mb-3 flex items-center gap-2">
-                <h3 class="text-sm font-semibold text-muted-foreground">
-                  {{ yearGroup.year_label }}
-                </h3>
-                <div class="h-px flex-1 bg-border" />
-              </div>
-              <div class="space-y-3">
-                <MeetingTimelineItem
-                  v-for="(meeting, index) in yearGroup.meetings"
-                  :key="meeting.id"
-                  :vote-alignment="getVoteAlignment(meeting)"
-                  :is-last="index === yearGroup.meetings.length - 1"
-                >
-                  <MeetingCard :meeting />
-                </MeetingTimelineItem>
-              </div>
-            </div>
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
-    </section>
-
-    <!-- Info modal -->
-    <PublicVotingExplainerModal v-model:open="showInfoModal" />
+    <InstitutionMeetings v-if="meetingYears.length > 0" :years="meetingYears" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import MediaImage from '@/Components/Brand/MediaImage.vue';
-import { Button } from '@/Components/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
+import { controlVariants } from '@/Components/ui/control';
+import { DisplayHeading, LinkTabs, SectionHeading } from '@/Components/Public/Base';
 import ContactCard from '@/Components/Public/ContactWithPhoto.vue';
 import EmptyContactsState from '@/Components/Public/EmptyContactsState.vue';
-import MeetingCard from '@/Components/Public/MeetingCard.vue';
-import PublicVotingExplainerModal from '@/Components/Public/PublicVotingExplainerModal.vue';
-import MeetingTimelineItem from '@/Components/Public/MeetingTimelineItem.vue';
+import { contactPhoto, type ContactWithPhoto } from '@/Components/Public/Institutions/contactPhoto';
+import ExpandableDescription from '@/Components/Public/Institutions/ExpandableDescription.vue';
+import InstitutionMeetings, { type MeetingYear } from '@/Components/Public/Institutions/InstitutionMeetings.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
 import { useContactLanguageFilter, type ContactLanguage } from '@/Components/Public/Institutions/useContactLanguageFilter';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
-import { RuledGrid, type RuledGridColumns } from '@/Components/Brand';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
 import type { ContactDuty, CuratorSection } from '@/Types/contacts';
 import { safeHref } from '@/Utils/safeHref';
@@ -333,34 +176,13 @@ import { MENTORING_LANGUAGES, type MentoringLanguage } from '@/Utils/studyLangua
 import { studyLevelLabel, wholeLevelLabel } from '@/Utils/studyLevels';
 
 import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
-import IFluentChevronDown16Regular from '~icons/fluent/chevron-down-16-regular';
 import IFluentGlobe24Regular from '~icons/fluent/globe-24-regular';
-import IFluentInfo16Regular from '~icons/fluent/info-16-regular';
 import IFluentMail24Regular from '~icons/fluent/mail-24-regular';
 import IFluentCall24Regular from '~icons/fluent/call-24-regular';
 import IFluentClock24Regular from '~icons/fluent/clock-24-regular';
 import IFluentLocation24Regular from '~icons/fluent/location-24-regular';
 import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 import ISimpleIconsInstagram from '~icons/simple-icons/instagram';
-
-// Draws grid dividers only *between* cards (never on the grid's outer edge): the right
-// border is skipped on each row's last column, the bottom border on each column's last row —
-// both computed with :nth-last-child so a ragged final row still gets correct edges. `:last-child`
-// is excluded from the right border too: when the final row is short (e.g. 3n+2 items), the last
-// card lands short of the last column but is still the rightmost card in its row.
-const contactGridClass = [
-  'grid sm:grid-cols-2 lg:grid-cols-3',
-  '[&>*]:border-border',
-  'max-sm:[&>*:not(:nth-last-child(-n+1))]:border-b',
-  'sm:max-lg:[&>*:not(:nth-child(2n)):not(:last-child)]:border-r sm:max-lg:[&>*:not(:nth-last-child(-n+2))]:border-b',
-  'lg:[&>*:not(:nth-child(3n)):not(:last-child)]:border-r lg:[&>*:not(:nth-last-child(-n+3))]:border-b',
-].join(' ');
-
-interface AcademicYearGroup {
-  year_key: string;
-  year_label: string;
-  meetings: Array<App.Entities.Meeting>;
-}
 
 interface StudentRepFormInfo {
   formPath: string;
@@ -379,9 +201,7 @@ const $page = usePage();
 const props = defineProps<{
   contacts: Array<App.Entities.User & { duties?: Array<ContactDuty> }>;
   institution: App.Entities.Institution;
-  currentYearMeetings?: AcademicYearGroup;
-  previousYearsMeetings?: Array<AcademicYearGroup>;
-  hasMeetings?: boolean;
+  meetingYears: MeetingYear[];
   studentRepFormInfo?: StudentRepFormInfo | null;
   dutyTypeTabs?: Array<DutyTypeTab>;
   activeDutyTypeTab?: string;
@@ -459,20 +279,10 @@ usePageBreadcrumbs(() => {
   return BreadcrumbHelpers.publicContent(items);
 }, { placement: 'band' });
 
-const showMeetings = ref(true);
-const showPreviousYears = ref(false);
-const showInfoModal = ref(false);
-const showFullDescription = ref(false);
+// Large photo cards need several people with photos; one or two, or nobody pictured, read better as rows.
+const smallCards = computed(() => props.contacts.length <= 2 || !props.contacts.some(contact => contactPhoto(contact as ContactWithPhoto).url));
 
-const institutionTitleClass = computed(() => [
-  'u-display mt-3 font-bold uppercase tracking-tight text-foreground',
-  String(props.institution.name).length > 52
-    ? 'text-3xl sm:text-4xl lg:text-5xl'
-    : 'text-3xl sm:text-5xl',
-]);
-
-const hasLongDescription = computed(() =>
-  String(props.institution.description ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().length > 520);
+const contactGridClass = computed(() => ['grid gap-4 sm:grid-cols-2', props.contacts.length > 2 && 'lg:grid-cols-3']);
 
 // Extract domain from URL for display
 const extractDomain = (url: string): string => {
@@ -586,25 +396,5 @@ const availableDetails = computed(() => {
   return items;
 });
 
-const detailColumns = computed<RuledGridColumns>(() => {
-  const count = availableDetails.value.length;
-  // Four fit one row; five or more wrap at three so the rows stay balanced.
-  const wideColumns = (count === 4 ? 4 : Math.max(1, Math.min(count, 3))) as RuledGridColumns['base'];
-  return { base: 1, sm: count <= 1 ? 1 : 2, lg: wideColumns };
-});
-
 const hasAnyContacts = computed(() => props.contacts.length > 0);
-
-const getVoteAlignment = (meeting: App.Entities.Meeting & { outcome_summary?: { vote_alignment_status: string } }): 'aligned' | 'mixed' | 'misaligned' | 'no_data' => {
-  switch (meeting.outcome_summary?.vote_alignment_status) {
-    case 'all_match':
-      return 'aligned';
-    case 'all_mismatch':
-      return 'misaligned';
-    case 'mixed':
-      return 'mixed';
-    default:
-      return 'no_data';
-  }
-};
 </script>

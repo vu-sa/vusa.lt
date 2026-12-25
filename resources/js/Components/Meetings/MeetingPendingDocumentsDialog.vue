@@ -17,20 +17,14 @@
 
     <template #default="{ selectedIds, toggle }">
       <div class="flex min-h-0 flex-1 flex-col gap-3" data-slot="meeting-pending-documents">
-        <div class="flex h-11 shrink-0 items-center gap-2 border border-border bg-background px-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
-          <LoaderCircle v-if="isFetching" class="size-4 shrink-0 animate-spin text-brand" aria-hidden="true" />
-          <Search v-else class="size-4 shrink-0 text-muted-foreground/60" />
-          <input
-            v-model="search"
-            type="search"
-            :placeholder="$t('Ieškoti failo pagal pavadinimą...')"
-            :aria-label="$t('Ieškoti failo pagal pavadinimą...')"
-            autocomplete="off"
-            class="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground/70 md:text-sm"
-            data-slot="meeting-pending-search"
-          >
-        </div>
-        <div class="min-h-0 flex-1 border border-border bg-background">
+        <SearchField
+          v-model="search"
+          :loading="isFetching"
+          :placeholder="$t('Ieškoti failo pagal pavadinimą...')"
+          class="shrink-0"
+          data-slot="meeting-pending-search"
+        />
+        <div class="min-h-0 flex-1 rounded-md border border-border bg-background">
           <!-- No detail pane here, so a row click toggles instead of highlighting. -->
           <SearchResultList
             :hits
@@ -53,9 +47,10 @@
 import { computed, ref, watch } from 'vue';
 import { refDebounced } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { FileClock, LoaderCircle, Search } from '@lucide/vue';
+import { FileClock } from '@lucide/vue';
 
 import type { DocumentFolderRow } from '@/Components/Files';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { useApi } from '@/Composables/useApi';
 import SearchResultList from '@/Components/Search/SearchResultList.vue';

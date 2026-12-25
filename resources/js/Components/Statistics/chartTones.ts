@@ -1,9 +1,9 @@
 import type { ChartTone } from './types';
 
 export interface ChartToneClasses {
-  /** SVG rect fill + border stroke (tinted paper tile). */
+  /** SVG rect fill + border stroke (solid mark). */
   svgTile: string;
-  /** SVG text ink inside a tinted tile. */
+  /** SVG text ink inside a mark. */
   svgInk: string;
   /** HTML swatch box (legend + tooltip). */
   swatch: string;
@@ -11,75 +11,72 @@ export interface ChartToneClasses {
   text: string;
 }
 
-/**
- * Shared tinted-paper palette for every ViSAK statistics chart:
- * light surface fill + subtle role/category border + crisp ink, matching UnitSquare.
- */
+/** The one colour source for statistics charts. Neutral stays pale: it says "nothing known", not a result. */
 export const chartTones: Record<ChartTone, ChartToneClasses> = {
   'success': {
-    svgTile: 'fill-status-success-surface stroke-status-success-border',
-    svgInk: 'fill-status-success',
-    swatch: 'bg-status-success-surface border-status-success-border',
+    svgTile: 'fill-plot-good stroke-plot-good',
+    svgInk: 'fill-plot-good-ink',
+    swatch: 'bg-plot-good border-plot-good',
     text: 'text-status-success',
   },
   'info': {
-    svgTile: 'fill-status-info-surface stroke-status-info-border',
-    svgInk: 'fill-status-info',
-    swatch: 'bg-status-info-surface border-status-info-border',
+    svgTile: 'fill-plot-b stroke-plot-b',
+    svgInk: 'fill-plot-b-ink',
+    swatch: 'bg-plot-b border-plot-b',
     text: 'text-status-info',
   },
   'progress': {
-    svgTile: 'fill-status-progress-surface stroke-status-progress-border',
-    svgInk: 'fill-status-progress',
-    swatch: 'bg-status-progress-surface border-status-progress-border',
+    svgTile: 'fill-plot-a stroke-plot-a',
+    svgInk: 'fill-plot-a-ink',
+    swatch: 'bg-plot-a border-plot-a',
     text: 'text-status-progress',
   },
   'attention': {
-    svgTile: 'fill-status-attention-surface stroke-status-attention-border',
-    svgInk: 'fill-status-attention',
-    swatch: 'bg-status-attention-surface border-status-attention-border',
+    svgTile: 'fill-plot-mid stroke-plot-mid',
+    svgInk: 'fill-plot-mid-ink',
+    swatch: 'bg-plot-mid border-plot-mid',
     text: 'text-status-attention',
   },
   'danger': {
-    svgTile: 'fill-status-danger-surface stroke-status-danger-border',
-    svgInk: 'fill-status-danger',
-    swatch: 'bg-status-danger-surface border-status-danger-border',
+    svgTile: 'fill-plot-bad stroke-plot-bad',
+    svgInk: 'fill-plot-bad-ink',
+    swatch: 'bg-plot-bad border-plot-bad',
     text: 'text-status-danger',
   },
   'neutral': {
-    svgTile: 'fill-status-neutral-surface stroke-status-neutral-border',
-    svgInk: 'fill-status-neutral',
-    swatch: 'bg-status-neutral-surface border-status-neutral-border',
-    text: 'text-status-neutral',
+    svgTile: 'fill-secondary stroke-muted-foreground/50',
+    svgInk: 'fill-foreground',
+    swatch: 'bg-secondary border-muted-foreground/50',
+    text: 'text-muted-foreground',
   },
   'cat-1': {
-    svgTile: 'fill-[var(--cat-1-surface)] stroke-[color-mix(in_oklab,var(--cat-1)_40%,transparent)]',
-    svgInk: 'fill-[var(--cat-1)]',
-    swatch: 'bg-[var(--cat-1-surface)] border-[color-mix(in_oklab,var(--cat-1)_40%,transparent)]',
-    text: 'text-[var(--cat-1)]',
+    svgTile: 'fill-plot-a stroke-plot-a',
+    svgInk: 'fill-plot-a-ink',
+    swatch: 'bg-plot-a border-plot-a',
+    text: 'text-foreground',
   },
   'cat-2': {
-    svgTile: 'fill-[var(--cat-2-surface)] stroke-[color-mix(in_oklab,var(--cat-2)_40%,transparent)]',
-    svgInk: 'fill-[var(--cat-2)]',
-    swatch: 'bg-[var(--cat-2-surface)] border-[color-mix(in_oklab,var(--cat-2)_40%,transparent)]',
-    text: 'text-[var(--cat-2)]',
+    svgTile: 'fill-plot-b stroke-plot-b',
+    svgInk: 'fill-plot-b-ink',
+    swatch: 'bg-plot-b border-plot-b',
+    text: 'text-foreground',
   },
   'cat-3': {
-    svgTile: 'fill-[var(--cat-3-surface)] stroke-[color-mix(in_oklab,var(--cat-3)_40%,transparent)]',
-    svgInk: 'fill-[var(--cat-3)]',
-    swatch: 'bg-[var(--cat-3-surface)] border-[color-mix(in_oklab,var(--cat-3)_40%,transparent)]',
-    text: 'text-[var(--cat-3)]',
+    svgTile: 'fill-plot-c stroke-plot-c',
+    svgInk: 'fill-plot-c-ink',
+    swatch: 'bg-plot-c border-plot-c',
+    text: 'text-foreground',
   },
   'cat-4': {
-    svgTile: 'fill-[var(--cat-4-surface)] stroke-[color-mix(in_oklab,var(--cat-4)_40%,transparent)]',
-    svgInk: 'fill-[var(--cat-4)]',
-    swatch: 'bg-[var(--cat-4-surface)] border-[color-mix(in_oklab,var(--cat-4)_40%,transparent)]',
-    text: 'text-[var(--cat-4)]',
+    svgTile: 'fill-plot-d stroke-plot-d',
+    svgInk: 'fill-plot-d-ink',
+    swatch: 'bg-plot-d border-plot-d',
+    text: 'text-foreground',
   },
   'cat-6': {
-    svgTile: 'fill-[var(--cat-6-surface)] stroke-[color-mix(in_oklab,var(--cat-6)_40%,transparent)]',
-    svgInk: 'fill-[var(--cat-6)]',
-    swatch: 'bg-[var(--cat-6-surface)] border-[color-mix(in_oklab,var(--cat-6)_40%,transparent)]',
-    text: 'text-[var(--cat-6)]',
+    svgTile: 'fill-plot-e stroke-plot-e',
+    svgInk: 'fill-plot-e-ink',
+    swatch: 'bg-plot-e border-plot-e',
+    text: 'text-foreground',
   },
 };

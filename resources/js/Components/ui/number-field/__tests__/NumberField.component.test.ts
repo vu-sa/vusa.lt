@@ -57,4 +57,11 @@ describe('NumberField.vue', () => {
     await input.trigger('input');
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null]);
   });
+
+  it('opts out of the tall form fields only when small', () => {
+    const slot = (size?: 'sm') => mount(NumberField, { props: { modelValue: null, size, placeholder: '∞' } }).get('input').attributes();
+    expect(slot()['data-slot']).toBe('input');
+    expect(slot('sm')['data-slot']).toBe('number-field-input');
+    expect(slot('sm').placeholder).toBe('∞');
+  });
 });

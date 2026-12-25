@@ -92,6 +92,11 @@ export function useSheetCrudForm<
       onSuccess: () => {
         // Only a saved value becomes the reset point; a rejected save must stay dirty.
         form.defaults();
+        if (!options.record()?.id) {
+          // The sheet stays mounted: the next new record must not start from this one.
+          form.defaults(options.blank() as Partial<TForm>);
+          form.reset();
+        }
         open.value = false;
         options.onSaved();
       },

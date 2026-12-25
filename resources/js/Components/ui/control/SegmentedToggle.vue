@@ -3,7 +3,7 @@
     :model-value
     :aria-label="label"
     orientation="horizontal"
-    :class="[segmentGroupClass, 'relative']"
+    :class="cn(segmentGroupClass, 'relative', size === 'md' && segmentGroupCompactClass)"
     data-slot="segmented-toggle"
     @update:model-value="value => emit('update:modelValue', value as T)"
   >
@@ -15,7 +15,7 @@
       aria-hidden="true"
       data-slot="segmented-toggle-thumb"
     />
-    <div class="grid auto-cols-fr grid-flow-col">
+    <div class="grid w-full auto-cols-fr grid-flow-col">
       <RadioGroupItem
         v-for="option in options"
         :key="option.value"
@@ -23,8 +23,10 @@
         :aria-label="iconOnly ? option.label : undefined"
         :title="iconOnly ? option.label : undefined"
         :disabled="option.disabled"
+        :data-testid="option.testId"
         :class="cn(
           segmentVariants(),
+          voice === 'sentence' && 'normal-case tracking-normal',
           'relative disabled:pointer-events-none disabled:opacity-50',
           modelValue === option.value && 'text-brand-foreground hover:text-brand-foreground',
         )"
@@ -44,14 +46,18 @@ import { computed, type Component } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
 
-import { segmentGroupClass, segmentVariants } from './index';
+import { segmentGroupClass, segmentGroupCompactClass, segmentVariants } from './index';
 
 /** Switches how the same content is shown. Segments are equally wide, so the fill can slide between them. */
 const props = defineProps<{
   modelValue: T;
-  options: { value: T; label: string; icon?: Component; disabled?: boolean }[];
+  options: { value: T; label: string; icon?: Component; disabled?: boolean; testId?: string }[];
   label: string;
   iconOnly?: boolean;
+  /** `sentence` in admin, uppercase on the public site. */
+  voice?: 'brand' | 'sentence';
+  /** `md` stands beside 36px controls in a dense toolbar. */
+  size?: 'default' | 'md';
 }>();
 
 const emit = defineEmits<{

@@ -1,56 +1,59 @@
 <template>
-  <div :class="cn('relative flex w-full items-center', props.class)" data-slot="time-picker">
-    <!-- Plain input: ui/input's own model would restore a key onInput rejected. pr-11 keeps the clear
-         button's room even while empty, so choosing a time never narrows the field. -->
-    <input
-      v-bind="$attrs"
-      :value="text"
-      data-slot="input"
-      :class="cn(inputVariants({ size }), clearable && 'pr-11')"
-      :type="isCoarsePointer ? 'time' : 'text'"
-      :inputmode="isCoarsePointer ? undefined : 'numeric'"
-      :maxlength="isCoarsePointer ? undefined : 5"
-      :placeholder
-      :list="isCoarsePointer ? undefined : suggestionsId"
-      :disabled
-      @input="onInput"
-      @blur="commit"
-      @keydown.enter="commit"
-    >
-    <datalist v-if="!isCoarsePointer" :id="suggestionsId">
-      <option v-for="time in suggestions" :key="time" :value="time" />
-    </datalist>
-    <Button
-      v-if="clearable && selectedTime"
-      type="button"
-      variant="ghost"
-      size="icon"
-      class="absolute inset-y-0 right-0 h-full w-11 text-muted-foreground hover:bg-transparent hover:text-foreground"
-      :disabled
-      :aria-label="$t('Išvalyti')"
-      @click="clear"
-    >
-      <X class="size-4" />
-    </Button>
-  </div>
+  <PickerField
+    v-bind="$attrs"
+    v-model:open="open"
+    :icon="Clock"
+    :mode="isCoarsePointer ? 'native' : 'type'"
+    native-type="time"
+    :text
+    :placeholder
+    :size
+    :variant
+    :clearable
+    :disabled
+    :open-label="$t('Pasirinkti laiką')"
+    :inputmode="isCoarsePointer ? undefined : 'numeric'"
+    :maxlength="isCoarsePointer ? undefined : 5"
+    autocomplete="off"
+    :class="props.class"
+    @input="onInput"
+    @blur="commit"
+    @commit="commit"
+    @clear="clear"
+  >
+    <ListboxRoot :model-value="format(selectedTime)" @update:model-value="pick">
+      <ListboxContent
+        ref="list"
+        class="relative max-h-60 w-28 overflow-y-auto p-1 outline-none"
+        :aria-label="$t('Pasirinkti laiką')"
+        data-slot="time-list"
+      >
+        <ListboxItem
+          v-for="time in suggestions"
+          :key="time"
+          :value="time"
+          class="flex h-8 cursor-pointer items-center rounded-sm px-2.5 text-sm tabular-nums outline-none data-highlighted:bg-accent data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground pointer-coarse:h-11"
+        >
+          {{ time }}
+        </ListboxItem>
+      </ListboxContent>
+    </ListboxRoot>
+  </PickerField>
 </template>
 
 <script setup lang="ts">
-import { X } from '@lucide/vue';
-import { computed, ref, useId, watch, type HTMLAttributes } from 'vue';
+import { Clock } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
+import { ListboxContent, ListboxItem, ListboxRoot, type AcceptableValue } from 'reka-ui';
+import { computed, ref, useTemplateRef, watch, type ComponentPublicInstance, type HTMLAttributes } from 'vue';
 
-import { cn } from '@/Utils/Shadcn/utils';
-import { Button } from '@/Components/ui/button';
-import { inputVariants } from '@/Components/ui/input';
+import type { InputVariants } from '@/Components/ui/input';
+import { PickerField } from '@/Components/ui/picker-field';
 import { useCoarsePointer } from '@/Composables/useCoarsePointer';
 
-interface TimeValue {
-  hour: number;
-  minute: number;
-}
+import { formatTimeValue as format, parseTimeValue } from './timeValue';
+import type { TimeValue } from './types';
 
-// id and aria-label belong on the input, so a form label and screen readers reach the field.
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<{
@@ -63,8 +66,9 @@ const props = withDefaults(defineProps<{
   placeholder?: string;
   /** Adds an inline clear affordance that emits `undefined`. */
   clearable?: boolean;
-  /** Matches `ui/input` sizes; the clear button follows so the row stays one height. */
-  size?: 'default' | 'sm';
+  size?: InputVariants['size'];
+  /** `ghost` for editing in place, without an icon or a list. */
+  variant?: InputVariants['variant'];
   /** Starts the suggestion list here and runs it `suggestionHours` forward, instead of the whole day. */
   suggestFrom?: TimeValue;
   suggestionHours?: number;
@@ -76,44 +80,32 @@ const props = withDefaults(defineProps<{
   disabled: false,
   placeholder: '--:--',
   size: 'default',
+  variant: 'default',
   clearable: false,
 });
 
 const emit = defineEmits<(e: 'update:modelValue', value: TimeValue | undefined) => void>();
 
 const isCoarsePointer = useCoarsePointer();
-const suggestionsId = `time-suggestions-${useId()}`;
+const open = ref(false);
+const list = useTemplateRef<ComponentPublicInstance>('list');
 
-// Undefined means "no time set" — the trigger then shows the placeholder rather than
-// pretending 12:00 was chosen.
 const selectedTime = ref<TimeValue | undefined>(props.modelValue);
+/** What the field shows while typing; it snaps back to a saved time on blur. */
+const text = ref(format(selectedTime.value));
 
-// Use a flag to prevent recursive updates
-const isInternalUpdate = ref(false);
+watch(() => format(props.modelValue), () => {
+  selectedTime.value = props.modelValue ? { ...props.modelValue } : undefined;
+  text.value = format(selectedTime.value);
+});
 
-// Watch for props modelValue changes
-watch(() => props.modelValue, (newValue) => {
-  // Only update if this wasn't triggered by our own emit
-  if (!isInternalUpdate.value) {
-    selectedTime.value = newValue ? { ...newValue } : undefined;
-  }
-}, { deep: true });
-
-// Watch for internal selected time changes - only emit when direct user changes occur
-const updateAndEmit = (newTime: TimeValue | undefined) => {
-  isInternalUpdate.value = true;
-  emit('update:modelValue', newTime ? { ...newTime } : undefined);
-  // Reset flag after the current call stack completes
-  setTimeout(() => {
-    isInternalUpdate.value = false;
-  }, 0);
-};
+const minutesOf = (time: TimeValue) => time.hour * 60 + time.minute;
 
 const suggestions = computed(() => {
   const [minHour, maxHour] = props.hourRange;
   const step = props.minuteStep;
   const from = props.suggestFrom
-    ? Math.max(minHour * 60, Math.floor((props.suggestFrom.hour * 60 + props.suggestFrom.minute) / step) * step)
+    ? Math.max(minHour * 60, Math.floor(minutesOf(props.suggestFrom) / step) * step)
     : minHour * 60;
   const to = props.suggestFrom
     ? Math.min(maxHour * 60 + 59, from + props.suggestionHours * 60)
@@ -121,52 +113,51 @@ const suggestions = computed(() => {
   const result: string[] = [];
 
   for (let minutes = from; minutes <= to; minutes += step) {
-    result.push(`${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`);
+    result.push(format({ hour: Math.floor(minutes / 60), minute: minutes % 60 }));
   }
 
   return result;
 });
 
-const format = (time: TimeValue | undefined): string => time
-  ? `${String(time.hour).padStart(2, '0')}:${String(time.minute).padStart(2, '0')}`
-  : '';
+// The list opens at the chosen time, or in the morning rather than at midnight.
+watch(list, async (mounted) => {
+  if (!mounted) {
+    return;
+  }
 
-/** What the field shows while typing; it snaps back to a saved time on blur. */
-const text = ref(format(selectedTime.value));
-
-watch(selectedTime, (time) => {
-  text.value = format(time);
+  // After reka's own focus pass, which scrolls to the first item when nothing is chosen.
+  await new Promise(resolve => requestAnimationFrame(resolve));
+  const element = list.value?.$el as HTMLElement | undefined;
+  const target = format(selectedTime.value ?? { hour: 8, minute: 0 });
+  const index = Math.max(0, suggestions.value.filter(time => time <= target).length - 1);
+  const item = element?.querySelectorAll<HTMLElement>('[role="option"]')[index];
+  if (element && item) {
+    element.scrollTop = item.offsetTop - item.offsetHeight * 2;
+  }
 });
 
-/** Accepts `14:30`, `9:30`, `930`, `1430`, `9` and `14`. The step only shapes the suggestions. */
-const parse = (value: string): TimeValue | undefined => {
-  const match = value.match(/^(\d{1,2}):(\d{2})$/)
-    ?? value.match(/^(\d{1,2})(\d{2})$/)
-    ?? value.match(/^(\d{1,2})():?$/);
-  if (!match) {
-    return undefined;
-  }
-
-  const hour = Number(match[1]);
-  const minute = Number(match[2] || 0);
-  const [minHour, maxHour] = props.hourRange;
-
-  return hour >= minHour && hour <= maxHour && minute <= 59 ? { hour, minute } : undefined;
-};
-
-const select = (time: TimeValue) => {
+function select(time: TimeValue): void {
   if (format(time) !== format(selectedTime.value)) {
     selectedTime.value = time;
-    updateAndEmit(time);
+    emit('update:modelValue', { ...time });
   }
   text.value = format(time);
-};
+}
 
-const clear = () => {
+function pick(value: AcceptableValue): void {
+  // Choosing the current time again deselects it in reka; here it only closes the list.
+  const time = parseTimeValue(value ? String(value) : undefined);
+  if (time) {
+    select(time);
+  }
+  open.value = false;
+}
+
+function clear(): void {
   selectedTime.value = undefined;
   text.value = '';
-  updateAndEmit(undefined);
-};
+  emit('update:modelValue', undefined);
+}
 
 function onInput(event: Event): void {
   const input = event.target as HTMLInputElement;
@@ -176,9 +167,9 @@ function onInput(event: Event): void {
   input.value = sanitized;
   text.value = sanitized;
 
-  // A full time (typed or picked from the suggestions) is saved at once; shorter forms wait for blur.
+  // A full time is saved at once; shorter forms wait for blur.
   if (/^\d{2}:\d{2}$/.test(sanitized)) {
-    const time = parse(sanitized);
+    const time = parseTimeValue(sanitized, props.hourRange);
     if (time) {
       select(time);
     }
@@ -186,19 +177,14 @@ function onInput(event: Event): void {
 }
 
 function commit(): void {
-  if (text.value === '') {
-    if (props.clearable || isCoarsePointer.value) {
-      if (selectedTime.value) {
-        clear();
-      }
-    }
-    else {
-      text.value = format(selectedTime.value);
+  if (text.value === '' && (props.clearable || isCoarsePointer.value)) {
+    if (selectedTime.value) {
+      clear();
     }
     return;
   }
 
-  const time = parse(text.value);
+  const time = parseTimeValue(text.value, props.hourRange);
   if (time) {
     select(time);
   }

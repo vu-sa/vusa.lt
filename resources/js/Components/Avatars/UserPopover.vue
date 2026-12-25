@@ -1,7 +1,19 @@
 <template>
-  <HoverCard :open-delay="300" :close-delay="100" @update:open="loadPhoto">
-    <HoverCardTrigger as-child>
-      <template v-if="!showName">
+  <component :is="card.root" v-bind="pressable ? { open } : { openDelay: 300, closeDelay: 100 }" @update:open="onCardOpenChange">
+    <component :is="card.trigger" as-child>
+      <button
+        v-if="pressable"
+        type="button"
+        v-bind="$attrs"
+        class="group relative inline-flex items-center gap-1.5 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11"
+        v-on="triggerListeners"
+      >
+        <UserAvatar :user="avatarUser" :size="avatarSize" class="shrink-0" />
+        <span
+          :class="[nameTextClass, 'underline decoration-border underline-offset-4 group-hover:text-brand group-hover:decoration-brand']"
+        >{{ user.name }}</span>
+      </button>
+      <template v-else-if="!showName">
         <Link
           v-if="shouldRenderLink && profileUrl"
           :href="profileUrl"
@@ -51,11 +63,11 @@
           </span>
         </div>
       </template>
-    </HoverCardTrigger>
+    </component>
 
-    <HoverCardContent class="w-64 overflow-hidden p-0">
+    <component :is="card.content" class="w-64 overflow-hidden p-0" v-on="pressable ? contentListeners : {}">
       <!-- User photo / initials fallback -->
-      <div class="relative aspect-[4/3] w-full overflow-hidden">
+      <div v-if="!pressable || (photo && !imageError)" class="relative aspect-[4/3] w-full overflow-hidden">
         <MediaImage
           v-if="photo && !imageError"
           :image="photoOverride ? undefined : preview?.image"
@@ -87,7 +99,7 @@
         <div class="space-y-1.5 text-xs">
           <a
             v-if="user.email"
-            class="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+            class="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground pointer-coarse:min-h-11"
             :href="`mailto:${user.email}`"
           >
             <Mail class="size-3.5 shrink-0" />
@@ -95,7 +107,7 @@
           </a>
           <a
             v-if="user.phone"
-            class="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+            class="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground pointer-coarse:min-h-11"
             :href="`tel:${user.phone}`"
           >
             <Phone class="size-3.5 shrink-0" />
@@ -103,7 +115,7 @@
           </a>
           <a
             v-if="user.facebook_url"
-            class="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+            class="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground pointer-coarse:min-h-11"
             :href="safeHref(user.facebook_url)"
             target="_blank"
             rel="noopener noreferrer"
@@ -116,8 +128,8 @@
         <!-- Additional information slot -->
         <slot name="additional-info" />
       </div>
-    </HoverCardContent>
-  </HoverCard>
+    </component>
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -129,11 +141,13 @@ import MediaImage from '@/Components/Brand/MediaImage.vue';
 import { useApi } from '@/Composables/useApi';
 import type { ImageData } from '@/Types/media';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/Components/ui/hover-card';
+import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { avatarSizeClasses, mapPixelToSize, type AvatarSize } from '@/Components/ui/avatar';
 import { safeHref } from '@/Utils/safeHref';
 import { initials } from '@/Utils/String';
 
 import UserAvatar, { type AvatarUser } from './UserAvatar.vue';
+import { useHoverPopover } from './useHoverPopover';
 import { useUserLink } from './useUserLink';
 
 import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
@@ -156,10 +170,26 @@ const props = withDefaults(defineProps<{
   photoOverride?: { path: string; focalPoint?: string | null };
   /** Explicit opt-out from user profile linking; cannot force links. */
   clickable?: boolean;
+  /** Avatar and name open the card on a press too, for contacts someone on a phone needs. */
+  pressable?: boolean;
 }>(), {
   photoOverride: undefined,
   clickable: undefined,
 });
+
+const card = computed(() => (props.pressable
+  ? { root: Popover, trigger: PopoverTrigger, content: PopoverContent }
+  : { root: HoverCard, trigger: HoverCardTrigger, content: HoverCardContent }));
+
+const open = ref(false);
+const { onOpenChange, triggerListeners, contentListeners } = useHoverPopover(open);
+
+function onCardOpenChange(value: boolean): void {
+  if (props.pressable) onOpenChange(value);
+  else void loadPhoto(value);
+}
+
+watch(open, value => loadPhoto(value));
 
 const { canLink: shouldRenderLink, canLinkUsers, href: profileUrl } = useUserLink(
   () => props.user,

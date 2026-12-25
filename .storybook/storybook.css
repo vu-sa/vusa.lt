@@ -3,6 +3,40 @@
  * These styles modify component behavior for better story presentation
  */
 
+/* The app downloads Atkinson at runtime (`@googlefonts`); here `staticDirs` in main.ts serves
+   the package's files, because the Laravel Vite plugin breaks imported asset URLs in the dev server. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 200 800;
+  src: url('/atkinson/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-weight: 200 800;
+  src: url('/atkinson/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: italic;
+  font-weight: 200 800;
+  src: url('/atkinson/atkinson-hyperlegible-next-latin-ext-wght-italic.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113;
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: italic;
+  font-weight: 200 800;
+  src: url('/atkinson/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* Storybook's preview iframe and its docs page both paint their own light ground behind a
    story. The Surface/Theme decorator wraps every story in [data-sb-surface], so neutralising
    the containers around it is what actually makes dark mode look dark. */
@@ -19,6 +53,17 @@ body:has([data-sb-surface]) {
 /* Storybook pads the preview; the story's own painted wrapper should reach the edges instead. */
 .sb-main-padded {
   padding: 0;
+}
+
+/* Framed stories are whole pages; Storybook's 1000px column would stack their asides. */
+.sbdocs-content:has(iframe[id^="iframe--"]) {
+  max-width: 90rem !important;
+}
+
+/* A story's own page ground, or the real admin shell's, would hide the winter background behind it. */
+[data-sb-winter] > .bg-background,
+[data-sb-winter] [data-slot="admin-shell"] {
+  background: transparent;
 }
 
 /* Make dialogs/modals render inline without overlay/portal behavior */

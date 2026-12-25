@@ -50,6 +50,7 @@ export function createRenderExtensions(): AnyExtension[] {
       nocookie: true,
       HTMLAttributes: {
         class: 'rc-embed',
+        title: 'YouTube',
       },
     }),
   ];

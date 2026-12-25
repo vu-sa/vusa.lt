@@ -12,18 +12,13 @@
 <script setup lang="ts">
 import { router, type InertiaForm } from '@inertiajs/vue3';
 
-import QuickLinkForm from '@/Components/AdminForms/QuickLinkForm.vue';
-
-interface TopicOption {
-  id: number;
-  name: string;
-  alias: string | null;
-}
+import type { LinkTopicOption } from '@/Components/AdminForms/LinkField.vue';
+import QuickLinkForm from '@/Features/Admin/QuickLinks/QuickLinkForm.vue';
 
 const props = defineProps<{
   quickLink: App.Entities.QuickLink;
   tenantOptions: Record<string, unknown>[];
-  topicOptions: TopicOption[];
+  topicOptions: LinkTopicOption[];
 }>();
 
 function submitForm(form: unknown): void {

@@ -14,11 +14,11 @@ const numbers = [
 
 /** Workspace overview layout (`OverviewPage`), KPI strip (`OverviewNumbers`), and section charts. */
 const meta = preview.meta({
-  title: 'Admin/Layouts/Overview',
+  title: 'Admin/Pages/Overview',
   component: OverviewPage,
   subcomponents: { OverviewNumbers, OverviewChart, OverviewSection },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen' },
 });
 
 export default meta;
@@ -50,8 +50,7 @@ export const FullPage = meta.story({
   }),
 });
 
-export const FullPageDarkCheck = meta.story({
+export const FullPageDarkCheck = FullPage.extend({
   tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: FullPage.input.render,
+  globals: { theme: 'dark' },
 });

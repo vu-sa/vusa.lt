@@ -7,9 +7,9 @@
       {{ $t('visak.tenant_overview.rep_metrics_empty') }}
     </p>
     <template v-else>
-      <RepMetricTable :metrics="data.metrics" :current-period-label="compactPeriod(data.currentPeriod?.label)" :baseline-period-label="compactPeriod(data.baselinePeriod?.label)" :trend-since="data.trendSince" />
+      <RateProfile :rates :before-label />
       <p v-if="data.trendSince" class="text-xs text-muted-foreground" data-slot="tenant-rep-metrics-trend-legend">
-        <span aria-hidden="true">▲▼ </span>{{ $t('metrics.trend.legend', { date: formatDate(data.trendSince) }) }}
+        {{ $t('metrics.trend.legend', { date: formatDate(data.trendSince) }) }}
       </p>
       <details class="space-y-2 text-xs text-muted-foreground">
         <summary class="cursor-pointer py-2">
@@ -40,10 +40,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { CalendarCheck, CircleHelp, ListChecks, ListTodo, PenLine, UserRoundCheck, Vote } from '@lucide/vue';
+import { computed, type Component } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import RepMetricTable from '@/Components/Overview/RepMetricTable.vue';
+import { repMetricTrend } from '@/Components/Overview/repMetricTrend';
+import RateProfile, { type Rate } from '@/Components/Statistics/charts/RateProfile.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { formatDate } from '@/Utils/dateTime';
 
@@ -51,6 +53,33 @@ import type { TenantRepMetrics } from '../types';
 
 const props = defineProps<{ data: TenantRepMetrics | null; loading: boolean }>();
 const compactPeriod = (label?: string) => label?.replace(/(\d{4})–(\d{4})/, (_, start: string, end: string) => `${start}–${end.slice(2)}`) ?? '—';
+const beforeLabel = computed(() => (props.data?.baselinePeriod ? $t('metrics.table.compared_with', { term: compactPeriod(props.data.baselinePeriod.label) }) : undefined));
+
+const icons: Record<string, Component> = {
+  recorded_within_week: CalendarCheck,
+  agenda_completion: ListChecks,
+  vote_information: Vote,
+  task_completion: ListTodo,
+  active_reps: UserRoundCheck,
+  periodicity_gap: CircleHelp,
+  own_recording: PenLine,
+};
+
+const rates = computed<Rate[]>(() => (props.data?.metrics ?? []).map((metric) => {
+  const trend = props.data?.trendSince ? repMetricTrend(metric) : null;
+
+  return {
+    key: metric.key,
+    label: $t(`metrics.metrics.${metric.key}`),
+    icon: icons[metric.key] ?? CircleHelp,
+    value: metric.now,
+    before: metric.baseline,
+    average: null,
+    counts: metric.whole > 0 ? `${metric.part} / ${metric.whole}` : undefined,
+    change: trend && trend.direction !== 'flat' && props.data?.trendSince ? { by: trend.delta, against: formatDate(props.data.trendSince) ?? '' } : null,
+  };
+}));
+
 const periods = computed(() => [
   { key: 'current', label: $t('metrics.table.current_cadence'), value: props.data?.currentPeriod },
   { key: 'baseline', label: $t('metrics.table.comparison_cadence'), value: props.data?.baselinePeriod },

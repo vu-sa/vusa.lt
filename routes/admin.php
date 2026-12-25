@@ -288,7 +288,7 @@ Route::resource('institutions', InstitutionController::class);
 Route::get('tenants/{tenant}/main-page/edit', [TenantController::class, 'editMainPage'])->name('tenants.editMainPage');
 Route::post('tenants/{tenant}/main-page', [TenantController::class, 'updateMainPage'])->name('tenants.updateMainPage');
 
-Route::resource('tenants', TenantController::class)->only(['index', 'store', 'update', 'destroy']);
+Route::resource('tenants', TenantController::class)->except(['show']);
 
 Route::get('forms/{form}/export', [FormController::class, 'export'])->name('forms.export');
 Route::resource('forms', FormController::class);

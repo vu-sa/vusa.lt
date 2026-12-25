@@ -5,7 +5,7 @@
        then falls back to PublicLayout's own bar. See `.band-masthead` for the grounds. -->
   <header v-if="showTitle" class="band-masthead border-b border-border">
     <div
-      class="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-6 lg:px-8 lg:py-20"
+      class="mx-auto grid max-w-7xl gap-10 px-5 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16"
       :class="page.featured_image && 'lg:grid-cols-2 lg:gap-16'"
     >
       <div class="flex flex-col justify-center">
@@ -41,48 +41,35 @@
     {{ page.title }}
   </h1>
 
-  <!-- Default layout: content canvas + sticky sidebar for the ToC.
-       `.rc-shell` keeps the sidebar from clipping full-width blocks down to a second,
-       narrower measure — the canvas inside it still gets the full page width. -->
-  <div v-if="pageLayout === 'default'" class="rc-shell pt-12 pb-16 md:pb-24">
-    <!-- `text-base md:text-lg` matches NewsArticleLayout. Without it this layout fell
-         through to the 16px browser default across a 44rem measure — ~90 characters
-         per line, well past the comfortable 60-75. Line-height comes from `.rc-prose`. -->
-    <div class="rc-canvas text-base md:text-[1.0625rem]" style="--rc-measure: 44rem" :data-align="hasToc ? 'start' : undefined">
+  <!-- `.rc-shell` keeps the contents list from clipping full-width blocks to a second, narrower measure. -->
+  <div :class="pageLayout === 'default' && 'rc-shell pt-12 pb-16 md:pb-24'">
+    <!-- `text-base md:text-[1.0625rem]` keeps a line near 75 characters across the measure. -->
+    <div
+      :class="['rc-canvas text-base md:text-[1.0625rem]', pageLayout === 'wide' && 'pt-12 pb-16 md:pb-24']"
+      :style="{ '--rc-measure': pageLayout === 'wide' ? '58rem' : '44rem' }"
+      :data-align="hasToc || pageLayout === 'wide' ? 'start' : undefined"
+    >
+      <HighlightsCallout v-if="page.highlights?.length" :highlights="page.highlights" />
+
       <RichContentParser :content="(page.content?.parts as unknown as models.ContentPart[]) ?? []" :resolved="resolvedParts" />
+
+      <!-- Subpages: a plain listing; the permalink hierarchy stays flat, this is presentation only. -->
+      <section v-if="page.children?.length" data-slot="page-children">
+        <EyebrowLabel as="h2" class="mb-3">
+          {{ $t('Šiame skyriuje') }}
+        </EyebrowLabel>
+        <HairlineList as="ul" class="border-b-0">
+          <HairlineRow v-for="child in page.children" :key="child.url" as="li" :href="child.url"
+            :title="child.title" :meta="child.meta_description ?? undefined" class="py-4" />
+        </HairlineList>
+      </section>
+
       <LastUpdatedFooter v-if="showTitle" :date="lastUpdatedDate" />
     </div>
     <aside v-if="hasToc" class="rc-aside hidden lg:block">
       <TableOfContents :links="anchorLinks" :offset="160" />
     </aside>
   </div>
-
-  <!-- Wide layout: full page width, great for pages with images/grids -->
-  <div v-else-if="pageLayout === 'wide'" class="rc-canvas pt-12 pb-16 text-base md:pb-24 md:text-[1.0625rem]" style="--rc-measure: 58rem">
-    <RichContentParser :content="(page.content?.parts as unknown as models.ContentPart[]) ?? []" :resolved="resolvedParts" />
-    <LastUpdatedFooter v-if="showTitle" :date="lastUpdatedDate" />
-  </div>
-
-  <!-- Focused layout: centered, narrow reading width for long-form text -->
-  <div v-else-if="pageLayout === 'focused'" class="rc-canvas pt-12 pb-16 text-[1.0625rem] leading-8 md:pb-24 md:text-lg" style="--rc-measure: 40rem">
-    <RichContentParser :content="(page.content?.parts as unknown as models.ContentPart[]) ?? []" :resolved="resolvedParts" />
-    <LastUpdatedFooter v-if="showTitle" :date="lastUpdatedDate" />
-  </div>
-
-  <!-- Child pages — a plain section listing; the permalink hierarchy stays flat, this is
-       presentation only. -->
-  <section v-if="page.children?.length" class="rc-canvas pb-16 md:pb-24" style="--rc-measure: 44rem">
-    <h2 class="u-eyebrow mb-4 text-muted-foreground">
-      {{ $t('Šiame skyriuje') }}
-    </h2>
-    <HairlineList as="ul">
-      <HairlineRow v-for="child in page.children" :key="child.url" as="li" :href="child.url"
-        :title="child.title" :meta="child.meta_description ?? undefined" />
-    </HairlineList>
-  </section>
-
-  <!-- Highlights floating button -->
-  <HighlightsFloatingButton :highlights="page.highlights" />
 
   <FeedbackPopover />
 </template>
@@ -92,13 +79,13 @@ import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 
 import FeedbackPopover from '@/Components/Public/FeedbackPopover.vue';
-import HighlightsFloatingButton from '@/Components/Public/HighlightsFloatingButton.vue';
 import LastUpdatedFooter from '@/Components/Public/LastUpdatedFooter.vue';
+import HighlightsCallout from '@/Components/Public/HighlightsCallout.vue';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import RichContentParser from '@/Components/RichContent/RichContentParser.vue';
 import { extractAnchorLinks, type AnchorablePart } from '@/Components/RichContent/tocAnchors';
 import TableOfContents from '@/Components/Public/TableOfContents.vue';
-import { HairlineList, HairlineRow, MediaFrame } from '@/Components/Public/Base';
+import { EyebrowLabel, HairlineList, HairlineRow, MediaFrame } from '@/Components/Public/Base';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
 import { providePageHeading } from '@/Composables/usePageHeading';
 import type { ImageData } from '@/Types/media';
@@ -108,7 +95,7 @@ type PageContentPart = AnchorablePart & { [key: string]: unknown };
 interface Page {
   featured_image_media?: ImageData | null;
   title: string;
-  layout?: 'default' | 'wide' | 'focused';
+  layout?: 'default' | 'wide';
   show_table_of_contents?: boolean;
   show_title?: boolean;
   show_breadcrumbs?: boolean;
@@ -135,8 +122,7 @@ const props = defineProps<{
 
 const inertiaPage = usePage();
 
-// Compute layout with default fallback
-const pageLayout = computed(() => props.page.layout || 'default');
+const pageLayout = computed(() => props.page.layout === 'wide' ? 'wide' : 'default');
 
 const pageTitleClass = computed(() => [
   'u-display',

@@ -3,6 +3,7 @@ import path from 'path';
 
 import { searchForWorkspaceRoot } from 'vite';
 import { defineConfig } from 'vitest/config';
+import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
 import { VueUseComponentsResolver } from 'unplugin-vue-components/resolvers';
@@ -116,22 +117,28 @@ export default defineConfig({
       {
         plugins: [
           ...sfcPlugins(),
+          // Without it stories render unstyled and every contrast check passes on black text.
+          tailwindcss(),
           storybookTest(),
           // Stories can import the app shell, which dynamically imports this PWA virtual module.
           VitePWA({ devOptions: { enabled: false } }),
         ],
         resolve: {
-          alias: {
-            ...alias,
-            '#storybook/preview': path.resolve(__dirname, '.storybook/preview.ts'),
-            '@/mocks/inertia': path.resolve(__dirname, 'resources/js/mocks/inertia.mock.ts'),
-            '@/mocks/i18n': path.resolve(__dirname, 'resources/js/mocks/i18n.ts'),
-            '@/mocks/route': path.resolve(__dirname, 'resources/js/mocks/route.ts'),
-            // Must match .storybook/main.ts so `storybook dev` and `test:storybook` resolve
-            // identical mocks for Inertia and i18n.
-            '@inertiajs/vue3': path.resolve(__dirname, 'resources/js/mocks/inertia.storybook.ts'),
-            'laravel-vue-i18n': path.resolve(__dirname, 'resources/js/mocks/i18n.ts'),
-          },
+          alias: [
+            // An array keeps this before `@`, which would match it first: a story must not open the real websocket.
+            { find: '@/echo', replacement: path.resolve(__dirname, 'resources/js/mocks/echo.ts') },
+            ...Object.entries({
+              ...alias,
+              '#storybook/preview': path.resolve(__dirname, '.storybook/preview.ts'),
+              '@/mocks/inertia': path.resolve(__dirname, 'resources/js/mocks/inertia.mock.ts'),
+              '@/mocks/i18n': path.resolve(__dirname, 'resources/js/mocks/i18n.ts'),
+              '@/mocks/route': path.resolve(__dirname, 'resources/js/mocks/route.ts'),
+              // Must match .storybook/main.ts so `storybook dev` and `test:storybook` resolve
+              // identical mocks for Inertia and i18n.
+              '@inertiajs/vue3': path.resolve(__dirname, 'resources/js/mocks/inertia.storybook.ts'),
+              'laravel-vue-i18n': path.resolve(__dirname, 'resources/js/mocks/i18n.ts'),
+            }).map(([find, replacement]) => ({ find, replacement })),
+          ],
         },
         // Storybook's renderer and Reka UI must share the same Vue runtime.
         optimizeDeps: { include: ['vue', '@vue/runtime-core'] },

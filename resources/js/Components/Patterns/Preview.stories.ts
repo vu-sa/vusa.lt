@@ -10,32 +10,33 @@ import PreviewSection from './PreviewSection.vue';
 import StatusBadge from './StatusBadge.vue';
 
 const institutions = Array.from({ length: 9 }, (_, i) => ({ id: i, name: `Fakulteto taryba ${i + 1}`, href: '#', meta: 'MIF' }));
+const agenda = ['Dėl studijų programų atnaujinimo', 'Dėl stipendijų fondo paskirstymo', 'Kiti klausimai'];
 
-/** Split-view record preview pane used beside collections. */
-const meta = preview.meta({
+/** Split-view record preview pane used beside collections, on the glass its frame there brings. */
+const meta = preview.type<{ args: { loading: boolean } }>().meta({
   title: 'Admin/Patterns/Preview',
   component: PreviewPane,
   subcomponents: { PreviewFacts, PreviewFact, PreviewSection, PreviewChipList },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
+  argTypes: { loading: { control: 'boolean' } },
   args: {
     eyebrow: 'Posėdis',
     entityType: 'meeting',
     title: 'Senato posėdis',
     href: '#',
     subtitle: 'VU Senatas',
+    loading: false,
   },
-});
-
-export default meta;
-
-export const Record = meta.story({
-  render: args => ({
+  render: ({ loading, ...pane }) => ({
     components: { Button, PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge },
-    setup: () => ({ args, institutions, status: Object.values(meetingCompletionStatuses)[0] }),
+    setup() {
+      const status = Object.values(meetingCompletionStatuses)[0];
+
+      return { agenda, institutions, loading, pane, status };
+    },
     template: `
-      <div class="max-w-xl border border-border bg-background text-foreground">
-        <PreviewPane v-bind="args">
+      <div class="p-6"><div class="max-w-xl u-panel text-foreground">
+        <PreviewPane v-bind="pane">
           <template #badges><StatusBadge :status /></template>
           <template #actions>
             <Button variant="brand" size="sm">Atidaryti</Button>
@@ -43,16 +44,29 @@ export const Record = meta.story({
           </template>
           <PreviewFacts>
             <PreviewFact label="Data" value="2026-10-25 14:00" tabular />
-            <PreviewFact label="Punktai" :value="0" tone="attention" />
+            <PreviewFact label="Punktai" :value="agenda.length" tabular />
             <PreviewFact label="Padalinys" />
           </PreviewFacts>
           <PreviewSection title="Susijusios institucijos" :count="institutions.length">
             <PreviewChipList :items="institutions" :max="6" more-href="#" />
           </PreviewSection>
-          <PreviewSection title="Darbotvarkė" loading />
+          <PreviewSection title="Darbotvarkė" :loading>
+            <ol class="divide-y divide-border">
+              <li v-for="(item, index) in agenda" :key="item" class="flex items-start gap-3 py-2 text-sm first:pt-0 last:pb-0">
+                <span class="mt-0.5 text-xs tabular-nums text-muted-foreground">{{ index + 1 }}</span>{{ item }}
+              </li>
+            </ol>
+          </PreviewSection>
           <PreviewSection title="Atstovai" empty empty-message="Atstovų nėra" />
         </PreviewPane>
-      </div>
+      </div></div>
     `,
   }),
 });
+
+export default meta;
+
+export const Record = meta.story();
+
+/** The agenda is fetched after the pane opens. */
+export const Loading = meta.story({ args: { loading: true } });

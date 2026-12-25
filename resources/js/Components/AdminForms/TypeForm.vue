@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t(`types.${typeKind}.create`) : (localizedTitle || $t('Tipas'))"
+    :title="localizedTitle || (isCreate ? $t(`types.${typeKind}.create`) : $t('Tipas'))"
     :bar-title="isCreate ? $t(`types.${typeKind}.create`) : getTranslatedValue(type.title, undefined, $t('Tipas'))"
     :entity-type
     required-note
@@ -20,7 +20,7 @@
     @update:locale="activeLocale = $event"
     @submit="$emit('submit:form', form)"
   >
-    <FormSection :title="$t('forms.context.main_info')">
+    <div class="space-y-4">
       <FormFieldWrapper
         id="title"
         :label="$t('forms.fields.name')"
@@ -31,7 +31,6 @@
           id="title"
           v-model="form.title[activeLocale]"
           :placeholder="$t(`types.${typeKind}.example`)"
-          :class="['h-11', fieldSurfaceClass]"
         />
       </FormFieldWrapper>
 
@@ -45,7 +44,6 @@
           id="short_name"
           v-model="form.short_name[activeLocale]"
           placeholder="SPK"
-          :class="['h-11', fieldSurfaceClass]"
         />
       </FormFieldWrapper>
 
@@ -54,9 +52,9 @@
         :label="$t('forms.fields.description')"
         :error="form.errors[`description.${activeLocale}`]"
       >
-        <TiptapEditor v-if="editorReady" :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
+        <TiptapEditor v-if="editorReady" :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
       </FormFieldWrapper>
-    </FormSection>
+    </div>
 
     <template #aside>
       <FormPanel :title="$t('forms.sections.type_parameters')" :icon="SlidersHorizontal">
@@ -124,7 +122,7 @@
         :hint="$t('forms.helpers.technical_slug_hint')"
         :error="form.errors.slug"
       >
-        <Input id="slug" v-model="form.slug" type="text" placeholder="pvz.: turinio-tipas" :class="fieldSurfaceClass" />
+        <Input id="slug" v-model="form.slug" type="text" placeholder="turinio-tipas" />
       </FormFieldWrapper>
     </template>
   </FormPage>
@@ -138,8 +136,6 @@ import { computed, onMounted, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
-import FormSection from '@/Components/Patterns/FormSection.vue';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import FormSegmentedControl from '@/Components/Patterns/FormSegmentedControl.vue';
 import { NumberField } from '@/Components/ui/number-field';

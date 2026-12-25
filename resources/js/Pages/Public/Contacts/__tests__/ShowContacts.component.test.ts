@@ -7,12 +7,12 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 const mockResults = ref<Array<Record<string, unknown>>>([]);
 const mockSearch = vi.fn();
 const mockInitializeSearchClient = vi.fn();
-const mockToggleType = vi.fn();
 
 vi.mock('@/Composables/useInstitutionSearch', () => ({
   useInstitutionSearch: () => ({
     results: mockResults,
     isSearching: ref(false),
+    isLoadingFacets: ref(false),
     isLoadingMore: ref(false),
     hasResults: computed(() => mockResults.value.length > 0),
     hasMoreResults: ref(false),
@@ -22,7 +22,7 @@ vi.mock('@/Composables/useInstitutionSearch', () => ({
     search: mockSearch,
     initializeSearchClient: mockInitializeSearchClient,
     toggleTenant: vi.fn(),
-    toggleType: mockToggleType,
+    toggleType: vi.fn(),
     setFilter: vi.fn(),
     clearFilters: vi.fn(),
   }),
@@ -144,44 +144,7 @@ describe('ShowContacts', () => {
     expect(wrapper.text()).toContain('Studijų programos komitetas');
   });
 
-  it('offers a quick filter chip for each top-level type only', async () => {
-    const wrapper = mount(ShowContacts, {
-      props: {
-        institutionTypes: [
-          { slug: 'pkp', title: 'Programos, klubai, projektai', parent_slug: null },
-          { slug: 'studentu-atstovu-organas', title: 'Studentų atstovų organas', parent_slug: null },
-          { slug: 'spk', title: 'Studijų programos komitetas', parent_slug: 'studentu-atstovu-organas' },
-        ],
-      },
-      global: { stubs },
-    });
-
-    const panel = wrapper.find('[data-testid="quick-types-panel"]');
-    const chips = wrapper.findAll('button[aria-pressed]').filter(chip => !panel.element.contains(chip.element));
-    expect(chips.map(chip => chip.text())).toEqual(['Programos, klubai, projektai', 'Studentų atstovų organas']);
-
-    await chips[1].trigger('click');
-    expect(mockToggleType).toHaveBeenCalledWith('studentu-atstovu-organas');
-  });
-
-  it('repeats the quick filter chips inside the filter panel for phones', async () => {
-    const wrapper = mount(ShowContacts, {
-      props: {
-        institutionTypes: [
-          { slug: 'pkp', title: 'Programos, klubai, projektai', parent_slug: null },
-        ],
-      },
-      global: { stubs },
-    });
-
-    const panelChips = wrapper.find('[data-testid="quick-types-panel"]').findAll('button[aria-pressed]');
-    expect(panelChips.map(chip => chip.text())).toEqual(['Programos, klubai, projektai']);
-
-    await panelChips[0].trigger('click');
-    expect(mockToggleType).toHaveBeenCalledWith('pkp');
-  });
-
-  it('renders editorial section subheader with result count', () => {
+  it('says how many contacts were found', () => {
     mockResults.value = [
       { id: '1', name: 'Item 1' },
       { id: '2', name: 'Item 2' },
@@ -192,6 +155,6 @@ describe('ShowContacts', () => {
     });
 
     expect(wrapper.text()).toContain('Kontaktai');
-    expect(wrapper.text()).toContain('2 search.results');
+    expect(wrapper.text()).toContain('search.results_count');
   });
 });

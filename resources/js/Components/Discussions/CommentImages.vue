@@ -25,7 +25,7 @@
     </button>
 
     <Dialog :open="openIndex !== null" @update:open="value => !value && (openIndex = null)">
-      <DialogContent class="max-w-[min(64rem,calc(100vw-2rem))] p-2 sm:p-3">
+      <DialogContent close-at="corner" class="max-w-[min(64rem,calc(100vw-2rem))] p-2 sm:p-3">
         <DialogTitle class="sr-only">
           {{ $t('discussions.images.open', { n: String((openIndex ?? 0) + 1) }) }}
         </DialogTitle>

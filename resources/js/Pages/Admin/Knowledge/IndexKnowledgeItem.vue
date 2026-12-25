@@ -3,7 +3,6 @@
     collection="knowledgeItems"
     :eyebrow="$t('shell.workspaces.wiki.title')"
     :title="$t('learning.pages.knowledge_library')"
-    :lead="$t('learning_library.knowledge.lead')"
     :source
     :columns
     :item-key="stepKey"

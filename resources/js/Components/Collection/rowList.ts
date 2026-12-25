@@ -4,9 +4,9 @@ import { ATTACH_TO_SECTION_RULE_CLASS } from '@/Components/Patterns/sectionSpaci
 /** The hairline list every rows view and record-section list share, so the two read as one vocabulary. */
 export const ROW_LIST_CLASS = 'divide-y divide-border/60 border-y border-border';
 /** Directly under a section header: its rule is the box's top edge, so one row never sits between three lines. */
-export const ROW_LIST_BOXED_CLASS = `${ATTACH_TO_SECTION_RULE_CLASS} divide-y divide-border/60 border-x border-b border-border`;
+export const ROW_LIST_BOXED_CLASS = `${ATTACH_TO_SECTION_RULE_CLASS} u-panel-ground divide-y divide-border/60 rounded-b-lg border-x border-b border-border`;
 /** A boxed list under a subheading, which draws no rule of its own. */
-export const ROW_LIST_BOX_CLASS = 'divide-y divide-border/60 rounded-md border border-border';
+export const ROW_LIST_BOX_CLASS = 'u-panel divide-y divide-border/60 overflow-hidden';
 /** A closed panel on an overview page, holding rows you act on. */
 export const ROW_LIST_PANEL_CLASS = `${PANEL_CLASS} divide-y divide-border/60`;
 export const ROW_ITEM_BASE_CLASS = 'flex items-stretch';
@@ -46,3 +46,6 @@ export const ROW_LINK_CLASS = [
   ROW_PADDING_CLASS,
   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11',
 ].join(' ');
+
+/** Inactive rows go grey rather than transparent: opacity would drag their already muted text below 4.5:1. */
+export const ROW_MUTED_CLASS = 'text-muted-foreground [&_.text-foreground:not(:hover)]:text-muted-foreground';

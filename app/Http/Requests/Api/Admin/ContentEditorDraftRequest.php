@@ -44,6 +44,8 @@ class ContentEditorDraftRequest extends FormRequest
                 'snapshot.content.parts' => ['nullable', 'array', 'max:100'],
                 ...$this->contentPartUrlRules('snapshot.content.parts'),
                 'snapshot.content_version' => ['nullable', 'string', 'max:64'],
+                'snapshot.highlights' => ['nullable', 'array', 'max:3'],
+                'snapshot.highlights.*' => ['nullable', 'string', 'max:10000'],
             ];
             if (str_starts_with((string) $this->route('identity'), 'new-')) {
                 $rules['snapshot.tenant_id'] = ['nullable', 'integer', $this->tenantIdInAuthorizedScope($this->route('kind').'.create.padalinys')];

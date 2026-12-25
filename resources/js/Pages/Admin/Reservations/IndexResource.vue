@@ -42,7 +42,7 @@
         <!-- The name link stretches over the whole card; the footer controls sit above it. -->
         <article
           :class="[
-            'group relative flex h-full flex-col border border-border bg-card transition-colors hover:border-foreground/40',
+            'group relative flex h-full flex-col overflow-hidden u-panel transition-colors hover:border-foreground/40',
             'has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-2 has-[[data-card-link]:focus-visible]:outline-ring',
           ]"
           data-slot="resource-collection-card"

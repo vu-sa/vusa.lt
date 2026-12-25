@@ -2,7 +2,7 @@
   <article
     data-slot="public-contact-card"
     :class="[
-      'group relative flex min-w-0 bg-white/40 transition-colors hover:bg-black/[0.03] dark:bg-black/40 dark:hover:bg-black/55',
+      'group relative flex min-w-0 u-panel',
       compact ? 'gap-4 p-4' : 'flex-col p-5 sm:p-6',
     ]"
   >
@@ -24,7 +24,7 @@
     <div :class="['flex min-w-0 flex-1 flex-col justify-between', !compact && 'mt-5']">
       <div>
         <!-- Name -->
-        <component :is="compact ? 'h4' : 'h3'" :class="['text-base font-bold leading-tight text-foreground', !compact && 'sm:text-lg']">
+        <component :is="section ? 'h4' : 'h3'" :class="['text-base font-bold leading-tight text-foreground', !compact && 'sm:text-lg']">
           {{ contact.name }}
           <span v-if="contact.show_pronouns" class="text-xs font-normal text-muted-foreground">
             ({{ contact.pronouns }})
@@ -39,16 +39,16 @@
           >
             <span class="min-w-0">
               <span class="relative min-w-0">{{ inflectedDutyName(duty) }}</span>
-              <span v-if="duty.contact_tenant" data-testid="contact-duty-tenant" class="text-muted-foreground/70">
+              <span v-if="duty.contact_tenant" data-testid="contact-duty-tenant" class="text-muted-foreground">
                 · {{ duty.contact_tenant }}
               </span>
-              <span v-if="showAdditionalInfo(duty)" class="text-muted-foreground/70">
+              <span v-if="showAdditionalInfo(duty)" class="text-muted-foreground">
                 {{ ` ${showAdditionalInfo(duty)}` }}
               </span>
               <span
                 v-if="duty.languages?.some(language => language !== 'lt')"
                 data-testid="contact-duty-languages"
-                class="ml-1 inline-block border border-border px-1 text-[0.6875rem] font-bold uppercase leading-4 text-foreground"
+                class="ml-1 inline-block border border-border px-1 text-2xs font-bold uppercase leading-4 text-foreground"
               >
                 <span aria-hidden="true">{{ duty.languages.join(' / ') }}</span>
                 <span class="sr-only">{{ $t('Kuravimo kalba') }}: {{ studyLanguagesLabel(duty.languages) }}</span>
@@ -79,11 +79,12 @@
                   type="button"
                   :class="[
                     'inline-flex size-5 shrink-0 items-center justify-center',
-                    'border border-border bg-secondary text-[0.625rem] font-medium',
+                    'border border-border bg-secondary text-2xs font-medium',
                     'text-muted-foreground transition-colors hover:text-foreground',
                   ]"
                 >
                   +{{ shownContactEmail.length - 1 }}
+                  <span class="sr-only">{{ $t('Kiti el. pašto adresai') }}</span>
                 </button>
               </PopoverTrigger>
               <PopoverContent align="start" class="w-auto max-w-xs p-3">
@@ -154,6 +155,8 @@ import { stripHtml } from '@/Utils/html';
 import { safeHref } from '@/Utils/safeHref';
 
 import InfoPopover from '../Shared/InfoPopover.vue';
+
+import { contactPhoto, type ContactWithPhoto } from './Institutions/contactPhoto';
 
 import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 import IFluentPerson24Regular from '~icons/fluent/person-24-regular';
@@ -234,30 +237,5 @@ const showAdditionalInfo = (duty: ContactDuty) => {
   return parts.length > 0 ? `(${parts.join(', ')})` : null;
 };
 
-interface PhotoPivot {
-  additional_photo?: string | null;
-  additional_photo_focal_point?: string | null;
-  photo_media?: ImageData | null;
-}
-
-// The first assignment decides: its own photo wins, otherwise the profile photo. Url, srcset and
-// focal point always come from the same photo. Object.values since `duties` may be keyed.
-function photoSource(media: ImageData | null | undefined, url?: string | null, focal?: string | null) {
-  return {
-    url: media?.url || url || '',
-    media: media ?? null,
-    focal: media?.focal_point ?? focal ?? '50% 30%',
-  };
-}
-
-const photo = computed(() => {
-  const pivot = (Object.values(props.contact.duties ?? []).find(duty => duty.pivot)?.pivot
-    ?? props.contact.pivot) as PhotoPivot | undefined;
-
-  if (pivot?.photo_media?.url || pivot?.additional_photo) {
-    return photoSource(pivot.photo_media, pivot.additional_photo, pivot.additional_photo_focal_point);
-  }
-
-  return photoSource(props.contact.profile_photo_media, props.contact.profile_photo_path, props.contact.profile_photo_focal_point);
-});
+const photo = computed(() => contactPhoto(props.contact as ContactWithPhoto));
 </script>

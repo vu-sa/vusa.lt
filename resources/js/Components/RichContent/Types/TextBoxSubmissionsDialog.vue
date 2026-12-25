@@ -75,13 +75,13 @@
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>{{ $t('rich-content.text_box_delete_all_confirm_title') }}</AlertDialogTitle>
+                  <AlertDialogTitle destructive>{{ $t('rich-content.text_box_delete_all_confirm_title') }}</AlertDialogTitle>
                   <AlertDialogDescription>{{ $t('rich-content.text_box_delete_all_confirm_description') }}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>{{ $t('rich-content.cancel') }}</AlertDialogCancel>
                   <AlertDialogAction
-                    class="bg-destructive text-white hover:bg-destructive/90"
+                    variant="destructive"
                     @click="handleDeleteAll"
                   >
                     {{ $t('rich-content.text_box_delete_all') }}
@@ -205,13 +205,13 @@
   <AlertDialog v-model:open="showDeleteOneDialog">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ $t('rich-content.text_box_delete_confirm_title') }}</AlertDialogTitle>
+        <AlertDialogTitle destructive>{{ $t('rich-content.text_box_delete_confirm_title') }}</AlertDialogTitle>
         <AlertDialogDescription>{{ $t('rich-content.text_box_delete_confirm_description') }}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel>{{ $t('rich-content.cancel') }}</AlertDialogCancel>
         <AlertDialogAction
-          class="bg-destructive text-white hover:bg-destructive/90"
+          variant="destructive"
           :disabled="isDeletingOne"
           @click="handleDeleteOne"
         >

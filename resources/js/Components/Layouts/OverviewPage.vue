@@ -7,7 +7,7 @@
 
     <header v-else class="flex flex-col gap-4 pt-3 md:pt-5 lg:pt-8 sm:flex-row sm:items-end sm:justify-between" data-slot="overview-title-band">
       <div class="min-w-0">
-        <p v-if="eyebrow" class="text-xs font-semibold uppercase tracking-[0.06em] text-brand">
+        <p v-if="eyebrow" class="text-xs u-caps text-brand">
           {{ eyebrow }}
         </p>
         <slot name="heading">

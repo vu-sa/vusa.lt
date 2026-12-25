@@ -37,7 +37,7 @@ vi.mock('@/Composables/useApi', () => ({
 }));
 
 vi.mock('@/Search/admin/Composables/useAdminCollectionSearch', () => ({
-  useAdminCollectionSearch: vi.fn(() => ({ results: computed(() => candidates.value), status: ref('idle'), error: ref(null), query: ref(''), hasMoreResults: ref(false), search: vi.fn(), loadMore: vi.fn() })),
+  useAdminCollectionSearch: vi.fn(() => ({ results: computed(() => candidates.value), status: ref('idle'), isSearching: ref(false), error: ref(null), query: ref(''), hasMoreResults: ref(false), search: vi.fn(), loadMore: vi.fn() })),
 }));
 vi.mock('@/Composables/useFeatureSpotlight', () => ({ useFeatureSpotlight: () => ({ isDismissed: ref(true), dismiss: vi.fn() }) }));
 
@@ -143,6 +143,7 @@ describe('ActivityRequestInstitutionsScreen.vue', () => {
       hasMoreResults,
       loadMore,
       status: ref('idle'),
+      isSearching: ref(false),
       error: ref(null),
       query: ref(''),
       search: vi.fn(),
@@ -313,6 +314,7 @@ describe('ActivityRequestInstitutionsScreen.vue', () => {
         hasMoreResults: ref(false),
         loadMore: vi.fn(),
         status: ref('idle'),
+        isSearching: ref(false),
         error: ref(null),
         query: ref(query),
         search: vi.fn(),
@@ -414,7 +416,7 @@ describe('ActivityRequestReviewScreen.vue', () => {
     expect(wrapper.text()).not.toContain('activity_requests.skip_section');
     const editButtons = wrapper.findAll('button').filter(button => /change_campaign|change_institutions/.test(button.text()));
     expect(editButtons).toHaveLength(2);
-    editButtons.forEach(button => expect(button.classes()).toContain('border-(--button-outline-border)'));
+    editButtons.forEach(button => expect(button.classes()).toContain('u-control'));
     expect(wrapper.find('h2 svg').classes()).toContain('text-brand');
     window.updateActivityRequest({ campaignType: 'missing_meetings' });
     await flushPromises();

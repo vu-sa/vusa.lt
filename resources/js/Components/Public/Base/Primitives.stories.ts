@@ -1,3 +1,4 @@
+import { useArgs } from 'storybook/preview-api';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
 
@@ -6,19 +7,20 @@ import { TagChip } from '@/Components/Brand';
 import DatePlate from '@/Components/Brand/DatePlate.vue';
 import MediaFrame from '@/Components/Brand/MediaFrame.vue';
 import CheckControl from '@/Components/Shared/CheckControl.vue';
-import { Button } from '@/Components/ui/button';
+import { Button, type ButtonVariants } from '@/Components/ui/button';
 
 import AccessibilityMenu from './AccessibilityMenu.vue';
 import HairlineList from './HairlineList.vue';
 import HairlineRow from './HairlineRow.vue';
 import HeaderWordmark from './HeaderWordmark.vue';
+import LinkTabs from './LinkTabs.vue';
 import PublicEmptyState from './PublicEmptyState.vue';
 import PublicSearchInput from './PublicSearchInput.vue';
 import PublicSortMenu from './PublicSortMenu.vue';
 import ReadingSizeControl from './ReadingSizeControl.vue';
 import SectionBand from './SectionBand.vue';
+import SectionHeading from './SectionHeading.vue';
 import ShareButton from './ShareButton.vue';
-import StatCell from './StatCell.vue';
 
 /**
  * The public primitives, side by side. Check here before building a new public component, and
@@ -33,24 +35,22 @@ const meta = preview.meta({
     HairlineList,
     HairlineRow,
     HeaderWordmark,
+    LinkTabs,
     MediaFrame,
     PublicEmptyState,
     PublicSearchInput,
     PublicSortMenu,
     ReadingSizeControl,
+    SectionHeading,
     ShareButton,
-    StatCell,
     TagChip,
   },
   globals: { surface: 'public' },
-  parameters: { a11y: { test: 'error' } },
 });
 
 export default meta;
 
-/** A 1×1 transparent GIF: stories must not depend on the network to render. */
-const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-
+/** Categories and tags: document rows and news articles. */
 export const Tags = meta.type<{ args: { label: string; variant: 'solid' | 'outline' | 'muted'; removable: boolean } }>().story({
   argTypes: {
     label: { control: 'text' },
@@ -76,6 +76,7 @@ export const Tags = meta.type<{ args: { label: string; variant: 'solid' | 'outli
   }),
 });
 
+/** `brand` for the one main action, `outline` beside it, `ghost` for the quietest. */
 export const Buttons = meta.type<{ args: { size: 'sm' | 'default' | 'lg'; disabled: boolean } }>().story({
   argTypes: {
     size: { control: 'inline-radio', options: ['sm', 'default', 'lg'] },
@@ -98,16 +99,18 @@ export const Buttons = meta.type<{ args: { size: 'sm' | 'default' | 'lg'; disabl
   }),
 });
 
+/** `sm` in event cards grouped by unit, `default` in event and meeting rows and on event photos, `lg` in an event page's hero. */
 export const DatePlates = meta.story({
   render: () => ({
     components: { DatePlate, MediaFrame, SectionBand },
-    setup: () => ({ PIXEL }),
     template: `
       <SectionBand spacing="tight">
-        <div class="flex items-start gap-8">
+        <div class="flex flex-wrap items-start gap-8">
+          <DatePlate :date="new Date(2026, 8, 3)" size="sm" />
           <DatePlate :date="new Date(2026, 8, 3)" />
-          <MediaFrame :src="PIXEL" alt="" class="max-w-sm">
-            <div class="p-3"><DatePlate :date="new Date(2026, 8, 12)" /></div>
+          <DatePlate :date="new Date(2026, 8, 3)" size="lg" />
+          <MediaFrame src="/images/placeholders/foto1.jpg" alt="" class="max-w-sm">
+            <DatePlate :date="new Date(2026, 8, 12)" />
           </MediaFrame>
         </div>
       </SectionBand>
@@ -115,75 +118,103 @@ export const DatePlates = meta.story({
   }),
 });
 
-/** The hairline row idiom that replaces boxed cards for lists. */
-export const Hairlines = meta.story({
-  render: () => ({
-    components: { HairlineList, HairlineRow, DatePlate, SectionBand, TagChip },
+/**
+ * A list without boxes: goals, a topic's pages, subpages and the site search. Events use `EventRow`
+ * (Public/Calendar/Event row) in the same `HairlineList`.
+ */
+export const Hairlines = meta.type<{ args: { eyebrow: string; title: string; meta: string } }>().story({
+  argTypes: {
+    eyebrow: { control: 'text' },
+    title: { control: 'text' },
+    meta: { control: 'text' },
+  },
+  args: {
+    eyebrow: '',
+    title: 'Studijų rezultatų vertinimo ir apeliavimo tvarka',
+    meta: 'VU SA',
+  },
+  parameters: { controls: { include: ['eyebrow', 'title', 'meta'] } },
+  render: args => ({
+    components: { HairlineList, HairlineRow, SectionBand, TagChip },
+    setup: () => ({ args }),
     template: `
       <SectionBand spacing="tight">
-        <HairlineList>
-          <HairlineRow
-            eyebrow="Renginiai"
-            title="„AD ASTRA“ kviečia atrasti daugiau nei studijas"
-            meta="Penktadienį, 4 rugsėjo · 12:00 · VU Didysis Kiemas"
-            href="#"
-          >
-            <template #leading><DatePlate :date="new Date(2026, 8, 4)" /></template>
-            <template #trailing><TagChip label="Festivalis" variant="muted" /></template>
+        <HairlineList as="ul">
+          <HairlineRow as="li" :eyebrow="args.eyebrow || undefined" :title="args.title" :meta="args.meta || undefined" href="#" />
+          <HairlineRow as="li" title="Individualių studijų pasirinkimo gidas" meta="VU SA MIF" href="#">
+            <template #trailing><TagChip label="Gidas" variant="muted" /></template>
           </HairlineRow>
-          <HairlineRow
-            eyebrow="Gidai"
-            title="Gyvenimas VU bendrabutyje: ką verta žinoti prieš įsikuriant"
-            meta="2026 m. rugpjūčio 12 d."
-            href="#"
-          >
-            <template #leading><DatePlate :date="new Date(2026, 7, 12)" /></template>
-          </HairlineRow>
+          <HairlineRow as="li" title="Eilutė be nuorodos" meta="Nereaguoja į pelę" />
         </HairlineList>
       </SectionBand>
     `,
   }),
 });
 
-/** Hairline-divided stats strip — no boxes; the numbers carry it. */
-export const Stats = meta.story({
-  render: () => ({
-    components: { StatCell, SectionBand },
+/** A section's heading inside a page. `rule` is off when the list below draws its own top line. */
+export const SectionHeadings = meta.type<{ args: { title: string; count: number; rule: boolean } }>().story({
+  argTypes: { title: { control: 'text' }, count: { control: 'number' }, rule: { control: 'boolean' } },
+  args: { title: 'Posėdžiai', count: 51, rule: true },
+  parameters: { controls: { include: ['title', 'count', 'rule'] } },
+  render: args => ({
+    components: { HairlineList, HairlineRow, SectionBand, SectionHeading },
+    setup: () => ({ args }),
     template: `
       <SectionBand spacing="tight">
-        <div class="grid divide-y divide-border border-y border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <StatCell value="30+" label="Metų" description="Atstovaujame VU studentų interesams." />
-          <StatCell value="16" label="Padalinių" />
-          <StatCell value="1000+" label="Savanorių" />
+        <div class="space-y-10">
+          <SectionHeading :title="args.title" :count="args.count" :rule="args.rule">
+            <template #trailing><a href="#" class="font-bold text-brand hover:underline">Visi posėdžiai</a></template>
+          </SectionHeading>
+          <div>
+            <SectionHeading title="Dokumentai" :rule="false" class="mb-4" />
+            <HairlineList as="ul">
+              <HairlineRow as="li" title="Studijų rezultatų vertinimo tvarka" meta="VU SA" href="#" />
+            </HairlineList>
+          </div>
         </div>
       </SectionBand>
     `,
   }),
 });
 
-/** Landscape by default and grayscale by house rule. */
-export const Media = meta.type<{ args: { ratio: '16/10' | '16/9' | '4/3'; grayscale: boolean; scrim: boolean } }>().story({
+/** Sibling pages in one row. Narrow the window to see it scroll sideways. */
+export const Tabs = meta.story({
+  render: () => ({
+    components: { LinkTabs, SectionBand },
+    setup: () => ({
+      tabs: ['Visi kontaktai', 'Padaliniai', 'Studentų atstovai', 'Programos, klubai, projektai', 'VU SA dariniai']
+        .map((label, index) => ({ key: String(index), label, href: '#' })),
+    }),
+    template: `
+      <SectionBand spacing="tight">
+        <LinkTabs :tabs="tabs" active="2" label="Kontaktų puslapiai" />
+      </SectionBand>
+    `,
+  }),
+});
+
+/** Photos in news, institutions and content pages: always in colour. */
+export const Media = meta.type<{ args: { ratio: '16/10' | '16/9' | '4/3'; scrim: boolean } }>().story({
   argTypes: {
     ratio: { control: 'inline-radio', options: ['16/10', '16/9', '4/3'] },
-    grayscale: { control: 'boolean' },
     scrim: { control: 'boolean' },
   },
-  args: { ratio: '16/10', grayscale: true, scrim: false },
-  parameters: { controls: { include: ['ratio', 'grayscale', 'scrim'] } },
+  args: { ratio: '16/10', scrim: false },
+  parameters: { controls: { include: ['ratio', 'scrim'] } },
   render: args => ({
     components: { MediaFrame, SectionBand },
-    setup: () => ({ args, PIXEL }),
+    setup: () => ({ args }),
     template: `
       <SectionBand spacing="tight">
         <div class="max-w-md">
-          <MediaFrame :src="PIXEL" alt="Studentai paskaitoje" :ratio="args.ratio" :grayscale="args.grayscale" :scrim="args.scrim" />
+          <MediaFrame src="/images/placeholders/foto1.jpg" alt="Studentai paskaitoje" :ratio="args.ratio" :scrim="args.scrim" />
         </div>
       </SectionBand>
     `,
   }),
 });
 
-/** Both marks: `official` ships today; `wordmark` is the redesign's. */
+/** `official` stands in the header and phone menu, `wordmark` in the footer. */
 export const Wordmarks = meta.story({
   render: () => ({
     components: { HeaderWordmark, SectionBand },
@@ -295,15 +326,17 @@ export const ListingControls = meta.story({
   },
   render: () => ({
     components: { PublicEmptyState, PublicSearchInput, PublicSortMenu, SectionBand, Button },
-    setup: () => ({
-      query: ref('Studentų atstovai'),
-      sort: ref('relevance'),
-      sortOptions: [
+    setup() {
+      const query = ref('Studentų atstovai');
+      const sort = ref('relevance');
+      const sortOptions = [
         { value: 'relevance', label: 'Pagal aktualumą' },
         { value: 'newest', label: 'Naujausi viršuje' },
         { value: 'oldest', label: 'Seniausi viršuje' },
-      ],
-    }),
+      ];
+
+      return { query, sort, sortOptions };
+    },
     template: `
       <SectionBand spacing="tight">
         <div class="flex flex-col gap-6">
@@ -318,4 +351,111 @@ export const ListingControls = meta.story({
       </SectionBand>
     `,
   }),
+});
+
+export const ButtonPlayground = meta.type<{
+  args: {
+    variant: NonNullable<ButtonVariants['variant']>;
+    voice: NonNullable<ButtonVariants['voice']>;
+    size: 'xs' | 'sm' | 'default' | 'lg';
+    disabled: boolean;
+  };
+}>().story({
+  argTypes: {
+    variant: { control: 'select', options: ['brand', 'outline', 'default', 'secondary', 'ghost', 'destructive', 'destructive-outline', 'link', 'success', 'warning'] },
+    voice: { control: 'inline-radio', options: ['brand', 'sentence', 'plain'] },
+    size: { control: 'inline-radio', options: ['xs', 'sm', 'default', 'lg'] },
+    disabled: { control: 'boolean' },
+  },
+  args: { variant: 'brand', voice: 'brand', size: 'default', disabled: false },
+  parameters: { controls: { include: ['variant', 'voice', 'size', 'disabled'] } },
+  render: args => ({
+    components: { Button, SectionBand },
+    setup: () => ({ args }),
+    template: `
+      <SectionBand spacing="tight">
+        <Button :variant="args.variant" :voice="args.voice" :size="args.size" :disabled="args.disabled">
+          Sužinok daugiau
+        </Button>
+      </SectionBand>
+    `,
+  }),
+});
+
+export const WordmarkPlayground = meta.type<{
+  args: { variant: 'official' | 'wordmark'; primaryLine: string; secondaryLine: string };
+}>().story({
+  argTypes: {
+    variant: { control: 'inline-radio', options: ['official', 'wordmark'] },
+    primaryLine: { control: 'text' },
+    secondaryLine: { control: 'text' },
+  },
+  args: {
+    variant: 'wordmark',
+    primaryLine: 'Vilniaus universiteto',
+    secondaryLine: 'Studentų atstovybė',
+  },
+  parameters: { controls: { include: ['variant', 'primaryLine', 'secondaryLine'] } },
+  render: args => ({
+    components: { HeaderWordmark, SectionBand },
+    setup: () => ({ args }),
+    template: `
+      <SectionBand spacing="tight">
+        <HeaderWordmark
+          :variant="args.variant"
+          :primary-line="args.primaryLine"
+          :secondary-line="args.secondaryLine"
+        />
+      </SectionBand>
+    `,
+  }),
+});
+
+export const ListingControlsPlayground = meta.type<{
+  args: { placeholder: string; query: string; sort: 'relevance' | 'newest' | 'oldest' };
+}>().story({
+  argTypes: {
+    placeholder: { control: 'text' },
+    query: { control: 'text' },
+    sort: { control: 'inline-radio', options: ['relevance', 'newest', 'oldest'] },
+  },
+  args: {
+    placeholder: 'Ieškoti naujienų...',
+    query: 'Studentų atstovai',
+    sort: 'relevance',
+  },
+  parameters: { controls: { include: ['placeholder', 'query', 'sort'] } },
+  render: (args) => {
+    const [, updateArgs] = useArgs();
+    const sortOptions = [
+      { value: 'relevance' as const, label: 'Pagal aktualumą' },
+      { value: 'newest' as const, label: 'Naujausi viršuje' },
+      { value: 'oldest' as const, label: 'Seniausi viršuje' },
+    ];
+
+    return {
+      components: { PublicSearchInput, PublicSortMenu, SectionBand },
+      setup() {
+        function updateQuery(query: string): void {
+          args.query = query;
+          updateArgs({ query });
+        }
+
+        function updateSort(sort: 'relevance' | 'newest' | 'oldest'): void {
+          args.sort = sort;
+          updateArgs({ sort });
+        }
+
+        return { args, sortOptions, updateQuery, updateSort };
+      },
+      template: `
+        <SectionBand spacing="tight">
+          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <PublicSearchInput :model-value="args.query" :placeholder="args.placeholder" @update:model-value="updateQuery" />
+            <PublicSortMenu :model-value="args.sort" :options="sortOptions" default-value="relevance" @update:model-value="updateSort" />
+          </div>
+        </SectionBand>
+      `,
+    };
+  },
 });

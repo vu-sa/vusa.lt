@@ -10,6 +10,8 @@
  * "what do I reach for" decision table.
  */
 
+export { default as ChangeMark } from './ChangeMark.vue';
+export { default as InfoHint } from './InfoHint.vue';
 export { default as DateBadge } from './DateBadge.vue';
 export { default as EntityLinkCard } from './EntityLinkCard.vue';
 export { default as NavigationTiles } from './NavigationTiles.vue';
@@ -47,6 +49,7 @@ export { default as FormDangerZone } from './FormDangerZone.vue';
 export { default as SheetForm } from './SheetForm.vue';
 export { default as FormSection } from './FormSection.vue';
 export { default as FormRequiredNote } from './FormRequiredNote.vue';
+export { default as FormCallout } from './FormCallout.vue';
 export { default as FormPanel } from './FormPanel.vue';
 export { default as FormCheckboxRow } from './FormCheckboxRow.vue';
 export { default as FormToggleRow } from './FormToggleRow.vue';

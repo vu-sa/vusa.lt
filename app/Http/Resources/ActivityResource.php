@@ -26,8 +26,10 @@ class ActivityResource extends JsonResource
     #[\Override]
     public function toArray(Request $request): array
     {
-        $isRoot = $this->subject_type === $this->root_subject_type
-            && (string) $this->subject_id === (string) $this->root_subject_id;
+        // The record whose history is open; a duty or an agenda item is rooted further up.
+        $alias = Auditables::aliasFor($this->resource->subjectClass()) ?? $this->subject_type;
+        $isRoot = $alias === $request->route('subjectType')
+            && (string) $this->subject_id === (string) $request->route('subjectId');
 
         // Causer is polymorphic in principle, but in practice only a User can
         // cause an admin action -- narrowed locally (not inside the when()
@@ -46,7 +48,7 @@ class ActivityResource extends JsonResource
             'created_at' => $this->created_at?->toISOString(),
             'causer' => $this->when($causerData !== null, fn () => $causerData),
             'subject' => [
-                'type' => Auditables::aliasFor($this->resource->subjectClass()) ?? $this->subject_type,
+                'type' => $alias,
                 'id' => (string) $this->subject_id,
                 'label' => $this->getAttribute('formatted_subject_label') ?? (string) $this->subject_id,
                 'is_root' => $isRoot,

@@ -4,7 +4,7 @@
       <DialogTitle>{{ title }}</DialogTitle>
       <DialogDescription>{{ description }}</DialogDescription>
     </DialogHeader>
-    <DialogContent class="overflow-hidden p-0">
+    <DialogContent close-at="corner" class="overflow-hidden p-0">
       <Command>
         <slot />
       </Command>

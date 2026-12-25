@@ -1,17 +1,24 @@
 import { ArrowUpRight, Pencil, Trash2 } from '@lucide/vue';
-import { ref, type Component, type ConcreteComponent } from 'vue';
+import { trans } from 'laravel-vue-i18n';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { computed, ref, type Component, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
 import MeetingCollectionRow from '@/Components/Meetings/MeetingCollectionRow.vue';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { CollectionSkeleton, EmptyState } from '@/Components/Patterns';
 import type { CollectionFacet } from '@/Composables/useCollectionSource';
 
 import CollectionActiveChips from './CollectionActiveChips.vue';
+import CollectionConfirmAction from './CollectionConfirmAction.vue';
 import CollectionFilterBar from './CollectionFilterBar.vue';
 import CollectionQuickFilters from './CollectionQuickFilters.vue';
 import CollectionResults from './CollectionResults.vue';
+import CollectionPublishActions from './CollectionPublishActions.vue';
 import CollectionRowActions from './CollectionRowActions.vue';
+import CollectionSelectionBar from './CollectionSelectionBar.vue';
 import CollectionTitleBand from './CollectionTitleBand.vue';
+import CollectionTrashActions from './CollectionTrashActions.vue';
 import CollectionViewToggle from './CollectionViewToggle.vue';
 
 const facets: CollectionFacet[] = [
@@ -49,18 +56,21 @@ const meetings = [
  * rows, table sticky actions, loading, and empty states.
  */
 const meta = preview.meta({
-  title: 'Admin/Layouts/Collection',
-  component: CollectionTitleBand,
+  title: 'Admin/Collections/Parts',
+  component: CollectionTitleBand as Component,
   subcomponents: {
     CollectionQuickFilters,
     CollectionViewToggle,
     CollectionFilterBar,
     CollectionActiveChips,
     CollectionRowActions,
+    CollectionSelectionBar,
+    CollectionPublishActions,
+    CollectionTrashActions,
     CollectionResults: CollectionResults as ConcreteComponent,
   },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
+  parameters: { controls: { include: ['eyebrow', 'title', 'lead'] } },
   args: {
     eyebrow: 'ViSAK',
     title: 'Posėdžiai',
@@ -79,28 +89,36 @@ export const TitleBand = meta.story({
 });
 
 export const QuickFiltersAndViews = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionQuickFilters, CollectionViewToggle },
-    setup: () => ({
-      view: ref('rows'),
-      quick: [
+    setup() {
+      const view = ref('rows');
+      const quick = [
         { id: 'mine', label: 'Mano institucijos', active: true },
         { id: 'no_votes', label: 'Be balsavimų', active: false },
         { id: 'this_year', label: 'Šie metai', active: false },
-      ],
-    }),
+      ];
+
+      return { view, quick };
+    },
     template: `
       <div class="flex flex-col gap-4 bg-background p-6 text-foreground">
         <CollectionQuickFilters :filters="quick" />
-        <CollectionViewToggle v-model="view" :views="['rows', 'table', 'preview']" />
+        <CollectionViewToggle v-model="view" class="self-start" :views="['rows', 'table', 'preview']" />
       </div>`,
   }),
 });
 
 export const FilterBarOpen = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionFilterBar },
-    setup: () => ({ facets, sheetOpen: ref(false) }),
+    setup() {
+      const sheetOpen = ref(false);
+
+      return { facets, sheetOpen };
+    },
     template: `
       <div class="w-[880px] bg-background p-6 text-foreground">
         <CollectionFilterBar v-model:sheet-open="sheetOpen" :facets="facets" open :is-at-least-md="true" :active-count="2" />
@@ -109,14 +127,20 @@ export const FilterBarOpen = meta.story({
 });
 
 export const ActiveChips = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionActiveChips },
-    setup: () => ({ chips: [{ id: 'year:2026', label: 'Metai: 2026' }, { id: 'completion_status:incomplete', label: 'Būsena: Neužpildyta' }] }),
+    setup() {
+      const chips = [{ id: 'year:2026', label: 'Metai: 2026' }, { id: 'completion_status:incomplete', label: 'Būsena: Neužpildyta' }];
+
+      return { chips };
+    },
     template: '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionActiveChips :chips="chips" :total="9" /></div>',
   }),
 });
 
 export const MeetingRows = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { MeetingCollectionRow },
     setup: () => ({ meetings }),
@@ -130,6 +154,7 @@ export const MeetingRows = meta.story({
 });
 
 export const Loading = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionSkeleton },
     template: '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionSkeleton :rows="4" /></div>',
@@ -137,6 +162,7 @@ export const Loading = meta.story({
 });
 
 export const EmptyAndNoResults = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { EmptyState },
     template: `
@@ -148,48 +174,197 @@ export const EmptyAndNoResults = meta.story({
 });
 
 export const RecordActions = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionRowActions },
-    setup: () => ({
-      actions: [
+    setup() {
+      const actions = [
         { key: 'open', label: 'Atidaryti', role: 'open' as const, icon: ArrowUpRight, href: '/mano/items/1' },
         { key: 'edit', label: 'Redaguoti', role: 'edit' as const, icon: Pencil, href: '/mano/items/1/edit' },
         { key: 'delete', label: 'Ištrinti', icon: Trash2, destructive: true },
-      ],
-    }),
+      ];
+
+      return { actions };
+    },
     template: '<div class="max-w-lg bg-background p-4 text-foreground"><CollectionRowActions :actions /></div>',
   }),
 });
 
-export const StickyActions = meta.story({
+/** More columns than fit: the table scrolls sideways while the actions stay pinned to the right. */
+export const WideTable = meta.story({
+  parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionResults: CollectionResults as Component },
-    setup: () => ({
-      items: meetings,
-      columns: [
-        { key: 'title', label: 'Posėdis', pinned: true, class: 'min-w-80' },
-        { key: 'institution_name_lt', label: 'Institucija', class: 'min-w-96' },
-        { key: 'tenant_shortname', label: 'Padalinys', class: 'min-w-48' },
-      ],
-      rowActions: (item: { id: string }) => [{ key: 'open', label: 'Atidaryti', role: 'open' as const, icon: ArrowUpRight, href: `/mano/meetings/${item.id}` }],
-    }),
-    template: `<div class="min-w-0 max-w-2xl bg-background p-4 text-foreground">
-      <CollectionResults collection="story-sticky" view="table" :items :columns :row-actions :item-key="item => item.id"
+    setup() {
+      const items = meetings.map(meeting => ({
+        ...meeting,
+        date: new Date(meeting.start_time * 1000).toLocaleDateString('lt-LT'),
+        type_label: { 'in-person': 'Gyvas', 'email': 'El. paštu', 'remote': 'Nuotolinis' }[meeting.type],
+        status: { incomplete: 'Neužpildyta', complete: 'Užpildyta', no_items: 'Nėra darbotvarkės' }[meeting.completion_status],
+      }));
+      const columns = [
+        { key: 'title', label: 'Posėdis', pinned: true, class: 'w-72' },
+        { key: 'institution_name_lt', label: 'Institucija', class: 'w-72' },
+        { key: 'tenant_shortname', label: 'Padalinys', class: 'w-32' },
+        { key: 'date', label: 'Data', class: 'w-32' },
+        { key: 'type_label', label: 'Tipas', class: 'w-32' },
+        { key: 'agenda_items_count', label: 'Klausimai', class: 'w-32' },
+        { key: 'status', label: 'Būsena', class: 'w-48' },
+      ];
+      const rowActions = (item: { id: string }) => [{ key: 'open', label: 'Atidaryti', role: 'open' as const, icon: ArrowUpRight, href: `/mano/meetings/${item.id}` }];
+
+      return { items, columns, rowActions };
+    },
+    template: `<div class="min-w-0 max-w-4xl bg-background p-4 text-foreground">
+      <CollectionResults collection="story-wide" view="table" table-fixed :items :columns :row-actions :item-key="item => item.id"
         :is-loading="false" :is-loading-more="false" has-searched :has-more="false" :error="null" :is-filtered="false" :selected-key="null" :total="items.length">
         <template #cell="{ item, column }">{{ item[column.key] }}</template>
       </CollectionResults>
     </div>`,
   }),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    await waitFor(() => {
+      const scroller = canvasElement.querySelector<HTMLElement>('[data-slot="collection-table"]');
+      if (!scroller) throw new Error('Nerasta lentelė.');
+      expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+    });
+  },
 });
 
-export const MeetingRowsDarkCheck = meta.story({
+export const MeetingRowsDarkCheck = MeetingRows.extend({
   tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: MeetingRows.input.render,
+  globals: { theme: 'dark' },
 });
 
-export const FilterBarOpenDarkCheck = meta.story({
+export const FilterBarOpenDarkCheck = FilterBarOpen.extend({
   tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: FilterBarOpen.input.render,
+  globals: { theme: 'dark' },
+});
+
+type ResultsState = 'error' | 'refreshing' | 'selection' | 'trash';
+
+const collectionResults = (state: ResultsState) => () => ({
+  components: {
+    CollectionResults: CollectionResults as ConcreteComponent,
+    CollectionConfirmAction,
+    CollectionPublishActions,
+    CollectionSelectionBar,
+    CollectionTrashActions,
+  },
+  setup() {
+    const isTrash = state === 'trash';
+    const selectable = state === 'selection' || isTrash;
+    const rows = isTrash
+      ? [
+          { id: 'trashed-1', title: 'Pavasario skaitymų programa' },
+          { id: 'trashed-2', title: 'Užrašų mainų skelbimas' },
+          { id: 'trashed-3', title: 'Skaityklų darbo laikas' },
+        ]
+      : [
+          { id: 'draft-1', title: 'Atviros skaityklos savaitė' },
+          { id: 'draft-2', title: 'Kvietimas į užrašų mainus' },
+          { id: 'draft-3', title: 'Sesijos konsultacijų tvarka' },
+        ];
+    const items = ref(state === 'error' ? [] : rows);
+    const selection = ref(isTrash ? rows.map(item => item.id) : state === 'selection' ? rows.slice(0, 1).map(item => item.id) : []);
+    const countLabel = 'Pažymėti įrašai';
+    const clear = () => {
+      selection.value = [];
+    };
+    const error = ref(state === 'error' ? 'Nepavyko įkelti sąrašo.' : null);
+    const pending = ref<'restore' | 'delete' | null>(null);
+    const dialog = computed(() => {
+      if (!pending.value) return null;
+      const destructive = pending.value === 'delete';
+      return {
+        title: destructive ? 'Ištrinti pažymėtus įrašus visam laikui?' : 'Atkurti pažymėtus įrašus?',
+        confirmLabel: destructive ? 'Ištrinti visam laikui' : 'Atkurti',
+        destructive,
+      };
+    });
+    const retry = () => {
+      items.value = rows;
+      error.value = null;
+    };
+    const applyTrashAction = () => {
+      const ids = pending.value === 'delete' ? selection.value.slice(0, 1) : selection.value;
+      items.value = items.value.filter(item => !ids.includes(item.id));
+      pending.value = null;
+      clear();
+    };
+
+    return { applyTrashAction, clear, countLabel, dialog, error, isTrash, items, pending, retry, selectable, selection, refreshing: state === 'refreshing' };
+  },
+  template: `
+    <div class="min-h-64 max-w-3xl bg-background p-6 text-foreground">
+      <CollectionResults
+        collection="story-result-parts"
+        view="rows"
+        :items
+        :item-key="item => item.id"
+        :is-loading="refreshing"
+        :is-loading-more="false"
+        has-searched
+        :has-more="false"
+        :error
+        :is-filtered="false"
+        :selected-key="null"
+        :total="items.length"
+        :selectable
+        v-model:selection="selection"
+        @retry="retry"
+      >
+        <template #row="{ item }">{{ item.title }}</template>
+      </CollectionResults>
+      <CollectionSelectionBar v-if="selection.length" :count="selection.length" :count-label @clear="clear">
+        <CollectionTrashActions
+          v-if="isTrash"
+          :selected-count="selection.length"
+          :restore-count="selection.length"
+          :delete-count="Math.min(selection.length, 1)"
+          @restore="pending = 'restore'"
+          @delete="pending = 'delete'"
+        />
+        <CollectionPublishActions v-else can-publish :can-draft="false" can-delete />
+      </CollectionSelectionBar>
+      <CollectionConfirmAction :dialog @cancel="pending = null" @confirm="applyTrashAction" />
+    </div>
+  `,
+});
+
+const noControls = { controls: { include: [] } };
+
+export const RequestError = meta.story({
+  parameters: noControls,
+  render: collectionResults('error'),
+});
+
+export const RefreshOverRows = meta.story({
+  parameters: noControls,
+  render: collectionResults('refreshing'),
+});
+
+export const BulkSelection = meta.story({
+  parameters: { ...noControls, docs: { story: { inline: false, height: '360px' } } },
+  render: collectionResults('selection'),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const all = await canvas.findByRole('checkbox', { name: trans('Pažymėti visus rodomus') });
+    await userEvent.click(all);
+    const bar = within(await canvas.findByRole('region', { name: 'Pažymėti įrašai' }));
+    await expect(await bar.findByRole('button', { name: trans('Paskelbti') })).toBeVisible();
+    await userEvent.click(await bar.findByRole('button', { name: trans('Atšaukti žymėjimą') }));
+    await waitFor(() => expect(all).not.toBeChecked());
+    await userEvent.click(all);
+    await expect(all).toBeChecked();
+  },
+});
+
+export const TrashActions = meta.story({
+  parameters: { ...noControls, docs: { story: { inline: false, height: '360px' } } },
+  render: collectionResults('trash'),
 });

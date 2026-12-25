@@ -15,7 +15,7 @@
               type="button"
               variant="ghost"
               size="icon"
-              class="size-6 text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+              class="size-6 text-muted-foreground hover:bg-status-danger-surface hover:text-status-danger"
               :title="$t('rich-content.remove_step')"
               data-rc-interactive
               data-rc-step-remove
@@ -39,7 +39,7 @@
             toolbar="bubble"
             html
             class="rc-step-title-editor mt-3 text-lg font-bold text-foreground"
-            :placeholder="$t('rich-content.enter_step_title')"
+            :placeholder="$t('rich-content.step_title')"
             data-rc-step-title
             data-rc-interactive
             @update:model-value="updateStep(index, { title: ($event as string) ?? '' })"
@@ -60,7 +60,7 @@
             toolbar="bubble"
             html
             class="rc-step-text-editor mt-2 text-pretty leading-relaxed text-muted-foreground"
-            :placeholder="$t('rich-content.enter_step_text')"
+            :placeholder="$t('rich-content.step_text')"
             data-rc-step-text
             data-rc-interactive
             @update:model-value="updateStep(index, { text: ($event as string) ?? '' })"

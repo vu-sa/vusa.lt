@@ -5,9 +5,7 @@
     collection="news"
     :eyebrow
     :title="$t('Naujienos')"
-    :lead="isTrash
-      ? $t('Ištrintos naujienos. Atkurk tai, ko dar reikia.')
-      : $t('Visos padalinių naujienos ir jų juodraščiai. Filtruok pagal padalinį, kalbą ar būseną.')"
+    :lead="isTrash ? $t('Ištrintos naujienos. Atkurk tai, ko dar reikia.') : undefined"
     default-view="table"
     :item-key="newsKey"
     :columns

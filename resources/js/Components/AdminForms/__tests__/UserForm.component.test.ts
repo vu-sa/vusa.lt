@@ -101,6 +101,7 @@ describe('UserForm.vue', () => {
 
       expect(wrapper.find('[data-testid="form-page"]').attributes('data-mode')).toBe('edit');
       expect(wrapper.findAll('[data-panel]').map(panel => panel.attributes('data-panel'))).toEqual([
+        'Kontaktai',
         'Kreipinys ir įvardžiai',
       ]);
     });
@@ -233,11 +234,11 @@ describe('UserForm.vue', () => {
     it('cannot show pronouns publicly until there are some', () => {
       wrapper = mountForm();
 
-      expect(wrapper.find('#user-show-pronouns').attributes('disabled')).toBeDefined();
+      expect(wrapper.find('[data-slot="form-checkbox-row"] input').attributes('disabled')).toBeDefined();
       wrapper.unmount();
 
       wrapper = mountForm({ user: createUser({ pronouns: { lt: 'Jie/jų', en: '' } }) });
-      expect(wrapper.find('#user-show-pronouns').attributes('disabled')).toBeUndefined();
+      expect(wrapper.find('[data-slot="form-checkbox-row"] input').attributes('disabled')).toBeUndefined();
     });
   });
 });

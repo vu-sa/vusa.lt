@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Padaliniai
-last_reviewed: 2026-11-21
+last_reviewed: 2026-12-24
 tests:
   - tests/Feature/Api/Admin/RecordActivityStatusTest.php
   - tests/Feature/Admin/Dashboard/AtstovavimasDashboardTest.php
@@ -18,6 +18,10 @@ tests:
   - resources/js/Pages/Admin/Dashboard/Components/__tests__/GanttFilterDropdown.component.test.ts
   - resources/js/Features/Admin/VisakStatistics/__tests__/InstitutionStatusTrendChart.component.test.ts
   - resources/js/Features/Admin/VisakStatistics/__tests__/statusFlow.test.ts
+  - resources/js/Features/Admin/VisakStatistics/__tests__/statisticsViews.test.ts
+  - resources/js/Features/Admin/VisakStatistics/__tests__/termStory.test.ts
+  - resources/js/Pages/Admin/Dashboard/__tests__/ShowAtstovavimasStatistika.component.test.ts
+  - tests/Feature/Admin/Dashboard/VisakStatisticsTest.php
   - resources/js/Pages/Admin/Dashboard/Composables/__tests__/useTimelineFilters.test.ts
   - resources/js/Pages/Admin/Dashboard/Composables/__tests__/useTenantMeetings.test.ts
   - resources/js/Components/Graphs/composables/__tests__/useGanttSettings.test.ts
@@ -112,44 +116,88 @@ nebuvo, o **Paklausti atstovų** atveria užklausos langą su pasirinktais padal
 
 ### Statistikos puslapis {#statistika}
 
-<ChangelogNote date="2026-12-07" title="Statistikos skyriai ir filtrai slenkant">
+**ViSAK → Stebėsena → Statistika** turi keturias korteles: **Apžvalga**, **Posėdžiai**, **Atstovai** ir
+**Kadencijos eiga**. Kortelė įrašoma į puslapio adresą, todėl nuoroda atveria būtent ją.
 
-**ViSAK → Stebėsena → Statistika** suskirstyta į skyrius: **Aprėptis**, **Posėdžiai**, **Žmonės** ir
-**Būklės pokyčiai**. Skyrių juosta lieka ekrano viršuje slenkant, rodo, kuriame skyriuje esi, ir
-leidžia peršokti į kitą; telefone skyrius renkamas iš sąrašo. Nuoroda su skyriaus pavadinimu
-(pvz., `#posedziai`) atveria puslapį tame skyriuje.
+Filtrai yra toje pačioje juostoje kaip ir kortelės ir galioja visoms: kadencija su semestru, padaliniai ir institucijų tipai.
+Slenkant jie lieka ekrano viršuje, telefone juos atveria vienas mygtukas. Padalinius ir tipus gali
+sužymėti ramiai: rezultatai pasikeičia vieną kartą, kai sąrašą uždarai.
 
-Nuslinkus žemiau filtrų juostoje matyti, kokia kadencija, semestras, padaliniai ir tipai rodomi.
-**Keisti filtrus** vėl atveria filtrus (telefone – apatiniame lange); pakeitus filtrą puslapis lieka
-toje pačioje vietoje. Kai filtras nesiaurina, pažymėti visi padaliniai ir tipai: nuėmus varnelę
-rezultatai susiaurinami, o **Žymėti visus** grąžina visus.
+- **Tik šis** palieka vieną padalinį ar tipą.
+- **Išvalyti** nuima visas varneles, tada pažymėk, ko reikia.
+- Nieko nepažymėjus rodoma viskas.
+
+Jei duomenų nepavyksta įkelti, spausk **Bandyti dar kartą**.
+
+<ChangelogNote date="2026-12-24" title="Nauja statistika vienam ir keliems padaliniams">
+
+Kiekviena skiltis atsako į vieną klausimą, o jos antraštėje galima pasirinkti kitą vaizdą, atverti
+tuos pačius skaičius lentele arba atsisiųsti paveikslą (PNG) ar duomenis (CSV).
+
+</ChangelogNote>
+
+Rodinys priklauso nuo to, kiek padalinių pasirinkta:
+
+| Kortelė | Keli padaliniai | Vienas padalinys |
+|---|---|---|
+| Apžvalga | Keturi skaičiai ir jų pokytis, **Institucijos pagal padalinį**, institucijų būklė | Keturi rodikliai šalia visų padalinių vidurkio ir praėjusios kadencijos, institucijos pagal tipą, institucijų būklė |
+| Posėdžiai | Kuriuose padaliniuose balsavimai sutampa su studentų pozicija, ar posėdžiaujama reguliariai | Tas pats pagal institucijas |
+| Atstovai | Pareigybės pagal padalinį | Atstovai ir neužimtos pareigybės kiekvienoje institucijoje |
+
+**Apžvalgos skaičiai** lyginami su praėjusia kadencija iki tos pačios dienos. Pokytį rodo rodyklė ir skaičius
+šalia: posėdžių skaičiaus – procentais, kitų rodiklių – procentiniais punktais. Jei niekas nepasikeitė arba
+ankstesnės kadencijos duomenų nėra, rodyklės nėra.
+
+Ko grafikas nepasako pats, paaiškina ⓘ šalia jo pavadinimo.
+
+Grafike **Ar posėdžiaujama reguliariai?** taško spalva rodo posėdžio formą, o eilutės gale parašyta
+ilgiausia pertrauka tarp posėdžių, įskaitant laiką po paskutinio.
+
+Balsavimų grafike padalinį galima paspausti: filtras susiaurinamas iki jo.
+
+**Vidurkis** skaičiuojamas iš visų padalinių, todėl jį mato ir tie, kurie turi prieigą tik prie savo
+padalinio. Kitų padalinių pavadinimai ir skaičiai jiems nerodomi. Vidurkio nėra, kai duomenų turi
+mažiau nei penki padaliniai, kai vienas padalinys sudaro daugiau nei pusę duomenų arba kai pasirinkti
+keli, bet ne visi institucijų tipai. **Praėjusi kadencija** lyginama iki tos pačios dienos, o ne visa.
+
+**Neužpildyti balsavimai** įskaičiuojami į visų balsavimų skaičių. Todėl mažas procentas dažnai reiškia
+trūkstamus duomenis, o ne nesėkmingus balsavimus. Šalia parašyta, kiek balsavimų neužpildyta, ir pateikta
+nuoroda į neužpildytus posėdžius. Kai balsavimų mažiau nei dešimt, vietoj procento rodomas jų skaičius.
+
+#### Kadencijos eiga {#kadencijos-eiga}
+
+<ChangelogNote date="2026-12-24" title="Kadencijos eiga">
+
+Tie patys duomenys pasakojami po žingsnį slenkant puslapį.
 
 </ChangelogNote>
 
-<ChangelogNote date="2026-12-07" title="Statistikos skyrių įkėlimas">
+Atverk kortelę **Kadencijos eiga** ir slink žemyn arba spausk **Toliau**. Taškas visada reiškia vieną posėdį,
+eilutė – padalinį arba instituciją:
 
-Suvestinė įkeliama atvėrus puslapį. **Aprėpties**, **Posėdžių** ir **Būklės pokyčių**
-grafikai įkeliami priartėjus prie skyriaus. Jei skyriaus duomenų nepavyksta įkelti, spausk **Bandyti dar kartą**.
+1. **Pradžia** – posėdžiai atsiranda vienas po kito.
+2. **Visa kadencija** – kiek jų iš viso ir kiek tai daugiau ar mažiau nei praėjusioje kadencijoje iki tos pačios dienos.
+3. **Nesupildyta** – institucijos, apie kurias šiuo laikotarpiu nėra jokių žinių.
+4. **Kuo baigėsi** – taško spalva rodo, ar sprendimai sutapo su studentų pozicija. Tuščiaviduriams dar trūksta
+   darbotvarkės arba rezultatų. Paspaudus tašką, prie jo atsiveria to posėdžio darbotvarkė.
+5. **Palyginimas** – kuo skiriasi padaliniai, o pasirinkus vieną – kaip jis atrodo šalia kitų.
+6. **Ką daryti** – nuorodos į tai, ką verta užpildyti pirmiausia.
 
-</ChangelogNote>
+Sąraše **Sekti** (arba paspaudus pavadinimą) pasirinktas padalinys ar institucija lieka paryškinta, o prie
+daugumos žingsnių parašoma, kaip sekėsi būtent jai. Pakeitus filtrą liekama tame pačiame žingsnyje.
 
-<ChangelogNote date="2026-12-07" title="Aiškesni statistikos grafikai">
-
-Grafiko vaizdas renkamas jungikliu jo antraštėje, pvz., **Suvestinė · Pagal tipą · Pagal padalinį**.
-Punktyrinė linija **Fiksavimo savalaikiškumo** ir **Atstovų aktyvumo** grafikuose rodo visų tau
-matomų padalinių vidurkį, net kai filtre pasirinkti tik keli, o didelis skaičius antraštėje – pasirinktų
-padalinių rodiklį.
-
-</ChangelogNote>
+Jei daug posėdžių neužpildyta, prie palyginimo parašoma, kad palyginti dar anksti. Kai institucijų daug,
+rodomos aktyviausios, o likusias atveria mygtukas **Rodyti dar**.
 
 Balsų suvestinė ir „Excel“ eksportas neapima privačių darbotvarkės klausimų.
 Jei posėdžio darbotvarkėje yra privatus klausimas, posėdis įtraukiamas į bendrą skaičių,
-o jo užpildymo būsena grafike žymima **Būsena nerodoma**.
+o jo užpildymo būsena nerodoma.
 
 ### Būklės pokyčiai {#busenos-pokyciai}
 
-Skiltyje **ViSAK → Stebėsena → Statistika** grafikas rodo, kiek institucijų kiekvieną dieną buvo kiekvienos būsenos per pastarąsias **30, 90
-arba 180 dienų** (numatytoji – 90).
+Kortelėje **Apžvalga** grafikas **Institucijų būklė** rodo, kiek institucijų kiekvieną pasirinkto laikotarpio dieną buvo kiekvienos
+būsenos. Vaizdas **Tada ir dabar** palygina pirmą ir paskutinę laikotarpio dieną. Dienos iki 2026-04-25 atkurtos iš posėdžių įrašų.
+Kai laikotarpis ilgesnis nei 180 dienų ir pasirinkti tipai, rodoma viena diena per savaitę.
 
 **Posėdis skaičiuojamas tik nuo jo įvedimo.** Vėliau užregistruotas posėdis nepadengia ankstesnių dienų. Perkėlimai, ištrinti pranešimai apie veiklą ir ankstesni institucijų nustatymai ne visada atkuriami, todėl atkurtos dienos turi paaiškinimą grafiko užuominoje.
 
@@ -224,7 +272,7 @@ Rodomi trys pasirinktų padalinių rodikliai:
 | Užpildyti darbotvarkės klausimai | Nurodytas klausimo tipas; balsavimo klausimui užpildytas pagrindinis balsavimas, o jei jo nėra – visi balsavimai. VU valdymo organuose taip pat būtinas studentų atstovo balsas ir naudos studentams įvertinimas. Nebalsuojamiems klausimams balsų nereikia. |
 | Įvykdytos užduotys | Laikotarpiu sukurtų institucijos ar posėdžio užduočių dalis, kurios dabar įvykdytos. Asmeninės ir rezervacijų užduotys neįtraukiamos. |
 
-**Dabartinė kadencija** matuojama nuo bendros organizacijos kadencijos pradžios iki šiandien. **Palyginimo kadencija** matuojama visa, nuo pradžios iki pabaigos imtinai. Lentelės antraštėse pateikiami trumpi kadencijų metai (pvz., „2026–27“), o tikslios datos ir skaičiavimo taisyklės – išskleidus **Kaip skaičiuojama**. Prie procentų pateikiami skaitiklis ir vardiklis. Bendri kelių padalinių procentai skaičiuojami iš unikalių įrašų, ne vidurkinant padalinių procentus.
+**Dabartinė kadencija** matuojama nuo bendros organizacijos kadencijos pradžios iki šiandien. **Palyginimo kadencija** matuojama visa, nuo pradžios iki pabaigos imtinai. Kiekvieno rodiklio eilutėje didelis taškas rodo dabartinę kadenciją, o mažas – palyginimo. Tikslios datos ir skaičiavimo taisyklės pateikiamos išskleidus **Kaip skaičiuojama**. Prie procentų pateikiami skaitiklis ir vardiklis. Bendri kelių padalinių procentai skaičiuojami iš unikalių įrašų, ne vidurkinant padalinių procentus.
 
 Numatytoji palyginimo kadencija – ankstesnė baigta bendra kadencija. Sistemos nustatymus tvarkantis administratorius ją gali pakeisti [atstovavimo nustatymuose](/sistema/nustatymai#atstovavimas). Institucijų kadencijų išimtys šio bendro palyginimo nekeičia. Jei kadencijos nėra arba pasirinkta kadencija pašalinta, palyginimas neparenkamas tyliai; rodoma trūkstamo laikotarpio žinutė. Kai nėra ką skaičiuoti, procento vietoje rodoma „—“.
 

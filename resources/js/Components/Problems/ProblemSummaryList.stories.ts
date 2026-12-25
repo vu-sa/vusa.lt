@@ -38,7 +38,6 @@ const meta = preview.meta({
   title: 'Admin/Features/ProblemSummaryList',
   component: ProblemSummaryList,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     frame: { control: 'inline-radio', options: ['rules', 'box', 'attached', 'panel'] },
   },

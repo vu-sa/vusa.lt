@@ -37,12 +37,7 @@
 
 <script setup lang="ts">
 /**
- * The mobile variant (a floating button opening a bottom Sheet) is gone: it
- * duplicated `HighlightsFloatingButton`'s exact position (`fixed bottom-20 right-4
- * z-50 lg:hidden`), the two stacked on top of each other on small screens, and a ToC
- * is far less useful on a page you're mostly scrolling through top-to-bottom anyway.
- * `ContentPage.vue` was this component's only caller and no longer renders it below
- * `lg`.
+ * Desktop only: a contents list adds little on a phone, where a page is read top to bottom.
  */
 import { ref, computed, onMounted } from 'vue';
 import { useEventListener, useThrottleFn } from '@vueuse/core';

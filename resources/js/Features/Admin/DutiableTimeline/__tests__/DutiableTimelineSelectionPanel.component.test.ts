@@ -51,11 +51,6 @@ const cadence: ParsedCadence = {
   endDate: new Date(2026, 5, 30, 12),
 };
 
-/**
- * The calendar popover is stubbed (reka-ui positions it with Popper, which jsdom cannot
- * do). The literal YYYY-MM-DD field is what these tests drive — and the same field an
- * admin uses when a date has to be exact, so it is the honest path to cover.
- */
 function mountPanel(
   row: ParsedRow | null,
   staged: Map<string, StagedDates> = new Map(),
@@ -63,7 +58,7 @@ function mountPanel(
 ) {
   return mount(DutiableTimelineSelectionPanel, {
     props: { row, cadences: [cadence], staged, selectedRows },
-    global: { stubs: { ...commonStubs, Popover: true, AlertDialog: true } },
+    global: { stubs: { ...commonStubs, AlertDialog: true } },
   });
 }
 
@@ -75,7 +70,7 @@ describe('DutiableTimelineSelectionPanel', () => {
   it('offers exactly one date control per edge', () => {
     const wrapper = mountPanel(makeRow());
 
-    expect(wrapper.findAll('[data-slot="timeline-date-input"]')).toHaveLength(2);
+    expect(wrapper.findAll('#selection-start, #selection-end')).toHaveLength(2);
   });
 
   it('stages a typed start date once it is complete', async () => {
@@ -83,7 +78,7 @@ describe('DutiableTimelineSelectionPanel', () => {
     const input = wrapper.find('#selection-start');
 
     await input.setValue('2025-07-01');
-    await input.trigger('change');
+    await input.trigger('blur');
 
     expect(wrapper.emitted('stage')?.[0]).toEqual([
       'row-1',
@@ -96,7 +91,7 @@ describe('DutiableTimelineSelectionPanel', () => {
     const input = wrapper.find('#selection-start');
 
     await input.setValue('2025-0');
-    await input.trigger('change');
+    await input.trigger('blur');
 
     expect(wrapper.emitted('stage')).toBeUndefined();
   });
@@ -106,7 +101,7 @@ describe('DutiableTimelineSelectionPanel', () => {
     const input = wrapper.find('#selection-end');
 
     await input.setValue('');
-    await input.trigger('change');
+    await input.trigger('blur');
 
     expect(wrapper.emitted('stage')?.[0]).toEqual([
       'row-1',
@@ -148,7 +143,7 @@ describe('DutiableTimelineSelectionPanel', () => {
     const wrapper = mountPanel(makeRow({ editable: false }));
 
     await wrapper.find('#selection-start').setValue('2025-07-01');
-    await wrapper.find('#selection-start').trigger('change');
+    await wrapper.find('#selection-start').trigger('blur');
 
     expect(wrapper.emitted('stage')).toBeUndefined();
     expect(wrapper.text()).toContain('dutiables.timeline.inspector.not_editable');
@@ -173,7 +168,7 @@ describe('DutiableTimelineSelectionPanel with several rows selected', () => {
 
     const input = wrapper.find('#bulk-start');
     await input.setValue('2026-07-01');
-    await input.trigger('change');
+    await input.trigger('blur');
 
     await wrapper.findAll('button').find(button => button.text().includes('apply_dates'))!.trigger('click');
 

@@ -23,9 +23,9 @@ const stubs = {
   FormPanel: { props: ['title'], template: '<section :data-panel="title"><slot /></section>' },
   // Local "YYYY-MM-DDTHH:mm" in, a Date out — what the popover hands back once a day and time are picked.
   DateTimePicker: {
-    props: ['modelValue', 'variant'],
+    props: ['modelValue'],
     emits: ['update:modelValue'],
-    template: '<input class="datetime" :data-variant="variant" @input="$emit(\'update:modelValue\', new Date($event.target.value))" />',
+    template: '<input class="datetime" @input="$emit(\'update:modelValue\', new Date($event.target.value))" />',
   },
   ResourceSelectDialog: { template: '<div><slot name="trigger" /></div>' },
   EntityTypeMark: true,
@@ -95,13 +95,10 @@ describe('ReservationForm.vue', () => {
     expect(wrapper.find('[data-testid="form-page"]').attributes('data-mode')).toBe('create');
   });
 
-  it('asks for the start and the end with the date-time popover', () => {
+  it('asks for the start and the end as moments', () => {
     wrapper = mountForm(cartWith([item()]));
 
-    const pickers = wrapper.findAll('input.datetime');
-
-    expect(pickers).toHaveLength(2);
-    expect(pickers.every(picker => picker.attributes('data-variant') === 'popover')).toBe(true);
+    expect(wrapper.findAll('input.datetime')).toHaveLength(2);
   });
 
   it('starts from the cart: its texts and its resources', () => {

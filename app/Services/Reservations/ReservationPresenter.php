@@ -21,6 +21,7 @@ final class ReservationPresenter
 {
     public const array EAGER_LOADS = [
         'resources.tenant:id,shortname',
+        'resources.media',
         'users:id,name,email,profile_photo_path',
     ];
 
@@ -32,7 +33,7 @@ final class ReservationPresenter
      *     merge?: array{keep: bool, remove: bool},
      *     users: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
      *     resources: list<array{
-     *         id: string, name: string, tenant: array{id: int, shortname: string},
+     *         id: string, name: string, image_url: string|null, photo_url: string|null, tenant: array{id: int, shortname: string},
      *         pivot: array{
      *             id: int, reservation_id: string, resource_id: string,
      *             start_time: string|null, end_time: string|null, returned_at: string|null, updated_at: string,
@@ -94,9 +95,9 @@ final class ReservationPresenter
      *     start_time: string, end_time: string, created_at: string, updated_at: string,
      *     users: list<array{id: string, name: string, email: string|null, phone: string|null, profile_photo_path: string|null}>,
      *     resources: list<array{
-     *         id: string, name: string, image_url: string|null, location: string|null, identifier: string|null, capacity: int,
+     *         id: string, name: string, image_url: string|null, photo_url: string|null, location: string|null, identifier: string|null, capacity: int,
      *         tenant: array{id: int, shortname: string},
-     *         managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
+     *         managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null, phone: string|null}>,
      *         lowestCapacityAtDateTimeRange: int,
      *         can_edit: bool,
      *         pivot: array{
@@ -264,7 +265,7 @@ final class ReservationPresenter
     /**
      * @param  Collection<int, int|string>  $managedTenantIds
      * @return array{
-     *     id: string, name: string, tenant: array{id: int, shortname: string},
+     *     id: string, name: string, image_url: string|null, photo_url: string|null, tenant: array{id: int, shortname: string},
      *     pivot: array{
      *         id: int, reservation_id: string, resource_id: string,
      *         start_time: string|null, end_time: string|null, returned_at: string|null, updated_at: string,
@@ -277,10 +278,13 @@ final class ReservationPresenter
     {
         $pivot = $resource->pivot;
         $flags = self::pivotFlags($pivot, $resource, $managedTenantIds, $isParticipant);
+        $image = $resource->imageData('images');
 
         return [
             'id' => $resource->id,
             'name' => $resource->name,
+            'image_url' => $image['thumb'] ?? null,
+            'photo_url' => $image['url'] ?? null,
             'tenant' => [
                 'id' => $resource->tenant->id,
                 'shortname' => $resource->tenant->shortname,
@@ -305,9 +309,9 @@ final class ReservationPresenter
     /**
      * @param  Collection<int, int|string>  $managedTenantIds
      * @return array{
-     *     id: string, name: string, image_url: string|null, location: string|null, identifier: string|null, capacity: int,
+     *     id: string, name: string, image_url: string|null, photo_url: string|null, location: string|null, identifier: string|null, capacity: int,
      *     tenant: array{id: int, shortname: string},
-     *     managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>,
+     *     managers: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null, phone: string|null}>,
      *     lowestCapacityAtDateTimeRange: int,
      *     can_edit: bool,
      *     pivot: array{
@@ -335,10 +339,13 @@ final class ReservationPresenter
         $pivot = $resource->pivot;
         $flags = self::pivotFlags($pivot, $resource, $managedTenantIds, $isParticipant);
 
+        $image = $resource->imageData('images');
+
         return [
             'id' => (string) $resource->id,
             'name' => (string) $resource->name,
-            'image_url' => $resource->getFirstMediaUrl('images') ?: null,
+            'image_url' => $image['thumb'] ?? null,
+            'photo_url' => $image['url'] ?? null,
             'location' => $resource->location,
             'identifier' => $resource->identifier,
             'capacity' => (int) $resource->capacity,
@@ -346,7 +353,7 @@ final class ReservationPresenter
                 'id' => (int) $resource->tenant->id,
                 'shortname' => (string) $resource->tenant->shortname,
             ],
-            'managers' => ResourcePresenter::managers($resource),
+            'managers' => ResourcePresenter::managers($resource, withPhone: true),
             'lowestCapacityAtDateTimeRange' => $lowestCapacity,
             // Per resource: `resources.update.padalinys` is tenant-scoped, so one flag would be wrong.
             'can_edit' => $user->can('update', $resource),
@@ -509,7 +516,7 @@ final class ReservationPresenter
             'resource_id' => $resource->id,
             'name' => $resource->name,
             'tenant_shortname' => $resource->tenant->shortname,
-            'image_url' => $resource->getFirstMediaUrl('images') ?: null,
+            'image_url' => $resource->imageData('images')['thumb'] ?? null,
             'capacity' => (int) $resource->capacity,
             'quantity' => $item->quantity,
             'available' => $available === null ? null : max(0, $available),

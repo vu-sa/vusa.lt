@@ -23,7 +23,7 @@
           type="button"
           variant="outline"
           size="sm"
-          class="mt-1 border-white/20 bg-ink/60 text-white backdrop-blur hover:bg-ink hover:text-white"
+          class="mt-1 border-white/20 bg-ink/60 text-white backdrop-blur hover:border-white/40 hover:bg-ink hover:text-white active:bg-ink"
           data-rc-interactive
           @click="hotspots?.openPopover(imageHotspotId)"
         >
@@ -49,7 +49,7 @@
         v-if="canDeleteSlide"
         variant="ghost"
         size="icon"
-        class="size-8 rounded-full border border-white/20 bg-ink/60 text-white backdrop-blur hover:border-red-500 hover:bg-red-500/20 hover:text-red-400"
+        class="size-8 rounded-full border border-white/20 bg-ink/60 text-white backdrop-blur hover:border-white hover:bg-ink"
         data-rc-interactive
         :aria-label="$t('rich-content.remove_slide')"
         :title="$t('rich-content.remove_slide')"
@@ -154,7 +154,7 @@
           <div v-else class="rc-prose rc-prose-invert text-sm leading-relaxed @xl/rc-block:text-base" data-rc-interactive @focusout="releaseDescription">
             <TiptapEditor
               :model-value="slide.description"
-              preset="marks"
+              preset="full"
               toolbar="bubble"
               class="rc-hero-description-editor"
               :placeholder="$t('rich-content.description')"

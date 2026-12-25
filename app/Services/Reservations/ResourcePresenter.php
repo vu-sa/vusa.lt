@@ -70,16 +70,18 @@ final class ResourcePresenter
 
     /**
      * Any member may preview a resource, so managers carry only the booking contact the card shows.
+     * People on a reservation also get the phone, to arrange the pickup.
      *
-     * @return list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>
+     * @return ($withPhone is true ? list<array{id: string, name: string, email: string|null, profile_photo_path: string|null, phone: string|null}> : list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>)
      */
-    public static function managers(Resource $resource): array
+    public static function managers(Resource $resource, bool $withPhone = false): array
     {
         return $resource->managers()->map(fn (User $user): array => [
             'id' => (string) $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'profile_photo_path' => $user->profile_photo_path,
+            ...($withPhone ? ['phone' => $user->phone] : []),
         ])->values()->all();
     }
 }

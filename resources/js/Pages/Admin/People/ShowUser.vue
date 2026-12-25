@@ -18,7 +18,7 @@
     <template #subtitle>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
         <span v-if="subtitle">{{ subtitle }}</span>
-        <span v-if="pronounsBadge" class="border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium">{{ pronounsBadge }}</span>
+        <Badge v-if="pronounsBadge" variant="outline">{{ pronounsBadge }}</Badge>
       </div>
     </template>
 
@@ -210,6 +210,7 @@ import type { AssignmentTerm } from '@/Types/DutyAssignment';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import { CollectionSkeleton, ConfirmDialog, EmptyState, FormToggleRow, OverviewSection, RecordAlert } from '@/Components/Patterns';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';

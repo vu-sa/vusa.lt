@@ -1,8 +1,8 @@
 import { Briefcase } from '@lucide/vue';
 
 import preview from '#storybook/preview';
-import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { OverviewSection } from '@/Components/Patterns';
+import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import { withPageProps } from '@/mocks/withPageProps';
 
 import MyDutyTermRow from './MyDutyTermRow.vue';
@@ -34,14 +34,13 @@ const sampleTerm: MyDutyTerm = {
 };
 
 /**
- * Collapsible duty term row used on the "Mano atsakomybės ir pareigybės" page inside an attached
- * `CollectionRowList`.
+ * Collapsible duty term row used on the "Mano atsakomybės ir pareigybės" page, each in its own
+ * panel.
  */
 const meta = preview.meta({
   title: 'Admin/Features/MyDutyTermRow',
   component: MyDutyTermRow,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   decorators: [
     withPageProps({
       app: { locale: 'lt', env: 'local', path: 'mano/profile/roles', url: 'https://www.vusa.test' },
@@ -60,16 +59,14 @@ const meta = preview.meta({
     defaultOpen: true,
   },
   render: args => ({
-    components: { CollectionRowList, MyDutyTermRow, OverviewSection },
-    setup: () => ({ args, Briefcase }),
+    components: { MyDutyTermRow, OverviewSection },
+    setup: () => ({ args, Briefcase, PANEL_CLASS }),
     template: `
       <div class="mx-auto max-w-4xl p-6">
         <OverviewSection variant="home" :icon="Briefcase" title="Dabartinės pareigybės" :count="1">
-          <CollectionRowList :items="[args.term]" frame="attached" :item-key="item => item.id" :row-hover="() => false">
-            <template #default="{ item }">
-              <MyDutyTermRow :term="item" :default-open="args.defaultOpen" />
-            </template>
-          </CollectionRowList>
+          <div :class="PANEL_CLASS">
+            <MyDutyTermRow :term="args.term" :default-open="args.defaultOpen" />
+          </div>
         </OverviewSection>
       </div>
     `,

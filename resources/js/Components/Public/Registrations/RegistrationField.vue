@@ -15,7 +15,7 @@
     <Input v-else-if="field.type !== 'boolean'" :id="controlId" :model-value="textValue" :type="inputType" :step="field.type === 'number' ? 'any' : undefined"
       :placeholder="localizedLabel(field.placeholder, locale)" v-bind="accessibility" @update:model-value="updateInput" @blur="emit('validate')" />
     <!-- v-html: sanitized on write (FormField::sanitizedHtmlTranslations) -->
-    <div v-if="description" :id="`${controlId}-description`" class="typography text-sm text-muted-foreground" v-html="description" />
+    <div v-if="description" :id="`${controlId}-description`" class="space-y-2 text-sm text-muted-foreground [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-2 [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc" v-html="description" />
     <p v-if="error" :id="`${controlId}-error`" class="text-sm text-destructive" role="alert">
       {{ error }}
     </p>

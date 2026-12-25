@@ -90,10 +90,10 @@ return [
         'previous_items' => 'Items: :count',
         'submit' => 'Add items',
         'english_added_later' => 'An English translation is added later — open the item and turn on editing.',
-        'editing_english' => 'You are editing the English version',
-        'title_placeholder_en' => 'Agenda item title',
     ],
     'announce' => [
+        'already_announced' => 'This meeting already has a calendar entry.',
+        'link_unavailable' => 'You cannot link this meeting. Choose another one.',
         'external_not_allowed' => 'Only VU SR bodies\' meetings are announced in the calendar.',
         'explainer' => 'The calendar event is the public announcement of a meeting. While it stays a draft the meeting remains internal; publishing it makes the agenda and the linked documents visible to everyone.',
         'create_hint' => 'Creates a draft carrying the meeting date and tenant. You still have to publish it.',
@@ -110,6 +110,8 @@ return [
         'review_checkbox_label' => 'Also announce in the calendar',
         'review_checkbox_hint' => 'Creates a draft calendar event carrying the meeting date and tenant. You still have to publish it before the agenda becomes public.',
         'create_from_event' => 'Create a meeting from this event',
+        'agenda_items_count' => ':count agenda item|:count agenda items',
+        'documents_count' => ':count public document|:count public documents',
     ],
     'documents' => [
         'empty_title' => 'No documents yet',

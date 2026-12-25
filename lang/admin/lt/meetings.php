@@ -90,10 +90,10 @@ return [
         'previous_items' => 'Punktų: :count',
         'submit' => 'Pridėti punktus',
         'english_added_later' => 'Angliškas vertimas pridedamas vėliau — atidaryk punktą ir įjunk redagavimą.',
-        'editing_english' => 'Redaguoji angliškąją versiją',
-        'title_placeholder_en' => 'Agenda item title',
     ],
     'announce' => [
+        'already_announced' => 'Šis posėdis jau turi kalendoriaus įrašą.',
+        'link_unavailable' => 'Šio posėdžio negali susieti. Pasirink kitą.',
         'external_not_allowed' => 'Kalendoriuje skelbiami tik VU SA darinių posėdžiai.',
         'explainer' => 'Kalendoriaus įrašas yra viešas posėdžio skelbimas. Kol jis yra juodraštis, posėdis lieka matomas tik viduje; paskelbus – darbotvarkė ir susieti dokumentai tampa matomi visiems.',
         'create_hint' => 'Sukuriamas juodraštis su posėdžio data ir padaliniu. Jį dar reikės paskelbti.',
@@ -110,6 +110,8 @@ return [
         'review_checkbox_label' => 'Taip pat paskelbti kalendoriuje',
         'review_checkbox_hint' => 'Sukuriamas juodraštinis kalendoriaus įrašas su posėdžio data ir padaliniu. Jį dar reikės paskelbti, kad darbotvarkė taptų vieša.',
         'create_from_event' => 'Sukurti posėdį iš renginio',
+        'agenda_items_count' => ':count darbotvarkės klausimas|:count darbotvarkės klausimai|:count darbotvarkės klausimų',
+        'documents_count' => ':count viešas dokumentas|:count vieši dokumentai|:count viešų dokumentų',
     ],
     'documents' => [
         'empty_title' => 'Dokumentų dar nėra',

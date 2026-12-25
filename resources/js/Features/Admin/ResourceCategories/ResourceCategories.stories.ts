@@ -1,24 +1,21 @@
-import { ref } from 'vue';
-
 import preview from '#storybook/preview';
+import { sheetForm } from '@/mocks/formStory';
+import { iconRoutes } from '@/mocks/iconFixtures';
+import { overlayStory } from '@/mocks/overlayStory';
 
 import ResourceCategorySheetForm from './ResourceCategorySheetForm.vue';
 
 /** Slide-over sheet form for creating and editing reservation resource categories. */
 const meta = preview.meta({
-  title: 'Admin/Forms/ResourceCategories',
+  ...sheetForm({ apiRoutes: iconRoutes }),
+  ...overlayStory(ResourceCategorySheetForm, 'Atidaryti formą'),
+  title: 'Admin/Forms/Types and categories/Resource category',
   component: ResourceCategorySheetForm,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   args: {
-    open: true,
+    open: false,
     category: null,
   },
-  render: args => ({
-    components: { ResourceCategorySheetForm },
-    setup: () => ({ args, open: ref(args.open) }),
-    template: '<ResourceCategorySheetForm v-model:open="open" :category="args.category" />',
-  }),
 });
 
 export default meta;

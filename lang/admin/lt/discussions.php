@@ -52,9 +52,6 @@ return [
         'hide_closed' => 'Slėpti užbaigtas temas',
     ],
     'formatting' => [
-        'toggle' => 'Formatavimas',
-        'title' => 'Formatavimas čia',
-        'description' => 'Paryškinimas, nuorodos ir sąrašai slepiasi po šiuo mygtuku, kad rašant niekas netrukdytų.',
         'indent' => 'Įtraukti sąrašo punktą',
         'outdent' => 'Sumažinti punkto įtrauką',
     ],

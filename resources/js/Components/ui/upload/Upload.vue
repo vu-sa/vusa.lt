@@ -11,6 +11,8 @@
       :multiple="!isSingle"
       :disabled
       class="sr-only"
+      :aria-labelledby="fieldLabelId"
+      :aria-label="fieldLabelId ? undefined : $t('Įkelti')"
       @change="handleInputChange"
     >
 
@@ -29,6 +31,7 @@ import type { HTMLAttributes } from 'vue';
 import { computed, provide, ref, readonly, triggerRef, shallowRef } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 
+import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { cn } from '@/Utils/Shadcn/utils';
 
 import { uploadVariants, type UploadFile, type UploadVariants } from './variants';
@@ -55,6 +58,8 @@ interface Props {
   /** Deferred mode - don't auto-upload, store files for form submission */
   deferred?: boolean;
 }
+
+const fieldLabelId = useFieldLabel();
 
 const props = withDefaults(defineProps<Props>(), {
   max: Infinity,

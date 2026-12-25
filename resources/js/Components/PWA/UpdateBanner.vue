@@ -10,7 +10,7 @@
       data-slot="pwa-update-banner"
       role="status"
       :class="[
-        'fixed inset-x-4 z-50 border border-border bg-background p-4 text-foreground',
+        'fixed inset-x-4 z-50 rounded-lg border border-border bg-background p-4 text-foreground',
         'bottom-[calc(var(--bottom-chrome-height,3.5rem)_+_0.75rem)] md:inset-x-auto md:right-4 md:bottom-[calc(var(--start-fm-clearance,0px)_+_1rem)] md:w-80',
       ]"
     >

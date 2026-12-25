@@ -3,7 +3,6 @@
     :eyebrow="$t('shell.workspaces.organizacija.title')"
     :title="$t('organizacija.overview.title')"
     :head-title="`${$t('shell.workspaces.organizacija.title')} · ${$t('organizacija.overview.title')}`"
-    :lead="$t('organizacija.overview.lead')"
   >
     <template v-if="canSeeDuties" #attention>
       <OverviewSection

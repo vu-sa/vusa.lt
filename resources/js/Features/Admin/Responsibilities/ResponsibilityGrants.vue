@@ -43,10 +43,7 @@
 
     <OverviewSection v-if="!isSuperAdmin" variant="home" :title="$t('responsibilities.grants.duties')" :icon="Briefcase" :count="grants.duties.length">
       <template v-if="canUpdate" #actions>
-        <Button size="sm" variant="outline" voice="sentence" class="u-touch" data-testid="grant-add" @click="openSheet(DUTY)">
-          <Plus class="size-4" aria-hidden="true" />
-          {{ $t('responsibilities.grants.add') }}
-        </Button>
+        <SectionHeaderAction :icon="Plus" :label="$t('responsibilities.grants.add')" data-testid="grant-add" @click="openSheet(DUTY)" />
       </template>
       <ul v-if="grants.duties.length" class="divide-y divide-border">
         <li v-for="grant in grants.duties" :key="grant.id" class="flex min-h-14 items-start justify-between gap-3 py-2.5" data-testid="grant-duty">
@@ -58,9 +55,9 @@
               {{ [grant.institution?.name, grant.tenant].filter(Boolean).join(' · ') }}
               · {{ $tChoice('responsibilities.grants.holders', grant.holders_count, { count: grant.holders_count }) }}
             </span>
-            <span v-if="grant.scope_name" class="mt-1 inline-flex border border-border px-1.5 py-0.5 text-xs text-foreground">
+            <Badge v-if="grant.scope_name" variant="outline" class="mt-1">
               {{ $t(`responsibilities.scopes.${grant.scope_type}`) }} · {{ grant.scope_name }}
-            </span>
+            </Badge>
             <span v-if="grant.missing_permissions.length" class="mt-1 flex items-start gap-1.5 text-xs text-status-attention">
               <TriangleAlert class="mt-px size-3.5 shrink-0" aria-hidden="true" />
               {{ $t('responsibilities.grants.missing', { permissions: grant.missing_permissions.map(permissionLabel).join(', ') }) }}
@@ -78,10 +75,7 @@
 
     <OverviewSection v-if="!isSuperAdmin" variant="home" :title="$t('responsibilities.grants.duty_types')" :icon="Tags" :count="grants.dutyTypes.length">
       <template v-if="canUpdate" #actions>
-        <Button size="sm" variant="outline" voice="sentence" class="u-touch" @click="openSheet(DUTY_TYPE)">
-          <Plus class="size-4" aria-hidden="true" />
-          {{ $t('responsibilities.grants.add_type') }}
-        </Button>
+        <SectionHeaderAction :icon="Plus" :label="$t('responsibilities.grants.add_type')" @click="openSheet(DUTY_TYPE)" />
       </template>
       <p class="text-xs text-muted-foreground">
         {{ $t('responsibilities.grants.duty_types_hint') }}
@@ -115,10 +109,7 @@
       :count="grants.institutions.length"
     >
       <template v-if="canUpdate" #actions>
-        <Button size="sm" variant="outline" voice="sentence" class="u-touch" @click="openSheet(INSTITUTION)">
-          <Plus class="size-4" aria-hidden="true" />
-          {{ $t('responsibilities.grants.add_institution') }}
-        </Button>
+        <SectionHeaderAction :icon="Plus" :label="$t('responsibilities.grants.add_institution')" @click="openSheet(INSTITUTION)" />
       </template>
       <p class="text-xs text-muted-foreground">
         {{ $t('responsibilities.grants.institutions_hint') }}
@@ -265,9 +256,10 @@ import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarni
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import { ConfirmDialog, FormSegmentedControl, OverviewSection, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
+import { ConfirmDialog, FormSegmentedControl, OverviewSection, SectionHeaderAction, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
+import { Badge } from '@/Components/ui/badge';
 import { SingleSelect } from '@/Components/ui/single-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import DutySearchField, { type DutyHit } from '@/Features/Admin/Occupancy/DutySearchField.vue';

@@ -3,7 +3,6 @@
 return [
     'overview' => [
         'title' => 'Overview',
-        'lead' => 'What whoever runs the platform should look at first.',
         'new_requests' => 'New support requests',
         'new_requests_empty' => 'no new requests',
         'status' => 'System status',

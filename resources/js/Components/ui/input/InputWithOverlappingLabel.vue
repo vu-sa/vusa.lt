@@ -13,7 +13,7 @@
       <div class="relative flex items-center">
         <div
           v-if="$slots.icon"
-          class="pointer-events-none absolute left-3 flex h-full items-center"
+          class="pointer-events-none absolute left-3 z-1 flex h-full items-center"
         >
           <slot name="icon" />
         </div>

@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('Nauja naujiena') : (form.title || $t('Naujiena'))"
+    :title="form.title || (isCreate ? $t('Nauja naujiena') : $t('Naujiena'))"
     :bar-title
     entity-type="news"
     :required-note="true"
@@ -9,6 +9,7 @@
     :processing="form.processing"
     :disabled="!editor.ready.value"
     :dirty="form.isDirty"
+    :dirty-note="editor.copyKept.value ? $t('editor.copy_kept') : undefined"
     :errors="form.errors"
     :field-ids
     :mode="isCreate ? 'create' : 'edit'"
@@ -23,7 +24,7 @@
       <StatusBadge :status="newsStatus(editor.savedRecord.value)" />
     </template>
 
-    <ContentRecoveryPanel :editor />
+    <ContentRecoveryPanel :editor :field-errors-listed="form.hasErrors" />
 
     <FormFieldWrapper
       id="title"
@@ -40,20 +41,24 @@
         id="title"
         v-model="form.title"
         type="text"
-        :placeholder="$t('Įrašyti pavadinimą...')"
-        :class="['h-11', fieldSurfaceClass]"
+        :placeholder="$t('pvz. Prasideda registracija į stovyklą')"
         @change="form.validate('title')"
+      />
+      <PermalinkPreviewHint
+        v-if="isCreate"
+        :preview="permalinkPreview.preview.value"
+        :is-checking="permalinkPreview.isChecking.value"
       />
     </FormFieldWrapper>
 
     <div v-if="!isCreate && news" class="flex flex-col gap-2">
       <PermalinkField
+        v-model:keep-old-url="keepOldUrl"
         :permalink="form.permalink"
         :base-url="newsBaseUrl"
         :view-url="publicNewsUrl"
-        :warning="permalinkChanged
-          ? $t('Pakeitus nuorodą, sena nuoroda ir toliau nukreips į šį puslapį — nebereikalingas senas nuorodas galėsi ištrinti.')
-          : undefined"
+        :changed="permalinkChanged"
+        :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šią naujieną')"
         :validating="form.validating"
         :valid="form.valid('permalink')"
         :invalid="form.invalid('permalink')"
@@ -66,11 +71,6 @@
         :destroy-route="(id) => route('news.publicUrls.destroy', [news!.id, id])"
       />
     </div>
-    <PermalinkPreviewHint
-      v-else
-      :preview="permalinkPreview.preview.value"
-      :is-checking="permalinkPreview.isChecking.value"
-    />
 
     <FormFieldWrapper
       id="short"
@@ -81,25 +81,7 @@
       :max-length="200"
       :error="form.errors.short"
     >
-      <TiptapEditor v-model="form.short" preset="marks" disable-links :max-characters="200" html framed />
-      <details class="group">
-        <summary
-          :class="[
-            'u-touch inline-flex cursor-pointer items-center gap-1.5',
-            'text-xs font-semibold uppercase tracking-wide text-foreground/80 hover:text-foreground transition-colors select-none',
-          ]"
-        >
-          <ChevronDown class="size-3.5 transition-transform group-open:rotate-180" />
-          {{ $t('Kaip atrodys paieškoje') }}
-        </summary>
-        <SEOPreview
-          class="mt-3"
-          :title="form.title"
-          :description="shortPlainText"
-          :url="form.permalink"
-          :base-url="newsBaseUrl"
-        />
-      </details>
+      <TiptapEditor v-model="form.short" preset="marks" disable-links :max-characters="200" html framed :placeholder="$t('pvz. Registracija vyksta iki rugsėjo 14 d., vietų skaičius ribotas.')" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="content" :label="$t('Turinys')">
@@ -117,15 +99,7 @@
       :char-count="filledHighlightCount"
       :max-length="3"
     >
-      <OrderedListInput
-        v-model="form.highlights"
-        :max="3"
-        input-type="textarea"
-        :placeholder="$t('Įvesk svarbų punktą...')"
-        :empty-text="$t('Dar nepridėta jokių punktų')"
-        :add-first-text="$t('Pridėti pirmą punktą')"
-        :add-text="$t('Pridėti punktą')"
-      />
+      <HighlightsInput v-model="form.highlights" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -154,8 +128,7 @@
         id="image_author"
         v-model="imageAuthor"
         type="text"
-        :placeholder="$t('Žmogus arba organizacija...')"
-        :class="['h-11', fieldSurfaceClass]"
+        :placeholder="$t('pvz. Vardenis Pavardenis')"
       />
     </FormFieldWrapper>
 
@@ -180,6 +153,12 @@
           @update:model-value="form.validate('tenant_id')"
         />
       </ContentPublishPanel>
+
+      <ContentAnalyticsCard
+        v-if="!isCreate && news?.id"
+        :id="news.id"
+        type="news"
+      />
 
       <FormPanel :title="$t('Temos')" :icon="Tags">
         <TagMultiSelect v-model="form.tags" :available-tags="props.availableTags" :hint="$t('Temos, pagal kurias naujieną galima rasti.')" />
@@ -209,12 +188,6 @@
           data-testid="toggle-breadcrumbs"
         />
       </FormPanel>
-
-      <ContentAnalyticsCard
-        v-if="!isCreate && news?.id"
-        :id="news.id"
-        type="news"
-      />
     </template>
 
     <template v-if="!isCreate && enableDelete" #danger-zone>
@@ -229,10 +202,10 @@
 </template>
 
 <script setup lang="ts">
-import { provide, computed } from 'vue';
+import { provide, computed, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronDown, LayoutTemplate, Tags } from '@lucide/vue';
+import { LayoutTemplate, Tags } from '@lucide/vue';
 
 import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
 import { useContentEditor } from '@/Composables/useContentEditor';
@@ -240,9 +213,7 @@ import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormCheckboxRow, FormDangerZone, FormPanel, StatusBadge } from '@/Components/Patterns';
 import ContentAnalyticsCard from '@/Components/Analytics/ContentAnalyticsCard.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
-import { OrderedListInput } from '@/Components/ui/ordered-list-input';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { ImageData } from '@/Types/media';
 import { contentStatuses } from '@/Constants/statusIcons';
@@ -258,7 +229,6 @@ import RichContentFormElement from '../RichContent/RichContentFormElement.vue';
 
 import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 import TagMultiSelect from './TagMultiSelect.vue';
-import SEOPreview from './SEOPreview.vue';
 import PublicUrlHistoryCard from './PublicUrlHistoryCard.vue';
 import PermalinkPreviewHint from './PermalinkPreviewHint.vue';
 import PermalinkField from './PermalinkField.vue';
@@ -266,6 +236,7 @@ import FormFieldWrapper from './FormFieldWrapper.vue';
 import ContentPublishPanel from './ContentPublishPanel.vue';
 import ContentLanguagePanel from './ContentLanguagePanel.vue';
 import ContentRecoveryPanel from './ContentRecoveryPanel.vue';
+import HighlightsInput from './HighlightsInput.vue';
 
 const props = withDefaults(defineProps<{
   news?: App.Entities.News;
@@ -325,7 +296,8 @@ if (isCreate.value && form.tenant_id == null) {
 
 form.setValidationTimeout(500);
 
-const editor = useContentEditor('news', form);
+const keepOldUrl = ref(true);
+const editor = useContentEditor('news', form, { requestFields: () => ({ keep_old_url: keepOldUrl.value }) });
 provide(CONTENT_EDITOR_CONTEXT, { kind: 'news', form, save: editor.save, ready: editor.ready, error: editor.saveError, acknowledgePairing: editor.acknowledgePairing, recovery: editor } as unknown as ContentEditorContext);
 
 // Preview-only: the actual permalink is generated server-side on create (GenerateUniqueSlug).
@@ -355,11 +327,14 @@ const publicNewsUrl = computed(() => {
 const barTitle = computed(() => (isCreate.value ? $t('Nauja naujiena') : (editor.savedRecord.value.title || $t('Naujiena'))));
 
 // The redirect note is a consequence of an edit, so it appears only once there is one.
-const permalinkChanged = computed(() => form.permalink !== editor.savedRecord.value.permalink);
+const permalinkChanged = computed(() => Boolean(editor.savedRecord.value.permalink) && form.permalink !== editor.savedRecord.value.permalink);
+watch(permalinkChanged, () => {
+  keepOldUrl.value = true;
+});
 
 const shortPlainText = computed(() => stripHtmlTags(form.short ?? '').trim());
 
-const filledHighlightCount = computed(() => (form.highlights as string[]).filter(item => item?.trim()).length);
+const filledHighlightCount = computed(() => (form.highlights as string[] | null)?.length ?? 0);
 
 function updatePublishTime(value: string | null | undefined) {
   form.publish_time = value ?? null;

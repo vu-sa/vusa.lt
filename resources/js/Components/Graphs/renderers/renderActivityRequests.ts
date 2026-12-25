@@ -45,12 +45,12 @@ export function buildActivityRequestTooltipHtml(request: ParsedActivityRequest, 
   const rows = [
     `<div class="font-medium text-[12px]">${escapeHtml($t('activity_requests.campaigns.activity_confirmation'))}</div>`,
     `<div class="opacity-80">${escapeHtml(fmtDate.format(request.fromDate))} → ${escapeHtml(fmtDate.format(request.lastDate))}</div>`,
-    `<div class="mt-1 opacity-70 text-[11px]">${escapeHtml($t('activity_requests.gantt.recipients', { count: String(request.recipients_count) }))}</div>`,
+    `<div class="mt-1 opacity-70 text-2xs">${escapeHtml($t('activity_requests.gantt.recipients', { count: String(request.recipients_count) }))}</div>`,
   ];
   if (request.sentAt) {
-    rows.push(`<div class="opacity-70 text-[11px]">${escapeHtml($t('activity_requests.gantt.sent', { date: fmtDate.format(request.sentAt) }))}</div>`);
+    rows.push(`<div class="opacity-70 text-2xs">${escapeHtml($t('activity_requests.gantt.sent', { date: fmtDate.format(request.sentAt) }))}</div>`);
   }
-  rows.push(`<div class="opacity-70 text-[11px]">${escapeHtml($t('activity_requests.gantt.expires', { date: fmtDate.format(request.expiresAt) }))}</div>`);
+  rows.push(`<div class="opacity-70 text-2xs">${escapeHtml($t('activity_requests.gantt.expires', { date: fmtDate.format(request.expiresAt) }))}</div>`);
 
   return rows.join('');
 }

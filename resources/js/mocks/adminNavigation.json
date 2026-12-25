@@ -1,0 +1,1818 @@
+{
+  "workspaces": [
+    {
+      "key": "pradzia",
+      "label": "shell.workspaces.pradzia.title",
+      "description": "shell.workspaces.pradzia.description",
+      "experimental": false,
+      "sections": [
+        {
+          "key": "apzvalga",
+          "label": "shell.sections.apzvalga",
+          "routeName": "dashboard",
+          "routeParams": [],
+          "entityType": null,
+          "description": null,
+          "collectionActions": [],
+          "matches": [
+            "dashboard"
+          ]
+        },
+        {
+          "key": "uzduotys",
+          "label": "shell.sections.uzduotys",
+          "routeName": "tasks.index",
+          "routeParams": [],
+          "entityType": "task",
+          "description": "shell.section_descriptions.uzduotys",
+          "collectionActions": [],
+          "matches": [
+            "tasks.index"
+          ]
+        },
+        {
+          "key": "kelias",
+          "label": "shell.sections.kelias",
+          "routeName": "learningPath.show",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.kelias",
+          "collectionActions": [],
+          "matches": [
+            "learningPath.*",
+            "learningSteps.show"
+          ]
+        },
+        {
+          "key": "atsakomybes",
+          "label": "shell.sections.atsakomybes",
+          "routeName": "profile.roles",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.atsakomybes",
+          "collectionActions": [],
+          "matches": [
+            "profile.roles"
+          ]
+        },
+        {
+          "key": "veiklos_uzklausos",
+          "label": "shell.sections.veiklos_uzklausos",
+          "routeName": "profile.activityRequests",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.veiklos_uzklausos",
+          "collectionActions": [],
+          "matches": [
+            "profile.activityRequests"
+          ]
+        },
+        {
+          "key": "mano_uzklausos",
+          "label": "shell.sections.mano_uzklausos",
+          "routeName": "mySupportRequests.index",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.mano_uzklausos",
+          "collectionActions": [],
+          "matches": [
+            "mySupportRequests.*"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "key": "apzvalga",
+          "label": "shell.sections.apzvalga",
+          "startsGroup": false,
+          "sections": [
+            "apzvalga"
+          ]
+        },
+        {
+          "key": "uzduotys",
+          "label": "shell.sections.uzduotys",
+          "startsGroup": false,
+          "sections": [
+            "uzduotys"
+          ]
+        },
+        {
+          "key": "kelias",
+          "label": "shell.sections.kelias",
+          "startsGroup": false,
+          "sections": [
+            "kelias"
+          ]
+        },
+        {
+          "key": "atsakomybes",
+          "label": "shell.sections.atsakomybes",
+          "startsGroup": true,
+          "sections": [
+            "atsakomybes"
+          ]
+        },
+        {
+          "key": "uzklausos",
+          "label": "shell.menu.uzklausos",
+          "startsGroup": false,
+          "sections": [
+            "veiklos_uzklausos",
+            "mano_uzklausos"
+          ]
+        }
+      ],
+      "createActions": [
+        {
+          "key": "new_support_request",
+          "label": "shell.actions.new_support_request.title",
+          "description": "shell.actions.new_support_request.description",
+          "entityType": null,
+          "target": {
+            "kind": "route",
+            "routeName": "mySupportRequests.create"
+          }
+        }
+      ]
+    },
+    {
+      "key": "atstovavimas",
+      "label": "shell.workspaces.atstovavimas.title",
+      "description": "shell.workspaces.atstovavimas.description",
+      "experimental": false,
+      "sections": [
+        {
+          "key": "apzvalga",
+          "label": "shell.sections.apzvalga",
+          "routeName": "dashboard.atstovavimas",
+          "routeParams": [],
+          "entityType": null,
+          "description": null,
+          "collectionActions": [],
+          "matches": [
+            "dashboard.atstovavimas"
+          ]
+        },
+        {
+          "key": "padaliniu_apzvalga",
+          "label": "shell.sections.padaliniu_apzvalga",
+          "routeName": "dashboard.atstovavimas.padaliniai",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.padaliniu_apzvalga",
+          "collectionActions": [],
+          "matches": [
+            "dashboard.atstovavimas.padaliniai",
+            "representatives.show"
+          ]
+        },
+        {
+          "key": "statistika",
+          "label": "shell.sections.statistika",
+          "routeName": "dashboard.atstovavimas.statistika",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.statistika",
+          "collectionActions": [],
+          "matches": [
+            "dashboard.atstovavimas.statistika"
+          ]
+        },
+        {
+          "key": "uzduociu_suvestine",
+          "label": "shell.sections.uzduociu_suvestine",
+          "routeName": "tasks.summary",
+          "routeParams": [],
+          "entityType": "task",
+          "description": "shell.section_descriptions.uzduociu_suvestine",
+          "collectionActions": [],
+          "matches": [
+            "tasks.summary"
+          ]
+        },
+        {
+          "key": "institucijos",
+          "label": "shell.sections.institucijos",
+          "routeName": "institutions.index",
+          "routeParams": [],
+          "entityType": "institution",
+          "description": "shell.section_descriptions.institucijos",
+          "collectionActions": [],
+          "matches": [
+            "institutions.*"
+          ]
+        },
+        {
+          "key": "institucijos_grafas",
+          "label": "shell.sections.institucijos_grafas",
+          "routeName": "institutionGraph",
+          "routeParams": [],
+          "entityType": "institution",
+          "description": "shell.section_descriptions.institucijos_grafas",
+          "collectionActions": [],
+          "matches": [
+            "institutionGraph"
+          ]
+        },
+        {
+          "key": "posedziai",
+          "label": "shell.sections.posedziai",
+          "routeName": "meetings.index",
+          "routeParams": [],
+          "entityType": "meeting",
+          "description": "shell.section_descriptions.posedziai",
+          "collectionActions": [],
+          "matches": [
+            "meetings.*"
+          ]
+        },
+        {
+          "key": "darbotvarkes_klausimai",
+          "label": "shell.sections.darbotvarkes_klausimai",
+          "routeName": "agendaItems.index",
+          "routeParams": [],
+          "entityType": "agenda_item",
+          "description": "shell.section_descriptions.darbotvarkes_klausimai",
+          "collectionActions": [],
+          "matches": [
+            "agendaItems.*"
+          ]
+        },
+        {
+          "key": "dokumentai",
+          "label": "shell.sections.dokumentai",
+          "routeName": "documents.index",
+          "routeParams": [],
+          "entityType": "document",
+          "description": "shell.section_descriptions.dokumentai",
+          "collectionActions": [],
+          "matches": [
+            "documents.*"
+          ]
+        },
+        {
+          "key": "problemos",
+          "label": "shell.sections.problemos",
+          "routeName": "problems.index",
+          "routeParams": [],
+          "entityType": "problem",
+          "description": "shell.section_descriptions.problemos",
+          "collectionActions": [],
+          "matches": [
+            "problems.*"
+          ]
+        },
+        {
+          "key": "problemu_kategorijos",
+          "label": "shell.sections.problemu_kategorijos",
+          "routeName": "problemCategories.index",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.problemu_kategorijos",
+          "collectionActions": [],
+          "matches": [
+            "problemCategories.*"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "key": "apzvalga",
+          "label": "shell.sections.apzvalga",
+          "startsGroup": false,
+          "sections": [
+            "apzvalga"
+          ]
+        },
+        {
+          "key": "stebesena",
+          "label": "shell.menu.stebesena",
+          "startsGroup": false,
+          "sections": [
+            "padaliniu_apzvalga",
+            "statistika",
+            "uzduociu_suvestine"
+          ]
+        },
+        {
+          "key": "institucijos",
+          "label": "shell.sections.institucijos",
+          "startsGroup": true,
+          "sections": [
+            "institucijos",
+            "institucijos_grafas"
+          ]
+        },
+        {
+          "key": "posedziai",
+          "label": "shell.sections.posedziai",
+          "startsGroup": false,
+          "sections": [
+            "posedziai",
+            "darbotvarkes_klausimai"
+          ]
+        },
+        {
+          "key": "dokumentai",
+          "label": "shell.sections.dokumentai",
+          "startsGroup": false,
+          "sections": [
+            "dokumentai"
+          ]
+        },
+        {
+          "key": "problemos",
+          "label": "shell.sections.problemos",
+          "startsGroup": true,
+          "sections": [
+            "problemos",
+            "problemu_kategorijos"
+          ]
+        }
+      ],
+      "createActions": [
+        {
+          "key": "new_meeting",
+          "label": "shell.actions.new_meeting.title",
+          "description": "shell.actions.new_meeting.description",
+          "entityType": "meeting",
+          "target": {
+            "kind": "screen",
+            "screen": "meeting.institution"
+          }
+        },
+        {
+          "key": "no_meeting",
+          "label": "shell.actions.no_meeting.title",
+          "description": "shell.actions.no_meeting.description",
+          "entityType": "meeting",
+          "target": {
+            "kind": "screen",
+            "screen": "checkin.institution"
+          }
+        },
+        {
+          "key": "complete_meeting",
+          "label": "shell.actions.complete_meeting.title",
+          "description": "shell.actions.complete_meeting.description",
+          "entityType": "meeting",
+          "target": {
+            "kind": "screen",
+            "screen": "meeting.pick"
+          }
+        },
+        {
+          "key": "ask_activity",
+          "label": "shell.actions.ask_activity.title",
+          "description": "shell.actions.ask_activity.description",
+          "entityType": "institution",
+          "target": {
+            "kind": "screen",
+            "screen": "activity.campaign"
+          }
+        },
+        {
+          "key": "new_problem",
+          "label": "shell.actions.new_problem.title",
+          "description": "shell.actions.new_problem.description",
+          "entityType": "problem",
+          "target": {
+            "kind": "route",
+            "routeName": "problems.create"
+          }
+        }
+      ]
+    },
+    {
+      "key": "rezervacijos",
+      "label": "shell.workspaces.rezervacijos.title",
+      "description": "shell.workspaces.rezervacijos.description",
+      "experimental": false,
+      "sections": [
+        {
+          "key": "apzvalga",
+          "label": "shell.sections.apzvalga",
+          "routeName": "dashboard.reservations",
+          "routeParams": [],
+          "entityType": null,
+          "description": null,
+          "collectionActions": [],
+          "matches": [
+            "dashboard.reservations"
+          ]
+        },
+        {
+          "key": "rezervacijos",
+          "label": "shell.sections.rezervacijos",
+          "routeName": "reservations.index",
+          "routeParams": [],
+          "entityType": "reservation",
+          "description": "shell.section_descriptions.rezervacijos",
+          "collectionActions": [
+            {
+              "key": "merge",
+              "label": "shell.actions.merge.title",
+              "target": "merge"
+            }
+          ],
+          "matches": [
+            "reservations.*",
+            "reservationResources.*"
+          ]
+        },
+        {
+          "key": "istekliai",
+          "label": "shell.sections.istekliai",
+          "routeName": "resources.index",
+          "routeParams": [],
+          "entityType": "resource",
+          "description": "shell.section_descriptions.istekliai",
+          "collectionActions": [],
+          "matches": [
+            "resources.*"
+          ]
+        },
+        {
+          "key": "kategorijos",
+          "label": "shell.sections.kategorijos",
+          "routeName": "resourceCategories.index",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.kategorijos",
+          "collectionActions": [],
+          "matches": [
+            "resourceCategories.*"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "key": "apzvalga",
+          "label": "shell.sections.apzvalga",
+          "startsGroup": false,
+          "sections": [
+            "apzvalga"
+          ]
+        },
+        {
+          "key": "rezervacijos",
+          "label": "shell.sections.rezervacijos",
+          "startsGroup": true,
+          "sections": [
+            "rezervacijos"
+          ]
+        },
+        {
+          "key": "istekliai",
+          "label": "shell.sections.istekliai",
+          "startsGroup": false,
+          "sections": [
+            "istekliai",
+            "kategorijos"
+          ]
+        }
+      ],
+      "createActions": [
+        {
+          "key": "new_reservation",
+          "label": "shell.actions.new_reservation.title",
+          "description": "shell.actions.new_reservation.description",
+          "entityType": "reservation",
+          "target": {
+            "kind": "route",
+            "routeName": "reservations.create"
+          }
+        }
+      ]
+    },
+    {
+      "key": "svetaine",
+      "label": "shell.workspaces.svetaine.title",
+      "description": "shell.workspaces.svetaine.description",
+      "experimental": false,
+      "sections": [
+        {
+          "key": "apzvalga",
+          "label": "shell.sections.apzvalga",
+          "routeName": "dashboard.svetaine",
+          "routeParams": [],
+          "entityType": null,
+          "description": null,
+          "collectionActions": [],
+          "matches": [
+            "dashboard.svetaine"
+          ]
+        },
+        {
+          "key": "puslapiai",
+          "label": "shell.sections.puslapiai",
+          "routeName": "pages.index",
+          "routeParams": [],
+          "entityType": "page",
+          "description": "shell.section_descriptions.puslapiai",
+          "collectionActions": [],
+          "matches": [
+            "pages.*"
+          ]
+        },
+        {
+          "key": "naujienos",
+          "label": "shell.sections.naujienos",
+          "routeName": "news.index",
+          "routeParams": [],
+          "entityType": "news",
+          "description": "shell.section_descriptions.naujienos",
+          "collectionActions": [],
+          "matches": [
+            "news.*"
+          ]
+        },
+        {
+          "key": "zymos",
+          "label": "shell.sections.zymos",
+          "routeName": "tags.index",
+          "routeParams": [],
+          "entityType": "tag",
+          "description": "shell.section_descriptions.zymos",
+          "collectionActions": [
+            {
+              "key": "merge",
+              "label": "shell.actions.merge.title",
+              "target": "merge"
+            }
+          ],
+          "matches": [
+            "tags.*"
+          ]
+        },
+        {
+          "key": "kalendorius",
+          "label": "shell.sections.kalendorius",
+          "routeName": "calendar.index",
+          "routeParams": [],
+          "entityType": "calendar",
+          "description": "shell.section_descriptions.kalendorius",
+          "collectionActions": [],
+          "matches": [
+            "calendar.*"
+          ]
+        },
+        {
+          "key": "renginiu_tipai",
+          "label": "shell.sections.renginiu_tipai",
+          "routeName": "eventTypes.index",
+          "routeParams": [],
+          "entityType": "event_type",
+          "description": "shell.section_descriptions.renginiu_tipai",
+          "collectionActions": [],
+          "matches": [
+            "eventTypes.*"
+          ]
+        },
+        {
+          "key": "navigacija",
+          "label": "shell.sections.navigacija",
+          "routeName": "navigation.index",
+          "routeParams": [],
+          "entityType": "navigation",
+          "description": "shell.section_descriptions.navigacija",
+          "collectionActions": [],
+          "matches": [
+            "navigation.*"
+          ]
+        },
+        {
+          "key": "greitosios_nuorodos",
+          "label": "shell.sections.greitosios_nuorodos",
+          "routeName": "quickLinks.index",
+          "routeParams": [],
+          "entityType": "quick_link",
+          "description": "shell.section_descriptions.greitosios_nuorodos",
+          "collectionActions": [],
+          "matches": [
+            "quickLinks.*"
+          ]
+        },
+        {
+          "key": "baneriai",
+          "label": "shell.sections.baneriai",
+          "routeName": "banners.index",
+          "routeParams": [],
+          "entityType": "banner",
+          "description": "shell.section_descriptions.baneriai",
+          "collectionActions": [],
+          "matches": [
+            "banners.*"
+          ]
+        },
+        {
+          "key": "failai",
+          "label": "shell.sections.failai",
+          "routeName": "files.index",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.failai",
+          "collectionActions": [],
+          "matches": [
+            "files.*"
+          ]
+        },
+        {
+          "key": "dokumentai",
+          "label": "shell.sections.dokumentai",
+          "routeName": "documents.index",
+          "routeParams": [],
+          "entityType": "document",
+          "description": "shell.section_descriptions.dokumentai",
+          "collectionActions": [],
+          "matches": [
+            "documents.*"
+          ]
+        },
+        {
+          "key": "studiju_rinkiniai",
+          "label": "shell.sections.studiju_rinkiniai",
+          "routeName": "studySets.index",
+          "routeParams": [],
+          "entityType": "study_set",
+          "description": "shell.section_descriptions.studiju_rinkiniai",
+          "collectionActions": [],
+          "matches": [
+            "studySets.*"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "key": "apzvalga",
+          "label": "shell.sections.apzvalga",
+          "startsGroup": false,
+          "sections": [
+            "apzvalga"
+          ]
+        },
+        {
+          "key": "puslapiai",
+          "label": "shell.sections.puslapiai",
+          "startsGroup": true,
+          "sections": [
+            "puslapiai"
+          ]
+        },
+        {
+          "key": "naujienos",
+          "label": "shell.sections.naujienos",
+          "startsGroup": false,
+          "sections": [
+            "naujienos",
+            "zymos"
+          ]
+        },
+        {
+          "key": "kalendorius",
+          "label": "shell.sections.kalendorius",
+          "startsGroup": false,
+          "sections": [
+            "kalendorius",
+            "renginiu_tipai"
+          ]
+        },
+        {
+          "key": "meniu_ir_nuorodos",
+          "label": "shell.menu.meniu_ir_nuorodos",
+          "startsGroup": true,
+          "sections": [
+            "navigacija",
+            "greitosios_nuorodos",
+            "baneriai"
+          ]
+        },
+        {
+          "key": "failai_ir_dokumentai",
+          "label": "shell.menu.failai_ir_dokumentai",
+          "startsGroup": false,
+          "sections": [
+            "failai",
+            "dokumentai"
+          ]
+        },
+        {
+          "key": "studiju_rinkiniai",
+          "label": "shell.sections.studiju_rinkiniai",
+          "startsGroup": false,
+          "sections": [
+            "studiju_rinkiniai"
+          ]
+        }
+      ],
+      "createActions": []
+    },
+    {
+      "key": "organizacija",
+      "label": "shell.workspaces.organizacija.title",
+      "description": "shell.workspaces.organizacija.description",
+      "experimental": false,
+      "sections": [
+        {
+          "key": "apzvalga",
+          "label": "shell.sections.apzvalga",
+          "routeName": "dashboard.organizacija",
+          "routeParams": [],
+          "entityType": null,
+          "description": null,
+          "collectionActions": [],
+          "matches": [
+            "dashboard.organizacija"
+          ]
+        },
+        {
+          "key": "nariai",
+          "label": "shell.sections.nariai",
+          "routeName": "users.index",
+          "routeParams": [],
+          "entityType": "user",
+          "description": "shell.section_descriptions.nariai",
+          "collectionActions": [
+            {
+              "key": "merge",
+              "label": "shell.actions.merge.title",
+              "target": "merge"
+            }
+          ],
+          "matches": [
+            "users.*"
+          ]
+        },
+        {
+          "key": "registracija_nariai",
+          "label": "shell.sections.registracija_nariai",
+          "routeName": "forms.show",
+          "routeParams": {
+            "form": "01jh3wwesm90jdnpb293mtg87r"
+          },
+          "entityType": "form",
+          "description": "shell.section_descriptions.registracija_nariai",
+          "collectionActions": [],
+          "matches": [
+            "forms.show"
+          ]
+        },
+        {
+          "key": "registracija_atstovai",
+          "label": "shell.sections.registracija_atstovai",
+          "routeName": "forms.show",
+          "routeParams": {
+            "form": "01kh1w67pf4tey8vr5ec7v2s75"
+          },
+          "entityType": "form",
+          "description": "shell.section_descriptions.registracija_atstovai",
+          "collectionActions": [],
+          "matches": [
+            "forms.show"
+          ]
+        },
+        {
+          "key": "pareigybes",
+          "label": "shell.sections.pareigybes",
+          "routeName": "duties.index",
+          "routeParams": [],
+          "entityType": "duty",
+          "description": "shell.section_descriptions.pareigybes",
+          "collectionActions": [
+            {
+              "key": "merge",
+              "label": "shell.actions.merge.title",
+              "target": "merge"
+            }
+          ],
+          "matches": [
+            "duties.*",
+            "dutiables.edit"
+          ]
+        },
+        {
+          "key": "pareigybiu_atnaujinimas",
+          "label": "shell.sections.pareigybiu_atnaujinimas",
+          "routeName": "duties.updateUsersWizard",
+          "routeParams": [],
+          "entityType": "duty",
+          "description": "shell.section_descriptions.pareigybiu_atnaujinimas",
+          "collectionActions": [],
+          "matches": [
+            "duties.updateUsersWizard"
+          ]
+        },
+        {
+          "key": "pareigybiu_laikotarpiai",
+          "label": "shell.sections.pareigybiu_laikotarpiai",
+          "routeName": "dutiables.timeline",
+          "routeParams": [],
+          "entityType": "dutiable",
+          "description": "shell.section_descriptions.pareigybiu_laikotarpiai",
+          "collectionActions": [],
+          "matches": [
+            "dutiables.timeline"
+          ]
+        },
+        {
+          "key": "institucijos",
+          "label": "shell.sections.institucijos",
+          "routeName": "institutions.index",
+          "routeParams": [],
+          "entityType": "institution",
+          "description": "shell.section_descriptions.institucijos",
+          "collectionActions": [],
+          "matches": [
+            "institutions.*"
+          ]
+        },
+        {
+          "key": "padaliniai",
+          "label": "shell.sections.padaliniai",
+          "routeName": "tenants.index",
+          "routeParams": [],
+          "entityType": "tenant",
+          "description": "shell.section_descriptions.padaliniai",
+          "collectionActions": [],
+          "matches": [
+            "tenants.*"
+          ]
+        },
+        {
+          "key": "studiju_programos",
+          "label": "shell.sections.studiju_programos",
+          "routeName": "studyPrograms.index",
+          "routeParams": [],
+          "entityType": "study_program",
+          "description": "shell.section_descriptions.studiju_programos",
+          "collectionActions": [
+            {
+              "key": "merge",
+              "label": "shell.actions.merge.title",
+              "target": "merge"
+            },
+            {
+              "key": "import",
+              "label": "shell.actions.import_study_programs.title",
+              "target": "import"
+            }
+          ],
+          "matches": [
+            "studyPrograms.*"
+          ]
+        },
+        {
+          "key": "formos",
+          "label": "shell.sections.formos",
+          "routeName": "forms.index",
+          "routeParams": [],
+          "entityType": "form",
+          "description": "shell.section_descriptions.formos",
+          "collectionActions": [],
+          "matches": [
+            "forms.*"
+          ]
+        },
+        {
+          "key": "konferencijos",
+          "label": "shell.sections.konferencijos",
+          "routeName": "mailingLists.index",
+          "routeParams": [],
+          "entityType": "mailing_list",
+          "description": "shell.section_descriptions.konferencijos",
+          "collectionActions": [],
+          "matches": [
+            "mailingLists.*"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "key": "apzvalga",
+          "label": "shell.sections.apzvalga",
+          "startsGroup": false,
+          "sections": [
+            "apzvalga"
+          ]
+        },
+        {
+          "key": "nariai",
+          "label": "shell.sections.nariai",
+          "startsGroup": true,
+          "sections": [
+            "nariai",
+            "registracija_nariai",
+            "registracija_atstovai"
+          ]
+        },
+        {
+          "key": "pareigybes",
+          "label": "shell.sections.pareigybes",
+          "startsGroup": false,
+          "sections": [
+            "pareigybes",
+            "pareigybiu_atnaujinimas",
+            "pareigybiu_laikotarpiai"
+          ]
+        },
+        {
+          "key": "institucijos",
+          "label": "shell.sections.institucijos",
+          "startsGroup": false,
+          "sections": [
+            "institucijos"
+          ]
+        },
+        {
+          "key": "padaliniai",
+          "label": "shell.sections.padaliniai",
+          "startsGroup": true,
+          "sections": [
+            "padaliniai"
+          ]
+        },
+        {
+          "key": "studiju_programos",
+          "label": "shell.sections.studiju_programos",
+          "startsGroup": false,
+          "sections": [
+            "studiju_programos"
+          ]
+        },
+        {
+          "key": "formos",
+          "label": "shell.sections.formos",
+          "startsGroup": true,
+          "sections": [
+            "formos"
+          ]
+        },
+        {
+          "key": "konferencijos",
+          "label": "shell.sections.konferencijos",
+          "startsGroup": false,
+          "sections": [
+            "konferencijos"
+          ]
+        }
+      ],
+      "createActions": [
+        {
+          "key": "duty_update",
+          "label": "shell.actions.duty_update.title",
+          "description": "shell.actions.duty_update.description",
+          "entityType": "duty",
+          "target": {
+            "kind": "route",
+            "routeName": "duties.updateUsersWizard"
+          }
+        },
+        {
+          "key": "curator_update",
+          "label": "shell.actions.curator_update.title",
+          "description": "shell.actions.curator_update.description",
+          "entityType": "duty",
+          "target": {
+            "kind": "route",
+            "routeName": "duties.updateUsersWizard",
+            "routeParams": {
+              "mode": "curators"
+            }
+          }
+        },
+        {
+          "key": "duty_periods",
+          "label": "shell.actions.duty_periods.title",
+          "description": "shell.actions.duty_periods.description",
+          "entityType": "dutiable",
+          "target": {
+            "kind": "route",
+            "routeName": "dutiables.timeline"
+          }
+        }
+      ]
+    },
+    {
+      "key": "sistema",
+      "label": "shell.workspaces.sistema.title",
+      "description": "shell.workspaces.sistema.description",
+      "experimental": false,
+      "sections": [
+        {
+          "key": "apzvalga",
+          "label": "shell.sections.apzvalga",
+          "routeName": "dashboard.sistema",
+          "routeParams": [],
+          "entityType": null,
+          "description": null,
+          "collectionActions": [],
+          "matches": [
+            "dashboard.sistema"
+          ]
+        },
+        {
+          "key": "roles",
+          "label": "shell.sections.roles",
+          "routeName": "responsibilities.index",
+          "routeParams": [],
+          "entityType": "role",
+          "description": "shell.section_descriptions.roles",
+          "collectionActions": [],
+          "matches": [
+            "responsibilities.*"
+          ]
+        },
+        {
+          "key": "leidimai",
+          "label": "shell.sections.leidimai",
+          "routeName": "permissions.index",
+          "routeParams": [],
+          "entityType": "permission",
+          "description": "shell.section_descriptions.leidimai",
+          "collectionActions": [],
+          "matches": [
+            "permissions.*"
+          ]
+        },
+        {
+          "key": "tipai",
+          "label": "shell.sections.tipai",
+          "routeName": "types.index",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.tipai",
+          "collectionActions": [],
+          "matches": [
+            "types.index"
+          ]
+        },
+        {
+          "key": "instituciju_tipai",
+          "label": "shell.sections.instituciju_tipai",
+          "routeName": "institutionTypes.index",
+          "routeParams": [],
+          "entityType": "institution_type",
+          "description": "shell.section_descriptions.instituciju_tipai",
+          "collectionActions": [],
+          "matches": [
+            "institutionTypes.*"
+          ]
+        },
+        {
+          "key": "pareigybiu_tipai",
+          "label": "shell.sections.pareigybiu_tipai",
+          "routeName": "dutyTypes.index",
+          "routeParams": [],
+          "entityType": "duty_type",
+          "description": "shell.section_descriptions.pareigybiu_tipai",
+          "collectionActions": [],
+          "matches": [
+            "dutyTypes.*"
+          ]
+        },
+        {
+          "key": "nustatymai",
+          "label": "shell.sections.nustatymai",
+          "routeName": "settings.index",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.nustatymai",
+          "collectionActions": [],
+          "matches": [
+            "settings.*"
+          ]
+        },
+        {
+          "key": "pagalbos_uzklausos",
+          "label": "shell.sections.pagalbos_uzklausos",
+          "routeName": "supportRequests.index",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.pagalbos_uzklausos",
+          "collectionActions": [],
+          "matches": [
+            "supportRequests.*"
+          ]
+        },
+        {
+          "key": "sistemos_busena",
+          "label": "shell.sections.sistemos_busena",
+          "routeName": "systemStatus",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.sistemos_busena",
+          "collectionActions": [],
+          "matches": [
+            "systemStatus"
+          ]
+        },
+        {
+          "key": "laisku_eile",
+          "label": "shell.sections.laisku_eile",
+          "routeName": "mailQueue",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.laisku_eile",
+          "collectionActions": [],
+          "matches": [
+            "mailQueue",
+            "mailQueue.*"
+          ]
+        },
+        {
+          "key": "laisku_perziura",
+          "label": "shell.sections.laisku_perziura",
+          "routeName": "mailPreviews.index",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.laisku_perziura",
+          "collectionActions": [],
+          "matches": [
+            "mailPreviews.*"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "key": "apzvalga",
+          "label": "shell.sections.apzvalga",
+          "startsGroup": false,
+          "sections": [
+            "apzvalga"
+          ]
+        },
+        {
+          "key": "atsakomybes_ir_leidimai",
+          "label": "shell.menu.atsakomybes_ir_leidimai",
+          "startsGroup": true,
+          "sections": [
+            "roles",
+            "leidimai"
+          ]
+        },
+        {
+          "key": "tipai",
+          "label": "shell.sections.tipai",
+          "startsGroup": false,
+          "sections": [
+            "tipai",
+            "instituciju_tipai",
+            "pareigybiu_tipai"
+          ]
+        },
+        {
+          "key": "nustatymai",
+          "label": "shell.sections.nustatymai",
+          "startsGroup": false,
+          "sections": [
+            "nustatymai"
+          ]
+        },
+        {
+          "key": "pagalbos_uzklausos",
+          "label": "shell.sections.pagalbos_uzklausos",
+          "startsGroup": true,
+          "sections": [
+            "pagalbos_uzklausos"
+          ]
+        },
+        {
+          "key": "sistemos_busena",
+          "label": "shell.sections.sistemos_busena",
+          "startsGroup": false,
+          "sections": [
+            "sistemos_busena",
+            "laisku_eile",
+            "laisku_perziura"
+          ]
+        }
+      ],
+      "createActions": [
+        {
+          "key": "new_institution_type",
+          "label": "shell.actions.new_institution_type.title",
+          "description": "shell.actions.new_institution_type.description",
+          "entityType": "institution_type",
+          "target": {
+            "kind": "route",
+            "routeName": "institutionTypes.create"
+          }
+        },
+        {
+          "key": "new_duty_type",
+          "label": "shell.actions.new_duty_type.title",
+          "description": "shell.actions.new_duty_type.description",
+          "entityType": "duty_type",
+          "target": {
+            "kind": "route",
+            "routeName": "dutyTypes.create"
+          }
+        }
+      ]
+    },
+    {
+      "key": "wiki",
+      "label": "shell.workspaces.wiki.title",
+      "description": "shell.workspaces.wiki.description",
+      "experimental": true,
+      "sections": [
+        {
+          "key": "wiki",
+          "label": "shell.sections.wiki",
+          "routeName": "knowledgeBase.show",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.wiki",
+          "collectionActions": [],
+          "matches": [
+            "knowledgeBase.show",
+            "knowledgeSections.show"
+          ]
+        },
+        {
+          "key": "wiki_mine",
+          "label": "shell.sections.wiki_mine",
+          "routeName": "knowledgeBase.mine",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.wiki_mine",
+          "collectionActions": [],
+          "matches": [
+            "knowledgeBase.mine"
+          ]
+        },
+        {
+          "key": "rodykle",
+          "label": "shell.sections.rodykle",
+          "routeName": "knowledgeItems.alphabet",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.rodykle",
+          "collectionActions": [],
+          "matches": [
+            "knowledgeItems.alphabet",
+            "knowledgeItems.show"
+          ]
+        },
+        {
+          "key": "wiki_graph",
+          "label": "shell.sections.wiki_graph",
+          "routeName": "knowledgeBase.graph",
+          "routeParams": [],
+          "entityType": null,
+          "description": "shell.section_descriptions.wiki_graph",
+          "collectionActions": [],
+          "matches": [
+            "knowledgeBase.graph"
+          ]
+        },
+        {
+          "key": "wiki_biblioteka",
+          "label": "shell.sections.wiki_biblioteka",
+          "routeName": "knowledgeItems.index",
+          "routeParams": [],
+          "entityType": "knowledge_item",
+          "description": "shell.section_descriptions.wiki_biblioteka",
+          "collectionActions": [],
+          "matches": [
+            "knowledgeItems.index",
+            "knowledgeItems.create",
+            "knowledgeItems.edit"
+          ]
+        },
+        {
+          "key": "kelio_zingsniai",
+          "label": "shell.sections.kelio_zingsniai",
+          "routeName": "learningSteps.index",
+          "routeParams": [],
+          "entityType": "learning_step",
+          "description": "shell.section_descriptions.kelio_zingsniai",
+          "collectionActions": [],
+          "matches": [
+            "learningSteps.index",
+            "learningSteps.create",
+            "learningSteps.edit"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "key": "wiki",
+          "label": "shell.sections.wiki",
+          "startsGroup": false,
+          "sections": [
+            "wiki"
+          ]
+        },
+        {
+          "key": "wiki_mine",
+          "label": "shell.sections.wiki_mine",
+          "startsGroup": false,
+          "sections": [
+            "wiki_mine"
+          ]
+        },
+        {
+          "key": "rodykle",
+          "label": "shell.sections.rodykle",
+          "startsGroup": false,
+          "sections": [
+            "rodykle",
+            "wiki_graph"
+          ]
+        },
+        {
+          "key": "turinio_tvarkymas",
+          "label": "shell.menu.turinio_tvarkymas",
+          "startsGroup": true,
+          "sections": [
+            "wiki_biblioteka",
+            "kelio_zingsniai"
+          ]
+        }
+      ],
+      "createActions": [
+        {
+          "key": "new_knowledge_item",
+          "label": "shell.actions.new_knowledge_item.title",
+          "description": "shell.actions.new_knowledge_item.description",
+          "entityType": "knowledge_item",
+          "target": {
+            "kind": "route",
+            "routeName": "knowledgeItems.create"
+          }
+        },
+        {
+          "key": "new_learning_step",
+          "label": "shell.actions.new_learning_step.title",
+          "description": "shell.actions.new_learning_step.description",
+          "entityType": "learning_step",
+          "target": {
+            "kind": "route",
+            "routeName": "learningSteps.create"
+          }
+        }
+      ]
+    }
+  ],
+  "commandActions": [
+    {
+      "key": "new_support_request",
+      "label": "shell.actions.new_support_request.title",
+      "description": "shell.actions.new_support_request.description",
+      "entityType": null,
+      "target": {
+        "kind": "route",
+        "routeName": "mySupportRequests.create"
+      },
+      "workspaceKey": "pradzia",
+      "workspaceLabel": "shell.workspaces.pradzia.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_institution",
+      "label": "shell.actions.new_institution.title",
+      "description": null,
+      "entityType": "institution",
+      "target": {
+        "kind": "route",
+        "routeName": "institutions.create"
+      },
+      "workspaceKey": "atstovavimas",
+      "workspaceLabel": "shell.workspaces.atstovavimas.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_problem_category",
+      "label": "shell.actions.new_problem_category.title",
+      "description": null,
+      "entityType": null,
+      "target": {
+        "kind": "route",
+        "routeName": "problemCategories.index",
+        "routeParams": {
+          "create": "1"
+        }
+      },
+      "workspaceKey": "atstovavimas",
+      "workspaceLabel": "shell.workspaces.atstovavimas.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_meeting",
+      "label": "shell.actions.new_meeting.title",
+      "description": "shell.actions.new_meeting.description",
+      "entityType": "meeting",
+      "target": {
+        "kind": "screen",
+        "screen": "meeting.institution"
+      },
+      "workspaceKey": "atstovavimas",
+      "workspaceLabel": "shell.workspaces.atstovavimas.title",
+      "createsRecord": true
+    },
+    {
+      "key": "no_meeting",
+      "label": "shell.actions.no_meeting.title",
+      "description": "shell.actions.no_meeting.description",
+      "entityType": "meeting",
+      "target": {
+        "kind": "screen",
+        "screen": "checkin.institution"
+      },
+      "workspaceKey": "atstovavimas",
+      "workspaceLabel": "shell.workspaces.atstovavimas.title",
+      "createsRecord": false
+    },
+    {
+      "key": "complete_meeting",
+      "label": "shell.actions.complete_meeting.title",
+      "description": "shell.actions.complete_meeting.description",
+      "entityType": "meeting",
+      "target": {
+        "kind": "screen",
+        "screen": "meeting.pick"
+      },
+      "workspaceKey": "atstovavimas",
+      "workspaceLabel": "shell.workspaces.atstovavimas.title",
+      "createsRecord": false
+    },
+    {
+      "key": "ask_activity",
+      "label": "shell.actions.ask_activity.title",
+      "description": "shell.actions.ask_activity.description",
+      "entityType": "institution",
+      "target": {
+        "kind": "screen",
+        "screen": "activity.campaign"
+      },
+      "workspaceKey": "atstovavimas",
+      "workspaceLabel": "shell.workspaces.atstovavimas.title",
+      "createsRecord": false
+    },
+    {
+      "key": "new_problem",
+      "label": "shell.actions.new_problem.title",
+      "description": "shell.actions.new_problem.description",
+      "entityType": "problem",
+      "target": {
+        "kind": "route",
+        "routeName": "problems.create"
+      },
+      "workspaceKey": "atstovavimas",
+      "workspaceLabel": "shell.workspaces.atstovavimas.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_resource",
+      "label": "shell.actions.new_resource.title",
+      "description": null,
+      "entityType": "resource",
+      "target": {
+        "kind": "route",
+        "routeName": "resources.create"
+      },
+      "workspaceKey": "rezervacijos",
+      "workspaceLabel": "shell.workspaces.rezervacijos.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_resource_category",
+      "label": "shell.actions.new_resource_category.title",
+      "description": null,
+      "entityType": null,
+      "target": {
+        "kind": "route",
+        "routeName": "resourceCategories.index",
+        "routeParams": {
+          "create": "1"
+        }
+      },
+      "workspaceKey": "rezervacijos",
+      "workspaceLabel": "shell.workspaces.rezervacijos.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_reservation",
+      "label": "shell.actions.new_reservation.title",
+      "description": "shell.actions.new_reservation.description",
+      "entityType": "reservation",
+      "target": {
+        "kind": "route",
+        "routeName": "reservations.create"
+      },
+      "workspaceKey": "rezervacijos",
+      "workspaceLabel": "shell.workspaces.rezervacijos.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_page",
+      "label": "shell.actions.new_page.title",
+      "description": null,
+      "entityType": "page",
+      "target": {
+        "kind": "route",
+        "routeName": "pages.create"
+      },
+      "workspaceKey": "svetaine",
+      "workspaceLabel": "shell.workspaces.svetaine.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_news",
+      "label": "shell.actions.new_news.title",
+      "description": null,
+      "entityType": "news",
+      "target": {
+        "kind": "route",
+        "routeName": "news.create"
+      },
+      "workspaceKey": "svetaine",
+      "workspaceLabel": "shell.workspaces.svetaine.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_calendar",
+      "label": "shell.actions.new_calendar.title",
+      "description": null,
+      "entityType": "calendar",
+      "target": {
+        "kind": "route",
+        "routeName": "calendar.create"
+      },
+      "workspaceKey": "svetaine",
+      "workspaceLabel": "shell.workspaces.svetaine.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_banner",
+      "label": "shell.actions.new_banner.title",
+      "description": null,
+      "entityType": "banner",
+      "target": {
+        "kind": "route",
+        "routeName": "banners.create"
+      },
+      "workspaceKey": "svetaine",
+      "workspaceLabel": "shell.workspaces.svetaine.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_navigation",
+      "label": "shell.actions.new_navigation.title",
+      "description": null,
+      "entityType": "navigation",
+      "target": {
+        "kind": "route",
+        "routeName": "navigation.create"
+      },
+      "workspaceKey": "svetaine",
+      "workspaceLabel": "shell.workspaces.svetaine.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_quick_link",
+      "label": "shell.actions.new_quick_link.title",
+      "description": null,
+      "entityType": "quick_link",
+      "target": {
+        "kind": "route",
+        "routeName": "quickLinks.create"
+      },
+      "workspaceKey": "svetaine",
+      "workspaceLabel": "shell.workspaces.svetaine.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_study_set",
+      "label": "shell.actions.new_study_set.title",
+      "description": null,
+      "entityType": "study_set",
+      "target": {
+        "kind": "route",
+        "routeName": "studySets.create"
+      },
+      "workspaceKey": "svetaine",
+      "workspaceLabel": "shell.workspaces.svetaine.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_tag",
+      "label": "shell.actions.new_tag.title",
+      "description": null,
+      "entityType": "tag",
+      "target": {
+        "kind": "route",
+        "routeName": "tags.index",
+        "routeParams": {
+          "create": "1"
+        }
+      },
+      "workspaceKey": "svetaine",
+      "workspaceLabel": "shell.workspaces.svetaine.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_event_type",
+      "label": "shell.actions.new_event_type.title",
+      "description": null,
+      "entityType": "event_type",
+      "target": {
+        "kind": "route",
+        "routeName": "eventTypes.index",
+        "routeParams": {
+          "create": "1"
+        }
+      },
+      "workspaceKey": "svetaine",
+      "workspaceLabel": "shell.workspaces.svetaine.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_user",
+      "label": "shell.actions.new_user.title",
+      "description": null,
+      "entityType": "user",
+      "target": {
+        "kind": "route",
+        "routeName": "users.create"
+      },
+      "workspaceKey": "organizacija",
+      "workspaceLabel": "shell.workspaces.organizacija.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_duty",
+      "label": "shell.actions.new_duty.title",
+      "description": null,
+      "entityType": "duty",
+      "target": {
+        "kind": "route",
+        "routeName": "duties.create"
+      },
+      "workspaceKey": "organizacija",
+      "workspaceLabel": "shell.workspaces.organizacija.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_study_program",
+      "label": "shell.actions.new_study_program.title",
+      "description": null,
+      "entityType": "study_program",
+      "target": {
+        "kind": "route",
+        "routeName": "studyPrograms.create"
+      },
+      "workspaceKey": "organizacija",
+      "workspaceLabel": "shell.workspaces.organizacija.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_form",
+      "label": "shell.actions.new_form.title",
+      "description": null,
+      "entityType": "form",
+      "target": {
+        "kind": "route",
+        "routeName": "forms.create"
+      },
+      "workspaceKey": "organizacija",
+      "workspaceLabel": "shell.workspaces.organizacija.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_mailing_list",
+      "label": "shell.actions.new_mailing_list.title",
+      "description": null,
+      "entityType": "mailing_list",
+      "target": {
+        "kind": "route",
+        "routeName": "mailingLists.create"
+      },
+      "workspaceKey": "organizacija",
+      "workspaceLabel": "shell.workspaces.organizacija.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_tenant",
+      "label": "shell.actions.new_tenant.title",
+      "description": null,
+      "entityType": "tenant",
+      "target": {
+        "kind": "route",
+        "routeName": "tenants.create"
+      },
+      "workspaceKey": "organizacija",
+      "workspaceLabel": "shell.workspaces.organizacija.title",
+      "createsRecord": true
+    },
+    {
+      "key": "duty_update",
+      "label": "shell.actions.duty_update.title",
+      "description": "shell.actions.duty_update.description",
+      "entityType": "duty",
+      "target": {
+        "kind": "route",
+        "routeName": "duties.updateUsersWizard"
+      },
+      "workspaceKey": "organizacija",
+      "workspaceLabel": "shell.workspaces.organizacija.title",
+      "createsRecord": false
+    },
+    {
+      "key": "curator_update",
+      "label": "shell.actions.curator_update.title",
+      "description": "shell.actions.curator_update.description",
+      "entityType": "duty",
+      "target": {
+        "kind": "route",
+        "routeName": "duties.updateUsersWizard",
+        "routeParams": {
+          "mode": "curators"
+        }
+      },
+      "workspaceKey": "organizacija",
+      "workspaceLabel": "shell.workspaces.organizacija.title",
+      "createsRecord": false
+    },
+    {
+      "key": "duty_periods",
+      "label": "shell.actions.duty_periods.title",
+      "description": "shell.actions.duty_periods.description",
+      "entityType": "dutiable",
+      "target": {
+        "kind": "route",
+        "routeName": "dutiables.timeline"
+      },
+      "workspaceKey": "organizacija",
+      "workspaceLabel": "shell.workspaces.organizacija.title",
+      "createsRecord": false
+    },
+    {
+      "key": "new_role",
+      "label": "shell.actions.new_role.title",
+      "description": null,
+      "entityType": "role",
+      "target": {
+        "kind": "route",
+        "routeName": "responsibilities.create"
+      },
+      "workspaceKey": "sistema",
+      "workspaceLabel": "shell.workspaces.sistema.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_institution_type",
+      "label": "shell.actions.new_institution_type.title",
+      "description": "shell.actions.new_institution_type.description",
+      "entityType": "institution_type",
+      "target": {
+        "kind": "route",
+        "routeName": "institutionTypes.create"
+      },
+      "workspaceKey": "sistema",
+      "workspaceLabel": "shell.workspaces.sistema.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_duty_type",
+      "label": "shell.actions.new_duty_type.title",
+      "description": "shell.actions.new_duty_type.description",
+      "entityType": "duty_type",
+      "target": {
+        "kind": "route",
+        "routeName": "dutyTypes.create"
+      },
+      "workspaceKey": "sistema",
+      "workspaceLabel": "shell.workspaces.sistema.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_knowledge_item",
+      "label": "shell.actions.new_knowledge_item.title",
+      "description": "shell.actions.new_knowledge_item.description",
+      "entityType": "knowledge_item",
+      "target": {
+        "kind": "route",
+        "routeName": "knowledgeItems.create"
+      },
+      "workspaceKey": "wiki",
+      "workspaceLabel": "shell.workspaces.wiki.title",
+      "createsRecord": true
+    },
+    {
+      "key": "new_learning_step",
+      "label": "shell.actions.new_learning_step.title",
+      "description": "shell.actions.new_learning_step.description",
+      "entityType": "learning_step",
+      "target": {
+        "kind": "route",
+        "routeName": "learningSteps.create"
+      },
+      "workspaceKey": "wiki",
+      "workspaceLabel": "shell.workspaces.wiki.title",
+      "createsRecord": true
+    }
+  ]
+}

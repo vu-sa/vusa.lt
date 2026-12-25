@@ -37,7 +37,7 @@ describe('ImageGridEditor', () => {
   it('adding an image preserves alt text from the picker (the previously-discarded field)', async () => {
     const modelValue: ImageGrid['json_content'] = [];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val }) },
+      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
       global: { stubs },
     });
 
@@ -67,12 +67,12 @@ describe('ImageGridEditor', () => {
   });
 
   it('editing a tile\'s alt input updates only that image', async () => {
-    const modelValue = [
+    const modelValue: ImageGrid['json_content'] = [
       { colspan: 'col-span-2', image: '/a.jpg', alt: 'Alt A' },
       { colspan: 'col-span-2', image: '/b.jpg', alt: 'Alt B' },
     ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val }) },
+      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
       global: { stubs },
     });
 
@@ -85,12 +85,12 @@ describe('ImageGridEditor', () => {
   });
 
   it('replacing a tile\'s image keeps its position and updates alt/title', async () => {
-    const modelValue = [
+    const modelValue: ImageGrid['json_content'] = [
       { colspan: 'col-span-2', image: '/a.jpg', alt: 'Alt A' },
       { colspan: 'col-span-2', image: '/b.jpg', alt: 'Alt B' },
     ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val }) },
+      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
       global: { stubs },
     });
 
@@ -106,12 +106,12 @@ describe('ImageGridEditor', () => {
   });
 
   it('removing a tile removes only that image', async () => {
-    const modelValue = [
+    const modelValue: ImageGrid['json_content'] = [
       { colspan: 'col-span-2', image: '/a.jpg', alt: 'Alt A' },
       { colspan: 'col-span-2', image: '/b.jpg', alt: 'Alt B' },
     ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val }) },
+      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
       global: { stubs },
     });
 
@@ -124,11 +124,11 @@ describe('ImageGridEditor', () => {
   });
 
   it('disables deletion when only one image is left', async () => {
-    const modelValue = [
+    const modelValue: ImageGrid['json_content'] = [
       { colspan: 'col-span-2', image: '/a.jpg', alt: 'Alt A' },
     ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val }) },
+      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
       global: { stubs },
     });
 
@@ -141,12 +141,12 @@ describe('ImageGridEditor', () => {
   });
 
   it('moves a tile from the more-options menu', async () => {
-    const modelValue = [
+    const modelValue: ImageGrid['json_content'] = [
       { colspan: 'col-span-2', image: '/a.jpg', alt: 'Alt A' },
       { colspan: 'col-span-2', image: '/b.jpg', alt: 'Alt B' },
     ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val }) },
+      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
       global: { stubs },
     });
 
@@ -158,12 +158,12 @@ describe('ImageGridEditor', () => {
   });
 
   it('changing the width via the dropdown updates colspan for that tile only', async () => {
-    const modelValue = [
+    const modelValue: ImageGrid['json_content'] = [
       { colspan: 'col-span-2', image: '/a.jpg', alt: '' },
       { colspan: 'col-span-2', image: '/b.jpg', alt: '' },
     ];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val }) },
+      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
       global: { stubs },
     });
 
@@ -180,9 +180,9 @@ describe('ImageGridEditor', () => {
   });
 
   it('sets a focal point via the tile menu', async () => {
-    const modelValue = [{ colspan: 'col-span-2', image: '/a.jpg', alt: '' }];
+    const modelValue: ImageGrid['json_content'] = [{ colspan: 'col-span-2', image: '/a.jpg', alt: '' }];
     const wrapper = mount(ImageGridEditor, {
-      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val }) },
+      props: { modelValue, 'onUpdate:modelValue': (val: unknown) => wrapper.setProps({ modelValue: val as ImageGrid['json_content'] }) },
       global: { stubs: { ...stubs, FocalPointPicker: { props: ['imageUrl', 'modelValue'], template: '<button class="focal-point-stub" @click="$emit(\'update:modelValue\', \'10% 20%\')" />' } } },
     });
 

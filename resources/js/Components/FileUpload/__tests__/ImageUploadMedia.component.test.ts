@@ -200,3 +200,25 @@ describe('ImageUpload media mode', () => {
     expect(wrapper.emitted('update:image')?.at(-1)?.[0]).toBeNull();
   });
 });
+
+describe('file mode', () => {
+  it('stores the image in the file manager and models its address, following one picked elsewhere', async () => {
+    stubProperty(URL, 'createObjectURL', vi.fn(() => 'blob:photo'));
+    stubProperty(URL, 'revokeObjectURL', vi.fn());
+    const stored = { uploaded: [{ name: 'photo.webp', path: 'public/files/photo.webp', url: '/uploads/files/photo.webp', renamed: false }], failed: [], path: 'public/files' };
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({ success: true, data: stored }), { headers: { 'Content-Type': 'application/json' } }));
+    stubGlobal('fetch', fetchMock);
+
+    const wrapper = mount(ImageUpload, { props: { mode: 'file', url: null, compress: false }, global: { stubs: commonStubs } });
+    await chooseFile(wrapper);
+    await flushPromises();
+
+    expect((fetchMock.mock.calls[0]![1].body as FormData).get('path')).toBe('content/images');
+    expect(wrapper.emitted('update:url')?.at(-1)).toEqual(['/uploads/files/photo.webp']);
+
+    await wrapper.setProps({ url: '/uploads/files/kita.jpg' });
+    await flushPromises();
+    expect(wrapper.get('img').attributes('src')).toBe('/uploads/files/kita.jpg');
+    wrapper.unmount();
+  });
+});

@@ -7,7 +7,6 @@ const meta = preview.meta({
   title: 'Admin/Patterns/TopProgressBar',
   component: TopProgressBar,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     indeterminate: { control: 'boolean' },
     active: { control: 'boolean' },
@@ -24,9 +23,9 @@ const meta = preview.meta({
     setup: () => ({ args }),
     template: `
       <div class="mx-auto max-w-xl bg-background p-6 text-foreground">
-        <div class="relative border border-border bg-card p-4">
+        <div class="relative overflow-hidden u-panel p-4">
           <TopProgressBar v-bind="args" class="absolute inset-x-0 top-0" />
-          <p class="pt-2 text-sm text-muted-foreground">
+          <p class="text-sm text-muted-foreground">
             {{ args.indeterminate ? 'Lentelės turinys atnaujinamas fone...' : \`Failų įkėlimas: \${args.modelValue ?? 0}%\` }}
           </p>
         </div>

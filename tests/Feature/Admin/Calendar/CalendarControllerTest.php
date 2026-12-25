@@ -460,6 +460,83 @@ describe('validation', function (): void {
         ]);
     });
 
+    test('an English title added to a saved event gives it an English address', function (): void {
+        Calendar::factory()->create(['permalink' => ['lt' => 'kitas', 'en' => 'freshers-camp'], 'date' => '2026-03-10']);
+        $event = Calendar::factory()->for($this->tenant)->create([
+            'title' => ['lt' => 'Stovykla', 'en' => ''],
+            'permalink' => ['lt' => 'stovykla', 'en' => ''],
+            'date' => '2026-08-25',
+        ]);
+        $payload = [
+            'title' => ['lt' => 'Stovykla', 'en' => 'Freshers camp'],
+            'permalink' => ['lt' => 'stovykla', 'en' => ''],
+            'description' => ['lt' => 'Aprašymas', 'en' => 'Description'],
+            'date' => '2026-08-25',
+            'tenant_id' => $this->tenant->id,
+        ];
+
+        asUser($this->calendarManager)->patch(route('calendar.update', $event), $payload)
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        expect($event->fresh()->getTranslations('permalink'))->toBe(['lt' => 'stovykla', 'en' => 'freshers-camp-2']);
+
+        // A later title change leaves the address alone.
+        asUser($this->calendarManager)->patch(route('calendar.update', $event), [
+            ...$payload,
+            'title' => ['lt' => 'Stovykla', 'en' => 'Summer camp'],
+            'permalink' => ['lt' => 'stovykla', 'en' => 'freshers-camp-2'],
+        ])->assertSessionHasNoErrors();
+
+        expect($event->fresh()->getTranslation('permalink', 'en'))->toBe('freshers-camp-2');
+    });
+
+    test('requires English texts for an event for all students', function (array $event, array $errors): void {
+        $response = asUser($this->calendarManager)->post(route('calendar.store'), [
+            'title' => ['lt' => 'Test renginys', 'en' => ''],
+            'date' => '2026-06-01',
+            'tenant_id' => $this->tenant->id,
+            'is_international' => true,
+            ...$event,
+        ]);
+
+        $errors === [] ? $response->assertSessionHasNoErrors() : $response->assertSessionHasErrors($errors);
+    })->with([
+        'no English title' => [[], ['title.en']],
+        'only a Lithuanian description' => [
+            ['title' => ['lt' => 'A', 'en' => 'B'], 'description' => ['lt' => '<p>Tekstas</p>', 'en' => '']],
+            ['description.en'],
+        ],
+        'an emptied English description' => [
+            ['title' => ['lt' => 'A', 'en' => 'B'], 'description' => ['lt' => '<p>Tekstas</p>', 'en' => '<p>&nbsp;</p>']],
+            ['description.en'],
+        ],
+        'no description at all' => [
+            ['title' => ['lt' => 'A', 'en' => 'B'], 'description' => ['lt' => '<p></p>', 'en' => '']],
+            [],
+        ],
+        'both languages' => [
+            ['title' => ['lt' => 'A', 'en' => 'B'], 'description' => ['lt' => '<p>Tekstas</p>', 'en' => '<p>Text</p>']],
+            [],
+        ],
+        'Lithuanian only' => [['is_international' => false], []],
+    ]);
+
+    test('accepts only a Facebook address as the Facebook link', function (): void {
+        $payload = [
+            'title' => ['lt' => 'Test renginys', 'en' => ''],
+            'date' => '2026-06-01',
+            'tenant_id' => $this->tenant->id,
+        ];
+
+        asUser($this->calendarManager)
+            ->post(route('calendar.store'), [...$payload, 'facebook_url' => 'https://www.instagram.com/vusa.lt'])
+            ->assertSessionHasErrors('facebook_url');
+
+        asUser($this->calendarManager)
+            ->post(route('calendar.store'), [...$payload, 'facebook_url' => 'https://www.facebook.com/events/123'])
+            ->assertSessionHasNoErrors();
+    });
+
     test('automatically disambiguates a permalink already used in the same year', function (): void {
         Calendar::factory()->create([
             'permalink' => ['lt' => 'metinis-renginys', 'en' => ''],

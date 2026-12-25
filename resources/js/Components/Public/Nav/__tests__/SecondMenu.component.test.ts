@@ -38,8 +38,8 @@ describe('SecondMenu.vue', () => {
     expect(link.attributes('href')).toBe('/mocked-route/dashboard');
     expect(link.classes()).toEqual(expect.arrayContaining([
       'border',
-      'border-(--button-outline-border)',
-      'font-(--action-weight)',
+      'u-control',
+      'font-(--label-weight)',
       'uppercase',
       'tracking-wide',
       'w-31',

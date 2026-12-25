@@ -1,11 +1,12 @@
 import preview from '#storybook/preview';
+import { dayAt } from '@/Pages/Admin/recordPageFixtures';
 import { withPageProps } from '@/mocks/withPageProps';
 
 import ShowMyRoles from './ShowMyRoles.vue';
 
 /** Full "Mano atsakomybės ir pareigybės" page showing active, upcoming, ended duties and access history. */
 const meta = preview.meta({
-  title: 'Admin/Features/ShowMyRoles',
+  title: 'Admin/Pages/My roles',
   component: ShowMyRoles,
   tags: ['!autodocs'],
   globals: { surface: 'admin' },
@@ -58,7 +59,7 @@ const meta = preview.meta({
           institutionHref: '/mano/institutions/1',
           tenant: 'VU SA MIF',
           representsTenant: null,
-          startDate: '2025-05-01',
+          startDate: dayAt(-550),
           endDate: null,
           isExOfficio: false,
           roles: [
@@ -78,8 +79,8 @@ const meta = preview.meta({
           institutionHref: '/mano/institutions/2',
           tenant: 'VU SA MIF',
           representsTenant: 'VU SA ChGF',
-          startDate: '2025-09-01',
-          endDate: '2026-08-31',
+          startDate: dayAt(-90),
+          endDate: dayAt(180),
           isExOfficio: true,
           roles: [],
         },
@@ -95,8 +96,8 @@ const meta = preview.meta({
           institutionHref: '/mano/institutions/3',
           tenant: 'VU SA',
           representsTenant: null,
-          startDate: '2026-09-01',
-          endDate: '2027-08-31',
+          startDate: dayAt(30),
+          endDate: dayAt(395),
           isExOfficio: false,
           roles: [
             {
@@ -117,8 +118,8 @@ const meta = preview.meta({
           institutionHref: null,
           tenant: 'VU SA MIF',
           representsTenant: null,
-          startDate: '2024-07-01',
-          endDate: '2025-06-30',
+          startDate: dayAt(-370),
+          endDate: dayAt(-6),
           isExOfficio: false,
           roles: [
             {
@@ -134,8 +135,8 @@ const meta = preview.meta({
           dutyName: 'Tarybos narys',
           useOriginalDutyName: false,
           institutionName: 'VU MIF taryba',
-          date: '2025-09-01',
-          effectiveOn: '2025-09-01',
+          date: dayAt(-90),
+          effectiveOn: dayAt(-90),
           isExOfficio: true,
         },
         {
@@ -143,8 +144,8 @@ const meta = preview.meta({
           dutyName: 'Kuratorius',
           useOriginalDutyName: false,
           institutionName: 'MIF kuratorių programa',
-          date: '2025-06-30',
-          effectiveOn: '2025-07-01',
+          date: dayAt(-6),
+          effectiveOn: dayAt(-5),
           isExOfficio: false,
         },
       ],

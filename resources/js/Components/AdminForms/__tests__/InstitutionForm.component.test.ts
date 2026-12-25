@@ -23,7 +23,6 @@ const stubs = {
     emits: ['submit'],
     template: '<form data-testid="form-page" :data-mode="mode" @submit.prevent="$emit(\'submit\')"><h1>{{ title }}</h1><slot /><slot name="aside" /><slot name="advanced" /><slot name="danger-zone" /></form>',
   },
-  FormSection: { props: ['title'], template: '<section :data-section="title"><slot /></section>' },
   TypeTreeMultiSelect: true,
   TiptapEditor: true,
   ImageUpload: true,
@@ -147,19 +146,16 @@ describe('InstitutionForm.vue', () => {
   it('keeps duties, terms and secretaries out of the form — they are managed on the record', () => {
     wrapper = mountForm();
 
-    const sections = wrapper.findAll('[data-section]').map(section => section.attributes('data-section'));
-
-    expect(sections).toEqual(['Pagrindinė informacija', 'Kaip su ja susisiekti?']);
     expect(wrapper.text()).not.toContain('Pareigybės');
   });
 
   it('asks for contact details only for a body VU SA runs itself', () => {
     wrapper = mountForm();
-    expect(wrapper.find('[data-section="Kaip su ja susisiekti?"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="institution-contact-fields"]').exists()).toBe(true);
     wrapper.unmount();
 
     wrapper = mountForm({ institution: { ...institution, types: [2] } });
-    expect(wrapper.find('[data-section="Kaip su ja susisiekti?"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="institution-contact-fields"]').exists()).toBe(false);
   });
 
   it('hands the form to the page on submit', async () => {
@@ -222,6 +218,21 @@ describe('InstitutionForm.vue', () => {
       expect(wrapper.getComponent(PermalinkField).props('disabled')).toBe(true);
     });
 
+    it('takes up the saved address and asks afresh after a save', async () => {
+      const actual = await vi.importActual<typeof Inertia>('@inertiajs/vue3');
+      vi.mocked(useForm).mockImplementationOnce(actual.useForm);
+      wrapper = mountForm({ institution: withAddress });
+      const field = wrapper.getComponent(PermalinkField);
+
+      field.vm.$emit('update:permalink', 'mano-adresas');
+      field.vm.$emit('update:keepOldUrl', false);
+      await wrapper.vm.$nextTick();
+      expect(field.props()).toMatchObject({ changed: true, keepOldUrl: false });
+
+      await wrapper.setProps({ institution: { ...withAddress, alias: 'mano-adresas' } });
+      expect(field.props()).toMatchObject({ changed: false, keepOldUrl: true, permalink: 'mano-adresas' });
+    });
+
     it('warns that a rename moves an untouched alias, but not once the alias is hand-edited', async () => {
       const actual = await vi.importActual<typeof Inertia>('@inertiajs/vue3');
       vi.mocked(useForm).mockImplementationOnce(actual.useForm);
@@ -230,7 +241,7 @@ describe('InstitutionForm.vue', () => {
 
       await wrapper.get('input#institution-name').setValue('VU FF Taryba');
       expect(wrapper.findComponent(PermalinkPreviewHint).exists()).toBe(true);
-      expect(wrapper.getComponent(PermalinkField).props('warning')).toBeTruthy();
+      expect(wrapper.getComponent(PermalinkField).props('changed')).toBe(true);
 
       wrapper.getComponent(PermalinkField).vm.$emit('update:permalink', 'mano-adresas');
       await wrapper.vm.$nextTick();

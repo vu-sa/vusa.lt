@@ -30,7 +30,7 @@ describe('NavigationTiles', () => {
   it('draws the outer border on the rounded frame and lets a short last row fill it', () => {
     const wrapper = mount(NavigationTiles, { props: { items } });
 
-    expect(wrapper.find('[data-slot="navigation-tiles-frame"]').classes()).toEqual(expect.arrayContaining(['border', 'rounded-sm', 'bg-card/25']));
+    expect(wrapper.find('[data-slot="navigation-tiles-frame"]').classes()).toEqual(expect.arrayContaining(['u-panel', 'overflow-hidden']));
     expect(wrapper.findAll('li').every(tile => tile.classes().includes('grow'))).toBe(true);
   });
 

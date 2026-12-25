@@ -5,7 +5,7 @@ import type { EditorPreset } from './extensions/presets';
  * trimming the *schema* would silently drop stored tables or tags on the next save,
  * so a record description keeps the `full` schema and only shows fewer controls.
  */
-export type ToolbarProfile = 'marks' | 'compact' | 'description' | 'full';
+export type ToolbarProfile = 'marks' | 'description' | 'full';
 
 export interface ToolbarTools {
   headingLevels: (2 | 3 | 4)[];
@@ -20,6 +20,8 @@ export interface ToolbarTools {
   alignment: boolean;
   tag: boolean;
   clearFormatting: boolean;
+  /** Offer showing a link as a button; only page blocks, where a call to action belongs. */
+  buttonLink: boolean;
 }
 
 const PROFILES: Record<ToolbarProfile, ToolbarTools> = {
@@ -36,20 +38,7 @@ const PROFILES: Record<ToolbarProfile, ToolbarTools> = {
     alignment: false,
     tag: false,
     clearFormatting: false,
-  },
-  compact: {
-    headingLevels: [2],
-    lists: true,
-    blockquote: false,
-    horizontalRule: false,
-    image: true,
-    youtube: true,
-    video: false,
-    table: false,
-    headingStyle: false,
-    alignment: true,
-    tag: true,
-    clearFormatting: true,
+    buttonLink: false,
   },
   description: {
     headingLevels: [2, 3, 4],
@@ -64,6 +53,7 @@ const PROFILES: Record<ToolbarProfile, ToolbarTools> = {
     alignment: false,
     tag: false,
     clearFormatting: true,
+    buttonLink: false,
   },
   full: {
     headingLevels: [2, 3, 4],
@@ -78,6 +68,7 @@ const PROFILES: Record<ToolbarProfile, ToolbarTools> = {
     alignment: true,
     tag: true,
     clearFormatting: true,
+    buttonLink: true,
   },
 };
 

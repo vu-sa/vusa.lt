@@ -1,5 +1,5 @@
 <template>
-  <aside data-slot="agenda-item-notes" class="rounded-lg border border-border/80 bg-card/60 backdrop-blur-sm [.a11y-contrast_&]:bg-card [.a11y-contrast_&]:backdrop-blur-none">
+  <aside data-slot="agenda-item-notes" class="u-panel">
     <div class="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
       <div class="flex min-w-0 items-center gap-2">
         <NotebookPen class="size-4 shrink-0 text-muted-foreground" />
@@ -8,10 +8,10 @@
         </h3>
       </div>
       <div class="flex shrink-0 items-center gap-1.5">
-        <span class="inline-flex items-center gap-1 rounded-md border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-xs font-semibold text-status-attention">
-          <Lock class="h-3 w-3" />
+        <Badge variant="warning">
+          <Lock class="size-3" />
           {{ $t('PRIVATU') }}
-        </span>
+        </Badge>
         <Button v-if="!notes.loadFailed.value && !notes.recoveredDraft.value" variant="ghost" size="icon" class="h-7 w-7" :title="$t('Atverti didesnį langą')" @click="expanded = true">
           <Maximize2 class="h-4 w-4" />
         </Button>
@@ -46,9 +46,9 @@
     <!-- Body -->
     <div class="px-2 pb-3">
       <div v-if="notes.isHydrating.value" class="space-y-2 px-2 py-3">
-        <div class="h-3 w-3/4 animate-pulse bg-muted" />
-        <div class="h-3 w-full animate-pulse bg-muted" />
-        <div class="h-3 w-2/3 animate-pulse bg-muted" />
+        <Skeleton class="h-3 w-3/4" />
+        <Skeleton class="h-3 w-full" />
+        <Skeleton class="h-3 w-2/3" />
       </div>
 
       <div v-else-if="notes.loadFailed.value" role="alert" class="flex flex-wrap items-center justify-between gap-2 px-2 py-3">
@@ -64,7 +64,7 @@
         <p class="text-sm text-foreground">
           {{ $t('meetings.note_draft.saved', { time: notes.recoveredAt.value ? formatDateTime(notes.recoveredAt.value) : '—' }) }}
         </p>
-        <p v-if="notes.recoveredText.value" class="max-h-40 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-muted/40 p-2 text-sm text-foreground">
+        <p v-if="notes.recoveredText.value" class="max-h-40 overflow-auto whitespace-pre-wrap border border-border u-inset p-2 text-sm text-foreground">
           {{ notes.recoveredText.value }}
         </p>
         <div class="flex flex-wrap gap-2">
@@ -82,7 +82,7 @@
         <!-- v-html: server copy sanitized on write (AgendaItemNote::notesHtml); live copy is editor schema output -->
         <div
           v-if="notes.notesHtml.value"
-          class="typography max-h-64 overflow-y-auto text-sm"
+          class="rc-prose max-h-64 overflow-y-auto text-sm"
           v-html="notes.notesHtml.value"
         />
         <p v-else class="py-3 text-xs text-muted-foreground">
@@ -93,16 +93,16 @@
         </p>
       </div>
 
-      <div v-else class="max-h-72 overflow-y-auto rounded-md border border-border bg-background">
-        <AgendaItemNotesEditor
-          :doc="notes.doc"
-          :awareness="notes.awareness"
-          :user-name="currentUser.name"
-          :user-color="notes.currentUserColor"
-          :representatives="notes.representatives.value"
-          @html-change="notes.setHtml"
-        />
-      </div>
+      <AgendaItemNotesEditor
+        v-else
+        content-class="max-h-72"
+        :doc="notes.doc"
+        :awareness="notes.awareness"
+        :user-name="currentUser.name"
+        :user-color="notes.currentUserColor"
+        :representatives="notes.representatives.value"
+        @html-change="notes.setHtml"
+      />
 
       <p v-if="!notes.isHydrating.value && !notes.loadFailed.value && !notes.recoveredDraft.value && !expanded" class="px-2 pt-2 text-xs leading-relaxed text-muted-foreground">
         <span class="font-semibold">{{ $t('Eksperimentinė funkcija') }}.</span>
@@ -117,10 +117,10 @@
           <DialogTitle class="flex flex-wrap items-center gap-2">
             <Users class="h-4 w-4" />
             {{ $t('Atstovų pastabos') }}
-            <span class="inline-flex items-center gap-1 border border-status-attention-border bg-status-attention-surface px-1.5 py-0.5 text-xs font-semibold text-status-attention">
-              <Lock class="h-3 w-3" />
+            <Badge variant="warning">
+              <Lock class="size-3" />
               {{ $t('PRIVATU') }}
-            </span>
+            </Badge>
           </DialogTitle>
         </DialogHeader>
 
@@ -140,17 +140,16 @@
           <SaveStatusChip :status="notes.saveStatus.value" />
         </div>
 
-        <div class="max-h-[60vh] min-h-64 overflow-y-auto border border-border bg-background">
-          <AgendaItemNotesEditor
-            v-if="expanded"
-            :doc="notes.doc"
-            :awareness="notes.awareness"
-            :user-name="currentUser.name"
-            :user-color="notes.currentUserColor"
-            :representatives="notes.representatives.value"
-            @html-change="notes.setHtml"
-          />
-        </div>
+        <AgendaItemNotesEditor
+          v-if="expanded"
+          content-class="max-h-[60vh] min-h-64"
+          :doc="notes.doc"
+          :awareness="notes.awareness"
+          :user-name="currentUser.name"
+          :user-color="notes.currentUserColor"
+          :representatives="notes.representatives.value"
+          @html-change="notes.setHtml"
+        />
 
         <p class="text-xs leading-relaxed text-muted-foreground">
           <span class="font-semibold">{{ $t('Eksperimentinė funkcija') }}.</span>
@@ -170,8 +169,10 @@ import { Lock, Maximize2, NotebookPen } from '@lucide/vue';
 import { formatDateTime } from '@/Utils/dateTime';
 import SaveStatusChip from '@/Components/AgendaItems/NotesSaveStatusChip.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { Skeleton } from '@/Components/ui/skeleton';
 import { useAgendaItemNotes } from '@/Composables/useAgendaItemNotes';
 
 const AgendaItemNotesEditor = defineAsyncComponent(() => import('@/Components/AgendaItems/AgendaItemNotesEditor.vue'));

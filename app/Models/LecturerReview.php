@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use App\Models\Traits\HasTranslations;
+use App\Models\Traits\LogsModelActivity;
 use Database\Factories\LecturerReviewFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property string $id
@@ -43,9 +45,15 @@ use Illuminate\Support\Carbon;
 class LecturerReview extends Model
 {
     /** @use HasFactory<LecturerReviewFactory> */
-    use HasFactory, HasTranslations, HasUlids;
+    use HasFactory, HasTranslations, HasUlids, LogsModelActivity;
 
     public $translatable = ['lecturer', 'comment'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        // Raw values keep both languages, so an English-only edit is logged too.
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable);
+    }
 
     #[\Override]
     protected function casts(): array

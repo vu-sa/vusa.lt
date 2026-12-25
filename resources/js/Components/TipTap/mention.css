@@ -1,0 +1,11 @@
+/* A person mentioned in a comment or meeting note, while writing and after. */
+:is(.comment-mention, .notes-mention) {
+  padding: 0.05rem 0.3rem;
+  border-radius: var(--radius-sm);
+  /* A name broken over two lines keeps its padding and corners on both. */
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  font-weight: 600;
+  color: var(--brand);
+  background: color-mix(in oklab, var(--brand) 10%, transparent);
+}

@@ -65,13 +65,13 @@ describe('NavigationLinkCard.vue — active switch', () => {
   });
 });
 
-describe('NavigationLinkCard.vue — full-height-background-link preview', () => {
+describe('NavigationLinkCard.vue — card preview', () => {
   it('renders a single root element with the full-height layout classes', () => {
-    const link = makeLink({ extra_attributes: { type: 'full-height-background-link', image: 'https://example.com/hero.jpg' } });
+    const link = makeLink({ extra_attributes: { type: 'card', image: 'https://example.com/hero.jpg' } });
     const wrapper = mountWithTooltipProvider(link);
 
     const root = wrapper.find('.nav-link-card');
-    expect(root.attributes('data-link-type')).toBe('full-height-background-link');
+    expect(root.attributes('data-link-type')).toBe('card');
     expect(root.classes()).toContain('min-h-24');
     expect(root.classes()).not.toContain('bg-background');
   });
@@ -81,10 +81,10 @@ describe('NavigationLinkCard.vue — full-height-background-link preview', () =>
   // rendering as a short stub next to taller sibling columns. jsdom computes no layout,
   // so this asserts the class binding rather than a measured height.
   it('grows to fill its column, unlike the compact row layout', () => {
-    const fullHeight = mountWithTooltipProvider(makeLink({ extra_attributes: { type: 'full-height-background-link' } }));
+    const fullHeight = mountWithTooltipProvider(makeLink({ extra_attributes: { type: 'card' } }));
     expect(fullHeight.find('.nav-link-card').classes()).toContain('grow');
 
-    const compact = mountWithTooltipProvider(makeLink({ extra_attributes: { type: 'block-link' } }));
+    const compact = mountWithTooltipProvider(makeLink({ extra_attributes: { type: 'link' } }));
     expect(compact.find('.nav-link-card').classes()).not.toContain('grow');
   });
 
@@ -96,11 +96,11 @@ describe('NavigationLinkCard.vue — full-height-background-link preview', () =>
   // `$el` is the tell: an element root resolves to the card `<div>`, while a Fragment
   // root resolves to its leading text anchor instead.
   it.each([
-    ['full-height-background-link'],
-    ['block-link'],
+    ['card'],
+    ['link'],
   ])('renders as one element node (%s), so SortableJS moves the whole card', (type) => {
     const wrapper = mount(NavigationLinkCard, {
-      props: { link: makeLink({ extra_attributes: { type: type as 'block-link' } }) },
+      props: { link: makeLink({ extra_attributes: { type: type as 'link' } }) },
       global: { stubs: { Tooltip: { template: '<div><slot /></div>' }, TooltipTrigger: { template: '<div><slot /></div>' }, TooltipContent: { template: '<div><slot /></div>' } } },
     });
 
@@ -110,7 +110,7 @@ describe('NavigationLinkCard.vue — full-height-background-link preview', () =>
   });
 
   it('shows the background image when one is set', () => {
-    const link = makeLink({ extra_attributes: { type: 'full-height-background-link', image: 'https://example.com/hero.jpg' } });
+    const link = makeLink({ extra_attributes: { type: 'card', image: 'https://example.com/hero.jpg' } });
     const wrapper = mountWithTooltipProvider(link);
 
     const img = wrapper.find('img');
@@ -118,18 +118,18 @@ describe('NavigationLinkCard.vue — full-height-background-link preview', () =>
   });
 
   it('shows a placeholder instead of an image when none is set', () => {
-    const link = makeLink({ extra_attributes: { type: 'full-height-background-link' } });
+    const link = makeLink({ extra_attributes: { type: 'card' } });
     const wrapper = mountWithTooltipProvider(link);
 
     expect(wrapper.find('img').exists()).toBe(false);
   });
 
   it('renders the compact row layout for every other type', () => {
-    const link = makeLink({ extra_attributes: { type: 'block-link' } });
+    const link = makeLink({ extra_attributes: { type: 'link' } });
     const wrapper = mountWithTooltipProvider(link);
 
     const root = wrapper.find('.nav-link-card');
-    expect(root.attributes('data-link-type')).toBe('block-link');
+    expect(root.attributes('data-link-type')).toBe('link');
     expect(root.classes()).toContain('bg-background');
     expect(root.classes()).not.toContain('min-h-24');
   });

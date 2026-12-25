@@ -2,7 +2,7 @@
   <!-- RichContentParser renders a v-for fragment (no single root), so its per-block
        rc-content/rc-wide/rc-full/rc-flush classes only mean anything inside an
        ancestor .rc-canvas grid — this provides that grid. -->
-  <div class="rc-canvas" style="--rc-measure: 44rem">
+  <div class="rc-canvas [&>:last-child:not(.rc-flush)]:mb-16" style="--rc-measure: 44rem">
     <h1 class="sr-only">
       {{ heading }}
     </h1>

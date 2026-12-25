@@ -37,12 +37,6 @@ export const gradientClass: Record<NonNullable<NavLink['image_gradient']>, strin
   full: 'bg-ink/40',
 };
 
-export const colSpanClass: Record<NonNullable<NavLink['col_span']>, string> = {
-  1: '',
-  2: 'lg:col-span-2',
-  3: 'lg:col-span-3',
-};
-
 /** `item.cols` (1–3) → the dropdown's grid column count. */
 export const colsClass: Record<number, string> = {
   1: 'lg:grid-cols-1',
@@ -65,10 +59,6 @@ export function resolveImageBlur(link: NavLink): string {
 
 export function resolveImageGradient(link: NavLink): string {
   return gradientClass[link.image_gradient ?? 'bottom'];
-}
-
-export function resolveColSpan(link: NavLink): string {
-  return colSpanClass[link.col_span ?? 1];
 }
 
 export function resolveCols(cols: number | undefined): string {

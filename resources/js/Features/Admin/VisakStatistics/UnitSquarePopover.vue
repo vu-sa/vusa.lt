@@ -6,7 +6,7 @@
       role="dialog"
       :aria-label="title"
       data-slot="unit-square-popover"
-      class="fixed z-50 w-80 max-w-[calc(100vw-1rem)] border border-border bg-popover p-3 text-xs text-popover-foreground"
+      class="fixed z-50 w-80 max-w-[calc(100vw-1rem)] rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground"
       :style="{ left: `${panelX}px`, top: `${panelY}px` }"
     >
       <div class="flex items-start justify-between gap-2">

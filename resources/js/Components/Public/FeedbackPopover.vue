@@ -32,7 +32,7 @@
         <p class="mb-4 text-xs text-muted-foreground">
           {{ textInQuestion }}
         </p>
-        <Textarea v-model="feedback" rows="4" :placeholder="$t('feedback.placeholder')" />
+        <Textarea v-model="feedback" rows="4" :aria-label="$t('feedback.title')" :placeholder="$t('feedback.placeholder')" />
       </div>
       <DialogFooter>
         <Button variant="brand" :disabled="loading" @click="handleSend">

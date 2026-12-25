@@ -27,7 +27,7 @@
       :error="form.errors[`title.${activeLocale}`] || form.errors.title"
       :required="activeLocale === 'lt'"
     >
-      <Input id="step-title" v-model="form.title[activeLocale]" :class="['h-11', fieldSurfaceClass]" data-testid="step-title" />
+      <Input id="step-title" v-model="form.title[activeLocale]" :placeholder="FIELD_EXAMPLES.knowledgeItem[activeLocale]" data-testid="step-title" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -36,17 +36,19 @@
       :hint="$t('learning_library.fields.abbreviation_hint')"
       :error="form.errors[`abbreviation.${activeLocale}`]"
     >
-      <Input id="article-abbreviation" v-model="form.abbreviation[activeLocale]" maxlength="32" :class="['h-11 max-w-48', fieldSurfaceClass]" data-testid="article-abbreviation" />
+      <Input id="article-abbreviation" v-model="form.abbreviation[activeLocale]" :placeholder="FIELD_EXAMPLES.abbreviation[activeLocale]" maxlength="32" class="max-w-48" data-testid="article-abbreviation" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
       id="article-summary"
       :label="$t('learning_library.fields.summary')"
       :hint="$t('learning_library.fields.summary_hint')"
+      :char-count="stripHtmlTags(form.summary[activeLocale] ?? '').trim().length"
+      :max-length="SUMMARY_MAX"
       :error="form.errors[`summary.${activeLocale}`] || form.errors.summary"
       :required="activeLocale === 'lt'"
     >
-      <TiptapEditor :key="`summary-${activeLocale}`" v-model="form.summary[activeLocale]" preset="marks" wiki-links-only :extensions="[wikiLinks()]" :max-characters="SUMMARY_MAX" html framed data-testid="article-summary" />
+      <TiptapEditor :key="`summary-${activeLocale}`" v-model="form.summary[activeLocale]" :lang="activeLocale" preset="marks" wiki-links-only :extensions="[wikiLinks()]" :max-characters="SUMMARY_MAX" html framed data-testid="article-summary" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -63,11 +65,11 @@
           @dismiss="linkSpotlight.dismiss()"
         >
           <p class="inline-flex items-center gap-2 text-xs text-muted-foreground" data-slot="wiki-link-hint">
-            <kbd class="border border-border bg-background px-1.5 font-mono text-[11px] font-semibold text-foreground">[[</kbd>
+            <kbd class="border border-border bg-background px-1.5 font-mono text-2xs font-semibold text-foreground">[[</kbd>
             {{ $t('learning.wiki.link_button') }}
           </p>
         </SpotlightPopover>
-        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html :extensions="[wikiLinks()]" data-testid="step-description" />
+        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html :extensions="[wikiLinks()]" data-testid="step-description" />
       </div>
     </FormFieldWrapper>
 
@@ -144,7 +146,6 @@ import { ConfirmDialog, FormCheckboxRow, FormPanel, FormSegmentedControl } from 
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { createWikiLinkExtension } from '@/Features/Admin/Knowledge/wikiLinkExtension';
@@ -152,6 +153,8 @@ import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';
 import { KnowledgeItemKind, KnowledgeSectionKind, LearningAudienceType } from '@/Types/enums';
 import type { KnowledgeItemEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
+import { stripHtmlTags } from '@/Utils/String';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import LearningAudienceList from './LearningAudienceList.vue';
 import LearningSourceField, { type LearningSourceDraft } from './LearningSourceField.vue';
@@ -263,7 +266,7 @@ const missingLocaleCounts = computed<Record<LocaleKey, number>>(() => ({
 
 const pageTitle = computed(() => {
   const title = form.title[activeLocale.value].trim() || form.title.lt.trim() || form.title.en.trim();
-  return isEdit.value ? title || $t('learning.pages.knowledge_edit') : $t('learning.pages.knowledge_create');
+  return title || $t(isEdit.value ? 'learning.pages.knowledge_edit' : 'learning.pages.knowledge_create');
 });
 const barTitle = computed(() => isEdit.value ? props.item?.title.lt || props.item?.title.en || $t('learning.pages.knowledge_edit') : $t('learning.pages.knowledge_create'));
 

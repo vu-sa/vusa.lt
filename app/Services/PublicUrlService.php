@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Models\Calendar;
+use App\Models\Document;
 use App\Models\Institution;
 use App\Models\News;
 use App\Models\Page;
 use App\Models\PublicUrl;
+use App\Models\Tag;
 use App\Support\LocalizedRouteSlugs;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -19,8 +21,15 @@ class PublicUrlService
      * else the URL is derived from) actually changed, never speculatively; the *current* URL is
      * never stored anywhere, it's always computed live via the model's own `publicUrl()`.
      */
-    public function recordLegacyUrl(Model $model, string $locale, string $url): void
+    public function recordLegacyUrl(Calendar|Institution|News|Page $model, string $locale, string $url): void
     {
+        if (! $model->keepsRetiredUrls) {
+            // An address used before, left and taken up again still has its row.
+            $model->publicUrls()->where('url', $url)->delete();
+
+            return;
+        }
+
         // Re-adopting a permalink that was itself retired earlier, or saving twice in the same
         // request, must not violate the `url` unique index — a matching row already means this
         // exact URL is already on record as retired.
@@ -156,13 +165,15 @@ class PublicUrlService
     /**
      * A null model is a retired URL whose record has since been deleted (morphTo hides soft-deleted ones).
      */
-    private function isPubliclyReachable(?Model $model): bool
+    public function isPubliclyReachable(?Model $model): bool
     {
         return match (true) {
             $model instanceof Calendar => ! $model->is_draft,
             $model instanceof News => $model->isPubliclyVisible(),
             $model instanceof Page => $model->is_active,
             $model instanceof Institution => (bool) $model->is_active && ! $model->trashed(),
+            $model instanceof Document => $model->isPublished() && filled($model->anonymous_url),
+            $model instanceof Tag => $model->is_topic,
             default => false,
         };
     }

@@ -8,10 +8,7 @@
           :is-dismissed="spotlight.isDismissed.value"
           @dismiss="spotlight.dismiss()"
         >
-          <Button size="sm" variant="outline" voice="sentence" class="u-touch" data-testid="responsibility-add" @click="openSheet">
-            <Plus class="size-4" aria-hidden="true" />
-            {{ $t('responsibilities.duty.add') }}
-          </Button>
+          <SectionHeaderAction :icon="Plus" :label="$t('responsibilities.duty.add')" data-testid="responsibility-add" @click="openSheet" />
         </SpotlightPopover>
       </template>
 
@@ -165,7 +162,7 @@ import { Compass, Plus, TriangleAlert } from '@lucide/vue';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import { ConfirmDialog, FormSegmentedControl, OverviewSection, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
+import { ConfirmDialog, FormSegmentedControl, OverviewSection, SectionHeaderAction, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';

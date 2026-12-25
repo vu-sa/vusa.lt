@@ -312,6 +312,7 @@ describe('auth: reservation manager', function (): void {
             ->whereType('reservation.name', 'string')
             ->whereType('reservation.users.0.phone', 'string|null')
             ->whereType('reservation.resources.0.image_url', 'string|null')
+            ->whereType('reservation.resources.0.photo_url', 'string|null')
             ->whereType('reservation.resources.0.managers', 'array')
             ->whereType('reservation.resources.0.pivot.approvals', 'array')
             ->has('reservation.resources.0.can_edit'));

@@ -17,7 +17,7 @@
       :class="[
         'flex flex-col items-center gap-1.5 border border-dashed px-4 py-6 text-center transition-colors',
         'cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-        isOverDropZone ? 'border-brand bg-brand/5' : 'border-border bg-secondary/30 hover:bg-secondary/60',
+        isOverDropZone ? 'border-brand bg-brand/5' : 'border-border bg-(--inset) hover:bg-secondary/60',
       ]"
       @click="fileInputRef?.click()"
       @keydown.enter.prevent="fileInputRef?.click()"
@@ -30,16 +30,17 @@
       <p class="text-xs text-muted-foreground">
         PDF, DOCX, PPTX, XLSX
       </p>
-      <input
-        ref="fileInputRef"
-        type="file"
-        multiple
-        class="hidden"
-        :accept="FILEABLE_FILE_ACCEPT"
-        data-testid="fileable-file-input"
-        @change="onInputChange"
-      >
     </div>
+    <input
+      ref="fileInputRef"
+      type="file"
+      multiple
+      class="hidden"
+      :aria-label="$t('Įkelti failus')"
+      :accept="FILEABLE_FILE_ACCEPT"
+      data-testid="fileable-file-input"
+      @change="onInputChange"
+    >
 
     <ul v-if="rows.length" class="divide-y divide-border border-y border-border" data-slot="fileable-upload-rows">
       <li v-for="(row, index) in rows" :key="row.key" class="space-y-2 py-3">

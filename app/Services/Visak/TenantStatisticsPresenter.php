@@ -17,6 +17,7 @@ use Illuminate\Support\Collection;
  * @phpstan-import-type TypeMeetingRow from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type TenantFormatRow from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type OutcomeCounts from BuildStatisticsMeetingAnalytics
+ * @phpstan-import-type FormatCounts from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type TenantOutcomeRow from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type TypeOutcomeRow from BuildStatisticsMeetingAnalytics
  * @phpstan-import-type TimelinessCounts from BuildStatisticsMeetingAnalytics
@@ -99,20 +100,6 @@ class TenantStatisticsPresenter
     }
 
     /**
-     * The rates over every unit the reader may see, drawn as the average line a narrowed selection is measured against.
-     *
-     * @param  Statistics  $statistics
-     * @return array{representatives: Activity|null, timeliness: TimelinessCounts|null}
-     */
-    public static function benchmark(string $group, array $statistics): array
-    {
-        return [
-            'representatives' => $group === 'overview' ? $statistics['totals']['representatives'] : null,
-            'timeliness' => $group === 'meetings' ? $statistics['timeliness']['totals'] : null,
-        ];
-    }
-
-    /**
      * @param  Statistics  $statistics
      * @return array{totals: Totals, tenants: list<array{id: int, shortname: string, institutions_total: int, duties_total: int, duties_vacant: int, representatives: Activity}>}
      */
@@ -170,6 +157,7 @@ class TenantStatisticsPresenter
      * @param  Statistics  $statistics
      * @return array{
      *     total_meetings: int,
+     *     format_totals: FormatCounts,
      *     meetings_by_type: list<TypeMeetingRow>,
      *     formats_by_tenant: list<TenantFormatRow>,
      *     outcomes: array{totals: OutcomeCounts, by_tenant: list<TenantOutcomeRow>, by_type: list<TypeOutcomeRow>},
@@ -181,6 +169,7 @@ class TenantStatisticsPresenter
     {
         return [
             'total_meetings' => $statistics['totals']['meetings_count'],
+            'format_totals' => $statistics['format_totals'],
             'meetings_by_type' => $statistics['meetings_by_type'],
             'formats_by_tenant' => $statistics['formats_by_tenant'],
             'outcomes' => $statistics['outcomes'],

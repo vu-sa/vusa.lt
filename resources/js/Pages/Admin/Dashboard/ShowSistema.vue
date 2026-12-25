@@ -3,7 +3,6 @@
     :eyebrow="$t('shell.workspaces.sistema.title')"
     :title="$t('sistema.overview.title')"
     :head-title="`${$t('shell.workspaces.sistema.title')} · ${$t('sistema.overview.title')}`"
-    :lead="$t('sistema.overview.lead')"
   >
     <template v-if="counts.openRequests !== null" #attention>
       <OverviewSection

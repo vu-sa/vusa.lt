@@ -26,6 +26,7 @@ export interface ResourceManagerContact {
   id: string;
   name: string;
   email: string | null;
+  phone?: string | null;
   profile_photo_path?: string | null;
 }
 

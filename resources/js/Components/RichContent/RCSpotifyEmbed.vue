@@ -17,7 +17,7 @@
     <!-- When editable and empty URL, show a placeholder -->
     <div
       v-if="editable && !element.json_content.url"
-      class="my-8 flex w-full flex-col items-center justify-center border border-dashed border-border bg-secondary/20 p-8 text-center"
+      class="flex w-full flex-col items-center justify-center border border-dashed border-border bg-secondary/20 p-8 text-center"
       data-rc-interactive
     >
       <SpotifyIcon class="mb-2 size-8 text-muted-foreground" />
@@ -31,7 +31,7 @@
     <RCMixcloudEmbed v-else-if="isMixcloud" :element />
     <!-- Hairline frame, square corners: an embed is still a block on this surface, so it is
          ruled off like every other one rather than floating as a rounded card. -->
-    <div v-else-if="embedUrl" class="my-8 w-full border border-border">
+    <div v-else-if="embedUrl" class="w-full border border-border">
       <iframe
         class="block h-[352px] w-full"
         :class="[editable && 'pointer-events-none']"

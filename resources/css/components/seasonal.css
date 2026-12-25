@@ -4,7 +4,7 @@
   display: none;
 }
 
-/* High-contrast mode keeps a pure paper background without sky tint, clouds or foreground snow. */
+/* High-contrast mode keeps a pure paper background without sky tint, clouds or snow. */
 html.a11y-contrast [data-slot='winter-sky'] {
   display: none;
 }

@@ -2,7 +2,7 @@
   <div class="space-y-4" data-testid="problem-steps-panel">
     <OverviewSection variant="home" :title="$t('goals.sections.steps')" :icon="ListChecks">
       <template #actions>
-        <Badge variant="outline" class="text-xs">
+        <Badge variant="outline">
           {{ $t('goals.experimental') }}
         </Badge>
         <Button v-if="canUpdate" variant="outline" size="sm" voice="sentence" class="pointer-coarse:min-h-11" @click="openStep(null)">

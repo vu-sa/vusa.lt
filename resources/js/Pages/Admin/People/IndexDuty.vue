@@ -5,7 +5,7 @@
     collection="duties"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
     :title="$t('Pareigybės')"
-    :lead="isDeleted ? $t('Peržiūrėk ištrintas pareigybes arba jas atkurk.') : $t('Tvarkyk pareigybes ir greitai pastebėk neužimtas vietas.')"
+    :lead="isDeleted ? $t('Peržiūrėk ištrintas pareigybes arba jas atkurk.') : undefined"
     default-view="rows"
     :item-key="dutyKey"
     :trash="{ resource: 'duties', count: deletedCount ?? 0, active: isDeleted }"

@@ -32,16 +32,16 @@
           @confirm="onResourceConfirm"
         >
           <template #trigger>
-            <Button id="resource-select" type="button" variant="outline" class="w-full justify-between font-normal">
+            <Button id="resource-select" type="button" variant="field" class="w-full">
               <span class="inline-flex items-center gap-2 truncate" :class="{ 'text-muted-foreground': !selectedResource }">
                 <component :is="ResourceIcon" class="size-4" />
                 {{ selectedResource?.name ?? `${$t('Pasirink')}...` }}
               </span>
               <span class="flex shrink-0 items-center gap-2">
-                <Badge v-if="selectedResource?.tenant?.shortname" variant="outline" class="text-xs">
+                <Badge v-if="selectedResource?.tenant?.shortname" variant="secondary">
                   {{ selectedResource.tenant.shortname }}
                 </Badge>
-                <ChevronDown class="size-4 opacity-50" />
+                <ChevronsUpDown class="size-4 opacity-50" />
               </span>
             </Button>
           </template>
@@ -72,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronDown } from '@lucide/vue';
+import { ChevronsUpDown } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { type InertiaForm, router, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';

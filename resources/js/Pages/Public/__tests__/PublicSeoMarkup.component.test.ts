@@ -19,7 +19,6 @@ const heroes = [1, 2].map(id => ({
 const stubs = {
   ...commonStubs,
   FeedbackPopover: true,
-  HighlightsFloatingButton: true,
   TableOfContents: true,
 };
 

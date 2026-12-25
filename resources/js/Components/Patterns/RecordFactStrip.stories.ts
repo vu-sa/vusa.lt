@@ -4,29 +4,11 @@ import preview from '#storybook/preview';
 
 import RecordFactStrip, { type RecordFact } from './RecordFactStrip.vue';
 
-const institutionFacts: RecordFact[] = [
-  {
-    key: 'type',
-    label: 'VU SA organas',
-    value: 'Taryba',
-    detail: 'Vieši posėdžiai',
-    labelClass: 'text-brand',
-  },
-  { key: 'tenant', size: 'short', label: 'Padalinys', value: 'MIF' },
-  { key: 'members', label: 'Nariai · 5', value: '5 atstovai' },
-  { key: 'managers', label: 'Koordinatoriai', value: 'Rūta Petraitė' },
-];
-
-const meetingFacts: RecordFact[] = [
-  { key: 'visibility', label: 'Matomumas', value: 'Matoma vusa.lt' },
-  { key: 'time', size: 'short', label: 'Laikas', value: 'prieš 2 d. · 12:00' },
-  {
-    key: 'institution',
-    label: 'Institucija',
-    value: 'Vilniaus universiteto Matematikos ir informatikos fakulteto taryba',
-    size: 'long',
-  },
-  { key: 'people', label: 'Atstovai', value: 'Jonas Jonaitis' },
+const problemFacts: RecordFact[] = [
+  { key: 'occurred_at', size: 'short', label: 'Data', value: '2026-11-12' },
+  { key: 'tenant', size: 'short', label: 'Padalinys', value: 'VU SA MIF' },
+  { key: 'responsible', label: 'Atsakingas asmuo', value: 'Rūta Petraitė' },
+  { key: 'categories', size: 'long', label: 'Kategorijos', value: 'Studijų kokybė, Egzaminų ir atsiskaitymų tvarka, Tvarkaraščiai' },
 ];
 
 const metadataOnlyFacts: RecordFact[] = [
@@ -41,18 +23,14 @@ const meta = preview.meta({
   title: 'Admin/Patterns/RecordFactStrip',
   component: RecordFactStrip,
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   decorators: [() => ({ template: '<div class="bg-background p-6"><story /></div>' })],
-  args: { facts: institutionFacts },
+  args: { facts: problemFacts },
 });
 
 export default meta;
 
-export const InstitutionSummary = meta.story();
-
-export const MeetingWithLongName = meta.story({
-  args: { facts: meetingFacts },
-});
+/** The problem record; most others use `Compact`. */
+export const ProblemSummary = meta.story();
 
 export const MetadataOnly = meta.story({
   args: { facts: metadataOnlyFacts },

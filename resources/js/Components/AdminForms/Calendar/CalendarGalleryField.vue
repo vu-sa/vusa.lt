@@ -2,12 +2,12 @@
   <FormFieldWrapper
     id="images"
     :label="$t('Galerijos nuotraukos')"
-    :hint="`${$t('Papildomos nuotraukos, rodomos galerijoje')}. ${$t('Nuotraukos optimizuojamos automatiškai prieš įkėlimą.')}`"
+    :hint="$t('Gali pasirinkti kelias nuotraukas iš karto (iki :max). Jos rodomos renginio galerijoje.', { max: String(MAX_IMAGES) })"
   >
     <ImageUpload
       v-if="!readOnly"
       v-model:files="files"
-      :max="20"
+      :max="MAX_IMAGES"
       :existing-urls="existing"
       cropper
       :compress="false"
@@ -46,6 +46,8 @@ const props = defineProps<{
   images?: Record<string, unknown>[] | null;
   readOnly?: boolean;
 }>();
+
+const MAX_IMAGES = 20;
 
 const files = defineModel<File[]>('files', { default: () => [] });
 

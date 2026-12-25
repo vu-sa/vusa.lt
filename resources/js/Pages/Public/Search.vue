@@ -38,7 +38,7 @@
           >
             <component :is="collectionIcon[id]" class="size-3.5" />
             <span>{{ $t(sectionMeta[id].labelKey) }}</span>
-            <span class="font-mono text-muted-foreground">{{ controller.sections[id].totalHits }}</span>
+            <span class="tabular-nums text-muted-foreground">{{ controller.sections[id].totalHits }}</span>
           </button>
           <button
             v-if="hasCollectionFilter"
@@ -52,7 +52,7 @@
         </div>
 
         <!-- Total count -->
-        <div class="flex items-center justify-between border-t border-border/40 pt-2.5 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+        <div class="flex items-center justify-between border-t border-border/40 pt-2.5 text-xs uppercase tracking-wider text-muted-foreground">
           <template v-if="!controller.isSearching.value">
             {{ $t('Rasta :count rezultatų', { count: controller.totalResultCount.value }) }}
           </template>
@@ -91,7 +91,7 @@
                 <h2 class="text-sm font-bold uppercase tracking-wide text-foreground">
                   {{ $t(sectionMeta[id].labelKey) }}
                 </h2>
-                <span class="font-mono text-xs text-muted-foreground">{{ controller.sections[id].totalHits }}</span>
+                <span class="tabular-nums text-xs text-muted-foreground">{{ controller.sections[id].totalHits }}</span>
               </div>
 
               <SmartLink

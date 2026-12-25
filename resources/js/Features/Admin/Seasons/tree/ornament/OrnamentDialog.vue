@@ -2,6 +2,7 @@
   <Dialog :open="ornament !== null" @update:open="open => !open && emit('close')">
     <!-- The dialog is the greeting card: it wears the frame its owner picked. -->
     <DialogContent
+      close-at="corner"
       :class="['max-h-[94svh] overflow-y-auto pt-0 sm:max-w-4xl border-(--card-frame)', shownBorder === 'gilded' ? 'border-3 border-double' : undefined]"
       :style="{ '--card-frame': CARD_FRAME[shownBorder] }"
       :data-border="shownBorder"
@@ -68,7 +69,8 @@
                   :maxlength="140"
                   :disabled="saving"
                   rows="3"
-                  class="min-h-20 resize-none text-sm"
+                  :resizable="false"
+                  class="min-h-20"
                   :placeholder="$t('season.tree.greeting_placeholder')"
                   :aria-describedby="`${uid}-greeting-hint`"
                 />

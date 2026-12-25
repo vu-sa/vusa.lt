@@ -63,13 +63,13 @@ const stubs = {
     props: ['subjectType', 'subjectId', 'commentableType', 'commentableId'],
     template: '<div data-testid="record-activity" :data-commentable-type="commentableType" :data-commentable-id="commentableId" />',
   },
-  ReservationStateSummary: {
-    props: ['states', 'unresolved'],
-    template: '<div data-testid="state-summary" />',
+  ReservationProgress: {
+    props: ['states'],
+    template: '<div data-testid="progress">{{ states.map(s => s.state + ":" + s.count).join("|") }}</div>',
   },
   ReservationResourceList: {
     name: 'ReservationResourceList',
-    props: ['resources', 'target', 'canEdit', 'reservationStartTime', 'reservationEndTime'],
+    props: ['resources', 'target', 'canEdit', 'reservationStartTime', 'reservationEndTime', 'coveredPivotIds'],
     template: '<div data-testid="resource-list" />',
   },
   ReservationDecisionDialog: {
@@ -211,18 +211,26 @@ describe('ShowReservation.vue', () => {
     expect(activity.attributes('data-commentable-id')).toBe('res1');
   });
 
-  it('shows the state summary under the title', () => {
-    expect(createWrapper().find('[data-testid="state-summary"]').exists()).toBe(true);
+  it('shows how many items are at each step', () => {
+    const wrapper = createWrapper({}, [resourceFromTenant('r1', 1, 'VU SA MIF'), resourceFromTenant('r2', 1, 'VU SA MIF', 'lent')]);
+
+    expect(wrapper.get('[data-testid="progress"]').text()).toBe('created:1|lent:1');
   });
 
-  it('surfaces an overdue alert banner once without repeating the red triangle in the status summary or sidebar', () => {
+  it('leaves late returns to the alert, so the header does not offer them too', () => {
+    const late = resourceFromTenant('r1', 1, 'VU SA MIF', 'lent', { start_time: pastStart, end_time: pastEnd });
+    const wrapper = createWrapper({}, [late, resourceFromTenant('r2', 1, 'VU SA MIF', 'lent')]);
+
+    expect(wrapper.get('[data-testid="primary"]').text()).toBe('Pridėti išteklių');
+    expect(wrapper.findComponent({ name: 'ReservationResourceList' }).props('coveredPivotIds')).toEqual([['1']]);
+  });
+
+  it('surfaces an overdue alert banner once without repeating it in the sidebar', () => {
     const overdue = resourceFromTenant('r1', 1, 'VU SA MIF', 'lent', { start_time: pastStart, end_time: pastEnd });
     const wrapper = createWrapper({}, [overdue]);
 
     expect(wrapper.find('[data-testid="reservation-overdue-alert"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="overdue-resolve-action"]').exists()).toBe(true);
-    expect(wrapper.findComponent({ name: 'ReservationStateSummary' }).exists()).toBe(false);
-    expect(wrapper.get('[data-testid="state-summary"]').attributes('unresolved')).toBeUndefined();
     expect(wrapper.get('[data-slot="reservation-details-aside"]').text()).not.toContain('reservations.unresolved_days');
   });
 

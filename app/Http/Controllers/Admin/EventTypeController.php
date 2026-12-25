@@ -54,7 +54,7 @@ class EventTypeController extends AdminController
 
         $this->appendForceDeleteBlockedReason($eventTypes->getCollection(), $request);
 
-        return Inertia::render('Admin/Calendar/IndexEventType', [
+        return Inertia::render('Admin/Taxonomies/IndexEventType', [
             'abilities' => [
                 'update' => $request->user()->can('update', new EventType),
                 'delete' => $request->user()->can('delete', new EventType),

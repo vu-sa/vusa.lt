@@ -49,11 +49,11 @@
                 <span class="flex items-center gap-2">
                   <component :is="workspaceIcon(workspace.key)" class="size-4 shrink-0 text-brand" aria-hidden="true" />
                   {{ $t(workspace.label) }}
-                  <Badge v-if="workspace.experimental" variant="outline" class="text-[11px] font-medium">{{ $t('shell.chrome.experimental') }}</Badge>
+                  <Badge v-if="workspace.experimental" variant="outline">{{ $t('shell.chrome.experimental') }}</Badge>
                 </span>
                 <Plus :class="['size-5 shrink-0 text-brand transition-transform duration-200', expandedWorkspaceKey === workspace.key && 'rotate-45']" aria-hidden="true" />
               </button>
-              <ul v-show="expandedWorkspaceKey === workspace.key" :id="`mobile-menu-sections-${workspace.key}`" class="bg-secondary/40 pb-2">
+              <ul v-show="expandedWorkspaceKey === workspace.key" :id="`mobile-menu-sections-${workspace.key}`" class="bg-(--inset) pb-2">
                 <li
                   v-for="item in menuItems(workspace)"
                   :key="item.key"
@@ -247,7 +247,7 @@
   </Teleport>
 
   <Dialog v-model:open="accessibilityOpen">
-    <DialogContent class="w-80 gap-0 p-0" data-slot="mobile-accessibility-dialog">
+    <DialogContent close-at="corner" class="w-80 gap-0 p-0" data-slot="mobile-accessibility-dialog">
       <DialogTitle class="sr-only">
         {{ $t('accessibility.menu_title') }}
       </DialogTitle>

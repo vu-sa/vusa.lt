@@ -1,13 +1,14 @@
 import { trans as $t } from 'laravel-vue-i18n';
-import { Download, ExternalLink, Eye, FolderInput, Info, Link2, PencilLine, Star, StarOff, Trash2 } from '@lucide/vue';
+import { Download, ExternalLink, Eye, FolderInput, Info, Link2, PencilLine, Trash2 } from '@lucide/vue';
 
 import type { DirectoryEntry, FileEntry, FileManagerAbilities, ItemAction } from './types';
+import { getFilesArchive } from './fileApi';
 import { previewKind, publicUrl } from './utils';
 
 export type FolderLike = Pick<DirectoryEntry, 'path' | 'name' | 'items'>;
 
 /** A file's ⋯ menu, by what the reader may do with it. */
-export function fileActionsFor(file: FileEntry, isStarred: boolean, abilities: FileManagerAbilities): ItemAction[] {
+export function fileActionsFor(file: FileEntry, abilities: FileManagerAbilities): ItemAction[] {
   const actions: ItemAction[] = [];
 
   if (previewKind(file.name) !== null) {
@@ -18,7 +19,6 @@ export function fileActionsFor(file: FileEntry, isStarred: boolean, abilities: F
     { key: 'copyLink', label: $t('files.ui.copy_link'), icon: Link2 },
     { key: 'open', label: $t('files.ui.open_original'), icon: ExternalLink },
     { key: 'download', label: $t('files.ui.download'), icon: Download },
-    { key: 'star', label: isStarred ? $t('files.ui.unstar') : $t('files.ui.star'), icon: isStarred ? StarOff : Star },
   );
   if (abilities.update) {
     actions.push(
@@ -53,16 +53,24 @@ export function folderActionsFor(directory: FolderLike, abilities: FileManagerAb
   return { actions, note };
 }
 
-/** Browsers drop all but the first of several downloads started in one tick. */
-export function downloadPaths(paths: string[]): void {
-  paths.forEach((path, index) => {
-    window.setTimeout(() => {
-      const anchor = document.createElement('a');
-      anchor.href = publicUrl(path);
-      anchor.download = path.split('/').pop() ?? '';
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-    }, index * 300);
-  });
+function saveAs(href: string, name: string): void {
+  const anchor = document.createElement('a');
+  anchor.href = href;
+  anchor.download = name;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+}
+
+/** One file as it is; several as one zip, because browsers block a run of downloads. Throws with a message to show. */
+export async function downloadPaths(paths: string[]): Promise<void> {
+  if (paths.length === 1) {
+    saveAs(publicUrl(paths[0]!), paths[0]!.split('/').pop() ?? '');
+    return;
+  }
+
+  const { blob, name } = await getFilesArchive(paths);
+  const url = URL.createObjectURL(blob);
+  saveAs(url, name);
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

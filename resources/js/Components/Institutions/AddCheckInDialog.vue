@@ -11,7 +11,7 @@
         </DialogDescription>
       </DialogHeader>
 
-      <div class="border border-border bg-secondary p-3">
+      <div class="border border-border u-inset p-3">
         <div class="flex gap-3">
           <InfoIcon class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div class="text-sm text-foreground">
@@ -44,8 +44,8 @@
         </div>
 
         <div class="space-y-2">
-          <Label>{{ $t('Pastaba (neprivaloma)') }}</Label>
-          <Textarea v-model="note" :placeholder="$t('Pvz., atostogų laikotarpis, neveiklus semestro laikas...')"
+          <Label :for="`${uid}-note`">{{ $t('Pastaba (neprivaloma)') }}</Label>
+          <Textarea :id="`${uid}-note`" v-model="note" :placeholder="$t('pvz. Vasaros atostogos, posėdžių nebus')"
             rows="3" />
         </div>
 
@@ -68,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, watch, useId } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { CalendarOff as CalendarOffIcon, Info as InfoIcon, Building as BuildingIcon } from '@lucide/vue';
 
@@ -80,6 +80,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import { toPickerDate } from '@/Components/ActionWindow/useWindowDates';
 import { todayIso, toNaiveDateTimeString } from '@/Utils/dateTime';
 
+const uid = useId();
 const props = defineProps<{
   institutionId: string;
   open: boolean;

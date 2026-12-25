@@ -24,19 +24,25 @@ class InstitutionStatusSnapshotService
      * @param  list<int>  $tenantIds
      * @param  list<int>  $typeIds
      */
-    public function historyForTypes(array $tenantIds, array $typeIds, int $days, bool $refresh): array
+    public function historyForTypes(array $tenantIds, array $typeIds, CarbonImmutable $from, CarbonImmutable $to, bool $refresh): array
     {
-        $scope = 'type-statuses:'.implode(',', $tenantIds).':'.implode(',', $typeIds).':'.$days;
+        $scope = 'type-statuses:'.implode(',', $tenantIds).':'.implode(',', $typeIds).':'.$from->toDateString().':'.$to->toDateString();
 
-        return RepStatisticsCache::remember($scope, function () use ($tenantIds, $typeIds, $days): array {
-            $today = CarbonImmutable::today();
-            $dates = array_map(fn (int $offset): CarbonImmutable => $today->subDays($offset), range($days - 1, 0));
-            $replayed = $this->summarizeDays($this->replay->institutionsForTenants($tenantIds, $typeIds), $dates);
-            $points = [];
-            foreach ($dates as $date) {
-                $key = $date->toDateString();
-                $points[] = ['date' => $key, ...Arr::except($replayed[$key], ['institution_statuses', 'meeting_ids']), 'reconstructed' => ! $date->isToday()];
+        return RepStatisticsCache::remember($scope, function () use ($tenantIds, $typeIds, $from, $to): array {
+            $sampled = $to->gt($from->addDays(179));
+            $step = $sampled ? 7 : 1;
+            $dates = [];
+            for ($date = $to; $date->gt($from); $date = $date->subDays($step)) {
+                $dates[] = $date;
             }
+            $dates = array_reverse([...$dates, $from]);
+            $institutions = $this->replay->institutionsForTenants($tenantIds, $typeIds);
+            $summaries = $sampled ? $this->sampledTallies($institutions, $dates) : $this->summarizeDays($institutions, $dates);
+            $points = array_map(function (CarbonImmutable $date) use ($summaries): array {
+                $key = $date->toDateString();
+
+                return ['date' => $key, ...Arr::except($summaries[$key], ['institution_statuses', 'meeting_ids']), 'reconstructed' => ! $date->isToday()];
+            }, $dates);
 
             return [
                 'points' => $points,
@@ -45,6 +51,24 @@ class InstitutionStatusSnapshotService
                 'baselineDate' => app(RepMetricReportService::class)->baselineCadence()?->end_date->toDateString(),
             ];
         }, refresh: $refresh, tenantIds: $tenantIds);
+    }
+
+    /**
+     * @param  Collection<int, Institution>  $institutions
+     * @param  list<CarbonImmutable>  $dates
+     */
+    private function sampledTallies(Collection $institutions, array $dates): array
+    {
+        // Daily flows would undercount activity between samples if summed by the chart.
+        $now = CarbonImmutable::now();
+        $moments = array_map(fn (CarbonImmutable $date): CarbonImmutable => $date->endOfDay()->min($now), $dates);
+        $statuses = $this->replay->replay($institutions, $moments);
+        $tallies = [];
+        foreach ($dates as $index => $date) {
+            $tallies[$date->toDateString()] = InstitutionStatusTally::fromStatuses($statuses[$index]);
+        }
+
+        return $tallies;
     }
 
     /**

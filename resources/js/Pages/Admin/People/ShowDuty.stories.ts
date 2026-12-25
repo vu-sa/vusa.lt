@@ -1,5 +1,6 @@
 import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { dayAt } from '@/Pages/Admin/recordPageFixtures';
+import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
 import ShowDuty from './ShowDuty.vue';
 
@@ -11,7 +12,7 @@ const holder = {
   pronouns: null,
   show_pronouns: false,
   profile_photo_path: null,
-  pivot: { id: 'term-1', duty_id: 'duty-1', dutiable_id: 'user-1', dutiable_type: 'user', start_date: '2026-07-01', end_date: null, via_dutiable_id: null, tenant_id: null, tenant: null, study_programs: [], study_degrees: [] },
+  pivot: { id: 'term-1', duty_id: 'duty-1', dutiable_id: 'user-1', dutiable_type: 'user', start_date: dayAt(-90), end_date: null, via_dutiable_id: null, tenant_id: null, tenant: null, study_programs: [], study_degrees: [] },
 };
 
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
@@ -45,8 +46,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     }),
   }),
   title: 'Admin/Record pages/Duty',
+  component: ShowDuty,
   tags: ['record-page', '!autodocs'],
-});
+} as RecordPageStoryMeta);
 
 export default meta;
 

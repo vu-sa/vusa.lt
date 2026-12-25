@@ -29,7 +29,7 @@
       </FormFieldWrapper>
       <InstitutionSelectDialog v-if="adding === 'institution'" v-model:open="institutionDialogOpen" :institutions="[]" @confirm="pickInstitution">
         <template #trigger>
-          <Button type="button" variant="outline" class="u-touch w-full justify-between font-normal" data-testid="wiki-subject-institution">
+          <Button type="button" variant="field" class="w-full" data-testid="wiki-subject-institution">
             <span class="truncate text-muted-foreground">{{ $t('Pasirinkti instituciją…') }}</span>
             <ChevronsUpDown class="size-4 opacity-50" aria-hidden="true" />
           </Button>
@@ -37,7 +37,7 @@
       </InstitutionSelectDialog>
       <template v-else-if="adding === 'knowledge_item'">
         <SingleSelect v-if="termOptions.length > 16" v-model="pickedTerm" :options="termOptions" label-field="title" value-field="id" :placeholder="$t('Pasirinkti')" data-testid="wiki-subject-term" />
-        <NativeSelect v-else id="wiki-subject-term" v-model="termId" :placeholder-value="null" :options="termOptions.map(term => ({ value: term.id, label: term.title }))" :placeholder="$t('Pasirinkti')" data-testid="wiki-subject-term" />
+        <NativeSelect v-else id="wiki-subject-term" v-model="termId" :aria-label="$t('Pasirinkti')" :placeholder-value="null" :options="termOptions.map(term => ({ value: term.id, label: term.title }))" :placeholder="$t('Pasirinkti')" data-testid="wiki-subject-term" />
       </template>
       <TypeTreeSelect v-else id="wiki-subject-target" v-model="typeId" :types="treeTypes" as-string :placeholder="$t('Pasirinkti')" />
     </div>

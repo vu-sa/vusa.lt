@@ -3,7 +3,6 @@
     :eyebrow="$t('shell.workspaces.rezervacijos.title')"
     :title="$t('reservations.overview.title')"
     :head-title="`${$t('shell.workspaces.rezervacijos.title')} · ${$t('reservations.overview.title')}`"
-    :lead="managesResources ? $t('reservations.overview.lead') : $t('reservations.overview.lead_requester')"
   >
     <template #actions>
       <Button as-child variant="ghost" voice="sentence" class="min-h-11">
@@ -95,6 +94,7 @@
           />
           <OverviewSection v-else-if="!startedDraft" :title="$t('reservations.overview.mine')">
             <EmptyState
+              :class="PANEL_CLASS"
               :icon="CalendarClock"
               :title="$t('reservations.overview.requester_empty_title')"
               :description="$t('reservations.overview.requester_empty_description')"

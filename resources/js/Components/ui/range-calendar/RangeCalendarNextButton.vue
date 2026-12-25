@@ -1,14 +1,11 @@
 <template>
   <RangeCalendarNext
-    :class="cn(
-      buttonVariants({ variant: 'outline' }),
-      'h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100',
-      props.class,
-    )"
+    data-slot="calendar-next-button"
+    :class="cn(calendarArrowClass, props.class)"
     v-bind="forwardedProps"
   >
     <slot>
-      <ChevronRight class="h-4 w-4" />
+      <ChevronRight class="size-4" />
     </slot>
   </RangeCalendarNext>
 </template>
@@ -21,7 +18,7 @@ import { ChevronRight } from '@lucide/vue';
 import { RangeCalendarNext, useForwardProps } from 'reka-ui';
 
 import { cn } from '@/Utils/Shadcn/utils';
-import { buttonVariants } from '@/Components/ui/button';
+import { calendarArrowClass } from '@/Components/ui/calendar';
 
 const props = defineProps<RangeCalendarNextProps & { class?: HTMLAttributes['class'] }>();
 

@@ -72,6 +72,8 @@ class TiptapEditor extends Editor
                 new Youtube([
                     'HTMLAttributes' => [
                         'class' => 'rc-embed',
+                        // Screen readers announce the frame by its title.
+                        'title' => 'YouTube',
                     ],
                 ]),
                 new Video([

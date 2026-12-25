@@ -3,16 +3,13 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2">
         <Label class="text-sm text-muted-foreground">{{ $t('navigation.builder.lang_switch') }}</Label>
-        <ToggleGroup type="single" size="sm" :model-value="lang" @update:model-value="val => val && $emit('update:lang', val as 'lt' | 'en')">
-          <ToggleGroupItem value="lt" class="gap-1.5">
-            <img src="https://hatscripts.github.io/circle-flags/flags/lt.svg" class="h-3.5 w-3.5" alt="">
-            LT
-          </ToggleGroupItem>
-          <ToggleGroupItem value="en" class="gap-1.5">
-            <img src="https://hatscripts.github.io/circle-flags/flags/gb.svg" class="h-3.5 w-3.5" alt="">
-            EN
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <SegmentedToggle
+          voice="sentence"
+          :model-value="lang"
+          :options="langOptions"
+          :label="$t('navigation.builder.lang_switch')"
+          @update:model-value="val => $emit('update:lang', val)"
+        />
       </div>
 
       <div class="flex items-center gap-3">
@@ -22,23 +19,19 @@
           <template v-else-if="saveState === 'error'">{{ $t('navigation.builder.save_failed') }}</template>
         </span>
 
-        <ToggleGroup type="single" size="sm" :model-value="mode" @update:model-value="val => val && (mode = val as 'edit' | 'preview')">
-          <ToggleGroupItem value="edit" class="gap-1.5">
-            <Pencil class="size-3.5" />
-            {{ $t('navigation.builder.edit_mode') }}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="preview" class="gap-1.5">
-            <Eye class="size-3.5" />
-            {{ $t('navigation.builder.preview_mode') }}
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <SegmentedToggle
+          v-model="mode"
+          voice="sentence"
+          :options="modeOptions"
+          :label="$t('Rodinys')"
+        />
       </div>
     </div>
 
-    <Alert v-if="driftMessage" class="mb-4 border-status-info/20 bg-status-info/10 text-foreground">
+    <Alert v-if="driftMessage" variant="info" class="mb-4">
       <AlertDescription class="flex flex-wrap items-center justify-between gap-2 text-sm">
         {{ driftMessage }}
-        <Button variant="outline" size="sm" class="bg-background hover:bg-muted" @click="$emit('update:lang', otherLang)">
+        <Button variant="outline" size="sm" @click="$emit('update:lang', otherLang)">
           {{ $t('navigation.builder.drift_jump', { lang: otherLang.toUpperCase() }) }}
         </Button>
       </AlertDescription>
@@ -57,46 +50,84 @@
           @toggle-active="handleToggleRootActive"
           @delete-link="handleDeleteLink"
           @delete="handleDeleteRoot"
+          @edit="openRootSheet"
         />
       </TransitionGroup>
 
       <div class="mt-4">
-        <Button :as="Link" variant="outline" class="gap-1.5" :href="route('navigation.create', { parent_id: 0, lang })">
+        <Button variant="outline" class="gap-1.5" data-testid="add-root" @click="openRootSheet(null)">
           <Plus class="size-4" />
           {{ $t('navigation.builder.add_root') }}
         </Button>
       </div>
     </template>
+
+    <NavigationRootSheetForm v-model:open="rootSheetOpen" :root="editedRoot" :lang @saved="adoptServerRoots" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, toRaw, reactive, onBeforeUnmount } from 'vue';
+import { computed, h, nextTick, ref, watch, toRaw, reactive, onBeforeUnmount } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Link, router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { useDebounceFn } from '@vueuse/core';
 import { Eye, Pencil, Plus } from '@lucide/vue';
 
 import { withOptimisticRollback } from '@/Composables/useOptimisticVisit';
+import { useCreateSheetLink, useSheetQueryLink } from '@/Composables/useCreateSheetLink';
 import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
+import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Button } from '@/Components/ui/button';
+import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
 import { Label } from '@/Components/ui/label';
-import { ToggleGroup, ToggleGroupItem } from '@/Components/ui/toggle-group';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 
 import type { AdminNavigationLink, AdminNavigationRoot, TranslationSummary } from './types';
 import NavigationPreview from './NavigationPreview.vue';
 import NavigationRootItem from './NavigationRootItem.vue';
+import NavigationRootSheetForm, { type NavigationRootRecord } from './NavigationRootSheetForm.vue';
 
 const props = defineProps<{
   roots: AdminNavigationRoot[];
   lang: 'lt' | 'en';
   translationSummary?: TranslationSummary;
+  /** The menu a link into this page asked to edit (`?edit=<id>`). */
+  linkedRoot?: NavigationRootRecord | null;
 }>();
 
 defineEmits<(event: 'update:lang', lang: 'lt' | 'en') => void>();
 
+const createLinked = useCreateSheetLink(true);
+const editLinked = useSheetQueryLink('edit', Boolean(props.linkedRoot) && /[?&]edit=/.test(usePage().url ?? ''));
+const rootSheetOpen = computed({
+  get: () => createLinked.value || editLinked.value,
+  set: (value: boolean) => {
+    createLinked.value = value;
+    editLinked.value = value;
+  },
+});
+const editedRoot = ref<NavigationRootRecord | null>(props.linkedRoot ?? null);
+
+function openRootSheet(root: NavigationRootRecord | null): void {
+  // A copy, so the sheet reloads values changed in the list since it was last open.
+  editedRoot.value = root && { ...toRaw(root) };
+  rootSheetOpen.value = true;
+}
+
 const mode = ref<'edit' | 'preview'>('edit');
+
+const LtFlag = () => h(LocaleFlag, { locale: 'lt' });
+const EnFlag = () => h(LocaleFlag, { locale: 'en' });
+
+const langOptions = [
+  { value: 'lt' as const, label: 'LT', icon: LtFlag },
+  { value: 'en' as const, label: 'EN', icon: EnFlag },
+];
+
+const modeOptions = computed(() => [
+  { value: 'edit' as const, label: $t('navigation.builder.edit_mode'), icon: Pencil },
+  { value: 'preview' as const, label: $t('navigation.builder.preview_mode'), icon: Eye },
+]);
 const rootsEl = ref<HTMLElement | null>(null);
 const saveState = ref<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
@@ -107,6 +138,25 @@ const contents = ref<AdminNavigationRoot[]>(structuredClone(toRaw(props.roots)))
 watch(() => props.lang, () => {
   contents.value = structuredClone(toRaw(props.roots));
 });
+
+/** The buffer ignores later props, so a menu saved in the sheet is taken over by hand; an unsaved order stays. */
+async function adoptServerRoots(): Promise<void> {
+  await nextTick();
+  const known = new Map(contents.value.map(root => [root.id, root]));
+
+  for (const root of props.roots) {
+    const local = known.get(root.id);
+    if (!local) {
+      suppressNextOrderSave = true;
+      contents.value.push(structuredClone(toRaw(root)));
+    }
+    else if (local.name !== root.name || local.is_active !== root.is_active) {
+      suppressNextOrderSave = true;
+      local.name = root.name;
+      local.is_active = root.is_active;
+    }
+  }
+}
 
 // Preview remounts the roots list; without rebinding, root drag silently stops working.
 useMotionAwareSortable(rootsEl, contents, {

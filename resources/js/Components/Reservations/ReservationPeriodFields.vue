@@ -1,11 +1,11 @@
 <template>
   <div class="space-y-3" data-slot="reservation-period-fields">
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div class="space-y-1.5" role="group" :aria-labelledby="`${idPrefix}-start-label`">
-        <Label :id="`${idPrefix}-start-label`" class="text-sm font-medium">{{ $t('reservations.cart.start') }}{{ required ? ' *' : '' }}</Label>
+      <div class="space-y-1.5">
+        <Label :for="`${idPrefix}-start`" class="text-sm font-medium">{{ $t('reservations.cart.start') }}{{ required ? ' *' : '' }}</Label>
         <DateTimePicker
+          :id="`${idPrefix}-start`"
           :model-value="start"
-          variant="popover"
           :time-zone="VILNIUS_TIMEZONE"
           :minute-step="15"
           :placeholder="$t('reservations.cart.pick_start')"
@@ -16,11 +16,11 @@
         </p>
       </div>
 
-      <div class="space-y-1.5" role="group" :aria-labelledby="`${idPrefix}-end-label`">
-        <Label :id="`${idPrefix}-end-label`" class="text-sm font-medium">{{ $t('reservations.cart.end') }}{{ required ? ' *' : '' }}</Label>
+      <div class="space-y-1.5">
+        <Label :for="`${idPrefix}-end`" class="text-sm font-medium">{{ $t('reservations.cart.end') }}{{ required ? ' *' : '' }}</Label>
         <DateTimePicker
+          :id="`${idPrefix}-end`"
           :model-value="end"
-          variant="popover"
           :time-zone="VILNIUS_TIMEZONE"
           :minute-step="15"
           :placeholder="$t('reservations.cart.pick_end')"

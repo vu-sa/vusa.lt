@@ -24,9 +24,9 @@
       <!-- Compact style: a divided list, title left, date right. -->
       <ul v-else class="divide-y divide-border">
         <li v-for="item in items" :key="item.id ?? item.href">
-          <SmartLink :href="safeHref(item.href)" class="group flex items-center justify-between gap-4 py-3"
+          <SmartLink :href="safeHref(item.href)" class="group flex items-center justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-foreground/[0.05] pointer-coarse:min-h-11"
             :rel="isExternal(item.href) ? 'noopener noreferrer' : undefined">
-            <span class="truncate font-medium text-foreground transition-colors group-hover:text-brand">
+            <span class="min-w-0 text-pretty font-medium text-foreground transition-colors group-hover:text-brand">
               {{ item.title }}
             </span>
             <span class="flex shrink-0 items-center gap-2">

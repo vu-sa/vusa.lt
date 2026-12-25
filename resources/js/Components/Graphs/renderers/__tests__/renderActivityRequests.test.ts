@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildActivityRequestTooltipHtml } from '../renderActivityRequests';
 import { createGanttTooltip } from '../GanttTooltip';
-import { getGanttColors } from '../../ganttColors';
+import { ganttColors } from '../../ganttColors';
 
 describe('activity request tooltip', () => {
   it('renders formatted dates as text', () => {
@@ -19,7 +19,7 @@ describe('activity request tooltip', () => {
       expiresAt: date,
       recipients_count: 1,
     }, fmt);
-    const manager = createGanttTooltip(document.createElement('div'), getGanttColors(false));
+    const manager = createGanttTooltip(document.createElement('div'), ganttColors);
     manager.show({ type: 'request', html, priority: 3 }, 0, 0);
 
     expect(manager.getElement().node()?.textContent).toContain(value);

@@ -50,7 +50,7 @@ describe('CollectionRowActions', () => {
     await wrapper.setProps({ layout: 'preview', fullLabels: true });
 
     expect(wrapper.get('[data-action="open"]').classes()).toEqual(rowActionClasses);
-    expect(rowActionClasses).toContain('bg-(--button-outline-fill)');
+    expect(rowActionClasses).toContain('u-control');
     expect(wrapper.findAll('a')).toHaveLength(1);
     expect(wrapper.getComponent(RecordActionMenu).props('actions')).toEqual(list.slice(1));
   });

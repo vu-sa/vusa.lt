@@ -6,8 +6,8 @@
       :target
       :rel
       :class="cn(
-        'group flex w-full items-center gap-5 py-5 text-left',
-        href && 'transition-colors hover:bg-secondary/60',
+        'group flex items-center gap-5 py-5 text-left',
+        href && '-mx-4 px-4 transition-colors hover:bg-foreground/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
         props.class,
       )"
     >
@@ -48,7 +48,8 @@ import { cn } from '@/Utils/Shadcn/utils';
  * eyebrow + title + meta, optional trailing affordance.
  *
  * The separator belongs to the list, not the row, so a row can also be used on its own without
- * bringing a stray border with it.
+ * bringing a stray border with it. A linked row's hover fill reaches 1rem past the text on both
+ * sides, so its host needs at least that much padding.
  */
 const props = withDefaults(defineProps<{
   title?: string;

@@ -1,6 +1,7 @@
 <template>
   <Dialog :open @update:open="handleOpenChange">
     <DialogContent
+      close-at="corner"
       :class="[
         'flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl',
         'max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:border-x-0 max-sm:border-b-0',

@@ -1,7 +1,7 @@
 <template>
   <CalendarHeadCell
     data-slot="calendar-head-cell"
-    :class="cn('text-muted-foreground w-8 font-normal text-[0.8rem]', props.class)"
+    :class="cn(calendarHeadCellClass, props.class)"
     v-bind="forwardedProps"
   >
     <slot />
@@ -13,6 +13,8 @@ import { CalendarHeadCell, type CalendarHeadCellProps, useForwardProps } from 'r
 import { computed, type HTMLAttributes } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
+
+import { calendarHeadCellClass } from './variants';
 
 const props = defineProps<CalendarHeadCellProps & { class?: HTMLAttributes['class'] }>();
 

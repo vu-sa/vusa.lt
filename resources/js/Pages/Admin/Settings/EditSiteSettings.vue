@@ -35,11 +35,11 @@
           @confirm="hits => onConfirm(locale, hits)"
         >
           <template #trigger>
-            <Button :id="`privacy_page_id_${locale}`" type="button" variant="outline" class="w-full justify-between font-normal">
+            <Button :id="`privacy_page_id_${locale}`" type="button" variant="field" class="w-full">
               <span class="truncate" :class="{ 'text-muted-foreground': !selected[locale] }">
                 {{ triggerLabel(selected[locale]) }}
               </span>
-              <ChevronDown class="size-4 opacity-50" />
+              <ChevronsUpDown class="size-4 opacity-50" />
             </Button>
           </template>
         </CollectionSelectDialog>
@@ -52,7 +52,7 @@
 import { reactive } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronDown, Globe } from '@lucide/vue';
+import { ChevronsUpDown, Globe } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';

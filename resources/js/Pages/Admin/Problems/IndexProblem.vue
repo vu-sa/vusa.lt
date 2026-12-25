@@ -5,7 +5,6 @@
     collection="problems"
     :eyebrow="$t('shell.workspaces.atstovavimas.title')"
     :title="$t('Problemos')"
-    :lead="$t('Registruok studentų problemas, sek sprendimo eigą ir koordinuok veiksmus su institucijomis.')"
     default-view="table"
     :available-views="['preview', 'table', 'rows']"
     :item-key="problemKey"
@@ -82,7 +81,7 @@
 
       <div v-else-if="column.key === 'categories'" class="flex flex-wrap gap-1">
         <template v-if="item.categories?.length">
-          <Badge v-for="cat in item.categories.slice(0, 2)" :key="cat.id" variant="secondary" class="text-xs">
+          <Badge v-for="cat in item.categories.slice(0, 2)" :key="cat.id" variant="secondary">
             {{ cat.name }}
           </Badge>
           <span v-if="item.categories.length > 2" class="text-xs text-muted-foreground">

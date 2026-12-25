@@ -23,7 +23,7 @@
       </Button>
     </template>
 
-    <form v-else class="space-y-4 rounded-md border border-border bg-secondary/40 p-4" data-testid="wizard-new-person" @submit.prevent="create">
+    <form v-else class="space-y-4 border border-border u-inset p-4" data-testid="wizard-new-person" @submit.prevent="create">
       <p class="text-sm font-semibold text-foreground">
         {{ $t('Naujas narys') }}
       </p>
@@ -31,7 +31,7 @@
         <div class="space-y-4">
           <div class="space-y-1.5">
             <Label :for="`${uid}-name`" class="text-sm font-medium">{{ $t('Vardas ir pavardė') }} *</Label>
-            <Input :id="`${uid}-name`" v-model="draft.name" autocomplete="off" />
+            <Input :id="`${uid}-name`" v-model="draft.name" :placeholder="$t('pvz. Vardenis Pavardenis')" autocomplete="off" />
           </div>
           <div class="space-y-1.5">
             <Label :for="`${uid}-email`" class="text-sm font-medium">{{ $t('El. paštas') }}</Label>
@@ -39,7 +39,7 @@
           </div>
           <div class="space-y-1.5">
             <Label :for="`${uid}-phone`" class="text-sm font-medium">{{ $t('Telefonas') }}</Label>
-            <Input :id="`${uid}-phone`" v-model="draft.phone" type="tel" autocomplete="off" />
+            <Input :id="`${uid}-phone`" v-model="draft.phone" type="tel" placeholder="+370 612 34 567" autocomplete="off" />
           </div>
         </div>
         <div class="space-y-1.5">

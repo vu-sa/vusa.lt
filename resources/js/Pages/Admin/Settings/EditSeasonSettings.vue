@@ -38,10 +38,11 @@
         :id="field"
         :key="field"
         :label="$t(`season.settings.${field}`)"
+        :hint="$t('Mėnuo ir diena, pvz., 07-01.')"
         :error="form.errors[field]"
         required
       >
-        <Input :id="field" v-model="form[field]" variant="surface" :disabled="!canEdit" type="text" maxlength="5" placeholder="MM-DD" />
+        <Input :id="field" v-model="form[field]" :disabled="!canEdit" type="text" maxlength="5" placeholder="07-01" />
       </FormFieldWrapper>
       <FormFieldWrapper
         v-for="field in timingFields"
@@ -51,7 +52,7 @@
         :error="form.errors[field]"
         required
       >
-        <Input :id="field" v-model.number="form[field]" variant="surface" :disabled="!canEdit" type="number" min="0" />
+        <Input :id="field" v-model.number="form[field]" :disabled="!canEdit" type="number" min="0" />
       </FormFieldWrapper>
     </FormPanel>
   </FormPage>

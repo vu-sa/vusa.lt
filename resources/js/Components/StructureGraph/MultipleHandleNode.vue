@@ -9,7 +9,7 @@
     @mouseenter="details.enter"
     @mouseleave="details.leave"
   >
-    <span v-if="typeof data.label === 'string'" :class="[data.textClass]" class="mx-auto block w-fit px-2 py-1.5 text-[11px] leading-tight">{{ data.label }}</span>
+    <span v-if="typeof data.label === 'string'" :class="[data.textClass]" class="mx-auto block w-fit px-2 py-1.5 text-2xs leading-tight">{{ data.label }}</span>
     <component :is="data.label" v-else />
     <!-- Marks a node that opens a wiki article, so readers know it leads somewhere. -->
     <span v-if="data.article" aria-hidden="true" class="absolute right-1 top-1 size-1.5 bg-current opacity-70" data-testid="structure-node-linked" />

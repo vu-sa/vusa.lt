@@ -1,18 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 
 import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
 
-import DonutShareChart from '../DonutShareChart.vue';
 import InstitutionUnitChart from '../InstitutionUnitChart.vue';
-import LollipopRateChart from '../LollipopRateChart.vue';
-import SegmentedBarChart from '../SegmentedBarChart.vue';
 import StatisticsFilterBar from '../StatisticsFilterBar.vue';
 import TenantTypeGrid from '../TenantTypeGrid.vue';
 import { splitColumns } from '../statisticsLayout';
 import type { StatisticsInstitution, StatisticsTenant, StatisticsType } from '../types';
 import { unitLabel } from '../unitLabel';
-import VerticalColumnChart from '../VerticalColumnChart.vue';
 
 const types: StatisticsType[] = [
   { id: 13, title: 'SPK', per_body: true },
@@ -246,35 +242,6 @@ describe('InstitutionUnitChart', () => {
   });
 });
 
-describe('SegmentedBarChart', () => {
-  it('renders tinted segments, inline legend, totals row, and tooltip on row focus', async () => {
-    const wrapper = mount(SegmentedBarChart, {
-      props: {
-        label: 'Test bars',
-        series: [
-          { key: 'a', label: 'A series', tone: 'success' },
-          { key: 'b', label: 'B series', tone: 'attention' },
-        ],
-        rows: [
-          { key: 'r1', label: 'Row 1', values: { a: 6, b: 4 } },
-          { key: 'r2', label: 'Row 2', values: { a: 2, b: 0 } },
-        ],
-        totals: { key: 'total', label: 'Total', values: { a: 8, b: 4 } },
-      },
-    });
-
-    expect(wrapper.find('[data-slot="chart-legend"]').exists()).toBe(true);
-    expect(wrapper.findAll('[data-bar-row]')).toHaveLength(2);
-    expect(wrapper.find('[data-slot="segmented-bar-totals"]').exists()).toBe(true);
-    expect(wrapper.get('[data-bar-row="r1"]').findAll('[data-segment]')).toHaveLength(2);
-
-    await wrapper.get('[data-bar-row="r1"]').trigger('pointerenter', { clientX: 50, clientY: 60 });
-    expect(document.body.querySelector('[data-slot="statistics-tooltip"]')?.textContent).toContain('Row 1');
-
-    wrapper.unmount();
-  });
-});
-
 describe('StatisticsFilterBar', () => {
   const props = {
     cadences: [{ id: 'c1', label: '2026–2027' }, { id: 'c0', label: '2025–2026' }],
@@ -287,17 +254,22 @@ describe('StatisticsFilterBar', () => {
     canClear: true,
   };
 
-  it('keeps every filter open and asks for the semester and units the index way', async () => {
-    const wrapper = mount(StatisticsFilterBar, { props });
+  it('says what is filtered and changes the term and semester in one popover', async () => {
+    const wrapper = mount(StatisticsFilterBar, { props, attachTo: document.body });
 
-    expect(wrapper.get('[data-testid="statistics-cadence-trigger"]').text()).toContain('2026–2027');
+    expect(wrapper.get('[data-testid="statistics-period-trigger"]').text()).toContain('2026–2027');
     expect(wrapper.get('[data-testid="statistics-tenants-trigger"]').text()).toContain('1');
     expect(wrapper.get('[data-testid="statistics-types-trigger"]').text()).toContain('1');
-    await wrapper.get('[data-filter-id="spring"]').trigger('click');
     await wrapper.get('[data-testid="statistics-clear"]').trigger('click');
+    await wrapper.get('[data-testid="statistics-period-trigger"]').trigger('click');
+    await flushPromises();
+    document.querySelector<HTMLElement>('[data-value="spring"]')?.click();
+    document.querySelector<HTMLElement>('[data-value="c0"]')?.click();
 
     expect(wrapper.emitted('part')).toEqual([['spring']]);
+    expect(wrapper.emitted('cadence')).toEqual([['c0']]);
     expect(wrapper.emitted('clear')).toHaveLength(1);
+    wrapper.unmount();
   });
 });
 
@@ -328,100 +300,5 @@ describe('StatisticsPanel', () => {
     expect(wrapper.find('[data-testid="panel-body"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="chart-summary"]').text()).toContain('12 iš 15 posėdžiavo.');
     expect(wrapper.find('[data-slot="statistics-panel-footer"]').text()).toContain('Pastaba apačioje.');
-  });
-});
-
-describe('DonutShareChart', () => {
-  it('renders donut slices, center total, share rows, and shows tooltip on hover', async () => {
-    const wrapper = mount(DonutShareChart, {
-      props: {
-        label: 'Formatas',
-        centerLabel: 'posėdžiai',
-        segments: [
-          { key: 'in_person', label: 'Gyvas', value: 6, tone: 'cat-1' },
-          { key: 'remote', label: 'Nuotolinis', value: 4, tone: 'cat-3' },
-        ],
-      },
-    });
-
-    expect(wrapper.get('[data-slot="donut-total"]').text()).toBe('10');
-    expect(wrapper.findAll('[data-donut-slice]')).toHaveLength(2);
-    expect(wrapper.findAll('[data-donut-row]')).toHaveLength(2);
-    expect(wrapper.get('[data-donut-row="in_person"]').text()).toContain('60%');
-
-    await wrapper.get('[data-donut-row="remote"]').trigger('pointerenter', { clientX: 80, clientY: 90 });
-    expect(document.body.querySelector('[data-slot="statistics-tooltip"]')?.textContent).toContain('Nuotolinis');
-
-    wrapper.unmount();
-  });
-});
-
-describe('VerticalColumnChart', () => {
-  it('renders stacked vertical columns, badges, reference line, and hover tooltip', async () => {
-    const wrapper = mount(VerticalColumnChart, {
-      props: {
-        label: 'Pareigybės',
-        series: [
-          { key: 'filled', label: 'Užimtos', tone: 'success' },
-          { key: 'vacant', label: 'Neužimtos', tone: 'danger' },
-        ],
-        rows: [
-          { key: '1', label: 'IF', values: { filled: 8, vacant: 2 }, badge: '-2', badgeTone: 'danger' },
-          { key: '2', label: 'FF', values: { filled: 5, vacant: 0 }, badge: '5' },
-        ],
-        referenceValue: 6,
-        referenceLabel: 'Vidurkis: 6',
-      },
-    });
-
-    expect(wrapper.findAll('[data-column]')).toHaveLength(2);
-    expect(wrapper.get('[data-column="1"]').findAll('[data-segment]')).toHaveLength(2);
-    expect(wrapper.get('[data-column="1"] [data-slot="column-top-label"]').text()).toBe('-2');
-    expect(wrapper.find('[data-slot="column-reference-line"]').exists()).toBe(true);
-
-    await wrapper.get('[data-column="1"]').trigger('pointerenter', { clientX: 60, clientY: 70 });
-    expect(document.body.querySelector('[data-slot="statistics-tooltip"]')?.textContent).toContain('IF');
-
-    wrapper.unmount();
-  });
-});
-
-describe('LollipopRateChart', () => {
-  it('renders rate dots, average benchmark line, and tooltip on hover', async () => {
-    const wrapper = mount(LollipopRateChart, {
-      props: {
-        label: 'Savalaikiškumas',
-        averagePct: 75,
-        averageLabel: 'Vidurkis: 75%',
-        items: [
-          {
-            key: '1',
-            label: 'IF',
-            pct: 90,
-            numerator: 9,
-            denominator: 10,
-            tone: 'success',
-            entries: [{ key: 'within_week', label: 'Per 7 d.', value: 9, tone: 'success' }],
-          },
-          {
-            key: '2',
-            label: 'FF',
-            pct: 40,
-            numerator: 2,
-            denominator: 5,
-            tone: 'danger',
-            entries: [{ key: 'within_week', label: 'Per 7 d.', value: 2, tone: 'success' }],
-          },
-        ],
-      },
-    });
-
-    expect(wrapper.findAll('[data-lollipop]')).toHaveLength(2);
-    expect(wrapper.find('[data-slot="lollipop-average-line"]').text()).toContain('Vidurkis: 75%');
-
-    await wrapper.get('[data-lollipop="1"]').trigger('pointerenter', { clientX: 60, clientY: 70 });
-    expect(document.body.querySelector('[data-slot="statistics-tooltip"]')?.textContent).toContain('90% (9 / 10)');
-
-    wrapper.unmount();
   });
 });

@@ -222,7 +222,7 @@ export const contentSamples: Record<string, () => ContentSample> = {
       quote: tiptapDoc(['Narystė VU SA man atvėrė galimybę prisidėti prie realių pokyčių universitete.']),
       snapshot: { name: 'Vardenė Pavardenė', photoUrl: PLACEHOLDER_IMAGES[4], attribution: 'Koordinatorė, VU SA MIF' },
     },
-    options: { align: 'center', showAvatar: true },
+    options: { showAvatar: true },
   }),
   'timetable': () => ({
     json_content: [

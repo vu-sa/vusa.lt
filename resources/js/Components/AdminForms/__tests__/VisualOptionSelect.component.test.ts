@@ -49,4 +49,13 @@ describe('VisualOptionSelect.vue', () => {
 
     expect(wrapper.text()).toContain('Unavailable');
   });
+
+  it('keeps the field fill on the selected option, and says which one it is', () => {
+    const wrapper = mount(VisualOptionSelect, { props: { modelValue: 'a', options: makeOptions() } });
+    const selected = wrapper.get('[aria-pressed="true"]');
+
+    expect(selected.classes()).toContain('bg-field');
+    expect(wrapper.findAll('[aria-pressed="true"]')).toHaveLength(1);
+    wrapper.unmount();
+  });
 });

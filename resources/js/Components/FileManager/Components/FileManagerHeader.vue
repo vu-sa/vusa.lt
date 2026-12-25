@@ -1,69 +1,58 @@
 <template>
   <div
     :class="[
-      'z-20 border-b border-border bg-background',
+      '@container/toolbar z-20 border-b border-border bg-background',
+      besideSidebar ? 'lg:rounded-tr-lg' : 'rounded-t-lg',
       sticky && 'sticky top-[var(--shell-chrome-height,0px)]',
     ]"
     data-slot="file-manager-toolbar"
   >
-    <div class="flex flex-col gap-2 p-3 md:flex-row md:flex-wrap md:items-center">
-      <div class="flex min-w-0 flex-1 items-center gap-2 md:max-w-md">
-        <label
-          class="flex h-11 min-w-0 flex-1 items-center gap-2 border border-border bg-background px-3 text-muted-foreground transition-colors focus-within:border-brand"
-        >
-          <Search class="size-4 shrink-0" aria-hidden="true" />
-          <span class="sr-only">{{ $t('files.ui.search_placeholder') }}</span>
-          <input
-            ref="searchInput"
-            type="search"
-            :value="search"
-            :placeholder="$t('files.ui.search_placeholder')"
-            class="w-full min-w-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
-            @input="$emit('update:search', ($event.target as HTMLInputElement).value)"
-            @keydown.escape.stop="$emit('update:search', '')"
-          >
-          <Spinner v-if="searching" class="size-4 shrink-0" />
-          <button
-            v-else-if="search"
-            type="button"
-            class="-mr-2 flex size-9 shrink-0 items-center justify-center hover:text-foreground"
-            :aria-label="$t('files.ui.clear_search')"
-            @click="$emit('update:search', '')"
-          >
-            <X class="size-4" aria-hidden="true" />
-          </button>
-        </label>
+    <!-- Laid out by the toolbar's own width: the file selector is a dialog, far narrower than its window. -->
+    <div class="flex flex-wrap items-center gap-2 p-3">
+      <SearchField
+        ref="searchInput"
+        size="sm"
+        :model-value="search"
+        :placeholder="$t('files.ui.search_placeholder')"
+        :clear-label="$t('files.ui.clear_search')"
+        :loading="searching"
+        class="flex-1 basis-32 @3xl/toolbar:max-w-md"
+        @update:model-value="$emit('update:search', $event)"
+        @keydown.escape.stop="$emit('update:search', '')"
+      />
 
-        <button
-          type="button"
-          :aria-pressed="searchEverywhere"
-          :class="controlVariants({ voice: 'sentence', active: searchEverywhere })"
-          :title="$t('files.ui.search_everywhere_hint')"
-          @click="$emit('update:searchEverywhere', !searchEverywhere)"
-        >
-          <FolderTree class="size-4" aria-hidden="true" />
-          <span class="hidden sm:inline">{{ $t('files.ui.search_everywhere') }}</span>
-          <span class="sr-only sm:hidden">{{ $t('files.ui.search_everywhere') }}</span>
-        </button>
-      </div>
+      <Button
+        v-if="showUploadToggle"
+        :variant="isUploadMode ? 'outline' : 'brand'"
+        voice="sentence"
+        size="sm"
+        class="text-sm @3xl/toolbar:order-last"
+        @click="$emit('update:isUploadMode', !isUploadMode)"
+      >
+        <component :is="isUploadMode ? LayoutGrid : Upload" class="size-4" aria-hidden="true" />
+        {{ isUploadMode ? $t('files.ui.browse') : $t('files.ui.upload') }}
+      </Button>
 
-      <div class="flex flex-wrap items-center gap-2 md:ml-auto">
+      <div class="flex w-full items-center gap-2 @3xl/toolbar:ml-auto @3xl/toolbar:w-auto">
         <TypeFilterMenu
           :model-value="typeFilter"
           :counts="typeCounts"
-          :folder-count
           :total-count
           @update:model-value="$emit('update:typeFilter', $event)"
         />
 
         <DropdownMenu>
           <DropdownMenuTrigger as-child>
-            <button type="button" :class="controlVariants({ voice: 'sentence', active: false })">
+            <button
+              type="button"
+              :class="controlVariants({ size: 'md', voice: 'sentence', active: false })"
+              :title="activeSortLabel"
+            >
               <ArrowUpDown class="size-4" aria-hidden="true" />
-              <span>{{ activeSortLabel }}</span>
+              <span class="sr-only @md/toolbar:not-sr-only">{{ activeSortLabel }}</span>
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-56 rounded-none">
+          <DropdownMenuContent align="end" class="w-56">
             <DropdownMenuItem
               v-for="option in sortOptions"
               :key="`${option.key}:${option.dir}`"
@@ -79,22 +68,14 @@
         <CollectionViewToggle
           :model-value="viewMode"
           :views="['cards', 'table']"
+          size="md"
+          class="ml-auto"
           @update:model-value="$emit('update:viewMode', $event as FileViewMode)"
         />
-
-        <Button
-          v-if="showUploadToggle"
-          :variant="isUploadMode ? 'outline' : 'brand'"
-          :voice="isUploadMode ? 'sentence' : 'brand'"
-          @click="$emit('update:isUploadMode', !isUploadMode)"
-        >
-          <component :is="isUploadMode ? LayoutGrid : Upload" class="size-4" aria-hidden="true" />
-          {{ isUploadMode ? $t('files.ui.browse') : $t('files.ui.upload') }}
-        </Button>
       </div>
     </div>
 
-    <div class="flex min-h-11 items-center gap-2 border-t border-border bg-secondary/30 px-3">
+    <div class="flex min-h-11 items-center gap-2 border-t border-border bg-(--inset) px-3">
       <nav :aria-label="$t('files.ui.path')" class="flex min-w-0 flex-1 flex-wrap items-center gap-0.5 text-sm">
         <PathBreadcrumb
           v-if="!title"
@@ -105,7 +86,18 @@
         />
         <span v-else class="truncate px-1.5 font-semibold text-foreground">{{ title }}</span>
       </nav>
-      <span class="shrink-0 text-xs text-muted-foreground tabular-nums">
+      <button
+        v-if="search.trim() !== ''"
+        type="button"
+        :aria-pressed="searchEverywhere"
+        :class="controlVariants({ size: 'sm', voice: 'sentence', active: searchEverywhere })"
+        :title="$t('files.ui.search_everywhere_hint')"
+        @click="$emit('update:searchEverywhere', !searchEverywhere)"
+      >
+        <FolderTree class="size-4" aria-hidden="true" />
+        {{ $t('files.ui.search_everywhere') }}
+      </button>
+      <span v-if="search.trim() !== '' || typeFilter !== 'all'" class="shrink-0 text-xs text-muted-foreground tabular-nums">
         {{ $t('files.ui.found_count', { count: String(resultCount) }) }}
       </span>
     </div>
@@ -120,12 +112,11 @@ import {
   Check,
   FolderTree,
   LayoutGrid,
-  Search,
   Upload,
-  X,
 } from '@lucide/vue';
 
 import CollectionViewToggle from '@/Components/Collection/CollectionViewToggle.vue';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { controlVariants } from '@/Components/ui/control';
 import {
@@ -134,7 +125,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
-import { Spinner } from '@/Components/ui/spinner';
 
 import { relativeToRoot, ROOT_PATH } from '../utils';
 import type { FileViewMode, SortDir, SortKey, TypeFilter } from '../types';
@@ -144,6 +134,8 @@ import PathBreadcrumb from './PathBreadcrumb.vue';
 
 const props = withDefaults(defineProps<{
   path: string;
+  /** Which corners of the panel the toolbar meets. */
+  besideSidebar?: boolean;
   search: string;
   searchEverywhere?: boolean;
   searching?: boolean;
@@ -151,19 +143,17 @@ const props = withDefaults(defineProps<{
   showUploadToggle?: boolean;
   typeFilter?: TypeFilter;
   typeCounts?: Partial<Record<TypeFilter, number>>;
-  folderCount?: number;
   totalCount?: number;
   sortKey?: SortKey;
   sortDir?: SortDir;
   viewMode?: FileViewMode;
   resultCount?: number;
-  /** Replaces the breadcrumb (search, starred, recent). */
+  /** Replaces the breadcrumb (a search across folders). */
   title?: string;
   sticky?: boolean;
 }>(), {
   typeFilter: 'all',
   typeCounts: () => ({}),
-  folderCount: 0,
   totalCount: 0,
   sortKey: 'name',
   sortDir: 'asc',
@@ -182,7 +172,7 @@ defineEmits<{
   'navigateToPath': [path: string];
 }>();
 
-const searchInput = ref<HTMLInputElement | null>(null);
+const searchInput = ref<InstanceType<typeof SearchField> | null>(null);
 
 defineExpose({
   focusSearch: () => searchInput.value?.focus(),

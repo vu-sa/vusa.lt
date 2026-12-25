@@ -1,5 +1,6 @@
 <template>
   <SheetForm
+    v-model:locale="locale"
     :created-at
     :updated-at
     :open
@@ -7,31 +8,11 @@
     :description="$t('meetings.item.manage_votes_description')"
     :processing="form.processing"
     :dirty
+    :available-locales="['lt', 'en']"
     @update:open="emit('update:open', $event)"
     @cancel="load"
     @submit="save"
   >
-    <div class="flex flex-wrap items-center gap-3">
-      <div :class="segmentGroupClass" role="group" :aria-label="$t('Kalba')">
-        <button
-          v-for="loc in LOCALES"
-          :key="loc"
-          type="button"
-          :class="segmentVariants({ active: locale === loc })"
-          :aria-pressed="locale === loc"
-          :data-testid="`votes-locale-${loc}`"
-          @click="locale = loc"
-        >
-          <LocaleFlag :locale="loc" />
-          <span>{{ loc.toUpperCase() }}</span>
-        </button>
-      </div>
-      <p v-if="locale === 'en'" class="flex items-center gap-1.5 text-xs font-medium text-status-attention">
-        <Languages class="size-3.5 shrink-0" />
-        {{ $t('meetings.agenda.editing_english') }}
-      </p>
-    </div>
-
     <p v-if="draft.length === 0" class="border-y border-border py-3 text-sm text-muted-foreground">
       {{ $t('Nėra balsavimo rezultato') }}
     </p>
@@ -96,7 +77,6 @@
             :id="`manage-vote-title-${vote.source}`"
             v-model="vote.title[locale]"
             maxlength="200"
-            :class="['h-11', fieldSurfaceClass]"
           />
         </FormFieldWrapper>
         <FormFieldWrapper :id="`manage-vote-note-${vote.source}`" :label="$t('meetings.item.vote_note')">
@@ -105,7 +85,6 @@
             v-model="vote.note[locale]"
             rows="2"
             maxlength="2000"
-            :class="fieldSurfaceClass"
           />
         </FormFieldWrapper>
       </li>
@@ -117,13 +96,11 @@
 import { computed, ref, watch } from 'vue';
 import type { InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ChevronDown, ChevronUp, Languages, Star, Trash2 } from '@lucide/vue';
+import { ChevronDown, ChevronUp, Star, Trash2 } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { SheetForm } from '@/Components/Patterns';
-import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass, segmentGroupClass, segmentVariants } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
 import type { AgendaItemFormData, TranslatedField } from '@/Composables/useAgendaItemAutosave';
@@ -141,8 +118,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:open': [value: boolean];
 }>();
-
-const LOCALES = ['lt', 'en'] as const;
 
 interface VoteDraft {
   /** Index into `form.votes` when the sheet opened, so answers and ids travel with the vote. */

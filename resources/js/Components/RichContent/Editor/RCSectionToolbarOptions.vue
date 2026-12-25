@@ -38,7 +38,7 @@
       </Button>
     </div>
 
-    <RCSectionOptionsFields v-model="options" :presentation-disabled />
+    <RCSectionOptionsFields v-model="options" :presentation-disabled :fixed-align />
   </div>
 </template>
 
@@ -57,6 +57,7 @@ import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
 
 const props = defineProps<{
   presentationDisabled?: boolean;
+  fixedAlign?: boolean;
 }>();
 
 const options = defineModel<SectionOptions>({ required: true });

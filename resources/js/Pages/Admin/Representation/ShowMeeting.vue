@@ -84,7 +84,7 @@
         <button
           v-if="!readOnly"
           type="button"
-          class="relative -my-1 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground before:absolute before:-inset-2.5 hover:bg-foreground/[0.07] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          :class="[inlineIconButtonClass, '-my-1']"
           :aria-label="$t('meetings.visibility.trigger')"
           :title="$t('meetings.visibility.trigger')"
           data-testid="meeting-visibility-explain"
@@ -223,13 +223,13 @@ import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel
 import { CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, Edit, ExternalLink, Eye, EyeOff, Link2, MessageSquare, Plus, Trash2 } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import { inlineIconButtonClass } from '@/Components/ui/control';
 import { useToasts } from '@/Composables/useToasts';
-import { InstitutionScope, LocaleEnum, ModelEnum } from '@/Types/enums';
+import { InstitutionScope, ModelEnum } from '@/Types/enums';
 import type { AttachableMeetingInstitution, LinkedMeetingDocument, MeetingAbilities, MeetingCompletion, MeetingFile, MeetingInstitution, MeetingNavigation, MeetingRecord, MeetingRepresentative } from '@/Types/MeetingPage';
 import type { TaskRow } from '@/Types/TaskRow';
-import { genitivizeEveryWord } from '@/Utils/String';
-import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
-import { formatMeetingDateTime, formatMeetingTimeOnly } from '@/Utils/MeetingDisplay';
+import { meetingRecordTitleParts } from '@/Components/Meetings/meetingRecordTitle';
+import { formatMeetingTimeOnly } from '@/Utils/MeetingDisplay';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { meetingCompletionStatuses } from '@/Constants/statusIcons';
 import RecordPage, { type RecordAction, type RecordFact } from '@/Components/Layouts/RecordPage.vue';
@@ -585,22 +585,16 @@ const mainInstitution: MeetingInstitution | string
   = props.meeting.institutions?.[0] ?? 'Be institucijos';
 
 const titleParts = computed(() => {
-  const locale = getActiveLanguage() === 'en' ? LocaleEnum.EN : LocaleEnum.LT;
-  const datePart = formatMeetingDateTime(props.meeting, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }, locale);
-  const noun = props.meeting.title_noun ?? $t('posėdis');
-
-  const name = getTranslatedValue(soleInstitution.value?.name, locale);
+  const { before, institution, after } = meetingRecordTitleParts({
+    ...props.meeting,
+    noun: props.meeting.title_noun ?? $t('posėdis'),
+    institution: soleInstitution.value?.name,
+  });
 
   return {
-    before: datePart,
-    institution: soleInstitution.value && name
-      ? { id: soleInstitution.value.id, name: locale === LocaleEnum.LT ? genitivizeEveryWord(name) : name }
-      : null,
-    after: noun,
+    before,
+    institution: soleInstitution.value && institution ? { id: soleInstitution.value.id, name: institution } : null,
+    after,
   };
 });
 

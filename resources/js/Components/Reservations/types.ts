@@ -83,11 +83,13 @@ export interface ReservationRecordApproval {
 
 export interface ReservationRecordResource extends ReservationResource {
   image_url: string | null;
+  /** The photo at full size, for the lightbox. */
+  photo_url: string | null;
   location: string | null;
   identifier: string | null;
   capacity: number;
   tenant: { id: number; shortname: string } | null;
-  managers: ResourceManager[];
+  managers: (ResourceManager & { phone: string | null })[];
   lowestCapacityAtDateTimeRange: number;
   can_edit: boolean;
   pivot: ReservationPivot & {

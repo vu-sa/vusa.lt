@@ -1,14 +1,11 @@
 <template>
   <RangeCalendarPrev
-    :class="cn(
-      buttonVariants({ variant: 'outline' }),
-      'h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100',
-      props.class,
-    )"
+    data-slot="calendar-prev-button"
+    :class="cn(calendarArrowClass, props.class)"
     v-bind="forwardedProps"
   >
     <slot>
-      <ChevronLeft class="h-4 w-4" />
+      <ChevronLeft class="size-4" />
     </slot>
   </RangeCalendarPrev>
 </template>
@@ -21,7 +18,7 @@ import { ChevronLeft } from '@lucide/vue';
 import { RangeCalendarPrev, useForwardProps } from 'reka-ui';
 
 import { cn } from '@/Utils/Shadcn/utils';
-import { buttonVariants } from '@/Components/ui/button';
+import { calendarArrowClass } from '@/Components/ui/calendar';
 
 const props = defineProps<RangeCalendarPrevProps & { class?: HTMLAttributes['class'] }>();
 

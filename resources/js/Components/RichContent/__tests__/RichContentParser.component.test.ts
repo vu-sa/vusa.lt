@@ -56,7 +56,7 @@ describe('RichContentParser width classes', () => {
     const wrapperDiv = wrapper.find('div');
     expect(wrapperDiv.classes()).toContain('rc-content');
     expect(wrapperDiv.classes()).not.toContain('rc-full');
-    // Still self-spaced (hero renders its own section chrome) regardless of chosen width.
-    expect(wrapperDiv.classes()).toContain('rc-flush');
+    // Narrower than full it is a bordered panel, which takes the canvas's own margin.
+    expect(wrapperDiv.classes()).not.toContain('rc-flush');
   });
 });

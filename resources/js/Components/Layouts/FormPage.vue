@@ -81,9 +81,9 @@
       ]"
     >
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <EntityTypeMark v-if="entityType" :type="entityType" size="sm" class="text-xs font-semibold uppercase tracking-[0.06em]" />
+        <EntityTypeMark v-if="entityType" :type="entityType" size="sm" class="text-xs font-semibold u-caps" />
         <span v-if="entityType" class="h-3 border-l border-border" aria-hidden="true" />
-        <p class="text-xs font-semibold uppercase tracking-[0.06em] text-brand" data-testid="form-page-eyebrow">
+        <p class="text-xs u-caps text-brand" data-testid="form-page-eyebrow">
           {{ mode === 'create' ? $t('Kuri naują') : mode === 'view' ? $t('Peržiūri') : $t('Redaguoji') }}
         </p>
       </div>
@@ -117,17 +117,17 @@
       ref="summary"
       role="alert"
       tabindex="-1"
-      class="mt-8 border border-status-danger-border bg-status-danger-surface p-4 text-status-danger outline-none"
+      class="mt-8 rounded-md border border-status-danger/20 bg-status-danger-surface/75 p-4 text-status-danger outline-none backdrop-blur-sm [.a11y-contrast_&]:bg-status-danger-surface [.a11y-contrast_&]:backdrop-blur-none"
       data-testid="form-page-errors"
     >
       <p class="text-sm font-semibold">
         {{ $t('Formoje yra klaidų:') }}
       </p>
-      <ul class="mt-2 space-y-1 text-xs">
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-sm marker:text-status-danger/60">
         <li v-for="(error, key) in errors" :key>
           <button
             type="button"
-            class="u-touch text-left underline underline-offset-2"
+            class="text-left underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current focus-visible:decoration-current pointer-coarse:py-2.5"
             @click="focusField(String(key))"
           >
             {{ error }}
@@ -141,8 +141,7 @@
       ref="formEl"
       :class="[
         'mt-8',
-        // Two-column editors are dense; full-contrast labels keep the field names scannable.
-        $slots.aside && 'grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-12 [&_[data-slot=form-field]_label]:text-foreground',
+        $slots.aside && 'grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-12',
       ]"
       @submit.prevent="mode !== 'view' && emit('submit')"
     >
@@ -171,7 +170,15 @@
         </div>
       </div>
 
-      <aside v-if="$slots.aside" class="flex min-w-0 flex-col gap-6" data-testid="form-page-aside">
+      <aside
+        v-if="$slots.aside"
+        :class="[
+          'flex min-w-0 flex-col gap-6',
+          // The negative margin lets it use the page's bottom padding, or the end of the page pushes it under the top bar.
+          stickyAside && 'lg:sticky lg:top-[calc(var(--shell-chrome-height,0px)+1.5rem)] lg:-mb-36 lg:self-start',
+        ]"
+        data-testid="form-page-aside"
+      >
         <slot name="aside" />
 
         <ModelTimestamps :created-at :updated-at data-testid="form-page-meta" />
@@ -240,6 +247,8 @@ const props = withDefaults(defineProps<{
   saveLabel?: string;
   processing?: boolean;
   dirty?: boolean;
+  /** Follows "Neišsaugota", e.g. that a private copy is kept. */
+  dirtyNote?: string;
   disabled?: boolean;
   errors?: Record<string, string>;
   /** Maps an error key (`name.lt`) to the id of the field it belongs to, when they differ. */
@@ -260,6 +269,8 @@ const props = withDefaults(defineProps<{
   createdAt?: string | null;
   updatedAt?: string | null;
   requiredNote?: boolean | string;
+  /** Keeps the `#aside` in view beside a longer main column, e.g. for a live preview. */
+  stickyAside?: boolean;
 }>(), {
   barTitle: undefined,
   headTitle: undefined,
@@ -268,6 +279,7 @@ const props = withDefaults(defineProps<{
   backHref: undefined,
   backLabel: undefined,
   saveLabel: undefined,
+  dirtyNote: undefined,
   errors: () => ({}),
   fieldIds: () => ({}),
   mode: 'edit',
@@ -344,14 +356,15 @@ const saveState = computed<SaveStateKind | null>(() => {
 const SaveState: FunctionalComponent<{ state: SaveStateKind }> = ({ state }) => {
   const label = {
     saving: $t('Saugoma…'),
-    dirty: $t('Neišsaugota'),
+    dirty: [$t('Neišsaugota'), props.dirtyNote].filter(Boolean).join(' · '),
     saved: $t('Visi pakeitimai išsaugoti'),
   }[state];
 
   return h('span', {
     'class': [
       'flex items-center gap-1.5 text-xs',
-      state === 'dirty' ? 'text-status-attention' : 'text-muted-foreground',
+      // The dot carries the colour: orange text would be too faint on the bar's winter glass.
+      state === 'dirty' ? 'text-foreground' : 'text-muted-foreground',
     ],
     'role': 'status',
     'aria-live': 'polite',
@@ -376,13 +389,30 @@ const hasErrors = computed(() => {
 const formId = `form-page-${useId()}`;
 const summary = ref<HTMLElement | null>(null);
 
-const focusField = (key: string) => {
+/** In this order, so a toolbar button never wins over the field it belongs to. */
+const CONTROLS = ['[contenteditable="true"]', 'input:not([type="hidden"]), select, textarea', 'button, [tabindex="0"]'];
+
+const focusField = async (key: string) => {
+  // `title.en` has a field only while the form shows English.
+  const keyLocale = props.availableLocales.find(locale => key.endsWith(`.${locale}`));
+  if (keyLocale && keyLocale !== props.locale) {
+    setLocale(keyLocale);
+    await nextTick();
+    await nextTick();
+  }
+
   const id = props.fieldIds[key] ?? key;
-  const field = document.getElementById(id) ?? document.querySelector<HTMLElement>(`[name="${CSS.escape(key)}"]`);
+  const field = document.getElementById(id)
+    ?? document.querySelector<HTMLElement>(`[name="${CSS.escape(key)}"]`)
+    // A picker may not carry the id itself; its label still names the field.
+    ?? document.querySelector(`label[for="${CSS.escape(id)}"]`)?.closest<HTMLElement>('[data-slot="form-field"]');
 
   if (field) {
     field.scrollIntoView({ block: 'center' });
-    field.focus({ preventScroll: true });
+    const inside = field.matches(CONTROLS.join(', '))
+      ? undefined
+      : CONTROLS.map(selector => field.querySelector<HTMLElement>(selector)).find(Boolean);
+    (inside ?? field).focus({ preventScroll: true });
   }
 };
 

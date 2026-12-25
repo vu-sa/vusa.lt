@@ -45,18 +45,18 @@ describe('useTenantStatusHistory', () => {
   it('requests the given tenants and range', async () => {
     const history = useTenantStatusHistory();
 
-    await history.load(['3'], 90);
+    await history.load(['3'], '2026-07-01', '2026-12-20');
 
     expect(requestUrl.value).toContain('tenant_ids=3');
-    expect(requestUrl.value).toContain('days=90');
+    expect(requestUrl.value).toContain('from=2026-07-01&to=2026-12-20');
     expect(execute).toHaveBeenCalledTimes(1);
   });
 
   it('does not refetch for the same tenants and range', async () => {
     const history = useTenantStatusHistory();
 
-    await history.load(['3'], 90);
-    await history.load(['3'], 90);
+    await history.load(['3'], '2026-07-01', '2026-12-20');
+    await history.load(['3'], '2026-07-01', '2026-12-20');
 
     expect(execute).toHaveBeenCalledTimes(1);
   });
@@ -64,18 +64,18 @@ describe('useTenantStatusHistory', () => {
   it('refetches when the range changes even if the tenants stay the same', async () => {
     const history = useTenantStatusHistory();
 
-    await history.load(['3'], 90);
-    await history.load(['3'], 180);
+    await history.load(['3'], '2026-07-01', '2026-12-20');
+    await history.load(['3'], '2026-07-01', '2027-01-31');
 
     expect(execute).toHaveBeenCalledTimes(2);
-    expect(requestUrl.value).toContain('days=180');
+    expect(requestUrl.value).toContain('to=2027-01-31');
   });
 
   it('refetches when tenants change even if the range stays the same', async () => {
     const history = useTenantStatusHistory();
 
-    await history.load(['3'], 90);
-    await history.load(['6'], 90);
+    await history.load(['3'], '2026-07-01', '2026-12-20');
+    await history.load(['6'], '2026-07-01', '2026-12-20');
 
     expect(execute).toHaveBeenCalledTimes(2);
   });
@@ -83,8 +83,8 @@ describe('useTenantStatusHistory', () => {
   it('bypasses the dedup key when forced', async () => {
     const history = useTenantStatusHistory();
 
-    await history.load(['3'], 90);
-    await history.load(['3'], 90, true);
+    await history.load(['3'], '2026-07-01', '2026-12-20');
+    await history.load(['3'], '2026-07-01', '2026-12-20', true);
 
     expect(execute).toHaveBeenCalledTimes(2);
     expect(requestUrl.value).toContain('refresh=1');
@@ -93,7 +93,7 @@ describe('useTenantStatusHistory', () => {
   it('does nothing for an empty tenant list', async () => {
     const history = useTenantStatusHistory();
 
-    await history.load([], 90);
+    await history.load([], '2026-07-01', '2026-12-20');
 
     expect(execute).not.toHaveBeenCalled();
   });
@@ -101,7 +101,7 @@ describe('useTenantStatusHistory', () => {
   it('polls incomplete history and stops once every selected tenant-day is ready', async () => {
     data.value = { points: [], missingDates: ['2026-10-19'], pending: true, baselineDate: null };
     const history = useTenantStatusHistory();
-    await history.load(['3'], 30);
+    await history.load(['3'], '2026-11-21', '2026-12-20');
     expect(history.pending.value).toBe(true);
     execute.mockImplementationOnce(async () => {
       data.value = { points: [], missingDates: [], pending: false, baselineDate: null };
@@ -116,13 +116,13 @@ describe('useTenantStatusHistory', () => {
   it('does not show the previous tenant\'s pending state or gaps while the next one loads', async () => {
     data.value = { points: [], missingDates: ['2026-10-19'], pending: true, baselineDate: '2026-06-30' };
     const history = useTenantStatusHistory();
-    await history.load(['3'], 30);
+    await history.load(['3'], '2026-11-21', '2026-12-20');
     expect(history.missingDates.value).toEqual(['2026-10-19']);
 
     execute.mockImplementationOnce(async () => {
       isSuccess.value = false;
     });
-    await history.load(['6'], 30);
+    await history.load(['6'], '2026-11-21', '2026-12-20');
 
     expect(history.pending.value).toBe(false);
     expect(history.missingDates.value).toEqual([]);

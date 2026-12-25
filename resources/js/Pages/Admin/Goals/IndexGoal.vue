@@ -15,7 +15,7 @@
     @row-action="(_item, key) => deleteActions.select(key)"
   >
     <template #actions>
-      <Badge variant="outline" class="text-xs" :title="$t('goals.experimental_note')">
+      <Badge variant="outline" :title="$t('goals.experimental_note')">
         {{ $t('goals.experimental') }}
       </Badge>
       <Button v-if="canCreate" as-child variant="brand">

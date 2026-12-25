@@ -51,7 +51,7 @@
         :duties
         :default-dutiable-id
         show-cancel
-        autofocus
+        focus-on-mount
         @submit="onReplySubmit"
         @cancel="closeReply"
       />

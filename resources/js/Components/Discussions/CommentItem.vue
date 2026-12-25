@@ -37,7 +37,7 @@
         :submit-label="$t('Išsaugoti')"
         :submitting
         show-cancel
-        autofocus
+        focus-on-mount
         quiet-mentions
         @submit="onEditSubmit"
         @cancel="editing = false"
@@ -137,6 +137,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Ban, CheckCircle2, CornerDownRight, MoreHorizontal, Pencil, SmilePlus, ThumbsUp, Trash2 } from '@lucide/vue';
 
 import './comment-content.css';
+import '@/Components/TipTap/mention.css';
 
 import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import CommentImages from '@/Components/Discussions/CommentImages.vue';

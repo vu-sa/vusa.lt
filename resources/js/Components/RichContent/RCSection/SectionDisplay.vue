@@ -1,7 +1,7 @@
 <template>
   <component :is="band?.isBand === false ? 'div' : 'section'" :id="anchorId ? `rc-${anchorId}` : undefined"
     :class="band?.classes ?? []">
-    <div :class="['@container/rc-block container relative z-10 mx-auto px-4', INNER_CLASS[inner]]">
+    <div :class="['@container/rc-block relative z-10 mx-auto w-full px-(--rc-inset,1rem)', INNER_CLASS[inner]]">
       <SectionHeader v-if="!editable && title" :id="headingId" :title :subtitle :eyebrow :align :level="headingLevel" :show-separator :inverted="band?.tint === 'emphasis'" />
 
       <!-- Editable: same fields as SectionHeader.vue, laid out identically, but every
@@ -19,13 +19,13 @@
             </EyebrowLabel>
             <RCInlineText
               :as="`h${resolvedLevel}`"
-              :model-value="title ?? ''" editable :placeholder="$t('rich-content.enter_section_title')"
+              :model-value="title ?? ''" editable :placeholder="$t('rich-content.title')"
               :class="['u-display scroll-mt-32 text-balance text-foreground', SECTION_HEADING_SIZE_CLASS[resolvedLevel]]"
               @update:model-value="updateOptions({ title: $event })"
             />
             <p v-if="subtitle || editable" :class="['mt-4 max-w-2xl leading-relaxed text-muted-foreground', align === 'start' ? '' : 'mx-auto']">
               <RCInlineText as="span" :model-value="subtitle ?? ''" editable
-                :placeholder="$t('rich-content.enter_section_subtitle')" @update:model-value="updateOptions({ subtitle: $event })" />
+                :placeholder="$t('rich-content.subtitle')" @update:model-value="updateOptions({ subtitle: $event })" />
             </p>
           </div>
         </div>

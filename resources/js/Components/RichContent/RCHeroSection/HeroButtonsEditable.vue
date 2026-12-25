@@ -1,6 +1,6 @@
 <template>
   <div class="relative">
-    <p v-if="variant === 'banner'" class="absolute bottom-full left-0 mb-2 text-xs text-zinc-500 dark:text-zinc-400">
+    <p v-if="variant === 'banner'" class="absolute bottom-full left-0 mb-2 text-xs text-muted-foreground">
       {{ $t('rich-content.hero_banner_buttons_hint') }}
     </p>
     <div

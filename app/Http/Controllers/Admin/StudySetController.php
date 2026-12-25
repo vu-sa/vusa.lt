@@ -144,7 +144,7 @@ class StudySetController extends AdminController
     private function syncCourses(StudySet $studySet, array $courses): void
     {
         $submittedIds = array_filter(array_column($courses, 'id'));
-        $studySet->courses()->whereNotIn('id', $submittedIds)->delete();
+        $studySet->courses()->whereNotIn('id', $submittedIds)->get()->each->delete();
 
         foreach ($courses as $index => $courseData) {
             $attributes = Arr::only($courseData, ['name', 'order', 'semester', 'credits', 'is_visible']);

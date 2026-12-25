@@ -33,7 +33,7 @@
           <Link
             v-if="otherLangURL"
             :href="otherLangURL"
-            class="inline-flex items-center gap-2 border border-border px-2.5 py-1 transition-colors hover:border-brand hover:text-brand"
+            class="inline-flex items-center gap-2 border border-border px-2.5 py-1 transition-colors hover:border-brand hover:text-brand sm:-my-[5px]"
           >
             <LocaleFlag :locale="otherLocale" />
             <span>{{ $t('news.read_in_other_language') }}</span>
@@ -65,7 +65,6 @@
         sizes="(min-width: 896px) 848px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 40px)"
         :alt="article.title"
         ratio="16/9"
-        :grayscale="false"
         eager
         class="sm:-mt-8 sm:aspect-[2/1]"
         :style="{ viewTransitionName: `news-image-${article.id}` }"
@@ -81,12 +80,12 @@
         <!-- v-html: sanitized on write (News short mutator) -->
         <div v-if="article.short" class="rc-lead" v-html="article.short" />
 
-        <HighlightsCallout v-if="article.highlights?.length" :highlights="article.highlights as string[]" />
+        <HighlightsCallout v-if="article.highlights?.length" class="my-8" :highlights="article.highlights as string[]" />
 
         <!-- A nested canvas, not a `.wrapper` child, so its gutter/wide steps are zeroed out:
              the width here is already bounded by the column above. -->
         <div class="mt-8 rc-canvas text-base md:text-[1.0625rem]"
-          style="--rc-measure: 44rem; --rc-gutter: 0px; --rc-wide-step: 0px; --rc-content-step: 0px">
+          style="--rc-measure: 45rem; --rc-gutter: 0px; --rc-wide-step: 0px; --rc-content-step: 0px">
           <slot />
         </div>
       </ReadingSizeControl>
@@ -106,7 +105,7 @@
 
     <!-- ── Related ──────────────────────────────────────────────────────────────────────── -->
     <section v-if="relatedArticles.length > 0" class="border-t border-border bg-secondary/40">
-      <div class="mx-auto max-w-7xl px-5 py-14 sm:px-6 lg:px-8 lg:py-20">
+      <div class="mx-auto max-w-7xl px-5 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
         <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
           <div>
             <EyebrowLabel>{{ $t('news.read_on') }}</EyebrowLabel>
@@ -144,7 +143,7 @@ import { EyebrowLabel, MediaFrame, ReadingSizeControl, ShareButton, TagChip } fr
 import type { ImageData } from '@/Types/media';
 import { formatDate, parseDate } from '@/Utils/dateTime';
 
-import HighlightsCallout from './HighlightsCallout.vue';
+import HighlightsCallout from '../HighlightsCallout.vue';
 import NewsCard from './NewsCard.vue';
 
 import IFluentArrowLeft16Regular from '~icons/fluent/arrow-left-16-regular';

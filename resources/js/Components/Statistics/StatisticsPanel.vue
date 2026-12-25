@@ -1,22 +1,25 @@
 <template>
   <section
-    :class="['flex min-w-0 flex-col border border-border bg-card', props.class]"
+    :class="['flex min-w-0 flex-col u-panel', props.class]"
     data-slot="statistics-panel"
     :data-collapsed="collapsible && !isOpen ? 'true' : undefined"
   >
     <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-3 sm:px-5">
       <div class="flex min-w-0 items-center gap-2">
         <component :is="icon" v-if="icon" class="size-4 shrink-0 text-brand" aria-hidden="true" />
-        <h3 class="min-w-0 text-xs font-semibold uppercase tracking-[0.06em] text-foreground">
+        <component :is="headingTag" class="min-w-0 text-base font-semibold text-foreground">
           {{ title }}
-        </h3>
+        </component>
         <span
           v-if="badge"
-          class="shrink-0 border border-border bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+          class="shrink-0 rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-2xs font-medium text-muted-foreground"
           data-slot="statistics-panel-badge"
         >
           {{ badge }}
         </span>
+        <InfoHint v-if="$slots.info" :title>
+          <slot name="info" />
+        </InfoHint>
       </div>
 
       <div v-if="$slots.actions || collapsible" class="flex max-w-full flex-wrap items-center gap-2 sm:justify-end">
@@ -64,7 +67,7 @@
 
     <footer
       v-if="(!collapsible || isOpen) && ($slots.footer || footnote)"
-      class="mt-auto border-t border-border bg-secondary/20 px-4 py-2.5 text-xs text-muted-foreground sm:px-5"
+      class="mt-auto border-t border-border rounded-b-lg bg-(--inset) px-4 py-2.5 text-xs text-muted-foreground sm:px-5"
       data-slot="statistics-panel-footer"
     >
       <slot name="footer">
@@ -80,6 +83,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { computed, ref, type Component, type HTMLAttributes } from 'vue';
 
 import OverviewChart from '@/Components/Overview/OverviewChart.vue';
+import InfoHint from '@/Components/Patterns/InfoHint.vue';
 import { Button } from '@/Components/ui/button';
 
 import { chartTones } from './chartTones';
@@ -87,12 +91,15 @@ import type { ChartTone } from './types';
 
 const props = withDefaults(defineProps<{
   title: string;
+  /** `h2` for a panel that stands outside the page's chapters. */
+  headingTag?: 'h2' | 'h3';
   icon?: Component;
   badge?: string;
   headline?: string;
   headlineTone?: ChartTone;
   /** The chart's message in words (O17): for screen readers, and shown only while the panel is collapsed. */
   summary?: string;
+  /** Only context without which the figures would be misread, in a few words; explanations go in the `info` slot. */
   footnote?: string;
   collapsible?: boolean;
   startCollapsed?: boolean;
@@ -100,6 +107,7 @@ const props = withDefaults(defineProps<{
   open?: boolean | null;
   class?: HTMLAttributes['class'];
 }>(), {
+  headingTag: 'h3',
   icon: undefined,
   badge: undefined,
   headline: undefined,

@@ -14,7 +14,7 @@ class TypeController extends AdminController
         $destinations = $catalog->taxonomyDestinations(auth()->user());
         abort_if($destinations === [], 403);
 
-        return Inertia::render('Admin/ModelMeta/IndexTypes', [
+        return Inertia::render('Admin/Taxonomies/IndexTypes', [
             'destinations' => $destinations,
         ]);
     }

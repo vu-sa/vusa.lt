@@ -1,7 +1,7 @@
 <template>
   <ReservationInfoCard data-slot="reservation-details-aside">
     <div class="space-y-1 p-4">
-      <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+      <p class="text-2xs u-caps text-muted-foreground">
         {{ $t('Laikotarpis') }}
       </p>
       <p class="text-sm font-medium text-foreground">
@@ -14,7 +14,7 @@
 
     <div class="space-y-3 p-4" data-slot="reservation-participants">
       <div class="flex items-center justify-between gap-2">
-        <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+        <p class="text-2xs u-caps text-muted-foreground">
           {{ $t('reservations.show.participants') }}
           <span v-if="users.length" class="ml-1 font-normal tabular-nums">({{ users.length }})</span>
         </p>

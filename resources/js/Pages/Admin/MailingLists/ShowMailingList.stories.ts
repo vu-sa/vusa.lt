@@ -1,5 +1,5 @@
 import preview from '#storybook/preview';
-import { isEditor, recordPageMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
+import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { MailingListMode, MailingListSyncStatus } from '@/Types/enums';
 
 import ShowMailingList from './ShowMailingList.vue';
@@ -43,8 +43,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
     },
   }),
   title: 'Admin/Record pages/Mailing list',
+  component: ShowMailingList,
   tags: ['record-page', '!autodocs'],
-});
+} as RecordPageStoryMeta);
 
 export default meta;
 

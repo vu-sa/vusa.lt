@@ -21,7 +21,6 @@ return [
         'name' => 'Name',
         'description_label' => 'Description',
         'description_hint' => 'One sentence under the section name on the wiki home.',
-        'editing_english' => 'Editing the English version',
         'no_english' => 'no English',
         'articles' => '{0} No entries|{1} :count entry|[2,*] :count entries',
         'empty' => 'No sections yet.',
@@ -37,7 +36,6 @@ return [
         'collections' => 'Collections',
     ],
     'library' => [
-        'lead' => 'Every step on the representatives’ path by audience, kind and importance.',
         'new_step' => 'New step',
         'search_placeholder' => 'Search steps',
         'inactive' => 'Inactive',
@@ -78,7 +76,6 @@ return [
         ],
     ],
     'knowledge' => [
-        'lead' => 'Every wiki entry by audience, section and importance.',
         'new_item' => 'New entry',
         'search_placeholder' => 'Search entries',
         'empty_title' => 'The wiki is empty',
@@ -101,10 +98,9 @@ return [
     ],
     'fields' => [
         'action' => 'Button',
-        'action_hint' => 'Optional: takes the rep to where the step is done. Reps tick the step themselves.',
+        'action_hint' => 'Optional: takes the rep to where the step is done. Use a platform page (/mano/…) or a full address (https://…). Reps tick the step themselves.',
         'action_label' => 'Button text',
         'action_url' => 'Link',
-        'action_url_hint' => 'A platform page (/mano/…) or a full address (https://…)',
         'section' => 'Section',
         'kind' => 'Kind',
         'kind_hint' => 'Action – to do during the term; preparation – repeated before every meeting',

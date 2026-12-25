@@ -1,31 +1,17 @@
 <template>
   <article
     class="group flex flex-col transition-colors"
-    :class="{ 'opacity-75': variant === 'past' }"
     data-slot="event-card"
   >
-    <component
-      :is="useInertia ? Link : 'a'"
-      v-if="variant === 'compact'"
-      :href="eventHref"
-      class="flex items-center gap-4 border-b border-border py-4 hover:bg-secondary/40 pointer-coarse:min-h-11"
-    >
-      <DatePlate :date="eventDateObj" class="w-14 border border-border bg-secondary/40" />
-      <span class="min-w-0 flex-1">
-        <span class="block text-sm font-bold text-foreground transition-colors group-hover:text-brand"><SearchMatch v-if="titleMatch" :match="titleMatch" /><template v-else>{{ eventTitle }}</template></span>
-        <span class="mt-1 block text-xs text-muted-foreground">{{ formattedDateTime }}</span>
-      </span>
-      <IFluentArrowUpRight20Regular class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-    </component>
     <!-- 16:10 fixed-ratio image frame per v0 design -->
     <component :is="useInertia ? Link : 'a'"
-      v-else
       :href="eventHref"
       class="relative aspect-[16/9] overflow-hidden border border-border bg-secondary"
     >
       <img
         v-if="imageUrl && !imageLoadError"
         class="size-full object-cover transition-transform duration-400 group-hover:scale-103"
+        :class="{ 'opacity-75': variant === 'past' }"
         :src="imageUrl"
         :srcset="mainImageSrcset"
         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -57,7 +43,7 @@
           v-if="eventTypeName"
           :class="[
             'border-b border-l border-border bg-background/90 px-2 py-0.5',
-            'text-[0.625rem] font-bold uppercase tracking-wider text-brand backdrop-blur-xs truncate',
+            'text-2xs font-bold uppercase tracking-wider text-brand backdrop-blur-xs truncate',
           ]"
         >
           {{ eventTypeName }}
@@ -66,7 +52,7 @@
           v-if="tenantShortname"
           :class="[
             'border-b border-l border-border bg-background/90 px-2 py-0.5',
-            'text-[0.625rem] font-bold uppercase tracking-wider text-muted-foreground backdrop-blur-xs truncate',
+            'text-2xs font-bold uppercase tracking-wider text-muted-foreground backdrop-blur-xs truncate',
           ]"
         >
           {{ tenantShortname }}
@@ -75,15 +61,15 @@
     </component>
 
     <!-- Content -->
-    <div v-if="variant !== 'compact'" class="flex flex-1 flex-col pt-4">
+    <div class="flex flex-1 flex-col pt-4">
       <!-- Title -->
-      <h3 class="text-pretty text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
+      <h2 class="text-pretty text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
         <component :is="useInertia ? Link : 'a'" :href="eventHref">
           <SearchMatch v-if="titleMatch" :match="titleMatch" /><template v-else>
             {{ eventTitle }}
           </template>
         </component>
-      </h3>
+      </h2>
 
       <!-- Metadata -->
       <div class="mt-2 flex flex-col gap-1 text-sm text-muted-foreground">
@@ -158,7 +144,7 @@ const page = usePage();
 
 const props = withDefaults(defineProps<{
   event: CalendarEventLike | App.Entities.Calendar;
-  variant?: 'upcoming' | 'past' | 'compact';
+  variant?: 'upcoming' | 'past';
   showBadges?: boolean;
   inertia?: boolean;
 }>(), {

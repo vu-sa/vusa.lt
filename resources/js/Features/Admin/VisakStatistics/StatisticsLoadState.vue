@@ -7,11 +7,12 @@
       {{ $t('visak.gantt.retry') }}
     </Button>
   </div>
-  <div v-else class="min-h-32 animate-pulse bg-muted" role="status" :aria-label="$t('Įkeliama...')" />
+  <Skeleton v-else class="min-h-32" role="status" :aria-label="$t('Įkeliama...')" />
 </template>
 
 <script setup lang="ts">
 import { Button } from '@/Components/ui/button';
+import { Skeleton } from '@/Components/ui/skeleton';
 
 defineProps<{ failed: boolean }>();
 defineEmits<{ retry: [] }>();

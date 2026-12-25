@@ -28,7 +28,7 @@
           </div>
 
           <!-- Rows of their own: the buttons centre on the title alone, and an expanding description never moves them. -->
-          <p :class="['row-start-2 flex min-w-0 items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em]', mainColumn(), eyebrowClass]" data-slot="record-eyebrow">
+          <p :class="['row-start-2 flex min-w-0 items-center gap-2 text-xs u-caps', mainColumn(), eyebrowClass]" data-slot="record-eyebrow">
             <component :is="eyebrowIcon ?? entityDefinition?.icon" v-if="eyebrowIcon || entityDefinition" class="size-4 shrink-0" aria-hidden="true" />
             {{ eyebrow ?? $t(resolvedEntityLabel) }}
             <span v-if="eyebrowSrLabel" class="sr-only">{{ eyebrowSrLabel }}</span>
@@ -227,7 +227,7 @@
         :class="[STICKY_UNDER_CHROME_CLASS, 'mt-7 border-b border-border bg-transparent py-3 md:hidden']"
         data-slot="record-section-switcher"
       >
-        <label :for="switcherId" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+        <label :for="switcherId" class="mb-1.5 block text-2xs u-caps text-muted-foreground">
           {{ $t('Rodyti') }}
         </label>
         <NativeSelect :id="switcherId" :model-value="mobileSection" :options="switcherOptions" @update:model-value="pickMobileSection" @change="selectSection(($event.target as HTMLSelectElement).value)" />
@@ -272,7 +272,7 @@
                 :id="`record-section-${recordId}-${section.value}`"
                 :class="[
                   'mb-4 flex items-center gap-2 text-xl font-semibold text-foreground',
-                  sectionLayout !== 'stacked' && 'md:hidden',
+                  sectionLayout !== 'stacked' && 'md:sr-only',
                   hasTabs && 'max-md:sr-only',
                 ]"
               >

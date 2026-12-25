@@ -36,7 +36,7 @@ class InstitutionTypeController extends AdminController
             ->orderBy('id')
             ->get();
 
-        return Inertia::render('Admin/ModelMeta/IndexDomainTypes', [
+        return Inertia::render('Admin/Taxonomies/IndexDomainTypes', [
             'typeKind' => 'institutionType',
             'types' => $this->appendForceDeleteBlockedReason($types, $request)->values(),
             'deletedCount' => InstitutionType::onlyTrashed()->count(),
@@ -50,7 +50,7 @@ class InstitutionTypeController extends AdminController
     #[Authorize('create', InstitutionType::class)]
     public function create(): Response
     {
-        return Inertia::render('Admin/ModelMeta/CreateType', [
+        return Inertia::render('Admin/Taxonomies/CreateType', [
             'typeKind' => 'institutionType',
             'contentTypes' => InstitutionType::select('id', 'title', 'parent_id')->get(),
         ]);
@@ -99,7 +99,7 @@ class InstitutionTypeController extends AdminController
             'institutions' => fn ($query) => $query->select('id', 'name'),
         ]);
 
-        return Inertia::render('Admin/ModelMeta/ShowType', [
+        return Inertia::render('Admin/Taxonomies/ShowType', [
             'typeKind' => 'institutionType',
             'contentType' => $type->toFullArray(),
             'attachedModels' => $type->institutions->map(fn ($model): array => [
@@ -127,7 +127,7 @@ class InstitutionTypeController extends AdminController
     #[Authorize('update', 'type')]
     public function edit(InstitutionType $type): Response
     {
-        return Inertia::render('Admin/ModelMeta/EditType', [
+        return Inertia::render('Admin/Taxonomies/EditType', [
             'typeKind' => 'institutionType',
             'contentType' => $type->toFullArray(),
             'contentTypes' => InstitutionType::select('id', 'title', 'parent_id')->get(),

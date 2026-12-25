@@ -3,7 +3,6 @@
 return [
     'overview' => [
         'title' => 'Overview',
-        'lead' => 'What is ready to publish and how people visit the site.',
         'tenant' => 'Unit',
         'period' => 'Period',
         'numbers' => [

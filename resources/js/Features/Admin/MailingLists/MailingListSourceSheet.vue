@@ -115,10 +115,10 @@
 
       <template v-else>
         <FormFieldWrapper id="source_email" :label="$t('mailing_lists.sheet.email')" :error="form.errors.email" required>
-          <Input id="source_email" v-model="form.email" type="email" autocomplete="off" data-testid="source-email" />
+          <Input id="source_email" v-model="form.email" type="email" placeholder="vardas.pavarde@vusa.lt" autocomplete="off" data-testid="source-email" />
         </FormFieldWrapper>
         <FormFieldWrapper id="source_display_name" :label="$t('mailing_lists.sheet.display_name')" :error="form.errors.display_name">
-          <Input id="source_display_name" v-model="form.display_name" />
+          <Input id="source_display_name" v-model="form.display_name" :placeholder="$t('pvz. Vardenis Pavardenis')" />
         </FormFieldWrapper>
         <FormFieldWrapper id="source_expires_on" :label="$t('mailing_lists.sheet.expires_on')" :error="form.errors.expires_on">
           <DatePicker id="source_expires_on" :model-value="form.expires_on" clearable @update:model-value="setExpiry" />
@@ -177,7 +177,7 @@
       </div>
 
       <FormFieldWrapper id="source_note" :label="$t('mailing_lists.sheet.note')" :hint="$t('mailing_lists.sheet.note_hint')" :error="form.errors.note">
-        <Input id="source_note" v-model="form.note" />
+        <Input id="source_note" v-model="form.note" :placeholder="$t('pvz. Padeda ruošti naujienlaiškį')" />
       </FormFieldWrapper>
     </div>
   </SheetForm>

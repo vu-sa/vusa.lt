@@ -13,7 +13,9 @@
 
       <DialogClose
         :class="[
-          'absolute z-20 top-2.5 right-2.5 flex size-8 items-center justify-center rounded-md opacity-70 pointer-coarse:top-1 pointer-coarse:right-1 pointer-coarse:size-11 transition-opacity hover:opacity-100',
+          'absolute z-20 right-2.5 flex size-8 items-center justify-center rounded-md opacity-70 pointer-coarse:right-1 pointer-coarse:size-11 transition-opacity hover:opacity-100',
+          // On the title's line, which the handle pushes down in a bottom sheet.
+          side === 'bottom' ? 'top-10.5 pointer-coarse:top-9' : 'top-2.5 pointer-coarse:top-1',
           'focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden',
           'data-[state=open]:bg-accent ring-offset-background disabled:pointer-events-none',
         ]"

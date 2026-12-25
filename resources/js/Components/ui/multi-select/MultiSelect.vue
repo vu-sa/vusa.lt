@@ -2,12 +2,13 @@
   <Combobox v-model="selectedItems" multiple :by="valueField" :filter-function :open="isOpen" @update:open="isOpen = $event">
     <ComboboxAnchor
       :class="cn(
-        'relative flex min-h-11 w-full items-center gap-1.5 border border-border bg-secondary/50 px-3 py-2 text-sm transition-colors',
-        'focus-within:bg-background focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 focus-within:outline-none',
+        'relative flex min-h-11 w-full items-center gap-1.5 rounded-md border border-border bg-field px-3 py-2 text-sm transition-[color,background-color,border-color,box-shadow]',
+        'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 focus-within:outline-none',
         compact ? 'flex-nowrap overflow-hidden' : 'flex-wrap',
-        disabled && 'cursor-not-allowed opacity-50',
+        disabled && 'u-field-disabled',
         props.class,
       )"
+      :aria-disabled="disabled || undefined"
       @click="openFromField"
     >
       <!-- Selected tags -->
@@ -15,7 +16,7 @@
         v-for="item in visibleItems"
         :key="getItemValue(item)"
         variant="secondary"
-        :class="['flex items-center gap-1', isLocked(item) ? 'opacity-60' : 'pr-1', compact ? 'min-w-0 shrink overflow-hidden' : 'shrink-0']"
+        :class="['flex items-center gap-1', isLocked(item) ? 'text-muted-foreground' : 'pr-1', compact ? 'min-w-0 shrink overflow-hidden' : 'shrink-0']"
       >
         <slot name="selected-item" :item>
           <span class="max-w-[150px] truncate">{{ getItemLabel(item) }}</span>
@@ -46,6 +47,7 @@
         :id
         v-model="searchTerm"
         :aria-label
+        :aria-labelledby="id || ariaLabel ? undefined : fieldLabelId"
         :class="compact ? 'min-w-6' : 'min-w-[80px]'"
         class="flex-1 bg-transparent text-sm placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         :placeholder="selectedItems.length === 0 ? placeholder : ''"
@@ -61,7 +63,7 @@
     </ComboboxAnchor>
 
     <!-- Dropdown list using ComboboxList which wraps Portal + Content -->
-    <ComboboxList class="min-w-[var(--reka-popper-anchor-width)] w-full">
+    <ComboboxList :aria-labelledby="fieldLabelId" :aria-label="fieldLabelId ? undefined : (ariaLabel ?? placeholder)" class="min-w-[var(--reka-popper-anchor-width)] w-full">
       <ComboboxViewport class="max-h-60 overflow-y-auto p-1 w-full">
         <ComboboxEmpty class="flex flex-col items-center justify-center py-6 text-center text-sm text-muted-foreground">
           <p>{{ emptyText }}</p>
@@ -137,7 +139,10 @@ import {
   measureRow,
 } from '@/Components/ui/combobox';
 import { Badge } from '@/Components/ui/badge';
+import { useFieldLabel } from '@/Composables/useFieldLabel';
 import { cn } from '@/Utils/Shadcn/utils';
+
+const fieldLabelId = useFieldLabel();
 
 const props = withDefaults(defineProps<{
   id?: string;

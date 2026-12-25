@@ -17,7 +17,8 @@ const stubs = {
     template: '<a class="event-actions-stub" :data-registration-url="registrationUrl" :data-is-past="String(isPast)" :data-is-live="String(isLive)"><slot /></a>',
   },
   EventDetailsCard: {
-    template: '<div class="event-details-card-stub" />',
+    props: { documents: Array },
+    template: '<div class="event-details-card-stub">{{ documents?.map(document => document.title).join() }}</div>',
   },
   PhotoGalleryGridDisplay: {
     props: { element: Object },
@@ -83,46 +84,34 @@ describe('Public/CalendarEvent.vue', () => {
       expect(wrapper.text()).not.toContain('Posėdžio puslapis');
     });
 
-    it('renders the agenda and a link to the meeting page', () => {
-      const wrapper = mountPage({ meeting: makeMeeting() });
-
-      expect(wrapper.text()).toContain('Darbotvarkė');
-      expect(wrapper.text()).toContain('Dėl veiklos plano');
-      // The agenda row's right-aligned time, trimmed from the TIME column's HH:MM:SS.
-      expect(wrapper.text()).toContain('18:30');
-      expect(wrapper.text()).toContain('Posėdžio puslapis');
-    });
-
-    it('hides the meeting-page link when the meeting is not publicly visible per settings', () => {
-      const wrapper = mountPage({ meeting: makeMeeting({ is_publicly_visible: false }) });
-
-      // The agenda still renders inline — only the link through to the meeting page is gated.
-      expect(wrapper.text()).toContain('Darbotvarkė');
-      expect(wrapper.text()).not.toContain('Posėdžio puslapis');
-    });
-
-    it('shows the sibling announcement dates next to the previous/next links', () => {
+    it('lists the questions by title and sends the reader to the meeting page for decisions', () => {
       const wrapper = mountPage({
+        event: { id: 1, title: 'Test Event', date: '2020-01-01T18:00:00+00:00' },
         meeting: makeMeeting(),
-        previousMeetingEvent: { id: 2, title: 'Ankstesnis posėdis', date: '2029-12-01T18:00:00+00:00' },
-        nextMeetingEvent: { id: 3, title: 'Kitas posėdis', date: '2030-02-01T18:00:00+00:00' },
       });
 
-      expect(wrapper.text()).toContain('Ankstesnis posėdis');
-      expect(wrapper.text()).toContain('Kitas posėdis');
-      expect(wrapper.text()).toContain('2029');
-      expect(wrapper.text()).toContain('2030');
+      expect(wrapper.get('[data-slot="agenda-outline"]').text()).toContain('Dėl veiklos plano');
+      expect(wrapper.text()).toContain('18:30');
+      expect(wrapper.text()).toContain('Sprendimai ir balsavimai');
+      expect(wrapper.findComponent({ name: 'PublicAgendaList' }).exists()).toBe(false);
     });
 
-    it('renders no sibling nav when there is no previous or next announcement', () => {
+    it('promises no decisions before the meeting has happened', () => {
       const wrapper = mountPage({ meeting: makeMeeting() });
 
-      expect(wrapper.find('nav').exists()).toBe(false);
+      expect(wrapper.text()).toContain('Posėdžio puslapis');
+      expect(wrapper.text()).not.toContain('Sprendimai ir balsavimai');
     });
 
-    it('renders a documents section only when documents are linked', () => {
-      expect(mountPage({ meeting: makeMeeting() }).text()).not.toContain('Dokumentai');
+    it('keeps the full agenda here when the meeting has no public page', () => {
+      const wrapper = mountPage({ meeting: makeMeeting({ is_publicly_visible: false }) });
 
+      expect(wrapper.findComponent({ name: 'PublicAgendaList' }).exists()).toBe(true);
+      expect(wrapper.text()).not.toContain('Posėdžio puslapis');
+      expect(wrapper.text()).not.toContain('Sprendimai ir balsavimai');
+    });
+
+    it('hands the meeting documents to the details card', () => {
       const withDocs = mountPage({
         meeting: makeMeeting({
           documents: [{
@@ -136,8 +125,7 @@ describe('Public/CalendarEvent.vue', () => {
         }),
       });
 
-      expect(withDocs.text()).toContain('Dokumentai');
-      expect(withDocs.text()).toContain('VU SA Parlamento protokolas');
+      expect(withDocs.get('.event-details-card-stub').text()).toBe('VU SA Parlamento protokolas');
     });
   });
 
@@ -148,7 +136,7 @@ describe('Public/CalendarEvent.vue', () => {
   it('puts the event details before the description on mobile', () => {
     const wrapper = mountPage();
 
-    const main = wrapper.find('main');
+    const main = wrapper.find('.order-last');
     const aside = wrapper.find('aside');
 
     expect(main.exists()).toBe(true);

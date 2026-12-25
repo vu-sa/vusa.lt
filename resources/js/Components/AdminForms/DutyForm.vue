@@ -3,9 +3,9 @@
     :title="dutyTitle"
     :bar-title
     :head-title="barTitle"
-    :lead="isEditing ? (duty?.institution?.short_name ?? duty?.institution?.name) : $t('Sukurk naują pareigybę institucijoje')"
+    :lead="isEditing ? (duty?.institution?.short_name ?? duty?.institution?.name) : undefined"
     :entity-type="ModelEnum.DUTY"
-    :required-note="true"
+    :required-note="canEditDuty"
     :activity-subject="duty?.id ? { type: 'duty', id: duty.id } : undefined"
     :created-at="duty?.created_at"
     :updated-at="duty?.updated_at"
@@ -15,15 +15,15 @@
     :dirty="form.isDirty"
     :errors="form.errors"
     :field-ids
-    :mode="isEditing ? 'edit' : 'create'"
+    :mode="!canEditDuty ? 'view' : isEditing ? 'edit' : 'create'"
     :locale="activeLocale"
-    :available-locales="['lt', 'en']"
+    :available-locales="canEditDuty ? ['lt', 'en'] : []"
     :missing-locale-counts
     @update:locale="activeLocale = $event"
     @submit="emit('submit:form', form)"
   >
     <template v-if="isEditing" #title-status>
-      <StatusBadge :status="operatingStatuses[form.is_active ? 'active' : 'inactive']" />
+      <StatusBadge :status="operatingStatuses[(duty.is_active ?? true) ? 'active' : 'inactive']" />
     </template>
 
     <template #title>
@@ -33,7 +33,7 @@
     <!-- Cross tenant duty alert -->
     <div
       v-if="!canEditDuty"
-      class="border border-status-attention-border bg-status-attention-surface p-4 text-xs text-status-attention"
+      class="rounded-md border border-status-attention-border bg-status-attention-surface p-4 text-xs text-status-attention"
     >
       {{ $t('forms.fields.cross_tenant_duty_notice') }}
     </div>
@@ -50,7 +50,7 @@
         <Input
           id="duty-name"
           v-model="form.name[activeLocale]"
-          :placeholder="activeLocale === 'lt' ? $t('Pirmininkas, Koordinatorius…') : 'Chair, Coordinator…'"
+          :placeholder="FIELD_EXAMPLES.duty[activeLocale]"
         />
       </FormFieldWrapper>
 
@@ -101,8 +101,8 @@
             <Button
               id="institution_id"
               type="button"
-              variant="outline"
-              class="u-touch w-full justify-between font-normal"
+              variant="field"
+              class="w-full"
             >
               <span class="truncate" :class="{ 'text-muted-foreground': !selectedInstitution }">
                 {{ selectedInstitution?.name ?? $t('Pasirinkti instituciją…') }}
@@ -111,7 +111,7 @@
                 <InactiveInstitutionBadge :active="selectedInstitution?.is_active" />
                 <span
                   v-if="selectedInstitution?.tenant?.shortname"
-                  class="border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
+                  class="rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
                 >
                   {{ selectedInstitution.tenant.shortname }}
                 </span>
@@ -129,7 +129,7 @@
         :hint="$t('Aprašymas rodomas viešame puslapyje prie pareigybės.')"
         :error="form.errors[`description.${activeLocale}`]"
       >
-        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
+        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
       </FormFieldWrapper>
     </template>
 
@@ -141,6 +141,8 @@
       :acting-tenant-ids="actingAssignableTenantIds"
       :picked-users="assignableTenantUsers"
       :ex-officio-members
+      :holders="duty.current_users"
+      :manage-href="duty.id ? route('duties.show', duty.id) : undefined"
       @clear="clearAssignableTenants"
     />
 
@@ -155,30 +157,19 @@
     </SpotlightPopover>
 
     <!-- Aside Slot -->
-    <template #aside>
-      <FormPanel :title="$t('Nustatymai')" :icon="Building2">
+    <template v-if="canEditDuty" #aside>
+      <FormPanel
+        :title="$t('Nustatymai')"
+        :icon="Building2"
+      >
         <ActivityStatusField
-          v-if="isEditing && canEditDuty"
+          v-if="isEditing"
           id="duty-active"
           v-model="form.is_active"
           :error="form.errors.is_active"
           :hint="$t('Nebeveikianti pareigybė lieka su istorija, bet nebesiūloma priskiriant narius.')"
           data-testid="toggle-duty-active"
         />
-
-        <!-- Contacts grouping -->
-        <FormFieldWrapper
-          id="contacts_grouping"
-          :label="$t('Kontaktų rikiavimas')"
-          :error="form.errors.contacts_grouping"
-        >
-          <FormSegmentedControl
-            v-model="form.contacts_grouping"
-            :options="contactsGroupingOptions"
-            :label="$t('Kontaktų rikiavimas')"
-            test-id-prefix="contacts-grouping"
-          />
-        </FormFieldWrapper>
 
         <FormFieldWrapper
           v-if="dutyTypes && dutyTypes.length > 0"
@@ -204,12 +195,30 @@
             {{ $t('types.assignment_readonly') }}
           </p>
         </div>
+
+        <!-- Contacts grouping -->
+        <FormFieldWrapper
+          id="contacts_grouping"
+          :label="$t('Kontaktų rikiavimas')"
+          :error="form.errors.contacts_grouping"
+        >
+          <FormSegmentedControl
+            v-model="form.contacts_grouping"
+            :options="contactsGroupingOptions"
+            :label="$t('Kontaktų rikiavimas')"
+            test-id-prefix="contacts-grouping"
+          />
+        </FormFieldWrapper>
       </FormPanel>
 
       <FormPanel
-        v-if="canEditDuty || $page.props.auth?.user?.isSuperAdmin || (assignableDuties && assignableDuties.length > 0)"
+        v-model:open="extrasOpen"
         :title="$t('Papildomi nustatymai')"
         :icon="SlidersHorizontal"
+        collapsible
+        :summary="extrasSummary"
+        :invalid="Boolean(form.errors.places_to_occupy)"
+        data-testid="duty-extras-panel"
       >
         <!-- Ex-officio Target Duties -->
         <FormFieldWrapper
@@ -234,8 +243,8 @@
               <Button
                 id="ex_officio_duties"
                 type="button"
-                variant="outline"
-                class="u-touch w-full justify-between font-normal"
+                variant="field"
+                class="w-full"
               >
                 <span class="truncate" :class="{ 'text-muted-foreground': selectedExOfficioDuties.length === 0 }">
                   {{ selectedExOfficioDuties.length > 0
@@ -245,7 +254,7 @@
                 <span class="flex shrink-0 items-center gap-2">
                   <span
                     v-if="selectedExOfficioDuties.length > 0"
-                    class="border border-border bg-secondary px-1.5 py-0.5 text-xs font-semibold text-muted-foreground"
+                    class="rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-semibold text-muted-foreground"
                   >
                     {{ selectedExOfficioDuties.length }}
                   </span>
@@ -256,7 +265,7 @@
           </CollectionSelectDialog>
         </FormFieldWrapper>
 
-        <div v-if="canEditDuty" ref="seatCountControls">
+        <div ref="seatCountControls">
           <FormFieldWrapper
             v-if="seatCountExpanded || form.places_to_occupy != null || form.errors.places_to_occupy"
             id="places_to_occupy"
@@ -285,7 +294,7 @@
             v-else
             :title="$t('forms.fields.duty_seats_spotlight_title')"
             :description="$t('forms.fields.duty_seats_spotlight_body')"
-            :is-dismissed="seatCountSpotlight.isDismissed.value"
+            :is-dismissed="!extrasOpen || seatCountSpotlight.isDismissed.value"
             @dismiss="seatCountSpotlight.dismiss()"
           >
             <Button
@@ -340,10 +349,12 @@ import DuplicateDutyWarning from '@/Components/AdminForms/DuplicateDutyWarning.v
 import { useDuplicateDutyCheck } from '@/Components/AdminForms/useDuplicateDutyCheck';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { ModelEnum } from '@/Types/enums';
+import type { UserWithPivot } from '@/Types/DutyAssignment';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import ActivityStatusField from './ActivityStatusField.vue';
 import DutyAssignableTenantsSection from './Duty/DutyAssignableTenantsSection.vue';
@@ -366,6 +377,7 @@ interface DutyPropType {
   created_at?: string | null;
   updated_at?: string | null;
   institution?: { id?: string; name?: string; short_name?: string } | null;
+  current_users?: UserWithPivot[];
 }
 
 const props = withDefaults(defineProps<{
@@ -616,6 +628,13 @@ const selectedExOfficioDuties = computed(() => {
   const ids = new Set(form.ex_officio_target_duty_ids.map(String));
   return (props.assignableDuties ?? []).filter(d => ids.has(String(d.id)));
 });
+
+const extrasOpen = ref(false);
+/** What the closed panel holds. */
+const extrasSummary = computed(() => [
+  ...selectedExOfficioDuties.value.map(duty => duty.name),
+  ...(form.places_to_occupy == null ? [] : [`${$t('Vietų skaičius')}: ${form.places_to_occupy}`]),
+].join(' · '));
 
 const exOfficioInitialHits = computed<NormalizedSearchHit[]>(() =>
   selectedExOfficioDuties.value.map(d => normalizeHit('duties', {

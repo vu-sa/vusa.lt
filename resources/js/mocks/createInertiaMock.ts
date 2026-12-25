@@ -41,10 +41,13 @@ const Link = defineComponent({
   },
 });
 
+/** Loading states a story can switch on (`parameters.inertia`); unit tests keep the loaded defaults. */
+export const inertiaLoading = reactive({ deferred: false, infiniteScroll: false });
+
 const Deferred = defineComponent({
   name: 'InertiaDeferred',
   setup(_, { slots }) {
-    return () => slots.default?.();
+    return () => (inertiaLoading.deferred ? slots.fallback?.() : slots.default?.());
   },
 });
 
@@ -64,8 +67,8 @@ const InfiniteScroll = defineComponent({
   name: 'InfiniteScroll',
   setup(_, { slots }) {
     return () => h('div', { 'data-testid': 'inertia-infinite-scroll' }, [
-      slots.default?.({ loading: false }),
-      slots.next?.({ loading: false, fetch: () => {}, hasMore: false }),
+      slots.default?.({ loading: inertiaLoading.infiniteScroll }),
+      slots.next?.({ loading: inertiaLoading.infiniteScroll, fetch: () => {}, hasMore: inertiaLoading.infiniteScroll }),
     ]);
   },
 });

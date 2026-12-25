@@ -19,7 +19,7 @@
   <aside
     v-else
     data-slot="dutiable-timeline-side-panel"
-    class="flex min-h-0 flex-col divide-y divide-border border border-border"
+    class="flex min-h-0 flex-col divide-y divide-border overflow-hidden u-panel"
   >
     <div class="max-h-[60%] shrink-0 overflow-y-auto">
       <slot name="selection" />

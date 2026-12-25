@@ -18,7 +18,7 @@ class ProblemCategoryController extends AdminController
     #[Authorize('viewAny', ProblemCategory::class)]
     public function index(Request $request): Response
     {
-        return Inertia::render('Admin/Problems/IndexProblemCategory', [
+        return Inertia::render('Admin/Taxonomies/IndexProblemCategory', [
             'problemCategories' => ProblemCategory::query()
                 // Trashed problems count too for the delete guard; the visible count excludes them for display and links.
                 ->withCount([

@@ -644,44 +644,6 @@ class PublicPageController extends PublicController
     }
 
     /**
-     * The nearest published announcements before/after this one, for the same institution —
-     * calendar event to calendar event, not meeting to meeting, so the links stay valid
-     * regardless of MeetingSettings.
-     *
-     * @param  array<string, mixed>  $meeting  The array shaped by meetingBehind().
-     * @return array{0: array<string, mixed>|null, 1: array<string, mixed>|null}
-     */
-    private function siblingMeetingEvents(Calendar $calendar, array $meeting): array
-    {
-        $institutionId = $meeting['institution']['id'] ?? null;
-
-        if ($institutionId === null) {
-            return [null, null];
-        }
-
-        $siblingsFor = fn (string $direction) => Calendar::query()
-            ->where('is_draft', false)
-            ->where('id', '!=', $calendar->id)
-            ->whereHas('meeting.institutions', fn ($q) => $q->where('institutions.id', $institutionId))
-            ->where('date', $direction === 'previous' ? '<' : '>', $calendar->date)
-            ->orderBy('date', $direction === 'previous' ? 'desc' : 'asc')
-            ->first(['id', 'title', 'date', 'permalink']);
-
-        $toArray = function (?Calendar $event): ?array {
-            if ($event === null) {
-                return null;
-            }
-
-            return [
-                ...$event->only(['id', 'title', 'date']),
-                'public_url' => $event->publicUrl(app()->getLocale()),
-            ];
-        };
-
-        return [$toArray($siblingsFor('previous')), $toArray($siblingsFor('next'))];
-    }
-
-    /**
      * The events offered alongside this one: the soonest still to come first, topped up
      * with the most recent past ones when little is coming.
      *
@@ -733,9 +695,6 @@ class PublicPageController extends PublicController
         $this->sharePublicEditLink($calendar);
 
         $meeting = $this->meetingBehind($calendar);
-        [$previousMeetingEvent, $nextMeetingEvent] = $meeting !== null
-            ? $this->siblingMeetingEvents($calendar, $meeting)
-            : [null, null];
 
         $this->applyPageHead(
             contentTenant: $calendar->tenant,
@@ -776,8 +735,6 @@ class PublicPageController extends PublicController
             'calendar' => $relatedEvents,
             'googleLink' => $calendar->googleLink(),
             'meeting' => $meeting,
-            'previousMeetingEvent' => $previousMeetingEvent,
-            'nextMeetingEvent' => $nextMeetingEvent,
         ]);
 
         $response->withViewData([

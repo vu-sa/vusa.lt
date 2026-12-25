@@ -2,7 +2,7 @@
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
       <button
-        class="flex h-6 items-center gap-1 rounded px-1.5 text-zinc-500 transition-colors hover:bg-zinc-200 dark:hover:bg-zinc-700"
+        class="flex h-6 items-center gap-1 rounded-sm px-1.5 text-muted-foreground transition-colors hover:bg-accent"
         :title="$t('rich-content.width')"
       >
         <component :is="WIDTH_ICON[modelValue]" class="h-3.5 w-3.5" />

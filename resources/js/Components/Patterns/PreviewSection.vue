@@ -1,12 +1,12 @@
 <template>
   <section class="min-w-0" data-slot="preview-section">
-    <h3 class="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+    <h3 class="mb-2 flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
       {{ title }}
       <span v-if="count !== undefined" class="tabular-nums">({{ count }})</span>
     </h3>
 
     <div v-if="loading" class="flex flex-col gap-2" data-slot="preview-section-skeleton">
-      <div v-for="i in 3" :key="i" class="h-9 animate-pulse bg-muted/50" />
+      <Skeleton v-for="i in 3" :key="i" class="h-9" />
     </div>
     <p v-else-if="empty" class="text-sm text-muted-foreground">
       {{ emptyMessage }}
@@ -16,6 +16,7 @@
 </template>
 
 <script setup lang="ts">
+import { Skeleton } from '@/Components/ui/skeleton';
 withDefaults(defineProps<{
   title: string;
   count?: number;

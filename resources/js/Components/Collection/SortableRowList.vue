@@ -5,7 +5,7 @@
         v-for="(item, index) in items"
         :key="keyOf(item, index)"
         :data-key="keyOf(item, index)"
-        :class="[ROW_ITEM_CLASS, 'items-center', rowMuted?.(item) && 'opacity-60']"
+        :class="[ROW_ITEM_CLASS, 'items-center', rowMuted?.(item) && ROW_MUTED_CLASS]"
       >
         <button
           type="button"
@@ -39,7 +39,7 @@ import { ArrowDown, ArrowUp, GripVertical } from '@lucide/vue';
 import { Button } from '@/Components/ui/button';
 import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
 
-import { ROW_ITEM_CLASS, rowListClass, type RowListFrame } from './rowList';
+import { ROW_ITEM_CLASS, ROW_MUTED_CLASS, rowListClass, type RowListFrame } from './rowList';
 
 /**
  * A row list in "change order" mode: drag by the handle or move with the arrows, so it works
@@ -57,7 +57,8 @@ const props = defineProps<{
 
 const root = ref<HTMLElement | null>(null);
 const list = computed(() => root.value?.querySelector('ul') ?? null);
-const sortableOptions = { handle: '.handle', forceFallback: true, animation: 100, watchElement: true, disabled: props.disabled };
+// The list's backdrop blur would trap and clip the dragged copy, so it goes on the body.
+const sortableOptions = { handle: '.handle', forceFallback: true, fallbackOnBody: true, animation: 100, watchElement: true, disabled: props.disabled };
 const sortable = useMotionAwareSortable<T>(list, items, sortableOptions);
 watch([() => props.disabled, list], () => sortable.option('disabled', Boolean(props.disabled)), { flush: 'post' });
 

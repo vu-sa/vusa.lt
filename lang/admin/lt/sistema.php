@@ -3,7 +3,6 @@
 return [
     'overview' => [
         'title' => 'Apžvalga',
-        'lead' => 'Ką platformos prižiūrėtojui verta pamatyti pirmiausia.',
         'new_requests' => 'Naujos pagalbos užklausos',
         'new_requests_empty' => 'naujų užklausų nėra',
         'status' => 'Sistemos būsena',

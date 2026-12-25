@@ -6,12 +6,15 @@ use App\Models\AgendaItemNote;
 use App\Models\Content;
 use App\Models\ContentPart;
 use App\Models\Duty;
+use App\Models\FormField;
 use App\Models\InstitutionLink;
 use App\Models\InstitutionTypeLink;
+use App\Models\LecturerReview;
 use App\Models\MailingListExclusion;
 use App\Models\MailingListSource;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Step;
+use App\Models\StudySetCourse;
 use App\Models\TenantHomepageContent;
 use App\Models\Vote;
 
@@ -37,6 +40,9 @@ class ActivityRoots
         InstitutionTypeLink::class => 'source',
         MailingListSource::class => 'mailingList',
         MailingListExclusion::class => 'mailingList',
+        FormField::class => 'form',
+        StudySetCourse::class => 'studySet',
+        LecturerReview::class => 'course',
     ];
 
     /**

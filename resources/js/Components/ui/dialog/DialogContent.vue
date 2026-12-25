@@ -6,7 +6,7 @@
       v-bind="{ ...$attrs, ...forwarded }"
       :class="
         cn(
-          'rounded-lg bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 border border-border p-6 duration-200 sm:max-w-lg',
+          'rounded-md bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 border border-border p-6 duration-200 sm:max-w-lg',
           props.class,
         )"
     >
@@ -15,7 +15,12 @@
       <DialogClose
         v-if="showCloseButton"
         data-slot="dialog-close"
-        class="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-3 right-3 flex size-7 items-center justify-center opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none pointer-coarse:top-1.5 pointer-coarse:right-1.5 pointer-coarse:size-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+        :class="[
+          'ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute flex size-7 items-center justify-center rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none pointer-coarse:size-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=\'size-\'])]:size-4',
+          closeAt === 'title'
+            ? 'top-[1.1875rem] right-[1.125rem] pointer-coarse:top-[0.6875rem] pointer-coarse:right-2.5'
+            : 'top-3 right-3 pointer-coarse:top-1 pointer-coarse:right-1',
+        ]"
       >
         <X />
         <span class="sr-only">{{ $t('Uždaryti') }}</span>
@@ -49,13 +54,16 @@ defineOptions({
 const props = withDefaults(defineProps<DialogContentProps & {
   class?: HTMLAttributes['class'];
   showCloseButton?: boolean;
+  /** `title`: level with a DialogTitle inside the default padding. `corner`: centred in a 3.25rem band (`min-h-13`), for dialogs with `p-0`. */
+  closeAt?: 'title' | 'corner';
 }>(), {
   showCloseButton: true,
+  closeAt: 'title',
 });
 const emits = defineEmits<DialogContentEmits>();
 
 const delegatedProps = computed(() => {
-  const { class: _, showCloseButton: __, ...delegated } = props;
+  const { class: _, showCloseButton: __, closeAt: ___, ...delegated } = props;
 
   return delegated;
 });

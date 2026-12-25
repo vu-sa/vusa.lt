@@ -128,12 +128,11 @@ describe('IndexQuickLink.vue', () => {
     });
   });
 
-  it('hides edit while row permission is unknown and keeps delete and reorder', () => {
+  it('hides edit and delete while row permission is unknown and keeps reorder', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: { create: { quickLink: false } } } }));
     wrapper = createWrapper();
     const rowActions = wrapper.findComponent({ name: 'CollectionPage' }).props('rowActions');
     expect(rowActions(links[0])).toEqual([
-      expect.objectContaining({ key: 'delete:1:Stipendijos', destructive: true }),
       expect.objectContaining({ key: 'reorder', label: 'Keisti tvarką', menuOnly: true }),
     ]);
   });

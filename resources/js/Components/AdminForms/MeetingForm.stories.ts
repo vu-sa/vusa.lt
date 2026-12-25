@@ -1,4 +1,6 @@
 import preview from '#storybook/preview';
+import { sheetForm } from '@/mocks/formStory';
+import { overlayStory } from '@/mocks/overlayStory';
 import { MeetingKind, MeetingType } from '@/Types/enums';
 
 import MeetingForm from './MeetingForm.vue';
@@ -16,11 +18,12 @@ const meeting: InstanceType<typeof MeetingForm>['$props']['meeting'] = {
 
 /** Sheet/page form for editing a meeting's own attributes (in-person, remote, or email). */
 const meta = preview.meta({
-  title: 'Admin/Forms/MeetingForm',
+  ...sheetForm(),
+  ...overlayStory(MeetingForm, 'Redaguoti posėdį'),
+  title: 'Admin/Forms/Representation/Meeting',
   component: MeetingForm,
   globals: { surface: 'admin' },
-  parameters: { layout: 'fullscreen' },
-  args: { open: true, meeting },
+  args: { open: false, meeting },
 });
 
 export default meta;

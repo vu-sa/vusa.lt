@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isCreate ? $t('responsibilities.form.create') : (form.title[activeLocale] || form.title.lt || $t('responsibilities.entity.singular'))"
+    :title="form.title[activeLocale] || form.title.lt || (isCreate ? $t('responsibilities.form.create') : $t('responsibilities.entity.singular'))"
     :bar-title="isCreate ? $t('responsibilities.form.create') : (responsibility.title?.lt ?? '')"
     :entity-type="ModelEnum.ROLE"
     required-note
@@ -17,7 +17,7 @@
     @update:locale="activeLocale = $event"
     @submit="emit('submit:form', form)"
   >
-    <FormSection :title="$t('Pagrindinė informacija')">
+    <div class="space-y-4">
       <FormFieldWrapper
         id="title"
         :label="$t('forms.fields.title')"
@@ -25,7 +25,7 @@
         :required="activeLocale === 'lt'"
         :error="form.errors[`title.${activeLocale}`]"
       >
-        <Input id="title" v-model="form.title[activeLocale]" :class="fieldSurfaceClass" :placeholder="$t('responsibilities.form.title_example')" />
+        <Input id="title" v-model="form.title[activeLocale]" :placeholder="$t('responsibilities.form.title_example')" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -34,13 +34,13 @@
         :hint="$t('responsibilities.form.description_hint')"
         :error="form.errors[`description.${activeLocale}`]"
       >
-        <Textarea id="description" v-model="form.description[activeLocale]" rows="4" :class="fieldSurfaceClass" />
+        <Textarea id="description" v-model="form.description[activeLocale]" rows="4" />
       </FormFieldWrapper>
 
       <p v-if="responsibility.purpose_label" class="text-xs text-muted-foreground">
         {{ $t('responsibilities.form.purpose_note', { purpose: responsibility.purpose_label }) }}
       </p>
-    </FormSection>
+    </div>
   </FormPage>
 </template>
 
@@ -50,8 +50,6 @@ import { useForm, type InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormSection } from '@/Components/Patterns';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
 import { ModelEnum } from '@/Types/enums';

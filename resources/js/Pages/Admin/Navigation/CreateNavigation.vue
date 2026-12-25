@@ -1,17 +1,10 @@
 <template>
-  <Suspense v-if="navigationElement.parent_id !== 0 || location === 'footer'">
-    <NavigationForm
-      remember-key="CreateNavigation"
-      :navigation="navigationElement"
-      :parent-elements
-      :topic-options
-      @submit:form="submitForm"
-    />
-  </Suspense>
-  <NavigationParentForm
-    v-else
-    remember-key="CreateNavigationParent"
+  <NavigationForm
+    remember-key="CreateNavigation"
     :navigation="navigationElement"
+    :parent-elements
+    :menu-items
+    :topic-options
     @submit:form="submitForm"
   />
 </template>
@@ -19,14 +12,9 @@
 <script setup lang="ts">
 import type { InertiaForm } from '@inertiajs/vue3';
 
-import NavigationForm from '@/Components/AdminForms/NavigationForm.vue';
-import NavigationParentForm from '@/Components/AdminForms/NavigationParentForm.vue';
-
-interface TopicOption {
-  id: number;
-  name: string;
-  alias: string | null;
-}
+import type { LinkTopicOption } from '@/Components/AdminForms/LinkField.vue';
+import NavigationForm from '@/Features/Admin/NavigationBuilder/NavigationForm.vue';
+import type { AdminNavigationLink } from '@/Features/Admin/NavigationBuilder/types';
 
 const props = defineProps<{
   // eslint-disable-next-line vue/prop-name-casing
@@ -34,7 +22,8 @@ const props = defineProps<{
   lang?: 'lt' | 'en';
   location?: 'header' | 'footer';
   parentElements?: App.Entities.Navigation[];
-  topicOptions?: TopicOption[];
+  menuItems?: AdminNavigationLink[];
+  topicOptions?: LinkTopicOption[];
 }>();
 
 const navigationElement = {
@@ -42,7 +31,7 @@ const navigationElement = {
   parent_id: parseInt(String(props.parent_id), 10),
   name: '',
   lang: props.lang ?? 'lt',
-  url: '#',
+  url: '',
   is_active: true,
   extra_attributes: props.location === 'footer' ? { location: 'footer' } : {},
 } as unknown as App.Entities.Navigation;

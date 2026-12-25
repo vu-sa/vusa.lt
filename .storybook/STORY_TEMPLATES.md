@@ -14,7 +14,6 @@ const meta = preview.meta({
   title: 'Admin/Patterns/MyComponent', // <!-- ref-ignore -->
   component: MyComponent,
   globals: { surface: 'admin' }, // use 'public' for Public/*, omit for Shared/*
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     variant: { control: 'inline-radio', options: ['default', 'outline'] },
   },
@@ -71,6 +70,23 @@ export const Interactive = meta.story({
 });
 ```
 
+## Whole Page with a State Control
+
+```typescript
+const meta = preview.type<{ args: { state: 'results' | 'loading' | 'empty' } }>().meta({
+  ...publicPage({ component: 'Public/MyPage' }), // or adminPage({ routeName: 'news.index' })
+  title: 'Public/Pages/My page', // <!-- ref-ignore -->
+  component: MyPage,
+  globals: { surface: 'public' },
+  argTypes: { state: { control: 'inline-radio', options: ['results', 'loading', 'empty'] } },
+  args: { state: 'results' },
+  render: renderPage<{ state: string }>(MyPage, {
+    props: ({ state }) => ({ items: state === 'results' ? items : [] }),
+    apiRoutes: ({ state }) => publicSearchRoutes(state === 'loading' ? 'pending' : { public_news: documents }),
+  }),
+});
+```
+
 ## Multi-Component Group with Story-Only Controls & Dark A11y Check
 
 ```typescript
@@ -88,7 +104,6 @@ const meta = preview.type<{ args: GroupArgs }>().meta({
   component: MainPart,
   subcomponents: { SubPart },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' } },
   argTypes: {
     tone: { control: 'inline-radio', options: ['neutral', 'attention', 'danger'] },
   },
@@ -106,12 +121,10 @@ export const Default = meta.story({
 });
 
 /** Runs in `npm run test:storybook` for dark contrast; hidden from sidebar & Docs. */
-export const DarkCheck = meta.story({
-  tags: ['dark-check'],
-  globals: { surface: 'admin', theme: 'dark' },
-  render: Default.input.render,
-});
+export const DarkCheck = Default.extend({ tags: ['dark-check'], globals: { theme: 'dark' } });
 ```
+
+An extension inherits its parent's play. If the variant needs extra steps, override `play` and call the parent's public `play(context)` before those steps.
 
 ## Quality Checklist
 

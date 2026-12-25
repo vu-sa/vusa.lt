@@ -19,10 +19,12 @@
     <!-- Trash Notice -->
     <Alert
       v-if="showDeleted"
-      class="flex flex-col gap-3 border-status-warning/20 bg-status-warning/10 text-foreground sm:flex-row sm:items-center sm:justify-between"
+      variant="attention"
+      :icon="false"
+      class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="flex items-start gap-2.5">
-        <Trash2 class="mt-0.5 size-4 shrink-0 text-status-warning" />
+        <Trash2 class="mt-0.5 size-4 shrink-0 text-status-attention" />
         <div class="space-y-0.5">
           <AlertTitle class="font-medium">
             {{ $t('trash.showing_deleted_only') }}
@@ -35,7 +37,7 @@
       <Button
         variant="outline"
         size="sm"
-        class="shrink-0 bg-background hover:bg-muted"
+        class="shrink-0"
         @click="handleShowDeletedChange(false)"
       >
         {{ $t('trash.exit_trash_view') }}
@@ -61,7 +63,7 @@
         <div
           v-for="item in contents"
           :key="item.id"
-          class="flex flex-col gap-3 border border-border bg-background p-3 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between"
+          class="flex flex-col gap-3 u-panel p-3 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between"
         >
           <div class="flex min-w-0 items-center gap-3">
             <Checkbox
@@ -117,6 +119,7 @@
           :roots="(contents as AdminNavigationRoot[])"
           :lang="lang ?? 'lt'"
           :translation-summary
+          :linked-root
           @update:lang="handleLangChange"
         />
       </TabsContent>
@@ -181,6 +184,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import TrashViewToggle from '@/Components/Tables/TrashViewToggle.vue';
 import FooterNavigationManager from '@/Features/Admin/NavigationBuilder/FooterNavigationManager.vue';
 import NavigationBuilder from '@/Features/Admin/NavigationBuilder/NavigationBuilder.vue';
+import type { NavigationRootRecord } from '@/Features/Admin/NavigationBuilder/NavigationRootSheetForm.vue';
 import type { AdminFooterColumn, AdminNavigationLink, AdminNavigationRoot, TranslationSummary } from '@/Features/Admin/NavigationBuilder/types';
 
 // Kept in sync with NavigationService::FOOTER_MAX_COLUMNS — purely a UI cap (hides the
@@ -204,6 +208,7 @@ const props = defineProps<{
   showDeleted?: boolean;
   deletedCount?: number;
   translationSummary?: TranslationSummary;
+  linkedRoot?: NavigationRootRecord | null;
 }>();
 
 const itemPendingForceDelete = ref<TrashedNavigationItem | null>(null);

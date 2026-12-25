@@ -19,7 +19,7 @@ describe('BlockPickerDialog on a phone', () => {
 
     expect(wrapper.emitted('select')).toBeUndefined();
     expect(wrapper.find('[aria-label="rich-content.back_to_blocks"]').exists()).toBe(true);
-    expect(wrapper.get('.rc-host').classes()).toEqual(expect.arrayContaining(['scale-25', 'md:scale-50']));
+    expect(wrapper.get('[data-testid="scaled-preview"]').attributes('style')).toContain('width: 390px');
 
     await wrapper.find('[aria-label="rich-content.back_to_blocks"]').trigger('click');
     expect(wrapper.find('input[type="search"]').exists()).toBe(true);

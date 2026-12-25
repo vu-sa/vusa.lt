@@ -12,10 +12,10 @@
                   class="group relative overflow-visible rounded-lg border-2 p-3 text-left transition-all duration-200"
                   :class="[
                     (options.variant ?? 'split') === variantOption.value
-                      ? 'border-vusa-red bg-red-50/50 ring-2 ring-vusa-red/20 dark:bg-red-950/20'
-                      : 'border-border hover:border-zinc-300 dark:hover:border-zinc-600'
+                      ? 'border-brand bg-brand/5 ring-2 ring-brand/20'
+                      : 'border-border hover:border-foreground/30'
                   ]" @click="options.variant = variantOption.value">
-                  <div class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-vusa-red text-white shadow-md transition-all"
+                  <div class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-fill text-brand-foreground shadow-md transition-all"
                     :class="(options.variant ?? 'split') === variantOption.value ? 'scale-100 opacity-100' : 'scale-75 opacity-0'">
                     <IFluentCheckmark12Regular class="h-2.5 w-2.5" />
                   </div>
@@ -40,19 +40,19 @@
           <div class="flex flex-col gap-5">
             <Field v-if="options.variant !== 'banner'">
               <FieldLabel>{{ $t('rich-content.eyebrow') }}</FieldLabel>
-              <Input v-model="json_content.eyebrow" type="text" :placeholder="$t('rich-content.enter_eyebrow')" />
+              <Input v-model="json_content.eyebrow" type="text" :placeholder="$t('rich-content.example_eyebrow')" />
             </Field>
             <Field>
               <FieldLabel>{{ $t('rich-content.title') }}</FieldLabel>
-              <TiptapEditor v-model="json_content.title" preset="marks" toolbar="bubble" :show-bold="false" html />
+              <TiptapEditor v-model="json_content.title" preset="marks" :show-bold="false" html />
             </Field>
             <Field v-if="options.variant !== 'banner'">
               <FieldLabel>{{ $t('rich-content.description') }}</FieldLabel>
-              <TiptapEditor v-model="json_content.description" preset="marks" toolbar="bubble" html :placeholder="$t('rich-content.enter_description')" />
+              <TiptapEditor v-model="json_content.description" preset="marks" html :placeholder="$t('rich-content.example_description')" />
             </Field>
             <div v-if="options.variant === 'split' || !options.variant" class="flex items-center gap-3">
               <Switch v-model="options.textLeft" />
-              <span class="text-sm text-zinc-700 dark:text-zinc-300">{{ $t('rich-content.text_on_left') }}</span>
+              <span class="text-sm text-foreground">{{ $t('rich-content.text_on_left') }}</span>
             </div>
           </div>
         </AccordionContent>
@@ -87,7 +87,7 @@
 
             <Field>
               <FieldLabel>{{ $t('rich-content.image_alt_text') }}</FieldLabel>
-              <Input v-model="json_content.imageAlt" type="text" :placeholder="$t('rich-content.enter_image_alt_text')" />
+              <Input v-model="json_content.imageAlt" type="text" :placeholder="$t('rich-content.example_image_alt_text')" />
             </Field>
 
             <Field v-if="options.variant === 'split' || !options.variant">
@@ -95,11 +95,11 @@
               <div class="space-y-3">
                 <Field>
                   <FieldLabel>{{ $t('rich-content.overlay_title') }}</FieldLabel>
-                  <Input v-model="json_content.overlayContent.title" type="text" :placeholder="$t('rich-content.enter_overlay_title')" />
+                  <Input v-model="json_content.overlayContent.title" type="text" :placeholder="$t('rich-content.example_overlay_title')" />
                 </Field>
                 <Field>
                   <FieldLabel>{{ $t('rich-content.overlay_subtitle') }}</FieldLabel>
-                  <Input v-model="json_content.overlayContent.subtitle" type="text" :placeholder="$t('rich-content.enter_overlay_subtitle')" />
+                  <Input v-model="json_content.overlayContent.subtitle" type="text" :placeholder="$t('rich-content.example_overlay_subtitle')" />
                 </Field>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <Field>
@@ -141,7 +141,7 @@
                   </Field>
                   <div class="flex items-center gap-3 pt-6">
                     <Switch v-model="json_content.overlayOverhang" />
-                    <span class="text-sm text-zinc-700 dark:text-zinc-300">{{ $t('rich-content.overlay_overhang') }}</span>
+                    <span class="text-sm text-foreground">{{ $t('rich-content.overlay_overhang') }}</span>
                   </div>
                 </div>
               </div>
@@ -156,7 +156,7 @@
         <AccordionTrigger>{{ $t('rich-content.buttons') }}</AccordionTrigger>
         <AccordionContent class="pb-5">
           <Field>
-            <p v-if="options.variant === 'banner'" class="text-xs text-zinc-500 dark:text-zinc-400">
+            <p v-if="options.variant === 'banner'" class="text-xs text-muted-foreground">
               {{ $t('rich-content.hero_banner_buttons_hint') }}
             </p>
             <DynamicListInput
@@ -170,7 +170,7 @@
                 <div class="flex flex-col gap-3">
                   <Field>
                     <FieldLabel>{{ $t('rich-content.button_text') }}</FieldLabel>
-                    <Input :model-value="item.text" type="text" :placeholder="$t('rich-content.enter_button_text')" @update:model-value="update({ ...item, text: $event })" />
+                    <Input :model-value="item.text" type="text" :placeholder="$t('rich-content.example_button_text')" @update:model-value="update({ ...item, text: $event })" />
                   </Field>
                   <Field>
                     <FieldLabel>{{ $t('rich-content.button_link') }}</FieldLabel>
@@ -209,6 +209,7 @@
         <DialogHeader><DialogTitle>{{ $t('rich-content.image_focus_point') }}</DialogTitle></DialogHeader>
         <FocalPointPicker
           v-if="json_content.imageSrc"
+          titled
           :image-url="json_content.imageSrc"
           :model-value="json_content.objectPosition ?? null"
           @update:model-value="(val: string) => (json_content.objectPosition = val)"

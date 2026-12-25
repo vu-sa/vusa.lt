@@ -8,7 +8,7 @@ use App\Support\LocalizedRouteSlugs;
 
 class NewsArticlePresenter
 {
-    /** @return array{id: int, title: string, short: string, lang: string, other_lang_id: int|null, permalink: string|null, publish_time: string|null, content: Content, important: int, main_points: string|null, read_more: string|null, show_breadcrumbs: bool, highlights: array<array-key, mixed>|null, image_author: string|null, tags: list<array{id: int, name: string, alias: string}>, reading_time: int, image: string|null, image_media: array{id: int|null, url: string, thumb: string, srcset: string|null, width: int|null, height: int|null, focal_point: string|null, alt: string|null, author: string|null}|null, tenant: string} */
+    /** @return array{id: int, title: string, short: string, lang: string, other_lang_id: int|null, permalink: string|null, publish_time: string|null, content: Content, important: int, main_points: string|null, read_more: string|null, show_breadcrumbs: bool, highlights: list<string>, image_author: string|null, tags: list<array{id: int, name: string, alias: string}>, reading_time: int, image: string|null, image_media: array{id: int|null, url: string, thumb: string, srcset: string|null, width: int|null, height: int|null, focal_point: string|null, alt: string|null, author: string|null}|null, tenant: string} */
     public static function article(News $news, ?string $imageUrl): array
     {
         $tags = [];

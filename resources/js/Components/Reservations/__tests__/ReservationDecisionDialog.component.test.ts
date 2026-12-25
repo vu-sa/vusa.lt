@@ -69,6 +69,18 @@ describe('ReservationDecisionDialog', () => {
     expect(wrapper.text()).toContain('Resource 2');
   });
 
+  it.each([
+    ['approved', 'created', 'success'],
+    ['approved', 'reserved', 'progress'],
+    ['approved', 'lent', 'neutral'],
+    ['backtracked', 'reserved', 'info'],
+    ['rejected', 'created', 'danger'],
+  ] as const)('shows the state an item ends in: %s from %s', (decision, state, role) => {
+    const wrapper = mountDialog(decision, [reservation([pivot('1', state, { backtrackable: true })])]);
+
+    expect(wrapper.get('[data-slot="status-text"]').attributes('data-status-role')).toBe(role);
+  });
+
   it('sends a participant marking an item as lent as an approval of the reserved item only', () => {
     const wrapper = mountDialog('lent', [reservation([
       pivot('7', 'reserved', { approvable: false, lendable: true }),

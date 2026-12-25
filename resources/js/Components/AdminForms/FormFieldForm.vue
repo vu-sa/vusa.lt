@@ -13,11 +13,11 @@
     @submit="handleSubmit"
   >
     <FormFieldWrapper id="form-field-label" :label="$t('forms.fields.name')" required>
-      <Input id="form-field-label" v-model="model.label[locale]" :class="fieldSurfaceClass" data-testid="form-field-label" />
+      <Input id="form-field-label" v-model="model.label[locale]" :placeholder="FIELD_EXAMPLES.formField[locale]" data-testid="form-field-label" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="form-field-description" :label="$t('Trumpas paaiškinimas')">
-      <TiptapEditor :key="locale" v-model="model.description[locale]" tools="description" html />
+      <TiptapEditor :key="locale" v-model="model.description[locale]" :lang="locale" tools="description" html />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="type" :label="$t('Tipas')" required>
@@ -40,13 +40,13 @@
           :add-first-text="$t('Pridėti pirmą reikšmę')"
           :add-text="$t('Pridėti reikšmę')"
         >
-          <template #item="{ item }">
+          <template #item="{ item, index }">
             <div class="flex flex-row items-center gap-2">
-              <FormFieldWrapper id="value" :label="$t('Reikšmė')" required>
-                <Input :model-value="item.value ?? undefined" :disabled="item.locked" :class="fieldSurfaceClass" @update:model-value="item.value = $event" />
+              <FormFieldWrapper :id="`option-value-${index}`" :label="$t('Reikšmė')" required>
+                <Input :id="`option-value-${index}`" :model-value="item.value ?? undefined" :disabled="item.locked" @update:model-value="item.value = $event" />
               </FormFieldWrapper>
-              <FormFieldWrapper id="label" :label="$t('Pavadinimas')" required>
-                <Input v-model="item.label[locale]" :class="fieldSurfaceClass" />
+              <FormFieldWrapper :id="`option-label-${index}`" :label="$t('Pavadinimas')" required>
+                <Input :id="`option-label-${index}`" v-model="item.label[locale]" />
               </FormFieldWrapper>
             </div>
           </template>
@@ -86,11 +86,11 @@
     </FormFieldWrapper>
 
     <FormFieldWrapper id="default_value" :label="$t('Automatiškai įrašomas atsakymas')">
-      <Input id="default_value" v-model="model.default_value[locale]" :class="fieldSurfaceClass" />
+      <Input id="default_value" v-model="model.default_value[locale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper id="placeholder" :label="$t('Pagalbinis tekstas laukelyje')">
-      <Input id="placeholder" v-model="model.placeholder[locale]" :class="fieldSurfaceClass" />
+      <Input id="placeholder" v-model="model.placeholder[locale]" />
     </FormFieldWrapper>
   </SheetForm>
 </template>
@@ -105,11 +105,11 @@ import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { missingTranslationCounts, type FormLocale } from '@/Utils/formLocale';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 

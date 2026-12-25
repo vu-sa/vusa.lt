@@ -89,13 +89,16 @@ export interface TypeMeetingRow {
   unset: number;
 }
 
-export interface TenantFormatRow {
-  tenant_id: number;
-  shortname: string;
+export interface MeetingFormatCounts {
   in_person: number;
   remote: number;
   email: number;
   unset: number;
+}
+
+export interface TenantFormatRow extends MeetingFormatCounts {
+  tenant_id: number;
+  shortname: string;
   total: number;
 }
 
@@ -169,22 +172,16 @@ export interface StatisticsCoverage {
   totals: StatisticsTotals;
 }
 
-/** The same rates over every unit the reader may see, for the average line a selection is measured against. */
-export interface StatisticsBenchmark {
-  representatives: StatisticsRepresentatives | null;
-  timeliness: TimelinessCounts | null;
-}
-
 export interface StatisticsOverview {
   period: StatisticsPeriod;
   totals: StatisticsTotals;
-  benchmark: StatisticsBenchmark;
   tenants: (Pick<StatisticsTenant, 'id' | 'shortname' | 'duties_total' | 'duties_vacant' | 'representatives'> & { institutions_total: number })[];
 }
 
 export interface StatisticsMeetings {
   period: StatisticsPeriod;
   total_meetings: number;
+  format_totals?: MeetingFormatCounts;
   meetings_by_type: TypeMeetingRow[];
   formats_by_tenant: TenantFormatRow[];
   outcomes: {
@@ -200,7 +197,44 @@ export interface StatisticsMeetings {
     totals: RequestCounts;
     by_tenant: TenantRequestRow[];
   };
-  benchmark: StatisticsBenchmark;
+}
+
+export interface StatisticsMeetingRecord {
+  id: string | null;
+  date: string;
+  format: Exclude<keyof MeetingFormatCounts, 'unset'> | null;
+  institution_ids: string[];
+  filled: boolean | null;
+  votes: Pick<OutcomeCounts, 'aligned' | 'mixed' | 'neutral' | 'misaligned' | 'unknown'>;
+  discussed: number;
+}
+
+export interface StatisticsRecords {
+  period: StatisticsPeriod;
+  meetings: StatisticsMeetingRecord[];
+}
+
+export interface StatisticsRates {
+  met: number | null;
+  aligned: number | null;
+  timely: number | null;
+  filled: number | null;
+  active: number | null;
+}
+
+export interface StatisticsComparison {
+  period: StatisticsPeriod;
+  rates: StatisticsRates;
+  averages: {
+    units: number;
+    rates: StatisticsRates;
+  };
+  previous: {
+    label: string;
+    rates: Omit<StatisticsRates, 'active'>;
+    meetings_count: number;
+    units: { tenant_id: number; aligned: number | null; votes: number }[];
+  } | null;
 }
 
 export interface SegmentedBarSeries {

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 /**
  * Guards the colour-system token list (.ai/rules/css.md)
  * so a rename can't silently drop a role or category — the "snapshot test" the rules doc asks
- * for. Contrast itself is checked in Storybook (ColourSystem.stories.ts, a11y: 'error'), not
+ * for. Contrast itself is checked in Storybook (DesignTokens.stories.ts, a11y: 'error'), not
  * here: jsdom has no CSS cascade, so this only asserts the tokens exist and are wired the way
  * the rules require — var()-indirected in the Tailwind mapping, not inlined, so a surface could
  * re-scope them later.
@@ -53,15 +53,10 @@ describe('categorical tokens', () => {
 
     expect(rootBlock).toMatch(new RegExp(`--cat-${n}:\\s*oklch`));
     expect(darkBlock).toMatch(new RegExp(`--cat-${n}:\\s*oklch`));
-    // -surface is color-mix'd against --background and declared once — it re-resolves under
-    // .dark through the cascade (both --cat-n and --background are overridden there), so it is
-    // deliberately absent from the .dark block itself.
-    expect(rootBlock).toMatch(new RegExp(`--cat-${n}-surface:\\s*color-mix\\(in oklab, var\\(--cat-${n}\\)`));
   });
 
   it.each(CATEGORIES)('--cat-%i is mapped through var(), not inlined, in the Tailwind theme', (n) => {
     expect(css).toMatch(new RegExp(`--color-cat-${n}:\\s*var\\(--cat-${n}\\);`));
-    expect(css).toMatch(new RegExp(`--color-cat-${n}-surface:\\s*var\\(--cat-${n}-surface\\);`));
   });
 
   it('no two categorical hues are closer than 25° apart', () => {
@@ -80,5 +75,44 @@ describe('categorical tokens', () => {
         expect(circularDiff).toBeGreaterThanOrEqual(25);
       }
     }
+  });
+});
+
+const jsRoot = resolve(dirname(appCssPath), '../js');
+const sources = readdirSync(jsRoot, { recursive: true, encoding: 'utf-8' })
+  .filter(path => /\.(vue|ts)$/.test(path) && !/\.(test|stories)\.ts$|__tests__|^mocks\/|^tests\/|DesignTokens\.vue$/.test(path))
+  .map(path => ({ path, code: readFileSync(resolve(jsRoot, path), 'utf-8') }));
+
+describe('every token has a use', () => {
+  // Built from a number (`var(--cat-${category})`) or from the mark's name, so no source spells them out.
+  const COMPOSED = /^(cat-\d|season-)/;
+  // Read by vue-sonner's own stylesheet.
+  const TOAST = /^(success|info|warning|error)-(bg|border|text)$/;
+  const everything = `${sources.map(({ code }) => code).join('\n')}\n${css.replace(/^\s*--color-([\w-]+):\s*var\(--\1\);$/gm, '')}`;
+  const declared = [...new Set([...css.matchAll(/^\s*--([\w-]+):/gm)].map(match => match[1]!))]
+    .filter(name => !COMPOSED.test(name) && !TOAST.test(name) && !/^(color|normal|border-radius|pending|default)/.test(name));
+
+  // Tailwind's own scale: a surface sets every step, used or not, so none falls back to a rounded default.
+  const SCALES = /^(radius|text)-/;
+
+  it.each(declared.filter(name => !SCALES.test(name)))('--%s', (name) => {
+    const utility = name.replace(/^(font|animate|scale|duration)-/, '');
+    const prefix = name === utility ? '(?:bg|text|border(?:-[a-z])?|ring|fill|stroke|from|via|to|outline|decoration|shadow|divide|caret|accent)-' : `${name.slice(0, -utility.length)}`;
+
+    expect(everything).toMatch(new RegExp(`\\(--${name}\\b(?!-)|(?<![\\w-])${prefix}${utility}(?![\\w-])`));
+  });
+});
+
+describe('the public site', () => {
+  const publicSources = sources.filter(({ path }) => /(^|\/)(Public|Brand|RichContent)\//.test(path));
+
+  it('has one typeface; mono is for machine text in admin', () => {
+    expect(publicSources.filter(({ code }) => /\bfont-mono\b/.test(code)).map(({ path }) => path)).toEqual([]);
+  });
+
+  it('never uses plain `rounded`, a fixed 4px that ignores the square corners', () => {
+    const plain = /class="[^"]*(?<![\w-])rounded(?![\w-])[^"]*"/;
+
+    expect(publicSources.filter(({ code }) => plain.test(code)).map(({ path }) => path)).toEqual([]);
   });
 });

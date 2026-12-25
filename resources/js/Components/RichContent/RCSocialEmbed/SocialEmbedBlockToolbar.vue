@@ -30,11 +30,11 @@
             <component :is="platformIcon" class="size-3.5" />
             <span class="font-medium">{{ platformLabel }}</span>
           </div>
-          <span class="text-emerald-600 dark:text-emerald-400">
+          <span class="text-status-success">
             ✓ {{ $t('Nuoroda atpažinta') }}
           </span>
         </template>
-        <span v-else class="text-amber-600 dark:text-amber-400">
+        <span v-else class="text-status-attention">
           {{ $t('Patikrink nuorodą') }}
         </span>
       </div>
@@ -110,10 +110,10 @@ const detectedPlatform = computed(() => detectSocialPlatform(url.value));
 
 const platformBadgeClass = computed(() => {
   if (detectedPlatform.value === 'facebook') {
-    return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
+    return 'bg-status-info-surface text-status-info';
   }
   if (detectedPlatform.value === 'instagram') {
-    return 'bg-gradient-to-r from-purple-100 to-pink-100 text-pink-700 dark:from-purple-900/30 dark:to-pink-900/30 dark:text-pink-400';
+    return 'bg-status-progress-surface text-status-progress';
   }
   return 'bg-muted text-muted-foreground';
 });

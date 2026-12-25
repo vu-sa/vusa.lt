@@ -7,12 +7,14 @@ use App\Enums\CalendarHeroStyleEnum;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
+use App\Models\Traits\RetiresPublicUrls;
 use App\Services\ContentResolution\ContentPartResolver;
 use App\Services\IcalendarService;
 use App\Services\PublicUrlService;
 use App\Services\Typesense\SearchText;
 use App\Support\LocalizedRouteSlugs;
 use App\Support\Media\ImageData;
+use App\Support\MeetingTitle;
 use Datetime;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
@@ -30,6 +32,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
+use Spatie\Activitylog\Support\LogOptions;
 use Spatie\CalendarLinks\Link;
 use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -100,7 +103,7 @@ use Spatie\SchemaOrg\Place;
 #[Table(name: 'calendar')]
 class Calendar extends Model implements ImageMediaOwner
 {
-    use HasFactory, HasImageMedia, HasTranslations, LogsModelActivity, Searchable, SoftDeletes;
+    use HasFactory, HasImageMedia, HasTranslations, LogsModelActivity, RetiresPublicUrls, Searchable, SoftDeletes;
 
     /**
      * Widest date range one calendar query may span — shared by
@@ -298,6 +301,25 @@ class Calendar extends Model implements ImageMediaOwner
             // Also clear the specific iCal cache keys used by IcalendarService
             IcalendarService::clearCache();
             $calendar->syncMeetingDocumentsSearchIndex();
+
+            // Purging an event from the trash is not a second unlinking.
+            if (! ($calendar->isForceDeleting() && $calendar->trashed())) {
+                $calendar->logOnMeeting($calendar->meeting_id, 'detached');
+            }
+        });
+
+        static::created(function (self $calendar): void {
+            if ($calendar->meeting_id !== null) {
+                $calendar->logOnMeeting($calendar->meeting_id, 'attached');
+                $calendar->logLinkedMeeting();
+            }
+        });
+
+        static::updated(function (self $calendar): void {
+            if ($calendar->wasChanged('meeting_id')) {
+                $calendar->logOnMeeting($calendar->getOriginal('meeting_id'), 'detached');
+                $calendar->logOnMeeting($calendar->meeting_id, 'attached');
+            }
         });
 
         static::deleting(function (self $calendar): void {
@@ -308,7 +330,50 @@ class Calendar extends Model implements ImageMediaOwner
             }
         });
 
-        static::restored(fn (self $calendar) => $calendar->syncMeetingDocumentsSearchIndex());
+        static::restored(function (self $calendar): void {
+            $calendar->syncMeetingDocumentsSearchIndex();
+            $calendar->logOnMeeting($calendar->meeting_id, 'attached');
+        });
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        // Raw values keep both languages, so an English-only edit is logged too.
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->sanitizedHtmlTranslations());
+    }
+
+    /** The link lives on the event's row, so the meeting's history needs its own entry. */
+    private function logOnMeeting(?string $meetingId, string $change): void
+    {
+        $meeting = $meetingId === null ? null : Meeting::withTrashed()->find($meetingId);
+
+        if ($meeting !== null) {
+            self::logRelation($meeting, 'calendar_event', $change, (string) $this->id, $this->getTranslation('title', 'lt'));
+        }
+    }
+
+    /** A "created" entry lists no fields, so it would not mention the meeting. */
+    private function logLinkedMeeting(): void
+    {
+        $meeting = $this->meeting()->first();
+
+        if ($meeting !== null) {
+            self::logRelation($this, 'meeting', 'attached', $meeting->id, MeetingTitle::withInstitutions($meeting, 'lt'));
+        }
+    }
+
+    private static function logRelation(self|Meeting $subject, string $relation, string $change, string $id, string $label): void
+    {
+        activity()
+            ->performedOn($subject)
+            ->event('relation_updated')
+            ->withProperties([
+                'relation' => $relation,
+                'attached' => [],
+                'detached' => [],
+                $change => [['id' => $id, 'label' => $label]],
+            ])
+            ->log('relation_updated');
     }
 
     private function syncMeetingDocumentsSearchIndex(): void

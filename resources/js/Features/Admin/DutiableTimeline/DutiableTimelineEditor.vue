@@ -162,7 +162,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, shallowRef, toRef, watch } from 'vue';
+import { computed, ref, toRef, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
@@ -174,7 +174,6 @@ import { Button } from '@/Components/ui/button';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { EmptyState } from '@/Components/Patterns';
-import { isDarkModeActive } from '@/Components/Graphs/ganttColors';
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 
 import { bandLadder } from './cadencePools';
@@ -185,7 +184,7 @@ import DutiableTimelineSelectionPanel from './DutiableTimelineSelectionPanel.vue
 import DutiableTimelineSidePanel from './DutiableTimelineSidePanel.vue';
 import DutiableTimelineSuggestions from './DutiableTimelineSuggestions.vue';
 import DutiableTimelineToolbar from './DutiableTimelineToolbar.vue';
-import { getTimelineColors } from './timelineColors';
+import { timelineColors } from './timelineColors';
 import type { FilterOption } from './DutiableTimelineFilterMenu.vue';
 import { useDutiableDiagnostics } from './composables/useDutiableDiagnostics';
 import { useDutiableLayout, type RowSortMode } from './composables/useDutiableLayout';
@@ -247,8 +246,6 @@ watch(isCompact, (compact) => {
 });
 const cadenceFilter = ref<string[]>([]);
 const tenantFilter = ref<string[]>([]);
-
-const timelineColors = shallowRef(getTimelineColors(isDarkModeActive()));
 
 const { rows, groups, cadences, scope, meta, domain, diagnostics, isFetching, execute } = useDutiableTimelineData(
   toRef(props, 'scopeType'),
@@ -604,18 +601,6 @@ function onRemove(rowId: string): void {
     onFinish: () => { processing.value = false; },
   }));
 }
-
-// The palette is read once per render, so a theme flip needs an explicit nudge here too.
-let themeObserver: MutationObserver | null = null;
-
-onMounted(() => {
-  themeObserver = new MutationObserver(() => {
-    timelineColors.value = getTimelineColors(isDarkModeActive());
-  });
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
-});
-
-onUnmounted(() => themeObserver?.disconnect());
 
 // A filter that hides the selected row would leave the dock describing something the
 // user can no longer see.

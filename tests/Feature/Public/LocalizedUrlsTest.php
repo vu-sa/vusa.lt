@@ -10,6 +10,7 @@
  */
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
 
@@ -65,3 +66,12 @@ test('route() produces the slug of the language being rendered', function (): vo
     expect(route('documents', ['lang' => 'en']))
         ->toBe('https://www.vusa.test/en/documents');
 });
+
+test('a list page links to itself in the other language', function (string $url, string $otherLangUrl): void {
+    $this->get($url)
+        ->assertInertia(fn (Assert $page) => $page->where('otherLangURL', $otherLangUrl));
+})->with([
+    'documents' => ['https://www.vusa.test/lt/dokumentai', 'https://www.vusa.test/en/documents'],
+    'meetings' => ['https://www.vusa.test/lt/posedziai', 'https://www.vusa.test/en/meetings'],
+    'meetings of a unit' => ['https://mif.vusa.test/en/meetings', 'https://mif.vusa.test/lt/posedziai'],
+]);

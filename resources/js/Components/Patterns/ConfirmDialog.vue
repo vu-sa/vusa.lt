@@ -2,7 +2,7 @@
   <AlertDialog :open @update:open="emit('update:open', $event)">
     <AlertDialogContent @open-auto-focus="focusTypedConfirmation">
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ title }}</AlertDialogTitle>
+        <AlertDialogTitle :destructive>{{ title }}</AlertDialogTitle>
         <AlertDialogDescription v-if="description">
           {{ description }}
         </AlertDialogDescription>
@@ -12,11 +12,10 @@
           {{ $t('trash.type_to_confirm') }}
           <code class="bg-muted px-1.5 py-0.5 font-mono break-all text-foreground select-all">{{ typedConfirmationTarget }}</code>
         </p>
-        <Label :for="typedConfirmationId">{{ $t('trash.confirmation_label') }}</Label>
+        <Label :for="typedConfirmationId" class="mt-2">{{ $t('trash.confirmation_label') }}</Label>
         <Input
           :id="typedConfirmationId"
           v-model="typedConfirmation"
-          :placeholder="$t('trash.confirmation_placeholder')"
           autocomplete="off"
           @keydown.enter.prevent="confirm"
         />
@@ -32,11 +31,7 @@
           type="button"
           :disabled="confirmDisabled || !typedConfirmationMatches"
           data-slot="confirm-dialog-action"
-          :class="cn(buttonVariants({ voice: 'brand' }), [
-            'u-touch',
-            // The default variant carries `dark:` twins, which beat unprefixed overrides.
-            destructive && 'bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive dark:text-white dark:hover:bg-destructive/90',
-          ])"
+          :class="cn(buttonVariants({ variant: destructive ? 'destructive' : 'brand', voice: 'brand' }), 'u-touch')"
           @click="confirm"
         >
           {{ confirmLabel }}

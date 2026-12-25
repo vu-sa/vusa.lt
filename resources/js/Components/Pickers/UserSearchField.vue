@@ -36,19 +36,19 @@
     </template>
     <template v-if="creating" #body>
       <div
-        class="space-y-3 border border-border bg-secondary/40 p-3"
+        class="space-y-3 border border-border u-inset p-3"
         data-testid="member-search-create"
       >
         <div class="space-y-1.5">
           <Label :for="`${inputId}-new-name`" class="text-xs font-medium">{{ $t('Vardas ir pavardė') }}</Label>
-          <Input :id="`${inputId}-new-name`" v-model="draft.name" autocomplete="off" />
+          <Input :id="`${inputId}-new-name`" v-model="draft.name" :placeholder="$t('pvz. Vardenis Pavardenis')" autocomplete="off" />
         </div>
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <Label :for="`${inputId}-new-email`" class="text-xs font-medium">{{ $t('El. paštas') }}</Label>
             <span class="text-xs text-muted-foreground">{{ $t('(neprivaloma)') }}</span>
           </div>
-          <Input :id="`${inputId}-new-email`" v-model="draft.email" type="email" autocomplete="off" />
+          <Input :id="`${inputId}-new-email`" v-model="draft.email" type="email" placeholder="vardas.pavarde@stud.vu.lt" autocomplete="off" />
           <p class="text-xs text-muted-foreground">
             {{ $t('Buvusiems nariams el. pašto galima nenurodyti — jie tiesiog negaus laiškų.') }}
           </p>
@@ -66,6 +66,7 @@
       </div>
     </template>
     <template #after-hits>
+      <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/interactive-supports-focus -- an option of the combobox, whose focus stays in the input -->
       <li
         v-if="allowCreate && !isFetching"
         role="option"
@@ -177,7 +178,7 @@ const choose = (hit: NormalizedSearchHit) => {
   query.value = '';
 };
 
-const chipClass = 'border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
+const chipClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
 
 const creating = ref(false);
 const draft = reactive({ name: '', email: '' });

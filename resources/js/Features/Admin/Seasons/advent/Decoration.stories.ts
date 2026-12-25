@@ -1,16 +1,19 @@
 import { expect, userEvent, waitFor } from 'storybook/test';
+import { onBeforeUnmount } from 'vue';
 
 import preview from '#storybook/preview';
 import HomeHero from '@/Components/Home/HomeHero.vue';
 import MobileContextBar from '@/Components/Layouts/Shell/MobileContextBar.vue';
 import SectionTabs from '@/Components/Layouts/Shell/SectionTabs.vue';
 import { pradzia } from '@/Components/Layouts/Shell/__tests__/fixtures';
+import { phoneStory } from '@/mocks/phoneStory';
 import { usePage } from '@/mocks/inertia.storybook';
 import { withPageProps } from '@/mocks/withPageProps';
 
 import { sampleOrnaments } from '../sampleOrnaments';
 import SeasonTreeHero from '../SeasonTreeHero.vue';
 import SnowGust from '../snow/SnowGust.vue';
+import { useSeasonSnow } from '../useSeasonSnow';
 
 import WinterSky from './WinterSky.vue';
 
@@ -48,7 +51,7 @@ export const TabsGarland = meta.story({
 });
 
 export const PhoneContextBar = meta.story({
-  globals: { surface: 'admin', viewport: { value: 'phone', isRotated: false } },
+  ...phoneStory,
   render: () => ({
     components: { MobileContextBar },
     setup: () => ({ activeWorkspace: pradzia, activeSection: pradzia.sections[1] }),
@@ -75,9 +78,15 @@ export const HeroTree = meta.story({
 
 /** Clicking the middle ornament triggers a temporary snow gust across the shell. */
 export const SnowEasterEgg = meta.story({
+  globals: { background: 'plain' },
   render: () => ({
     components: { SectionTabs, SnowGust, WinterSky },
-    setup: () => ({ workspace: pradzia, activeSection: pradzia.sections[0] }),
+    setup() {
+      const { stop } = useSeasonSnow();
+      stop();
+      onBeforeUnmount(stop);
+      return { workspace: pradzia, activeSection: pradzia.sections[0] };
+    },
     template: `
       <div class="isolate min-h-96 bg-background text-foreground">
         <WinterSky :preview="null" />
@@ -92,7 +101,9 @@ export const SnowEasterEgg = meta.story({
       expect(found).not.toBeNull();
       return found!;
     });
+    await expect(egg).toHaveAttribute('aria-pressed', 'false');
     await userEvent.click(egg);
-    await waitFor(() => expect(canvasElement.querySelector('[data-slot="season-snow-gust"] [data-slot="snow-fall"]')).not.toBeNull());
+    await waitFor(() => expect(egg).toHaveAttribute('aria-pressed', 'true'));
+    await waitFor(() => expect(canvasElement.querySelector('[data-slot="season-snow-gust"] [data-slot="snow-fall"]')).toBeVisible());
   },
 });

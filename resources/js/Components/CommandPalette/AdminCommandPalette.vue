@@ -12,7 +12,7 @@
       <TopProgressBar :active="isSearching" class="absolute inset-x-0 -bottom-px" />
     </div>
 
-    <CommandList class="max-h-[50vh] scroll-py-2 max-sm:max-h-none max-sm:flex-1 sm:max-h-[60vh]">
+    <PaletteList v-show="!isEmpty" :aria-label="$t('Komandų paletė')" class="max-h-[50vh] max-sm:max-h-none max-sm:flex-1 sm:max-h-[60vh]">
       <!-- Pinned pages, then recents: both empty-state only (O20, O15) -->
       <PaletteGroup v-if="!searchTerm && pinnedItems.length > 0" :heading="$t('shell.palette.pinned')">
         <PaletteRow
@@ -86,33 +86,21 @@
       </PaletteGroup>
       <!-- One ranked list across collections; each row names its type -->
       <PaletteGroup v-if="flatHits.length > 0" :heading="$t('shell.palette.results')">
-        <CommandItem
-          v-for="hit in flatHits"
-          :key="hit.id"
-          :value="hit.id"
-          :class="paletteRowClass"
-          @select="handleHitSelect(hit)"
-        >
-          <SearchHitRow
-            :hit
-            show-actions
-            show-type
-            @view="navigateToHref(hit.viewHref)"
-            @edit="navigateToHref(hit.editHref)"
-          />
-        </CommandItem>
+        <HitResult v-for="hit in flatHits" :key="hit.id" :hit @visit="navigateToHref" />
       </PaletteGroup>
+    </PaletteList>
 
-      <!-- Rate limit warning -->
-      <div v-if="searchError && searchError.includes('užklausų')" class="mx-4 my-2 border border-status-attention-border bg-status-attention-surface p-3">
-        <p class="flex items-center gap-2 text-sm text-status-attention">
-          <Clock class="size-4" />
-          {{ searchError }}
-        </p>
-      </div>
+    <!-- Rate limit warning -->
+    <div v-if="searchError && searchError.includes('užklausų')" class="mx-4 my-2 border border-status-attention-border bg-status-attention-surface p-3">
+      <p class="flex items-center gap-2 text-sm text-status-attention">
+        <Clock class="size-4" />
+        {{ searchError }}
+      </p>
+    </div>
 
-      <!-- Empty state -->
-      <div v-if="searchTerm && !hasResults && !isSearching && !searchError" class="py-14 text-center">
+    <!-- Messages stand outside the list: a grid may hold only its rows. -->
+    <div role="status">
+      <div v-if="isEmpty" class="py-14 text-center max-sm:flex-1">
         <div class="mx-auto mb-4 flex size-12 items-center justify-center border border-border bg-secondary">
           <SearchX class="size-6 text-muted-foreground" />
         </div>
@@ -123,7 +111,7 @@
           {{ $t('Pabandyk kitą paieškos frazę') }}
         </p>
       </div>
-    </CommandList>
+    </div>
 
     <!-- Footer with keyboard hints -->
     <div class="hidden items-center gap-5 border-t border-border bg-secondary/50 px-4 py-2.5 text-xs text-muted-foreground sm:flex">
@@ -168,17 +156,16 @@ import { resolvePageIcon } from '@/Composables/pageIcons';
 import { useUIPreferences } from '@/Composables/useUIPreferences';
 import { adminSearchRequests, collectAllTabHits, type AdminSearchCollectionId, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import type { MapperContext } from '@/Search/admin/Utils/searchHitMappers';
-import SearchHitRow from '@/Components/Search/SearchHitRow.vue';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { TopProgressBar } from '@/Components/Patterns';
-import { CommandList, CommandItem } from '@/Components/ui/command';
 import { loadWikiLinkTargets } from '@/Search/admin/useWikiLinkTargets';
 import { searchWiki } from '@/Search/admin/wikiSearch';
 import type { WikiIndexEntry } from '@/Types/learning';
 import { ModelEnum } from '@/Types/enums';
 
 import PinButton from './results/PinButton.vue';
-import { paletteRowClass } from './results/paletteRowClass';
+import HitResult from './results/HitResult.vue';
+import PaletteList from './results/PaletteList.vue';
 import PaletteRow from './results/PaletteRow.vue';
 import PaletteGroup from './results/PaletteGroup.vue';
 import ActionResult from './results/ActionResult.vue';
@@ -279,6 +266,8 @@ const hasResults = computed(() => (
   || wikiHits.value.length > 0
 ));
 
+const isEmpty = computed(() => Boolean(searchTerm.value) && !hasResults.value && !isSearching.value && !searchError.value);
+
 let searchVersion = 0;
 const performSearch = useDebounceFn(async (term: string, version: number) => {
   if (version !== searchVersion) return;
@@ -355,22 +344,13 @@ function focusFirstResult(event: KeyboardEvent): void {
   const list = searchInputRef.value?.closest('[data-slot="command"]')
     ?.querySelector<HTMLElement>('[data-slot="command-list"]');
 
-  if (!list?.querySelector('[role="option"]:not([data-disabled])')) return;
+  if (!list?.querySelector('[role="row"]')) return;
 
   event.preventDefault();
-  // Let the listbox highlight and focus the first current option in one step.
+  // Let the list highlight and focus its first row in one step.
   list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
 }
 
-// Handle a flat search hit selection
-const handleHitSelect = (hit: NormalizedSearchHit) => {
-  if (hit.href) {
-    close();
-    router.visit(hit.href);
-  }
-};
-
-// View/edit quick-action buttons on a hit row
 const navigateToHref = (href?: string) => {
   if (href) {
     close();

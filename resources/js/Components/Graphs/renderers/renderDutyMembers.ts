@@ -17,7 +17,6 @@ import type { RepresentativeActivityCategory } from '@/Components/Graphs/types';
 import { initials } from '@/Utils/String';
 
 import type { GanttColors } from '../ganttColors';
-import { isDarkModeActive } from '../ganttColors';
 
 import type { GanttTooltipManager } from './GanttTooltip';
 import { buildMemberTooltipContent } from './GanttTooltip';
@@ -64,13 +63,12 @@ export interface DutyMemberRenderContext {
  * Render duty member avatar markers
  */
 export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
-  const { g, defs, container, x, groupedDutyMembers, innerWidth, rowTop, rowHeightFor, tooltipManager, showActivityStatus } = ctx;
+  const { g, defs, container, x, groupedDutyMembers, innerWidth, colors, rowTop, rowHeightFor, tooltipManager, showActivityStatus } = ctx;
 
   if (groupedDutyMembers.length === 0) return;
 
   const avatarSize = 20;
   const avatarOffset = avatarSize / 2;
-  const isDark = isDarkModeActive();
 
   // One shared clipPath, so an avatar's image is not refetched with a fresh def on every scroll tick.
   const avatarClipId = 'gantt-avatar-clip';
@@ -111,9 +109,9 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
       const isCurrentDuty = isDutyCurrentlyActive(member.startDate, member.endDate);
       const shouldShowActivityRing = showActivityStatus && isCurrentDuty && member.user.activityCategory;
       const activityRingColor = shouldShowActivityRing
-        ? getActivityRingColor(member.user.activityCategory as RepresentativeActivityCategory, isDark)
+        ? getActivityRingColor(member.user.activityCategory as RepresentativeActivityCategory)
         : null;
-      const strokeColor = activityRingColor ?? (isDark ? '#4b5563' : '#d1d5db');
+      const strokeColor = activityRingColor ?? colors.memberStroke;
       const strokeWidth = activityRingColor ? 2 : 1;
 
       // Circle background
@@ -121,7 +119,7 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
         .attr('cx', avatarSize / 2)
         .attr('cy', avatarSize / 2)
         .attr('r', avatarSize / 2)
-        .attr('fill', isDark ? '#374151' : '#e5e7eb')
+        .attr('fill', colors.memberFill)
         .attr('stroke', strokeColor)
         .attr('stroke-width', strokeWidth);
 
@@ -142,7 +140,7 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
           .attr('y', avatarSize / 2)
           .attr('text-anchor', 'middle')
           .attr('dominant-baseline', 'central')
-          .attr('fill', isDark ? '#d1d5db' : '#374151')
+          .attr('fill', colors.memberText)
           .style('font-size', '8px')
           .style('font-weight', '500')
           .text(initials(member.user.name));
@@ -188,8 +186,8 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
         .attr('cx', overflowX + avatarSize / 2)
         .attr('cy', avatarSize / 2)
         .attr('r', avatarSize / 2)
-        .attr('fill', isDark ? '#4b5563' : '#d1d5db')
-        .attr('stroke', isDark ? '#6b7280' : '#9ca3af')
+        .attr('fill', colors.memberFill)
+        .attr('stroke', colors.memberStroke)
         .attr('stroke-width', 1);
 
       groupG.append('text')
@@ -197,7 +195,7 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
         .attr('y', avatarSize / 2)
         .attr('text-anchor', 'middle')
         .attr('dominant-baseline', 'central')
-        .attr('fill', isDark ? '#d1d5db' : '#374151')
+        .attr('fill', colors.memberText)
         .style('font-size', '8px')
         .style('font-weight', '500')
         .text(`+${group.overflow}`);

@@ -6,8 +6,8 @@
       <SkyClouds strength="ambient" :cover="shownCloudCover(weather)" class="absolute inset-x-0 top-12 h-[55vh] w-full md:top-20" />
     </div>
 
-    <!-- In front of the content but under the chrome and dialogs: the real snow, thinned for working pages. -->
-    <div class="pointer-events-none fixed inset-0 z-30" aria-hidden="true" data-slot="winter-sky-snow" data-seasonal-quiet>
+    <!-- Between the forest and the page: the real snow, thinned for working pages, never over what people read. -->
+    <div class="pointer-events-none fixed inset-0 -z-10" aria-hidden="true" data-slot="winter-sky-snow" data-seasonal-quiet>
       <SnowFall :intensity :wind :density />
     </div>
   </div>

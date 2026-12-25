@@ -27,6 +27,8 @@ type HitFields = Omit<SearchHit<string>, 'id' | 'collection' | 'raw'>;
 
 interface SearchCollection<Doc> {
   entityType: string;
+  /** Where editors know these records by another name than their model's. */
+  labels?: { one: string; many: string };
   limit: number;
   rank: number;
   dateField?: keyof Doc & string;
@@ -156,12 +158,20 @@ export const adminSearchCollections = {
       props: doc => ({ user: userPreviewFromSearch(doc) }),
     },
   }),
+  topics: defineCollection((topic: { id: number; name: string }) => ({ recordId: String(topic.id), title: topic.name }), {
+    entityType: 'tag',
+    labels: { one: 'Tema', many: 'Temos' },
+    limit: 0,
+    rank: 10,
+  }),
 };
 
-export type AdminSearchCollectionId = keyof typeof adminSearchCollections;
-export type NormalizedSearchHit = SearchHit<AdminSearchCollectionId>;
+type HitCollectionId = keyof typeof adminSearchCollections;
+/** Topics are few enough to come with the page, so they are never requested from the search. */
+export type AdminSearchCollectionId = Exclude<HitCollectionId, 'topics'>;
+export type NormalizedSearchHit = SearchHit<HitCollectionId>;
 
-const collectionIds = Object.keys(adminSearchCollections) as AdminSearchCollectionId[];
+const collectionIds = Object.keys(adminSearchCollections).filter(id => id !== 'topics') as AdminSearchCollectionId[];
 
 export function adminSearchRequests(collections?: readonly AdminSearchCollectionId[], limit?: number) {
   return collectionIds
@@ -169,7 +179,7 @@ export function adminSearchRequests(collections?: readonly AdminSearchCollection
     .map(id => ({ id, limit: limit ?? adminSearchCollections[id].limit }));
 }
 
-export function normalizeHit(collection: AdminSearchCollectionId, doc: unknown, ctx?: MapperContext): NormalizedSearchHit {
+export function normalizeHit(collection: HitCollectionId, doc: unknown, ctx?: MapperContext): NormalizedSearchHit {
   const entry = adminSearchCollections[collection];
   const mapped = entry.mapHit(doc, ctx);
   return {

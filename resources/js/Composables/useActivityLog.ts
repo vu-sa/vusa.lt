@@ -11,6 +11,8 @@ export function useActivityLog(subjectType: string, subjectId: string) {
   const cursor = ref<ActivityLogCursor | null>(null);
   const filters = ref<ActivityLogFilters>({});
   const hasLoadedOnce = ref(false);
+  /** Whether anything that belongs to the record has changes of its own. */
+  const hasRelated = ref(false);
 
   // Every distinct subject.type ever seen for this subject, across all pages
   // and filter combinations -- deliberately never shrinks when `entries` is
@@ -43,6 +45,8 @@ export function useActivityLog(subjectType: string, subjectId: string) {
     if (!result.ok || !result.data || !result.meta?.cursor) {
       throw new Error(result.message ?? 'Request failed');
     }
+
+    hasRelated.value = result.meta.has_related === true;
 
     return { data: result.data, cursor: result.meta.cursor as ActivityLogCursor };
   }
@@ -105,6 +109,7 @@ export function useActivityLog(subjectType: string, subjectId: string) {
     error,
     hasMore,
     hasLoadedOnce,
+    hasRelated,
     filters,
     availableSubjectTypes,
     load,

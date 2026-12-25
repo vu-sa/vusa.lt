@@ -58,7 +58,7 @@
             :model-value="stackOptions.hintText ?? ''"
             type="text"
             class="h-7 text-xs"
-            :placeholder="$t('rich-content.enter_hint_text')"
+            :placeholder="$t('rich-content.example_hint_text')"
             @update:model-value="setOption('hintText', $event)"
           />
         </Field>

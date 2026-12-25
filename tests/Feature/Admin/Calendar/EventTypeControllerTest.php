@@ -66,7 +66,7 @@ describe('authorized access', function (): void {
             ->get(route('eventTypes.index'))
             ->assertStatus(200)
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Admin/Calendar/IndexEventType')
+                ->component('Admin/Taxonomies/IndexEventType')
                 ->where('abilities.update', true)
                 ->where('abilities.delete', true)
                 ->where('abilities.restore', true)

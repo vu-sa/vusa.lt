@@ -5,7 +5,6 @@
     collection="forms"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
     :title="$t('Formos')"
-    :lead="$t('Kurk ir valdyk narių registracijas, apklausas ir grįžtamojo ryšio formas.')"
     default-view="table"
     :available-views="['table', 'rows']"
     :item-key="formKey"

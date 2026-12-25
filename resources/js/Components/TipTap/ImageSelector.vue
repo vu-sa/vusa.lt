@@ -1,7 +1,7 @@
 <template>
   <Dialog :open="showModal" @update:open="showModal = $event">
     <DialogContent class="sm:max-w-4xl max-h-[90vh] !p-0 flex flex-col">
-      <div class="px-8 pt-8">
+      <div class="px-6 pt-6">
         <DialogHeader>
           <DialogTitle>{{ $t('accessibility.select_image') || 'Pasirinkti paveikslėlį' }}</DialogTitle>
           <DialogDescription>
@@ -10,7 +10,7 @@
         </DialogHeader>
 
         <!-- Horizontal Stepper -->
-        <div class="mt-4">
+        <div v-if="!urlOnly" class="mt-4">
           <Stepper v-model="currentStep" class="w-full items-center justify-center">
             <StepperItem :step="1">
               <StepperTrigger>
@@ -39,7 +39,7 @@
         </div>
       </div>
 
-      <div class="space-y-4 overflow-y-auto px-8 pb-6 flex-1">
+      <div class="space-y-4 overflow-y-auto px-6 pb-6 flex-1">
         <!-- Step 1: File selection -->
         <div v-if="currentStep === 1">
           <FileSelector
@@ -56,7 +56,7 @@
           <!-- Selected image preview - compact layout -->
           <div class="border rounded-md p-3 bg-muted">
             <div class="flex items-center gap-3">
-              <img :src="selectedImageUrl" alt="Preview" class="w-12 h-12 object-cover rounded border flex-shrink-0">
+              <img :src="selectedImageUrl" alt="Preview" class="w-12 h-12 object-cover rounded-sm border flex-shrink-0">
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-medium text-foreground truncate">
                   {{ getImageName(selectedImageUrl) }}
@@ -142,7 +142,7 @@
           </form>
         </div>
       </div>
-      <DialogFooter class="px-8 pb-6">
+      <DialogFooter class="px-6 pb-6">
         <Button variant="outline" @click="resetForm">
           {{ $t('common.cancel') }}
         </Button>
@@ -152,7 +152,7 @@
             :disabled="!selectedImageUrl"
             @click="goToDetails"
           >
-            {{ $t('common.next') || 'Toliau' }}
+            {{ urlOnly ? $t('Pasirinkti') : $t('common.next') || 'Toliau' }}
           </Button>
         </template>
         <template v-else>
@@ -194,8 +194,9 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import FileSelector from '@/Components/FileManager/FileSelector.vue';
 
-defineProps<{
+const props = defineProps<{
   selectionType?: 'image' | 'video';
+  urlOnly?: boolean;
 }>();
 
 const showModal = defineModel<boolean>('showModal', { default: false });
@@ -238,12 +239,18 @@ function handleFileSelected(filePath: string, source: 'browse' | 'insert' | 'upl
 
   // Uploading a file or pressing Insert in its drawer already confirms it; a click in the listing only highlights it.
   if (source !== 'browse') {
-    currentStep.value = 2;
+    goToDetails();
   }
 }
 
 function goToDetails() {
-  if (selectedImageUrl.value) currentStep.value = 2;
+  if (!selectedImageUrl.value) return;
+  if (props.urlOnly) {
+    emit('submit', { src: selectedImageUrl.value, alt: '', title: '' });
+    showModal.value = false;
+    return;
+  }
+  currentStep.value = 2;
 }
 
 function goBackToSelection() {

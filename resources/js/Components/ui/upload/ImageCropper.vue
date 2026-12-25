@@ -1,6 +1,6 @@
 <template>
   <div :class="cn('flex flex-col', props.class)" data-slot="image-cropper">
-    <DialogHeader class="gap-1 px-4 pt-5 text-left sm:px-6 sm:pt-6">
+    <DialogHeader class="gap-1 px-4 pt-6 text-left sm:px-6">
       <DialogTitle>{{ $t('Redaguoti nuotrauką') }}</DialogTitle>
       <DialogDescription>{{ $t('Vilk nuotrauką arba kadro rėmelį. Mastelį keisk ratuku arba valdikliais.') }}</DialogDescription>
     </DialogHeader>

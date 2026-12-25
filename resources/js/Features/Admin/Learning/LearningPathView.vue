@@ -80,9 +80,9 @@
         <h2 id="meeting-prep-title" class="text-xl font-semibold leading-tight sm:text-2xl">
           {{ $t('learning.path.meeting_prep') }}
         </h2>
-        <span class="inline-flex items-center gap-1.5 border border-border px-2 py-0.5 text-xs font-semibold text-muted-foreground">
-          <RefreshCw class="size-3.5" aria-hidden="true" />{{ $t('learning.path.meeting_prep_hint') }}
-        </span>
+        <Badge variant="outline">
+          <RefreshCw class="size-3" aria-hidden="true" />{{ $t('learning.path.meeting_prep_hint') }}
+        </Badge>
       </header>
       <div v-for="group in path.meetingPrep" :key="group.audience.id" class="mt-4">
         <h3 class="text-sm font-semibold">
@@ -111,6 +111,7 @@ import { computed } from 'vue';
 import { Check, RefreshCw } from '@lucide/vue';
 
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
+import { Badge } from '@/Components/ui/badge';
 import type { LearningCoordinator, LearningInstitutionContacts, LearningPathData, LearningStepData } from '@/Types/learning';
 
 import LearningStepRow from './LearningStepRow.vue';

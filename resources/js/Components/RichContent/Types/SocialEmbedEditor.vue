@@ -8,7 +8,6 @@
         :id="urlId"
         v-model="modelValue.url"
         type="url"
-        variant="surface"
         placeholder="https://www.facebook.com/... arba https://www.instagram.com/p/..."
       />
       <p class="text-xs text-muted-foreground">

@@ -29,7 +29,7 @@
           <component
             :is="program.can_update ? Link : 'span'"
             :href="program.can_update ? route('studyPrograms.edit', program.id) : undefined"
-            :class="['inline-flex max-w-full items-center gap-2 rounded-sm border border-border bg-card/60 px-3 py-1.5 text-sm pointer-coarse:min-h-11', program.can_update && 'hover:border-brand hover:text-brand']"
+            :class="['inline-flex max-w-full items-center gap-2 rounded-md border px-3 py-1.5 text-sm pointer-coarse:min-h-11', program.can_update ? 'u-control' : 'u-control-ground']"
           >
             <span class="min-w-0 break-words">{{ program.name }}</span>
             <span class="shrink-0 text-xs text-muted-foreground">{{ program.degree }}</span>

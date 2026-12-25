@@ -170,6 +170,23 @@ describe('TiptapEditor', function (): void {
             ->toContain('>Click here</a>');
     });
 
+    it('keeps a link shown as a button through rendering and sanitizing', function (): void {
+        $html = (new TiptapEditor)->setContent([
+            'type' => 'doc',
+            'content' => [[
+                'type' => 'paragraph',
+                'content' => [[
+                    'type' => 'text',
+                    'marks' => [['type' => 'link', 'attrs' => ['href' => 'https://example.com', 'class' => 'rc-button']]],
+                    'text' => 'Register',
+                ]],
+            ]],
+        ])->getHTML();
+
+        expect($html)->toContain('rc-button')
+            ->and(app(HtmlSanitizerService::class)->sanitizeRichContent($html))->toContain('rc-button');
+    });
+
     it('renders text marks correctly', function (): void {
         $content = [
             'type' => 'doc',
@@ -224,7 +241,8 @@ describe('Youtube node', function (): void {
 
         expect($html)->toContain('youtube-nocookie.com/embed/dQw4w9WgXcQ')
             ->toContain('allowfullscreen')
-            ->toContain('class="rc-embed"');
+            ->toContain('class="rc-embed"')
+            ->toContain('title="YouTube"');
     });
 
     it('appends start time query param when present', function (): void {

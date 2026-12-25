@@ -5,10 +5,9 @@ use App\Jobs\CheckKnowledgeSourceUrlsJob;
 use App\Models\Document;
 use App\Models\KnowledgeItem;
 use App\Models\KnowledgeItemSource;
-use App\Services\Documents\ThumbnailStore;
 use App\Services\Learning\HostResolver;
-use App\Services\Learning\SafeUrlFetcher;
 use App\Services\Learning\SourceUrlChecker;
+use App\Services\Media\PdfFirstPageRenderer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Http;
@@ -138,11 +137,10 @@ test('PDF previews use pdftoppm and remove all temporary files', function (): vo
         return Process::result();
     }]);
     Http::fake(['https://public.test/page' => Http::response('%PDF-external', 200, ['Content-Type' => 'application/pdf', 'ETag' => 'pdf-v1'])]);
-    $checker = Mockery::mock(SourceUrlChecker::class, [app(SafeUrlFetcher::class), app(ThumbnailStore::class)])
-        ->makePartial()->shouldAllowMockingProtectedMethods();
-    $checker->shouldReceive('pdftoppm')->andReturn('/usr/bin/pdftoppm');
+    $this->partialMock(PdfFirstPageRenderer::class)->shouldAllowMockingProtectedMethods()
+        ->shouldReceive('executable')->andReturn('/usr/bin/pdftoppm');
 
-    $checker->check($source);
+    app(SourceUrlChecker::class)->check($source);
 
     Storage::assertExists('source-thumbnails/'.$source->id.'.webp');
     expect($source->thumbnail_version)->toBe('pdf-v1')->and($temporary)->toHaveCount(2);
@@ -157,11 +155,10 @@ test('a missing PDF renderer skips the preview without failing the link', functi
     Process::fake();
     $source = sourceUrlForCheck();
     Http::fake(['https://public.test/page' => Http::response('%PDF-external', 200, ['Content-Type' => 'application/pdf'])]);
-    $checker = Mockery::mock(SourceUrlChecker::class, [app(SafeUrlFetcher::class), app(ThumbnailStore::class)])
-        ->makePartial()->shouldAllowMockingProtectedMethods();
-    $checker->shouldReceive('pdftoppm')->andReturnNull();
+    $this->partialMock(PdfFirstPageRenderer::class)->shouldAllowMockingProtectedMethods()
+        ->shouldReceive('executable')->andReturnNull();
 
-    $checker->check($source);
+    app(SourceUrlChecker::class)->check($source);
 
     expect($source->check_failures)->toBe(0)->and($source->thumbnail_path)->toBeNull();
     Process::assertNothingRan();
@@ -213,11 +210,10 @@ test('a failed PDF render cleans up and keeps the old preview', function (): voi
         return Process::result(exitCode: 1);
     }]);
     Http::fake(['https://public.test/page' => Http::response('%PDF-external', 200, ['Content-Type' => 'application/pdf', 'ETag' => 'new'])]);
-    $checker = Mockery::mock(SourceUrlChecker::class, [app(SafeUrlFetcher::class), app(ThumbnailStore::class)])
-        ->makePartial()->shouldAllowMockingProtectedMethods();
-    $checker->shouldReceive('pdftoppm')->andReturn('/usr/bin/pdftoppm');
+    $this->partialMock(PdfFirstPageRenderer::class)->shouldAllowMockingProtectedMethods()
+        ->shouldReceive('executable')->andReturn('/usr/bin/pdftoppm');
 
-    $checker->check($source);
+    app(SourceUrlChecker::class)->check($source);
 
     expect($source->thumbnail_version)->toBe('old')->and($source->check_failures)->toBe(0)
         ->and(Storage::get('source-thumbnails/old.webp'))->toBe('old-image')

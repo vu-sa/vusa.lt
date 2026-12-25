@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isEditing ? institutionTitle : $t('Nauja institucija')"
+    :title="institutionTitle || (isEditing ? $t('Institucija') : $t('Nauja institucija'))"
     :bar-title
     :head-title="barTitle"
     :lead="isEditing ? undefined : $t('Sukurk institucijos įrašą; pareigybes, kadencijas ir sekretorius pridėsi jos puslapyje.')"
@@ -26,16 +26,14 @@
       <StatusBadge :status="institutionStatus" />
     </template>
 
-    <FormSection
-      :title="$t('Pagrindinė informacija')"
-    >
+    <div class="space-y-6">
       <FormFieldWrapper
         id="institution-name"
         :label="$t('Pavadinimas')"
         required
         :error="form.errors[`name.${activeLocale}`]"
       >
-        <Input id="institution-name" v-model="form.name[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
+        <Input id="institution-name" v-model="form.name[activeLocale]" :placeholder="FIELD_EXAMPLES.institution[activeLocale]" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -44,7 +42,7 @@
         :hint="$t('Trumpas pavadinimas rodomas, kai vietos mažai.')"
         :error="form.errors[`short_name.${activeLocale}`]"
       >
-        <Input id="institution-short-name" v-model="form.short_name[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
+        <Input id="institution-short-name" v-model="form.short_name[activeLocale]" class="max-w-xs" :placeholder="FIELD_EXAMPLES.institutionShort[activeLocale]" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -52,72 +50,81 @@
         :label="$t('Aprašymas')"
         :error="form.errors[`description.${activeLocale}`]"
       >
-        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
+        <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
       </FormFieldWrapper>
-    </FormSection>
 
-    <FormSection
-      v-if="showContactFields"
-      :title="$t('Kaip su ja susisiekti?')"
-      :description="$t('Nuotrauka, logotipas ir kontaktai rodomi institucijos puslapyje vusa.lt.')"
-      :badge="$t('Matoma vusa.lt')"
-      public-marker
-    >
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormFieldWrapper id="institution-image" :label="$t('Nuotrauka')">
-          <ImageUpload
-            v-model:image="form.image_media"
-            mode="media"
-            cropper
-            :compress="false"
-            focal-point
-          />
-        </FormFieldWrapper>
-
-        <FormFieldWrapper id="institution-logo" :label="$t('Logotipas')">
-          <ImageUpload v-model:image="form.logo_media" mode="media" cropper :compress="false" />
-        </FormFieldWrapper>
-      </div>
-
-      <FormFieldWrapper
-        id="institution-address"
-        :label="$t('Adresas')"
+      <FormPanel
+        v-if="showContactFields"
+        :title="$t('Kontaktai ir nuotraukos')"
+        :description="$t('Matoma vusa.lt')"
+        :icon="Contact"
+        collapsible
+        :open="true"
+        :invalid="Boolean(form.errors.email || form.errors.phone || form.errors.website || form.errors.facebook_url || form.errors.instagram_url)"
+        data-testid="institution-contact-fields"
       >
-        <Input id="institution-address" v-model="form.address[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
-      </FormFieldWrapper>
+        <div class="grid grid-cols-1 items-start gap-5 sm:grid-cols-[2fr_1fr]">
+          <FormFieldWrapper id="institution-image" :label="$t('Nuotrauka')">
+            <ImageUpload
+              v-model:image="form.image_media"
+              mode="media"
+              full-width
+              cropper
+              :compress="false"
+              focal-point
+            />
+          </FormFieldWrapper>
 
-      <FormFieldWrapper
-        id="institution-hours"
-        :label="$t('Darbo laikas')"
-      >
-        <Textarea id="institution-hours" v-model="form.working_hours[activeLocale]" rows="3" :class="fieldSurfaceClass" />
-      </FormFieldWrapper>
+          <FormFieldWrapper id="institution-logo" :label="$t('Logotipas')">
+            <ImageUpload v-model:image="form.logo_media" mode="media" cropper :compress="false" />
+          </FormFieldWrapper>
+        </div>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormFieldWrapper id="institution-email" :label="$t('El. paštas')" :error="form.errors.email">
-          <Input id="institution-email" v-model="form.email" type="email" placeholder="info@vusa.lt" :class="['h-11', fieldSurfaceClass]" />
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-5">
+          <FormFieldWrapper id="institution-email" :label="$t('El. paštas')" :error="form.errors.email">
+            <InputWithIcon id="institution-email" v-model="form.email" :icon="Mail" type="email" placeholder="info@vusa.lt" />
+          </FormFieldWrapper>
+
+          <FormFieldWrapper id="institution-phone" :label="$t('Telefonas')" :error="form.errors.phone">
+            <InputWithIcon id="institution-phone" v-model="form.phone" :icon="Phone" type="tel" placeholder="+370…" />
+          </FormFieldWrapper>
+        </div>
+
+        <FormFieldWrapper id="institution-address" :label="$t('Adresas')">
+          <InputWithIcon id="institution-address" v-model="form.address[activeLocale]" :icon="MapPin" :placeholder="FIELD_EXAMPLES.address[activeLocale]" />
         </FormFieldWrapper>
 
-        <FormFieldWrapper id="institution-phone" :label="$t('Telefonas')">
-          <Input id="institution-phone" v-model="form.phone" type="tel" placeholder="+370…" :class="['h-11', fieldSurfaceClass]" />
+        <FormFieldWrapper id="institution-hours" :label="$t('Darbo laikas')">
+          <div class="relative">
+            <Clock class="pointer-events-none absolute top-3 left-3 z-1 size-4 text-brand" aria-hidden="true" />
+            <Textarea
+              id="institution-hours"
+              v-model="form.working_hours[activeLocale]"
+              :placeholder="FIELD_EXAMPLES.workingHours[activeLocale]"
+              rows="3"
+              class="pl-10"
+            />
+          </div>
         </FormFieldWrapper>
 
         <FormFieldWrapper id="institution-website" :label="$t('Svetainė')" :error="form.errors.website">
-          <Input id="institution-website" v-model="form.website" type="url" placeholder="https://…" :class="['h-11', fieldSurfaceClass]" />
+          <InputWithIcon id="institution-website" v-model="form.website" :icon="Globe" type="url" placeholder="https://…" />
         </FormFieldWrapper>
 
-        <FormFieldWrapper id="institution-facebook" :label="$t('Facebook')">
-          <Input id="institution-facebook" v-model="form.facebook_url" type="url" placeholder="facebook.com/…" :class="['h-11', fieldSurfaceClass]" />
-        </FormFieldWrapper>
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-5">
+          <FormFieldWrapper id="institution-facebook" :label="$t('Facebook')" :error="form.errors.facebook_url">
+            <InputWithIcon id="institution-facebook" v-model="form.facebook_url" :icon="ISimpleIconsFacebook" icon-class="text-[#1877F2]" type="url" placeholder="facebook.com/…" />
+          </FormFieldWrapper>
 
-        <FormFieldWrapper id="institution-instagram" :label="$t('Instagram')">
-          <Input id="institution-instagram" v-model="form.instagram_url" type="url" placeholder="instagram.com/…" :class="['h-11', fieldSurfaceClass]" />
-        </FormFieldWrapper>
-      </div>
-    </FormSection>
+          <FormFieldWrapper id="institution-instagram" :label="$t('Instagram')" :error="form.errors.instagram_url">
+            <InputWithIcon id="institution-instagram" v-model="form.instagram_url" :icon="ISimpleIconsInstagram" icon-class="text-[#E4405F]" type="url" placeholder="instagram.com/…" />
+          </FormFieldWrapper>
+        </div>
+      </FormPanel>
+    </div>
 
     <template #aside>
-      <FormPanel :title="$t('Būsena ir padalinys')" :icon="Building2">
+      <FormPanel :title="$t('Padalinys ir tipas')" :icon="Building2">
         <ActivityStatusField
           id="institution-active"
           v-model="isActive"
@@ -151,9 +158,7 @@
           required
           :error="form.errors.tenant_id"
         />
-      </FormPanel>
 
-      <FormPanel :title="$t('Tipas ir valdymas')" :icon="Layers">
         <FormFieldWrapper id="institution-types" :label="$t('Institucijos tipas')" :error="form.errors.types">
           <TypeTreeMultiSelect
             id="institution-types"
@@ -192,7 +197,7 @@
         </FormFieldWrapper>
       </FormPanel>
 
-      <FormPanel v-if="isEditing && duties" :title="$t('Pareigybės')" :icon="Briefcase" :count="duties.length" flush data-testid="institution-duties-panel">
+      <FormPanel v-if="isEditing && duties" :title="$t('Pareigybės')" :icon="Briefcase" :count="duties.length" flush collapsible :open="true" data-testid="institution-duties-panel">
         <template #action>
           <SectionHeaderAction
             external
@@ -205,19 +210,24 @@
         <CollectionRowList v-if="duties.length" :items="duties.slice(0, DUTY_PREVIEW_LIMIT)" :item-key="duty => duty.id" :row-hover="() => false" frame="flush">
           <template #default="{ item: duty }">
             <!-- A new tab, so unsaved edits in this form survive. -->
-            <a
-              v-if="duty.can_view"
-              :href="route('duties.show', duty.id)"
-              target="_blank"
-              rel="noopener noreferrer"
-              :class="[ROW_LINK_CLASS, 'group text-sm text-foreground hover:bg-foreground/[0.05]']"
-            >
-              <span class="min-w-0 flex-1 self-center truncate">{{ duty.name }}</span>
-              <ExternalLink class="size-3.5 shrink-0 self-center text-muted-foreground opacity-60 group-hover:opacity-100" aria-hidden="true" />
-            </a>
-            <p v-else class="truncate px-4 py-2.5 text-sm text-foreground">
-              {{ duty.name }}
-            </p>
+            <div class="flex items-center">
+              <a
+                v-if="duty.can_view"
+                :href="route('duties.show', duty.id)"
+                target="_blank"
+                rel="noopener noreferrer"
+                :class="[ROW_LINK_CLASS, 'group flex-1 text-sm text-foreground hover:bg-foreground/[0.05]']"
+              >
+                <span class="min-w-0 self-center truncate">{{ duty.name }}</span>
+                <ExternalLink class="size-3.5 shrink-0 self-center text-muted-foreground opacity-60 group-hover:opacity-100" aria-hidden="true" />
+              </a>
+              <p v-else class="min-w-0 flex-1 truncate px-4 py-2.5 text-sm text-foreground">
+                {{ duty.name }}
+              </p>
+              <div class="shrink-0 pr-2.5">
+                <DutyHoldersPopover :holders="duty.current_users ?? []" :max="3" avatars-only new-tab />
+              </div>
+            </div>
           </template>
         </CollectionRowList>
         <p v-else class="px-4 py-3 text-sm text-muted-foreground">
@@ -240,12 +250,14 @@
       <div v-if="isEditing && aliasBaseUrl" class="flex flex-col gap-2">
         <PermalinkField
           id="institution-alias"
+          v-model:keep-old-url="form.keep_old_url"
           :permalink="form.alias"
           :base-url="aliasBaseUrl"
           :view-url="publicUrl"
           :disabled="aliasPinned"
           :explanation="$t('Padalinio ir centrinio biuro nuorodos nekeičiamos.')"
-          :warning="aliasWarning"
+          :changed="aliasChanged"
+          :keep-old-url-label="$t('Sena nuoroda ir toliau nukreips į šią instituciją')"
           :invalid="Boolean(form.errors.alias)"
           @update:permalink="form.alias = $event"
         />
@@ -269,7 +281,7 @@
         :hint="$t('Mažosios raidės, skaičiai ir brūkšneliai. Palik tuščią – sukursime iš pavadinimo.')"
         :error="form.errors.alias"
       >
-        <Input id="institution-alias" v-model="form.alias" type="text" :class="fieldSurfaceClass" />
+        <Input id="institution-alias" v-model="form.alias" type="text" />
         <PermalinkPreviewHint
           v-if="!form.alias"
           :preview="aliasPreview.preview.value"
@@ -290,7 +302,7 @@
             :min="1"
             :max="365"
             placeholder="30"
-            :class="['w-24', fieldSurfaceClass]"
+            class="w-24"
           />
           <span class="text-sm text-muted-foreground">{{ $t('dienų') }}</span>
         </div>
@@ -311,8 +323,8 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Briefcase, Building2, ExternalLink, Layers } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { Briefcase, Building2, Clock, Contact, ExternalLink, Globe, Mail, MapPin, Phone } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
 
 import { operatingStatuses } from '@/Constants/statusIcons';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
@@ -321,30 +333,34 @@ import PermalinkField from '@/Components/AdminForms/PermalinkField.vue';
 import PermalinkPreviewHint from '@/Components/AdminForms/PermalinkPreviewHint.vue';
 import PublicUrlHistoryCard from '@/Components/AdminForms/PublicUrlHistoryCard.vue';
 import TenantSelectField from '@/Components/AdminForms/TenantSelectField.vue';
+import DutyHoldersPopover from '@/Components/Duties/DutyHoldersPopover.vue';
 import InstitutionScopeBadge from '@/Components/Institutions/InstitutionScopeBadge.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormDangerZone from '@/Components/Patterns/FormDangerZone.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
-import FormSection from '@/Components/Patterns/FormSection.vue';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
-import { fieldSurfaceClass } from '@/Components/ui/control';
-import { Input } from '@/Components/ui/input';
+import { Input, InputWithIcon } from '@/Components/ui/input';
 import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import { Textarea } from '@/Components/ui/textarea';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
+import type { UserWithPivot } from '@/Types/DutyAssignment';
 import type { ImageData } from '@/Types/media';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { InstitutionScope, ModelEnum } from '@/Types/enums';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import ActivityStatusField from './ActivityStatusField.vue';
+
+import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
+import ISimpleIconsInstagram from '~icons/simple-icons/instagram';
 
 interface Translated { lt: string; en: string }
 
@@ -356,7 +372,7 @@ export interface InstitutionDeactivationSummary {
 
 export interface InstitutionStudyProgram { id: string; name: string; degree: string; tenant_id: number; tenant: string }
 
-export interface InstitutionDutyName { id: string; name: string; can_view?: boolean }
+export interface InstitutionDutyName { id: string; name: string; can_view?: boolean; current_users?: UserWithPivot[] }
 
 const props = defineProps<{
   institution: App.Entities.Institution;
@@ -416,6 +432,7 @@ const initial = () => ({
   facebook_url: (source.facebook_url ?? '') as string,
   instagram_url: (source.instagram_url ?? '') as string,
   alias: (source.alias ?? '') as string,
+  keep_old_url: true,
   meeting_periodicity_days: (source.meeting_periodicity_days ?? null) as number | null,
 });
 
@@ -442,16 +459,18 @@ const selectedStudyPrograms = computed({
 const studyProgramsError = computed(() => Object.entries(form.errors as Record<string, string>)
   .find(([key]) => key.startsWith('study_program_ids'))?.[1]);
 
-const savedAlias = (source.alias ?? '') as string;
-const savedName = asTranslated(source.name).lt;
-const publicUrl = (source.public_url ?? undefined) as string | undefined;
-const publicUrls = (source.public_urls ?? []) as Array<{ id: number; url: string; locale: string }>;
+// Read from the props, since saving keeps this form mounted with the new address.
+const saved = computed(() => props.institution as unknown as Record<string, unknown>);
+const savedAlias = computed(() => (saved.value.alias ?? '') as string);
+const savedName = computed(() => asTranslated(saved.value.name).lt);
+const publicUrl = computed(() => (saved.value.public_url ?? undefined) as string | undefined);
+const publicUrls = computed(() => (saved.value.public_urls ?? []) as Array<{ id: number; url: string; locale: string }>);
 const aliasPinned = Boolean(source.alias_pinned);
-const aliasBaseUrl = publicUrl && savedAlias ? publicUrl.slice(0, publicUrl.lastIndexOf('/')) : '';
+const aliasBaseUrl = computed(() => (publicUrl.value && savedAlias.value ? publicUrl.value.slice(0, publicUrl.value.lastIndexOf('/')) : ''));
 
 // Mirrors UpdateInstitutionRequest: a rename carries an untouched alias along with it.
 const renamedWithUntouchedAlias = computed(() =>
-  isEditing.value && !aliasPinned && form.alias === savedAlias && form.name.lt.trim() !== '' && form.name.lt !== savedName);
+  isEditing.value && !aliasPinned && form.alias === savedAlias.value && form.name.lt.trim() !== '' && form.name.lt !== savedName.value);
 
 const aliasPreview = usePermalinkPreview(
   'institution',
@@ -460,9 +479,14 @@ const aliasPreview = usePermalinkPreview(
   () => ({ tenant_id: form.tenant_id, institution_id: isEditing.value ? props.institution.id : null }),
 );
 
-const aliasWarning = computed(() => (form.alias !== savedAlias || renamedWithUntouchedAlias.value
-  ? $t('Pakeitus nuorodą, sena nuoroda ir toliau nukreips į šį puslapį — nebereikalingas senas nuorodas galėsi ištrinti.')
-  : undefined));
+const aliasChanged = computed(() => savedAlias.value !== '' && (form.alias !== savedAlias.value || renamedWithUntouchedAlias.value));
+
+// A rename moves an untouched alias on the server, so the saved one comes back into the form.
+watch([savedAlias, savedName], ([alias]) => {
+  form.alias = alias;
+  form.keep_old_url = true;
+  form.defaults({ alias, keep_old_url: true });
+});
 
 const institutionTitle = computed(() => form.name.lt || form.name.en || '');
 const barTitle = computed(() => (isEditing.value ? (getTranslatedValue(props.institution.name) || $t('Institucija')) : $t('Nauja institucija')));
@@ -486,6 +510,8 @@ const fieldIds = {
   'email': 'institution-email',
   'website': 'institution-website',
   'phone': 'institution-phone',
+  'facebook_url': 'institution-facebook',
+  'instagram_url': 'institution-instagram',
 };
 
 const missingLocaleCounts = computed(() => ({
@@ -501,7 +527,7 @@ const isActive = computed({
   },
 });
 
-const institutionStatus = computed(() => operatingStatuses[isActive.value ? 'active' : 'inactive']);
+const institutionStatus = computed(() => operatingStatuses[props.institution.is_active ? 'active' : 'inactive']);
 
 /**
  * Mirrors InstitutionScopeResolver: the nearest type in the parent chain that declares a

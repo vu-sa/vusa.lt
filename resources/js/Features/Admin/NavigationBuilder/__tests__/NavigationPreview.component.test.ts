@@ -22,7 +22,7 @@ function makeRoot(): AdminNavigationRoot {
     extra_attributes: {},
     cols: 3,
     links: [
-      [{ id: 10, name: 'Hero', url: '/a', parent_id: 1, lang: 'lt', order: 0, is_active: true, extra_attributes: { type: 'full-height-background-link', image: 'https://example.com/hero.jpg' } }],
+      [{ id: 10, name: 'Hero', url: '/a', parent_id: 1, lang: 'lt', order: 0, is_active: true, extra_attributes: { type: 'card', image: 'https://example.com/hero.jpg' } }],
       [],
       [],
     ],

@@ -5,13 +5,11 @@
       :key="itemKey(item)"
       :text="itemLabel(item)"
       variant="outline"
-      class="text-xs"
     />
     <TruncatedBadge
       v-if="overflowCount > 0"
       :text="`+${overflowCount}`"
       variant="secondary"
-      class="text-xs"
     />
   </div>
 </template>
@@ -23,8 +21,10 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 
 import TruncatedBadge from './TruncatedBadge.vue';
 
+type TagItem = Record<string, unknown>;
+
 const props = withDefaults(defineProps<{
-  items: Array<Record<string, any>>;
+  items: TagItem[];
   labelKey?: string;
   maxVisible?: number;
 }>(), {
@@ -35,14 +35,14 @@ const props = withDefaults(defineProps<{
 const visibleItems = computed(() => props.items.slice(0, props.maxVisible));
 const overflowCount = computed(() => Math.max(0, props.items.length - props.maxVisible));
 
-function itemKey(item: Record<string, any>): string | number {
-  return item.id ?? item[props.labelKey];
+function itemKey(item: TagItem): string | number {
+  return (item.id ?? item[props.labelKey]) as string | number;
 }
 
-function itemLabel(item: Record<string, any>): string {
+function itemLabel(item: TagItem): string {
   const value = item[props.labelKey];
   if (value && typeof value === 'object') {
-    return getTranslatedValue(value);
+    return getTranslatedValue(value as Parameters<typeof getTranslatedValue>[0]);
   }
 
   return String(value ?? '');

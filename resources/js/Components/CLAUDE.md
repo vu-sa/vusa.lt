@@ -63,11 +63,14 @@ component for the same idea, that is deliberate too: `Patterns/DateBadge` is a m
 | A ruled headline block (eyebrow + title + lead) | `DisplayHeading` |
 | The band a listing/detail page opens with | `PageTitleBand` |
 | A brand-coloured kicker on its own | `EyebrowLabel` |
+| A section's heading inside a page | `SectionHeading` |
+| Tabs that lead to sibling pages | `LinkTabs` |
 | A list of things (instead of cards) | `HairlineList` + `HairlineRow` |
-| A day/month plate over an event image | `Brand/DatePlate` |
-| A fixed-ratio, grayscale image | `MediaFrame` |
+| A public event's or meeting's day/month plate | `Brand/DatePlate` |
+| A fixed-ratio image | `MediaFrame` |
+| One event in a public list | `Public/Calendar/EventRow` in a `HairlineList` |
+| One meeting in a public list | `Public/Meetings/MeetingRow` in a `HairlineList` |
 | A category marker | `TagChip` |
-| One figure in a stats strip | `StatCell` |
 | Reader preferences (text size, contrast, underlines) | `AccessibilityMenu` (its panel is `Shared/AccessibilitySettings`) |
 | The site mark | `HeaderWordmark` |
 | A primary call to action | `ui/button` with `variant="brand" size="lg"` |
@@ -83,8 +86,7 @@ Rules for anything added there:
 - **No `rounded-*`.** The public surface zeroes the radius scale, but `rounded-full` is a literal
   and would survive it.
 - **Domain-free**, same as `Patterns/`: no `route()`, no `App.Entities.*`. Pass a resolved `href`.
-- **Every primitive ships a story** covering its variants, with `parameters: { a11y: { test:
-  'error' } }`. Storybook is the only place the rendered result can be checked in both themes —
+- **Every primitive ships a story** covering its variants; accessibility violations fail it. Storybook is the only place the rendered result can be checked in both themes —
   jsdom cannot resolve Tailwind's `dark:` variant.
 
 ## Buttons and controls (both surfaces)
@@ -102,8 +104,10 @@ Rules for anything added there:
   `controlVariants({ size, active, voice })` (`voice="brand"` uppercase default for public/standard controls; `voice="sentence"` for admin quick filters, facet pills, and toolbar buttons),
   `segmentGroupClass` + `segmentVariants({ active })` for view toggles, `searchFieldClass`,
   `controlCountClass`. Don't hand-roll `border-brand bg-brand/5 …` again.
-- `ui/input` and `ui/textarea` are token-driven text controls: `inputVariants({ variant, size })` and `textareaVariants({ variant })`. Default size is `h-11` (44px touch) matching buttons and controls; use `size="sm"` (`h-9`) for compact toolbars. On form edit canvases, pass `variant="surface"` (`bg-secondary/50 border-border focus:border-brand`).
-- `ui/select` uses `selectTriggerVariants({ variant, size })` and `ui/single-select` uses its own `singleSelectTriggerVariants({ variant, size })`: `h-11` default height, `variant="surface"` for forms; `ui/select` corners are square on public and softly rounded on admin.
+- A list's own controls are shared too, with icons passed as slots: `Shared/SearchField`, `Shared/FilterToggle` (Filtrai with a count), `Shared/ActiveFilterChips`, `Shared/LoadMoreButton`, `ui/control/SegmentedToggle`.
+- Backgrounds come from the named surfaces (`bg-field`, `u-control`, `u-panel`, `u-inset`), see `.ai/rules/css.md` and the `Admin/Surface` story.
+- `ui/input` and `ui/textarea` are token-driven text controls: `inputVariants({ variant, size })` and `textareaVariants({ variant })`. Default size is `h-11` (44px touch) matching buttons and controls; use `size="sm"` (`h-9`) for compact toolbars. Both fill with `bg-field` wherever they stand; never pass a fill.
+- `ui/select` uses `selectTriggerVariants({ variant, size })` and `ui/single-select` uses its own `singleSelectTriggerVariants({ variant, size })`: `h-11` default height, the same `bg-field`; `ui/select` corners are square on public and softly rounded on admin.
 - `ui/card` provides `cardVariants({ variant })` (`default`, `surface`, `interactive`, `ghost`). Hairline border, square corners on public and softly rounded on admin, no shadows.
 - `ui/badge` defaults to sentence case / literal casing (`voice="sentence"`), with opt-in `voice="brand"` for uppercase.
 - `Brand/TagChip` provides square tag kickers with `tagChipVariants({ variant })` (`solid`, `outline`, `muted`).
@@ -115,6 +119,9 @@ Rules for anything added there:
 | I need… | Use | From |
 |---|---|---|
 | A workspace **overview** | `OverviewPage` | `@/Components/Layouts/OverviewPage.vue` |
+| Tabs that split an overview, in one sticky bar with their shared filters | `PageTabs` | `@/Components/Patterns/PageTabs.vue` |
+| An explanation for a chart or number (ⓘ) | `InfoHint` | `@/Components/Patterns` |
+| How much a figure changed (↑7) | `ChangeMark` | `@/Components/Patterns` |
 | An admin **collection** (rows / table / preview) | `CollectionPage` + a Typesense, database or local source | `@/Components/Layouts/CollectionPage.vue`, `@/Composables/useCollectionSource` ([Tables/CLAUDE.md](Tables/CLAUDE.md)) |
 | An admin **record** page | `RecordPage` | `@/Components/Layouts/RecordPage.vue` |
 | A message on a record | `RecordAlert` | `@/Components/Patterns` |
@@ -127,6 +134,9 @@ Rules for anything added there:
 | A status (reservation, vote, task, content…) | `StatusBadge` + the enum's icon-bound map in `Constants/statusIcons.ts` | `@/Components/Patterns` |
 | An entity type's icon + category colour | `EntityTypeMark` / `getEntityTypeDefinition` | `@/Components/Patterns/EntityTypeMark.vue`, `@/Constants/entityTypes` |
 | A settings screen with several independent saves | `OverviewPage` + a `SectionCard` per block | `@/Components/Layouts/OverviewPage.vue`, `@/Components/Patterns` |
+| What the chosen settings mean, inside a form panel | `FormCallout` | `@/Components/Patterns` |
+| A text field with an icon inside (link, Facebook) | `InputWithIcon` | `@/Components/ui/input` |
+| A day, a moment, a time or a period | `DatePicker`, `DateTimePicker`, `DateRangePicker`; `TimePicker` | `@/Components/ui/date-picker`, `@/Components/ui/time-picker` |
 | A titled panel (list, fields, anything) | `SectionCard` | `@/Components/Patterns` |
 | A linked row for one entity (icon, label, chevron) | `EntityLinkCard` | `@/Components/Patterns` |
 | A ruled grid of destinations (icon, label, description) — Visi skyriai, overview sections, quick access | `NavigationTiles` (`WorkspaceSectionTiles` for a workspace's catalog sections) | `@/Components/Patterns`, `@/Components/Overview/WorkspaceSectionTiles.vue` |
@@ -175,7 +185,7 @@ things that truly cannot be reused. `Dashboard/` is the only folder doing this t
 - Comment *why* a non-obvious class or branch exists, not what it does.
 
 State belongs in the page; components communicate upward via typed emits or
-`defineModel`. `Components/Overview/OverviewScopeSwitch.vue` is a good
+`defineModel`. `Components/ui/control/SegmentedToggle.vue` is a good
 example of a component that is a control rather than a container.
 
 ## FormPage, SheetForm, FormSection
@@ -191,7 +201,7 @@ rows) — `PageForm.vue` and `NewsForm.vue` are the reference. The layout suppli
 end of the aside); in the two-column shape `#danger-zone` closes the aside. Content editors share
 `AdminForms/ContentPublishPanel` (status, publish time, visibility callout), `ContentLanguagePanel` (language +
 other-language link) and `TenantSelectField`; choices of 2–5 options use `Patterns/FormSegmentedControl`, and
-fields on the tinted canvas take `fieldSurfaceClass` from `ui/control`. Without an aside the form stays one
+a picker's trigger is `Button variant="field"`. Without an aside the form stays one
 column (`#advanced` "Papildomi nustatymai", `#danger-zone`). It owns two behaviours callers should not re-implement: **⌘/Ctrl + Enter**
 submits, and on a failed submit the error summary is scrolled into view and focused, each message focusing its
 field. Esc only blurs the focused field — a page is not a dialog, so Esc never navigates away. Pass
@@ -203,8 +213,8 @@ Relations with their own lifecycle do **not** belong in it.
 
 `SheetForm` is the same idea over a collection or record, with the same `v-model:locale` opt-in when two or more fields translate (one translatable field takes `FormLocaleSwitch compact` in its `#label-end` instead): a right sheet, a bottom sheet below `md`, a
 `#danger-zone` in the body (never the footer), and a `dirty` prop that makes Esc, the overlay and
-Atšaukti ask before discarding. `FormSection` groups fields under a question heading with an optional
-"Matoma vusa.lt" marker. `ConfirmDialog` is the one confirmation: name the result on the button
+Atšaukti ask before discarding. `FormSection` titles only a part that works on its own (a list of courses, a password change);
+what a reader should know about a field goes in its `hint`. `ConfirmDialog` is the one confirmation: name the result on the button
 ("Užbaigti pareigas", "Ištrinti"), never a native `confirm()`.
 
 ## RecordPage

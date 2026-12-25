@@ -2,7 +2,7 @@
   <!-- The title is a stretched link rather than the whole card being one: the social links
        inside would otherwise be nested <a>s, which the parser splits apart in SSR markup. -->
   <article
-    class="group relative flex h-full min-w-0 flex-col border border-border bg-card transition-colors duration-200 hover:border-brand"
+    class="group relative flex min-w-0 flex-col border border-border bg-card transition-colors duration-200 hover:border-brand"
     data-slot="institution-card"
   >
     <MediaFrame
@@ -11,7 +11,6 @@
       :src="card.image_url ?? undefined"
       :alt="String(institution.name || '')"
       :focal-point="card.image_focal_point"
-      :grayscale="false"
       hover-zoom
       class="aspect-[2/1] shrink-0 border-0 border-b border-border"
     >
@@ -28,7 +27,7 @@
     </MediaFrame>
 
     <div class="flex flex-1 flex-col p-5">
-      <InstitutionCardHeading :eyebrow :href="url" :title="String(institution.name || '')" />
+      <InstitutionCardHeading :heading-tag :eyebrow :href="url" :title="String(institution.name || '')" />
 
       <InstitutionCardDescription :text="description" />
 
@@ -105,6 +104,7 @@ const props = defineProps<{
   href?: string | null;
   /** Types the page already names; left out of the card's label. */
   omitTypeSlugs?: string[];
+  headingTag?: 'h2' | 'h3';
 }>();
 
 const card = computed(() => props.institution as InstitutionCardData);

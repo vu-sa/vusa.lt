@@ -1,12 +1,11 @@
 <template>
   <div class="space-y-4">
     <div class="flex gap-2">
-      <Input
+      <SearchField
         v-model="search"
         data-admin-collection-search
         :placeholder="$t('tables.search_placeholder')"
-        :aria-label="$t('tables.search_placeholder')"
-        class="max-w-sm"
+        class="w-full max-w-sm"
       />
       <DataTableFilter
         v-for="field in choiceFields"
@@ -14,14 +13,15 @@
         :value="enumFilters[field.id] ?? []"
         :options="field.choices"
         multiple
-        @update:value="enumFilters[field.id] = $event"
+        @update:value="enumFilters[field.id] = Array.isArray($event) ? $event : []"
       >
         {{ field.label }}
       </DataTableFilter>
     </div>
 
-    <div class="flex flex-col border border-border" data-slot="data-table">
-      <div ref="tableScrollRef" class="w-full overflow-auto max-h-[50vh] md:max-h-[calc(100vh-360px)]">
+    <div class="relative flex flex-col overflow-hidden rounded-lg border border-border" data-slot="data-table">
+      <div :class="['pointer-events-none absolute inset-0', PANEL_GROUND_CLASS]" aria-hidden="true" />
+      <div ref="tableScrollRef" class="relative w-full overflow-auto max-h-[50vh] md:max-h-[calc(100vh-360px)]">
         <Table class="w-full table-fixed isolate">
           <TableHeader>
             <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
@@ -90,7 +90,7 @@
         </Table>
       </div>
 
-      <div v-if="table.getPageCount() > 1" class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-secondary/20 px-4 py-2.5">
+      <div v-if="table.getPageCount() > 1" class="relative flex flex-wrap items-center justify-between gap-3 border-t border-border bg-(--inset) px-4 py-2.5">
         <div class="text-xs text-muted-foreground shrink-0 tabular-nums">
           {{ pagination.pageIndex * pagination.pageSize + 1 }}
           –
@@ -145,7 +145,7 @@
             <div
               v-for="field in displayFields"
               :key="field.key"
-              class="border border-border bg-secondary/40 p-3"
+              class="border border-border u-inset p-3"
             >
               <div class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 {{ field.title }}
@@ -184,11 +184,12 @@ import {
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, ref, watch, type Ref } from 'vue';
 
+import { PANEL_GROUND_CLASS } from '@/Components/Patterns/panel';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { DateCell, TruncatedText } from '@/Components/ui/data-table/cells';
-import DataTableFilter from '@/Components/ui/data-table/DataTableFilter.vue';
+import DataTableFilter, { type FilterValue } from '@/Components/ui/data-table/DataTableFilter.vue';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
-import { Input } from '@/Components/ui/input';
 import {
   Pagination,
   PaginationContent,
@@ -230,7 +231,7 @@ const props = defineProps<{
 const search = ref('');
 const sorting = ref<SortingState>([]);
 const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 15 });
-const enumFilters = ref<Record<string, unknown[]>>({});
+const enumFilters = ref<Record<string, FilterValue[]>>({});
 const showModal = ref(false);
 const selectedRegistration = ref<RegistrationRow | null>(null);
 const tableScrollRef = ref<HTMLDivElement>();
@@ -271,7 +272,7 @@ const tableData = computed(() => props.registrations
       .map(({ form_field_id, response }) => [String(form_field_id), answerOf(response) ?? ''])),
   }))
   .filter(row => Object.entries(enumFilters.value)
-    .every(([fieldId, selected]) => !selected.length || selected.includes(row[fieldId]))));
+    .every(([fieldId, selected]) => !selected.length || selected.includes(row[fieldId] as FilterValue))));
 
 const formatFieldValue = (key: string, value: unknown): string => {
   if (value === null || value === undefined || value === '') return '—';
@@ -293,7 +294,7 @@ const registrationColumns = computed<RegistrationColumn[]>(() => {
   const columns: RegistrationColumn[] = [
     {
       id: 'actions',
-      header: () => '',
+      header: () => <span class="sr-only">{$t('Veiksmai')}</span>,
       cell: ({ row }) => (
         <div class="flex justify-center">
           <Button

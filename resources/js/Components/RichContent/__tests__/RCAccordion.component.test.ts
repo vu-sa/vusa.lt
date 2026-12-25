@@ -18,7 +18,7 @@ function makeElement(items: Partial<ShadcnAccordion['json_content'][number]>[] =
 }
 
 const TiptapEditorStub = {
-  props: ['modelValue', 'preset', 'proseStyle', 'placeholder'],
+  props: ['modelValue', 'preset', 'placeholder'],
   emits: ['update:modelValue'],
   template: '<div class="tiptap-editor-stub" />',
 };
@@ -63,7 +63,7 @@ describe('RCAccordion — editable (full-screen editor)', () => {
     expect(wrapper.findAll('[data-rc-accordion-content]')).toHaveLength(0);
   });
 
-  it('opens on clicking the row, using the accordion’s own trigger — no bespoke control', async () => {
+  it('opens with the accordion’s own trigger — no bespoke control', async () => {
     const wrapper = await mountEditable(makeElement([{ label: 'A' }, { label: 'B' }]));
     const triggers = wrapper.findAll('[data-slot="accordion-trigger"]');
     await triggers[0]!.trigger('click');
@@ -79,7 +79,7 @@ describe('RCAccordion — editable (full-screen editor)', () => {
     expect(wrapper.findAll('[data-rc-accordion-content]')).toHaveLength(1);
   });
 
-  it('renders the trigger as a plain div, not a nested button, and the label inline-editable', async () => {
+  it('keeps the inline-editable label outside the trigger button', async () => {
     const wrapper = await mountEditable(makeElement([{ label: 'Klausimas' }]));
     expect(wrapper.find('button [contenteditable]').exists()).toBe(false);
     const label = wrapper.find('[contenteditable]');

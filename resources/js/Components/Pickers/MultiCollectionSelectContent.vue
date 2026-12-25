@@ -13,6 +13,8 @@
       @search="onSearch"
     />
 
+    <CollectionQuickFilters v-if="localHits" class="shrink-0" :filters="typeFilters" @toggle="toggleType" />
+
     <SearchSplitView
       v-model:selected-hit="selectedHit"
       :hits
@@ -41,9 +43,11 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
 
 import CollectionControlRow from '@/Components/Collection/CollectionControlRow.vue';
+import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import { useAdminSearch } from '@/Composables/useAdminSearch';
 import type { MultiSearchResults } from '@/Search/core/types';
-import { adminSearchRequests, collectAllTabHits, type AdminSearchCollectionId, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { getEntityTypeDefinition } from '@/Constants/entityTypes';
+import { adminSearchCollections, adminSearchRequests, collectAllTabHits, type AdminSearchCollectionId, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 
 import SearchSplitView from '../Search/SearchSplitView.vue';
 
@@ -56,6 +60,8 @@ const props = defineProps<{
   disabledIds?: Set<string>;
   /** Currently-selected hits to surface first while browsing (no query yet). */
   pinnedHits?: NormalizedSearchHit[];
+  /** Records already on the page, searched beside the collections; brings a filter by type with it. */
+  localHits?: NormalizedSearchHit[];
 }>();
 
 defineEmits<{
@@ -72,7 +78,33 @@ const results = ref<MultiSearchResults<AdminSearchCollectionId>>({});
 
 const selectedHit = ref<NormalizedSearchHit | null>(null);
 
-const resultHits = computed(() => collectAllTabHits(results.value, { query: query.value }));
+type HitCollection = NormalizedSearchHit['collection'];
+const activeType = ref<HitCollection | null>(null);
+
+const typeFilters = computed(() => [...props.collections, ...new Set((props.localHits ?? []).map(hit => hit.collection))].map(id => ({
+  id,
+  label: $t(adminSearchCollections[id].labels?.many ?? getEntityTypeDefinition(adminSearchCollections[id].entityType)?.pluralLabel ?? id),
+  active: activeType.value === id,
+})));
+
+function toggleType(id: string): void {
+  activeType.value = activeType.value === id ? null : id as HitCollection;
+}
+
+/** Accents are optional while typing, as they are in the search itself. */
+const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('lt').trim();
+
+const resultHits = computed(() => {
+  const needle = fold(query.value);
+  // Waits for the first answer, or the preview would open on a local record; a failed search still offers them.
+  const ready = hasSearched.value || errorMessage.value !== null;
+  const local = ready ? (props.localHits ?? []).filter(hit => fold(hit.title).includes(needle)) : [];
+  const found = collectAllTabHits(results.value, { query: query.value });
+  // A few dozen local records would bury the rest while browsing, but a typed match is worth seeing first.
+  const all: NormalizedSearchHit[] = needle ? [...local, ...found] : [...found, ...local];
+
+  return activeType.value ? all.filter(hit => hit.collection === activeType.value) : all;
+});
 
 // While browsing (no query) the currently-selected hits are pinned to the top, same
 // behaviour as the single-collection picker (SearchSelectView).

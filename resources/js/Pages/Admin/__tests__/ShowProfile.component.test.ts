@@ -48,7 +48,7 @@ const stubs = {
     template: '<form data-testid="form-page" :data-mode="mode" :data-entity="entityType" @submit.prevent="$emit(\'submit\')"><h1>{{ title }}</h1><slot /><slot name="aside" /></form>',
   },
   FormPanel: { props: ['title', 'flush'], template: '<div data-testid="form-panel" :data-panel="title" :data-flush="flush"><slot /></div>' },
-  FormSection: { props: ['title', 'description', 'badge', 'publicMarker'], template: '<section :data-section="title"><slot /></section>' },
+  FormSection: { props: ['title', 'description', 'badge'], template: '<section :data-section="title"><slot /></section>' },
   FormFieldWrapper: { props: ['id', 'label', 'error'], template: '<div :data-field="id" :data-error="error"><slot /></div>' },
   Input: {
     props: ['modelValue', 'disabled', 'id', 'type'],

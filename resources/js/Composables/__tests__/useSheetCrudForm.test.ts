@@ -78,6 +78,8 @@ describe('useSheetCrudForm', () => {
     await nextTick();
 
     expect(form.isDirty).toBe(false);
+    // The next new record starts blank.
+    expect(form.name.lt).toBe('');
     expect(post).toHaveBeenCalledWith('/items', expect.objectContaining({
       preserveScroll: true,
       headers: { 'X-Sheet': 'true' },

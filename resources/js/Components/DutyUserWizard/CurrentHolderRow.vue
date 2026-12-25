@@ -54,7 +54,7 @@
             size="sm"
             :model-value="removal.endDate"
             :locale
-            @update:model-value="date => wizard.updateUserChange(user.id, { endDate: date?.toISOString().slice(0, 10) ?? null })"
+            @update:model-value="date => wizard.updateUserChange(user.id, { endDate: toIsoDay(date) ?? null })"
           />
           <Button v-if="!successor" type="button" variant="ghost" size="icon" class="u-touch size-9 shrink-0" :aria-label="$t('Palikti pareigose')" :title="$t('Palikti pareigose')" @click="wizard.removeUserChange(user.id)">
             <Undo2 class="size-4" />
@@ -67,11 +67,11 @@
       {{ $t('Laikotarpis dar neprasidėjęs, todėl bus atšauktas.') }}
     </p>
 
-    <div v-if="successor" class="rounded-md border border-border bg-secondary/40" data-testid="holder-successor">
+    <div v-if="successor" class="border border-border u-inset" data-testid="holder-successor">
       <AddedPersonCard :key="successor.userId" :change="successor" :outgoing-id="user.id" />
     </div>
 
-    <div v-else-if="choosing && !wizard.hasHolderChange(user.id)" class="rounded-md border border-border bg-secondary/40 p-3" data-testid="holder-handover">
+    <div v-else-if="choosing && !wizard.hasHolderChange(user.id)" class="border border-border u-inset p-3" data-testid="holder-handover">
       <PersonPicker :label="$t('Kas perima?')" :taken-ids :added @pick="handOver" />
     </div>
   </div>
@@ -89,7 +89,7 @@ import { Checkbox } from '@/Components/ui/checkbox';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
 import type { TermNote, useDutyUserWizard, UserChange } from '@/Composables/useDutyUserWizard';
-import { formatDate, todayIso } from '@/Utils/dateTime';
+import { formatDate, todayIso, toIsoDay } from '@/Utils/dateTime';
 
 import AddedPersonCard from './AddedPersonCard.vue';
 import PersonPicker, { type PickedPerson } from './PersonPicker.vue';
@@ -109,7 +109,7 @@ const { isCuratorDuty, programs } = inject(DUTY_WIZARD_CONTEXT)!;
 
 const page = usePage();
 const locale = computed(() => page.props.app?.locale);
-const chipClass = 'border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
+const chipClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
 const choosing = ref(false);
 
 const term = computed(() => wizard.holderTerm(props.user.id));

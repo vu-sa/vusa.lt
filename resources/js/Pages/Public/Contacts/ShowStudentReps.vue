@@ -1,190 +1,67 @@
 <template>
   <div class="student-reps-page">
-    <!-- Page Title Band per editorial redesign -->
     <PageTitleBand
-      :eyebrow="pageEyebrow"
+      :eyebrow="page.props.tenant?.shortname"
+      :title="$t(pageTitle)"
       :lead="pageDescription || undefined"
     >
       <template #breadcrumbs>
         <PublicBreadcrumbs variant="inline" />
       </template>
-
-      <template #default>
-        {{ $t(pageTitle) }}
-        <span v-if="isMainTenant && !showAllTenants" class="text-brand">· {{ $t('Centriniai') }}</span>
-        <span v-else-if="currentTenantName && !showAllTenants" class="text-brand">· {{ currentTenantName }}</span>
-        <span v-else-if="showAllTenants" class="text-brand">· {{ $t('Visi padaliniai') }}</span>
-      </template>
-
-      <template #actions>
-        <SmartLink
-          :href="route('contacts', { subdomain: 'www', lang: currentLocale })"
-          :class="[
-            'inline-flex h-10 items-center gap-1.5 border border-border bg-background px-4',
-            'text-xs font-bold uppercase tracking-wider text-foreground hover:border-brand hover:text-brand transition-colors',
-          ]"
-        >
-          <span>{{ $t('Visi kontaktai') }}</span>
-          <IFluentArrowRight16Regular class="size-3.5" />
-        </SmartLink>
+      <template v-if="tabs.length > 1" #tabs>
+        <LinkTabs :tabs :active="activeTab" :label="$t('Kontaktai')" :rule="false" />
       </template>
     </PageTitleBand>
 
-    <!-- Main Content -->
-    <section class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <!-- Search and filter controls -->
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center" data-nosnippet>
+    <section class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center" data-nosnippet>
         <PublicSearchInput v-model="search" :placeholder="$t('Vardas arba institucija...')" />
-
-        <!-- Padalinys filter & tenant toggle controls -->
-        <div class="flex items-center gap-2 shrink-0">
-          <PadalinysSelector id="padalinys" size="medium" main-tenant-label="Centriniai" />
-          <button
-            v-if="categoryType"
-            type="button"
-            :class="[
-              'inline-flex h-11 items-center justify-center gap-1.5 border px-4 text-xs font-bold uppercase tracking-wider transition-colors shrink-0',
-              showAllTenants
-                ? 'border-brand bg-brand-fill text-brand-foreground'
-                : 'border-border bg-background text-foreground hover:border-brand hover:text-brand',
-            ]"
-            @click="toggleAllTenants"
-          >
-            <IFluentGlobe20Regular class="size-4" />
-            <span>{{ $t('Visi') }}</span>
-          </button>
-        </div>
+        <NativeSelect
+          class="sm:w-72 sm:shrink-0"
+          :aria-label="$t('Padalinys')"
+          :model-value="unit ?? ALL_UNITS"
+          :options="unitOptions"
+          @update:model-value="chooseUnit(String($event))"
+        />
       </div>
 
-      <!-- Stats counter bar -->
-      <div class="flex items-center justify-between border-b border-border pb-3 pt-6">
-        <div class="flex items-center gap-4 text-xs font-mono uppercase tracking-wider text-muted-foreground">
-          <span>
-            <strong class="font-bold text-foreground">{{ totalInstitutions }}</strong> {{ $t('institucijų') }}
-          </span>
-          <span>·</span>
-          <span>
-            <strong class="font-bold text-foreground">{{ totalContacts }}</strong> {{ $t('atstovų') }}
-          </span>
-        </div>
-        <button
-          v-if="search"
-          type="button"
-          class="text-xs font-semibold text-brand hover:underline"
-          @click="search = ''"
-        >
-          {{ $t('Išvalyti paiešką') }}
-        </button>
+      <div v-if="shownTypes.length > 0" class="mt-8 space-y-12 sm:mt-10">
+        <RepresentativeTypeSection
+          v-for="type in severalBodies"
+          :key="type.id"
+          :title="onlyPageType ? undefined : $t(type.title)"
+          :bodies="type.institutions"
+          :limit="onlyPageType ? 24 : 6"
+          :show-all="search !== ''"
+          :omit-type-slugs="[type.slug, categoryType?.slug].filter(slug => typeof slug === 'string')"
+        />
+        <RepresentativeTypeSection
+          v-if="singleBodies.length > 0"
+          :title="severalBodies.length > 0 ? $t('Kitos institucijos') : undefined"
+          :bodies="singleBodies"
+          :limit="24"
+          :show-all="search !== ''"
+        />
       </div>
 
-      <!-- Results -->
-      <div v-if="hasResults" class="mt-8 space-y-12">
-        <!-- Types with multiple institutions (with headers) -->
-        <section v-for="institutionType in multiInstitutionTypes" :key="institutionType.id">
-          <!-- Type header -->
-          <div class="mb-5 flex items-center justify-between gap-4 border-b border-border pb-3">
-            <div class="flex items-baseline gap-3">
-              <h2 class="u-display text-xl font-bold uppercase tracking-tight text-foreground sm:text-2xl">
-                {{ $t(institutionType.title) }}
-              </h2>
-              <span class="text-xs font-mono text-muted-foreground">
-                ({{ institutionType.institutions.length }})
-              </span>
-            </div>
-            <!-- Link to category page when viewing multiple types -->
-            <SmartLink
-              v-if="isStudentRepsPage && institutionType.slug"
-              :href="route('contacts.category', {
-                subdomain: 'www',
-                lang: currentLocale,
-                type: institutionType.slug,
-              }) + '?all=1'"
-              class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-brand hover:underline"
-            >
-              <span>{{ $t('Žiūrėti visus') }}</span>
-              <IFluentArrowRight16Regular class="size-3" />
-            </SmartLink>
-          </div>
-
-          <!-- Institutions grid -->
-          <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            <StudentRepInstitutionCard
-              v-for="institution in institutionType.institutions"
-              :key="institution.id"
-              :institution
-              :omit-type-slugs="[institutionType.slug, ...pageTypeSlugs]"
-            />
-          </div>
-        </section>
-
-        <!-- Single institution types (combined, without separate headers) -->
-        <section v-if="singleInstitutionTypes.length > 0">
-          <div class="mb-5 flex items-baseline gap-3 border-b border-border pb-3">
-            <h2 class="u-display text-xl font-bold uppercase tracking-tight text-foreground sm:text-2xl">
-              {{ $t('Kitos institucijos') }}
-            </h2>
-            <span class="text-xs font-mono text-muted-foreground">
-              ({{ singleInstitutionTypes.length }})
-            </span>
-          </div>
-
-          <!-- All single institutions in one grid -->
-          <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            <template v-for="institutionType in singleInstitutionTypes" :key="institutionType.id">
-              <div
-                v-for="institution in institutionType.institutions"
-                :key="institution.id"
-                class="flex min-w-0 flex-col gap-2"
-              >
-                <StudentRepInstitutionCard
-                  :institution
-                  :omit-type-slugs="pageTypeSlugs"
-                  class="flex-1"
-                />
-                <SmartLink
-                  v-if="institutionType.slug"
-                  :href="route('contacts.category', {
-                    subdomain: 'www',
-                    lang: currentLocale,
-                    type: institutionType.slug,
-                  }) + '?all=1'"
-                  class="mt-1 inline-flex items-center justify-center gap-1 text-center text-xs font-medium text-muted-foreground transition-colors hover:text-brand"
-                >
-                  <span>{{ pluralizeLithuanian(institutionType.title).visi }} {{ pluralizeLithuanian(institutionType.title).word }}</span>
-                  <IFluentArrowRight16Regular class="size-3" />
-                </SmartLink>
-              </div>
-            </template>
-          </div>
-        </section>
-      </div>
-
-      <!-- Empty state -->
-      <div
+      <PublicEmptyState
         v-else
-        class="mt-8 border border-border bg-card p-12 text-center"
+        class="mt-8"
+        :title="$t('Rezultatų nerasta')"
+        :description="search ? $t('Pabandykite pakeisti paieškos užklausą.') : undefined"
       >
-        <div class="mx-auto max-w-md space-y-3">
-          <h3 class="text-base font-bold text-foreground">
-            {{ $t('Rezultatų nerasta') }}
-          </h3>
-          <p class="text-sm text-muted-foreground">
-            {{ $t('Pabandykite pakeisti paieškos užklausą.') }}
-          </p>
-          <div v-if="search" class="pt-2">
-            <button
-              type="button"
-              :class="[
-                'inline-flex h-9 items-center justify-center border border-border bg-background px-4',
-                'text-xs font-bold uppercase tracking-wider text-foreground hover:border-brand hover:text-brand transition-colors',
-              ]"
-              @click="search = ''"
-            >
-              {{ $t('Išvalyti paiešką') }}
-            </button>
-          </div>
-        </div>
-      </div>
+        <template #icon>
+          <IFluentPeople16Regular aria-hidden="true" />
+        </template>
+        <template v-if="search || unit" #default>
+          <Button v-if="search" voice="brand" variant="outline" size="sm" @click="search = ''">
+            {{ $t('Išvalyti paiešką') }}
+          </Button>
+          <Button v-else voice="brand" variant="outline" size="sm" @click="chooseUnit(ALL_UNITS)">
+            {{ $t('Visi padaliniai') }}
+          </Button>
+        </template>
+      </PublicEmptyState>
     </section>
   </div>
 </template>
@@ -194,180 +71,89 @@ import { computed, ref } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { TenantType } from '@/Types/enums';
-import { PageTitleBand, PublicSearchInput } from '@/Components/Public/Base';
+import { LinkTabs, type LinkTab, PageTitleBand, PublicEmptyState, PublicSearchInput } from '@/Components/Public/Base';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
-import SmartLink from '@/Components/Public/SmartLink.vue';
-import StudentRepInstitutionCard from '@/Components/Public/Institutions/StudentRepInstitutionCard.vue';
+import RepresentativeTypeSection from '@/Components/Public/Institutions/RepresentativeTypeSection.vue';
+import type { RepresentativeBody } from '@/Components/Public/Institutions/StudentRepInstitutionCard.vue';
 import { toPlainText } from '@/Components/Public/Institutions/useInstitutionCard';
-import PadalinysSelector from '@/Components/Public/Nav/PadalinysSelector.vue';
-import { pluralizeLithuanian } from '@/Utils/String';
+import { Button } from '@/Components/ui/button';
+import { NativeSelect } from '@/Components/ui/native-select';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
+import { useTenantOptions } from '@/Composables/useTenantOptions';
 import { TypeIcon } from '@/Components/icons';
 
-import IFluentGlobe20Regular from '~icons/fluent/globe-20-regular';
 import IFluentPeople16Regular from '~icons/fluent/people-16-regular';
-import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
+
+/** `ShowRepresentativeBodiesRequest::ALL_UNITS` */
+const ALL_UNITS = 'visi';
 
 const props = defineProps<{
-  types: App.Entities.InstitutionType[];
-  categoryType?: { id: number; slug: string; title: string; description?: string | null };
-  showAllTenants?: boolean;
+  types: Array<{ id: number; slug: string | null; title: string; institutions: RepresentativeBody[] }>;
+  categoryType: { id: number; slug: string; title: string; description: string | null } | null;
+  /** Alias of the unit whose bodies are listed; null for every unit. */
+  unit: string | null;
+  tabs: LinkTab[];
+  activeTab: string;
 }>();
 
 const page = usePage();
-const search = ref<string>('');
+const search = ref('');
 
-const currentLocale = computed(() => {
-  return (page.props.app as { locale?: string } | undefined)?.locale || 'lt';
-});
+const pageTitle = computed(() => props.categoryType?.title ?? 'Studentų atstovai');
 
-// Dynamic page title based on context
-const pageTitle = computed(() => {
-  if (props.categoryType) {
-    return props.categoryType.title;
+// A category without its own text gets no lead rather than the overview's sentence.
+const pageDescription = computed(() => {
+  if (!props.categoryType) {
+    return $t('Susipažinkite su studentų atstovais įvairiose VU institucijose ir darbo grupėse.');
   }
-  return 'Studentų atstovai';
+
+  return toPlainText(props.categoryType.description);
 });
 
-// Set breadcrumbs with band placement
 usePageBreadcrumbs(
-  () => {
-    return BreadcrumbHelpers.publicContent([
-      BreadcrumbHelpers.createRouteBreadcrumb(
-        $t('Kontaktai'),
-        'contacts',
-        {
-          subdomain: 'www',
-          lang: currentLocale.value,
-        },
-        IFluentPeople16Regular,
-      ),
-      BreadcrumbHelpers.createBreadcrumbItem(
-        $t(pageTitle.value),
-        undefined,
-        TypeIcon,
-      ),
-    ]);
-  },
+  () => BreadcrumbHelpers.publicContent([
+    BreadcrumbHelpers.createRouteBreadcrumb(
+      $t('Kontaktai'),
+      'contacts',
+      { subdomain: 'www', lang: page.props.app?.locale ?? 'lt' },
+      IFluentPeople16Regular,
+    ),
+    BreadcrumbHelpers.createBreadcrumbItem($t(pageTitle.value), undefined, TypeIcon),
+  ]),
   { placement: 'band' },
 );
 
-// Check if this is the student representatives page (showing multiple categories)
-const isStudentRepsPage = computed(() => !props.categoryType);
+const { options: tenantOptions } = useTenantOptions();
+const unitOptions = computed(() => [
+  { value: ALL_UNITS, label: $t('Visi padaliniai') },
+  ...tenantOptions.value.map(({ key, label }) => ({ value: key, label })),
+]);
 
-// Toggle all tenants view
-const toggleAllTenants = () => {
+function chooseUnit(alias: string): void {
   const url = new URL(window.location.href);
-  if (props.showAllTenants) {
-    url.searchParams.delete('all');
-  }
-  else {
-    url.searchParams.set('all', '1');
-  }
-  router.visit(url.toString(), { preserveState: true, preserveScroll: true });
-};
+  url.searchParams.delete('all');
+  url.searchParams.set('padalinys', alias);
 
-const pageTypeSlugs = computed(() => (props.categoryType ? [props.categoryType.slug] : []));
+  router.visit(url.toString(), { only: ['types', 'unit'], preserveState: true, preserveScroll: true });
+}
 
-// A type description is rich HTML; the lead is one plain paragraph. A category without one gets
-// no lead rather than the overview page's sentence about all representatives.
-const pageDescription = computed(() => {
-  if (props.categoryType) {
-    return toPlainText(props.categoryType.description)
-      ?? (props.categoryType.slug === 'pkp' ? $t('Susipažinkite su VU SA programomis, klubais ir projektais.') : null);
-  }
-  return $t('Susipažinkite su studentų atstovais įvairiose VU institucijose ir darbo grupėse.');
+const matches = (body: RepresentativeBody, query: string) =>
+  [body.name, ...body.representatives.map(person => person.name)].some(text => text.toLowerCase().includes(query));
+
+const shownTypes = computed(() => {
+  const query = search.value.trim().toLowerCase();
+
+  return props.types
+    .map(type => ({ ...type, institutions: query ? type.institutions.filter(body => matches(body, query)) : type.institutions }))
+    .filter(type => type.institutions.length > 0)
+    .sort((a, b) => b.institutions.length - a.institutions.length);
 });
 
-// Check if current tenant is main (pagrindinis/vusa)
-const isMainTenant = computed(() => {
-  const tenant = page.props.tenant as { alias?: string; type?: string } | undefined;
-  return tenant?.alias === 'vusa' || tenant?.type === TenantType.Pagrindinis;
-});
+// The page title already names a category's only type.
+const onlyPageType = computed(() => props.categoryType !== null && props.types.length === 1);
 
-// Get current tenant name for display
-const currentTenantName = computed(() => {
-  const tenant = page.props.tenant as { alias?: string; shortname?: string } | undefined;
-  if (!tenant || tenant.alias === 'vusa') return null;
-  return tenant.shortname?.split(' ').pop() ?? null;
-});
-
-// Computed eyebrow matching other Contacts pages
-const pageEyebrow = computed(() => {
-  const tenant = page.props.tenant as { name?: string } | undefined;
-  if (props.categoryType) {
-    return tenant?.name ? `${tenant.name} · ${$t('Kontaktai')}` : $t('Kontaktai');
-  }
-  return tenant?.name ? `${tenant.name} · ${$t('Studentų atstovai')}` : $t('Studentų atstovai');
-});
-
-type InstitutionWithRepresentatives = App.Entities.Institution & { representatives?: Array<{ id: string; name: string }> };
-
-const representativesOf = (institution: App.Entities.Institution) =>
-  (institution as InstitutionWithRepresentatives).representatives ?? [];
-
-// Filter institutions by search query and sort types (multi-institution first)
-const filteredTypesAndInstitutions = computed(() => {
-  const filtered = props.types.map(type => ({
-    ...type,
-    institutions: type.institutions.filter((institution) => {
-      if (!search.value) return true;
-      const query = search.value.toLowerCase();
-
-      // Search in institution name
-      if (institution.name.toLowerCase().includes(query)) return true;
-
-      // Search in contact names
-      const hasMatchingContact = representativesOf(institution).some(person =>
-        person.name.toLowerCase().includes(query));
-
-      return hasMatchingContact;
-    }),
-  }));
-
-  // Sort: types with multiple institutions first, then by institution count descending
-  return filtered.sort((a, b) => {
-    const aMulti = a.institutions.length > 1 ? 1 : 0;
-    const bMulti = b.institutions.length > 1 ? 1 : 0;
-    if (aMulti !== bMulti) return bMulti - aMulti;
-    return b.institutions.length - a.institutions.length;
-  });
-});
-
-// Types with multiple institutions (show with headers)
-const multiInstitutionTypes = computed(() => {
-  return filteredTypesAndInstitutions.value.filter(type => type.institutions.length > 1);
-});
-
-// Single institution types (show without headers, combined)
-const singleInstitutionTypes = computed(() => {
-  return filteredTypesAndInstitutions.value.filter(type => type.institutions.length === 1);
-});
-
-// Check if there are any results
-const hasResults = computed(() => {
-  return filteredTypesAndInstitutions.value.some(
-    type => type.institutions.length > 0,
-  );
-});
-
-// Total institutions count
-const totalInstitutions = computed(() => {
-  return filteredTypesAndInstitutions.value.reduce(
-    (sum, type) => sum + type.institutions.length,
-    0,
-  );
-});
-
-// Total contacts count
-const totalContacts = computed(() => {
-  return filteredTypesAndInstitutions.value.reduce(
-    (sum, type) => sum + type.institutions.reduce(
-      (instSum, inst) => instSum + representativesOf(inst).length,
-      0,
-    ),
-    0,
-  );
-});
+const severalBodies = computed(() => shownTypes.value.filter(type => onlyPageType.value || type.institutions.length > 1));
+const singleBodies = computed(() => (onlyPageType.value
+  ? []
+  : shownTypes.value.filter(type => type.institutions.length === 1).flatMap(type => type.institutions)));
 </script>

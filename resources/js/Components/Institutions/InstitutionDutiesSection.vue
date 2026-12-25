@@ -33,7 +33,6 @@
       v-bind="reordering ? { disabled: saving, itemLabel: dutyName } : {}"
       :items="reordering ? draft : duties"
       frame="attached"
-      class="backdrop-blur-sm"
       :item-key="(duty: DutyWithUsers) => String(duty.id)"
       :row-muted="(duty: DutyWithUsers) => duty.is_active === false"
       @update:items="draft = $event"

@@ -6,7 +6,6 @@ return [
     ],
     'derived_duty_removal' => 'End an ex officio assignment by changing its source term.',
     'index' => [
-        'lead' => 'Member accounts, contacts and duty history.',
         'empty_description' => 'Member accounts you can view appear here.',
     ],
     'form' => [

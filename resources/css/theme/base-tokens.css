@@ -13,6 +13,9 @@
   --radius-3xl: 0px;
   --radius-4xl: 0px;
 
+  /* Tags, column heads and small labels; the smallest type there is. In rem, so it follows the reader's text size. */
+  --text-2xs: 0.6875rem;
+
   /* Card image hover zoom scale (subtle 3% zoom) */
   --scale-103: 1.03;
   --duration-400: 400ms;
@@ -29,17 +32,13 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-fixed: var(--brand-fixed);
   --color-brand-fixed-foreground: var(--brand-fixed-foreground);
+  --color-brand-amber: var(--brand-amber);
   --color-ink: var(--ink);
+  --color-university: var(--university);
 }
 
 /* The canvas/ink palette lives in surface-palette.css; these are the tokens layered on top. */
 :root {
-  --destructive-foreground: oklch(0.985 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0rem;
   /* `--brand` is the ink/line value (text, borders, thin rules, /10 tints); `--brand-fill` is
      the solid block (buttons, date plates, active tabs). They coincide in light mode and
@@ -51,10 +50,14 @@
      not become amber when the surrounding surface switches to dark mode. */
   --brand-fixed: oklch(0.42 0.145 25);
   --brand-fixed-foreground: oklch(0.98 0.003 85);
+  /* The brand's amber in both themes, for marks and fills; never text on paper. */
+  --brand-amber: oklch(0.82 0.152 72);
   /* Fixed-dark ground for surfaces that lay white type over a photograph — the hero, the
      mega menu's featured card, the podcast panel. Deliberately NOT theme-swapped: the scrim
      is what keeps the copy legible, so it has to stay dark in light mode too. */
   --ink: oklch(0.11 0.004 70);
+  /* Vilnius University's burgundy: bodies VU SA delegates into, beside its own in brand. */
+  --university: #78003f;
 
   /* ------------------------------------------------------------------------------------------
      Colour system (.ai/rules/css.md) — six status roles
@@ -74,7 +77,7 @@
   --status-progress: oklch(0.5 0.16 300);
   --status-progress-surface: oklch(0.95 0.035 300);
   --status-progress-border: color-mix(in oklab, var(--status-progress) 35%, transparent);
-  --status-attention: oklch(0.55 0.16 55);
+  --status-attention: oklch(0.535 0.16 55);
   --status-attention-surface: oklch(0.96 0.04 60);
   --status-attention-border: color-mix(in oklab, var(--status-attention) 35%, transparent);
   --status-success: oklch(0.5 0.13 150);
@@ -86,36 +89,41 @@
 
   /* Eight categorical hues, one lightness/chroma pair per theme (chroma .11 both) — entity
      types, event types, units, chart series. Small marks only, always with a label, never for
-     status. `-surface` mixes against --background (rather than a fixed pale tint) so it resolves
-     correctly on both canvases without eight more hand-tuned values. */
+     status. Painted through `familyStyle()` in Constants/entityTypes.ts, which tones them and mixes their tint. */
   --cat-1: oklch(0.52 0.11 195);
-  --cat-1-surface: color-mix(in oklab, var(--cat-1) 14%, var(--background));
   --cat-2: oklch(0.52 0.11 225);
-  --cat-2-surface: color-mix(in oklab, var(--cat-2) 14%, var(--background));
   --cat-3: oklch(0.52 0.11 265);
-  --cat-3-surface: color-mix(in oklab, var(--cat-3) 14%, var(--background));
   --cat-4: oklch(0.52 0.11 300);
-  --cat-4-surface: color-mix(in oklab, var(--cat-4) 14%, var(--background));
   --cat-5: oklch(0.52 0.11 335);
-  --cat-5-surface: color-mix(in oklab, var(--cat-5) 14%, var(--background));
   --cat-6: oklch(0.52 0.11 45);
-  --cat-6-surface: color-mix(in oklab, var(--cat-6) 14%, var(--background));
   --cat-7: oklch(0.52 0.11 95);
-  --cat-7-surface: color-mix(in oklab, var(--cat-7) 14%, var(--background));
   --cat-8: oklch(0.52 0.11 170);
-  --cat-8-surface: color-mix(in oklab, var(--cat-8) 14%, var(--background));
+
+  /* Solid chart marks with the text drawn on them. good/mid/bad judge, a–e only tell apart;
+     the set is checked for colour blindness in both themes. b is a light sky tint: it must differ from good's green by lightness, not only hue. */
+  --plot-good: oklch(0.53 0.13 155);
+  --plot-good-ink: oklch(0.99 0.003 85);
+  --plot-mid: oklch(0.76 0.14 78);
+  --plot-mid-ink: oklch(0.17 0.005 70);
+  --plot-bad: oklch(0.52 0.14 30);
+  --plot-bad-ink: oklch(0.99 0.003 85);
+  --plot-a: oklch(0.46 0.115 255);
+  --plot-a-ink: oklch(0.99 0.003 85);
+  --plot-b: oklch(0.72 0.11 228);
+  --plot-b-ink: oklch(0.17 0.005 70);
+  --plot-c: oklch(0.74 0.13 78);
+  --plot-c-ink: oklch(0.17 0.005 70);
+  --plot-d: oklch(0.5 0.13 20);
+  --plot-d-ink: oklch(0.99 0.003 85);
+  --plot-e: oklch(0.62 0.01 80);
+  --plot-e-ink: oklch(0.17 0.005 70);
 }
 
 .dark {
-  --destructive-foreground: oklch(0.985 0 0);
   --brand: oklch(0.82 0.152 72);
   --brand-fill: oklch(0.8 0.15 70);
   --brand-foreground: oklch(0.16 0.02 60);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  --university: #b46a7a;
 
   /* Colour system, dark values — see the :root block above for the full explanation. */
   --status-neutral: oklch(0.72 0.01 80);
@@ -139,6 +147,23 @@
   --cat-6: oklch(0.76 0.11 45);
   --cat-7: oklch(0.76 0.11 95);
   --cat-8: oklch(0.76 0.11 170);
+
+  --plot-good: oklch(0.56 0.13 155);
+  --plot-good-ink: oklch(0.99 0.003 85);
+  --plot-mid: oklch(0.695 0.13 78);
+  --plot-mid-ink: oklch(0.17 0.005 70);
+  --plot-bad: oklch(0.6 0.19 25);
+  --plot-bad-ink: oklch(0.17 0.005 70);
+  --plot-a: oklch(0.49 0.13 258);
+  --plot-a-ink: oklch(0.99 0.003 85);
+  --plot-b: oklch(0.74 0.11 226);
+  --plot-b-ink: oklch(0.17 0.005 70);
+  --plot-c: oklch(0.69 0.13 75);
+  --plot-c-ink: oklch(0.17 0.005 70);
+  --plot-d: oklch(0.55 0.13 20);
+  --plot-d-ink: oklch(0.99 0.003 85);
+  --plot-e: oklch(0.6 0.01 80);
+  --plot-e-ink: oklch(0.17 0.005 70);
 }
 
 html.dark {

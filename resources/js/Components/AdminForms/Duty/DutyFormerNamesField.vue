@@ -13,7 +13,7 @@
         <div class="space-y-1">
           <Label :for="`former-name-lt-${index}`" class="flex items-center gap-2 text-xs text-muted-foreground">
             LT
-            <span v-if="former.auto" class="border border-border bg-secondary px-1.5 text-xs font-medium text-foreground">{{ $t('Naujas') }}</span>
+            <Badge v-if="former.auto" variant="outline">{{ $t('Naujas') }}</Badge>
           </Label>
           <Input :id="`former-name-lt-${index}`" v-model="former.name.lt" :disabled="former.auto" />
         </div>
@@ -59,6 +59,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { Plus, Trash2 } from '@lucide/vue';
 
 import { FieldHistoryDisclosure } from '@/Components/Patterns';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';

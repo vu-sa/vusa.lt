@@ -94,7 +94,7 @@
               type="text"
               class="min-w-0 flex-1 text-xs"
               :aria-label="$t('rich-content.image_alt_text')"
-              :placeholder="$t('rich-content.image_alt_placeholder')"
+              :placeholder="$t('rich-content.example_image_alt_text')"
               @update:model-value="updateAt(index, { alt: $event as string } as Partial<T>)"
             />
             <slot name="tile-footer" :item :index :update="(patch: Partial<T>) => updateAt(index, patch)" />
@@ -118,6 +118,7 @@
           <DialogTitle>{{ $t('rich-content.set_focal_point') }}</DialogTitle>
         </DialogHeader>
         <FocalPointPicker
+          titled
           v-if="focalPointImage && getSrc(focalPointImage)"
           :image-url="getSrc(focalPointImage)!"
           :model-value="focalPointImage.objectPosition ?? null"

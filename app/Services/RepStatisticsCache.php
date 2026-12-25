@@ -39,10 +39,10 @@ class RepStatisticsCache
     /**
      * @param  list<int|string>|null  $tenantIds  what the payload depends on; null depends on every tenant
      */
-    public static function remember(string $scope, Closure $compute, bool $history = false, bool $refresh = false, ?array $tenantIds = null, ?int $ttl = null): mixed
+    public static function remember(string $scope, Closure $compute, bool $history = false, bool $refresh = false, ?array $tenantIds = null, ?int $ttl = null, bool $localized = true): mixed
     {
-        // Payloads carry translated names and labels, so a locale never shares an entry with another.
-        $key = 'visak:statistics:v7:'.md5($scope.':'.app()->getLocale().':'.today()->toDateString().':'.self::revision($history, $tenantIds));
+        $locale = $localized ? app()->getLocale() : '';
+        $key = 'visak:statistics:v7:'.md5($scope.':'.$locale.':'.today()->toDateString().':'.self::revision($history, $tenantIds));
 
         // One forced rebuild per key every few seconds: the revision already follows every write,
         // so ?refresh=1 must not let a caller keep evicting an entry everyone shares.

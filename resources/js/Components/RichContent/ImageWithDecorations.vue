@@ -12,31 +12,31 @@
 
     <!-- Icon overlay -->
     <div v-if="icon"
-      class="absolute top-4 right-4 w-10 h-10 bg-white/90 dark:bg-zinc-800/90 rounded-full flex items-center justify-center shadow-sm">
-      <component :is="icon" class="w-5 h-5 text-zinc-600 dark:text-zinc-400" />
+      class="absolute top-4 right-4 w-10 h-10 bg-card/90 rounded-full flex items-center justify-center shadow-sm">
+      <component :is="icon" class="w-5 h-5 text-muted-foreground" />
     </div>
 
     <!-- Overlay content (like the overlapping text card in hero) -->
     <div v-if="hasOverlayContent || forceOverlayContent" :class="[
-      'absolute rounded-xl shadow-xl border border-zinc-100 dark:border-zinc-700',
+      'absolute rounded-xl shadow-xl border border-border',
       overlayPositionClass,
       overlaySize,
       overlayStyle === 'backdrop'
-        ? ['bg-white/95 dark:bg-zinc-800/95 backdrop-blur-sm', overlayPaddingClass]
-        : ['bg-white dark:bg-zinc-800', overlayPaddingClass]
+        ? ['bg-card/95 backdrop-blur-sm', overlayPaddingClass]
+        : ['bg-card', overlayPaddingClass]
     ]">
       <slot name="overlay-content">
         <div class="flex items-center space-x-1 @xl/rc-block:space-x-2 @min-[44rem]/rc-block:space-x-3 mb-1 @xl/rc-block:mb-2">
-          <div class="w-2 h-2 @xl/rc-block:w-2.5 @xl/rc-block:h-2.5 @min-[44rem]/rc-block:w-3 @min-[44rem]/rc-block:h-3 bg-vusa-yellow rounded-full" />
+          <div class="w-2 h-2 @xl/rc-block:w-2.5 @xl/rc-block:h-2.5 @min-[44rem]/rc-block:w-3 @min-[44rem]/rc-block:h-3 bg-brand-amber rounded-full" />
           <span :class="[
-            'font-medium text-zinc-600 dark:text-zinc-400',
+            'font-medium text-muted-foreground',
             overlayStyle === 'backdrop' ? 'text-xs' : 'text-xs @xl/rc-block:text-sm'
           ]">
             {{ overlayContent?.title }}
           </span>
         </div>
         <p :class="[
-          'text-zinc-500 dark:text-zinc-500',
+          'text-muted-foreground',
           overlayStyle === 'backdrop' ? 'text-xs' : 'text-xs @xl/rc-block:text-sm'
         ]">
           {{ overlayContent?.subtitle }}

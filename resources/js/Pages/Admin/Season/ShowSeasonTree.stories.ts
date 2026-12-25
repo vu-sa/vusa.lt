@@ -1,3 +1,4 @@
+import { trans } from 'laravel-vue-i18n';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview';
@@ -77,15 +78,23 @@ const advent: AdventData = (() => {
 
 const allowedKinds = [...ORNAMENT_CATEGORIES.flatMap(category => category.kinds), ...advent.doors.flatMap(door => door.kind ? [door.kind] : [])];
 
+/** The page locks itself once `locksAt` passes, so a fixed date would break the open stories that day. */
+const midnightIn = (days: number) => {
+  const midnight = new Date();
+  midnight.setHours(24 * days, 0, 0, 0);
+  return midnight.toISOString();
+};
+
 const baseArgs = {
   year: 2026,
   locked: true,
-  locksAt: '2026-12-24T00:00:00+02:00',
+  locksAt: midnightIn(5),
   ornaments,
   emblems: sampleEmblems,
   heartedIds: [],
   mine: { ornament: null, allowedKinds, allowedLooks: personal, adjustUntil: null, rehangAt: null },
   advent,
+  weather: null,
   rewards,
   canModerate: false,
   me: { id: 'me', name: 'Test User' },
@@ -96,15 +105,24 @@ const meta = preview.meta({
   title: 'Admin/Seasons/Tree page',
   component: ShowSeasonTree,
   tags: ['seasonal', '!autodocs'],
-  globals: { surface: 'admin' },
+  // Draws its own sky.
+  globals: { surface: 'admin', background: 'plain' },
   parameters: { layout: 'fullscreen' },
+  argTypes: {
+    year: { control: false },
+    ornaments: { control: false },
+    heartedIds: { control: false },
+    mine: { control: false },
+    advent: { control: false },
+    me: { control: false },
+  },
   args: baseArgs,
 });
 
 export default meta;
 
 export const Open = meta.story({ args: { locked: false } });
-export const Locked = meta.story();
+export const Locked = meta.story({ args: { locksAt: midnightIn(0) } });
 
 const mine = { ...ornaments[2]!, user: { id: 'me', name: 'Test User' } };
 const withMine = [...ornaments.filter(other => other.id !== 'c'), mine];
@@ -114,18 +132,18 @@ export const FindMine = meta.story({
   args: { locked: false, ornaments: withMine, mine: hung },
   play: async ({ canvasElement }) => {
     await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-slot="tree-find-mine"]')!);
-    await waitFor(() => expect(canvasElement.querySelector('[data-slot="ornament-lit"]')).not.toBeNull());
+    await waitFor(() => {
+      const own = [...canvasElement.querySelectorAll('[data-slot="tree-ornament"]')]
+        .find(node => node.getAttribute('aria-label')?.startsWith(`${trans('season.tree.yours')} — `));
+      expect(own?.querySelector('[data-slot="ornament-lit"]')).toBeInTheDocument();
+    });
   },
 });
 
 export const LastDay = meta.story({
   args: {
     locked: false,
-    locksAt: (() => {
-      const midnight = new Date();
-      midnight.setHours(24, 0, 0, 0);
-      return midnight.toISOString();
-    })(),
+    locksAt: midnightIn(1),
   },
 });
 
@@ -176,7 +194,7 @@ export const AdventCalendar = meta.story({
     });
     await expect(reveal).toHaveTextContent('KnF pelėda');
     await expect(reveal).not.toHaveTextContent('Jau tavo dėžutėje.');
-    await expect(reveal.querySelector('[data-slot="advent-choose"]')).toBeVisible();
+    await waitFor(() => expect(reveal.querySelector('[data-slot="advent-choose"]')).toBeVisible());
   },
 });
 
@@ -195,13 +213,15 @@ export const Phone = meta.story({
   globals: { surface: 'admin', viewport: { value: 'phone', isRotated: false } },
 });
 
-export const KeyboardPlacement = meta.story({
+export const KeyboardMovement = meta.story({
   args: { locked: false },
   play: async ({ canvasElement }) => {
     const slot = (name: string) => canvasElement.querySelector<HTMLElement>(`[data-slot="${name}"]`)!;
     await userEvent.click(slot('tree-hang'));
-    await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowLeft}');
-    await expect(slot('tree-placement-status').textContent?.trim()).not.toBe('');
+    await userEvent.keyboard('{ArrowUp}');
+    await waitFor(() => expect(slot('tree-placement-status')).toHaveTextContent(trans('season.tree.placement_inside')));
+    await userEvent.keyboard('{Shift>}{ArrowLeft>20/}{/Shift}');
+    await waitFor(() => expect(slot('tree-placement-status')).toHaveTextContent(trans('season.tree.placement_outside')));
   },
 });
 

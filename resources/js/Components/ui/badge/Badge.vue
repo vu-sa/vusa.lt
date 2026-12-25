@@ -1,7 +1,7 @@
 <template>
-  <div :class="cn(badgeVariants({ variant, size, voice }), props.class)">
+  <span :class="cn(badgeVariants({ variant, voice }), props.class)">
     <slot />
-  </div>
+  </span>
 </template>
 
 <script setup lang="ts">
@@ -13,7 +13,6 @@ import { badgeVariants, type BadgeVariants } from './variants';
 
 const props = defineProps<{
   variant?: BadgeVariants['variant'];
-  size?: BadgeVariants['size'];
   voice?: BadgeVariants['voice'];
   class?: HTMLAttributes['class'];
 }>();

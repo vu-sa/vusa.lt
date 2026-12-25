@@ -21,7 +21,7 @@ describe('the collection replaces the standalone pages', function (): void {
         asUserWithInertia($this->resourceManager)->get(route('resourceCategories.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->component('Admin/Reservations/IndexResourceCategory')
+                ->component('Admin/Taxonomies/IndexResourceCategory')
                 ->where('abilities.update', true)
                 ->where('abilities.delete', true)
                 ->where('resourceCategories.data.0.id', $this->category->id)

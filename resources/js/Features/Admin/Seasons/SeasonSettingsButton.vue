@@ -16,8 +16,8 @@
       </Button>
 
       <Dialog v-model:open="open">
-        <DialogContent class="w-80 gap-0 p-0" data-slot="season-settings-dialog">
-          <div class="flex items-center gap-2 border-b border-border px-4 py-3 pr-12">
+        <DialogContent close-at="corner" class="w-80 gap-0 p-0" data-slot="season-settings-dialog">
+          <div class="flex min-h-13 items-center gap-2 border-b border-border px-4 py-3 pr-12">
             <FirIcon class="size-4" />
             <DialogTitle class="u-eyebrow">
               {{ $t('season.settings_title') }}

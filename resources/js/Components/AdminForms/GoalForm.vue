@@ -1,8 +1,7 @@
 <template>
   <FormPage
-    :title="isEditing ? (goalTitle || $t('goals.new')) : $t('goals.new')"
+    :title="goalTitle || $t('goals.new')"
     :bar-title
-    :lead="isEditing ? undefined : $t('goals.lead')"
     :entity-type="ModelEnum.GOAL"
     required-note
     :back-href="isEditing && form.id ? route('goals.show', form.id) : route('goals.index')"
@@ -20,8 +19,8 @@
     @submit="emit('submit:form', form)"
   >
     <template #title-status>
-      <StatusBadge :status="goalStatuses[form.status as GoalStatus]" />
-      <Badge variant="outline" class="text-xs">
+      <StatusBadge v-if="isEditing" :status="goalStatuses[goal?.status as GoalStatus]" />
+      <Badge variant="outline">
         {{ $t('goals.experimental') }}
       </Badge>
     </template>
@@ -36,7 +35,7 @@
       :required="!form.title[otherLocale].trim()"
       :error="form.errors[`title.${activeLocale}`]"
     >
-      <Input id="goal-title" v-model="form.title[activeLocale]" :class="['h-11', fieldSurfaceClass]" />
+      <Input id="goal-title" v-model="form.title[activeLocale]" :placeholder="FIELD_EXAMPLES.goal[activeLocale]" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -45,7 +44,7 @@
       :hint="$t('goals.form.expected_result_hint')"
       :error="form.errors[`expected_result.${activeLocale}`]"
     >
-      <Textarea id="goal-expected-result" v-model="form.expected_result[activeLocale]" rows="2" :class="fieldSurfaceClass" />
+      <Textarea id="goal-expected-result" v-model="form.expected_result[activeLocale]" :placeholder="FIELD_EXAMPLES.goalResult[activeLocale]" rows="2" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -53,7 +52,7 @@
       :label="capitalize($t('entities.goal.description'))"
       :error="form.errors[`description.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html />
+      <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -63,7 +62,7 @@
       :hint="$t('goals.form.evaluation_intro')"
       :error="form.errors[`evaluation.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.evaluation[activeLocale]" tools="description" html />
+      <TiptapEditor :key="activeLocale" v-model="form.evaluation[activeLocale]" :lang="activeLocale" tools="description" html />
     </FormFieldWrapper>
 
     <template #aside>
@@ -106,7 +105,6 @@
             label-field="label"
             value-field="id"
             :placeholder="$t('goals.form.no_duty')"
-            variant="surface"
           />
         </FormFieldWrapper>
 
@@ -149,7 +147,6 @@ import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Badge } from '@/Components/ui/badge';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { NativeSelect } from '@/Components/ui/native-select';
@@ -158,6 +155,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import { goalStatuses, statusRoleClasses } from '@/Constants/statusIcons';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { GoalStatus, ModelEnum } from '@/Types/enums';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 interface Translated { lt: string; en: string }
 interface DutyOption { id: string; name: string; institution: string | null; tenant_id: number | null }
@@ -201,7 +199,7 @@ const form = useForm({
 
 const isEditing = computed(() => Boolean(form.id));
 const goalTitle = computed(() => form.title.lt || form.title.en);
-const barTitle = computed(() => (isEditing.value ? getTranslatedValue(source.title) || $t('goals.new') : $t('goals.new')));
+const barTitle = computed(() => (isEditing.value ? getTranslatedValue(props.goal?.title) || $t('goals.new') : $t('goals.new')));
 
 const fieldIds = {
   'title.lt': 'goal-title',

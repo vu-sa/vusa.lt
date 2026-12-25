@@ -44,11 +44,11 @@
           <div class="flex items-start justify-between gap-4">
             <div class="space-y-1">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-mono text-muted-foreground">{{ index + 1 }}.</span>
+                <span class="text-xs tabular-nums text-muted-foreground">{{ index + 1 }}.</span>
                 <h4 class="text-sm font-semibold text-foreground">
                   {{ field.label }}
                 </h4>
-                <Badge v-if="field.is_required" variant="destructive" class="text-[10px]">
+                <Badge v-if="field.is_required" variant="destructive">
                   {{ $t('Privalomas') }}
                 </Badge>
               </div>
@@ -56,7 +56,7 @@
                 {{ field.description }}
               </p>
             </div>
-            <Badge variant="outline" class="shrink-0 text-xs">
+            <Badge variant="outline" class="shrink-0">
               {{ fieldTypeLabel(field.type) }}
             </Badge>
           </div>
@@ -67,7 +67,7 @@
               <span
                 v-for="opt in field.options"
                 :key="opt.value"
-                class="border border-border bg-secondary px-2 py-0.5 text-xs text-foreground"
+                class="rounded-sm border border-border bg-secondary px-2 py-0.5 text-xs text-foreground"
               >
                 {{ typeof opt.label === 'object' ? opt.label[$page.props.app.locale] : opt.label }}
               </span>

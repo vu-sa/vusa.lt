@@ -16,8 +16,8 @@ export { default as SelectVirtualizer } from './SelectVirtualizer.vue';
 
 export const selectTriggerVariants = cva(
   [
-    'flex w-fit items-center justify-between gap-2 rounded-md border text-sm whitespace-nowrap transition-colors outline-none',
-    'placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
+    'flex w-fit items-center justify-between gap-2 rounded-md border text-sm whitespace-nowrap transition-[color,background-color,border-color,box-shadow] outline-none',
+    'placeholder:text-muted-foreground disabled:u-field-disabled',
     'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
     // truncate, not line-clamp: line-clamp switches the value to a vertical -webkit-box and stacks an icon above its text.
     '*:data-[slot=select-value]:flex *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 *:data-[slot=select-value]:truncate',
@@ -27,12 +27,9 @@ export const selectTriggerVariants = cva(
     variants: {
       variant: {
         default: [
-          'border-border bg-transparent text-foreground dark:bg-input/30',
-          'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
-        ],
-        surface: [
-          'border-border bg-secondary/50 text-foreground',
-          'focus-visible:bg-background focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20',
+          'border-border bg-field text-foreground',
+          'focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20',
+          'data-[state=open]:border-brand data-[state=open]:ring-2 data-[state=open]:ring-brand/20',
         ],
       },
       size: {

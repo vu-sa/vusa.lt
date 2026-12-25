@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\BuildCalendarIndexQuery;
 use App\Actions\DuplicateCalendarAction;
+use App\Actions\GetPublicMeetingDocuments;
 use App\Actions\GetTenantsForUpserts;
 use App\Actions\HandleModelMediaUploads;
 use App\Actions\Media\SyncImageMedia;
@@ -22,6 +23,7 @@ use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
 use App\Support\LocalizedRouteSlugs;
+use App\Support\MeetingTitle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -191,10 +193,13 @@ class CalendarController extends AdminController
         return [
             'id' => $meeting->id,
             'start_time' => $meeting->start_time,
-            'title' => $meeting->title,
+            'type' => $meeting->type,
+            'title_noun' => MeetingTitle::noun($meeting->type, app()->getLocale(), $meeting->meetingKind(), joint: $meeting->is_joint),
+            'is_joint' => $meeting->is_joint,
             'trashed' => $meeting->trashed(),
             'agenda_items_count' => $meeting->agendaItems()->count(),
-            'institution_name' => $meeting->institutions->first()?->name,
+            'documents_count' => count(GetPublicMeetingDocuments::execute($meeting)),
+            'institution_name' => $meeting->institutions->pluck('name')->filter()->implode(', ') ?: null,
         ];
     }
 
@@ -211,7 +216,7 @@ class CalendarController extends AdminController
             // fields; this is what actually enforces it.
             // `tags` isn't a column — fill() would try to write it as one — so it's excluded
             // here and synced through the relation below instead.
-            $protected = ['images', 'main_image_media', 'tags'];
+            $protected = ['images', 'main_image_media', 'tags', 'keep_old_url'];
 
             if ($calendar->meeting_id !== null) {
                 $protected[] = 'date';
@@ -220,6 +225,7 @@ class CalendarController extends AdminController
 
             $calendar->fill($request->safe()->except($protected));
             $calendar->event_type_id = $request->validated('event_type_id');
+            $calendar->keepsRetiredUrls = $request->boolean('keep_old_url', true);
 
             // The focal point now travels with main_image_media.
             // Transitional(legacy-images): remove with the main_image_focal_point column.

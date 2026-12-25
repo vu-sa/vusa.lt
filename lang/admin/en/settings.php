@@ -4,7 +4,6 @@ return [
     'missing_form_option_source' => 'Choose a form with a selection field that uses this data source: :source.',
     // Settings index page
     'title' => 'Settings',
-    'description' => 'Manage system settings and configurations.',
 
     // Settings categories
     'categories' => [
@@ -116,11 +115,11 @@ return [
         'move_up' => 'Move up',
         'move_down' => 'Move down',
         'remove' => 'Remove',
-        'phrases_label' => 'Show when searching',
+        'phrases_label' => 'Show when searching (separate phrases with commas)',
         'add_recommendation' => 'Add a document',
         'when_empty' => 'Also show when the search is empty',
         'pause' => 'Turn off for now',
-        'phrases_placeholder' => 'comma-separated phrases, e.g. statutes, VU SA statutes',
+        'phrases_placeholder' => 'e.g. statutes, VU SA statutes',
         'change_document' => 'change document',
         'phrases_required' => 'Enter at least one phrase or tick “Also show when the search is empty”.',
     ],

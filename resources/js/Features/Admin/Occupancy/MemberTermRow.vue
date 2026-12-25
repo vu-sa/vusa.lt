@@ -100,7 +100,7 @@ const assignmentPhoto = computed(() => {
     : undefined;
 });
 
-const chipClass = 'border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
+const chipClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
 
 const studyScope = computed(() => studyScopeLabel(props.user.pivot));
 

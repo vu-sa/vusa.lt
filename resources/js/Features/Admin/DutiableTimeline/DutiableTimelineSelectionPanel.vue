@@ -1,6 +1,6 @@
 <template>
   <section data-slot="dutiable-timeline-selection" class="flex h-full min-h-0 flex-col gap-2 overflow-y-auto p-3">
-    <p class="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+    <p class="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
       {{ $t('dutiables.timeline.dock.selection') }}
       <span v-if="selectedCount > 1">({{ selectedCount }})</span>
     </p>
@@ -24,12 +24,14 @@
           <Label for="bulk-start" class="text-xs text-muted-foreground">
             {{ $t('dutiables.timeline.inspector.start_date') }}
           </Label>
-          <TimelineDateField
+          <DatePicker
             id="bulk-start"
-            :label="$t('dutiables.timeline.inspector.start_date')"
+            size="xs"
+            :aria-label="$t('dutiables.timeline.inspector.start_date')"
             :model-value="bulkStart"
             :disabled="editableCount === 0"
-            @update:model-value="bulkStart = $event"
+            clearable
+            @update:model-value="date => bulkStart = toIsoDay(date) ?? null"
           />
         </div>
 
@@ -37,12 +39,14 @@
           <Label for="bulk-end" class="text-xs text-muted-foreground">
             {{ $t('dutiables.timeline.inspector.end_date') }}
           </Label>
-          <TimelineDateField
+          <DatePicker
             id="bulk-end"
-            :label="$t('dutiables.timeline.inspector.end_date')"
+            size="xs"
+            :aria-label="$t('dutiables.timeline.inspector.end_date')"
             :model-value="bulkEnd"
             :disabled="editableCount === 0"
-            @update:model-value="bulkEnd = $event"
+            clearable
+            @update:model-value="date => bulkEnd = toIsoDay(date) ?? null"
           />
         </div>
       </div>
@@ -109,10 +113,10 @@
           <Link :href="route('users.show', row.holder_id)" class="truncate text-sm font-semibold hover:underline">
             {{ row.holder_name }}
           </Link>
-          <Badge v-if="row.tenant_shortname" variant="secondary" class="shrink-0 text-xs">
+          <Badge v-if="row.tenant_shortname" variant="secondary" class="shrink-0">
             {{ row.tenant_shortname }}
           </Badge>
-          <Badge v-if="row.is_derived" variant="outline" class="shrink-0 text-xs">
+          <Badge v-if="row.is_derived" variant="outline" class="shrink-0">
             {{ $t('dutiables.timeline.inspector.ex_officio') }}
           </Badge>
           <DutiableExtrasBadge v-if="row.extras" :extras="row.extras" />
@@ -133,12 +137,12 @@
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>{{ $t('dutiables.timeline.review.detach') }}</AlertDialogTitle>
+                <AlertDialogTitle destructive>{{ $t('dutiables.timeline.review.detach') }}</AlertDialogTitle>
                 <AlertDialogDescription>{{ $t('dutiables.timeline.review.detach_description') }}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>{{ $t('dutiables.timeline.actions.remove_cancel') }}</AlertDialogCancel>
-                <AlertDialogAction @click="reviewAssignment('detach')">
+                <AlertDialogAction variant="destructive" @click="reviewAssignment('detach')">
                   {{ $t('dutiables.timeline.review.confirm') }}
                 </AlertDialogAction>
               </AlertDialogFooter>
@@ -188,12 +192,13 @@
           <Label for="selection-start" class="text-xs text-muted-foreground">
             {{ $t('dutiables.timeline.inspector.start_date') }}
           </Label>
-          <TimelineDateField
+          <DatePicker
             id="selection-start"
-            :label="$t('dutiables.timeline.inspector.start_date')"
+            size="xs"
+            :aria-label="$t('dutiables.timeline.inspector.start_date')"
             :model-value="dates.start_date"
             :disabled="!canEdit"
-            @update:model-value="onStart"
+            @update:model-value="date => onStart(toIsoDay(date) ?? null)"
           />
         </div>
 
@@ -201,12 +206,14 @@
           <Label for="selection-end" class="text-xs text-muted-foreground">
             {{ $t('dutiables.timeline.inspector.end_date') }}
           </Label>
-          <TimelineDateField
+          <DatePicker
             id="selection-end"
-            :label="$t('dutiables.timeline.inspector.end_date')"
+            size="xs"
+            :aria-label="$t('dutiables.timeline.inspector.end_date')"
             :model-value="dates.end_date"
             :disabled="!canEdit"
-            @update:model-value="onEnd"
+            clearable
+            @update:model-value="date => onEnd(toIsoDay(date) ?? null)"
           />
           <label class="flex items-center gap-2 text-xs text-muted-foreground">
             <Switch :model-value="openEnded" :disabled="!canEdit" @update:model-value="onOpenEnded" />
@@ -217,7 +224,7 @@
 
       <!-- Spelled out rather than left to the tooltip: on the selected row these are the
            details a merge or a delete would silently take with it. -->
-      <dl v-if="row.extras" class="space-y-0.5 bg-muted/40 px-2 py-1.5">
+      <dl v-if="row.extras" class="space-y-0.5 bg-(--inset) px-2 py-1.5">
         <div v-if="row.extras.email" class="flex gap-1.5 text-xs">
           <dt class="shrink-0 text-muted-foreground">
             {{ $t('dutiables.timeline.extras.email') }}:
@@ -265,10 +272,11 @@
             <Label class="text-xs text-muted-foreground">
               {{ $t('dutiables.timeline.actions.close_end_date') }}
             </Label>
-            <TimelineDateField
-              :label="$t('dutiables.timeline.actions.close_end_date')"
+            <DatePicker
+              size="xs"
+              :aria-label="$t('dutiables.timeline.actions.close_end_date')"
               :model-value="closeEndDate"
-              @update:model-value="closeEndDate = $event"
+              @update:model-value="date => closeEndDate = toIsoDay(date) ?? null"
             />
             <Button size="xs" variant="ghost" class="w-full" @click="closeEndDate = yesterday">
               {{ $t('dutiables.timeline.actions.close_yesterday', { date: yesterday }) }}
@@ -310,7 +318,7 @@
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{{ $t('dutiables.timeline.actions.remove_title') }}</AlertDialogTitle>
+              <AlertDialogTitle destructive>{{ $t('dutiables.timeline.actions.remove_title') }}</AlertDialogTitle>
               <AlertDialogDescription>
                 {{ $t('dutiables.timeline.actions.remove_description', {
                   holder: row.holder_name ?? '—',
@@ -321,7 +329,7 @@
             <AlertDialogFooter>
               <AlertDialogCancel>{{ $t('dutiables.timeline.actions.remove_cancel') }}</AlertDialogCancel>
               <AlertDialogAction
-                class="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                variant="destructive"
                 @click="emit('remove', row.id)"
               >
                 {{ $t('dutiables.timeline.actions.remove_confirm') }}
@@ -358,13 +366,14 @@ import {
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { Switch } from '@/Components/ui/switch';
+import { toIsoDay } from '@/Utils/dateTime';
 
 import type { ParsedCadence, ParsedRow, StagedDates } from './types';
 import { resolveCadenceFor } from './composables/useDutiableDiagnostics';
-import TimelineDateField from './TimelineDateField.vue';
 import DutiableExtrasBadge from './DutiableExtrasBadge.vue';
 import { timelineDutyName, timelineSourceDutyName } from './dutyNames';
 

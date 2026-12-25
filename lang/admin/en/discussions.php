@@ -52,9 +52,6 @@ return [
         'hide_closed' => 'Hide closed topics',
     ],
     'formatting' => [
-        'toggle' => 'Formatting',
-        'title' => 'Formatting lives here',
-        'description' => 'Bold, links and lists sit behind this button so they stay out of the way while you write.',
         'indent' => 'Indent list item',
         'outdent' => 'Outdent list item',
     ],

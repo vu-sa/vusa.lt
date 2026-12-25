@@ -111,8 +111,8 @@ export function renderAxis(ctx: AxisRenderContext): void {
     });
 
   const axisTicksG = axisG.append('g')
-    .attr('class', 'text-[10px]')
-    .call(xAxis as any);
+    .attr('class', 'text-2xs')
+    .call(xAxis);
 
   axisTicksG.selectAll('line,path')
     .attr('stroke', colors.gridLine);

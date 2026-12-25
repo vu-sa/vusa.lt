@@ -2,7 +2,7 @@
   <ComboboxSeparator
     data-slot="combobox-separator"
     v-bind="delegatedProps"
-    :class="cn('bg-zinc-200 -mx-1 h-px dark:bg-zinc-800', props.class)"
+    :class="cn('bg-border -mx-1 h-px', props.class)"
   >
     <slot />
   </ComboboxSeparator>

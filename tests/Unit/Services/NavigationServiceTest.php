@@ -202,7 +202,7 @@ describe('footer navigation', function (): void {
             'parent_id' => 0,
             'order' => 2,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         NavigationService::clearCache();
@@ -217,7 +217,7 @@ describe('footer navigation', function (): void {
         $footerRoot = Navigation::factory()->create([
             'parent_id' => 0,
             'lang' => 'lt',
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         $tree = NavigationService::getTreeForAdmin('lt');
@@ -235,7 +235,7 @@ describe('footer navigation', function (): void {
             'order' => 5,
             'lang' => 'lt',
             'is_active' => true,
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         $footerLink = Navigation::factory()->create([
@@ -270,7 +270,7 @@ describe('footer navigation', function (): void {
             'parent_id' => 0,
             'lang' => 'lt',
             'is_active' => true,
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         NavigationService::clearCache();
@@ -296,7 +296,7 @@ describe('footer navigation', function (): void {
             'parent_id' => 0,
             'lang' => 'lt',
             'is_active' => false,
-            'extra_attributes' => ['location' => 'footer', 'type' => 'category-link'],
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
         ]);
 
         $tree = NavigationService::getFooterTreeForAdmin('lt');

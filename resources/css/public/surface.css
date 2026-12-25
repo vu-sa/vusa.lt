@@ -34,7 +34,7 @@ html.a11y-underline a {
 :root [data-sonner-toast][data-styled='true'] {
   border-radius: 0;
   box-shadow: none;
-  font-family: var(--font-public);
+  font-family: var(--font-sans);
 }
 
 :root [data-sonner-toast][data-styled='true'] [data-description] {
@@ -132,6 +132,7 @@ html.reduce-motion *::after {
    with nothing restated and no specificity fight. The stepper control sits outside this element
    (see ReadingSizeControl.vue) so the control does not grow along with the text it controls. */
 .reading-scale {
+  --text-2xs: calc(0.6875rem * var(--reading-scale, 1));
   --text-xs: calc(0.75rem * var(--reading-scale, 1));
   --text-sm: calc(0.875rem * var(--reading-scale, 1));
   --text-base: calc(1rem * var(--reading-scale, 1));

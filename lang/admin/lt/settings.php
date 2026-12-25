@@ -4,7 +4,6 @@ return [
     'missing_form_option_source' => 'Pasirink formą su pasirinkimo lauku, kuris naudoja šį duomenų šaltinį: :source.',
     // Settings index page
     'title' => 'Nustatymai',
-    'description' => 'Valdyk sistemos nustatymus ir konfigūracijas.',
 
     // Settings categories
     'categories' => [
@@ -116,11 +115,11 @@ return [
         'move_up' => 'Perkelti aukštyn',
         'move_down' => 'Perkelti žemyn',
         'remove' => 'Pašalinti',
-        'phrases_label' => 'Rodyti ieškant',
+        'phrases_label' => 'Rodyti ieškant (frazes atskirk kableliais)',
         'add_recommendation' => 'Pridėti dokumentą',
         'when_empty' => 'Rodyti ir tuščioje paieškoje',
         'pause' => 'Laikinai išjungti',
-        'phrases_placeholder' => 'frazės per kablelį, pvz., įstatai, VU SA įstatai',
+        'phrases_placeholder' => 'pvz. įstatai, VU SA įstatai',
         'change_document' => 'keisti dokumentą',
         'phrases_required' => 'Įrašyk bent vieną frazę arba pažymėk „Rodyti ir tuščioje paieškoje“.',
     ],

@@ -39,7 +39,7 @@
         aria-labelledby="step-about-title"
         data-slot="step-about"
       >
-        <h2 id="step-about-title" class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <h2 id="step-about-title" class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
           {{ $t('learning.path.about_step') }}
         </h2>
         <p class="text-xs text-muted-foreground">

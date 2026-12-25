@@ -50,6 +50,18 @@ export const reservationResourceStatuses: Record<ReservationResourceStatus, Stat
   cancelled: status('Atšaukta', 'neutral'),
 };
 
+/** What an item of a reservation waits for, or how its wait ended; the state it is stored in stays `reservationResourceStatuses`. */
+export const reservationStepStatuses = {
+  late: status('reservations.step.late', 'danger'),
+  approve: status('reservations.step.approve', 'info'),
+  approve_mine: status('reservations.step.approve_mine', 'info'),
+  handOver: status('reservations.step.hand_over', 'success'),
+  takeBack: status('reservations.step.take_back', 'progress'),
+  not_approved: status('reservations.step.not_approved', 'attention'),
+  not_collected: status('reservations.step.not_collected', 'attention'),
+  done: status('reservations.step.done', 'neutral'),
+} satisfies Record<string, StatusPresentation>;
+
 /** Mirrors MeetingCompletionService::calculate(). A complete meeting is the healthy default and shows no badge in a collection. */
 export const meetingCompletionStatuses: Record<MeetingCompletionStatus, StatusPresentation> = {
   complete: status('Užpildyta', 'success'),

@@ -5,7 +5,7 @@
     <!-- Content -->
     <Field>
       <FieldLabel>{{ $t('rich-content.content') }}</FieldLabel>
-      <TiptapEditor v-model="content" preset="full" prose-style />
+      <TiptapEditor v-model="content" preset="full" />
     </Field>
   </div>
 </template>

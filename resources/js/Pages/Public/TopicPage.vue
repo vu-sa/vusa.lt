@@ -51,22 +51,23 @@
       </EyebrowLabel>
 
       <HairlineList as="ul">
-        <HairlineRow v-for="event in events" :key="event.id" as="li" :title="event.title"
-          :meta="formatEventMeta(event)" :href="event.public_url ?? undefined">
-          <template #trailing>
-            <IFluentChevronRight16Regular class="size-4" />
-          </template>
-        </HairlineRow>
+        <li v-for="event in events" :key="event.id">
+          <EventRow
+            :title="event.title"
+            :date="event.date"
+            :end-date="event.end_date"
+            :all-day="event.is_all_day"
+            :location="event.location"
+            :eyebrow="event.tenant_name"
+            :href="event.public_url"
+          />
+        </li>
       </HairlineList>
     </SectionBand>
 
     <section v-if="pages.length === 0 && news.length === 0 && events.length === 0"
       class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <div class="border border-border bg-card p-12 text-center">
-        <p class="text-sm text-muted-foreground">
-          {{ $t('topics.empty') }}
-        </p>
-      </div>
+      <PublicEmptyState :title="$t('topics.empty')" />
     </section>
   </div>
 </template>
@@ -80,12 +81,13 @@ import EyebrowLabel from '@/Components/Brand/EyebrowLabel.vue';
 import HairlineList from '@/Components/Public/Base/HairlineList.vue';
 import HairlineRow from '@/Components/Public/Base/HairlineRow.vue';
 import PageTitleBand from '@/Components/Public/Base/PageTitleBand.vue';
+import PublicEmptyState from '@/Components/Public/Base/PublicEmptyState.vue';
 import SectionBand from '@/Components/Public/Base/SectionBand.vue';
+import EventRow from '@/Components/Public/Calendar/EventRow.vue';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
 import NewsCard from '@/Components/Public/News/NewsCard.vue';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
-import { formatDateWith } from '@/Utils/dateTime';
 import { hasHtmlText } from '@/Utils/String';
 import { LocaleEnum } from '@/Types/enums';
 import type { NewsItem } from '@/Types/contentParts';
@@ -104,6 +106,9 @@ interface TopicListItem {
 
 interface TopicEventItem extends TopicListItem {
   date: string;
+  end_date: string | null;
+  is_all_day: boolean;
+  location: string | null;
 }
 
 const props = defineProps<{
@@ -133,12 +138,6 @@ const newsArchiveHref = computed(() => route('newsArchive', {
   subdomain: subdomain.value,
   tag: props.topic.name,
 }));
-
-function formatEventMeta(event: TopicEventItem): string {
-  const date = formatDateWith(event.date, { month: 'short', day: 'numeric' }, { locale: locale.value });
-
-  return event.tenant_name ? `${date} · ${event.tenant_name}` : date;
-}
 
 usePageBreadcrumbs(() => {
   return BreadcrumbHelpers.publicContent([

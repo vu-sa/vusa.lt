@@ -9,7 +9,7 @@ describe('RCAddPlaceholder', () => {
 
     expect(wrapper.get('button').attributes('aria-label')).toBe('Add button');
     expect(wrapper.classes()).toContain('absolute');
-    expect(wrapper.classes()).toContain('bg-vusa-red');
+    expect(wrapper.classes()).toContain('bg-brand-fill');
   });
 
   it('renders an icon when given', () => {

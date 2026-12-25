@@ -26,7 +26,7 @@ const render = (extra = {}) => mount(RecordActionMenu, {
 });
 
 describe('RecordActionMenu', () => {
-  it.each(['dropdown-menu-content', 'sheet-content'])('orders groups and separates only nonempty groups in %s', async (surface) => {
+  it.each(['dropdown-menu-content', 'sheet-content'])('orders groups and sets only the dangerous ones apart in %s', async (surface) => {
     const actions: AdminRecordAction[] = [
       { key: 'drop', label: 'Delete', role: 'delete' },
       { key: 'detach', label: 'Detach', destructive: true },
@@ -44,7 +44,7 @@ describe('RecordActionMenu', () => {
       .findAll('[data-action], hr, [role="separator"]')
       .map(item => item.attributes('data-action') ?? '|');
 
-    expect(readOrder()).toEqual(['open', 'edit', '|', 'report', 'restore', '|', 'history', '|', 'follow', '|', 'detach', '|', 'drop', 'forceDelete:1', 'delete']);
+    expect(readOrder()).toEqual(['open', 'edit', 'report', 'restore', 'history', 'follow', '|', 'detach', 'drop', 'forceDelete:1', 'delete']);
 
     await wrapper.setProps({ actions: [actions[0]!, actions[7]!] });
     expect(readOrder()).toEqual(['edit', '|', 'drop']);

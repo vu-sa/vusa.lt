@@ -4,7 +4,7 @@
       <li
         v-for="person in modelValue"
         :key="person.id"
-        class="flex min-h-9 items-center gap-1.5 border border-border bg-secondary/40 pl-1.5 text-sm"
+        class="flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-field pl-1.5 text-sm"
       >
         <UserAvatar :user="person" :size="20" class="shrink-0" />
         <span class="max-w-40 truncate">{{ person.name }}</span>

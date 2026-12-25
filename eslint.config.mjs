@@ -125,54 +125,73 @@ function legacyUtility(value) {
   return value.split(/\s+/).map(token => token.replace(/^!/, '').split(':').at(-1)).find(token =>
     rawHuePattern.test(token)
     || (/^rounded(?:-|$)/.test(token) && !radiusScalePattern.test(token))
-    || /^(?:shadow|drop-shadow)(?:-(?!none$)[\w-]+)?$/.test(token),
-  );
+    || /^(?:shadow|drop-shadow)(?:-(?!none$)[\w-]+)?$/.test(token));
+}
+
+/** A see-through fill picked by hand. From 80% up it is a veil over a photo or a sticky bar. */
+const oneOffFillPattern = /^bg-(?:card|background|secondary|muted)\/[1-7]\d$/;
+
+function oneOffFill(value) {
+  return value.split(/\s+/).find(token => oneOffFillPattern.test(token));
+}
+
+/** White and black stay allowed: over a photo they are the photo's contrast, not the theme's. */
+function rawHue(value) {
+  return value.split(/\s+/).map(token => token.replace(/^!/, '').split(':').at(-1))
+    .find(token => rawHuePattern.test(token) && !/-(?:white|black)(?:\/|$)/.test(token));
+}
+
+function classRule(message, find, { bindings = false } = {}) {
+  return {
+    meta: {
+      type: 'problem',
+      schema: [],
+      messages: { found: message },
+    },
+    create(context) {
+      function inspect(value, node) {
+        const utility = find(value);
+        if (utility) {
+          context.report({ node, messageId: 'found', data: { utility } });
+        }
+      }
+
+      const scriptVisitor = {
+        Literal(node) {
+          if (typeof node.value === 'string') {
+            inspect(node.value, node);
+          }
+        },
+        TemplateLiteral(node) {
+          if (node.expressions.length === 0) {
+            inspect(node.quasis[0]?.value.cooked ?? '', node);
+          }
+        },
+      };
+
+      const templateVisitor = {
+        VAttribute(node) {
+          if (node.key && (node.key.name === 'class' || node.key.rawName === 'class') && node.value) {
+            inspect(node.value.value ?? '', node);
+          }
+        },
+        ...(bindings && {
+          'VAttribute[directive=true][key.argument.name="class"] Literal': scriptVisitor.Literal,
+        }),
+      };
+
+      return context.sourceCode?.parserServices?.defineTemplateBodyVisitor
+        ? context.sourceCode.parserServices.defineTemplateBodyVisitor(templateVisitor, scriptVisitor)
+        : scriptVisitor;
+    },
+  };
 }
 
 const adminRedesignPlugin = {
   rules: {
-    'no-legacy-utility': {
-      meta: {
-        type: 'problem',
-        schema: [],
-        messages: {
-          legacy: '"{{utility}}" is legacy admin styling. Use semantic tokens, hairline surfaces and the radius scale instead.',
-        },
-      },
-      create(context) {
-        function inspect(value, node) {
-          const utility = legacyUtility(value);
-          if (utility) {
-            context.report({ node, messageId: 'legacy', data: { utility } });
-          }
-        }
-
-        const scriptVisitor = {
-          Literal(node) {
-            if (typeof node.value === 'string') {
-              inspect(node.value, node);
-            }
-          },
-          TemplateLiteral(node) {
-            if (node.expressions.length === 0) {
-              inspect(node.quasis[0]?.value.cooked ?? '', node);
-            }
-          },
-        };
-
-        const templateVisitor = {
-          VAttribute(node) {
-            if (node.key && (node.key.name === 'class' || node.key.rawName === 'class') && node.value) {
-              inspect(node.value.value ?? '', node);
-            }
-          },
-        };
-
-        return context.sourceCode?.parserServices?.defineTemplateBodyVisitor
-          ? context.sourceCode.parserServices.defineTemplateBodyVisitor(templateVisitor, scriptVisitor)
-          : scriptVisitor;
-      },
-    },
+    'no-legacy-utility': classRule('"{{utility}}" is legacy admin styling. Use semantic tokens, hairline surfaces and the radius scale instead.', legacyUtility),
+    'no-raw-hue': classRule('"{{utility}}" is a raw palette colour. Use a semantic token: foreground, border, status-*, plot-* or cat-* (see .ai/rules/css.md).', rawHue, { bindings: true }),
+    'no-one-off-fill': classRule('"{{utility}}" is a one-off fill. Use a named surface: bg-field, u-control, u-panel or u-inset (see .ai/rules/css.md).', oneOffFill, { bindings: true }),
   },
 };
 
@@ -363,6 +382,24 @@ export default tseslint.config(
     rules: { 'admin-redesign/no-legacy-utility': 'error' },
   },
   {
+    files: ['resources/js/{Components,Features/Admin,Pages/Admin}/**/*.vue'],
+    ignores: [
+      'resources/js/Components/{ui,Public,RichContent,Brand,TipTap,CommandPalette,Shared}/**',
+      'resources/js/Components/Patterns/Skeletons/**',
+      'resources/js/Components/AdminForms/SEOPreview.vue',
+      'resources/js/Features/Admin/Seasons/**',
+      'resources/js/**/*Skeleton.vue',
+    ],
+    plugins: { 'admin-redesign': adminRedesignPlugin },
+    rules: { 'admin-redesign/no-one-off-fill': 'error' },
+  },
+  {
+    files: ['resources/js/{Components,Features,Pages}/**/*.{vue,ts}'],
+    ignores: ['**/__tests__/**', '**/*.stories.*'],
+    plugins: { 'admin-redesign': adminRedesignPlugin },
+    rules: { 'admin-redesign/no-raw-hue': 'error' },
+  },
+  {
     files: MIGRATED_ADMIN_COMPONENT_PATHS,
     plugins: { 'admin-redesign': adminRedesignPlugin },
     rules: { 'admin-redesign/no-legacy-utility': 'error' },
@@ -374,6 +411,12 @@ export default tseslint.config(
     rules: {
       'vue/no-v-html': 'off',
       'html-source/require-comment': 'error',
+      // One look and a 24-hour clock everywhere (.ai/rules/pickers.md).
+      'vue/no-restricted-static-attribute': ['error', ...['date', 'time', 'datetime-local'].map(value => ({
+        key: 'type',
+        value,
+        message: 'Use DatePicker, DateTimePicker or TimePicker.',
+      }))],
     },
   },
   {
@@ -448,7 +491,7 @@ export default tseslint.config(
             // lists preview the public site on purpose.
             target: [
               'resources/js/Pages/Admin',
-              'resources/js/Features/Admin/!(NavigationBuilder)/**',
+              'resources/js/Features/Admin/!(NavigationBuilder|QuickLinks)/**',
               'resources/js/Components/!(Public|ui|Brand|Shared|RichContent|Home)/**',
               'resources/js/Components/Home/!(SiteContentLists).vue',
               'resources/js/Components/*.{vue,ts}',
@@ -557,32 +600,29 @@ export default tseslint.config(
   {
     files: ['resources/js/**/*.{vue,ts,tsx,js,jsx}'],
     ignores: [
-      '**/__tests__/**', '**/*.{test,spec,stories}.{ts,tsx,js,jsx}', 'resources/js/tests/**', 'resources/js/mocks/**',
+      '**/__tests__/**',
+      '**/*.{test,spec,stories}.{ts,tsx,js,jsx}',
+      'resources/js/tests/**',
+      'resources/js/mocks/**',
       'resources/js/Composables/apiRequest.ts',
       'resources/js/Composables/useApi.ts',
       // Typesense, external Iconify, a static docs file and XHR upload progress.
       'resources/js/Composables/useAdminSearch.ts',
       'resources/js/Composables/usePublicMultiSearch.ts',
       'resources/js/Search/core/services/SearchClientFactory.ts',
-      'resources/js/Components/AdminForms/FluentIconSelect.vue',
+      'resources/js/Utils/fluentIconCatalogue.ts',
       'resources/js/Composables/useDocsUpdateIndicator.ts',
       'resources/js/Components/ui/upload/Upload.vue',
     ],
     rules: {
-      'no-restricted-globals': ['error',
-        { name: 'fetch', message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").' },
-        { name: 'XMLHttpRequest', message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").' },
-      ],
-      'no-restricted-syntax': ['error',
-        {
-          selector: 'ImportDeclaration[source.value=\'@vueuse/core\'] > ImportSpecifier[imported.name=\'useFetch\']',
-          message: 'Use useApi / apiRequest from @/Composables/useApi (AGENTS.md "Routes & API").',
-        },
-        {
-          selector: 'MemberExpression[object.name=/^(window|globalThis|self)$/][property.name=/^(fetch|XMLHttpRequest)$/]',
-          message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").',
-        },
-      ],
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").' }, { name: 'XMLHttpRequest', message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").' }],
+      'no-restricted-syntax': ['error', {
+        selector: 'ImportDeclaration[source.value=\'@vueuse/core\'] > ImportSpecifier[imported.name=\'useFetch\']',
+        message: 'Use useApi / apiRequest from @/Composables/useApi (AGENTS.md "Routes & API").',
+      }, {
+        selector: 'MemberExpression[object.name=/^(window|globalThis|self)$/][property.name=/^(fetch|XMLHttpRequest)$/]',
+        message: 'Use apiRequest / useApi from @/Composables/useApi (AGENTS.md "Routes & API").',
+      }],
     },
   },
 

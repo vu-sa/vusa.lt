@@ -6,7 +6,7 @@
     :data-status-role="badge.role"
     :class="[
       'inline-flex shrink-0 items-center justify-center gap-0.5 border font-semibold leading-none tabular-nums',
-      compact ? 'h-4 min-w-4 px-0.5 text-[11px]' : 'h-5 min-w-5 px-1 text-xs',
+      compact ? 'h-4 min-w-4 px-0.5 text-2xs' : 'h-5 min-w-5 px-1 text-xs',
       badge.role === 'danger'
         ? 'border-status-danger-border bg-status-danger-surface text-status-danger'
         : 'border-status-attention-border bg-status-attention-surface text-status-attention',

@@ -408,7 +408,8 @@ describe('ShowSeasonTree', () => {
     expect(heart().classes()).toContain('pointer-coarse:min-w-11');
     await heart().trigger('click');
     await vi.waitFor(() => expect(heart().attributes('aria-pressed')).toBe('true'));
-    expect(heart().text()).toBe('4');
+    expect(heart().get('.tabular-nums').text()).toBe('4');
+    expect(heart().get('.sr-only').text()).toBe('season.tree.heart_remove');
     expect(heart().find('svg').classes()).toContain('fill-brand');
     fetch.mockRestore();
   });

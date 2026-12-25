@@ -38,7 +38,7 @@
 
       <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-14">
         <section aria-labelledby="wiki-sections" class="min-w-0 space-y-6" data-slot="wiki-sections">
-          <h2 id="wiki-sections" class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <h2 id="wiki-sections" class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
             {{ $t('learning.wiki.sections') }}
           </h2>
           <div class="grid gap-x-10 gap-y-10 md:grid-cols-2">
@@ -70,7 +70,7 @@
           <EmptyState v-if="!portals.length" :title="$t('learning_library.knowledge.empty_title')" :description="$t('learning_library.knowledge.empty_description')" />
 
           <section v-if="collections.length" aria-labelledby="wiki-materials" class="space-y-3 pt-6" data-slot="wiki-materials">
-            <h2 id="wiki-materials" class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <h2 id="wiki-materials" class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
               {{ $t('learning.wiki.materials') }}
             </h2>
             <p class="text-sm text-muted-foreground">
@@ -91,13 +91,13 @@
 
         <aside class="space-y-10" data-slot="wiki-aside">
           <section v-if="recent.length" aria-labelledby="wiki-recent" class="space-y-3">
-            <h2 id="wiki-recent" class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <h2 id="wiki-recent" class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
               {{ $t('learning.wiki.recent') }}
             </h2>
             <WikiPageList :pages="recent" dense :done-ids="done" />
           </section>
           <nav v-if="letters.length" aria-labelledby="wiki-letters" class="space-y-3">
-            <h2 id="wiki-letters" class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <h2 id="wiki-letters" class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
               {{ $t('learning.pages.alphabet') }}
             </h2>
             <ul class="flex flex-wrap gap-1">

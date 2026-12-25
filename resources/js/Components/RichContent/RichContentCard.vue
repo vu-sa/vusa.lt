@@ -3,7 +3,7 @@
     <div data-slot="card-surface" class="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:border-brand">
       <div v-if="element.options?.title || editable" data-slot="card-header" class="px-5 pt-5 pb-3">
         <RCInlineText
-          as="h3" data-slot="card-title" class="mb-1.5 text-2xl font-bold leading-tight tracking-tight text-foreground"
+          as="h3" data-slot="card-title" class="mb-1.5 text-lg font-bold leading-snug text-foreground"
           :model-value="element.options?.title ?? ''" :editable :placeholder="$t('rich-content.title')"
           @update:model-value="$emit('update:element', { ...element, options: { ...element.options, title: $event } })"
         />
@@ -12,7 +12,7 @@
         <template v-if="editable">
           <TiptapEditor
             v-if="isBodyActive"
-            :model-value="element.json_content" preset="full" prose-style
+            :model-value="element.json_content" preset="full"
             :placeholder="$t('rich-content.content')"
             @update:model-value="$emit('update:element', { ...element, json_content: $event })"
           />

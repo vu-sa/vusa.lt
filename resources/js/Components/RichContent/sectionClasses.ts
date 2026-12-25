@@ -53,6 +53,6 @@ export const BAND_GROUND_CLASS: Record<BandTint, string> = {
 export const INNER_CLASS: Record<SectionInner, string> = {
   prose: 'max-w-2xl',
   content: 'max-w-4xl',
-  wide: 'max-w-6xl',
+  wide: 'max-w-7xl',
   full: 'max-w-none',
 };

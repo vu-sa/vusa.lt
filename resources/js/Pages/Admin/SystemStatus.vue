@@ -1,5 +1,5 @@
 <template>
-  <OverviewPage :eyebrow="$t('shell.workspaces.sistema.title')" :title="$t('Sistemos būsena')" :lead="$t('Pagrindinių paslaugų ir integracijų būsena.')">
+  <OverviewPage :eyebrow="$t('shell.workspaces.sistema.title')" :title="$t('Sistemos būsena')">
     <template #actions>
       <Button variant="outline" class="u-touch" @click="router.reload({ only: ['status', 'deviceMetrics', 'lastUpdated'] })">
         <RefreshCw class="size-4" />

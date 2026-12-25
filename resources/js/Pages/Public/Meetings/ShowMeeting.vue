@@ -43,9 +43,7 @@
     <section class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8">
       <div class="max-w-3xl space-y-10">
         <section>
-          <h2 :class="sectionHeadingClass">
-            {{ $t('Darbotvarkė') }}
-          </h2>
+          <SectionHeading :title="$t('Darbotvarkė')" :rule="allAgendaItems.length === 0" class="mb-4" />
           <PublicAgendaList
             :items="allAgendaItems"
             :requires-student-perspective
@@ -55,20 +53,19 @@
         </section>
 
         <section v-if="documents.length">
-          <h2 :class="sectionHeadingClass">
-            {{ $t('Dokumentai') }}
-          </h2>
+          <SectionHeading :title="$t('Dokumentai')" :rule="false" class="mb-4" />
           <PublicMeetingDocuments :documents />
         </section>
 
         <nav
           v-if="previousMeeting || nextMeeting"
+          :aria-label="$t('Kiti posėdžiai')"
           class="flex items-center justify-between gap-4 border-t border-border pt-6"
         >
           <InertiaLink v-if="previousMeeting" :href="meetingUrl(previousMeeting.id)" class="group flex items-center gap-3">
             <IFluentArrowLeft20Regular class="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand" />
             <div class="text-left">
-              <span class="block font-mono text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Ankstesnis posėdis') }}</span>
+              <span class="block text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Ankstesnis posėdis') }}</span>
               <span class="block text-sm font-medium text-foreground transition-colors group-hover:text-brand">
                 {{ formatMeetingDateTime(previousMeeting) }}
               </span>
@@ -78,7 +75,7 @@
 
           <InertiaLink v-if="nextMeeting" :href="meetingUrl(nextMeeting.id)" class="group ml-auto flex items-center gap-3">
             <div class="text-right">
-              <span class="block font-mono text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Kitas posėdis') }}</span>
+              <span class="block text-xs uppercase tracking-wider text-muted-foreground">{{ $t('Kitas posėdis') }}</span>
               <span class="block text-sm font-medium text-foreground transition-colors group-hover:text-brand">
                 {{ formatMeetingDateTime(nextMeeting) }}
               </span>
@@ -107,7 +104,7 @@ import PublicAgendaList from '@/Components/Public/PublicAgendaList.vue';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import PublicMeetingDocuments, { type PublicMeetingDocument } from '@/Components/Public/PublicMeetingDocuments.vue';
 import PublicVotingExplainerModal from '@/Components/Public/PublicVotingExplainerModal.vue';
-import { EyebrowLabel, PageTitleBand } from '@/Components/Public/Base';
+import { EyebrowLabel, PageTitleBand, SectionHeading } from '@/Components/Public/Base';
 import { Button } from '@/Components/ui/button';
 
 import IFluentArrowLeft20Regular from '~icons/fluent/arrow-left-20-regular';
@@ -135,8 +132,6 @@ const props = withDefaults(defineProps<{
 
 const page = usePage();
 const showInfoModal = ref(false);
-
-const sectionHeadingClass = 'u-display normal-case mb-4 border-l-2 border-brand pl-3 text-lg font-bold tracking-tight text-foreground sm:text-xl';
 
 const isUpcoming = computed(() => new Date(props.meeting.start_time) > new Date());
 const allAgendaItems = computed(() => props.meeting.agenda_items || []);

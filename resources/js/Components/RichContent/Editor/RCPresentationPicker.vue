@@ -7,8 +7,8 @@
           :disabled="isDisabled"
           class="rounded-lg border-2 p-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50"
           :class="(modelValue ?? 'auto') === option.value
-            ? 'border-vusa-red bg-red-50/50 dark:bg-red-950/20'
-            : 'border-border hover:border-zinc-300 dark:hover:border-zinc-600'"
+            ? 'border-brand bg-brand/5'
+            : 'border-border hover:border-foreground/30'"
           @click="$emit('update:modelValue', option.value)">
           <span class="block text-sm font-medium">{{ option.label }}</span>
           <span class="mt-0.5 block text-xs text-muted-foreground">{{ option.help }}</span>
@@ -23,8 +23,8 @@
           :disabled="isDisabled"
           class="rounded-lg border px-2 py-1.5 text-center text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50"
           :class="(plainPadding ?? defaultPlainPadding ?? 'default') === option.value
-            ? 'border-vusa-red bg-red-50/50 font-medium dark:bg-red-950/20'
-            : 'border-border hover:border-zinc-300 dark:hover:border-zinc-600'"
+            ? 'border-brand bg-brand/5 font-medium'
+            : 'border-border hover:border-foreground/30'"
           @click="$emit('update:plainPadding', option.value)">
           {{ option.label }}
         </button>

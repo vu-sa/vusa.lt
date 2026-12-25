@@ -249,7 +249,7 @@ test('trashed duties and institutions stop supplying contacts and restored ones 
 
 test('the resource and reservation expose the same compact contacts', function (): void {
     asUserWithInertia($this->owner)->get(route('resources.show', $this->resource))->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page->where('managers.0.id', $this->handler->id)->missing('managers.0.roles'));
+        ->assertInertia(fn (Assert $page) => $page->where('managers.0.id', $this->handler->id)->missing('managers.0.roles')->missing('managers.0.phone'));
     asUserWithInertia($this->owner)->get(route('reservations.show', $this->reservation))->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page->where('reservation.resources.0.managers.0.id', $this->handler->id)->missing('reservation.resources.0.managers.0.roles'));
+        ->assertInertia(fn (Assert $page) => $page->where('reservation.resources.0.managers.0.id', $this->handler->id)->where('reservation.resources.0.managers.0.phone', $this->handler->phone)->missing('reservation.resources.0.managers.0.roles'));
 });

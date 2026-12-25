@@ -1,7 +1,7 @@
 <template>
   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
   <div
-    class="relative flex min-h-[440px] flex-1 flex-col bg-background"
+    class="relative flex min-h-60 flex-1 flex-col"
     data-slot="file-grid"
     @dragover.prevent="dragOver = acceptsDrop"
     @dragleave.prevent="onDragLeave"
@@ -26,6 +26,7 @@
     <template v-else>
       <FolderStrip
         v-if="folders.length > 0"
+        :class="foldersInSidebar && 'lg:hidden'"
         :directories="folders"
         :actions-for="folderActionsFor"
         :accepts-drop
@@ -56,7 +57,6 @@
               :item="file"
               :selected="selectedFile === file.path"
               :checked="checked.has(file.path)"
-              :starred="starred.has(file.path)"
               :show-checkbox="checked.size > 0"
               :selection-mode
               :can-preview="canPreview(file)"
@@ -70,9 +70,9 @@
           </li>
         </ul>
 
-        <div v-else class="border border-border">
+        <div v-else class="overflow-hidden rounded-md border border-border">
           <table class="w-full table-fixed text-left text-sm">
-            <thead class="border-b border-border bg-secondary/40 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <thead class="border-b border-border bg-(--inset) text-2xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               <tr>
                 <th v-if="!selectionMode" scope="col" class="w-11 px-3 py-2">
                   <Checkbox
@@ -127,10 +127,7 @@
                       class="size-10 shrink-0 border border-border"
                     />
                     <span class="min-w-0 flex-1">
-                      <span class="flex items-center gap-1.5">
-                        <span class="truncate font-medium text-foreground" :title="file.name">{{ file.name }}</span>
-                        <Star v-if="starred.has(file.path)" class="size-3 shrink-0 fill-status-attention text-status-attention" :aria-label="$t('files.ui.starred')" />
-                      </span>
+                      <span class="block truncate font-medium text-foreground" :title="file.name">{{ file.name }}</span>
                       <span class="block truncate text-xs text-muted-foreground">
                         <span class="uppercase">{{ getFileExtension(file.name) || '—' }}</span>
                         <span class="@xl/files:hidden"> · {{ formatBytes(file.size) }}</span>
@@ -154,7 +151,7 @@
         </div>
 
         <CollectionLoadMore :has-more :loading="false" @load="$emit('loadMore')" />
-        <p v-if="totalFiles > 0" class="pt-4 text-center text-xs text-muted-foreground tabular-nums">
+        <p v-if="hasMore" class="pt-4 text-center text-xs text-muted-foreground tabular-nums">
           {{ $t('files.ui.shown_of', { shown: String(files.length), total: String(totalFiles) }) }}
         </p>
       </div>
@@ -165,7 +162,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { FolderOpen, Star, Upload } from '@lucide/vue';
+import { FolderOpen, Upload } from '@lucide/vue';
 
 import CollectionLoadMore from '@/Components/Collection/CollectionLoadMore.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
@@ -188,10 +185,11 @@ const props = withDefaults(defineProps<{
   totalFiles: number;
   hasMore?: boolean;
   folders?: DirectoryEntry[];
+  /** Wide screens show the folders in the sidebar tree, so the list here is for narrower ones. */
+  foldersInSidebar?: boolean;
   view: FileViewMode;
   selectedFile: string | null;
   checked: Set<string>;
-  starred?: Set<string>;
   allChecked?: boolean;
   selectionMode?: boolean;
   loading?: boolean;
@@ -204,7 +202,6 @@ const props = withDefaults(defineProps<{
   folderActionsFor?: (directory: FolderLike) => { actions: ItemAction[]; note?: string };
 }>(), {
   folders: () => [],
-  starred: () => new Set<string>(),
   folderName: '',
   canPreview: () => false,
   fileActionsFor: undefined,

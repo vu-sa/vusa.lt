@@ -75,7 +75,7 @@
     <template v-if="canViewActivityRequests" #activityRequests>
       <WhenVisible :key="institution.id" :buffer="0" :always="false" data="activityRequests">
         <template #fallback>
-          <div class="h-32 animate-pulse border-y border-border bg-secondary" />
+          <Skeleton class="h-32" />
         </template>
         <InstitutionActivityRequestHistory v-if="activityRequests" :key="institution.id" :history="activityRequests" />
       </WhenVisible>
@@ -85,7 +85,7 @@
       <WhenVisible :key="institution.id" :buffer="0" :always="false" data="duties">
         <template #fallback>
           <div class="space-y-3" data-testid="duties-skeleton">
-            <div v-for="n in 3" :key="n" class="h-14 animate-pulse border border-border bg-secondary/60" />
+            <Skeleton v-for="n in 3" :key="n" class="h-14" />
           </div>
         </template>
         <InstitutionDutiesSection
@@ -111,8 +111,8 @@
           @record="openMeetingWindow"
         />
         <div v-else class="space-y-3" data-testid="meetings-skeleton">
-          <div class="h-14 animate-pulse border-y border-border bg-secondary/60" />
-          <div v-for="n in 3" :key="n" class="h-14 animate-pulse bg-secondary/40" />
+          <Skeleton class="h-14" />
+          <Skeleton v-for="n in 3" :key="n" class="h-14" />
         </div>
       </div>
     </template>
@@ -121,7 +121,7 @@
       <WhenVisible :key="institution.id" :buffer="0" :always="false" data="management">
         <template #fallback>
           <div class="space-y-3">
-            <div v-for="n in 2" :key="n" class="h-16 animate-pulse border border-border bg-secondary/60" />
+            <Skeleton v-for="n in 2" :key="n" class="h-16" />
           </div>
         </template>
         <div v-if="management" class="grid gap-10 xl:grid-cols-2 xl:gap-16" data-testid="institution-terms">
@@ -146,7 +146,7 @@
       <WhenVisible :key="institution.id" :buffer="0" :always="false" :data="['relatedInstitutions', 'institutionLinks']">
         <template #fallback>
           <div class="space-y-3">
-            <div v-for="n in 3" :key="n" class="h-12 animate-pulse border border-border bg-secondary/60" />
+            <Skeleton v-for="n in 3" :key="n" class="h-12" />
           </div>
         </template>
         <InstitutionRelationsList
@@ -165,7 +165,7 @@
       <WhenVisible :key="institution.id" :buffer="0" :always="false" data="problems">
         <template #fallback>
           <div class="space-y-3">
-            <div v-for="n in 2" :key="n" class="h-12 animate-pulse border border-border bg-secondary/60" />
+            <Skeleton v-for="n in 2" :key="n" class="h-12" />
           </div>
         </template>
         <OverviewSection variant="home" :title="$t('Problemos')" :icon="getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon" :count="problems?.length" data-testid="institution-problems">
@@ -181,7 +181,7 @@
       <WhenVisible :key="institution.id" data="files" :buffer="0" :always="false">
         <template #fallback>
           <div class="space-y-3" data-testid="files-skeleton">
-            <div v-for="n in 3" :key="n" class="h-12 animate-pulse border border-border bg-secondary/60" />
+            <Skeleton v-for="n in 3" :key="n" class="h-12" />
           </div>
         </template>
         <FileableFilesPanel
@@ -198,7 +198,7 @@
       <WhenVisible :key="institution.id" :buffer="0" :always="false" data="tasks">
         <template #fallback>
           <div class="space-y-3">
-            <div v-for="n in 2" :key="n" class="h-14 animate-pulse border border-border bg-secondary/60" />
+            <Skeleton v-for="n in 2" :key="n" class="h-14" />
           </div>
         </template>
         <TaskManager
@@ -210,7 +210,7 @@
     </template>
 
     <template v-if="!readOnly" #comments>
-      <RecordActivity commentable-type="institution" :commentable-id="institution.id" />
+      <RecordActivity commentable-type="institution" :commentable-id="institution.id" :landmark="false" />
     </template>
   </RecordPage>
 
@@ -299,6 +299,7 @@ import { getSuggestedCheckInRange, type TaskDisplayData } from '@/Composables/us
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { inactiveInstitutionStatus, institutionActivityStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
+import { Skeleton } from '@/Components/ui/skeleton';
 import { useDutyAssignmentSheet } from '@/Features/Admin/Occupancy/useDutyAssignmentSheet';
 import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
 import { useInstitutionSubscription } from '@/Composables/useInstitutionSubscription';

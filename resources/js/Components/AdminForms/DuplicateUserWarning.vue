@@ -1,6 +1,5 @@
 <template>
-  <Alert v-if="matches.length" class="border-status-attention-border bg-status-attention-surface text-status-attention">
-    <TriangleAlert class="size-4 shrink-0" aria-hidden="true" />
+  <Alert v-if="matches.length" variant="attention">
     <AlertTitle>
       {{ $t('users.duplicate_warning_title') }}
     </AlertTitle>
@@ -16,7 +15,7 @@
 
           <code class="bg-secondary px-1 py-0.5 text-xs text-foreground">{{ match.email ?? match.email_masked }}</code>
 
-          <Badge v-if="match.reason === 'email'" variant="destructive" class="text-xs">
+          <Badge v-if="match.reason === 'email'" variant="destructive">
             {{ $t('users.duplicate_reason_email') }}
           </Badge>
 
@@ -51,7 +50,7 @@
 
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
-import { Merge, TriangleAlert } from '@lucide/vue';
+import { Merge } from '@lucide/vue';
 
 import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';

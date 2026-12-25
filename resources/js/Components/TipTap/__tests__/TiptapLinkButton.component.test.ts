@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { defineComponent } from 'vue';
+import type { Editor } from '@tiptap/core';
 import { flushPromises, mount } from '@vue/test-utils';
 
 import { commonStubs } from '@/tests/stubs';
@@ -33,6 +34,7 @@ function createMockEditor(opts: {
   linkTo?: number;
   linkText?: string;
   knowledgeId?: string;
+  linkClass?: string;
   targets?: LinkTargetProvider;
 } = {}) {
   const {
@@ -43,6 +45,7 @@ function createMockEditor(opts: {
     linkTo = 15,
     linkText = 'mano nuoroda',
     knowledgeId,
+    linkClass,
     targets,
   } = opts;
 
@@ -56,7 +59,7 @@ function createMockEditor(opts: {
       },
     },
     storage: targets ? { wikiLink: { targets } } : {},
-    getAttributes: () => (href ? { href, knowledgeId } : {}),
+    getAttributes: () => (href ? { href, knowledgeId, class: linkClass } : {}),
     chain: () => ({
       focus: () => ({
         extendMarkRange: () => ({
@@ -103,9 +106,9 @@ const tabsStubs = {
   TabsContent: { template: '<div><slot /></div>' },
 };
 
-function mountLinkButton(editor: any, props: { wikiOnly?: boolean } = {}) {
+function mountLinkButton(editor: ReturnType<typeof createMockEditor>, props: { wikiOnly?: boolean; buttonLinks?: boolean } = {}) {
   return mount(TiptapLinkButton, {
-    props: { editor, ...props },
+    props: { editor: editor as unknown as Editor, ...props },
     slots: { default: '<button type="button" data-testid="trigger">open</button>' },
     global: {
       stubs: {
@@ -146,6 +149,25 @@ describe('TiptapLinkButton', () => {
     expect((wrapper.find('[data-testid="link-text"]').element as HTMLInputElement).value).toBe('');
   });
 
+  it('shows a link as a button only where buttons are offered, and can turn it back', async () => {
+    const plain = mountLinkButton(createMockEditor({ href: 'https://vusa.lt' }));
+    await openDialog(plain);
+    expect(plain.find('[data-testid="link-as-button"]').exists()).toBe(false);
+
+    const wrapper = mountLinkButton(createMockEditor({ href: 'https://vusa.lt', linkClass: 'rc-button' }), { buttonLinks: true });
+    await openDialog(wrapper);
+    const toggle = wrapper.get('[data-testid="link-as-button"]');
+    expect(toggle.attributes('aria-checked')).toBe('true');
+
+    await wrapper.get('[data-testid="link-apply"]').trigger('click');
+    expect((wrapper.emitted('submit')?.[0]?.[2] as { attrs: Record<string, unknown> }).attrs.class).toBe('rc-button');
+
+    await openDialog(wrapper);
+    await wrapper.get('[data-testid="link-as-button"]').trigger('click');
+    await wrapper.get('[data-testid="link-apply"]').trigger('click');
+    expect((wrapper.emitted('submit')?.[1]?.[2] as { attrs: Record<string, unknown> }).attrs).not.toHaveProperty('class');
+  });
+
   it('emits document:submit with the document href and falls back to its title as text', async () => {
     const editor = createMockEditor();
     const wrapper = mountLinkButton(editor);
@@ -180,7 +202,7 @@ describe('TiptapLinkButton', () => {
     await openDialog(wrapper);
 
     // Replace the stub's hit with one missing `href`.
-    (wrapper.findComponent(InlineCollectionSelectStub).vm as any).hit = { title: 'no url' };
+    (wrapper.findComponent(InlineCollectionSelectStub).vm as unknown as { hit: unknown }).hit = { title: 'no url' };
     await wrapper.find('[data-testid="doc-confirm"]').trigger('click');
 
     expect(wrapper.emitted('document:submit')).toBeUndefined();

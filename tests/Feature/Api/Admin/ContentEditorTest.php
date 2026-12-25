@@ -9,6 +9,7 @@ use App\Models\PendingUpload;
 use App\Models\Tenant;
 use App\Services\ContentEditorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 pest()->use(RefreshDatabase::class);
@@ -96,6 +97,63 @@ test('manual saves persist page metadata and refuse stale record versions', func
     $snapshot['title'] = 'Stale title';
     $this->patchJson($url, $snapshot)->assertStatus(409);
     expect($this->page->fresh()->title)->not->toBe('Stale title');
+});
+
+test('page creation accepts the retired focused layout from the editor', function (): void {
+    $snapshot = [
+        'title' => 'Recovered page',
+        'lang' => 'lt',
+        'is_active' => true,
+        'tenant_id' => $this->tenant->id,
+        'layout' => 'focused',
+        'show_table_of_contents' => true,
+        'content' => ['parts' => [['type' => 'tiptap', 'json_content' => ['type' => 'doc'], 'order' => 0]]],
+    ];
+
+    $response = $this->actingAs($this->admin)->postJson(route('api.v1.admin.contentEditor.pages.store'), $snapshot)
+        ->assertOk()->assertJsonPath('data.layout', 'default');
+
+    $page = Page::findOrFail($response->json('data.id'));
+    expect($page->layout)->toBe('default')->and($page->show_table_of_contents)->toBeFalse();
+});
+
+test('a page update accepts the retired focused layout from the editor', function (): void {
+    $snapshot = app(ContentEditorService::class)->snapshot($this->page);
+    $snapshot['layout'] = 'focused';
+    $snapshot['show_table_of_contents'] = true;
+
+    $this->actingAs($this->admin)->patchJson(route('api.v1.admin.contentEditor.pages.update', $this->page), $snapshot)
+        ->assertOk()->assertJsonPath('data.layout', 'default');
+
+    $page = $this->page->fresh();
+    expect($page->layout)->toBe('default')->and($page->show_table_of_contents)->toBeFalse();
+});
+
+test('resubmitting unchanged highlights preserves the editor version', function (?string $stored): void {
+    DB::table('pages')->where('id', $this->page->id)->update([
+        'highlights' => $stored,
+        'updated_at' => '2026-01-01 12:00:00',
+    ]);
+    $snapshot = app(ContentEditorService::class)->snapshot($this->page->fresh());
+
+    $this->actingAs($this->admin)->patchJson(route('api.v1.admin.contentEditor.pages.update', $this->page), $snapshot)
+        ->assertOk()->assertJsonPath('data.content_version', $snapshot['content_version']);
+
+    expect($this->page->fresh()->getRawOriginal('highlights'))->toBe($stored);
+})->with([
+    'null' => [null],
+    'escaped legacy text' => ['["&quot;Žinios&quot;"]'],
+]);
+
+test('private recovery applies the markup length limit to highlights', function (): void {
+    $url = editorDraftUrl($this->page);
+    $highlights = ['<strong>'.str_repeat('a', 9983).'</strong>'];
+
+    $this->actingAs($this->admin)->putJson($url, ['revision' => 0, 'snapshot' => ['highlights' => $highlights]])
+        ->assertOk()->assertJsonPath('data.snapshot.highlights', $highlights);
+
+    $this->putJson($url, ['revision' => 1, 'snapshot' => ['highlights' => [$highlights[0].'!']]])
+        ->assertUnprocessable()->assertJsonValidationErrors('snapshot.highlights.0');
 });
 
 test('foreign block ids roll back metadata changes', function (): void {

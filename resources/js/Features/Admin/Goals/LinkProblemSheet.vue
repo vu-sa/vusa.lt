@@ -8,9 +8,8 @@
     @cancel="form.reset()"
     @submit="submit"
   >
-    <div class="space-y-2">
-      <Label for="goal-problem">{{ $t('goals.problems.pick') }}</Label>
-      <div v-if="options === undefined" class="h-11 animate-pulse bg-muted" />
+    <FormFieldWrapper id="goal-problem" :label="$t('goals.problems.pick')" :error="form.errors.problem_id">
+      <Skeleton v-if="options === undefined" class="h-11" />
       <SingleSelect
         v-else
         id="goal-problem"
@@ -19,12 +18,8 @@
         label-field="label"
         value-field="id"
         :placeholder="$t('goals.problems.pick')"
-        variant="surface"
       />
-      <p v-if="form.errors.problem_id" class="text-sm text-status-danger">
-        {{ form.errors.problem_id }}
-      </p>
-    </div>
+    </FormFieldWrapper>
   </SheetForm>
 </template>
 
@@ -33,9 +28,10 @@ import { router, useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, watch } from 'vue';
 
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
-import { Label } from '@/Components/ui/label';
 import SingleSelect from '@/Components/ui/single-select/SingleSelect.vue';
+import { Skeleton } from '@/Components/ui/skeleton';
 
 const props = defineProps<{
   open: boolean;

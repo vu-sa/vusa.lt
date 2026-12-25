@@ -1,11 +1,14 @@
-import { describe, it, expect } from 'vitest';
-import type { Editor } from '@tiptap/core';
+import { describe, it, expect, vi } from 'vitest';
+import { Editor } from '@tiptap/core';
+
+import { createMarksExtensions } from '../extensions/presets';
 
 import {
   shouldShowImageBubbleMenu,
   shouldShowLinkBubbleMenu,
   shouldShowTableBubbleMenu,
   shouldShowTextBubbleMenu,
+  textBubbleOffset,
 } from '../bubbleMenuVisibility';
 
 function editorWith(active: string[] = [], isFocused = true): Editor {
@@ -63,5 +66,31 @@ describe('bubble menu visibility', () => {
         expect(shown.length, `${active.join('+') || 'none'} ${from}-${to}`).toBeLessThanOrEqual(1);
       }
     }
+  });
+});
+
+describe('text bubble placement', () => {
+  const lines = new Editor({ extensions: createMarksExtensions(), content: '<p>Pirma</p><p>Antra</p>' });
+  // jsdom has no layout: each paragraph is a 20px line, starting 100px down the window.
+  lines.view.coordsAtPos = (pos: number) => {
+    const top = pos <= 6 ? 100 : 120;
+    return { top, bottom: top + 20, left: 0, right: 0 };
+  };
+  const offsetAt = (from: number, placement = 'top') => {
+    lines.commands.setTextSelection({ from, to: from + 2 });
+    return textBubbleOffset(lines)({ rects: { reference: { height: 20 }, floating: { height: 40 } }, placement });
+  };
+
+  it('opens below a selection on the first line and above any other', () => {
+    expect(offsetAt(1)).toBe(-(20 + 40 + 8));
+    expect(offsetAt(9)).toBe(8);
+  });
+
+  it('stays above the first line when there is no room below, and keeps a flipped menu where it is', () => {
+    expect(offsetAt(1, 'bottom')).toBe(8);
+
+    vi.stubGlobal('innerHeight', 150);
+    expect(offsetAt(1)).toBe(8);
+    vi.unstubAllGlobals();
   });
 });

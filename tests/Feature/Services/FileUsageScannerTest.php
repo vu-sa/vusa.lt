@@ -55,7 +55,7 @@ function makeTiptapImagePart(string $src, array $attributes = []): ContentPart
  */
 function referencingValue(Model $model, string $column, string $url): mixed
 {
-    $isRichText = in_array($column, ['short', 'description', 'solution', 'steps_taken', 'evaluation'], true);
+    $isRichText = in_array($column, ['short', 'description', 'solution', 'steps_taken', 'evaluation', 'highlights'], true);
     $value = $isRichText ? '<p>Žr. <a href="'.$url.'">failą</a></p>' : $url;
 
     if (method_exists($model, 'isTranslatableAttribute') && $model->isTranslatableAttribute($column)) {

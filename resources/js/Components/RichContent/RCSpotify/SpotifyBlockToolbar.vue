@@ -24,7 +24,7 @@
       </Field>
 
       <!-- URL validity badge -->
-      <div v-if="isValidUrl" class="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+      <div v-if="isValidUrl" class="flex items-center gap-1.5 text-xs text-status-success">
         <IFluentCheckmark12Regular class="size-3.5" />
         <span>{{ $t('rich-content.valid_url') }}</span>
       </div>
@@ -81,7 +81,7 @@
               {{ $t('rich-content.select_image') }}
             </TiptapImageButton>
             <div v-else class="flex items-center gap-2">
-              <img :src="spotifyContent.panelImage" alt="" class="size-8 rounded object-cover border border-border">
+              <img :src="spotifyContent.panelImage" alt="" class="size-8 rounded-sm object-cover border border-border">
               <Button size="sm" variant="outline" @click="updateField('panelImage', '')">
                 {{ $t('rich-content.remove_image') }}
               </Button>

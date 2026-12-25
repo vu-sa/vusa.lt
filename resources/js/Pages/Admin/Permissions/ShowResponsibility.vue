@@ -32,7 +32,7 @@
             {{ $t('responsibilities.page.purpose_settings') }}
           </Link>
         </RecordAlert>
-        <RecordAlert v-if="gapCount" :icon="TriangleAlert" data-testid="responsibility-gaps">
+        <RecordAlert v-if="gapCount" data-testid="responsibility-gaps">
           {{ $tChoice('responsibilities.page.gaps', gapCount, { count: gapCount }) }}
         </RecordAlert>
       </div>
@@ -73,7 +73,7 @@
       <Deferred data="grants">
         <template #fallback>
           <div class="space-y-3" data-testid="grants-skeleton">
-            <div v-for="n in 4" :key="n" class="h-12 animate-pulse bg-secondary/60" />
+            <Skeleton v-for="n in 4" :key="n" class="h-12" />
           </div>
         </template>
         <ResponsibilityGrants
@@ -94,7 +94,7 @@
       <Deferred data="people">
         <template #fallback>
           <div class="space-y-3" data-testid="people-skeleton">
-            <div v-for="n in 5" :key="n" class="h-12 animate-pulse bg-secondary/60" />
+            <Skeleton v-for="n in 5" :key="n" class="h-12" />
           </div>
         </template>
         <ResponsibilityPeople :people="people ?? []" />
@@ -133,12 +133,13 @@
 import { computed, ref } from 'vue';
 import { Deferred, Link, router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Briefcase, Compass, Edit, Tags, Trash2, TriangleAlert } from '@lucide/vue';
+import { Briefcase, Compass, Edit, Tags, Trash2 } from '@lucide/vue';
 
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, RecordAlert } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { TypeTreeChecklist } from '@/Components/AdminForms/TypeTree';
+import { Skeleton } from '@/Components/ui/skeleton';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 import PermissionMatrix from '@/Features/Admin/PermissionMatrix/PermissionMatrix.vue';
 import type { PermissionCatalog } from '@/Features/Admin/PermissionMatrix/types';

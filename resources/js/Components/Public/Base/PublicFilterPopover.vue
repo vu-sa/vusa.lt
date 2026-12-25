@@ -9,7 +9,6 @@
     :trigger-class
     clearable
     select-all
-    :aria-label="label"
     @toggle="emit('toggle', $event)"
     @clear="emit('clear')"
     @select-all="selectAll"

@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import { phoneStory } from '@/mocks/phoneStory';
 import { TooltipProvider } from '@/Components/ui/tooltip';
 
 import NavigationBuilder from './NavigationBuilder.vue';
@@ -26,9 +27,10 @@ function link(id: number, name: string, overrides: Partial<AdminNavigationLink> 
 const studentamsRoot: AdminNavigationRoot = {
   ...link(1, 'Studentams'),
   parent_id: 0,
+  extra_attributes: { cols: 3 },
   cols: 3,
   links: [
-    [link(10, 'Tapk savanoriu', { extra_attributes: { type: 'full-height-background-link', image: heroImage, column: 1 } })],
+    [link(10, 'Tapk savanoriu', { extra_attributes: { type: 'card', image: heroImage, column: 1 } })],
     [
       link(20, 'Studijų kokybė', { extra_attributes: { column: 2, description: 'Kaip pranešti apie problemą' } }),
       link(21, 'Socialinės stipendijos', { extra_attributes: { column: 2 } }),
@@ -42,12 +44,13 @@ const studentamsRoot: AdminNavigationRoot = {
 const apieRoot: AdminNavigationRoot = {
   ...link(2, 'Apie VU SA'),
   parent_id: 0,
+  extra_attributes: { cols: 3 },
   cols: 3,
   links: [
     [
-      link(30, 'Struktūra', { extra_attributes: { type: 'heading', column: 1 } }),
-      link(31, 'Padaliniai', { extra_attributes: { column: 1 } }),
-      link(32, 'Kontaktai', { extra_attributes: { column: 1 } }),
+      link(30, 'Struktūra', { parent_id: 2, extra_attributes: { type: 'heading', column: 1 } }),
+      link(31, 'Padaliniai', { parent_id: 2, extra_attributes: { column: 1 } }),
+      link(32, 'Kontaktai', { parent_id: 2, extra_attributes: { column: 1 } }),
     ],
     [],
     [],
@@ -60,6 +63,9 @@ const meta = preview.meta({
   component: NavigationBuilder,
   globals: { surface: 'admin' },
   decorators: [() => ({ components: { TooltipProvider }, template: '<TooltipProvider><story /></TooltipProvider>' })],
+  argTypes: {
+    roots: { control: false },
+  },
   args: {
     roots: [studentamsRoot, apieRoot],
     lang: 'lt',
@@ -72,7 +78,7 @@ export const EditMode = meta.story();
 
 /** Phone width: columns, root header, and full-height card must stay inside the admin content area. */
 export const EditModeMobile = meta.story({
-  globals: { viewport: { value: 'phone', isRotated: false } },
+  ...phoneStory,
 });
 
 export const WithInactiveRoot = meta.story({

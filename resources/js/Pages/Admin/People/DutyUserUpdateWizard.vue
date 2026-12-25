@@ -11,7 +11,7 @@
         class="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-brand"
         @click="goBack"
       >
-        <span class="flex size-9 items-center justify-center border border-border transition-colors group-hover:border-brand pointer-coarse:size-11">
+        <span class="flex size-9 items-center justify-center rounded-md border border-border transition-colors group-hover:border-brand pointer-coarse:size-11">
           <ArrowLeft class="size-4" />
         </span>
         <span :class="shellFocus ? 'sr-only lg:not-sr-only' : ''">{{ !hasPrevious ? $t('Grįžti') : $t('Atgal') }}</span>
@@ -22,7 +22,7 @@
           <p class="truncate text-sm font-semibold text-foreground">
             {{ pageTitle }}
           </p>
-          <span class="hidden sm:inline-block text-xs text-muted-foreground font-mono tabular-nums">
+          <span class="hidden sm:inline-block text-xs text-muted-foreground tabular-nums">
             {{ stepNumber }} / {{ steps.length }}
           </span>
         </div>
@@ -63,9 +63,9 @@
     <!-- Header band: title + entity mark -->
     <header class="space-y-1.5 border-b border-border pt-2 sm:pt-3 pb-3 sm:pb-4">
       <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-        <EntityTypeMark type="duty" size="sm" class="text-xs font-semibold uppercase tracking-[0.06em]" />
+        <EntityTypeMark type="duty" size="sm" class="text-xs font-semibold u-caps" />
         <span class="h-3 border-l border-border" aria-hidden="true" />
-        <p class="text-xs font-semibold uppercase tracking-[0.06em] text-brand">
+        <p class="text-xs u-caps text-brand">
           {{ $t('shell.workspaces.organizacija.title') }}
         </p>
       </div>
@@ -76,14 +76,14 @@
     </header>
 
     <!-- Mobile Stepper Strip (< lg) -->
-    <nav aria-label="Žingsniai" class="lg:hidden my-3 border border-border bg-card p-2.5">
+    <nav aria-label="Žingsniai" class="lg:hidden my-3 u-panel p-2.5">
       <div class="flex items-center justify-between text-xs font-medium text-foreground mb-2">
         <div class="flex items-center gap-2">
-          <span class="font-mono tabular-nums text-muted-foreground">{{ $t('Žingsnis') }} {{ stepNumber }} / {{ steps.length }}</span>
+          <span class="tabular-nums text-muted-foreground">{{ $t('Žingsnis') }} {{ stepNumber }} / {{ steps.length }}</span>
           <span class="text-border">·</span>
           <span class="font-semibold text-foreground">{{ currentStep?.title }}</span>
         </div>
-        <span v-if="currentStep?.hint" class="truncate max-w-[140px] text-brand text-[11px]">
+        <span v-if="currentStep?.hint" class="truncate max-w-[140px] text-brand text-2xs">
           {{ currentStep.hint }}
         </span>
       </div>
@@ -99,7 +99,7 @@
           :key="step.id"
           type="button"
           :disabled="!isStepReachable(step.id)"
-          class="flex-1 py-1 text-center text-[11px] font-medium border-b-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          class="flex-1 py-1 text-center text-2xs font-medium border-b-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           :class="[
             step.active
               ? 'border-brand-fill text-foreground font-semibold'
@@ -119,7 +119,7 @@
       <!-- Desktop Sidebar (lg+) -->
       <aside class="hidden lg:block lg:col-span-4 xl:col-span-3">
         <div class="lg:sticky lg:top-24 space-y-4">
-          <section class="border border-border bg-card">
+          <section class="u-panel overflow-hidden">
             <h2 class="border-b border-border px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {{ $t('Žingsniai') }}
             </h2>
@@ -129,15 +129,15 @@
                 :key="step.id"
                 type="button"
                 :disabled="!isStepReachable(step.id)"
-                class="group relative flex items-start gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+                class="group relative flex items-start gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-foreground/[0.05] disabled:cursor-not-allowed disabled:opacity-40"
                 :class="{
-                  'bg-muted/50 border-l-2 border-l-brand': step.active,
+                  'bg-(--inset) border-l-2 border-l-brand': step.active,
                   'border-l-2 border-l-transparent': !step.active,
                 }"
                 @click="handleStepClick(step.id)"
               >
                 <div
-                  class="flex size-7 shrink-0 items-center justify-center border text-xs font-semibold transition-colors"
+                  class="flex size-7 shrink-0 items-center justify-center rounded-md border text-xs font-semibold transition-colors"
                   :class="{
                     'border-brand-fill bg-brand-fill text-brand-foreground': step.active,
                     'border-status-success bg-status-success-surface text-status-success': step.completed && !step.active,
@@ -173,17 +173,17 @@
 
       <!-- Main Step Content -->
       <main class="lg:col-span-8 xl:col-span-9 space-y-4">
-        <section class="border border-border bg-card">
+        <section class="u-panel overflow-hidden">
           <div class="border-b border-border px-4 py-2.5 sm:px-6 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="flex size-7 shrink-0 items-center justify-center border border-brand-fill bg-brand-fill text-brand-foreground">
+              <div class="flex size-7 shrink-0 items-center justify-center rounded-md border border-brand-fill bg-brand-fill text-brand-foreground">
                 <component :is="currentStep?.icon" class="size-3.5" />
               </div>
               <div class="min-w-0">
                 <h2 class="text-sm font-semibold text-foreground truncate">
                   {{ currentStep?.title }}
                 </h2>
-                <p class="text-[11px] text-muted-foreground truncate">
+                <p class="text-2xs text-muted-foreground truncate">
                   {{ currentStep?.description }}
                 </p>
               </div>
@@ -201,7 +201,7 @@
                 <button
                   v-if="curatorGroups.length"
                   type="button"
-                  class="group flex w-full items-center gap-3 rounded-md border border-border bg-secondary/40 p-4 text-left transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  class="group flex w-full items-center gap-3 border border-border u-inset p-4 text-left transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   data-testid="wizard-start-curators"
                   @click="confirmDiscard(startCurators)"
                 >

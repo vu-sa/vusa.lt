@@ -19,7 +19,7 @@
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <template v-for="(action, index) in sortedActions" :key="action.key">
-          <DropdownMenuSeparator v-if="startsGroup(index)" />
+          <DropdownMenuSeparator v-if="startsDangerous(index)" />
           <DropdownMenuItem
             :data-action="action.key"
             :disabled="action.disabled || action.loading"
@@ -60,7 +60,7 @@
         <SheetHeader><SheetTitle>{{ menuLabel }}</SheetTitle></SheetHeader>
         <div class="grid px-4 pb-6">
           <template v-for="(action, index) in sortedActions" :key="action.key">
-            <div v-if="startsGroup(index)" class="my-2 border-t border-border" role="separator" />
+            <div v-if="startsDangerous(index)" class="my-2 border-t border-border" role="separator" />
             <Button
               :data-action="action.key" variant="ghost" voice="sentence"
               :as-child="Boolean(action.href)"
@@ -117,8 +117,9 @@ const menuLabel = computed(() => props.label ?? $t('Daugiau veiksmų'));
 const groups: AdminRecordActionGroup[] = ['edit', 'work', 'view', 'personal', 'change', 'delete'];
 const sortedActions = computed(() => [...props.actions].sort((a, b) =>
   groups.indexOf(resolveActionGroup(a)) - groups.indexOf(resolveActionGroup(b))));
-const startsGroup = (index: number) => index > 0
-  && resolveActionGroup(sortedActions.value[index]!) !== resolveActionGroup(sortedActions.value[index - 1]!);
+const isDangerous = (action: AdminRecordAction) => ['change', 'delete'].includes(resolveActionGroup(action));
+const startsDangerous = (index: number) => index > 0
+  && isDangerous(sortedActions.value[index]!) && !isDangerous(sortedActions.value[index - 1]!);
 const { copy } = useShareLink();
 
 function guardLink(action: AdminRecordAction, event: MouseEvent): void {

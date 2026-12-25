@@ -1,14 +1,14 @@
 <template>
   <section data-slot="dutiable-timeline-suggestions" class="flex h-full min-h-0 flex-col gap-2 overflow-hidden p-3">
     <div class="flex items-center justify-between gap-2">
-      <p class="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <p class="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
         {{ $t('dutiables.timeline.dock.suggestions') }}
         <span v-if="findings.length > 0">({{ findings.length }})</span>
       </p>
       <span class="flex shrink-0 gap-1">
-        <Badge v-if="counts.error > 0" variant="destructive" class="text-xs">{{ counts.error }}</Badge>
-        <Badge v-if="counts.warning > 0" variant="warning" class="text-xs">{{ counts.warning }}</Badge>
-        <Badge v-if="counts.info > 0" variant="outline" class="text-xs">{{ counts.info }}</Badge>
+        <Badge v-if="counts.error > 0" variant="destructive">{{ counts.error }}</Badge>
+        <Badge v-if="counts.warning > 0" variant="warning">{{ counts.warning }}</Badge>
+        <Badge v-if="counts.info > 0" variant="outline">{{ counts.info }}</Badge>
       </span>
     </div>
     <p v-if="findings.length === 0" class="py-4 text-center text-xs text-muted-foreground">
@@ -74,7 +74,7 @@
                   {{ entry.subject }}
                 </span>
               </span>
-              <span v-if="entry.detail" class="block font-mono text-xs text-muted-foreground">
+              <span v-if="entry.detail" class="block text-xs text-muted-foreground">
                 {{ entry.detail }}
               </span>
             </button>

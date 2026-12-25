@@ -4,7 +4,12 @@
     :subtitle="$t('action_window.activity_request.institutions.subtitle')"
   >
     <div class="space-y-2 pb-3">
-      <Input :model-value="controller.query.value" :placeholder="$t('action_window.institution.search')" @update:model-value="controller.search(String($event), true)" />
+      <SearchField
+        :model-value="controller.query.value"
+        :placeholder="$t('action_window.institution.search')"
+        :loading="controller.isSearching.value"
+        @update:model-value="controller.search($event, true)"
+      />
       <ActivityRequestFilters :institutions="candidates ?? []" />
       <div class="flex flex-wrap items-center gap-2">
         <SpotlightPopover
@@ -85,10 +90,10 @@ import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useActionWindow, type ActionWindowInstitutionRef } from '@/Composables/useActionWindow';
 import { useApi } from '@/Composables/useApi';
 import { describeInstitutionActivity, describeUntrackedInstitutionActivity } from '@/Components/Institutions/institutionActivity';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { EmptyState } from '@/Components/Patterns';
 import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
 import { Button } from '@/Components/ui/button';
-import { Input } from '@/Components/ui/input';
 import { Skeleton } from '@/Components/ui/skeleton';
 import type { InstitutionActivityStatus } from '@/Types/InstitutionActivity';
 

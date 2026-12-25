@@ -1,27 +1,5 @@
 <template>
   <div class="space-y-3">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <p class="text-xs text-muted-foreground">
-        {{ $t('visak.institution_summary.trend_description') }}.
-        <a :href="statusGuideHref" class="font-medium text-foreground underline underline-offset-4">
-          {{ $t('visak.institution_summary.trend_guide') }}
-        </a>
-      </p>
-      <div v-if="!hideRangeControls" class="flex flex-wrap gap-1.5" role="group" :aria-label="$t('visak.overview.trend.title')">
-        <button
-          v-for="option in rangeOptions"
-          :key="option"
-          type="button"
-          :data-testid="`trend-range-${option}`"
-          :class="controlVariants({ size: 'sm', active: days === option, voice: 'sentence' })"
-          :aria-pressed="days === option"
-          @click="$emit('update:days', option)"
-        >
-          {{ $t('visak.institution_summary.trend_range_days', { days: String(option) }) }}
-        </button>
-      </div>
-    </div>
-
     <ChartLegend :items="legendItems" />
 
     <div v-if="loading && data.length === 0" class="flex h-64 flex-col justify-between border-y border-border py-4" data-slot="institution-trend-skeleton" aria-hidden="true">
@@ -41,60 +19,54 @@
     >
       {{ $t('visak.institution_summary.trend_empty') }}
     </div>
-    <OverviewChart v-else :summary="trendSummary" :placement="summaryPlacement">
-      <div ref="wrapper" class="relative h-60 w-full border-t border-border" data-slot="institution-trend-plot" :aria-busy="loading">
-        <svg ref="svgRef" data-testid="trend-chart-svg" class="size-full" />
+    <div v-else ref="wrapper" class="relative h-60 w-full border-t border-border" data-slot="institution-trend-plot" :aria-busy="loading">
+      <svg ref="svgRef" data-testid="trend-chart-svg" class="size-full" />
 
-        <Teleport to="body">
-          <div
-            v-if="tooltip.visible"
-            ref="tooltipElement"
-            role="status"
-            data-slot="trend-tooltip"
-            class="pointer-events-none fixed z-50 w-max max-w-[calc(100vw-1rem)] min-w-44 border border-border bg-popover px-3 py-2 text-xs text-popover-foreground"
-            :style="{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }"
-          >
-            <p class="font-semibold text-foreground">
-              {{ tooltip.date }}
-            </p>
-            <p class="mt-0.5 text-muted-foreground tabular-nums">
-              {{ $t('metrics.history.total', { count: String(tooltip.total) }) }}
-            </p>
-            <ul class="mt-1.5 space-y-1 border-t border-border pt-1.5">
-              <li v-for="entry in tooltip.entries" :key="entry.key" class="flex items-center justify-between gap-4">
-                <span class="flex items-center gap-1.5 text-muted-foreground">
-                  <span class="inline-block size-2.5 border" :class="entry.swatchClass" />
-                  {{ $t(entry.labelKey) }}
-                </span>
-                <span class="font-medium text-foreground tabular-nums">
-                  {{ entry.value }}
-                </span>
-              </li>
-            </ul>
-            <p v-if="tooltip.flow.length > 0" class="mt-1.5 border-t border-border pt-1.5 font-medium text-foreground" data-slot="trend-tooltip-flow-period">
-              {{ $t('metrics.history.flow_period', { from: tooltip.flowFrom, until: tooltip.flowUntil }) }}
-            </p>
-            <ul v-if="tooltip.flow.length > 0" class="mt-1 space-y-0.5" data-slot="trend-tooltip-flow">
-              <li v-for="entry in tooltip.flow" :key="entry.labelKey" class="flex items-center justify-between gap-4">
-                <span class="text-muted-foreground">
-                  {{ $t(entry.labelKey) }}
-                </span>
-                <span class="font-medium text-foreground tabular-nums">
-                  {{ entry.value }}
-                </span>
-              </li>
-            </ul>
-            <p v-if="tooltip.reconstructed" class="mt-1.5 border-t border-border pt-1.5 text-muted-foreground">
-              {{ $t('visak.institution_summary.trend_reconstructed') }}
-            </p>
-          </div>
-        </Teleport>
-      </div>
-    </OverviewChart>
-
-    <p v-if="data.some(point => point.reconstructed)" class="text-xs text-muted-foreground" data-slot="trend-reconstruction-legend">
-      {{ $t('metrics.history.reconstructed') }}
-    </p>
+      <Teleport to="body">
+        <div
+          v-if="tooltip.visible"
+          ref="tooltipElement"
+          role="status"
+          data-slot="trend-tooltip"
+          class="pointer-events-none fixed z-50 w-max max-w-[calc(100vw-1rem)] min-w-44 rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground"
+          :style="{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }"
+        >
+          <p class="font-semibold text-foreground">
+            {{ tooltip.date }}
+          </p>
+          <p class="mt-0.5 text-muted-foreground tabular-nums">
+            {{ $t('metrics.history.total', { count: String(tooltip.total) }) }}
+          </p>
+          <ul class="mt-1.5 space-y-1 border-t border-border pt-1.5">
+            <li v-for="entry in tooltip.entries" :key="entry.key" class="flex items-center justify-between gap-4">
+              <span class="flex items-center gap-1.5 text-muted-foreground">
+                <span class="inline-block size-2.5 border" :class="entry.swatchClass" />
+                {{ $t(entry.labelKey) }}
+              </span>
+              <span class="font-medium text-foreground tabular-nums">
+                {{ entry.value }}
+              </span>
+            </li>
+          </ul>
+          <p v-if="tooltip.flow.length > 0" class="mt-1.5 border-t border-border pt-1.5 font-medium text-foreground" data-slot="trend-tooltip-flow-period">
+            {{ $t('metrics.history.flow_period', { from: tooltip.flowFrom, until: tooltip.flowUntil }) }}
+          </p>
+          <ul v-if="tooltip.flow.length > 0" class="mt-1 space-y-0.5" data-slot="trend-tooltip-flow">
+            <li v-for="entry in tooltip.flow" :key="entry.labelKey" class="flex items-center justify-between gap-4">
+              <span class="text-muted-foreground">
+                {{ $t(entry.labelKey) }}
+              </span>
+              <span class="font-medium text-foreground tabular-nums">
+                {{ entry.value }}
+              </span>
+            </li>
+          </ul>
+          <p v-if="tooltip.reconstructed" class="mt-1.5 border-t border-border pt-1.5 text-muted-foreground">
+            {{ $t('visak.institution_summary.trend_reconstructed') }}
+          </p>
+        </div>
+      </Teleport>
+    </div>
   </div>
 </template>
 
@@ -115,90 +87,60 @@ import {
   select,
   type Selection,
   stack,
+  timeDay,
   timeFormat,
 } from 'd3';
-import { trans as $t } from 'laravel-vue-i18n';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 
-import OverviewChart from '@/Components/Overview/OverviewChart.vue';
-import { controlVariants } from '@/Components/ui/control';
 import { Skeleton } from '@/Components/ui/skeleton';
-import { useDocsHref } from '@/Composables/useDocsHref';
+import { formatDateWith } from '@/Utils/dateTime';
 import ChartLegend from '@/Components/Statistics/ChartLegend.vue';
 import { chartTones } from '@/Components/Statistics/chartTones';
 
-import { groupStatusFlows, type StatusFlowBucket } from './statusFlow';
-import { summarizeStatusTrend } from './statusTrend';
+import { groupStatusFlows, statusFlowInterval, type StatusFlowBucket } from './statusFlow';
 import type { InstitutionStatusHistoryPoint, ChartLegendItem, ChartTone } from './types';
 
 type StatusKey = 'current' | 'recent_check_in' | 'approaching' | 'overdue' | 'no_activity';
 
-const statusGuideHref = useDocsHref('/visak/apzvalga#busenos');
-
 const props = withDefaults(defineProps<{
   data: InstitutionStatusHistoryPoint[];
-  days: number;
   loading?: boolean;
   /** The comparison cadency ends on this date; shown only inside the visible range. */
   baselineDate?: string | null;
   missingDates?: string[];
-  /** Allows a parent panel to host the 30/90/180d controls in its header. */
-  hideRangeControls?: boolean;
-  summaryPlacement?: 'bottom' | 'top';
 }>(), {
   missingDates: () => [],
   baselineDate: null,
-  summaryPlacement: 'bottom',
 });
 
-defineEmits<{
-  'update:days': [days: number];
-}>();
-
-const rangeOptions = [30, 90, 180] as const;
 const skeletonAreaClipPath = 'polygon(0 55%, 12% 48%, 24% 58%, 36% 35%, 48% 42%, 60% 28%, 72% 40%, 84% 20%, 100% 32%, 100% 100%, 0 100%)';
 
 // Bottom-to-top: healthy baseline first, escalating severity stacked above it.
-// Soft surface-mixed tints + crisp border strokes match UnitSquare and SegmentedBarChart.
-const seriesConfig: Array<{ key: StatusKey; labelKey: string; tone: ChartTone; fillClass: string; strokeClass: string; swatchClass: string }> = [
+const seriesConfig: Array<{ key: StatusKey; labelKey: string; tone: ChartTone }> = [
   {
     key: 'current',
     labelKey: 'visak.institution_summary.current',
     tone: 'success',
-    fillClass: 'fill-[color-mix(in_oklab,var(--status-success)_28%,var(--status-success-surface))]',
-    strokeClass: 'stroke-status-success-border',
-    swatchClass: chartTones.success.swatch,
   },
   {
     key: 'recent_check_in',
     labelKey: 'activity_requests.recent_check_in',
     tone: 'info',
-    fillClass: 'fill-[color-mix(in_oklab,var(--status-info)_28%,var(--status-info-surface))]',
-    strokeClass: 'stroke-status-info-border',
-    swatchClass: chartTones.info.swatch,
   },
   {
     key: 'approaching',
     labelKey: 'visak.institution_summary.approaching',
     tone: 'attention',
-    fillClass: 'fill-[color-mix(in_oklab,var(--status-attention)_28%,var(--status-attention-surface))]',
-    strokeClass: 'stroke-status-attention-border',
-    swatchClass: chartTones.attention.swatch,
   },
   {
     key: 'overdue',
     labelKey: 'visak.institution_summary.overdue',
     tone: 'danger',
-    fillClass: 'fill-[color-mix(in_oklab,var(--status-danger)_28%,var(--status-danger-surface))]',
-    strokeClass: 'stroke-status-danger-border',
-    swatchClass: chartTones.danger.swatch,
   },
   {
     key: 'no_activity',
     labelKey: 'visak.institution_summary.no_activity',
     tone: 'neutral',
-    fillClass: 'fill-[color-mix(in_oklab,var(--status-neutral)_28%,var(--status-neutral-surface))]',
-    strokeClass: 'stroke-status-neutral-border',
-    swatchClass: chartTones.neutral.swatch,
   },
 ];
 
@@ -207,19 +149,6 @@ const legendItems = computed<ChartLegendItem[]>(() => seriesConfig.map(series =>
   label: $t(series.labelKey),
   tone: series.tone,
 })));
-
-const trendSummary = computed(() => {
-  const trend = summarizeStatusTrend(props.data);
-  if (!trend) {
-    return $t('visak.overview.trend.none');
-  }
-
-  return $t(`visak.overview.trend.${trend.direction}`, {
-    days: String(props.days),
-    from: String(trend.from),
-    to: String(trend.to),
-  });
-});
 
 const hasFlow = computed(() => props.data.some(point => point.entered_attention !== undefined || point.left_attention !== undefined));
 
@@ -329,7 +258,7 @@ function render(): void {
     .selectAll('path')
     .data(stackedSeries)
     .join('path')
-    .attr('class', (_, index) => seriesConfig[index]?.fillClass ?? '')
+    .attr('class', (_, index) => `${chartTones[seriesConfig[index]!.tone].svgTile} stroke-none`)
     .attr('d', series => areaGenerator(series as unknown as StackedPoint[]) ?? '');
 
   svg
@@ -338,11 +267,12 @@ function render(): void {
     .data(stackedSeries)
     .join('path')
     .attr('fill', 'none')
-    .attr('stroke-width', 1)
-    .attr('class', (_, index) => seriesConfig[index]?.strokeClass ?? '')
+    .attr('stroke-width', 2)
+    .attr('class', 'stroke-card')
     .attr('d', series => topLineGenerator(series as unknown as StackedPoint[]) ?? '');
 
-  const flowPoints = groupStatusFlows(props.data, firstPoint.date, lastPoint.date, props.days, width - margin.left - margin.right);
+  const days = timeDay.count(parseDate(firstPoint.date), parseDate(lastPoint.date)) + 1;
+  const flowPoints = groupStatusFlows(props.data, firstPoint.date, lastPoint.date, days, width - margin.left - margin.right);
   if (hasFlow.value) {
     const midline = height - margin.bottom - stripHeight / 2;
     const flowMax = Math.max(1, d3max(flowPoints, d => Math.max(d.left_attention ?? 0, d.entered_attention ?? 0)) ?? 1);
@@ -360,15 +290,17 @@ function render(): void {
       .attr('data-from', d => d.from)
       .attr('data-until', d => d.until)
       .attr('x', (d) => {
-        const center = (xScale(parseDate(d.from)) + xScale(parseDate(d.until))) / 2;
-        return Math.max(margin.left, Math.min(width - margin.right - barWidth, center - barWidth / 2));
+        // By the whole group's middle: the last group is often cut short, and its own middle would touch the bar before it.
+        const from = parseDate(d.from);
+        const interval = statusFlowInterval(days, width - margin.left - margin.right);
+        return (xScale(from) + xScale(timeDay.offset(from, interval - 1))) / 2 - barWidth / 2;
       })
       .attr('width', barWidth)
       .attr('height', d => (value(d) / flowMax) * half)
       .attr('y', d => (direction === 1 ? midline - (value(d) / flowMax) * half : midline));
 
-    bar('fill-status-success', d => d.left_attention ?? 0, 1);
-    bar('fill-status-danger', d => d.entered_attention ?? 0, -1);
+    bar('fill-foreground/75', d => d.left_attention ?? 0, 1);
+    bar('fill-foreground/35', d => d.entered_attention ?? 0, -1);
 
     svg
       .append('line')
@@ -392,7 +324,7 @@ function render(): void {
       .attr('y2', height - margin.bottom);
     const label = svg
       .append('text')
-      .attr('class', 'fill-muted-foreground text-[11px]')
+      .attr('class', 'fill-muted-foreground text-2xs')
       .attr('x', baselineX + 4)
       .attr('y', margin.top - 10)
       .text($t('metrics.history.baseline_end'));
@@ -405,16 +337,16 @@ function render(): void {
     .attr('data-testid', 'trend-count-axis').call(axisLeft(yScale).ticks(4).tickFormat(value => `${value}`));
   yAxis.select('.domain').remove();
   yAxis.selectAll('.tick line').remove();
-  yAxis.selectAll('.tick text').attr('class', 'fill-muted-foreground text-[11px] tabular-nums');
+  yAxis.selectAll('.tick text').attr('class', 'fill-muted-foreground text-2xs tabular-nums');
 
   const xAxis: Selection<SVGGElement, unknown, null, undefined> = svg
     .append('g')
     .attr('transform', `translate(0,${height - margin.bottom})`)
-    .call(axisBottom(xScale).ticks(Math.min(6, points.length)).tickFormat(timeFormat('%b %d') as (domainValue: Date | number | { valueOf(): number }) => string));
+    .call(axisBottom(xScale).ticks(Math.min(6, points.length)).tickFormat(tick => formatDateWith(tick as Date, { month: 'short', day: 'numeric' }, { locale: getActiveLanguage() === 'lt' ? 'lt-LT' : 'en-GB' })));
 
   xAxis.select('.domain').attr('class', 'stroke-border');
   xAxis.selectAll('.tick line').attr('class', 'stroke-border');
-  xAxis.selectAll('.tick text').attr('class', 'fill-muted-foreground text-[11px] tabular-nums');
+  xAxis.selectAll('.tick text').attr('class', 'fill-muted-foreground text-2xs tabular-nums');
 
   const crosshair = svg
     .append('line')
@@ -439,7 +371,7 @@ function render(): void {
     const px = xScale(parseDate(point.date));
     crosshair.attr('x1', px).attr('x2', px).style('display', null);
     tooltip.date = formatTooltipDate(point.date);
-    tooltip.entries = seriesConfig.map(series => ({ key: series.key, labelKey: series.labelKey, swatchClass: series.swatchClass, value: point[series.key] }));
+    tooltip.entries = seriesConfig.map(series => ({ key: series.key, labelKey: series.labelKey, swatchClass: chartTones[series.tone].swatch, value: point[series.key] }));
     tooltip.total = point.all;
     const flow = flowPoints.find(bucket => bucket.from <= point.date && bucket.until >= point.date);
     tooltip.flow = flow ? flowEntries(flow) : [];
@@ -519,7 +451,7 @@ watch(wrapper, (element) => {
   }
 });
 
-watch(() => [props.data, props.days, props.baselineDate, props.missingDates], render, { deep: true, flush: 'post' });
+watch(() => [props.data, props.baselineDate, props.missingDates], render, { deep: true, flush: 'post' });
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', hideTooltip, true);

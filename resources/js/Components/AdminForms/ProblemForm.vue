@@ -1,9 +1,8 @@
 <template>
   <FormPage
-    :title="isEditing ? problemTitle : $t('Nauja problema')"
+    :title="problemTitle || (isEditing ? $t('Problema') : $t('Nauja problema'))"
     :bar-title
     :head-title="barTitle"
-    :lead="isEditing ? undefined : $t('Užregistruok problemą, su kuria susidūrė studentai.')"
     :entity-type="ModelEnum.PROBLEM"
     required-note
     :back-href="isEditing && form.id ? route('problems.show', form.id) : route('problems.index')"
@@ -23,7 +22,7 @@
     @submit="emit('submit:form', form)"
   >
     <template v-if="isEditing" #title-status>
-      <StatusBadge :status="problemStatuses[form.status as keyof typeof problemStatuses]" />
+      <StatusBadge :status="problemStatuses[saved.status as keyof typeof problemStatuses]" />
     </template>
 
     <div class="space-y-4">
@@ -42,8 +41,7 @@
         <Input
           id="problem-title"
           v-model="form.title[activeLocale]"
-          :placeholder="capitalize($tChoice('entities.problem.title', 1))"
-          :class="['h-11', fieldSurfaceClass]"
+          :placeholder="FIELD_EXAMPLES.problem[activeLocale]"
         />
       </FormFieldWrapper>
     </div>
@@ -54,7 +52,7 @@
       :required="!form.description[otherLocale].trim()"
       :error="form.errors[`description.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" tools="description" html data-testid="problem-description-editor" />
+      <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html data-testid="problem-description-editor" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -63,7 +61,7 @@
       :hint="$t('problems.hints.steps_taken')"
       :error="form.errors[`steps_taken.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.steps_taken[activeLocale]" tools="description" html />
+      <TiptapEditor :key="activeLocale" v-model="form.steps_taken[activeLocale]" :lang="activeLocale" tools="description" html />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -72,7 +70,7 @@
       :hint="$t('problems.hints.solution')"
       :error="form.errors[`solution.${activeLocale}`]"
     >
-      <TiptapEditor :key="activeLocale" v-model="form.solution[activeLocale]" tools="description" html />
+      <TiptapEditor :key="activeLocale" v-model="form.solution[activeLocale]" :lang="activeLocale" tools="description" html />
     </FormFieldWrapper>
 
     <template #aside>
@@ -124,7 +122,7 @@
             required
             :error="form.errors.occurred_at"
           >
-            <Input id="problem-occurred-at" v-model="form.occurred_at" type="date" :class="fieldSurfaceClass" />
+            <DatePicker id="problem-occurred-at" :model-value="form.occurred_at" @update:model-value="date => form.occurred_at = toIsoDay(date) ?? ''" />
           </FormFieldWrapper>
 
           <FormFieldWrapper
@@ -132,7 +130,7 @@
             :label="capitalize($tChoice('entities.problem.resolved_at', 1))"
             :error="form.errors.resolved_at"
           >
-            <Input id="problem-resolved-at" v-model="form.resolved_at" type="date" :class="fieldSurfaceClass" />
+            <DatePicker id="problem-resolved-at" :model-value="form.resolved_at" clearable @update:model-value="date => form.resolved_at = toIsoDay(date) ?? null" />
           </FormFieldWrapper>
         </div>
       </FormPanel>
@@ -179,9 +177,8 @@
               <Button
                 id="problem-institutions"
                 type="button"
-                variant="outline"
-                voice="sentence"
-                :class="['w-full justify-between font-normal', fieldSurfaceClass]"
+                variant="field"
+                class="w-full"
               >
                 <span class="truncate" :class="{ 'text-muted-foreground': selectedInstitutionHits.length === 0 }">
                   {{ selectedInstitutionLabel }}
@@ -221,7 +218,7 @@ import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
+import { DatePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import { CollectionSelectDialog } from '@/Components/Pickers';
@@ -229,7 +226,8 @@ import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearch
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { ModelEnum } from '@/Types/enums';
-import { formatDate, todayIso } from '@/Utils/dateTime';
+import { formatDate, todayIso, toIsoDay } from '@/Utils/dateTime';
+import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 interface Translated {
   lt: string;
@@ -270,7 +268,8 @@ function formatDateForPicker(dateValue: string | null | undefined): string | nul
   return formatDate(dateValue) || null;
 }
 
-const source = (props.problem ?? props.form ?? {}) as Record<string, unknown>;
+const saved = computed(() => (props.problem ?? props.form ?? {}) as Record<string, unknown>);
+const source = saved.value;
 
 const initial = () => ({
   id: (source.id ?? undefined) as string | undefined,
@@ -292,7 +291,7 @@ const form = props.rememberKey ? useForm(props.rememberKey, initial()) : useForm
 const isEditing = computed(() => Boolean(form.id));
 
 const problemTitle = computed(() => form.title.lt || form.title.en || '');
-const barTitle = computed(() => (isEditing.value ? (getTranslatedValue(source.title) || $t('Problema')) : $t('Nauja problema')));
+const barTitle = computed(() => (isEditing.value ? (getTranslatedValue(saved.value.title) || $t('Problema')) : $t('Nauja problema')));
 
 const fieldIds = {
   'title.lt': 'problem-title',

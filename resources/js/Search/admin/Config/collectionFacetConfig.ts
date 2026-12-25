@@ -422,7 +422,7 @@ export const USER_FACET_CONFIG: CollectionFacetConfig = {
  * Document collection facet configuration
  */
 export const DOCUMENT_FACET_CONFIG: CollectionFacetConfig = {
-  facetBy: 'document_year,content_type_category,language_code,tenant_shortname,is_active',
+  facetBy: 'document_year,content_type,language_code,tenant_shortname,is_active',
   queryBy: ADMIN_SEARCH_FALLBACKS.documents.queryBy,
   defaultSortBy: ADMIN_SEARCH_FALLBACKS.documents.defaultSort,
   fields: [
@@ -435,11 +435,12 @@ export const DOCUMENT_FACET_CONFIG: CollectionFacetConfig = {
       sortBy: 'alpha',
     },
     {
-      field: 'content_type_category',
-      label: 'Tipas',
+      field: 'content_type',
+      label: 'Rūšis',
       type: 'checkbox',
       icon: 'FileText',
       defaultOpen: true,
+      maxValues: 30,
       sortBy: 'count',
     },
     {

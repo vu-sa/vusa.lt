@@ -71,22 +71,17 @@ describe('AdminShell focus mode', () => {
     expect(bottomStack.find('[data-testid="bottom-bar"]').exists()).toBe(true);
   });
 
-  it('wears the panel glass at the top of a page and a denser ground once content scrolls under it', async () => {
+  it('keeps the same ground under the bars when the page scrolls', async () => {
     const { wrapper } = mountShell();
     const chrome = wrapper.get('[data-slot="shell-chrome"]');
     const scrollArea = wrapper.get('[data-slot="admin-scroll-area"]');
-
-    expect(chrome.classes()).toContain('bg-card/25');
-    expect(chrome.classes()).toContain('[.a11y-contrast_&]:bg-background');
+    const atTop = chrome.classes();
 
     Object.defineProperty(scrollArea.element, 'scrollTop', { value: 120, configurable: true });
     await scrollArea.trigger('scroll');
-    expect(chrome.classes()).toContain('bg-background/85');
-    expect(chrome.classes()).not.toContain('bg-card/25');
 
-    Object.defineProperty(scrollArea.element, 'scrollTop', { value: 0, configurable: true });
-    await scrollArea.trigger('scroll');
-    expect(chrome.classes()).toContain('bg-card/25');
+    expect(chrome.classes()).toEqual(atTop);
+    expect(atTop).toContain('u-shell-chrome');
   });
 
   it('keeps the chrome out of page view transitions and the window pinned at the top', async () => {
@@ -94,8 +89,6 @@ describe('AdminShell focus mode', () => {
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
 
     expect(wrapper.get('[data-slot="shell-chrome"]').classes()).toContain('[view-transition-name:admin-chrome]');
-    expect(wrapper.get('[data-slot="shell-chrome"]').classes()).toContain('backdrop-blur-md');
-    expect(wrapper.get('[data-slot="shell-chrome"]').classes()).toContain('[.a11y-contrast_&]:backdrop-blur-none');
 
     Object.defineProperty(window, 'scrollY', { value: 34, configurable: true });
     document.dispatchEvent(new FocusEvent('focusout'));

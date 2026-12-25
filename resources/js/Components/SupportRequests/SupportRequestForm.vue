@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="isEditing ? supportRequest?.title ?? $t('Redaguoti pranešimą') : $t('Naujas pranešimas')"
+    :title="form.title || (isEditing ? $t('Redaguoti pranešimą') : $t('Naujas pranešimas'))"
     :bar-title="isEditing ? (supportRequest?.title ?? $t('Redaguoti pranešimą')) : $t('Naujas pranešimas')"
     entity-type="support_request"
     :back-href="backUrl"
@@ -19,61 +19,40 @@
       <StatusBadge :status="supportRequestStatuses[supportRequest.status]" />
     </template>
 
-    <FormSection
-      :title="$t('Pranešimo informacija')"
-      :description="$t('Aprašyk problemą ar idėją taip, kad ją būtų galima suprasti ir įvertinti.')"
-    >
-      <FormFieldWrapper id="title" :label="$t('Pavadinimas')" required :error="form.errors.title">
-        <Input
-          id="title"
-          v-model="form.title"
-          :placeholder="$t('Trumpai nusakyk problemą ar idėją...')"
-          :class="['h-11', fieldSurfaceClass]"
-        />
-      </FormFieldWrapper>
+    <FormFieldWrapper id="title" :label="$t('Pavadinimas')" required :error="form.errors.title">
+      <Input
+        id="title"
+        v-model="form.title"
+        :placeholder="$t('pvz. Nepavyksta įkelti protokolo')"
+      />
+    </FormFieldWrapper>
 
-      <FormFieldWrapper id="description" :label="$t('Aprašymas')" required :error="form.errors.description">
-        <Textarea
-          id="description"
-          v-model="form.description"
-          rows="5"
-          :placeholder="$t('Išsamiai aprašyk, kas nutiko, kaip atkartoti problemą arba ką siūlai patobulinti...')"
-          :class="fieldSurfaceClass"
-        />
-      </FormFieldWrapper>
+    <FormFieldWrapper id="description" :label="$t('Aprašymas')" :hint="$t('Kas nutiko, kaip tai pakartoti arba ką siūlai patobulinti.')" required :error="form.errors.description">
+      <Textarea
+        id="description"
+        v-model="form.description"
+        rows="5"
+      />
+    </FormFieldWrapper>
 
-      <div>
-        <FormFieldWrapper id="context_url" :label="$t('Susijęs puslapis (URL)')" :error="form.errors.context_url">
-          <Input
-            id="context_url"
-            v-model="form.context_url"
-            type="url"
-            placeholder="https://vusa.lt/..."
-            :class="['h-11', fieldSurfaceClass]"
-          />
-        </FormFieldWrapper>
-      </div>
-    </FormSection>
+    <FormFieldWrapper id="context_url" :label="$t('Susijęs puslapis (URL)')" :error="form.errors.context_url">
+      <Input
+        id="context_url"
+        v-model="form.context_url"
+        type="url"
+        placeholder="https://vusa.lt/..."
+      />
+    </FormFieldWrapper>
 
-    <FormSection
-      :title="$t('Ekrano nuotraukos ir failai')"
-      :description="$t('Pridėk vaizdų, kurie padėtų greičiau suprasti pranešimą.')"
-    >
+    <FormFieldWrapper id="attachments" :label="$t('Ekrano nuotraukos ir failai')" :hint="$t('Iki 5 failų (JPG, PNG, WebP)')">
       <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <Label class="text-sm font-medium">{{ $t('Ekrano nuotraukos ir failai') }}</Label>
-          <span class="text-xs text-muted-foreground">
-            {{ $t('Iki 5 failų (JPG, PNG, WebP)') }}
-          </span>
-        </div>
-
         <div
           :class="[
             'relative flex min-h-11 flex-col items-center justify-center',
-            'border-2 border-dashed border-border',
-            'bg-muted/30 p-6 text-center select-none cursor-pointer transition-colors',
-            'hover:border-foreground/50 hover:bg-muted/60',
-            { 'border-foreground bg-muted/60': isDragging },
+            'rounded-md border border-dashed border-border',
+            'u-panel-ground p-6 text-center select-none cursor-pointer transition-colors',
+            'hover:border-foreground/40 hover:bg-card/70',
+            { 'border-foreground bg-(--inset)': isDragging },
           ]"
           role="button"
           tabindex="0"
@@ -85,14 +64,6 @@
           @dragleave.prevent="isDragging = false"
           @drop.prevent="handleDrop"
         >
-          <input
-            ref="fileInputRef"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            class="hidden"
-            @change="handleFileChange"
-          >
           <div class="flex h-10 w-10 items-center justify-center bg-muted text-muted-foreground mb-2.5 transition-colors">
             <Upload class="h-5 w-5" />
           </div>
@@ -103,6 +74,16 @@
             {{ $t('PNG, JPG arba WebP iki 10 MB') }}
           </p>
         </div>
+        <input
+          id="attachments"
+          ref="fileInputRef"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          class="hidden"
+          :aria-label="$t('Įkelti failus')"
+          @change="handleFileChange"
+        >
 
         <div v-if="existingMedia.length > 0" class="space-y-2 pt-1">
           <span class="text-xs font-medium text-muted-foreground">{{ $t('Prisegti failai:') }}</span>
@@ -110,7 +91,7 @@
             <div
               v-for="m in existingMedia"
               :key="m.id"
-              class="relative group overflow-hidden border border-border bg-muted/30 p-1"
+              class="relative group overflow-hidden border border-border bg-(--inset) p-1"
             >
               <img :src="m.thumb_url || m.original_url" :alt="m.name" class="h-24 w-full object-cover">
               <Button
@@ -136,7 +117,7 @@
             <div
               v-for="(url, index) in previewUrls"
               :key="index"
-              class="relative group overflow-hidden border border-border bg-muted/30 p-1"
+              class="relative group overflow-hidden border border-border bg-(--inset) p-1"
             >
               <img :src="url" :alt="$t('Peržiūra')" class="h-24 w-full object-cover">
               <Button
@@ -156,7 +137,7 @@
           </div>
         </div>
       </div>
-    </FormSection>
+    </FormFieldWrapper>
 
     <template #aside>
       <FormPanel :title="$t('Klasifikacija')" :icon="Layers">
@@ -189,8 +170,8 @@
               :class="[
                 opt.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
                 form.visibility === opt.value
-                  ? 'border-foreground bg-muted/50'
-                  : 'border-border bg-card hover:bg-muted/40 hover:border-muted-foreground/40',
+                  ? 'border-foreground bg-(--inset)'
+                  : 'border-border bg-field hover:bg-muted/40 hover:border-muted-foreground/40',
               ]"
             >
               <RadioGroupItem :id="`visibility-${opt.value}`" :value="opt.value" :disabled="opt.disabled" class="mt-0.5" />
@@ -206,7 +187,7 @@
             </label>
           </RadioGroup>
 
-          <div class="mt-3 flex items-start gap-2 border-l-2 border-border bg-muted/50 p-2.5 text-xs text-muted-foreground">
+          <div class="mt-3 flex items-start gap-2 border-l-2 border-border bg-(--inset) p-2.5 text-xs text-muted-foreground">
             <Info class="h-4 w-4 shrink-0 mt-0.5" />
             <span class="leading-relaxed">
               <!-- eslint-disable-next-line max-len -->
@@ -239,7 +220,7 @@
             </p>
           </div>
 
-          <div class="border border-border bg-background p-3.5 space-y-2">
+          <div class="rounded-md border border-border bg-field p-3.5 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {{ $t('Nariai, kurie galės matyti ir komentuoti šį pranešimą') }}
@@ -295,12 +276,10 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import InvolvedUsersPicker from '@/Components/SupportRequests/InvolvedUsersPicker.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormSection } from '@/Components/Patterns';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import StatusBadge from '@/Components/Patterns/StatusBadge.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/Components/ui/radio-group';

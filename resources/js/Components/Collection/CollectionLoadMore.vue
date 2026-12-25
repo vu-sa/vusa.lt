@@ -1,16 +1,13 @@
 <template>
-  <div v-if="hasMore" class="flex justify-center pt-6" data-slot="collection-load-more">
-    <Button variant="outline" size="lg" :disabled="loading" @click="emit('load')">
-      <Spinner v-if="loading" class="size-4" />
-      {{ $t('Rodyti daugiau') }}
-    </Button>
-  </div>
+  <LoadMoreButton :has-more :loading class="pt-6" data-slot="collection-load-more" @load="emit('load')">
+    <template #spinner>
+      <Spinner class="size-4" />
+    </template>
+  </LoadMoreButton>
 </template>
 
 <script setup lang="ts">
-import { trans as $t } from 'laravel-vue-i18n';
-
-import { Button } from '@/Components/ui/button';
+import LoadMoreButton from '@/Components/Shared/LoadMoreButton.vue';
 import { Spinner } from '@/Components/ui/spinner';
 
 defineProps<{

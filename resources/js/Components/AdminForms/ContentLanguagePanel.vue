@@ -42,14 +42,13 @@
           <Button
             id="other_lang"
             type="button"
-            variant="outline"
-            voice="plain"
-            :class="['h-11 w-full justify-between font-normal hover:bg-secondary/80', fieldSurfaceClass]"
+            variant="field"
+            class="w-full"
           >
             <span class="truncate" :class="{ 'text-muted-foreground': !selected }">
               {{ selected ? selected.title : `-- ${$t('Nepasirinkta')} --` }}
             </span>
-            <ChevronDown class="size-4 opacity-50" />
+            <ChevronsUpDown class="size-4 opacity-50" />
           </Button>
         </template>
       </CollectionSelectDialog>
@@ -98,7 +97,7 @@
 import { computed, inject, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpRight, ChevronDown, Columns2, Languages, Plus } from '@lucide/vue';
+import { ArrowUpRight, ChevronsUpDown, Columns2, Languages, Plus } from '@lucide/vue';
 
 import { apiRequest } from '@/Composables/apiRequest';
 import { contentEditorRequestError } from '@/Composables/useContentEditor';
@@ -109,7 +108,6 @@ import { ConfirmDialog } from '@/Components/Patterns';
 import { FormPanel, FormSegmentedControl, type FormSegmentOption } from '@/Components/Patterns';
 import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { CollectionSelectDialog } from '@/Components/Pickers';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 

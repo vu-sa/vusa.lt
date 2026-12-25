@@ -44,23 +44,32 @@ describe('SearchResultListItem selection mode', () => {
     expect(mountItem({ selectable: true, multiple: false, checked: true }).get('[role="radio"]').attributes('aria-checked')).toBe('true');
   });
 
+  it('keeps the mark and the row body as separate buttons, both toggling from the keyboard', async () => {
+    const wrapper = mountItem({ selectable: true, multiple: true });
+
+    expect(wrapper.findAll('button')).toHaveLength(2);
+    expect(wrapper.find('button button, [role="button"] button').exists()).toBe(false);
+    await wrapper.get('[data-hit-id]').trigger('keydown', { key: 'Enter' });
+    expect(wrapper.emitted('toggle')).toHaveLength(1);
+  });
+
   it('multi-select row body click highlights for detail without toggling', async () => {
     const wrapper = mountItem({ selectable: true, multiple: true });
-    await wrapper.get('[role="button"]').trigger('click');
+    await wrapper.get('[data-hit-id]').trigger('click');
     expect(wrapper.emitted('select')).toHaveLength(1);
     expect(wrapper.emitted('toggle')).toBeUndefined();
   });
 
   it('single-select row body click both selects and highlights', async () => {
     const wrapper = mountItem({ selectable: true, multiple: false });
-    await wrapper.get('[role="button"]').trigger('click');
+    await wrapper.get('[data-hit-id]').trigger('click');
     expect(wrapper.emitted('select')).toHaveLength(1);
     expect(wrapper.emitted('toggle')).toHaveLength(1);
   });
 
   it('disabled rows can still be highlighted for detail but not toggled', async () => {
     const wrapper = mountItem({ selectable: true, multiple: false, disabled: true });
-    await wrapper.get('[role="button"]').trigger('click');
+    await wrapper.get('[data-hit-id]').trigger('click');
     // Detail viewing stays available; selection is blocked.
     expect(wrapper.emitted('select')).toHaveLength(1);
     expect(wrapper.emitted('toggle')).toBeUndefined();

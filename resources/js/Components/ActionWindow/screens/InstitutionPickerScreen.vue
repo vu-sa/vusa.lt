@@ -4,7 +4,7 @@
     :subtitle="draft.calendarEvent ? $t('action_window.institution.subtitle_internal') : $t('action_window.institution.subtitle')"
   >
     <div v-if="showSearch" class="pb-3">
-      <Input v-model="query" :placeholder="$t('action_window.institution.search')" />
+      <SearchField v-model="query" :placeholder="$t('action_window.institution.search')" />
     </div>
 
     <div v-if="isLoading" class="flex flex-col gap-2">
@@ -60,8 +60,8 @@ import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitut
 import { useActionWindow, useScreenState } from '@/Composables/useActionWindow';
 import { useActionWindowData, type ActionWindowInstitution } from '@/Composables/useActionWindowData';
 import { describeInstitutionActivity, describeUntrackedInstitutionActivity } from '@/Components/Institutions/institutionActivity';
+import SearchField from '@/Components/Shared/SearchField.vue';
 import { EmptyState } from '@/Components/Patterns';
-import { Input } from '@/Components/ui/input';
 import { Skeleton } from '@/Components/ui/skeleton';
 
 import { useWindowDates } from '../useWindowDates';

@@ -48,7 +48,7 @@
             class="relative -ml-2 ring-2 ring-background"
             :style="{ zIndex: visibleWatchers.length + 1 }"
           >
-            <AvatarFallback class="text-[10px] font-medium">
+            <AvatarFallback class="text-2xs font-medium">
               +{{ hiddenWatcherCount }}
             </AvatarFallback>
           </Avatar>
@@ -266,13 +266,13 @@
         <button
           type="button"
           :class="[
-            'group w-16 shrink-0 transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none',
+            'group relative w-16 shrink-0 transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           ]"
-          :aria-label="$t('season.calendar.open')"
           data-slot="advent-open-icon"
           @click="calendarOpen = true"
         >
+          <span class="sr-only">{{ $t('season.calendar.open') }}</span>
           <AdventHouseIcon :today="todayWaiting" class="mx-auto w-14" />
         </button>
         <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -362,12 +362,12 @@
               variant="ghost"
               size="sm"
               voice="sentence"
-              class="mt-2 mr-1 h-8 shrink-0 gap-1 px-2 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+              class="relative mt-2 mr-1 h-8 shrink-0 gap-1 px-2 text-xs pointer-coarse:min-h-11 pointer-coarse:min-w-11"
               :aria-pressed="hearted.has(ornament.id)"
-              :aria-label="$t(hearted.has(ornament.id) ? 'season.tree.heart_remove' : 'season.tree.heart_add')"
               data-slot="timeline-heart"
               @click="emit('heart', ornament.id)"
             >
+              <span class="sr-only">{{ $t(hearted.has(ornament.id) ? 'season.tree.heart_remove' : 'season.tree.heart_add') }}</span>
               <Heart :class="['size-3.5', hearted.has(ornament.id) ? 'fill-brand text-brand' : 'text-muted-foreground']" aria-hidden="true" />
               <span class="tabular-nums">{{ ornament.hearts }}</span>
             </Button>

@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\FileStorageService;
+use App\Services\Media\PdfFirstPageRenderer;
 use App\Services\ModelAuthorizer;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -299,10 +300,39 @@ describe('thumbnails', function (): void {
         expect(Storage::files('thumbnails'))->toHaveCount(1);
     });
 
-    test('a non-image is not thumbnailed', function (): void {
+    test('a file that is neither an image nor a PDF is not thumbnailed', function (): void {
+        Storage::put($this->allowedPath.'/notes.txt', 'notes');
+
         asUser($this->fileManager)
-            ->get(route('api.v1.admin.files.thumbnail', ['path' => $this->allowedPath.'/document.pdf']))
+            ->get(route('api.v1.admin.files.thumbnail', ['path' => $this->allowedPath.'/notes.txt']))
             ->assertNotFound();
+    });
+
+    test('a PDF is served as an image of its first page, drawn once', function (): void {
+        $png = Image::createImage(849, 1200)->encodeUsingFileExtension('png')->toString();
+        $this->mock(PdfFirstPageRenderer::class)->shouldReceive('render')->once()->andReturn($png);
+        $url = route('api.v1.admin.files.thumbnail', ['path' => $this->allowedPath.'/document.pdf']);
+
+        $response = asUser($this->fileManager)->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp');
+        expect(Image::decodeBinary($response->streamedContent())->width())->toBe(320);
+
+        asUser($this->fileManager)->get($url)->assertOk();
+    });
+
+    test('a broken PDF has no thumbnail and is not drawn again on the next visit', function (): void {
+        $this->mock(PdfFirstPageRenderer::class)->shouldReceive('render')->once()->andThrow(new RuntimeException('broken'));
+        $url = route('api.v1.admin.files.thumbnail', ['path' => $this->allowedPath.'/document.pdf']);
+
+        asUser($this->fileManager)->get($url)->assertNotFound();
+        asUser($this->fileManager)->get($url)->assertNotFound();
+    });
+
+    test('a PDF without pdftoppm has no thumbnail, but is tried again later', function (): void {
+        $this->mock(PdfFirstPageRenderer::class)->shouldReceive('render')->twice()->andReturn(null);
+        $url = route('api.v1.admin.files.thumbnail', ['path' => $this->allowedPath.'/document.pdf']);
+
+        asUser($this->fileManager)->get($url)->assertNotFound();
+        asUser($this->fileManager)->get($url)->assertNotFound();
     });
 
     test('a directory the user cannot view is refused', function (): void {
@@ -631,4 +661,40 @@ describe('upload types', function (): void {
 
         Storage::assertExists($response->json('data.uploaded.0.path'));
     })->with(['pdf', 'png']);
+});
+
+describe('archive', function (): void {
+    test('several files download as one zip named by the date and time', function (): void {
+        $this->travelTo('2026-12-25 14:30');
+        Storage::put($this->allowedPath.'/sub/Photo.jpg', 'another photo');
+
+        $response = asUser($this->fileManager)->postJson(route('api.v1.admin.files.archive'), [
+            'paths' => [$this->allowedPath.'/photo.jpg', $this->allowedPath.'/sub/Photo.jpg', $this->allowedPath.'/document.pdf'],
+        ])->assertOk()->assertDownload('failai-2026-12-25-1430.zip');
+
+        $zip = new ZipArchive;
+        $zip->open($response->baseResponse->getFile()->getPathname());
+        $names = array_map($zip->getNameIndex(...), range(0, $zip->numFiles - 1));
+
+        expect($names)->toBe(['photo.jpg', 'Photo (2).jpg', 'document.pdf'])
+            ->and($zip->getFromName('Photo (2).jpg'))->toBe('another photo');
+    });
+
+    test('one file from a folder the user cannot view refuses the whole archive', function (): void {
+        Storage::put('public/files/padaliniai/vusaother/secret.pdf', 'secret');
+
+        asUser($this->fileManager)->postJson(route('api.v1.admin.files.archive'), [
+            'paths' => [$this->allowedPath.'/photo.jpg', 'public/files/padaliniai/vusaother/secret.pdf'],
+        ])->assertForbidden();
+    });
+
+    test('paths outside the file manager and missing files are refused', function (string $path, int $status): void {
+        asUser($this->fileManager)->postJson(route('api.v1.admin.files.archive'), [
+            'paths' => [str_replace('{folder}', $this->allowedPath, $path)],
+        ])->assertStatus($status);
+    })->with([
+        'traversal' => ['{folder}/../../../../.env', 400],
+        'missing file' => ['{folder}/gone.pdf', 404],
+        'folder' => ['{folder}', 403],
+    ]);
 });

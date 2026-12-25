@@ -5,7 +5,6 @@
     collection="notifications"
     :eyebrow
     :title="$t('Pranešimai')"
-    :lead="$t('Peržiūrėk naujus ir ankstesnius pranešimus.')"
     default-view="rows"
     :available-views="['rows']"
     :item-key="item => item.id"

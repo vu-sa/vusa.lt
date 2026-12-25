@@ -23,7 +23,7 @@
         <div v-for="(image, index) in images" :key="index"
           class="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 p-1.5 text-xs">
           <button type="button"
-            class="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded border border-border bg-muted transition-opacity hover:opacity-80"
+            class="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-muted transition-opacity hover:opacity-80"
             :title="$t('rich-content.select_image')" @click="activeImageIndex = index">
             <img v-if="image.src" :src="image.src" :alt="image.alt" class="size-full object-cover">
             <IFluentImage24Regular v-else class="size-4 text-muted-foreground" />
