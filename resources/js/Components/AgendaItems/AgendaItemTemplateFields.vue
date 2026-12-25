@@ -33,7 +33,6 @@
           :model-value="model[field.key] ?? ''"
           :maxlength="field.max_length ?? undefined"
           autocomplete="off"
-          :class="fieldSurfaceClass"
           @update:model-value="(value: string | number) => set(field.key, value)"
         />
         <Textarea
@@ -42,7 +41,6 @@
           :model-value="model[field.key] ?? ''"
           rows="3"
           :maxlength="field.max_length ?? undefined"
-          :class="fieldSurfaceClass"
           @update:model-value="(value: string | number) => set(field.key, value)"
         />
       </FormFieldWrapper>
@@ -80,7 +78,6 @@
             :model-value="model[field.key] ?? ''"
             rows="4"
             :maxlength="field.max_length ?? undefined"
-            :class="fieldSurfaceClass"
             @update:model-value="(value: string | number) => set(field.key, value)"
           />
         </FormFieldWrapper>
@@ -94,7 +91,6 @@ import { computed } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { FormSegmentedControl } from '@/Components/Patterns';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { Textarea } from '@/Components/ui/textarea';

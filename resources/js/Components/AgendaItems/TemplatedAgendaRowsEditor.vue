@@ -19,7 +19,6 @@
               :aria-invalid="Boolean(errorFor(index, field.key))"
               :maxlength="field.max_length ?? undefined"
               autocomplete="off"
-              :class="fieldSurfaceClass"
               :data-field="field.key"
               @update:model-value="(value: string | number) => setField(index, field.key, value)"
             />
@@ -57,7 +56,6 @@
             :model-value="row.title"
             :placeholder="$t('action_window.meeting.agenda.placeholder')"
             :aria-label="$t('agenda_templates.ui.row_other')"
-            :class="fieldSurfaceClass"
             @update:model-value="(value: string | number) => setTitle(index, String(value))"
           />
         </div>
@@ -100,7 +98,6 @@ import { Plus, UserPlus, X } from '@lucide/vue';
 
 import { FormSegmentedControl } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { fieldSurfaceClass } from '@/Components/ui/control';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 
