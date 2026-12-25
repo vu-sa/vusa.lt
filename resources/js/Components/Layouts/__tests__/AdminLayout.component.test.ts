@@ -5,11 +5,15 @@ import { usePage } from '@inertiajs/vue3';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
+import { loadPaletteResults } from '@/Components/CommandPalette/loadPaletteResults';
+
 import AdminLayout from '../AdminLayout.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 // `virtual:pwa-register` only exists inside a Vite build.
 vi.mock('@/Composables/usePWA', () => ({ usePWA: () => ({ isPWA: false, setAppBadge: vi.fn() }) }));
+
+vi.mock('@/Components/CommandPalette/loadPaletteResults', () => ({ loadPaletteResults: vi.fn().mockResolvedValue({}) }));
 
 // The layout's visit tracker calls `route().current()`, which the shared Ziggy mock lacks.
 beforeEach(() => {
@@ -72,6 +76,15 @@ describe('AdminLayout', () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.find('admin-command-palette-stub').exists()).toBe(true);
     expect(wrapper.find('[data-stub="AdminShell"] admin-command-palette-stub').exists()).toBe(false);
+  });
+
+  it('loads the palette results ahead of the first open', () => {
+    vi.useFakeTimers();
+    mountLayout();
+    vi.advanceTimersByTime(3000);
+    vi.useRealTimers();
+
+    expect(loadPaletteResults).toHaveBeenCalled();
   });
 
   it('opens the shared keyboard shortcuts dialog with ?', async () => {
