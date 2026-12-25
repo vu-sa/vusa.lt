@@ -72,12 +72,12 @@ describe('waiting agenda items', () => {
   });
 
   it('shows where a question came from and where it goes', () => {
-    const earlier = mount(AgendaItemHandoffSections, { props: { handoff: handoffAtCentral } });
+    const earlier = mount(AgendaItemHandoffSections, { props: { handoff: handoffAtCentral, part: 'from' } });
     expect(earlier.text()).toContain(handoffCase.faculty.name);
     expect(earlier.text()).toContain('Priimtas');
     expect(earlier.text()).toContain('Už');
 
-    const next = mount(AgendaItemHandoffSections, { props: { handoff: handoffFromFaculty('waiting') } });
+    const next = mount(AgendaItemHandoffSections, { props: { handoff: handoffFromFaculty('waiting'), part: 'to' } });
     expect(next.text()).toContain('pending_agenda.next_waiting');
     expect(next.find('a').exists()).toBe(false);
   });

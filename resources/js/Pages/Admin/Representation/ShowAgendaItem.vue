@@ -163,20 +163,13 @@
           </dl>
         </OverviewSection>
 
+        <AgendaItemHandoffSections v-if="handoff?.from" :handoff part="from" />
+
         <AgendaItemBody
           :form
           :editable="canUpdate"
           :requires-student-perspective
           @manage-votes="votesSheetOpen = true" />
-
-        <AgendaItemConfirmationRow
-          v-if="confirmation && (confirmation.confirmed_at || confirmation.ready)"
-          :confirmation
-          :editable="canUpdate"
-          :processing="confirming || (confirmationQueued && form.processing)"
-          @confirm="confirmItem"
-          @undo="undoConfirmation"
-        />
 
         <OverviewSection
           v-for="group in templateGroups"
@@ -243,7 +236,18 @@
           </p>
         </OverviewSection>
 
-        <AgendaItemHandoffSections v-if="handoff" :handoff />
+        <!-- After everything it asks to look over. -->
+        <AgendaItemConfirmationRow
+          v-if="confirmation && (confirmation.confirmed_at || canUpdate)"
+          :confirmation
+          :checks="confirmationChecks"
+          :editable="canUpdate"
+          :processing="confirming || (confirmationQueued && form.processing)"
+          @confirm="confirmItem"
+          @undo="undoConfirmation"
+        />
+
+        <AgendaItemHandoffSections v-if="handoff?.to.length" :handoff part="to" />
 
         <OverviewSection
           v-if="problems.length || canUpdate"
@@ -373,7 +377,7 @@ import { useAtLeast } from '@/Composables/useAtLeast';
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
-import AgendaItemConfirmationRow from '@/Components/AgendaItems/AgendaItemConfirmation.vue';
+import AgendaItemConfirmationRow, { type ConfirmationCheck } from '@/Components/AgendaItems/AgendaItemConfirmation.vue';
 import AgendaItemHandoffSections from '@/Components/AgendaItems/AgendaItemHandoffSections.vue';
 import AgendaItemPlate from '@/Components/AgendaItems/AgendaItemPlate.vue';
 import AgendaItemTemplateDialog from '@/Components/AgendaItems/AgendaItemTemplateDialog.vue';
@@ -399,7 +403,7 @@ import { Button } from '@/Components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { agendaItemStatuses, statusRoleParts } from '@/Constants/statusIcons';
-import { getAgendaItemStatus } from '@/Composables/useAgendaItemStyling';
+import { getAgendaItemStatus, getOutcomeVotes, isVoteComplete } from '@/Composables/useAgendaItemStyling';
 import { enterAgendaItem } from '@/Composables/useRecordTrail';
 import { agendaItemFormData, createVote, useAgendaItemAutosave, type AgendaItemFormData } from '@/Composables/useAgendaItemAutosave';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
@@ -770,6 +774,27 @@ const saveThenVisit = (visit: () => void) => {
 };
 const confirmItem = () => saveThenVisit(() => router.post(route('agendaItems.confirmation.store', props.agendaItem.id), {}, confirmationVisit));
 const undoConfirmation = () => saveThenVisit(() => router.delete(route('agendaItems.confirmation.destroy', props.agendaItem.id), confirmationVisit));
+
+const scrollToVotes = () => document.getElementById('agenda-item-votes')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+const confirmationChecks = computed<ConfirmationCheck[]>(() => {
+  if (!templateSchema.value) return [];
+  const outcomeVotes = getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision, student_vote, student_benefit }) => ({ is_main, decision, student_vote, student_benefit })) });
+
+  return [
+    { key: 'details', label: templateFacts.value.map(fact => fact.label).join(', '), done: templateFilled.value, run: editTemplateFacts },
+    ...(form.type ? [] : [{ key: 'type', label: $t('agenda_confirmation.check_type'), done: false, run: openTypeDialog }]),
+    ...(isVoting.value
+      ? [{ key: 'votes', label: $t('agenda_confirmation.check_votes'), done: outcomeVotes.length > 0 && outcomeVotes.every(vote => isVoteComplete(vote, props.requiresStudentPerspective)), run: scrollToVotes }]
+      : []),
+    ...templateGroups.value.map(group => ({
+      key: group.key,
+      label: group.label,
+      done: group.fields.length > 0,
+      optional: true,
+      run: () => templateFillAction('reasoning', '', group.icon)?.run(),
+    })),
+  ];
+});
 
 const nextActions = computed<RecordNextAction[]>(() => [
   ...(canUpdate.value && !templateFilled.value

@@ -258,9 +258,20 @@ Darbuotojo atestacijos ar konkurso klausimą, kai jis užpildytas, reikia **patv
 viskas įrašyta ir daugiau nesikeis. Tai nėra antro žmogaus pritarimas: patvirtinti gali kiekvienas, kas gali
 klausimą redaguoti – jį užpildęs atstovas arba koordinatorius.
 
-- **Vienas klausimas** – užpildžius laukus ir balsavimą, po balsavimu atsiranda mygtukas **Patvirtinti**. Jei
-  klausimą toliau svarstys kita institucija, mygtukas vadinasi **Patvirtinti ir perduoti**, o šalia nurodyta kam.
-- **Visas posėdis** – posėdžio puslapyje spausk **Patvirtinti visus**. Patvirtinami tik užpildyti klausimai.
+Prieš patvirtinimą:
+
+1. Peržiūrėk vardą ir pavardę, pareigas, procedūrą ir balsavimo rezultatą. Šiuos duomenis užpildyti būtina.
+2. Papildyk studentų poziciją. Patvirtinti galima ir be jos, bet vėliau ji padeda suprasti, kodėl studentai
+   taip balsavo.
+3. Klausimo puslapio dėžutėje **Nepatvirtinta** pasitikrink, ar nieko netrūksta. Prie tuščių dalių yra mygtukas
+   **Užpildyti**.
+
+Tada:
+
+- **Vienas klausimas** – toje pačioje dėžutėje spausk **Patvirtinti**. Jei klausimą toliau svarstys kita
+  institucija, mygtukas vadinasi **Patvirtinti ir perduoti**, o šalia nurodyta kam.
+- **Visas posėdis** – posėdžio puslapyje spausk **Patvirtinti visus**, peržiūrėk klausimų sąrašą ir patvirtink.
+  Patvirtinami tik užpildyti klausimai.
 
 Kol klausimas nepatvirtintas, posėdžio darbotvarkė laikoma neužpildyta. Tvirtinti reikia ir nepriimtus ar
 atidėtus klausimus.

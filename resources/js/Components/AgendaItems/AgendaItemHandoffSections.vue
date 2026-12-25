@@ -1,6 +1,6 @@
 <template>
-  <div v-if="handoff.from || handoff.to.length" class="space-y-10" data-slot="agenda-item-handoff">
-    <OverviewSection v-if="handoff.from" variant="home" :title="$t('pending_agenda.previous')" :icon="CornerDownRight" data-testid="agenda-item-handoff-from">
+  <div v-if="part === 'from' ? handoff.from : handoff.to.length" data-slot="agenda-item-handoff">
+    <OverviewSection v-if="part === 'from' && handoff.from" variant="home" :title="$t('pending_agenda.previous')" :icon="CornerDownRight" data-testid="agenda-item-handoff-from">
       <CollectionRowList :items="[handoff.from]" frame="attached" :row-hover="() => Boolean(handoff.from?.url)">
         <template #default="{ item }">
           <div :class="['flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5', ROW_PADDING_CLASS]">
@@ -24,7 +24,7 @@
       </CollectionRowList>
     </OverviewSection>
 
-    <OverviewSection v-if="handoff.to.length" variant="home" :title="$t('pending_agenda.next')" :icon="CornerUpRight" data-testid="agenda-item-handoff-to">
+    <OverviewSection v-else variant="home" :title="$t('pending_agenda.next')" :icon="CornerUpRight" data-testid="agenda-item-handoff-to">
       <CollectionRowList :items="handoff.to" frame="attached" :item-key="item => item.institution" :row-hover="item => Boolean(item.url)">
         <template #default="{ item }">
           <div :class="['flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5', ROW_PADDING_CLASS]">
@@ -49,8 +49,8 @@ import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { agendaItemStatuses, voteStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import type { AgendaItemHandoff } from '@/Types/PendingAgendaItem';
 
-/** Where the same question was considered before, and where it goes next. */
-defineProps<{ handoff: AgendaItemHandoff }>();
+/** Where the same question was considered before (`from`), or where it goes next (`to`). */
+defineProps<{ handoff: AgendaItemHandoff; part: 'from' | 'to' }>();
 
 const { formatNearDate, formatDate } = useDateFormatter();
 

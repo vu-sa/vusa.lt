@@ -107,7 +107,7 @@
         :missing-actions="completion.missingActions"
         :confirm-label="onlyConfirmationsLeft ? null : confirmLabel"
         :confirming
-        @confirm="confirmItems"
+        @confirm="showConfirmItems = true"
         @add="openAgendaSheet"
       />
       <div v-if="fillActions.length" class="mt-6">
@@ -193,6 +193,20 @@
       :attached-ids="institutionIds"
       :available-institutions="availableInstitutionsForAttach"
     />
+
+    <ConfirmDialog
+      v-model:open="showConfirmItems"
+      :title="$tChoice('agenda_confirmation.all_title', unconfirmedCount, { count: String(unconfirmedCount) })"
+      :description="$t('agenda_confirmation.all_body')"
+      :confirm-label="$t('agenda_confirmation.confirm')"
+      @confirm="confirmItems"
+    >
+      <ul class="max-h-60 divide-y divide-border overflow-y-auto border-y border-border text-sm">
+        <li v-for="action in unconfirmedActions" :key="action.agenda_item_id" class="py-2 wrap-anywhere">
+          {{ action.title }}
+        </li>
+      </ul>
+    </ConfirmDialog>
 
     <ConfirmDialog
       v-model:open="showDeleteDialog"
@@ -488,7 +502,9 @@ const recordFacts = computed<RecordFact[]>(() => [
   { key: 'visibility', label: $t('Matomumas'), plain: true, value: meetingVisibilityLabel(props.publicVisibility) },
 ]);
 
-const unconfirmedCount = computed(() => props.completion.missingActions.filter(isConfirmationAction).length);
+const unconfirmedActions = computed(() => props.completion.missingActions.filter(isAgendaItemAction).filter(isConfirmationAction));
+const unconfirmedCount = computed(() => unconfirmedActions.value.length);
+const showConfirmItems = ref(false);
 const onlyConfirmationsLeft = computed(() => unconfirmedCount.value > 0 && unconfirmedCount.value === props.completion.missingActions.length);
 const confirmLabel = computed(() => {
   if (!unconfirmedCount.value) return null;
@@ -695,7 +711,7 @@ const { copy: copyUrl } = useClipboard({ legacy: true });
 
 const handleRecordAction = (action: string) => {
   if (action === 'confirm') {
-    confirmItems();
+    showConfirmItems.value = true;
     return;
   }
   if (action === 'complete') {

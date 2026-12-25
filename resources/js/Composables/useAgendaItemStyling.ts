@@ -75,6 +75,11 @@ export function getAgendaItemStatus(item: AgendaItem, requiresStudentPerspective
   return statuses.size === 1 ? [...statuses][0]! : 'mixed';
 }
 
+/** Mirrors `MeetingCompletionService::voteIsComplete()`. */
+export function isVoteComplete(vote: Vote, requiresStudentPerspective = true): boolean {
+  return Boolean(vote.decision) && (!requiresStudentPerspective || Boolean(vote.student_vote && vote.student_benefit));
+}
+
 /** The outcome a single vote records; an item's status combines these (see getAgendaItemStatus). */
 export function getVoteStatus(vote: Vote, requiresStudentPerspective = true): AgendaItemStatus {
   if (vote.decision !== 'positive' && vote.decision !== 'negative' && vote.decision !== 'neutral') {

@@ -87,11 +87,13 @@ describe('ShowAgendaItem.vue', () => {
     const ready = { ready: true, confirmed_at: null, confirmed_by: null, passes_to: ['Centrinė komisija'] };
     const row = '[data-slot="agenda-item-confirmation"]';
 
-    it('appears once the item is filled in and confirms it', async () => {
+    it('offers to confirm once the item is filled in', async () => {
       expect(createWrapper().find(row).exists()).toBe(false);
-      expect(createWrapper({ confirmation: { ...ready, ready: false } }).find(row).exists()).toBe(false);
+      const unfilled = createWrapper({ confirmation: { ...ready, ready: false } }).get(row);
+      expect(unfilled.text()).toContain('agenda_confirmation.fill_first');
+      expect(unfilled.find('[data-testid="agenda-item-confirm"]').exists()).toBe(false);
 
-      const button = createWrapper({ confirmation: ready }).get(`${row} button`);
+      const button = createWrapper({ confirmation: ready }).get('[data-testid="agenda-item-confirm"]');
       expect(button.text()).toBe('agenda_confirmation.confirm_and_pass');
       await button.trigger('click');
 
@@ -108,11 +110,27 @@ describe('ShowAgendaItem.vue', () => {
       const { form } = wrapper.getComponent({ name: 'AgendaItemSheetForm' }).props() as { form: { isDirty: boolean; patch: unknown } };
       form.isDirty = true;
 
-      await wrapper.get(`${row} button`).trigger('click');
+      await wrapper.findAll(`${row} button`).at(-1)!.trigger('click');
 
       expect(form.patch).toHaveBeenCalled();
       expect(router.post).not.toHaveBeenCalled();
       expect(router.delete).not.toHaveBeenCalled();
+    });
+
+    it('lists what to look over, and what is still empty', () => {
+      const agendaItem = {
+        ...baseAgendaItem,
+        type: 'voting',
+        template: 'staff_evaluation',
+        template_schema: staffEvaluationTemplate,
+        template_data: { full_name: 'Jonas Jonaitis', position: 'professor', procedure: 'attestation' },
+        votes: [{ id: 'v1', is_main: true, is_consensus: false, decision: 'positive', student_vote: 'positive', student_benefit: null, title: {}, note: {}, order: 0 }],
+      };
+      const checks = createWrapper({ agendaItem, confirmation: { ...ready, ready: false } }).findAll(`${row} [data-check]`);
+
+      expect(checks.map(check => [check.attributes('data-check'), check.attributes('data-done')])).toEqual([['details', 'true'], ['votes', 'false'], ['student_position', 'false']]);
+      expect(checks[1]!.text()).toContain('agenda_confirmation.check_missing');
+      expect(checks[2]!.text()).toContain('agenda_confirmation.check_empty');
     });
 
     it('says who confirmed it and lets only an editor undo that', async () => {

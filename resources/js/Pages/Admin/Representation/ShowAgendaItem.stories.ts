@@ -130,6 +130,10 @@ const scenarios = {
     label: 'Accepted, not confirmed yet',
     ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], 'Studentai vertina aiškias paskaitas ir greitą grįžtamąjį ryšį.', { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
   },
+  ready_without_position: {
+    label: 'Ready, student position empty',
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], null, { from: null, to: [] }, { confirmation: facultyConfirmation(false) }),
+  },
   ready_rejected: {
     label: 'Rejected, not confirmed yet',
     ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'negative', 'negative', 'positive')], 'Studentai prašė daugiau grįžtamojo ryšio.', { from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), passes_to: [] } }),
@@ -138,7 +142,7 @@ const scenarios = {
   passed_on_decided: { label: 'Accepted, decided by the next body', ...atFaculty('decided') },
   considered_before: {
     label: 'Considered by another body before',
-    ...evaluation(handoffCase.central, handoffCase.centralMeeting, [vote(0, null, null, null)], null, handoffAtCentral),
+    ...evaluation(handoffCase.central, handoffCase.centralMeeting, [vote(0, null, null, null)], null, handoffAtCentral, { confirmation: { ...facultyConfirmation(false), ready: false, passes_to: [] } }),
   },
   cannot_delete: { label: 'May edit, not delete', item: { type: AgendaItemType.Informational }, page: { abilities: { update: true, delete: false } } },
 } satisfies Record<string, Scenario>;
@@ -237,6 +241,8 @@ export const WithoutType = meta.story();
 export const Templated = meta.story({ args: { state: 'templated' } });
 
 export const ReadyToConfirm = meta.story({ args: { state: 'ready_to_confirm' } });
+
+export const ReadyWithoutPosition = meta.story({ args: { state: 'ready_without_position' } });
 
 export const ReadyToConfirmPhone = meta.story({ args: { state: 'ready_to_confirm' }, globals: PHONE });
 

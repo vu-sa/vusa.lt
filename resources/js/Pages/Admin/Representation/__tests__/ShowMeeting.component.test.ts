@@ -639,6 +639,11 @@ describe('ShowMeeting.vue', () => {
     expect(wrapper.find('[data-testid="agenda-confirm-all"]').exists()).toBe(false);
 
     await wrapper.findAll('[data-slot="record-actions"] button').find(button => button.text().startsWith('agenda_confirmation.confirm_all'))!.trigger('click');
+    expect(router.post).not.toHaveBeenCalled();
+
+    const review = wrapper.findAllComponents(ConfirmDialog).find(dialog => dialog.props('title').startsWith('agenda_confirmation.all_title'))!;
+    expect(review.props('open')).toBe(true);
+    review.vm.$emit('confirm');
 
     expect(router.post).toHaveBeenCalledWith(expect.stringContaining('/mocked/meetings.agendaConfirmation.store'), {}, expect.objectContaining({ preserveScroll: true }));
   });
