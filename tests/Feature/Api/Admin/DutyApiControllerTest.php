@@ -5,6 +5,7 @@ use App\Models\DutyName;
 use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
 
@@ -13,7 +14,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->manager = makeUser($this->tenant);
-    $this->manager->duties()->first()->assignRole('Komunikacijos koordinatorius');
+    $this->manager->duties()->first()->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
     $this->plainUser = makeUser($this->tenant);
 });
 

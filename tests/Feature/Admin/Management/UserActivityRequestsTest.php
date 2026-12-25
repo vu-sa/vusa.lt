@@ -4,6 +4,7 @@ use App\Actions\ActivityRequests\GetUserActivityRequests;
 use App\Enums\InstitutionActivityAnswer;
 use App\Enums\InstitutionActivityCampaign;
 use App\Enums\MeetingType;
+use App\Enums\ResponsibilityPurpose;
 use App\Models\Institution;
 use App\Models\InstitutionActivityRequest;
 use App\Models\Meeting;
@@ -11,6 +12,7 @@ use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
@@ -45,7 +47,7 @@ test('personal history stays self scoped without any administrative permission o
 });
 
 test('user record history is deferred and restricted per institution before pagination', function (): void {
-    $viewer = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    $viewer = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
     $visible = InstitutionActivityRequest::factory()->create(['recipient_id' => $this->recipient->id, 'institution_id' => $this->institution->id]);
     $foreign = Institution::factory()->for(Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail())->create();
     InstitutionActivityRequest::factory()->count(21)->create(['recipient_id' => $this->recipient->id, 'institution_id' => $foreign->id]);
@@ -94,6 +96,7 @@ test('personal history ignores an invalid optional page', function (): void {
 });
 
 test('institution specific coordination reveals only that institutions requests', function (): void {
+    stripPurposePermissions(ResponsibilityPurpose::StudentRepCoordination);
     $viewer = makeUser($this->tenant);
     ResponsibilityGrant::factory()->forDuty($viewer->duties()->firstOrFail())->forInstitution($this->institution)->create();
     $visible = InstitutionActivityRequest::factory()->create(['recipient_id' => $this->recipient->id, 'institution_id' => $this->institution->id]);
@@ -115,7 +118,7 @@ test('global institution editors and super administrators see requests across te
 
     expect($history['data'])->toHaveCount(2)
         ->and(array_column($history['data'], 'answer_url'))->toBe([null, null]);
-})->with(['Centrinio biuro studentų atstovų koordinatorius', 'Super Admin']);
+})->with([ResponsibilitySeeder::FULL_ADMIN, 'Super Admin']);
 
 test('history preserves both campaign types and status precedence', function (array $state, string $expected): void {
     $request = InstitutionActivityRequest::factory()->create([

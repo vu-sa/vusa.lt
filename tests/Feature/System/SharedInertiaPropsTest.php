@@ -7,6 +7,7 @@ use App\Models\Institution;
 use App\Models\Tag;
 use App\Models\Tenant;
 use App\Services\Permissions\PermissionMapBuilder;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Cache;
@@ -17,7 +18,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->user = makeTenantUserWithRole('Komunikacijos koordinatorius', Tenant::query()->first());
+    $this->user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, Tenant::query()->first());
 
     DatabaseNotification::query()->create([
         'id' => (string) Str::uuid(),

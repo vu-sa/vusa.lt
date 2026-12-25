@@ -12,6 +12,7 @@ use App\Models\Meeting;
 use App\Models\Pivots\Dutiable;
 use App\Models\Role;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Spatie\Activitylog\Models\Activity;
@@ -21,7 +22,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
-    $role = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $role->givePermissionTo([
         'duties.read.padalinys',
         'duties.update.padalinys',
@@ -33,7 +34,7 @@ beforeEach(function (): void {
 
     $this->manager = makeUser($this->tenant);
     $this->duty = $this->manager->duties()->first();
-    $this->duty->assignRole('Komunikacijos koordinatorius');
+    $this->duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     $this->holder = makeUser($this->tenant);
 
@@ -96,14 +97,15 @@ describe('the roles the guide names', function (): void {
 
         expect($this->row->fresh()->start_date->toDateString())->toBe($canEdit ? '2024-07-01' : '2024-05-18');
     })->with([
-        'Komunikacijos koordinatorius' => ['Komunikacijos koordinatorius', true, true],
-        'Studentų atstovų koordinatorius' => ['Studentų atstovų koordinatorius', true, true],
-        'Centrinio biuro komunikacijos koordinatorius' => ['Centrinio biuro komunikacijos koordinatorius', true, true],
-        'Centrinio biuro studentų atstovų koordinatorius' => ['Centrinio biuro studentų atstovų koordinatorius', true, true],
-        'Studentų atstovas' => ['Studentų atstovas', false, false],
+        ResponsibilitySeeder::UNIT_COMMUNICATION => [ResponsibilitySeeder::UNIT_COMMUNICATION, true, true],
+        ResponsibilitySeeder::UNIT_LEADERSHIP => [ResponsibilitySeeder::UNIT_LEADERSHIP, true, true],
+        ResponsibilitySeeder::REP_COORDINATION => [ResponsibilitySeeder::REP_COORDINATION, true, true],
+        ResponsibilitySeeder::FULL_ADMIN => [ResponsibilitySeeder::FULL_ADMIN, true, true],
+        ResponsibilitySeeder::CENTRAL_REP_VIEWER => [ResponsibilitySeeder::CENTRAL_REP_VIEWER, true, false],
+        ResponsibilitySeeder::REPRESENTATION => [ResponsibilitySeeder::REPRESENTATION, false, false],
     ]);
 
-    test('a central office coordinator also moves periods in another padalinys', function (): void {
+    test('a full administrator also moves periods in another padalinys', function (): void {
         $otherTenant = Tenant::query()->where('id', '!=', $this->tenant->id)->firstOrFail();
         $stranger = makeUser($otherTenant);
         $strangerRow = Dutiable::factory()->create([
@@ -114,7 +116,7 @@ describe('the roles the guide names', function (): void {
         ]);
 
         $central = makeUser($this->tenant);
-        $central->duties()->first()->syncRoles(['Centrinio biuro studentų atstovų koordinatorius']);
+        $central->duties()->first()->syncRoles([ResponsibilitySeeder::FULL_ADMIN]);
 
         asUser($central)->post(route('dutiables.timeline.apply'), applyTimeline([[
             'type' => 'set_dates', 'row_ids' => [$strangerRow->id], 'start_date' => '2024-07-01',
@@ -128,7 +130,7 @@ describe('the roles the guide names', function (): void {
         $this->duty->assignableTenants()->attach($otherTenant->id);
 
         $crossAdmin = makeUser($otherTenant);
-        $crossAdmin->duties()->first()->syncRoles(['Komunikacijos koordinatorius']);
+        $crossAdmin->duties()->first()->syncRoles([ResponsibilitySeeder::UNIT_COMMUNICATION]);
 
         $crossMember = makeUser($otherTenant);
         $crossRow = Dutiable::factory()->create([
@@ -150,7 +152,7 @@ describe('the roles the guide names', function (): void {
         $this->duty->assignableTenants()->attach($otherTenant->id);
 
         $crossAdmin = makeUser($otherTenant);
-        $crossAdmin->duties()->first()->syncRoles(['Komunikacijos koordinatorius']);
+        $crossAdmin->duties()->first()->syncRoles([ResponsibilitySeeder::UNIT_COMMUNICATION]);
 
         // $this->row belongs to $this->holder who sits in $this->tenant (the owning tenant).
         asUser($crossAdmin)->post(route('dutiables.timeline.apply'), applyTimeline([[

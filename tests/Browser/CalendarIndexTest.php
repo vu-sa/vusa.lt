@@ -3,13 +3,14 @@
 use App\Models\Calendar;
 use App\Models\EventType;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 it('edits event type and status in the table and offers meeting creation in the form', function (): void {
     $tenant = Tenant::query()->first();
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $type = EventType::factory()->create(['name' => ['lt' => 'Seminaras', 'en' => 'Seminar']]);
     $event = Calendar::factory()->for($tenant)->create([
         'title' => ['lt' => 'Renginio tipas', 'en' => 'Event type'],

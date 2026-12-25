@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Baneriai
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 tests:
   - resources/js/Pages/Admin/__tests__/ContentCollectionPublishing.component.test.ts
   - resources/js/Components/Collection/__tests__/CollectionStatusIcon.component.test.ts
@@ -78,21 +78,21 @@ Norėdamas pakeisti banerio nuorodą, pavadinimą ar paveikslėlį, sąraše pas
 - **Perkėlimas į šiukšlinę:** veiksmų meniu **⋯** pasirink **Ištrinti**. Baneris perkeliamas į šiukšlinę ir nustoja būti rodomas svetainėje.
 - **Šiukšlinės peržiūra:** sąrašo viršuje spausk mygtuką **Šiukšlinė**. Čia pateikiami pašalinti baneriai.
 - **Atkūrimas:** šiukšlinėje prie pašalinto banerio pasirink **Atkurti**. Baneris grąžinamas į sąrašą.
-- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Šis veiksmas negrįžtamas (veiksmas prieinamas superadministratoriui).
+- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Šis veiksmas negrįžtamas (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be rolės | Komunikacijos koordinatorius | Centrinio biuro komunikacijos koordinatorius | Superadministratorius |
-|---|---|---|---|---|
-| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) | ✓ |
-| Sukurti banerį | – | ✓ (savo padaliniui) | ✓ (visai organizacijai ir padaliniams) | ✓ |
-| Keisti būseną (aktyvus / neaktyvus) | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Redaguoti banerį | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Ištrinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Ištrinti visam laikui | – | – | – | ✓ |
+| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+|---|---|---|---|
+| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) |
+| Sukurti banerį | – | ✓ (savo padaliniui) | ✓ (visai organizacijai ir padaliniams) |
+| Keisti būseną (aktyvus / neaktyvus) | – | ✓ (savo padalinio) | ✓ (visų) |
+| Redaguoti banerį | – | ✓ (savo padalinio) | ✓ (visų) |
+| Ištrinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Ištrinti visam laikui | – | – | ✓ |
 
 ::: info Padalinio ir centrinio biuro atskyrimas
-Padalinio komunikacijos koordinatorius mato ir tvarko tik savo padalinio banerius. Centrinio biuro komunikacijos koordinatorius mato visų padalinių skydelius ir kuria bendrus, visoje svetainėje matomus banerius.
+Atsakomybės **Vadovauti padaliniui** ir **Redaguoti vusa.lt padalinio puslapio informaciją** leidžia matyti ir tvarkyti tik savo padalinio banerius. **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius mato visų padalinių skydelius ir kuria bendrus, visoje svetainėje matomus banerius.
 :::
 
 ## Pranešimai ir automatizavimas {#pranesimai}

@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Rezervacijos
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Responsibilities/ReservationHandlingTest.php
   - tests/Feature/Tasks/Subscribers/ApprovalTaskSubscriberTest.php
@@ -245,18 +245,21 @@ pakeitimai neišsaugomi ir forma parodo klaidą. Galima rezervuoti ir kitų pada
 
 ## Kas ką gali {#teises}
 
-Čia svarbios dvi rolės: rezervacijos **teikėjas** ir
-[išteklių administratorius](/rezervacijos/#istekliu-administratorius).
+Čia svarbios rezervacijos **teikėjo** ir
+[išteklių administravimo](/rezervacijos/#istekliu-administratorius) teisės.
 
-| Veiksmas | Bet kuris narys | Teikėjas | Išteklių administratorius |
-|---|---|---|---|
-| Sukurti rezervaciją | ✓ | ✓ | ✓ |
-| Matyti rezervaciją | – | ✓ | ✓, jei joje yra jo padalinio daiktų |
-| Pridėti ar keisti išteklius, pridėti teikėjų | – | ✓ | – |
-| Atšaukti išteklių (kol neišduotas) | – | ✓ | – |
-| Tvirtinti, atmesti, išduoti, grąžinti, užbaigti | – | – | ✓, tik savo padalinio daiktus |
-| Atšaukti paskutinį veiksmą | – | – | ✓, tik savo padalinio daiktus |
-| Ištrinti rezervaciją | – | ✓, kol nė vienas daiktas nepatvirtintas | – |
+| Veiksmas | Bet kuris narys | Teikėjas | Administruoti padalinio rezervacijas ir resursus, Vadovauti padaliniui, Redaguoti savo iniciatyvų informaciją ir resursus | Valdyti VU SA rezervacijos sistemą, Pilnai administruoti ir matyti vusa.lt |
+|---|---|---|---|---|
+| Sukurti rezervaciją | ✓ | ✓ | ✓ | ✓ |
+| Matyti rezervaciją | – | ✓ | ✓, savo padalinio daiktų ar teikėjų | ✓, visų padalinių |
+| Pridėti ar keisti išteklius, pridėti teikėjų | – | ✓ | ✓, savo padalinio | ✓, visų padalinių |
+| Atšaukti išteklių (kol neišduotas) | – | ✓ | – | – |
+| Tvirtinti, atmesti, išduoti, grąžinti, užbaigti | – | – | ✓, tik savo padalinio daiktus | ✓, visų padalinių daiktus |
+| Atšaukti paskutinį veiksmą | – | – | ✓, tik savo padalinio daiktus | ✓, visų padalinių daiktus |
+| Ištrinti rezervaciją | – | ✓, kol nė vienas daiktas nepatvirtintas | ✓, savo padalinio | ✓, visų padalinių |
+
+**Revizuoti VU SA veiklą** leidžia peržiūrėti visų padalinių rezervacijas (be redagavimo ir
+sprendimų).
 
 Užbaigiant kelis pasirinktus išteklius vienu veiksmu, visų jų būsenos išlieka, jei bent vieno ištekliaus
 negalima atverti dėl teisių.

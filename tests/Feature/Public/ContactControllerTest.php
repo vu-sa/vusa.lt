@@ -15,6 +15,7 @@ use App\Services\SystemDutyTypes;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\DutyTypeSettings;
 use App\Support\LocalizedRouteSlugs;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -50,7 +51,7 @@ test('logging in does not expose inactive public institution pages', function ()
     $tenant = Tenant::main();
     $institution = Institution::factory()->create(['tenant_id' => $tenant->id, 'is_active' => false]);
 
-    asUser(makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant))
+    asUser(makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant))
         ->get(route('contacts.institution', ['subdomain' => 'www', 'lang' => 'lt', 'institution' => $institution->id]))
         ->assertNotFound();
 });

@@ -24,6 +24,7 @@ use App\Models\User;
 use App\Notifications\InstitutionActivityNotification;
 use App\Services\AdminNavigation\AdminNavigationCatalog;
 use App\Services\InstitutionActivityStatusService;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\DB;
@@ -102,7 +103,7 @@ describe('tenant isolation', function (): void {
 
 describe('authorized access', function (): void {
     test('candidate and people payloads expose resolved scope and tenant metadata', function (): void {
-        $coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
         $parent = InstitutionType::factory()->withGovernanceScope(InstitutionScope::Vusa)->create();
         $child = InstitutionType::factory()->withGovernanceScope()->create(['parent_id' => $parent->id]);
         $this->institution->types()->sync([$child->id]);

@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
 
@@ -188,10 +189,10 @@ test('a tenant quota still admits reps up to the seats left beside ex-officio on
 });
 
 test('an admin assigning themselves still triggers the ex-officio sync', function (): void {
-    $role = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $role->givePermissionTo(['duties.read.padalinys', 'duties.update.padalinys']);
 
-    $admin = makeTenantUser('Komunikacijos koordinatorius', $this->tenant);
+    $admin = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
     // Touching their own membership routes the mutation through AccessChangeAnalyzer,
     // which intercepts DutiableChanged to keep speculative listeners off uncommitted

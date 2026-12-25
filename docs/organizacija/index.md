@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-25
 title: Organizacija
 ---
 
@@ -23,7 +23,7 @@ priklauso ir jų teisės platformoje.
 | Nariai | `/mano/users` | Turintys teisę matyti naudotojus |
 | Pareigybės | `/mano/duties` | Turintys teisę matyti pareigybes |
 | Pareigybių atnaujinimas | `/mano/duties-update-users` | Turintys teisę kurti pareigybes |
-| [Laikotarpių tvarkyklė](/visak/pareigybiu-laikotarpiai) | `/mano/dutiables/timeline` | Komunikacijos ir studentų atstovų koordinatoriai |
+| [Laikotarpių tvarkyklė](/visak/pareigybiu-laikotarpiai) | `/mano/dutiables/timeline` | Turintys teisę matyti pareigybes |
 | [Institucijos](/visak/institucijos) | `/mano/institutions` | Turintys teisę matyti padalinio institucijas; visi kiti jas randa srityje ViSAK |
 | Padaliniai | `/mano/tenants` | Turintys teisę matyti padalinius |
 | Studijų programos | `/mano/studyPrograms` | Turintys teisę matyti studijų programas |
@@ -35,7 +35,7 @@ Mygtukas **Veiksmai** šioje srityje siūlo **Pareigybių atnaujinimas**, **Pare
 laikotarpiai** ir **Konferencija**.
 
 ::: tip Svarbu administratoriams
-Pakeitus pareigybės narius, pasikeičia ir jų teisės, nes teisės ateina per pareigybių roles
-(žr. [Teisės ir rolės](/pagrindai/teises)). Baigus kadenciją, būtinai atnaujink pareigybes, kitaip
+Pakeitus pareigybės narius, pasikeičia ir jų teisės, nes teisės ateina per pareigybių atsakomybes
+(žr. [Teisės ir atsakomybės](/pagrindai/teises)). Baigus kadenciją, būtinai atnaujink pareigybes, kitaip
 buvę nariai išlaikys prieigą.
 :::

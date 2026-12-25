@@ -8,6 +8,7 @@ use App\Models\ResponsibilityGrant;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\CheckInService;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -102,7 +103,7 @@ test('institution update permission in another padalinys cannot clear reports he
     $tenant = Tenant::query()->firstOrFail();
     $otherTenant = Tenant::query()->whereKeyNot($tenant->id)->firstOrFail();
     $institution = Institution::factory()->for($tenant)->create();
-    $outsider = makeTenantUserWithRole('Komunikacijos koordinatorius', $otherTenant);
+    $outsider = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $otherTenant);
     $report = InstitutionCheckIn::factory()->for($institution)->create([
         'start_date' => now()->subDay()->toDateString(),
         'end_date' => now()->addMonth()->toDateString(),
@@ -205,7 +206,7 @@ test('a check-in must end after it starts', function (): void {
 
 test('recording a meeting inside a reported period ends the report the day before, or removes it', function (): void {
     $tenant = Tenant::query()->firstOrFail();
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $institution = Institution::factory()->for($tenant)->create();
     $shortened = InstitutionCheckIn::factory()->for($institution)->create([
         'start_date' => now()->subDays(10)->toDateString(),

@@ -2,6 +2,7 @@
 
 use App\Models\Problem;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -9,7 +10,7 @@ pest()->use(RefreshDatabase::class);
 
 test('problem dates survive editing with the dates received from Inertia', function (string $occurredAt, string $resolvedAt): void {
     $tenant = Tenant::query()->firstOrFail();
-    $editor = makeTenantUserWithRole('Problemų redaktorius', $tenant);
+    $editor = makeTenantUserWithRole(ResponsibilitySeeder::PROBLEMS, $tenant);
     $problem = Problem::factory()->create([
         'tenant_id' => $tenant->id,
         'created_by' => $editor->id,

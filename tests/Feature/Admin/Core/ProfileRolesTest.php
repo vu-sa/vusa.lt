@@ -5,6 +5,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Role;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -72,14 +73,14 @@ test('a term that ends today is still current', function (): void {
 });
 
 test('roles come from the duty and from direct assignment', function (): void {
-    $this->user->assignRole('Komunikacijos koordinatorius');
-    $this->user->current_duties()->first()->assignRole('Išteklių administratorius');
+    $this->user->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
+    $this->user->current_duties()->first()->assignRole(ResponsibilitySeeder::RESERVATIONS);
 
     asUserWithInertia($this->user)
         ->get(route('profile.roles'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('access.directRoles', ['Komunikacijos koordinatorius'])
-            ->where('access.current.0.roles.0.title', 'Išteklių administratorius')
+            ->where('access.directRoles', [Role::findByName(ResponsibilitySeeder::UNIT_COMMUNICATION)->displayTitle()])
+            ->where('access.current.0.roles.0.title', Role::findByName(ResponsibilitySeeder::RESERVATIONS)->displayTitle())
         );
 });
 

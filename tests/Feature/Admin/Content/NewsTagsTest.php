@@ -3,13 +3,14 @@
 use App\Models\News;
 use App\Models\Tag;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
-    $this->newsManager = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->newsManager = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 });
 
 describe('News Tag Functionality', function (): void {

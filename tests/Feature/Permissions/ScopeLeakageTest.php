@@ -28,6 +28,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Services\ModelAuthorizer;
 use App\Services\TanstackTableService;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 
@@ -39,11 +40,11 @@ beforeEach(function (): void {
     $this->authorizer = app(ModelAuthorizer::class);
 });
 
-describe('Išteklių administratorius', function (): void {
+describe('reservation administrator', function (): void {
     beforeEach(function (): void {
-        // 'Išteklių administratorius' holds resources.read.* at global scope, but
+        // 'reservation administrator' holds resources.read.* at global scope, but
         // resources.update.padalinys only within its own tenant.
-        $this->manager = makeTenantUserWithRole('Išteklių administratorius', $this->tenantA);
+        $this->manager = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $this->tenantA);
 
         $resource = Resource::factory()->create([
             'tenant_id' => $this->tenantB->id,
@@ -107,7 +108,7 @@ describe('a global tag role beside a tenant-scoped content role', function (): v
             ->syncPermissions(['tags.create.*', 'tags.read.*', 'tags.update.*', 'tags.delete.*']);
 
         $this->coordinator = makeTenantUserWithRole('Tik žymos visuose padaliniuose', $this->tenantA);
-        $this->coordinator->duties()->first()->assignRole('Komunikacijos koordinatorius');
+        $this->coordinator->duties()->first()->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
         $this->authorizer->resetCache($this->coordinator);
 
         $this->actingAs($this->coordinator);

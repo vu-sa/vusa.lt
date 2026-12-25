@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\Resource;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -30,7 +31,7 @@ test('invalid ability batches return 422', function (array $query): void {
 
 test('a tenant resource editor only receives mutation abilities within their tenant', function (): void {
     [$tenant, $otherTenant] = Tenant::query()->take(2)->get();
-    $editor = makeTenantUserWithRole('Išteklių administratorius', $tenant);
+    $editor = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $tenant);
     $own = Resource::factory()->for($tenant)->create();
     $other = Resource::factory()->for($otherTenant)->create();
 
@@ -65,7 +66,7 @@ test('trashed records are omitted from live abilities', function (): void {
     $resource = Resource::factory()->for($tenant)->create();
     $resource->delete();
 
-    asUser(makeTenantUserWithRole('Išteklių administratorius', $tenant))
+    asUser(makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $tenant))
         ->getJson(route('api.v1.admin.recordAbilities', ['type' => 'resources', 'ids' => [$resource->id]]))
         ->assertOk()->assertJsonMissingPath("data.{$resource->id}");
 });

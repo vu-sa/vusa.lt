@@ -154,17 +154,17 @@ Jei nėra prieigos prie failų tvarkyklės, tiesioginė nuoroda parodo prieigos 
 Turint prieigą prie savo padalinio aplanko, bendrojo aplanko nuoroda nukreipia į pasiekiamą aplanką.
 Vien teisė peržiūrėti failus nesuteikia teisės kurti aplankų, optimizuoti paveikslėlių, pervadinti, perkelti ar trinti. Veiksmai, kurių atliktame aplanke negali, nerodomi.
 
-| Veiksmas | Padalinio koordinatorius | Centrinio biuro komunikacijos koordinatorius |
-|---|---|---|
-| Matyti savo padalinio aplanką | ✓ | ✓ |
-| Matyti visus organizacijos aplankus | – | ✓ |
-| Įkelti failus į savo aplanką | ✓ | ✓ |
-| Kurti aplankus savo kataloge | ✓ | ✓ |
-| Trinti failus ir tuščius aplankus savo kataloge | ✓ | ✓ |
-| Pervadinti failus ir aplankus savo kataloge | ✓ | ✓ |
-| Perkelti failus tarp savo aplankų | ✓ | ✓ |
-| Pervadinti padalinio aplanką | – | ✓ |
-| Įkelti nuotrauką formoje | kas gali redaguoti įrašą | kas gali redaguoti įrašą |
+| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Revizuoti VU SA veiklą | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+|---|---|---|---|
+| Matyti savo padalinio aplanką | ✓ | ✓ | ✓ |
+| Matyti visus organizacijos aplankus | – | ✓ | ✓ |
+| Įkelti failus į savo aplanką | ✓ | ✓ | ✓ |
+| Kurti aplankus savo kataloge | ✓ | ✓ | ✓ |
+| Trinti failus ir tuščius aplankus savo kataloge | ✓ | – | ✓ |
+| Pervadinti failus ir aplankus savo kataloge | ✓ | ✓ | ✓ |
+| Perkelti failus tarp savo aplankų | ✓ | ✓ | ✓ |
+| Pervadinti padalinio aplanką | – | ✓ | ✓ |
+| Įkelti nuotrauką formoje | kas gali redaguoti įrašą | kas gali redaguoti įrašą | kas gali redaguoti įrašą |
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

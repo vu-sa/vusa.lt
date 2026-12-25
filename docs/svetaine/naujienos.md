@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-last_reviewed: 2026-11-07
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Public/NewsArticlePayloadTest.php
   - resources/js/Components/News/__tests__/NewsPreview.component.test.ts
@@ -128,18 +128,20 @@ Pažymėjęs kelias naujienas varnelėmis, viršutinėje juostoje gali atlikti g
 
 - **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Naujiena paslepiama iš viešos svetainės.
 - **Atkūrimas:** šiukšlinės rodinyje pasirink **Atkurti**.
-- **Ištrinti visam laikui:** pašalina įrašą ir jo turinio blokus negrįžtamai (veiksmas prieinamas superadministratoriui).
+- **Ištrinti visam laikui:** pašalina įrašą ir jo turinio blokus negrįžtamai (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be rolės | Komunikacijos koordinatorius | Centrinio biuro komunikacijos koordinatorius | Superadministratorius |
-|---|---|---|---|---|
-| Matyti naujienų sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) | ✓ |
-| Kurti naujienas | – | ✓ (savo padaliniui) | ✓ (visiems) | ✓ |
-| Redaguoti, dubliuoti, skelbti | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Susieti kalbų versijas | – | ✓ (jei gali redaguoti abu įrašus) | ✓ | ✓ |
-| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Ištrinti visam laikui | – | – | – | ✓ |
+| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+|---|---|---|---|
+| Matyti naujienų sąrašą | – | ✓ (savo padalinio) | ✓ (visus padalinius) |
+| Kurti naujienas | – | ✓ (savo padaliniui) | ✓ (visiems) |
+| Redaguoti, dubliuoti, skelbti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Susieti kalbų versijas | – | ✓ (jei gali redaguoti abu įrašus) | ✓ |
+| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Ištrinti visam laikui | – | – | ✓ |
+
+**Revizuoti VU SA veiklą** mato visų padalinių naujienas, o kuria, redaguoja ir trina savo padalinio naujienas.
 
 ::: info Kalbų versijų redagavimas
 Susieti galima tik to paties padalinio įrašus skirtingomis kalbomis. Susiedamas kalbų versijas turi turėti teisę redaguoti abu susiejamus įrašus ir kitus įrašus, kurių ryšys būtų pakeistas.

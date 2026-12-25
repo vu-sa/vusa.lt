@@ -6,6 +6,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -14,7 +15,7 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
-    $this->actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $institution = $this->actor->duties()->first()->institution;
     $this->kept = User::factory()->create(['name' => 'Jonas Jonaitis']);
     $this->source = User::factory()->create(['name' => 'Jonas Jonaitis']);

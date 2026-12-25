@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Konferencijos
-last_reviewed: 2026-10-27
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/MailingLists/ResolveMailingListMembersTest.php
   - tests/Feature/Admin/MailingLists/SyncMailingListTest.php
@@ -147,9 +147,10 @@ gali paprašyti prisijungti prie Mailman.
 
 ### Nauja konferencija {#nauja}
 
-Naujos konferencijos į platformą įkeliamos iš Mailman. Centrinio biuro studentų atstovų
-koordinatorius paspaudžia **Atnaujinti iš Mailman**. Įkeltos konferencijos iš pradžių valdomos
-rankiniu būdu; automatinis valdymas įjungiamas peržiūrėjus šaltinius ir gavėjų skirtumus.
+Naujos konferencijos į platformą įkeliamos iš Mailman. Turintys atsakomybę **Pilnai administruoti ir
+matyti vusa.lt** arba superadministratorius paspaudžia **Atnaujinti iš Mailman**. Įkeltos
+konferencijos iš pradžių valdomos rankiniu būdu; automatinis valdymas įjungiamas peržiūrėjus
+šaltinius ir gavėjų skirtumus.
 
 ### Grąžinti rankinį valdymą {#rankinis}
 
@@ -158,9 +159,13 @@ kartu su pareigybėmis.
 
 ## Kas ką gali {#kas-ka-gali}
 
-| Veiksmas | „Studentų atstovų koordinatorius“ | „Centrinio biuro studentų atstovų koordinatorius“ | Konferencijos gavėjas |
+| Veiksmas | Matyti visas VU SA atstovavimo veiklas, Revizuoti VU SA veiklą | Pilnai administruoti ir matyti vusa.lt, Superadministratorius | Konferencijos gavėjas |
 |---|---|---|---|
-| Matyti konferencijų sąrašą | Savo padalinio | Visas | – |
-| Peržiūrėti konferenciją ir archyvą | Savo padalinio | Visas | Tik savo konferencijas |
-| Keisti šaltinius ir valdymą | Savo padalinio | Visas | – |
-| Atnaujinti visas konferencijas iš Mailman | – | Taip | – |
+| Matyti konferencijų sąrašą | Visas | Visas | – |
+| Peržiūrėti konferenciją ir archyvą | Visas | Visas | Tik savo konferencijas |
+| Keisti šaltinius ir valdymą | – | Visas | – |
+| Kurti ir atnaujinti konferencijas iš Mailman | – | ✓ | – |
+
+Padalinių atsakomybės (**Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio puslapio
+informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalinyje**) konferencijų prieigos
+nesuteikia.

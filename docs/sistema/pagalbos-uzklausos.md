@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Pagalbos užklausos
-last_reviewed: 2026-11-20
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/SupportRequests/SupportRequestControllerTest.php
   - tests/Feature/Admin/SupportRequests/MySupportRequestControllerTest.php
@@ -92,11 +92,11 @@ Užklausos puslapyje:
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Užklausos autorius | Administratorius | Super Admin |
+| Veiksmas | Bet kuris narys | Užklausos autorius | Administratorius | Superadministratorius |
 |---|---|---|---|---|
 | Sukurti pagalbos užklausą | ✓ | ✓ | ✓ | ✓ |
 | Matyti savo užklausą | – | ✓ | ✓ | ✓ |
-| Matyti viešą ar savo rolės užklausą | ✓ | ✓ | ✓ | ✓ |
+| Matyti viešą ar savo atsakomybės užklausą | ✓ | ✓ | ✓ | ✓ |
 | Matyti užklausą, prie kurios esi pridėtas | ✓ | ✓ | ✓ | ✓ |
 | Pridėti susijusius žmones kuriant užklausą | ✓ | ✓ | ✓ | ✓ |
 | Keisti susijusius žmones vėliau | – | – | ✓ | ✓ |
@@ -105,7 +105,7 @@ Užklausos puslapyje:
 | Keisti būseną ir priskirti asmenį | – | – | ✓ | ✓ |
 | Šalinti užklausą | – | – | ✓ | ✓ |
 
-Čia administratoriumi vadinamas narys, kuriam suteikta visos platformos pagalbos užklausų peržiūros arba keitimo teisė. Rolė **Super Admin** taip pat leidžia administruoti užklausas. Atsakingas asmuo gali peržiūrėti privačią užklausą, bet negali jos redaguoti ar administruoti.
+Čia administratoriumi vadinamas narys, kuriam atskirai suteikta visos platformos pagalbos užklausų peržiūros arba keitimo teisė; užklausas taip pat administruoja superadministratorius (standartinės atsakomybės šių teisių neturi). Atsakingas asmuo gali peržiūrėti privačią užklausą, bet negali jos redaguoti ar administruoti.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

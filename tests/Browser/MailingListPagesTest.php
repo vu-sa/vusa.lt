@@ -16,7 +16,7 @@ it('saves a mailing list source on a phone and keeps its record readable across 
     Http::preventStrayRequests();
     Http::fake(['https://konf.test/3.1/lists/*/roster/member*' => Http::response(['entries' => [], 'total_size' => 0])]);
     $tenant = Tenant::main();
-    $editor = makeTenantUserWithRole('Studentų atstovų koordinatorius', $tenant);
+    $editor = makeTenantUserWithPermissions(['mailingLists.create.padalinys', 'mailingLists.read.padalinys', 'mailingLists.update.padalinys'], $tenant);
     $editor->update(['name' => 'Luna Geranorė', 'email' => 'luna.geranore@hogvartsas.test']);
     $list = MailingList::factory()->for($tenant)->create([
         'address' => 'taryba@konf.hogvartsas.test',
@@ -62,7 +62,7 @@ it('loads older archived messages through the built Inertia pagination and opens
         'subject' => 'Laiškas '.$sequence->index,
         'sent_at' => '2026-10-16 12:00:00',
     ])->create();
-    $page = loginAsAdmin(makeTenantUserWithRole('Studentų atstovų koordinatorius', $tenant), '/mano/mailingLists/'.$list->id, 1440, 900);
+    $page = loginAsAdmin(makeTenantUserWithPermissions(['mailingLists.create.padalinys', 'mailingLists.read.padalinys', 'mailingLists.update.padalinys'], $tenant), '/mano/mailingLists/'.$list->id, 1440, 900);
     waitForInertiaRender($page, '[data-slot=record-title]');
     $page->click('button[role=tab]:has-text("Archyvas")');
     $page->assertSee('Laiškas 50')->assertDontSee('Laiškas 0');

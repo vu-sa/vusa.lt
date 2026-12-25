@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -30,7 +31,7 @@ beforeEach(function (): void {
     $this->duty->assignableTenants()->attach($this->assignableTenant->id, ['quota' => 2]);
 
     // Role that gives duties.update.padalinys.
-    $role = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $role->givePermissionTo([
         'duties.read.padalinys',
         'duties.update.padalinys',
@@ -38,11 +39,11 @@ beforeEach(function (): void {
 
     // Owning-tenant admin.
     $this->owningAdmin = makeUser($this->owningTenant);
-    $this->owningAdmin->duties()->first()?->assignRole('Komunikacijos koordinatorius');
+    $this->owningAdmin->duties()->first()?->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     // Assignable-tenant admin.
     $this->crossAdmin = makeUser($this->assignableTenant);
-    $this->crossAdmin->duties()->first()?->assignRole('Komunikacijos koordinatorius');
+    $this->crossAdmin->duties()->first()?->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     // A user belonging to the assignable tenant.
     $this->tenantUser = makeUser($this->assignableTenant);
@@ -925,7 +926,7 @@ describe('store (Priskirti sheet)', function (): void {
         // Put the ended membership in the first quota returned so it would be picked without the date filter.
         [$former, $current] = $this->duty->assignableTenants()->get()->all();
         $otherAdminDuty = Duty::factory()->for(Institution::factory()->for($other))->create();
-        $otherAdminDuty->assignRole('Komunikacijos koordinatorius');
+        $otherAdminDuty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
         $this->crossAdmin->duties()->attach($otherAdminDuty, ['start_date' => now()->subMonth(), 'end_date' => null]);
 
         $formerDuty = Duty::factory()->for(Institution::factory()->for($former))->create();
@@ -990,7 +991,7 @@ test('saving the duty without a member list keeps its current members', function
 
 describe('choosing the quota padalinys of a seat', function (): void {
     beforeEach(function (): void {
-        Role::findByName('Komunikacijos koordinatorius', 'web')->givePermissionTo('dutiables.update.padalinys');
+        Role::findByName(ResponsibilitySeeder::UNIT_COMMUNICATION, 'web')->givePermissionTo('dutiables.update.padalinys');
 
         $this->member = makeUser($this->assignableTenant);
         $this->seat = Dutiable::factory()->create([

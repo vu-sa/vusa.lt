@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Posėdžiai
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-25
 tests:
   - resources/js/Pages/Admin/Representation/__tests__/ShowMeeting.component.test.ts
   - resources/js/Components/AdminForms/__tests__/MeetingForm.component.test.ts
@@ -291,19 +291,22 @@ kai narys gali juos matyti. Turintiems teisę atkurti posėdį jis rodomas šiuk
 
 </ChangelogNote>
 
-| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Studentų atstovas | Studentų atstovų koordinatorius | Komunikacijos koordinatorius | Centrinio biuro studentų atstovų koordinatorius |
+| Veiksmas | Bet kuris narys | Institucijos narys posėdžio metu | Atstovauti studentams (-ėms) savo darinyje, Registruoti padalinio susirinkimus ir dokumentus | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
 |---|---|---|---|---|---|---|
 | Matyti viešą posėdį | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti visą posėdžio puslapį | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Fiksuoti posėdį | – | – | ✓, savo institucijų | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Keisti posėdį, perrikiuoti punktus | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Pildyti darbotvarkės punktus ir balsavimus | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Ištrinti ir atkurti | – | – | ✓, savo institucijų | ✓, savo institucijų | ✓, savo padalinio | ✓ |
+| Matyti visą posėdžio puslapį | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | ✓, visų padalinių | ✓ |
+| Fiksuoti posėdį | – | – | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Keisti posėdį, perrikiuoti punktus | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Pildyti darbotvarkės punktus ir balsavimus | – | ✓ | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Ištrinti ir atkurti | – | – | ✓, savo institucijų | ✓, savo padalinio | – | ✓ |
+| Ištrinti visam laikui | – | – | – | – | – | ✓ |
 
 Institucija, susieta su tavo institucija [ryšiu](/sistema/rysiai), leidžia matyti ir jos
 posėdžius (vienpusis ryšys – tik kryptimi nuo tavo institucijos). Paskirtas sekretorius taip pat
-mato prižiūrimos institucijos posėdžius; tai savaime nesuteikia redagavimo teisės. Negrįžtamam
-trynimui reikia atskiros teisės; įprastos atstovų ir koordinatorių atsakomybės jos neturi.
+mato prižiūrimos institucijos posėdžius; tai savaime nesuteikia redagavimo teisės. **Revizuoti VU SA
+veiklą** leidžia matyti visų padalinių posėdžius ir fiksuoti, keisti bei trinti savo institucijų
+posėdžius. Negrįžtamai ištrinti gali **Pilnai administruoti ir matyti vusa.lt** ir
+superadministratorius; kitos atsakomybės šios teisės neturi.
 
 <ChangelogNote date="2026-10-20" title="Darbotvarkę pildo ir buvę nariai">
 

@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -98,11 +99,11 @@ test('non-html translatable fields are left untouched', function (): void {
 });
 
 test('duty description is sanitized through the controller', function (): void {
-    $role = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $role->givePermissionTo(['duties.read.padalinys', 'duties.update.padalinys']);
 
     $dutyManager = makeUser($this->tenant);
-    $dutyManager->duties()->first()->assignRole('Komunikacijos koordinatorius');
+    $dutyManager->duties()->first()->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     asUser($dutyManager)->patch(route('duties.update', $this->duty), [
         'name' => ['lt' => 'Pareigos', 'en' => 'Duty'],

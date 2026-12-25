@@ -15,6 +15,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Duties\DutyPresenter;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -27,7 +28,7 @@ beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
     // Create role if it doesn't exist and give it permissions
-    $role = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $role->givePermissionTo([
         'duties.read.padalinys',
         'duties.create.padalinys',
@@ -39,7 +40,7 @@ beforeEach(function (): void {
     $this->regularUser = makeUser($this->tenant);
     $this->dutyManager = makeUser($this->tenant);
     $this->dutyManagerDuty = $this->dutyManager->duties()->first();
-    $this->dutyManagerDuty->assignRole('Komunikacijos koordinatorius');
+    $this->dutyManagerDuty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 });
 
 describe('unauthorized access', function (): void {
@@ -111,7 +112,7 @@ describe('authorized access', function (): void {
 
     test('the page and the wizard create the same duty', function (string $routeName, int $status): void {
         $type = DutyType::factory()->create();
-        Role::findByName('Komunikacijos koordinatorius')->attachable_types()->attach($type->id);
+        Role::findByName(ResponsibilitySeeder::UNIT_COMMUNICATION)->attachable_types()->attach($type->id);
         $target = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
 
         $response = asUser($this->dutyManager)->postJson(route($routeName), [
@@ -351,7 +352,7 @@ describe('authorized access', function (): void {
         $user2 = makeUser($this->tenant);
         // Use a separate actor not assigned to this duty to avoid their own dutiable
         // being removed when current_users is updated, which would break authorization.
-        $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $roleIds = $this->dutyManagerDuty->roles()->pluck('id')->toArray();
 
         // First add both users
@@ -407,7 +408,7 @@ describe('authorized access', function (): void {
         $user3 = makeUser($this->tenant);
         // Use a separate actor not assigned to this duty to avoid their own dutiable
         // being removed when current_users is updated, which would break authorization.
-        $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $roleIds = $this->dutyManagerDuty->roles()->pluck('id')->toArray();
 
         // First add user1 and user2
@@ -447,7 +448,7 @@ describe('authorized access', function (): void {
 
 describe('validation', function (): void {
     test('requires name for store', function (): void {
-        $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
 
         $response = asUser($admin)->post(route('duties.store'), [
@@ -461,7 +462,7 @@ describe('validation', function (): void {
     });
 
     test('requires institution_id for store', function (): void {
-        $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
         $response = asUser($admin)->post(route('duties.store'), [
             'name' => ['lt' => 'Test Duty', 'en' => 'Test Duty'],
@@ -474,7 +475,7 @@ describe('validation', function (): void {
     });
 
     test('requires contacts_grouping for store', function (): void {
-        $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
 
         $response = asUser($admin)->post(route('duties.store'), [
@@ -488,7 +489,7 @@ describe('validation', function (): void {
     });
 
     test('requires valid email format for store', function (): void {
-        $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
 
         $response = asUser($admin)->post(route('duties.store'), [
@@ -535,7 +536,7 @@ describe('duty role management', function (): void {
     });
 
     test('duty permissions are tenant-scoped', function (): void {
-        $this->dutyManagerDuty->assignRole('Komunikacijos koordinatorius');
+        $this->dutyManagerDuty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
         $otherTenant = Tenant::factory()->create();
         $otherNews = News::factory()->create([
@@ -551,7 +552,7 @@ describe('duty role management', function (): void {
         ResponsibilityGrant::factory()->forDutyType($type)->of($grantedRole)->create();
 
         // Allow duty manager to attach this type
-        $managerRole = Role::findByName('Komunikacijos koordinatorius');
+        $managerRole = Role::findByName(ResponsibilitySeeder::UNIT_COMMUNICATION);
         $managerRole->attachable_types()->attach($type->id);
 
         $duty = Duty::factory()->for(Institution::factory()->for($this->tenant))->create();

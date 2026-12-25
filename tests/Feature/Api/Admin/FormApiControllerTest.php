@@ -3,6 +3,7 @@
 use App\Models\Form;
 use App\Models\Tenant;
 use App\Support\LocalizedRouteSlugs;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -12,7 +13,7 @@ beforeEach(function (): void {
     $this->otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->first() ?? Tenant::factory()->create();
 
     $this->plainUser = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
     $this->form = Form::factory()->for($this->tenant)->create([
         'name' => ['lt' => 'Testinė forma', 'en' => 'Test form'],

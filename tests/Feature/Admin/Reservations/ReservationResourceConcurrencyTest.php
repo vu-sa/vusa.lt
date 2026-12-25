@@ -9,6 +9,7 @@ use App\Models\Reservation;
 use App\Models\Resource;
 use App\Models\Tenant;
 use App\Services\ApprovalService;
+use Database\Seeders\ResponsibilitySeeder;
 use Database\Seeders\TestSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
@@ -38,7 +39,7 @@ beforeEach(function (): void {
 
     $this->tenant = Tenant::query()->firstOrFail();
     $this->owner = makeUser($this->tenant);
-    $this->manager = makeTenantUserWithRole('Išteklių administratorius', $this->tenant);
+    $this->manager = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $this->tenant);
     $this->resource = Resource::factory()->for($this->tenant)->create(['capacity' => 1, 'is_reservable' => true]);
     $this->reservation = Reservation::factory()->create([
         'start_time' => now()->addDays(2), 'end_time' => now()->addDays(2)->addHour(),

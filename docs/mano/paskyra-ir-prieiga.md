@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Paskyra ir prieiga
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Auth/AuthControllerTest.php
   - resources/js/Components/Institutions/__tests__/UserActivityRequestHistory.component.test.ts
@@ -31,7 +31,7 @@ juose rodomi tavo duomenys.
 ## Kaip tai veikia
 
 Paskyros duomenys ir pareigybių suteikiama prieiga tvarkomi atskirai.
-Pakeitus kontaktus nauja rolė nesuteikiama, o rolių peržiūra nekeičia pareigų datų.
+Pakeitus kontaktus nauja atsakomybė nesuteikiama, o atsakomybių peržiūra nekeičia pareigų datų.
 
 ### Prisijungimas {#prisijungimas}
 
@@ -73,7 +73,7 @@ Pasikeitus pareigoms arba neberandant skilties, pirmiausia verta patikrinti **At
 Atverk **Atsakomybės ir pareigybės** (`/mano/profile/roles`). Čia rasi:
 
 - dabartines, būsimas ir buvusias pareigas su institucijomis bei datomis;
-- per pareigybes gautas ir tiesiogiai paskyrai priskirtas roles;
+- per pareigybes gautas ir tiesiogiai paskyrai suteiktas atsakomybes;
 - prieinamas darbo sritis ir jų skiltis su nuorodomis;
 - datuotą pareigų pradžios ir pabaigos istoriją;
 - žymas apie iš kitos pareigybės kylančias (*ex-officio*) ar kito padalinio atstovavimo pareigas.
@@ -81,15 +81,15 @@ Atverk **Atsakomybės ir pareigybės** (`/mano/profile/roles`). Čia rasi:
 Dabartinės pareigybės rodomos pirmos ir iš karto atvertos: matyti kiekvienos atsakomybės ir jų
 aprašymai. Būsimos ir pasibaigusios pareigybės suskleistos; rodyklė eilutės gale jas atveria.
 
-<DocScreenshot name="my-roles" alt="Atsakomybės ir pareigybės: dabartinės pareigybės su datomis ir rolėmis, žemiau – kokias darbo sritis ir skiltis gali atverti" caption="Atstovė mato savo tris pareigybes ir skiltis, kurias jos jai atveria." href="/mano/profile/roles" />
+<DocScreenshot name="my-roles" alt="Atsakomybės ir pareigybės: dabartinės pareigybės su datomis ir atsakomybėmis, žemiau – kokias darbo sritis ir skiltis gali atverti" caption="Atstovė mato savo tris pareigybes ir skiltis, kurias jos jai atveria." href="/mano/profile/roles" />
 
 Jei tavo pareigos prasidės ateityje, prieigą gali gauti jau dabar, kad spėtum pasiruošti.
 Narių sąrašuose narys vis tiek rodomas tik nuo pareigų pradžios. Pabaigos diena dar įskaitoma. Tikslios taisyklės aprašytos
 skyriuje [Datos ir narystės taisyklės](/pagrindai/padaliniai-ir-pareigybes#datos),
-o bazinės galimybės be papildomos rolės – [Teisės ir rolės](/pagrindai/teises#bazine-prieiga).
+o bazinės galimybės be papildomos atsakomybės – [Teisės ir atsakomybės](/pagrindai/teises#bazine-prieiga).
 
-Jei skilties trūksta, verta patikrinti pareigų datas bei roles ir kreiptis į administratorių.
-Šiame puslapyje rolės ar pareigos nepriskiriamos.
+Jei skilties trūksta, verta patikrinti pareigų datas bei atsakomybes ir kreiptis į administratorių.
+Šiame puslapyje atsakomybės ar pareigos nepriskiriamos.
 
 ### Nustatymai ir pagalba {#pagalba}
 
@@ -172,5 +172,5 @@ Prie galiojančios neatsakytos užklausos **Atsakyti** atveria tą patį atsakym
 ## Kas ką gali {#teises}
 
 Kiekvienas prisijungęs narys peržiūri savo paskyrą bei prieigą ir keičia savo leidžiamus
-kontaktinius duomenis. Kitų narių pareigos ir rolės tvarkomos per tam skirtus
-[Organizacijos puslapius](/organizacija/), turint atitinkamą rolę.
+kontaktinius duomenis. Kitų narių pareigos ir atsakomybės tvarkomos per tam skirtus
+[Organizacijos puslapius](/organizacija/), turint atitinkamą atsakomybę.

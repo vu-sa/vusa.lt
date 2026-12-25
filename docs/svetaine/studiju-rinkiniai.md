@@ -72,17 +72,19 @@ Atlikęs pakeitimus spausk **Išsaugoti**.
 
 - **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Rinkinys paslepiamas iš viešo puslapio ir perkeliamas į šiukšlinę.
 - **Atkūrimas:** šiukšlinės sąraše pasirink **Atkurti**.
-- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Kartu pašalinami ir su šiuo rinkiniu susieti dalykai bei atsiliepimai (veiksmas prieinamas superadministratoriui).
+- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Kartu pašalinami ir su šiuo rinkiniu susieti dalykai bei atsiliepimai (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Narys be rolės | Komunikacijos koordinatorius | Centrinio biuro komunikacijos koordinatorius | Superadministratorius |
-|---|---|---|---|---|
-| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus) | ✓ |
-| Sukurti rinkinį | – | ✓ (savo padaliniui) | ✓ (visiems) | ✓ |
-| Redaguoti rinkinį ir dalykus | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) | ✓ |
-| Ištrinti visam laikui | – | – | – | ✓ |
+| Veiksmas | Narys be atsakomybės | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
+|---|---|---|---|
+| Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus) |
+| Sukurti rinkinį | – | ✓ (savo padaliniui) | ✓ (visiems) |
+| Redaguoti rinkinį ir dalykus | – | ✓ (savo padalinio) | ✓ (visų) |
+| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Ištrinti visam laikui | – | – | ✓ |
+
+**Revizuoti VU SA veiklą** leidžia peržiūrėti visų padalinių studijų rinkinius (be redagavimo).
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

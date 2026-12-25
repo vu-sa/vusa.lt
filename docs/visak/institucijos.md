@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Institucijos
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Taxonomies/TypeControllerTest.php
   - tests/Feature/Meetings/MeetingKindTest.php
@@ -134,14 +134,14 @@ Išsaugojus neaktyvią būseną, dabartinių narių pareigybių laikotarpiai už
 pareigų diena įrašoma vakar, todėl iš šių pareigų gaunama prieiga baigiasi iškart. Tai taikoma
 ir kitų padalinių deleguotiems nariams bei automatiškai gaunamoms ex-officio pareigoms.
 Iš institucijos pareigų gaunamos ex-officio pareigos kitose institucijose taip pat užbaigiamos;
-nesusijusios pareigos ir tiesiogiai suteiktos rolės lieka galioti.
+nesusijusios pareigos ir tiesiogiai suteiktos atsakomybės lieka galioti.
 
 Jei pareigybių laikotarpiai prasideda šiandien ar vėliau, deaktyvavimas neleidžiamas.
 Formoje rodomos trukdančios pareigybės ir jų pradžios datos. Pirmiau šiuos laikotarpius
 reikia atšaukti, perkelti arba pataisyti institucijos puslapyje.
 
 Anksčiau užbaigti laikotarpiai ir jų datos nesikeičia. Buvusios pareigos su institucijos
-pavadinimu ir datomis lieka nario puslapyje bei skiltyje **Rolės ir pareigybės**; pastarojoje
+pavadinimu ir datomis lieka nario puslapyje bei skiltyje **Atsakomybės ir pareigybės**; pastarojoje
 rodoma iki 10 užbaigtų laikotarpių. Pareigybių aprašai ir jų atskira aktyvumo būsena išlieka.
 
 Neaktyviai institucijai galima įrašyti tik buvusias pareigas, kurių pabaigos data ankstesnė
@@ -291,7 +291,7 @@ atstovavimo apžvalgoje.
 
 Posėdžių skirtuke rodomi tie patys posėdžiai, kuriuos matytum posėdžių sąraše: jei kurio nors posėdžio matyti negali, jis nerodomas ir čia.
 
-**Savo** institucija (kurioje eini ar netrukus pradėsi eiti pareigas) matoma pilnai, net be rolės.
+**Savo** institucija (kurioje eini ar netrukus pradėsi eiti pareigas) matoma pilnai, net be atsakomybės.
 **Kitą aktyvią** instituciją gali atidaryti kiekvienas narys, bet mato tik viešą jos pusę: apžvalgą, pareigybes ir – jei posėdžiai vieši – posėdžius. Jei posėdžiai nevieši,
 nurodoma, kad jie yra, bet nerodomi, o vietoj veiklos būklės rašoma „Veiklos būklė nerodoma“. Failų, užduočių,
 komentarų ir sekretorių toks lankytojas nemato.
@@ -626,21 +626,23 @@ institucijas. Jei toks adresas jau užimtas, priekyje pridedamas padalinio trump
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Bet kuris narys | Institucijos narys | Studentų atstovas | Studentų atstovų koordinatorius | Komunikacijos koordinatorius | Centrinio biuro koordinatoriai |
+| Veiksmas | Bet kuris narys | Institucijos narys | Atstovauti studentams (-ėms) savo darinyje | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt |
 |---|---|---|---|---|---|---|
 | Matyti sąrašą ir aktyvių institucijų viešą pusę | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Matyti visą institucijos puslapį | – | ✓ | ✓, savo ir su jomis susietų | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Fiksuoti posėdį | – | – | ✓, savo institucijose | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Pranešti „Posėdžio nebuvo“ | – | ✓ | ✓, savo institucijose | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Paklausti atstovų, ar vyko posėdis | – | – | – | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Sukurti, redaguoti, skirti sekretorius | – | – | – | ✓, savo padalinio | ✓, savo padalinio | ✓ |
-| Ištrinti ir atkurti | – | – | – | – | ✓, savo padalinio | ✓ |
-| Galutinai ištrinti | – | – | – | – | – | – |
+| Matyti visą institucijos puslapį | – | ✓ | ✓, savo ir su jomis susietų | ✓, savo padalinio | ✓, visų padalinių | ✓ |
+| Fiksuoti posėdį | – | – | ✓, savo institucijose | ✓, savo padalinio | – | ✓ |
+| Pranešti „Posėdžio nebuvo“ | – | ✓ | ✓, savo institucijose | ✓, savo padalinio | – | ✓ |
+| Paklausti atstovų, ar vyko posėdis | – | – | – | ✓, savo padalinio | – | ✓ |
+| Sukurti, redaguoti, skirti sekretorius | – | – | – | ✓, savo padalinio | – | ✓ |
+| Ištrinti ir atkurti | – | – | – | ✓, savo padalinio | – | ✓ |
+| Galutinai ištrinti | – | – | – | – | – | ✓ |
 
-„Centrinio biuro koordinatoriai“ – rolės **Centrinio biuro studentų atstovų koordinatorius** ir
-**Centrinio biuro komunikacijos koordinatorius**. Galutinai ištrinti gali tik super
-administratorius. Pareigybė su studentų atstovų [koordinavimo atsakomybe](/pagrindai/atsakomybes#teises)
-pranešimus „Posėdžio nebuvo“ tvarko ir atstovų apie posėdžius klausia kuruojamose institucijose, net be rolės.
+Galutinai ištrinti gali **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius.
+**Redaguoti savo iniciatyvų informaciją ir resursus** leidžia matyti, kurti ir redaguoti savo
+iniciatyvos institucijas (be trynimo), pranešti apie posėdžio nebuvimą ir klausti atstovų.
+**Revizuoti VU SA veiklą** mato visų padalinių institucijas. Pareigybė su studentų atstovų
+[koordinavimo atsakomybe](/pagrindai/atsakomybes#teises) pranešimus „Posėdžio nebuvo“ tvarko ir
+atstovų apie posėdžius klausia kuruojamose institucijose, net be atskiros institucijų redagavimo teisės.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

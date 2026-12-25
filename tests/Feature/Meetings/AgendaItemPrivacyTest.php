@@ -22,6 +22,7 @@ use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\MeetingSettings;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -39,7 +40,7 @@ beforeEach(function (): void {
 
     $this->meeting = Meeting::factory()->create(['start_time' => now()->addDay()]);
     $this->meeting->institutions()->attach($this->institution);
-    $this->coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->outsider = makeUser(Tenant::factory()->create());
     $this->item = AgendaItem::factory()->for($this->meeting)->create([
         'title' => ['lt' => 'Originalus neviešas pavadinimas', 'en' => 'Original internal title'],

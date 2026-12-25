@@ -33,6 +33,7 @@ use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\AgendaCompletionTaskHandler;
 use App\Tasks\Handlers\AgendaCreationTaskHandler;
 use App\Tasks\Handlers\PeriodicityGapTaskHandler;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -82,7 +83,7 @@ test('removing an empty outcome vote completes the task once', function (): void
     $recorded = Vote::factory()->additional()->for($item, 'agendaItem')->create(['decision' => 'positive']);
     expect($task->fresh()->completed_at)->toBeNull();
 
-    asUser(makeTenantUserWithRole('Komunikacijos koordinatorius', $meeting->institutions->sole()->tenant))
+    asUser(makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $meeting->institutions->sole()->tenant))
         ->patch(route('agendaItems.update', $item), ['votes' => [['id' => $recorded->id, 'decision' => 'positive']]])
         ->assertSessionHasNoErrors();
 
@@ -850,7 +851,7 @@ describe('MeetingTaskSubscriber', function (): void {
 
     describe('GetInstitutionFollowersToNotify', function (): void {
         test('stops notifying a follower whose duty was ended', function (): void {
-            $follower = makeTenantUserWithRole('Studentų atstovas');
+            $follower = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION);
             $duty = $follower->duties()->first();
             $follower->followedInstitutions()->attach($duty->institution_id);
 
@@ -1291,7 +1292,7 @@ describe('MeetingTaskSubscriber', function (): void {
         [$meeting, $task] = $this->createMeetingWithCompletionTask(1);
         $item = $meeting->agendaItems->first();
 
-        $editor = makeTenantUserWithRole('Studentų atstovų koordinatorius', $meeting->institutions->first()->tenant);
+        $editor = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $meeting->institutions->first()->tenant);
         asUser($editor)
             ->patch(route('agendaItems.update', $item), [
                 'type' => AgendaItemType::Voting->value,

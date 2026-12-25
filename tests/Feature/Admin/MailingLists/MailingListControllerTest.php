@@ -13,6 +13,7 @@ use App\Models\Institution;
 use App\Models\MailingList;
 use App\Models\MailingListMessage;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -25,7 +26,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     [$this->tenant, $this->otherTenant] = Tenant::query()->inRandomOrder()->take(2)->get();
 
-    $this->editor = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    $this->editor = makeTenantUserWithPermissions(['mailingLists.create.padalinys', 'mailingLists.read.padalinys', 'mailingLists.update.padalinys'], $this->tenant);
     $this->list = MailingList::factory()->create(['tenant_id' => $this->tenant->id]);
     $this->otherList = MailingList::factory()->create(['tenant_id' => $this->otherTenant->id]);
 });
@@ -232,8 +233,8 @@ test('a type source stores its authorized boundary and refuses forged tenant fil
     expect($this->list->sources()->sole()->filters['authorized_tenant_ids'])->toBe([$this->tenant->id]);
 });
 
-test('central coordinators can use another tenant source without a stored tenant cap', function (): void {
-    $central = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', Tenant::main());
+test('a full administrator can use another tenant source without a stored tenant cap', function (): void {
+    $central = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, Tenant::main());
     asUser($central)->post(route('mailingLists.sources.store', $this->list), [
         'type' => 'mailing_list', 'source_id' => $this->otherList->id, 'address_mode' => 'holder',
     ])->assertSessionHasNoErrors();
@@ -310,9 +311,9 @@ test('a failed local save cleans up the newly created remote list so creation ca
     expect(MailingList::query()->where('address', 'retry@konf.vusa.lt')->exists())->toBeFalse();
 });
 
-test('a unit coordinator cannot select the central-office preset outside their authorized tenants', function (): void {
+test('a unit editor cannot select the central-office preset outside their authorized tenants', function (): void {
     $tenant = Tenant::query()->where('type', TenantType::Padalinys)->first();
-    $editor = makeTenantUserWithRole('Studentų atstovų koordinatorius', $tenant);
+    $editor = makeTenantUserWithPermissions(['mailingLists.create.padalinys', 'mailingLists.read.padalinys', 'mailingLists.update.padalinys'], $tenant);
     $list = MailingList::factory()->for($tenant)->create();
     $type = DutyType::factory()->create();
     asUser($editor)->post(route('mailingLists.sources.store', $list), [

@@ -10,6 +10,7 @@ use App\Models\Tenant;
 use App\Models\TenantHomepageContent;
 use App\Models\User;
 use App\Services\FileUsageScanner;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
@@ -247,7 +248,7 @@ describe('owners and freshness', function (): void {
 
 test('content references are shown only when their owning page can be viewed', function (): void {
     $tenant = Tenant::query()->first();
-    $viewer = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $viewer = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $ownPart = makeTiptapImagePart($this->url);
     $own = Page::factory()->create([
         'tenant_id' => $tenant->id,
@@ -285,7 +286,7 @@ test('unowned content still counts without exposing record details', function ()
 
 test('a saved draft requires ownership and current permission to edit its record', function (): void {
     $tenant = Tenant::query()->first();
-    $viewer = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $viewer = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $own = News::factory()->create(['tenant_id' => $tenant->id]);
     $other = News::factory()->create(['tenant_id' => Tenant::query()->whereKeyNot($tenant->id)->first()->id]);
     $visible = ContentEditorDraft::create([

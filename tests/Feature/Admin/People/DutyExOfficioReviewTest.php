@@ -12,6 +12,7 @@ use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\AccessChangedNotification;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
@@ -23,7 +24,7 @@ beforeEach(function (): void {
     $this->travelTo(now()->setDate(2026, 10, 30)->startOfDay());
     Event::fake([DutiableChanged::class]);
     $this->tenant = Tenant::query()->first();
-    $role = Role::findByName('Komunikacijos koordinatorius');
+    $role = Role::findByName(ResponsibilitySeeder::UNIT_COMMUNICATION);
     $role->givePermissionTo(['duties.read.padalinys', 'duties.update.padalinys', 'users.read.padalinys']);
     $this->manager = makeUser($this->tenant);
     $this->manager->duties()->first()->assignRole($role);

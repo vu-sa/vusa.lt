@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Services\ModelAuthorizer;
 use App\Services\Permissions\PermissionMapBuilder;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -219,7 +220,7 @@ test('permanent deletion refuses child types', function (string $resource, strin
 
 test('permanent deletion refuses a duty type with roles', function (): void {
     $type = DutyType::factory()->create();
-    $role = Role::query()->where('name', 'Studentų atstovų koordinatorius')->firstOrFail();
+    $role = Role::query()->where('name', ResponsibilitySeeder::REP_COORDINATION)->firstOrFail();
     ResponsibilityGrant::factory()->forDutyType($type)->of($role)->create();
     $type->delete();
 
@@ -243,7 +244,7 @@ test('permanent deletion removes a trashed type without dependencies', function 
 
 test('removing a duty type assignment removes its roles and invalidates warmed access maps', function (): void {
     $type = DutyType::factory()->create();
-    $role = Role::query()->where('name', 'Studentų atstovų koordinatorius')->firstOrFail();
+    $role = Role::query()->where('name', ResponsibilitySeeder::REP_COORDINATION)->firstOrFail();
     ResponsibilityGrant::factory()->forDutyType($type)->of($role)->create();
     $duty = $this->user->duties()->first();
     $duty->types()->attach($type);

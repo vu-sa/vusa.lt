@@ -6,6 +6,7 @@ use App\Models\ContentPart;
 use App\Models\Page;
 use App\Models\Tenant;
 use App\Services\ContentEditorService;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -20,7 +21,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $tenant = Tenant::main();
 
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
 
     $this->page = Page::factory()->for($tenant)->create(['title' => 'Bandomasis puslapis']);
     // Drop the factory's default tiptap part so the hero block is the only one — keeps

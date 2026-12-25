@@ -3,6 +3,7 @@
 use App\Models\Meeting;
 use App\Models\SupportRequest;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -80,7 +81,7 @@ test('the phone composer opens on tap and adds links and mentions', function ():
 });
 
 test('a reply can be posted and reloaded on both discussion surfaces', function (string $type): void {
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', Tenant::query()->firstOrFail());
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, Tenant::query()->firstOrFail());
     if ($type === 'meeting') {
         $commentable = Meeting::factory()->create();
         $commentable->institutions()->attach($user->duties()->firstOrFail()->institution_id);

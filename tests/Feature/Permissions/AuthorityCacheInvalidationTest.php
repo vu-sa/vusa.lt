@@ -9,6 +9,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
 use App\Support\AuthorityCacheExpiry;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,7 @@ test('authority boundaries are queried once per request or job while each cache 
 
 test('moving an institution clears non-ended holders access after commit', function (bool $scheduled): void {
     $tenant = Tenant::query()->first();
-    $holder = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $holder = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     if ($scheduled) {
         $holder->duties()->first()->pivot->update(['start_date' => today()->addMonth()]);
     }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
@@ -14,7 +15,7 @@ test('a background admin API call leaves the success message for the page that f
         fn (): RedirectResponse => redirect()->route('dashboard')->with('success', 'Išsaugota.'),
     );
 
-    asUser(makeTenantUserWithRole('Komunikacijos koordinatorius', Tenant::query()->first()));
+    asUser(makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, Tenant::query()->first()));
 
     $this->post('/mano/_test/flash')->assertRedirect(route('dashboard'));
 

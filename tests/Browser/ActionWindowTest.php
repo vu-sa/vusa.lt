@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -18,7 +19,7 @@ beforeEach(function (): void {
     // permissions, so the test should be wrong if that grant ever changes.
     $this->representative = makeUser(Tenant::query()->first());
     $this->representative->update(['pronouns' => ['lt' => 'jis / jo', 'en' => 'he / him']]);
-    $this->representative->duties()->first()->assignRole('Studentų atstovas');
+    $this->representative->duties()->first()->assignRole(ResponsibilitySeeder::REPRESENTATION);
 });
 
 /** The shell's "+ Sukurti" button in the top bar. */

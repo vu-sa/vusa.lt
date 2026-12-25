@@ -1,7 +1,7 @@
 ---
 title: Mokymosi kelias
 doc_status: reviewed
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Learning/ResolveLearningPathTest.php
   - resources/js/Pages/Admin/Learning/__tests__/ShowLearningStep.component.test.ts
@@ -129,9 +129,11 @@ laukia žingsnis „Perduok patirtį kitam atstovui“: susitik su įpėdiniu ar
 | Kas | Ką gali |
 |---|---|
 | Kiekvienas narys | Matyti savo kelią, žymėti pažangą |
-| Studentų atstovų koordinatorius (atsakingas už institucijas) | Matyti koordinuojamo atstovo pažangą jo atstovo įraše, skirtuke **Mokymosi kelias** |
-| Studentų atstovų koordinatorius | Atverti Wiki → Turinio tvarkymas → Kelio žingsniai, kurti ir redaguoti žingsnius, kurių visos auditorijos apribotos savo padaliniu |
-| Centrinio biuro studentų atstovų koordinatorius | Kurti ir redaguoti visų auditorijų žingsnius |
+| **Koordinuoti studentų (-čių) atstovus (-es) padalinyje** | Matyti koordinuojamo atstovo pažangą jo atstovo įraše, skirtuke **Mokymosi kelias** |
+| Superadministratorius | Atverti **Wiki → Turinio tvarkymas → Kelio žingsniai**, kurti ir redaguoti visų auditorijų žingsnius |
+
+Nė viena įprasta atsakomybė šiuo metu neturi kelio žingsnių kūrimo ar redagavimo teisės – juos
+tvarko tik superadministratorius (arba narys, kurio atsakomybei šios teisės suteiktos atskirai).
 
 Tavo pažangą matantys koordinatoriai nurodomi po kelio antrašte.
 

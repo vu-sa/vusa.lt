@@ -17,6 +17,7 @@ use App\Services\MeetingCompletionService;
 use App\Settings\MeetingSettings;
 use App\Support\AgendaTemplates\StaffEvaluationTemplate;
 use App\Support\AgendaTemplates\TemplateField;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Scout\EngineManager;
@@ -31,7 +32,7 @@ beforeEach(function (): void {
     $this->institution->types()->attach($this->type);
     $this->meeting = Meeting::factory()->create(['start_time' => now()->addDay()]);
     $this->meeting->institutions()->attach($this->institution);
-    $this->editor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->editor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->evaluationData = [
         'procedure' => 'attestation',
         'position' => 'associate_professor',

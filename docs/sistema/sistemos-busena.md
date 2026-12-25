@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Sistemos būsena
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/System/SystemStatusTest.php
   - tests/Unit/Services/SystemMonitorServiceTest.php
@@ -98,13 +98,15 @@ Norėdamas atnaujinti paslaugų būseną ir metrikas, puslapio viršuje paspausk
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Studentų atstovų koordinatorius | Narys su rolių peržiūros teise | Super Admin |
+| Veiksmas | Padalinio atsakomybės | Revizuoti VU SA veiklą, Pilnai administruoti ir matyti vusa.lt | Superadministratorius |
 |---|---|---|---|
 | Matyti sistemos būsenos puslapį | – | ✓ | ✓ |
 | Matyti paslaugų būseną ir įrenginių statistiką | – | ✓ | ✓ |
 | Matyti ir vykdyti priežiūros veiksmus | – | – | ✓ |
 
-Skiltis matoma tik nariams, turintiems teisę peržiūrėti roles. Priežiūros veiksmų vykdymas yra prieinamas išskirtinai **Super Admin** rolei.
+Skiltis matoma tik nariams, turintiems atsakomybių peržiūros teisę (**Revizuoti VU SA veiklą**,
+**Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui). Priežiūros veiksmų vykdymas
+prieinamas tik superadministratoriui.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

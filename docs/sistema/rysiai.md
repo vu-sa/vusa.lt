@@ -136,13 +136,14 @@ per tipus. Jos pažymėtos „Per tipą“ ir keičiamos tipo kortelėje.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Studentų atstovų koordinatorius | Super Admin |
+| Veiksmas | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Matyti visas VU SA atstovavimo veiklas | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
 |---|---|---|
 | Matyti susijusias institucijas institucijos kortelėje | ✓ | ✓ |
 | Kurti, keisti ir šalinti ryšius | – | ✓ |
 | Matyti ryšius Institucijų grafe | ✓ | ✓ |
 
-Ryšius tvarkyti gali **Super Admin** arba narys, kurio rolei suteikti visos platformos ryšių leidimai.
+Ryšius tvarkyti gali **Pilnai administruoti ir matyti vusa.lt**, superadministratorius arba narys,
+kurio atsakomybei suteikti visos platformos ryšių leidimai.
 Teisė redaguoti instituciją ar tipą ryšių tvarkyti neleidžia, nes ryšys atveria kitų institucijų duomenis.
 
 ## Pranešimai ir automatizavimas {#pranesimai}

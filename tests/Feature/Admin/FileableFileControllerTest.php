@@ -6,6 +6,7 @@ use App\Models\Meeting;
 use App\Models\Tenant;
 use App\Services\Sharepoint\SharepointGraphService;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Microsoft\Graph\Generated\Models\DriveItem;
@@ -118,7 +119,7 @@ describe('store', function (): void {
     test('a coordinator uploads to a meeting of their own padalinys', function (): void {
         $this->graph->shouldReceive('uploadDriveItem')->once()->andReturn(fakeDriveItem('item-a', 'Protokolas.pdf'));
 
-        asUser(makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant))
+        asUser(makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant))
             ->post(route('fileableFiles.store', ['type' => 'Meeting', 'id' => $this->meeting->id]), [
                 'files' => [['file' => UploadedFile::fake()->create('Protokolas.pdf', 10, 'application/pdf'), 'type' => 'Protokolai', 'date' => '2026-09-12']],
             ])
@@ -130,7 +131,7 @@ describe('store', function (): void {
         $otherMeeting = Meeting::factory()->create();
         $otherMeeting->institutions()->attach($otherInstitution);
 
-        asUser(makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant))
+        asUser(makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant))
             ->post(route('fileableFiles.store', ['type' => 'Meeting', 'id' => $otherMeeting->id]), [
                 'files' => [['file' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf'), 'type' => 'Protokolai', 'date' => '2026-09-12']],
             ])

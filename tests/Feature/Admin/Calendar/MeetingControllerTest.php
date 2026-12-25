@@ -21,6 +21,7 @@ use App\Settings\MeetingSettings;
 use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
 use Carbon\Carbon;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -33,7 +34,7 @@ beforeEach(function (): void {
     $this->user = makeUser($this->tenant);
 
     // Create an admin user with Communication Coordinator role
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
     // Create an institution for testing
     $this->institution = Institution::factory()->for($this->tenant)->create();
@@ -875,7 +876,7 @@ describe('Posėdžiai collection', function (): void {
     });
 
     test('a student representative can open the collection without an own read grant', function (): void {
-        $rep = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+        $rep = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant);
 
         asUserWithInertia($rep)
             ->get(route('meetings.index'))
@@ -1042,8 +1043,8 @@ describe('editing a meeting', function (): void {
         expect($this->meeting->fresh()->trashed())->toBeFalse();
     });
 
-    test('a student representative coordinator deletes only meetings of their own institutions', function (): void {
-        $coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    test('whoever may delete only their own meetings cannot delete others in the padalinys', function (): void {
+        $coordinator = makeTenantUserWithPermissions(['meetings.read.padalinys', 'meetings.delete.own'], $this->tenant);
         $own = Meeting::factory()->hasAttached($coordinator->duties()->first()->institution)->has(AgendaItem::factory())->create();
 
         asUser($coordinator)->delete(route('meetings.destroy', $this->meeting))->assertForbidden();

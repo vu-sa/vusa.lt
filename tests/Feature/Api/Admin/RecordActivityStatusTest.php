@@ -14,6 +14,7 @@ use App\Services\InstitutionRelationService;
 use App\Services\Institutions\InstitutionQueries;
 use App\Services\InstitutionStatusSnapshotService;
 use App\Services\RepStatisticsScope;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -23,7 +24,7 @@ beforeEach(function (): void {
     $this->travelTo('2026-10-25 12:00:00');
     $this->tenant = Tenant::query()->representational()->firstOrFail();
     $this->institution = Institution::factory()->for($this->tenant)->create();
-    $this->actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 });
 
 test('institution activity updates preserve attributes and type assignments', function (): void {
@@ -60,7 +61,7 @@ test('institution deactivation rejects same-day and future assignments atomicall
 test('status endpoints authorize the owning record and validate the activity flag', function (string $entity): void {
     $record = $entity === 'institutions' ? $this->institution : Duty::factory()->for($this->institution)->create();
     $url = route("api.v1.admin.{$entity}.status.update", $record);
-    $otherActor = makeTenantUserWithRole('Komunikacijos koordinatorius', Tenant::factory()->create());
+    $otherActor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, Tenant::factory()->create());
 
     asUser($otherActor)->patchJson($url, ['is_active' => false])->assertForbidden();
     asUser($this->actor)->patchJson($url, ['is_active' => 'invalid'])->assertUnprocessable()->assertJsonValidationErrors('is_active');

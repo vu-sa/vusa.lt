@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Laiškų eilė
-last_reviewed: 2026-10-31
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/System/MailQueueControllerTest.php
   - tests/Browser/MailQueueLayoutTest.php
@@ -29,8 +29,9 @@ vienu santraukos laišku. Skiltis pasiekiama adresu
 
 ## Kas ką gali {#teises}
 
-Sistemos būsenos ir rolių peržiūros prieigą turintys nariai gali matyti eilę. Tik rolę
-„Super Admin“ turintis narys gali pašalinti laukiančius pranešimus.
+Atsakomybių peržiūros teisę turintys nariai (**Revizuoti VU SA veiklą**, **Pilnai administruoti ir
+matyti vusa.lt** ir superadministratorius) gali matyti eilę ir laiškų peržiūrą. Pašalinti laukiančius
+pranešimus gali tik superadministratorius.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

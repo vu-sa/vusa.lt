@@ -6,6 +6,7 @@ use App\Models\News;
 use App\Models\Page;
 use App\Models\Tenant;
 use App\Services\ContentEditorService;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 
@@ -13,7 +14,7 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
-    $this->editor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->editor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 });
 
 dataset('the choice', [

@@ -11,6 +11,7 @@ use App\Services\ApprovalService;
 use App\States\ReservationResource\Lent;
 use App\States\ReservationResource\Reserved;
 use App\Tasks\Enums\ActionType;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -44,7 +45,7 @@ beforeEach(function (): void {
     $this->user = makeUser($this->tenant);
 
     $this->resourceManager = makeUser($this->tenant);
-    $this->resourceManager->duties()->first()->assignRole('Išteklių administratorius');
+    $this->resourceManager->duties()->first()->assignRole(ResponsibilitySeeder::RESERVATIONS);
 
     $this->category = ResourceCategory::factory()->create();
 

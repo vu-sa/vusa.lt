@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Tipai ir kategorijos
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Meetings/MeetingKindTest.php
   - tests/Feature/Permissions/DutyTypeAssignmentTest.php
@@ -85,8 +85,8 @@ Pareigybės potipis gauna ir tėvinių tipų atsakomybes. Pareigybių tipams neg
 
 Tipo skirtuke **Atsakomybės** matyti visi jam galiojantys suteikimai ir jų aprėptis, taip pat
 iš tėvinių tipų paveldėti suteikimai, pažymėti „Paveldėta iš tipo …“. Pavyzdžiui, jei
-*Koordinatoriaus* tipui suteiktas „Problemų redaktorius“, jį gauna ir *Pirmininko* bei
-*Administratoriaus* potipių pareigybės. Atvirkščiai neveikia: potipiui suteikta atsakomybė
+*Koordinatoriaus (-ės)* tipui suteikta **Atnaujinti ir tvarkyti problemų sąrašą**, ją gauna ir
+*Padalinio ar iniciatyvos vadovo (-ės)* bei *Administratoriaus (-ės)* potipių pareigybės. Atvirkščiai neveikia: potipiui suteikta atsakomybė
 tėviniam tipui neperduodama. Atverk
 atsakomybę arba spausk **Atverti atsakomybes**, tada jos skirtuke **Kam suteikta** spausk
 **Pridėti tipą**. Pasirink tipą ir, jei paskirtis to reikalauja, padalinį, institucijų tipą ar
@@ -102,7 +102,9 @@ pašalink tą suteikimą ir suteik iš naujo su teisinga aprėptimi. Sistema jos
 
 ## Kas ką gali {#teises}
 
-Rolė **Super Admin** leidžia tvarkyti visus penkis sąrašus. Kitiems naudotojams sąrašai ir veiksmai
+Superadministratorius gali tvarkyti visus penkis sąrašus. Atsakomybė **Pilnai administruoti ir
+matyti vusa.lt** leidžia peržiūrėti institucijų ir pareigybių tipus bei tvarkyti renginių tipus,
+išteklių ir problemų kategorijas. Kitiems naudotojams sąrašai ir veiksmai
 rodomi pagal suteiktas teises; teisė tvarkyti institucijas ar pareigybes savaime nesuteikia teisės
 keisti bendro tipų sąrašo.
 

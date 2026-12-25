@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Problemos
-last_reviewed: 2026-11-07
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Problems/ProblemControllerTest.php
   - tests/Feature/Admin/Problems/AgendaItemProblemControllerTest.php
@@ -10,7 +10,7 @@ tests:
   - tests/Feature/Admin/Management/InstitutionControllerTest.php
   - tests/Feature/Permissions/StudentRepresentativeRoleTest.php
   - tests/Feature/Permissions/BaselineAccessTest.php
-  - tests/Feature/Seeders/RoleSeedersTest.php
+  - tests/Feature/Seeders/ResponsibilitySeederTest.php
   - tests/Feature/System/AdminNavigationCatalogTest.php
   - resources/js/Components/AdminForms/__tests__/ProblemForm.component.test.ts
   - resources/js/Pages/Admin/Problems/__tests__/IndexProblem.component.test.ts
@@ -72,7 +72,7 @@ Problemos puslapyje šalia būsenos rodoma, kiek dienų problema atvira arba per
 
 Kategorijos padeda rasti panašias problemas: pagal jas filtruojamas sąrašas. Jos **bendros visiems
 padaliniams**, pvz., „Komunikacija“, „Procesai“, „Administracinės problemos“. Kategorijas tvarko
-centrinio biuro koordinatoriai skiltyje **ViSAK → Problemos → Problemų kategorijos**
+**Pilnai administruoti ir matyti vusa.lt** ir superadministratorius skiltyje **ViSAK → Problemos → Problemų kategorijos**
 (`/mano/problemCategories`):
 
 - Naujai kategorijai reikia lietuviško pavadinimo, aprašymas neprivalomas. Aprašymas rodomas
@@ -121,7 +121,7 @@ filtras **Man priskirtos** rodo problemas, kurių atsakingas asmuo esi tu.
 
 ### Kas mato problemas
 
-Problemas mato **kiekvienas narys, net be rolės**: visų padalinių problemos yra bendra žinių bazė.
+Problemas mato **kiekvienas narys, net be atsakomybės**: visų padalinių problemos yra bendra žinių bazė.
 Sąraše visi padaliniai rodomi kartu, o savo padalinio problemas atsirenki greituoju filtru.
 
 ## Veiksmai
@@ -160,25 +160,29 @@ pavadinimą ar aprašymą. Susietą problemą atsieja mygtukas **Atsieti**.
 ### Ištrinti ir atkurti
 
 **Ištrinta** problema patenka į [šiukšlinę](/pagrindai/platforma#siuksline), iš kurios ją galima
-**atkurti**. Galutinai ištrinti problemą gali tik super administratorius.
+**atkurti**. Galutinai ištrinti problemą gali **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius.
 
 ## Kas ką gali {#teises}
 
-Problemas kelia ir tvarko **studentų atstovai** ir **koordinatoriai**. Koordinatoriai rolę
-**Problemų redaktorius** gauna automatiškai pagal pareigybės tipą „Koordinatorius (-ė)“ (žr.
-[Rolės pagal pareigybės tipą](/pagrindai/teises#roles-pagal-pareigybes-tipa)).
+Problemas kelia ir tvarko **studentų atstovai** ir **koordinatoriai**. Koordinatoriai atsakomybę
+**Atnaujinti ir tvarkyti problemų sąrašą** gauna automatiškai pagal pareigybės tipą „Koordinatorius (-ė)“ (žr.
+[Atsakomybės pagal pareigybės tipą](/pagrindai/teises#roles-pagal-pareigybes-tipa)).
 
-| Veiksmas | Bet kuris narys | Studentų atstovas, Problemų redaktorius | Studentų atstovų koordinatorius, Komunikacijos koordinatorius | Centrinio biuro komunikacijos koordinatorius | Centrinio biuro studentų atstovų koordinatorius |
-|---|---|---|---|---|---|
-| Matyti visų padalinių problemas | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Užregistruoti problemą | – | ✓, savo padalinyje | ✓, savo padalinyje | ✓ | ✓ |
-| Redaguoti ir keisti būseną | – | ✓, **bet kurią** savo padalinio | ✓, savo padalinio | ✓ | ✓ |
-| Ištrinti ir atkurti | – | – | ✓, savo padalinio | – | ✓ |
-| Tvarkyti kategorijas | – | – | – | ✓, be trynimo | ✓ |
-| Galutinai ištrinti | – | – | – | – | – |
+| Veiksmas | Bet kuris narys | Atstovauti studentams (-ėms) savo darinyje, Redaguoti savo iniciatyvų informaciją ir resursus | Atnaujinti ir tvarkyti problemų sąrašą, Koordinuoti studentų (-čių) atstovus (-es) padalinyje, Vadovauti padaliniui | Pilnai administruoti ir matyti vusa.lt |
+|---|---|---|---|---|
+| Matyti visų padalinių problemas | ✓ | ✓ | ✓ | ✓ |
+| Užregistruoti problemą | – | ✓, savo padalinyje | ✓, savo padalinyje | ✓ |
+| Redaguoti ir keisti būseną | – | ✓, **bet kurią** savo padalinio | ✓, savo padalinio | ✓ |
+| Ištrinti ir atkurti | – | – | ✓, savo padalinio | ✓ |
+| Tvarkyti kategorijas | – | – | – | ✓ |
+| Galutinai ištrinti | – | – | – | ✓ |
 
-Galutinai ištrinti gali tik super administratorius. Susieti problemą su darbotvarkės klausimu gali
-tas, kas gali redaguoti tą klausimą (žr. [Darbotvarkės klausimai](/visak/darbotvarkes-klausimai#teises)).
+Galutinai ištrinti ir tvarkyti kategorijas gali **Pilnai administruoti ir matyti vusa.lt** ir
+superadministratorius. **Redaguoti vusa.lt padalinio puslapio informaciją** ir **Matyti visas VU SA
+atstovavimo veiklas** problemų redagavimo teisių nesuteikia (komunikacijos koordinatoriaus
+pareigybės tipas problemų teises paveldi per tėvinį tipą „Koordinatorius (-ė)“). Susieti problemą su
+darbotvarkės klausimu gali tas, kas gali redaguoti tą klausimą (žr.
+[Darbotvarkės klausimai](/visak/darbotvarkes-klausimai#teises)).
 
 ::: info Studentų atstovas redaguoja visas padalinio problemas
 Kol kas studentų atstovas gali keisti ne tik savo iškeltas, bet ir kolegų to paties padalinio

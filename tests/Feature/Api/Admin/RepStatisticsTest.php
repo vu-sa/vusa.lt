@@ -19,6 +19,7 @@ use App\Services\InstitutionStatusSnapshotService;
 use App\Services\RepMetricReportService;
 use App\Services\RepStatisticsCache;
 use Carbon\CarbonImmutable;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
@@ -176,7 +177,7 @@ test('reconstruction excludes later registrations and later task completions', f
 test('a coordinator receives only their own tenants even after another tenant cache is warm', function (): void {
     $other = Tenant::query()->representational()->whereKeyNot($this->tenant->id)->firstOrFail();
     asUser(makeAdminUser())->getJson(route('api.v1.admin.visak.repMetrics', ['tenant_ids' => [$other->id]]))->assertOk();
-    $coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
     asUser($coordinator)->getJson(route('api.v1.admin.visak.repMetrics', ['tenant_ids' => [$this->tenant->id]]))
         ->assertOk()->assertJsonMissingPath('data.contributors');
     asUser($coordinator)->getJson(route('api.v1.admin.visak.repMetrics', ['tenant_ids' => [$other->id]]))->assertForbidden();

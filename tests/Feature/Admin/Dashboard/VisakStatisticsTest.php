@@ -22,6 +22,7 @@ use App\Services\AdminNavigation\AdminNavigationCatalog;
 use App\Settings\AtstovavimasSettings;
 use App\Support\AgendaTemplates\StaffEvaluationTemplate;
 use Carbon\CarbonImmutable;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\Fluent\AssertableJson as JsonAssert;
@@ -38,7 +39,7 @@ beforeEach(function (): void {
     Cadence::query()->delete();
     $this->cadence = Cadence::factory()->forYear(2026)->create();
     $this->tenant = Tenant::factory()->create(['shortname' => 'A padalinys']);
-    $this->coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
 
     $this->root = InstitutionType::factory()->withGovernanceScope(InstitutionScope::University)->create();
     $this->council = InstitutionType::factory()->for($this->root, 'parent')
@@ -286,7 +287,7 @@ test('a foreign selection falls back to the actor’s visible units on the page 
     $foreign = Tenant::factory()->create(['shortname' => 'B padalinys']);
     visakStatisticsInstitution($this->tenant, $this->committee, 'Vietinė institucija');
     visakStatisticsInstitution($foreign, $this->committee, 'Svetima institucija');
-    $globalCoordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    $globalCoordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
     $query = ['tenant_ids' => [$foreign->id]];
     $pageUrl = route('dashboard.atstovavimas.statistika', $query);
     $exportUrl = route('dashboard.atstovavimas.statistika.export', $query);
@@ -307,7 +308,7 @@ test('a foreign selection falls back to the actor’s visible units on the page 
 });
 
 test('statistics is hidden in navigation and unavailable for export without visible units', function (): void {
-    $rep = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+    $rep = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant);
 
     asUserWithInertia($rep)->get(route('dashboard.atstovavimas.statistika'))->assertInertia(fn (Assert $page) => $page
         ->where('canViewStatistics', false)
@@ -384,7 +385,7 @@ test('statistics counts vacancies by current holder presence and exports the sam
     grantPurpose($inactiveDuty, ResponsibilityPurpose::StudentRepresentation);
     Duty::factory()->for($noInfo)->create();
 
-    $actor = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
     $query = ['tenant_ids' => [$other->id, $this->tenant->id]];
 
     visakStatisticsData($actor, 'coverage', $query)
@@ -822,7 +823,7 @@ test('comparison pools rates across padaliniai and returns only rounded averages
     }
     $response->assertDontSee('Comparison council')->assertDontSee('Foreign council');
 
-    $centralCoordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    $centralCoordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
     asUser($centralCoordinator)->getJson($url)->assertOk()->assertJsonPath('data.averages', $averages);
 });
 
@@ -921,7 +922,7 @@ test('previous term comparison shifts both selected boundaries and uses staffing
     grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
     $holder = User::factory()->create();
     $holder->duties()->attach($duty, ['start_date' => '2025-10-01', 'end_date' => '2025-10-20']);
-    $actor = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
 
     visakStatisticsData($actor, 'comparison', ['tenant_ids' => [$this->tenant->id], 'from' => '2026-10-01'])
         ->where('previous', [

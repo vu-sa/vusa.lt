@@ -5,6 +5,7 @@ use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 
@@ -12,7 +13,7 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
-    $this->admin = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_LEADERSHIP, $this->tenant);
     $this->institution = Institution::factory()->for($this->tenant)->create();
 });
 
@@ -91,12 +92,11 @@ describe('tasks.store taskable handling', function (): void {
     });
 
     /**
-     * The guard deliberately checks `view` and not `update`: a student representative holds
-     * tasks.create.padalinys with only institutions.read.own, and tasking their own
-     * institution is precisely what the feature exists for.
+     * The guard deliberately checks `view` and not `update`, so whoever may create tasks can
+     * file one on an institution they belong to but cannot edit.
      */
-    test('a student representative can file a task on their own institution', function (): void {
-        $rep = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+    test('a member who may create tasks can file one on their own institution', function (): void {
+        $rep = makeTenantUserWithPermissions(['tasks.create.padalinys'], $this->tenant);
         $ownInstitution = $rep->duties()->first()->institution;
 
         asUser($rep)->post(route('tasks.store'), [

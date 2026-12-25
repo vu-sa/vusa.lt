@@ -3,6 +3,7 @@
 use App\Actions\Media\AddImageMedia;
 use App\Models\Banner;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
@@ -17,7 +18,7 @@ it('previews the banner image and changes its status in the collection', functio
     Storage::fake('spatieMediaLibrary', ['url' => '/__banner-image']);
     Queue::fake([PerformConversionsJob::class]);
     $tenant = Tenant::query()->first();
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $banner = Banner::factory()->for($tenant)->create([
         'title' => 'Banerio vizualas',
         'is_active' => 1,

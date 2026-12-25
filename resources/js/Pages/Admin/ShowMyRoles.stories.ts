@@ -64,7 +64,7 @@ const meta = preview.meta({
           isExOfficio: false,
           roles: [
             {
-              title: 'Studentų atstovų koordinatorius',
+              title: 'Koordinuoti studentų (-čių) atstovus (-es) padalinyje',
               description: 'Koordinuoja padalinio studentų atstovus, tvirtina institucijų veiklą ir tvarko padalinio problemas.',
             },
           ],

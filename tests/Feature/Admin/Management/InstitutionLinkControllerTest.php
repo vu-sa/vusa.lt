@@ -7,6 +7,7 @@ use App\Models\InstitutionType;
 use App\Models\InstitutionTypeLink;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -26,7 +27,7 @@ beforeEach(function (): void {
     $this->type = InstitutionType::factory()->create();
     $this->manager = relationshipsManager($this->tenant);
     // Editing an institution never extends to linking it: links grant data access.
-    $this->coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 });
 
 describe('unauthorized access', function (): void {

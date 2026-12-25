@@ -21,6 +21,7 @@ use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\ModelAuthorizer;
 use App\Services\Permissions\AccessChangeAnalyzer;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
@@ -146,7 +147,7 @@ test('merge preserves closure and past seats and logs their old source', functio
 });
 
 test('self lockout sees role loss through a derived seat and rolls everything back', function (): void {
-    $role = Role::findByName('Komunikacijos koordinatorius');
+    $role = Role::findByName(ResponsibilitySeeder::UNIT_COMMUNICATION);
     $this->targetDuty->assignRole($role);
     $this->sourceDuty->exOfficioTargetDuties()->attach($this->targetDuty->id);
     $source = reconcilerSource();

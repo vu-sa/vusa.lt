@@ -4,7 +4,7 @@ use App\Jobs\SyncDocumentFromSharePointJob;
 use App\Models\Document;
 use App\Models\Institution;
 use App\Models\Tenant;
-use Database\Seeders\RoleDocumentManagerSeeder;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 
@@ -14,7 +14,7 @@ beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->regularUser = makeUser($this->tenant);
     $this->documentManager = makeUser($this->tenant);
-    $this->documentManager->duties()->first()->assignRole(RoleDocumentManagerSeeder::NAME);
+    $this->documentManager->duties()->first()->assignRole(ResponsibilitySeeder::UNIT_MEETINGS);
     $this->institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
 });
 

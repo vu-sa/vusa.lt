@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Studijų programos
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Management/StudyProgramControllerTest.php
   - tests/Feature/StudyPrograms/ProgramCommitteeLinksTest.php
@@ -182,18 +182,15 @@ peržiūrėti, rodomas tik jų skaičius.
 
 ## Kas ką gali {#teises}
 
-| Veiksmas | Studentų atstovas | Komunikacijos koordinatorius | Centrinio biuro koordinatoriai | Superadministratorius |
+| Veiksmas | Atstovauti studentams (-ėms) savo darinyje | Vadovauti padaliniui, Redaguoti vusa.lt padalinio puslapio informaciją, Koordinuoti studentų (-čių) atstovus (-es) padalinyje | Matyti visas VU SA atstovavimo veiklas, Revizuoti VU SA veiklą | Pilnai administruoti ir matyti vusa.lt, Superadministratorius |
 |---|---|---|---|---|
 | Matyti studijų programas | – | ✓, savo padalinio | ✓, visų padalinių | ✓ |
-| Sukurti naują programą | – | ✓, savo padalinyje | ✓, visų padalinių | ✓ |
-| Redaguoti programą | – | ✓, savo padalinyje | ✓, visų padalinių | ✓ |
-| Sujungti programas | – | ✓, savo padalinyje | ✓, visų padalinių | ✓ |
+| Sukurti naują programą | – | ✓, savo padalinyje | – | ✓ |
+| Redaguoti programą | – | ✓, savo padalinyje | – | ✓ |
+| Sujungti programas | – | ✓, savo padalinyje | – | ✓ |
 | Atnaujinti sąrašą pagal oficialius duomenis | – | – | – | ✓ |
-| Ištrinti programą (jei nenaudojama) | – | ✓, savo padalinyje | ✓, visų padalinių | ✓ |
+| Ištrinti programą (jei nenaudojama) / atkurti | – | ✓, savo padalinyje | – | ✓ |
 | Ištrinti programą visam laikui | – | – | – | ✓ (tik be istorijos) |
-
-Centrinio biuro koordinatoriai lentelėje – **Centrinio biuro komunikacijos koordinatorius**.
-Studentų atstovų koordinatorius neturi tiesioginių teisių kurti ar trinti studijų programų katalogo įrašų, tačiau gali priskirti studentus prie jau esančių programų per pareigybių valdymo langą.
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 

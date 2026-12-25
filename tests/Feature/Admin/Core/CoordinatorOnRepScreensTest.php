@@ -13,6 +13,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\ModelAuthorizer;
 use App\Services\ResponsibilityResolver;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -170,7 +171,7 @@ describe('GetUserCoordinators', function (): void {
 
 describe('the coordinator is one tap away on rep screens (R-g)', function (): void {
     test('the ViSAK overview carries it, deferred', function (): void {
-        $rep = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+        $rep = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant);
 
         asUserWithInertia($rep)->get(route('dashboard.atstovavimas'))->assertInertia(fn (Assert $page) => $page
             ->missing('coordinators')
@@ -205,7 +206,7 @@ test('resolving coordinators batches institutions, grants, and fallback email ad
     $addInstitutions = function (int $count) use ($rep, $parentType, $childType): void {
         foreach (Institution::factory()->for($this->tenant)->count($count)->create() as $institution) {
             $seat = Duty::factory()->for($institution)->create();
-            $seat->assignRole('Studentų atstovas');
+            $seat->assignRole(ResponsibilitySeeder::REPRESENTATION);
             $rep->duties()->attach($seat, ['start_date' => now()->subDay()]);
 
             $coordinatorDuty = Duty::factory()->for($institution)->create(['email' => null]);

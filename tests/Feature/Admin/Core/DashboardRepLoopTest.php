@@ -2,6 +2,7 @@
 
 use App\Models\Institution;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -14,7 +15,7 @@ beforeEach(function (): void {
 describe('launching the action window from the URL (U21)', function (): void {
     beforeEach(function (): void {
         // A rep may open their own institution; that is the whole point of the reminder's link.
-        $this->user = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+        $this->user = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant);
         $this->institution = $this->user->current_duties()->first()->institution;
     });
 

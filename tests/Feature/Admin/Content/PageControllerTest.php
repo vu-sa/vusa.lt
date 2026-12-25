@@ -6,6 +6,7 @@ use App\Models\Institution;
 use App\Models\Page;
 use App\Models\PublicUrl;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -15,7 +16,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->user = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
     $this->page = Page::factory()->for($this->tenant)->create([
         'title' => 'Test puslapis',
@@ -738,7 +739,7 @@ describe('tenant isolation', function (): void {
     beforeEach(function (): void {
         $this->otherTenant = Tenant::query()->where('id', '!=', $this->tenant->id)->first();
         $this->otherPage = Page::factory()->for($this->otherTenant)->create();
-        $this->otherAdmin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->otherTenant);
+        $this->otherAdmin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->otherTenant);
     });
 
     test('user only counts and sees trashed pages from their tenant', function (): void {

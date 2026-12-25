@@ -4,6 +4,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\ResponsibilityGrant;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -13,9 +14,9 @@ it('keeps the duty responsibilities readable across admin widths and themes', fu
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     ResponsibilityGrant::factory()->forDuty($duty)->forTenant($tenant)->create();
     // The docs frame contrasts responsibilities with roles; an empty roles column hides that.
-    $duty->assignRole('Studentų atstovų koordinatorius');
+    $duty->assignRole(ResponsibilitySeeder::REP_COORDINATION);
 
-    $page = loginAsAdmin(makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant), '/mano/duties/'.$duty->id);
+    $page = loginAsAdmin(makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant), '/mano/duties/'.$duty->id);
     waitForInertiaRender($page);
     $page->click('button[role="tab"]:has-text("Atsakomybės")');
     $page->assertPresent('[data-slot="duty-responsibilities"]');

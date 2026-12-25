@@ -26,6 +26,14 @@ class TypeSeeder extends Seeder
 
     public const int STUDENT_REPRESENTATIVE_DUTY_TYPE_ID = 10;
 
+    public const int HUMAN_RESOURCES_DUTY_TYPE_ID = 27;
+
+    public const int ADMINISTRATOR_DUTY_TYPE_ID = 28;
+
+    public const int REP_COORDINATOR_DUTY_TYPE_ID = 29;
+
+    public const int COMMUNICATION_DUTY_TYPE_ID = 30;
+
     public function run(): void
     {
         DB::table('institution_types')->insert(array_map($this->toRow(...), $this->institutionTypes()));

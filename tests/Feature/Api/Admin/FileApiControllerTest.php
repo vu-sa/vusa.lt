@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\FileStorageService;
 use App\Services\Media\PdfFirstPageRenderer;
 use App\Services\ModelAuthorizer;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,13 +34,13 @@ beforeEach(function (): void {
         }
     }
 
-    $coordinatorRole = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $coordinatorRole = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $coordinatorRole->givePermissionTo(['files.read.padalinys', 'files.create.padalinys', 'files.update.padalinys', 'files.delete.padalinys']);
 
     $this->fileManager = User::factory()->create();
     $duty = Duty::factory()->create(['institution_id' => $this->institution->id, 'name' => 'File Manager']);
     $this->fileManager->duties()->attach($duty, ['start_date' => now()->subDay(), 'end_date' => now()->addDays(1)]);
-    $duty->assignRole('Komunikacijos koordinatorius');
+    $duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     $this->allowedPath = 'public/files/padaliniai/vusa'.$this->tenant->alias;
     Storage::makeDirectory('public/files/padaliniai/vusa'.$this->tenant->alias);
@@ -124,7 +125,7 @@ test('batch uploads require create scope in the destination even when it is read
 });
 
 test('create-only actors can upload using a relative destination', function (): void {
-    Role::where('name', 'Komunikacijos koordinatorius')->firstOrFail()->syncPermissions(['files.create.padalinys']);
+    Role::where('name', ResponsibilitySeeder::UNIT_COMMUNICATION)->firstOrFail()->syncPermissions(['files.create.padalinys']);
 
     asUser($this->fileManager)->postJson(route('api.v1.admin.files.store'), [
         'path' => 'padaliniai/vusa'.$this->tenant->alias.'/new-folder',
@@ -180,7 +181,7 @@ test('an actor without create scope cannot resolve a global TipTap destination',
 
 test('a global creator without a super-admin role uploads TipTap files into the global content directory', function (): void {
     Permission::firstOrCreate(['name' => 'files.create.*', 'guard_name' => 'web']);
-    Role::where('name', 'Komunikacijos koordinatorius')->firstOrFail()->syncPermissions(['files.create.*']);
+    Role::where('name', ResponsibilitySeeder::UNIT_COMMUNICATION)->firstOrFail()->syncPermissions(['files.create.*']);
     $this->freezeTime();
 
     asUser($this->fileManager)->postJson(route('api.v1.admin.files.store'), [

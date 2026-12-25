@@ -3,13 +3,14 @@
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 it('saves and clears a duty reference through the built form on desktop and phone', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $path = '/mano/duties/'.$duty->id;
     $page = loginAsAdmin($actor, $path.'/edit', 1440, 900);

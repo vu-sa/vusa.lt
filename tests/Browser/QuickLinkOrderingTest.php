@@ -2,13 +2,14 @@
 
 use App\Models\QuickLink;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 it('opens ordering from a quick link menu and saves only its language group', function (): void {
     $tenant = Tenant::query()->first();
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $lithuanian = QuickLink::factory()->for($tenant)->create(['text' => 'Lietuviška nuoroda', 'lang' => 'lt', 'order' => 1]);
     $first = QuickLink::factory()->for($tenant)->create(['text' => 'English first', 'lang' => 'en', 'order' => 1]);
     $second = QuickLink::factory()->for($tenant)->create(['text' => 'English second', 'lang' => 'en', 'order' => 2]);

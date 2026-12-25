@@ -9,7 +9,7 @@ use App\Models\Tenant;
 use App\Services\Documents\SharepointDocumentDiscovery;
 use App\Services\Sharepoint\SharepointGraphService;
 use App\Settings\DocumentDiscoverySettings;
-use Database\Seeders\RoleDocumentManagerSeeder;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Microsoft\Graph\Generated\Models\DriveItem;
@@ -22,7 +22,7 @@ beforeEach(function (): void {
     Queue::fake();
 
     $this->tenant = Tenant::query()->where('id', '!=', Tenant::main()->id)->first();
-    $this->manager = makeTenantUserWithRole(RoleDocumentManagerSeeder::NAME, $this->tenant);
+    $this->manager = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_MEETINGS, $this->tenant);
     $this->institution = Institution::factory()->create(['tenant_id' => $this->tenant->id, 'name' => ['lt' => 'MIF padalinys', 'en' => 'MIF unit']]);
 });
 
