@@ -1,4 +1,4 @@
-import type { ColumnDef, SortingState, VisibilityState, PaginationState } from '@tanstack/vue-table';
+import type { ColumnDef, SortingState, ColumnVisibilityState, PaginationState } from '@tanstack/vue-table';
 import type { Ref, Component } from 'vue';
 
 /**
@@ -75,7 +75,7 @@ export interface AdminTableState<T = Record<string, any>> {
   columns: Ref<ColumnDef<any, T, any>[]>;
   sorting: Ref<SortingState>;
   // filters: Ref<TableFilters>;
-  columnVisibility: Ref<VisibilityState>;
+  columnVisibility: Ref<ColumnVisibilityState>;
   pagination: Ref<PaginationState>;
   globalFilter: Ref<string>;
   loading: Ref<boolean>;
@@ -83,7 +83,7 @@ export interface AdminTableState<T = Record<string, any>> {
   updateSort: (sorting: SortingState) => void;
   updateFilter: (key: string, value: any) => void;
   updateGlobalFilter: (value: string) => void;
-  updateColumnVisibility: (visibility: VisibilityState) => void;
+  updateColumnVisibility: (visibility: ColumnVisibilityState) => void;
   updatePage: (pageIndex: number) => void;
   clearFilters: () => void;
   resetTable: () => void;
