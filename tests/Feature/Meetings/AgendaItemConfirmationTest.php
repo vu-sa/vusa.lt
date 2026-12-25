@@ -159,7 +159,7 @@ test('a rolled-back confirmation never marks a handoff or sends a notice', funct
 
 test('refuses confirmation and undo outside the editor’s tenant', function (): void {
     $otherTenant = Tenant::query()->whereKeyNot($this->origin->tenant_id)->firstOrFail();
-    $outsider = makeTenantUserWithRole('Komunikacijos koordinatorius', $otherTenant);
+    $outsider = makeTenantUserWithRole('redaguoti-vusalt-padalinio-puslapio-informacija', $otherTenant);
 
     asUser($outsider)->post(route('agendaItems.confirmation.store', $this->item))->assertForbidden();
     asUser($outsider)->post(route('meetings.agendaConfirmation.store', $this->meeting))->assertForbidden();

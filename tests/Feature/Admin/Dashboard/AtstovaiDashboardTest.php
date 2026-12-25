@@ -48,6 +48,7 @@ function padalinysManager(Tenant $tenant): User
 function repCoordinator(Tenant $tenant): User
 {
     $coordinator = makeUser($tenant);
+    stripPurposePermissions(ResponsibilityPurpose::StudentRepCoordination);
     grantPurpose($coordinator->current_or_upcoming_duties()->firstOrFail(), ResponsibilityPurpose::StudentRepCoordination, $tenant);
 
     return $coordinator;

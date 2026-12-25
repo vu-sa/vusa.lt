@@ -14,6 +14,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\InstitutionActivityNotification;
 use Database\Seeders\DocsSeeder;
+use Database\Seeders\ResponsibilitySeeder;
 use Database\Seeders\TypeSeeder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,7 +78,7 @@ it('submits several meetings through the signed form and renders without overflo
 
 it('opens request history from an institution record against the built bundle', function (): void {
     $tenant = Tenant::query()->first();
-    $user = makeTenantUserWithRole('Studentų atstovų koordinatorius', $tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $tenant);
     $institution = Institution::factory()->for($tenant)->create();
     $report = InstitutionCheckIn::factory()->create([
         'institution_id' => $institution->id,
@@ -148,7 +149,7 @@ it('opens request history from an institution record against the built bundle', 
 
 it('reviews incomplete records for the sending representative without overflow in the action window', function (): void {
     $tenant = Tenant::query()->first();
-    $user = makeTenantUserWithRole('Studentų atstovų koordinatorius', $tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $tenant);
     $institution = Institution::factory()->for($tenant)->create();
     $duty = Duty::factory()->for($institution)->create();
     $type = DutyType::query()->findOrFail(TypeSeeder::STUDENT_REPRESENTATIVE_DUTY_TYPE_ID);

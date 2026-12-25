@@ -5,12 +5,13 @@ use App\Models\Role;
 use App\Models\StudySet;
 use App\Models\StudySetCourse;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    Role::findByName('Komunikacijos koordinatorius')->givePermissionTo([
+    Role::findByName(ResponsibilitySeeder::UNIT_COMMUNICATION)->givePermissionTo([
         'studySets.read.padalinys',
         'studySets.create.padalinys',
         'studySets.update.padalinys',
@@ -19,7 +20,7 @@ beforeEach(function (): void {
 
 test('the review form preserves an existing review when saving an edit', function (): void {
     $tenant = Tenant::query()->firstOrFail();
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $studySet = StudySet::factory()->for($tenant)->create();
     $course = StudySetCourse::factory()->for($studySet)->create();
     $review = LecturerReview::factory()->create(['study_set_course_id' => $course->id]);

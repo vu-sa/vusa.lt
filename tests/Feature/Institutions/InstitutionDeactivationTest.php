@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\Institutions\InstitutionDeactivationService;
 use App\Services\ModelAuthorizer;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -29,7 +30,7 @@ beforeEach(function (): void {
 
 function closeInstitutionMemberships(Institution $institution): User
 {
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $institution->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $institution->tenant);
     app(UpdateInstitution::class)->execute($institution, ['is_active' => false], $actor);
 
     return $actor;
@@ -43,7 +44,7 @@ test('deactivation closes current and delegated terms without changing past term
     $delegated = Dutiable::factory()->forDuty($duty)->forTenant(Tenant::main())->active()->create(['start_date' => '2026-03-01']);
     $past = Dutiable::factory()->forDuty($duty)->create(['start_date' => '2025-01-01', 'end_date' => '2026-05-01']);
     $holder = $current->user;
-    $holder->assignRole('Išteklių administratorius');
+    $holder->assignRole(ResponsibilitySeeder::RESERVATIONS);
     $unrelated = Dutiable::factory()->forUser($holder)->active()->create(['start_date' => '2026-01-01']);
 
     $actor = closeInstitutionMemberships($institution);
@@ -57,7 +58,7 @@ test('deactivation closes current and delegated terms without changing past term
         ->and($past->fresh()->end_date->toDateString())->toBe('2026-05-01')
         ->and($past->fresh()->ended_by_institution_deactivation)->toBeFalse()
         ->and($unrelated->fresh()->end_date)->toBeNull()
-        ->and($holder->fresh()->hasRole('Išteklių administratorius'))->toBeTrue();
+        ->and($holder->fresh()->hasRole(ResponsibilitySeeder::RESERVATIONS))->toBeTrue();
     $audit = Activity::forSubject($institution)->where('description', 'institution_deactivated')->sole();
     expect($audit->causer_id)->toBe($actor->id)
         ->and($audit->properties['dutiable_ids'])->toEqualCanonicalizing([$current->id, $scheduledEnd->id, $delegated->id]);
@@ -68,7 +69,7 @@ test('same-day and future terms block the whole update without altering assignme
     $duty = Duty::factory()->for($institution)->create();
     $current = Dutiable::factory()->forDuty($duty)->active()->create(['start_date' => '2026-01-01']);
     $blocker = Dutiable::factory()->forDuty($duty)->active()->create(['start_date' => $start]);
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $institution->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $institution->tenant);
 
     asUser($actor)->patch(route('institutions.update', $institution), [
         'name' => ['lt' => 'Institucija', 'en' => 'Institution'],
@@ -213,7 +214,7 @@ test('a failure after terms close rolls back the institution and assignments tog
     $institution = Institution::factory()->create();
     $duty = Duty::factory()->for($institution)->create();
     $term = Dutiable::factory()->forDuty($duty)->active()->create(['start_date' => '2026-01-01']);
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $institution->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $institution->tenant);
 
     expect(fn () => app(UpdateInstitution::class)->execute($institution, ['is_active' => false, 'types' => [999999]], $actor))
         ->toThrow(QueryException::class)
@@ -245,7 +246,7 @@ test('closed assignments remain in both user history surfaces with their institu
 test('deactivation immediately invalidates warmed permissions even with a queued listener', function (): void {
     $institution = Institution::factory()->create();
     $duty = Duty::factory()->for($institution)->create();
-    $duty->assignRole('Studentų atstovas');
+    $duty->assignRole(ResponsibilitySeeder::REPRESENTATION);
     $user = User::factory()->create();
     Dutiable::factory()->forDuty($duty)->forUser($user)->active()->create(['start_date' => '2026-01-01']);
     $authorizer = app(ModelAuthorizer::class);

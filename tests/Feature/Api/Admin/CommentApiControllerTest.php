@@ -32,6 +32,7 @@ use App\Services\SystemDutyTypes;
 use App\Settings\DutyTypeSettings;
 use App\Support\Commentables;
 use Carbon\Carbon;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
@@ -41,7 +42,7 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->inRandomOrder()->first();
-    $this->coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
     $this->institution = Institution::factory()->for($this->tenant)->create();
 

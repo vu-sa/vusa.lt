@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\ResourceCapacityCalculator;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -164,7 +165,7 @@ it('rolls back the merge if task reconciliation fails', function (): void {
 it('allows a unit resource administrator to merge managed bookings within their scope', function (): void {
     $tenant = Tenant::query()->firstOrFail();
     $otherTenant = Tenant::query()->whereKeyNot($tenant->id)->firstOrFail();
-    $manager = makeTenantUserWithRole('Išteklių administratorius', $tenant);
+    $manager = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $tenant);
     $local = Resource::factory()->for($tenant)->create();
     $foreign = Resource::factory()->for($otherTenant)->create();
 

@@ -4,6 +4,7 @@ use App\Enums\ResponsibilityPurpose;
 use App\Models\Reservation;
 use App\Models\Resource;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -13,7 +14,7 @@ beforeEach(function (): void {
     $this->tenantB = Tenant::factory()->create();
 
     $this->simpleUser = makeUser($this->tenantA);
-    $this->manager = makeTenantUserWithRole('Išteklių administratorius', $this->tenantB);
+    $this->manager = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $this->tenantB);
     grantPurpose($this->manager->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
 
     $this->resource = Resource::factory()->for($this->tenantB)->create([

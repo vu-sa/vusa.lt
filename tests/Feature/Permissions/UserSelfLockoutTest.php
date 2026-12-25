@@ -2,6 +2,7 @@
 
 use App\Models\Role;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -9,7 +10,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
-    $role = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $role->givePermissionTo([
         'duties.read.padalinys',
         'users.read.padalinys',
@@ -17,7 +18,7 @@ beforeEach(function (): void {
     ]);
 
     $this->admin = makeUser($this->tenant);
-    $this->admin->duties()->first()->assignRole('Komunikacijos koordinatorius');
+    $this->admin->duties()->first()->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 });
 
 test('admin removing own last duty is warned and nothing persists', function (): void {
@@ -74,7 +75,7 @@ test('super admin removing own super admin role is warned', function (): void {
 test('super admin removing only a duty (not the super admin role) is not warned', function (): void {
     $superAdmin = makeUser($this->tenant);
     $superAdmin->assignRole(config('permission.super_admin_role_name'));
-    $superAdmin->duties()->first()->assignRole('Komunikacijos koordinatorius');
+    $superAdmin->duties()->first()->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     asUserWithInertia($superAdmin)
         ->patch(route('users.update', $superAdmin), [

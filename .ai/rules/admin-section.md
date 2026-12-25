@@ -18,8 +18,8 @@ each arrow fails when that step is missed. `QuickLink` is the smallest complete 
    (`foos`) comes from the class name, and the padalinys scope uses `owningTenants()` when
    defined, then falls back to `tenants` or `tenant` in that order. Override methods only for custom rules.
 4. **`PermissionMatrixPresenter::RESOURCE_AREAS`** entry in navigation order (`PermissionCatalogTest`),
-   then `vendor/bin/sail artisan permissions:sync`. Default grants for a role go in its seeder
-   (`RoleCommunicationCoordinatorSeeder`, …), optional.
+   then `vendor/bin/sail artisan permissions:sync`. Default permissions of a responsibility go in
+   `ResponsibilitySeeder`, which mirrors production, optional.
 5. **Requests and controller**, each action authorized with `#[Authorize]` (`.ai/rules/controllers.md`)
    → `routes/admin.php`: `Route::resource`, plus `Route::softDeletes` when the controller uses
    `HandlesSoftDeletes` (`SoftDeleteRoutesConventionTest`, `RouteAuthorizationCoverageTest`).

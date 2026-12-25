@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use App\Models\Vote;
 use App\Support\MorphMap;
 use Carbon\Carbon;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Activitylog\Models\Activity;
 
@@ -17,7 +18,7 @@ beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
     // Create an admin user with Communication Coordinator role
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
     // Create an institution for testing
     $this->institution = Institution::factory()->for($this->tenant)->create();

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 
@@ -8,7 +9,7 @@ pest()->use(RefreshDatabase::class);
 
 describe('User Password Management', function (): void {
     test('user can update password with valid current password', function (): void {
-        $user = makeTenantUser('Komunikacijos koordinatorius');
+        $user = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION);
         $user->password = bcrypt('old-password');
         $user->save();
 
@@ -27,7 +28,7 @@ describe('User Password Management', function (): void {
     });
 
     test('user cannot update password with incorrect current password', function (): void {
-        $user = makeTenantUser('Komunikacijos koordinatorius');
+        $user = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION);
         $user->password = bcrypt('old-password');
         $user->save();
 
@@ -41,7 +42,7 @@ describe('User Password Management', function (): void {
     });
 
     test('user cannot update password without confirmation', function (): void {
-        $user = makeTenantUser('Komunikacijos koordinatorius');
+        $user = makeTenantUser(ResponsibilitySeeder::UNIT_COMMUNICATION);
         $user->password = bcrypt('old-password');
         $user->save();
 

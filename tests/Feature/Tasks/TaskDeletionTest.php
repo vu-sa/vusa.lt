@@ -7,6 +7,7 @@ use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Tasks\Enums\ActionType;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
@@ -143,7 +144,7 @@ describe('tasks.destroy authorization', function (): void {
     });
 
     test('whoever holds the delete permission clears an automatic task, super admin or not', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
         $meeting = Meeting::factory()->hasAttached($this->institution)->create();
         $task = taskWithAssignee($meeting, ActionType::AgendaCompletion);
 
@@ -153,7 +154,7 @@ describe('tasks.destroy authorization', function (): void {
     });
 
     test('a student representative cannot delete even a manual task they are assigned', function (): void {
-        $representative = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+        $representative = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant);
         $meeting = Meeting::factory()->hasAttached($this->institution)->create();
         $task = taskWithAssignee($meeting, ActionType::Manual, $representative);
 

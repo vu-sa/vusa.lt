@@ -11,6 +11,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\ApprovalService;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -21,7 +22,7 @@ beforeEach(function (): void {
     $this->user = makeUser($this->tenant);
 
     $this->resourceManager = makeUser($this->tenant);
-    $this->resourceManager->duties()->first()->assignRole('Išteklių administratorius');
+    $this->resourceManager->duties()->first()->assignRole(ResponsibilitySeeder::RESERVATIONS);
 
     $this->category = ResourceCategory::factory()->create();
     $this->resource = Resource::factory()->create([
@@ -418,7 +419,7 @@ describe('ApprovalController@backtrack', function (): void {
 
     test('a decision can be undone after its author is permanently deleted', function (): void {
         $item = $this->reservationResource;
-        $approver = makeTenantUserWithRole('Išteklių administratorius', $this->tenant);
+        $approver = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $this->tenant);
         $approval = app(ApprovalService::class)->approve($item, $approver, ApprovalDecision::Approved);
         $approver->delete();
         expect(ForceDeleteRecord::execute($approver))->toBeNull();

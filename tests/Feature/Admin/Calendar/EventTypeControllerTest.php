@@ -3,6 +3,7 @@
 use App\Models\Calendar;
 use App\Models\EventType;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -12,7 +13,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->user = makeUser($this->tenant);
-    $this->globalCoordinator = makeTenantUserWithRole('Centrinio biuro komunikacijos koordinatorius', $this->tenant);
+    $this->globalCoordinator = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
 
     $this->eventType = EventType::factory()->create([
         'name' => ['lt' => 'Testinis tipas', 'en' => 'Test type'],

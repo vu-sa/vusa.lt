@@ -5,13 +5,14 @@ use App\Models\Institution;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\UserSimilarityFinder;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
-    $this->coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
 });
 
 describe('search', function (): void {

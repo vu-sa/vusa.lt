@@ -2,13 +2,14 @@
 
 use App\Models\Task;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->user = makeTenantUserWithRole('Komunikacijos koordinatorius', Tenant::query()->first());
+    $this->user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, Tenant::query()->first());
 });
 
 test('the shell badges get the pending and overdue task counts of the signed-in user', function (): void {

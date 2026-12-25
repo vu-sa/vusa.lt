@@ -180,7 +180,7 @@ test('the responsibility editor requires a type grant scope and resolves its hol
     $payload = ['grantee_type' => 'duty_type', 'grantee_id' => (string) $this->type->id];
 
     asUser($admin)->post(route('responsibilities.grants.store', $role), $payload)->assertSessionHasErrors(['scope_type', 'scope_id']);
-    expect($role->grants()->where('grantee_type', 'duty_type')->exists())->toBeFalse();
+    expect($role->grants()->where($payload)->exists())->toBeFalse();
 
     asUser($admin)->post(route('responsibilities.grants.store', $role), [
         ...$payload, 'scope_type' => 'tenant', 'scope_id' => (string) $this->tenant->id,

@@ -13,9 +13,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         responsibility: {
           id: 'role-1',
           name: 'coordinator',
-          title: { lt: title('Studentų atstovų koordinatorius'), en: '' },
+          title: { lt: title('Koordinuoti studentų (-čių) atstovus (-es) padalinyje'), en: '' },
           description: { lt: 'Padeda atstovams ir prižiūri jų veiklą.', en: '' },
-          display_title: title('Studentų atstovų koordinatorius'),
+          display_title: title('Koordinuoti studentų (-čių) atstovus (-es) padalinyje'),
           purpose: purpose ? 'coordination' : null,
           purpose_label: purpose ? 'Atstovų koordinavimas' : null,
           purpose_drives: purpose ? 'Pagal ją randami atstovų koordinatoriai.' : null,

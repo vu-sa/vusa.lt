@@ -9,6 +9,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\AssignedToResourceNotification;
 use App\States\ReservationResource\Cancelled;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
@@ -29,7 +30,7 @@ beforeEach(function (): void {
     $resourceManagerDuty = Duty::factory()->for(Institution::factory()->for($this->tenant))
         ->hasAttached($this->admin, ['start_date' => now()->subDay(), 'end_date' => now()->addDays(1)])->create();
 
-    $resourceManagerDuty->assignRole('Išteklių administratorius');
+    $resourceManagerDuty->assignRole(ResponsibilitySeeder::RESERVATIONS);
 
     $this->reservation = Reservation::factory()->hasAttached($this->resources)->create();
 

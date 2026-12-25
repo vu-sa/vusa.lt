@@ -2,6 +2,7 @@
 
 use App\Models\Form;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
@@ -15,7 +16,7 @@ it('validates image details before inserting through the external submit button'
     $path = 'files/padaliniai/vusa'.$tenant->alias.'/migration.png';
     Storage::put('public/'.$path, UploadedFile::fake()->image('migration.png')->getContent());
     Route::get('/uploads/'.$path, fn () => response(Storage::get('public/'.$path), 200, ['Content-Type' => 'image/png']));
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $form = Form::factory()->for($tenant)->create();
     $page = loginAsAdmin($user, "/mano/forms/{$form->id}/edit", 1440, 900);
     waitForInertiaRender($page, '[data-testid=tiptap-insert-menu]');

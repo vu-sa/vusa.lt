@@ -5,13 +5,14 @@ use App\Models\InstitutionLink;
 use App\Models\Meeting;
 use App\Models\Role;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 test('meeting attachment refuses institutions outside the offered relationship list', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $own = $actor->duties()->first()->institution;
     $meeting = Meeting::factory()->hasAttached($own)->create(['start_time' => now()]);
     $foreign = Institution::factory()->for(Tenant::query()->whereKeyNot($tenant->id)->first())->create();
@@ -24,7 +25,7 @@ test('meeting attachment refuses institutions outside the offered relationship l
 
 test('meeting attachment accepts an institution offered through the relationship graph', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $own = $actor->duties()->first()->institution;
     $meeting = Meeting::factory()->hasAttached($own)->create(['start_time' => now()]);
     $related = Institution::factory()->for(Tenant::query()->whereKeyNot($tenant->id)->first())->create();
@@ -49,7 +50,7 @@ test('meeting attachment requires update access to the meeting', function (): vo
 
 test('detaching the last institution that grants update access is refused', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $own = $actor->duties()->first()->institution;
     $foreign = Institution::factory()->for(Tenant::query()->whereKeyNot($tenant->id)->first())->create();
     $meeting = Meeting::factory()->hasAttached($own)->hasAttached($foreign)->create(['start_time' => now()]);
@@ -61,7 +62,7 @@ test('detaching the last institution that grants update access is refused', func
 
 test('detaching an institution keeps the meeting editable through a remaining institution', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $own = $actor->duties()->first()->institution;
     $foreign = Institution::factory()->for(Tenant::query()->whereKeyNot($tenant->id)->first())->create();
     $meeting = Meeting::factory()->hasAttached($own)->hasAttached($foreign)->create(['start_time' => now()]);

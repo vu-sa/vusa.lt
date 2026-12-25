@@ -3,6 +3,7 @@
 use App\Models\Calendar;
 use App\Models\EventType;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
@@ -11,7 +12,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->plainUser = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Centrinio biuro komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
 
     $this->eventType = EventType::factory()->create([
         'name' => ['lt' => 'Test Mokymai', 'en' => 'Test Trainings'],

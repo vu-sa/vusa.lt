@@ -26,6 +26,7 @@ use App\Services\InstitutionActivityStatusService;
 use App\Services\InstitutionStatusSnapshotService;
 use App\Settings\MeetingSettings;
 use Carbon\CarbonImmutable;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
@@ -1194,7 +1195,7 @@ describe('padaliniai gantt', function (): void {
     ]);
 
     test('a padalinys reader gets their padalinys in full and only public bodies elsewhere', function (): void {
-        $coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->ownInstitution->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->ownInstitution->tenant);
         $otherInstitution = Institution::factory()->for($this->ownInstitution->tenant)->create();
 
         $rows = collect(
@@ -1432,7 +1433,7 @@ test('Gantt rows skip status resolution for a public institution outside full ac
 });
 
 test('Gantt rows use a constant query count and never load meeting models for one or five institutions', function (): void {
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $institutions = Institution::factory()->for($this->tenant)->count(5)->create();
     foreach ($institutions as $institution) {
         Meeting::factory()->hasAttached($institution)->count(3)->create(['start_time' => now()->subMonth()]);
@@ -1465,7 +1466,7 @@ test('Gantt rows use a constant query count and never load meeting models for on
 });
 
 test('member batches for one or five institutions use the same number of queries', function (): void {
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $member = User::factory()->create();
     $institutions = Institution::factory()->for($this->tenant)->count(5)->create();
     foreach ($institutions as $institution) {
@@ -1577,7 +1578,7 @@ test('Gantt subsets validate ULIDs and the 100-institution limit', function (str
 })->with(['api.v1.admin.visak.gantt', 'api.v1.admin.visak.meetings', 'api.v1.admin.visak.gantt.members']);
 
 test('the Gantt uses a constant query count for one or five meetings with private agenda items', function (): void {
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $addMeetings = function (int $count): void {
         $meetings = Meeting::factory()->count($count)->hasAttached($this->institution)->create(['start_time' => now()->subDays(3)]);
         foreach ($meetings as $meeting) {
@@ -1690,7 +1691,7 @@ describe('activity requests on the gantt', function (): void {
 });
 
 test('gantt meetings batch private agenda access for a padalinys coordinator', function (): void {
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $meeting = Meeting::factory()->hasAttached($this->institution)->create(['start_time' => now()->subDays(3)]);
     $addItems = fn (int $count) => AgendaItem::factory()->for($meeting)->count($count)->create([
         'is_private' => true,

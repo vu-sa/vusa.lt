@@ -18,6 +18,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Vote;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -27,7 +28,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->user = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
 });
 
@@ -286,7 +287,7 @@ describe('atstovavimas dashboard', function (): void {
     });
 
     test('the central student representative coordinator gets statistics for every padalinys and can view tenant tasks', function (): void {
-        $coordinator = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_REP_VIEWER, $this->tenant);
         $representationalCount = Tenant::query()->representational()->count();
 
         asUserWithInertia($coordinator)
@@ -578,7 +579,7 @@ describe('atstovavimas tenant isolation', function (): void {
         // Give Communication Coordinators the institutions.read.padalinys permission
         // This replaces the old role-based visibility settings
         $permission = Permission::firstOrCreate(['name' => 'institutions.read.padalinys', 'guard_name' => 'web']);
-        $coordinatorRole = Role::where('name', 'Komunikacijos koordinatorius')->first();
+        $coordinatorRole = Role::where('name', ResponsibilitySeeder::UNIT_COMMUNICATION)->first();
         if ($coordinatorRole && ! $coordinatorRole->hasPermissionTo($permission)) {
             $coordinatorRole->givePermissionTo($permission);
         }

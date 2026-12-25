@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\Media\LegacyImageResolver;
 use App\Support\Media\ImageData;
 use App\Support\Media\LegacyImageUrl;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,7 @@ beforeEach(function (): void {
     (require base_path('database/migrations/2026_10_19_192000_drop_legacy_image_columns.php'))->down();
     Storage::fake('spatieMediaLibrary');
     $this->tenant = Tenant::query()->first();
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->banner = Banner::factory()->for($this->tenant)->create(['image_url' => null]);
 });
 

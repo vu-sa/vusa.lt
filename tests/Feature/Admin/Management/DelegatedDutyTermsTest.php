@@ -5,6 +5,7 @@ use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\Role;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Activitylog\Models\Activity;
@@ -16,7 +17,7 @@ beforeEach(function (): void {
     $this->tenant = Tenant::query()->whereKeyNot($owner->id)->firstOrFail();
     $this->duty = Duty::factory()->for(Institution::factory()->for($owner))->create();
     $this->duty->assignableTenants()->attach($this->tenant, ['quota' => 1]);
-    $this->delegate = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->delegate = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->owner = makeAdminUser($owner);
     $this->member = makeUser($this->tenant);
 });
@@ -119,7 +120,7 @@ test('the batch quota checks only the acting tenant', function (): void {
     $other = Tenant::query()->whereKeyNot($this->duty->institution->tenant_id)
         ->whereKeyNot($this->tenant->id)->firstOrFail();
     $otherAdminDuty = Duty::factory()->for(Institution::factory()->for($other))->create();
-    $otherAdminDuty->assignRole('Komunikacijos koordinatorius');
+    $otherAdminDuty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
     $this->delegate->duties()->attach($otherAdminDuty, ['start_date' => today()]);
     $this->duty->assignableTenants()->attach($other, ['quota' => 1]);
     Dutiable::factory()->forDuty($this->duty)->forTenant($other)->active()->create();

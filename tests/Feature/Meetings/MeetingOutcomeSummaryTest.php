@@ -10,6 +10,7 @@ use App\Models\PublicMeeting;
 use App\Models\Tenant;
 use App\Models\Vote;
 use App\Services\VoteStatisticsCalculator;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 
@@ -158,7 +159,7 @@ test('the institution preview gives outcomes only for meetings the viewer may op
     $meeting = meetingForOutcome();
     $institution = $meeting->institutions()->first();
     outcomeItem($meeting, AgendaItemType::Informational);
-    $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
 
     asUser($coordinator)->getJson(route('api.v1.admin.institutions.preview', $institution))
         ->assertOk()

@@ -11,6 +11,7 @@ use App\Models\PublicMeeting;
 use App\Models\Tenant;
 use App\Support\MeetingTitle;
 use Carbon\Carbon;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -74,7 +75,7 @@ describe('stored titles', function (): void {
     })->with(['types']);
 
     test('a meeting recorded through the form is named by its institution kind', function (): void {
-        $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $institution = Institution::factory()->for($this->tenant)->create();
         $institution->types()->attach($this->assemblyType->id);
 
@@ -87,7 +88,7 @@ describe('stored titles', function (): void {
     });
 
     test('editing a meeting kind renames only that meeting and null restores its type default', function (): void {
-        $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $institution = Institution::factory()->for($this->tenant)->create();
         $institution->types()->attach($this->assemblyType);
         $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-09-12 14:00', 'type' => MeetingType::InPerson]);
@@ -113,7 +114,7 @@ describe('stored titles', function (): void {
     });
 
     test('an invalid meeting kind fails validation without renaming the meeting', function (): void {
-        $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $institution = Institution::factory()->for($this->tenant)->create();
         $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-09-12 14:00', 'type' => MeetingType::InPerson]);
         $title = $meeting->title;
@@ -189,7 +190,7 @@ test('joint headings use the correct noun and grammatical gender', function (Mee
 
 test('the edit sheet receives the inherited kind independently of the joint heading noun', function (bool $joint): void {
     app()->setLocale('lt');
-    $admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $institution = Institution::factory()->for($this->tenant)->create();
     $institution->types()->attach($this->assemblyType);
     $meeting = Meeting::factory()->hasAttached($institution)->create(['meeting_kind' => MeetingKind::Conference]);

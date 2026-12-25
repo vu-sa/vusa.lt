@@ -6,6 +6,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -21,7 +22,7 @@ beforeEach(function (): void {
     $this->otherTenant = Tenant::query()->where('id', '!=', $this->tenant->id)->first();
 
     $this->user = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->superAdmin = makeAdminUser();
 
     $this->studyProgram = StudyProgram::factory()->create([

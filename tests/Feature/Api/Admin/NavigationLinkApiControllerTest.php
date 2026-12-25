@@ -11,13 +11,14 @@ use App\Models\Page;
 use App\Models\QuickLink;
 use App\Models\Tag;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
-    $this->admin = makeTenantUserWithRole('Centrinio biuro komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
 });
 
 describe('resolve-url endpoint', function (): void {
@@ -294,7 +295,7 @@ describe('describe-url endpoint', function (): void {
 });
 
 test('both lookup endpoints allow a quick-link-only tenant editor and deny an unrelated user', function (): void {
-    $editor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $editor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $unrelated = makeUser($this->tenant);
     $page = Page::factory()->active()->for($this->tenant)->create(['lang' => 'lt']);
     $resolve = route('api.v1.admin.navigation.resolveUrl');
@@ -310,7 +311,7 @@ test('both lookup endpoints allow a quick-link-only tenant editor and deny an un
 });
 
 test('a quick link editor gets no address of a draft in another unit', function (): void {
-    $editor = makeTenantUserWithRole('Komunikacijos koordinatorius', Tenant::query()->whereKeyNot(Tenant::main()->id)->first());
+    $editor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, Tenant::query()->whereKeyNot(Tenant::main()->id)->first());
     $draft = Page::factory()->for(Tenant::main())->create(['is_active' => false]);
     $public = Page::factory()->for(Tenant::main())->create(['is_active' => true]);
     $resolve = fn (Page $page) => asUser($editor)

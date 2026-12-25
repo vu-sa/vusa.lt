@@ -6,6 +6,7 @@ use App\Models\EventType;
 use App\Models\PublicUrl;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ beforeEach(function (): void {
 function makeCalendarManager($tenant): User
 {
     $user = makeUser($tenant);
-    $user->duties()->first()->assignRole('Komunikacijos koordinatorius');
+    $user->duties()->first()->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     return $user;
 }

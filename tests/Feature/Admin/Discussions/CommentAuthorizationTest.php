@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use Carbon\Carbon;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 
@@ -22,7 +23,7 @@ beforeEach(function (): void {
     $this->tenant = Tenant::query()->inRandomOrder()->first();
 
     // A coordinator with read + update on agenda items within the tenant.
-    $this->coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
     $this->institution = Institution::factory()->for($this->tenant)->create();
 

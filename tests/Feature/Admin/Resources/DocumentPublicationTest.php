@@ -9,7 +9,7 @@ use App\Jobs\SyncDocumentFromSharePointJob;
 use App\Models\Document;
 use App\Models\Institution;
 use App\Models\Tenant;
-use Database\Seeders\RoleDocumentManagerSeeder;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Scout\EngineManager;
@@ -23,7 +23,7 @@ beforeEach(function (): void {
     $this->tenant = Tenant::query()->where('id', '!=', Tenant::main()->id)->first();
     $this->otherTenant = Tenant::query()->whereNotIn('id', [$this->tenant->id, Tenant::main()->id])->first();
     $this->regularUser = makeUser($this->tenant);
-    $this->manager = makeTenantUserWithRole(RoleDocumentManagerSeeder::NAME, $this->tenant);
+    $this->manager = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_MEETINGS, $this->tenant);
     $this->institution = Institution::factory()->create(['tenant_id' => $this->tenant->id]);
     $this->pending = Document::factory()->pending()->create(['institution_id' => $this->institution->id]);
 });

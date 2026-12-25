@@ -6,6 +6,7 @@ use App\Models\InstitutionActivityRequest;
 use App\Models\News;
 use App\Models\Tenant;
 use App\Notifications\InstitutionActivityNotification;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
@@ -15,7 +16,7 @@ pest()->use(RefreshDatabase::class);
 
 it('opens an activity answer and home news and events outside the admin Inertia app', function (): void {
     $tenant = Tenant::main();
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $user->forceFill(['tutorial_progress' => array_fill_keys(productTourIds(), now()->toISOString())])->save();
     $request = InstitutionActivityRequest::factory()->create([
         'institution_id' => Institution::factory()->for($tenant)->create()->id,
@@ -94,7 +95,7 @@ it('opens an activity answer and home news and events outside the admin Inertia 
 it('shows the scheduled release in the news editor and hides its public action', function (string $locale, string $status, string $message): void {
     config(['app.locale' => $locale]);
     $tenant = Tenant::main();
-    $editor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $editor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $news = News::factory()->for($tenant)->create([
         'lang' => $locale,
         'publish_time' => now()->addDay(),

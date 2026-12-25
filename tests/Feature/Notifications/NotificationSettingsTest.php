@@ -15,6 +15,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Notifications\NotificationAudience;
 use App\Settings\AtstovavimasSettings;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -105,7 +106,7 @@ describe('which notifications a user sees', function (): void {
     });
 
     test('a resource manager also sees approval requests', function (): void {
-        $manager = makeTenantUserWithRole('Išteklių administratorius');
+        $manager = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS);
         grantPurpose($manager->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
 
         expect(settingsTypesFor($manager))->toContain('approval_requested');
@@ -119,7 +120,7 @@ describe('which notifications a user sees', function (): void {
     });
 
     test('whoever may ask about meetings by updating institutions hears when the email reached the wrong person', function (): void {
-        expect(settingsTypesFor(makeTenantUserWithRole('Komunikacijos koordinatorius')))->toContain('institution_activity_not_mine');
+        expect(settingsTypesFor(makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION)))->toContain('institution_activity_not_mine');
     });
 
     test('a super admin sees every configurable notification', function (): void {

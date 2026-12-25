@@ -19,6 +19,7 @@ use App\Services\ModelAuthorizer;
 use App\Services\Permissions\PermissionMapBuilder;
 use App\Services\Permissions\PermissionMatrixPresenter;
 use App\Settings\FormSettings;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -233,7 +234,7 @@ describe('per-persona visibility', function (): void {
     });
 
     test('a plain Student Representative sees no Sistema or Organizacija workspace', function (): void {
-        $user = makeTenantUserWithRole('Studentų atstovas', $this->tenant);
+        $user = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant);
 
         // Which meetings and institutions the rep gets is the scoped search key's job, not the catalog's.
         // The institution graph is a padalinys view; a rep reads only their own institutions.
@@ -250,21 +251,21 @@ describe('per-persona visibility', function (): void {
         $duty = $user->duties()->first();
         $duty->pivot->end_date = null;
         $duty->pivot->save();
-        $duty->assignRole('Studentų atstovas');
-        $duty->assignRole('Komunikacijos koordinatorius');
+        $duty->assignRole(ResponsibilitySeeder::REPRESENTATION);
+        $duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
             'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_graph'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
-            'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'greitosios_nuorodos', 'baneriai', 'failai'],
+            'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai'],
             'organizacija' => ['apzvalga', 'nariai', 'pareigybes', 'pareigybiu_atnaujinimas', 'pareigybiu_laikotarpiai', 'institucijos', 'studiju_programos', 'formos'],
         ]);
     });
 
     test('a resources administrator gets Rezervacijos management and nothing to administer elsewhere', function (): void {
-        $user = makeTenantUserWithRole('Išteklių administratorius', $this->tenant);
+        $user = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $this->tenant);
 
         expect(catalogSummary($this->catalog, $user))->toEqual([
             'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
@@ -278,8 +279,8 @@ describe('per-persona visibility', function (): void {
     test('problem categories are managed only by those who edit problems in every padalinys', function (): void {
         $keysFor = fn (User $user): array => collect(collect($this->catalog->for($user)['workspaces'])->firstWhere('key', 'atstovavimas')['sections'] ?? [])->pluck('key')->all();
 
-        expect($keysFor(makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant)))->toContain('problemos')->not->toContain('problemu_kategorijos')
-            ->and($keysFor(makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant)))->toContain('problemu_kategorijos');
+        expect($keysFor(makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant)))->toContain('problemos')->not->toContain('problemu_kategorijos')
+            ->and($keysFor(makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant)))->toContain('problemu_kategorijos');
     });
 
     test('a super admin sees every workspace and every section', function (): void {
@@ -327,7 +328,7 @@ describe('per-persona visibility', function (): void {
     });
 
     test('step management lives in Wiki, beside the article library', function (): void {
-        $workspaces = collect($this->catalog->for(makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant))['workspaces']);
+        $workspaces = collect($this->catalog->for(makeTenantUserWithPermissions(['learningSteps.create.padalinys', 'knowledgeItems.create.padalinys', 'duties.read.padalinys'], $this->tenant))['workspaces']);
         $wiki = $workspaces->firstWhere('key', 'wiki');
 
         expect(collect($wiki['sections'])->firstWhere('key', 'kelio_zingsniai'))->toEqual([
@@ -385,7 +386,7 @@ describe('menu', function (): void {
                 ->toBe(array_column($workspace['sections'], 'key'), "Workspace [{$workspace['key']}] has a page outside its menu")
                 ->and($workspace['menu'][0]['startsGroup'])->toBeFalse();
         }
-    })->with(['superAdmin', 'Komunikacijos koordinatorius', 'Išteklių administratorius', 'Studentų atstovas']);
+    })->with(['superAdmin', ResponsibilitySeeder::UNIT_COMMUNICATION, ResponsibilitySeeder::RESERVATIONS, ResponsibilitySeeder::REPRESENTATION]);
 
     test('the registration forms sit under Nariai', function (): void {
         $settings = app(FormSettings::class);
@@ -414,8 +415,8 @@ describe('menu', function (): void {
     });
 
     test('Organizacija lists Institucijos only for those who look after a padalinys', function (): void {
-        expect(catalogMenus($this->catalog, makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant))['organizacija']->pluck('key')->all())->toContain('institucijos')
-            ->and(catalogMenus($this->catalog, makeTenantUserWithRole('Studentų atstovas', $this->tenant)))->not->toHaveKey('organizacija');
+        expect(catalogMenus($this->catalog, makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant))['organizacija']->pluck('key')->all())->toContain('institucijos')
+            ->and(catalogMenus($this->catalog, makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant)))->not->toHaveKey('organizacija');
     });
 
     test('one name never means two different pages', function (string $locale): void {
@@ -561,8 +562,8 @@ describe('access parity', function (): void {
         /** @var User $user */
         $user = match ($factory) {
             'plain' => makeUser($this->tenant),
-            'rep' => makeTenantUserWithRole('Studentų atstovas', $this->tenant),
-            'resources' => makeTenantUserWithRole('Išteklių administratorius', $this->tenant),
+            'rep' => makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $this->tenant),
+            'resources' => makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $this->tenant),
             'superAdmin' => makeAdminUser($this->tenant),
         };
 
@@ -611,7 +612,7 @@ describe('caching', function (): void {
 
         expect(catalogSummary($this->catalog, $user))->not->toHaveKey('organizacija');
 
-        $duty->assignRole('Komunikacijos koordinatorius');
+        $duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
         // Assigning a role straight to a duty (the test fixture's shortcut, not a flow the app
         // itself exposes) invalidates neither cache on its own: `PermissionMapBuilder`'s own

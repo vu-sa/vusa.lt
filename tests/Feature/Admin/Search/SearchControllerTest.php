@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -19,7 +20,7 @@ describe('unauthorized access', function (): void {
 
 describe('authorized access', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     });
 
     test('old search URL leads to a collection page', function (): void {
@@ -56,7 +57,7 @@ describe('authorized access', function (): void {
 
 describe('tabs that have a page of their own', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     });
 
     test('a Typesense collection page receives the query as q', function (string $tab, string $routeName): void {
@@ -92,7 +93,7 @@ describe('tabs that have a page of their own', function (): void {
 
 describe('legacy redirects', function (): void {
     beforeEach(function (): void {
-        $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     });
 
     test('search.meetings goes straight to the meetings page', function (): void {

@@ -20,6 +20,7 @@ use App\Models\Vote;
 use App\Services\Meetings\PendingAgendaItems;
 use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Settings\MeetingSettings;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -62,7 +63,7 @@ function waitingEvaluation(Meeting $meeting, array $data, array $decisions = ['p
 
 function agendaHandoffSecretary(Institution $institution): User
 {
-    $user = makeTenantUserWithRole('Komunikacijos koordinatorius', $institution->tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $institution->tenant);
     $term = Cadence::factory()->forYear(now()->year)->for($institution)->create();
     InstitutionSecretary::create([
         'institution_id' => $institution->id,
@@ -147,7 +148,7 @@ test('orders by confirmation time even when a vote was edited more recently', fu
 test('the secretary gets carried fields without the original link or reasoning and an unrelated rep cannot read the list', function (): void {
     $item = waitingEvaluation($this->originMeeting, $this->data);
     $secretary = agendaHandoffSecretary($this->central);
-    $unrelated = makeTenantUserWithRole('Studentų atstovas', Tenant::main());
+    $unrelated = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, Tenant::main());
     $url = route('api.v1.admin.institutions.pendingAgendaItems', $this->central);
 
     expect(Gate::forUser($secretary)->allows('view', $item))->toBeFalse();
@@ -229,7 +230,7 @@ test('both creation routes reject a duplicate, wrong body, or non-carried data',
     $origin = waitingEvaluation($this->originMeeting, $this->data);
     $receiver = $attempt === 'wrong-body' ? Institution::factory()->for($this->centralTenant)->create() : $this->central;
     $meeting = Meeting::factory()->hasAttached($receiver)->create();
-    $editor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->centralTenant);
+    $editor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->centralTenant);
     $data = $this->data;
     if ($attempt === 'reasoning') {
         $data['student_grounds'] = 'Saugomi privatūs argumentai';
@@ -397,7 +398,7 @@ test('the overview previews five visible waiting rows across the viewer’s own 
 
 test('both creation routes recheck waiting status after request validation before creating records', function (bool $bulk): void {
     $origin = waitingEvaluation($this->originMeeting, $this->data);
-    $editor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->centralTenant);
+    $editor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->centralTenant);
     $meeting = $bulk ? Meeting::factory()->hasAttached($this->central)->create() : null;
     $route = $bulk ? 'agendaItems.store' : 'meetings.store';
     $payload = $bulk

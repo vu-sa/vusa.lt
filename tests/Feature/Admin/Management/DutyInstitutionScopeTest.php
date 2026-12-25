@@ -5,6 +5,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Role;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 
@@ -12,7 +13,7 @@ pest()->use(RefreshDatabase::class);
 
 test('duty update refuses a destination outside the update scope', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $destination = Institution::factory()->for(Tenant::query()->whereKeyNot($tenant->id)->first())->create();
 
@@ -27,7 +28,7 @@ test('duty update refuses a destination outside the update scope', function (): 
 
 test('duty update accepts a destination in the update scope', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $destination = Institution::factory()->for($tenant)->create();
 
@@ -42,7 +43,7 @@ test('duty update accepts a destination in the update scope', function (): void 
 
 test('duty writes require a live institution', function (string $operation): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $destination = Institution::factory()->for($tenant)->create();
     $destination->delete();
@@ -58,7 +59,7 @@ test('duty writes require a live institution', function (string $operation): voi
 
 test('the duty action also refuses a move outside the update scope', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $duty = Duty::factory()->for(Institution::factory()->for($tenant))->create();
     $destination = Institution::factory()->for(Tenant::query()->whereKeyNot($tenant->id)->first())->create();
 
@@ -79,7 +80,7 @@ test('a member without duty update access receives 403', function (): void {
 
 test('duty creation refuses institutions outside the creation scope', function (): void {
     $tenant = Tenant::query()->first();
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $institution = Institution::factory()->for(Tenant::query()->whereKeyNot($tenant->id)->first())->create();
     $before = Duty::count();
 

@@ -23,7 +23,7 @@ Each `## YYYY-MM-DD — Title` entry stays h2 (`changelogEntryPattern` in `docs/
 - optional role `###` sections only for substantial changes specific to that role. When included, use this order: Studentų atstovams, Studentų atstovų koordinatoriams, Komunikacijos koordinatoriams, Išteklių administratoriams. Omit empty sections, “nothing new” notices and sections that merely repeat a shared feature. Inside a role, a change with a screenshot gets a `####` heading; smaller changes use ⭐/✨/🔧 bullets;
 - `### Kiti pakeitimai ir pataisymai` when needed: one concise ⭐/✨/🔧 bullet per change type or affected area (e.g. news, contacts, resources), grouping closely related fixes.
 Small releases can use a short feature description followed by these bullets, with no role sections; a fixes-only release needs only bullets. State each change once, where it is easiest to find.
-Before listing a change under a role, check that role can actually do it (guide's Kas ką gali, Role*Seeder.php). EN mirrors the same headings and anchors without screenshots.
+Before listing a change under a role, check that role can actually do it (guide's Kas ką gali, `ResponsibilitySeeder`). EN mirrors the same headings and anchors without screenshots.
 
 ## Feature section shape: lead, screenshot, details, links
 - First paragraph: one or two sentences naming what is new for the reader („Rezervacija nuo šiol pildoma kaip krepšelis“). No overview screenshots at the top of the entry — each frame goes right after the paragraph it shows.

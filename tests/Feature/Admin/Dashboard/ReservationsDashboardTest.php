@@ -10,6 +10,7 @@ use App\Models\Resource;
 use App\Models\ResourceCategory;
 use App\Models\Tenant;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -22,10 +23,10 @@ beforeEach(function (): void {
     $this->otherTenant = Tenant::factory()->create();
 
     // Manages $this->tenant's resources, but not $this->otherTenant's.
-    $this->manager = makeTenantUser('Išteklių administratorius', $this->tenant);
+    $this->manager = makeTenantUser(ResponsibilitySeeder::RESERVATIONS, $this->tenant);
 
     // Holds a duty in the tenant, but no resources.update.padalinys — administers nothing.
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
     $this->myResource = Resource::factory()->for($this->tenant)->create();
     $this->foreignResource = Resource::factory()->for($this->otherTenant)->create();

@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Models\Tag;
 use App\Models\Tenant;
 use App\Services\Tags\TagPresenter;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -18,7 +19,7 @@ beforeEach(function (): void {
 describe('TagApiController@usage', function (): void {
     test('lists the news, pages and events carrying the tag, newest first and without trashed ones', function (): void {
         $admin = makeUser($this->tenant);
-        $admin->duties()->first()->assignRole('Centrinio biuro komunikacijos koordinatorius');
+        $admin->duties()->first()->assignRole(ResponsibilitySeeder::FULL_ADMIN);
 
         $older = News::factory()->for($this->tenant)->create(['title' => 'Senesnė', 'publish_time' => now()->subWeek()]);
         $newer = News::factory()->for($this->tenant)->create(['title' => 'Naujesnė', 'publish_time' => now()->subDay()]);
@@ -47,7 +48,7 @@ describe('TagApiController@usage', function (): void {
 
     test('caps each list and still reports the full count', function (): void {
         $admin = makeUser($this->tenant);
-        $admin->duties()->first()->assignRole('Centrinio biuro komunikacijos koordinatorius');
+        $admin->duties()->first()->assignRole(ResponsibilitySeeder::FULL_ADMIN);
         $this->tag->news()->attach(News::factory()->for($this->tenant)->count(TagPresenter::USAGE_LIMIT + 1)->create()->modelKeys());
 
         $this->actingAs($admin)

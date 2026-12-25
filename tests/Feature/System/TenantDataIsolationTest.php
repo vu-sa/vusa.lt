@@ -8,6 +8,7 @@
 use App\Models\News;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -19,7 +20,7 @@ beforeEach(function (): void {
 
     // Create admin users with appropriate roles for news management
     $this->adminA = makeUser($this->tenantA);
-    $this->adminA->duties()->first()->assignRole('Komunikacijos koordinatorius');
+    $this->adminA->duties()->first()->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
 });
 

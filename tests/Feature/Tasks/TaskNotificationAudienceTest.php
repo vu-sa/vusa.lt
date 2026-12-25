@@ -17,6 +17,7 @@ use App\Notifications\TaskReminderNotification;
 use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Handlers\ApprovalTaskHandler;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -231,7 +232,7 @@ describe('task reminder intervals', function (): void {
 
 describe('manual tasks', function (): void {
     test('dispatches TaskCreated once per saved task after commit', function (bool $separateTasks, int $expectedCount): void {
-        $admin = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->institution->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_LEADERSHIP, $this->institution->tenant);
         $assignees = User::factory()->count(2)->create();
         $taskableType = MorphMap::alias(User::class);
         Event::fake([TaskCreated::class]);
@@ -262,7 +263,7 @@ describe('manual tasks', function (): void {
     ]);
 
     test('creating a task by hand tells its assignees, and names who assigned it', function (): void {
-        $admin = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->institution->tenant);
+        $admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_LEADERSHIP, $this->institution->tenant);
         $assignee = User::factory()->create();
 
         asUser($admin)->post(route('tasks.store'), [

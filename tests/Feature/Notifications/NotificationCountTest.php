@@ -14,6 +14,7 @@ use App\Notifications\TaskAssignedNotification;
 use App\Notifications\TaskAutoCompletedNotification;
 use App\States\ReservationResource\Reserved;
 use App\Support\MorphMap;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -189,7 +190,7 @@ describe('reservation state change sends the status notice, not a task notice to
 test('one request batches resources per reservation and excludes its actor', function (): void {
     $recipient = $this->createUserWithPreferences();
     ['reservation' => $reservation, 'reservationResource' => $first] = $this->createReservationWithResource($recipient);
-    $actor = makeTenantUserWithRole('Išteklių administratorius', $first->resource->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $first->resource->tenant);
     grantPurpose($actor->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
     $reservation->users()->attach($actor);
     $attributes = $first->getAttributes();
@@ -235,7 +236,7 @@ test('a failed request sends no reservation status notifications', function (): 
 test('multiple transitions of one resource in a request keep only its final status', function (): void {
     $recipient = $this->createUserWithPreferences();
     ['reservationResource' => $resource] = $this->createReservationWithResource($recipient);
-    $actor = makeTenantUserWithRole('Išteklių administratorius', $resource->resource->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $resource->resource->tenant);
     grantPurpose($actor->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
 
     $this->actingAs($actor)->post(route('approvals.resolve'), [
@@ -258,7 +259,7 @@ test('a change to an item that ended over two weeks ago is not announced', funct
     $recipient = $this->createUserWithPreferences();
     ['reservationResource' => $resource] = $this->createReservationWithResource($recipient);
     $resource->update(['state' => 'reserved', 'start_time' => now()->subDays($daysAgo + 1), 'end_time' => now()->subDays($daysAgo)]);
-    $actor = makeTenantUserWithRole('Išteklių administratorius', $resource->resource->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $resource->resource->tenant);
     grantPurpose($actor->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
 
     $this->actingAs($actor)->post(route('approvals.bulkStore'), [
@@ -280,7 +281,7 @@ test('returning a long-overdue loan completes its task without telling the borro
     $recipient = $this->createUserWithPreferences();
     ['reservationResource' => $resource] = $this->createReservationWithResource($recipient);
     $resource->update(['state' => 'reserved', 'start_time' => now()->subDays($daysAgo + 1), 'end_time' => now()->subDays($daysAgo)]);
-    $actor = makeTenantUserWithRole('Išteklių administratorius', $resource->resource->tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $resource->resource->tenant);
     grantPurpose($actor->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
     $approve = fn (string $expectedState) => $this->actingAs($actor)->post(route('approvals.bulkStore'), [
         'approvable_type' => 'reservation_resource',
@@ -305,7 +306,7 @@ test('returning a long-overdue loan completes its task without telling the borro
 test('a manager of another unit cannot record an item as never collected', function (): void {
     ['reservationResource' => $resource] = $this->createReservationWithResource($this->createUserWithPreferences());
     $resource->update(['state' => 'reserved', 'start_time' => now()->subDays(3), 'end_time' => now()->subDay()]);
-    $outsider = makeTenantUserWithRole('Išteklių administratorius', Tenant::factory()->create());
+    $outsider = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, Tenant::factory()->create());
 
     $this->actingAs($outsider)->post(route('approvals.bulkStore'), [
         'approvable_type' => 'reservation_resource',

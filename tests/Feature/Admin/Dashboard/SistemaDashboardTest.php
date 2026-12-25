@@ -7,6 +7,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\SupportRequest;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -24,7 +25,7 @@ describe('access', function (): void {
     });
 
     test('a coordinator without system access is refused', function (): void {
-        $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
         asUser($coordinator)->get(route('dashboard.sistema'))->assertStatus(403);
     });
@@ -46,7 +47,7 @@ describe('access', function (): void {
 
 describe('what it counts', function (): void {
     test('the scheduled member filter only sees duties in the reader’s tenant', function (): void {
-        $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
         $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
         $localDuty = Duty::factory()->for(Institution::factory()->for($this->tenant))->create();
         $otherDuty = Duty::factory()->for(Institution::factory()->for($otherTenant))->create();

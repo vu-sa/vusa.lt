@@ -13,6 +13,7 @@ use App\Models\StudyProgram;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
-    $role = Role::firstOrCreate(['name' => 'Komunikacijos koordinatorius', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => ResponsibilitySeeder::UNIT_COMMUNICATION, 'guard_name' => 'web']);
     $role->givePermissionTo([
         'duties.read.padalinys',
         'duties.create.padalinys',
@@ -34,7 +35,7 @@ beforeEach(function (): void {
 
     $this->dutyManager = makeUser($this->tenant);
     $this->dutyManagerDuty = $this->dutyManager->duties()->first();
-    $this->dutyManagerDuty->assignRole('Komunikacijos koordinatorius');
+    $this->dutyManagerDuty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
     $this->institution = $this->dutyManagerDuty->institution;
     $this->admin = makeAdminUser($this->tenant);
@@ -256,8 +257,8 @@ describe('merging related pivots', function (): void {
     });
 
     test('moves admin roles onto the kept duty without duplicating a shared unscoped grant', function (): void {
-        $sharedRole = Role::firstOrCreate(['name' => 'Studentų atstovas', 'guard_name' => 'web']);
-        $extraRole = Role::firstOrCreate(['name' => 'Išteklių administratorius', 'guard_name' => 'web']);
+        $sharedRole = Role::firstOrCreate(['name' => ResponsibilitySeeder::REPRESENTATION, 'guard_name' => 'web']);
+        $extraRole = Role::firstOrCreate(['name' => ResponsibilitySeeder::RESERVATIONS, 'guard_name' => 'web']);
         $this->target->assignRole($sharedRole);
         $this->source->assignRole([$sharedRole, $extraRole]);
 
@@ -467,7 +468,7 @@ describe('after merging', function (): void {
         $holder = User::factory()->create();
         Dutiable::factory()->forDuty($this->target)->forUser($holder)->active()->create();
         Cache::put('index-permissions-'.$holder->id, ['stale'], 3600);
-        $this->source->assignRole(Role::firstOrCreate(['name' => 'Išteklių administratorius', 'guard_name' => 'web']));
+        $this->source->assignRole(Role::firstOrCreate(['name' => ResponsibilitySeeder::RESERVATIONS, 'guard_name' => 'web']));
 
         asUser($this->admin)->post(route('duties.mergeDuties'), [
             'target_duty_id' => $this->target->id,

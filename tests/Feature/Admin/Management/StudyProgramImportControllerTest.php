@@ -3,6 +3,7 @@
 use App\Models\Pivots\Dutiable;
 use App\Models\StudyProgram;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -19,7 +20,7 @@ test('only signed-in users with all three global grants can access the import', 
     $show = route('studyPrograms.import.show');
     $this->get($show)->assertRedirect(route('login'));
 
-    $local = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->faculty);
+    $local = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->faculty);
     asUser($local)->get($show)->assertForbidden();
     $this->post(route('studyPrograms.import.preview'))->assertForbidden();
     $this->post(route('studyPrograms.import.apply'))->assertForbidden();

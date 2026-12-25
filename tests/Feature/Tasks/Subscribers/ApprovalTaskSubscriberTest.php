@@ -24,7 +24,7 @@ use App\Notifications\TaskAutoCompletedNotification;
 use App\Support\MorphMap;
 use App\Tasks\Enums\ActionType;
 use App\Tasks\Subscribers\ApprovalTaskSubscriber;
-use Database\Seeders\RoleCentralResourceManagerSeeder;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 
@@ -82,7 +82,7 @@ describe('ApprovalTaskSubscriber', function (): void {
     describe('notifications', function (): void {
         test('approvers are asked once: the approval request, not a task notice as well', function (): void {
             $tenant = Tenant::query()->first();
-            $approver = makeTenantUserWithRole('Išteklių administratorius', $tenant);
+            $approver = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $tenant);
             grantPurpose($approver->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
             $resource = Resource::factory()->create(['tenant_id' => $tenant->id, 'resource_category_id' => ResourceCategory::factory()->create()->id]);
 
@@ -104,7 +104,7 @@ describe('ApprovalTaskSubscriber', function (): void {
 
         test('a central office manager holding only the global permission is asked about its own padalinys\' items only', function (): void {
             $centralOffice = Tenant::query()->first();
-            $centralManager = makeTenantUserWithRole(RoleCentralResourceManagerSeeder::NAME, $centralOffice);
+            $centralManager = makeTenantUserWithRole(ResponsibilitySeeder::CENTRAL_RESOURCES, $centralOffice);
             grantPurpose($centralManager->current_duties()->first(), ResponsibilityPurpose::ReservationHandling);
 
             $requestFor = function (Tenant $tenant): ReservationResource {

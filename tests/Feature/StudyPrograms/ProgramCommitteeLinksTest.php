@@ -12,6 +12,7 @@ use App\Services\StudyPrograms\ProgramCommitteePresenter;
 use App\Services\SystemDutyTypes;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\DutyTypeSettings;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     [$this->tenant, $this->otherTenant] = Tenant::query()->limit(2)->get()->all();
-    $this->coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
     $root = InstitutionType::factory()->create();
     $this->committeeType = InstitutionType::factory()->create(['parent_id' => $root->id]);

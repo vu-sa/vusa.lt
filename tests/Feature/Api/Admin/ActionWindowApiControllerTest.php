@@ -12,6 +12,7 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
 use App\Models\User;
 use Carbon\Carbon;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -72,7 +73,7 @@ test('the wizard reads the templates of another institution only when the caller
 
     asUser($this->user)->getJson($url)->assertForbidden();
 
-    asUser(makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant))->getJson($url)
+    asUser(makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant))->getJson($url)
         ->assertOk()
         ->assertJsonPath('data.0.key', 'staff_evaluation');
 });
@@ -278,7 +279,7 @@ describe('wider institution search', function (): void {
     });
 
     test('it opens, scoped to their tenants, for a tenant-wide coordinator', function (): void {
-        $coordinator = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
         $response = asUser($coordinator)
             ->getJson(route('api.v1.admin.actionWindow.context'))

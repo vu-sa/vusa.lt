@@ -5,6 +5,7 @@ use App\Models\Duty;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Database\Seeders\TypeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -23,7 +24,7 @@ function makeContactManager($tenant): User
 {
     $user = makeUser($tenant);
 
-    $user->duties()->first()->assignRole('Studentų atstovų koordinatorius');
+    $user->duties()->first()->assignRole(ResponsibilitySeeder::REP_COORDINATION);
 
     return $user;
 }
@@ -212,7 +213,7 @@ test('contact manager can add type to duty', function (): void {
     ]);
 
     $this->assertDatabaseHas('model_has_roles', [
-        'role_id' => Role::query()->where('name', 'Studentų atstovas')->first()->id,
+        'role_id' => Role::query()->where('name', ResponsibilitySeeder::REPRESENTATION)->first()->id,
         'model_type' => $userDuty->getMorphClass(),
         'model_id' => $userDuty->id,
     ]);
@@ -240,7 +241,7 @@ test('contact manager can add type to duty', function (): void {
     ]);
 
     $this->assertDatabaseMissing('model_has_roles', [
-        'role_id' => Role::query()->where('name', 'Studentų atstovas')->first()->id,
+        'role_id' => Role::query()->where('name', ResponsibilitySeeder::REPRESENTATION)->first()->id,
         'model_type' => $userDuty->getMorphClass(),
         'model_id' => $userDuty->id,
     ]);

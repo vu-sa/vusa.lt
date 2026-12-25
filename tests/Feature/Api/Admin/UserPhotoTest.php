@@ -2,6 +2,7 @@
 
 use App\Actions\Media\AddImageMedia;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -10,7 +11,7 @@ pest()->use(RefreshDatabase::class);
 
 test('the portrait endpoint requires authentication and the target user permission', function (): void {
     $tenant = Tenant::query()->first();
-    $coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $tenant);
+    $coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $tenant);
     $member = makeUser($tenant);
     $url = route('api.v1.admin.users.photo', $member);
 

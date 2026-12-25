@@ -18,9 +18,11 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\PendingUpload;
 use App\Models\ResponsibilityGrant;
+use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Providers\TestingServiceProvider;
+use Database\Factories\RoleFactory;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Foundation\Vite;
 use Illuminate\Http\Request;
@@ -704,6 +706,27 @@ function makeTenantUser(?string $role = null, ?Tenant $tenant = null): User
 function makeTenantUserWithRole(string $role, ?Tenant $tenant = null): User
 {
     return makeTenantUser($role, $tenant);
+}
+
+/**
+ * For access no seeded responsibility gives on its own.
+ *
+ * @param  list<string>  $permissions
+ */
+function makeTenantUserWithPermissions(array $permissions, ?Tenant $tenant = null): User
+{
+    $role = Role::factory()->create();
+    $role->givePermissionTo($permissions);
+
+    return makeTenantUser($role->name, $tenant);
+}
+
+/**
+ * Leaves the purpose's responsibility without permissions, to test what the purpose allows by itself.
+ */
+function stripPurposePermissions(ResponsibilityPurpose $purpose): void
+{
+    RoleFactory::forPurpose($purpose)->syncPermissions([]);
 }
 
 /**

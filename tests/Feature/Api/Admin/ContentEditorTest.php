@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\PendingUpload;
 use App\Models\Tenant;
 use App\Services\ContentEditorService;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +17,7 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->tenant = Tenant::first();
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->page = Page::factory()->for($this->tenant)->create(['lang' => 'lt']);
 });
 
@@ -61,7 +62,7 @@ test('private recovery accepts incomplete forms without changing live content', 
     $this->actingAs($this->admin)->putJson(editorDraftUrl($this->page), ['revision' => 0, 'snapshot' => ['title' => '', 'content' => ['parts' => []]]])
         ->assertOk()->assertJsonPath('data.revision', 1)->assertJsonPath('data.snapshot.title', '');
     expect($this->page->fresh()->title)->toBe($title);
-    $other = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $other = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->actingAs($other)->getJson(editorDraftUrl($this->page))->assertOk()->assertJsonPath('data', null);
 });
 

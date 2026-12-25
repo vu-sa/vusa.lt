@@ -14,6 +14,7 @@ use App\Models\Page;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
 use App\Settings\MeetingSettings;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -21,7 +22,7 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->where('alias', 'vusa')->firstOrFail();
-    $this->editor = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->editor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->plainUser = makeUser($this->tenant);
 });
 
@@ -89,7 +90,7 @@ describe('registration forms', function (): void {
         if ($actor === 'member') {
             $this->actingAs($this->plainUser);
         } elseif ($actor === 'other tenant') {
-            $this->actingAs(makeTenantUserWithRole('Komunikacijos koordinatorius', Tenant::factory()->create(['type' => 'padalinys'])));
+            $this->actingAs(makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, Tenant::factory()->create(['type' => 'padalinys'])));
         }
 
         $this->get($this->registrationUrl)->assertOk()
@@ -141,7 +142,7 @@ describe('content pages', function (): void {
 
     test('a padalinys editor does not get an edit link for another tenant page', function (): void {
         $otherTenant = Tenant::factory()->create(['alias' => 'edit-link-other']);
-        $otherEditor = makeTenantUserWithRole('Komunikacijos koordinatorius', $otherTenant);
+        $otherEditor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $otherTenant);
 
         $page = Page::factory()->for($otherTenant)->create([
             'permalink' => 'edit-link-other-page',
@@ -214,7 +215,7 @@ describe('calendar events', function (): void {
 
     test('a padalinys editor does not get an edit link for another tenant event', function (): void {
         $otherTenant = Tenant::factory()->create(['alias' => 'edit-link-other']);
-        $otherEditor = makeTenantUserWithRole('Komunikacijos koordinatorius', $otherTenant);
+        $otherEditor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $otherTenant);
 
         $event = Calendar::factory()->for($otherTenant)->create(['is_draft' => false]);
 
@@ -255,7 +256,7 @@ describe('homepage', function (): void {
         $this->tenant->homepageContents()->create(['content_id' => $mainContent->id, 'locale' => 'lt']);
 
         $otherTenant = Tenant::factory()->create(['alias' => 'edit-link-tenant']);
-        $tenantEditor = makeTenantUserWithRole('Komunikacijos koordinatorius', $otherTenant);
+        $tenantEditor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $otherTenant);
 
         asUser($tenantEditor)
             ->get(route('home', ['subdomain' => $otherTenant->alias, 'lang' => 'lt']))

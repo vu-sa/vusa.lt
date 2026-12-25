@@ -2,6 +2,7 @@
 
 use App\Models\Navigation;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -11,7 +12,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
     $this->user = makeUser($this->tenant);
-    $this->admin = makeTenantUserWithRole('Centrinio biuro komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
 
     $this->navigation = Navigation::factory()->create([
         'name' => 'Test Navigation',
@@ -122,7 +123,7 @@ describe('tenant isolation', function (): void {
     // scope to isolate — a role limited to a tenant-scoped permission is simply
     // denied outright, which is what this asserts.
     test('a tenant-scoped role without the .all permission cannot manage navigation', function (): void {
-        $tenantScopedUser = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+        $tenantScopedUser = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
 
         asUser($tenantScopedUser)
             ->get(route('navigation.index'))

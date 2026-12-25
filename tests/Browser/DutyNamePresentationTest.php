@@ -5,6 +5,7 @@ use App\Models\Institution;
 use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -27,7 +28,7 @@ it('mounts duty headings and personalized contact names without overflow or Java
         'start_date' => now()->subMonth(), 'end_date' => null, 'use_original_duty_name' => false,
     ]);
 
-    $actor = makeTenantUserWithRole('Komunikacijos koordinatorius', $tenant);
+    $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
     $screens = [
         'record' => '/mano/duties/'.$duty->id,
         'form' => '/mano/duties/'.$duty->id.'/edit',

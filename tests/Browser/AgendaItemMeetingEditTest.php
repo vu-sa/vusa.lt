@@ -4,13 +4,14 @@ use App\Enums\AgendaItemType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
 
 it('edits an agenda item in a sheet from the meeting list', function (): void {
     $tenant = Tenant::query()->where('alias', 'vusa')->firstOrFail();
-    $user = makeTenantUserWithRole('Studentų atstovas', $tenant);
+    $user = makeTenantUserWithRole(ResponsibilitySeeder::REPRESENTATION, $tenant);
     $meeting = Meeting::factory()->create();
     $meeting->institutions()->attach($user->duties()->first()->institution);
     $item = AgendaItem::factory()->for($meeting)->create(['title' => ['lt' => 'Senas klausimas'], 'type' => AgendaItemType::Informational]);

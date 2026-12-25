@@ -3,6 +3,7 @@
 use App\Models\Tag;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -24,7 +25,7 @@ beforeEach(function (): void {
 function makeTagAdmin($tenant): User
 {
     $user = makeUser($tenant);
-    $user->duties()->first()->assignRole('Centrinio biuro komunikacijos koordinatorius');
+    $user->duties()->first()->assignRole(ResponsibilitySeeder::FULL_ADMIN);
 
     return $user;
 }

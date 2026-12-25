@@ -24,6 +24,7 @@ use App\Models\User;
 use App\Models\UserMicrosoftIdentity;
 use App\Services\ModelAuthorizer;
 use App\Services\RepStatisticsCache;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->tenant = Tenant::query()->first();
 
-    $this->admin = makeTenantUserWithRole('Komunikacijos koordinatorius', $this->tenant);
+    $this->admin = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $this->tenant);
     $this->institution = $this->admin->duties()->first()->institution;
 });
 
@@ -132,12 +133,12 @@ describe('merge guard', function (): void {
     test('refuses a source with a directly assigned role, even for a super admin', function (string $actorRole): void {
         $kept = makeNamedUser($this->tenant);
         $merged = makeNamedUser($this->tenant);
-        $merged->assignRole(Role::query()->where('name', 'Komunikacijos koordinatorius')->firstOrFail());
+        $merged->assignRole(Role::query()->where('name', ResponsibilitySeeder::UNIT_COMMUNICATION)->firstOrFail());
 
         // Holding a direct role puts the record beyond a unit admin, so use the central role.
         $actor = $actorRole === 'super admin'
             ? makeAdminUser($this->tenant)
-            : makeTenantUserWithRole('Centrinio biuro komunikacijos koordinatorius', $this->tenant);
+            : makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
 
         mergeUsers($actor, $kept, $merged)->assertSessionHasErrors('source_user_ids.0');
 
@@ -458,7 +459,7 @@ describe('merging dutiables', function (): void {
         $kept->forceFill(['phone' => '+37060000000', 'profile_photo_path' => '/p.jpg', 'profile_photo_focal_point' => '50% 50%'])->save();
         $merged = makeNamedUser($this->tenant);
         $duty = Duty::factory()->create(['institution_id' => $this->institution->id]);
-        $duty->assignRole('Komunikacijos koordinatorius');
+        $duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
         Dutiable::factory()->forDuty($duty)->forUser($merged)->create(['start_date' => now()->subDay(), 'end_date' => null]);
 
         // Warm the kept user's cached duties before the merge.

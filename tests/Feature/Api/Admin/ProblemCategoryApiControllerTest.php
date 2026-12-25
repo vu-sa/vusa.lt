@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\ProblemCategoryApiController;
 use App\Models\Problem;
 use App\Models\ProblemCategory;
 use App\Models\Tenant;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -12,8 +13,8 @@ beforeEach(function (): void {
     [$this->tenant, $this->otherTenant] = Tenant::query()->take(2)->get();
 
     $this->plainUser = makeUser($this->tenant);
-    $this->coordinator = makeTenantUserWithRole('Studentų atstovų koordinatorius', $this->tenant);
-    $this->central = makeTenantUserWithRole('Centrinio biuro studentų atstovų koordinatorius', $this->tenant);
+    $this->coordinator = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
+    $this->central = makeTenantUserWithRole(ResponsibilitySeeder::FULL_ADMIN, $this->tenant);
     $this->category = ProblemCategory::factory()->create();
 });
 
