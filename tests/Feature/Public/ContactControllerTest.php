@@ -221,6 +221,23 @@ test('public contacts omit internal tenant and source-term ids from duty pivots'
         ->missing('contacts.0.duties.1.pivot.via_dutiable_id'));
 });
 
+test('programmes, clubs and projects are shown as full institutions with their descriptions', function (): void {
+    $type = InstitutionType::query()->where('slug', 'pkp')->firstOrFail();
+    $tenant = Tenant::factory()->create(['type' => TenantType::Pkp]);
+    $institution = Institution::factory()->for($tenant)->create(['is_active' => true, 'description' => ['lt' => '<p>Klubo aprašymas</p>', 'en' => '<p>About the club</p>']]);
+    $institution->types()->attach($type);
+
+    $this->get(route('contacts.category', ['subdomain' => 'www', 'lang' => 'lt', 'type' => 'pkp']))
+        ->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Public/Contacts/ShowContactCategory')
+        ->where('activeTab', 'pkp')
+        ->where('institutions', function ($institutions) use ($institution, $tenant): bool {
+            $row = collect($institutions)->firstWhere('id', $institution->id);
+
+            return $row['description'] === '<p>Klubo aprašymas</p>' && $row['tenant']['id'] === $tenant->id;
+        }));
+});
+
 test('student representative listings send only the card fields of current holders', function (): void {
     $type = InstitutionType::factory()->create(['slug' => 'atstovu-organas']);
     $institution = Institution::factory()->for(Tenant::main())->create(['is_active' => true]);
@@ -242,13 +259,24 @@ test('student representative listings send only the card fields of current holde
     $this->get(route('contacts.category', ['subdomain' => 'www', 'lang' => 'lt', 'type' => $type->slug]))
         ->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('Public/Contacts/ShowStudentReps')
-        ->has('types.0.institutions.0', fn (Assert $row) => $row->hasAll(['id', 'name', 'alias', 'tenant', 'representatives']))
+        ->has('types.0.institutions.0', fn (Assert $row) => $row->where('governance_scope', 'vu')->hasAll(['id', 'name', 'alias', 'tenant', 'representatives']))
         ->has('types.0.institutions.0.representatives', 1, fn (Assert $person) => $person
             ->where('id', (string) $holder->id)
             ->where('name', $holder->name)
             ->where('email', 'term@example.com')
             ->whereType('photo', 'string|null')
             ->whereType('focal_point', 'string|null')));
+});
+
+test('VU SA\'s own bodies carry their scope to the listing and the directory', function (): void {
+    $type = InstitutionType::factory()->create(['slug' => 'savas-organas', 'extra_attributes' => ['governance_scope' => 'vusa']]);
+    Institution::factory()->for(Tenant::main())->create(['is_active' => true])->types()->attach($type);
+
+    $this->get(route('contacts.category', ['subdomain' => 'www', 'lang' => 'lt', 'type' => $type->slug]))
+        ->assertOk()->assertInertia(fn (Assert $page) => $page->where('types.0.institutions.0.governance_scope', 'vusa'));
+
+    $this->get(route('contacts', ['subdomain' => 'www', 'lang' => 'lt']))
+        ->assertOk()->assertInertia(fn (Assert $page) => $page->where('institutionTypes', fn ($types): bool => collect($types)->firstWhere('slug', 'savas-organas')['governance_scope'] === 'vusa'));
 });
 
 describe('unit filter of representative bodies', function (): void {

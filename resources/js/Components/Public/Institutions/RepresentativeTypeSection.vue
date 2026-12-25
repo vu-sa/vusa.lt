@@ -7,6 +7,7 @@
         v-for="body in shown"
         :key="body.id"
         :institution="body"
+        :scope="body.governance_scope"
         :omit-type-slugs
         :heading-tag="title ? 'h3' : 'h2'"
       />

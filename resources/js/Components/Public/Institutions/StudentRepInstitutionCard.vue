@@ -5,7 +5,7 @@
   >
     <InstitutionCardHeading size="sm" :heading-tag :eyebrow :href="url" :title="String(institution.name || '')" />
 
-    <ul v-if="representatives.length > 0" class="flex flex-col gap-2.5" :aria-label="$t('Atstovai')">
+    <ul v-if="representatives.length > 0" class="flex flex-col gap-2.5" :aria-label="hasRepresentatives ? $t('Atstovai') : $t('Nariai')">
       <li
         v-for="person in shownRepresentatives"
         :key="person.id"
@@ -46,7 +46,7 @@
     </p>
 
     <p v-if="hiddenCount > 0" class="text-xs text-muted-foreground">
-      {{ $tChoice('search.more_representatives', hiddenCount) }}
+      {{ $tChoice(hasRepresentatives ? 'search.more_representatives' : 'search.more_members', hiddenCount) }}
     </p>
   </article>
 </template>
@@ -55,6 +55,7 @@
 import { computed } from 'vue';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 
+import { InstitutionScope } from '@/Types/enums';
 import { initials } from '@/Utils/String';
 
 import InstitutionCardHeading from './InstitutionCardHeading.vue';
@@ -92,6 +93,7 @@ export interface RepresentativeBody {
   id: string;
   name: string;
   alias: string | null;
+  governance_scope: `${InstitutionScope}`;
   tenant: { id: number; alias: string; shortname: string; type: string | null } | null;
   representatives: PublicRepresentative[];
 }
@@ -100,6 +102,8 @@ const SHOWN_REPRESENTATIVES = 3;
 
 const props = defineProps<{
   institution: (InstitutionCardData & { contacts?: ContactHit[]; representatives?: PublicRepresentative[] }) | App.Entities.Institution;
+  /** Students are represented only in VU bodies; everywhere else these are the body's members. */
+  scope?: `${InstitutionScope}`;
   href?: string | null;
   /** Types the page already names; left out of the card's label. */
   omitTypeSlugs?: string[];
@@ -111,6 +115,8 @@ const { url, eyebrow } = useInstitutionCard(
   () => props.href,
   () => props.omitTypeSlugs,
 );
+
+const hasRepresentatives = computed(() => props.scope === InstitutionScope.University);
 
 const representatives = computed<Representative[]>(() => {
   const { contacts, representatives: pageRepresentatives } = props.institution as { contacts?: ContactHit[]; representatives?: PublicRepresentative[] };

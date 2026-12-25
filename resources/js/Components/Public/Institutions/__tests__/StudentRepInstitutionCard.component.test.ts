@@ -102,17 +102,22 @@ describe('StudentRepInstitutionCard', () => {
     expect(wrapper.text()).toContain('Vardenė Pavardenytė');
   });
 
-  it('limits to 3 representatives and counts the rest', () => {
+  it.each([
+    ['vu', 'search.more_representatives', 'Atstovai'],
+    ['vusa', 'search.more_members', 'Nariai'],
+    ['national', 'search.more_members', 'Nariai'],
+  ] as const)('limits to 3 people and names the rest by scope (%s)', (scope, countKey, listLabel) => {
     const institution = createMockInstitution(8);
     const wrapper = mount(StudentRepInstitutionCard, {
-      props: { institution },
+      props: { institution, scope },
       global: { stubs },
     });
 
     expect(wrapper.findAll('li')).toHaveLength(3);
     expect(wrapper.text()).toContain('Jonas Jonaitis');
     expect(wrapper.text()).not.toContain('Petras Petraitis');
-    expect(transChoice).toHaveBeenCalledWith('search.more_representatives', 5);
+    expect(transChoice).toHaveBeenLastCalledWith(countKey, 5);
+    expect(wrapper.get('ul').attributes('aria-label')).toBe(listLabel);
   });
 
   it('renders fallback criteria text when institution has no contacts', () => {

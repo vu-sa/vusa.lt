@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Actions\GenerateInstitutionAlias;
 use App\Actions\GetPublicMeetingDocuments;
+use App\Enums\InstitutionScope;
 use App\Enums\SystemDutyType;
 use App\Enums\TenantType;
 use App\Http\Controllers\PublicController;
@@ -64,7 +65,7 @@ class ContactController extends PublicController
      * Types in use plus their ancestors, so the page can expand a parent filter to its sub-types.
      * Resolved per request rather than indexed: re-parenting a type then needs no reindex.
      *
-     * @return list<array{slug: string, title: string, parent_slug: string|null}>
+     * @return list<array{slug: string, title: string, parent_slug: string|null, governance_scope: InstitutionScope|null}>
      */
     private function institutionTypeTree(): array
     {
@@ -86,6 +87,7 @@ class ContactController extends PublicController
                 'slug' => $type->slug,
                 'title' => $type->getTranslation('title', app()->getLocale()),
                 'parent_slug' => $type->recursiveParent?->slug,
+                'governance_scope' => $type->governanceScope(),
             ])
             ->values()
             ->all();
@@ -402,10 +404,13 @@ class ContactController extends PublicController
 
         $activeTab = ContactDirectoryPresenter::activeTab($type, app(AtstovavimasSettings::class)->getStudentRepRootType());
 
-        if ($type->slug === 'padaliniai') {
-            $institutions = $type->load(['institutions' => function ($query): void {
-                $query->where('is_active', true)->orderBy('name')->with(['tenant' => function ($query): void {
-                    $query->where('type', TenantType::Padalinys);
+        // These have photos, logos and descriptions of their own; other types are lists of people.
+        if (in_array($type->slug, ['padaliniai', 'pkp'], true)) {
+            $isPkp = $type->slug === 'pkp';
+
+            $institutions = $type->load(['institutions' => function ($query) use ($isPkp): void {
+                $query->where('is_active', true)->orderBy('name')->with(['tenant' => function ($query) use ($isPkp): void {
+                    $query->unless($isPkp, fn ($query) => $query->where('type', TenantType::Padalinys));
                 }, 'types', 'media']);
             }])->institutions;
 
@@ -417,14 +422,14 @@ class ContactController extends PublicController
 
             return Inertia::render('Public/Contacts/ShowContactCategory', [
                 'tenantSwitchTarget' => 'same-page',
-                'institutions' => $institutions->map(function (Institution $institution): array {
+                'institutions' => $institutions->map(function (Institution $institution) use ($isPkp): array {
                     $image = $institution->imageData('image');
 
                     return [
                         ...$institution->unsetRelation('media')->toArray(),
                         'image_url' => $image['url'] ?? null,
                         'image_media' => $image,
-                        'description' => '',
+                        'description' => $isPkp ? $institution->description : '',
                     ];
                 }),
                 'type' => $type->unsetRelation('institutions'),
@@ -452,7 +457,7 @@ class ContactController extends PublicController
     }
 
     /**
-     * @return list<array{id: int, slug: string|null, title: string, institutions: list<array{id: string, name: string, alias: string|null, tenant: array{id: int, alias: string, shortname: string, type: TenantType|null}|null, representatives: list<array{id: string, name: string, email: string|null, photo: string|null, focal_point: string|null}>}>}>
+     * @return list<array{id: int, slug: string|null, title: string, institutions: list<array{id: string, name: string, alias: string|null, governance_scope: InstitutionScope, tenant: array{id: int, alias: string, shortname: string, type: TenantType|null}|null, representatives: list<array{id: string, name: string, email: string|null, photo: string|null, focal_point: string|null}>}>}>
      */
     private function representativeBodies(?InstitutionType $root, ?Tenant $unit): array
     {
@@ -466,7 +471,7 @@ class ContactController extends PublicController
         $types->load(['institutions' => function ($query) use ($unit): void {
             $query
                 ->with('duties.current_users:id,name,email,profile_photo_path,profile_photo_focal_point')
-                ->with('tenant:id,alias,shortname,type')
+                ->with(['tenant:id,alias,shortname,type', 'types'])
                 ->where('is_active', true)
                 ->when($unit !== null, fn ($query) => $query->where('tenant_id', $unit?->id))
                 // Central-office institutions first, then by name.

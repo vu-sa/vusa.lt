@@ -277,6 +277,7 @@ return [
     'contact_singular' => 'kontaktas',
     'contacts_plural' => 'kontaktai',
     'more_representatives' => '+ dar :count atstovas|+ dar :count atstovai|+ dar :count atstovų',
+    'more_members' => '+ dar :count narys|+ dar :count nariai|+ dar :count narių',
 
     // Search page navigation
     'go_to_documents' => 'Eiti į dokumentų paiešką',

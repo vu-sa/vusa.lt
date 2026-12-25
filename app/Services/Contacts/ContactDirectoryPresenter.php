@@ -2,8 +2,10 @@
 
 namespace App\Services\Contacts;
 
+use App\Enums\InstitutionScope;
 use App\Enums\TenantType;
 use App\Models\InstitutionType;
+use App\Services\InstitutionScopeResolver;
 use Illuminate\Database\Eloquent\Collection;
 
 /** The public contact lists: the tabs that join them, and the representative bodies they show. */
@@ -79,11 +81,12 @@ class ContactDirectoryPresenter
     }
 
     /**
-     * @param  Collection<int, InstitutionType>  $types  with active institutions, their tenant and current duty holders loaded
-     * @return list<array{id: int, slug: string|null, title: string, institutions: list<array{id: string, name: string, alias: string|null, tenant: array{id: int, alias: string, shortname: string, type: TenantType|null}|null, representatives: list<array{id: string, name: string, email: string|null, photo: string|null, focal_point: string|null}>}>}>
+     * @param  Collection<int, InstitutionType>  $types  with active institutions, their types, tenant and current duty holders loaded
+     * @return list<array{id: int, slug: string|null, title: string, institutions: list<array{id: string, name: string, alias: string|null, governance_scope: InstitutionScope, tenant: array{id: int, alias: string, shortname: string, type: TenantType|null}|null, representatives: list<array{id: string, name: string, email: string|null, photo: string|null, focal_point: string|null}>}>}>
      */
     public static function representativeBodies(Collection $types): array
     {
+        $scopes = app(InstitutionScopeResolver::class);
         $rows = [];
 
         foreach ($types as $type) {
@@ -96,6 +99,7 @@ class ContactDirectoryPresenter
                     'id' => (string) $institution->id,
                     'name' => (string) $institution->name,
                     'alias' => $institution->alias,
+                    'governance_scope' => $scopes->forInstitution($institution),
                     'tenant' => $tenant === null ? null : [
                         'id' => $tenant->id,
                         'alias' => $tenant->alias,

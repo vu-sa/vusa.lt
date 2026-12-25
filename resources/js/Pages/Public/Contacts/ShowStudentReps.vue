@@ -107,8 +107,7 @@ const pageDescription = computed(() => {
     return $t('Susipažinkite su studentų atstovais įvairiose VU institucijose ir darbo grupėse.');
   }
 
-  return toPlainText(props.categoryType.description)
-    ?? (props.categoryType.slug === 'pkp' ? $t('Susipažinkite su VU SA programomis, klubais ir projektais.') : null);
+  return toPlainText(props.categoryType.description);
 });
 
 usePageBreadcrumbs(

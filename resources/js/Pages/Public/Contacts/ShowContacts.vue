@@ -119,6 +119,7 @@
             <StudentRepInstitutionCard
               v-if="isStudentRepInstitution(institution)"
               :institution
+              :scope="scopeOf(institution)"
               :omit-type-slugs="filters.types"
               heading-tag="h2"
             />
@@ -170,7 +171,7 @@ import { Button } from '@/Components/ui/button';
 import NewInstitutionCard from '@/Components/Public/Institutions/NewInstitutionCard.vue';
 import StudentRepInstitutionCard from '@/Components/Public/Institutions/StudentRepInstitutionCard.vue';
 import InstitutionResultsSkeleton from '@/Components/Public/Search/InstitutionResultsSkeleton.vue';
-import { TenantType } from '@/Types/enums';
+import { InstitutionScope, TenantType } from '@/Types/enums';
 
 import IFluentDismiss16Regular from '~icons/fluent/dismiss-16-regular';
 import IFluentFilter20Regular from '~icons/fluent/filter-20-regular';
@@ -182,6 +183,7 @@ interface InstitutionTypeNode {
   slug: string;
   title: string;
   parent_slug: string | null;
+  governance_scope?: `${InstitutionScope}` | null;
 }
 
 interface Props {
@@ -211,6 +213,16 @@ const isStudentRepInstitution = (inst: SearchInstitutionItem): boolean => {
   }
   const slugs: string[] = inst.type_slugs || inst.types?.map(t => t.slug).filter((s): s is string => Boolean(s)) || [];
   return slugs.some(slug => props.studentRepTypeSlugs.includes(slug));
+};
+
+/** As `InstitutionScopeResolver::forInstitution()`: a VU, national or international type wins, and no scope means VU. */
+const scopeOf = (inst: SearchInstitutionItem): `${InstitutionScope}` => {
+  const slugs = inst.type_slugs || inst.types?.map(type => type.slug) || [];
+  const scopes = props.institutionTypes
+    .filter(type => slugs.includes(type.slug))
+    .flatMap(type => type.governance_scope ?? []);
+
+  return scopes.find(scope => scope !== InstitutionScope.Vusa) ?? scopes[0] ?? InstitutionScope.University;
 };
 
 const childTypes = (slug: string) => props.institutionTypes.filter(type => type.parent_slug === slug);

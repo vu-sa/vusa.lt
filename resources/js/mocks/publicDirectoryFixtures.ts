@@ -246,16 +246,17 @@ export const calendarEvents = {
 export const calendarTypes = [workshop, discussion, sitting].map(type => ({ ...type, value: type.name }));
 export const directoryTenants = [central, unit].map(({ id, shortname }) => ({ id, shortname }));
 
+export const pkpType = { id: 6, slug: 'pkp', title: 'Programos, klubai, projektai', description: null };
 export const unitType = { id: 1, slug: 'padaliniai', title: 'Padaliniai', description: '<p>Rask savo fakulteto atstovybę ir sužinok, kam parašyti dėl studijų.</p>' };
 export const repRoot = { id: 2, slug: 'studentu-atstovas', title: 'Studentų atstovai', description: null };
 const committeeType = { id: 3, slug: 'studiju-programu-komitetai', title: 'Studijų programų komitetai', description: null };
 const councilType = { id: 4, slug: 'tarybos', title: 'Tarybos', description: null };
 
 export const institutionTypeTree = [
-  { slug: unitType.slug, title: unitType.title, parent_slug: null },
-  { slug: repRoot.slug, title: repRoot.title, parent_slug: null },
-  { slug: committeeType.slug, title: committeeType.title, parent_slug: repRoot.slug },
-  { slug: councilType.slug, title: councilType.title, parent_slug: repRoot.slug },
+  { slug: unitType.slug, title: unitType.title, parent_slug: null, governance_scope: 'vusa' as const },
+  { slug: repRoot.slug, title: repRoot.title, parent_slug: null, governance_scope: 'vu' as const },
+  { slug: committeeType.slug, title: committeeType.title, parent_slug: repRoot.slug, governance_scope: 'vu' as const },
+  { slug: councilType.slug, title: councilType.title, parent_slug: repRoot.slug, governance_scope: 'vu' as const },
 ];
 
 const officePhoto = image(3);
@@ -305,6 +306,26 @@ export const categoryInstitutions = [
     address: null,
     working_hours: null,
   },
+];
+
+/** Programmes, clubs and projects: a photo, a logo or neither, with and without a description. */
+const pkpInstitution = (id: string, name: string, extra: Record<string, unknown> = {}) => ({
+  ...unitOffice,
+  id,
+  alias: id,
+  name,
+  description: null as string | null,
+  tenant: { id: 40, alias: id, shortname: name, type: 'pkp' },
+  image_url: null as string | null,
+  image_media: null as typeof unitOffice.image_media | null,
+  logo_url: null as string | null,
+  email: `${id}@example.test`,
+  ...extra,
+});
+export const pkpInstitutions = [
+  pkpInstitution('energetikos-klubas', 'Energetikos klubas', { image_url: unitOffice.image_url, image_media: unitOffice.image_media, description: '<p>Klubas vienija studentus, kuriems rūpi atsinaujinanti energetika: rengia diskusijas, išvykas ir kūrybines dirbtuves.</p>' }),
+  pkpInstitution('debatu-klubas', 'Debatų klubas', { logo_url: '/images/placeholders/foto2.jpg', description: '<p>Mokomės argumentuoti ir išklausyti.</p>' }),
+  pkpInstitution('mentorystes-programa', 'Mentorystės programa pirmakursiams ir mainų studentams'),
 ];
 
 const portrait = image(4);
@@ -387,6 +408,7 @@ export const repInstitution = {
   alias: 'duomenu-analitikos-komitetas',
   name: 'Duomenų analitikos ir skaitmeninių metodų studijų programų komitetas',
   description: '<p>Komitetui gali pasiūlyti pakeitimų dėl studijų dalykų turinio, tvarkaraščio ir atsiskaitymų.</p>',
+  governance_scope: 'vu' as const,
   tenant_id: unit.id,
   tenant: { id: unit.id, alias: unit.alias, shortname: unit.shortname, type: unit.type },
   is_active: 1,

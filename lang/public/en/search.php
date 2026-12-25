@@ -277,6 +277,7 @@ return [
     'contact_singular' => 'contact',
     'contacts_plural' => 'contacts',
     'more_representatives' => '+ :count more representative|+ :count more representatives',
+    'more_members' => '+ :count more member|+ :count more members',
 
     // Search page navigation
     'go_to_documents' => 'Go to document search',

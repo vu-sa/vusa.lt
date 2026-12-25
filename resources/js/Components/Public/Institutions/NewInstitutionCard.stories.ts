@@ -24,7 +24,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     template: `
       <div class="grid w-full max-w-4xl gap-5 sm:grid-cols-2">
         <NewInstitutionCard :institution="args.state === 'standard' ? unitOffice : unitWithoutMedia" />
-        <StudentRepInstitutionCard :institution="repInstitution" />
+        <StudentRepInstitutionCard :institution="repInstitution" scope="vu" />
       </div>
     `,
   }),
@@ -46,9 +46,9 @@ export const ManyBodies = meta.story({
     }),
     template: `
       <div class="grid w-full max-w-6xl items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <StudentRepInstitutionCard v-for="body in bodies" :key="body.id" :institution="body" />
+        <StudentRepInstitutionCard v-for="body in bodies" :key="body.id" :institution="body" :scope="body.governance_scope" />
         <NewInstitutionCard v-for="unit in units" :key="unit.id" :institution="unit" />
-        <StudentRepInstitutionCard :institution="bodies[1]" />
+        <StudentRepInstitutionCard :institution="{ ...bodies[0], name: 'VU SA Parlamentas' }" scope="vusa" />
       </div>
     `,
   }),

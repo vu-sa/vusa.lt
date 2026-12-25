@@ -16,7 +16,7 @@
 
     <!-- Main Content -->
     <section class="mx-auto max-w-7xl px-5 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <div v-if="institutions.length > 0" class="grid items-start grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div v-if="institutions.length > 0" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         <NewInstitutionCard
           v-for="institution in institutions"
           :key="institution.id"
@@ -76,7 +76,9 @@ const typeTitle = computed(() => {
 // Stored as rich HTML; the lead and meta description need one plain paragraph.
 const typeDescription = computed(() => {
   const description = props.type?.description;
-  if (!description) return '';
+  if (!description) {
+    return props.type?.slug === 'pkp' ? $t('Susipažinkite su VU SA programomis, klubais ir projektais.') : '';
+  }
   if (typeof description === 'string') {
     return toPlainText(description) ?? '';
   }
