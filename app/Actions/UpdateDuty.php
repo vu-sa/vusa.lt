@@ -58,7 +58,7 @@ class UpdateDuty
                 $this->syncFormerNames($duty, $data['former_names'] ?? []);
             }
 
-            $duty->institution()->disassociate();
+            $duty->institution()->dissociate();
             $duty->institution()->associate($data['institution_id']);
             $duty->save();
 
