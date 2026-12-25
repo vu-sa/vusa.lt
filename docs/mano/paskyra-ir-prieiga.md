@@ -118,7 +118,8 @@ Puslapyje **Išvaizda** (`/mano/profile/appearance`) pasirinkimai pritaikomi iš
 - **Sniegas ir lietus**: matomi tik su piešiniu fone. Jie gali kristi pagal tikrą orą, nesirodyti arba,
   pasirinkus žiemos foną, gali visada snigti. Formose, darbo lentose ir sumažinus judesį niekas nekrenta.
 - **Oras**: ar rodyti orą Pradžioje ir kurio miesto – Vilniaus, Kauno ar Šiaulių. Duomenys iš meteo.lt.
-- **Pradžios nuotrauka**: automatinė, bendruomenės arba bet kurio padalinio nuotrauka.
+- **Pradžios nuotrauka**: automatinė, bendruomenės arba bet kurio padalinio nuotrauka;
+  ji gali būti žema, vidutinė arba aukšta.
 
 Tema ir miestas įsimenami naršyklėje, todėl telefone ir kompiuteryje gali skirtis. Kiti pasirinkimai
 išsaugomi paskyroje.

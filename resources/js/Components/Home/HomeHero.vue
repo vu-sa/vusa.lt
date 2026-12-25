@@ -1,8 +1,9 @@
 <template>
   <section
-    class="relative isolate flex min-h-32 flex-col justify-center sm:min-h-36"
-    :class="$slots.aside && 'md:min-h-44'"
+    class="relative isolate flex flex-col justify-center"
+    :class="[HEIGHTS[height], $slots.aside && height === 'low' && 'md:min-h-44']"
     data-slot="home-hero"
+    :data-height="height"
   >
     <div class="home-hero-backdrop absolute inset-0 -z-10 overflow-hidden rounded-sm sm:left-[48%]" data-slot="home-hero-backdrop">
       <img
@@ -26,8 +27,8 @@
       :class="$slots.aside && 'md:pt-12'"
     >
       <!-- The right side of the band, for something the page stands there (the winter tree). -->
-      <!-- z-2: above the seasonal snowdrift (z-1), so the tree stands on the snow. -->
-      <div v-if="$slots.aside" class="dark absolute inset-y-0 right-4 z-2 hidden pt-3 sm:right-6 md:block lg:right-8" data-slot="home-hero-aside">
+      <!-- z-2: above the seasonal snowdrift (z-1), so the tree stands on the snow. Below xl it keeps one size: a taller tree would push its text off the photo. -->
+      <div v-if="$slots.aside" class="dark absolute inset-y-0 right-4 z-2 hidden pt-3 max-xl:top-auto max-xl:h-44 sm:right-6 md:block lg:right-8" data-slot="home-hero-aside">
         <slot name="aside" />
       </div>
 
@@ -53,14 +54,22 @@ import { computed } from 'vue';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { communityPhotos } from '@/Constants/communityPhotos';
 import { SeasonalAnchor } from '@/Features/Admin/Seasons';
+import type { HeroHeight } from '@/Types/enums';
 import { VILNIUS_TIMEZONE } from '@/Utils/dateTime';
 
 import type { HomeHeroImage } from './types';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   greeting: string;
   image: HomeHeroImage | null;
-}>();
+  height?: `${HeroHeight}`;
+}>(), { height: 'low' });
+
+const HEIGHTS: Record<`${HeroHeight}`, string> = {
+  low: 'min-h-32 sm:min-h-36',
+  medium: 'min-h-48 sm:min-h-56',
+  high: 'min-h-64 sm:min-h-80',
+};
 
 const { locale } = useDateFormatter();
 

@@ -9,7 +9,7 @@ import type { TypesenseConfig } from '@/Search/core/types';
 import type { DutyPronouns } from '@/Utils/String';
 import type { ZiggyContext } from '@/Utils/ziggyConfig';
 
-import type { AppBackground, AppPrecipitation, LocaleEnum, ModelEnum } from './enums';
+import type { AppBackground, AppPrecipitation, HeroHeight, LocaleEnum, ModelEnum } from './enums';
 
 export interface ActiveSeason {
   key: 'advent';
@@ -62,6 +62,7 @@ interface User extends Pick<App.Entities.User, 'id' | 'name' | 'profile_photo_pa
     background?: `${AppBackground}`;
     precipitation?: `${AppPrecipitation}`;
     hero_weather?: boolean;
+    hero_height?: `${HeroHeight}`;
     hero_photo?: string;
     season_tree_alias?: boolean;
     pinned_pages: StoredPage[];

@@ -53,6 +53,12 @@
       </div>
 
       <OverviewSection :title="$t('appearance.hero_photo.title')" data-section="hero-photo">
+        <FormSegmentedControl
+          v-model="photoHeight"
+          :options="photoHeights"
+          :label="$t('appearance.hero_height.title')"
+          test-id-prefix="hero-height"
+        />
         <HeroPhotoPicker :own-photo :tenant-photos :community-photos />
       </OverviewSection>
     </div>
@@ -89,13 +95,14 @@ defineProps<{
 
 const { scheme } = useColorScheme();
 const { background, precipitation } = useAppearance();
-const { setPrecipitation, heroWeather, setHeroWeather } = useUIPreferences();
+const { setPrecipitation, heroWeather, setHeroWeather, heroHeight, setHeroHeight } = useUIPreferences();
 const { isReducedMotion, contrast } = useAccessibilityPreferences();
 // Only the city is set here; the background asks for its weather itself.
 const { city: weatherCity, choose } = useCityWeather(() => false);
 
 const falling = computed({ get: () => precipitation.value, set: setPrecipitation });
 const weatherOnHero = computed({ get: () => heroWeather.value, set: setHeroWeather });
+const photoHeight = computed({ get: () => heroHeight.value, set: setHeroHeight });
 const city = computed({ get: () => weatherCity.value, set: choose });
 
 const themes = computed(() => [
@@ -109,6 +116,8 @@ const precipitations = computed(() => [
   { value: 'weather' as const, label: $t('appearance.precipitation.weather'), icon: CloudRain },
   ...(background.value.constantSnow ? [{ value: 'snow' as const, label: $t('appearance.precipitation.snow'), icon: Snowflake }] : []),
 ]);
+
+const photoHeights = computed(() => (['low', 'medium', 'high'] as const).map(value => ({ value, label: $t(`appearance.hero_height.${value}`) })));
 
 const cities = computed(() => WEATHER_CITIES.map(value => ({ value, label: $t(`appearance.city.${value}`) })));
 </script>

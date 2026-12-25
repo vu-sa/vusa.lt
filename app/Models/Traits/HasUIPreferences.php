@@ -4,6 +4,7 @@ namespace App\Models\Traits;
 
 use App\Enums\AppBackground;
 use App\Enums\AppPrecipitation;
+use App\Enums\HeroHeight;
 use App\Services\Appearance\HeroPhotos;
 use Illuminate\Support\Facades\DB;
 
@@ -27,6 +28,7 @@ trait HasUIPreferences
             'background' => AppBackground::AUTO->value,
             'precipitation' => AppPrecipitation::WEATHER->value,
             'hero_weather' => true,
+            'hero_height' => HeroHeight::LOW->value,
             'hero_photo' => HeroPhotos::AUTO,
             'season_tree_alias' => false,
         ];
@@ -143,7 +145,7 @@ trait HasUIPreferences
         $this->saveUiPreferences('seasonal_decorations', fn (): bool => $on);
     }
 
-    /** @param  array{background?: string, precipitation?: string, hero_weather?: bool, hero_photo?: string}  $appearance */
+    /** @param  array{background?: string, precipitation?: string, hero_weather?: bool, hero_height?: string, hero_photo?: string}  $appearance */
     public function setAppearance(array $appearance): void
     {
         foreach ($appearance as $key => $value) {

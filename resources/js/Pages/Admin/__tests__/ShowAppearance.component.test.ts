@@ -64,6 +64,15 @@ describe('ShowAppearance', () => {
     wrapper.unmount();
   });
 
+  it('saves the photo height', async () => {
+    const wrapper = await mountPage();
+    await wrapper.get('[data-testid="hero-height-high"]').trigger('click');
+    await flushPromises();
+
+    expect(saved()).toEqual([{ hero_height: 'high' }]);
+    wrapper.unmount();
+  });
+
   it('sends the newest choice after a lost response, even when it equals the last saved one', async () => {
     let loseResponse!: () => void;
     fetchSpy.mockImplementationOnce(() => new Promise((_, reject) => {

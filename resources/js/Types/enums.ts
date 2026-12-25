@@ -120,6 +120,11 @@ export enum GoalStatus {
     NotAchieved = 'not_achieved',
     Dropped = 'dropped',
 }
+export enum HeroHeight {
+    LOW = 'low',
+    MEDIUM = 'medium',
+    HIGH = 'high',
+}
 export enum InstitutionActivityAnswer {
     Met = 'met',
     NotMet = 'not_met',

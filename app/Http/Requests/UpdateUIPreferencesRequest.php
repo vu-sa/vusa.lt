@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\AppBackground;
 use App\Enums\AppPrecipitation;
+use App\Enums\HeroHeight;
 use App\Rules\SafeUrl;
 use App\Services\Appearance\HeroPhotos;
 use Closure;
@@ -34,6 +35,7 @@ class UpdateUIPreferencesRequest extends FormRequest
             'background' => ['sometimes', Rule::enum(AppBackground::class)],
             'precipitation' => ['sometimes', Rule::enum(AppPrecipitation::class)],
             'hero_weather' => ['sometimes', 'boolean'],
+            'hero_height' => ['sometimes', Rule::enum(HeroHeight::class)],
             'hero_photo' => ['sometimes', 'bail', 'string', 'max:64', function (string $attribute, string $value, Closure $fail): void {
                 if ($value !== HeroPhotos::AUTO && app(HeroPhotos::class)->find($value) === null) {
                     $fail('validation.exists')->translate(['attribute' => $attribute]);
@@ -48,10 +50,10 @@ class UpdateUIPreferencesRequest extends FormRequest
         ];
     }
 
-    /** @return array{background?: string, precipitation?: string, hero_weather?: bool, hero_photo?: string} */
+    /** @return array{background?: string, precipitation?: string, hero_weather?: bool, hero_height?: string, hero_photo?: string} */
     public function appearance(): array
     {
-        $appearance = $this->safe()->only(['background', 'precipitation', 'hero_weather', 'hero_photo']);
+        $appearance = $this->safe()->only(['background', 'precipitation', 'hero_weather', 'hero_height', 'hero_photo']);
 
         if (isset($appearance['hero_weather'])) {
             $appearance['hero_weather'] = $this->safe()->boolean('hero_weather');

@@ -35,6 +35,12 @@ return [
         'tenants' => 'Units',
         'community' => 'VU SA moments',
     ],
+    'hero_height' => [
+        'title' => 'Photo height',
+        'low' => 'Low',
+        'medium' => 'Medium',
+        'high' => 'High',
+    ],
     'photos' => [
         'turtle' => 'Turtle',
         'members' => 'VU SA members',

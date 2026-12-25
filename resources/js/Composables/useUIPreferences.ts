@@ -18,7 +18,7 @@ import { apiRequest } from '@/Composables/apiRequest';
 import { safeHref } from '@/Utils/safeHref';
 import { resolveActive, type AdminWorkspace } from '@/Composables/useAdminNavigation';
 import type { RecentItem } from '@/Composables/useCommandPalette';
-import type { AppBackground, AppPrecipitation } from '@/Types/enums';
+import type { AppBackground, AppPrecipitation, HeroHeight } from '@/Types/enums';
 
 import type { PageProps, StoredPage, StoredRecentPage } from '@/Types';
 
@@ -33,6 +33,8 @@ interface UIPreferencesContext {
   /** The weather beside Pradžia's date. */
   heroWeather: ComputedRef<boolean>;
   setHeroWeather: (on: boolean) => void;
+  heroHeight: ComputedRef<`${HeroHeight}`>;
+  setHeroHeight: (height: `${HeroHeight}`) => void;
   /** `auto` or a photo's key (App\Services\Appearance\HeroPhotos). */
   heroPhoto: ComputedRef<string>;
   setHeroPhoto: (key: string) => void;
@@ -55,6 +57,7 @@ interface ServerPrefs {
   background: `${AppBackground}`;
   precipitation: `${AppPrecipitation}`;
   heroWeather: boolean;
+  heroHeight: `${HeroHeight}`;
   heroPhoto: string;
   pinned: StoredPage[];
   recent: StoredRecentPage[];
@@ -68,6 +71,7 @@ function readServerPrefs(): ServerPrefs {
     background: prefs?.background ?? 'auto',
     precipitation: prefs?.precipitation ?? 'weather',
     heroWeather: prefs?.hero_weather !== false,
+    heroHeight: prefs?.hero_height ?? 'low',
     heroPhoto: prefs?.hero_photo ?? 'auto',
     pinned: prefs?.pinned_pages ?? [],
     recent: prefs?.recent_pages ?? [],
@@ -189,6 +193,7 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
   const background = savedPreference('background', server.background);
   const precipitation = savedPreference('precipitation', server.precipitation);
   const heroWeather = savedPreference('hero_weather', server.heroWeather);
+  const heroHeight = savedPreference('hero_height', server.heroHeight);
   const heroPhoto = savedPreference('hero_photo', server.heroPhoto, refreshHeroPhoto);
 
   // Recently visited — local mirror, seeded from server, kept in sync optimistically.
@@ -292,6 +297,8 @@ export function createUIPreferencesProvider(): UIPreferencesContext {
     setPrecipitation: precipitation.set,
     heroWeather: heroWeather.value,
     setHeroWeather: heroWeather.set,
+    heroHeight: heroHeight.value,
+    setHeroHeight: heroHeight.set,
     heroPhoto: heroPhoto.value,
     setHeroPhoto: heroPhoto.set,
     recentPages,
@@ -332,6 +339,8 @@ export function useUIPreferences(): UIPreferencesContext {
       setPrecipitation: noop,
       heroWeather: computed(() => true),
       setHeroWeather: noop,
+      heroHeight: computed(() => 'low' as const),
+      setHeroHeight: noop,
       heroPhoto: computed(() => 'auto'),
       setHeroPhoto: noop,
       recentPages: computed(() => []) as ComputedRef<RecentItem[]>,

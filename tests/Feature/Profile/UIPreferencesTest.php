@@ -154,7 +154,7 @@ describe('season tree alias', function (): void {
 describe('appearance', function (): void {
     test('starts automatic, by the weather and with it on the hero', function (): void {
         expect($this->user->ui_preferences)->toMatchArray([
-            'background' => 'auto', 'precipitation' => 'weather', 'hero_weather' => true, 'hero_photo' => 'auto',
+            'background' => 'auto', 'precipitation' => 'weather', 'hero_weather' => true, 'hero_height' => 'low', 'hero_photo' => 'auto',
         ]);
     });
 
@@ -164,11 +164,11 @@ describe('appearance', function (): void {
 
         asUser($this->user)->patchJson(route('api.v1.admin.user-preferences.update'), [$key => $value])->assertNoContent();
 
-        $before = ['background' => 'auto', 'precipitation' => 'weather', 'hero_weather' => true, 'hero_photo' => 'auto', 'seasonal_decorations' => false];
+        $before = ['background' => 'auto', 'precipitation' => 'weather', 'hero_weather' => true, 'hero_height' => 'low', 'hero_photo' => 'auto', 'seasonal_decorations' => false];
         expect($this->user->refresh()->ui_preferences)->toMatchArray([...$before, $key => $value])
             ->and(array_column($this->user->getPinnedPages(), 'route'))->toBe(['users.index']);
     })->with([
-        ['background', 'winter'], ['precipitation', 'snow'], ['hero_weather', false], ['hero_photo', 'community:turtle'],
+        ['background', 'winter'], ['precipitation', 'snow'], ['hero_weather', false], ['hero_height', 'high'], ['hero_photo', 'community:turtle'],
     ]);
 
     test('refuses a choice that does not exist', function (string $key, string $value): void {
@@ -176,7 +176,7 @@ describe('appearance', function (): void {
             ->assertUnprocessable()->assertJsonValidationErrors($key);
     })->with([
         ['background', 'beach'], ['precipitation', 'hail'], ['hero_weather', 'maybe'],
-        ['hero_photo', 'community:nobody'], ['hero_photo', 'tenant:999999'], ['hero_photo', 'tenant:0001'], ['hero_photo', '/images/any.jpg'],
+        ['hero_height', '900px'], ['hero_photo', 'community:nobody'], ['hero_photo', 'tenant:999999'], ['hero_photo', 'tenant:0001'], ['hero_photo', '/images/any.jpg'],
     ]);
 });
 

@@ -66,7 +66,7 @@ export const HeroTree = meta.story({
     template: `
       <div class="@container/shell bg-background text-foreground">
         <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 md:pt-6 lg:px-8">
-          <HomeHero greeting="Labas, Gabija" :image="null">
+          <HomeHero v-for="height in ['low', 'medium', 'high']" :key="height" greeting="Labas, Gabija" :image="null" :height class="mb-8">
             <template #aside><SeasonTreeHero :tree /></template>
           </HomeHero>
         </div>

@@ -4,7 +4,7 @@
     :title="$t('Mano VU SA')"
   >
     <template #hero>
-      <HomeHero :greeting :image="heroImage">
+      <HomeHero :greeting :image="heroImage" :height="heroHeight">
         <template v-if="heroWeather" #meta>
           <HeroWeather />
         </template>
@@ -162,7 +162,7 @@ const props = defineProps<{
 const { season, decorationsOn } = useSeason();
 const isDesktopHome = useAtLeast('md');
 // Not `decorationsOn`: it needs an active season, and the countdown only runs before one.
-const { heroWeather, savingSeasonalDecorations, seasonalDecorations } = useUIPreferences();
+const { heroHeight, heroWeather, savingSeasonalDecorations, seasonalDecorations } = useUIPreferences();
 
 watch(() => decorationsOn.value && !savingSeasonalDecorations.value, (ready) => {
   if (ready && props.seasonTree === undefined) {

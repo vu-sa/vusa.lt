@@ -35,6 +35,12 @@ return [
         'tenants' => 'Padaliniai',
         'community' => 'VU SA akimirkos',
     ],
+    'hero_height' => [
+        'title' => 'Nuotraukos aukštis',
+        'low' => 'Žema',
+        'medium' => 'Vidutinė',
+        'high' => 'Aukšta',
+    ],
     'photos' => [
         'turtle' => 'Vėžlys',
         'members' => 'VU SA nariai',
