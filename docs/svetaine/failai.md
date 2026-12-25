@@ -5,7 +5,7 @@ last_reviewed: 2026-12-25
 tests:
   - tests/Browser/ContentEditorImageSaveTest.php
   - resources/js/Components/FileUpload/__tests__/ImageUploadMedia.component.test.ts
-  - tests/Feature/Jobs/Media/UpgradeImageMediaTest.php
+  - tests/Feature/Actions/Media/ImageConversionsTest.php
   - tests/Feature/Public/ResizedImageControllerTest.php
   - resources/js/Components/Brand/__tests__/MediaImage.component.test.ts
   - tests/Feature/Admin/Resources/FilesControllerTest.php
@@ -17,8 +17,6 @@ tests:
   - tests/Feature/Api/Admin/PendingUploadApiControllerTest.php
   - tests/Feature/Actions/Media/SyncImageMediaTest.php
   - tests/Feature/Console/MediaLegacyFilesCommandTest.php
-  - tests/Feature/Console/MigrateImagesCommandTest.php
-  - tests/Feature/Services/Media/LegacyImageBackfillTest.php
   - resources/js/Components/FileManager/Components/__tests__/FilePropertiesDrawer.component.test.ts
   - resources/js/Components/FileManager/__tests__/FileManagerUpload.component.test.ts
   - resources/js/Components/FileManager/__tests__/FileManagerView.component.test.ts

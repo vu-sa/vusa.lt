@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 use Laravel\Scout\Searchable;
 use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -92,18 +91,6 @@ class Banner extends Model implements ImageMediaOwner
     public function afterImageMediaChanged(string $collection): void
     {
         Cache::tags(['banners'])->flush();
-    }
-
-    public function imageCacheColumns(): array
-    {
-        return Schema::hasColumn('banners', 'image_url')
-            ? ['image' => ['url' => 'image_url', 'conversion' => 'large']]
-            : [];
-    }
-
-    public function legacyImageColumns(): array
-    {
-        return ['image' => ['url' => 'image_url']];
     }
 
     public function toSearchableArray(): array

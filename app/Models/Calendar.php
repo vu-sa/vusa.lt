@@ -240,9 +240,9 @@ class Calendar extends Model implements ImageMediaOwner
 
     /**
      * The focal point lives on the main image. Events whose main image predates that still have
-     * it in the column until media:migrate-images copies it over.
+     * it in the column.
      *
-     * Transitional(legacy-images): read only the media property once the column is dropped.
+     * Transitional(calendar-focal-point): drop the column once no event has a value only there.
      */
     protected function mainImageFocalPoint(): Attribute
     {

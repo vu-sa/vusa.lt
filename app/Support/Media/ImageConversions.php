@@ -58,6 +58,11 @@ final class ImageConversions
         return false;
     }
 
+    public static function areComplete(Media $media): bool
+    {
+        return collect(array_keys(self::WIDTHS))->every($media->hasGeneratedConversion(...));
+    }
+
     public static function register(HasMedia $model, ?Media $media = null): void
     {
         foreach (self::WIDTHS as $name => $width) {

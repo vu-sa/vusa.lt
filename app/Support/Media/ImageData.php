@@ -46,34 +46,6 @@ final class ImageData
     }
 
     /**
-     * Transitional(legacy-images): remove when media:migrate-images --status shows 0 pending.
-     *
-     * @return ImageDataArray|null
-     */
-    public static function fromLegacy(?string $url, ?string $focalPoint = null, ?string $author = null): ?array
-    {
-        if ($url !== LegacyImageUrl::PLACEHOLDER && preg_match('/^[0-9a-f]{40}\.(jpe?g|png)$/i', $url ?? '') === 1) {
-            $url = '/uploads/files/news/'.$url;
-        }
-
-        if (! LegacyImageUrl::isDisplayable($url)) {
-            return null;
-        }
-
-        return [
-            'id' => null,
-            'url' => (string) $url,
-            'thumb' => (string) $url,
-            'srcset' => ($path = ResizableImage::pathFromUrl((string) $url)) === null ? null : ResizableImage::srcset($path),
-            'width' => null,
-            'height' => null,
-            'focal_point' => self::stringOrNull($focalPoint),
-            'alt' => null,
-            'author' => self::stringOrNull($author),
-        ];
-    }
-
-    /**
      * Only conversions that exist on disk go in, since queued ones may still be pending. A
      * candidate never claims more pixels than the original has.
      */

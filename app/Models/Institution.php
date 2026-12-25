@@ -49,7 +49,6 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
 use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
@@ -488,23 +487,7 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
 
     public function imageCacheColumns(): array
     {
-        $columns = [
-            'logo' => ['url' => 'logo_url', 'conversion' => 'thumb'],
-        ];
-
-        if (Schema::hasColumn('institutions', 'image_url')) {
-            $columns['image'] = ['url' => 'image_url', 'focal' => 'image_focal_point', 'conversion' => 'thumb'];
-        }
-
-        return $columns;
-    }
-
-    public function legacyImageColumns(): array
-    {
-        return [
-            'image' => ['url' => 'image_url', 'focal' => 'image_focal_point'],
-            'logo' => ['url' => 'logo_url'],
-        ];
+        return ['logo' => ['url' => 'logo_url', 'conversion' => 'thumb']];
     }
 
     #[\Override]

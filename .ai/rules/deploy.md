@@ -24,4 +24,3 @@ A backfill that moves files or rebuilds images ships as an artisan command and i
 - It is idempotent and resumable, has `--status` (the check a later removal release guards on) and `--sync` for running in the foreground, and shows progress (`.ai/rules/commands.md`).
 - Deleting what it replaced is a separate, explicit flag, never part of the default run.
 - Staging's nightly refresh restores production's database, so its results are gone the next morning; re-run it to test again.
-Precedent: `media:migrate-images`.

@@ -228,7 +228,7 @@ class CalendarController extends AdminController
             $calendar->keepsRetiredUrls = $request->boolean('keep_old_url', true);
 
             // The focal point now travels with main_image_media.
-            // Transitional(legacy-images): remove with the main_image_focal_point column.
+            // Transitional(calendar-focal-point): remove with the main_image_focal_point column.
             if ($request->has('main_image_media')) {
                 $calendar->main_image_focal_point = null;
             }

@@ -25,11 +25,4 @@ interface ImageMediaOwner extends HasMedia
     public function imageCacheColumns(): array;
 
     public function refreshImageCache(string $collection): bool;
-
-    /**
-     * Transitional(legacy-images): remove when media:migrate-images --status shows 0 pending.
-     *
-     * @return array<string, array{url: string, focal?: string, author?: string}>
-     */
-    public function legacyImageColumns(): array;
 }

@@ -371,14 +371,6 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
         app(ContactSearchIndexSynchronizer::class)->userChanged($this);
     }
 
-    /**
-     * Transitional(legacy-images): remove when media:migrate-images --status shows 0 pending.
-     */
-    public function legacyImageColumns(): array
-    {
-        return ['profile_photo' => ['url' => 'profile_photo_path', 'focal' => 'profile_photo_focal_point']];
-    }
-
     /** Settings, tokens and presence a person changes for themselves; none of them is an edit of the member record. */
     private const array UNTIMESTAMPED_ATTRIBUTES = [
         'ui_preferences', 'notification_preferences', 'tutorial_progress', 'last_changelog_check',

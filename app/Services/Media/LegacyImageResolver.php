@@ -2,17 +2,19 @@
 
 namespace App\Services\Media;
 
-use App\Support\Media\LegacyImageUrl;
 use Normalizer;
 
 /**
  * Finds the file behind a legacy image column value. Reads only; on staging the uploads root is
  * production's storage.
  *
- * Transitional(legacy-images): remove when media:migrate-images --status shows 0 pending.
+ * Transitional(legacy-images): remove with media:legacy-files.
  */
 class LegacyImageResolver
 {
+    /** The old `news.image` column default, a stock photo rather than a chosen image. */
+    private const string PLACEHOLDER = '058543019bc51198ea1dc255580d215be99f2297.jpeg';
+
     private const string LOCAL_HOST = '#^https?://(www\.|static\.)?vusa\.lt(?=/)#i';
 
     private readonly string $uploadsRoot;
@@ -33,7 +35,7 @@ class LegacyImageResolver
             return new LegacyImageSource(LegacyImageSource::EMPTY);
         }
 
-        if ($value === LegacyImageUrl::PLACEHOLDER) {
+        if ($value === self::PLACEHOLDER) {
             return new LegacyImageSource(LegacyImageSource::PLACEHOLDER);
         }
 

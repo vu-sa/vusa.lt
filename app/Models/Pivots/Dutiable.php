@@ -222,14 +222,6 @@ class Dutiable extends MorphPivot implements ImageMediaOwner
         }
     }
 
-    /**
-     * Transitional(legacy-images): remove when media:migrate-images --status shows 0 pending.
-     */
-    public function legacyImageColumns(): array
-    {
-        return ['photo' => ['url' => 'additional_photo', 'focal' => 'additional_photo_focal_point']];
-    }
-
     #[\Override]
     protected static function booted(): void
     {

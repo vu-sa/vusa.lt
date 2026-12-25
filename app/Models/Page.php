@@ -28,7 +28,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
 use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
@@ -199,20 +198,6 @@ class Page extends Model implements ImageMediaOwner, Sitemapable
     public function afterImageMediaChanged(string $collection): void
     {
         $this->touch();
-    }
-
-    public function imageCacheColumns(): array
-    {
-        return Schema::hasColumn('pages', 'featured_image')
-            ? ['featured_image' => ['url' => 'featured_image', 'conversion' => 'large']]
-            : [];
-    }
-
-    public function legacyImageColumns(): array
-    {
-        return [
-            'featured_image' => ['url' => 'featured_image'],
-        ];
     }
 
     public function getFeaturedImageUrl(): ?string

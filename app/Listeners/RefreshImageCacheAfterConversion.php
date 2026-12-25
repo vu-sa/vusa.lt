@@ -3,8 +3,8 @@
 namespace App\Listeners;
 
 use App\Contracts\ImageMediaOwner;
-use App\Jobs\Media\UpgradeImageMedia;
 use App\Services\ContentResolution\ContentPartResolver;
+use App\Support\Media\ImageConversions;
 use Illuminate\Support\Facades\Cache;
 use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
 
@@ -14,14 +14,11 @@ use Spatie\MediaLibrary\Conversions\Events\ConversionHasBeenCompletedEvent;
  */
 class RefreshImageCacheAfterConversion
 {
-    /** The upgrade job refreshes caches itself and reindexes its owners. */
-    public static bool $muted = false;
-
     public function handle(ConversionHasBeenCompletedEvent $event): void
     {
         $owner = $event->media->model;
 
-        if (self::$muted || ! $owner instanceof ImageMediaOwner || ! UpgradeImageMedia::conversionsComplete($event->media)) {
+        if (! $owner instanceof ImageMediaOwner || ! ImageConversions::areComplete($event->media)) {
             return;
         }
 

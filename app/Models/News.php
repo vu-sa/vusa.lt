@@ -33,7 +33,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
@@ -139,23 +138,6 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
     public function afterImageMediaChanged(string $collection): void
     {
         $this->touch();
-    }
-
-    /**
-     * Readers not yet moved to media keep reading `image` and `image_author`.
-     *
-     * Transitional(legacy-images): remove once nothing reads the columns, then drop them.
-     */
-    public function imageCacheColumns(): array
-    {
-        return Schema::hasColumn('news', 'image')
-            ? ['image' => ['url' => 'image', 'author' => 'image_author', 'conversion' => 'large']]
-            : [];
-    }
-
-    public function legacyImageColumns(): array
-    {
-        return ['image' => ['url' => 'image', 'author' => 'image_author']];
     }
 
     #[\Override]
