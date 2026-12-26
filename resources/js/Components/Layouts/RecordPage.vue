@@ -185,41 +185,18 @@
         <slot name="alert" />
       </div>
 
-      <div v-if="hasTabs" ref="tabsAnchor" aria-hidden="true" />
-      <!-- Sticky under the shell chrome, at its section tabs' height and padding, so a long section never strands its tabs off screen. -->
-      <nav
+      <div v-if="hasTabs" ref="tabsAnchor" class="hidden pt-7 md:block" aria-hidden="true" />
+      <TabStrip
         v-if="hasTabs"
-        ref="tabsNav"
-        :class="[STICKY_UNDER_CHROME_CLASS, 'mt-7 hidden bg-transparent shadow-[inset_0_-1px_var(--border)] md:block']"
-        :aria-label="$t('Įrašo skyriai')"
-      >
-        <div ref="tabList" role="tablist" class="flex overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <button
-            v-for="section in sections"
-            :id="`record-tab-${recordId}-${section.value}`"
-            :key="section.value"
-            type="button"
-            role="tab"
-            :aria-selected="section.value === currentSection"
-            :aria-controls="`record-panel-${recordId}-${section.value}`"
-            :tabindex="section.value === currentSection ? 0 : -1"
-            :data-section="section.value"
-            :class="[
-              'inline-flex h-10 shrink-0 items-center gap-2 border-b-2 px-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:h-11',
-              'text-xs font-semibold uppercase tracking-wide whitespace-nowrap',
-              section.value === currentSection
-                ? 'border-brand text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
-            ]"
-            @click="selectSection(section.value)"
-            @keydown="onTabKeydown"
-          >
-            <component :is="section.icon" v-if="section.icon" class="size-4 shrink-0" aria-hidden="true" />
-            {{ section.label }}
-            <span v-if="section.count" class="text-xs font-normal">{{ section.count }}</span>
-          </button>
-        </div>
-      </nav>
+        ref="strip"
+        :model-value="currentSection"
+        :tabs="stripTabs"
+        :anchor="tabsAnchor"
+        :label="$t('Įrašo skyriai')"
+        data-attribute="data-section"
+        class="max-md:hidden"
+        @update:model-value="selectSection"
+      />
 
       <!-- The phone selector and desktop tabs share the same section state. -->
       <div
@@ -239,9 +216,10 @@
         <div
           :class="[
             'min-w-0',
-            hasTabs && 'md:min-h-[calc(var(--shell-scroll-height,100svh)-var(--shell-chrome-height,0px)-4.5rem)]',
+            hasTabs && 'md:min-h-[calc(var(--shell-scroll-height,100svh)-var(--shell-chrome-height,0px)-var(--record-band-height,0px)-0.5rem)]',
             inlineBodyActions() && 'mt-12',
           ]"
+          :style="hasTabs ? { '--record-band-height': `${strip?.height ?? 0}px` } : undefined"
           data-slot="record-body"
         >
           <div v-if="inlineBodyActions()" class="mb-6 empty:hidden" data-slot="record-next-actions">
@@ -329,7 +307,7 @@ import RecordActionMenu from '@/Components/Patterns/RecordActionMenu.vue';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { QUIET_EMPTY_STATE_KEY } from '@/Components/Patterns/emptyState';
 import { RECORD_BODY_GAP_CLASS, STICKY_UNDER_CHROME_CLASS } from '@/Components/Patterns/sectionSpacing';
-import { RecordFactStrip, RecordNextActions, type RecordFact, type RecordNextAction } from '@/Components/Patterns';
+import { RecordFactStrip, RecordNextActions, TabStrip, type RecordFact, type RecordNextAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
@@ -530,61 +508,19 @@ const pickMobileSection = (value: string | number | null | undefined) => {
 };
 
 const tabsAnchor = ref<HTMLElement | null>(null);
-const tabList = ref<HTMLElement | null>(null);
-
-/** Keeps the new section's top in view: a stuck tab bar would otherwise leave the reader mid-page or below a short section. */
-const revealSection = (value: string) => {
-  if (!isDesktop.value) {
-    document.getElementById(`record-panel-${recordId}-${value}`)?.scrollIntoView({ block: 'start' });
-    return;
-  }
-
-  const anchor = tabsAnchor.value;
-  const scrollArea = anchor?.closest<HTMLElement>('[data-slot="admin-scroll-area"]');
-  if (anchor && scrollArea) {
-    const chrome = Number.parseFloat(getComputedStyle(scrollArea).getPropertyValue('--shell-chrome-height')) || 0;
-    const anchorTop = scrollArea.scrollTop + anchor.getBoundingClientRect().top - scrollArea.getBoundingClientRect().top - chrome;
-    if (scrollArea.scrollTop > anchorTop) {
-      scrollArea.scrollTop = anchorTop;
-    }
-  }
-
-  const list = tabList.value;
-  const tab = [...(list?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])].find(element => element.dataset.section === value);
-  if (list && tab) {
-    if (tab.offsetLeft < list.scrollLeft) {
-      list.scrollLeft = tab.offsetLeft;
-    }
-    else if (tab.offsetLeft + tab.offsetWidth > list.scrollLeft + list.clientWidth) {
-      list.scrollLeft = tab.offsetLeft + tab.offsetWidth - list.clientWidth;
-    }
-  }
-};
+const strip = ref<{ height: number } | null>(null);
+const stripTabs = computed(() => props.sections.map(section => ({
+  ...section,
+  id: `record-tab-${recordId}-${section.value}`,
+  panelId: `record-panel-${recordId}-${section.value}`,
+})));
 
 watch(currentSection, (value, previous) => {
   if (value && previous && value !== sectionInUrl(page.url || window.location.href)) recordSection(value);
-  if (hasTabs.value && value && previous) {
-    void nextTick(() => revealSection(value));
+  if (hasTabs.value && value && previous && !isDesktop.value) {
+    void nextTick(() => document.getElementById(`record-panel-${recordId}-${value}`)?.scrollIntoView?.({ block: 'start' }));
   }
 });
-
-const onTabKeydown = (event: KeyboardEvent) => {
-  const index = props.sections.findIndex(section => section.value === currentSection.value);
-  const last = props.sections.length - 1;
-  const next = {
-    ArrowRight: index >= last ? 0 : index + 1,
-    ArrowLeft: index <= 0 ? last : index - 1,
-    Home: 0,
-    End: last,
-  }[event.key];
-  if (next === undefined) {
-    return;
-  }
-
-  event.preventDefault();
-  selectSection(props.sections[next]!.value);
-  void nextTick(() => tabList.value?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus());
-};
 
 const historyOpen = ref(false);
 

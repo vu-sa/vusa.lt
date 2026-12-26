@@ -139,10 +139,10 @@ const bottomBar = () => ({
   template: '<div class="bg-background text-foreground [--shell-bottom-bar:3.5rem]"><MobileBottomBar :active-workspace="pradzia" can-create /></div>',
 });
 
-/** The phone bar counts waiting tasks: `attention` while none is late. */
+/** Telefono juostoje geltonas skaičius rodo laukiančias užduotis. */
 export const TaskCountPendingPhone = meta.story({ ...phoneBar, decorators: [taskCount(0)], render: bottomBar, tags: ['variant'] });
 
-/** One late task turns the count `danger` and adds an icon, so colour is not the only cue. */
+/** Vėluojant užduočiai ženklelis lieka geltonas. Ekrano skaitytuvas praneša, kiek užduočių vėluoja. */
 export const TaskCountOverduePhone = meta.story({ ...phoneBar, decorators: [taskCount(1)], render: bottomBar, tags: ['variant'] });
 
 const wholePage = {
@@ -291,6 +291,8 @@ export const WorkspacePickerThirdPane = meta.story({
     await userEvent.keyboard('{ArrowRight}');
 
     const inner = await screen.findByRole('navigation', { name });
+    await expect(getComputedStyle(pages).transitionProperty).toBe('none');
+    await expect(getComputedStyle(inner).transitionProperty).toBe('none');
     await waitFor(() => {
       expect(within(inner).getByRole('link', { name: trans('shell.sections.padaliniu_apzvalga') })).toBeVisible();
       expect(within(inner).getByRole('link', { name: trans('shell.sections.statistika') })).toBeVisible();

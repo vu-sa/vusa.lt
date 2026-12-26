@@ -187,6 +187,7 @@ export type PageProps<T extends Record<string, unknown> = Record<string, unknown
         label: string;
         /** Draw a separator before this entry. */
         startsGroup: boolean;
+        featured: boolean;
         sections: string[];
       }>;
       createActions: Array<{

@@ -50,10 +50,17 @@ use Illuminate\Support\Facades\Cache;
 class AdminNavigationCatalog
 {
     /** Bump the suffix when the payload shape or a gate changes, so a deploy never serves the old menu from cache. */
-    public const string CACHE_PREFIX = 'admin-navigation-v27-';
+    public const string CACHE_PREFIX = 'admin-navigation-v28-';
 
     /** Canonical workspace order shared by the shell and the permission matrix editor. */
     public const array WORKSPACE_KEYS = ['pradzia', 'atstovavimas', 'rezervacijos', 'svetaine', 'organizacija', 'sistema', 'wiki'];
+
+    private const array FEATURED_MENU_ENTRIES = [
+        'atstovavimas' => ['apzvalga', 'stebesena'],
+        'rezervacijos' => ['apzvalga', 'rezervacijos'],
+        'svetaine' => ['puslapiai', 'naujienos', 'kalendorius'],
+        'organizacija' => ['nariai', 'pareigybes', 'institucijos'],
+    ];
 
     private const int CACHE_TTL = 1800;
 
@@ -177,12 +184,13 @@ class AdminNavigationCatalog
      * Entries with nothing visible drop out, and one left with a single page is named after that page.
      *
      * @param  list<array<string, mixed>>  $sections  the visible ones
-     * @return list<array{key: string, label: string, startsGroup: bool, sections: list<string>}>
+     * @return list<array{key: string, label: string, startsGroup: bool, featured: bool, sections: list<string>}>
      */
     private function menu(Workspace $workspace, array $sections): array
     {
         $labels = array_column($sections, 'label', 'key');
         $items = [];
+        $featured = self::FEATURED_MENU_ENTRIES[$workspace->key] ?? [];
 
         foreach ($workspace->menu as $group) {
             $startsGroup = $items !== [];
@@ -202,6 +210,7 @@ class AdminNavigationCatalog
                     'key' => $isPage ? $keys[0] : $entry->key,
                     'label' => $isPage ? $labels[$keys[0]] : $entry->labelKey,
                     'startsGroup' => $startsGroup,
+                    'featured' => in_array($entry instanceof MenuItem ? $entry->key : $entry, $featured, true),
                     'sections' => $keys,
                 ];
                 $startsGroup = false;

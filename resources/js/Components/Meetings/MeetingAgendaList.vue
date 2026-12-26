@@ -4,8 +4,6 @@
     :icon="ListOrdered"
     :title="entityText('none', 'agendaItem')"
     :description="canAdd ? $t('meetings.agenda.empty_description') : $t('meetings.agenda.empty_readonly')"
-    :plain="tabbed"
-    :class="tabbed && [ATTACH_TO_RECORD_TABS_CLASS, 'border-x border-b border-border u-panel-ground']"
   >
     <template v-if="canAdd" #default>
       <!-- Outline: the record header already holds the one brand action. -->
@@ -115,7 +113,6 @@ import SortableRowList from '@/Components/Collection/SortableRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import { missingFieldsLabel, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
 import { EmptyState, LIVE_WASH_CLASS, OverviewSection, SectionHeaderAction, StatusText } from '@/Components/Patterns';
-import { ATTACH_TO_RECORD_TABS_CLASS } from '@/Components/Patterns/sectionSpacing';
 import { Button } from '@/Components/ui/button';
 import { agendaItemStatuses } from '@/Constants/statusIcons';
 import {
@@ -168,7 +165,6 @@ const props = withDefaults(defineProps<{
   /** The item whose edit sheet is loading. */
   loadingItemId?: string | null;
   /** An empty agenda hangs from the record's tabs; without tabs it is a box of its own. */
-  tabbed?: boolean;
   /** Rows a colleague just changed. */
   changedIds?: ReadonlySet<string>;
 }>(), {
@@ -177,7 +173,6 @@ const props = withDefaults(defineProps<{
   requiresStudentPerspective: true,
   missingActions: () => [],
   loadingItemId: null,
-  tabbed: false,
   changedIds: undefined,
 });
 

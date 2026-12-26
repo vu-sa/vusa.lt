@@ -125,6 +125,15 @@ describe('WorkspacePicker', () => {
       expect(wrapper.findAll('[data-slot="workspace-page"]')[2]!.attributes('href')).toBe('/mocked-route/dashboard.atstovavimas.padaliniai');
     });
 
+    it('emphasises featured entries in the picker', async () => {
+      const wrapper = mountPicker({ workspaces: [grouped], activeWorkspace: grouped });
+      await hover(wrapper, grouped.key);
+
+      expect(wrapper.get('[data-page="apzvalga"] .font-semibold').text()).toBe('shell.sections.apzvalga');
+      expect(wrapper.get('[data-page="posedziai"] .font-normal').text()).toBe('shell.sections.posedziai');
+      expect(wrapper.get('[data-page="stebesena"] .font-semibold').text()).toBe('shell.menu.stebesena');
+    });
+
     const hoverPage = async (wrapper: ReturnType<typeof mountPicker>, key: string) => {
       await wrapper.get(`[data-page="${key}"]`).trigger('pointerenter', { pointerType: 'mouse' });
       await vi.advanceTimersByTimeAsync(200);

@@ -199,11 +199,11 @@ describe('per-persona visibility', function (): void {
                     ['key' => 'mano_uzklausos', 'label' => 'shell.sections.mano_uzklausos', 'routeName' => 'mySupportRequests.index', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.mano_uzklausos', 'collectionActions' => [], 'matches' => ['mySupportRequests.*']],
                 ],
                 'menu' => [
-                    ['key' => 'apzvalga', 'label' => 'shell.sections.apzvalga', 'startsGroup' => false, 'sections' => ['apzvalga']],
-                    ['key' => 'uzduotys', 'label' => 'shell.sections.uzduotys', 'startsGroup' => false, 'sections' => ['uzduotys']],
-                    ['key' => 'kelias', 'label' => 'shell.sections.kelias', 'startsGroup' => false, 'sections' => ['kelias']],
-                    ['key' => 'atsakomybes', 'label' => 'shell.sections.atsakomybes', 'startsGroup' => true, 'sections' => ['atsakomybes']],
-                    ['key' => 'uzklausos', 'label' => 'shell.menu.uzklausos', 'startsGroup' => false, 'sections' => ['veiklos_uzklausos', 'mano_uzklausos']],
+                    ['key' => 'apzvalga', 'label' => 'shell.sections.apzvalga', 'startsGroup' => false, 'featured' => false, 'sections' => ['apzvalga']],
+                    ['key' => 'uzduotys', 'label' => 'shell.sections.uzduotys', 'startsGroup' => false, 'featured' => false, 'sections' => ['uzduotys']],
+                    ['key' => 'kelias', 'label' => 'shell.sections.kelias', 'startsGroup' => false, 'featured' => false, 'sections' => ['kelias']],
+                    ['key' => 'atsakomybes', 'label' => 'shell.sections.atsakomybes', 'startsGroup' => true, 'featured' => false, 'sections' => ['atsakomybes']],
+                    ['key' => 'uzklausos', 'label' => 'shell.menu.uzklausos', 'startsGroup' => false, 'featured' => false, 'sections' => ['veiklos_uzklausos', 'mano_uzklausos']],
                 ],
                 'createActions' => [
                     ['key' => 'new_support_request', 'label' => 'shell.actions.new_support_request.title', 'description' => 'shell.actions.new_support_request.description', 'entityType' => null, 'target' => ['kind' => 'route', 'routeName' => 'mySupportRequests.create']],
@@ -222,9 +222,9 @@ describe('per-persona visibility', function (): void {
                     ['key' => 'wiki_graph', 'label' => 'shell.sections.wiki_graph', 'routeName' => 'knowledgeBase.graph', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki_graph', 'collectionActions' => [], 'matches' => ['knowledgeBase.graph']],
                 ],
                 'menu' => [
-                    ['key' => 'wiki', 'label' => 'shell.sections.wiki', 'startsGroup' => false, 'sections' => ['wiki']],
-                    ['key' => 'wiki_mine', 'label' => 'shell.sections.wiki_mine', 'startsGroup' => false, 'sections' => ['wiki_mine']],
-                    ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'startsGroup' => false, 'sections' => ['rodykle', 'wiki_graph']],
+                    ['key' => 'wiki', 'label' => 'shell.sections.wiki', 'startsGroup' => false, 'featured' => false, 'sections' => ['wiki']],
+                    ['key' => 'wiki_mine', 'label' => 'shell.sections.wiki_mine', 'startsGroup' => false, 'featured' => false, 'sections' => ['wiki_mine']],
+                    ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'startsGroup' => false, 'featured' => false, 'sections' => ['rodykle', 'wiki_graph']],
                 ],
                 'createActions' => [],
             ])
@@ -410,8 +410,22 @@ describe('menu', function (): void {
         $member = catalogMenus($this->catalog, makeUser($this->tenant))['atstovavimas'];
         $admin = catalogMenus($this->catalog, makeAdminUser($this->tenant))['atstovavimas'];
 
-        expect($member[1])->toBe(['key' => 'padaliniu_apzvalga', 'label' => 'shell.sections.padaliniu_apzvalga', 'startsGroup' => false, 'sections' => ['padaliniu_apzvalga']])
+        expect($member[1])->toBe(['key' => 'padaliniu_apzvalga', 'label' => 'shell.sections.padaliniu_apzvalga', 'startsGroup' => false, 'featured' => true, 'sections' => ['padaliniu_apzvalga']])
             ->and($admin[1]['label'])->toBe('shell.menu.stebesena');
+    });
+
+    test('only the featured entries in each workspace are emphasised', function (): void {
+        $menus = catalogMenus($this->catalog, makeAdminUser($this->tenant));
+
+        expect($menus->map(fn (Collection $entries) => $entries->where('featured', true)->pluck('key')->all())->all())->toEqual([
+            'pradzia' => [],
+            'atstovavimas' => ['apzvalga', 'stebesena'],
+            'rezervacijos' => ['apzvalga', 'rezervacijos'],
+            'svetaine' => ['puslapiai', 'naujienos', 'kalendorius'],
+            'organizacija' => ['nariai', 'pareigybes', 'institucijos'],
+            'sistema' => [],
+            'wiki' => [],
+        ]);
     });
 
     test('Organizacija lists Institucijos only for those who look after a padalinys', function (): void {

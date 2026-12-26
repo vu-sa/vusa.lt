@@ -8,7 +8,6 @@
       :requires-student-perspective
       :missing-actions
       :loading-item-id="editorLoadingId"
-      :tabbed
       :changed-ids
       @add="emit('add', $event)"
       @edit="openEditor"
@@ -63,7 +62,6 @@ const props = defineProps<{
   requiresStudentPerspective: boolean;
   isPublic: boolean;
   /** The agenda sits under the record's tabs, whose rule an empty one hangs from. */
-  tabbed?: boolean;
   missingActions?: MeetingMissingAction[];
   /** Rows a colleague just changed. */
   changedIds?: ReadonlySet<string>;

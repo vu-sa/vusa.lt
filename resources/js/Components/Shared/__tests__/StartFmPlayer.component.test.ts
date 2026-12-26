@@ -17,7 +17,7 @@ beforeEach(() => {
   wrapper = mount(defineComponent({
     setup() {
       radio = createStartFmProvider();
-      return () => h('div', [h(StartFM, { iconOnly: true }), h(StartFmPlayer)]);
+      return () => h('div', [h(StartFM), h(StartFmPlayer)]);
     },
   }));
 });
@@ -30,7 +30,9 @@ afterEach(() => {
 describe('shared START FM player', () => {
   it('starts from the public footer trigger and keeps just one audio element', async () => {
     expect(wrapper.find('[data-slot="start-fm-player"]').exists()).toBe(false);
-    await wrapper.get('button[aria-label="radio.listen"]').trigger('click');
+    const trigger = wrapper.get('button');
+    expect(trigger.text()).toBe('Start FM');
+    await trigger.trigger('click');
     await flushPromises();
     expect(wrapper.findAll('audio')).toHaveLength(1);
     expect(wrapper.get('[role="status"]').text()).toBe('radio.playing');

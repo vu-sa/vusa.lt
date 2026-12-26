@@ -8,9 +8,11 @@ import { Button } from '@/Components/ui/button';
 import { phoneStory } from '@/mocks/phoneStory';
 
 import PageTabsGeneric from './PageTabs.vue';
+import TabStripGeneric from './TabStrip.vue';
 
 /** Vue's `components` option does not accept a generic component's type. */
 const PageTabs = PageTabsGeneric as unknown as ConcreteComponent;
+const TabStrip = TabStripGeneric as unknown as ConcreteComponent;
 
 type TabKey = 'overview' | 'meetings' | 'people' | 'documents';
 
@@ -38,12 +40,13 @@ interface PageTabsArgs {
 }
 
 /**
- * Sticky page-level tab bar with an optional shared filter slot for non-record pages such as statistics views.
- * Use RecordPage sections for record pages and ui/tabs for local in-card tabs.
+ * Plaukiojanti statistikos skilčių juosta su bendrų filtrų vieta.
+ * Įrašo skiltys rodomos toje pačioje juostoje per RecordPage.
  */
 const meta = preview.type<{ args: PageTabsArgs }>().meta({
   title: 'Admin UI/Shell/Page tabs',
   component: PageTabs,
+  subcomponents: { TabStrip },
   globals: { surface: 'admin' },
   argTypes: {
     modelValue: { control: 'inline-radio', options: ['overview', 'meetings', 'people'] },
@@ -135,4 +138,44 @@ export const Phone = meta.story({
       </div>
     `,
   }),
+});
+
+/** Įrašo skirtukai gali rodyti, kiek įrašų yra kiekvienoje skiltyje. */
+export const WithCounts = meta.story({
+  tags: ['variant'],
+  render: () => ({
+    components: { TabStrip },
+    setup() {
+      const current = ref<TabKey>('overview');
+      const tabs = baseTabs.map((tab, index) => ({
+        ...tab,
+        id: `counts-tab-${tab.value}`,
+        panelId: `counts-panel-${tab.value}`,
+        count: [null, 8, 12][index],
+      }));
+
+      return { current, tabs, panelCopy };
+    },
+    template: `
+      <div class="p-6">
+        <TabStrip v-model="current" :tabs label="Įrašo skyriai" />
+        <section
+          v-for="tab in tabs"
+          v-show="tab.value === current"
+          :id="tab.panelId"
+          :key="tab.value"
+          :aria-labelledby="tab.id"
+          role="tabpanel"
+          class="pt-6 text-sm text-muted-foreground"
+        >
+          {{ panelCopy[tab.value] }}
+        </section>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('tab', { name: /Posėdžiai\s*8/ }));
+    await expect(canvas.getByRole('tabpanel', { name: /Posėdžiai\s*8/ })).toBeVisible();
+  },
 });

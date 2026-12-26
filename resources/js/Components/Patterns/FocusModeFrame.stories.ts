@@ -7,7 +7,16 @@ import { inDocsFrame } from '@/mocks/overlayStory';
 
 import FocusModeFrame from './FocusModeFrame.vue';
 
-/** Expands an existing work area in place. Use a dialog to ask for a decision. */
+const meetings = [
+  { date: 'Rugsėjo 10 d.', label: 'Fakulteto taryba' },
+  { date: 'Rugsėjo 17 d.', label: 'Studijų komitetas' },
+  { date: 'Rugsėjo 24 d.', label: 'Studentų atstovų susitikimas' },
+];
+
+/**
+ * „Visas ekranas“ išplečia posėdžių laiko juostą, kad būtų daugiau vietos ją peržiūrėti.
+ * Legenda atsidaro virš išplėstos juostos.
+ */
 const meta = preview.meta({
   title: 'Admin UI/Page layouts/Focus mode frame',
   component: FocusModeFrame,
@@ -16,21 +25,29 @@ const meta = preview.meta({
   args: { label: 'Posėdžių grafikas' },
   render: args => ({
     components: { Button, Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger, FocusModeFrame },
-    setup: () => ({ args }),
+    setup: () => ({ args, meetings }),
     template: `
       <div class="h-72 overflow-auto p-6" data-slot="admin-scroll-area">
         <FocusModeFrame v-bind="args" v-slot="{ active, toggle }">
-          <div class="flex gap-2">
-            <Button type="button" variant="outline" :aria-pressed="active" @click="toggle">Visas ekranas</Button>
-            <Dialog>
-              <DialogTrigger as-child>
-                <Button type="button" variant="outline">Legenda</Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogTitle>Posėdžių grafiko legenda</DialogTitle>
-                <DialogDescription>Taškas žymi posėdį.</DialogDescription>
-              </DialogContent>
-            </Dialog>
+          <div class="flex h-full flex-col gap-3">
+            <div class="flex shrink-0 gap-2">
+              <Button type="button" variant="outline" :aria-pressed="active" @click="toggle">Visas ekranas</Button>
+              <Dialog>
+                <DialogTrigger as-child>
+                  <Button type="button" variant="outline">Legenda</Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogTitle>Posėdžių grafiko legenda</DialogTitle>
+                  <DialogDescription>Brūkšnys žymi posėdį.</DialogDescription>
+                </DialogContent>
+              </Dialog>
+            </div>
+            <ol class="u-panel flex flex-1 flex-col justify-around gap-3 overflow-y-auto p-3 text-sm">
+              <li v-for="meeting in meetings" :key="meeting.date" class="border-s-2 border-border ps-3">
+                <span class="block text-xs text-muted-foreground">{{ meeting.date }}</span>
+                {{ meeting.label }}
+              </li>
+            </ol>
           </div>
         </FocusModeFrame>
         <div class="h-96" aria-hidden="true" />

@@ -258,7 +258,7 @@ export const TimedAgenda = meta.story({ tags: ['variant'], args: { state: 'timed
 /** Internal items as a viewer outside the institution lists them. */
 export const RedactedItems = meta.story({ args: { state: 'redacted', access: 'reader' } });
 
-/** One brand button per job: the empty agenda offers its own in outline. */
+/** Tuščia darbotvarkė turi savo rėmelį po skilčių juosta ir mygtuką klausimui pridėti. */
 export const NoAgenda = meta.story({ args: { state: 'no_agenda' } });
 
 export const NoAgendaReader = meta.story({ tags: ['variant'], args: { state: 'no_agenda', access: 'reader' } });
