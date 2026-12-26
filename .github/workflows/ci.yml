@@ -775,6 +775,68 @@ jobs:
     - name: Build docs
       run: npm run docs:build
 
+  # Informational, so it is not in `CI Status`. It builds the base itself: Codecov has nothing to
+  # compare with when a stack is pushed at once, and never measures single pages or the SSR build.
+  page-sizes:
+    needs: [changes, setup]
+    if: ${{ github.event_name == 'pull_request' && (needs.changes.outputs.js == 'true' || needs.changes.outputs.css == 'true' || needs.changes.outputs.php == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    name: Home page sizes
+    steps:
+    # The merge commit and its parents: HEAD^1 is the base this pull request was merged with.
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 2
+
+    - name: Download build artifacts
+      uses: actions/download-artifact@v8
+      with:
+        name: build-assets
+        path: ./
+
+    - name: Unpack vendor
+      run: tar -xzf vendor.tar.gz
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: 8.5
+        extensions: dom, curl, libxml, mbstring, zip, fileinfo
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: |
+        npm ci
+        cp .env.example .env
+        php artisan key:generate --force
+
+    - name: Build SSR for the pull request
+      run: |
+        npm run build:ssr -- --manifest
+        mkdir -p "$RUNNER_TEMP/head/public" "$RUNNER_TEMP/head/bootstrap"
+        mv public/build "$RUNNER_TEMP/head/public/build"
+        mv bootstrap/ssr "$RUNNER_TEMP/head/bootstrap/ssr"
+        cp scripts/page-sizes.mjs "$RUNNER_TEMP/page-sizes.mjs"
+        cp package-lock.json composer.lock "$RUNNER_TEMP/"
+
+    - name: Build the base
+      run: |
+        git checkout --force --detach HEAD^1
+        cmp -s composer.lock "$RUNNER_TEMP/composer.lock" || composer install -q --no-interaction --no-scripts --prefer-dist
+        cmp -s package-lock.json "$RUNNER_TEMP/package-lock.json" || npm ci
+        npm run build
+        npm run build:ssr -- --manifest
+
+    - name: Compare
+      run: node "$RUNNER_TEMP/page-sizes.mjs" . "$RUNNER_TEMP/head" | tee -a "$GITHUB_STEP_SUMMARY"
+
   status-check:
     name: CI Status
     needs: [changes, setup, agent-guidance, php-static-analysis, php-tests, js-tests, typecheck, js-quality, browser-tests, storybook-tests, docs-build]
