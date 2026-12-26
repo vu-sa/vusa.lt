@@ -4,16 +4,11 @@ import { defineComponent, h } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { commonStubs } from '@/tests/stubs';
-import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
 
 import MailQueue from '../MailQueue.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
-vi.mock('@/Composables/useFeatureSpotlight', async () => {
-  const { ref } = await import('vue');
-  return { useFeatureSpotlight: () => ({ isDismissed: ref(true), dismiss: vi.fn() }) };
-});
 vi.mock('@/Composables/useCollectionSource', () => ({
   useDatabaseCollectionSource: () => ({ refresh: vi.fn() }),
 }));
@@ -50,7 +45,7 @@ function factory(canManage = true) {
       recipients: { data: [recipient], current_page: 1, last_page: 1, total: 1, per_page: 50 },
       totals: { items: 1, recipients: 1 },
     },
-    global: { stubs: { ...commonStubs, SpotlightPopover: { template: '<div><slot /></div>' }, CollectionPage: CollectionPageStub, ConfirmDialog: ConfirmDialogStub } },
+    global: { stubs: { ...commonStubs, CollectionPage: CollectionPageStub, ConfirmDialog: ConfirmDialogStub } },
   });
 }
 
@@ -86,7 +81,6 @@ describe('MailQueue', () => {
 
   it('confirms recipient discard through the shared menu before sending the request', async () => {
     const wrapper = factory();
-    expect(wrapper.findComponent(CollectionRowActions).props('spotlight')).toBe(true);
     await wrapper.get('[data-testid="dropdown-menu-content"] [data-action="discard"]').trigger('click');
     expect(wrapper.find('[data-testid="discard-confirmation"]').exists()).toBe(true);
     expect(router.delete).not.toHaveBeenCalled();

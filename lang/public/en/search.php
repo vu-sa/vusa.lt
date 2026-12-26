@@ -7,7 +7,6 @@ return [
     'facet_search_loading' => 'Searching options…',
     'facet_only' => 'Only this',
     'facet_none_is_all' => 'With nothing ticked, everything is shown.',
-    'filters_spotlight_title' => 'Search within filters',
     // Search interface
     'search' => 'Search',
     'search_placeholder' => 'Search for news, pages, documents, events...',

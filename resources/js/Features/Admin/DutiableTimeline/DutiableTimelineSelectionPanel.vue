@@ -162,32 +162,30 @@
         </AlertDescription>
       </Alert>
 
-      <SpotlightPopover v-if="row.editable && !row.is_derived && row.review_sources?.length" :title="$t('dutiables.timeline.review.keep')" :description="$t('dutiables.timeline.review.explanation')" :is-dismissed="reviewSpotlight.isDismissed.value" @dismiss="reviewSpotlight.dismiss()">
-        <section class="space-y-2 border-t border-border pt-2">
-          <p class="text-xs text-muted-foreground">
-            {{ $t('dutiables.timeline.review.explanation') }}
-          </p>
-          <AlertDialog v-for="choice in reviewChoices" :key="choice.id">
-            <AlertDialogTrigger as-child>
-              <Button size="xs" variant="outline">
-                {{ choice.label }}
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{{ choice.label }}</AlertDialogTitle>
-                <AlertDialogDescription>{{ choice.description }}</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{{ $t('dutiables.timeline.actions.remove_cancel') }}</AlertDialogCancel>
-                <AlertDialogAction @click="reviewAssignment(choice.id)">
-                  {{ $t('dutiables.timeline.review.confirm') }}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </section>
-      </SpotlightPopover>
+      <section v-if="row.editable && !row.is_derived && row.review_sources?.length" class="space-y-2 border-t border-border pt-2">
+        <p class="text-xs text-muted-foreground">
+          {{ $t('dutiables.timeline.review.explanation') }}
+        </p>
+        <AlertDialog v-for="choice in reviewChoices" :key="choice.id">
+          <AlertDialogTrigger as-child>
+            <Button size="xs" variant="outline">
+              {{ choice.label }}
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{{ choice.label }}</AlertDialogTitle>
+              <AlertDialogDescription>{{ choice.description }}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{{ $t('dutiables.timeline.actions.remove_cancel') }}</AlertDialogCancel>
+              <AlertDialogAction @click="reviewAssignment(choice.id)">
+                {{ $t('dutiables.timeline.review.confirm') }}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </section>
 
       <div class="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
         <div class="space-y-1">
@@ -352,10 +350,8 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { router, Link, usePage } from '@inertiajs/vue3';
 import { CalendarCheck, CalendarX, ExternalLink, Merge, Trash2 } from '@lucide/vue';
 
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { useApiMutation } from '@/Composables/useApi';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -474,7 +470,6 @@ const mergePreview = useApiMutation<{ fingerprint: string; derived: { id: string
   computed(() => ({ row_ids: props.selectedRows.map(row => row.id) })),
 );
 const reviewGuard = useAccessChangeGuard();
-const reviewSpotlight = useFeatureSpotlight('ex-officio-review-v1');
 const reviewChoices = computed(() => [
   ...(props.row?.assignment_origin === 'manual'
     ? []
@@ -488,7 +483,6 @@ const reviewChoices = computed(() => [
 
 function reviewAssignment(choice: string): void {
   if (!props.row) return;
-  if (choice !== 'detach') reviewSpotlight.dismiss();
   const rowId = props.row.id;
   reviewGuard.guardedSubmit(acknowledge => router.post(route('dutiables.reviewExOfficio', rowId), {
     acknowledge_access_change: acknowledge,

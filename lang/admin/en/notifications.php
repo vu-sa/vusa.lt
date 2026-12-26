@@ -331,8 +331,6 @@ return [
 
     // Preferences UI
     'preferences' => [
-        'spotlight_title' => 'New notification settings',
-        'spotlight_description' => 'You now choose email (at once, in digest or off) and push for each notification separately.',
         'lead' => 'Choose how each notification reaches you. The bell always shows everything.',
         'email_label' => 'Email',
         'push_label' => 'Push',

@@ -1,17 +1,10 @@
 <template>
   <OverviewSection variant="home" :title :icon="Link2" :count="links.length" data-slot="relationship-link-list">
     <template v-if="canManage" #actions>
-      <SpotlightPopover
-        :title="$t('Ryšiai tvarkomi čia')"
-        :description="$t('Ryšius tarp institucijų ir jų tipų dabar kuri ir keiti jų kortelėse, skirtuke Ryšiai.')"
-        :is-dismissed="spotlight.isDismissed.value"
-        @dismiss="spotlight.dismiss()"
-      >
-        <Button size="sm" variant="outline" voice="sentence" class="u-touch" data-testid="relationship-link-add" @click="openCreate">
-          <Plus class="size-4" aria-hidden="true" />
-          {{ $t('Pridėti ryšį') }}
-        </Button>
-      </SpotlightPopover>
+      <Button size="sm" variant="outline" voice="sentence" class="u-touch" data-testid="relationship-link-add" @click="openCreate">
+        <Plus class="size-4" aria-hidden="true" />
+        {{ $t('Pridėti ryšį') }}
+      </Button>
     </template>
 
     <p class="text-xs text-muted-foreground">
@@ -78,10 +71,8 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowLeft, ArrowLeftRight, ArrowRight, Link2, Plus } from '@lucide/vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { InstitutionTypeLinkScope } from '@/Types/enums';
 
 import type { PassTemplateOption, RelationKindOption, RelationshipLinkRow, RelationshipSubject, RelationshipTypeOption } from './types';
@@ -97,9 +88,6 @@ const props = defineProps<{
   passTemplates?: PassTemplateOption[];
   typeOptions?: RelationshipTypeOption[];
 }>();
-
-// The editor moved here from the retired Sistema → Ryšiai section.
-const spotlight = useFeatureSpotlight('relationship-links-v1');
 
 const title = computed(() => props.subject === 'institution' ? $t('Tiesioginiai ryšiai') : $t('Tipų ryšiai'));
 const description = computed(() => props.subject === 'institution'
@@ -127,7 +115,6 @@ function directionLabel(link: RelationshipLinkRow): string {
 }
 
 function openCreate(): void {
-  spotlight.dismiss();
   editing.value = null;
   sheetOpen.value = true;
 }

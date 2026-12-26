@@ -7,22 +7,14 @@
     data-slot="home-activity-requests"
   >
     <template #actions>
-      <SpotlightPopover
-        :title="$t('activity_requests.personal.spotlight_title')"
-        :description="$t('activity_requests.personal.spotlight_body')"
-        :is-dismissed="spotlight.isDismissed.value"
-        @dismiss="spotlight.dismiss()"
+      <SectionHeaderAction
+        tone="muted"
+        :href="route('profile.activityRequests')"
+        trailing-chevron
       >
-        <SectionHeaderAction
-          tone="muted"
-          :href="route('profile.activityRequests')"
-          trailing-chevron
-          @click="spotlight.dismiss()"
-        >
-          <span class="sr-only sm:not-sr-only">{{ $t('activity_requests.personal.view_all') }}</span>
-          <span class="sm:hidden" aria-hidden="true">{{ $t('Visos') }}</span>
-        </SectionHeaderAction>
-      </SpotlightPopover>
+        <span class="sr-only sm:not-sr-only">{{ $t('activity_requests.personal.view_all') }}</span>
+        <span class="sm:hidden" aria-hidden="true">{{ $t('Visos') }}</span>
+      </SectionHeaderAction>
     </template>
     <CollectionRowList :items="requests.data" frame="panel" :item-key="request => request.id" :row-hover="() => false">
       <template #default="{ item: request }">
@@ -46,7 +38,7 @@
               </template>
             </p>
           </div>
-          <CollectionRowActions :actions="[answerAction(request)]" stacked @navigate="spotlight.dismiss()" />
+          <CollectionRowActions :actions="[answerAction(request)]" stacked />
         </div>
       </template>
     </CollectionRowList>
@@ -62,9 +54,7 @@ import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import { OverviewSection } from '@/Components/Patterns';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 
 export interface ActiveActivityRequests {
@@ -83,7 +73,6 @@ export interface ActiveActivityRequests {
 
 defineProps<{ requests: ActiveActivityRequests }>();
 const { formatDate } = useDateFormatter();
-const spotlight = useFeatureSpotlight('user-activity-requests-v1');
 
 type ActivityRequestRow = ActiveActivityRequests['data'][number];
 

@@ -118,9 +118,4 @@ return [
         'inspect' => 'Daily institution counts. Use left and right arrow keys to inspect a day.',
         'total' => ':count institutions in total',
     ],
-    'spotlight' => [
-        'title' => 'Representative metrics are below the timeline',
-        'description' => 'Compare recording, representative activity and task completion for the selected units against the saved reference date.',
-        'action' => 'View representative metrics',
-    ],
 ];

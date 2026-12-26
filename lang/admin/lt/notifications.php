@@ -331,8 +331,6 @@ return [
 
     // Preferences UI
     'preferences' => [
-        'spotlight_title' => 'Nauji pranešimų nustatymai',
-        'spotlight_description' => 'Dabar kiekvienam pranešimui atskirai renkiesi el. laišką (iškart, suvestinėje ar ne) ir push.',
         'lead' => 'Pasirink, kaip gauti kiekvieną pranešimą. Varpelyje visi pranešimai rodomi visada.',
         'email_label' => 'El. paštas',
         'push_label' => 'Push',

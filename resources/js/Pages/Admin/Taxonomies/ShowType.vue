@@ -90,25 +90,18 @@
         data-testid="type-responsibility-grants"
       >
         <template v-if="can.manageResponsibilities" #actions>
-          <SpotlightPopover
-            :title="$t('types.grants_spotlight_title')"
-            :description="$t('types.grants_spotlight')"
-            :is-dismissed="grantSpotlight.isDismissed.value"
-            @dismiss="grantSpotlight.dismiss"
-          >
-            <Button variant="outline" size="sm" voice="sentence" as-child>
-              <Link :href="route('responsibilities.index')" @click="grantSpotlight.dismiss">
-                {{ $t('types.open_responsibilities') }}
-              </Link>
-            </Button>
-          </SpotlightPopover>
+          <Button variant="outline" size="sm" voice="sentence" as-child>
+            <Link :href="route('responsibilities.index')">
+              {{ $t('types.open_responsibilities') }}
+            </Link>
+          </Button>
         </template>
         <p class="text-xs text-muted-foreground">
           {{ $t('types.grants_hint') }}
         </p>
         <div class="divide-y divide-border">
           <div v-for="grant in responsibilityGrants" :key="grant.id" class="space-y-1 py-3 text-sm" data-testid="type-grant-row">
-            <Link v-if="grant.href" :href="grant.href" class="font-medium hover:underline" @click="grantSpotlight.dismiss">
+            <Link v-if="grant.href" :href="grant.href" class="font-medium hover:underline">
               {{ grant.title }}
             </Link>
             <span v-else class="font-medium">{{ grant.title }}</span>
@@ -176,7 +169,6 @@ import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { Compass, Edit, FileText, Link2, Shield, Trash2 } from '@lucide/vue';
 
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, SheetForm } from '@/Components/Patterns';
 import { RelationshipLinkList, type PassTemplateOption, type RelationKindOption, type RelationshipLinkRow, type RelationshipTypeOption } from '@/Components/Relationships';
@@ -184,7 +176,6 @@ import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { ModelEnum } from '@/Types/enums';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 
 type Translation = string | { lt?: string; en?: string } | null | undefined;
 const props = withDefaults(defineProps<{
@@ -217,7 +208,6 @@ const props = withDefaults(defineProps<{
   passTemplates: undefined,
   typeOptions: undefined,
 });
-const grantSpotlight = useFeatureSpotlight('type-responsibility-grants-v1');
 const canManageAssignments = computed(() => props.typeKind === 'dutyType' ? props.can.manageAssignments === true : props.can.update);
 const resource = props.typeKind === 'institutionType' ? 'institutionTypes' : 'dutyTypes';
 const entityType = props.typeKind === 'institutionType' ? ModelEnum.INSTITUTION_TYPE : ModelEnum.DUTY_TYPE;

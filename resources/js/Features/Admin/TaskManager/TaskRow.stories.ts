@@ -24,7 +24,7 @@ const meta = preview.meta({
   component: TaskRow,
   subcomponents: { TaskCompletionControl, TaskDetailDialog },
   globals: { surface: 'admin' },
-  parameters: { a11y: { test: 'error' }, controls: { include: ['task', 'loading', 'spotlight'] } },
+  parameters: { a11y: { test: 'error' }, controls: { include: ['task', 'loading'] } },
   argTypes: { task: { control: 'select', options: Object.keys(states), mapping: states } },
   args: { task: states.Manual, loading: false },
 });

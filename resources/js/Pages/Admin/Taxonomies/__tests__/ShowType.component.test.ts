@@ -25,7 +25,6 @@ function render(typeKind: 'institutionType' | 'dutyType', canUpdate: boolean, ex
         RecordPage: RecordPageStub,
         SheetForm: true,
         ConfirmDialog: true,
-        SpotlightPopover: { template: '<div><slot /></div>' },
       },
     },
   });

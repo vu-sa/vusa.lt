@@ -29,7 +29,6 @@
       <TaskRow
         :task="item"
         :actions="view === 'preview' ? [] : recordActions"
-        :spotlight="item === source.items.value[0]"
         :loading="loadingTaskId === item.id"
         :hide-actions="view === 'preview'"
         @open="detailDialogs.openTaskDetail(item)"

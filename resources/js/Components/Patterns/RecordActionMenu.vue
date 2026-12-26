@@ -1,13 +1,10 @@
 <template>
-  <component
-    :is="spotlight ? SpotlightPopover : 'span'"
+  <span
     v-if="actions.length"
-    v-bind="spotlight ? { title: menuLabel, description: $t('Kiti eilutės veiksmai yra šiame meniu.'), isDismissed: featureSpotlight.isDismissed.value } : {}"
     class="inline-flex shrink-0"
     data-slot="record-action-menu"
-    @dismiss="dismissSpotlight"
   >
-    <DropdownMenu @update:open="open => open && dismissSpotlight()">
+    <DropdownMenu>
       <DropdownMenuTrigger as-child>
         <Button
           variant="outline" size="icon" voice="sentence"
@@ -46,7 +43,7 @@
         </template>
       </DropdownMenuContent>
     </DropdownMenu>
-    <Sheet v-model:open="sheetOpen" @update:open="open => open && dismissSpotlight()">
+    <Sheet v-model:open="sheetOpen">
       <SheetTrigger as-child>
         <Button
           variant="outline" size="icon" voice="sentence"
@@ -88,7 +85,7 @@
         </div>
       </SheetContent>
     </Sheet>
-  </component>
+  </span>
 </template>
 
 <script setup lang="ts">
@@ -97,8 +94,6 @@ import { Link } from '@inertiajs/vue3';
 import { MoreHorizontal } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useShareLink } from '@/Composables/useShareLink';
 import { Button } from '@/Components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/Components/ui/dropdown-menu';
@@ -106,13 +101,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/Co
 import { resolveActionGroup, type AdminRecordAction, type AdminRecordActionGroup } from '@/Types/AdminRecordAction';
 import { safeHref } from '@/Utils/safeHref';
 
-const props = defineProps<{ actions: AdminRecordAction[]; triggerSize?: 'compact' | 'default' | 'row'; label?: string; spotlight?: boolean }>();
+const props = defineProps<{ actions: AdminRecordAction[]; triggerSize?: 'compact' | 'default' | 'row'; label?: string }>();
 const emit = defineEmits<{ select: [key: string]; navigate: [key: string] }>();
 const sheetOpen = ref(false);
-const featureSpotlight = useFeatureSpotlight('collection-row-actions-v1');
-function dismissSpotlight(): void {
-  if (props.spotlight) void featureSpotlight.dismiss();
-}
 const menuLabel = computed(() => props.label ?? $t('Daugiau veiksmų'));
 const groups: AdminRecordActionGroup[] = ['edit', 'work', 'view', 'personal', 'change', 'delete'];
 const sortedActions = computed(() => [...props.actions].sort((a, b) =>
