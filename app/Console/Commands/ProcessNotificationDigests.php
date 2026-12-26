@@ -122,7 +122,9 @@ class ProcessNotificationDigests extends Command
             $type = NotificationType::tryFrom($item->data['type'] ?? '')
                 ?? ($item->notification_class === InstitutionActivityNotification::class ? NotificationType::InstitutionActivity : null);
 
-            return ! $muted && ($type === null || $user->emailDeliveryFor($type) === EmailDelivery::Digest);
+            return ! $muted
+                && ($type !== NotificationType::KeyExpiring || $user->isSuperAdmin())
+                && ($type === null || $user->emailDeliveryFor($type) === EmailDelivery::Digest);
         });
 
         if ($discarded->isNotEmpty()) {

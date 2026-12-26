@@ -7,6 +7,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\SupportRequest;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Settings\KeyExpirySettings;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -134,11 +135,30 @@ describe('what it counts', function (): void {
             );
     });
 
-    test('the system check is deferred so the monitor never blocks the first paint', function (): void {
+    test('the system check is deferred and includes expired keys for a super admin', function (): void {
+        app(KeyExpirySettings::class)->fill(['microsoft_login_expires_on' => '2024-01-01'])->save();
+
         asUserWithInertia($this->admin)->get(route('dashboard.sistema'))
             ->assertInertia(fn (Assert $page) => $page
                 ->missing('problems')
-                ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred->has('problems'))
+                ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred->where(
+                    'problems',
+                    fn ($problems): bool => $problems->contains(['check' => 'key_expiry', 'status' => 'error']),
+                ))
+            );
+    });
+
+    test('a role reader never sees the key expiry problem', function (): void {
+        app(KeyExpirySettings::class)->fill(['microsoft_login_expires_on' => '2024-01-01'])->save();
+        $this->member->givePermissionTo('roles.read.*');
+
+        asUserWithInertia($this->member)->get(route('dashboard.sistema'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('canSeeRoles', true)
+                ->loadDeferredProps('secondary', fn (Assert $deferred) => $deferred->where(
+                    'problems',
+                    fn ($problems): bool => ! $problems->contains('check', 'key_expiry'),
+                ))
             );
     });
 });

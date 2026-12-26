@@ -35,7 +35,7 @@ describe('which notifications a user sees', function (): void {
         $types = settingsTypesFor($this->user);
 
         expect($types)->toContain('task_reminder', 'meeting_reminder', 'meeting_created', 'comment_mention', 'followed_institution_activity')
-            ->not->toContain('meeting_agenda_completed', 'approval_requested', 'member_registration', 'institution_activity_not_mine', 'support_request_created', 'welcome', 'test_push');
+            ->not->toContain('meeting_agenda_completed', 'approval_requested', 'member_registration', 'institution_activity_not_mine', 'support_request_created', 'key_expiring', 'welcome', 'test_push');
     });
 
     test('an ordinary user has an explicit policy for every notification type', function (): void {

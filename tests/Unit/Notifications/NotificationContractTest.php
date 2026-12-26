@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EmailDelivery;
+use App\Enums\NotificationCategory;
 use App\Enums\NotificationType;
 use App\Enums\NotificationUrgency;
 use App\Models\Duty;
@@ -16,6 +17,7 @@ use App\Notifications\BaseNotification;
 use App\Notifications\CommentPostedNotification;
 use App\Notifications\DutyExpiringNotification;
 use App\Notifications\InstitutionActivityNotification;
+use App\Notifications\KeyExpiringNotification;
 use App\Notifications\MeetingReminderNotification;
 use App\Notifications\TaskAssignedNotification;
 use App\Notifications\TaskAutoCompletedNotification;
@@ -233,6 +235,36 @@ describe('channel policy', function (): void {
 
         expect($notification->via($this->user))->toBe(['database', 'broadcast', 'mail']);
     });
+
+    test('a key reminder defaults to immediate email and the bell', function (): void {
+        $admin = makeAdminUser()->refresh();
+        $notification = new KeyExpiringNotification('Mail key', '2026-12-31', 7);
+
+        expect($notification->category())->toBe(NotificationCategory::System)
+            ->and($notification->urgency())->toBe(NotificationUrgency::Act)
+            ->and($notification->via($admin))->toBe(['database', 'broadcast', 'mail'])
+            ->and($notification->shouldSend($admin, 'database'))->toBeTrue()
+            ->and($notification->shouldSend($this->user->refresh(), 'database'))->toBeFalse();
+    });
+
+    test('the built-in key title follows the render locale and the action opens expiry settings', function (string $locale, int $days, string $titleKey, string $keyId, string $nameKey): void {
+        app()->setLocale('lt');
+        $notification = new KeyExpiringNotification('Unused name', '2026-12-31', $days, $keyId);
+
+        app()->setLocale($locale);
+        $payload = $notification->toArray(User::factory()->make());
+
+        expect($payload['title'])->toBe(__($titleKey, ['key' => __($nameKey)]))
+            ->and($payload['body'])->toContain('2026-12-31')
+            ->and($payload['primaryAction'])->toBe([
+                'label' => __('notifications.action_update_key_date'),
+                'url' => route('settings.keys.edit'),
+            ])
+            ->and($payload['url'])->toBe(route('settings.keys.edit'));
+    })->with(['lt', 'en'])->with([
+        'expiring Microsoft login' => [7, 'notifications.key_expiring_title', 'microsoft_login', 'settings.key_expiry.microsoft_login'],
+        'expired SharePoint' => [0, 'notifications.key_expired_title', 'sharepoint', 'settings.key_expiry.sharepoint'],
+    ]);
 
     test('the type\'s email choice governs instant mail, and its push choice governs push', function (): void {
         $notification = new TaskReminderNotification(Task::factory()->create(['due_date' => now()->addDays(3)]), 3);

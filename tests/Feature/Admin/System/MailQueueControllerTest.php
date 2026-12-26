@@ -4,6 +4,7 @@ use App\Enums\NotificationCategory;
 use App\Models\NotificationDigestQueue;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Notifications\KeyExpiringNotification;
 use App\Notifications\TaskAssignedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -48,6 +49,26 @@ describe('mail queue page', function (): void {
 
     test('a user without the system permission cannot open it', function (): void {
         asUser(makeUser($this->tenant))->get(route('mailQueue'))->assertStatus(403);
+    });
+
+    test('only super admins can see a queued key reminder in the list or preview', function (): void {
+        $admin = makeAdminUser($this->tenant);
+        $reader = makeUser($this->tenant)->givePermissionTo('roles.read.*');
+        $notification = new KeyExpiringNotification('Private key label', '2026-12-31', 7);
+        NotificationDigestQueue::create([
+            'user_id' => $admin->id,
+            'notification_class' => KeyExpiringNotification::class,
+            'category' => NotificationCategory::System->value,
+            'data' => $notification->toDigestItem($admin),
+        ]);
+
+        asUser($reader)->get(route('mailQueue'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('totals.items', 0)->has('recipients.data', 0));
+        asUser($reader)->getJson(route('api.v1.admin.mailQueue.index'))->assertOk()
+            ->assertJsonPath('data.total', 0);
+        asUser($reader)->get(route('mailQueue.previewForUser', $admin))->assertNotFound();
+
+        asUser($admin)->get(route('mailQueue.previewForUser', $admin))->assertOk()->assertSee('Private key label');
     });
 
     test('collection API searches recipients and enforces the same permission', function (): void {

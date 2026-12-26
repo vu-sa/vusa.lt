@@ -10,6 +10,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Notifications\CommentPostedNotification;
 use App\Notifications\InstitutionActivityNotification;
+use App\Notifications\KeyExpiringNotification;
 use App\Notifications\TaskAssignedNotification;
 use App\Notifications\TaskOverdueNotification;
 use App\Notifications\TaskReminderNotification;
@@ -140,6 +141,23 @@ describe('digest queuing via QueueNotificationForDigest listener', function (): 
 });
 
 describe('digest processing command', function (): void {
+    test('discards a queued key reminder if the recipient loses super-admin access', function (): void {
+        Mail::fake();
+        $admin = makeAdminUser()->refresh();
+        $admin->update(['notification_preferences' => [
+            'digest_send_hour' => 12,
+            'types' => [NotificationType::KeyExpiring->value => ['email' => 'digest']],
+        ]]);
+        $admin->notifyNow(new KeyExpiringNotification('Mail key', '2026-12-31', 7), ['database']);
+        expect($this->getDigestQueueCountForUser($admin))->toBe(1);
+        $admin->removeRole(config('permission.super_admin_role_name'));
+
+        $this->artisan('notifications:send-digests')->assertSuccessful();
+
+        Mail::assertNothingSent();
+        expect($this->getDigestQueueCountForUser($admin))->toBe(0);
+    });
+
     test('drops queued task reminders that are no longer eligible for digest', function (bool $mute): void {
         Mail::fake();
 
