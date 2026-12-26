@@ -32,6 +32,7 @@ enum ContentPartEnum: string
     case PROCESS_STEPS = 'PROCESS_STEPS';
     case TIMETABLE = 'TIMETABLE';
     case INSTITUTION_LIST = 'INSTITUTION_LIST';
+    case FORM = 'form';
 
     public function label(): string
     {
@@ -60,6 +61,7 @@ enum ContentPartEnum: string
             self::PROCESS_STEPS => 'process-steps',
             self::TIMETABLE => 'timetable',
             self::INSTITUTION_LIST => 'institution-list',
+            self::FORM => self::FORM->value,
         };
     }
 }

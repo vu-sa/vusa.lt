@@ -155,14 +155,25 @@
             </div>
           </div>
         </div>
+        <DialogFooter v-if="canDelete">
+          <Button variant="outline" voice="sentence" class="text-destructive hover:text-destructive" data-testid="delete-registration" @click="showDelete = true">
+            <Trash2 class="size-4" aria-hidden="true" />
+            {{ $t('common.delete') }}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
+    <ConfirmDialog
+      v-model:open="showDelete"
+      v-bind="deleteDialog(`#${selectedRegistration?.id ?? ''}`, { irreversible: true })"
+      @confirm="deleteRegistration"
+    />
   </div>
 </template>
 
 <script setup lang="tsx">
-import { usePage } from '@inertiajs/vue3';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye } from '@lucide/vue';
+import { router, usePage } from '@inertiajs/vue3';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye, Trash2 } from '@lucide/vue';
 import {
   createFilteredRowModel,
   createPaginatedRowModel,
@@ -183,12 +194,13 @@ import {
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed, nextTick, ref, watch, type Ref } from 'vue';
 
+import { ConfirmDialog } from '@/Components/Patterns';
 import { PANEL_GROUND_CLASS } from '@/Components/Patterns/panel';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { DateCell, TruncatedText } from '@/Components/ui/data-table/cells';
 import DataTableFilter, { type FilterValue } from '@/Components/ui/data-table/DataTableFilter.vue';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import {
   Pagination,
   PaginationContent,
@@ -201,6 +213,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { preferredScrollBehavior } from '@/Composables/useAccessibilityPreferences';
 import { formatDateTime, parseDate } from '@/Utils/dateTime';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -225,6 +238,7 @@ const props = defineProps<{
   form: App.Entities.Form;
   registrations: App.Entities.Registration[];
   institutions: { id: string; name: string }[];
+  canDelete?: boolean;
 }>();
 
 const search = ref('');
@@ -233,6 +247,7 @@ const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 15 });
 const enumFilters = ref<Record<string, FilterValue[]>>({});
 const showModal = ref(false);
 const selectedRegistration = ref<RegistrationRow | null>(null);
+const showDelete = ref(false);
 const tableScrollRef = ref<HTMLDivElement>();
 
 const formFields = computed(() => props.form.form_fields ?? []);
@@ -380,6 +395,17 @@ const registrationColumns = computed<RegistrationColumn[]>(() => {
 
   return columns;
 });
+
+function deleteRegistration() {
+  router.delete(route('forms.registrations.destroy', { form: props.form.id, registration: String(selectedRegistration.value?.id) }), {
+    only: ['registrationPanel', 'flash'],
+    preserveScroll: true,
+    onSuccess: () => {
+      showDelete.value = false;
+      showModal.value = false;
+    },
+  });
+}
 
 const displayFields = computed(() => [
   { key: 'id', title: 'ID' },

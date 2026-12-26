@@ -2,12 +2,17 @@
 
 namespace App\Services\Forms;
 
+use App\Actions\GetFormUsages;
 use App\Enums\FormOptionSource;
 use App\Models\Form;
+use App\Models\FormField;
 use App\Models\Institution;
 use App\Models\Registration;
+use App\Models\Tenant;
 use App\Models\User;
+use App\Services\FormOptionResolver;
 use App\Services\FormRegistrationVisibilityService;
+use App\Services\ModelAuthorizer;
 use App\Settings\FormSettings;
 use App\Support\LocalizedRouteSlugs;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,17 +25,21 @@ final class FormPresenter
      * @return list<array{
      *     id: string, name: array{lt: string, en: string}, description: array{lt: string, en: string},
      *     tenant_id: int, path: array{lt: string, en: string}, publish_time: string|null,
+     *     close_time: string|null, is_anonymous: bool,
+     *     usages: list<array{type: 'page'|'news'|'homepage', id: int, title: string, public_url: string|null, edit_url: string|null}>,
      *     created_at: string, updated_at: string, deleted_at: string|null, registrations_count: int, public_url: string|null,
      *     force_delete_blocked_reason: string|null, tenant: array{id: int, shortname: string},
-     *     can: array{view: bool, update: bool, delete: bool}
+     *     can: array{view: bool, update: bool, delete: bool, embed: bool}
      * }>
      */
     public static function tableRows(Collection $forms, User $user, FormRegistrationVisibilityService $registrationVisibility): array
     {
         $rows = [];
+        $usages = GetFormUsages::execute($forms->pluck('id')->values()->all(), $user);
 
         foreach ($forms as $form) {
-            $registrationsCount = $registrationVisibility->isSharedRegistrationForm($form)
+            $isShared = $registrationVisibility->isSharedRegistrationForm($form);
+            $registrationsCount = $isShared
                 ? $registrationVisibility->count($form, $user)
                 : (int) $form->registrations_count;
 
@@ -42,7 +51,10 @@ final class FormPresenter
                 'tenant_id' => $form->tenant_id,
                 'path' => self::translations($form, 'path'),
                 'publish_time' => $attributes['publish_time'],
-                'public_url' => $form->trashed() || $form->publish_time?->isFuture() ? null : self::publicUrl($form),
+                'close_time' => $attributes['close_time'] ?? null,
+                'is_anonymous' => $form->is_anonymous,
+                'usages' => $usages[$form->id],
+                'public_url' => $form->isPublished() ? self::publicUrl($form) : null,
                 'created_at' => $attributes['created_at'],
                 'updated_at' => $attributes['updated_at'],
                 'deleted_at' => $attributes['deleted_at'],
@@ -54,9 +66,10 @@ final class FormPresenter
                     'shortname' => $form->tenant->shortname,
                 ],
                 'can' => [
-                    'view' => $user->can('view', $form),
+                    'view' => $canView = $user->can('view', $form),
                     'update' => $user->can('update', $form),
                     'delete' => $user->can('delete', $form),
+                    'embed' => $canView && ! $isShared && ! $form->trashed(),
                 ],
             ];
         }
@@ -88,6 +101,8 @@ final class FormPresenter
      * @return array{
      *     id: string, name: string, description: string|null, tenant_id: int, path: string|null,
      *     publish_time: string|null, created_at: string|null, updated_at: string|null, deleted_at: string|null,
+     *     close_time: string|null, is_anonymous: bool,
+     *     usages: list<array{type: 'page'|'news'|'homepage', id: int, title: string, public_url: string|null, edit_url: string|null}>,
      *     form_fields: list<array{
      *         id: int, form_id: string, label: string, description: string|null, type: string, subtype: string|null,
      *         options: array<array-key, mixed>|null, is_required: bool, order: int, default_value: mixed,
@@ -96,7 +111,7 @@ final class FormPresenter
      *     }>
      * }
      */
-    public static function record(Form $form): array
+    public static function record(Form $form, User $user): array
     {
         $locale = app()->getLocale();
         $attributes = $form->attributesToArray();
@@ -132,10 +147,119 @@ final class FormPresenter
             'tenant_id' => $form->tenant_id,
             'path' => $form->getTranslation('path', $locale),
             'publish_time' => $attributes['publish_time'],
+            'close_time' => $attributes['close_time'] ?? null,
+            'is_anonymous' => $form->is_anonymous,
+            'usages' => GetFormUsages::execute([$form->id], $user)[$form->id],
             'created_at' => $attributes['created_at'],
             'updated_at' => $attributes['updated_at'],
             'deleted_at' => $attributes['deleted_at'],
             'form_fields' => $fields,
+        ];
+    }
+
+    /**
+     * @return array{
+     *     id: string, name: string, description: string|null, is_closed: bool, closed_message: string|null,
+     *     form_fields: list<array{
+     *         id: int, label: string, description: string|null, placeholder: string|null,
+     *         default_value: string|int|float|bool|null, type: string, subtype: string|null, is_required: bool,
+     *         option_source: FormOptionSource|null,
+     *         options: list<string|int|float|array{value: string|int|float, label: string|int|float|array<string, string|int|float|null>|null}>|null
+     *     }>
+     * }
+     */
+    public static function publicDefinition(Form $form, FormOptionResolver $optionResolver, ?string $preselectedInstitutionId = null): array
+    {
+        $locale = $form->getLocale();
+        $closed = $form->isClosed();
+        $fields = [];
+
+        if (! $closed) {
+            foreach ($form->loadMissing('formFields')->formFields->sortBy(['order', 'id']) as $field) {
+                $source = $field->resolvedOptionSource();
+                $default = $field->getTranslation('default_value', $locale);
+
+                $fields[] = [
+                    'id' => $field->id,
+                    'label' => (string) $field->getTranslation('label', $locale),
+                    'description' => $field->getTranslation('description', $locale),
+                    'placeholder' => $field->getTranslation('placeholder', $locale),
+                    'default_value' => is_scalar($default) ? $default : null,
+                    'type' => $field->type,
+                    'subtype' => $field->subtype,
+                    'is_required' => $field->is_required,
+                    'option_source' => $source,
+                    'options' => $source === null ? self::staticOptions($field) : $optionResolver->optionsFor($form, $field, $preselectedInstitutionId)->values()->all(),
+                ];
+            }
+        }
+
+        return [
+            'id' => $form->id,
+            'name' => (string) $form->getTranslation('name', $locale),
+            'description' => $form->getTranslation('description', $locale),
+            'is_closed' => $closed,
+            'closed_message' => self::closedMessage($form, $locale),
+            'form_fields' => $fields,
+        ];
+    }
+
+    public static function closedMessage(Form $form, string $locale): ?string
+    {
+        $message = $form->getTranslation('closed_message', $locale);
+
+        return filled($message) ? (string) $message : null;
+    }
+
+    /** @return list<string|int|float|array{value: string|int|float, label: string|int|float|array<string, string|int|float|null>|null}>|null */
+    private static function staticOptions(FormField $field): ?array
+    {
+        if ($field->options === null) {
+            return null;
+        }
+
+        $options = [];
+        foreach ($field->options as $option) {
+            if (is_string($option) || is_int($option) || is_float($option)) {
+                $options[] = $option;
+            } elseif (is_array($option) && (is_string($option['value'] ?? null) || is_int($option['value'] ?? null) || is_float($option['value'] ?? null))) {
+                $label = $option['label'] ?? null;
+                if (is_array($label)) {
+                    $label = array_filter(
+                        $label,
+                        fn ($value, $locale) => is_string($locale) && ($value === null || is_string($value) || is_int($value) || is_float($value)),
+                        ARRAY_FILTER_USE_BOTH,
+                    );
+                } elseif (! is_string($label) && ! is_int($label) && ! is_float($label)) {
+                    $label = null;
+                }
+
+                $options[] = ['value' => $option['value'], 'label' => $label];
+            }
+        }
+
+        return $options;
+    }
+
+    /** @return array{canPick: bool, canCreate: bool} */
+    public static function blockPermissions(User $user, ModelAuthorizer $authorizer, Tenant $tenant): array
+    {
+        return [
+            'canPick' => $user->can('viewAny', Form::class),
+            'canCreate' => $authorizer->scope($user, 'forms.create.padalinys')->allowsTenant($tenant),
+        ];
+    }
+
+    /** @return array{canPick: bool, canCreate: bool, createTenantIds: list<int>|null} */
+    public static function blockCreatePermissions(User $user, ModelAuthorizer $authorizer): array
+    {
+        $scope = $authorizer->scope($user, 'forms.create.padalinys');
+        $tenantIds = $scope->isAllScope ? null : $scope->tenantIds()->map(intval(...))->values()->all();
+
+        return [
+            'canPick' => $user->can('viewAny', Form::class),
+            'canCreate' => $tenantIds !== [],
+            'createTenantIds' => $tenantIds,
         ];
     }
 

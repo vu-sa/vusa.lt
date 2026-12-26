@@ -16,6 +16,7 @@ use App\Models\Page;
 use App\Models\PublicUrl;
 use App\Models\Tag;
 use App\Services\ContentEditorService;
+use App\Services\Forms\FormPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use Illuminate\Http\RedirectResponse;
@@ -56,6 +57,7 @@ class PageController extends AdminController
         return Inertia::render('Admin/Content/CreatePage',
             [
                 'availableTags' => Tag::orderBy('alias')->get()->map->toFullArray(),
+                'formBlock' => FormPresenter::blockCreatePermissions($request->user(), $this->authorizer),
                 'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'pages.create.padalinys', $this->authorizer),
             ]
         );
@@ -77,11 +79,12 @@ class PageController extends AdminController
      * Show the form for editing the specified resource.
      */
     #[Authorize('update', 'page')]
-    public function edit(Page $page)
+    public function edit(Request $request, Page $page)
     {
         $page->load('tenant:id,alias,shortname', 'parent:id,title');
 
         return Inertia::render('Admin/Content/EditPage', [
+            'formBlock' => FormPresenter::blockPermissions($request->user(), $this->authorizer, $page->tenant),
             'page' => [
                 ...app(ContentEditorService::class)->snapshot($page),
                 'public_urls' => $page->publicUrls()->get(['id', 'url', 'locale', 'created_at']),

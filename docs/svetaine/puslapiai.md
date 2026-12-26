@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 tests:
   - resources/js/Pages/Admin/__tests__/ContentCollectionPublishing.component.test.ts
   - resources/js/Components/Collection/__tests__/CollectionStatusIcon.component.test.ts
@@ -13,6 +13,9 @@ tests:
   - tests/Browser/RichContentFullscreenEditorTest.php
   - tests/Browser/ContentEditorImageSaveTest.php
   - tests/Feature/Admin/Content/PageControllerTest.php
+  - tests/Feature/Admin/Content/FormBlockTest.php
+  - tests/Feature/Services/ContentResolution/FormBlockResolverTest.php
+  - resources/js/Components/RichContent/RCForm/__tests__/FormBlockFields.component.test.ts
   - resources/js/Components/TipTap/__tests__/slashMenu.test.ts
   - resources/js/Components/TipTap/__tests__/typographyRules.test.ts
 title: Puslapiai
@@ -87,8 +90,29 @@ siaurinti paieška arba pagal grupę, o klaviatūra – judėti rodyklėmis ir p
 Nuotraukų tinklelyje ir galerijoje paveikslėlį pakeiti paspaudęs jo peržiūrą; meniu leidžia pakeisti
 tvarką, fokusavimo tašką ar pašalinti nuotrauką. Tvarkaraščio eilutes galima įrašyti ranka arba
 importuoti iš posėdžio (importas nukopijuoja dabartinę darbotvarkę; vėlesni posėdžio pakeitimai
-tvarkaraščio nekeičia). Teksto laukelio bloke atsakymus galima peržiūrėti, eksportuoti arba
-ištrinti.
+tvarkaraščio nekeičia). Esamame teksto laukelio bloke atsakymus galima peržiūrėti, eksportuoti arba
+ištrinti. Naujų teksto laukelio blokų pridėti nebegalima.
+
+### Formos blokas {#formos-blokas}
+
+<ChangelogNote date="2026-12-26" title="Forma tiesiai svetainės turinyje">
+
+Lankytojai gali užpildyti formą puslapyje, naujienoje arba padalinio pagrindiniame puslapyje.
+
+</ChangelogNote>
+
+Turinio redaktoriuje spausk **Įterpti** ir pasirink **Forma**. Blokas siūlomas, jei gali peržiūrėti formas.
+
+- **Pasirinkti formą** – pasirink vieną iš formų, kurias gali peržiūrėti. Narių ir studentų atstovų registracijos formų įterpti negalima.
+- **Greitas klausimas** – jei gali kurti formas šio turinio padalinyje, užpildyk lauką **Klausimas**, pasirink **Ilgas atsakymas** arba **Trumpas atsakymas** ir spausk **Pridėti formą**. **Anoniminiai atsakymai** pažymėti iš anksto. Forma iškart atsiranda formų sąraše, net jei turinio neišsaugosi.
+
+Formos pavadinimas lankytojams nerodomas. Jei jo reikia, bloko nustatymuose įjunk **Rodyti formos pavadinimą**.
+
+Tą pačią formą gali įterpti į kelis puslapius, pavyzdžiui, į lietuvišką ir anglišką versiją. Viename puslapyje ją galima įterpti vieną kartą. Visų versijų atsakymai pateks į tos pačios formos atsakymų sąrašą.
+
+Kiekvienas, kas gali redaguoti turinį, gali perkelti esamą bloką, pakeisti jo plotį, pašalinti jį ir išsaugoti turinį. Pašalinus bloką forma ir atsakymai lieka. Įterpus formą, prieiga prie jos nustatymų ir atsakymų nesikeičia.
+
+Formos nustatymai, naudojimo vietos ir atsakymų tvarkymas aprašyti [Formų ir registracijų gide](/organizacija/formos-ir-registracijos).
 
 ### Teksto rašymas {#teksto-rasymas}
 

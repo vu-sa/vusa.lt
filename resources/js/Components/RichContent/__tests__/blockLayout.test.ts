@@ -17,6 +17,11 @@ describe('blockLayoutClasses', () => {
     expect(blockLayoutClasses({ type: 'hero', options: { width: 'content' } })).toEqual(['rc-content']);
   });
 
+  it('keeps a form centered at any width', () => {
+    expect(blockLayoutClasses({ type: 'form' })).toEqual(['rc-centered']);
+    expect(blockLayoutClasses({ type: 'form', options: { width: 'content' } })).toEqual(['rc-content', 'rc-centered']);
+  });
+
   it('falls back to tiptap for an unknown type', () => {
     expect(blockLayoutClasses({ type: 'does-not-exist' })).toEqual([]);
   });

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\FormOptionSource;
 use App\Exports\FormRegistrationsExport;
 use App\Models\FieldResponse;
 use App\Models\Form;
@@ -9,6 +10,7 @@ use App\Models\Registration;
 use App\Models\Tenant;
 use App\Services\FormRegistrationVisibilityService;
 use App\Services\Forms\FormPresenter;
+use App\Settings\FormSettings;
 use App\Support\LocalizedRouteSlugs;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -116,6 +118,9 @@ describe('authorized access', function (): void {
                 ->where('forms.data.0.force_delete_blocked_reason', null)
                 ->where('forms.data.0.tenant.id', $this->tenant->id)
                 ->whereType('forms.data.0.registrations_count', 'integer')
+                ->where('forms.data.0.close_time', null)
+                ->where('forms.data.0.is_anonymous', false)
+                ->where('forms.data.0.usages', [])
                 ->whereType('forms.data.0.created_at', 'string')
                 ->whereType('forms.data.0.can.update', 'boolean')
             );
@@ -801,4 +806,78 @@ describe('validation', function (): void {
             ->assertStatus(302)
             ->assertSessionHasErrors(['path', 'tenant_id']);
     });
+});
+
+test('anonymity cannot change once the form has an answer', function (bool $anonymous): void {
+    $form = Form::factory()->for($this->tenant)->create(['is_anonymous' => $anonymous]);
+    $answer = Registration::factory()->for($form)->create();
+
+    asUser($this->admin)->putJson(route('forms.update', $form), [
+        'tenant_id' => $this->tenant->id,
+        'name' => $form->getTranslations('name'),
+        'path' => [],
+        'form_fields' => [],
+        'is_anonymous' => ! $anonymous,
+    ])->assertUnprocessable()->assertJsonValidationErrors('is_anonymous');
+
+    $this->assertModelExists($answer);
+    expect($form->fresh()->is_anonymous)->toBe($anonymous);
+})->with([true, false]);
+
+test('an editor can delete one answer and its field responses', function (): void {
+    $form = Form::factory()->for($this->tenant)->create();
+    $field = FormField::factory()->for($form)->create();
+    $answer = Registration::factory()->for($form)->create();
+    $response = FieldResponse::factory()->for($answer)->for($field, 'formField')->create();
+    $other = Registration::factory()->for($form)->create();
+    $editor = makeTenantUserWithPermissions(['forms.update.padalinys'], $this->tenant);
+
+    asUser($editor)->delete(route('forms.registrations.destroy', [$form, $answer]))
+        ->assertRedirect()->assertSessionHas('success', __('forms.messages.submission_deleted'));
+
+    $this->assertModelMissing($answer);
+    $this->assertModelMissing($response);
+    $this->assertModelExists($other);
+});
+
+test('a form reader cannot delete an answer', function (): void {
+    $form = Form::factory()->for($this->tenant)->create();
+    $answer = Registration::factory()->for($form)->create();
+    $reader = makeTenantUserWithPermissions(['forms.read.padalinys'], $this->tenant);
+
+    asUser($reader)->delete(route('forms.registrations.destroy', [$form, $answer]))->assertForbidden();
+
+    $this->assertModelExists($answer);
+});
+
+test('deleting an answer through a different form returns 404', function (): void {
+    $form = Form::factory()->for($this->tenant)->create();
+    $otherForm = Form::factory()->for($this->tenant)->create();
+    $answer = Registration::factory()->for($otherForm)->create();
+
+    asUser($this->admin)->delete(route('forms.registrations.destroy', [$form, $answer]))->assertNotFound();
+
+    $this->assertModelExists($answer);
+});
+
+test('an editor cannot delete a shared registration outside their answer visibility', function (): void {
+    $otherTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+    $form = Form::factory()->for($this->tenant)->create();
+    $field = FormField::factory()->for($form)->create([
+        'type' => 'enum',
+        'use_model_options' => true,
+        'option_source' => FormOptionSource::Tenant,
+    ]);
+    $answer = Registration::factory()->for($form)->create();
+    FieldResponse::factory()->for($answer)->for($field, 'formField')->create([
+        'response' => ['value' => $otherTenant->id],
+    ]);
+    $settings = app(FormSettings::class);
+    $settings->member_registration_form_id = $form->id;
+    $settings->save();
+    $editor = makeTenantUserWithPermissions(['forms.read.padalinys', 'forms.update.padalinys'], $this->tenant);
+
+    asUser($editor)->delete(route('forms.registrations.destroy', [$form, $answer]))->assertNotFound();
+
+    $this->assertModelExists($answer);
 });

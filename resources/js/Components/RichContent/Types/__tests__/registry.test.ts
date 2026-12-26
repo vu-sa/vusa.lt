@@ -23,6 +23,7 @@ const EXPECTED_TYPES = [
   'social-embed',
   'flow-graph',
   'number-stat-section',
+  'form',
   'text-box',
   'content-grid',
   'carousel-slide-deck',

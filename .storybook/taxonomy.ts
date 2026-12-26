@@ -41,7 +41,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Files': { icon: 'FolderIcon', entries: ['Document list', 'File manager', 'File selector'] },
     'Learning and wiki': { icon: 'BookIcon', entries: ['Wiki home', 'Knowledge item list', 'Knowledge item', 'Knowledge item form', 'Wiki subjects form', 'Learning path', 'Learning step', 'Learning step form', 'Learning sections form', 'Learning audience form'] },
     'Studies': { icon: 'CertificateIcon', entries: ['Study programme form', 'Study programme import', 'Study set form'] },
-    'Registrations': { icon: 'FormIcon', entries: ['Form list', 'Registration form', 'Form builder', 'Form field'] },
+    'Registrations': { icon: 'FormIcon', entries: ['Form list', 'Registration form', 'Form builder', 'Form field', 'Form block settings'] },
     'Types and categories': { icon: 'CategoryIcon', entries: ['Directory', 'Institution and duty type list', 'Type', 'Type form', 'Event type list', 'Event type form', 'Event type order', 'Problem category list', 'Problem category form', 'Tag list', 'Tag form'] },
     'Statistics': { icon: 'GraphLineIcon', entries: ['Representation overview', 'ViSAK', 'Representation metrics', 'Website'] },
     'Settings': { icon: 'CogIcon', entries: ['Settings page', 'Site', 'Representation', 'Meetings', 'Cadences', 'Documents', 'Forms', 'Season', 'System purposes'] },

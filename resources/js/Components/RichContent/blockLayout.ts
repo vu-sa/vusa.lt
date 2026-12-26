@@ -28,7 +28,7 @@ export function blockLayoutClasses(element: LayoutableElement, band?: BandResolu
   const width = (element.options?.width as BlockWidth | undefined) ?? contentType.defaultWidth;
   const widthClass = WIDTH_CLASS[width];
   const verticalSpacing = (element.options?.verticalSpacing as VerticalSpacing | undefined) ?? 'none';
-  return [widthClass, ...flowClasses(element, band), PLAIN_PADDING_CLASS[verticalSpacing]].filter(Boolean);
+  return [widthClass, contentType.centered ? 'rc-centered' : '', ...flowClasses(element, band), PLAIN_PADDING_CLASS[verticalSpacing]].filter(Boolean);
 }
 
 /**

@@ -3,6 +3,7 @@
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Content;
 use App\Models\ContentPart;
+use App\Models\Form;
 use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Models\Navigation;
@@ -480,4 +481,24 @@ test('the homepage news block shows an article published after the page was cach
     $home()->assertInertia(fn (Assert $page) => $page
         ->where("resolvedParts.{$newsPart->id}.items.0.id", $article->id)
     );
+});
+
+test('a cached homepage form changes state at its publish and close times', function (): void {
+    $this->freezeSecond();
+    $form = Form::factory()->for($this->tenant)->create([
+        'publish_time' => now()->addMinute(),
+        'close_time' => now()->addMinutes(2),
+        'path' => [],
+    ]);
+    $content = Content::factory()->create();
+    $part = $content->parts()->create(['type' => 'form', 'json_content' => [], 'options' => ['formId' => $form->id]]);
+    $this->tenant->homepageContents()->create(['content_id' => $content->id, 'locale' => 'lt']);
+    $url = route('home', ['subdomain' => 'www', 'lang' => 'lt']);
+    $status = "resolvedParts.{$part->id}.status";
+
+    $this->get($url)->assertInertia(fn (Assert $page) => $page->where($status, 'unavailable'));
+    $this->travel(1)->minute();
+    $this->get($url)->assertInertia(fn (Assert $page) => $page->where($status, 'open'));
+    $this->travel(1)->minute();
+    $this->get($url)->assertInertia(fn (Assert $page) => $page->where($status, 'closed'));
 });

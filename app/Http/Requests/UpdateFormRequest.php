@@ -3,34 +3,19 @@
 namespace App\Http\Requests;
 
 use App\Enums\FormOptionSource;
+use App\Http\Requests\Concerns\NormalizesFormSchedule;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use App\Models\FormField;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class UpdateFormRequest extends FormRequest
 {
-    use ValidatesTenantScope;
-
-    #[\Override]
-    protected function prepareForValidation()
-    {
-        $publishTime = $this->input('publish_time');
-
-        // Only process publish_time if it's not null
-        if ($publishTime !== null) {
-            $this->merge([
-                'publish_time' => is_string($publishTime)
-                    ? Carbon::createFromTimestamp(strtotime($publishTime), 'Europe/Vilnius')
-                    : Carbon::createFromTimestampMs($publishTime, 'Europe/Vilnius'),
-            ]);
-        }
-    }
+    use NormalizesFormSchedule, ValidatesTenantScope;
 
     /**
      * Get the validation rules that apply to the request.
@@ -46,7 +31,9 @@ class UpdateFormRequest extends FormRequest
             'description' => 'array',
             'description.lt' => 'nullable|string',
             'description.en' => 'nullable|string',
-            'path' => 'required|array',
+            'path' => 'present|array:lt,en',
+            'path.lt' => 'nullable|string',
+            'path.en' => 'nullable|string',
             'tenant_id' => ['required', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope('forms.update.padalinys')],
             'form_fields' => 'present|array',
             'form_fields.*.type' => 'required|string',
@@ -54,7 +41,7 @@ class UpdateFormRequest extends FormRequest
             'form_fields.*.is_required' => 'boolean',
             'form_fields.*.order' => 'integer',
             'form_fields.*.options' => 'nullable|array',
-            // Everything below is persisted through FormController::FORM_FIELD_ATTRIBUTES.
+            // Everything below is persisted through CreateForm::FIELD_ATTRIBUTES.
             // Keep the ID in validated input so the controller can check field ownership.
             'form_fields.*.id' => ['nullable', function (string $attribute, mixed $value, Closure $fail): void {
                 if (is_string($value) && str_starts_with($value, 'new-')) {
@@ -72,6 +59,11 @@ class UpdateFormRequest extends FormRequest
             'form_fields.*.use_model_options' => 'nullable|boolean',
             'form_fields.*.option_source' => ['nullable', Rule::enum(FormOptionSource::class)],
             'publish_time' => 'nullable|date',
+            'close_time' => 'nullable|date',
+            'closed_message' => 'nullable|array:lt,en',
+            'closed_message.lt' => 'nullable|string|max:1000',
+            'closed_message.en' => 'nullable|string|max:1000',
+            'is_anonymous' => 'sometimes|boolean',
         ];
     }
 

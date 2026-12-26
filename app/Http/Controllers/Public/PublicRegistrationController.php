@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\PublicController;
 use App\Http\Requests\ShowRegistrationFormRequest;
 use App\Models\Form;
-use App\Models\FormField;
 use App\Services\FormOptionResolver;
+use App\Services\Forms\FormPresenter;
 use App\Support\LocalizedRouteSlugs;
 use Inertia\Inertia;
 
@@ -14,24 +14,27 @@ class PublicRegistrationController extends PublicController
 {
     public function show(ShowRegistrationFormRequest $request, string $lang, string $registrationString, string $registrationForm, FormOptionResolver $optionResolver)
     {
-        $this->getBanners();
-        $this->getTenantLinks();
+        $pathColumn = match ($lang) {
+            'lt' => 'path->lt',
+            'en' => 'path->en',
+            default => abort(404),
+        };
+        $form = Form::query()->whereNotNull($pathColumn)->where($pathColumn, $registrationForm)->firstOrFail();
 
-        $form = Form::query()->where('path->'.$lang, $registrationForm)->with(['formFields' => function ($query): void {
-            $query->orderBy('order');
-        }])->firstOrFail();
-
-        if ($form->publish_time?->isFuture()) {
+        if (! $form->isPublished()) {
             abort(404);
         }
 
+        $this->getBanners();
+        $this->getTenantLinks();
         $this->sharePublicEditLink($form);
 
         $otherLocale = app()->getLocale() === 'lt' ? 'en' : 'lt';
 
-        Inertia::share('otherLangURL', LocalizedRouteSlugs::route('registrationPage', [
-            'registrationForm' => $form->getTranslation('path', $otherLocale),
-        ], $otherLocale));
+        $otherPath = $form->getTranslation('path', $otherLocale, false);
+        Inertia::share('otherLangURL', filled($otherPath)
+            ? LocalizedRouteSlugs::route('registrationPage', ['registrationForm' => $otherPath], $otherLocale)
+            : null);
 
         $this->applyPageHead(
             contentTenant: null,
@@ -42,22 +45,7 @@ class PublicRegistrationController extends PublicController
         $preselectedInstitutionId = $request->validated('institution');
 
         return Inertia::render('Public/RegistrationPage', [
-            'form' => [
-                ...$form->toArray(),
-                'form_fields' => $form->formFields->map(function (FormField $field) use ($form, $optionResolver, $preselectedInstitutionId) {
-                    $options = $field->options;
-
-                    if ($field->resolvedOptionSource() !== null) {
-                        $options = $optionResolver->optionsFor($form, $field, $preselectedInstitutionId);
-                    }
-
-                    return [
-                        ...$field->toArray(),
-                        'option_source' => $field->resolvedOptionSource()?->value,
-                        'options' => $options,
-                    ];
-                }),
-            ],
+            'form' => FormPresenter::publicDefinition($form, $optionResolver, $preselectedInstitutionId),
         ]);
     }
 }

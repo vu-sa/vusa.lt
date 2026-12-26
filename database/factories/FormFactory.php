@@ -23,6 +23,9 @@ class FormFactory extends Factory
             'description' => ['lt' => fake()->paragraph, 'en' => fake()->paragraph],
             'tenant_id' => Tenant::factory(),
             'path' => ['lt' => fake()->slug, 'en' => fake()->slug],
+            'close_time' => null,
+            'closed_message' => null,
+            'is_anonymous' => false,
             'publish_time' => fake()->optional(0.8)->dateTimeBetween('-1 month', '+1 month'),
         ];
     }

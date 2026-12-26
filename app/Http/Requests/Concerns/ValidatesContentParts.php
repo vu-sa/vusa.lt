@@ -2,10 +2,14 @@
 
 namespace App\Http\Requests\Concerns;
 
+use App\Actions\ValidateFormBlocks;
 use App\Enums\ContentPartEnum;
+use App\Models\News;
+use App\Models\Page;
 use App\Rules\ContentEmbedUrl;
 use App\Rules\SafeUrl;
 use App\Rules\SoftDeleteRules;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -25,6 +29,8 @@ trait ValidatesContentParts
             'content.parts.*.order' => 'nullable|integer',
 
             'content.parts.*.options' => 'nullable|array',
+            'content.parts.*.options.formId' => 'exclude_unless:content.parts.*.type,form|required|ulid',
+            'content.parts.*.options.showTitle' => 'nullable|boolean',
             'content.parts.*.options.width' => ['nullable', 'string', Rule::in(['prose', 'content', 'wide', 'full'])],
             // Shared RCSection chrome (Editor/RCSectionOptions.vue) — any type that
             // renders through RCSection may carry these. `title` is a plain string for
@@ -133,6 +139,43 @@ trait ValidatesContentParts
 
             return [$newKey => $newRule];
         })->all();
+    }
+
+    /** @return list<\Closure(Validator): void> */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty() || $this->isMethod('GET') || $this->isMethod('DELETE')) {
+                return;
+            }
+
+            $prefix = $this->formBlockPartsPath();
+            $parts = $this->input($prefix);
+            if (! is_array($parts) || ! array_any($parts, fn ($part) => is_array($part) && ($part['type'] ?? null) === ContentPartEnum::FORM->value)) {
+                return;
+            }
+
+            $errors = ValidateFormBlocks::errors($parts, $prefix, $this->formBlockContentId(), $this->user());
+            if ($this->isPrecognitive()) {
+                $errors = $this->filterPrecognitiveRules($errors);
+            }
+
+            foreach ($errors as $key => $message) {
+                $validator->errors()->add($key, $message);
+            }
+        }];
+    }
+
+    protected function formBlockPartsPath(): string
+    {
+        return 'content.parts';
+    }
+
+    protected function formBlockContentId(): ?int
+    {
+        $record = $this->route('page') ?? $this->route('news');
+
+        return $record instanceof Page || $record instanceof News ? $record->content_id : null;
     }
 
     /** @return array<string, mixed> */

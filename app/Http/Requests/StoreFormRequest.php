@@ -3,30 +3,15 @@
 namespace App\Http\Requests;
 
 use App\Enums\FormOptionSource;
+use App\Http\Requests\Concerns\NormalizesFormSchedule;
 use App\Http\Requests\Concerns\ValidatesTenantScope;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class StoreFormRequest extends FormRequest
 {
-    use ValidatesTenantScope;
-
-    #[\Override]
-    protected function prepareForValidation()
-    {
-        $publishTime = $this->input('publish_time');
-
-        // Only process publish_time if it's not null
-        if ($publishTime !== null) {
-            $this->merge([
-                'publish_time' => is_string($publishTime)
-                    ? Carbon::createFromTimestamp(strtotime($publishTime), 'Europe/Vilnius')
-                    : Carbon::createFromTimestampMs($publishTime, 'Europe/Vilnius'),
-            ]);
-        }
-    }
+    use NormalizesFormSchedule, ValidatesTenantScope;
 
     /**
      * Get the validation rules that apply to the request.
@@ -42,7 +27,9 @@ class StoreFormRequest extends FormRequest
             'description' => 'array',
             'description.lt' => 'nullable|string',
             'description.en' => 'nullable|string',
-            'path' => 'required|array',
+            'path' => 'present|array:lt,en',
+            'path.lt' => 'nullable|string',
+            'path.en' => 'nullable|string',
             'tenant_id' => ['required', 'integer', 'exists:tenants,id', $this->tenantIdInAuthorizedScope('forms.create.padalinys')],
             'form_fields' => 'array',
             'form_fields.*.type' => 'required|string',
@@ -50,7 +37,7 @@ class StoreFormRequest extends FormRequest
             'form_fields.*.is_required' => 'boolean',
             'form_fields.*.order' => 'integer',
             'form_fields.*.options' => 'nullable|array',
-            // Everything below is persisted through FormController::FORM_FIELD_ATTRIBUTES.
+            // Everything below is persisted through CreateForm::FIELD_ATTRIBUTES.
             // Without a rule, safe() strips the key — which for `id` silently disabled the
             // "field belongs to this form" check in syncFormFields().
             'form_fields.*.id' => 'nullable', // int for persisted rows, 'new-*' string for unsaved ones
@@ -61,6 +48,11 @@ class StoreFormRequest extends FormRequest
             'form_fields.*.use_model_options' => 'nullable|boolean',
             'form_fields.*.option_source' => ['nullable', Rule::enum(FormOptionSource::class)],
             'publish_time' => 'nullable|date',
+            'close_time' => 'nullable|date',
+            'closed_message' => 'nullable|array:lt,en',
+            'closed_message.lt' => 'nullable|string|max:1000',
+            'closed_message.en' => 'nullable|string|max:1000',
+            'is_anonymous' => 'sometimes|boolean',
         ];
     }
 }

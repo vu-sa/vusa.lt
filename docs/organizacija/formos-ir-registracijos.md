@@ -1,10 +1,11 @@
 ---
 doc_status: reviewed
 title: Formos ir registracijos
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 tests:
   - tests/Feature/Admin/Forms/FormControllerTest.php
   - tests/Feature/Admin/Forms/FormAccessTest.php
+  - tests/Feature/Actions/GetFormUsagesTest.php
   - tests/Feature/Forms/StudentRepRegistrationTest.php
   - tests/Feature/Public/PublicEditLinkTest.php
   - tests/Feature/Forms/RegistrationSecurityTest.php
@@ -20,6 +21,8 @@ tests:
   - resources/js/Components/AdminForms/__tests__/FormFieldForm.component.test.ts
   - resources/js/Components/ui/checkbox/__tests__/Checkbox.component.test.ts
   - resources/js/Components/Public/Registrations/__tests__/RegistrationForm.component.test.ts
+  - resources/js/Components/RichContent/RCForm/__tests__/FormBlockDisplay.component.test.ts
+  - resources/js/Pages/Admin/Forms/Components/__tests__/RegistrationTable.component.test.ts
 ---
 
 # Formos ir registracijos
@@ -33,7 +36,7 @@ Formų sąrašas pasiekiamas adresu `/mano/forms`, o kiekviena forma atveriama a
 ## Rekomendacijos {#rekomendacijos}
 
 ::: tip
-- **Aiškus adresas:** formos nuorodai parink trumpą, suprantamą kelią, pvz., `mokymai-2026`.
+- Jei dalysiesi atskira formos nuoroda, parink trumpą, suprantamą adreso pabaigą, pvz., `mokymai-2026`.
 - **Reikalingi duomenys:** apgalvok, kokių atsakymų reikia registracijai ar apklausai. Neklausk asmens duomenų vien dėl to, kad jie gali praversti ateityje.
 - **Atsakymų prieiga:** eksportuotus failus laikyk ten, kur juos gali pasiekti tik su registracijomis dirbantys žmonės.
 - **Klausimų patikra:** prieš dalydamasis nuoroda peržiūrėk klausimus, atsakymų parinktis ir privalomus laukus. Gavus atsakymų, [laukų pridėjimas ir šalinimas ribojami](#vientisumas).
@@ -45,12 +48,18 @@ Sukūrus registracijos formą, atveriamas jos puslapis su laukais ir registracij
 
 ### Formos struktūra ir viešinimas {#struktura}
 
-Kiekviena forma susideda iš:
+<ChangelogNote date="2026-12-26" title="Atsakymų priėmimo nustatymai">
 
-- **Pavadinimo ir aprašymo** (lietuvių ir anglų kalbomis). Aprašymas rodomas virš anketos laukų.
-- **Viešo kelio** (pvz., `mokymai-2026`). Nustačius kelią, vieša anketa pasiekiama adresu `vusa.lt/registracija/{kelias}` arba `vusa.lt/en/registration/{kelias}`.
-- **Padalinio**, kuriam forma priklauso.
-- **Paskelbimo laiko** (neprivaloma) – nuo kada forma laikoma paskelbta.
+Formai galima nustatyti atsakymų priėmimo pabaigą ir įjungti anoniminius atsakymus.
+
+</ChangelogNote>
+
+- **Pavadinimas** ir **Aprašymas** pildomi lietuvių ir anglų kalbomis. Aprašymas rodomas virš klausimų.
+- **Padalinys** nurodo, kam priklauso forma.
+- **Formos paskelbimo laikas** nustato, nuo kada forma rodoma lankytojams. Palikus lauką tuščią, forma paskelbiama iš karto.
+- Atskiras viešas adresas neprivalomas. Jei adreso laukus palieki tuščius, formą lankytojai gali užpildyti ten, kur ji [įterpta svetainės turinyje](/svetaine/puslapiai#formos-blokas).
+- **Priimti atsakymus iki** nustato, kada forma nustoja priimti atsakymus. Nurodžius laiką galima įrašyti **Pranešimą uždarius formą**. Pasibaigus laikui, vietoj klausimų lankytojai mato šį pranešimą. Jei jo neįrašai, rodomas įprastas pranešimas, kad forma uždaryta.
+- Pažymėjus **Anoniminiai atsakymai**, informacija apie tai, kas atsakė, nesaugoma net tada, kai žmogus prisijungęs. Jei žmogus pats įrašo savo vardą ar kitus duomenis, jie lieka atsakyme.
 
 ### Formos laukai {#laukai}
 
@@ -84,9 +93,9 @@ atsakymas. Anketos ar klausimo aprašyme įterpiant paveikslėlį pridėk altern
 
 ### Atsakymų vientisumo apsauga {#vientisumas}
 
-Kai forma jau turi bent vieną pateiktą atsakymą:
+Kol formoje yra bent vienas atsakymas:
 
-- **Užrakinamas laukų pridėjimas ir šalinimas**, kad nebūtų pažeistas jau pateiktų atsakymų vientisumas.
+- Anonimiškumo keisti, laukų pridėti ar pašalinti negalima.
 - **Nekeičiamas lauko tipas, duomenų šaltinis ir esamos pasirinkimų reikšmės**, o neprivalomas laukas negali tapti privalomas.
 - **Redaguoti galima** formos pavadinimą ir aprašymą, laukų bei pasirinkimų pavadinimus, paaiškinimus ir rodymo tvarką. Pasirinkimo laukui galima pridėti naujų pasirinkimų.
 
@@ -111,20 +120,21 @@ Turint teisę peržiūrėti šias anketas, jos rodomos **Organizacijos** srityje
 
 Formų sąraše (`/mano/forms`) pateikiamos visos pasiekiamos formos:
 
-- **Paieška**: galima ieškoti pagal formos pavadinimą arba viešą kelią.
+- **Paieška** pagal formos pavadinimą arba viešą adresą.
 - **Rikiavimas**: formos iš pradžių rikiuojamos pagal paskutinio atnaujinimo datą (naujausios viršuje).
 - **Rodikliai**: prie kiekvienos formos rodomas bendras gautų registracijų skaičius.
-- **Šiukšliadėžė**: leidžia peržiūrėti ir atkurti pašalintas formas.
+- Prie įterptos formos sąraše rodoma **Naudojama**. Visas įterpimo vietas rasi formos puslapio skirtuke **Naudojama**. Iš ten gali atverti paskelbtą turinį arba pereiti prie redagavimo, jei turi tam teisę.
+- **Šiukšliadėžė** leidžia peržiūrėti ir atkurti ištrintas formas.
 
 ### Naujos formos kūrimas {#kurimas}
 
-Nauja forma kuriama mygtuku **Nauja registracijos forma** sąrašo viršuje (`/mano/forms/create`):
+Formų sąrašo viršuje spausk **Nauja forma** (`/mano/forms/create`).
 
 1. **Pavadinimas** – įrašyk formos pavadinimą lietuvių ir anglų kalbomis.
 2. **Aprašymas** – pateik anketos tikslą, instrukcijas pildantiems ir terminus.
-3. **Formos laukai** – spausk **Pridėti lauką**, parink lauko tipą, įrašyk klausimą ir pažymėk, ar laukas privalomas.
-4. **Viešas kelias** – nurodyk unikalų URL fragmentą (pvz., `mentoriai-2026`).
-5. **Padalinys** – pasirink padalinį, kuriam forma priklauso.
+3. Skiltyje **Formos elementai** spausk **Pridėti**, parink lauko tipą, įrašyk klausimą ir pažymėk, ar laukas privalomas.
+4. Skiltyje **Paskelbimas ir nuoroda** pasirink padalinį. Jei atskiros nuorodos nereikia, išvalyk pagal pavadinimą pasiūlytus **LT** ir **EN** adresus.
+5. Skiltyje **Atsakymų priėmimas** pasirink, ar atsakymai bus anoniminiai. Jei anketa turi terminą, nurodyk, iki kada priimti atsakymus ir ką parodyti terminui pasibaigus.
 6. Spausk **Išsaugoti**.
 
 ### Formos ir laukų redagavimas {#redagavimas}
@@ -132,22 +142,28 @@ Nauja forma kuriama mygtuku **Nauja registracijos forma** sąrašo viršuje (`/m
 Atidarius formos redagavimą per **Redaguoti formą** (`/mano/forms/{id}/edit`):
 
 - **Laukų tvarkos keitimas**: spausk **Keisti tvarką** ir vilk laukus į norimą poziciją.
-- **Laukų atnaujinimas**: paspaudus lauko galima patikslinti jo pavadinimą ar paaiškinimą.
+- **Laukų atnaujinimas**: atverk lauką ir patikslink jo pavadinimą ar paaiškinimą.
 - Formos duomenys ir laukai išsaugomi kartu. Jei pakeitimų išsaugoti nepavyksta, anksčiau išsaugota forma, jos laukai ir atsakymai išlieka.
 - Jei forma jau turi registracijų, formos viršuje rodomas informacinis pranešimas, kad laukų pridėti ar šalinti nebegalima. Kas dar ribojama – [Atsakymų vientisumo apsauga](#vientisumas).
 
 ### Registracijų ir atsakymų peržiūra {#registracijos}
 
-Paspaudus formos pavadinimo atveriamas formos puslapis (`/mano/forms/{id}`):
+Paspaudus formos pavadinimą atveriamas formos puslapis (`/mano/forms/{id}`).
 
 <DocScreenshot name="form-record" alt="Formos puslapis: registracijų skaičius, paskutinė registracija, padalinys, nuoroda į viešą formą ir atsakymų lentelė" caption="Kiekvienas formos klausimas tampa lentelės stulpeliu." />
 
-- Nuoroda **Vieša forma** atveria viešą anketą naujame naršyklės skirtuke, todėl formos puslapis lieka atviras.
-- Skirtuke **Registracijos** rodoma atsakymų lentelė. Stulpeliai dinamiškai sugeneruojami pagal formos klausimus.
+- Jei forma turi atskirą viešą adresą, nuoroda **Vieša forma** atveria anketą naujame naršyklės skirtuke.
+- Skirtuke **Registracijos** rasi atsakymų lentelę.
 - Pasirinkimo laukams viršuje rodomi greitieji filtrai, leidžiantys filtruoti atsakymus pagal pasirinktas reikšmes.
-- Paspaudus bet kurios registracijos eilutės atsidaro **Registracijos peržiūros langas**, kuriame tvarkingai pateikiami visi studento atsakymai ir pateikimo laikas.
-- Skirtuke **Laukai** galima peržiūrėti visų klausimų struktūrą ir nustatymus.
+- Atverk **Registracijos informaciją** pasirinktoje eilutėje ir peržiūrėk atsakymus bei jų pateikimo laiką.
+- Skirtuke **Formos laukai** galima peržiūrėti visus klausimus ir jų nustatymus.
 - Skiltyje **Komentarai** galima rašyti vidinius komentarus tarp administratorių.
+
+<ChangelogNote date="2026-12-26" title="Galima ištrinti vieną atsakymą">
+
+Jei gali redaguoti formą, lange **Registracijos informacija** spausk **Ištrinti** ir patvirtink. Atsakymas ištrinamas visam laikui.
+
+</ChangelogNote>
 
 ### Atsakymų eksportavimas į Excel {#eksportas}
 
@@ -160,7 +176,7 @@ Formos puslapio viršuje esantis mygtukas **Eksportuoti** sugeneruoja ir atsiun�
 
 ### Šiukšliadėžė ir trynimas {#trynimas}
 
-- Formą galima pašalinti per **⋯ → Ištrinti formą** (perkeliama į šiukšliadėžę).
+- Pasirinkus **⋯ → Ištrinti formą**, forma perkeliama į šiukšliadėžę. Atsakymai išsaugomi.
 - Ištrintą formą galima bet kada **atkurti** iš šiukšliadėžės sąrašo.
 - **Trynimas visam laikui yra blokuojamas**, jei formoje yra bent viena registracija. Taip apsaugoma nuo netyčinio studentų pateiktų anketų ir asmens duomenų praradimo.
 

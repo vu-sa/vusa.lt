@@ -30,6 +30,9 @@ const meta = preview.meta({
       path: text('nariu-registracija', 'member-registration'),
       tenant_id: 1,
       publish_time: '2026-09-01T09:00:00Z',
+      close_time: '2026-10-01T20:59:00Z',
+      closed_message: text('Registracija baigėsi, iki kitų metų!'),
+      is_anonymous: false,
       registrations_count: 12,
       form_fields: [
         { ...field, id: 'field-1', label: text('Vardas ir pavardė', 'Full name'), order: 0 },

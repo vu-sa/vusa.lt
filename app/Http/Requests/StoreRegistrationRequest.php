@@ -16,20 +16,28 @@ class StoreRegistrationRequest extends FormRequest
     {
         $form = $this->route('form');
 
-        return $form instanceof Form && ! $form->publish_time?->isFuture();
+        return $form instanceof Form && $form->isPublished() && ! $form->isClosed();
     }
 
-    public function validatedDataForLockedForm(Form $form): array
+    public function validatedDataForLockedForm(Form $form): ?array
     {
         // The editor can change the fields before the first registration is saved.
         $this->route()->setParameter('form', $form);
         abort_unless($this->authorize(), 403);
+
+        if ($this->isHoneypotSubmission()) {
+            return null;
+        }
 
         return Validator::make($this->validated(), $this->rules(), [], $this->attributes())->validate()['data'];
     }
 
     public function rules(): array
     {
+        if ($this->isHoneypotSubmission()) {
+            return [];
+        }
+
         $fields = $this->fields();
         $rules = ['data' => ['required', 'array:'.implode(',', $fields->modelKeys())]];
 
@@ -47,8 +55,17 @@ class StoreRegistrationRequest extends FormRequest
         return $rules;
     }
 
+    private function isHoneypotSubmission(): bool
+    {
+        return ! $this->isPrecognitive() && $this->filled('website');
+    }
+
     public function attributes(): array
     {
+        if ($this->isHoneypotSubmission()) {
+            return [];
+        }
+
         $attributes = [];
 
         foreach ($this->fields() as $field) {
@@ -63,7 +80,7 @@ class StoreRegistrationRequest extends FormRequest
     private function valueRules(FormField $field): array
     {
         return match ($field->type) {
-            'string', 'text' => $field->subtype === 'email' ? ['string', 'email'] : ['string'],
+            'string', 'text' => $field->subtype === 'email' ? ['string', 'max:5000', 'email'] : ['string', 'max:5000'],
             'email' => ['string', 'email'],
             'number' => ['numeric'],
             'boolean' => $field->is_required ? ['boolean', 'accepted'] : ['boolean'],

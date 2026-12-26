@@ -1073,6 +1073,7 @@ export const formRows = (editable = true) => [
     public_url: 'https://www.vusa.lt/lt/registracija/atstovu-registracija',
     deleted_at: null,
     registrations_count: 24,
+    usages: [],
     force_delete_blocked_reason: null,
     tenant: { id: tenant.id, shortname: tenant.shortname },
     can: { view: true, update: editable, delete: editable },
@@ -1088,6 +1089,10 @@ export const formRows = (editable = true) => [
     public_url: null,
     deleted_at: null,
     registrations_count: 0,
+    usages: [
+      { type: 'page' as const, id: 1, title: 'Pirmakursių stovykla', public_url: 'https://mif.vusa.lt/lt/stovykla', edit_url: '/mano/pages/1/edit' },
+      { type: 'news' as const, id: 2, title: 'Kviečiame į stovyklą', public_url: null, edit_url: null },
+    ],
     force_delete_blocked_reason: null,
     tenant: { id: facultyTenant.id, shortname: facultyTenant.shortname },
     can: { view: true, update: editable, delete: editable },

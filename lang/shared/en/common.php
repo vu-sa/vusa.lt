@@ -79,4 +79,6 @@ return [
     'reset_view' => 'Reset view',
     'form_input_lost' => 'What you entered in the form will not be saved.',
     'stay_on_page' => 'Stay on the page',
+    'leave_page' => 'Leave page',
+    'unsaved_changes' => 'Unsaved changes',
 ];

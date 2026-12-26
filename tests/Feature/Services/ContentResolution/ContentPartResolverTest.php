@@ -40,7 +40,7 @@ function makeResolvablePart(string $type, array $jsonContent = [], ?array $optio
 describe('ContentPartResolver::resolvableTypes', function (): void {
     test('lists exactly the dynamic types', function (): void {
         expect(ContentPartResolver::resolvableTypes())->toEqualCanonicalizing([
-            'link-list', 'event-list', 'news', 'calendar', 'institution-list',
+            'link-list', 'event-list', 'news', 'calendar', 'institution-list', 'form',
         ]);
     });
 });

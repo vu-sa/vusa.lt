@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\FormOptionSource;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
+use App\Services\ContentResolution\ContentPartResolver;
 use Database\Factories\FormFieldFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -76,6 +77,13 @@ class FormField extends Model
         'default_value',
         'placeholder',
     ];
+
+    #[\Override]
+    protected static function booted(): void
+    {
+        static::saved(ContentPartResolver::flushAfterCommit(...));
+        static::deleted(ContentPartResolver::flushAfterCommit(...));
+    }
 
     public function getActivitylogOptions(): LogOptions
     {

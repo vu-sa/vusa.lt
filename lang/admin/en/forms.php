@@ -72,6 +72,10 @@ return [
         'technical_slug' => 'Technical tag',
         'link' => 'Link',
         'form_publish_time' => 'Form publish time',
+        'close_time' => 'Accept answers until',
+        'closed_message' => 'Message after closing',
+        'is_anonymous' => 'Anonymous answers',
+        'usages' => 'Used in',
         'type_label' => 'Type',
         'shortname_vu' => 'Short name VU',
         'degree' => 'Degree',
@@ -85,6 +89,7 @@ return [
         'duty_type' => 'Duty type',
     ],
     'helpers' => [
+        'is_anonymous' => 'Who answered is not saved, even when they are signed in.',
         'more_duties' => ':count more',
         'institution_active_hint' => 'Saving the not-operating status hides the institution publicly and ends its members’ current duty assignments.',
         'institution_deactivation_consequence' => 'Saving will end duty assignments (:count). Their last active day will be :date. Access granted by these assignments will end immediately.',
@@ -127,6 +132,7 @@ return [
         'select_category' => 'Select a category...',
     ],
     'sections' => [
+        'answers' => 'Accepting answers',
         'form_fields' => 'Form fields',
         'form_field' => 'Form field',
         'type_parameters' => 'Type parameters',
@@ -167,6 +173,7 @@ return [
     'validation' => [
         'tenant_alias_format' => 'Use only lowercase Latin letters, digits and hyphens.',
         'answered_structure' => 'This form has registrations. Keep the existing fields, their types and option sources, and leave optional fields optional.',
+        'answered_anonymity' => 'You can change anonymity only before the form receives responses.',
         'answered_choices' => 'Keep the existing choice values. You can rename choices and add new ones.',
         'agenda_item' => [
             'end_time_after' => 'The end time must be later than the start time.',
@@ -193,6 +200,8 @@ return [
             'parts_required' => 'The content parts are required.',
             'part_type_required' => 'Each content part must have a type.',
             'part_type_exists' => 'The selected content part type is invalid.',
+            'form_unavailable' => 'Choose a form you can view and embed.',
+            'form_duplicate' => 'You can embed the same form only once.',
             'part_content_required' => 'Each content part must have content.',
         ],
         'image' => [

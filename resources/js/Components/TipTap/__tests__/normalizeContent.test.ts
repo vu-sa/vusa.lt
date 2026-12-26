@@ -22,6 +22,11 @@ describe('normalizeContent', () => {
     expect(normalizeContent(emptyProxy)).toBe('');
   });
 
+  it('coerces a doc without nodes, so a new accordion item is not reported as unsupported', () => {
+    expect(normalizeContent({ type: 'doc', content: [] })).toBe('');
+    expect(normalizeContent({ type: 'doc' })).toBe('');
+  });
+
   it('passes a valid JSON doc through unchanged', () => {
     const doc = { type: 'doc', content: [{ type: 'paragraph' }] };
     expect(normalizeContent(doc)).toBe(doc);

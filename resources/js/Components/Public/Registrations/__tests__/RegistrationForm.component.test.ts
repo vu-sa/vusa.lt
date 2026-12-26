@@ -48,6 +48,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const consumedFlashPage = { props: { flash: { success: null, error: null } } } as never;
+
 describe('registration fields', () => {
   it('places each checkbox beside its associated label in a shared row', () => {
     const wrapper = createWrapper();
@@ -80,7 +82,7 @@ describe('registration fields', () => {
       6: { value: null },
       7: { value: false },
       8: { value: null },
-    } }, expect.any(Object));
+    }, website: '' }, expect.any(Object));
   });
 
   it('validates the updated option value rather than its duplicate label', async () => {
@@ -146,8 +148,8 @@ describe('registration fields', () => {
 });
 
 describe('submission and navigation', () => {
-  function attemptVisit() {
-    const visit = { id: 'old-visit', url: new URL('https://www.vusa.test/en'), method: 'get', prefetch: false, preserveScroll: true };
+  function attemptVisit(method = 'get') {
+    const visit = { id: 'old-visit', url: new URL('https://www.vusa.test/en'), method, prefetch: false, preserveScroll: true };
     const preventDefault = vi.fn();
     (router as unknown as { __triggerBefore: (event: unknown) => void }).__triggerBefore({ detail: { visit }, preventDefault });
     return { visit, preventDefault };
@@ -167,13 +169,21 @@ describe('submission and navigation', () => {
     expect(router.visit).toHaveBeenCalledWith(visit.url, { method: 'get', prefetch: false, preserveScroll: true });
   });
 
+  it('lets another form on the same page send while this one has unsent answers', async () => {
+    const wrapper = createWrapper();
+    await wrapper.find('#registration-field-6').setValue('Jonas');
+
+    expect(attemptVisit('post').preventDefault).not.toHaveBeenCalled();
+  });
+
   it('preserves answers and dirty state on flashed application errors and permits retry', async () => {
     const wrapper = createWrapper();
     await wrapper.find('#registration-field-6').setValue('Jonas');
     const post = vi.spyOn(coreRouter, 'post').mockImplementation(() => {});
     await wrapper.find('form').trigger('submit');
     const options = post.mock.calls[0][2]!;
-    await options.onSuccess?.({ props: { flash: { error: 'Failed', success: null } } } as never);
+    await options.onBeforeUpdate?.({ props: { flash: { error: 'Failed', success: null } } } as never);
+    await options.onSuccess?.(consumedFlashPage);
     options.onFinish?.({} as never);
     await flushPromises();
     expect(form.isDirty).toBe(true);
@@ -183,12 +193,15 @@ describe('submission and navigation', () => {
     expect(post).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps successful answers and clears dirty state', async () => {
+  it('reports a sent form and clears dirty state after toasts have consumed the flash', async () => {
     const wrapper = createWrapper();
     await wrapper.find('#registration-field-6').setValue('Jonas');
     const post = vi.spyOn(coreRouter, 'post').mockImplementation(() => {});
     await wrapper.find('form').trigger('submit');
-    await post.mock.calls[0][2]!.onSuccess?.({ props: { flash: { success: 'Saved', error: null } } } as never);
+    const options = post.mock.calls[0][2]!;
+    await options.onBeforeUpdate?.({ props: { flash: { success: 'Saved', error: null } } } as never);
+    await options.onSuccess?.(consumedFlashPage);
+    expect(wrapper.emitted('sent')).toHaveLength(1);
     expect(form.isDirty).toBe(false);
     expect(form.responses['6'].value).toBe('Jonas');
   });

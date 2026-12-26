@@ -19,6 +19,14 @@ class FormSettings extends Settings
      */
     public ?array $student_rep_institution_type_ids = null;
 
+    public function isSpecialRegistrationForm(string $formId): bool
+    {
+        $formId = strtolower($formId);
+
+        return $formId === strtolower($this->member_registration_form_id ?? '')
+            || $formId === strtolower($this->student_rep_registration_form_id ?? '');
+    }
+
     public static function group(): string
     {
         return 'forms';
