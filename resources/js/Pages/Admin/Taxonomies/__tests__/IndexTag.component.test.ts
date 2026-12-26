@@ -86,7 +86,7 @@ describe('tag deletion', () => {
     const wrapper = mountPage();
     const collection = wrapper.findComponent({ name: 'CollectionPage' });
     collection.vm.$emit('rowAction', tag, 'delete');
-    vi.mocked(router.delete).mock.calls.at(-1)?.[1]?.onCancel?.({} as never);
+    vi.mocked(router.delete).mock.calls.at(-1)?.[1]?.onCancel?.();
     expect(collection.props('source').items.value).toEqual([tag]);
     expect(router.reload).toHaveBeenCalledWith({ only: ['tags', 'deletedCount'] });
     wrapper.unmount();
