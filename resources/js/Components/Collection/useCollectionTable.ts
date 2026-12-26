@@ -53,7 +53,7 @@ export function useCollectionTable<T>(options: CollectionTableOptions<T>): {
 
   const effectiveVisibility = computed<ColumnVisibilityState>(() => ({
     ...Object.fromEntries(options.columns.value.filter(column => column.defaultHidden).map(column => [column.key, false])),
-    ...columnVisibility.value,
+    ...Object.fromEntries(Object.entries(columnVisibility.value).filter(([key]) => !options.columns.value.some(column => column.key === key && column.pinned))),
   }));
 
   const sortValues = computed(() => new Set(options.sortOptions.value.map(option => option.value)));

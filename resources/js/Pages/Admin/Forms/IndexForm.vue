@@ -10,6 +10,7 @@
     :item-key="formKey"
     :trash="{ resource: 'forms', count: deletedCount ?? 0, active: isDeleted }"
     :columns
+    record-dates
     table-fixed
     :search-placeholder="$t('Ieškoti formų…')"
     @row-action="(item, key) => selectRowAction(key, item)"
@@ -77,10 +78,6 @@
 
       <span v-else-if="column.key === 'registrations_count'" class="tabular-nums">
         {{ item.registrations_count ?? 0 }}
-      </span>
-
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums text-muted-foreground">
-        {{ formatRecordDate(item[column.key]) }}
       </span>
     </template>
 
@@ -240,8 +237,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'path', label: $t('forms.fields.link'), class: 'w-48' },
   { key: 'tenant', label: $tChoice('entities.tenant.model', 1), class: 'w-28' },
   { key: 'registrations_count', label: $t('Registracijos'), class: 'w-32', sortField: 'registrations_count' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 const isFiltered = computed(() => source.query.value.trim() !== '' || source.activeFilterCount.value > 0);

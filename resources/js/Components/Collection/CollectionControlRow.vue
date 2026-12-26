@@ -13,7 +13,7 @@
       @clear="emit('search', '', true)"
     />
 
-    <div class="flex shrink-0 items-center gap-2">
+    <div class="flex shrink-0 items-center gap-2 empty:hidden">
       <!-- Filled only while the filters are showing; set filters are told by the count alone. -->
       <SpotlightPopover v-if="hasFilters" :is-dismissed="!spotlight || isDismissed" :title="$t('search.filters_spotlight_title')" :description="$t('search.filters_spotlight_description')" @dismiss="dismiss">
         <FilterToggle

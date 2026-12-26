@@ -10,6 +10,7 @@
     :item-key="tagKey"
     :trash="{ resource: 'tags', count: deletedCount ?? 0, active: isDeleted }"
     :columns
+    record-dates
     table-fixed
     :selectable="mergeMode"
     :search-placeholder="$t('Ieškoti žymų')"
@@ -26,10 +27,10 @@
       </Button>
     </template>
 
-    <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
+    <template #row="{ item, actions: recordActions }">
+      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
         <CollectionPrimaryCell class="flex-1" :title="title(item)" :clickable="!isDeleted && canUpdate" :sub="item.alias" mono @open="openSheet(item)" />
-        <span v-if="item.is_topic && view !== 'preview'" class="text-xs text-muted-foreground">{{ $t('Teminė') }}</span>
+        <span v-if="item.is_topic" class="text-xs text-muted-foreground">{{ $t('Teminė') }}</span>
       </CollectionRow>
     </template>
 
@@ -37,15 +38,6 @@
       <CollectionPrimaryCell v-if="column.key === 'name'" :title="title(item)" :clickable="!isDeleted && canUpdate" @open="openSheet(item)" />
       <span v-else-if="column.key === 'alias'">{{ item.alias || '—' }}</span>
       <span v-else-if="column.key === 'topic'">{{ item.is_topic ? $t('Taip') : '—' }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
-    </template>
-
-    <template #preview="{ item, actions: recordActions }">
-      <TagPreview :key="item.id" :tag="item">
-        <template #actions>
-          <CollectionRowActions :actions="actionsFor(item, recordActions)" layout="preview" full-labels @select="key => selectRowAction(key, item)" />
-        </template>
-      </TagPreview>
     </template>
 
     <template #bulk-actions="{ selected }">
@@ -67,7 +59,7 @@
     </template>
   </CollectionPage>
 
-  <TagSheetForm v-model:open="sheetOpen" :tag="editingTag" @saved="refresh" />
+  <TagSheetForm v-model:open="sheetOpen" :tag="editingTag" @saved="editingTag = null" />
   <MergeRecordsDialog
     :open="mergeRecords.length > 0"
     type="tags"
@@ -93,7 +85,7 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Merge, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
-import { computed, ref, reactive, shallowRef } from 'vue';
+import { computed, ref, reactive, shallowRef, toRef } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { useCreateSheetLink, useSheetQueryLink } from '@/Composables/useCreateSheetLink';
@@ -102,38 +94,36 @@ import type { CollectionColumn } from '@/Components/Collection/types';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import MergeRecordsDialog, { type MergeRecord } from '@/Components/Merge/MergeRecordsDialog.vue';
-import TagPreview from '@/Features/Admin/Tags/TagPreview.vue';
 import TagSheetForm from '@/Features/Admin/Tags/TagSheetForm.vue';
 import { TagIcon } from '@/Components/icons';
-import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
+import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
-import { formatRecordDate } from '@/Utils/dateTime';
+import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
+import { parseDate } from '@/Utils/dateTime';
 
 interface Translation { lt?: string; en?: string }
 type Tag = App.Entities.Tag & { name: Translation; description?: Translation | null };
 
 const props = defineProps<{
   abilities: { update: boolean; delete: boolean };
-  tags: { data: Tag[]; meta: { total: number; per_page: number; current_page: number; last_page: number } };
+  tags: Tag[];
   deletedCount: number;
-  showDeleted?: boolean;
   /** Opened in the sheet by a `?edit=` link, e.g. from a file's usages. */
   linkedTag?: Tag | null;
 }>();
 
-const isDeleted = computed(() => Boolean(props.showDeleted));
+const isDeleted = isTrashView();
 const { hasCollectionAction } = useAdminNavigation();
 const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.tag));
 const canUpdate = computed(() => props.abilities.update);
 const canDelete = computed(() => props.abilities.delete);
 const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDelete?.tag));
 const canMerge = computed(() => hasCollectionAction('tags.index', 'merge'));
-const rowActions = computed<CollectionRowAction[]>(() => isDeleted.value
+const rowActions = computed<CollectionRowAction[]>(() => isDeleted
   ? [
       ...(canDelete.value ? [{ key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value }] : []),
       ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
@@ -154,7 +144,7 @@ function selectRowAction(key: string, item: Tag): void {
   if (key === 'delete' || key === 'restore') mutateTag(item, key);
   if (key === 'forceDelete') targetTagToForceDelete.value = item;
 }
-const createLinked = useCreateSheetLink(canCreate.value && !isDeleted.value);
+const createLinked = useCreateSheetLink(canCreate.value && !isDeleted);
 const editLinked = useSheetQueryLink('edit', Boolean(props.linkedTag));
 const sheetOpen = computed({
   get: () => createLinked.value || editLinked.value,
@@ -168,39 +158,38 @@ const mergeMode = ref(false);
 const mergeRecords = ref<MergeRecord[]>([]);
 const targetTagToForceDelete = shallowRef<Tag | null>(null);
 
-const source = useDatabaseCollectionSource<Tag>({
-  endpoint: route('api.v1.admin.tags.index'),
-  initial: {
-    items: props.tags.data,
-    total: props.tags.meta.total,
-    perPage: props.tags.meta.per_page,
-    currentPage: props.tags.meta.current_page,
-    lastPage: props.tags.meta.last_page,
-  },
+const tagKey = (tag: Tag) => String(tag.id);
+const title = (tag: Tag) => tag.name.lt || tag.name.en || '—';
+const timestampOf = (value?: string | null) => parseDate(value)?.getTime() ?? 0;
+
+const source = useLocalCollectionSource<Tag>({
+  items: toRef(props, 'tags'),
+  searchText: tag => [
+    getTranslatedValue(tag.name, 'lt'),
+    getTranslatedValue(tag.name, 'en'),
+    getTranslatedValue(tag.description, 'lt'),
+    getTranslatedValue(tag.description, 'en'),
+    tag.alias,
+  ],
   defaultSort: 'created_at:desc',
   sortOptions: () => [
-    { value: 'updated_at:desc', label: `${$t('Atnaujinta')} ↓` },
-    { value: 'updated_at:asc', label: `${$t('Atnaujinta')} ↑` },
-    { value: 'created_at:desc', label: $t('Naujausios pirmiausia') },
-    { value: 'created_at:asc', label: $t('Seniausios pirmiausia') },
-    { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)') },
-    { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)') },
-    { value: 'alias:asc', label: $t('Pagal alias (A–Z)') },
-    { value: 'alias:desc', label: $t('Pagal alias (Z–A)') },
+    { value: 'updated_at:desc', label: `${$t('Atnaujinta')} ↓`, by: tag => timestampOf(tag.updated_at) },
+    { value: 'updated_at:asc', label: `${$t('Atnaujinta')} ↑`, by: tag => timestampOf(tag.updated_at) },
+    { value: 'created_at:desc', label: $t('Naujausios pirmiausia'), by: tag => timestampOf(tag.created_at) },
+    { value: 'created_at:asc', label: $t('Seniausios pirmiausia'), by: tag => timestampOf(tag.created_at) },
+    { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)'), by: title },
+    { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)'), by: title },
+    { value: 'alias:asc', label: $t('Pagal alias (A–Z)'), by: tag => tag.alias ?? '' },
+    { value: 'alias:desc', label: $t('Pagal alias (Z–A)'), by: tag => tag.alias ?? '' },
   ],
-  preserveUrlKeys: ['showDeleted'],
 });
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Žyma'), sortField: 'name' },
   { key: 'alias', label: $t('Alias'), class: 'w-48', sortField: 'alias' },
   { key: 'topic', label: $t('Tema'), class: 'w-28' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
-const tagKey = (tag: Tag) => String(tag.id);
-const title = (tag: Tag) => tag.name.lt || tag.name.en || '—';
 const toMergeRecords = (tags: Tag[]): MergeRecord[] =>
   tags.map(tag => ({ id: tag.id, label: title(tag), context: tag.alias ?? undefined }));
 
@@ -209,15 +198,9 @@ function openSheet(tag: Tag | null = null): void {
   sheetOpen.value = true;
 }
 
-function refresh(): void {
-  editingTag.value = null;
-  source.refresh();
-}
-
 function merged(): void {
   mergeRecords.value = [];
   mergeMode.value = false;
-  source.refresh();
 }
 
 function mutateTag(tag: Tag, action: 'delete' | 'restore' | 'forceDelete', onRestored?: () => void): void {
@@ -233,7 +216,6 @@ function mutateTag(tag: Tag, action: 'delete' | 'restore' | 'forceDelete', onRes
     preserveScroll: true,
     onFinish: () => pendingIds.delete(key),
     onSuccess: () => {
-      source.refresh();
       if (action === 'delete') {
         toast.success($t('Žyma ištrinta.'), {
           action: {
@@ -251,7 +233,7 @@ function mutateTag(tag: Tag, action: 'delete' | 'restore' | 'forceDelete', onRes
         toast.success($t('Žyma ištrinta visam laikui.'));
       }
     },
-  }, () => source.refresh());
+  }, () => router.reload({ only: ['tags', 'deletedCount'] }));
 
   if (action === 'restore') {
     router.patch(route('tags.restore', tag.id), {}, visitOptions);

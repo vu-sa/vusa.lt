@@ -8,6 +8,7 @@
     default-view="rows"
     :item-key="item => String(item.id)"
     :columns
+    record-dates
     table-fixed
     :search-placeholder="$t('Ieškoti darbotvarkės klausimų')"
     @row-action="(_item, key) => collectionActions.select(key)"
@@ -26,7 +27,6 @@
       <AgendaItemTypeMark v-else-if="column.key === 'type'" :type="item.type" />
       <span v-else-if="column.key === 'meeting'">{{ item.meeting_title || '—' }}</span>
       <span v-else-if="column.key === 'institution'">{{ getSearchTranslation(item, 'institution_name') || '—' }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -65,7 +65,6 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState } from '@/Components/Patterns';
 import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import type { AgendaItemSearchResult } from '@/Search/core/types';
-import { formatRecordDate } from '@/Utils/dateTime';
 
 const props = defineProps<{
   /** The user's own padaliniai: a first visit starts filtered to them. */
@@ -84,8 +83,6 @@ const columns: CollectionColumn[] = [
   { key: 'type', label: $t('Tipas'), class: 'w-36' },
   { key: 'meeting', label: $t('Posėdis') },
   { key: 'institution', label: $t('Institucija'), class: 'w-48' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ];
 
 const openActions = (item: AgendaItemSearchResult) => [

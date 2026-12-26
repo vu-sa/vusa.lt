@@ -12,6 +12,7 @@
     :available-views="['table', 'rows']"
     :item-key="link => String(link.id)"
     :columns
+    record-dates
     table-fixed
     :quick-filters="languageFilters"
     :trash="{ resource: 'quickLinks', count: deletedCount ?? 0, active: isTrash }"
@@ -65,7 +66,6 @@
       <span v-else-if="column.key === 'lang'" class="text-xs">{{ item.lang?.toUpperCase() }}</span>
       <StatusBadge v-else-if="column.key === 'important' && item.is_important" :status="importantStatus" />
       <span v-else-if="column.key === 'order'" class="tabular-nums text-muted-foreground">{{ item.order ?? '—' }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template v-if="!isTrash" #empty>
@@ -164,7 +164,6 @@ import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import type { StatusPresentation } from '@/Constants/statusIcons';
-import { formatRecordDate } from '@/Utils/dateTime';
 
 type QuickLinkRow = App.Entities.QuickLink;
 interface TenantOption { id: number; shortname: string; type: string }
@@ -260,8 +259,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'link', label: $t('Adresas'), class: 'w-64' },
   { key: 'important', label: $t('Svarbi'), class: 'w-28' },
   { key: 'order', label: $t('Eilė'), class: 'w-20', sortField: 'order' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 // --- Order is a mode (.ai/rules/admin-forms.md) ---------------------------------------------

@@ -107,6 +107,7 @@
       </template>
       <template v-if="$slots.cell" #cell="slotProps">
         <span v-if="slotProps.column.key === DELETED_AT_COLUMN" class="tabular-nums text-muted-foreground">{{ deletedOn(slotProps.item) ?? '—' }}</span>
+        <span v-else-if="recordDates && isRecordDate(slotProps.column.key)" class="tabular-nums text-muted-foreground">{{ recordDate(slotProps.item, slotProps.column.key) }}</span>
         <slot v-else name="cell" v-bind="slotProps" />
       </template>
       <template v-if="$slots['table-action']" #table-action="slotProps">
@@ -205,6 +206,10 @@ const props = withDefaults(defineProps<{
   /** Keep table columns within assigned widths when cells contain long text. */
   tableFixed?: boolean;
   rowMuted?: (item: T) => boolean;
+  /** Adds the Sukurta and Atnaujinta columns, off until "Stulpeliai" turns them on. */
+  recordDates?: boolean;
+  /** For a configuration list of a few dozen rows at most: no view toggle, column menu or record dates. */
+  compact?: boolean;
 }>(), {
   eyebrow: undefined,
   lead: undefined,
@@ -243,9 +248,27 @@ const slots = defineSlots<{
 // Every trash view says when a record was deleted, so pages do not each add the column.
 const DELETED_AT_COLUMN = 'deleted_at';
 
-const shownColumns = computed<CollectionColumn[] | undefined>(() => (props.trash?.active && props.columns
-  ? [...props.columns, { key: DELETED_AT_COLUMN, label: $t('Ištrinta'), class: 'w-36', sortField: 'deleted_at', pinned: true }]
-  : props.columns));
+const RECORD_DATE_COLUMNS = ['created_at', 'updated_at'] as const;
+type RecordDateColumn = typeof RECORD_DATE_COLUMNS[number];
+
+const shownColumns = computed<CollectionColumn[] | undefined>(() => props.columns && [
+  ...(props.compact ? props.columns.map(column => ({ ...column, pinned: true })) : props.columns),
+  ...(props.recordDates && !props.compact
+    ? [
+        { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
+        { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
+      ]
+    : []),
+  ...(props.trash?.active
+    ? [{ key: DELETED_AT_COLUMN, label: $t('Ištrinta'), class: 'w-36', sortField: 'deleted_at', pinned: true }]
+    : []),
+]);
+
+const isRecordDate = (key: string): key is RecordDateColumn => (RECORD_DATE_COLUMNS as readonly string[]).includes(key);
+
+function recordDate(item: T, key: RecordDateColumn): string {
+  return formatRecordDate((item as Partial<Record<RecordDateColumn, number | string | null>>)[key]);
+}
 
 function deletedOn(item: T): string | null {
   const deletedAt = (item as { deleted_at?: string | null }).deleted_at;
@@ -261,6 +284,7 @@ const { view, availableViews, setView, filtersOpen } = useCollectionView({
   defaultView: props.defaultView,
   views: props.availableViews,
   hasPreview: Boolean(slots.preview),
+  compact: props.compact,
 });
 
 // --- Selection (TanStack row selection, keyed by itemKey) ------------------------------------

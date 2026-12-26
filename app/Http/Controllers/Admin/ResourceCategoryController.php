@@ -6,59 +6,30 @@ use App\Http\Controllers\AdminController;
 use App\Http\Requests\IndexResourceCategoryRequest;
 use App\Http\Requests\StoreResourceCategoryRequest;
 use App\Http\Requests\UpdateResourceCategoryRequest;
-use App\Http\Traits\HasTanstackTables;
 use App\Models\ResourceCategory;
-use App\Services\TanstackTableService;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class ResourceCategoryController extends AdminController
 {
-    use HasTanstackTables;
-
-    public function __construct(private TanstackTableService $tableService) {}
-
     /**
      * Display a listing of the resource.
      */
     #[Authorize('viewAny', ResourceCategory::class)]
-    public function index(IndexResourceCategoryRequest $request)
+    public function index(IndexResourceCategoryRequest $request): Response
     {
-        $query = ResourceCategory::query();
-
-        $searchableColumns = ['name'];
-
-        $query = $this->applyTanstackFilters(
-            $query,
-            $request,
-            $this->tableService,
-            $searchableColumns,
-        );
-
-        $resourceCategories = $query->paginate($request->getPerPage())
-            ->withQueryString();
-
+        // A short list sent whole: the collection searches, sorts and filters it in the browser.
         return Inertia::render('Admin/Taxonomies/IndexResourceCategory', [
             'abilities' => [
                 'update' => $request->user()->can('update', new ResourceCategory),
                 'delete' => $request->user()->can('delete', new ResourceCategory),
             ],
-            'resourceCategories' => [
-                'data' => $resourceCategories->getCollection()->map(function ($category) {
-                    /** @var ResourceCategory $category */
-                    return $category->toFullArray();
-                })->values(),
-                'meta' => [
-                    'total' => $resourceCategories->total(),
-                    'per_page' => $resourceCategories->perPage(),
-                    'current_page' => $resourceCategories->currentPage(),
-                    'last_page' => $resourceCategories->lastPage(),
-                    'from' => $resourceCategories->firstItem(),
-                    'to' => $resourceCategories->lastItem(),
-                ],
-            ],
-            'filters' => $request->getFilters(),
-            'sorting' => $request->getSorting(),
+            'resourceCategories' => ResourceCategory::query()
+                ->orderBy('id')
+                ->get()
+                ->map->toFullArray()
+                ->values(),
         ]);
     }
 

@@ -8,6 +8,7 @@
     default-view="table"
     :item-key="reservationKey"
     :columns
+    record-dates
     table-fixed
     :selectable="managesResources || canMergeAny"
     :can-select
@@ -74,7 +75,6 @@
         :states="statesOf(item)"
         :unresolved="isUnresolved(item)"
       />
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions }">
@@ -279,8 +279,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'resources', label: $t('Ištekliai'), class: 'w-72' },
   { key: 'period', label: $t('Laikas'), class: 'w-40', sortField: 'start_time' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 
 // --- Quick filters: the URL state an overview number links to ---------------------------------

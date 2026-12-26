@@ -4,7 +4,6 @@ title: Renginių tipai
 last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Calendar/EventTypeControllerTest.php
-  - tests/Feature/Api/Admin/EventTypeApiControllerTest.php
   - tests/Feature/Seeders/EventTypeSeederTest.php
   - resources/js/Features/Admin/EventTypes/__tests__/EventTypeSheetForm.component.test.ts
   - resources/js/Features/Admin/EventTypes/__tests__/EventTypeReorderSheet.component.test.ts

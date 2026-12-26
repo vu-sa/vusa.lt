@@ -12,8 +12,7 @@
         :key="field.id"
         :value="enumFilters[field.id] ?? []"
         :options="field.choices"
-        multiple
-        @update:value="enumFilters[field.id] = Array.isArray($event) ? $event : []"
+        @update:value="enumFilters[field.id] = $event"
       >
         {{ field.label }}
       </DataTableFilter>
