@@ -96,7 +96,7 @@ describe('InstitutionDutiesSection', () => {
     const wrapper = mountSection({ canManage: false });
 
     expect(button(wrapper, 'Keisti tvarką')).toBeUndefined();
-    expect(wrapper.text()).not.toContain('Nauja pareigybė');
+    expect(wrapper.text()).not.toContain('entity_actions.new:duty');
     expect(wrapper.text()).not.toContain('Pridėti asmenį');
   });
 
@@ -119,7 +119,7 @@ describe('InstitutionDutiesSection', () => {
     const wrapper = mountSection({ duties: [{ id: 'a', name: 'Pirmininkas', current_users: [holder] }] });
 
     await wrapper.get('[data-slot="duty-holders-trigger"]').trigger('click');
-    await button(wrapper, 'Redaguoti pareigybės laikotarpį')!.trigger('click');
+    await button(wrapper, 'entity_actions.edit:dutiable')!.trigger('click');
     expect(wrapper.emitted('edit-term')?.[0]).toEqual([expect.objectContaining({ id: 'a' }), holder]);
 
     await wrapper.get('[data-slot="institution-duty-row"] [data-action="assign"]').trigger('click');
@@ -171,7 +171,7 @@ describe('InstitutionDutiesSection', () => {
     const wrapper = mountSection();
 
     await button(wrapper, 'Keisti tvarką')!.trigger('click');
-    await button(wrapper, 'Atšaukti')!.trigger('click');
+    await button(wrapper, 'common.cancel')!.trigger('click');
 
     expect(router.post).not.toHaveBeenCalled();
     expect(button(wrapper, 'Keisti tvarką')).toBeDefined();
@@ -194,14 +194,14 @@ describe('InstitutionDutiesSection', () => {
 
 it('keeps an overview preview free of management actions', () => {
   const wrapper = mount(InstitutionDutiesSection, { props: { institutionId: '1', duties: [], preview: true }, global: { stubs: commonStubs } });
-  expect(wrapper.text()).toContain('Visos pareigybės');
-  expect(wrapper.text()).not.toContain('Nauja pareigybė');
+  expect(wrapper.text()).toContain('entity_actions.all:duty');
+  expect(wrapper.text()).not.toContain('entity_actions.new:duty');
 });
 
 it('does not offer duty creation just because institution management is allowed', () => {
   const wrapper = mountSection({ duties: [], canManage: true, canCreate: false });
   expect(wrapper.text()).not.toContain('Sukurti pirmą pareigybę');
-  expect(wrapper.text()).not.toContain('Nauja pareigybė');
+  expect(wrapper.text()).not.toContain('entity_actions.new:duty');
 });
 
 it('keeps duty rows and holder controls when entering order mode', async () => {
@@ -217,7 +217,7 @@ it('keeps duty rows and holder controls when entering order mode', async () => {
 it('shows the total and the number of duties outside the preview', () => {
   const wrapper = mountSection({ preview: true, canManage: false, totalCount: 8 });
   expect(wrapper.get('[data-slot="overview-section-count"]').text()).toBe('8');
-  expect(wrapper.text()).toContain('Visos pareigybės · +5');
+  expect(wrapper.text()).toContain('entity_actions.all:duty · +5');
 });
 
 it('points out reordering when a link asks for it, until it is used', async () => {
@@ -225,7 +225,7 @@ it('points out reordering when a link asks for it, until it is used', async () =
   expect(button(wrapper, 'Keisti tvarką')!.attributes('data-attention')).toBe('true');
 
   await button(wrapper, 'Keisti tvarką')!.trigger('click');
-  await button(wrapper, 'Atšaukti')!.trigger('click');
+  await button(wrapper, 'common.cancel')!.trigger('click');
   expect(button(wrapper, 'Keisti tvarką')!.attributes('data-attention')).toBeUndefined();
 
   expect(button(mountSection(), 'Keisti tvarką')!.attributes('data-attention')).toBeUndefined();

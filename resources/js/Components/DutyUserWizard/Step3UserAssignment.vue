@@ -24,7 +24,7 @@
       </div>
       <Button v-if="canChangeDuty" type="button" variant="outline" size="sm" voice="sentence" class="u-touch" @click="goBack">
         <PenLine class="size-4" />
-        {{ $t('Keisti') }}
+        {{ $t('common.change') }}
       </Button>
     </div>
 
@@ -99,7 +99,7 @@
         </template>
       </CollectionRowList>
       <p v-else class="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">
-        {{ currentUsers.length ? $t('Nieko nerasta') : $t('Ši pareigybė neturi narių') }}
+        {{ currentUsers.length ? $t('common.nothing_found') : $t('Ši pareigybė neturi narių') }}
       </p>
     </section>
 
@@ -140,9 +140,9 @@
 
       <template v-if="!quotaReached">
         <div v-if="adding || !currentUsers.length" class="border border-border u-inset p-3" data-testid="wizard-add-person">
-          <PersonPicker :label="$t('Pridėti narį')" :taken-ids @pick="addPerson" />
+          <PersonPicker :label="entityText('add', 'user')" :taken-ids @pick="addPerson" />
         </div>
-        <FillActionButton v-else :icon="UserPlus" :label="$t('Pridėti narį')" @click="adding = true" />
+        <FillActionButton v-else :icon="UserPlus" :label="entityText('add', 'user')" @click="adding = true" />
       </template>
     </section>
 
@@ -167,9 +167,10 @@ import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
-import { apiRequest } from '@/Composables/useApi';
-import { emptyStudyDetails, type DutyCadenceDates, type useDutyUserWizard, type UserChange } from '@/Composables/useDutyUserWizard';
+import { useDutyCadences } from '@/Composables/useDutyCadences';
+import { emptyStudyDetails, type useDutyUserWizard, type UserChange } from '@/Composables/useDutyUserWizard';
 import { formatDate, todayIso, toIsoDay } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import AddedPersonCard from './AddedPersonCard.vue';
 import CurrentHolderRow from './CurrentHolderRow.vue';
@@ -188,33 +189,13 @@ const page = usePage();
 const locale = computed(() => page.props.app?.locale);
 const countClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
 
-const loadingCadences = ref(false);
-const isLoadingStepData = loadingCadences;
+const { cadences, loading: isLoadingStepData } = useDutyCadences(() => wizard.state.duty?.id ?? null);
 
-watch(() => wizard.state.duty?.id, async (dutyId, _, onCleanup) => {
-  if (!dutyId) return;
-
-  const request = new AbortController();
-  onCleanup(() => request.abort());
-  loadingCadences.value = true;
-  try {
-    const response = await apiRequest<DutyCadenceDates[]>(route('api.v1.admin.duties.cadences', dutyId), {
-      signal: request.signal,
-    });
-
-    if (!request.signal.aborted) {
-      wizard.setCadences(response.data ?? []);
-    }
+watch(cadences, (list) => {
+  if (wizard.state.duty?.id) {
+    wizard.setCadences(list);
   }
-  catch (error) {
-    if (!request.signal.aborted) throw error;
-  }
-  finally {
-    if (!request.signal.aborted) {
-      loadingCadences.value = false;
-    }
-  }
-}, { immediate: true });
+});
 
 const tenantQuota = computed(() => wizard.quota.value?.limit ?? null);
 const usersToAdd = computed(() => (wizard.state.userChanges as UserChange[]).filter(change => change.action === 'add'));

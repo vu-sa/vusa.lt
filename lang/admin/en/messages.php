@@ -25,21 +25,47 @@ return [
         'f' => ':Model restored successfully.',
         'm' => ':Model restored successfully.',
     ],
+    'order_updated' => 'Order updated.',
+    'merged' => 'Records merged.',
+    'linked' => 'Record linked.',
+    'unlinked' => 'Link removed.',
+    'no_available_tenant' => 'There is no tenant you can create this record for.',
     'bulk_updated' => 'Records updated: :count.',
     'bulk_deleted' => 'Records deleted: :count.',
     'users_attached_to_reservation' => 'Users attached to reservation!',
 
+    'tag' => [
+        'merge_summary' => 'Tags merged into “:target”: :count.',
+    ],
+
+    'institution_check_in' => [
+        'none_active' => 'There are no active check-ins to delete.',
+        'active_deleted' => 'Active check-ins deleted.',
+    ],
+
+    'approval' => [
+        'record_not_found' => 'Record not found.',
+        'approved' => 'Approved.',
+        'rejected' => 'Rejected.',
+        'cancelled' => 'Cancelled.',
+        'bulk_approved' => 'Records approved: :count.',
+        'bulk_rejected' => 'Records rejected: :count.',
+        'bulk_cancelled' => 'Records cancelled: :count.',
+        'skipped' => 'Skipped due to errors: :skipped.',
+        'resolve_failed' => 'Could not complete any records.',
+        'resolved' => 'Records completed: :count.',
+    ],
+
     'event_type' => [
-        'order_updated' => 'Event type order updated successfully!',
         'order_stale' => 'The event type list has changed. Reopen the order and try again.',
     ],
 
     'auth' => [
-        'logout_success' => 'You have been logged out.',
+        'logout_success' => 'You have been signed out.',
         'password_changed' => 'Password changed successfully.',
-        'login_cancelled' => 'Login was cancelled. Please try again if you wish to sign in.',
-        'login_error' => 'An error occurred during login. Please try again.',
-        'login_failed' => 'Login failed. Please try again.',
+        'login_cancelled' => 'Sign-in was cancelled. Try again if you wish to sign in.',
+        'login_error' => 'An error occurred during sign-in. Please try again.',
+        'login_failed' => 'Sign-in failed. Please try again.',
         'login_unexpected_error' => 'An unexpected error occurred. Please try again.',
         'duty_email_many_users' => 'Could not sign in with a duty email address, because it has more than one active user. Please contact an administrator.',
         'duty_email_no_user' => 'Could not sign in with a duty email address, because it has no active user. Try clearing your cookies or using a private browser window.',
@@ -47,21 +73,12 @@ return [
     ],
 
     'meeting' => [
-        'created' => 'Meeting created successfully!',
         'create_failed' => 'Could not create the meeting.',
-        'updated' => 'Meeting updated successfully.',
-        'deleted' => 'Meeting deleted successfully!',
         'discarded' => 'Meeting deleted permanently.',
-        'restored' => 'Meeting restored successfully.',
-        'institution_attached' => 'Institution attached to the meeting.',
         'calendar_event_created' => 'Draft calendar event created. Publish it to make the meeting publicly visible.',
-        'calendar_event_linked' => 'Meeting linked to the calendar event.',
         'calendar_event_unlinked' => 'Meeting unlinked from the calendar event. The event itself was kept.',
-        'document_linked' => 'Document linked to the meeting.',
-        'picked_document_elsewhere' => 'These files belong to another padalinys or have none set in SharePoint: :titles.',
-        'document_unlinked' => 'Document unlinked from the meeting.',
+        'picked_document_elsewhere' => 'These files belong to another tenant or have none set in SharePoint: :titles.',
         'document_linked_elsewhere' => 'This document is already linked to another meeting. Unlink it there first.',
-        'institution_detached' => 'Institution detached from the meeting.',
         'institution_required' => 'A meeting must keep at least one institution.',
     ],
 
@@ -71,7 +88,6 @@ return [
         'confirmation_removed' => 'Confirmation removed',
         'not_filled' => 'Fill in all agenda item fields and the vote first',
         'created_many' => 'Agenda items created successfully!',
-        'reordered' => 'Agenda item order updated successfully!',
         'notes_saved' => 'Notes saved.',
         'notes_conflict' => 'The notes changed in the meantime. Merging and saving again.',
     ],
@@ -80,17 +96,9 @@ return [
         'main_changed' => 'Main vote changed successfully!',
     ],
 
-    'comment' => [
-        'invalid_type' => 'Invalid comment type.',
-        'model_not_found' => 'Model not found.',
-    ],
-
     'document' => [
         'edit_unavailable' => 'The document has no SharePoint link or the file has been removed.',
-        'none_to_process' => 'No documents to process.',
-        'stored' => 'Documents have been successfully stored.',
         'refresh_queued' => 'Document refresh has been queued. It will be updated shortly.',
-        'bulk_sync_queued' => 'Bulk sync queued for :count documents. They will be updated shortly.',
         'published' => 'Documents published: :count. Public links will be ready in a few minutes.',
         'hidden' => 'Documents hidden: :count. They are no longer shown on vusa.lt.',
         'hidden_unpublished' => 'Documents hidden: :count. They will not be shown on vusa.lt.',
@@ -104,47 +112,26 @@ return [
         'pick_not_found' => 'The chosen file was not found in SharePoint. Try again.',
     ],
 
-    'duty' => [
-        'order_updated' => 'Duty order updated successfully!',
-        'email_updated' => 'Duty email updated successfully!',
-    ],
-
     'tenant' => [
-        'has_records' => 'This unit cannot be deleted: it still has institutions, news or other records.',
+        'has_records' => 'This tenant cannot be deleted: it still has institutions, news or other records.',
     ],
 
     'institution' => [
         'cannot_delete_own' => 'You cannot delete an institution you belong to!',
     ],
 
-    'navigation' => [
-        'order_updated' => 'Navigation order updated.',
-    ],
-
     'news' => [
         'duplicated' => 'News item duplicated successfully!',
-        'no_available_tenant' => 'There is no unit available for you to create news for.',
-    ],
-
-    'pages' => [
-        'no_available_tenant' => 'There is no unit available for you to create a page for.',
-    ],
-
-    'quick_link' => [
-        'order_updated' => 'Quick link order updated successfully!',
     ],
 
     'role' => [
         'not_editable' => 'This responsibility cannot be edited.',
         'not_deletable' => 'This responsibility cannot be deleted.',
-        'permissions_updated' => 'Role permissions updated.',
         'attachables_updated' => 'Role attachables updated.',
-        'duties_updated' => 'Role duties updated.',
         'not_assignable_to_duty' => 'This responsibility cannot be given to duties.',
     ],
 
     'study_program' => [
-        'merged' => 'Study programmes merged successfully.',
         'in_use' => 'Cannot delete this study programme. It is currently assigned to :count duty assignment(s). Its edit page lists where it is used.',
     ],
 
@@ -167,7 +154,6 @@ return [
     ],
 
     'user' => [
-        'merged' => 'Members merged successfully.',
         'password_created' => 'Password created successfully!',
         'password_deleted' => 'Password deleted successfully!',
     ],
@@ -187,12 +173,7 @@ return [
     ],
 
     'sharepoint' => [
-        'not_fileable' => 'This file cannot be attached to the object.',
-        'fileable_missing' => 'The related object does not exist.',
-        'fileable_not_allowed' => 'The related object cannot hold files.',
-        'uploaded' => 'File uploaded to SharePoint successfully!',
         'file_deleted' => 'File deleted.',
-        'invalid_request' => 'Invalid request. Please report this to an administrator.',
         'deleted_locally_only' => 'The file was marked as deleted, but the SharePoint operation failed.',
         'uploaded_many' => 'Files uploaded: :count.',
         'uploaded_partially' => 'Uploaded :uploaded of :total. Failed: :failed.',

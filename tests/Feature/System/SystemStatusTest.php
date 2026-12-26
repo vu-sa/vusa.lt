@@ -3,6 +3,7 @@
 use App\Enums\SystemMaintenanceAction;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Activity;
+use App\Models\DailyListMetric;
 use App\Models\Tenant;
 use App\Services\SystemMonitorService;
 use Illuminate\Foundation\Console\QueuedCommand;
@@ -39,9 +40,34 @@ describe('SystemStatus: Page Content', function (): void {
         $response->assertStatus(200);
         $props = $response->getOriginalContent()->getData()['page']['props'];
 
-        expect($props)->toHaveKeys(['status', 'lastUpdated', 'deviceMetrics'])
+        expect($props)->toHaveKeys(['status', 'lastUpdated', 'deviceMetrics', 'listMetrics'])
             ->and($props['status'])->toHaveKeys(['redis', 'database', 'cache', 'integrations', 'system'])
-            ->and($props['deviceMetrics'])->toHaveKeys(['records', 'summary']);
+            ->and($props['deviceMetrics'])->toHaveKeys(['records', 'summary'])
+            ->and($props['listMetrics'])->toHaveKeys(['days', 'total', 'records']);
+    });
+
+    test('system status page includes aggregated list usage metrics', function (): void {
+        DailyListMetric::factory()->create([
+            'date' => today()->toDateString(),
+            'list' => 'meetings',
+            'view' => 'rows',
+            'opens' => 7,
+        ]);
+        DailyListMetric::factory()->create([
+            'date' => today()->toDateString(),
+            'list' => 'meetings',
+            'view' => 'table',
+            'opens' => 3,
+        ]);
+
+        $response = asUser($this->user)->get('/mano/system-status')->assertOk();
+        $listMetrics = $response->getOriginalContent()->getData()['page']['props']['listMetrics'];
+
+        expect($listMetrics['days'])->toBe(30)
+            ->and($listMetrics['total'])->toBe(10)
+            ->and($listMetrics['records'])->toBe([
+                ['list' => 'meetings', 'rows' => 7, 'table' => 3, 'preview' => 0, 'cards' => 0, 'total' => 10],
+            ]);
     });
 
     test('redis status includes essential information', function (): void {
@@ -246,6 +272,6 @@ test('a non-super-admin role reader sees the snapshot but cannot run maintenance
 
     asUser($reader)->get(route('systemStatus'))->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('status')->has('deviceMetrics')->has('maintenanceActions', 0));
+            ->has('status')->has('deviceMetrics')->has('listMetrics')->has('maintenanceActions', 0));
     asUser($reader)->post(route('systemStatus.maintenance'), ['action' => 'refresh-public-content'])->assertForbidden();
 });

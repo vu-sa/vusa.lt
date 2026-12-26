@@ -70,7 +70,7 @@ describe('shared START FM player', () => {
     radio.open();
     await flushPromises();
     expect(wrapper.get('[role="status"]').text()).toBe('radio.error');
-    await wrapper.get('button[aria-label="radio.retry"]').trigger('click');
+    await wrapper.get('button[aria-label="common.try_again"]').trigger('click');
     await flushPromises();
     expect(wrapper.get('[role="status"]').text()).toBe('radio.playing');
   });

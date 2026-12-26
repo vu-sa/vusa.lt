@@ -46,13 +46,13 @@
           </TooltipContent>
         </Tooltip>
 
-        <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: link.id })" :aria-label="`${$t('Redaguoti')}: ${displayName}`">
+        <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: link.id })" :aria-label="`${$t('common.edit')}: ${displayName}`">
           <Pencil class="size-3.5" aria-hidden="true" />
         </Button>
 
         <AlertDialog>
           <AlertDialogTrigger as-child>
-            <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('navigation.builder.delete')}: ${displayName}`">
+            <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('common.delete')}: ${displayName}`">
               <Trash2 class="size-3.5" />
             </Button>
           </AlertDialogTrigger>
@@ -64,9 +64,9 @@
               <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
+              <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
               <AlertDialogAction variant="destructive" :disabled="pending" @click="$emit('delete')">
-                {{ $t('forms.delete') }}
+                {{ $t('common.delete') }}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -125,13 +125,13 @@
         </TooltipContent>
       </Tooltip>
 
-      <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: link.id })" :aria-label="`${$t('Redaguoti')}: ${displayName}`">
+      <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: link.id })" :aria-label="`${$t('common.edit')}: ${displayName}`">
         <Pencil class="size-3.5" aria-hidden="true" />
       </Button>
 
       <AlertDialog>
         <AlertDialogTrigger as-child>
-          <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('navigation.builder.delete')}: ${displayName}`">
+          <Button :disabled="pending" size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('common.delete')}: ${displayName}`">
             <Trash2 class="size-3.5" />
           </Button>
         </AlertDialogTrigger>
@@ -143,9 +143,9 @@
             <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
+            <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
             <AlertDialogAction variant="destructive" :disabled="pending" @click="$emit('delete')">
-              {{ $t('forms.delete') }}
+              {{ $t('common.delete') }}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

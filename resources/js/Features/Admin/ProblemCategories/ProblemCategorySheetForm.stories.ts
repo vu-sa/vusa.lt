@@ -9,7 +9,7 @@ import ProblemCategorySheetForm from './ProblemCategorySheetForm.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(ProblemCategorySheetForm, 'Atidaryti formą'),
-  title: 'Admin/Forms/Types and categories/Problem category',
+  title: 'Admin/Types and categories/Problem category form',
   component: ProblemCategorySheetForm,
   globals: { surface: 'admin' },
   args: {

@@ -51,11 +51,11 @@
         <div v-if="canMoveUp || canMoveDown" class="flex items-center gap-2 border-t border-border pt-4">
           <Button type="button" variant="outline" size="sm" :disabled="!canMoveUp" @click="move(-1)">
             <IFluentArrowUp24Regular class="mr-1 size-4" />
-            {{ $t('rich-content.move_up') }}
+            {{ $t('common.move_up') }}
           </Button>
           <Button type="button" variant="outline" size="sm" :disabled="!canMoveDown" @click="move(1)">
             <IFluentArrowDown24Regular class="mr-1 size-4" />
-            {{ $t('rich-content.move_down') }}
+            {{ $t('common.move_down') }}
           </Button>
         </div>
         <slot name="options" />

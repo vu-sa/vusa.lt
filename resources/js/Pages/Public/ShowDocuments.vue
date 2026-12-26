@@ -157,7 +157,7 @@
               <ActiveFilterChips
                 class="flex-wrap"
                 :chips="activeChips"
-                :label="$t('Aktyvūs filtrai')"
+                :label="$t('common.active_filters')"
                 @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
                 @clear="clearAllFilters"
               >
@@ -214,7 +214,7 @@
               size="sm"
               @click="clearAllFilters"
             >
-              {{ $t('Išvalyti filtrus') }}
+              {{ $t('common.clear_filters') }}
             </Button>
           </template>
         </PublicEmptyState>
@@ -247,7 +247,7 @@
             voice="brand"
             :has-more="hasMoreResults"
             :loading="isLoadingMore"
-            :label="isLoadingMore ? $t('Kraunama...') : $t('Rodyti daugiau dokumentų')"
+            :label="isLoadingMore ? $t('common.loading') : $t('Rodyti daugiau dokumentų')"
             @load="searchController.loadMore"
           >
             <template #spinner>

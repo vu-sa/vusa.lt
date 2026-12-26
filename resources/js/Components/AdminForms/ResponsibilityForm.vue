@@ -1,7 +1,7 @@
 <template>
   <FormPage
-    :title="form.title[activeLocale] || form.title.lt || (isCreate ? $t('responsibilities.form.create') : $t('responsibilities.entity.singular'))"
-    :bar-title="isCreate ? $t('responsibilities.form.create') : (responsibility.title?.lt ?? '')"
+    :title="form.title[activeLocale] || form.title.lt || (isCreate ? entityText('new', 'role') : $t('responsibilities.entity.singular'))"
+    :bar-title="isCreate ? entityText('new', 'role') : (responsibility.title?.lt ?? '')"
     :entity-type="ModelEnum.ROLE"
     required-note
     :back-href="isCreate ? route('responsibilities.index') : route('responsibilities.show', responsibility.id!)"
@@ -53,6 +53,7 @@ import FormPage from '@/Components/Layouts/FormPage.vue';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
 import { ModelEnum } from '@/Types/enums';
+import { entityText } from '@/Utils/entityText';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 

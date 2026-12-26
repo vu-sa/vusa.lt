@@ -75,13 +75,13 @@
           class="flex shrink-0 items-center transition-opacity pointer-fine:opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100"
           data-rc-interactive
         >
-          <Button type="button" variant="ghost" size="icon-sm" :disabled="index === 0" :title="$t('rich-content.move_up')" :aria-label="$t('rich-content.move_up')" @click.stop="moveRow(index, -1)">
+          <Button type="button" variant="ghost" size="icon-sm" :disabled="index === 0" :title="$t('common.move_up')" :aria-label="$t('common.move_up')" @click.stop="moveRow(index, -1)">
             <IFluentArrowUp12Regular />
           </Button>
-          <Button type="button" variant="ghost" size="icon-sm" :disabled="index === rows.length - 1" :title="$t('rich-content.move_down')" :aria-label="$t('rich-content.move_down')" @click.stop="moveRow(index, 1)">
+          <Button type="button" variant="ghost" size="icon-sm" :disabled="index === rows.length - 1" :title="$t('common.move_down')" :aria-label="$t('common.move_down')" @click.stop="moveRow(index, 1)">
             <IFluentArrowDown12Regular />
           </Button>
-          <Button type="button" variant="ghost" size="icon-sm" class="hover:text-destructive" :title="$t('rich-content.delete')" :aria-label="$t('rich-content.delete')" @click.stop="removeRow(index)">
+          <Button type="button" variant="ghost" size="icon-sm" class="hover:text-destructive" :title="$t('common.delete')" :aria-label="$t('common.delete')" @click.stop="removeRow(index)">
             <IFluentDelete12Regular />
           </Button>
         </div>
@@ -90,7 +90,7 @@
 
     <Button v-if="editable" type="button" variant="ghost" size="sm" class="mt-2" data-rc-interactive @click="addRow">
       <IFluentAdd12Regular />
-      {{ $t('rich-content.add_timetable_row') }}
+      {{ $t('common.add_row') }}
     </Button>
   </div>
 </template>

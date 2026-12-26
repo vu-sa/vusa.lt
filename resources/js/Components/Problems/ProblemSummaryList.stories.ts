@@ -35,7 +35,7 @@ const sampleProblems: ProblemSummary[] = [
 
 /** Compact list of problems rendered inside record tabs and preview panes. */
 const meta = preview.meta({
-  title: 'Admin/Features/ProblemSummaryList',
+  title: 'Admin/Goals and problems/Problem summary',
   component: ProblemSummaryList,
   globals: { surface: 'admin' },
   argTypes: {

@@ -22,6 +22,6 @@ return [
     'passes_hint' => 'Items accepted by :from will wait here: :to.',
     'passes_all' => 'With nothing ticked, all are passed on.',
     'passes_other' => 'The other institution',
-    'side_units' => 'units',
+    'side_units' => 'tenants',
     'side_main' => 'central',
 ];

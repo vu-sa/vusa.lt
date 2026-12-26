@@ -17,7 +17,7 @@ const type = (value: string, section: string, sectionModelEnumKey: string, overr
 /** Which notifications arrive, where and when. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Settings/Notifications',
+  title: 'Admin/Home and account/Notification settings',
   component: ShowNotificationSettings,
   globals: { surface: 'admin' },
   argTypes: {

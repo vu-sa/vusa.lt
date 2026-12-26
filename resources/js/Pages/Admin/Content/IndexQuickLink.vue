@@ -4,14 +4,13 @@
     :source
     collection="quickLinks"
     :eyebrow="$t('shell.workspaces.svetaine.title')"
-    :title="isTrash ? $t('Ištrintos greitosios nuorodos') : $t('Greitosios nuorodos')"
-    :lead="isTrash
-      ? $t('Peržiūrėk ištrintas greitąsias nuorodas arba atkurk jas.')
-      : $t('Nuorodos ir mygtukai, rodomi pradiniame svetainės puslapyje.')"
+    :title="$t('Greitosios nuorodos')"
+    :lead="isTrash ? undefined : $t('Nuorodos ir mygtukai, rodomi pradiniame svetainės puslapyje.')"
     default-view="table"
     :available-views="['table', 'rows']"
     :item-key="link => String(link.id)"
     :columns
+    record-dates
     table-fixed
     :quick-filters="languageFilters"
     :trash="{ resource: 'quickLinks', count: deletedCount ?? 0, active: isTrash }"
@@ -39,7 +38,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => selectAction(item, key)">
+      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => selectAction(item, key)">
         <template #lead>
           <QuickLinkIconMark :icon="item.icon" />
         </template>
@@ -65,7 +64,6 @@
       <span v-else-if="column.key === 'lang'" class="text-xs">{{ item.lang?.toUpperCase() }}</span>
       <StatusBadge v-else-if="column.key === 'important' && item.is_important" :status="importantStatus" />
       <span v-else-if="column.key === 'order'" class="tabular-nums text-muted-foreground">{{ item.order ?? '—' }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template v-if="!isTrash" #empty>
@@ -91,7 +89,7 @@
     @submit="saveOrder"
   >
     <div class="grid gap-4 sm:grid-cols-2">
-      <FormFieldWrapper id="reorder-tenant" :label="$t('Padalinys')">
+      <FormFieldWrapper id="reorder-tenant" :label="$t('forms.fields.tenant')">
         <NativeSelect id="reorder-tenant" v-model="reorderTenantId" :options="reorderTenantOptions" :disabled="savingOrder" />
       </FormFieldWrapper>
       <FormFieldWrapper id="reorder-language" :label="$t('Kalba')">
@@ -164,7 +162,6 @@ import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import type { StatusPresentation } from '@/Constants/statusIcons';
-import { formatRecordDate } from '@/Utils/dateTime';
 
 type QuickLinkRow = App.Entities.QuickLink;
 interface TenantOption { id: number; shortname: string; type: string }
@@ -213,7 +210,7 @@ const source = useLocalCollectionSource<QuickLinkRow>({
   searchText: link => [link.text, link.link],
   defaultSort: 'order:asc',
   facets: [
-    { field: 'tenant_id', label: $t('Padalinys'), get: link => String(link.tenant_id), valueLabel: id => tenantLabel(Number(id)) },
+    { field: 'tenant_id', label: $t('forms.fields.tenant'), get: link => String(link.tenant_id), valueLabel: id => tenantLabel(Number(id)) },
     { field: 'language', label: $t('Kalba'), get: link => link.lang, valueLabel: lang => lang.toUpperCase() },
   ],
   sortOptions: () => [
@@ -255,13 +252,11 @@ function selectAction(link: QuickLinkRow, key: string): void {
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'text', label: $t('Nuoroda'), sortField: 'text' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-36' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-36' },
   { key: 'lang', label: $t('Kalba'), class: 'w-20' },
   { key: 'link', label: $t('Adresas'), class: 'w-64' },
   { key: 'important', label: $t('Svarbi'), class: 'w-28' },
   { key: 'order', label: $t('Eilė'), class: 'w-20', sortField: 'order' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 // --- Order is a mode (.ai/rules/admin-forms.md) ---------------------------------------------

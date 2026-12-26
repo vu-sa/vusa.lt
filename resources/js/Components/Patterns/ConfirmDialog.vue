@@ -25,7 +25,7 @@
       <slot />
       <AlertDialogFooter>
         <AlertDialogCancel class="u-touch">
-          {{ cancelLabel ?? $t('Atšaukti') }}
+          {{ cancelLabel ?? $t('common.cancel') }}
         </AlertDialogCancel>
         <!-- Not AlertDialogAction: its built-in close runs before a passed @click, so callers that
              clear their target on close (`@update:open`) saw nothing left to confirm. -->

@@ -70,8 +70,8 @@ Paspausk nuorodos pavadinimo sąraše arba veiksmų meniu pasirink **Redaguoti**
 
 ### Šalinimas ir atkūrimas
 
-- **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Nuoroda iškart paslepiama viešoje svetainėje.
-- **Šiukšlinė ir atkūrimas:** pažymėjęs **Šiukšlinė**, gali atkurti anksčiau pašalintą nuorodą (galutinai ištrinti gali **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius).
+- **Perkėlimas į šiukšliadėžę:** veiksmų meniu pasirink **Ištrinti**. Nuoroda iškart paslepiama viešoje svetainėje.
+- **Šiukšliadėžė ir atkūrimas:** pažymėjęs **Šiukšliadėžė**, gali atkurti anksčiau pašalintą nuorodą (galutinai ištrinti gali **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius).
 
 ## Kas ką gali {#teises}
 
@@ -81,7 +81,7 @@ Paspausk nuorodos pavadinimo sąraše arba veiksmų meniu pasirink **Redaguoti**
 | Kurti naują nuorodą | – | ✓ (savo padaliniui) | ✓ (visiems) |
 | Keisti rikiavimo tvarką | – | ✓ (savo padalinio) | ✓ (visų) |
 | Redaguoti nuorodą | – | ✓ (savo padalinio) | ✓ (visų) |
-| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Trinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti visam laikui | – | – | ✓ |
 
 ## Pranešimai ir automatizavimas {#pranesimai}

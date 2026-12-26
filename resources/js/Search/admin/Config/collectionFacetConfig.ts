@@ -39,7 +39,7 @@ export const MEETING_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'vote_alignment_status',
-      label: 'Balsavimo atitikimas',
+      label: 'search.facets.vote_alignment',
       type: 'checkbox',
       icon: 'Vote',
       defaultOpen: false,
@@ -56,7 +56,7 @@ export const MEETING_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'tenant_shortnames',
-      label: 'Padalinys',
+      label: 'forms.fields.tenant',
       type: 'checkbox',
       icon: 'Users',
       defaultOpen: false,
@@ -83,7 +83,7 @@ export const AGENDA_ITEM_FACET_CONFIG: CollectionFacetConfig = {
   fields: [
     {
       field: 'meeting_year',
-      label: 'Posėdžio metai',
+      label: 'search.facets.meeting_year',
       type: 'year-pills',
       icon: 'Calendar',
       defaultOpen: true,
@@ -91,7 +91,7 @@ export const AGENDA_ITEM_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'is_complete',
-      label: 'Užpildymo būsena',
+      label: 'search.facets.completion',
       type: 'checkbox',
       icon: 'CheckCircle',
       defaultOpen: true,
@@ -131,7 +131,7 @@ export const AGENDA_ITEM_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'has_student_position',
-      label: 'Studentų pozicija',
+      label: 'meetings.item.student_position',
       type: 'checkbox',
       icon: 'Tag',
       defaultOpen: false,
@@ -147,7 +147,7 @@ export const AGENDA_ITEM_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'vote_alignment_status',
-      label: 'Balsavimo atitikimas',
+      label: 'search.facets.vote_alignment',
       type: 'checkbox',
       icon: 'Vote',
       defaultOpen: false,
@@ -155,7 +155,7 @@ export const AGENDA_ITEM_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'tenant_shortnames',
-      label: 'Padalinys',
+      label: 'forms.fields.tenant',
       type: 'checkbox',
       icon: 'Users',
       defaultOpen: false,
@@ -183,7 +183,7 @@ export const NEWS_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'tenant_shortname',
-      label: 'Padalinys',
+      label: 'forms.fields.tenant',
       type: 'checkbox',
       icon: 'Users',
       defaultOpen: false,
@@ -219,7 +219,7 @@ export const PAGE_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'tenant_shortname',
-      label: 'Padalinys',
+      label: 'forms.fields.tenant',
       type: 'checkbox',
       icon: 'Users',
       defaultOpen: false,
@@ -247,7 +247,7 @@ export const CALENDAR_FACET_CONFIG: CollectionFacetConfig = {
   fields: [
     {
       field: 'tenant_name',
-      label: 'Padalinys',
+      label: 'forms.fields.tenant',
       type: 'checkbox',
       icon: 'Users',
       defaultOpen: true,
@@ -275,7 +275,7 @@ export const INSTITUTION_FACET_CONFIG: CollectionFacetConfig = {
   fields: [
     {
       field: 'tenant_shortname',
-      label: 'Padalinys',
+      label: 'forms.fields.tenant',
       type: 'checkbox',
       icon: 'Users',
       defaultOpen: true,
@@ -294,7 +294,7 @@ export const INSTITUTION_FACET_CONFIG: CollectionFacetConfig = {
     // The ViSAK overview numbers link here (`?activity_status=overdue`).
     {
       field: 'activity_status',
-      label: 'Aktyvumas',
+      label: 'search.facets.activity',
       type: 'checkbox',
       icon: 'CalendarCheck',
       defaultOpen: false,
@@ -321,7 +321,7 @@ export const RESOURCE_FACET_CONFIG: CollectionFacetConfig = {
   fields: [
     {
       field: 'tenant_id',
-      label: 'Padalinys',
+      label: 'forms.fields.tenant',
       type: 'checkbox',
     },
     {
@@ -334,7 +334,7 @@ export const RESOURCE_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'tenant_shortname',
-      label: 'Padalinys',
+      label: 'forms.fields.tenant',
       type: 'checkbox',
       icon: 'Users',
       defaultOpen: false,
@@ -343,7 +343,7 @@ export const RESOURCE_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'is_reservable',
-      label: 'Ar skolinamas',
+      label: 'search.facets.lendable',
       type: 'checkbox',
       icon: 'CalendarCheck',
       defaultOpen: false,
@@ -362,7 +362,7 @@ export const DUTY_FACET_CONFIG: CollectionFacetConfig = {
   fields: [
     {
       field: 'tenant_shortname',
-      label: 'Padalinys',
+      label: 'forms.fields.tenant',
       type: 'checkbox',
       icon: 'Users',
       defaultOpen: true,
@@ -391,7 +391,7 @@ export const USER_FACET_CONFIG: CollectionFacetConfig = {
   fields: [
     {
       field: 'tenant_shortname',
-      label: 'Padalinys',
+      label: 'forms.fields.tenant',
       type: 'checkbox',
       icon: 'Users',
       defaultOpen: true,
@@ -453,7 +453,7 @@ export const DOCUMENT_FACET_CONFIG: CollectionFacetConfig = {
     },
     {
       field: 'tenant_shortname',
-      label: 'Padalinys',
+      label: 'forms.fields.tenant',
       type: 'checkbox',
       icon: 'Users',
       defaultOpen: false,
@@ -649,8 +649,8 @@ export const RESOURCE_SORT_OPTIONS: SortOption[] = [
   { value: 'main_tenant', label: 'VU SA ištekliai pirmiausia', icon: 'ArrowDownAZ' },
   { value: 'name_lt:asc', label: 'Pagal pavadinimą (A–Z)', icon: 'ArrowDownAZ' },
   { value: 'name_lt:desc', label: 'Pagal pavadinimą (Z–A)', icon: 'ArrowUpAZ' },
-  { value: 'capacity:desc', label: 'Didžiausia talpa', icon: 'ArrowDown' },
-  { value: 'capacity:asc', label: 'Mažiausia talpa', icon: 'ArrowUp' },
+  { value: 'capacity:desc', label: 'search.facets.capacity_max', icon: 'ArrowDown' },
+  { value: 'capacity:asc', label: 'search.facets.capacity_min', icon: 'ArrowUp' },
   { value: 'created_at:desc', label: 'Naujausi pirmi', icon: 'ArrowDown' },
   { value: 'created_at:asc', label: 'Seniausi pirmi', icon: 'ArrowUp' },
   { value: 'updated_at:desc', label: 'Paskutiniai atnaujinti', icon: 'RefreshCw' },
@@ -712,11 +712,11 @@ export const FACET_VALUE_LABELS: Record<string, Record<string, string>> = {
   ),
   vote_alignment_status: {
     all_match: 'Visi sutampa',
-    match: 'Sutampa',
+    match: 'search.facets.match',
     mixed: 'Iš dalies sutampa',
     all_mismatch: 'Visi nesutampa',
-    mismatch: 'Nesutampa',
-    incomplete: 'Nepilna informacija',
+    mismatch: 'search.facets.mismatch',
+    incomplete: 'search.facets.incomplete_information',
     neutral: 'Neutralu',
   },
   student_vote: {
@@ -735,20 +735,20 @@ export const FACET_VALUE_LABELS: Record<string, Record<string, string>> = {
     neutral: 'Neutralu',
   },
   is_complete: {
-    true: 'Pilnai užpildyta',
-    false: 'Nepilnai užpildyta',
+    true: 'search.facets.complete',
+    false: 'search.facets.partly_complete',
   },
   has_student_position: {
     true: 'Įrašyta',
-    false: 'Neįrašyta',
+    false: 'search.facets.not_recorded',
   },
   brought_by_students: {
-    true: 'Taip',
-    false: 'Ne',
+    true: 'common.yes',
+    false: 'common.no',
   },
   is_reservable: {
-    true: 'Taip',
-    false: 'Ne',
+    true: 'common.yes',
+    false: 'common.no',
   },
 };
 

@@ -80,7 +80,8 @@ export function useGanttChartData(
       result[String(institution.id)] = Boolean(
         institution.last_meeting_date
         || (institution.upcoming_meetings_count ?? 0) > 0
-        || institution.active_check_in,
+        || institution.active_check_in
+        || (institution.check_ins?.length ?? 0) > 0,
       );
     }
     return result;

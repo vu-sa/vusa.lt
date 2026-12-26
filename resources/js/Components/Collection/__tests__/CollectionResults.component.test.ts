@@ -33,14 +33,14 @@ describe('CollectionResults', () => {
   it('omits the action column when every row has no actions and restores it reactively', async () => {
     const wrapper = mountResults('rows');
     await wrapper.setProps({ view: 'table', columns: [{ key: 'name', label: 'Vardas' }], rowActions: () => [] } as never);
-    expect(wrapper.findAll('th').map(header => header.text())).not.toContain('Veiksmai');
-    await wrapper.setProps({ rowActions: () => [{ key: 'open', role: 'open', label: 'Atidaryti', href: '/mano/items/1' }] } as never);
-    expect(wrapper.findAll('th').at(-1)?.text()).toBe('Veiksmai');
+    expect(wrapper.findAll('th').map(header => header.text())).not.toContain('common.actions');
+    await wrapper.setProps({ rowActions: () => [{ key: 'open', role: 'open', label: 'common.open', href: '/mano/items/1' }] } as never);
+    expect(wrapper.findAll('th').at(-1)?.text()).toBe('common.actions');
   });
 
   it('forwards a table link navigation with its row and key', async () => {
     const wrapper = mountResults('rows');
-    await wrapper.setProps({ view: 'table', columns: [{ key: 'name', label: 'Vardas' }], rowActions: () => [{ key: 'open', role: 'open', label: 'Atidaryti', href: '/mano/items/1' }] } as never);
+    await wrapper.setProps({ view: 'table', columns: [{ key: 'name', label: 'Vardas' }], rowActions: () => [{ key: 'open', role: 'open', label: 'common.open', href: '/mano/items/1' }] } as never);
     await wrapper.get('[data-action="open"]').trigger('click');
     expect(wrapper.emitted('rowNavigate')?.[0]).toEqual([items[0], 'open']);
   });
@@ -53,13 +53,13 @@ describe('CollectionResults', () => {
       canShowTableAction: (item: { id: string }) => item.id === 'a',
     } as never);
 
-    expect(wrapper.findAll('th').at(-1)?.text()).toBe('Veiksmai');
+    expect(wrapper.findAll('th').at(-1)?.text()).toBe('common.actions');
     const controls = wrapper.findAll('[data-testid="table-action"]');
     expect(controls.map(control => control.text())).toEqual(['Projektorius']);
     expect(controls[0]?.element.closest('td')?.classList.contains('sticky')).toBe(true);
 
     await wrapper.setProps({ canShowTableAction: () => false } as never);
-    expect(wrapper.findAll('th').map(header => header.text())).not.toContain('Veiksmai');
+    expect(wrapper.findAll('th').map(header => header.text())).not.toContain('common.actions');
   });
 
   it('renders the built-in sticky actions last and leaves pinned data columns in flow', () => {
@@ -70,7 +70,7 @@ describe('CollectionResults', () => {
         items,
         itemKey: (item: { id: string }) => item.id,
         columns: [{ key: 'name', label: 'Pavadinimas', pinned: true }, { key: 'id', label: 'ID' }],
-        rowActions: () => [{ key: 'open', label: 'Atidaryti', role: 'open', href: '/mano/resources/a' }],
+        rowActions: () => [{ key: 'open', label: 'common.open', role: 'open', href: '/mano/resources/a' }],
         isLoading: false,
         isLoadingMore: false,
         hasSearched: true,
@@ -83,7 +83,7 @@ describe('CollectionResults', () => {
       slots: { cell: '<template #cell="{ item, column }">{{ item[column.key] }}</template>' },
     });
     const headers = wrapper.findAll('th');
-    expect(headers.at(-1)?.text()).toBe('Veiksmai');
+    expect(headers.at(-1)?.text()).toBe('common.actions');
     expect(headers.at(-1)?.classes()).toEqual(expect.arrayContaining(['sticky', 'right-0']));
     expect(headers[0].classes()).not.toContain('sticky');
     const cells = wrapper.findAll('tbody tr')[0].findAll('td');

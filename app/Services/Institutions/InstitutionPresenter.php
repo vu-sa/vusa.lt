@@ -29,7 +29,7 @@ use App\Services\Duties\DutyPresenter;
 use App\Services\DutyPanelPresenter;
 use App\Services\FileableFilePresenter;
 use App\Services\InstitutionRelationService;
-use App\Services\MeetingPanelPresenter;
+use App\Services\Meetings\MeetingPanelPresenter;
 use App\Services\RepStatisticsScope;
 use App\Services\Sharepoint\SharepointFileService;
 use App\Settings\CadenceSettings;

@@ -78,6 +78,7 @@ import { computed } from 'vue';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { getDegreeOptions } from '@/Utils/Degrees';
 import { wholeLevelLabel } from '@/Utils/studyLevels';
+import { entityText } from '@/Utils/entityText';
 
 import ImportGroup from './ImportGroup.vue';
 import ImportItemRow from './ImportItemRow.vue';
@@ -114,7 +115,7 @@ const combinedParts = (item: CombinedProgram): string[] => [
 ];
 
 const tenantOptions = computed(() => [
-  { value: '', label: $t('Pasirink padalinį') },
+  { value: '', label: entityText('choose', 'tenant') },
   ...props.preview.tenants.map(tenant => ({ value: String(tenant.id), label: tenant.name })),
 ]);
 

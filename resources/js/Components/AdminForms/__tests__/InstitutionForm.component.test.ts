@@ -209,11 +209,11 @@ describe('InstitutionForm.vue', () => {
 
   it('offers deletion only when the page enables it', () => {
     wrapper = mountForm();
-    expect(wrapper.text()).not.toContain('Ištrinti instituciją');
+    expect(wrapper.text()).not.toContain('entity_actions.delete:institution');
     wrapper.unmount();
 
     wrapper = mountForm({ enableDelete: true });
-    expect(wrapper.text()).toContain('Ištrinti instituciją');
+    expect(wrapper.text()).toContain('entity_actions.delete:institution');
   });
 
   describe('address', () => {

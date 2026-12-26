@@ -114,7 +114,7 @@ puslapio informaciją**, **Koordinuoti studentų (-čių) atstovus (-es) padalin
 
 - **Ištrinti** mato tik Superadministratorius: padalinių sąrašo veiksmų meniu ir padalinio puslapio apačioje.
 - Ištrinti galima bet kurio tipo padalinį, jei jis tuščias.
-- Padalinio, kuriam dar priklauso institucijų, naujienų, puslapių, formų, problemų ar kitų įrašų, ištrinti negalima, net jei jie šiukšlinėje. Pirmiausia juos perkelk kitam padaliniui arba ištrink visam laikui.
+- Padalinio, kuriam dar priklauso institucijų, naujienų, puslapių, formų, problemų ar kitų įrašų, ištrinti negalima, net jei jie šiukšliadėžėje. Pirmiausia juos perkelk kitam padaliniui arba ištrink visam laikui.
 
 ## Kas ką gali {#teises}
 

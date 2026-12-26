@@ -4,7 +4,7 @@
       {{ $t('common.request_failed') }}
     </p>
     <Button variant="outline" voice="sentence" @click="$emit('retry')">
-      {{ $t('visak.gantt.retry') }}
+      {{ $t('common.try_again') }}
     </Button>
   </div>
   <Skeleton v-else class="min-h-32" role="status" :aria-label="$t('Įkeliama...')" />

@@ -23,7 +23,8 @@
 
     <template #meta>
       <!-- A search excerpt stands in for the subtitle, so the row never grows a line. -->
-      <template v-if="subtitle">
+      <template v-if="subtitle || subtitleMatch">
+        <span v-if="foundInText" class="font-medium text-foreground">{{ $t('search.document_found_in_text') }}: </span>
         <SearchMatch :match="subtitleMatch" :title="subtitle" /><template v-if="formattedDate">
           ·
         </template>
@@ -42,9 +43,10 @@
 <script setup lang="ts">
 import { computed, ref, type Component } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import SearchMatch from '@/Components/ui/SearchMatch.vue';
-import { descriptionMatch, highlightText, matchTitle, type SearchMatchDocument } from '@/Search/core/matches';
+import { descriptionMatch, fileTextMatch, highlightText, matchTitle, type SearchMatchDocument } from '@/Search/core/matches';
 import HairlineRow from '@/Components/Public/Base/HairlineRow.vue';
 import { getDocumentTargetUrl, type DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
 import type { SearchCollectionId } from '@/Composables/usePublicMultiSearch';
@@ -152,10 +154,15 @@ const subtitleMatch = computed(() => {
   const source = subtitleField[props.collection];
   const doc = props.doc as SearchMatchDocument;
   if (!source) return undefined;
+  if (props.collection === 'documents') return descriptionMatch(doc, source.field) ?? fileTextMatch(doc);
+
   return source.prose
     ? descriptionMatch(doc, source.field)
     : highlightText(subtitle.value, doc._searchFieldMatches?.[source.field]);
 });
+
+/** A document's file text is not on the page it links from, so say where the excerpt comes from. */
+const foundInText = computed(() => props.collection === 'documents' && subtitleMatch.value?.field === 'body');
 
 // -- URL / routing -----------------------------------------------------------
 

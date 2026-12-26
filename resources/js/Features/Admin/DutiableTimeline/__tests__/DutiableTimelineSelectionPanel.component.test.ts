@@ -4,7 +4,6 @@ import { router } from '@inertiajs/vue3';
 
 import { commonStubs } from '@/tests/stubs';
 import { createMockPage } from '@/tests/helpers/createMockPage';
-import { globalProgress } from '@/Composables/useTutorialProgress';
 
 import type { ParsedCadence, ParsedRow, StagedDates } from '../types';
 import DutiableTimelineSelectionPanel from '../DutiableTimelineSelectionPanel.vue';
@@ -228,7 +227,7 @@ describe('DutiableTimelineSelectionPanel extras', () => {
 function mountReview(entry: ParsedRow) {
   return mount(DutiableTimelineSelectionPanel, {
     props: { row: entry, cadences: [cadence], staged: new Map(), selectedRows: [entry] },
-    global: { stubs: { ...commonStubs, Popover: true, SpotlightPopover: { template: '<div><slot /></div>' }, AlertDialog: { template: '<div><slot /></div>' }, AlertDialogTrigger: { template: '<div><slot /></div>' }, AlertDialogContent: { template: '<div><slot /></div>' }, AlertDialogHeader: { template: '<div><slot /></div>' }, AlertDialogTitle: { template: '<div><slot /></div>' }, AlertDialogDescription: { template: '<div><slot /></div>' }, AlertDialogFooter: { template: '<div><slot /></div>' }, AlertDialogCancel: { template: '<div><slot /></div>' }, AlertDialogAction: { template: '<button><slot /></button>' } } },
+    global: { stubs: { ...commonStubs, Popover: true, AlertDialog: { template: '<div><slot /></div>' }, AlertDialogTrigger: { template: '<div><slot /></div>' }, AlertDialogContent: { template: '<div><slot /></div>' }, AlertDialogHeader: { template: '<div><slot /></div>' }, AlertDialogTitle: { template: '<div><slot /></div>' }, AlertDialogDescription: { template: '<div><slot /></div>' }, AlertDialogFooter: { template: '<div><slot /></div>' }, AlertDialogCancel: { template: '<div><slot /></div>' }, AlertDialogAction: { template: '<button><slot /></button>' } } },
   });
 }
 
@@ -265,9 +264,8 @@ it.each([
   }
 });
 
-it('confirms detach through the review route and emits reviewed on success without dismissing the spotlight', async () => {
+it('confirms detach through the review route and emits reviewed on success', async () => {
   vi.mocked(router.post).mockClear();
-  const spotlightBefore = { ...globalProgress.value };
   const row = makeRow({ is_derived: true, detachable: true, editable: false, via_dutiable_id: 'source-1' });
   const wrapper = mountReview(row);
 
@@ -282,7 +280,6 @@ it('confirms detach through the review route and emits reviewed on success witho
     acknowledge: true,
     acknowledge_access_change: false,
   }, expect.objectContaining({ preserveScroll: true, onSuccess: expect.any(Function) }));
-  expect(globalProgress.value).toEqual(spotlightBefore);
   expect(wrapper.emitted('reviewed')).toBeUndefined();
 
   const options = vi.mocked(router.post).mock.calls[0][2];

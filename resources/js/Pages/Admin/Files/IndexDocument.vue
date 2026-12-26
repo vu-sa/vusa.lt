@@ -39,13 +39,14 @@
     :item-key="documentKey"
     :quick-filters
     :columns
+    record-dates
     table-fixed
-    :search-placeholder="$t('Ieškoti dokumentų...')"
+    :search-placeholder="entityText('search', 'document')"
     @row-action="(item, key) => selectRowAction(key, item)"
     @quick-filter="toggleQuickFilter"
   >
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :spotlight="item === source?.items.value[0]" :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" data-slot="document-collection-row" @select="key => selectRowAction(key, item)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" data-slot="document-collection-row" @select="key => selectRowAction(key, item)">
         <div class="flex min-w-0 flex-1 items-center gap-3">
           <div class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
             <DocumentIcon class="size-5" />
@@ -122,7 +123,6 @@
         </span>
         <span v-else class="text-muted-foreground">—</span>
       </span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -137,7 +137,7 @@
       <EmptyState
         mode="empty"
         :icon="DocumentIcon"
-        :title="$t('Dokumentų dar nėra')"
+        :title="entityText('empty', 'document')"
         :description="$t('Dokumentai automatiškai sinchronizuojami iš SharePoint archyvo.')"
       />
     </template>
@@ -181,8 +181,12 @@ import FilePicker from '@/Components/Files/Sharepoint/FilePicker.vue';
 import { isPickerAvailable, pickedDocuments, type Item } from '@/Components/Files/Sharepoint/picker';
 import { onLiveUpdate } from '@/Plugins/inertiaLive';
 import type { DocumentSearchResult } from '@/Search/core/types';
-import { formatRecordDate, formatDate, formatNearDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatRecordDate, formatDate } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
+import { entityText } from '@/Utils/entityText';
+
+const { formatNearDate } = useDateFormatter();
 
 const props = defineProps<{
   importantContentTypes: string[];
@@ -220,8 +224,8 @@ const rowActions = (item: DocumentSearchResult): CollectionRowAction[] => {
   const canEdit = rowAbilities.can(item.id, 'update');
 
   return [
-    ...(canEdit ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, primary: true, href: route('documents.edit', item.id) }] : []),
-    ...(item.anonymous_url ? [{ key: 'open', label: $t('Atidaryti'), icon: ExternalLink, role: 'open' as const, primary: !canEdit, menuOnly: canEdit, external: true, href: item.anonymous_url }] : []),
+    ...(canEdit ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, primary: true, href: route('documents.edit', item.id) }] : []),
+    ...(item.anonymous_url ? [{ key: 'open', label: $t('common.open'), icon: ExternalLink, role: 'open' as const, primary: !canEdit, menuOnly: canEdit, external: true, href: item.anonymous_url }] : []),
     ...(canEdit
       ? [
           { key: 'refresh', label: $t('Atnaujinti iš SharePoint'), icon: RefreshCw, loading: refreshingId.value === String(item.id) },
@@ -254,8 +258,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'content_type', label: $t('Rūšis'), class: 'w-44' },
   { key: 'institution', label: $t('Institucija'), class: 'w-44' },
   { key: 'language', label: $t('Kalba'), class: 'w-20' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 
 function institutionMatch(item: DocumentSearchResult) {

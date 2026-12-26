@@ -26,7 +26,7 @@
       </button>
     </template>
     <p v-else class="px-2.5 py-2 text-xs text-muted-foreground">
-      {{ $t('learning.wiki.link_none') }}
+      {{ entityText('not_found', 'knowledgeItem') }}
     </p>
   </div>
 </template>
@@ -35,6 +35,7 @@
 import { ref, watch } from 'vue';
 
 import type { WikiIndexEntry } from '@/Types/learning';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   items: WikiIndexEntry[];

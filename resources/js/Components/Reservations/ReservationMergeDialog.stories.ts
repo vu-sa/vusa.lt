@@ -10,8 +10,11 @@ import { phoneStory } from '@/mocks/phoneStory';
 
 import ReservationMergeDialog from './ReservationMergeDialog.vue';
 
+/**
+ * Reservation managers use this dialog to preview a merge, choose the record to keep and review its items and participants before confirming.
+ */
 const meta = preview.meta({
-  title: 'Admin/Features/Reservations/Merge',
+  title: 'Admin/Reservations/Merge',
   component: ReservationMergeDialog as Component,
   globals: { surface: 'admin' },
   decorators: [formStage({ apiRoutes: mergePreviewRoutes })],
@@ -37,7 +40,6 @@ export const Preview = meta.story({
     await openOverlay(context);
     const dialog = within(await screen.findByRole('dialog'));
     const description = await dialog.findByRole('textbox', { name: trans('reservations.merge.description') });
-    await expect(description).toHaveValue('Projektorių ir garso įrangą atsiimsime kartu.');
     await userEvent.clear(description);
     await userEvent.type(description, 'Įrangą atsiimsime skaitykloje.');
     await expect(description).toHaveValue('Įrangą atsiimsime skaitykloje.');

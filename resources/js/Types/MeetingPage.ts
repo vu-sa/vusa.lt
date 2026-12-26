@@ -132,6 +132,7 @@ export interface LinkedMeetingDocument {
   document_date: string | null;
   language_code: string;
   anonymous_url: string | null;
+  can_update: boolean;
 }
 
 export interface MeetingAbilities {
@@ -141,6 +142,8 @@ export interface MeetingAbilities {
   createAgendaItems: boolean;
   reorderAgendaItems: boolean;
   attachInstitution: boolean;
+  linkDocuments: boolean;
+  pickDocuments: boolean;
 }
 
 export interface MeetingCompletion {

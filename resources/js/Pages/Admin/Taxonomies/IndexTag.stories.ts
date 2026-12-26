@@ -17,16 +17,14 @@ const tagRows = tags.map(tag => ({
   deleted_at: null,
   public_url: tag.is_topic ? `/lt/tema/${tag.alias}` : null,
 }));
-const pagination = { total: tagRows.length, per_page: 50, current_page: 1, last_page: 1 };
 const apiData: Record<string, unknown> = {
-  '/mock/api.v1.admin.tags.index': { items: tagRows, ...pagination },
   '/mock/api.v1.admin.tags.usage': tagUsage,
 };
 
 /** Tags and topics for news and events. */
 const meta = preview.meta({
   ...pageForm({ pageProps: { auth: { ...defaultPageProps().auth, can: { index: {}, create: { tag: true }, forceDelete: {} } } } }),
-  title: 'Admin/Collections/Types and categories/Tags',
+  title: 'Admin/Types and categories/Tag list',
   component: IndexTag,
   globals: { surface: 'admin' },
   argTypes: {
@@ -34,10 +32,7 @@ const meta = preview.meta({
   },
   args: {
     abilities: { update: true, delete: true },
-    tags: {
-      data: tagRows as never,
-      meta: pagination,
-    },
+    tags: tagRows as never,
     deletedCount: 0,
   },
   render: args => ({

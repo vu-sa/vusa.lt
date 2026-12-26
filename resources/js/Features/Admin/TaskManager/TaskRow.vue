@@ -1,7 +1,6 @@
 <template>
   <CollectionRow
     :actions="hideActions ? [] : (actions ?? getTaskRowActions(task))"
-    :spotlight
     :class="['px-3 py-2.5 sm:px-4', task.completed_at && ROW_MUTED_CLASS]"
     data-slot="task-row"
     @select="key => emit('action', key as TaskActionKey)"
@@ -49,7 +48,6 @@ import { getTaskRowActions, type TaskActionKey } from './taskActions';
 const props = defineProps<{
   task: TaskDisplayData;
   actions?: CollectionRowAction[];
-  spotlight?: boolean;
   loading?: boolean;
   /** Beside the preview pane the row only selects; the pane carries the actions. */
   hideActions?: boolean;

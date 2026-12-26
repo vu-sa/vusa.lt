@@ -30,7 +30,7 @@ const tenant: EditableTenant = {
   created_at: null,
   updated_at: null,
 };
-const hit = normalizeHit('institutions', { id: '01NEW', name_lt: 'Nauja institucija', tenant_shortname: 'VU SA MIF', is_active: true });
+const hit = normalizeHit('institutions', { id: '01NEW', name_lt: 'entity_actions.new:institution', tenant_shortname: 'VU SA MIF', is_active: true });
 
 let form: ReturnType<typeof createMockForm>;
 beforeEach(() => {
@@ -71,7 +71,7 @@ describe('TenantForm', () => {
     picker(wrapper).vm.$emit('confirm', [hit]);
     await wrapper.vm.$nextTick();
     expect(form.primary_institution_id).toBe('01NEW');
-    expect(wrapper.get('#tenant-primary-institution').text()).toContain('Nauja institucija');
+    expect(wrapper.get('#tenant-primary-institution').text()).toContain('entity_actions.new:institution');
 
     picker(wrapper).vm.$emit('confirm', []);
     await wrapper.vm.$nextTick();
@@ -93,7 +93,7 @@ describe('TenantForm', () => {
   });
 
   it('offers deleting only when allowed', () => {
-    expect(mountForm({ tenant }).text()).not.toContain($t('Ištrinti padalinį'));
-    expect(mountForm({ tenant, canDelete: true }).text()).toContain($t('Ištrinti padalinį'));
+    expect(mountForm({ tenant }).text()).not.toContain($t('entity_actions.delete:tenant'));
+    expect(mountForm({ tenant, canDelete: true }).text()).toContain($t('entity_actions.delete:tenant'));
   });
 });

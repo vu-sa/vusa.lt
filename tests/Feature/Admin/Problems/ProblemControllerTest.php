@@ -1,14 +1,17 @@
 <?php
 
+use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Problem;
 use App\Models\ProblemCategory;
+use App\Models\Role;
 use App\Models\Tenant;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\PermissionRegistrar;
 
 pest()->use(RefreshDatabase::class);
 
@@ -436,5 +439,79 @@ describe('deleting', function (): void {
         asUser($this->coordinator)->delete(route('problems.forceDelete', $this->problem))->assertForbidden();
 
         expect(Problem::withTrashed()->find($this->problem->id))->not->toBeNull();
+    });
+
+    test('scopes trashed problems, deletedCount and per-row trash abilities to delete or forceDelete tenants while keeping live problems visible', function (): void {
+        $thirdTenant = Tenant::factory()->create();
+        $thirdProblem = Problem::factory()->create(['tenant_id' => $thirdTenant->id]);
+        $liveOther = Problem::factory()->create(['tenant_id' => $this->otherTenant->id]);
+
+        $this->problem->delete();
+        $this->otherTenantProblem->delete();
+        $thirdProblem->delete();
+
+        asUserWithInertia($this->user)->get(route('problems.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('deletedCount', 0)
+                ->where('data', fn ($data) => collect($data)->pluck('id')->contains($liveOther->id)));
+
+        asUserWithInertia($this->user)->get(route('problems.index', ['showDeleted' => 'true']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('deletedCount', 0)->has('data', 0));
+
+        asUser($this->user)->getJson(route('api.v1.admin.problems.index', ['showDeleted' => 'true']))
+            ->assertOk()
+            ->assertJsonCount(0, 'data.items');
+
+        asUserWithInertia($this->coordinator)->get(route('problems.index', ['showDeleted' => 'true']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('deletedCount', 1)
+                ->has('data', 1)
+                ->where('data.0.id', $this->problem->id)
+                ->where('data.0.can_restore', true)
+                ->where('data.0.can_force_delete', false));
+
+        asUser($this->coordinator)->getJson(route('api.v1.admin.problems.index', ['showDeleted' => 'true']))
+            ->assertOk()
+            ->assertJsonCount(1, 'data.items')
+            ->assertJsonPath('data.items.0.id', $this->problem->id)
+            ->assertJsonPath('data.items.0.can_restore', true)
+            ->assertJsonPath('data.items.0.can_force_delete', false);
+
+        $deleteRole = Role::findOrCreate('Problemų trynėjas', 'web')->givePermissionTo('problems.delete.padalinys');
+        $forceDeleteRole = Role::findOrCreate('Problemų šalintojas', 'web')->givePermissionTo('problems.forceDelete.padalinys');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $splitUser = makeTenantUserWithRole($deleteRole->name, $this->tenant);
+        $otherDuty = Duty::factory()->for(Institution::factory()->for($this->otherTenant))->create();
+        $otherDuty->assignRole($forceDeleteRole);
+        $splitUser->duties()->attach($otherDuty, ['start_date' => today()->subDay()]);
+
+        asUserWithInertia($splitUser)->get(route('problems.index', ['showDeleted' => 'true']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('deletedCount', 2)
+                ->where('data', function ($rows): bool {
+                    $byId = collect($rows)->keyBy('id');
+
+                    return $byId->count() === 2
+                        && $byId[$this->problem->id]['can_restore'] === true
+                        && $byId[$this->problem->id]['can_force_delete'] === false
+                        && $byId[$this->otherTenantProblem->id]['can_restore'] === false
+                        && $byId[$this->otherTenantProblem->id]['can_force_delete'] === true;
+                }));
+
+        $apiItems = collect(asUser($splitUser)->getJson(route('api.v1.admin.problems.index', ['showDeleted' => 'true']))
+            ->assertOk()
+            ->json('data.items'))
+            ->keyBy('id');
+
+        expect($apiItems->keys()->all())->toEqualCanonicalizing([$this->problem->id, $this->otherTenantProblem->id])
+            ->and($apiItems[$this->problem->id]['can_restore'])->toBeTrue()
+            ->and($apiItems[$this->problem->id]['can_force_delete'])->toBeFalse()
+            ->and($apiItems[$this->otherTenantProblem->id]['can_restore'])->toBeFalse()
+            ->and($apiItems[$this->otherTenantProblem->id]['can_force_delete'])->toBeTrue();
     });
 });

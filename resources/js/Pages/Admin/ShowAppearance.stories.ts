@@ -26,7 +26,7 @@ const weather = { city: 'vilnius', snow: 0, rain: 2, condition: 'rain', cloudCov
 /** Išvaizda: every choice applies at once to the page around it. */
 const meta = preview.meta({
   ...adminPage({ routeName: 'profile.appearance', apiRoutes: { 'weather.show': { data: weather }, 'admin/weather': { data: weather } } }),
-  title: 'Admin/Pages/Appearance',
+  title: 'Admin/Home and account/Appearance',
   component: ShowAppearance as Component,
   // Draws the chosen background itself.
   globals: { surface: 'admin', background: 'plain' },

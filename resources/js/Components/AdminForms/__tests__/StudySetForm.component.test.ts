@@ -255,7 +255,7 @@ describe('StudySetForm.vue', () => {
         enableDelete: true,
       });
 
-      const dangerButton = wrapper.findAll('button').find(b => b.text().includes('Ištrinti'));
+      const dangerButton = wrapper.findAll('button').find(b => b.text() === 'entity_actions.delete:studySet');
       expect(dangerButton).toBeDefined();
     });
 

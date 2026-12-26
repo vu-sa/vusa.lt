@@ -76,7 +76,7 @@ class ApprovalRequestedNotification extends BaseNotification
     public function primaryAction(): ?array
     {
         return [
-            'label' => __('notifications.action_view'),
+            'label' => __('common.view'),
             'url' => $this->url(),
         ];
     }

@@ -55,19 +55,19 @@
             </button>
             <Button
               type="button" variant="ghost" size="icon" :disabled="index === 0"
-              :aria-label="$t('settings.document_settings.move_up')" @click="move(index, -1)"
+              :aria-label="$t('common.move_up')" @click="move(index, -1)"
             >
               <ArrowUp class="size-4" />
             </Button>
             <Button
               type="button" variant="ghost" size="icon" :disabled="index === form.recommendations.length - 1"
-              :aria-label="$t('settings.document_settings.move_down')" @click="move(index, 1)"
+              :aria-label="$t('common.move_down')" @click="move(index, 1)"
             >
               <ArrowDown class="size-4" />
             </Button>
             <Button
               type="button" variant="ghost" size="icon"
-              :aria-label="$t('settings.document_settings.remove')" @click="form.recommendations.splice(index, 1)"
+              :aria-label="$t('common.remove')" @click="form.recommendations.splice(index, 1)"
             >
               <Trash2 class="size-4" />
             </Button>
@@ -99,20 +99,15 @@
           </div>
         </li>
       </ol>
-      <SpotlightPopover
-        :is-dismissed="spotlight.isDismissed.value" :title="$t('settings.document_settings.recommendations_title')"
-        :description="$t('settings.document_settings.recommendations_description')" @dismiss="spotlight.dismiss"
-      >
-        <Button v-if="form.recommendations.length < 20" type="button" variant="outline" data-testid="add-document-recommendation" @click="addRecommendation">
-          <Plus class="size-4" />{{ $t('settings.document_settings.add_recommendation') }}
-        </Button>
-      </SpotlightPopover>
+      <Button v-if="form.recommendations.length < 20" type="button" variant="outline" data-testid="add-document-recommendation" @click="addRecommendation">
+        <Plus class="size-4" />{{ entityText('add', 'document') }}
+      </Button>
       <p v-if="form.errors.recommendations" class="text-sm text-destructive">
         {{ form.errors.recommendations }}
       </p>
     </FormPanel>
     <CollectionSelectDialog
-      :open="pickerIndex !== null" collection="documents" :title="$t('settings.document_settings.choose_document')"
+      :open="pickerIndex !== null" collection="documents" :title="entityText('choose', 'document')"
       base-filter-by="is_active:=true" :disabled-ids="selectedDocumentIds"
       @update:open="value => { if (!value) pickerIndex = null; }" @confirm="selectDocument"
     />
@@ -132,10 +127,9 @@ import { MultiSelect } from '@/Components/ui/multi-select';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { CollectionSelectDialog } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { entityText } from '@/Utils/entityText';
 
 interface ContentTypeOption {
   value: string;
@@ -177,20 +171,18 @@ const form = useForm({
   recommendations: props.recommendations.map(({ phrases, ...rule }) => ({ ...rule, phrases_text: phrases.join(', ') })),
 });
 
-const spotlight = useFeatureSpotlight('document-recommendations-v1');
 const selectedDocuments = reactive(Object.fromEntries(props.selected_documents.map(document => [document.id, document.title])));
 const pickerIndex = ref<number | null>(null);
 const selectedDocumentIds = computed(() => new Set(form.recommendations
   .filter((_, index) => index !== pickerIndex.value)
   .map(rule => `documents-${rule.document_id}`)));
-const documentTitle = (id: string) => selectedDocuments[id] ?? $t('settings.document_settings.choose_document');
+const documentTitle = (id: string) => selectedDocuments[id] ?? entityText('choose', 'document');
 const recommendationError = (index: number) => Object.entries(form.errors)
   .find(([key]) => key.startsWith(`recommendations.${index}.`))?.[1];
 function openPicker(index: number): void {
   pickerIndex.value = index;
 }
 function addRecommendation(): void {
-  spotlight.dismiss();
   form.recommendations.push({ document_id: '', phrases_text: '', enabled: true, show_without_query: true });
   openPicker(form.recommendations.length - 1);
 }

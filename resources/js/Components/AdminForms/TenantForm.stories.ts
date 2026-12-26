@@ -20,7 +20,7 @@ const faculty: EditableTenant = {
 /** A VU SA unit and its main institution, picked among the unit's own once it is saved. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/People/Tenant',
+  title: 'Admin/Institutions/Tenant form',
   component: TenantForm,
   globals: { surface: 'admin' },
   args: { tenant: faculty },

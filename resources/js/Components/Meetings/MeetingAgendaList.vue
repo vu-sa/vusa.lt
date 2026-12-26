@@ -2,7 +2,7 @@
   <EmptyState
     v-if="sortedItems.length === 0"
     :icon="ListOrdered"
-    :title="$t('Darbotvarkės klausimų nėra')"
+    :title="entityText('none', 'agendaItem')"
     :description="canAdd ? $t('meetings.agenda.empty_description') : $t('meetings.agenda.empty_readonly')"
     :class="['border-border u-panel-ground', tabbed ? [ATTACH_TO_RECORD_TABS_CLASS, 'border-x border-b'] : 'border']"
   >
@@ -29,7 +29,7 @@
   >
     <template v-if="canAdd || canReorder" #actions>
       <template v-if="ordering">
-        <SectionHeaderAction tone="muted" :label="$t('Atšaukti')" :disabled="saving" @click="cancelOrder" />
+        <SectionHeaderAction tone="muted" :label="$t('common.cancel')" :disabled="saving" @click="cancelOrder" />
         <SectionHeaderAction :icon="Save" :label="$t('Išsaugoti tvarką')" :disabled="saving || !changed" @click="saveOrder" />
       </template>
       <template v-else>
@@ -124,6 +124,7 @@ import {
 } from '@/Composables/useAgendaItemStyling';
 import { useLiveRowMotion } from '@/Composables/useLiveRowMotion';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { entityText } from '@/Utils/entityText';
 
 interface RedactedAgendaListItem {
   id: string;
@@ -214,7 +215,7 @@ const timeRange = (item: AgendaListItem) => {
 
 // The title opens the record, so editing in place is the row's one action.
 const rowActions = (item: AgendaListItem): AdminRecordAction[] => item.can?.update
-  ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit', primary: true, loading: props.loadingItemId === item.id }]
+  ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit', primary: true, loading: props.loadingItemId === item.id }]
   : [];
 
 const ordering = ref(false);

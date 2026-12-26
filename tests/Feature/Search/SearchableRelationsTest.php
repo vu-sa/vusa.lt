@@ -12,9 +12,11 @@ use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionType;
 use App\Models\Meeting;
+use App\Models\Page;
 use App\Models\Pivots\AgendaItem;
 use App\Models\PublicInstitution;
 use App\Models\PublicMeeting;
+use App\Models\PublicPage;
 use App\Models\Resource;
 use App\Models\ResourceCategory;
 use App\Models\Tenant;
@@ -126,6 +128,7 @@ function createSearchableFixtures(string $modelClass, int $count): array
                 'anonymous_url' => 'https://example.com/document',
             ])->id;
         })(),
+        PublicPage::class => PublicPage::query()->findOrFail(Page::factory()->for($tenant)->create(['is_active' => true])->id)->id,
         Resource::class => Resource::factory()->for($tenant)->for($category, 'category')->create()->id,
     })->all();
 }
@@ -167,6 +170,7 @@ test('withSearchableRelations matches fresh find() output and keeps makeAllSearc
     'User' => [User::class],
     'Document' => [Document::class],
     'Resource' => [Resource::class],
+    'PublicPage' => [PublicPage::class],
 ]);
 
 test('Duty::toSearchableArray() orders previous users by end_date descending', function (): void {

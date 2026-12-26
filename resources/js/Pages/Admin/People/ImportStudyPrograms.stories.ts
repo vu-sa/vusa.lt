@@ -22,7 +22,7 @@ const review = {
 /** Compares official lists with saved programmes before anything changes. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/People/Study programme import',
+  title: 'Admin/Studies/Study programme import',
   component: ImportStudyPrograms,
   globals: { surface: 'admin' },
   args: {

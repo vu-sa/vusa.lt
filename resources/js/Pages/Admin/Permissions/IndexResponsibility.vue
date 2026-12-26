@@ -9,21 +9,22 @@
     default-view="table"
     :item-key="responsibility => responsibility.id"
     :columns
+    compact
     table-fixed
-    :search-placeholder="$t('responsibilities.index.search')"
+    :search-placeholder="entityText('search', 'role')"
     @row-action="(_item, key) => collectionActions.select(key)"
   >
     <template #actions>
       <Button v-if="canCreate" as-child variant="brand">
         <Link :href="route('responsibilities.create')">
           <Plus aria-hidden="true" />
-          {{ $t('responsibilities.index.create') }}
+          {{ entityText('new', 'role') }}
         </Link>
       </Button>
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-4 py-4" @select="key => collectionActions.select(key)">
+      <CollectionRow :actions="recordActions" class="px-4 py-4" @select="key => collectionActions.select(key)">
         <CollectionPrimaryCell :title="item.title" :href="route('responsibilities.show', item.id)" :sub="item.description" :sub-lines="3" />
         <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <PurposeChip :label="item.purpose_label" show-access />
@@ -41,7 +42,6 @@
       <span v-else-if="column.key === 'permissions'" class="tabular-nums text-muted-foreground">{{ item.permissions_count }}</span>
       <span v-else-if="column.key === 'duties'" class="tabular-nums text-muted-foreground">{{ item.duties_count }}</span>
       <span v-else-if="column.key === 'people'" class="tabular-nums text-muted-foreground">{{ item.people_count }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums text-muted-foreground">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
   </CollectionPage>
   <CollectionConfirmAction :dialog="collectionActions.dialog.value" @confirm="collectionActions.confirm" @cancel="collectionActions.pending.value = null" />
@@ -64,7 +64,7 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { Button } from '@/Components/ui/button';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import PurposeChip from '@/Features/Admin/Responsibilities/PurposeChip.vue';
-import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 interface ResponsibilityRow {
   is_super_admin: boolean;
@@ -92,15 +92,11 @@ const source = useLocalCollectionSource<ResponsibilityRow>({
   searchText: row => [row.title, row.description ?? '', row.purpose_label ?? ''],
   defaultSort: 'purpose:asc',
   sortOptions: () => [
-    { value: 'created_at:asc', label: $t('Seniausiai sukurti'), by: row => row.created_at ?? '' },
-    { value: 'created_at:desc', label: $t('Naujausiai sukurti'), by: row => row.created_at ?? '' },
     { value: 'purpose:asc', label: $t('responsibilities.index.sort_purpose'), by: row => `${row.purpose ? 0 : 1}${row.title}` },
     { value: 'title:asc', label: $t('Pagal pavadinimą (A–Z)'), by: row => row.title },
     { value: 'title:desc', label: $t('Pagal pavadinimą (Z–A)'), by: row => row.title },
     { value: 'people:desc', label: $t('responsibilities.index.sort_people'), by: row => row.people_count },
     { value: 'people:asc', label: $t('Mažiausiai žmonių'), by: row => row.people_count },
-    { value: 'updated_at:desc', label: $t('Neseniai atnaujintos'), by: row => row.updated_at ?? '' },
-    { value: 'updated_at:asc', label: $t('Seniausiai atnaujintos'), by: row => row.updated_at ?? '' },
   ],
 });
 
@@ -116,13 +112,11 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'permissions', label: $t('responsibilities.facts.permissions'), class: 'w-24' },
   { key: 'duties', label: $t('responsibilities.facts.duties'), class: 'w-28' },
   { key: 'people', label: $t('responsibilities.facts.people'), class: 'w-24', sortField: 'people' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 const rowActions = (item: ResponsibilityRow): AdminRecordAction[] => [
-  { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('responsibilities.show', item.id) },
-  ...(rowAbilities.can(item.id, 'update') && !item.is_super_admin ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('responsibilities.edit', item.id) }] : []),
-  ...(rowAbilities.can(item.id, 'delete') && !item.delete_blocked ? [{ key: `delete:${item.id}:${item.title}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('responsibilities.show', item.id) },
+  ...(rowAbilities.can(item.id, 'update') && !item.is_super_admin ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('responsibilities.edit', item.id) }] : []),
+  ...(rowAbilities.can(item.id, 'delete') && !item.delete_blocked ? [{ key: `delete:${item.id}:${item.title}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ];
 
 const rowAbilities = useRowAbilities('responsibilities', () => source.items.value.map(item => item.id));

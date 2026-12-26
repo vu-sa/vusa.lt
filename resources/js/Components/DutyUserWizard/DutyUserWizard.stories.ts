@@ -49,7 +49,7 @@ function setupWizard() {
 
 /** The first and the last step of updating a duty's holders. */
 const meta = preview.meta({
-  title: 'Admin/Forms/Duty holders',
+  title: 'Admin/People/Duty holders',
   globals: { surface: 'admin' },
   decorators: [withPageProps(defaultPageProps()), () => ({ template: '<div class="max-w-3xl p-6"><section class="u-panel p-5"><story /></section></div>' })],
 });

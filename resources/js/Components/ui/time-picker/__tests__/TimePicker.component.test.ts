@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TimePicker } from '@/Components/ui/time-picker';
 
-const clearButton = 'button[aria-label="Išvalyti"]';
+const clearButton = 'button[aria-label="common.clear"]';
 
 describe('TimePicker', () => {
   it('keeps the same input room whether or not a time is set, so the field never narrows', async () => {
@@ -99,7 +99,7 @@ it('labels the input itself, so a form label and screen readers reach the field'
 describe('TimePicker list', () => {
   const openList = async (props: InstanceType<typeof TimePicker>['$props']) => {
     const wrapper = mount(TimePicker, { props, attachTo: document.body });
-    await wrapper.find('button[aria-label="Pasirinkti laiką"]').trigger('click');
+    await wrapper.find('button[aria-label="common.choose_time"]').trigger('click');
     await flushPromises();
     const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')];
 

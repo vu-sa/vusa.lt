@@ -1,9 +1,9 @@
-import { Position } from '@vue-flow/core';
+import { Position, type Node } from '@xyflow/vue';
 import type { Component, CSSProperties } from 'vue';
 
 import type { HandleId } from './types';
 
-export interface StructureNodeData {
+export interface StructureNodeData extends Record<string, unknown> {
   label: string | Component;
   description?: string;
   url?: string;
@@ -15,6 +15,8 @@ export interface StructureNodeData {
   /** This node is the article being read. */
   highlighted?: boolean;
 }
+
+export type StructureNode = Node<StructureNodeData>;
 
 const handleDefs: Record<HandleId, { position: Position; style?: CSSProperties }> = {
   'left': { position: Position.Left },

@@ -105,7 +105,7 @@ Rules for anything added there:
   `segmentGroupClass` + `segmentVariants({ active })` for view toggles, `searchFieldClass`,
   `controlCountClass`. Don't hand-roll `border-brand bg-brand/5 …` again.
 - A list's own controls are shared too, with icons passed as slots: `Shared/SearchField`, `Shared/FilterToggle` (Filtrai with a count), `Shared/ActiveFilterChips`, `Shared/LoadMoreButton`, `ui/control/SegmentedToggle`.
-- Backgrounds come from the named surfaces (`bg-field`, `u-control`, `u-panel`, `u-inset`), see `.ai/rules/css.md` and the `Admin/Surface` story.
+- Backgrounds come from the named surfaces (`bg-field`, `u-control`, `u-panel`, `u-inset`), see `.ai/rules/css.md` and the `Surfaces` story.
 - `ui/input` and `ui/textarea` are token-driven text controls: `inputVariants({ variant, size })` and `textareaVariants({ variant })`. Default size is `h-11` (44px touch) matching buttons and controls; use `size="sm"` (`h-9`) for compact toolbars. Both fill with `bg-field` wherever they stand; never pass a fill.
 - `ui/select` uses `selectTriggerVariants({ variant, size })` and `ui/single-select` uses its own `singleSelectTriggerVariants({ variant, size })`: `h-11` default height, the same `bg-field`; `ui/select` corners are square on public and softly rounded on admin.
 - `ui/card` provides `cardVariants({ variant })` (`default`, `surface`, `interactive`, `ghost`). Hairline border, square corners on public and softly rounded on admin, no shadows.
@@ -223,7 +223,7 @@ what a reader should know about a field goes in its `hint`. `ConfirmDialog` is t
 `RecordPage` is the canonical shell for migrated records. It owns the identity, status line and
 action bar, key facts, desktop tabs/mobile section switcher, collection-context navigation, and the
 final `activity` slot. `RecordAlert`, `RecordStatusMenu` and `RecordFactStrip` are its parts; every
-record page has a story under "Admin/Record pages" (`Pages/Admin/recordPageStory.ts`). Pass resolved URLs and
+record page has a story in its subject's group (`Pages/Admin/recordPageStory.ts`). Pass resolved URLs and
 permission-filtered actions;
 domain behavior stays in the page.
 

@@ -76,7 +76,7 @@
           <Button
             variant="ghost"
             size="sm"
-            :aria-label="`${$t('Pašalinti')}: ${file.name}`"
+            :aria-label="`${$t('common.remove')}: ${file.name}`"
             class="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
             @click="removeFile(index)"
           >
@@ -108,6 +108,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import { apiRequest } from '@/Composables/apiRequest';
 import { Button } from '@/Components/ui/button';
@@ -165,7 +166,7 @@ const formattedExtensions = computed(() => {
     return props.extensions.join(', ').toUpperCase();
   }
   if (loadingAllowedTypes.value) {
-    return 'Kraunama...';
+    return $t('common.loading');
   }
   if (allowedTypes.value) {
     return (allowedTypes.value.extensions ?? []).join(', ').toUpperCase();

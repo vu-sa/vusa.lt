@@ -54,7 +54,7 @@
         :disabled="controller.isLoadingMore.value"
         @click="controller.loadMore"
       >
-        {{ $t('Rodyti daugiau') }}
+        {{ $t('common.show_more') }}
       </Button>
     </template>
   </ActionWindowScreen>

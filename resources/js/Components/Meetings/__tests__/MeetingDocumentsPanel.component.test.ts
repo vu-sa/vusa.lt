@@ -2,10 +2,13 @@ import { mount } from '@vue/test-utils';
 import { router, usePage } from '@inertiajs/vue3';
 import { describe, expect, it, vi } from 'vitest';
 
+import { toast } from 'vue-sonner';
+
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
 import MeetingDocumentsPanel from '../MeetingDocumentsPanel.vue';
 
+vi.mock('vue-sonner', () => ({ toast: { error: vi.fn() } }));
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 vi.stubGlobal('route', (name?: string) => (name === undefined ? { current: () => false } : `/mocked/${name}`));
@@ -28,7 +31,9 @@ const factory = (props: Record<string, unknown> = {}) =>
     props: {
       meetingId: 'm1',
       documents: [],
-      canUpdate: true,
+      canLink: true,
+      canPick: true,
+      canUnlink: true,
       ...props,
     },
     global: { stubs },
@@ -49,7 +54,7 @@ describe('MeetingDocumentsPanel', () => {
     const wrapper = factory({ institutionIds: ['parlamentas'], tenantShortnames: ['VU SA'] });
 
     expect(dialog(wrapper).props('baseFilterBy'))
-      .toBe('institution_id:=[`parlamentas`] || tenant_shortname:=[`VU SA`]');
+      .toBe('(institution_id:=[`parlamentas`] || tenant_shortname:=[`VU SA`])');
   });
 
   it('filters by tenants alone when the meeting has no institutions', () => {
@@ -149,8 +154,17 @@ describe('MeetingDocumentsPanel', () => {
     });
 
     it('hides the button from someone who cannot link documents', () => {
-      expect(pendingDialog(factory({ pendingDocuments: [pending], canUpdate: false })).exists()).toBe(false);
+      expect(pendingDialog(factory({ pendingDocuments: [pending], canLink: false })).exists()).toBe(false);
     });
+  });
+
+  it('offers only what the viewer may do with documents', () => {
+    const own = { id: 1, title: 'Savas', name: null, content_type: null, document_date: null, anonymous_url: null, can_update: true };
+    const wrapper = factory({ canLink: false, canPick: false, documents: [own, { ...own, id: 2, title: 'Kito', can_update: false }] });
+
+    expect(dialog(wrapper).exists()).toBe(false);
+    expect(wrapper.findComponent({ name: 'FilePicker' }).exists()).toBe(false);
+    expect(wrapper.findAll('button')).toHaveLength(1);
   });
 
   describe('SharePoint file picker', () => {
@@ -170,6 +184,9 @@ describe('MeetingDocumentsPanel', () => {
         { documents: [{ site_id: 'site', list_id: 'list', list_item_unique_id: 'unique' }] },
         expect.any(Object),
       );
+
+      vi.mocked(router.post).mock.lastCall?.[2]?.onError?.({ document_id: 'Jau susietas' } as never);
+      expect(toast.error).toHaveBeenCalledWith('Jau susietas');
       vi.stubGlobal('isSecureContext', wasSecure);
     });
 

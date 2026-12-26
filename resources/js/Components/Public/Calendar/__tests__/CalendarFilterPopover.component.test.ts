@@ -90,7 +90,7 @@ describe('Calendar/CalendarFilterPopover.vue', () => {
     await wrapper.find('button').trigger('click');
 
     const buttons = Array.from(document.body.querySelectorAll('[role="dialog"] button'));
-    const clearButton = buttons.find(b => b.textContent?.includes('Išvalyti')) as HTMLElement;
+    const clearButton = buttons.find(b => b.textContent?.includes('common.clear')) as HTMLElement;
     expect(clearButton).toBeDefined();
 
     clearButton.click();

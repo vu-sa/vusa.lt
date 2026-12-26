@@ -6,7 +6,7 @@ import EditSiteSettings from './EditSiteSettings.vue';
 /** Public pages the site links to. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Settings/Site',
+  title: 'Admin/Settings/Site',
   component: EditSiteSettings,
   globals: { surface: 'admin' },
   argTypes: {

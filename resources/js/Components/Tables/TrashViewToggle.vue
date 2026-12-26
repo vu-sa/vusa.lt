@@ -31,8 +31,8 @@ const options = computed(() => [
   {
     value: 'deleted' as const,
     label: hasDeletedRecords.value
-      ? `${$t('trash.deleted_records')} · ${props.deletedCount}`
-      : $t('trash.deleted_records'),
+      ? `${$t('trash.title')} · ${props.deletedCount}`
+      : $t('trash.title'),
     icon: Trash2Icon,
     testId: 'show-deleted-toggle',
   },

@@ -30,7 +30,7 @@
         'absolute top-1/2 right-0.5 flex size-8 -translate-y-1/2 items-center justify-center',
         'text-muted-foreground hover:text-foreground pointer-coarse:right-0 pointer-coarse:size-11',
       ]"
-      :aria-label="clearLabel ?? $t('Išvalyti')"
+      :aria-label="clearLabel ?? $t('common.clear')"
       @click="clear"
     >
       <X class="size-3.5" aria-hidden="true" />

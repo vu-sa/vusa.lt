@@ -36,7 +36,7 @@
     <div v-if="canManage" class="flex shrink-0 items-center gap-2">
       <Button voice="sentence" variant="ghost" size="sm" class="u-touch" @click="emit('edit')">
         <Edit3 class="size-3.5" aria-hidden="true" />
-        {{ $t('Redaguoti') }}
+        {{ $t('common.edit') }}
       </Button>
       <Button v-if="canEnd" voice="sentence" variant="ghost" size="sm" class="u-touch" @click="emit('end')">
         <CalendarCheck class="size-3.5" aria-hidden="true" />
@@ -56,9 +56,11 @@ import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitut
 import { ROW_MUTED_CLASS } from '@/Components/Collection/rowList';
 import DutyLabel, { type DutyLabelHolder } from '@/Components/Duties/DutyLabel.vue';
 import { Button } from '@/Components/ui/button';
-import { formatDateWith } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { dutyNameOn, termStatus, type FormerDutyName } from '@/Utils/occupancy';
 import { studyScopeLabel } from '@/Utils/studyLevels';
+
+const { formatDateWith } = useDateFormatter();
 
 interface Term {
   id?: string;

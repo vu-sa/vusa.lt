@@ -11,7 +11,7 @@
     data-state="view"
   >
     <Link :href="route('resources.show', resourceId)" @click.stop>
-      {{ $t('reservations.cart.view') }}
+      {{ $t('common.view') }}
     </Link>
   </Button>
   <Button
@@ -55,7 +55,7 @@
     @click.stop.prevent="onAdd"
   >
     <Plus class="size-4" aria-hidden="true" />
-    {{ label ?? $t('reservations.cart.add') }}
+    {{ label ?? $t('common.add') }}
   </Button>
 </template>
 

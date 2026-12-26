@@ -53,9 +53,11 @@ import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import FormSection from '@/Components/Patterns/FormSection.vue';
 import { Button } from '@/Components/ui/button';
-import { formatDateWith } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 
 import type { StudyProgramTerm, StudyProgramUsage } from './types';
+
+const { formatDateWith } = useDateFormatter();
 
 const props = defineProps<{ usage: StudyProgramUsage }>();
 

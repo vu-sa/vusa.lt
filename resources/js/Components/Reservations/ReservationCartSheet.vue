@@ -66,7 +66,7 @@
             class="u-touch"
             @click="clearOpen = true"
           >
-            {{ $t('reservations.cart.clear') }}
+            {{ $t('common.clear') }}
           </Button>
           <span v-else />
 
@@ -89,7 +89,7 @@
       v-model:open="clearOpen"
       :title="$t('reservations.cart.clear_title')"
       :description="$t('reservations.cart.clear_description')"
-      :confirm-label="$t('reservations.cart.clear')"
+      :confirm-label="$t('common.clear')"
       destructive
       @confirm="clear()"
     />

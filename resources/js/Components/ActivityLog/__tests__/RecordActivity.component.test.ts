@@ -74,7 +74,7 @@ describe('RecordActivity', () => {
 
     expect(wrapper.find('[data-testid="composer-launcher"]').exists()).toBe(true);
     expect(wrapper.find('.thread-stub').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="discussion-empty"]').text()).toBe('discussions.empty_comments');
+    expect(wrapper.find('[data-testid="discussion-empty"]').text()).toBe('entity_actions.empty:comment');
   });
   it.each(['meeting', 'agendaItem', 'institution', 'duty', 'form', 'problem', 'reservation'])('posts replies with the correct body and parent for %s', async (type) => {
     fetchThread.mockResolvedValue({ comments: [{ id: 'root1', kind: 'comment', body: 'Root', replies: [] }], meta: null });

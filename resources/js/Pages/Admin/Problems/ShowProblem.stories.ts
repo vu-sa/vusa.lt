@@ -3,6 +3,10 @@ import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArg
 
 import ShowProblem from './ShowProblem.vue';
 
+/**
+ * Representatives open this admin record to review a reported student problem and see its status, related work and discussion.
+ * Use the problem form to edit the report itself.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowProblem, {
     states: { open: 'Open', in_progress: 'In progress', resolved: 'Resolved' },
@@ -27,7 +31,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       canDelete: isEditor(args),
     }),
   }),
-  title: 'Admin/Record pages/Problem',
+  title: 'Admin/Goals and problems/Problem',
   component: ShowProblem,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);
@@ -37,8 +41,8 @@ export default meta;
 /** The status is the control: an editor changes it right there. */
 export const Open = meta.story();
 
-export const InProgress = meta.story({ args: { state: 'in_progress' } });
+export const InProgress = meta.story({ tags: ['variant'], args: { state: 'in_progress' } });
 
-export const Resolved = meta.story({ args: { state: 'resolved' } });
+export const Resolved = meta.story({ tags: ['variant'], args: { state: 'resolved' } });
 
 export const Reader = meta.story({ args: { access: 'reader' } });

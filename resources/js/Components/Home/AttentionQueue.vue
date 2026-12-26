@@ -5,7 +5,7 @@
     :title="$t('home.tasks_title')"
     :count="stats.total"
     :href="moreHref"
-    :href-label="$t('Visos užduotys')"
+    :href-label="entityText('all', 'task')"
     :empty="tasks.length === 0"
     :empty-text="stats.total > 0 ? $t('Artimiausiu metu užduočių nėra') : $t('Šiuo metu nieko nelaukia')"
   >
@@ -57,6 +57,7 @@ import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import { getMeetingAgendaUrl, getTaskableUrl } from '@/Composables/useTaskPresentation';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { cn } from '@/Utils/Shadcn/utils';
+import { entityText } from '@/Utils/entityText';
 
 import type { HomeTask } from './types';
 

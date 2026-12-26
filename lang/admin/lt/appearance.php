@@ -5,8 +5,6 @@ return [
     'all_settings' => 'Visi išvaizdos nustatymai',
     'manage' => 'Keisti išvaizdą',
     'background_and_weather' => 'Fonas ir oras',
-    'spotlight_title' => 'Pasirink savo foną',
-    'spotlight_description' => 'Čia pasirinksi temą, foną, sniegą ar lietų ir Pradžios nuotrauką.',
     'theme' => [
         'title' => 'Tema',
         'light' => 'Šviesi',

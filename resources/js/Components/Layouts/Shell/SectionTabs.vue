@@ -47,13 +47,13 @@
               <ChevronDown class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
             </template>
             <template v-for="section in item.pages" :key="section.key">
-              <DropdownMenuItem as-child :class="[MENU_ROW_CLASS, isCurrentPage(section) && 'text-brand']">
+              <DropdownMenuItem as-child>
                 <Link :href="sectionHref(section)" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR" v-bind="ariaCurrent(isCurrentPage(section))">
                   <component :is="sectionIcon(section)" class="size-4 shrink-0" aria-hidden="true" />
                   <span class="flex-1">{{ $t(section.label) }}</span>
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem v-if="otherCrumb(item, section)" as-child :class="MENU_INNER_ROW_CLASS">
+              <DropdownMenuItem v-if="otherCrumb(item, section)" as-child class="pl-8 text-muted-foreground">
                 <Link
                   :href="otherCrumb(item, section)!.href"
                   prefetch
@@ -95,13 +95,13 @@
           </template>
           <template v-else>
             <Ellipsis class="size-4 shrink-0" aria-hidden="true" />
-            {{ $t('shell.chrome.more_sections') }}
+            {{ $t('common.more') }}
           </template>
           <ChevronDown class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
         </template>
         <template v-for="(item, index) in overflowing" :key="item.key">
           <DropdownMenuSeparator v-if="index > 0 && item.startsGroup" />
-          <DropdownMenuItem as-child :class="MENU_ROW_CLASS">
+          <DropdownMenuItem as-child>
             <Link
               :href="menuItemHref(item)"
               prefetch
@@ -112,7 +112,7 @@
               <span class="flex-1">{{ $t(item.label) }}</span>
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem v-for="section in innerPages(item)" :key="section.key" as-child :class="MENU_INNER_ROW_CLASS">
+          <DropdownMenuItem v-for="section in innerPages(item)" :key="section.key" as-child class="pl-8 text-muted-foreground">
             <Link
               :href="sectionHref(section)"
               prefetch
@@ -123,7 +123,7 @@
               <span class="min-w-0 flex-1">{{ $t(section.label) }}</span>
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem v-for="crumb in crumbsOf(item)" :key="crumb.href" as-child :class="MENU_INNER_ROW_CLASS">
+          <DropdownMenuItem v-for="crumb in crumbsOf(item)" :key="crumb.href" as-child class="pl-8 text-muted-foreground">
             <Link :href="crumb.href" prefetch :cache-for="SHELL_PREFETCH_CACHE_FOR" :title="crumb.title">
               <span class="min-w-0 flex-1 truncate">{{ crumb.label }}</span>
             </Link>
@@ -186,9 +186,6 @@ const items = computed(() => props.workspace ? menuItems(props.workspace) : []);
 const { trail, crumbFor } = useRecordTrail();
 // A record can change the tab width without changing the section.
 const { overflowIndexes, setItemRef } = useOverflowingItems(listRef, () => [items.value, trail.value, page.url]);
-
-const MENU_ROW_CLASS = 'cursor-pointer gap-3 px-3 py-2.5 text-sm font-medium pointer-coarse:min-h-11';
-const MENU_INNER_ROW_CLASS = 'cursor-pointer gap-3 py-2.5 pr-3 pl-10 text-sm text-muted-foreground pointer-coarse:min-h-11';
 
 const isActive = (item: AdminMenuItem) => holdsSection(item, props.activeSection);
 const isCurrentPage = (section: AdminSection | undefined) => section !== undefined && section.key === props.activeSection?.key;

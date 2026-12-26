@@ -5,14 +5,14 @@
     collection="users"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
     :title="$t('Nariai')"
-    :lead="isTrash ? $t('Ištrinti nariai. Atkurk paskyrą, jei jos dar reikia.') : undefined"
     default-view="table"
     :item-key="userKey"
     :columns
+    record-dates
     table-fixed
     :selectable="mergeMode"
     :trash="{ resource: 'users', count: deletedCount, active: isTrash }"
-    :search-placeholder="$t('Ieškoti narių')"
+    :search-placeholder="entityText('search', 'user')"
     :quick-filters
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
     @quick-filter="toggleQuickFilter"
@@ -31,7 +31,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" :spotlight="item === source.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key, item.force_delete_blocked_reason)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key, item.force_delete_blocked_reason)">
         <template #lead>
           <UserAvatar :user="item" :size="40" />
         </template>
@@ -63,7 +63,6 @@
         />
         <span v-else class="text-muted-foreground">—</span>
       </template>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -88,7 +87,7 @@
     <template #bulk-actions="{ selected }">
       <Button variant="brand" size="sm" :disabled="selected.length < 2" @click="mergeRecords = toMergeRecords(selected)">
         <Merge aria-hidden="true" />
-        {{ $t('Sujungti') }}
+        {{ $t('common.merge') }}
       </Button>
     </template>
 
@@ -96,7 +95,7 @@
       <EmptyState
         mode="empty"
         :icon="UserIcon"
-        :title="isTrash ? $t('Ištrintų narių nėra') : $t('Narių dar nėra')"
+        :title="isTrash ? entityText('empty_trash', 'user') : entityText('empty', 'user')"
         :description="isTrash ? undefined : $t('users.index.empty_description')"
         :action-label="canCreate && !isTrash ? $t('Naujas narys (-ė)') : undefined"
         :action-href="canCreate && !isTrash ? route('users.create') : undefined"
@@ -139,7 +138,6 @@ import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import { formatRecordDate } from '@/Utils/dateTime';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRowActions, { type CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
@@ -157,6 +155,7 @@ import { useCollectionRecordActions } from '@/Components/Collection/useCollectio
 import { isTrashView, useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 import { MemberTermsSummary, termYearSpan } from '@/Features/Admin/Occupancy';
+import { entityText } from '@/Utils/entityText';
 
 type UserRow = App.Entities.User & {
   duties_count?: number;
@@ -243,9 +242,9 @@ const actions = useCollectionRecordActions({
 const actionsFor = (user: UserRow): CollectionRowAction[] => isTrash
   ? actions.rowActions(user, user.name, true)
   : [
-      { key: 'open', label: $t('Atidaryti'), role: 'open' as const, primary: true, icon: ArrowUpRight, href: route('users.show', user.id) },
-      ...(rowAbilities.can(user.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('users.edit', user.id) }] : []),
-      ...(rowAbilities.can(user.id, 'delete') ? [{ key: `delete:${user.id}:${user.name}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, icon: ArrowUpRight, href: route('users.show', user.id) },
+      ...(rowAbilities.can(user.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('users.edit', user.id) }] : []),
+      ...(rowAbilities.can(user.id, 'delete') ? [{ key: `delete:${user.id}:${user.name}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];
 
 /** A member with no duties belongs to no unit, so no other tenant admin sees them until one is assigned. */
@@ -296,8 +295,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'email', label: $t('El. paštas'), class: 'w-56', sortField: 'email' },
   { key: 'years', label: $t('Metai'), class: 'w-40' },
   { key: 'duties', label: $t('Pareigos'), class: 'w-44' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 const userKey = (user: UserRow) => String(user.id);

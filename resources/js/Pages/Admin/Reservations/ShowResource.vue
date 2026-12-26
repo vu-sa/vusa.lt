@@ -157,10 +157,7 @@
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      :title="$t('reservations.resource.delete_title')"
-      :description="$t('reservations.resource.delete_description')"
-      :confirm-label="$t('reservations.resource.delete')"
-      destructive
+      v-bind="deleteDialog(resource.name, { entity: 'resource', note: $t('forms.delete_notes.resource') })"
       @confirm="router.delete(route('resources.destroy', resource.id))"
     />
   </div>
@@ -192,6 +189,7 @@ import type { StatusPresentation } from '@/Constants/statusIcons';
 import { useResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import { ModelEnum } from '@/Types/enums';
 import { formatDate } from '@/Utils/dateTime';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 interface ShowResourcePayload {
   id: string;
@@ -273,7 +271,7 @@ const status = computed<StatusPresentation | undefined>(() => {
 
 const details = computed(() => [
   { label: $t('reservations.resource.available_now'), value: `${props.availableNow} / ${props.resource.capacity}` },
-  { label: $t('Padalinys'), value: props.resource.tenant?.shortname },
+  { label: $t('forms.fields.tenant'), value: props.resource.tenant?.shortname },
   { label: $t('reservations.resource.category'), value: props.resource.category },
   { label: $t('reservations.resource.location'), value: props.resource.location },
   { label: $t('reservations.resource.identifier'), value: props.resource.identifier },
@@ -301,15 +299,15 @@ const primaryAction = computed<RecordAction | undefined>(() => {
 
 const overflowActions = computed<RecordAction[]>(() => {
   const actions: RecordAction[] = [
-    { key: 'copy-link', group: 'view' as const, label: $t('reservations.resource.copy_link'), icon: Link2 },
+    { key: 'copy-link', group: 'view' as const, label: $t('common.copy_link'), icon: Link2 },
   ];
 
   if (props.can.update) {
-    actions.push({ key: 'edit', group: 'edit', label: $t('reservations.resource.edit'), icon: Edit3, href: route('resources.edit', props.resource.id) });
+    actions.push({ key: 'edit', group: 'edit', label: $t('common.edit'), icon: Edit3, href: route('resources.edit', props.resource.id) });
   }
 
   if (props.can.delete) {
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('reservations.resource.delete'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true });
   }
 
   return actions;
@@ -332,7 +330,7 @@ const handleAction = async (key: string) => {
       break;
     case 'copy-link':
       await copyUrl(window.location.href);
-      toast.success($t('reservations.resource.link_copied'));
+      toast.success($t('common.link_copied'));
       break;
     case 'delete':
       deleteOpen.value = true;

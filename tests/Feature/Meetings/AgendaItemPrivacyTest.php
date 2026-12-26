@@ -226,6 +226,8 @@ test('the meeting record exposes localized private content and typed completion 
                 ->whereType('createAgendaItems', 'boolean')
                 ->whereType('reorderAgendaItems', 'boolean')
                 ->whereType('attachInstitution', 'boolean')
+                ->whereType('linkDocuments', 'boolean')
+                ->whereType('pickDocuments', 'boolean')
             )
             ->where('completion.status', 'incomplete')
             ->has('completion.missingActions', 1, fn (Assert $action) => $action

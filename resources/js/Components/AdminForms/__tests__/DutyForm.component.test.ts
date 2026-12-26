@@ -8,11 +8,6 @@ import DutyForm from '@/Components/AdminForms/DutyForm.vue';
 import type { DutySimilarityMatches } from '@/Components/AdminForms/DuplicateDutyWarning.vue';
 import { commonStubs } from '@/tests/stubs';
 
-const dismissSeatSpotlight = vi.fn();
-vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: ref(true), dismiss: dismissSeatSpotlight }),
-}));
-
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 // The duplicate-check debounce/query logic has its own unit test
@@ -33,7 +28,6 @@ vi.mock('@/Components/AdminForms/useDuplicateDutyCheck', () => ({
 
 const stubs = {
   ...commonStubs,
-  SpotlightPopover: { template: '<div data-slot="spotlight-popover"><slot /></div>' },
   Head: true,
   AdminContentPage: { template: '<div><slot /></div>' },
   AdminForm: { template: '<form @submit.prevent><slot name="status-header" /><slot /></form>' },
@@ -122,7 +116,7 @@ describe('DutyForm.vue — reactive headline', () => {
     // instead of the live `form` state, so it silently rendered nothing forever.
     expect(wrapper.find('[data-testid="duty-ending-masculine"]').exists()).toBe(false);
     expect(wrapper.text()).not.toContain('jie (they)');
-    expect(wrapper.get('h1').text()).toBe('Nauja pareigybė');
+    expect(wrapper.get('h1').text()).toBe('entity_actions.new:duty');
   });
 
   it('updates the headline with live masculine/feminine inflection as the admin types', async () => {
@@ -133,7 +127,7 @@ describe('DutyForm.vue — reactive headline', () => {
     await nextTick();
 
     expect(wrapper.get('h1').text()).toContain('Komunikacijos koordinator');
-    expect(wrapper.get('[data-testid="form-page-bar-title"]').text()).toBe('Nauja pareigybė');
+    expect(wrapper.get('[data-testid="form-page-bar-title"]').text()).toBe('entity_actions.new:duty');
     const field = wrapper.get('input#duty-name').element.closest('[data-slot="form-field"]');
     expect(field?.querySelector('[data-testid="duty-ending-trigger"]')).toBeNull();
     expect(wrapper.text()).toContain('forms.helpers.duty_name_inflected_hint');
@@ -545,14 +539,9 @@ describe('DutyForm informational seat count', () => {
     const wrapper = mountForm(emptyDuty({ places_to_occupy: places }));
     expect(wrapper.find('input#places_to_occupy').exists()).toBe(false);
     const add = wrapper.get('[data-testid="duty-seats-add"]');
-    const spotlight = wrapper.get('[data-slot="spotlight-popover"]');
-    expect(spotlight.element.firstElementChild).toBe(add.element);
-    expect(spotlight.classes()).not.toContain('w-full');
     expect(add.element.closest('[data-slot="form-panel"]')?.textContent).toContain('Papildomi nustatymai');
     await add.trigger('click');
-    expect(wrapper.find('[data-slot="spotlight-popover"]').exists()).toBe(false);
     expect((wrapper.get('input#places_to_occupy').element as HTMLInputElement).value).toBe('1');
-    expect(dismissSeatSpotlight).toHaveBeenCalled();
     wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     await nextTick();
     expect((wrapper.emitted('submit:form')!.at(-1)![0] as Record<string, unknown>).places_to_occupy).toBe(1);

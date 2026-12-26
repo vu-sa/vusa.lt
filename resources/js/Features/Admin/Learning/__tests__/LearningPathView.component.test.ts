@@ -19,8 +19,6 @@ describe('LearningPathView', () => {
     expect(wrapper.find('[data-slot="learning-summary"]').exists()).toBe(false);
     expect(wrapper.get('[data-slot="documents-entry"] [data-slot="wiki-progress-assigned"]').text()).toContain('2/4');
     expect(wrapper.find('[data-slot="wiki-progress-legend"]').exists()).toBe(false);
-    expect(wrapper.text()).not.toContain('learning.path.summary_essential');
-    expect(wrapper.text()).not.toContain('learning.path.summary_all');
     wrapper.unmount();
   });
 

@@ -4,7 +4,7 @@ import TopProgressBar from './TopProgressBar.vue';
 
 /** Hairline top loading bar mounted on panels, collections, and tables. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/TopProgressBar',
+  title: 'Admin UI/Shell/Top progress bar',
   component: TopProgressBar,
   globals: { surface: 'admin' },
   argTypes: {

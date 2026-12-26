@@ -34,6 +34,7 @@ import type { InstitutionList } from '@/Types/contentParts';
 import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { NumberField } from '@/Components/ui/number-field';
+import { entityText } from '@/Utils/entityText';
 
 import RCTenantMultiSelect from '../Editor/RCTenantMultiSelect.vue';
 import RCTypeSlugSelect from '../Editor/RCTypeSlugSelect.vue';
@@ -41,7 +42,7 @@ import RCTypeSlugSelect from '../Editor/RCTypeSlugSelect.vue';
 const options = defineModel<InstitutionList['options']>({ required: true });
 
 const tenantScopeOptions = computed<FormSegmentOption<'current' | 'all' | 'selected'>[]>(() => [
-  { value: 'all', label: $t('rich-content.tenant_scope_all') },
+  { value: 'all', label: entityText('all', 'tenant') },
   { value: 'current', label: $t('rich-content.tenant_scope_current') },
   { value: 'selected', label: $t('rich-content.tenant_scope_selected') },
 ]);

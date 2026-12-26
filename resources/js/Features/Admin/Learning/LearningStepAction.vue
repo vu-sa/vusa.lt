@@ -34,7 +34,7 @@ const href = computed(() => isDocument.value
   : safeHref('actionUrl' in props.step ? props.step.actionUrl : null));
 const label = computed(() => {
   if (isDocument.value) return $t('learning.path.read_document');
-  return ('actionLabel' in props.step ? props.step.actionLabel : null) || $t('learning.path.open');
+  return ('actionLabel' in props.step ? props.step.actionLabel : null) || $t('common.open');
 });
 // Documents and other sites open in a new tab (↗); platform pages stay in the app (→).
 const opensElsewhere = computed(() => {

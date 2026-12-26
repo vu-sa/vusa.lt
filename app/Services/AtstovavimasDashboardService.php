@@ -15,6 +15,7 @@ use App\Services\Institutions\AtstovavimasInstitutionPresenter;
 use App\Services\Institutions\InstitutionQueries;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\MeetingSettings;
+use App\Support\GanttAccessRevision;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -285,7 +286,7 @@ class AtstovavimasDashboardService
         sort($tenantIds, SORT_NUMERIC);
 
         return RepStatisticsCache::remember(
-            'gantt-access:v2:'.$actor->id.':'.InstitutionRelationService::version().':'.implode(',', $tenantIds),
+            'gantt-access:v2:'.$actor->id.':'.GanttAccessRevision::current($actor->id).':'.InstitutionRelationService::version().':'.implode(',', $tenantIds),
             fn () => $this->ganttInstitutionAccess($actor, $tenantIds),
             refresh: $refresh,
             tenantIds: $tenantIds,
@@ -316,12 +317,17 @@ class AtstovavimasDashboardService
      * @param  SupportCollection<string, string>  $access
      * @return array{users: object, institutions: object}
      */
-    public function ganttMembers(SupportCollection $access): array
+    public function ganttMembers(User $actor, SupportCollection $access): array
     {
+        $visibleTenantIds = array_fill_keys(
+            $this->atstovavimasSettings->getVisibleTenantIds($actor)->map(intval(...))->all(),
+            true,
+        );
         $users = [];
         $institutions = [];
         foreach (InstitutionQueries::getGanttMemberInstitutions($access->keys()) as $institution) {
-            $fullAccess = $access[$institution->id] === self::PROJECTION_FULL;
+            $showActivity = $access[$institution->id] === self::PROJECTION_FULL
+                && isset($visibleTenantIds[(int) $institution->tenant_id]);
             $periods = [];
             $activity = [];
             foreach (AtstovavimasInstitutionPresenter::membershipTerms($institution) as ['term' => $term, 'user' => $user]) {
@@ -332,13 +338,13 @@ class AtstovavimasDashboardService
                     'start_date' => $term->start_date->toDateString(),
                     'end_date' => $term->end_date?->toDateString(),
                 ];
-                if ($fullAccess) {
+                if ($showActivity) {
                     $activity[$user->id] ??= $this->activityCategory($user->last_action);
                 }
             }
 
             $institutions[$institution->id] = ['periods' => $periods];
-            if ($fullAccess) {
+            if ($showActivity) {
                 $institutions[$institution->id]['activity'] = (object) $activity;
             }
         }
@@ -455,8 +461,8 @@ class AtstovavimasDashboardService
      */
     private function mapInstitution(Institution $institution, bool $authorized = true): array
     {
-        $now = now();
-        $activeCheckIn = $institution->checkIns->where('end_date', '>=', $now)->where('start_date', '<=', $now)->first();
+        $today = today();
+        $activeCheckIn = $institution->checkIns->where('end_date', '>=', $today)->where('start_date', '<=', $today)->first();
 
         return [
             'id' => (string) $institution->id,

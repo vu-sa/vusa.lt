@@ -14,10 +14,7 @@ class AnnounceMeetingInCalendar
 {
     public static function execute(Meeting $meeting): Calendar
     {
-        $meeting->loadMissing('institutions');
-
-        /** @var Institution|null $institution */
-        $institution = $meeting->institutions->first();
+        $institution = $meeting->announcingInstitution();
 
         $event = new Calendar;
         $event->setTranslation('title', 'lt', self::title($meeting, $institution, 'lt'));

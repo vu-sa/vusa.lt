@@ -44,17 +44,17 @@
           </DropdownMenuTrigger>
 
           <DropdownMenuContent align="start" class="w-52">
-            <DropdownMenuLabel class="text-xs">
-              {{ $t('dutiables.timeline.sort.label') }}
+            <DropdownMenuLabel>
+              {{ $t('common.sort') }}
             </DropdownMenuLabel>
             <DropdownMenuRadioGroup
               :model-value="sortMode"
               @update:model-value="value => emit('update:sortMode', value as RowSortMode)"
             >
-              <DropdownMenuRadioItem value="default" class="text-xs">
+              <DropdownMenuRadioItem value="default">
                 {{ $t('dutiables.timeline.sort.default') }}
               </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="study_program" class="text-xs">
+              <DropdownMenuRadioItem value="study_program">
                 {{ $t('dutiables.timeline.sort.study_program') }}
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>

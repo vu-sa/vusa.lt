@@ -5,12 +5,10 @@ return [
     'next' => 'Next',
     'previous' => 'Previous',
     'done' => 'Done',
-    'skip' => 'Skip',
     'step_of' => '{{current}} of {{total}}',
 
     // Feature spotlights (SpotlightPopover)
     'spotlight_eyebrow' => 'New',
-    'spotlight_got_it' => 'Got it',
     'spotlight_what_is_new' => 'What\'s new?',
 
     // ViSAK overview (/mano/dashboard/atstovavimas)
@@ -41,50 +39,10 @@ return [
         ],
     ],
 
-    // Gantt Chart Tour
-    'gantt_tour' => [
-        'fullscreen' => [
-            'title' => 'Fullscreen Mode',
-            'description' => 'We recommend starting with <strong>fullscreen mode</strong> – you\'ll see more information and it\'s easier to navigate.',
-        ],
-        'chart_overview' => [
-            'title' => 'Timeline Diagram',
-            'description' => 'This is a <strong>Gantt chart</strong> showing all institutions\' meeting history and upcoming meetings on a time axis. Each row represents one institution.',
-        ],
-        'date_navigation' => [
-            'title' => 'Year Navigation',
-            'description' => 'Click the date to <strong>jump to other years</strong>. You\'ll also find a button to return to today.',
-        ],
-        'scale' => [
-            'title' => 'Scale Control',
-            'description' => 'Use the slider to <strong>change the scale size</strong> – decrease to see more time, or increase for a more detailed view.',
-        ],
-        'filters' => [
-            'title' => 'Filter Options',
-            'description' => 'Click this button to <strong>open the filters</strong>. You can select units, show only active institutions, or public institutions.',
-        ],
-        'institution_row' => [
-            'title' => 'Institution Name',
-            'description' => 'The institution name is a <strong>link</strong> – click to open the institution page with all information.',
-        ],
-        'meeting_icons' => [
-            'title' => 'Meeting Markers',
-            'description' => 'The dots on the diagram mark <strong>meetings</strong>. Click on any dot to open meeting details.',
-        ],
-        'safety_bands' => [
-            'title' => 'Periodicity Zones',
-            'description' => 'Green bands show the <strong>recommended meeting frequency</strong>. If a meeting occurs within the zone – all is well. Orange lines indicate missing meetings.',
-        ],
-        'legend' => [
-            'title' => 'Legend',
-            'description' => 'We\'re done! Click here to <strong>open the legend</strong> with explanations of all diagram elements.',
-        ],
-    ],
-
     // Admin Home / Welcome Tour (≤ 5 steps)
     'admin_home' => [
         'welcome' => [
-            'title' => 'Welcome to Mano VU SA!',
+            'title' => 'Welcome to My VU SR!',
             'description' => 'A quick look at where things are: moving between workspaces, finding and creating what you need, and where your tasks wait for you. It takes less than a minute.',
         ],
         'all_sections' => [
@@ -109,7 +67,7 @@ return [
         ],
         'workspaces' => [
             'title' => 'Workspaces',
-            'description' => 'Mano VU SA is organized into workspaces based on your duties and permissions (Home, ViSAK, Reservations, etc.). Switch between them here.',
+            'description' => 'My VU SR is organised into workspaces based on your duties and permissions (Home, ViSAK, Reservations, etc.). Switch between them here.',
         ],
         'command_palette' => [
             'title' => 'Quick search',
@@ -140,7 +98,7 @@ return [
             'description' => 'The institution on screen. Click to switch — the ones you hold duties in are offered first.',
         ],
         'chart' => [
-            'title' => 'The timeline',
+            'title' => 'Timeline',
             'description' => 'Each bar is one duty period: dark is current, grey has ended, amber is an unsaved change. The bands behind them are <strong>cadences</strong>. Bars can be dragged; the "i" button says how.',
         ],
         'controls' => [
@@ -149,7 +107,7 @@ return [
         ],
         'filters' => [
             'title' => 'Filters',
-            'description' => 'Filter by cadence or unit. The same menu is where you choose whether <strong>ended</strong> periods are listed at all.',
+            'description' => 'Filter by cadence or tenant. The same menu is where you choose whether <strong>ended</strong> periods are listed at all.',
         ],
         'fullscreen' => [
             'title' => 'Full screen',

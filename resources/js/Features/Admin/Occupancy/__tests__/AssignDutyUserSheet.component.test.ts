@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { useForm } from '@inertiajs/vue3';
+import { nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MultiSelect } from '@/Components/ui/multi-select';
@@ -42,6 +43,7 @@ const stubs = {
     template: '<select data-testid="cadence-select" :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option></select>',
   },
   DutySearchField: {
+    name: 'DutySearchField',
     props: ['modelValue'],
     emits: ['update:modelValue'],
     template: '<button type="button" data-testid="duty-search" @click="$emit(\'update:modelValue\', { id: \'duty-7\', name: \'Narys\', homeTenantId: 5 })" />',
@@ -255,6 +257,42 @@ describe('AssignDutyUserSheet.vue', () => {
       expect(lastForm().start_date).toBe('2026-09-20');
       expect(lastForm().end_date).toBe('2027-06-30');
     });
+
+    it('aborts the old request and applies only the latest duty cadences on a quick switch', async () => {
+      const pending: Array<{ signal?: AbortSignal; resolve: (response: Response) => void }> = [];
+      globalThis.fetch = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((resolve) => {
+        pending.push({ signal: init?.signal ?? undefined, resolve });
+      })) as typeof fetch;
+
+      const wrapper = mountSheet({ duty: null, user: { id: 'user-9', name: 'Ona' } });
+      const dutySearch = wrapper.findComponent({ name: 'DutySearchField' });
+
+      dutySearch.vm.$emit('update:modelValue', { id: 'duty-a', name: 'Pirmininkas' });
+      await nextTick();
+      dutySearch.vm.$emit('update:modelValue', { id: 'duty-b', name: 'Sekretorius' });
+      await nextTick();
+
+      expect(pending).toHaveLength(2);
+      expect(pending[0]!.signal?.aborted).toBe(true);
+      expect(pending[1]!.signal?.aborted).toBe(false);
+
+      const cadencesA = [{ id: 'c-a', label: '2024–2025', start_date: '2024-07-01', end_date: '2025-06-30', is_current: true }];
+      const cadencesB = [{ id: 'c-b', label: '2026–2028', start_date: '2026-07-01', end_date: '2028-06-30', is_current: true }];
+
+      pending[1]!.resolve(new Response(JSON.stringify({ success: true, data: cadencesB }), {
+        headers: { 'Content-Type': 'application/json' },
+      }));
+      await flushPromises();
+
+      pending[0]!.resolve(new Response(JSON.stringify({ success: true, data: cadencesA }), {
+        headers: { 'Content-Type': 'application/json' },
+      }));
+      await flushPromises();
+
+      expect(wrapper.find<HTMLSelectElement>('[data-testid="cadence-select"]').element.value).toBe('c-b');
+      expect(lastForm().start_date).toBe('2026-09-20');
+      expect(lastForm().end_date).toBe('2028-06-30');
+    });
   });
 
   describe('new member', () => {
@@ -376,7 +414,7 @@ describe('AssignDutyUserSheet.vue', () => {
     it('asks for the duty and treats the member as fixed', () => {
       const wrapper = mountSheet({ duty: null, user: person });
 
-      expect(wrapper.text()).toContain('Pridėti pareigybę');
+      expect(wrapper.text()).toContain('entity_actions.add:duty');
       expect(wrapper.find('[data-testid="duty-search"]').exists()).toBe(true);
       expect(wrapper.find('[data-testid="member-search"]').exists()).toBe(false);
       expect(wrapper.text()).toContain('Ona');
@@ -491,7 +529,7 @@ describe('AssignDutyUserSheet.vue', () => {
     it('shows the member and no search, and reads the description as translations', () => {
       const wrapper = mountSheet({ dutiable, duty: null });
 
-      expect(wrapper.text()).toContain('Redaguoti pareigybės laikotarpį');
+      expect(wrapper.text()).toContain('entity_actions.edit:dutiable');
       expect(wrapper.text()).toContain('Jonas Jonaitis');
       expect(wrapper.text()).toContain('Sekretorius');
       expect(wrapper.find('[data-testid="member-search"]').exists()).toBe(false);
@@ -553,7 +591,7 @@ describe('AssignDutyUserSheet.vue', () => {
     it('asks before deleting the assignment', async () => {
       const wrapper = mountSheet({ dutiable, duty: null });
 
-      const deleteButton = wrapper.findAll('button').find(b => b.text() === 'Ištrinti');
+      const deleteButton = wrapper.findAll('button').find(b => b.text() === 'common.delete');
       await deleteButton!.trigger('click');
 
       expect(wrapper.find('[data-testid="confirm"]').exists()).toBe(true);
@@ -563,7 +601,7 @@ describe('AssignDutyUserSheet.vue', () => {
       const wrapper = mountSheet({ dutiable: { ...dutiable, start_date: '2027-01-01' }, duty: null });
 
       expect(wrapper.findAll('button').some(b => b.text().includes('Užbaigti pareigas'))).toBe(false);
-      expect(wrapper.findAll('button').some(b => b.text() === 'Ištrinti')).toBe(true);
+      expect(wrapper.findAll('button').some(b => b.text() === 'common.delete')).toBe(true);
     });
 
     it('locks dates and hides ending or deleting for an ex-officio term', () => {

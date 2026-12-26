@@ -26,6 +26,10 @@ type State = keyof typeof states;
 
 const rows = (state: State) => state === 'trash' ? quickLinkTrash : state === 'empty' ? [] : quickLinkRows;
 
+/**
+ * Website editors use this collection to find and reorder a unit's quick links by language.
+ * Open the quick link form to change a link's text or destination.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexQuickLink, {
     routeName: 'quickLinks.index',
@@ -44,7 +48,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       deletedCount: quickLinkTrash.length,
     }),
   }),
-  title: 'Admin/Collections/Content/Quick links',
+  title: 'Admin/Content/Quick link list',
   component: IndexQuickLink as Component,
   globals: { surface: 'admin' },
 });

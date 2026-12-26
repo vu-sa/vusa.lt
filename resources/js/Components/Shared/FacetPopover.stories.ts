@@ -40,7 +40,7 @@ interface FacetStoryArgs {
  * public keeps square corners and uppercase triggers, admin passes `voice="sentence"`.
  */
 const meta = preview.type<{ args: FacetStoryArgs }>().meta({
-  title: 'Shared/FacetPopover',
+  title: 'Shared/Controls/Facet popover',
   component: FacetPopover,
   subcomponents: { SearchField },
   argTypes: {

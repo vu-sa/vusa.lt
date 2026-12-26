@@ -9,7 +9,7 @@ import ReservationResourceForm from './ReservationResourceForm.vue';
 /** Adds a resource to a reservation, or changes its quantity and period. */
 const meta = preview.meta({
   ...sheetForm(),
-  title: 'Admin/Forms/Reservations/Reservation resource',
+  title: 'Admin/Reservations/Reservation item form',
   component: ReservationResourceForm,
   globals: { surface: 'admin' },
   // The form waits for the resources free in its period.

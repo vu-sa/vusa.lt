@@ -14,8 +14,8 @@ enum VoteValue: string
     public function decisionLabel(string $locale = 'lt'): string
     {
         return match ($this) {
-            self::Positive => $locale === 'en' ? 'Approved' : 'Priimtas',
-            self::Negative => $locale === 'en' ? 'Not approved' : 'Nepriimtas',
+            self::Positive => $locale === 'en' ? 'Adopted' : 'Priimtas',
+            self::Negative => $locale === 'en' ? 'Not adopted' : 'Nepriimtas',
             self::Neutral => $locale === 'en' ? 'Abstained' : 'Susilaikyta',
         };
     }
@@ -38,8 +38,8 @@ enum VoteValue: string
     public function studentBenefitLabel(string $locale = 'lt'): string
     {
         return match ($this) {
-            self::Positive => $locale === 'en' ? 'Favorable' : 'Palanku',
-            self::Negative => $locale === 'en' ? 'Unfavorable' : 'Nepalanku',
+            self::Positive => $locale === 'en' ? 'Favourable' : 'Palanku',
+            self::Negative => $locale === 'en' ? 'Unfavourable' : 'Nepalanku',
             self::Neutral => $locale === 'en' ? 'Neutral' : 'Neutralu',
         };
     }

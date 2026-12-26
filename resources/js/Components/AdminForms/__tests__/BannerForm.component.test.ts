@@ -65,6 +65,20 @@ describe('BannerForm.vue', () => {
     expect(wrapper.find('[data-testid="banner-status-published"]').exists()).toBe(true);
   });
 
+  it('asks for the unit only when there is a choice, starting from the main one', () => {
+    const units = [{ id: 2, shortname: 'VU SA MIF', type: 'padalinys' }, { id: 1, shortname: 'VU SA', type: 'pagrindinis' }];
+    const tenantOf = () => (wrapper.vm as unknown as { form: { tenant_id: number } }).form.tenant_id;
+
+    wrapper = createWrapper({ assignableTenants: units });
+    expect(wrapper.find('select').exists()).toBe(true);
+    expect(tenantOf()).toBe(1);
+    wrapper.unmount();
+
+    wrapper = createWrapper({ assignableTenants: units.slice(0, 1) });
+    expect(wrapper.find('select').exists()).toBe(false);
+    expect(tenantOf()).toBe(2);
+  });
+
   it('toggles form.is_active when published status is clicked', async () => {
     wrapper = createWrapper();
     const vm = wrapper.vm as unknown as { form: { is_active: number } };

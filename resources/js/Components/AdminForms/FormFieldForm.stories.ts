@@ -23,7 +23,7 @@ const choices = { ...field, id: 'field-2', type: 'enum', label: text('Kursas', '
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(FormFieldForm, 'Redaguoti laukelį'),
-  title: 'Admin/Forms/Other/Form field',
+  title: 'Admin/Registrations/Form field',
   component: FormFieldForm,
   globals: { surface: 'admin' },
   args: {

@@ -3,7 +3,7 @@
 return [
     'overview' => [
         'title' => 'Overview',
-        'tenant' => 'Unit',
+        'tenant' => 'Tenant',
         'period' => 'Period',
         'numbers' => [
             'news_drafts' => 'News drafts',

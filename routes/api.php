@@ -22,13 +22,13 @@ use App\Http\Controllers\Api\Admin\DutiableTimelineApiController;
 use App\Http\Controllers\Api\Admin\DutyApiController;
 use App\Http\Controllers\Api\Admin\DutyCadenceApiController;
 use App\Http\Controllers\Api\Admin\DutySearchApiController;
-use App\Http\Controllers\Api\Admin\EventTypeApiController;
 use App\Http\Controllers\Api\Admin\FileApiController;
 use App\Http\Controllers\Api\Admin\FormApiController;
 use App\Http\Controllers\Api\Admin\ImpersonateApiController;
 use App\Http\Controllers\Api\Admin\InstitutionActivityRequestApiController;
 use App\Http\Controllers\Api\Admin\InstitutionApiController;
 use App\Http\Controllers\Api\Admin\InstitutionSubscriptionApiController;
+use App\Http\Controllers\Api\Admin\ListMetricApiController;
 use App\Http\Controllers\Api\Admin\MailQueueApiController;
 use App\Http\Controllers\Api\Admin\MeetingApiController;
 use App\Http\Controllers\Api\Admin\MergeCandidateApiController;
@@ -36,14 +36,12 @@ use App\Http\Controllers\Api\Admin\NavigationLinkApiController;
 use App\Http\Controllers\Api\Admin\PendingUploadApiController;
 use App\Http\Controllers\Api\Admin\PermalinkPreviewApiController;
 use App\Http\Controllers\Api\Admin\ProblemApiController;
-use App\Http\Controllers\Api\Admin\ProblemCategoryApiController;
 use App\Http\Controllers\Api\Admin\PushSubscriptionApiController;
 use App\Http\Controllers\Api\Admin\RecordAbilitiesApiController;
 use App\Http\Controllers\Api\Admin\ReservationApiController;
 use App\Http\Controllers\Api\Admin\ReservationMergePreviewApiController;
 use App\Http\Controllers\Api\Admin\ResourceApiController;
 use App\Http\Controllers\Api\Admin\ResourceAvailabilityApiController;
-use App\Http\Controllers\Api\Admin\ResourceCategoryApiController;
 use App\Http\Controllers\Api\Admin\SearchApiController;
 use App\Http\Controllers\Api\Admin\SeasonTreeApiController;
 use App\Http\Controllers\Api\Admin\SupportRequestCollectionApiController;
@@ -153,17 +151,13 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
         // Database-backed collection pages refresh these records without an Inertia visit.
         Route::get('reservations', [ReservationApiController::class, 'index'])->name('reservations.index');
-        Route::get('tags', [TagApiController::class, 'index'])->name('tags.index');
         Route::get('tags/{tag}/usage', [TagApiController::class, 'usage'])->name('tags.usage');
-        Route::get('resourceCategories', [ResourceCategoryApiController::class, 'index'])->name('resourceCategories.index');
         Route::get('duties', [DutyApiController::class, 'index'])->name('duties.index');
         Route::post('duties', [DutyApiController::class, 'store'])->name('duties.store');
         Route::post('institutions', [InstitutionApiController::class, 'store'])->name('institutions.store');
         Route::get('problems', [ProblemApiController::class, 'index'])->name('problems.index');
-        Route::get('problemCategories/{problemCategory}/problems', [ProblemCategoryApiController::class, 'problems'])->name('problemCategories.problems');
         Route::get('forms', [FormApiController::class, 'index'])->name('forms.index');
         Route::get('banners', [BannerApiController::class, 'index'])->name('banners.index');
-        Route::get('eventTypes', [EventTypeApiController::class, 'index'])->name('eventTypes.index');
         Route::get('calendar', [CalendarApiController::class, 'index'])->name('calendar.index');
         // Unpublished SharePoint files: the documents search index only holds published ones.
         Route::get('documents/folder', [DocumentFolderApiController::class, 'index'])->name('documents.folder');
@@ -324,6 +318,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         // User preferences (sidebar customization, recent pages)
         Route::patch('user-preferences', [UserPreferencesApiController::class, 'updateUIPreferences'])->name('user-preferences.update');
         Route::patch('user-preferences/recent-page', [UserPreferencesApiController::class, 'trackRecentPage'])->name('user-preferences.trackRecentPage');
+
+        // Anonymous daily opens per admin collection and view mode
+        Route::post('list-metrics', [ListMetricApiController::class, 'store'])->name('listMetrics.store');
 
         // The member list's database twin (page 2+ and every filter change of the collection page).
         Route::get('users', [UserApiController::class, 'index'])->name('users.index');

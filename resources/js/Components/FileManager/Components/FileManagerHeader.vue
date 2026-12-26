@@ -13,8 +13,8 @@
         ref="searchInput"
         size="sm"
         :model-value="search"
-        :placeholder="$t('files.ui.search_placeholder')"
-        :clear-label="$t('files.ui.clear_search')"
+        :placeholder="entityText('search', 'file')"
+        :clear-label="$t('common.clear_search')"
         :loading="searching"
         class="flex-1 basis-32 @3xl/toolbar:max-w-md"
         @update:model-value="$emit('update:search', $event)"
@@ -56,7 +56,7 @@
             <DropdownMenuItem
               v-for="option in sortOptions"
               :key="`${option.key}:${option.dir}`"
-              class="min-h-9 cursor-pointer justify-between pointer-coarse:min-h-11"
+              class="justify-between"
               @select="$emit('update:sort', option.key, option.dir)"
             >
               {{ option.label }}
@@ -125,6 +125,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
+import { entityText } from '@/Utils/entityText';
 
 import { relativeToRoot, ROOT_PATH } from '../utils';
 import type { FileViewMode, SortDir, SortKey, TypeFilter } from '../types';

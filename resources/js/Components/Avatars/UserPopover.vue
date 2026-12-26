@@ -8,7 +8,7 @@
         class="group relative inline-flex items-center gap-1.5 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11"
         v-on="triggerListeners"
       >
-        <UserAvatar :user="avatarUser" :size="avatarSize" class="shrink-0" />
+        <UserAvatar :user="avatarUser" :size="avatarSize" decorative class="shrink-0" />
         <span
           :class="[nameTextClass, 'underline decoration-border underline-offset-4 group-hover:text-brand group-hover:decoration-brand']"
         >{{ user.name }}</span>
@@ -47,7 +47,7 @@
           v-bind="$attrs"
           class="group inline-flex items-center gap-2 px-1 py-0.5 transition-colors hover:bg-accent"
         >
-          <UserAvatar :user="avatarUser" :size="avatarSize" interactive />
+          <UserAvatar :user="avatarUser" :size="avatarSize" interactive decorative />
           <span :class="[nameTextClass, 'font-medium group-hover:text-accent-foreground']">
             {{ user.name }}
           </span>
@@ -57,7 +57,7 @@
           v-bind="$attrs"
           class="group inline-flex items-center gap-2 px-1 py-0.5 transition-colors hover:bg-accent"
         >
-          <UserAvatar :user="avatarUser" :size="avatarSize" interactive />
+          <UserAvatar :user="avatarUser" :size="avatarSize" interactive decorative />
           <span :class="[nameTextClass, 'font-medium group-hover:text-accent-foreground']">
             {{ user.name }}
           </span>

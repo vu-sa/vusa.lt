@@ -18,8 +18,9 @@ paths:
 `data-surface="public|admin"` on `<html>` does not scope the palette — palette, toasts, a11y and reduced motion are global. Scope a rule to it only when the surfaces genuinely differ: public prose colour (`public/typography.css`, kept off the admin Tiptap editor, so rich-content previews stamp `data-surface="public"`), Vue Flow borders, admin table numerals, the progress bar, and the admin radius scale and label variables (`--label-weight`, `--caps-tracking`) — each reset under a nested `[data-surface="public"]` preview. Don't stamp it on popovers or wrappers to "get the public palette" — they already have it.
 
 ## Named surfaces: pick by what the element is
-Utilities in `theme/surface-palette.css`, values per site in `admin/surface.css`; blur and the solid high-contrast version are built in. Never a one-off fill such as `bg-card/60` or `bg-secondary/40`. All of them side by side: the `Admin/Surface` story.
+Utilities in `theme/surface-palette.css`, values per site in `admin/surface.css`; blur and the solid high-contrast version are built in. Never a one-off fill such as `bg-card/60` or `bg-secondary/40`. All of them side by side: the `Surfaces` story.
 - `bg-field`: typed or picked in. `u-control`: pressed (outline button, filter, sort, chip, row action); `u-control-ground` for a toggle's frame. `u-panel`: a box on the page (`PANEL_CLASS` clips it, `u-panel-ground` is its glass alone). `u-inset`: a quiet area inside a box or overlay. `u-tag`: a tag that names a unit, count or property (`Badge secondary`); a tag that judges keeps its status tint. Messages: `Alert` variants or `RecordAlert`, both on `noticeToneClass`. Menus, sheets and the selection bar stay solid `bg-popover`.
+- Menus, selects, comboboxes, popovers and hover cards take panel, row, label and motion from `ui/menu`; a caller sets width, height and indent (`pl-*`). Hover is neutral, brand marks the current row (`aria-current`), a dangerous row is `variant="destructive"`. `admin-redesign/no-menu-restyle` blocks the rest; the `Admin/Patterns/Menu` story shows every row.
 - Loading: `ui/skeleton` blocks, in the frames the content will have (`u-panel`). Each block pulses itself; `animate-pulse` on a parent switches off the blur inside it.
 - `Alert` and `RecordAlert` show the icon of their tone (`noticeToneIcon`). Pass `icon` only when another says more, `false` for a message that lays itself out.
 - A disabled field takes `u-field-disabled`, which dims its content. `opacity-50` on the field would fade its blur too.
@@ -47,6 +48,7 @@ Utilities in `theme/surface-palette.css`, values per site in `admin/surface.css`
 - `components/seasonal.css` — seasonal decoration visibility and entrance transitions
 
 Plain CSS outside `app.css` is loaded by its own importer: `admin/tour.css` via `admin.ts`, and `vendor/vue-flow.css` via `StructureGraph/StructureGraph.vue`. Don't move Tailwind `@theme` tokens into them, since only `app.css`'s import graph is a Tailwind entry point; a token declared outside it never compiles into a utility (e.g. `--font-mono`, though only admin may use it).
+Vue Flow's own stylesheet arrives with that component in `@layer xyflow`; the `@layer` line at the top of `app.css` places it under the utilities, so keep it first.
 
 ## Admin colour system: shape carries the meaning
 Token values live in `theme/base-tokens.css`, and Tailwind utility aliases live in `theme/design-tokens.css`. Shape tells the three kinds apart:

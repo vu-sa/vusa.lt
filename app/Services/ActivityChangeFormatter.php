@@ -640,7 +640,7 @@ class ActivityChangeFormatter
     {
         $truthy = is_bool($raw) ? $raw : in_array($raw, [1, '1', 'true'], true);
 
-        return $truthy ? __('activity.boolean.true') : __('activity.boolean.false');
+        return $truthy ? __('common.yes') : __('common.no');
     }
 
     protected function enumDisplay(string $ownerClass, string $key, mixed $raw): ?string

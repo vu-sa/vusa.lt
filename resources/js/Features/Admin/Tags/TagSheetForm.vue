@@ -5,7 +5,7 @@
     required-note
     :created-at="tag?.created_at"
     :updated-at="tag?.updated_at"
-    :title="tag ? $t('Redaguoti žymą') : $t('Nauja žyma')"
+    :title="tag ? entityText('edit', 'tag') : entityText('new', 'tag')"
     :description="$t('Žyma padeda susieti panašų svetainės turinį.')"
     :processing="form.processing"
     :dirty="form.isDirty"
@@ -129,6 +129,7 @@ import { useApi } from '@/Composables/useApi';
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';
 import { formatRecordDate } from '@/Utils/dateTime';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 interface TagInput {
   created_at?: string | null;

@@ -288,7 +288,7 @@ abstract class BaseNotification extends Notification implements ShouldQueue
      */
     public function toMail(object $notifiable): MailMessage|Mailable
     {
-        $action = $this->primaryAction() ?? ['label' => __('Peržiūrėti'), 'url' => $this->url()];
+        $action = $this->primaryAction() ?? ['label' => __('common.view'), 'url' => $this->url()];
 
         return (new MailMessage)
             ->subject(Str::limit($this->title($notifiable), 59, '…'))
@@ -310,7 +310,7 @@ abstract class BaseNotification extends Notification implements ShouldQueue
      */
     public function toWebPush(object $notifiable, $notification): WebPushMessage
     {
-        $action = $this->primaryAction() ?? ['label' => __('Peržiūrėti'), 'url' => $this->url()];
+        $action = $this->primaryAction() ?? ['label' => __('common.view'), 'url' => $this->url()];
 
         $body = $this->body($notifiable);
         $excerpt = $this->excerpt($notifiable);

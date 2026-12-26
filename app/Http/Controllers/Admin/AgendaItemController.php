@@ -19,8 +19,8 @@ use App\Models\Vote;
 use App\Services\AgendaItemPresenter;
 use App\Services\LiveRecordChanges;
 use App\Services\MeetingCompletionService;
-use App\Services\MeetingPanelPresenter;
 use App\Services\MeetingRepresentativeResolver;
+use App\Services\Meetings\MeetingPanelPresenter;
 use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\Typesense\MeetingSearchLock;
 use App\Support\Experiments\GoalsExperiment;
@@ -377,6 +377,6 @@ class AgendaItemController extends AdminController
             }
         });
 
-        return back()->with(['success' => __('messages.agenda_item.reordered')]);
+        return back()->with(['success' => __('messages.order_updated')]);
     }
 }

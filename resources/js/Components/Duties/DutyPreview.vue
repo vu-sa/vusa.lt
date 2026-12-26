@@ -22,7 +22,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti pareigybę') }}
+            {{ entityText('open', 'duty') }}
           </Link>
         </Button>
       </slot>
@@ -45,7 +45,7 @@
           {{ duty.institution.name }}
         </template>
       </PreviewFact>
-      <PreviewFact v-if="duty.tenantShortname" :label="$t('Padalinys')" :value="duty.tenantShortname" />
+      <PreviewFact v-if="duty.tenantShortname" :label="$t('forms.fields.tenant')" :value="duty.tenantShortname" />
       <PreviewFact :label="$t('El. paštas')" :value="duty.email" />
       <PreviewFact v-if="duty.types.length" :label="$t('Tipai')" :value="duty.types.join(', ')" />
       <PreviewFact
@@ -75,6 +75,7 @@ import { computed } from 'vue';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, type PreviewChipItem } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
+import { entityText } from '@/Utils/entityText';
 
 import InflectedDutyName from './InflectedDutyName.vue';
 import type { DutyPreviewModel } from './dutyPreview';

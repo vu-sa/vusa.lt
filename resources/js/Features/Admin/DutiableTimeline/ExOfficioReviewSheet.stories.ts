@@ -32,7 +32,7 @@ const plan = {
 const meta = preview.meta({
   ...sheetForm({ apiData: plan }),
   ...overlayStory(ExOfficioReviewSheet, 'Peržiūrėti'),
-  title: 'Admin/Forms/People/Ex officio review',
+  title: 'Admin/People/Ex officio review',
   component: ExOfficioReviewSheet,
   globals: { surface: 'admin' },
   args: {

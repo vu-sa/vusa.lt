@@ -5,8 +5,6 @@ return [
     'all_settings' => 'All appearance settings',
     'manage' => 'Change appearance',
     'background_and_weather' => 'Background and weather',
-    'spotlight_title' => 'Pick your background',
-    'spotlight_description' => 'Choose the theme, background, snow or rain and the Home photo here.',
     'theme' => [
         'title' => 'Theme',
         'light' => 'Light',
@@ -30,10 +28,10 @@ return [
     ],
     'hero_photo' => [
         'title' => 'Home photo',
-        'own' => 'My unit',
+        'own' => 'My tenant',
         'daily' => 'New every day',
-        'tenants' => 'Units',
-        'community' => 'VU SA moments',
+        'tenants' => 'Tenants',
+        'community' => 'VU SR moments',
     ],
     'hero_height' => [
         'title' => 'Photo height',
@@ -43,7 +41,7 @@ return [
     ],
     'photos' => [
         'turtle' => 'Turtle',
-        'members' => 'VU SA members',
+        'members' => 'VU SR members',
         'jump' => 'Jump',
         'training' => 'Training',
         'procession' => 'Procession',

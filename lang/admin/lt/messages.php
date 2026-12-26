@@ -27,12 +27,38 @@ return [
         'f' => ':Model sėkmingai atkurta.',
         'm' => ':Model sėkmingai atkurtas.',
     ],
+    'order_updated' => 'Tvarka atnaujinta.',
+    'merged' => 'Įrašai sujungti.',
+    'linked' => 'Įrašas susietas.',
+    'unlinked' => 'Susiejimas panaikintas.',
+    'no_available_tenant' => 'Nėra padalinio, kuriam galėtum sukurti šį įrašą.',
     'bulk_updated' => 'Atnaujinta įrašų: :count.',
     'bulk_deleted' => 'Ištrinta įrašų: :count.',
     'users_attached_to_reservation' => 'Rezervacijos valdytojai pridėti!',
 
+    'tag' => [
+        'merge_summary' => 'Sujungta žymų: :count. Palikta žyma „:target“.',
+    ],
+
+    'institution_check_in' => [
+        'none_active' => 'Nėra aktyvių veiklos žymų, kurias galėtum ištrinti.',
+        'active_deleted' => 'Aktyvios veiklos žymos ištrintos.',
+    ],
+
+    'approval' => [
+        'record_not_found' => 'Įrašas nerastas.',
+        'approved' => 'Patvirtinta.',
+        'rejected' => 'Atmesta.',
+        'cancelled' => 'Atšaukta.',
+        'bulk_approved' => 'Patvirtinta įrašų: :count.',
+        'bulk_rejected' => 'Atmesta įrašų: :count.',
+        'bulk_cancelled' => 'Atšaukta įrašų: :count.',
+        'skipped' => 'Dėl klaidų praleista: :skipped.',
+        'resolve_failed' => 'Nepavyko užbaigti nė vieno įrašo.',
+        'resolved' => 'Užbaigta įrašų: :count.',
+    ],
+
     'event_type' => [
-        'order_updated' => 'Renginių tipų tvarka sėkmingai atnaujinta!',
         'order_stale' => 'Renginių tipų sąrašas pasikeitė. Atverk tvarką iš naujo ir pabandyk dar kartą.',
     ],
 
@@ -49,21 +75,12 @@ return [
     ],
 
     'meeting' => [
-        'created' => 'Posėdis sukurtas sėkmingai!',
         'create_failed' => 'Nepavyko sukurti posėdžio.',
-        'updated' => 'Posėdis sėkmingai atnaujintas.',
-        'deleted' => 'Posėdis ištrintas sėkmingai!',
         'discarded' => 'Posėdis ištrintas visam laikui.',
-        'restored' => 'Posėdis sėkmingai atkurtas.',
-        'institution_attached' => 'Institucija sėkmingai pridėta prie posėdžio.',
         'calendar_event_created' => 'Sukurtas kalendoriaus įrašo juodraštis. Paskelbk jį, kad posėdis taptų matomas viešai.',
-        'calendar_event_linked' => 'Posėdis susietas su kalendoriaus įrašu.',
         'calendar_event_unlinked' => 'Posėdis atsietas nuo kalendoriaus įrašo. Pats įrašas nepašalintas.',
-        'document_linked' => 'Dokumentas susietas su posėdžiu.',
         'picked_document_elsewhere' => 'Šie failai priklauso kitam padaliniui arba jiems SharePoint nenurodytas padalinys: :titles.',
-        'document_unlinked' => 'Dokumentas atsietas nuo posėdžio.',
         'document_linked_elsewhere' => 'Šis dokumentas jau susietas su kitu posėdžiu. Pirma atsiek jį ten.',
-        'institution_detached' => 'Institucija sėkmingai pašalinta iš posėdžio.',
         'institution_required' => 'Posėdis turi turėti bent vieną instituciją.',
     ],
 
@@ -73,7 +90,6 @@ return [
         'confirmation_removed' => 'Patvirtinimas atšauktas',
         'not_filled' => 'Pirmiausia užpildyk visus klausimo laukus ir balsavimą',
         'created_many' => 'Darbotvarkės punktai sukurti sėkmingai!',
-        'reordered' => 'Darbotvarkės punktų tvarka pakeista sėkmingai!',
         'notes_saved' => 'Pastabos išsaugotos.',
         'notes_conflict' => 'Pastabos tuo metu pasikeitė. Sujungiame ir išsaugome dar kartą.',
     ],
@@ -82,17 +98,9 @@ return [
         'main_changed' => 'Pagrindinis balsavimas pakeistas sėkmingai!',
     ],
 
-    'comment' => [
-        'invalid_type' => 'Neleistinas komentaro tipas.',
-        'model_not_found' => 'Modelis nerastas.',
-    ],
-
     'document' => [
         'edit_unavailable' => 'Dokumento SharePoint nuorodos nėra arba failas jau pašalintas.',
-        'none_to_process' => 'Nėra dokumentų, kuriuos būtų galima apdoroti.',
-        'stored' => 'Dokumentai sėkmingai išsaugoti.',
         'refresh_queued' => 'Dokumento atnaujinimas įtrauktas į eilę. Jis bus atnaujintas netrukus.',
-        'bulk_sync_queued' => 'Į eilę įtrauktas :count dokumentų atnaujinimas. Jie bus atnaujinti netrukus.',
         'published' => 'Paskelbta dokumentų: :count. Viešos nuorodos bus sukurtos per kelias minutes.',
         'hidden' => 'Paslėpta dokumentų: :count. Jie nebematomi vusa.lt.',
         'hidden_unpublished' => 'Paslėpta dokumentų: :count. Jie nebus rodomi vusa.lt.',
@@ -106,11 +114,6 @@ return [
         'pick_not_found' => 'Pasirinkto failo SharePoint nerasta. Pabandyk dar kartą.',
     ],
 
-    'duty' => [
-        'order_updated' => 'Pareigų tvarka sėkmingai atnaujinta!',
-        'email_updated' => 'Pareigybės el. paštas sėkmingai atnaujintas!',
-    ],
-
     'tenant' => [
         'has_records' => 'Padalinio ištrinti negalima: jam dar priklauso institucijų, naujienų ar kitų įrašų.',
     ],
@@ -119,34 +122,18 @@ return [
         'cannot_delete_own' => 'Negalima ištrinti institucijos, kurioje esate!',
     ],
 
-    'navigation' => [
-        'order_updated' => 'Navigacijos tvarka sėkmingai atnaujinta!',
-    ],
-
     'news' => [
         'duplicated' => 'Naujiena sėkmingai nukopijuota!',
-        'no_available_tenant' => 'Nėra prieinamo padalinio, kuriam galėtum sukurti naujieną.',
-    ],
-
-    'pages' => [
-        'no_available_tenant' => 'Nėra prieinamo padalinio, kuriam galėtum sukurti puslapį.',
-    ],
-
-    'quick_link' => [
-        'order_updated' => 'Greitųjų nuorodų tvarka sėkmingai atnaujinta!',
     ],
 
     'role' => [
         'not_editable' => 'Šios atsakomybės redaguoti negalima.',
         'not_deletable' => 'Šios atsakomybės ištrinti negalima.',
-        'permissions_updated' => 'Atsakomybės teisės atnaujintos.',
         'attachables_updated' => 'Atnaujinta, kokius tipus gali priskirti šios atsakomybės nariai.',
-        'duties_updated' => 'Atsakomybės pareigybės atnaujintos.',
         'not_assignable_to_duty' => 'Šios atsakomybės pareigybėms suteikti negalima.',
     ],
 
     'study_program' => [
-        'merged' => 'Studijų programos sėkmingai sujungtos.',
         'in_use' => 'Negalima ištrinti studijų programos. Ji priskirta :count pareigybės laikotarpiui (-iams). Kam ji priskirta, matysi programos redagavimo puslapyje.',
     ],
 
@@ -169,7 +156,6 @@ return [
     ],
 
     'user' => [
-        'merged' => 'Nariai sėkmingai sujungti.',
         'password_created' => 'Slaptažodis sėkmingai sukurtas!',
         'password_deleted' => 'Slaptažodis sėkmingai ištrintas!',
     ],
@@ -189,12 +175,7 @@ return [
     ],
 
     'sharepoint' => [
-        'not_fileable' => 'Failas negali būti priskirtas objektui.',
-        'fileable_missing' => 'Susijęs objektas neegzistuoja.',
-        'fileable_not_allowed' => 'Susijęs objektas negali turėti failų.',
-        'uploaded' => 'Failas sėkmingai įkeltas į Sharepoint!',
         'file_deleted' => 'Failas ištrintas.',
-        'invalid_request' => 'Neteisinga užklausa. Pranešk administratoriui.',
         'deleted_locally_only' => 'Failas pažymėtas kaip ištrintas, bet SharePoint operacija nepavyko.',
         'uploaded_many' => 'Įkelta failų: :count.',
         'uploaded_partially' => 'Įkelta :uploaded iš :total. Nepavyko: :failed.',

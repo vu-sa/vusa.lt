@@ -6,7 +6,7 @@
       <div class="min-w-0 flex-1 basis-32 text-xs text-muted-foreground">
         <p class="flex flex-wrap items-center gap-x-2">
           <span class="text-sm font-semibold break-words text-foreground">{{ change.userName }}</span>
-          <span v-if="change.isNewUser">{{ $t('Naujas narys') }}</span>
+          <span v-if="change.isNewUser">{{ entityText('new', 'user') }}</span>
           <span v-else-if="change.nextTerm">{{ $t('Kitas laikotarpis') }}</span>
         </p>
         <p v-if="othersReplaced" data-testid="added-also">
@@ -82,6 +82,7 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { Button } from '@/Components/ui/button';
 import { emptyStudyDetails, type useDutyUserWizard, type UserChange } from '@/Composables/useDutyUserWizard';
 import { formatDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import StudyDetailsFields from './StudyDetailsFields.vue';
 import { studyDetailsSummary } from './studyDetailsSummary';

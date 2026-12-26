@@ -48,7 +48,7 @@
           <Input readonly :model-value="generatedPassword" class="max-w-xs font-mono" />
           <Button type="button" variant="outline" size="sm" class="pointer-coarse:h-11" @click="copyPassword">
             <Copy class="size-4" aria-hidden="true" />
-            {{ hasCopied ? $t('Nukopijuota!') : $t('Kopijuoti') }}
+            {{ hasCopied ? $t('Nukopijuota!') : $t('common.copy') }}
           </Button>
         </div>
         <p class="pt-1.5 text-xs text-muted-foreground">
@@ -91,7 +91,7 @@
         :title="$t('Pareigų nėra')"
         :description="$t('Šiam nariui dar nėra priskirta pareigybių.')"
         :icon="Briefcase"
-        :action-label="can?.update ? $t('Pridėti pareigybę') : undefined"
+        :action-label="can?.update ? entityText('add', 'duty') : undefined"
         @action="openAssignSheet"
       />
     </template>
@@ -174,16 +174,13 @@
     v-model:open="deletePasswordOpen"
     :title="$t('Ar tikrai nori ištrinti šio naudotojo slaptažodį?')"
     :description="$t('Dėmesio: Naudotojas nebegalės prisijungti su slaptažodžiu!')"
-    :confirm-label="$t('Ištrinti')"
+    :confirm-label="$t('common.delete')"
     destructive
     @confirm="deletePassword"
   />
   <ConfirmDialog
     v-model:open="deleteUserOpen"
-    :title="$t('Ištrinti narį?')"
-    :description="$t('Profilis bus perkeltas į šiukšlinę.')"
-    :confirm-label="$t('Ištrinti')"
-    destructive
+    v-bind="deleteDialog(user.name)"
     @confirm="deleteUser"
   />
 
@@ -219,11 +216,12 @@ import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { DutiableTimelineDialog } from '@/Features/Admin/DutiableTimeline';
-import { AssignDutyUserSheet, MemberTermsSummary, UserTermRow, termStatus, termYearSpan } from '@/Features/Admin/Occupancy';
+import { AssignDutyUserSheet, MemberTermsSummary, UserTermRow, groupByTerm, nestSeats, termYearSpan } from '@/Features/Admin/Occupancy';
 import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
 import { ModelEnum } from '@/Types/enums';
 import { changeDutyNameEndings } from '@/Utils/String';
-import { formatDate, todayIso } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 const TaskDetailDialog = defineAsyncComponent(() => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'));
 
@@ -276,61 +274,28 @@ const allTerms = computed(() => [
 ]);
 const allDuties = allTerms;
 
-function attachedTerms(duties: UserDuty[], previous: boolean) {
-  const ids = new Set(duties.map(duty => duty.pivot?.id).filter(Boolean));
-  const children = new Map<string, UserDuty[]>();
-  const roots: UserDuty[] = [];
-  for (const duty of duties) {
-    const parentId = duty.pivot?.via_dutiable_id;
-    if (parentId && ids.has(parentId)) {
-      children.set(parentId, [...(children.get(parentId) ?? []), duty]);
-    }
-    else {
-      roots.push(duty);
-    }
-  }
-  const byDate = (a: UserDuty, b: UserDuty) => {
-    const order = (a.pivot?.start_date ?? '').localeCompare(b.pivot?.start_date ?? '');
-    return previous ? -order : order;
-  };
-  return roots.sort(byDate).flatMap((duty) => {
-    const parentId = duty.pivot?.via_dutiable_id;
-    const source = parentId ? allTerms.value.find(term => term.pivot?.id === parentId) : undefined;
-    const sourceLabel = source
+const termRows = (duties: UserDuty[], previous: boolean) => nestSeats(duties, previous).map(({ item, nested, sourceId }) => {
+  const source = sourceId ? allTerms.value.find(term => term.pivot?.id === sourceId) : undefined;
+
+  return {
+    duty: item,
+    nested,
+    sourceLabel: source
       ? changeDutyNameEndings(props.user, source.name, usePage().props.app.locale, dutyHolder.value.pronouns, source.pivot?.use_original_duty_name ?? false)
-      : undefined;
-    return [
-      { duty, nested: false, sourceLabel },
-      ...(children.get(duty.pivot?.id ?? '') ?? []).sort(byDate).map(child => ({
-        duty: child,
-        nested: true,
-        sourceLabel: undefined,
-      })),
-    ];
-  });
-}
+      : undefined,
+  };
+});
 
 const dutyGroups = computed(() => {
-  const at = todayIso();
-  const groups = {
-    current: [] as UserDuty[],
-    upcoming: [] as UserDuty[],
-    previous: [] as UserDuty[],
-  };
-
-  allTerms.value.forEach((duty) => {
-    const status = termStatus(duty.pivot ?? {}, at);
-
-    groups[status === 'ended' ? 'previous' : status].push(duty);
-  });
+  const groups = groupByTerm(allTerms.value);
 
   return [
     { key: 'current', title: $t('Dabartinės pareigos'), icon: Briefcase, duties: groups.current },
     { key: 'upcoming', title: $t('Būsimos pareigos'), icon: CalendarClock, duties: groups.upcoming },
-    { key: 'previous', title: $t('Buvusios pareigos'), icon: History, duties: groups.previous },
+    { key: 'previous', title: $t('Buvusios pareigos'), icon: History, duties: groups.ended },
   ].filter(group => group.duties.length > 0).map(group => ({
     ...group,
-    rows: attachedTerms(group.duties, group.key === 'previous'),
+    rows: termRows(group.duties, group.key === 'previous'),
   }));
 });
 
@@ -406,13 +371,13 @@ const canDelete = computed(() => props.can?.delete ?? false);
 const canManagePasswords = computed(() => props.can?.managePasswords ?? false);
 
 const primaryAction = computed<ActionDescriptor | undefined>(() =>
-  canEdit.value ? { key: 'assign', label: $t('Pridėti pareigybę'), icon: Plus } : undefined);
+  canEdit.value ? { key: 'assign', label: entityText('add', 'duty'), icon: Plus } : undefined);
 
 const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
   if (canEdit.value) {
-    actions.push({ key: 'edit', group: 'edit', label: $t('Redaguoti'), icon: Edit3 });
+    actions.push({ key: 'edit', group: 'edit', label: $t('common.edit'), icon: Edit3 });
     actions.push({ key: 'timeline', group: 'view', label: $t('dutiables.timeline.open'), icon: CalendarRange });
   }
 
@@ -425,7 +390,7 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   }
 
   if (canDelete.value) {
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti narį'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'user'), icon: Trash2, destructive: true });
   }
 
   return actions;

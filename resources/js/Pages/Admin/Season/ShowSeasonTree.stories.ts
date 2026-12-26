@@ -2,6 +2,7 @@ import { trans } from 'laravel-vue-i18n';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview';
+import { phoneStory } from '@/mocks/phoneStory';
 import type { AdventData, AllowedLooks, SeasonRewardsData, TreeOrnamentData } from '@/Features/Admin/Seasons/tree/live/types';
 import { sampleAdventRoster } from '@/Features/Admin/Seasons/tree/ornament/sampleAdventRoster';
 import { sampleEmblems } from '@/Features/Admin/Seasons/tree/ornament/sampleEmblems';
@@ -210,7 +211,8 @@ export const WriteGreeting = meta.story({
 
 export const Phone = meta.story({
   args: { locked: false, ornaments: withMine, mine: hung },
-  globals: { surface: 'admin', viewport: { value: 'phone', isRotated: false } },
+  ...phoneStory,
+  globals: { surface: 'admin', ...phoneStory.globals },
 });
 
 export const KeyboardMovement = meta.story({

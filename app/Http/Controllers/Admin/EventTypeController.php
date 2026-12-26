@@ -10,7 +10,6 @@ use App\Http\Requests\UpdateEventTypeRequest;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\EventType;
-use App\Services\TanstackTableService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\DB;
@@ -22,37 +21,21 @@ class EventTypeController extends AdminController
 {
     use HandlesSoftDeletes, HasTanstackTables;
 
-    public function __construct(private TanstackTableService $tableService) {}
-
     /**
      * Display a listing of the resource.
      */
     #[Authorize('viewAny', EventType::class)]
     public function index(IndexEventTypeRequest $request): Response
     {
-        $query = EventType::query();
-
-        $searchableColumns = ['name', 'slug'];
-
-        $query = $this->applyTanstackFilters(
-            $query,
+        // A short list sent whole: the collection searches, sorts and filters it in the browser.
+        $query = EventType::query()->orderBy('sort_order')->orderBy('id');
+        $query = $this->withForceDeleteBlockers(
+            $request->getShowDeleted() ? $query->onlyTrashed() : $query,
             $request,
-            $this->tableService,
-            $searchableColumns,
-            [
-                'applySortBeforePagination' => true,
-            ]
+            EventType::countsWithTrashed('calendarEvents'),
         );
 
-        $deletedCount = $this->getTrashedCount($query);
-
-        // Trash view only: lets the table say why permanent deletion is refused.
-        $query = $this->withForceDeleteBlockers($query, $request, EventType::countsWithTrashed('calendarEvents'));
-
-        $eventTypes = $query->paginate($request->getPerPage())
-            ->withQueryString();
-
-        $this->appendForceDeleteBlockedReason($eventTypes->getCollection(), $request);
+        $eventTypes = $this->appendForceDeleteBlockedReason($query->get(), $request);
 
         return Inertia::render('Admin/Taxonomies/IndexEventType', [
             'abilities' => [
@@ -60,31 +43,8 @@ class EventTypeController extends AdminController
                 'delete' => $request->user()->can('delete', new EventType),
                 'restore' => $request->user()->can('restore', new EventType),
             ],
-            'eventTypes' => [
-                'data' => $eventTypes->getCollection()
-                    ->map(function ($eventType) {
-                        /** @var EventType $eventType */
-                        return $eventType->toFullArray();
-                    }),
-                'meta' => [
-                    'total' => $eventTypes->total(),
-                    'per_page' => $eventTypes->perPage(),
-                    'current_page' => $eventTypes->currentPage(),
-                    'last_page' => $eventTypes->lastPage(),
-                    'from' => $eventTypes->firstItem(),
-                    'to' => $eventTypes->lastItem(),
-                ],
-            ],
-            'allEventTypes' => EventType::query()
-                ->orderBy('sort_order')
-                ->orderBy('id')
-                ->get(['id', 'name', 'slug', 'is_active', 'sort_order'])
-                ->map(fn (EventType $eventType): array => $eventType->toFullArray())
-                ->values(),
-            'filters' => $request->getFilters(),
-            'sorting' => $request->getSorting(),
-            'showDeleted' => $request->getShowDeleted(),
-            'deletedCount' => $deletedCount,
+            'eventTypes' => $eventTypes->map->toFullArray()->values(),
+            'deletedCount' => EventType::onlyTrashed()->count(),
         ]);
     }
 
@@ -123,7 +83,7 @@ class EventTypeController extends AdminController
             }
         });
 
-        return back()->with('success', __('messages.event_type.order_updated'));
+        return back()->with('success', __('messages.order_updated'));
     }
 
     /**

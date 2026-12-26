@@ -55,7 +55,7 @@ function softDeletableResourceCases(): array
             'route' => 'eventTypes',
             'permission' => 'eventTypes',
             'scope' => '*',
-            'prop' => 'eventTypes.data',
+            'prop' => 'eventTypes',
             'index_as_super_admin' => true,
             'create' => fn (Tenant $tenant): Model => EventType::factory()->create(),
         ],
@@ -87,7 +87,7 @@ function softDeletableResourceCases(): array
             'route' => 'tags',
             'permission' => 'tags',
             'scope' => '*',
-            'prop' => 'tags.data',
+            'prop' => 'tags',
             'create' => fn (Tenant $tenant): Model => Tag::factory()->create(),
         ],
         'study program' => [

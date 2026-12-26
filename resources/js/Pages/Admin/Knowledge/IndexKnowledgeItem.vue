@@ -10,7 +10,7 @@
     :quick-filters
     default-view="table"
     table-fixed
-    :search-placeholder="$t('learning_library.knowledge.search_placeholder')"
+    :search-placeholder="entityText('search', 'knowledgeItem')"
     @quick-filter="toggleQuickFilter"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
@@ -21,7 +21,7 @@
       <Button v-if="canCreateStep" as-child variant="brand" data-testid="create-knowledge-item">
         <Link :href="route('knowledgeItems.create')">
           <Plus aria-hidden="true" />
-          {{ $t('learning_library.knowledge.new_item') }}
+          {{ entityText('new', 'knowledgeItem') }}
         </Link>
       </Button>
     </template>
@@ -97,7 +97,7 @@
         :icon="BookOpen"
         :title="$t('learning_library.knowledge.empty_title')"
         :description="$t('learning_library.knowledge.empty_description')"
-        :action-label="canCreateStep ? $t('learning_library.knowledge.new_item') : undefined"
+        :action-label="canCreateStep ? entityText('new', 'knowledgeItem') : undefined"
         @action="router.visit(route('knowledgeItems.create'))"
       />
     </template>
@@ -131,6 +131,7 @@ import type { KnowledgeLibraryItem } from '@/Types/learning';
 import { KnowledgeItemKind, LearningImportance, LearningAudienceType } from '@/Types/enums';
 import LearningSectionsSheet from '@/Features/Admin/Learning/LearningSectionsSheet.vue';
 import type { LearningSectionOption, LearningSectionScopes } from '@/Features/Admin/Learning/types';
+import { entityText } from '@/Utils/entityText';
 
 const props = withDefaults(defineProps<{
   items: KnowledgeLibraryItem[];
@@ -193,9 +194,9 @@ const columns = computed<CollectionColumn[]>(() => [
 ]);
 
 const rowActions = (step: KnowledgeLibraryItem): CollectionRowAction[] => [
-  { key: 'open', role: 'open' as const, primary: true, label: $t('Atidaryti'), icon: ArrowUpRight, href: route('knowledgeItems.show', step.id) },
+  { key: 'open', role: 'open' as const, primary: true, label: $t('common.open'), icon: ArrowUpRight, href: route('knowledgeItems.show', step.id) },
   ...(step.canUpdate
-    ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('knowledgeItems.edit', step.id) }]
+    ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('knowledgeItems.edit', step.id) }]
     : []),
 ];
 

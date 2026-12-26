@@ -41,7 +41,7 @@
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" class="w-72">
           <DropdownMenuLabel class="flex items-center justify-between gap-3">
-            <span>{{ $t('Padaliniai') }}</span>
+            <span>{{ $t('forms.fields.tenants') }}</span>
             <div class="flex gap-1">
               <Button
                 size="xs"
@@ -102,6 +102,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
+import { entityText } from '@/Utils/entityText';
 
 import type { AtstovavimasTenant } from '../types';
 
@@ -122,12 +123,12 @@ const emit = defineEmits<{
 
 const triggerLabel = computed(() => {
   if (props.selectedTenants.length === props.tenants.length) {
-    return $t('Visi padaliniai');
+    return entityText('all', 'tenant');
   }
 
   if (props.selectedTenants.length === 1) {
     return props.tenants.find(tenant => String(tenant.id) === props.selectedTenants[0])?.shortname
-      ?? $t('Padalinys');
+      ?? $t('forms.fields.tenant');
   }
 
   return $t('visak.tenant_scope.selected_count', { count: props.selectedTenants.length });

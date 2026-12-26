@@ -10,12 +10,13 @@
       <DropdownMenuContent
         :reference="tabRef ?? undefined"
         :align
-        class="w-64 p-1 shadow-none"
+        class="w-60"
         @pointerenter="cancelClose"
         @pointerleave="leave"
         @click="close"
         @open-auto-focus="skipForHover"
         @close-auto-focus="skipForHover"
+        @escape-key-down="close"
       >
         <slot />
       </DropdownMenuContent>

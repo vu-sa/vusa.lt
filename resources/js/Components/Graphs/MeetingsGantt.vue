@@ -43,7 +43,7 @@
                   </span>
                   <button type="button" :data-tour="idx === 1 ? 'gantt-institution-row' : undefined"
                     class="cursor-pointer truncate text-left hover:underline focus-visible:underline focus-visible:outline-none"
-                    :aria-label="$t('Atidaryti instituciją') + ': ' + labelFor(row.institutionId!)"
+                    :aria-label="entityText('open', 'institution') + ': ' + labelFor(row.institutionId!)"
                     @click="visitInstitution(row.institutionId!, $event)"
                     @auxclick.middle.prevent="visitInstitution(row.institutionId!, $event)"
                     @keydown.enter.prevent="visitInstitution(row.institutionId!, $event)">
@@ -75,7 +75,7 @@
       </div>
 
       <!-- Right: scrollable timeline with sticky header -->
-      <div ref="rightScroll" class="h-full w-0 min-w-0 flex-1 overflow-auto bg-background [scrollbar-width:thin]">
+      <div ref="rightScroll" tabindex="0" class="h-full w-0 min-w-0 flex-1 overflow-auto bg-background [scrollbar-width:thin] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
         <div class="sticky top-0 isolate z-30 border-b border-border bg-background">
           <svg ref="axisEl" role="group" :aria-label="$t('Laiko ašis')" class="block" :style="{ height: `${GANTT_AXIS_HEIGHT}px` }" />
         </div>
@@ -87,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
+import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import * as d3 from 'd3';
@@ -95,6 +95,7 @@ import { Globe, Link2, Lock, MailQuestion } from '@lucide/vue';
 
 import { useVacationPeriods } from '@/Composables/useVacationPeriods';
 import { useGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
+import { entityText } from '@/Utils/entityText';
 
 import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from './types';
 import { ganttColors } from './ganttColors';
@@ -341,6 +342,7 @@ const {
     centerDateTimestamp,
     minBound,
     maxBound,
+    marginLeft: margin.left,
   },
   { rightScroll, leftLabels, curX: curXRef, dayWidthPx },
   { afterRender },
@@ -380,7 +382,7 @@ const dragSelection = useDragSelection(rightScroll, svgEl, curXRef, layoutRows, 
       emit('create-check-in', payload);
     }
   },
-});
+}, { marginLeft: margin.left });
 
 // --- Activity requests ------------------------------------------------------------------------
 
@@ -721,6 +723,17 @@ watch(() => dragSelection.state.value, (state) => {
   renderDragSelection({ g, x: curXRef.value, dragState: state, colors: ganttColors });
 }, { deep: true });
 
+// The view's position survives a reload: center date and vertical scroll, saved while scrolling.
+const savePosition = () => {
+  const el = rightScroll.value;
+  if (!el || !curXRef.value) return;
+  setCenterDate(curXRef.value.invert(el.scrollLeft + el.clientWidth / 2 - margin.left));
+  setVerticalScrollPosition(el.scrollTop);
+};
+
+// Template refs are cleared before onUnmounted, so capture the scroll position before teardown.
+onBeforeUnmount(savePosition);
+
 onMounted(() => {
   applyInitialExtension();
   scheduleRender();
@@ -732,7 +745,7 @@ onMounted(() => {
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   const cleanups = [
-    setupVerticalScrollSync(props.height === '100%'),
+    setupVerticalScrollSync(() => props.height === '100%'),
     attachScrollHandler(),
     viewport.attachViewportTracking(),
     attachKeyboardHandler(wrap.value),
@@ -743,20 +756,14 @@ onMounted(() => {
     })(),
   ];
 
-  // The view's position survives a reload: center date and vertical scroll, saved while scrolling.
-  const savePosition = () => {
-    const el = rightScroll.value;
-    if (!el || !curXRef.value) return;
-    setCenterDate(curXRef.value.invert(el.scrollLeft + el.clientWidth / 2 - margin.left));
-    setVerticalScrollPosition(el.scrollTop);
-  };
   let saveTimeout: ReturnType<typeof setTimeout> | null = null;
   const onScroll = () => {
     centerLineManager?.update();
     if (saveTimeout) clearTimeout(saveTimeout);
     saveTimeout = setTimeout(savePosition, 200);
   };
-  rightScroll.value?.addEventListener('scroll', onScroll, { passive: true });
+  const scrollEl = rightScroll.value;
+  scrollEl?.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('beforeunload', savePosition);
 
   if (verticalScrollPosition.value != null) {
@@ -774,9 +781,8 @@ onMounted(() => {
     themeObserver.disconnect();
     cleanups.forEach(cleanup => cleanup?.());
     centerLineManager?.destroy();
-    rightScroll.value?.removeEventListener('scroll', onScroll);
+    scrollEl?.removeEventListener('scroll', onScroll);
     window.removeEventListener('beforeunload', savePosition);
-    savePosition();
   });
 });
 </script>

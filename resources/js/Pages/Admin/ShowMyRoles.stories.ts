@@ -6,13 +6,13 @@ import ShowMyRoles from './ShowMyRoles.vue';
 
 /** Full "Mano atsakomybės ir pareigybės" page showing active, upcoming, ended duties and access history. */
 const meta = preview.meta({
-  title: 'Admin/Pages/My roles',
+  title: 'Admin/Home and account/My roles',
   component: ShowMyRoles,
   tags: ['!autodocs'],
   globals: { surface: 'admin' },
   decorators: [
     withPageProps({
-      app: { locale: 'lt', env: 'local', path: 'mano/profile/roles', url: 'https://www.vusa.test' },
+      app: { env: 'local', path: 'mano/profile/roles', url: 'https://www.vusa.test' },
       auth: {
         user: {
           id: 'u1',

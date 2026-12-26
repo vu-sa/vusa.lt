@@ -44,10 +44,10 @@ describe('TextBoxSubmissionsDialog', () => {
       },
     });
 
-    await wrapper.find('[aria-label="rich-content.text_box_delete"]').trigger('click');
+    await wrapper.find('[aria-label="common.delete"]').trigger('click');
     expect(wrapper.text()).toContain('rich-content.text_box_delete_confirm_title');
 
-    await wrapper.findAll('button').find(button => button.text() === 'rich-content.text_box_delete')!.trigger('click');
+    await wrapper.findAll('button').find(button => button.text() === 'common.delete')!.trigger('click');
     expect(deleteOne).toHaveBeenCalledOnce();
     expect(refresh).toHaveBeenCalledOnce();
   });

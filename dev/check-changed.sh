@@ -92,6 +92,7 @@ needs_pest=false
 needs_full_pest=false
 needs_full_vitest=false
 needs_rule_references=false
+needs_story_conventions=false
 rule_references_test=tests/Feature/System/RuleReferencesTest.php
 while IFS= read -r -d '' file; do
     case $file in
@@ -151,6 +152,9 @@ while IFS= read -r -d '' file; do
                 needs_full_vitest=true
             fi
             ;;
+    esac
+    case $file in
+        *.stories.ts|.storybook/*|resources/js/Components/*.vue) needs_story_conventions=true ;;
     esac
     case $file in
         vite.config.*|vitest.config.*|tests/setup.ts|tsconfig*.json) needs_full_vitest=true ;;
@@ -219,6 +223,11 @@ elif [ "$run_tests" = true ] && [ "${#js_files[@]}" -gt 0 ]; then
     run_step 'Vitest related' run_tool npx vitest related --run --passWithNoTests --project unit --project component "${js_files[@]}"
 else
     skip_step 'Vitest related'
+fi
+
+# The spec reads story files from disk, so `vitest related` cannot find it.
+if [ "$run_tests" = true ] && [ "$needs_story_conventions" = true ] && [ "$needs_full_vitest" = false ]; then
+    run_step 'Story conventions' run_tool npx vitest run --project unit resources/js/mocks/__tests__/storyConventions.test.ts
 fi
 
 run_pest_files() {

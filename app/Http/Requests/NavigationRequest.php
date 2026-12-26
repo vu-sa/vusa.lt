@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\LocaleEnum;
 use App\Models\Navigation;
 use App\Rules\SafeUrl;
+use App\Services\NavigationPresenter;
 use App\Services\NavigationService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
@@ -146,27 +147,66 @@ abstract class NavigationRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            $location = $this->input('extra_attributes.location', 'header');
+            $location = NavigationPresenter::location($this->input('extra_attributes.location'));
             $parentId = (int) $this->input('parent_id', 0);
+            $routeNavigation = $this->route('navigation');
+            $current = $routeNavigation instanceof Navigation ? $routeNavigation : null;
 
-            if ($location !== 'footer' || $parentId !== 0) {
+            if ($parentId > 0) {
+                $this->validateParent($validator, $location, $parentId, $current);
+
                 return;
             }
 
-            $lang = $this->input('lang') ?? app()->getLocale();
-            $currentId = $this->route('navigation')?->id;
+            if ($location !== 'footer') {
+                return;
+            }
+
+            $lang = $this->input('lang') ?? $current->lang ?? app()->getLocale();
+            $currentId = $current?->id;
 
             $existingColumns = Navigation::where('parent_id', 0)
                 ->where('lang', $lang)
                 ->when($currentId, fn ($query) => $query->where('id', '!=', $currentId))
                 ->get()
-                ->filter(fn (Navigation $root) => ($root->extra_attributes['location'] ?? 'header') === 'footer')
+                ->filter(fn (Navigation $root) => NavigationPresenter::location($root->extra_attributes['location'] ?? null) === 'footer')
                 ->count();
 
             if ($existingColumns >= NavigationService::FOOTER_MAX_COLUMNS) {
                 $validator->errors()->add('extra_attributes.location', trans('navigation.validation.footer_columns_max'));
             }
         });
+    }
+
+    private function validateParent(Validator $validator, string $location, int $parentId, ?Navigation $current): void
+    {
+        if ($validator->errors()->has('parent_id')) {
+            return;
+        }
+
+        if (! $this->isValidParent($location, $parentId, $current)) {
+            $validator->errors()->add('parent_id', trans('navigation.validation.parent_invalid'));
+        }
+    }
+
+    private function isValidParent(string $location, int $parentId, ?Navigation $current): bool
+    {
+        if ($current !== null && $parentId === (int) $current->id) {
+            return false;
+        }
+
+        $parent = Navigation::query()->find($parentId);
+
+        if ($parent === null || NavigationPresenter::location($parent->extra_attributes['location'] ?? null) !== $location) {
+            return false;
+        }
+
+        // Keep items already nested deeper editable as long as their parent stays unchanged.
+        if ((int) $parent->parent_id !== 0 && (int) $current?->parent_id !== $parentId) {
+            return false;
+        }
+
+        return $current === null || $parent->lang === ($this->input('lang') ?? $current->lang);
     }
 
     /**

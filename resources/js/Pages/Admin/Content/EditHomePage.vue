@@ -30,7 +30,7 @@
     </FormSection>
 
     <template #aside>
-      <FormPanel :title="$t('Padalinys')" :icon="Building2">
+      <FormPanel :title="$t('forms.fields.tenant')" :icon="Building2">
         <div class="space-y-3 text-sm">
           <div class="flex items-center justify-between border-b border-border/60 pb-2">
             <span class="text-muted-foreground">{{ $t('Pavadinimas') }}</span>
@@ -47,6 +47,17 @@
         </div>
       </FormPanel>
     </template>
+
+    <ConfirmDialog
+      :open="pendingLocale !== null"
+      :title="$t('Palikti neišsaugojus?')"
+      :description="$t('common.form_input_lost')"
+      :cancel-label="$t('common.stay_on_page')"
+      :confirm-label="$t('Palikti neišsaugojus')"
+      destructive
+      @update:open="!$event && (pendingLocale = null)"
+      @confirm="confirmSwitchLocale"
+    />
   </FormPage>
 </template>
 
@@ -54,9 +65,10 @@
 import { router, useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Building2 } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
+import ConfirmDialog from '@/Components/Patterns/ConfirmDialog.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import FormSection from '@/Components/Patterns/FormSection.vue';
 import RichContentFormElement from '@/Components/RichContent/RichContentFormElement.vue';
@@ -82,20 +94,40 @@ const form = useForm({
   parts: props.content?.parts ?? [],
 });
 
+const pendingLocale = ref<string | null>(null);
+
+function visitLocale(nextLocale: string): void {
+  router.get(route('tenants.editMainPage', props.tenant.id), { locale: nextLocale }, { preserveScroll: true });
+}
+
 function switchLocale(nextLocale: string): void {
   if (!nextLocale || nextLocale === props.locale) {
     return;
   }
 
-  form.defaults();
-  router.get(route('tenants.editMainPage', props.tenant.id), { locale: nextLocale }, { preserveScroll: true });
+  if (form.isDirty) {
+    pendingLocale.value = nextLocale;
+    return;
+  }
+
+  visitLocale(nextLocale);
+}
+
+function confirmSwitchLocale(): void {
+  const nextLocale = pendingLocale.value;
+  pendingLocale.value = null;
+
+  if (nextLocale) {
+    visitLocale(nextLocale);
+  }
 }
 
 function handleFormSubmit(): void {
-  form.defaults();
   form.post(route('tenants.updateMainPage', props.tenant.id), {
     preserveScroll: true,
-    forceFormData: true,
+    onSuccess: () => {
+      form.defaults();
+    },
   });
 }
 </script>

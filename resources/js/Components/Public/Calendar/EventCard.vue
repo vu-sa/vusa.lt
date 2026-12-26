@@ -94,7 +94,7 @@
           :href="eventHref"
           class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-foreground transition-colors group-hover:text-brand"
         >
-          <span>{{ variant === 'past' ? $t('Peržiūrėti') : $t('Daugiau') }}</span>
+          <span>{{ variant === 'past' ? $t('common.view') : $t('common.more') }}</span>
           <IFluentArrowUpRight20Regular class="size-4" />
         </component>
       </div>

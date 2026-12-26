@@ -8,7 +8,7 @@
 <p>{{ __('mail.public_description') }}</p>
 <p><a href="{{ config('app.url') }}">{{ __('mail.open_public_site') }}</a></p>
 @else
-<p>Mano VU SA – <a href="{{ route('dashboard') }}">{{ __('mail.platform_description') }}</a></p>
+<p>{{ __('Mano VU SA') }} – <a href="{{ route('dashboard') }}">{{ __('mail.platform_description') }}</a></p>
 @endif
 {{ Illuminate\Mail\Markdown::parse($slot) }}
 </td>

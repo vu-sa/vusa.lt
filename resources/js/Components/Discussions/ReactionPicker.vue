@@ -9,7 +9,7 @@
       side="top"
       align="end"
       :side-offset="4"
-      class="w-auto p-1 shadow-none"
+      class="w-auto p-1"
       data-slot="reaction-picker"
       @pointerenter="cancelClose"
       @pointerleave="onPointerLeave"

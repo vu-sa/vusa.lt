@@ -159,7 +159,7 @@
       <g :transform="`translate(0, ${header + rows.length * CELL})`" data-slot="grid-totals">
         <line :x1="0" :x2="layout.width" :y1="0" :y2="0" class="stroke-foreground/40" />
         <text :x="0" :y="CELL / 2" dominant-baseline="central" class="fill-foreground text-[13px] font-semibold">
-          {{ $t('visak.statistics.total') }}
+          {{ $t('common.total') }}
         </text>
         <text
           v-for="(total, index) in columnTotals"

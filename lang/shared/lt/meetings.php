@@ -20,7 +20,6 @@ return [
         'no_personal_data' => 'Nekelk ir nesaugok perteklinės asmeninės informacijos ar asmeninių failų.',
         'publish_hint' => 'Išsaugojus tikrasis pavadinimas ir punkto turinys bus rodomi visur, kur skelbiama šio posėdžio darbotvarkė.',
         'placeholder' => 'Šio darbotvarkės punkto turinys skirtas vidiniam darbui.',
-        'back_to_meeting' => 'Grįžti į posėdį',
         'spotlight_title' => 'Pasirink punkto matomumą',
         'spotlight_body' => 'Redaguodamas punktą gali palikti jo turinį tik viduje ir nurodyti viešą pavadinimą.',
         'documents_hint' => 'Punkto matomumas nekeičia atskirai paskelbtų dokumentų, posėdžio aprašymo ar kitur nukopijuoto teksto. Prieš skelbdamas patikrink ir juos.',

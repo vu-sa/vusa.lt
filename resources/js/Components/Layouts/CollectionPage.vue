@@ -20,7 +20,7 @@
     <section class="min-w-0 max-w-full flex flex-col gap-2 border-b border-border pb-3 lg:gap-3 lg:pb-4" :aria-label="$t('Paieška ir filtrai')">
       <CollectionControlRow
         :query="source.query.value"
-        :placeholder="searchPlaceholder ?? $t('Ieškoti')"
+        :placeholder="searchPlaceholder ?? $t('common.search')"
         :has-filters="source.facets.value.length > 0 || Boolean(trash && (trash.active || trash.count > 0)) || (!isAtLeastMd && Boolean(quickFilters?.length))"
         :filters-open="isAtLeastMd ? filtersOpen : sheetOpen"
         :active-filter-count="source.activeFilterCount.value + (trash?.active ? 1 : 0)"
@@ -28,7 +28,7 @@
         @toggle-filters="toggleFilters"
       >
         <template #view-toggle>
-          <CollectionViewToggle :model-value="view" :views="availableViews" @update:model-value="setView" />
+          <CollectionViewToggle :model-value="view" :views="availableViews" @update:model-value="changeView" />
         </template>
       </CollectionControlRow>
 
@@ -61,7 +61,7 @@
       role="status"
     >
       <Trash2 class="size-4 shrink-0" aria-hidden="true" />
-      {{ $t('Rodomi ištrinti įrašai. Juos gali atkurti arba ištrinti visam laikui.') }}
+      {{ $t('trash.notice') }}
     </p>
 
     <CollectionResults
@@ -107,6 +107,7 @@
       </template>
       <template v-if="$slots.cell" #cell="slotProps">
         <span v-if="slotProps.column.key === DELETED_AT_COLUMN" class="tabular-nums text-muted-foreground">{{ deletedOn(slotProps.item) ?? '—' }}</span>
+        <span v-else-if="recordDates && isRecordDate(slotProps.column.key)" class="tabular-nums text-muted-foreground">{{ recordDate(slotProps.item, slotProps.column.key) }}</span>
         <slot v-else name="cell" v-bind="slotProps" />
       </template>
       <template v-if="$slots['table-action']" #table-action="slotProps">
@@ -173,6 +174,8 @@ import { useCollectionView, type CollectionViewMode } from '@/Composables/useCol
 import { useListDetailSelection } from '@/Composables/useListDetailSelection';
 import { formatRecordDate } from '@/Utils/dateTime';
 
+import { useListUsage } from './useListUsage';
+
 provide(EMPTY_STATE_HEADING_KEY, 'h2');
 
 const props = withDefaults(defineProps<{
@@ -205,6 +208,10 @@ const props = withDefaults(defineProps<{
   /** Keep table columns within assigned widths when cells contain long text. */
   tableFixed?: boolean;
   rowMuted?: (item: T) => boolean;
+  /** Adds the Sukurta and Atnaujinta columns, off until "Stulpeliai" turns them on. */
+  recordDates?: boolean;
+  /** For a configuration list of a few dozen rows at most: no view toggle, column menu or record dates. */
+  compact?: boolean;
 }>(), {
   eyebrow: undefined,
   lead: undefined,
@@ -243,9 +250,27 @@ const slots = defineSlots<{
 // Every trash view says when a record was deleted, so pages do not each add the column.
 const DELETED_AT_COLUMN = 'deleted_at';
 
-const shownColumns = computed<CollectionColumn[] | undefined>(() => (props.trash?.active && props.columns
-  ? [...props.columns, { key: DELETED_AT_COLUMN, label: $t('Ištrinta'), class: 'w-36', sortField: 'deleted_at', pinned: true }]
-  : props.columns));
+const RECORD_DATE_COLUMNS = ['created_at', 'updated_at'] as const;
+type RecordDateColumn = typeof RECORD_DATE_COLUMNS[number];
+
+const shownColumns = computed<CollectionColumn[] | undefined>(() => props.columns && [
+  ...(props.compact ? props.columns.map(column => ({ ...column, pinned: true })) : props.columns),
+  ...(props.recordDates && !props.compact
+    ? [
+        { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
+        { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
+      ]
+    : []),
+  ...(props.trash?.active
+    ? [{ key: DELETED_AT_COLUMN, label: $t('Ištrinta'), class: 'w-36', sortField: 'deleted_at', pinned: true }]
+    : []),
+]);
+
+const isRecordDate = (key: string): key is RecordDateColumn => (RECORD_DATE_COLUMNS as readonly string[]).includes(key);
+
+function recordDate(item: T, key: RecordDateColumn): string {
+  return formatRecordDate((item as Partial<Record<RecordDateColumn, number | string | null>>)[key]);
+}
 
 function deletedOn(item: T): string | null {
   const deletedAt = (item as { deleted_at?: string | null }).deleted_at;
@@ -261,7 +286,18 @@ const { view, availableViews, setView, filtersOpen } = useCollectionView({
   defaultView: props.defaultView,
   views: props.availableViews,
   hasPreview: Boolean(slots.preview),
+  compact: props.compact,
 });
+
+const { onUserViewChange } = useListUsage({
+  collection: () => props.collection,
+  view,
+  disabled: () => Boolean(props.trash?.active),
+});
+
+function changeView(next: CollectionViewMode): void {
+  onUserViewChange(() => setView(next));
+}
 
 // --- Selection (TanStack row selection, keyed by itemKey) ------------------------------------
 
@@ -318,7 +354,7 @@ const { sheetOpen, toggleFilters } = useCollectionControls(isAtLeastMd, filtersO
 const isFiltered = computed(() => props.source.query.value.trim() !== '' || props.source.activeFilterCount.value > 0);
 
 const activeChips = computed<CollectionChip[]>(() => [
-  ...(props.trash?.active ? [{ id: '__trash', label: $t('Ištrinti') }] : []),
+  ...(props.trash?.active ? [{ id: '__trash', label: $t('trash.title') }] : []),
   ...props.source.chips.value,
 ]);
 

@@ -25,7 +25,7 @@
         @click="chooseBulk"
       />
       <ActionChoiceButton
-        :title="$t('action_window.meeting.agenda.skip')"
+        :title="$t('common.skip')"
         :description="$t('action_window.meeting.agenda.skip_description')"
         :icon="SkipForward"
         @click="skip"
@@ -37,7 +37,7 @@
         {{ $t('action_window.common.error') }}
       </p>
       <Button type="button" variant="outline" size="sm" class="pointer-coarse:h-11" @click="loadSchemas">
-        {{ $t('Bandyti dar kartą') }}
+        {{ $t('common.try_again') }}
       </Button>
     </div>
     <!-- Never the plain editor while unsure: its rows are public, and a templated body's hold names. -->
@@ -56,7 +56,7 @@
       <div class="flex items-center gap-2">
         <Button variant="ghost" size="lg" class="pointer-coarse:h-11" @click="editing = false">
           <ChevronLeft class="size-4" />
-          {{ $t('action_window.common.back') }}
+          {{ $t('common.back') }}
         </Button>
         <ActionWindowPrimaryButton class="flex-1" :disabled="!schemasReady" @click="submit">
           {{ $t('action_window.common.continue') }}

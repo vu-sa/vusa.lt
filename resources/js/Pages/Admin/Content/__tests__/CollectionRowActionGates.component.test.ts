@@ -29,9 +29,6 @@ vi.mock('@/Composables/useRowAbilities', () => ({
 vi.mock('@/Composables/useAdminNavigation', () => ({
   useAdminNavigation: () => ({ hasCollectionAction: () => false }),
 }));
-vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: ref(true), dismiss: vi.fn() }),
-}));
 vi.mock('@/Composables/useCollectionSource', () => {
   const source = () => ({
     items: ref([]),
@@ -117,11 +114,11 @@ describe.each(cases)('$prefix row actions', (testCase) => {
   it.each([false, true])('retains labelled editor access and the existing delete/duplicate gates (%s)', (allowed) => {
     const actions = actionsFor(testCase, allowed);
     if (testCase.domainType) {
-      expect(actions[0]).toMatchObject({ role: 'open', primary: true, label: 'Atidaryti', href: route(`${testCase.prefix}.show`, '1') });
-      expect(actions[1]).toMatchObject({ role: 'edit', label: 'Redaguoti', href: route(`${testCase.prefix}.edit`, '1') });
+      expect(actions[0]).toMatchObject({ role: 'open', primary: true, label: 'common.open', href: route(`${testCase.prefix}.show`, '1') });
+      expect(actions[1]).toMatchObject({ role: 'edit', label: 'common.edit', href: route(`${testCase.prefix}.edit`, '1') });
     }
     else {
-      expect(actions[0]).toMatchObject({ role: 'edit', label: 'Redaguoti', href: route(`${testCase.prefix}.edit`, '1') });
+      expect(actions[0]).toMatchObject({ role: 'edit', label: 'common.edit', href: route(`${testCase.prefix}.edit`, '1') });
     }
     expect(kinds(actions)).toEqual([
       ...(testCase.domainType ? ['open'] : []),
@@ -270,7 +267,7 @@ describe.each(publishingCases.filter(testCase => testCase.rowAbilities))('$prefi
 it('marks stopped event types before the name and mutes them without a duplicate status column', () => {
   const inactive = { id: 1, name: { lt: 'Tipas', en: 'Type' }, slug: 'type', is_active: false };
   const wrapper = mount(IndexEventType, {
-    props: { abilities: { update: true, delete: false, restore: false }, eventTypes: emptyPage },
+    props: { abilities: { update: true, delete: false, restore: false }, eventTypes: [], deletedCount: 0 },
     global: { stubs: {
       CollectionPage: {
         name: 'CollectionPage',

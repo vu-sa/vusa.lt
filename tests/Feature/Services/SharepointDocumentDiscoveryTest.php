@@ -168,6 +168,12 @@ test('a new file arrives as pending, without a public link, with its metadata', 
         ->and($document->metadataProblems())->toBeEmpty()
         ->and($document->shouldBeSearchable())->toBeFalse()
         ->and(app(DocumentDiscoverySettings::class)->delta_link)->toBe('delta-2');
+
+    expect($document->activitiesAsSubject()->count())->toBe(0);
+
+    $document->update(['title' => 'Atnaujintas protokolas']);
+
+    expect($document->activitiesAsSubject()->where('event', 'updated')->count())->toBe(1);
 });
 
 test('a renamed folder moves the stored paths of everything under it, though Graph sends only the folder', function (): void {

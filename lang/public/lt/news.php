@@ -16,9 +16,7 @@ return [
         'search_unit' => 'Ieškoti padalinio',
         'search_year' => 'Ieškoti metų',
         'search_tag' => 'Ieškoti žymos',
-        'active_filters' => 'Aktyvūs filtrai',
         'no_news' => 'Naujienų nerasta',
         'no_news_description' => 'Pagal pasirinktus kriterijus naujienų nerasta. Pabandykite pakeisti paieškos frazę arba išvalyti filtrus.',
-        'clear_filters' => 'Išvalyti filtrus',
     ],
 ];

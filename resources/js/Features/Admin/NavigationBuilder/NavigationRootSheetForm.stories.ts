@@ -8,7 +8,7 @@ import NavigationRootSheetForm from './NavigationRootSheetForm.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(NavigationRootSheetForm, 'Atidaryti formą'),
-  title: 'Admin/Forms/Content/Navigation menu',
+  title: 'Admin/Navigation/Navigation menu form',
   component: NavigationRootSheetForm,
   globals: { surface: 'admin' },
   args: {

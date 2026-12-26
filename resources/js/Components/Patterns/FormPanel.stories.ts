@@ -13,7 +13,7 @@ import FormToggleRow from './FormToggleRow.vue';
 
 /** A titled group of settings, mostly in a form's side column. */
 const meta = preview.meta({
-  title: 'Admin/Forms/Building blocks/Panel',
+  title: 'Admin UI/Page layouts/Form panel',
   component: FormPanel,
   subcomponents: { FormCheckboxRow, FormToggleRow },
   globals: { surface: 'admin' },

@@ -52,7 +52,7 @@ describe('TagSheetForm', () => {
     const form = vi.mocked(useForm).mock.results[0].value;
     const post = vi.spyOn(form, 'post').mockImplementation(() => {});
 
-    expect(wrapper.text()).toContain('Nauja žyma');
+    expect(wrapper.text()).toContain('entity_actions.new:tag');
     expect(wrapper.get('section').attributes('data-dirty')).toBe('false');
     await wrapper.get('[data-testid="description"]').setValue('Naujas aprašymas');
     expect(wrapper.get('section').attributes('data-dirty')).toBe('true');
@@ -88,7 +88,7 @@ describe('TagSheetForm', () => {
     const form = vi.mocked(useForm).mock.results[0].value;
     const patch = vi.spyOn(form, 'patch').mockImplementation(() => {});
 
-    expect(wrapper.text()).toContain('Redaguoti žymą');
+    expect(wrapper.text()).toContain('entity_actions.edit:tag');
     expect(wrapper.get<HTMLInputElement>('#tag-alias').element.value).toBe('stipendijos');
     expect(wrapper.get<HTMLTextAreaElement>('[data-testid="description"]').element.value).toBe(description?.lt ?? '');
     await wrapper.get('[data-testid="description"]').setValue('Pakeistas aprašymas');

@@ -9,16 +9,17 @@
     :available-views="['preview', 'table', 'rows']"
     :item-key="taskKey"
     :columns
+    record-dates
     table-fixed
     :quick-filters
-    :search-placeholder="$t('tasks.collection.search')"
+    :search-placeholder="entityText('search', 'task')"
     @row-action="(item, key) => runAction(item, key as TaskActionKey)"
     @quick-filter="toggleQuickFilter"
   >
     <template v-if="scope === 'mine' && canViewAllTasks" #actions>
       <Button as-child variant="outline" size="lg">
         <Link :href="route('tasks.summary')">
-          {{ $t('tasks.collection.all_tasks') }}
+          {{ entityText('all', 'task') }}
           <ArrowRight aria-hidden="true" />
         </Link>
       </Button>
@@ -28,7 +29,6 @@
       <TaskRow
         :task="item"
         :actions="view === 'preview' ? [] : recordActions"
-        :spotlight="item === source.items.value[0]"
         :loading="loadingTaskId === item.id"
         :hide-actions="view === 'preview'"
         @open="detailDialogs.openTaskDetail(item)"
@@ -69,7 +69,6 @@
       <span v-else-if="column.key === 'due_date'" :class="['text-sm tabular-nums', getDueDateUrgencyClasses(item)]">
         {{ item.due_date ? formatTaskDueDate(item.due_date, dateLocale) : '—' }}
       </span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item }">
@@ -90,7 +89,7 @@
     :open="taskPendingDeletion !== null"
     :title="$t('tasks.delete_confirm_title')"
     :description="$t('tasks.delete_confirm_description', { name: taskPendingDeletion?.name ?? '' })"
-    :confirm-label="$t('forms.delete')"
+    :confirm-label="$t('common.delete')"
     destructive
     @update:open="!$event && (taskPendingDeletion = null)"
     @confirm="deleteTask"
@@ -115,7 +114,6 @@ import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { withOptimisticRollback } from '@/Composables/useOptimisticVisit';
-import { formatRecordDate } from '@/Utils/dateTime';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
@@ -140,6 +138,7 @@ import TaskCompletionControl from '@/Features/Admin/TaskManager/TaskCompletionCo
 import TaskPreview from '@/Features/Admin/TaskManager/TaskPreview.vue';
 import TaskRow from '@/Features/Admin/TaskManager/TaskRow.vue';
 import { TaskActionType } from '@/Types/TaskTypes';
+import { entityText } from '@/Utils/entityText';
 
 const TaskDetailDialog = defineAsyncComponent(() => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'));
 
@@ -214,7 +213,7 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
   ...(props.scope === 'tenant' && props.tenants.length > 1
     ? [{
         field: 'tenant',
-        label: $t('Padalinys'),
+        label: $t('forms.fields.tenant'),
         values: props.tenants.map(tenant => ({ value: String(tenant.id), label: tenant.shortname })),
       }]
     : []),
@@ -276,8 +275,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'subject', label: $t('tasks.collection.column_subject'), class: 'w-44' },
   { key: 'users', label: $t('tasks.collection.column_assignees'), class: 'w-36' },
   { key: 'due_date', label: $t('tasks.collection.column_due'), class: 'w-32' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 // --- Quick filters carry their counts; they replace the old stat cards --------------------------

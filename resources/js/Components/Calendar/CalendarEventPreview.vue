@@ -16,7 +16,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="editHref">
-            {{ $t('Redaguoti renginį') }}
+            {{ entityText('edit', 'calendar') }}
           </Link>
         </Button>
       </slot>
@@ -26,7 +26,7 @@
       <PreviewFact :label="$t('Pradžia')" :value="event.startsAt" tabular />
       <PreviewFact v-if="event.endsAt" :label="$t('Pabaiga')" :value="event.endsAt" tabular />
       <PreviewFact v-if="event.location" :label="$t('Vieta')" :value="event.location" />
-      <PreviewFact :label="$t('Padalinys')" :value="event.tenantShortname" />
+      <PreviewFact :label="$t('forms.fields.tenant')" :value="event.tenantShortname" />
     </PreviewFacts>
   </PreviewPane>
 </template>
@@ -39,6 +39,7 @@ import { computed } from 'vue';
 import { PreviewFact, PreviewFacts, PreviewPane, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { contentStatuses } from '@/Constants/statusIcons';
+import { entityText } from '@/Utils/entityText';
 
 import type { CalendarEventPreviewModel } from './calendarEventPreview';
 

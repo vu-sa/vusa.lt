@@ -29,11 +29,11 @@
           </p>
         </div>
         <div class="flex gap-1">
-          <Button type="button" variant="ghost" voice="sentence" class="min-h-11" :aria-label="`${$t('Redaguoti')}: ${audience.label}`" @click="edit(index)">
-            {{ $t('Redaguoti') }}
+          <Button type="button" variant="ghost" voice="sentence" class="min-h-11" :aria-label="`${$t('common.edit')}: ${audience.label}`" @click="edit(index)">
+            {{ $t('common.edit') }}
           </Button>
-          <Button v-if="!isSystem" type="button" variant="ghost" voice="sentence" class="min-h-11" :aria-label="`${$t('Pašalinti')}: ${audience.label}`" @click="audiences.splice(index, 1)">
-            {{ $t('Pašalinti') }}
+          <Button v-if="!isSystem" type="button" variant="ghost" voice="sentence" class="min-h-11" :aria-label="`${$t('common.remove')}: ${audience.label}`" @click="audiences.splice(index, 1)">
+            {{ $t('common.remove') }}
           </Button>
         </div>
       </li>

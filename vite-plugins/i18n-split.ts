@@ -199,6 +199,24 @@ function parseTranslationsFromDir(dirPath: string, locale: string, strict: boole
   return result;
 }
 
+/** Sentence keys of one scope, kept flat in `lang/<scope>/<locale>.json`. */
+function parseJsonTranslations(dirPath: string, locale: string, strict: boolean): ParsedTranslations {
+  const filePath = join(dirPath, `${locale}.json`);
+
+  if (!existsSync(filePath)) {
+    return {};
+  }
+
+  try {
+    return JSON.parse(readFileSync(filePath, 'utf-8')) as ParsedTranslations;
+  }
+  catch (parseError) {
+    if (strict) throw new Error(`[i18n-split] Failed to parse ${filePath}`, { cause: parseError });
+    console.warn(`[i18n-split] Warning: Failed to parse ${filePath}:`, parseError);
+    return {};
+  }
+}
+
 /**
  * Merge multiple translation objects
  */
@@ -219,9 +237,11 @@ export function generateI18nTranslationFiles(rootDir: string, options: I18nSplit
   const strict = options.strict ?? false;
 
   for (const lang of languages) {
-    const sharedTranslations = parseTranslationsFromDir(join(langDir, 'shared'), lang, strict);
-    const adminTranslations = parseTranslationsFromDir(join(langDir, 'admin'), lang, strict);
-    const publicTranslations = parseTranslationsFromDir(join(langDir, 'public'), lang, strict);
+    const [sharedTranslations, adminTranslations, publicTranslations] = ['shared', 'admin', 'public'].map((scope) => {
+      const dir = join(langDir, scope);
+
+      return mergeTranslations(parseJsonTranslations(dir, lang, strict), parseTranslationsFromDir(dir, lang, strict));
+    }) as [ParsedTranslations, ParsedTranslations, ParsedTranslations];
 
     const adminCombined = mergeTranslations(sharedTranslations, adminTranslations);
     writeFileSync(
@@ -276,12 +296,12 @@ export default function i18nSplit(options: I18nSplitOptions = {}): Plugin {
 
       for (const dir of watchDirs) {
         if (existsSync(dir)) {
-          server.watcher.add(join(dir, '**/*.php'));
+          server.watcher.add(dir);
         }
       }
 
       server.watcher.on('change', (file) => {
-        if (file.endsWith('.php') && watchDirs.some(dir => file.startsWith(dir))) {
+        if (['.php', '.json'].includes(extname(file)) && watchDirs.some(dir => file.startsWith(dir))) {
           console.log(`[i18n-split] Translation file changed: ${file}`);
           generateTranslationFiles();
         }

@@ -66,6 +66,36 @@ describe('DocumentListItem', () => {
     expect(wrapper.find('h3 [data-slot="search-match"]').exists()).toBe(false);
   });
 
+  test('shows where a file text match was found, even without a summary', () => {
+    const matches = documentWithMatch({ document: { title: baseDocument.title }, highlights: [
+      { field: 'body', snippet: 'dėl ⟦stipendijų⟧ skyrimo' },
+    ] }) as SearchMatchDocument;
+    const wrapper = mount(DocumentListItem, { props: { document: { ...baseDocument, ...matches } }, global: { stubs } });
+
+    expect(wrapper.get('[data-field="body"]').text()).toBe('dėl stipendijų skyrimo');
+    expect(wrapper.text()).toContain('search.document_found_in_text');
+  });
+
+  test('quotes the file when only another form of the word matched', () => {
+    const matches = documentWithMatch({ document: { title: baseDocument.title }, highlights: [
+      { field: 'search_text_lt', snippet: 'skirti ⟦stipendijas⟧ studentams' },
+    ] }) as SearchMatchDocument;
+    const row = (document: Partial<DocumentDisplayItem>) => mount(DocumentListItem, { props: { document: { ...baseDocument, ...matches, ...document } }, global: { stubs } });
+
+    expect(row({}).get('[data-field="body"] mark').text()).toBe('stipendijas');
+    expect(row({ summary: 'Dėl stipendijas gavusių' }).text()).not.toContain('search.document_found_in_text');
+  });
+
+  test('does not claim a summary match came from the file text', () => {
+    const matches = documentWithMatch({ document: { title: baseDocument.title, summary: 'Stipendijų tvarka' }, highlights: [
+      { field: 'summary', snippet: '⟦Stipendijų⟧ tvarka' },
+    ] }) as SearchMatchDocument;
+    const wrapper = mount(DocumentListItem, { props: { document: { ...baseDocument, ...matches, summary: 'Stipendijų tvarka' } }, global: { stubs } });
+
+    expect(wrapper.get('[data-field="summary"]').text()).toBe('Stipendijų tvarka');
+    expect(wrapper.text()).not.toContain('search.document_found_in_text');
+  });
+
   test('highlights a matched year in the date', () => {
     const matches = documentWithMatch({ document: { title: baseDocument.title, document_year: '2024' }, highlights: [
       { field: 'document_year', snippet: '⟦2024⟧' },
@@ -225,7 +255,7 @@ describe('DocumentListItem', () => {
       global: { stubs },
     });
 
-    await wrapper.get('button[aria-label="search.document_copy_link"]').trigger('click');
+    await wrapper.get('button[aria-label="common.copy_link"]').trigger('click');
 
     expect(writeText).toHaveBeenCalledWith('https://ataskaita2023.vusa.lt');
   });

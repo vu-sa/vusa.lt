@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'trigger' => 'Greiti veiksmai',
-    'trigger_short' => 'Veiksmai',
     'personas' => [
         'title' => 'Ką norėtum padaryti?',
         'representative' => [
@@ -19,34 +17,6 @@ return [
         ],
     ],
     'actions' => [
-        'new_meeting' => [
-            'title' => 'Pranešti apie posėdį',
-            'description' => 'Įvyks arba jau įvyko posėdis — užregistruokime jį.',
-        ],
-        'no_meeting' => [
-            'title' => 'Posėdžių nebuvo ar nebus',
-            'description' => 'Pažymėk laikotarpį be posėdžių — kad negautum nereikalingų priminimų.',
-        ],
-        'complete_meeting' => [
-            'title' => 'Papildyti posėdį',
-            'description' => 'Pridėti darbotvarkę ar sprendimus prie jau įvykusio posėdžio.',
-        ],
-        'new_problem' => [
-            'title' => 'Pranešti apie problemą',
-            'description' => 'Pastebėjai, kas studentams neveikia — papasakok.',
-        ],
-        'new_reservation' => [
-            'title' => 'Rezervuoti inventorių',
-            'description' => 'Pasiskolinti VU SA įrangą ar daiktą.',
-        ],
-        'duty_update' => [
-            'title' => 'Atnaujinti pareigybes',
-            'description' => 'Priskirti žmones prie pareigybių naujai kadencijai.',
-        ],
-        'cadences' => [
-            'title' => 'Tvarkyti pareigybių laikotarpius',
-            'description' => 'Laiko juostoje nustatyti, nuo kada iki kada žmonės eina pareigas.',
-        ],
         'manage_info' => [
             'title' => 'Tvarkyti informaciją',
             'description' => 'Visi tau prieinami skyriai: puslapiai, naujienos, institucijos ir kita.',
@@ -124,9 +94,7 @@ return [
             'remove' => 'Šalinti klausimą',
             'bulk' => 'Įkopijuoti visą darbotvarkę',
             'bulk_description' => 'Sukūrus posėdį iš karto atsidarys langas, kur gali įklijuoti visą klausimų sąrašą.',
-            'skip' => 'Praleisti',
             'skip_description' => 'Pridėsiu klausimus vėliau.',
-            'back_to_choice' => 'Grįžti prie pasirinkimo',
         ],
         'review' => [
             'title' => 'Ar viskas gerai?',
@@ -166,7 +134,6 @@ return [
         'review' => [
             'title' => 'Ką ir kam išsiųsime',
             'subtitle' => 'Gavėjų klausimai bus viename pranešime. Laiškus gaus pagal savo pranešimų nustatymus.',
-            'recipients' => 'Gaus: :names · klausiame nuo :date',
             'change_people' => 'Keisti atstovus',
             'change_institutions' => 'Keisti institucijas',
             'note' => 'Žinutė gavėjams (nebūtina)',
@@ -216,13 +183,9 @@ return [
         'missing_decisions' => 'Trūksta sprendimų',
     ],
     'common' => [
-        'back' => 'Atgal',
-        'close' => 'Uždaryti',
-        'change' => 'Keisti',
         'continue' => 'Toliau',
         'step' => 'Žingsnis',
         'review' => 'Peržiūra',
-        'loading' => 'Kraunama…',
         'error' => 'Nepavyko įkelti duomenų. Bandyk dar kartą.',
     ],
 ];

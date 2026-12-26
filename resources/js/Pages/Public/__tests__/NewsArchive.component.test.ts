@@ -214,7 +214,7 @@ describe('Public/NewsArchive.vue', () => {
     const searchInput = wrapper.find('[data-slot="public-search-input"] input');
     expect(searchInput.exists()).toBe(true);
     expect(wrapper.text()).toContain('Filtrai');
-    expect(wrapper.text()).toContain('Rikiuoti');
+    expect(wrapper.text()).toContain('common.sort');
     expect(searchInput.attributes('aria-label')).toBe('news.archive.search_placeholder');
     expect(searchInput.element.closest('div[data-nosnippet]')).not.toBeNull();
   });

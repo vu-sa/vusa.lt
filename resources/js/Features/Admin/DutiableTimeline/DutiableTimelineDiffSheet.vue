@@ -81,10 +81,10 @@
 
       <SheetFooter class="border-t border-border pt-3">
         <Button variant="ghost" size="sm" @click="emit('update:open', false)">
-          {{ $t('dutiables.timeline.diff.cancel') }}
+          {{ $t('common.go_back') }}
         </Button>
         <Button size="sm" :disabled="processing || !canConfirm" @click="emit('confirm')">
-          {{ $t('dutiables.timeline.diff.confirm') }}
+          {{ $t('common.save') }}
         </Button>
       </SheetFooter>
     </SheetContent>

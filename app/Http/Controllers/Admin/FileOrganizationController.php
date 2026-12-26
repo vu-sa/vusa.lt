@@ -6,7 +6,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Requests\Files\MoveFilesRequest;
 use App\Http\Requests\Files\RenameFileRequest;
 use App\Models\File;
-use App\Services\FileStorageService;
+use App\Services\Files\FileStorageService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;

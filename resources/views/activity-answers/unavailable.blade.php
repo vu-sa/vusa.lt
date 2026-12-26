@@ -9,7 +9,7 @@
 </head>
 <body data-surface="public" class="min-h-screen bg-background text-foreground">
     <main class="mx-auto max-w-xl px-5 py-16">
-        <p class="text-xs font-bold uppercase tracking-wide text-muted-foreground">Mano VU SA</p>
+        <p class="text-xs font-bold uppercase tracking-wide text-muted-foreground">{{ __('Mano VU SA') }}</p>
         <h1 class="mt-3 text-2xl font-bold">{{ __('activity_requests.unavailable_title') }}</h1>
         <p class="mt-4 text-muted-foreground">{{ __('activity_requests.unavailable_body') }}</p>
         <a href="{{ route('dashboard') }}" class="mt-6 inline-flex min-h-11 items-center text-brand">{{ __('activity_requests.open_mano') }}</a>

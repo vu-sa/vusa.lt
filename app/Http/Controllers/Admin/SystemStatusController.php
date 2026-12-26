@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Requests\RunSystemMaintenanceRequest;
 use App\Models\Role;
 use App\Services\DeviceMetricService;
+use App\Services\ListMetricService;
 use App\Services\SystemMaintenanceService;
 use App\Services\SystemMonitorService;
 use Illuminate\Http\RedirectResponse;
@@ -19,6 +20,7 @@ class SystemStatusController extends AdminController
     public function __construct(
         private readonly SystemMonitorService $monitor,
         private readonly DeviceMetricService $deviceMetrics,
+        private readonly ListMetricService $listMetrics,
     ) {}
 
     #[Authorize('viewAny', Role::class)]
@@ -28,6 +30,7 @@ class SystemStatusController extends AdminController
             'lastUpdated' => now()->toISOString(),
             'status' => $this->monitor->getAllStatus(),
             'deviceMetrics' => $this->deviceMetrics->getRecentMetrics(30),
+            'listMetrics' => $this->listMetrics->recent(30),
             'maintenanceActions' => $request->user()->isSuperAdmin()
                 ? array_map(fn (SystemMaintenanceAction $action) => [
                     'action' => $action->value,

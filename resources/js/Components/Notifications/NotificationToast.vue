@@ -22,7 +22,7 @@
     <NotificationLink
       v-if="url"
       :href="url"
-      :aria-label="$t('Peržiūrėti')"
+      :aria-label="$t('common.view')"
       class="inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-brand hover:text-foreground"
     >
       <ArrowRight class="size-3.5" />

@@ -92,7 +92,7 @@ Iki v3 kartą sukurta failo nuoroda veikdavo tol, kol failas būdavo ištrintas.
 
 ### Ištrinti failą
 
-Failo eilutės meniu **⋯** spausk **Ištrinti** ir patvirtink. Failas perkeliamas į SharePoint šiukšlinę, o jo
+Failo eilutės meniu **⋯** spausk **Ištrinti** ir patvirtink. Failas perkeliamas į SharePoint šiukšliadėžę, o jo
 nuoroda nustoja veikti. Jei SharePoint laikinai nepasiekiamas, failas pažymimas kaip ištrintas
 ir iš sąrašo dingsta.
 

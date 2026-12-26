@@ -55,11 +55,11 @@ describe('FacetPopover', () => {
 
   it('shows Išvalyti only when the caller can clear', async () => {
     const plain = await open({});
-    expect(document.querySelector('[data-slot="facet-popover-content"]')?.textContent).not.toContain('Išvalyti');
+    expect(document.querySelector('[data-slot="facet-popover-content"]')?.textContent).not.toContain('common.clear');
     plain.unmount();
 
     const clearable = await open({ clearable: true });
-    const clear = [...document.querySelectorAll<HTMLButtonElement>('[data-slot="facet-popover-content"] button')].find(button => button.textContent?.includes('Išvalyti'));
+    const clear = [...document.querySelectorAll<HTMLButtonElement>('[data-slot="facet-popover-content"] button')].find(button => button.textContent?.includes('common.clear'));
     clear?.click();
     expect(clearable.emitted('clear')).toHaveLength(1);
     clearable.unmount();

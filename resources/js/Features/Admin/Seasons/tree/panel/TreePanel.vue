@@ -87,7 +87,7 @@
             {{ $t('season.tree.carrying_hint') }}
           </p>
           <Button variant="outline" size="sm" voice="sentence" class="shrink-0 pointer-coarse:min-h-11" data-slot="tree-cancel" @click="cancelHanging">
-            {{ $t('season.tree.cancel') }}
+            {{ $t('common.cancel') }}
           </Button>
         </div>
 
@@ -246,7 +246,7 @@
             </div>
             <DialogFooter class="shrink-0 gap-2 border-t border-border pt-3">
               <Button variant="ghost" voice="sentence" @click="choosing = false">
-                {{ $t('season.tree.cancel') }}
+                {{ $t('common.cancel') }}
               </Button>
               <Button variant="brand" :disabled="busy" data-slot="ornament-dialog-hang" @click="hangFromBox">
                 {{ mine.ornament ? $t('season.tree.rehang') : $t('season.tree.hang') }}
@@ -437,7 +437,8 @@ import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
-import { formatNearDate, formatTime } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatTime } from '@/Utils/dateTime';
 
 import HeartGiversHoverCard from '../ornament/HeartGiversHoverCard.vue';
 import { useOrnamentText } from '../ornament/ornamentText';
@@ -452,6 +453,8 @@ import OrnamentBox from './OrnamentBox.vue';
 import OrnamentChooser from './OrnamentChooser.vue';
 import OrnamentCustomizer from './OrnamentCustomizer.vue';
 import OrnamentPreview from './OrnamentPreview.vue';
+
+const { formatNearDate } = useDateFormatter();
 
 const ornamentText = useOrnamentText();
 

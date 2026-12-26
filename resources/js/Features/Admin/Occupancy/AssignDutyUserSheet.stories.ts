@@ -9,7 +9,7 @@ import AssignDutyUserSheet from './AssignDutyUserSheet.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(AssignDutyUserSheet, 'Priskirti narį'),
-  title: 'Admin/Forms/People/Assign member',
+  title: 'Admin/People/Assign member',
   component: AssignDutyUserSheet,
   globals: { surface: 'admin' },
   args: {

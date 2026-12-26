@@ -280,7 +280,7 @@
               @click="deleteOpen = true"
             >
               <Trash2 class="size-4" />
-              {{ $t('Ištrinti') }}
+              {{ $t('common.delete') }}
             </Button>
           </div>
         </div>
@@ -298,7 +298,7 @@
       v-model:open="deleteOpen"
       :title="$t('Ištrinti priskyrimą?')"
       :description="$t('Pareigybės laikotarpis bus pašalintas.')"
-      :confirm-label="$t('Ištrinti')"
+      :confirm-label="$t('common.delete')"
       destructive
       @confirm="deleteOccupancy"
     />
@@ -338,23 +338,16 @@ import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
 import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import { NativeSelect, type NativeSelectOption } from '@/Components/ui/native-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
-import { useApi } from '@/Composables/useApi';
+import { useDutyCadences, type DutyCadence } from '@/Composables/useDutyCadences';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import type { AssignmentDuty, AssignmentTerm, AssignmentUser, ExistingTerm } from '@/Types/DutyAssignment';
 import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
 import { inheritedLanguages, MENTORING_LANGUAGES, offersMentoringLanguage, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
 import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
+import { entityText } from '@/Utils/entityText';
 
 import DutySearchField, { type DutyHit } from './DutySearchField.vue';
-
-interface CadenceOption {
-  id: string;
-  label: string;
-  start_date: string;
-  end_date: string;
-  is_current: boolean;
-}
 
 /** A padalinys the duty offers seats to, with its current count. */
 export interface QuotaTenant {
@@ -414,10 +407,10 @@ const canEndTerm = computed(() => !!props.dutiable && termStatus(props.dutiable 
 
 const sheetTitle = computed(() => {
   if (isEditing.value) {
-    return $t('Redaguoti pareigybės laikotarpį');
+    return entityText('edit', 'dutiable');
   }
 
-  return pickDuty.value ? $t('Pridėti pareigybę') : $t('Priskirti');
+  return pickDuty.value ? entityText('add', 'duty') : $t('Priskirti');
 });
 const sheetDescription = computed(() => {
   if (isEditing.value) {
@@ -461,7 +454,7 @@ const quotaTenantOptions = computed<NativeSelectOption[]>(() => props.quotaTenan
   label: tenant.quota === null ? tenant.shortname : `${tenant.shortname} · ${tenant.occupied}/${tenant.quota}`,
 })));
 
-const saveLabel = computed(() => (isEditing.value ? $t('Išsaugoti') : $t('Priskirti')));
+const saveLabel = computed(() => (isEditing.value ? $t('common.save') : $t('Priskirti')));
 
 // A programme only means something on a curator's term; one already set is never hidden.
 const mayBeCurator = computed(() => dutyTypeIds.value === null
@@ -546,38 +539,50 @@ watch(chosenDuty, (hit) => {
   form.study_degrees = [];
 });
 
-const cadenceDutyId = computed(() => (pickDuty.value ? chosenDuty.value?.id : dutyContext.value?.id) ?? null);
-const cadencesUrl = ref('');
-const { data: cadencesData, execute: fetchCadences } = useApi<CadenceOption[]>(cadencesUrl, {
-  immediate: false,
-  showErrorToast: false,
-});
-const cadences = computed(() => (cadencesUrl.value ? cadencesData.value ?? [] : []));
 const selectedCadence = ref<string>(CUSTOM_DATES);
 // A new term defaults to the current cadence once the list arrives.
 const awaitingDefaultCadence = ref(false);
 
-function loadCadences() {
-  const dutyId = cadenceDutyId.value;
+// Reset chosenDuty before cadenceDutyId evaluates on reopen so a prior selection never refetches.
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (!isOpen) {
+      return;
+    }
 
-  if (!props.open || !dutyId || isExOfficio.value) {
-    cadencesUrl.value = '';
-    return;
+    form.defaults(initialValues());
+    form.reset();
+    form.clearErrors();
+    member.value = initialMember();
+    chosenDuty.value = null;
+    extrasOpen.value = hasExtras();
+    descriptionLocale.value = 'lt';
+    selectedCadence.value = CUSTOM_DATES;
+    awaitingDefaultCadence.value = !isEditing.value;
+  },
+  { immediate: true },
+);
+
+const cadenceDutyId = computed(() => {
+  if (!props.open || isExOfficio.value) {
+    return null;
   }
 
-  cadencesUrl.value = route('api.v1.admin.duties.cadences', dutyId);
-  fetchCadences();
-}
+  return (pickDuty.value ? chosenDuty.value?.id : dutyContext.value?.id) ?? null;
+});
 
-watch(cadenceDutyId, () => {
-  if (props.open) {
+const { cadences } = useDutyCadences(cadenceDutyId);
+
+watch(cadenceDutyId, (dutyId) => {
+  if (dutyId) {
+    selectedCadence.value = CUSTOM_DATES;
     awaitingDefaultCadence.value = !isEditing.value;
-    loadCadences();
   }
 });
 
 /** Joining mid-term starts today; a past or future term is recorded in full. */
-const presetFor = (cadence: CadenceOption) => {
+const presetFor = (cadence: DutyCadence) => {
   const today = todayIso();
 
   return {
@@ -611,7 +616,7 @@ watch(cadences, (list) => {
   selectedCadence.value = matchingCadence()?.id ?? CUSTOM_DATES;
 });
 
-function applyCadence(cadence: CadenceOption) {
+function applyCadence(cadence: DutyCadence) {
   const preset = presetFor(cadence);
   selectedCadence.value = cadence.id;
   form.start_date = preset.start;
@@ -669,27 +674,6 @@ const takenInRange = computed(() => {
     })
     .map(term => term.user_id);
 });
-
-watch(
-  () => props.open,
-  (isOpen) => {
-    if (!isOpen) {
-      return;
-    }
-
-    form.defaults(initialValues());
-    form.reset();
-    form.clearErrors();
-    member.value = initialMember();
-    chosenDuty.value = null;
-    extrasOpen.value = hasExtras();
-    descriptionLocale.value = 'lt';
-    selectedCadence.value = CUSTOM_DATES;
-    awaitingDefaultCadence.value = !isEditing.value;
-    loadCadences();
-  },
-  { immediate: true },
-);
 
 // The picker speaks UTC-noon Dates; the API and the form speak YYYY-MM-DD.
 const syncCadenceToDates = () => {

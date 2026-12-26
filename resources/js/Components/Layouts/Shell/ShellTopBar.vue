@@ -46,7 +46,7 @@
           @click="emit('create')"
         >
           <MousePointerClick class="size-4" />
-          {{ $t('shell.chrome.actions') }}
+          {{ $t('common.actions') }}
         </Button>
 
         <!-- Phones get these from the bottom bar and the menu. -->

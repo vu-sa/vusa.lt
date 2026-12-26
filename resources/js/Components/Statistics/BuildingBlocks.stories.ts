@@ -21,7 +21,7 @@ const legend = [
 
 /** The frame every chart shares: panel, view switch, legend, tooltip and the filters above them. */
 const meta = preview.meta({
-  title: 'Admin/Statistics/Building blocks',
+  title: 'Admin UI/Charts/Building blocks',
   component: StatisticsPanel,
   subcomponents: { ChartLegend, StatisticsModeSwitch, StatisticsTooltip, StatisticsFilterBar },
   globals: { surface: 'admin' },

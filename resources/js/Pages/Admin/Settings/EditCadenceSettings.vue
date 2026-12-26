@@ -23,7 +23,7 @@
         <template v-if="canEdit" #action>
           <Button type="button" size="xs" variant="outline" class="pointer-coarse:min-h-11" @click="defaultsOpen = true">
             <Pencil class="size-3.5" aria-hidden="true" />
-            {{ $t('cadences.actions.edit') }}
+            {{ $t('common.edit') }}
           </Button>
         </template>
 
@@ -42,13 +42,13 @@
         <template v-if="canEdit" #action>
           <Button type="button" size="xs" variant="outline" :disabled="crud.processing.value" @click="startAdding">
             <Plus class="size-3.5" aria-hidden="true" />
-            {{ $t('cadences.actions.add') }}
+            {{ entityText('add', 'cadence') }}
           </Button>
         </template>
 
         <CadenceList
           :cadences="globalCadences"
-          :empty-message="$t('cadences.global.empty')"
+          :empty-message="entityText('empty', 'cadence')"
           :editing-id="crud.editingId.value"
           :adding="crud.adding.value"
           :processing="crud.processing.value"
@@ -91,7 +91,7 @@
 
             <Button as-child size="xs" variant="ghost" class="pointer-coarse:min-h-11">
               <Link :href="route('institutions.edit', group.institutionId)">
-                {{ $t('cadences.overrides.open') }}
+                {{ entityText('open', 'institution') }}
                 <ExternalLink class="size-3.5" />
               </Link>
             </Button>
@@ -147,6 +147,7 @@ import { CadenceList, prefillFrom, useCadenceCrud, type CadenceDraft, type Caden
 import { FormPanel, SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
+import { entityText } from '@/Utils/entityText';
 
 interface CadenceDefaults {
   default_start_month_day: string;

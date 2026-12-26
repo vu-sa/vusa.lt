@@ -9,7 +9,7 @@
           </div>
           <div>
             <h3 class="text-sm font-semibold text-foreground">
-              {{ $t('Nauja institucija') }}
+              {{ entityText('new', 'institution') }}
             </h3>
             <p class="text-xs text-muted-foreground">
               {{ $t('Užpildyk informaciją apie naują instituciją') }}
@@ -37,7 +37,7 @@
           <!-- Tenant (required) -->
           <div class="space-y-1.5">
             <Label :class="{ 'text-destructive': createErrors['tenant_id'] }">
-              {{ $t('Padalinys') }} *
+              {{ $t('forms.fields.tenant') }} *
             </Label>
             <Select v-model="http.tenant_id">
               <SelectTrigger :class="{ 'border-destructive focus-visible:ring-destructive': createErrors['tenant_id'] }">
@@ -130,7 +130,7 @@
         <!-- Actions -->
         <div class="flex items-center justify-between pt-4 border-t border-border">
           <Button variant="ghost" :disabled="http.processing" @click="cancelCreate">
-            {{ $t('Atšaukti') }}
+            {{ $t('common.cancel') }}
           </Button>
           <Button variant="brand" :disabled="http.processing" @click="createInstitution">
             <Loader2 v-if="http.processing" class="size-4 mr-2 animate-spin" />
@@ -205,7 +205,7 @@
               <div class="flex items-center gap-2">
                 <Building2 class="size-4 text-muted-foreground" />
                 <h3 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {{ $t('Visos institucijos') }}
+                  {{ entityText('all', 'institution') }}
                 </h3>
                 <Badge variant="secondary" class="tabular-nums">
                   {{ filteredOtherInstitutions.length }}
@@ -262,7 +262,7 @@
               v-if="!hasResults"
               mode="no-results"
               :title="$t('Nerasta institucijų pagal paiešką')"
-              :clear-label="$t('Išvalyti paiešką')"
+              :clear-label="$t('common.clear_search')"
               @clear="clearSearch"
             />
           </div>
@@ -306,6 +306,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/Components/ui/collapsible';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import type { useDutyUserWizard } from '@/Composables/useDutyUserWizard';
+import { entityText } from '@/Utils/entityText';
 
 import { DUTY_WIZARD_CONTEXT } from './wizardContext';
 
@@ -358,7 +359,7 @@ const getInstitutionStatus = (institution: App.Entities.Institution) => {
   const duties = institution.duties || [];
 
   if (duties.length === 0) {
-    return { needsAttention: true, reason: 'no_duties', label: $t('Nėra pareigybių') };
+    return { needsAttention: true, reason: 'no_duties', label: entityText('none', 'duty') };
   }
 
   const emptyDuties = duties.filter(d => !d.current_or_upcoming_users?.length);

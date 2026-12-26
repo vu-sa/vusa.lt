@@ -50,7 +50,7 @@
         data-slot="ornament-card-open"
         @click.stop="emit('open')"
       >
-        {{ $t('season.tree.card_open') }}
+        {{ $t('common.open') }}
         <ArrowUpRight class="size-4" aria-hidden="true" />
       </button>
 
@@ -78,10 +78,12 @@
 import { ArrowUpRight, Heart } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { formatNearDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 
 import CardBand from './CardBand.vue';
 import { CARD_FRAME, type CardBorder } from './premium';
+
+const { formatNearDate } = useDateFormatter();
 
 withDefaults(defineProps<{
   name: string;

@@ -1026,3 +1026,178 @@ describe('navigation ordering functionality', function (): void {
             ->assertSessionHasErrors(['navigation.0.links.0.0.id']);
     });
 });
+
+describe('hierarchy integrity and restore', function (): void {
+    test('restoring a trashed child restores its trashed ancestors without restoring siblings and clears the cache', function (): void {
+        $root = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt']);
+        $mid = Navigation::factory()->create(['parent_id' => $root->id, 'lang' => 'lt']);
+        $child = Navigation::factory()->create(['parent_id' => $mid->id, 'lang' => 'lt']);
+        $sibling = Navigation::factory()->create(['parent_id' => $root->id, 'lang' => 'lt']);
+
+        $root->delete();
+
+        $cache = Cache::store();
+        $cache->put('navigation:public:lt', 'cached', 60);
+
+        asUser($this->admin)
+            ->patch(route('navigation.restore', $child))
+            ->assertRedirect();
+
+        expect($child->fresh()->trashed())->toBeFalse()
+            ->and($mid->fresh()->trashed())->toBeFalse()
+            ->and($root->fresh()->trashed())->toBeFalse()
+            ->and(Navigation::withTrashed()->find($sibling->id)->trashed())->toBeTrue()
+            ->and($cache->has('navigation:public:lt'))->toBeFalse();
+    });
+
+    test('restoring a navigation item in a parent cycle terminates cleanly and clears the cache', function (): void {
+        $first = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt']);
+        $second = Navigation::factory()->create(['parent_id' => $first->id, 'lang' => 'lt']);
+        $first->update(['parent_id' => $second->id]);
+
+        Navigation::query()->whereIn('id', [$first->id, $second->id])->update(['deleted_at' => now()]);
+
+        $cache = Cache::store();
+        $cache->put('navigation:public:lt', 'cached', 60);
+
+        $first->refresh()->restore();
+
+        expect($first->fresh()->trashed())->toBeFalse()
+            ->and($second->fresh()->trashed())->toBeFalse()
+            ->and($cache->has('navigation:public:lt'))->toBeFalse();
+    });
+
+    test('rejects invalid parent_id targets on create and update', function (): void {
+        $trashedRoot = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt']);
+        $trashedRoot->delete();
+        $child = Navigation::factory()->create(['parent_id' => $this->navigation->id, 'lang' => 'lt']);
+        $footerRoot = Navigation::factory()->create([
+            'parent_id' => 0,
+            'lang' => 'lt',
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
+        ]);
+        $englishRoot = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'en']);
+
+        foreach ([999999, $trashedRoot->id, $child->id, $footerRoot->id] as $badParentId) {
+            asUser($this->admin)
+                ->post(route('navigation.store'), [
+                    'name' => 'Invalid child',
+                    'url' => '/invalid',
+                    'parent_id' => $badParentId,
+                    'lang' => 'lt',
+                    'is_active' => true,
+                    'extra_attributes' => ['location' => 'header', 'type' => 'link'],
+                ])
+                ->assertSessionHasErrors('parent_id');
+        }
+
+        foreach ([$child->id, $englishRoot->id] as $badParentId) {
+            asUser($this->admin)
+                ->patch(route('navigation.update', $child), [
+                    'name' => 'Updated child',
+                    'url' => '/updated',
+                    'parent_id' => $badParentId,
+                    'is_active' => true,
+                    'extra_attributes' => ['location' => 'header', 'type' => 'link'],
+                ])
+                ->assertSessionHasErrors('parent_id');
+        }
+    });
+
+    test('allows saving an item already nested deeper when its parent_id stays unchanged', function (): void {
+        $child = Navigation::factory()->create(['parent_id' => $this->navigation->id, 'lang' => 'lt']);
+        $otherChild = Navigation::factory()->create(['parent_id' => $this->navigation->id, 'lang' => 'lt']);
+        $grandchild = Navigation::factory()->create(['parent_id' => $child->id, 'lang' => 'lt']);
+
+        asUser($this->admin)
+            ->patch(route('navigation.update', $grandchild), [
+                'name' => 'Still nested',
+                'url' => '/still-nested',
+                'parent_id' => $child->id,
+                'is_active' => true,
+                'extra_attributes' => ['location' => 'header', 'type' => 'link'],
+            ])
+            ->assertSessionHasNoErrors();
+
+        expect($grandchild->fresh()->name)->toBe('Still nested');
+
+        asUser($this->admin)
+            ->patch(route('navigation.update', $grandchild), [
+                'name' => 'Reparented deeper',
+                'url' => '/reparented',
+                'parent_id' => $otherChild->id,
+                'is_active' => true,
+                'extra_attributes' => ['location' => 'header', 'type' => 'link'],
+            ])
+            ->assertSessionHasErrors('parent_id');
+    });
+
+    test('footer column limit uses the edited item\'s own language when lang is omitted', function (): void {
+        $ltColumns = Navigation::factory()->count(4)->create([
+            'parent_id' => 0,
+            'lang' => 'lt',
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
+        ]);
+        $enColumn = Navigation::factory()->create([
+            'parent_id' => 0,
+            'lang' => 'en',
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
+        ]);
+
+        asUser($this->admin)
+            ->patch(route('navigation.update', $enColumn), [
+                'name' => 'Renamed EN column',
+                'url' => '',
+                'parent_id' => 0,
+                'is_active' => true,
+                'extra_attributes' => ['location' => 'footer'],
+            ])
+            ->assertSessionHasNoErrors();
+
+        expect($enColumn->fresh()->name)->toBe('Renamed EN column');
+
+        $ltColumns->each->delete();
+        Navigation::factory()->count(3)->create([
+            'parent_id' => 0,
+            'lang' => 'en',
+            'extra_attributes' => ['location' => 'footer', 'type' => 'heading'],
+        ]);
+        $enLink = Navigation::factory()->create([
+            'parent_id' => $enColumn->id,
+            'lang' => 'en',
+            'extra_attributes' => ['location' => 'footer', 'type' => 'link'],
+        ]);
+
+        asUser($this->admin)
+            ->patch(route('navigation.update', $enLink), [
+                'name' => 'Fifth EN column',
+                'url' => '',
+                'parent_id' => 0,
+                'is_active' => true,
+                'extra_attributes' => ['location' => 'footer'],
+            ])
+            ->assertSessionHasErrors('extra_attributes.location');
+    });
+
+    test('changing a root\'s language updates its descendants too', function (): void {
+        $root = Navigation::factory()->create(['parent_id' => 0, 'lang' => 'lt']);
+        $liveChild = Navigation::factory()->create(['parent_id' => $root->id, 'lang' => 'lt']);
+        $trashedChild = Navigation::factory()->create(['parent_id' => $root->id, 'lang' => 'lt']);
+        $trashedChild->delete();
+
+        asUser($this->admin)
+            ->patch(route('navigation.update', $root), [
+                'name' => $root->name,
+                'url' => $root->url,
+                'parent_id' => 0,
+                'lang' => 'en',
+                'is_active' => true,
+                'extra_attributes' => [],
+            ])
+            ->assertSessionHasNoErrors();
+
+        expect($root->fresh()->lang)->toBe('en')
+            ->and($liveChild->fresh()->lang)->toBe('en')
+            ->and(Navigation::withTrashed()->find($trashedChild->id)->lang)->toBe('en');
+    });
+});

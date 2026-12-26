@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
-import { ref } from 'vue';
 
 import { InstitutionTypeLinkScope } from '@/Types/enums';
 
@@ -9,9 +8,6 @@ import RelationshipLinkList from '../RelationshipLinkList.vue';
 import type { RelationshipLinkRow } from '../types';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
-vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: ref(true), dismiss: vi.fn() }),
-}));
 
 const links: RelationshipLinkRow[] = [
   { id: 1, other: { id: '7', name: 'KAP Taryba' }, direction: 'outgoing', kind: 'approves_composition', kind_label: 'Tvirtina sudėtį', mutual: false },
@@ -20,7 +16,6 @@ const links: RelationshipLinkRow[] = [
 
 const stubs = {
   Link: { props: ['href'], template: '<a :href="href"><slot /></a>' },
-  SpotlightPopover: { template: '<div><slot /></div>' },
   RelationshipLinkSheet: true,
   ConfirmDialog: { name: 'ConfirmDialog', props: ['open'], emits: ['confirm', 'update:open'], template: '<div />' },
 };

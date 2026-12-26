@@ -14,19 +14,16 @@ return [
 
     'actions' => [
         'add' => 'Priskirti',
-        'manage' => 'Keisti',
         'remove' => 'Pašalinti :name',
     ],
 
     'dashboard' => [
         'secretary_hint' => 'Esate šios institucijos sekretorius (ne narys).',
-        'administered_hint' => 'Esate šios institucijos sekretorius (ne narys).',
         'badge' => 'Sekretorius',
     ],
 
     'picker' => [
         'title' => 'Kadencijos :term sekretoriai',
-        'confirm' => 'Išsaugoti',
         'search' => 'Ieškoti žmogaus...',
     ],
 ];

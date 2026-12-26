@@ -8,7 +8,7 @@
       :disabled-ids
       :pinned-hits="initialHits ?? []"
       :empty-message="emptyMessage ?? $t('Rezultatų nerasta')"
-      :search-placeholder="searchPlaceholder ?? $t('Ieškoti...')"
+      :search-placeholder="searchPlaceholder ?? $t('common.search_placeholder')"
       @toggle="onToggle"
     />
 

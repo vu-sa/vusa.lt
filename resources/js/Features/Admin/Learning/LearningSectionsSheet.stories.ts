@@ -18,7 +18,7 @@ const sections = [
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(LearningSectionsSheet, 'Tvarkyti skiltis'),
-  title: 'Admin/Forms/Learning/Sections',
+  title: 'Admin/Learning and wiki/Learning sections form',
   component: LearningSectionsSheet,
   globals: { surface: 'admin' },
   args: {

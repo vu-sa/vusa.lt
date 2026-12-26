@@ -42,7 +42,7 @@
             data-slot="facet-popover-clear"
             @click="draft ? (picked = []) : emit('clear')"
           >
-            {{ $t('Išvalyti') }}
+            {{ $t('common.clear') }}
           </button>
         </span>
       </div>

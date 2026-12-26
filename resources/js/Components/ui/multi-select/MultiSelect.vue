@@ -28,7 +28,7 @@
           @click.prevent.stop="removeItem(item)"
         >
           <XIcon class="h-3 w-3" />
-          <span class="sr-only">{{ $t('Remove') }} {{ getItemLabel(item) }}</span>
+          <span class="sr-only">{{ $t('common.remove') }} {{ getItemLabel(item) }}</span>
         </button>
       </Badge>
       <Badge

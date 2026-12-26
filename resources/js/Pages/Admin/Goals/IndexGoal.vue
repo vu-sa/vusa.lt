@@ -10,8 +10,9 @@
     :available-views="['rows', 'table']"
     :item-key="goal => goal.id"
     :columns
+    record-dates
     table-fixed
-    :search-placeholder="$t('goals.search')"
+    :search-placeholder="entityText('search', 'goal')"
     @row-action="(_item, key) => deleteActions.select(key)"
   >
     <template #actions>
@@ -21,13 +22,13 @@
       <Button v-if="canCreate" as-child variant="brand">
         <Link :href="route('goals.create')">
           <Plus aria-hidden="true" />
-          {{ $t('goals.new') }}
+          {{ entityText('new', 'goal') }}
         </Link>
       </Button>
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :spotlight="item === source?.items.value[0]" :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" @select="key => deleteActions.select(key)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" @select="key => deleteActions.select(key)">
         <div class="min-w-0 flex-1">
           <Link :href="route('goals.show', item.id)" data-collection-open class="block truncate font-medium hover:text-brand">
             {{ title(item) }}
@@ -59,16 +60,15 @@
       <span v-else-if="column.key === 'cadence'" class="text-xs tabular-nums">{{ item.cadence?.label ?? '—' }}</span>
       <span v-else-if="column.key === 'steps_count'" class="tabular-nums">{{ item.steps_count }}</span>
       <span v-else-if="column.key === 'problems_count'" class="tabular-nums">{{ item.problems_count }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #empty>
       <EmptyState
         :mode="source.query.value.trim() || source.activeFilterCount.value ? 'no-results' : 'empty'"
         :icon="GoalIcon"
-        :title="$t('goals.empty_title')"
+        :title="entityText('empty', 'goal')"
         :description="$t('goals.empty_description')"
-        :action-label="canCreate ? $t('goals.new') : undefined"
+        :action-label="canCreate ? entityText('new', 'goal') : undefined"
         @action="router.visit(route('goals.create'))"
       />
     </template>
@@ -96,7 +96,7 @@ import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import { goalStatuses } from '@/Constants/statusIcons';
 import { translatedText, type Translated } from '@/Features/Admin/Goals/types';
 import type { GoalStatus } from '@/Types/enums';
-import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 interface GoalRow {
   id: string;
@@ -150,14 +150,12 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'cadence', label: $t('goals.filters.cadence'), class: 'w-28' },
   { key: 'steps_count', label: $tChoice('entities.step.model', 2), class: 'w-24', sortField: 'steps_count' },
   { key: 'problems_count', label: $tChoice('entities.problem.model', 2), class: 'w-24' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 const rowActions = (item: GoalRow): AdminRecordAction[] => [
-  { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('goals.show', item.id) },
+  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('goals.show', item.id) },
   ...(item.public_url ? [{ key: 'public', group: 'view' as const, label: $t('goals.public_link'), icon: ExternalLink, href: item.public_url, external: true }] : []),
-  ...(item.can_update ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('goals.edit', item.id) }] : []),
-  ...(item.can_delete ? [{ key: `delete:${item.id}:${title(item)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+  ...(item.can_update ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('goals.edit', item.id) }] : []),
+  ...(item.can_delete ? [{ key: `delete:${item.id}:${title(item)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ];
 
 const deleteActions = useCollectionRecordActions({ source, routePrefix: 'goals', deletePermanently: true });

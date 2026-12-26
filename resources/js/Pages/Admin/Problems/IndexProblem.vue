@@ -10,10 +10,11 @@
     :item-key="problemKey"
     :trash="{ resource: 'problems', count: deletedCount ?? 0, active: isDeleted }"
     :columns
+    record-dates
     table-fixed
     :quick-filters
-    :search-placeholder="$t('Ieškoti problemų…')"
-    @row-action="(item, key) => selectRowAction(key, item)"
+    :search-placeholder="entityText('search', 'problem')"
+    @row-action="(item, key) => deleteActions.select(key)"
     @quick-filter="toggleQuickFilter"
   >
     <template #lead>
@@ -30,7 +31,7 @@
       <Button v-if="canCreate && !isDeleted" as-child variant="brand">
         <Link :href="route('problems.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja problema') }}
+          {{ entityText('new', 'problem') }}
         </Link>
       </Button>
     </template>
@@ -41,9 +42,8 @@
         :title="localizedTitle(item)"
         :href="isDeleted ? undefined : route('problems.show', item.id)"
         :actions="view === 'preview' ? [] : recordActions"
-        :spotlight="item === source?.items.value[0]"
         :show-status="view !== 'preview'"
-        @select="key => selectRowAction(key, item)"
+        @select="key => deleteActions.select(key)"
       />
     </template>
 
@@ -94,13 +94,12 @@
       <span v-else-if="column.key === 'tenant'" class="truncate text-xs">
         {{ item.tenant?.shortname ?? '—' }}
       </span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
       <ProblemPreview :key="item.id" :problem="item" :trashed="isDeleted">
         <template #actions>
-          <CollectionRowActions :actions="recordActions" layout="preview" full-labels class="flex-wrap" @select="key => selectRowAction(key, item)" />
+          <CollectionRowActions :actions="recordActions" layout="preview" full-labels class="flex-wrap" @select="key => deleteActions.select(key)" />
         </template>
       </ProblemPreview>
     </template>
@@ -109,32 +108,21 @@
       <EmptyState
         :mode="isFiltered ? 'no-results' : 'empty'"
         :icon="ProblemIcon"
-        :title="isDeleted ? $t('Ištrintų problemų nėra') : $t('Problemų dar nėra')"
-        :description="isDeleted ? $t('Šiukšliadėžėje nėra pašalintų problemų.') : $t('Registruok studentų problemas ir sek sprendimo eigą.')"
-        :action-label="canCreate && !isDeleted ? $t('Nauja problema') : undefined"
+        :title="isDeleted ? entityText('empty_trash', 'problem') : entityText('empty', 'problem')"
+        :description="isDeleted ? undefined : $t('Registruok studentų problemas ir sek sprendimo eigą.')"
+        :action-label="canCreate && !isDeleted ? entityText('new', 'problem') : undefined"
         @action="router.visit(route('problems.create'))"
       />
     </template>
   </CollectionPage>
-
-  <ConfirmDialog
-    :open="targetProblemToForceDelete !== null"
-    :title="$t('Ištrinti problemą visam laikui?')"
-    :description="$t('Šis veiksmas negrįžtamas. Problema bus visiškai pašalinta.')"
-    :confirm-label="$t('Ištrinti visam laikui')"
-    destructive
-    @update:open="!$event && (targetProblemToForceDelete = null)"
-    @confirm="forceDeleteProblem"
-  />
   <CollectionConfirmAction :dialog="deleteActions.dialog.value" @confirm="deleteActions.confirm" @cancel="deleteActions.pending.value = null" />
 </template>
 
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { ArrowUpRight, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
-import { computed, ref } from 'vue';
-import { toast } from 'vue-sonner';
+import { ArrowUpRight, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { computed } from 'vue';
 
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
@@ -143,7 +131,7 @@ import ProblemCollectionRow from '@/Components/Problems/ProblemRow.vue';
 import CollectionRowActions, { type CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import ProblemPreview from '@/Components/Problems/ProblemPreview.vue';
-import { ConfirmDialog, EmptyState, StatusBadge } from '@/Components/Patterns';
+import { EmptyState, StatusBadge } from '@/Components/Patterns';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { ProblemIcon } from '@/Components/icons';
@@ -151,6 +139,7 @@ import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Com
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { problemStatuses, type ProblemStatus } from '@/Constants/statusIcons';
 import { formatRecordDate, formatDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   data: ProblemRow[];
@@ -172,29 +161,22 @@ const props = defineProps<{
 
 const isDeleted = computed(() => Boolean(props.showDeleted));
 const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.problem));
-const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDelete?.problem));
 
-/** The server decides per row: editing is scoped to the problem's padalinys. */
-type ProblemRow = App.Entities.Problem & { can_update?: boolean; can_delete?: boolean };
+/** The server decides per row: editing and trash actions are scoped to the problem's padalinys. */
+type ProblemRow = App.Entities.Problem & {
+  can_update?: boolean;
+  can_delete?: boolean;
+  can_restore?: boolean;
+  can_force_delete?: boolean;
+};
 
 const rowActions = (item: ProblemRow): CollectionRowAction[] => isDeleted.value
-  ? [
-      { key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value },
-      ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
-    ]
+  ? deleteActions.rowActions(item, localizedTitle(item), true)
   : [
-      { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('problems.show', item.id) },
-      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('problems.edit', item.id) }] : []),
-      ...(item.can_delete ? [{ key: `delete:${item.id}:${localizedTitle(item)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('problems.show', item.id) },
+      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('problems.edit', item.id) }] : []),
+      ...(item.can_delete ? [{ key: `delete:${item.id}:${localizedTitle(item)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];
-
-function selectRowAction(key: string, item: App.Entities.Problem): void {
-  if (key.startsWith('delete:')) deleteActions.select(key);
-  if (key === 'restore') restoreProblem(item);
-  if (key === 'forceDelete') targetProblemToForceDelete.value = item;
-}
-
-const targetProblemToForceDelete = ref<App.Entities.Problem | null>(null);
 
 const problemKey = (item: App.Entities.Problem) => String(item.id);
 
@@ -274,8 +256,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'resolved_at', label: $t('entities.problem.resolved_at'), class: 'w-32', defaultHidden: true, sortField: 'resolved_at' },
   { key: 'responsible_user', label: $t('entities.problem.responsible_user'), class: 'w-44' },
   { key: 'categories', label: $t('entities.problem.categories'), class: 'w-40' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 
 const asList = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : value ? [String(value)] : []);
@@ -325,35 +305,5 @@ function toggleQuickFilter(id: string): void {
 
 const isFiltered = computed(() => source.query.value.trim() !== '' || source.activeFilterCount.value > 0);
 
-function restoreProblem(item: App.Entities.Problem): void {
-  router.patch(route('problems.restore', item.id), {}, {
-    preserveScroll: true,
-    onSuccess: () => {
-      source.refresh();
-      toast.success($t('Problema atkurta.'));
-    },
-    onError: () => {
-      toast.error($t('Nepavyko atkurti problemos.'));
-    },
-  });
-}
-
-function forceDeleteProblem(): void {
-  if (!targetProblemToForceDelete.value) return;
-  const { id } = targetProblemToForceDelete.value;
-  targetProblemToForceDelete.value = null;
-
-  router.delete(route('problems.forceDelete', id), {
-    preserveScroll: true,
-    onSuccess: () => {
-      source.refresh();
-      toast.success($t('Problema ištrinta visam laikui.'));
-    },
-    onError: () => {
-      toast.error($t('Nepavyko ištrinti problemos.'));
-    },
-  });
-}
-
-const deleteActions = useCollectionRecordActions({ source, routePrefix: 'problems' });
+const deleteActions = useCollectionRecordActions<ProblemRow>({ source, routePrefix: 'problems', canRestore: item => Boolean(item.can_restore), canForceDelete: item => Boolean(item.can_force_delete) });
 </script>

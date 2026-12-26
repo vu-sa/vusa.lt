@@ -41,7 +41,7 @@ describe('LinkListBlockToolbar', () => {
 
   it('toggling tenant scope to "all" emits update:content with the merged options', async () => {
     const wrapper = mountToolbar(makeContent());
-    const allButton = wrapper.findAll('button').find(b => b.text().includes('tenant_scope_all'));
+    const allButton = wrapper.findAll('button').find(b => b.text().includes('entity_actions.all:tenant'));
     await allButton!.trigger('click');
 
     const emitted = wrapper.emitted('update:content');

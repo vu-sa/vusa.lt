@@ -19,7 +19,7 @@ const field = {
 /** Public form: its page details and its fields, edited together. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Other/Form builder',
+  title: 'Admin/Registrations/Form builder',
   component: FormForm,
   globals: { surface: 'admin' },
   args: {

@@ -3,7 +3,7 @@
     v-model:open="open"
     :created-at="link?.created_at"
     :updated-at="link?.updated_at"
-    :title="link ? $t('Redaguoti ryšį') : $t('Pridėti ryšį')"
+    :title="link ? entityText('edit', 'relationship') : entityText('add', 'relationship')"
     :description="$t('Rodyklė rodo, kas ką mato: šaltinio nariai mato tikslo posėdžius ir darbotvarkes.')"
     :processing="form.processing"
     :dirty="form.isDirty"
@@ -15,12 +15,12 @@
     <div v-if="picking" class="flex min-h-0 flex-col gap-3" data-testid="relationship-link-picker">
       <Button type="button" variant="ghost" size="sm" voice="sentence" class="u-touch self-start" @click="picking = false">
         <ArrowLeft class="size-4" aria-hidden="true" />
-        {{ $t('Atgal') }}
+        {{ $t('common.back') }}
       </Button>
       <InlineCollectionSelect
         collection="institutions"
         :disabled-ids="new Set([`institutions-${recordId}`])"
-        :confirm-label="$t('Pasirinkti')"
+        :confirm-label="$t('common.select')"
         :search-placeholder="$t('Ieškoti institucijos pagal pavadinimą...')"
         @confirm="pickInstitution"
       />
@@ -56,7 +56,7 @@
           :types="typeChoices"
           label-field="name"
           as-string
-          :placeholder="$t('Pasirinkti tipą…')"
+          :placeholder="$t('common.choose_type')"
         />
       </FormFieldWrapper>
 
@@ -124,6 +124,7 @@ import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import { InstitutionTypeLinkScope } from '@/Types/enums';
 import { InlineCollectionSelect } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { entityText } from '@/Utils/entityText';
 
 import PassedAgendaItemsField from './PassedAgendaItemsField.vue';
 import type { PassRules, PassTemplateOption, RelationKindOption, RelationshipLinkRow, RelationshipSubject, RelationshipTypeOption } from './types';

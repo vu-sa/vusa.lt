@@ -1,6 +1,7 @@
 <template>
   <BannerForm
     :banner
+    :assignable-tenants
     enable-delete
     @submit:form="submitForm"
     @delete="deleteBanner"
@@ -13,7 +14,8 @@ import { router, type InertiaForm } from '@inertiajs/vue3';
 import BannerForm from '@/Components/AdminForms/BannerForm.vue';
 
 const props = defineProps<{
-  banner: App.Entities.Banner;
+  banner: App.Entities.Banner & Record<string, unknown>;
+  assignableTenants: Pick<App.Entities.Tenant, 'id' | 'shortname' | 'type'>[];
 }>();
 
 function submitForm(form: unknown): void {

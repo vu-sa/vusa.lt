@@ -68,7 +68,7 @@
 
       <DialogFooter>
         <Button variant="outline" @click="$emit('close')">
-          {{ $t("Cancel") }}
+          {{ $t("common.cancel") }}
         </Button>
         <Button type="submit" :disabled="isSubmitting" @click="createTask">
           {{ isSubmitting ? $t("forms.buttons.saving") : $t("forms.buttons.create") }}

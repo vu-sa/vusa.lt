@@ -47,9 +47,11 @@ import { computed } from 'vue';
 
 import DatePlate from '@/Components/Brand/DatePlate.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
-import { formatDateWith } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 
 import IFluentArrowRight16Regular from '~icons/fluent/arrow-right-16-regular';
+
+const { formatDateWith } = useDateFormatter();
 
 /** One meeting in a public list. Put it in a `HairlineList as="ul"`, which draws the lines between rows. */
 const props = withDefaults(defineProps<{

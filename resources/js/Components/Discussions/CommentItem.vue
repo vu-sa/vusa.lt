@@ -34,7 +34,7 @@
         class="mt-2"
         :mentionables
         :content="comment.body"
-        :submit-label="$t('Išsaugoti')"
+        :submit-label="$t('common.save')"
         :submitting
         show-cancel
         focus-on-mount
@@ -116,11 +116,11 @@
               <DropdownMenuContent align="end">
                 <DropdownMenuItem v-if="comment.can.update" data-testid="comment-edit" @click="editing = true">
                   <Pencil class="size-4" />
-                  {{ $t('Redaguoti') }}
+                  {{ $t('common.edit') }}
                 </DropdownMenuItem>
-                <DropdownMenuItem v-if="comment.can.delete" data-testid="comment-delete" class="text-destructive focus:text-destructive" @click="$emit('delete', comment.id)">
+                <DropdownMenuItem v-if="comment.can.delete" data-testid="comment-delete" variant="destructive" @click="$emit('delete', comment.id)">
                   <Trash2 class="size-4" />
-                  {{ $t('Ištrinti') }}
+                  {{ $t('common.delete') }}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

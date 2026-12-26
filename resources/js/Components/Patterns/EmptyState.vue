@@ -55,7 +55,7 @@
             size="sm"
             @click="emit('clear')"
           >
-            {{ clearLabel || $t('tables.clear_filters') }}
+            {{ clearLabel || $t('common.clear_filters') }}
           </Button>
         </slot>
       </template>
@@ -168,7 +168,7 @@ const shownIcon = computed(() => props.icon ?? (props.mode === 'no-results' ? Se
 const displayTitle = computed(() => {
   if (props.title) return props.title;
   return props.mode === 'no-results'
-    ? $t('tables.no_results')
+    ? $t('common.nothing_found')
     : '';
 });
 

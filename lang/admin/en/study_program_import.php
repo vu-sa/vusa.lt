@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'code_taken' => 'This state code already belongs to a programme, including programmes in the bin.',
+    'code_taken' => 'This state code already belongs to a programme, including programmes in the trash.',
     'merge_codes' => 'Programmes with different state codes cannot be merged.',
     'registry_headers' => 'The CSV is missing columns from the national registry export.',
     'registry_empty' => 'The CSV contains no supported Vilnius University programmes.',

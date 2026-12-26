@@ -59,7 +59,7 @@
       </p>
       <Button variant="ghost" size="sm" class="pointer-coarse:h-11" @click="custom = false">
         <ChevronLeft class="size-4" />
-        {{ $t('action_window.common.back') }}
+        {{ $t('common.back') }}
       </Button>
     </div>
 

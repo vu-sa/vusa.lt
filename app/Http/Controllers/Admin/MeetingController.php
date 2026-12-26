@@ -20,6 +20,7 @@ use App\Http\Requests\UpdateMeetingRequest;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Calendar;
+use App\Models\Document;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
@@ -28,9 +29,9 @@ use App\Services\CheckInService;
 use App\Services\InstitutionScopeResolver;
 use App\Services\MeetingAccessService;
 use App\Services\MeetingCompletionService;
-use App\Services\MeetingPanelPresenter;
-use App\Services\MeetingPresenter;
 use App\Services\MeetingRepresentativeResolver;
+use App\Services\Meetings\MeetingPanelPresenter;
+use App\Services\Meetings\MeetingPresenter;
 use App\Services\Meetings\PendingAgendaItems;
 use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
@@ -157,7 +158,7 @@ class MeetingController extends AdminController
                 $parameters['action'] = 'add-bulk';
             }
 
-            return redirect()->route('meetings.show', $parameters)->with(['success' => __('messages.meeting.created')]);
+            return redirect()->route('meetings.show', $parameters)->with(['success' => $this->entityMessage('created', 'meeting')]);
 
         } catch (ValidationException $e) {
             DB::rollBack();
@@ -249,6 +250,8 @@ class MeetingController extends AdminController
                 $canDelete(),
                 $canDelete() && $meeting->isDiscardable(),
                 $canCreateAgendaItems(),
+                $canUpdate() && Document::query()->linkableTo($meeting)->manageableBy(request()->user())->exists(),
+                $canUpdate() && Gate::allows('create', Document::class),
             )),
             'completion' => $live(fn () => MeetingPresenter::completion(
                 $this->completionStatus($loadMeeting(), $readOnly()),
@@ -389,7 +392,7 @@ class MeetingController extends AdminController
 
         DB::transaction(fn () => $meeting->update($validated));
 
-        return back()->with('success', __('messages.meeting.updated'));
+        return back()->with('success', $this->entityMessage('updated', 'meeting'));
     }
 
     /**
@@ -419,13 +422,13 @@ class MeetingController extends AdminController
             return false;
         }));
 
-        return redirect($redirect_url)->with('success', $discarded ? __('messages.meeting.discarded') : __('messages.meeting.deleted'));
+        return redirect($redirect_url)->with('success', $discarded ? __('messages.meeting.discarded') : $this->entityMessage('deleted', 'meeting'));
     }
 
     #[Authorize('restore', 'meeting')]
     public function restore(Meeting $meeting): RedirectResponse
     {
-        return $this->restoreModel($meeting, __('messages.meeting.restored'));
+        return $this->restoreModel($meeting, $this->entityMessage('restored', 'meeting'));
     }
 
     /**
@@ -443,7 +446,7 @@ class MeetingController extends AdminController
             SeasonRewards::forgetTenant($institution->tenant_id);
         }
 
-        return back()->with('success', __('messages.meeting.institution_attached'));
+        return back()->with('success', __('messages.linked'));
     }
 
     /**
@@ -460,7 +463,7 @@ class MeetingController extends AdminController
         DB::transaction(fn () => $meeting->detachAudited('institutions', $institution->id));
         SeasonRewards::forgetTenant($institution->tenant_id);
 
-        return back()->with('success', __('messages.meeting.institution_detached'));
+        return back()->with('success', __('messages.unlinked'));
     }
 
     #[Authorize('forceDelete', 'meeting')]

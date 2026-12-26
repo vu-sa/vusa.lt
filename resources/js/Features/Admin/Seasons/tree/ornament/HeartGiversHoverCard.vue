@@ -4,7 +4,7 @@
     <HoverCardTrigger as-child>
       <slot />
     </HoverCardTrigger>
-    <HoverCardContent side="top" align="end" :side-offset="6" class="w-auto max-w-64 p-2.5 shadow-none" data-slot="heart-givers-card">
+    <HoverCardContent side="top" align="end" :side-offset="6" class="w-auto max-w-64 p-2.5" data-slot="heart-givers-card">
       <p class="flex items-center gap-1.5 text-xs font-semibold text-foreground">
         <Heart class="size-3.5 fill-brand text-brand" aria-hidden="true" />
         <span class="tabular-nums">{{ hearts }}</span>

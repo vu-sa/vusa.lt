@@ -49,10 +49,10 @@
 
     <div class="flex items-center justify-end gap-3">
       <Button type="button" variant="ghost" :disabled="processing" @click="emit('cancel')">
-        {{ $t('cadences.actions.cancel') }}
+        {{ $t('common.cancel') }}
       </Button>
       <Button type="button" variant="brand" :disabled="!isComplete || processing" @click="emit('save', { ...draft })">
-        {{ $t('cadences.actions.save') }}
+        {{ $t('common.save') }}
       </Button>
     </div>
 

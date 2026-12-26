@@ -5,16 +5,15 @@
     collection="calendar"
     :eyebrow
     :title="$t('Renginiai')"
-    :lead="isTrash
-      ? $t('Ištrinti renginiai. Atkurk tai, ko dar reikia.')
-      : $t('Visi kalendoriaus renginiai. Juodraščiai matomi tik čia, kol jų nepaskelbsi.')"
+    :lead="isTrash ? undefined : $t('Visi kalendoriaus renginiai. Juodraščiai matomi tik čia, kol jų nepaskelbsi.')"
     default-view="table"
     :item-key="eventKey"
     :columns
+    record-dates
     table-fixed
     :quick-filters
     :trash="{ resource: 'calendar', count: deletedCount, active: isTrash }"
-    :search-placeholder="$t('Ieškoti renginių')"
+    :search-placeholder="entityText('search', 'calendar')"
     @row-action="(item, key) => select(key, item)"
     @quick-filter="id => source.toggleFilter(id, 'true')"
   >
@@ -22,13 +21,13 @@
       <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('calendar.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Naujas renginys') }}
+          {{ entityText('new', 'calendar') }}
         </Link>
       </Button>
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => select(key, item)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-2.5 sm:px-4" @select="key => select(key, item)">
         <template v-if="view !== 'preview'" #lead>
           <CollectionStatusIcon :status="item.is_draft ? contentStatuses.draft : contentStatuses.published" />
         </template>
@@ -69,7 +68,6 @@
         @update:model-value="value => updateEvent(item, { is_draft: value === 'draft' })"
       />
       <ContentViewsCell v-else-if="column.key === 'views'" :state="contentViews.stateOf(item.id)" />
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -93,9 +91,9 @@
       <EmptyState
         mode="empty"
         :icon="CalendarIcon"
-        :title="isTrash ? $t('Ištrintų renginių nėra') : $t('Renginių dar nėra')"
+        :title="isTrash ? entityText('empty_trash', 'calendar') : entityText('empty', 'calendar')"
         :description="isTrash ? undefined : $t('Renginys atsiras viešame kalendoriuje, kai jį paskelbsi.')"
-        :action-label="canCreate && !isTrash ? $t('Naujas renginys') : undefined"
+        :action-label="canCreate && !isTrash ? entityText('new', 'calendar') : undefined"
         :action-href="canCreate && !isTrash ? route('calendar.create') : undefined"
       />
     </template>
@@ -133,6 +131,7 @@ import { useCollectionRecordActions } from '@/Components/Collection/useCollectio
 import { isTrashView, useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatDateTime, formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 type EventRow = App.Entities.Calendar & { force_delete_blocked_reason?: string | null };
 
@@ -179,7 +178,7 @@ const facets: DatabaseFacetDefinition[] = [
       { value: '1', label: $t('Juodraštis') },
     ],
   },
-  { field: 'untyped', label: $t('Be tipo'), single: true, values: [{ value: 'true', label: $t('Taip') }] },
+  { field: 'untyped', label: $t('Be tipo'), single: true, values: [{ value: 'true', label: $t('common.yes') }] },
 ];
 
 const source = useDatabaseCollectionSource<EventRow>({
@@ -256,7 +255,5 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'type', label: $t('Renginio tipas'), class: 'w-44' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 </script>

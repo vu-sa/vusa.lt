@@ -86,7 +86,7 @@
 
       <DialogFooter>
         <Button variant="outline" @click="handleCancel">
-          {{ $t('rich-content.cancel') }}
+          {{ $t('common.cancel') }}
         </Button>
         <Button :disabled="!canSubmit" @click="handleSubmit">
           {{ $t('rich-content.update_image') }}

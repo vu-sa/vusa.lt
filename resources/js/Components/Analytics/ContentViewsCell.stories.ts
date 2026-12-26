@@ -4,7 +4,7 @@ import ContentViewsCell from './ContentViewsCell.vue';
 
 /** 30-day views in the news, pages and events lists. The column starts hidden. */
 const meta = preview.meta({
-  title: 'Admin/Statistics/Embedded/Views column',
+  title: 'Admin UI/Charts/Views column',
   component: ContentViewsCell,
   globals: { surface: 'admin' },
   args: { state: { status: 'ready', views: 634 } },

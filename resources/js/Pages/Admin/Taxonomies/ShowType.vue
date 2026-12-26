@@ -90,25 +90,18 @@
         data-testid="type-responsibility-grants"
       >
         <template v-if="can.manageResponsibilities" #actions>
-          <SpotlightPopover
-            :title="$t('types.grants_spotlight_title')"
-            :description="$t('types.grants_spotlight')"
-            :is-dismissed="grantSpotlight.isDismissed.value"
-            @dismiss="grantSpotlight.dismiss"
-          >
-            <Button variant="outline" size="sm" voice="sentence" as-child>
-              <Link :href="route('responsibilities.index')" @click="grantSpotlight.dismiss">
-                {{ $t('types.open_responsibilities') }}
-              </Link>
-            </Button>
-          </SpotlightPopover>
+          <Button variant="outline" size="sm" voice="sentence" as-child>
+            <Link :href="route('responsibilities.index')">
+              {{ $t('types.open_responsibilities') }}
+            </Link>
+          </Button>
         </template>
         <p class="text-xs text-muted-foreground">
           {{ $t('types.grants_hint') }}
         </p>
         <div class="divide-y divide-border">
           <div v-for="grant in responsibilityGrants" :key="grant.id" class="space-y-1 py-3 text-sm" data-testid="type-grant-row">
-            <Link v-if="grant.href" :href="grant.href" class="font-medium hover:underline" @click="grantSpotlight.dismiss">
+            <Link v-if="grant.href" :href="grant.href" class="font-medium hover:underline">
               {{ grant.title }}
             </Link>
             <span v-else class="font-medium">{{ grant.title }}</span>
@@ -154,7 +147,7 @@
       {{ $t('Įkeliama…') }}
     </p>
     <template v-else>
-      <SearchField v-model="modelSearch" :placeholder="$t('Ieškoti')" />
+      <SearchField v-model="modelSearch" :placeholder="$t('common.search')" />
       <div class="space-y-1">
         <label v-for="model in filteredModelOptions.filter(option => option.can_change !== false)" :key="model.id" class="flex min-h-11 items-center gap-3 border-b border-border py-2 text-sm">
           <Checkbox :model-value="modelIds.includes(model.id)" @update:model-value="checked => toggleModel(model.id, Boolean(checked))" />
@@ -166,7 +159,7 @@
       </div>
     </template>
   </SheetForm>
-  <ConfirmDialog v-model:open="deleteOpen" :title="$t('Šalinti tipą?')" :description="$t('Tipas bus perkeltas į šiukšlinę.')" :confirm-label="$t('Šalinti')" destructive @confirm="router.delete(route(`${resource}.destroy`, contentType.id))" />
+  <ConfirmDialog v-model:open="deleteOpen" v-bind="deleteDialog(title)" @confirm="router.delete(route(`${resource}.destroy`, contentType.id))" />
 </template>
 
 <script setup lang="ts">
@@ -176,7 +169,6 @@ import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { Compass, Edit, FileText, Link2, Shield, Trash2 } from '@lucide/vue';
 
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, SheetForm } from '@/Components/Patterns';
 import { RelationshipLinkList, type PassTemplateOption, type RelationKindOption, type RelationshipLinkRow, type RelationshipTypeOption } from '@/Components/Relationships';
@@ -184,7 +176,7 @@ import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { ModelEnum } from '@/Types/enums';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 type Translation = string | { lt?: string; en?: string } | null | undefined;
 const props = withDefaults(defineProps<{
@@ -217,7 +209,6 @@ const props = withDefaults(defineProps<{
   passTemplates: undefined,
   typeOptions: undefined,
 });
-const grantSpotlight = useFeatureSpotlight('type-responsibility-grants-v1');
 const canManageAssignments = computed(() => props.typeKind === 'dutyType' ? props.can.manageAssignments === true : props.can.update);
 const resource = props.typeKind === 'institutionType' ? 'institutionTypes' : 'dutyTypes';
 const entityType = props.typeKind === 'institutionType' ? ModelEnum.INSTITUTION_TYPE : ModelEnum.DUTY_TYPE;
@@ -261,8 +252,8 @@ const sections = computed<RecordPageSection[]>(() => [
     ? [{ value: 'relationships', label: $t('Ryšiai'), count: props.typeLinks?.length ?? 0 }]
     : []),
 ]);
-const primaryAction = computed<RecordAction | undefined>(() => props.can.update ? { key: 'edit', label: $t('Redaguoti'), icon: Edit } : undefined);
-const overflowActions = computed<RecordAction[]>(() => props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('Šalinti'), icon: Trash2, destructive: true }] : []);
+const primaryAction = computed<RecordAction | undefined>(() => props.can.update ? { key: 'edit', label: $t('common.edit'), icon: Edit } : undefined);
+const overflowActions = computed<RecordAction[]>(() => props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('common.delete'), icon: Trash2, destructive: true }] : []);
 function handleAction(action: string): void {
   if (action === 'edit') router.visit(route(`${resource}.edit`, props.contentType.id));
   if (action === 'delete') deleteOpen.value = true;

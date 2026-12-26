@@ -68,7 +68,7 @@ describe('LearningStepRow', () => {
     const wrapper = render(step({ state: 'updated' }));
     expect(wrapper.text()).toContain('learning.path.updated');
     await wrapper.setProps({ step: step({ kind: LearningStepKind.Action, actionUrl: '/mano/profile', state: 'done' }) });
-    expect(wrapper.get('a[href="/mano/profile"]').text()).toBe('learning.path.open');
+    expect(wrapper.get('a[href="/mano/profile"]').text()).toBe('common.open');
     expect(wrapper.text()).not.toContain('Atlikta');
     expect(wrapper.text()).not.toContain('learning.states.done');
     expect(wrapper.find('[role="checkbox"]').attributes('aria-checked')).toBe('true');
@@ -142,10 +142,9 @@ describe('LearningStepRow', () => {
     wrapper.unmount();
   });
 
-  it('leaves the description to the step page and has no separate open button', () => {
+  it('leaves the description to the step page', () => {
     const wrapper = render(step({ description: 'Full instructions.' }));
     expect(wrapper.text()).not.toContain('Full instructions.');
-    expect(wrapper.find('a[aria-label="learning.path.open_step"]').exists()).toBe(false);
     wrapper.unmount();
   });
 
@@ -184,7 +183,6 @@ it('uses a document icon without redundant type text, and an article without a s
   expect(wrapper.find('[aria-label="learning.path.kind_document"]').exists()).toBe(true);
   expect(wrapper.get('[data-slot="learning-step-action"]').attributes('href')).toContain('knowledgeItems.show');
   expect(wrapper.get('[data-slot="learning-step-action"]').attributes('target')).toBeUndefined();
-  expect(wrapper.text()).not.toContain('learning.path.kind_task');
   expect(wrapper.text()).not.toContain('learning.path.kind_document');
   wrapper.unmount();
 });

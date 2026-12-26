@@ -4,20 +4,25 @@
  * Entity names used across the admin UI (table empty states, breadcrumbs, flash messages).
  *
  * Every entity declares:
- *  - 'model'  — a pluralization string with the {1} / [2,9] / [10,*] forms Lithuanian needs.
- *  - 'gender' — 'f' (moteriškoji giminė) or 'm' (vyriškoji giminė) of the noun in 'model'.
- *    Lithuanian participles agree with their subject, so messages.php keeps one variant per
- *    gender and App\Http\Controllers\AdminController::entityMessage() picks between them.
+ *  - 'model'      — vienaskaita|daugiskaita|daugiskaitos kilmininkas ('žyma|žymos|žymų'). No {1}/[2,9]
+ *    conditions: Laravel and laravel-vue-i18n apply the Lithuanian rule, so 21 is 'žyma' and 22 'žymos'.
+ *  - 'accusative' — vienaskaitos galininkas ('žymą'), Lithuanian only.
+ *  - 'gender'     — 'f' or 'm'. Participles and adjectives agree with it.
+ *
+ * TranslatesEntityMessages::entityMessage() and entityText() in resources/js/Utils/entityText.ts fill the
+ * templates in messages.php and entity_actions.php from these, so no caller picks a case or a gender.
  *
  * Keys are camelCase, matching the `entityName` constants declared by admin index pages.
  */
 
 return [
-    'knowledgeItem' => ['model' => '{1} įrašas|[2,9] įrašai|[10,*] įrašų', 'gender' => 'm'],
-    'learningStep' => ['model' => '{1} mokymosi žingsnis|[2,9] mokymosi žingsniai|[10,*] mokymosi žingsnių', 'gender' => 'm'],
+    'knowledgeItem' => ['model' => 'įrašas|įrašai|įrašų', 'accusative' => 'įrašą', 'gender' => 'm'],
+    'knowledgeSection' => ['model' => 'skyrius|skyriai|skyrių', 'accusative' => 'skyrių', 'gender' => 'm'],
+    'learningStep' => ['model' => 'mokymosi žingsnis|mokymosi žingsniai|mokymosi žingsnių', 'accusative' => 'mokymosi žingsnį', 'gender' => 'm'],
 
     'document' => [
-        'model' => '{1} dokumentas|[2,9] dokumentai|[10,*] dokumentų',
+        'model' => 'dokumentas|dokumentai|dokumentų',
+        'accusative' => 'dokumentą',
         'gender' => 'm',
         'title' => 'pavadinimas',
         'sharepoint_id' => 'SharePoint ID',
@@ -34,53 +39,65 @@ return [
         'sharepoint_list_id' => 'SharePoint sąrašo ID',
     ],
     'duty' => [
-        'model' => '{1} pareiga|[2,9] pareigos|[10,*] pareigų',
+        'model' => 'pareigybė|pareigybės|pareigybių',
+        'accusative' => 'pareigybę',
         'gender' => 'f',
     ],
     'dutiable' => [
-        'model' => '{1} pareigybės laikotarpis|[2,9] pareigybės laikotarpiai|[10,*] pareigybės laikotarpių',
+        'model' => 'pareigybės laikotarpis|pareigybės laikotarpiai|pareigybės laikotarpių',
+        'accusative' => 'pareigybės laikotarpį',
         'gender' => 'm',
     ],
     'cadence' => [
-        'model' => '{1} kadencija|[2,9] kadencijos|[10,*] kadencijų',
+        'model' => 'kadencija|kadencijos|kadencijų',
+        'accusative' => 'kadenciją',
         'gender' => 'f',
     ],
     'user' => [
-        'model' => '{1} narys|[2,9] nariai|[10,*] narių',
+        'model' => 'narys|nariai|narių',
+        'accusative' => 'narį',
         'gender' => 'm',
     ],
     'news' => [
-        'model' => '{1} naujiena|[2,9] naujienos|[10,*] naujienų',
+        'model' => 'naujiena|naujienos|naujienų',
+        'accusative' => 'naujieną',
         'gender' => 'f',
     ],
     'page' => [
-        'model' => '{1} puslapis|[2,9] puslapiai|[10,*] puslapių',
+        'model' => 'puslapis|puslapiai|puslapių',
+        'accusative' => 'puslapį',
         'gender' => 'm',
     ],
     'publicUrl' => [
-        'model' => '{1} viešas adresas|[2,9] vieši adresai|[10,*] viešų adresų',
+        'model' => 'viešas adresas|vieši adresai|viešų adresų',
+        'accusative' => 'viešą adresą',
         'gender' => 'm',
     ],
     'banner' => [
-        'model' => '{1} baneris|[2,9] baneriai|[10,*] banerių',
+        'model' => 'baneris|baneriai|banerių',
+        'accusative' => 'banerį',
         'gender' => 'm',
     ],
     'tag' => [
-        'model' => '{1} žyma|[2,9] žymos|[10,*] žymų',
+        'model' => 'žyma|žymos|žymų',
+        'accusative' => 'žymą',
         'gender' => 'f',
     ],
-    'institutionType' => ['gender' => 'm', 'model' => '{1} institucijos tipas|[2,9] institucijų tipai|[10,*] institucijų tipų', 'genitive' => 'institucijos tipo', 'accusative' => 'institucijos tipą'],
-    'dutyType' => ['gender' => 'm', 'model' => '{1} pareigybės tipas|[2,9] pareigybių tipai|[10,*] pareigybių tipų', 'genitive' => 'pareigybės tipo', 'accusative' => 'pareigybės tipą'],
+    'institutionType' => ['gender' => 'm', 'model' => 'institucijos tipas|institucijų tipai|institucijų tipų', 'accusative' => 'institucijos tipą'],
+    'dutyType' => ['gender' => 'm', 'model' => 'pareigybės tipas|pareigybių tipai|pareigybių tipų', 'accusative' => 'pareigybės tipą'],
     'type' => [
-        'model' => '{1} turinio tipas|[2,9] turinio tipai|[10,*] turinio tipų',
+        'model' => 'turinio tipas|turinio tipai|turinio tipų',
+        'accusative' => 'turinio tipą',
         'gender' => 'm',
     ],
     'relationship' => [
-        'model' => '{1} ryšys|[2,9] ryšiai|[10,*] ryšių',
+        'model' => 'ryšys|ryšiai|ryšių',
+        'accusative' => 'ryšį',
         'gender' => 'm',
     ],
     'calendar' => [
-        'model' => '{1} renginys|[2,9] renginiai|[10,*] renginių',
+        'model' => 'renginys|renginiai|renginių',
+        'accusative' => 'renginį',
         'gender' => 'm',
         'is_draft' => 'juodraštis?',
         'is_international' => 'visiems studentams?',
@@ -99,16 +116,19 @@ return [
         ],
     ],
     'eventType' => [
-        'model' => '{1} renginio tipas|[2,9] renginio tipai|[10,*] renginio tipų',
+        'model' => 'renginio tipas|renginių tipai|renginių tipų',
+        'accusative' => 'renginio tipą',
         'gender' => 'm',
     ],
     'form' => [
-        'model' => '{1} forma|[2,9] formos|[10,*] formų',
+        'model' => 'forma|formos|formų',
+        'accusative' => 'formą',
         'gender' => 'f',
         'path' => 'nuoroda',
     ],
     'formField' => [
-        'model' => '{1} formos laukas|[2,9] formos laukai|[10,*] formos laukų',
+        'model' => 'formos laukas|formos laukai|formos laukų',
+        'accusative' => 'formos lauką',
         'gender' => 'm',
         'label' => 'pavadinimas',
         'type' => 'tipas',
@@ -137,7 +157,8 @@ return [
         ],
     ],
     'role' => [
-        'model' => '{1} atsakomybė|[2,9] atsakomybės|[10,*] atsakomybių',
+        'model' => 'atsakomybė|atsakomybės|atsakomybių',
+        'accusative' => 'atsakomybę',
         'gender' => 'f',
         'title' => 'pavadinimas',
         'description' => 'aprašymas',
@@ -147,11 +168,13 @@ return [
         'attachable_types' => 'priskiriami pareigybių tipai',
     ],
     'permission' => [
-        'model' => '{1} teisė|[2,9] teisės|[10,*] teisių',
+        'model' => 'teisė|teisės|teisių',
+        'accusative' => 'teisę',
         'gender' => 'f',
     ],
     'studyProgram' => [
-        'model' => '{1} studijų programa|[2,9] studijų programos|[10,*] studijų programų',
+        'model' => 'studijų programa|studijų programos|studijų programų',
+        'accusative' => 'studijų programą',
         'gender' => 'f',
         'institutions' => 'studijų programos komitetai',
         'degree' => 'laipsnis',
@@ -173,12 +196,14 @@ return [
         ],
     ],
     'studySet' => [
-        'model' => '{1} individualių studijų komplektas|[2,9] individualių studijų komplektai|[10,*] individualių studijų komplektų',
+        'model' => 'individualių studijų komplektas|individualių studijų komplektai|individualių studijų komplektų',
+        'accusative' => 'individualių studijų komplektą',
         'gender' => 'm',
         'is_visible' => 'matomas?',
     ],
     'lecturerReview' => [
-        'model' => '{1} dėstytojo atsiliepimas|[2,9] dėstytojų atsiliepimai|[10,*] dėstytojų atsiliepimų',
+        'model' => 'dėstytojo atsiliepimas|dėstytojų atsiliepimai|dėstytojų atsiliepimų',
+        'accusative' => 'dėstytojo atsiliepimą',
         'gender' => 'm',
         'lecturer' => 'dėstytojas',
         'comment' => 'komentaras',
@@ -186,7 +211,8 @@ return [
         'is_visible' => 'matomas?',
     ],
     'studySetCourse' => [
-        'model' => '{1} dalykas|[2,9] dalykai|[10,*] dalykų',
+        'model' => 'dalykas|dalykai|dalykų',
+        'accusative' => 'dalyką',
         'gender' => 'm',
         'semester' => 'semestras',
         'credits' => 'kreditai',
@@ -197,7 +223,8 @@ return [
         ],
     ],
     'institution' => [
-        'model' => '{1} institucija|[2,9] institucijos|[10,*] institucijų',
+        'model' => 'institucija|institucijos|institucijų',
+        'accusative' => 'instituciją',
         'gender' => 'f',
         'name' => 'pavadinimas',
         'description' => 'aprašymas',
@@ -207,13 +234,20 @@ return [
         'is_visible' => 'matoma?',
         'studyPrograms' => 'studijų programos',
     ],
+    'institutionCheckIn' => [
+        'model' => 'veiklos žyma|veiklos žymos|veiklos žymų',
+        'accusative' => 'veiklos žymą',
+        'gender' => 'f',
+    ],
     'meeting' => [
-        'model' => '{1} susitikimas|[2,9] susitikimai|[10,*] susitikimų',
+        'model' => 'posėdis|posėdžiai|posėdžių',
+        'accusative' => 'posėdį',
         'gender' => 'm',
         'calendar_event' => 'renginys kalendoriuje',
     ],
     'agendaItem' => [
-        'model' => '{1} darbotvarkės punktas|[2,9] darbotvarkės punktai|[10,*] darbotvarkės punktų',
+        'model' => 'darbotvarkės klausimas|darbotvarkės klausimai|darbotvarkės klausimų',
+        'accusative' => 'darbotvarkės klausimą',
         'gender' => 'm',
         'type' => 'tipas',
         'student_position' => 'studentų pozicija',
@@ -229,11 +263,13 @@ return [
         ],
     ],
     'agendaItemNote' => [
-        'model' => '{1} klausimo pastabos|[2,*] klausimų pastabos',
+        'model' => 'klausimo pastabos|klausimų pastabos|klausimų pastabų',
+        'accusative' => 'klausimo pastabas',
         'gender' => 'f',
     ],
     'vote' => [
-        'model' => '{1} balsavimas|[2,9] balsavimai|[10,*] balsavimų',
+        'model' => 'balsavimas|balsavimai|balsavimų',
+        'accusative' => 'balsavimą',
         'gender' => 'm',
         'is_main' => 'pagrindinis?',
         'is_consensus' => 'bendru sutarimu?',
@@ -257,13 +293,15 @@ return [
         ],
     ],
     'tenant' => [
-        'model' => '{1} padalinys|[2,9] padaliniai|[10,*] padalinių',
+        'model' => 'padalinys|padaliniai|padalinių',
+        'accusative' => 'padalinį',
         'gender' => 'm',
     ],
     'reservation' => [
-        'model' => '{1} rezervacija|[2,9] rezervacijos|[10,*] rezervacijų',
+        'model' => 'rezervacija|rezervacijos|rezervacijų',
+        'accusative' => 'rezervaciją',
         'gender' => 'f',
-        'managers' => '{1} rezervacijos valdytojas|[2,9] rezervacijos valdytojai|[10,*] rezervacijos valdytojų',
+        'managers' => 'rezervacijos valdytojas|rezervacijos valdytojai|rezervacijos valdytojų',
         'start_time' => 'rez. pradžia',
         'end_time' => 'rez. pabaiga',
         'resources' => 'rezervuoti ištekliai',
@@ -271,7 +309,8 @@ return [
         'period' => 'rezervacijos laikotarpis',
     ],
     'resource' => [
-        'model' => '{1} išteklius|[2,9] ištekliai|[10,*] išteklių',
+        'model' => 'išteklius|ištekliai|išteklių',
+        'accusative' => 'išteklių',
         'gender' => 'm',
         'identifier' => 'identifikacinis kodas',
         'capacity' => 'kiekis',
@@ -279,27 +318,33 @@ return [
         'resource_category' => 'kategorija',
     ],
     'problemCategory' => [
-        'model' => '{1} problemų kategorija|[2,9] problemų kategorijos|[10,*] problemų kategorijų',
+        'model' => 'problemų kategorija|problemų kategorijos|problemų kategorijų',
+        'accusative' => 'problemų kategoriją',
         'gender' => 'f',
     ],
     'resourceCategory' => [
-        'model' => '{1} išteklių kategorija|[2,9] išteklių kategorijos|[10,*] išteklių kategorijų',
+        'model' => 'išteklių kategorija|išteklių kategorijos|išteklių kategorijų',
+        'accusative' => 'išteklių kategoriją',
         'gender' => 'f',
     ],
     'reservationResource' => [
-        'model' => '{1} rezervacijos išteklius|[2,9] rezervacijos ištekliai|[10,*] rezervacijos išteklių',
+        'model' => 'rezervacijos išteklius|rezervacijos ištekliai|rezervacijos išteklių',
+        'accusative' => 'rezervacijos išteklių',
         'gender' => 'm',
     ],
     'comment' => [
-        'model' => '{1} komentaras|[2,9] komentarai|[10,*] komentarų',
+        'model' => 'komentaras|komentarai|komentarų',
+        'accusative' => 'komentarą',
         'gender' => 'm',
     ],
     'task' => [
-        'model' => '{1} užduotis|[2,9] užduotys|[10,*] užduočių',
+        'model' => 'užduotis|užduotys|užduočių',
+        'accusative' => 'užduotį',
         'gender' => 'f',
     ],
     'quickLink' => [
-        'model' => '{1} greitoji nuoroda|[2,9] greitosios nuorodos|[10,*] greitųjų nuorodų',
+        'model' => 'greitoji nuoroda|greitosios nuorodos|greitųjų nuorodų',
+        'accusative' => 'greitąją nuorodą',
         'gender' => 'f',
         'link' => 'nuoroda',
         'text' => 'mygtuko tekstas',
@@ -308,19 +353,23 @@ return [
         'is_active' => 'aktyvi?',
     ],
     'navigation' => [
-        'model' => '{1} navigacijos elementas|[2,9] navigacijos elementai|[10,*] navigacijos elementų',
+        'model' => 'navigacijos elementas|navigacijos elementai|navigacijos elementų',
+        'accusative' => 'navigacijos elementą',
         'gender' => 'm',
     ],
     'supportRequest' => [
-        'model' => '{1} pagalbos užklausa|[2,9] pagalbos užklausos|[10,*] pagalbos užklausų',
+        'model' => 'pagalbos užklausa|pagalbos užklausos|pagalbos užklausų',
+        'accusative' => 'pagalbos užklausą',
         'gender' => 'f',
     ],
     'file' => [
-        'model' => '{1} failas|[2,9] failai|[10,*] failų',
+        'model' => 'failas|failai|failų',
+        'accusative' => 'failą',
         'gender' => 'm',
     ],
     'folder' => [
-        'model' => '{1} aplankas|[2,9] aplankai|[10,*] aplankų',
+        'model' => 'aplankas|aplankai|aplankų',
+        'accusative' => 'aplanką',
         'gender' => 'm',
     ],
     'meta' => [
@@ -328,7 +377,8 @@ return [
         'help' => 'Kaip veikia :model?',
     ],
     'problem' => [
-        'model' => '{1} problema|[2,9] problemos|[10,*] problemų',
+        'model' => 'problema|problemos|problemų',
+        'accusative' => 'problemą',
         'gender' => 'f',
         'title' => 'problemos pavadinimas',
         'description' => 'problemos aprašymas',
@@ -347,7 +397,8 @@ return [
     ],
 
     'mailingList' => [
-        'model' => '{1} konferencija|[2,9] konferencijos|[10,*] konferencijų',
+        'model' => 'konferencija|konferencijos|konferencijų',
+        'accusative' => 'konferenciją',
         'gender' => 'f',
         'address' => 'adresas',
         'display_name' => 'pavadinimas',
@@ -355,7 +406,8 @@ return [
     ],
 
     'goal' => [
-        'model' => '{1} tikslas|[2,9] tikslai|[10,*] tikslų',
+        'model' => 'tikslas|tikslai|tikslų',
+        'accusative' => 'tikslą',
         'gender' => 'm',
         'title' => 'tikslo pavadinimas',
         'description' => 'aprašymas',
@@ -368,7 +420,8 @@ return [
     ],
 
     'step' => [
-        'model' => '{1} veiksmas|[2,9] veiksmai|[10,*] veiksmų',
+        'model' => 'veiksmas|veiksmai|veiksmų',
+        'accusative' => 'veiksmą',
         'gender' => 'm',
         'title' => 'kas padaryta',
         'description' => 'plačiau',
@@ -413,15 +466,15 @@ return [
         'tenant' => 'padalinys',
         'institution' => 'institucija',
         'event_type' => 'renginio tipas',
-        'meeting' => 'susitikimas',
+        'meeting' => 'posėdis',
         'agenda_item' => 'darbotvarkės klausimas',
         // Relation names, for relation_updated activities (see
         // App\Support\AuditedRelations / LogsRelationshipChanges).
         'users' => 'nariai',
         'current_users' => 'nariai',
         'current_or_upcoming_users' => 'nariai',
-        'current_duties' => 'pareigos',
-        'current_or_upcoming_duties' => 'pareigos',
+        'current_duties' => 'pareigybės',
+        'current_or_upcoming_duties' => 'pareigybės',
         'types' => 'tipai',
         'institutions' => 'institucijos',
         'resources' => 'ištekliai',

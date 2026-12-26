@@ -76,7 +76,19 @@ it('invalidates only after a successful row mutation', () => {
 it('does not promise restoration for records deleted permanently', () => {
   const actions = useCollectionRecordActions({ routePrefix: 'responsibilities', source: { refresh: vi.fn() }, deletePermanently: true });
   actions.select('delete:r1:Atsakomybė');
-  expect(actions.dialog.value?.description).toBe('Šis veiksmas negrįžtamas.');
+  expect(actions.dialog.value?.description).toBe('trash.irreversible');
+});
+
+it('says what else goes when the record is deleted for good', () => {
+  const actions = useCollectionRecordActions({ routePrefix: 'forms', source: { refresh: vi.fn() }, forceDeleteNote: () => 'Ir atsakymai.' });
+  actions.select('forceDelete:f1:Anketa');
+  expect(actions.dialog.value).toMatchObject({ title: 'trash.delete_named_forever', description: 'trash.irreversible Ir atsakymai.' });
+});
+
+it('leaves editing to the page when the editor is a sheet over the list', () => {
+  const actions = useCollectionRecordActions({ routePrefix: 'tags', source: { refresh: vi.fn() }, editInPlace: true });
+  expect(actions.rowActions({ id: 't1' }, 'Žyma', false)[0]).toMatchObject({ key: 'edit:t1' });
+  expect(actions.rowActions({ id: 't1' }, 'Žyma', false)[0]).not.toHaveProperty('href');
 });
 
 it('remounts the list after duplicating, so it reads the order it was redirected to', () => {

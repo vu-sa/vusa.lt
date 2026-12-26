@@ -10,6 +10,7 @@ import { usePage } from './inertia.storybook';
 import { trackPageAddress } from './pageAddress';
 import { publicPageProps, type publicTenants } from './publicPageProps';
 import { publicSearchRoutes } from './publicSearch';
+import { storyLocale } from './storyLocale';
 
 const VISITOR_STORAGE = ['vusa-show-filters-expanded', 'document-search-state', 'meeting-search-state', 'institution-search-state'];
 
@@ -17,7 +18,7 @@ interface PublicPageOptions {
   /** The Inertia component name, e.g. `Public/NewsArchive`; some chrome depends on it. */
   component?: string;
   tenant?: keyof typeof publicTenants;
-  /** Where the page stands, e.g. `lt/naujienos`, for the header's language and unit switches. */
+  /** Where the Lithuanian page stands, e.g. `lt/naujienos`, and its English twin; the Language toolbar swaps them. */
   path?: string;
   otherLangURL?: string;
   /** `$page.props` on top of the guest defaults; `parameters.pageProps` adds a story's own. */
@@ -31,8 +32,9 @@ export const publicStage = ({ component = '', tenant, path = 'lt', otherLangURL 
   const PublicStage = defineComponent({
     setup(_, { slots }) {
       const defaults = publicPageProps(parameters.tenant ?? tenant);
-      const props = { ...defaults, app: { ...defaults.app, path }, otherLangURL, ...pageProps, ...parameters.pageProps };
-      usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? `/${path}`, component, props }));
+      const [url, otherURL] = storyLocale.value === 'lt' ? [`/${path}`, otherLangURL] : [otherLangURL, `/${path}`];
+      const props = { ...defaults, app: { ...defaults.app, path: url.slice(1) }, otherLangURL: otherURL, ...pageProps, ...parameters.pageProps };
+      usePage.mockImplementation(() => ({ url: parameters.pageUrl ?? url, component, props }));
       const fetchSpy = stubApi(undefined, { ...publicSearchRoutes({}), ...apiRoutes, ...parameters.apiRoutes });
       Object.assign(inertiaLoading, { deferred: false, infiniteScroll: false, ...parameters.inertia });
 

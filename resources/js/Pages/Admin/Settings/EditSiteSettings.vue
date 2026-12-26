@@ -29,9 +29,9 @@
           :base-filter-by="baseFilterBy(locale)"
           :initial-hits="initialHits(selected[locale])"
           :title="$t('settings.site_settings.privacy_page_label')"
-          :confirm-label="$t('Pasirinkti')"
+          :confirm-label="$t('common.select')"
           :search-placeholder="$t('settings.site_settings.privacy_page_search_placeholder')"
-          :empty-message="$t('settings.site_settings.privacy_page_empty')"
+          :empty-message="entityText('not_found', 'page')"
           @confirm="hits => onConfirm(locale, hits)"
         >
           <template #trigger>
@@ -60,6 +60,7 @@ import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import { Button } from '@/Components/ui/button';
 import { CollectionSelectDialog } from '@/Components/Pickers';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { entityText } from '@/Utils/entityText';
 
 interface SelectedPage {
   id: string;

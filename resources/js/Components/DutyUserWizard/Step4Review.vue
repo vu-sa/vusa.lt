@@ -47,7 +47,7 @@
                 </template>
                 {{ change.userName }}
                 <Badge v-if="change.isNewUser" variant="outline" class="ml-1">
-                  {{ $t('Naujas narys') }}
+                  {{ entityText('new', 'user') }}
                 </Badge>
                 <Badge v-else-if="change.nextTerm" variant="outline" class="ml-1">
                   {{ $t('Kitas laikotarpis') }}
@@ -87,6 +87,7 @@ import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { Badge } from '@/Components/ui/badge';
 import { formatDateForDisplay, type useDutyUserWizard, type UserChange } from '@/Composables/useDutyUserWizard';
+import { entityText } from '@/Utils/entityText';
 
 import { studyDetailsSummary } from './studyDetailsSummary';
 import { DUTY_WIZARD_CONTEXT } from './wizardContext';

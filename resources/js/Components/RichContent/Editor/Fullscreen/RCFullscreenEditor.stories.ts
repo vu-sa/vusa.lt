@@ -14,7 +14,7 @@ const documents = { 'Empty': [], 'One block': content.parts, 'Many blocks': long
 /** The page as readers see it, edited in place. It opens from the content list of a news item or page. */
 const meta = preview.type<{ args: { document: keyof typeof documents } }>().meta({
   ...sheetForm(),
-  title: 'Admin/Text editors/Full-screen editor',
+  title: 'Admin UI/Text editors/Full-screen editor',
   component: RCFullscreenEditor as Component,
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' }, controls: { include: ['document'] }, docs: { story: { inline: false, height: '720px' } } },

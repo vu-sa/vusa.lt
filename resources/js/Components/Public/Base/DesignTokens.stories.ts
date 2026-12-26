@@ -8,7 +8,7 @@ import DesignTokens from '@/Components/Shared/DesignTokens.vue';
  * page's own variables, so switch Theme in the toolbar to see the dark values.
  */
 const meta = preview.meta({
-  title: 'Public/Design tokens',
+  title: 'Public/Foundations/Design tokens',
   component: DesignTokens,
   globals: { surface: 'public' },
   parameters: { controls: { disable: true } },

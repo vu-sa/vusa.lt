@@ -6,6 +6,7 @@ use App\Models\Tenant;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
@@ -63,6 +64,9 @@ describe('unauthorized access', function (): void {
 
 describe('authorized access', function (): void {
     test('can access index page', function (): void {
+        EventType::factory()->count(2)->create();
+        $expectedCount = EventType::query()->count();
+
         asUserWithInertia($this->globalCoordinator)
             ->get(route('eventTypes.index'))
             ->assertStatus(200)
@@ -71,10 +75,67 @@ describe('authorized access', function (): void {
                 ->where('abilities.update', true)
                 ->where('abilities.delete', true)
                 ->where('abilities.restore', true)
-                ->has('eventTypes')
-                ->has('allEventTypes')
-                ->has('filters')
-                ->has('sorting')
+                ->has('eventTypes', $expectedCount)
+                ->where('deletedCount', 0)
+                ->missing('allEventTypes')
+                ->missing('filters')
+                ->missing('sorting')
+                ->missing('showDeleted')
+            );
+    });
+
+    test('does not count calendar events while listing live event types', function (): void {
+        EventType::factory()->count(3)->create();
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        $response = asUserWithInertia($this->globalCoordinator)
+            ->get(route('eventTypes.index'));
+
+        $calendarQueries = collect(DB::getQueryLog())
+            ->pluck('query')
+            ->filter(function (string $query): bool {
+                $normalizedQuery = str_replace(['`', '"'], '', strtolower($query));
+
+                return str_contains($normalizedQuery, 'from calendar');
+            });
+
+        DB::disableQueryLog();
+
+        $response->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Taxonomies/IndexEventType')
+                ->has('eventTypes', EventType::query()->count())
+                ->missing('eventTypes.0.force_delete_blocked_reason')
+            );
+        expect($calendarQueries)->toBeEmpty();
+    });
+
+    test('trash view lists only deleted event types with preloaded force-delete blockers and accurate deletedCount', function (): void {
+        $liveEventType = EventType::factory()->create(['slug' => 'live-type']);
+        Calendar::factory()->for($this->tenant)->create(['event_type_id' => $this->eventType->id]);
+        $this->eventType->delete();
+
+        asUserWithInertia($this->globalCoordinator)
+            ->get(route('eventTypes.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Taxonomies/IndexEventType')
+                ->where('deletedCount', 1)
+                ->where('eventTypes', fn ($rows): bool => collect($rows)->pluck('id')->contains($liveEventType->id)
+                    && ! collect($rows)->pluck('id')->contains($this->eventType->id))
+            );
+
+        asUserWithInertia($this->globalCoordinator)
+            ->get(route('eventTypes.index', ['showDeleted' => 'true']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Taxonomies/IndexEventType')
+                ->where('deletedCount', 1)
+                ->has('eventTypes', 1)
+                ->where('eventTypes.0.id', $this->eventType->id)
+                ->where('eventTypes.0.force_delete_blocked_reason', fn ($reason): bool => is_string($reason) && $reason !== '')
             );
     });
 

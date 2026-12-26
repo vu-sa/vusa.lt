@@ -808,13 +808,13 @@ describe('CalendarForm.vue — a new event', () => {
 
   it('names itself after the typed title', async () => {
     const page = wrapper.findComponent({ name: 'FormPage' });
-    expect(page.props('title')).toBe('Naujas renginys');
+    expect(page.props('title')).toBe('entity_actions.new:calendar');
 
     (wrapper.vm as unknown as FormVm).form.title.lt = 'Pirmakursių stovykla';
     await wrapper.vm.$nextTick();
 
     expect(page.props('title')).toBe('Pirmakursių stovykla');
-    expect(page.props('barTitle')).toBe('Naujas renginys');
+    expect(page.props('barTitle')).toBe('entity_actions.new:calendar');
   });
 
   it('calls the date the event time until there is an end', async () => {
@@ -841,5 +841,98 @@ describe('CalendarForm.vue — a new event', () => {
 
     expect(vm.form.meeting_id).toBeNull();
     expect(vm.isTimingLocked).toBe(false);
+  });
+});
+
+describe('CalendarForm.vue — submitted payload keys', () => {
+  let wrapper: ReturnType<typeof mount>;
+
+  // Top-level keys validated by CalendarRequest + StoreCalendarRequest / UpdateCalendarRequest.
+  const sharedRuleKeys = [
+    'title',
+    'permalink',
+    'description',
+    'location',
+    'organizer',
+    'cto_url',
+    'facebook_url',
+    'date',
+    'end_date',
+    'tenant_id',
+    'event_type_id',
+    'is_draft',
+    'is_all_day',
+    'is_international',
+    'is_remote',
+    'hero_style',
+    'main_image_media',
+    'images',
+    'tags',
+  ];
+
+  const editPayloadFromServer = {
+    id: 42,
+    title: { lt: 'Renginys', en: 'Event' },
+    permalink: { lt: 'renginys', en: 'event' },
+    description: { lt: '<p>Tekstas</p>', en: '<p>Text</p>' },
+    location: { lt: 'Vilnius', en: 'Vilnius' },
+    organizer: { lt: 'VU SA', en: 'VU SR' },
+    cto_url: { lt: 'https://vusa.lt', en: '' },
+    facebook_url: 'https://www.facebook.com/events/1',
+    date: '2026-05-01 10:00:00',
+    end_date: '2026-05-01 12:00:00',
+    tenant_id: 1,
+    event_type_id: 2,
+    meeting_id: 'meeting-1',
+    is_draft: false,
+    is_all_day: false,
+    is_international: true,
+    is_remote: false,
+    hero_style: 'card',
+    main_image_media: { id: 9, url: '/main.jpg', thumb: '/main-thumb.jpg', focal_point: null },
+    main_image_focal_point: '50% 30%',
+    main_image_url: '/main.jpg',
+    images: [{ id: 1, name: 'gallery.jpg', url: '/gallery.jpg', status: 'finished' }],
+    tags: [3, 4],
+    tenant: { id: 1, shortname: 'VU SA' },
+    public_urls: [{ id: 1, url: 'https://vusa.lt/old', locale: 'lt' }],
+    legacy_date_urls: { lt: 'https://vusa.lt/legacy', en: null },
+    registration_form_id: 7,
+    created_at: '2026-01-01 00:00:00',
+    updated_at: '2026-01-02 00:00:00',
+    deleted_at: null,
+  } as unknown as CalendarEventForm;
+
+  afterEach(() => wrapper?.unmount());
+
+  it.each([
+    ['post' as const, 'StoreCalendarRequest', [...sharedRuleKeys, 'meeting_id'], 'CreateCalendarKeys'],
+    ['patch' as const, 'UpdateCalendarRequest', [...sharedRuleKeys, 'keep_old_url'], undefined],
+  ])('submits only keys with a server rule on %s (%s)', async (submitMethod, _request, serverRuleKeys, rememberKey) => {
+    wrapper = mount(CalendarForm, {
+      shallow: true,
+      props: {
+        calendar: editPayloadFromServer,
+        eventTypes: [],
+        assignableTenants: [],
+        rememberKey,
+        submitUrl: submitMethod === 'post' ? '/mano/calendar' : '/mano/calendar/42',
+        submitMethod,
+      },
+      global: {
+        stubs: {
+          FormPage: { emits: ['submit'], template: '<form @submit.prevent="$emit(\'submit\')"><slot /></form>' },
+        },
+      },
+    });
+
+    await wrapper.get('form').trigger('submit');
+
+    const submittedForm = wrapper.emitted('submit:form')?.[0]?.[0] as { data: () => Record<string, unknown> };
+    const submitted = submittedForm.data();
+
+    expect(Object.keys(submitted).sort()).toEqual([...serverRuleKeys].sort());
+    expect(submitted.images).toEqual([]);
+    expect(submitted.main_image_media).toMatchObject({ id: 9, focal_point: '50% 30%' });
   });
 });

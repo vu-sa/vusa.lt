@@ -9,6 +9,10 @@ return [
     'merge' => [
         'redirect' => 'Record merging is now available from the list actions.',
     ],
+    'connection' => [
+        'lost' => 'Your internet connection was lost.',
+        'restored' => 'Your internet connection was restored.',
+    ],
     'workspaces' => [
         'wiki' => [
             'title' => 'Wiki',
@@ -31,8 +35,8 @@ return [
             'description' => 'Pages, news, events',
         ],
         'organizacija' => [
-            'title' => 'Organization',
-            'description' => 'Members, duties, units',
+            'title' => 'Organisation',
+            'description' => 'Members, duties, tenants',
         ],
         'sistema' => [
             'title' => 'System',
@@ -41,11 +45,10 @@ return [
     ],
 
     'chrome' => [
-        'product' => 'Mano VU SA',
+        'product' => 'My VU SR',
         'workspaces' => 'Workspaces',
         'experimental' => 'Experimental',
         'sections_nav' => 'Workspace pages',
-        'more_sections' => 'More',
         'all_clear' => 'All clear',
         'main_nav' => 'Main navigation',
         'all_sections' => 'All sections',
@@ -54,14 +57,10 @@ return [
         'no_sections' => 'No sections found',
         'tools' => 'Tools',
         'sections' => 'Sections',
-        'actions' => 'Actions',
-        'search' => 'Search',
         'search_field' => 'Search or jump to…',
         'menu' => 'Menu',
         'close_menu' => 'Close menu',
         'account' => 'Account',
-        'breadcrumbs' => 'Page path',
-        'back_to' => 'Back to :page',
         'switch_section' => 'Jump to another section of this workspace.',
         'other_workspaces' => 'Other workspaces',
     ],
@@ -76,7 +75,6 @@ return [
         'appearance' => 'Appearance', 'light' => 'Light theme', 'dark' => 'Dark theme', 'language' => 'Language: :language',
         'help' => 'Help', 'docs' => 'Documentation', 'tour' => 'Show me how it works', 'report_problem' => 'Report a vusa.lt problem',
         'roles' => 'My responsibilities and duties', 'notifications' => 'Notification settings', 'whats_new' => 'Updates', 'start_fm' => 'Listen to START FM', 'about' => 'About',
-        'listen' => 'Listen', 'pause' => 'Pause', 'close' => 'Close',
     ],
 
     'badges' => [
@@ -92,7 +90,6 @@ return [
         'personal_followed' => 'Followed institution',
         'personal_duty' => 'Your duty',
         'go_to' => 'Go to',
-        'actions' => 'Actions',
         'pinned' => 'Pinned',
         'recent' => 'Recent',
         'pin' => 'Pin',
@@ -118,7 +115,7 @@ return [
         'rodykle' => 'A–Z index',
         'wiki_biblioteka' => 'Library',
         'apzvalga' => 'Overview',
-        'padaliniu_apzvalga' => 'Units overview',
+        'padaliniu_apzvalga' => 'Tenants overview',
         'statistika' => 'Statistics',
         'uzduotys' => 'Tasks',
         'pranesimai' => 'Notifications',
@@ -131,7 +128,7 @@ return [
         'problemos' => 'Problems',
         'tikslai' => 'Goals',
         'pareigybiu_laikotarpiai' => 'Period manager',
-        'uzduociu_suvestine' => 'Unit tasks',
+        'uzduociu_suvestine' => 'Tenant tasks',
         'institucijos_grafas' => 'Institution graph',
         'problemu_kategorijos' => 'Problem categories',
         'rezervacijos' => 'Reservations',
@@ -151,8 +148,8 @@ return [
         'nariai' => 'Members',
         'pareigybes' => 'Duties',
         'pareigybiu_atnaujinimas' => 'Duty update',
-        'padaliniai' => 'Units',
-        'studiju_programos' => 'Study programs',
+        'padaliniai' => 'Tenants',
+        'studiju_programos' => 'Study programmes',
         'konferencijos' => 'Mailing lists',
         'kelio_zingsniai' => 'Path steps',
         'registracija_nariai' => 'Member registration',
@@ -167,12 +164,11 @@ return [
         'sistemos_busena' => 'System status',
         'laisku_eile' => 'Mail queue',
         'laisku_perziura' => 'Mail previews',
-        'rep_metrics' => 'Representative metrics',
         'pagalbos_uzklausos' => 'Received requests',
     ],
 
     'section_descriptions' => [
-        'kelias' => 'Your term steps and meeting preparation.',
+        'kelias' => 'Your steps for the cadence and meeting preparation.',
         'wiki' => 'Who is who at VU SR and the university – and how it all connects',
         'wiki_graph' => 'How Wiki terms link to each other',
         'wiki_mine' => 'Entries for your duties and your learning progress',
@@ -186,11 +182,11 @@ return [
         'posedziai' => 'Recorded and upcoming meetings',
         'darbotvarkes_klausimai' => 'Agenda items and votes across meetings',
         'problemos' => 'Problems raised by reps and their progress',
-        'tikslai' => 'Units\' yearly goals and their progress (pilot)',
-        'padaliniu_apzvalga' => 'Meeting timeline and institution health across units',
-        'statistika' => 'Term meeting and representative statistics across units, with export',
+        'tikslai' => 'Tenants\' yearly goals and their progress (pilot)',
+        'padaliniu_apzvalga' => 'Meeting timeline and institution health across tenants',
+        'statistika' => 'Meeting and representative statistics across tenants, with export',
         'pareigybiu_laikotarpiai' => 'Who held which duty and when – fix them all at once',
-        'uzduociu_suvestine' => 'Tasks and deadlines across units',
+        'uzduociu_suvestine' => 'Tasks and deadlines across tenants',
         'institucijos_grafas' => 'Institution relations in one graph',
         'problemu_kategorijos' => 'Shared problem categories',
         'rezervacijos' => 'Equipment and item reservations',
@@ -210,7 +206,7 @@ return [
         'nariai' => 'Member accounts and contacts',
         'pareigybes' => 'Duties and who holds them',
         'pareigybiu_atnaujinimas' => 'Change who holds duties',
-        'padaliniai' => 'VU SR units and their details',
+        'padaliniai' => 'VU SR tenants and their details',
         'studiju_programos' => 'List of VU study programmes',
         'konferencijos' => 'Mailman mailing lists, their recipients and archive',
         'kelio_zingsniai' => 'Learning path steps and their audiences: what newcomers do and when.',
@@ -226,7 +222,6 @@ return [
         'sistemos_busena' => 'Server, queue and search health',
         'laisku_eile' => 'Outgoing and stuck emails',
         'laisku_perziura' => 'System emails with sample data',
-        'rep_metrics' => 'How reps record their meetings',
         'pagalbos_uzklausos' => 'Problems reported by users',
     ],
 
@@ -249,7 +244,7 @@ return [
         'new_study_program' => ['title' => 'New study programme'],
         'new_form' => ['title' => 'New form'],
         'new_mailing_list' => ['title' => 'New mailing list'],
-        'new_tenant' => ['title' => 'New unit'],
+        'new_tenant' => ['title' => 'New tenant'],
         'new_role' => ['title' => 'New responsibility'],
         'new_learning_step' => ['title' => 'New path step', 'description' => 'An action or meeting preparation'],
         'new_knowledge_item' => ['title' => 'New Wiki entry', 'description' => 'A term, document or explanation for reps'],
@@ -268,7 +263,7 @@ return [
             'description' => 'Representatives answer from the email in one tap',
         ],
         'no_meeting' => [
-            'title' => 'No meeting held',
+            'title' => 'No meeting took place',
             'description' => 'Mark a period without meetings — so far or ahead',
         ],
         'complete_meeting' => [
@@ -277,7 +272,7 @@ return [
         ],
         'new_goal' => [
             'title' => 'New goal',
-            'description' => 'Record a unit\'s goal for the year',
+            'description' => 'Record a tenant\'s goal for the year',
         ],
         'new_problem' => [
             'title' => 'New problem',
@@ -298,10 +293,6 @@ return [
         'curator_update' => [
             'title' => 'Mentor update',
             'description' => 'Hand mentor duties over to new members',
-        ],
-        'mailing_list' => [
-            'title' => 'Mailing list',
-            'description' => 'A new Mailman list whose recipients follow duties',
         ],
         'duty_periods' => [
             'title' => 'Period manager',

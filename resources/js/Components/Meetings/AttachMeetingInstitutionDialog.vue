@@ -4,7 +4,7 @@
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <Link2 class="size-4" aria-hidden="true" />
-          {{ $t('Pridėti instituciją') }}
+          {{ entityText('add', 'institution') }}
         </DialogTitle>
         <DialogDescription class="mt-2 text-sm text-muted-foreground">
           {{ $t('Kartais atstovavimo organai posėdžiauja kartu. Jei šis posėdis bendras su kitomis institucijomis, pasirink jas iš susijusių.') }}
@@ -14,7 +14,7 @@
         <Skeleton v-if="availableInstitutions === undefined" class="h-10 w-full" />
         <Select v-else v-model="institutionId">
           <SelectTrigger>
-            <SelectValue :placeholder="$t('Pasirink instituciją')" />
+            <SelectValue :placeholder="entityText('choose', 'institution')" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem v-for="option in options" :key="option.value" :value="option.value">
@@ -27,10 +27,10 @@
         </p>
         <div class="flex justify-end gap-2">
           <Button variant="outline" size="sm" @click="open = false">
-            {{ $t('Atšaukti') }}
+            {{ $t('common.cancel') }}
           </Button>
           <Button size="sm" :disabled="!institutionId" @click="attach">
-            {{ $t('Pridėti') }}
+            {{ $t('common.add') }}
           </Button>
         </div>
       </div>
@@ -49,6 +49,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
 import { Skeleton } from '@/Components/ui/skeleton';
 import type { AttachableMeetingInstitution } from '@/Types/MeetingPage';
+import { entityText } from '@/Utils/entityText';
 
 /** Joins another related institution to a meeting held jointly. */
 const props = defineProps<{

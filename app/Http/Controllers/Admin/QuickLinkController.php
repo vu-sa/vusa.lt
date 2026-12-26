@@ -163,7 +163,7 @@ class QuickLinkController extends AdminController
         return redirect()->route('quickLinks.index', [
             'tenant' => $tenantId,
             'lang' => $lang,
-        ])->with('success', __('messages.quick_link.order_updated'));
+        ])->with('success', __('messages.order_updated'));
     }
 
     /**

@@ -103,7 +103,7 @@
               @click="removeFile(localFiles[0] as UploadFile)"
             >
               <Trash2 class="size-4" />
-              <span class="sr-only">{{ $t("Ištrinti") }}</span>
+              <span class="sr-only">{{ $t("common.delete") }}</span>
             </Button>
           </div>
 
@@ -218,7 +218,7 @@
               variant="destructive"
               size="icon-xs"
               class="absolute right-1 top-1 opacity-0 shadow-xs transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
-              :aria-label="$t('Ištrinti')"
+              :aria-label="$t('common.delete')"
               @click="handleRemove(f)"
             >
               <X class="size-3" />
@@ -240,7 +240,7 @@
                   <Plus class="size-4" />
                 </div>
                 <span class="text-xs text-muted-foreground">
-                  {{ isDragging ? $t("Paleisti") : $t("Pridėti") }}
+                  {{ isDragging ? $t("Paleisti") : $t("common.add") }}
                 </span>
               </div>
             </template>

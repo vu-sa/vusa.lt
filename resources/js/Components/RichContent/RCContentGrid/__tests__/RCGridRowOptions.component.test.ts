@@ -41,8 +41,8 @@ describe('RCGridRowOptions', () => {
     hotspots.openPopover('grid-1:row-0');
     await wrapper.vm.$nextTick();
 
-    const moveUp = wrapper.findAll('button').find(b => b.text().includes('rich-content.move_up'))!;
-    const moveDown = wrapper.findAll('button').find(b => b.text().includes('rich-content.move_down'))!;
+    const moveUp = wrapper.findAll('button').find(b => b.text().includes('common.move_up'))!;
+    const moveDown = wrapper.findAll('button').find(b => b.text().includes('common.move_down'))!;
     expect(moveUp.attributes('disabled')).toBeDefined();
     expect(moveDown.attributes('disabled')).toBeUndefined();
 
@@ -54,14 +54,14 @@ describe('RCGridRowOptions', () => {
     const { wrapper, hotspots } = mountOptions({ canMoveUp: false, canMoveDown: false });
     hotspots.openPopover('grid-1:row-0');
     await wrapper.vm.$nextTick();
-    expect(wrapper.text()).not.toContain('rich-content.move_up');
+    expect(wrapper.text()).not.toContain('common.move_up');
   });
 
   it('disables remove when canRemove is false, and emits remove when true', async () => {
     const { wrapper, hotspots } = mountOptions({ canRemove: false });
     hotspots.openPopover('grid-1:row-0');
     await wrapper.vm.$nextTick();
-    const removeButton = wrapper.findAll('button').find(b => b.text().includes('rich-content.grid_remove_row'))!;
+    const removeButton = wrapper.findAll('button').find(b => b.text().includes('common.remove_row'))!;
     expect(removeButton.attributes('disabled')).toBeDefined();
 
     await wrapper.setProps({ canRemove: true });

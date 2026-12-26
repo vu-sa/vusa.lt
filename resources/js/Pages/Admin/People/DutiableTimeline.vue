@@ -37,13 +37,12 @@
 
             <DropdownMenuContent align="start" class="w-72">
               <template v-if="userInstitutions.length > 0">
-                <DropdownMenuLabel class="text-xs">
+                <DropdownMenuLabel>
                   {{ $t('dutiables.timeline.page.your_institutions') }}
                 </DropdownMenuLabel>
                 <DropdownMenuItem
                   v-for="own in userInstitutions"
                   :key="own.id"
-                  class="text-xs"
                   @select="selectInstitution(own)"
                 >
                   <Check :class="['size-3.5', own.id === institution?.id ? 'opacity-100' : 'opacity-0']" />
@@ -52,7 +51,7 @@
                 <DropdownMenuSeparator />
               </template>
 
-              <DropdownMenuItem class="text-xs" @select="pickerOpen = true">
+              <DropdownMenuItem @select="pickerOpen = true">
                 <Search class="size-3.5" />
                 {{ $t('dutiables.timeline.page.search_all') }}
               </DropdownMenuItem>
@@ -64,8 +63,8 @@
             as-child
             size="icon-sm"
             variant="ghost"
-            :aria-label="$t('dutiables.timeline.page.open_institution')"
-            :title="$t('dutiables.timeline.page.open_institution')"
+            :aria-label="entityText('open', 'institution')"
+            :title="entityText('open', 'institution')"
           >
             <Link :href="route('institutions.show', institution.id)">
               <ArrowUpRight class="size-4" />
@@ -81,7 +80,7 @@
         v-model:open="pickerOpen"
         collection="institutions"
         :title="$t('dutiables.timeline.page.pick_institution')"
-        :confirm-label="$t('Pasirinkti')"
+        :confirm-label="$t('common.select')"
         @confirm="onInstitutionSelected"
       />
     </header>
@@ -151,6 +150,7 @@ import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollect
 import { DutiableTimelineEditor } from '@/Features/Admin/DutiableTimeline';
 import { useProductTour } from '@/Composables/useProductTour';
 import { provideTour } from '@/Composables/useTourProvider';
+import { entityText } from '@/Utils/entityText';
 
 interface ScopeInstitution {
   id: string;

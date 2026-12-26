@@ -104,7 +104,7 @@ class InstitutionController extends AdminController
     #[Authorize('create', Institution::class)]
     public function create(Request $request)
     {
-        Inertia::share('seo.title', 'Nauja institucija');
+        Inertia::share('seo.title', __('shell.actions.new_institution.title'));
 
         return Inertia::render('Admin/People/CreateInstitution', [
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'institutions.create.padalinys', $this->authorizer),
@@ -330,7 +330,7 @@ class InstitutionController extends AdminController
             }
         });
 
-        return back()->with('success', __('messages.duty.order_updated'));
+        return back()->with('success', __('messages.order_updated'));
     }
 
     #[Authorize('forceDelete', 'institution')]

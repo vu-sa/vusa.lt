@@ -14,7 +14,7 @@ const meta = preview.meta({
   ...sheetForm(),
   // Each story answers `fetch` its own way, and a Docs page has one `fetch`: framed, or the last story answers for all.
   parameters: { ...sheetForm().parameters, docs: { story: { inline: false, height: '320px' } } },
-  title: 'Admin/Statistics/Embedded/Content statistics',
+  title: 'Admin UI/Charts/Content statistics',
   component: ContentAnalyticsCard,
   globals: { surface: 'admin' },
   args: { type: 'calendar', id: 1 },
@@ -26,6 +26,7 @@ export default meta;
 export const CalendarEvent = meta.story();
 
 export const NewsItem = meta.story({
+  tags: ['variant'],
   args: { type: 'news' },
   parameters: answer({
     sources: {
@@ -53,6 +54,6 @@ export const Unavailable = meta.story({ parameters: answer({ available: false, t
 
 export const Loading = meta.story({ parameters: { apiRoutes: { 'analytics.content': 'pending' } } });
 
-export const Phone = meta.story({ ...phoneStory });
+export const Phone = meta.story({ ...phoneStory, tags: ['variant'] });
 
 export const DarkCheck = meta.story({ tags: ['dark-check'], globals: { theme: 'dark' } });

@@ -50,7 +50,6 @@ return [
         'direct_roles' => ':name atsakomybė priskirta tiesiogiai. Prieš sujungdamas ją pašalink.',
         'unassignable_duties' => ':name eina pareigas, kurių negali priskirti paliekamai paskyrai.',
         'outside_scope' => 'Sujungti gali administratoriai, kuriems priklauso visi abiejų įrašų padaliniai.',
-        'action' => 'Sujungti',
         'login_email' => 'Prisijungimo el. paštas',
         'login_email_hint' => 'Kiti el. paštai prisijungti nebeleis.',
         'permanent' => 'Sujungti įrašai bus ištrinti visam laikui.',

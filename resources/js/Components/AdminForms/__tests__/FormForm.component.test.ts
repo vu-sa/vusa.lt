@@ -133,7 +133,7 @@ describe('FormForm.vue', () => {
       wrapper = createWrapper();
       const vm = wrapper.vm as unknown as FormFormVm;
 
-      const addButton = wrapper.findAll('button').find(b => b.text().includes('forms.add'));
+      const addButton = wrapper.findAll('button').find(b => b.text().includes('common.add'));
       expect(addButton).toBeDefined();
 
       await addButton!.trigger('click');
@@ -150,7 +150,7 @@ describe('FormForm.vue', () => {
       };
       wrapper = createWrapper({ form: formWithRegistrations });
 
-      const addButton = wrapper.findAll('button').find(b => b.text().includes('forms.add'));
+      const addButton = wrapper.findAll('button').find(b => b.text().includes('common.add'));
       expect(addButton!.attributes('disabled')).toBeDefined();
     });
 

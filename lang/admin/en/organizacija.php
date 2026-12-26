@@ -3,8 +3,8 @@
 return [
     'overview' => [
         'title' => 'Overview',
-        'ending' => 'Terms ending soon',
-        'ending_empty' => 'no term ends in the next 30 days',
+        'ending' => 'Duty periods ending soon',
+        'ending_empty' => 'no duty period ends in the next 30 days',
         'ends_on' => 'until :date',
         'numbers' => [
             'ending' => 'Ending within 30 days',

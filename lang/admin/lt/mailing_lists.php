@@ -3,10 +3,8 @@
 return [
     'lead' => 'Mailman konferencijos ir kas jas gauna. Automatiškai valdomose konferencijose gavėjai keičiasi kartu su pareigybėmis.',
     'search' => 'Ieškok pagal adresą ar pavadinimą…',
-    'new' => 'Nauja konferencija',
     'import' => 'Atnaujinti iš Mailman',
     'not_configured' => 'Ryšys su Mailman nesukonfigūruotas, todėl rodomi paskutiniai išsaugoti duomenys.',
-    'empty_title' => 'Konferencijų dar nėra',
     'empty_description' => 'Konferencijos įkeliamos iš Mailman.',
 
     'modes' => [
@@ -21,12 +19,10 @@ return [
     ],
 
     'fields' => [
-        'required_note' => 'Žvaigždute (*) pažymėti laukai yra privalomi; kitus gali praleisti.',
         'address' => 'adresas',
         'local_part' => 'Adresas',
         'display_name' => 'Pavadinimas',
         'description' => 'Aprašymas',
-        'tenant' => 'Padalinys',
         'members' => 'Gavėjai',
         'last_post' => 'Paskutinis laiškas',
         'posts_last_year' => 'Laiškų per metus',
@@ -37,7 +33,6 @@ return [
 
     'hints' => [
         'local_part' => 'Tik mažosios raidės, skaičiai, taškai ir brūkšneliai.',
-        'tenant' => 'Kas gali tvarkyti šią konferenciją.',
     ],
 
     'archive_policies' => [
@@ -60,23 +55,13 @@ return [
     'actions' => [
         'enable_managed' => 'Įjungti automatinį valdymą',
         'disable_managed' => 'Grąžinti rankinį valdymą',
-        'sync' => 'Sinchronizuoti',
-        'apply_review' => 'Peržiūrėjau, pritaikyti',
-        'edit' => 'Redaguoti',
-        'open_in_mailman' => 'Atidaryti archyvą Mailman',
         'copy_address' => 'Kopijuoti adresą',
         'address_copied' => 'Adresas nukopijuotas',
         'load_preview' => 'Įkelti skirtumus',
         'copy_failed' => 'Adreso nukopijuoti nepavyko.',
     ],
 
-    'edit' => [
-        'title' => 'Redaguoti konferenciją',
-        'submit' => 'Išsaugoti',
-    ],
-
     'create' => [
-        'title' => 'Nauja konferencija',
         'description' => 'Konferencija bus sukurta Mailman su privačiu archyvu, o gavėjus nustatysi šaltiniais.',
         'submit' => 'Sukurti konferenciją',
     ],
@@ -96,7 +81,6 @@ return [
     'sources' => [
         'intro' => 'Gavėjai – visų šaltinių sąjunga, atėmus išimtis. Pareigybės skaičiuojamos tik galiojančios šiandien.',
         'add' => 'Pridėti šaltinį',
-        'remove' => 'Pašalinti',
         'remove_confirm' => 'Pašalinti šaltinį „:name“?',
         'empty_title' => 'Šaltinių dar nėra',
         'empty_description' => 'Pridėk pareigybes, institucijas ar el. pašto adresus, kurie turi gauti šios konferencijos laiškus.',
@@ -132,13 +116,11 @@ return [
         'tenants' => 'Padaliniai',
         'authorized_tenants' => 'Tavo padaliniai',
         'load_failed' => 'Šaltinių įkelti nepavyko. Bandyk dar kartą.',
-        'retry' => 'Bandyti dar kartą',
     ],
 
     'sheet' => [
         'title' => 'Naujas šaltinis',
         'description' => 'Pasirink, iš kur imti gavėjus.',
-        'submit' => 'Pridėti',
         'type' => 'Šaltinis',
         'target' => 'Kas',
         'pick' => 'Pasirink…',
@@ -156,16 +138,12 @@ return [
     'exclusions' => [
         'intro' => 'Šie adresai nebus konferencijoje, net jei atitinka šaltinį. Jei po adresu matai vardą, žmogus nebus įtrauktas ir pasikeitus jo adresui.',
         'add' => 'Pridėti išimtį',
-        'remove' => 'Pašalinti',
         'empty' => 'Išimčių nėra.',
-        'sheet_title' => 'Nauja išimtis',
-        'submit' => 'Pridėti',
     ],
 
     'recipients' => [
         'empty' => 'Paskutiniame išsaugotame sąraše gavėjų nėra.',
         'unmanaged_note' => 'Rankiniu būdu valdomos konferencijos gavėjai rodomi taip, kaip yra Mailman.',
-        'why' => 'Kodėl',
         'unknown_reason' => 'Pridėta Mailman',
     ],
 
@@ -183,17 +161,9 @@ return [
     'archive' => [
         'empty' => 'Archyve laiškų dar nėra.',
         'load_failed' => 'Nepavyko įkelti laiškų.',
-        'no_access' => 'Archyvą mato konferencijos gavėjai ir ją tvarkantys.',
         'attachments' => 'Priedai',
         'open' => 'Atidaryti Mailman',
-        'show_more' => 'Rodyti visą laišką',
-        'show_less' => 'Suskleisti',
         'importing' => 'Įkeliama archyvo istorija: išsaugota :count laiškų (paskutinis žinomas bendras skaičius: :total). Metų statistika bus rodoma baigus įkėlimą.',
-    ],
-
-    'spotlight' => [
-        'title' => 'Konferencijos dabar čia',
-        'body' => 'Matyk, kas gauna kiekvienos konferencijos laiškus ir kodėl, o gavėjus tegul atnaujina pareigybės.',
     ],
 
     'reasons' => [
@@ -207,7 +177,6 @@ return [
     'messages' => [
         'not_configured' => 'Ryšys su Mailman nesukonfigūruotas.',
         'imported' => 'Atnaujinta iš Mailman: naujų :created, atnaujintų :updated.',
-        'synced' => 'Sinchronizuota: pridėta :added, pašalinta :removed.',
         'sync_queued' => 'Sinchronizacija suplanuota.',
         'sync_failed' => 'Nepavyko sinchronizuoti su Mailman. Bandyk vėliau.',
         'preview_failed' => 'Nepavyko gauti gavėjų iš Mailman.',

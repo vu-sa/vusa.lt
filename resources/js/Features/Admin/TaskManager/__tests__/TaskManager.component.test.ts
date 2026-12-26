@@ -63,7 +63,7 @@ describe('deleting a task', () => {
     await wrapper.vm.$nextTick();
 
     expect(router.delete).not.toHaveBeenCalled();
-    expect(dialogButton('forms.delete')).toBeDefined();
+    expect(dialogButton('common.delete')).toBeDefined();
   });
 
   it('sends the delete once the confirmation is accepted', async () => {
@@ -72,7 +72,7 @@ describe('deleting a task', () => {
     await wrapper.get('[data-testid="dropdown-menu-content"] [data-action="delete"]').trigger('click');
     await wrapper.vm.$nextTick();
 
-    dialogButton('forms.delete')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    dialogButton('common.delete')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await wrapper.vm.$nextTick();
 
     expect(router.delete).toHaveBeenCalledWith(
@@ -88,7 +88,7 @@ describe('deleting a task', () => {
 
     await wrapper.get('[data-testid="dropdown-menu-content"] [data-action="delete"]').trigger('click');
     await wrapper.vm.$nextTick();
-    dialogButton('forms.delete')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    dialogButton('common.delete')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await wrapper.vm.$nextTick();
 
     const options = vi.mocked(router.delete).mock.calls[0][1] as { onSuccess?: () => void };

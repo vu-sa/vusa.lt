@@ -76,7 +76,7 @@ const groups = computed(() => props.rows.map((row) => {
 }));
 
 const table = computed(() => [
-  ['', $t('visak.statistics.panels.seats.filled'), $t('visak.statistics.panels.seats.open'), $t('visak.statistics.total')],
+  ['', $t('visak.statistics.panels.seats.filled'), $t('visak.statistics.panels.seats.open'), $t('common.total')],
   ...props.rows.map((row) => {
     const own = seatsOf(row.institutions);
 

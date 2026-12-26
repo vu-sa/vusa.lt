@@ -53,7 +53,7 @@ describe('LinkListEditor', () => {
       global: { stubs },
     });
 
-    const allButton = wrapper.findAll('button').find(b => b.text() === 'rich-content.tenant_scope_all' || b.text().includes('tenant_scope_all'));
+    const allButton = wrapper.findAll('button').find(b => b.text().includes('entity_actions.all:tenant'));
     expect(allButton).toBeTruthy();
     await allButton!.trigger('click');
 

@@ -12,7 +12,7 @@ import TiptapEditor from './TiptapEditor.vue';
 
 /** Each block and mark on its own: how it looks while writing, and how the public site shows it. */
 const meta = preview.type<{ args: { element: keyof typeof elements } }>().meta({
-  title: 'Admin/Text editors/Elements',
+  title: 'Admin UI/Text editors/Elements',
   component: TiptapEditor as new () => { $props: { element?: keyof typeof elements } },
   globals: { surface: 'admin' },
   decorators: [formStage()],
@@ -45,11 +45,11 @@ export default meta;
 
 export const Marks = meta.story();
 export const Headings = meta.story({ args: { element: 'headings' } });
-export const HeadingStyles = meta.story({ args: { element: 'headingStyles' } });
+export const HeadingStyles = meta.story({ tags: ['variant'], args: { element: 'headingStyles' } });
 export const Lists = meta.story({ args: { element: 'lists' } });
 export const Quote = meta.story({ args: { element: 'quote' } });
 export const Links = meta.story({ args: { element: 'links' } });
-export const Tags = meta.story({ args: { element: 'tags' } });
+export const Tags = meta.story({ tags: ['variant'], args: { element: 'tags' } });
 export const Alignment = meta.story({ args: { element: 'alignment' } });
 export const Table = meta.story({ args: { element: 'table' } });
 export const Image = meta.story({ args: { element: 'image' } });

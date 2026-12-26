@@ -29,8 +29,8 @@
         size="icon"
         type="button"
         class="h-auto w-11 shrink-0 rounded-none border-l border-border focus-visible:ring-inset"
-        :aria-label="$t('Kopijuoti nuorodą')"
-        :title="$t('Kopijuoti nuorodą')"
+        :aria-label="$t('common.copy_link')"
+        :title="$t('common.copy_link')"
         @click="copyUrl"
       >
         <Copy v-if="!copied" class="size-4" />
@@ -45,8 +45,8 @@
         target="_blank"
         rel="noopener noreferrer"
         class="h-auto w-11 shrink-0 rounded-none border-l border-border focus-visible:ring-inset"
-        :aria-label="$t('Atidaryti puslapį')"
-        :title="$t('Atidaryti puslapį')"
+        :aria-label="entityText('open', 'page')"
+        :title="entityText('open', 'page')"
       >
         <ExternalLink class="size-4" />
       </Button>
@@ -82,6 +82,7 @@ import { Label } from '@/Components/ui/label';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
 import { cn } from '@/Utils/Shadcn/utils';
+import { entityText } from '@/Utils/entityText';
 
 const props = withDefaults(defineProps<{
   id?: string;

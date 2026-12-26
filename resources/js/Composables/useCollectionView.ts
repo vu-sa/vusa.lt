@@ -19,6 +19,8 @@ interface UseCollectionViewOptions {
   views?: CollectionViewMode[];
   /** Without a preview to show, the preview view is never offered (an empty pane helps no one). */
   hasPreview?: boolean;
+  /** A short list: a table from `md`, rows below, whatever the URL or an earlier choice says. */
+  compact?: boolean;
   /** Off for a collection embedded in another page: `?view=` belongs to that page. */
   syncToUrl?: boolean;
 }
@@ -44,9 +46,9 @@ export function useCollectionView(options: UseCollectionViewOptions) {
   );
   const filtersOpen = useLocalStorage(`admin-collection-filters:${userId}:${options.collection}`, false, { writeDefaults: false });
 
-  const syncToUrl = options.syncToUrl ?? true;
+  const syncToUrl = !options.compact && (options.syncToUrl ?? true);
   const fromUrl = syncToUrl ? new URLSearchParams(window.location.search).get('view') : null;
-  const chosen: Ref<CollectionViewMode> = ref(isViewMode(fromUrl) ? fromUrl : remembered.value);
+  const chosen: Ref<CollectionViewMode> = ref(options.compact ? 'table' : isViewMode(fromUrl) ? fromUrl : remembered.value);
 
   const isAtLeastMd = useAtLeast('md');
   const isAtLeastXl = useAtLeast('xl');
@@ -54,6 +56,10 @@ export function useCollectionView(options: UseCollectionViewOptions) {
   const offersCards = options.views?.includes('cards') ?? false;
 
   const availableViews = computed<CollectionViewMode[]>(() => {
+    if (options.compact) {
+      return [isAtLeastMd.value ? 'table' : 'rows'];
+    }
+
     const cards: CollectionViewMode[] = offersCards ? ['cards'] : [];
 
     if (!isAtLeastMd.value) {

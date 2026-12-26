@@ -7,6 +7,7 @@ use App\Models\InstitutionStatusSnapshot;
 use App\Models\Meeting;
 use App\Models\Tenant;
 use App\Services\InstitutionStatusSnapshotService;
+use App\Services\RepStatisticsCache;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -105,6 +106,18 @@ test('metrics:reps:snapshot closes yesterday, and --from rebuilds a range as rec
 
     expect(InstitutionStatusSnapshot::query()->where('tenant_id', $this->tenant->id)->count())->toBe(180)
         ->and(snapshotFor($this->tenant, '2026-10-17')->is_reconstructed)->toBeTrue();
+});
+
+test('a run refreshes the cached history', function (): void {
+    RepStatisticsCache::remember('snapshot-command', fn () => 'cached', history: true);
+
+    $this->artisan('metrics:reps:snapshot', ['--from' => '2026-10-19'])->assertSuccessful();
+
+    expect(RepStatisticsCache::remember('snapshot-command', fn () => 'refreshed', history: true))->toBe('refreshed');
+});
+
+test('a future start date is refused', function (): void {
+    $this->artisan('metrics:reps:snapshot', ['--from' => '2026-10-21'])->assertFailed();
 });
 
 test('capture resumes after a failed progress callback without rewriting committed days', function (): void {

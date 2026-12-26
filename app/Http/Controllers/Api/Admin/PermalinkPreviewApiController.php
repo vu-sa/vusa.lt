@@ -35,7 +35,7 @@ class PermalinkPreviewApiController extends ApiController
         $tenantId = $this->targetTenantId($actor, $authorizer, 'news.create.padalinys');
 
         if ($tenantId === null) {
-            throw ValidationException::withMessages(['title' => __('messages.news.no_available_tenant')]);
+            throw ValidationException::withMessages(['title' => __('messages.no_available_tenant')]);
         }
 
         $permalink = GenerateUniqueSlug::execute(News::class, $request->string('title')->toString(), $tenantId);
@@ -60,7 +60,7 @@ class PermalinkPreviewApiController extends ApiController
         $tenantId = $this->targetTenantId($actor, $authorizer, 'pages.create.padalinys');
 
         if ($tenantId === null) {
-            throw ValidationException::withMessages(['title' => __('messages.pages.no_available_tenant')]);
+            throw ValidationException::withMessages(['title' => __('messages.no_available_tenant')]);
         }
 
         $permalink = GenerateUniqueSlug::execute(Page::class, $request->string('title')->toString(), $tenantId);

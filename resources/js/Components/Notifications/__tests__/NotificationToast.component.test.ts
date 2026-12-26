@@ -40,7 +40,7 @@ describe('NotificationToast', () => {
 
     expect(wrapper.findComponent(Link).exists()).toBe(inertia);
     expect(wrapper.get('a').attributes('href')).toBe(url);
-    expect(wrapper.get('a').attributes('aria-label')).toBe('Peržiūrėti');
+    expect(wrapper.get('a').attributes('aria-label')).toBe('common.view');
     expect(router.visit).not.toHaveBeenCalled();
   });
 

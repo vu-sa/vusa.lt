@@ -11,7 +11,7 @@ import RelationshipLinkSheet from './RelationshipLinkSheet.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(RelationshipLinkSheet, 'Susieti'),
-  title: 'Admin/Forms/People/Relationship link',
+  title: 'Admin/Institutions/Relationship link',
   component: RelationshipLinkSheet,
   globals: { surface: 'admin' },
   args: {

@@ -2,7 +2,7 @@
   <DropdownMenuSeparator
     data-slot="dropdown-menu-separator"
     v-bind="delegatedProps"
-    :class="cn('bg-border -mx-1 my-1 h-px', props.class)"
+    :class="cn(menuSeparatorClass, props.class)"
   />
 </template>
 
@@ -13,6 +13,7 @@ import {
 } from 'reka-ui';
 import { computed, type HTMLAttributes } from 'vue';
 
+import { menuSeparatorClass } from '@/Components/ui/menu';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<DropdownMenuSeparatorProps & {

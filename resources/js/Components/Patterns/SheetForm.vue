@@ -47,7 +47,7 @@
                 class="u-touch"
                 @click="requestOpenChange(false)"
               >
-                {{ $t('Atšaukti') }}
+                {{ $t('common.cancel') }}
               </Button>
 
               <Button
@@ -59,7 +59,7 @@
                 data-slot="sheet-form-save"
               >
                 <Loader2 v-if="processing" class="size-4 animate-spin" />
-                {{ saveLabel ?? $t('Išsaugoti') }}
+                {{ saveLabel ?? $t('common.save') }}
               </Button>
             </slot>
           </div>

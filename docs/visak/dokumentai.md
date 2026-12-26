@@ -125,7 +125,7 @@ neįtraukiamas, nebent jis jau buvo dokumentas anksčiau.
 Padalinys lemia, kas failą mato ir tvarko: padalinio dokumentus tvarkantis narys mato tik savo padalinio
 failus. Failas be padalinio rodomas tik visų padalinių dokumentus tvarkantiems.
 
-Failui grįžus į SharePoint (pvz., atkūrus iš šiukšlinės), jis vėl įgauna ankstesnę būseną.
+Failui grįžus į SharePoint (pvz., atkūrus iš šiukšliadėžės), jis vėl įgauna ankstesnę būseną.
 Trumpoji nuoroda `vusa.lt/d/…` veikia tik paskelbtam dokumentui; vėl paskelbus, ta pati nuoroda
 vėl veikia.
 
@@ -151,6 +151,15 @@ kurie dokumentų netvarko; dokumentų valdytojai mato [visų failų sąrašą](#
 
 Svetainės dokumentų paieška atpažįsta žodžių formas: **įstatai** randa ir **įstatų**, o
 **įstat** ieško pagal rašomo žodžio pradžią. Sutapimas paryškinamas pačiame pavadinime.
+
+<ChangelogNote date="2026-12-26" title="Paieška dokumentų tekste">
+
+Ieškoma ir PDF, Word, Excel bei PowerPoint failų tekste. Jei ieškomi žodžiai yra tik faile, po
+pavadinimu rodoma ištrauka su žyma **Rasta tekste**. Dokumentai, kurių pavadinimas atitinka
+paiešką, rodomi aukščiau. Skenuoti dokumentai be teksto randami tik pagal pavadinimą ir kitus duomenis.
+
+</ChangelogNote>
+
 Svarbių tipų dokumentai rodomi aukščiau tarp vienodai aktualių rezultatų.
 
 Nustatymų valdytojas gali pasirinkti dokumentus ir frazes skiltyje

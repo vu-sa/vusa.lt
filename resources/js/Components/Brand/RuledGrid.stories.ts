@@ -7,7 +7,7 @@ import RuledGrid from './RuledGrid.vue';
  * sharp public edges against softly cornered admin contexts.
  */
 const meta = preview.meta({
-  title: 'Shared/Brand/RuledGrid',
+  title: 'Shared/Brand/Ruled grid',
   component: RuledGrid,
   argTypes: {
     align: { control: 'inline-radio', options: ['start', 'center'] },

@@ -47,7 +47,7 @@ Atsakomybę pavadink pagal darbą, o ne pagal žmogų: „Komunikacija“, „Or
 - **Leidimas** yra viena teisė, pvz., redaguoti padalinio naujienas. Leidimų sąrašą sudaro sistema.
 - Atsakomybės be [sistemos paskirties](/pagrindai/atsakomybes#paskirtys) sąraše žymimos **Prieiga**.
 - [Pareigybės tipui](/sistema/tipai#pareigybes-tipo-atsakomybes) suteikta atsakomybė negali turėti
-  leidimų **Visur** ir **Trinti negrįžtamai**.
+  leidimų **Visur** ir **Ištrinti visam laikui**.
 
 <span id="roles-tipu-leidimai"></span>
 
@@ -72,8 +72,8 @@ atverti ir peržiūrėti superadministratorius, bet ne keisti.
 
 ### Teisių nustatymas (skirtukas „Teisės“)
 
-Kiekvienam veiksmui (matyti, kurti, redaguoti, perkelti į šiukšlinę, trinti negrįžtamai) pasirink
-apimtį. Ištekliams be šiukšlinės **Trinti negrįžtamai** pašalina įrašą iš karto. Užraktu
+Kiekvienam veiksmui (matyti, kurti, redaguoti, perkelti į šiukšliadėžę, ištrinti visam laikui) pasirink
+apimtį. Ištekliams be šiukšliadėžės **Ištrinti visam laikui** pašalina įrašą iš karto. Užraktu
 **Visi nariai** pažymėti veiksmai jau priklauso [bazinei prieigai](/pagrindai/teises#bazine-prieiga);
 tikslų peržiūra pažymėta **Piloto dalyviai**.
 
@@ -91,7 +91,7 @@ Apimtis **Savo** siūloma tik ten, kur ji turi prasmę:
 <ChangelogNote date="2026-10-21" title="Ką posėdžiams reiškia „Savo institucijų, visų kadencijų“">
 
 Tinklelis atskiria automatinę prieigą savo pareigų laikotarpio posėdžiams nuo papildomos teisės
-redaguoti ir kitų laikotarpių posėdžius. Posėdžių kūrimas ir perkėlimas į šiukšlinę lieka atskiros teisės.
+redaguoti ir kitų laikotarpių posėdžius. Posėdžių kūrimas ir perkėlimas į šiukšliadėžę lieka atskiros teisės.
 
 </ChangelogNote>
 
@@ -102,7 +102,7 @@ Pakeitimai kaupiami ir įrašomi vienu **Išsaugoti** paspaudimu (**Atšaukti** 
 Paspausk **Suteikti**, pasirink, kam (pareigybei, pareigybės tipui ar institucijai), ir nurodyk
 įrašą. Atsakomybei su paskirtimi dar nurodoma apimtis (padalinys, institucijų tipas ar institucija).
 
-Pareigybės tipui atsakomybės su leidimais **Visur** ar **Trinti negrįžtamai** suteikti negalima –
+Pareigybės tipui atsakomybės su leidimais **Visur** ar **Ištrinti visam laikui** suteikti negalima –
 tokiai atsakomybei šių leidimų pridėti taip pat neleidžiama, jei ją jau gauna tipai.
 
 Tiesiogiai žmogui atsakomybės nebesuteikiamos, nes galiotų visuose jo padaliniuose. Jei tokių

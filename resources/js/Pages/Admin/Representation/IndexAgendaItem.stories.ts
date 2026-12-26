@@ -22,6 +22,10 @@ const states = {
 
 type State = keyof typeof states;
 
+/**
+ * Representatives use this admin collection to find agenda items across meetings.
+ * Open a meeting record to work through the agenda for one sitting.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexAgendaItem, {
     routeName: 'agendaItems.index',
@@ -32,7 +36,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     props: state => ({ defaultTenantShortnames: state === 'empty' ? [] : tenantScope.defaultTenantShortnames }),
     routes: state => searchCollection('agenda_items', agendaRows, state),
   }),
-  title: 'Admin/Collections/Representation/Agenda items',
+  title: 'Admin/Meetings/Agenda item list',
   component: IndexAgendaItem as Component,
   globals: { surface: 'admin' },
 });

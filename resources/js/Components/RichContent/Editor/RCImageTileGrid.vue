@@ -56,11 +56,11 @@
               </DropdownMenuItem>
               <DropdownMenuItem :disabled="index === 0" @click="moveTile(index, index - 1)">
                 <ArrowUp class="mr-2 size-4" />
-                {{ $t('rich-content.move_up') }}
+                {{ $t('common.move_up') }}
               </DropdownMenuItem>
               <DropdownMenuItem :disabled="index === modelValue.length - 1" @click="moveTile(index, index + 1)">
                 <ArrowDown class="mr-2 size-4" />
-                {{ $t('rich-content.move_down') }}
+                {{ $t('common.move_down') }}
               </DropdownMenuItem>
               <slot name="tile-menu" :item :index :update="(patch: Partial<T>) => updateAt(index, patch)" />
               <DropdownMenuSeparator />

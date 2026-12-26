@@ -5,7 +5,7 @@ import FormFieldWrapper from './FormFieldWrapper.vue';
 
 /** Label, control, hint and error of one field; every form field uses it. */
 const meta = preview.meta({
-  title: 'Admin/Forms/Building blocks/Field',
+  title: 'Admin UI/Form fields/Field',
   component: FormFieldWrapper,
   globals: { surface: 'admin' },
   decorators: [() => ({ template: '<div class="max-w-md p-6"><story /></div>' })],
@@ -25,8 +25,8 @@ export default meta;
 
 export const Required = meta.story({ args: { id: 'story-field-required', required: true } });
 
-export const WithHint = meta.story({ args: { id: 'story-field-hint', hint: 'Rodomas naršyklės skirtuke ir paieškoje.' } });
+export const WithHint = meta.story({ tags: ['variant'], args: { id: 'story-field-hint', hint: 'Rodomas naršyklės skirtuke ir paieškoje.' } });
 
 export const WithError = meta.story({ args: { id: 'story-field-error', required: true, error: 'Toks pavadinimas jau yra.' } });
 
-export const WithCharacterCount = meta.story({ args: { id: 'story-field-count', charCount: 22, maxLength: 60 } });
+export const WithCharacterCount = meta.story({ tags: ['variant'], args: { id: 'story-field-count', charCount: 22, maxLength: 60 } });

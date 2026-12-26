@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="form.text || (isCreate ? $t('Nauja greitoji nuoroda') : $t('Greitoji nuoroda'))"
+    :title="form.text || (isCreate ? entityText('new', 'quickLink') : $t('Greitoji nuoroda'))"
     :bar-title
     entity-type="quick_link"
     required-note
@@ -75,9 +75,8 @@
 
     <template v-if="enableDelete && !isCreate" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti greitąją nuorodą')"
-        :title="$t('Ištrinti greitąją nuorodą?')"
-        :description="$t('Ar tikrai nori perkelti šią greitąją nuorodą į šiukšliadėžę?')"
+        entity="quickLink"
+        :name="form.text"
         @confirm="emit('delete')"
       />
     </template>
@@ -101,6 +100,7 @@ import { Input } from '@/Components/ui/input';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { useTitleFromLink } from '@/Composables/useTitleFromLink';
 import type { StatusPresentation } from '@/Constants/statusIcons';
+import { entityText } from '@/Utils/entityText';
 
 import QuickLinkPreview from './QuickLinkPreview.vue';
 
@@ -128,7 +128,7 @@ const createForm = useForm as unknown as (...args: unknown[]) => InertiaForm<Qui
 const form = props.rememberKey ? createForm(props.rememberKey, props.quickLink) : createForm(props.quickLink);
 
 const barTitle = computed(() =>
-  isCreate.value ? $t('Nauja greitoji nuoroda') : (props.quickLink.text?.trim() || $t('Greitoji nuoroda')));
+  isCreate.value ? entityText('new', 'quickLink') : (props.quickLink.text?.trim() || $t('Greitoji nuoroda')));
 
 const importantStatus: StatusPresentation = {
   label: $t('Svarbi'),

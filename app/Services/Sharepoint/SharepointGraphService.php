@@ -3,6 +3,7 @@
 namespace App\Services\Sharepoint;
 
 use App\Enums\SharepointConfigEnum;
+use App\Enums\SharepointDownloadResult;
 use App\Enums\SharepointPermissionTypeEnum;
 use App\Enums\SharepointScopeEnum;
 use App\Exceptions\SharepointDeltaExpiredException;
@@ -17,6 +18,7 @@ use Microsoft\Graph\BatchRequestBuilder;
 use Microsoft\Graph\Core\Requests\BatchRequestContent;
 use Microsoft\Graph\Core\Requests\BatchRequestItem;
 use Microsoft\Graph\Core\Requests\BatchResponseContent;
+use Microsoft\Graph\Generated\Drives\Item\Items\Item\Content\ContentRequestBuilderGetRequestConfiguration;
 use Microsoft\Graph\Generated\Drives\Item\Items\Item\CreateLink\CreateLinkPostRequestBody;
 use Microsoft\Graph\Generated\Drives\Item\Items\Item\Delta\DeltaRequestBuilderGetRequestConfiguration;
 use Microsoft\Graph\Generated\Drives\Item\Items\Item\DriveItemItemRequestBuilderGetRequestConfiguration;
@@ -32,7 +34,9 @@ use Microsoft\Graph\Generated\Sites\Item\Lists\Item\Items\Item\Fields\FieldsRequ
 use Microsoft\Graph\GraphServiceClient;
 use Microsoft\Kiota\Abstractions\ApiException;
 use Microsoft\Kiota\Authentication\Oauth\ClientCredentialContext;
+use Microsoft\Kiota\Http\Middleware\Options\RetryOption;
 use Nyholm\Psr7\Factory\Psr17Factory;
+use Psr\Http\Message\StreamInterface;
 
 /**
  * SharepointGraphService
@@ -220,6 +224,119 @@ class SharepointGraphService
             ]);
 
             return null;
+        }
+    }
+
+    /**
+     * Stream a drive item's bytes to disk in chunks, refusing any file larger than $maxBytes
+     * without truncating. Throttling (429) and network/API errors propagate so callers or queues retry.
+     *
+     * @throws SharepointThrottledException when Graph responds with HTTP 429
+     */
+    public function downloadDriveItemToFile(
+        string $driveItemId,
+        string $path,
+        int $maxBytes,
+        bool $asPdf = false,
+    ): SharepointDownloadResult {
+        $configuration = new ContentRequestBuilderGetRequestConfiguration(
+            // Keep 429 retries on the queue instead of sleeping inside the single long-running worker.
+            options: [new RetryOption(maxRetries: 0)],
+            queryParameters: $asPdf
+                ? ContentRequestBuilderGetRequestConfiguration::createQueryParameters(format: 'pdf')
+                : null,
+        );
+
+        try {
+            $stream = $this->graph->drives()
+                ->byDriveId($this->driveId)
+                ->items()
+                ->byDriveItemId($driveItemId)
+                ->content()
+                ->get($configuration)
+                ->wait();
+        } catch (ApiException $e) {
+            if ($e->getResponseStatusCode() === 429) {
+                $retryAfter = $this->retryAfterSeconds($e->getResponseHeaders());
+
+                $this->logWarning('SharePoint throttled drive item download', [
+                    'drive_item_id' => $driveItemId,
+                    'as_pdf' => $asPdf,
+                    'retry_after_seconds' => $retryAfter,
+                ]);
+
+                throw new SharepointThrottledException($retryAfter);
+            }
+
+            throw $e;
+        }
+
+        if (! $stream instanceof StreamInterface) {
+            @unlink($path);
+
+            return SharepointDownloadResult::Empty;
+        }
+
+        return $this->writeStreamToFile($stream, $path, $maxBytes);
+    }
+
+    private function writeStreamToFile(StreamInterface $stream, string $path, int $maxBytes): SharepointDownloadResult
+    {
+        $declaredSize = $stream->getSize();
+
+        if ($declaredSize !== null && $declaredSize > $maxBytes) {
+            $stream->close();
+            @unlink($path);
+
+            return SharepointDownloadResult::TooLarge;
+        }
+
+        $handle = fopen($path, 'wb');
+
+        if ($handle === false) {
+            $stream->close();
+
+            throw new \RuntimeException('Could not open destination file for SharePoint download');
+        }
+
+        $written = 0;
+        $succeeded = false;
+
+        try {
+            while (! $stream->eof()) {
+                $chunk = $stream->read(65536);
+
+                if ($chunk === '') {
+                    break;
+                }
+
+                $written += strlen($chunk);
+
+                if ($written > $maxBytes) {
+                    return SharepointDownloadResult::TooLarge;
+                }
+
+                $bytes = fwrite($handle, $chunk);
+
+                if ($bytes === false || $bytes !== strlen($chunk)) {
+                    throw new \RuntimeException('Failed to write SharePoint download chunk');
+                }
+            }
+
+            if ($written === 0) {
+                return SharepointDownloadResult::Empty;
+            }
+
+            $succeeded = true;
+
+            return SharepointDownloadResult::Downloaded;
+        } finally {
+            fclose($handle);
+            $stream->close();
+
+            if (! $succeeded) {
+                @unlink($path);
+            }
         }
     }
 

@@ -7,7 +7,7 @@ import StudyProgramForm from './StudyProgramForm.vue';
 /** Study programme and the committees that look after it. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/People/Study programme',
+  title: 'Admin/Studies/Study programme form',
   component: StudyProgramForm,
   globals: { surface: 'admin' },
   args: {

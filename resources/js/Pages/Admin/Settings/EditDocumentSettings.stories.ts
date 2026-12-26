@@ -6,7 +6,7 @@ import EditDocumentSettings from './EditDocumentSettings.vue';
 /** Highlighted document types and recommended documents. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Settings/Documents',
+  title: 'Admin/Settings/Documents',
   component: EditDocumentSettings,
   globals: { surface: 'admin' },
   argTypes: {

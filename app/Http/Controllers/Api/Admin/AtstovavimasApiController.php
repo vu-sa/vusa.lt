@@ -114,10 +114,25 @@ class AtstovavimasApiController extends ApiController
 
     public function ganttMembers(AtstovavimasGanttMembersRequest $request): JsonResponse
     {
-        [$access, $scope] = $this->ganttSelection($this->requireAuth($request), $request);
+        $user = $this->requireAuth($request);
+        [$access, $scope] = $this->ganttSelection($user, $request);
+        $tenantIds = $request->tenantIds();
+        $activityTenants = $this->settings->getVisibleTenantIds($user)
+            ->map(intval(...))
+            ->intersect($tenantIds)
+            ->sort()
+            ->values()
+            ->implode(',');
 
         return $this->jsonSuccess(
-            $this->rememberVisak('gantt-members', $scope, $request->boolean('refresh'), fn () => $this->dashboardService->ganttMembers($access), 'member-history-v1', $request->tenantIds())
+            $this->rememberVisak(
+                'gantt-members',
+                $scope.'|activity:'.$activityTenants,
+                $request->boolean('refresh'),
+                fn () => $this->dashboardService->ganttMembers($user, $access),
+                'member-history-v2',
+                $tenantIds,
+            )
         );
     }
 

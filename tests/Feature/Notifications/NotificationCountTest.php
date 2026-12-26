@@ -333,8 +333,8 @@ test('mixed resource statuses name each resource and add each needed task hint o
     $restored = unserialize(serialize($notification));
 
     expect($restored->body($recipient))->toContain(
-        $first->resource->name.' – '.__('state.status.reserved'),
-        $second->resource->name.' – '.__('state.status.lent'),
+        $first->resource->name.' – '.__('reservations.status.reserved'),
+        $second->resource->name.' – '.__('reservations.status.lent'),
         __('notifications.reservation_batch_hint_reserved', ['date' => $first->start_time->format('Y-m-d H:i')]),
         __('notifications.reservation_batch_hint_lent', ['date' => $second->end_time->format('Y-m-d H:i')]),
     )->and($restored->object()['id'])->toBe($reservation->id)
@@ -350,7 +350,7 @@ test('a single resource retains its full notification content', function (bool $
     ], $actor);
     $expectedBody = __($hasActor ? 'notifications.reservation_status_changed_body_with_user' : 'notifications.reservation_status_changed_body', [
         'resource' => $resource->name,
-        'status' => __('state.status.reserved'), 'user' => $actor?->name,
+        'status' => __('reservations.status.reserved'), 'user' => $actor?->name,
     ]).' '.__('notifications.reservation_task_hint_pickup', [
         'date' => $item->start_time->format('Y-m-d H:i'),
     ]);

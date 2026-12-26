@@ -187,8 +187,42 @@ function classRule(message, find, { bindings = false } = {}) {
   };
 }
 
+const menuPart = /^(?:DropdownMenu|Select)(?:Item|CheckboxItem|RadioItem|SubTrigger|Label|Content|SubContent)$/;
+const overlayPart = /^(?:Popover|HoverCard)Content$/;
+const menuLook = /^(?:p|px|py|pr|pt|pb|min-h|font|rounded|shadow|text-(?:2xs|xs|sm|base|lg))(?:-|$)/;
+const panelLook = /^(?:rounded|shadow)(?:-|$)/;
+
+/** Rows and panels take their look from `ui/menu`; a caller sets width, height and indent (`pl-*`). */
+const menuLookRule = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: { found: '"{{utility}}" restyles one menu. Rows and panels share their look in Components/ui/menu (see .ai/rules/css.md).' },
+  },
+  create(context) {
+    function inspect(node, value) {
+      let parent = node.parent;
+      while (parent && parent.type !== 'VElement') {
+        parent = parent.parent;
+      }
+      const name = parent?.rawName ?? '';
+      const look = menuPart.test(name) ? menuLook : overlayPart.test(name) ? panelLook : null;
+      const utility = look && value.split(/\s+/).find(token => look.test(token.split(':').at(-1)));
+      if (utility) {
+        context.report({ node, messageId: 'found', data: { utility } });
+      }
+    }
+
+    return context.sourceCode?.parserServices?.defineTemplateBodyVisitor?.({
+      'VAttribute[directive=false][key.name="class"]': node => inspect(node, node.value?.value ?? ''),
+      'VAttribute[directive=true][key.argument.name="class"] Literal': node => typeof node.value === 'string' && inspect(node, node.value),
+    }) ?? {};
+  },
+};
+
 const adminRedesignPlugin = {
   rules: {
+    'no-menu-restyle': menuLookRule,
     'no-legacy-utility': classRule('"{{utility}}" is legacy admin styling. Use semantic tokens, hairline surfaces and the radius scale instead.', legacyUtility),
     'no-raw-hue': classRule('"{{utility}}" is a raw palette colour. Use a semantic token: foreground, border, status-*, plot-* or cat-* (see .ai/rules/css.md).', rawHue, { bindings: true }),
     'no-one-off-fill': classRule('"{{utility}}" is a one-off fill. Use a named surface: bg-field, u-control, u-panel or u-inset (see .ai/rules/css.md).', oneOffFill, { bindings: true }),
@@ -392,6 +426,12 @@ export default tseslint.config(
     ],
     plugins: { 'admin-redesign': adminRedesignPlugin },
     rules: { 'admin-redesign/no-one-off-fill': 'error' },
+  },
+  {
+    files: ['resources/js/{Components,Features/Admin,Pages/Admin}/**/*.vue'],
+    ignores: ['resources/js/Components/{ui,Public}/**'],
+    plugins: { 'admin-redesign': adminRedesignPlugin },
+    rules: { 'admin-redesign/no-menu-restyle': 'error' },
   },
   {
     files: ['resources/js/{Components,Features,Pages}/**/*.{vue,ts}'],

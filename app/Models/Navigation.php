@@ -69,6 +69,20 @@ class Navigation extends Model
     #[\Override]
     protected static function booted()
     {
+        static::updated(function (Navigation $navigation): void {
+            if ((int) $navigation->parent_id !== 0 || ! $navigation->wasChanged('lang')) {
+                return;
+            }
+
+            $descendantIds = $navigation->descendantIds();
+
+            if ($descendantIds !== []) {
+                static::withTrashed()
+                    ->whereIn('id', $descendantIds)
+                    ->update(['lang' => $navigation->lang]);
+            }
+        });
+
         static::saved(function ($navigation): void {
             NavigationService::clearCache();
         });
@@ -106,12 +120,44 @@ class Navigation extends Model
         });
 
         static::restored(function (Navigation $navigation): void {
-            static::onlyTrashed()
-                ->whereIn('id', $navigation->descendantIds())
-                ->update(['deleted_at' => null]);
+            // Mass-update avoids firing `restored` on restored ancestors and pulling back their other children.
+            $relatedIds = array_values(array_unique([...$navigation->descendantIds(), ...$navigation->ancestorIds()]));
+
+            if ($relatedIds !== []) {
+                static::onlyTrashed()
+                    ->whereIn('id', $relatedIds)
+                    ->update(['deleted_at' => null]);
+            }
 
             NavigationService::clearCache();
         });
+    }
+
+    /**
+     * Ids of every ancestor above this item, trashed ones included, stopping on cycles.
+     *
+     * @return list<int>
+     */
+    public function ancestorIds(): array
+    {
+        $ids = [];
+        $seen = [(int) $this->id => true];
+        $parentId = (int) $this->parent_id;
+
+        while ($parentId > 0 && ! isset($seen[$parentId])) {
+            $parent = static::withTrashed()->find($parentId, ['id', 'parent_id']);
+
+            if ($parent === null) {
+                break;
+            }
+
+            $id = (int) $parent->id;
+            $seen[$id] = true;
+            $ids[] = $id;
+            $parentId = (int) $parent->parent_id;
+        }
+
+        return $ids;
     }
 
     /**

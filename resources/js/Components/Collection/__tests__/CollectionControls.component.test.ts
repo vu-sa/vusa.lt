@@ -1,6 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -11,30 +10,19 @@ import CollectionFilterBar from '../CollectionFilterBar.vue';
 import CollectionResults from '../CollectionResults.vue';
 import CollectionViewToggle from '../CollectionViewToggle.vue';
 
-const spotlightDismiss = vi.hoisted(() => vi.fn());
-vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: ref(false), dismiss: spotlightDismiss }),
-}));
-
 describe('collection controls', () => {
-  it('leaves the main-page filters spotlight alone when a picker opens its filters', async () => {
-    const rowWith = (spotlight: boolean) => mount(CollectionControlRow, {
-      props: { query: '', placeholder: 'Ieškoti', hasFilters: true, filtersOpen: false, activeFilterCount: 0, spotlight },
+  it('opens the filters from the toggle', async () => {
+    const row = mount(CollectionControlRow, {
+      props: { query: '', placeholder: 'common.search', hasFilters: true, filtersOpen: false, activeFilterCount: 0 },
     });
 
-    spotlightDismiss.mockClear();
-    const picker = rowWith(false);
-    await picker.get('[data-slot="collection-filters-toggle"]').trigger('click');
-    expect(picker.emitted('toggleFilters')).toHaveLength(1);
-    expect(spotlightDismiss).not.toHaveBeenCalled();
-
-    await rowWith(true).get('[data-slot="collection-filters-toggle"]').trigger('click');
-    expect(spotlightDismiss).toHaveBeenCalledTimes(1);
+    await row.get('[data-slot="collection-filters-toggle"]').trigger('click');
+    expect(row.emitted('toggleFilters')).toHaveLength(1);
   });
 
   it('shows a spinner in the search field while a search is in flight', () => {
     const rowWith = (loading: boolean) => mount(CollectionControlRow, {
-      props: { query: 'posėdis', placeholder: 'Ieškoti', hasFilters: false, filtersOpen: false, activeFilterCount: 0, loading },
+      props: { query: 'posėdis', placeholder: 'common.search', hasFilters: false, filtersOpen: false, activeFilterCount: 0, loading },
     });
 
     expect(rowWith(true).find('[data-slot="search-field-loading"]').exists()).toBe(true);
@@ -71,7 +59,7 @@ describe('collection controls', () => {
 
   it('fills the Filtrai button only while the filters show, and lets the count tell set filters', () => {
     const toggleOf = (filtersOpen: boolean, activeFilterCount: number) => mount(CollectionControlRow, {
-      props: { query: '', placeholder: 'Ieškoti', hasFilters: true, filtersOpen, activeFilterCount },
+      props: { query: '', placeholder: 'common.search', hasFilters: true, filtersOpen, activeFilterCount },
     }).get('[data-slot="collection-filters-toggle"]');
 
     const closedWithFilters = toggleOf(false, 2);
@@ -96,7 +84,7 @@ describe('collection controls', () => {
     });
 
     const deleted = wrapper.find('[data-slot="collection-filter-bar"] button');
-    expect(deleted.text()).toContain('Ištrinti');
+    expect(deleted.text()).toContain('trash.title');
     expect(deleted.attributes('aria-pressed')).toBe('false');
 
     await deleted.trigger('click');
@@ -150,7 +138,7 @@ describe('collection controls', () => {
         columns: [
           { key: 'title', label: 'Pavadinimas' },
           { key: 'tenant', label: 'Padalinys' },
-          { key: 'actions', label: 'Veiksmai', pinned: true },
+          { key: 'actions', label: 'common.actions', pinned: true },
         ],
         isLoading: false,
         isLoadingMore: false,

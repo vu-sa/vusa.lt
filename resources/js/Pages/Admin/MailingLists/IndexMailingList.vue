@@ -10,6 +10,7 @@
     :available-views="['rows', 'table']"
     :item-key="list => list.id"
     :columns
+    record-dates
     table-fixed
     :search-placeholder="$t('mailing_lists.search')"
   >
@@ -27,7 +28,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-3 sm:px-4">
+      <CollectionRow :actions="recordActions" class="px-3 py-3 sm:px-4">
         <div class="min-w-0 flex-1">
           <Link :href="route('mailingLists.show', item.id)" data-collection-open class="block truncate font-medium hover:text-brand">
             {{ item.address }}
@@ -50,7 +51,6 @@
       <StatusBadge v-else-if="column.key === 'mode'" :status="mailingListModes[item.mode]" />
       <span v-else-if="column.key === 'tenant'" class="text-xs">{{ item.tenant?.shortname ?? '—' }}</span>
       <span v-else-if="column.key === 'member_count'" class="tabular-nums">{{ item.member_count }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
       <span v-else-if="column.key === 'posts_last_year'" class="tabular-nums">{{ item.posts_last_year ?? '—' }}</span>
       <span v-else-if="column.key === 'last_post_at'" class="text-xs tabular-nums">{{ item.last_post_at ? formatDate(item.last_post_at) : '—' }}</span>
     </template>
@@ -59,7 +59,7 @@
       <EmptyState
         :mode="source.query.value.trim() || source.activeFilterCount.value ? 'no-results' : 'empty'"
         :icon="MailingListIcon"
-        :title="$t('mailing_lists.empty_title')"
+        :title="entityText('empty', 'mailingList')"
         :description="mailmanConfigured ? $t('mailing_lists.empty_description') : $t('mailing_lists.not_configured')"
       />
     </template>
@@ -85,7 +85,11 @@ import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import { mailingListModes, mailingListSyncStatuses } from '@/Constants/statusIcons';
 import MailingListSheetForm from '@/Features/Admin/MailingLists/MailingListSheetForm.vue';
 import type { MailingListSummary } from '@/Features/Admin/MailingLists/types';
-import { formatDate, formatNearDate, formatRecordDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatDate, formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
+
+const { formatNearDate } = useDateFormatter();
 
 type MailingListRow = MailingListSummary & { sources_count: number };
 
@@ -137,8 +141,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'tenant', label: $tChoice('entities.tenant.model', 1), class: 'w-24' },
   { key: 'member_count', label: $t('mailing_lists.fields.members'), class: 'w-24', sortField: 'member_count' },
   { key: 'posts_last_year', label: $t('mailing_lists.fields.posts_last_year'), class: 'w-28' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
   { key: 'last_post_at', label: $t('mailing_lists.fields.last_post'), class: 'w-32', sortField: 'last_post_at' },
 ]);
 
@@ -157,8 +159,8 @@ function importFromMailman(): void {
   });
 }
 const rowActions = (item: MailingListRow): AdminRecordAction[] => [
-  { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('mailingLists.show', item.id) },
-  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('mailingLists.show', { mailingList: item.id, action: 'edit' }) }] : []),
+  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('mailingLists.show', item.id) },
+  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('mailingLists.show', { mailingList: item.id, action: 'edit' }) }] : []),
   ...(item.address
     ? [{
         key: 'copy',

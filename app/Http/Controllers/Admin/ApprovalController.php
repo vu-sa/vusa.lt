@@ -30,7 +30,7 @@ class ApprovalController extends AdminController
         $approvable = $this->resolveApprovable($validated['approvable_type'], $validated['approvable_id']);
 
         if (! $approvable) {
-            return back()->with('error', __('Modelis nerastas.'));
+            return back()->with('error', __('messages.approval.record_not_found'));
         }
 
         // ApprovalService::approve() has the final say via canBeApprovedBy(), but that is a
@@ -53,9 +53,9 @@ class ApprovalController extends AdminController
             );
 
             $message = match ($decision) {
-                ApprovalDecision::Approved => __('Patvirtinta sėkmingai.'),
-                ApprovalDecision::Rejected => __('Atmesta sėkmingai.'),
-                ApprovalDecision::Cancelled => __('Atšaukta sėkmingai.'),
+                ApprovalDecision::Approved => __('messages.approval.approved'),
+                ApprovalDecision::Rejected => __('messages.approval.rejected'),
+                ApprovalDecision::Cancelled => __('messages.approval.cancelled'),
             };
 
             return back()->with('success', $message);
@@ -94,15 +94,15 @@ class ApprovalController extends AdminController
         }
 
         $message = match ($decision) {
-            ApprovalDecision::Approved => __(':count elementų patvirtinta.', ['count' => $count]),
-            ApprovalDecision::Rejected => __(':count elementų atmesta.', ['count' => $count]),
-            ApprovalDecision::Cancelled => __(':count elementų atšaukta.', ['count' => $count]),
+            ApprovalDecision::Approved => __('messages.approval.bulk_approved', ['count' => $count]),
+            ApprovalDecision::Rejected => __('messages.approval.bulk_rejected', ['count' => $count]),
+            ApprovalDecision::Cancelled => __('messages.approval.bulk_cancelled', ['count' => $count]),
         };
 
         // If some succeeded but some failed, add warning about skipped items
         if (! empty($errors)) {
             $skipped = count($errors);
-            $message .= ' '.__(':skipped praleišta dėl klaidų.', ['skipped' => $skipped]);
+            $message .= ' '.__('messages.approval.skipped', ['skipped' => $skipped]);
 
             return back()->with(['success' => $message, 'toast_description' => implode(' ', array_unique($errors))]);
         }
@@ -143,13 +143,13 @@ class ApprovalController extends AdminController
         }
 
         if ($resolved === 0) {
-            return back()->with('error', $errors[0] ?? __('Nepavyko užbaigti nė vieno elemento.'));
+            return back()->with('error', $errors[0] ?? __('messages.approval.resolve_failed'));
         }
 
-        $message = __(':count elementų užbaigta.', ['count' => $resolved]);
+        $message = __('messages.approval.resolved', ['count' => $resolved]);
 
         if (! empty($errors)) {
-            $message .= ' '.__(':skipped praleista dėl klaidų.', ['skipped' => count($errors)]);
+            $message .= ' '.__('messages.approval.skipped', ['skipped' => count($errors)]);
         }
 
         return back()->with('success', $message);

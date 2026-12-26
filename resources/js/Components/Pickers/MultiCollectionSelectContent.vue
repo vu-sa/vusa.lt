@@ -6,7 +6,6 @@
       :has-filters="false"
       :filters-open="false"
       :active-filter-count="0"
-      :spotlight="false"
       :shortcut-target="false"
       :loading="isSearching"
       class="shrink-0"

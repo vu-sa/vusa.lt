@@ -7,7 +7,7 @@ import StudySetForm from './StudySetForm.vue';
 /** Set of optional courses with student reviews, all edited together. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/People/Study set',
+  title: 'Admin/Studies/Study set form',
   component: StudySetForm,
   globals: { surface: 'admin' },
   args: {

@@ -5,10 +5,10 @@
     collection="pages"
     :eyebrow
     :title="$t('Puslapiai')"
-    :lead="isTrash ? $t('Ištrinti svetainės puslapiai. Atkurk tai, ko dar reikia.') : undefined"
     default-view="table"
     :item-key="pageKey"
     :columns
+    record-dates
     table-fixed
     :selectable="canBulkEdit"
     :trash="{ resource: 'pages', count: deletedCount, active: isTrash }"
@@ -34,13 +34,13 @@
       <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('pages.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Naujas puslapis') }}
+          {{ entityText('new', 'page') }}
         </Link>
       </Button>
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => !publishing.isPending([String(item.id)]) && actions.select(key, item.force_delete_blocked_reason)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-2.5 sm:px-4" @select="key => !publishing.isPending([String(item.id)]) && actions.select(key, item.force_delete_blocked_reason)">
         <template v-if="view !== 'preview'" #lead>
           <CollectionStatusIcon :status="pageStatus(item)" />
         </template>
@@ -101,7 +101,6 @@
         />
       </div>
       <ContentViewsCell v-else-if="column.key === 'views'" :state="contentViews.stateOf(item.id)" />
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #bulk-actions="{ selected, clear }">
@@ -120,9 +119,9 @@
       <EmptyState
         mode="empty"
         :icon="PageIcon"
-        :title="isTrash ? $t('Ištrintų puslapių nėra') : $t('Puslapių dar nėra')"
+        :title="isTrash ? entityText('empty_trash', 'page') : entityText('empty', 'page')"
         :description="isTrash ? undefined : $t('Puslapis – tai ilgesnis, rečiau keičiamas turinys: apie mus, kontaktai, taisyklės.')"
-        :action-label="canCreate && !isTrash ? $t('Naujas puslapis') : undefined"
+        :action-label="canCreate && !isTrash ? entityText('new', 'page') : undefined"
         :action-href="canCreate && !isTrash ? route('pages.create') : undefined"
       />
     </template>
@@ -173,6 +172,7 @@ import {
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import type { PageSearchResult } from '@/Search/core/types';
 import { formatDate, formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 type PageRow = PageSearchResult & {
   deleted_at?: string | null;
@@ -223,7 +223,7 @@ function actionsFor(item: PageRow): CollectionRowAction[] {
 
   return [
     ...rowActions.filter(action => action.key.startsWith('edit:')),
-    ...(viewUrl ? [{ key: `view:${item.id}`, group: 'view' as const, label: $t('Peržiūrėti'), icon: Eye, href: viewUrl, external: true }] : []),
+    ...(viewUrl ? [{ key: `view:${item.id}`, group: 'view' as const, label: $t('common.view'), icon: Eye, href: viewUrl, external: true }] : []),
     ...rowActions.filter(action => !action.key.startsWith('edit:')),
   ];
 }
@@ -254,11 +254,9 @@ const contentViews = useContentViews('page', () => !isTrash);
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('Puslapis'), class: 'w-72', sortField: 'title' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-28' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-28' },
   { key: 'lang', label: $t('Kalba'), class: 'w-24' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 </script>

@@ -8,7 +8,7 @@
     @cancel="form.reset()"
     @submit="submit"
   >
-    <FormFieldWrapper id="goal-problem" :label="$t('goals.problems.pick')" :error="form.errors.problem_id">
+    <FormFieldWrapper id="goal-problem" :label="entityText('choose', 'problem')" :error="form.errors.problem_id">
       <Skeleton v-if="options === undefined" class="h-11" />
       <SingleSelect
         v-else
@@ -17,7 +17,7 @@
         :options="labelled"
         label-field="label"
         value-field="id"
-        :placeholder="$t('goals.problems.pick')"
+        :placeholder="entityText('choose', 'problem')"
       />
     </FormFieldWrapper>
   </SheetForm>
@@ -32,6 +32,7 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import SheetForm from '@/Components/Patterns/SheetForm.vue';
 import SingleSelect from '@/Components/ui/single-select/SingleSelect.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   open: boolean;

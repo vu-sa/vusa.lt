@@ -201,25 +201,18 @@
           </p>
 
           <div class="pt-1">
-            <SpotlightPopover
-              :is-dismissed="accessibilitySpotlight.isDismissed.value"
-              :title="$t('accessibility.spotlight_title')"
-              :description="$t('accessibility.spotlight_description')"
-              @dismiss="accessibilitySpotlight.dismiss"
-            >
-              <DialogTrigger as-child>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  voice="sentence"
-                  data-slot="profile-accessibility-trigger"
-                >
-                  <Eye class="size-3.5 mr-1.5" />
-                  {{ $t('accessibility.manage_settings') }}
-                </Button>
-              </DialogTrigger>
-            </SpotlightPopover>
+            <DialogTrigger as-child>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                voice="sentence"
+                data-slot="profile-accessibility-trigger"
+              >
+                <Eye class="size-3.5 mr-1.5" />
+                {{ $t('accessibility.manage_settings') }}
+              </Button>
+            </DialogTrigger>
           </div>
         </FormPanel>
 
@@ -319,7 +312,6 @@ import {
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import MultiLocaleInput from '@/Components/AdminForms/MultiLocaleInput.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { FormPanel, FormSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
@@ -330,7 +322,6 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import type { ImageData } from '@/Types/media';
 import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
 import { useApiMutation } from '@/Composables/useApi';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { SeasonProfileFields } from '@/Features/Admin/Seasons';
 import { resetInitialization } from '@/Composables/useTutorialProgress';
 import { ModelEnum } from '@/Types/enums';
@@ -345,11 +336,6 @@ const userHeadTitle = computed(() => (props.user.name ? `${props.user.name} · $
 const tutorialResetLoading = ref(false);
 const tutorialResetSuccess = ref(false);
 const accessibilityOpen = ref(false);
-const accessibilitySpotlight = useFeatureSpotlight('accessibility-settings-v1');
-
-watch(accessibilityOpen, (open) => {
-  if (open) void accessibilitySpotlight.dismiss();
-});
 
 const form = useForm({
   phone: (props.user.phone ?? null) as string | null,

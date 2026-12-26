@@ -9,7 +9,7 @@ import EventTypeSheetForm from './EventTypeSheetForm.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(EventTypeSheetForm, 'Atidaryti formą'),
-  title: 'Admin/Forms/Types and categories/Event type',
+  title: 'Admin/Types and categories/Event type form',
   component: EventTypeSheetForm,
   globals: { surface: 'admin' },
   args: {

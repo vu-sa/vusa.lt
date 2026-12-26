@@ -15,19 +15,19 @@
         {{ $t(`appearance.city.${city}`) }}
         <ChevronDown class="size-3" aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" class="rounded-none">
+      <DropdownMenuContent align="start">
         <DropdownMenuRadioGroup :model-value="city" @update:model-value="value => emit('choose', value as WeatherCity)">
-          <DropdownMenuRadioItem v-for="option in WEATHER_CITIES" :key="option" :value="option" class="rounded-none">
+          <DropdownMenuRadioItem v-for="option in WEATHER_CITIES" :key="option" :value="option">
             {{ $t(`appearance.city.${option}`) }}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem as-child class="rounded-none">
+        <DropdownMenuItem as-child>
           <Link :href="route('profile.appearance')">
             {{ $t('appearance.manage') }}
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem as-child class="rounded-none">
+        <DropdownMenuItem as-child>
           <WeatherSource />
         </DropdownMenuItem>
       </DropdownMenuContent>

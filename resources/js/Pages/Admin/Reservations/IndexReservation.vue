@@ -8,11 +8,12 @@
     default-view="table"
     :item-key="reservationKey"
     :columns
+    record-dates
     table-fixed
     :selectable="managesResources || canMergeAny"
     :can-select
     :quick-filters
-    :search-placeholder="$t('Ieškoti rezervacijų')"
+    :search-placeholder="entityText('search', 'reservation')"
     @row-action="(item, key) => openDecision(key as ReservationDecision, item)"
     @quick-filter="toggleQuickFilter"
   >
@@ -24,14 +25,13 @@
         </Link>
         <Link v-else :href="route('reservations.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja rezervacija') }}
+          {{ entityText('new', 'reservation') }}
         </Link>
       </Button>
     </template>
 
     <template #row="{ item, actions, view }">
       <CollectionRow
-        :spotlight="item === source?.items.value[0]"
         :actions="view === 'preview' ? [] : actions"
         class="px-3 py-3 sm:px-4"
         @select="key => openDecision(key as ReservationDecision, item)"
@@ -74,7 +74,6 @@
         :states="statesOf(item)"
         :unresolved="isUnresolved(item)"
       />
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions }">
@@ -89,9 +88,9 @@
       <EmptyState
         :mode="isFiltered ? 'no-results' : 'empty'"
         :icon="ReservationIcon"
-        :title="$t('Rezervacijų dar nėra')"
+        :title="entityText('empty', 'reservation')"
         :description="$t('reservations.resource.reservations_empty')"
-        :action-label="canCreate ? $t('Nauja rezervacija') : undefined"
+        :action-label="canCreate ? entityText('new', 'reservation') : undefined"
         @action="router.visit(route('reservations.create'))"
       />
     </template>
@@ -135,7 +134,7 @@
       <Button v-if="validMergeSelection || (canMerge && selectedReservations.length === 0)"
         :disabled="!validMergeSelection" variant="outline" size="sm" voice="sentence" data-testid="merge-selected" @click="openMerge">
         <Merge aria-hidden="true" />
-        {{ $t('Sujungti') }}
+        {{ $t('common.merge') }}
       </Button>
     </template>
   </CollectionPage>
@@ -194,6 +193,7 @@ import {
   isReservationUnresolved,
   type DashboardReservation,
 } from '@/Utils/ReservationStatus';
+import { entityText } from '@/Utils/entityText';
 
 const actionsFor = (reservation: DashboardReservation) => {
   const actions = reservationRowActions(reservation);
@@ -239,7 +239,7 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
   {
     field: 'state',
     label: $t('Būsena'),
-    values: STATES.map(state => ({ value: state, label: capitalize($t(`state.status.${state}`)) })),
+    values: STATES.map(state => ({ value: state, label: capitalize($t(`reservations.status.${state}`)) })),
   },
   { field: 'overdue', label: $t('Terminas'), single: true, values: [{ value: '1', label: $t('reservations.period_filter.ended') }] },
   {
@@ -279,8 +279,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'resources', label: $t('Ištekliai'), class: 'w-72' },
   { key: 'period', label: $t('Laikas'), class: 'w-40', sortField: 'start_time' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 
 // --- Quick filters: the URL state an overview number links to ---------------------------------

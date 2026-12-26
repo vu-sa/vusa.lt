@@ -35,7 +35,7 @@
       </Button>
       <Button size="xs" variant="brand" class="pointer-coarse:min-h-11" :disabled="processing" @click="emit('save')">
         <Save class="size-3.5" />
-        {{ processing ? $t('dutiables.timeline.staging.saving') : $t('dutiables.timeline.staging.save') }}
+        {{ processing ? $t('common.saving') : $t('common.save') }}
       </Button>
     </template>
   </section>

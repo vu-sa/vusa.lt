@@ -76,7 +76,7 @@
               </span>
             </button>
             <p v-if="filteredTypes.length === 0" class="p-4 text-center text-sm text-muted-foreground">
-              {{ $t('rich-content.no_content_types_found') }}
+              {{ $t('common.nothing_found') }}
             </p>
           </div>
         </div>

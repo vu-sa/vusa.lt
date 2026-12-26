@@ -27,7 +27,8 @@
       </div>
 
       <!-- Summary: a search excerpt takes its place rather than adding a line -->
-      <p v-if="document.summary" class="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+      <p v-if="document.summary || foundInText" class="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+        <span v-if="foundInText" class="font-medium text-foreground">{{ $t('search.document_found_in_text') }}: </span>
         <SearchMatch :match="summaryMatch" :title="document.summary" />
       </p>
     </div>
@@ -55,23 +56,23 @@
               :class="actionClass"
               @click="trackDocumentClick"
             >
-              <span class="sr-only">{{ $t('download') }}</span>
+              <span class="sr-only">{{ $t('common.download') }}</span>
               <IFluentArrowDownload20Regular class="size-4" />
             </a>
           </TooltipTrigger>
           <TooltipContent side="bottom">
-            {{ $t('download') }}
+            {{ $t('common.download') }}
           </TooltipContent>
         </Tooltip>
 
         <Tooltip v-if="document.link_url || document.share_url">
           <TooltipTrigger as-child>
-            <button type="button" :aria-label="$t('search.document_copy_link')" :class="[actionClass, 'max-sm:hidden']" @click="copyShareUrl">
+            <button type="button" :aria-label="$t('common.copy_link')" :class="[actionClass, 'max-sm:hidden']" @click="copyShareUrl">
               <IFluentLink20Regular class="size-4" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="bottom">
-            {{ $t('search.document_copy_link') }}
+            {{ $t('common.copy_link') }}
           </TooltipContent>
         </Tooltip>
       </div>
@@ -85,7 +86,7 @@ import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { descriptionMatch, matchTitle } from '@/Search/core/matches';
+import { descriptionMatch, fileTextMatch, matchTitle } from '@/Search/core/matches';
 import SearchMatch from '@/Components/ui/SearchMatch.vue';
 import { useDocumentDisplay, getDocumentTargetUrl, type DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
 import { useToasts } from '@/Composables/useToasts';
@@ -106,7 +107,8 @@ interface Props {
 
 const props = defineProps<Props>();
 const titleMatch = computed(() => matchTitle(props.document.title, props.document._searchTitleMatches));
-const summaryMatch = computed(() => descriptionMatch(props.document, 'summary'));
+const summaryMatch = computed(() => descriptionMatch(props.document, 'summary') ?? fileTextMatch(props.document));
+const foundInText = computed(() => summaryMatch.value?.field === 'body');
 const toasts = useToasts();
 
 const { getDocumentIcon, isShortcut, isUnresolvedShortcut, trackDocumentClick } = useDocumentDisplay(props.document);
@@ -150,7 +152,7 @@ const copyShareUrl = async () => {
     toasts.success($t('search.document_copy_link_success'));
   }
   catch {
-    toasts.error($t('search.document_copy_link_error'));
+    toasts.error($t('common.link_copy_failed'));
   }
 };
 </script>

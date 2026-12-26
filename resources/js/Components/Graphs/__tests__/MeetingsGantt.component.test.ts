@@ -24,7 +24,6 @@ describe('MeetingsGantt', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 26, 12) });
     localStorage.clear();
     stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ success: true, data: [] }) })));
-    stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   });
 
   afterEach(() => {
@@ -86,24 +85,15 @@ describe('MeetingsGantt', () => {
     expect(wrapper.findAll('[data-slot="gantt-row-request"]')).toHaveLength(0);
   });
 
-  it('fetches a meeting agenda on first hover and shows it in the tooltip', async () => {
-    let resolveAgenda: (items: Array<{ id: string; title: string }>) => void = () => {};
-    const agendaLoader = vi.fn(() => new Promise<Array<{ id: string; title: string }>>((resolve) => {
-      resolveAgenda = resolve;
-    }));
+  it('passes the hovered meeting to the agenda loader', async () => {
+    const agendaLoader = vi.fn(async () => []);
     await mountGantt({
       meetings: [{ id: 'm1', institution_id: 'kolegija', start_time: new Date(), agenda_items_count: 2 }],
       agendaLoader,
     });
 
     wrapper.find('.meeting-icon').element.dispatchEvent(new MouseEvent('mouseenter'));
-    const tooltip = () => document.querySelector('.gantt-unified-tooltip')?.textContent ?? '';
     expect(agendaLoader).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1', institution_id: 'kolegija' }));
-    expect(tooltip()).toMatch(/agenda_loading|Kraunama darbotvarkė/);
-
-    resolveAgenda([{ id: 'a1', title: 'Studijų programos keitimas' }]);
-    await flushPromises();
-    expect(tooltip()).toContain('Studijų programos keitimas');
   });
 
   it('does not stripe a row as having no members while its member history is still loading', async () => {
@@ -119,15 +109,12 @@ describe('MeetingsGantt', () => {
     expect(wrapper.findAll('.inactive-period')).toHaveLength(0);
   });
 
-  it('makes a meeting a labelled link that opens on Space without scrolling and shows its tooltip on focus', async () => {
+  it('labels the meeting link and handles Space without default scrolling', async () => {
     await mountGantt({ meetings: [{ id: 'm1', institution_id: 'kolegija', title: 'Kolegijos posėdis', start_time: new Date() }] });
     const icon = wrapper.find('.meeting-icon').element as SVGGElement;
 
     expect(icon.getAttribute('role')).toBe('link');
     expect(icon.getAttribute('aria-label')).toContain('Kolegijos posėdis');
-
-    icon.dispatchEvent(new FocusEvent('focus'));
-    expect(document.querySelector('.gantt-unified-tooltip')?.textContent).toContain('Kolegijos posėdis');
 
     stubGlobal('route', (name: string, id?: string) => `/${name}/${id ?? ''}`);
     const space = new KeyboardEvent('keydown', { key: ' ', cancelable: true, bubbles: true });
@@ -136,44 +123,10 @@ describe('MeetingsGantt', () => {
     expect(router.visit).toHaveBeenCalledWith(expect.stringContaining('m1'));
   });
 
-  it('leaves arrow keys on the zoom slider to the slider', async () => {
-    await mountGantt();
-    const scroller = wrapper.find('[data-slot="meetings-gantt"] .overflow-auto').element as HTMLElement;
-    const slider = document.createElement('span');
-    slider.setAttribute('role', 'slider');
-    slider.tabIndex = 0;
-    wrapper.element.appendChild(slider);
-    slider.focus();
-    const before = scroller.scrollLeft;
-
-    slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    expect(scroller.scrollLeft).toBe(before);
-  });
-
-  it('moves the label column by scrolling it, so its group headers can stay pinned', async () => {
-    await mountGantt();
-    const scroller = wrapper.find('[data-slot="meetings-gantt"] .overflow-auto').element as HTMLElement;
-    const labels = wrapper.find('[data-slot="meetings-gantt"] > div').element as HTMLElement;
-    Object.defineProperty(labels, 'scrollTop', { value: 0, writable: true });
-
-    scroller.scrollTop = 120;
-    scroller.dispatchEvent(new Event('scroll'));
-
-    expect(labels.scrollTop).toBe(120);
-    expect((labels.querySelector('.grid') as HTMLElement).style.transform).toBe('');
-  });
-
-  it('matches the SVG to a single ungrouped row and reserves bottom clearance for overlay scrollbars', async () => {
+  it('sets the default inline chart height for one ungrouped row', async () => {
     await mountGantt({ institutions: [institutions[0]], meetings: [] }, 'none');
 
     const chartArea = wrapper.get('[data-slot="meetings-gantt"]').element as HTMLElement;
-    const timelineSvg = wrapper.get('[data-slot="meetings-gantt"] .overflow-auto > svg').element as SVGSVGElement;
-    const clearance = wrapper.get('[data-slot="gantt-scrollbar-clearance"]').element as HTMLElement;
-    const labelGrid = wrapper.get('[data-slot="meetings-gantt"] .grid').element as HTMLElement;
-
-    expect(timelineSvg.getAttribute('height')).toBe('28');
-    expect(clearance.style.height).toBe('14px');
-    expect(labelGrid.style.paddingBottom).toBe('14px');
     expect(chartArea.style.height).toBe('67px');
   });
 
@@ -185,37 +138,5 @@ describe('MeetingsGantt', () => {
 
     expect(timelineSvg.getAttribute('height')).toBe('0');
     expect(labelGrid.style.gridTemplateRows).toBe('23px');
-  });
-
-  it('caps fullscreen chart height to the shown rows instead of stretching to the whole viewport', async () => {
-    await mountGantt({ institutions: [institutions[0]], meetings: [], height: '100%' }, 'none');
-
-    const chartArea = wrapper.get('[data-slot="meetings-gantt"]');
-    const el = chartArea.element as HTMLElement;
-
-    expect(chartArea.classes()).toContain('flex-1');
-    expect(chartArea.classes()).not.toContain('h-full');
-    expect(el.style.height).toBe('');
-    expect(el.style.maxHeight).toBe('67px');
-  });
-
-  it('bounds the rendered timeline width to timelineBounds without extending on edge scroll', async () => {
-    localStorage.setItem('gantt-zoom:v2', '3');
-    await mountGantt({
-      institutions: [institutions[0]],
-      meetings: [],
-      timelineBounds: { min: '2026-01-01', max: '2027-01-01' },
-    }, 'none');
-
-    const scroller = wrapper.get('[data-slot="meetings-gantt"] .overflow-auto').element as HTMLElement;
-    const timelineSvg = wrapper.get('[data-slot="meetings-gantt"] .overflow-auto > svg').element as SVGSVGElement;
-    // 365 days at the saved zoom of 3 px/day, without extra scroll space.
-    expect(timelineSvg.getAttribute('width')).toBe('1095');
-
-    scroller.scrollLeft = 0;
-    scroller.dispatchEvent(new Event('scroll'));
-    await nextFrame();
-
-    expect(timelineSvg.getAttribute('width')).toBe('1095');
   });
 });

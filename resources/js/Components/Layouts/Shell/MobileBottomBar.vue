@@ -52,7 +52,7 @@
         variant="brand"
         size="icon"
         class="u-touch transition-transform duration-150 ease-out active:scale-90"
-        :aria-label="$t('shell.chrome.actions')"
+        :aria-label="$t('common.actions')"
         aria-haspopup="dialog"
         @click="emit('create')"
       >

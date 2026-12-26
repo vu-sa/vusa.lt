@@ -10,7 +10,7 @@
         <SearchField
           v-model="term"
           :loading="isFetching"
-          :placeholder="$t('Ieškoti problemų…')"
+          :placeholder="entityText('search', 'problem')"
           data-testid="problem-link-search"
         />
       </div>
@@ -55,6 +55,7 @@ import SearchField from '@/Components/Shared/SearchField.vue';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
 import { useApi } from '@/Composables/useApi';
 import { problemStatuses, type ProblemStatus } from '@/Constants/statusIcons';
+import { entityText } from '@/Utils/entityText';
 
 interface Candidate {
   id: string;

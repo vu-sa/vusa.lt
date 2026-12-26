@@ -92,7 +92,7 @@
               <ActiveFilterChips
                 class="flex-wrap"
                 :chips="activeChips"
-                :label="$t('news.archive.active_filters')"
+                :label="$t('common.active_filters')"
                 @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
                 @clear="clearFilters"
               >
@@ -148,7 +148,7 @@
               size="sm"
               @click="clearFilters"
             >
-              {{ $t('news.archive.clear_filters') }}
+              {{ $t('common.clear_filters') }}
             </Button>
           </template>
         </PublicEmptyState>
@@ -184,7 +184,7 @@
             voice="brand"
             :has-more
             :loading="isLoadingMore"
-            :label="isLoadingMore ? $t('Kraunama...') : $t('Rodyti daugiau naujienų')"
+            :label="isLoadingMore ? $t('common.loading') : $t('Rodyti daugiau naujienų')"
             @load="loadMore"
           >
             <template #spinner>

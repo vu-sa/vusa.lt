@@ -4,7 +4,7 @@
 
 {{ __('mail.open_public_site') }}: {{ config('app.url') }}
 @else
-Mano VU SA – {{ __('mail.platform_description') }}: {{ route('dashboard') }}
+{{ __('Mano VU SA') }} – {{ __('mail.platform_description') }}: {{ route('dashboard') }}
 @endif
 
 {{ $slot }}

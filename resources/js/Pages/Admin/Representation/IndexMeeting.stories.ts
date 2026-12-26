@@ -26,6 +26,10 @@ const states = {
 
 type State = keyof typeof states;
 
+/**
+ * Representatives use this admin collection to find and preview meetings across institutions.
+ * Open a meeting record to record agenda items or review votes.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexMeeting, {
     routeName: 'meetings.index',
@@ -41,7 +45,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     }),
     routes: state => searchCollection('meetings', meetingRows, state, meetingTrash),
   }),
-  title: 'Admin/Collections/Representation/Meetings',
+  title: 'Admin/Meetings/Meeting list',
   component: IndexMeeting as Component,
   globals: { surface: 'admin' },
 });

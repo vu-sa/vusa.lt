@@ -88,7 +88,7 @@
                 {{ $t('reservations.show.no_resources_for_tenant') }}
               </p>
               <Button variant="outline" size="sm" voice="sentence" @click="tenantFilter = 'all'">
-                {{ $t('reservations.dashboard.filters.clear') }}
+                {{ $t('common.clear_filters') }}
               </Button>
             </div>
             <ReservationResourceList
@@ -154,7 +154,7 @@
       v-model:open="showReservationAddUserModal"
       :title="$t('reservations.record.add_participant_title')"
       :description="$t('reservations.record.add_participant_description')"
-      :save-label="$t('Pridėti')"
+      :save-label="$t('common.add')"
       :processing="reservationUserForm.processing"
       :disabled="selectedUsersList.length === 0"
       :dirty="selectedUsersList.length > 0"
@@ -173,10 +173,7 @@
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      :title="$t('Ištrinti rezervaciją?')"
-      :description="$t('Rezervacija bus perkelta į šiukšlinę.')"
-      :confirm-label="$t('Ištrinti')"
-      destructive
+      v-bind="deleteDialog(reservation.name, { irreversible: true })"
       @confirm="deleteReservation"
     />
   </div>
@@ -223,7 +220,8 @@ import { useSheetSide } from '@/Composables/useSheetSide';
 import { RESERVATION_CARD_MODAL_TITLES } from '@/Constants/I18n/CardModalTitles';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import { ModelEnum } from '@/Types/enums';
-import { formatEventDateSpan, formatNearDate, parseDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
 import {
   getCancellablePivotIds,
   getLendablePivotIds,
@@ -235,6 +233,10 @@ import {
   summarizeStates,
   type ReservationResourceState,
 } from '@/Utils/ReservationStatus';
+import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
+
+const { formatNearDate } = useDateFormatter();
 
 const props = defineProps<{
   reservation: ReservationRecordPayload;
@@ -322,7 +324,7 @@ const resourceTenants = computed(() => {
 });
 
 const tenantFilterOptions = computed(() => [
-  { value: 'all', label: `${$t('reservations.dashboard.filters.tenant_all')} · ${props.reservation.resources.length}` },
+  { value: 'all', label: `${entityText('all', 'tenant')} · ${props.reservation.resources.length}` },
   ...resourceTenants.value.map(tenant => ({
     value: tenant.id,
     label: `${$t(tenant.shortname)} · ${tenant.count}`,
@@ -391,7 +393,7 @@ const primaryAction = computed<ActionDescriptor | undefined>(() => {
     return { key: 'lend-all', label: count > 1 ? `${verb} (${count})` : verb, icon: PackageCheck };
   }
 
-  return props.can.update ? { key: 'add-resource', label: $t('Pridėti išteklių'), icon: Plus } : undefined;
+  return props.can.update ? { key: 'add-resource', label: entityText('add', 'resource'), icon: Plus } : undefined;
 });
 
 /** What the header and the overdue alert act on, so the list does not offer the same again. */
@@ -405,7 +407,7 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
   if (props.can.update && (showDecisionAsPrimary.value || showLendAsPrimary.value)) {
-    actions.push({ key: 'add-resource', group: 'work', label: $t('Pridėti išteklių'), icon: Plus });
+    actions.push({ key: 'add-resource', group: 'work', label: entityText('add', 'resource'), icon: Plus });
   }
 
   if (canAddUsers.value) {
@@ -420,10 +422,10 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
     actions.push({ key: 'cancel-all', group: 'change', label: $t('reservations.actions.cancel_reservation'), icon: Ban, destructive: true });
   }
 
-  actions.push({ key: 'copy-link', group: 'view', label: $t('reservations.resource.copy_link'), icon: Link2 });
+  actions.push({ key: 'copy-link', group: 'view', label: $t('common.copy_link'), icon: Link2 });
 
   if (props.can.delete) {
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti rezervaciją'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'reservation'), icon: Trash2, destructive: true });
   }
 
   return actions;
@@ -457,7 +459,7 @@ const handleRecordAction = async (key: string) => {
       break;
     case 'copy-link':
       await copyUrl(window.location.href);
-      toast.success($t('reservations.resource.link_copied'));
+      toast.success($t('common.link_copied'));
       break;
     case 'delete':
       deleteOpen.value = true;

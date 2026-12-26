@@ -24,7 +24,7 @@ const item = {
 /** Wiki article: a term, or material with a source. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Learning/Knowledge item',
+  title: 'Admin/Learning and wiki/Knowledge item form',
   component: KnowledgeItemForm,
   globals: { surface: 'admin' },
   argTypes: {

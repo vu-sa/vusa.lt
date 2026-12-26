@@ -4,7 +4,7 @@
       v-model="query"
       :placeholder
       :aria-label="label"
-      :clear-label="$t('Išvalyti paiešką')"
+      :clear-label="$t('common.clear_search')"
       data-admin-collection-search
     />
   </div>

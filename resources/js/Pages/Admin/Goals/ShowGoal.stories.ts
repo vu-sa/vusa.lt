@@ -4,6 +4,10 @@ import { GoalStatus } from '@/Types/enums';
 
 import ShowGoal from './ShowGoal.vue';
 
+/**
+ * Representatives open this admin record to see who is responsible for a goal, work through its steps and review linked problems.
+ * Public readers follow the public goal page.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowGoal, {
     states: { planned: 'First status', last: 'Last status', multiple: 'Multiple responsible members' },
@@ -28,7 +32,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       can: { update: isEditor(args), delete: isEditor(args) },
     }),
   }),
-  title: 'Admin/Record pages/Goal',
+  title: 'Admin/Goals and problems/Goal',
   component: ShowGoal,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);
@@ -39,4 +43,4 @@ export const Default = meta.story();
 
 export const Reader = meta.story({ args: { access: 'reader' } });
 
-export const MultipleHolders = meta.story({ args: { state: 'multiple', longTitle: true } });
+export const MultipleHolders = meta.story({ tags: ['variant'], args: { state: 'multiple', longTitle: true } });

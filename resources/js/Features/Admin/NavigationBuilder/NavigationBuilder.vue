@@ -15,7 +15,7 @@
       <div class="flex items-center gap-3">
         <span class="text-xs text-muted-foreground" data-testid="save-state" :class="[saveState === 'error' && 'text-destructive']">
           <template v-if="saveState === 'saving'">{{ $t('navigation.builder.saving') }}</template>
-          <template v-else-if="saveState === 'saved'">{{ $t('navigation.builder.saved') }}</template>
+          <template v-else-if="saveState === 'saved'">{{ $t('common.saved') }}</template>
           <template v-else-if="saveState === 'error'">{{ $t('navigation.builder.save_failed') }}</template>
         </span>
 

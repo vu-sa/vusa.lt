@@ -48,7 +48,7 @@ return [
         ],
     ],
     'groups' => [
-        'student_position' => 'Students’ position',
+        'student_position' => 'Student position',
     ],
     'ui' => [
         'former_description' => 'Previous description',
@@ -58,7 +58,6 @@ return [
         'group_empty' => 'Not filled in yet.',
         'group_fill' => 'Fill in',
         'reasoning_hint' => 'Students voted against or abstained: it’s worth explaining their position.',
-        'remove_row' => 'Remove row',
         'details_missing' => 'Template fields missing',
         'details_fill' => 'Fill in the template fields',
         'plain' => 'Ordinary item',

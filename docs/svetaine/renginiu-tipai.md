@@ -4,7 +4,6 @@ title: Renginių tipai
 last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Calendar/EventTypeControllerTest.php
-  - tests/Feature/Api/Admin/EventTypeApiControllerTest.php
   - tests/Feature/Seeders/EventTypeSeederTest.php
   - resources/js/Features/Admin/EventTypes/__tests__/EventTypeSheetForm.component.test.ts
   - resources/js/Features/Admin/EventTypes/__tests__/EventTypeReorderSheet.component.test.ts
@@ -65,9 +64,9 @@ Paspausk tipo pavadinimo sąraše arba veiksmų meniu pasirink **Redaguoti**. At
 
 ### Šalinimas ir galutinis ištrynimas
 
-- **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Renginio tipas paslepiamas iš aktyvių pasirinkimų sąrašo.
-- **Atkūrimas:** šiukšlinės rodinyje pasirink **Atkurti**.
-- **Apsauga nuo ištrynimo:** jei renginio tipas turi bent vieną priskirtą kalendoriaus renginį (įskaitant esančius šiukšlinėje), sistema **blokuoja galutinį ištrynimą**. Norint tipą ištrinti visam laikui, pirmiausia tuos renginius reikia perkelti į kitą tipą (galutinį ištrynimą atlieka **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius).
+- **Perkėlimas į šiukšliadėžę:** veiksmų meniu pasirink **Ištrinti**. Renginio tipas paslepiamas iš aktyvių pasirinkimų sąrašo.
+- **Atkūrimas:** šiukšliadėžės rodinyje pasirink **Atkurti**.
+- **Apsauga nuo ištrynimo:** jei renginio tipas turi bent vieną priskirtą kalendoriaus renginį (įskaitant esančius šiukšliadėžėje), sistema **blokuoja galutinį ištrynimą**. Norint tipą ištrinti visam laikui, pirmiausia tuos renginius reikia perkelti į kitą tipą (galutinį ištrynimą atlieka **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius).
 
 ## Kas ką gali {#teises}
 
@@ -79,7 +78,7 @@ Kadangi renginių tipai yra bendri visai organizacijai ir veikia visų padalini�
 | Matyti tipų administravimo sąrašą | – | ✓ |
 | Sukurti naują tipą | – | ✓ |
 | Redaguoti tipus ir rikiavimo tvarką | – | ✓ |
-| Ištrinti į šiukšlinę / atkurti | – | ✓ |
+| Ištrinti į šiukšliadėžę / atkurti | – | ✓ |
 | Ištrinti visam laikui | – | ✓ (tik jei nėra priskirtų renginių) |
 
 Priskirti esamą tipą kuriant renginį gali ir kitos kalendoriaus kūrimo teisę turinčios atsakomybės (žr. [Kalendorius](/svetaine/kalendorius#teises)).

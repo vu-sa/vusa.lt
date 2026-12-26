@@ -2,14 +2,7 @@
   <div data-slot="institution-relations">
     <OverviewSection variant="home" :title="$t('Ryšiai')" :icon="Link2" :count="rows.length">
       <template v-if="canManage" #actions>
-        <SpotlightPopover
-          :title="$t('Ryšiai tvarkomi čia')"
-          :description="$t('Ryšius tarp institucijų ir jų tipų dabar kuri ir keiti jų kortelėse, skirtuke Ryšiai.')"
-          :is-dismissed="spotlight.isDismissed.value"
-          @dismiss="spotlight.dismiss()"
-        >
-          <SectionHeaderAction :icon="Plus" :label="$t('Pridėti ryšį')" data-testid="relationship-link-add" @click="openCreate" />
-        </SpotlightPopover>
+        <SectionHeaderAction :icon="Plus" :label="entityText('add', 'relationship')" data-testid="relationship-link-add" @click="openCreate" />
       </template>
 
       <div v-if="rows.length" class="flex flex-col gap-6">
@@ -34,7 +27,7 @@
         </section>
       </div>
       <p v-else class="text-sm text-muted-foreground">
-        {{ $t('Ryšių nėra.') }}
+        {{ entityText('none', 'relationship') }}
       </p>
 
       <p class="mt-1 text-xs text-muted-foreground" data-slot="institution-relations-note">
@@ -56,9 +49,9 @@
 
     <ConfirmDialog
       :open="removeTarget !== null"
-      :title="$t('Pašalinti ryšį?')"
+      :title="`${entityText('remove', 'relationship')}?`"
       :description="$t('Susietų institucijų nariai gali nebematyti vieni kitų posėdžių.')"
-      :confirm-label="$t('Pašalinti')"
+      :confirm-label="$t('common.remove')"
       destructive
       @update:open="value => { if (!value) removeTarget = null; }"
       @confirm="remove"
@@ -77,13 +70,12 @@ import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { ConfirmDialog, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import RelationshipLinkSheet from '@/Components/Relationships/RelationshipLinkSheet.vue';
 import type { PassTemplateOption, RelationKindOption, RelationshipLinkRow } from '@/Components/Relationships/types';
 import { useDocsHref } from '@/Composables/useDocsHref';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { entityText } from '@/Utils/entityText';
 
 import InactiveInstitutionBadge from './InactiveInstitutionBadge.vue';
 
@@ -127,8 +119,6 @@ const props = defineProps<{
   passTemplates?: PassTemplateOption[];
 }>();
 
-// The editor moved here from the retired Sistema → Ryšiai section.
-const spotlight = useFeatureSpotlight('relationship-links-v1');
 const relationsDocsHref = useDocsHref('/sistema/rysiai');
 
 const rows = computed<RelationRow[]>(() => {
@@ -186,8 +176,8 @@ const linkLabel = (row: RelationRow, link: RelationshipLinkRow, label: string) =
 
 const rowActions = (row: RelationRow): AdminRecordAction[] => props.canManage
   ? row.links.flatMap(link => [
-      { key: `edit:${link.id}`, label: linkLabel(row, link, $t('Redaguoti ryšį')), icon: Pencil, role: 'edit' as const, menuOnly: true },
-      { key: `remove:${link.id}`, label: linkLabel(row, link, $t('Pašalinti ryšį')), icon: Trash2, destructive: true },
+      { key: `edit:${link.id}`, label: linkLabel(row, link, entityText('edit', 'relationship')), icon: Pencil, role: 'edit' as const, menuOnly: true },
+      { key: `remove:${link.id}`, label: linkLabel(row, link, entityText('remove', 'relationship')), icon: Trash2, destructive: true },
     ])
   : [];
 
@@ -196,7 +186,6 @@ const editing = ref<RelationshipLinkRow | null>(null);
 const removeTarget = ref<RelationshipLinkRow | null>(null);
 
 function openCreate(): void {
-  spotlight.dismiss();
   editing.value = null;
   sheetOpen.value = true;
 }

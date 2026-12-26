@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import { phoneStory } from '@/mocks/phoneStory';
 import { at, dayAt, filesOf, people, tasksOf } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, STORY_MEETING_ID, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 import { AgendaItemType, InstitutionScope, MeetingKind, MeetingType } from '@/Types/enums';
@@ -60,8 +61,8 @@ const representatives = (count: number): MeetingRepresentative[] => people(count
 }));
 
 const documents: LinkedMeetingDocument[] = [
-  { id: 1, title: 'Nutarimas dėl studijų programos', name: 'nutarimas.pdf', content_type: 'Nutarimai', document_date: dayAt(-4), language_code: 'lt', anonymous_url: 'https://example.com/nutarimas' },
-  { id: 2, title: 'Posėdžio protokolas Nr. 4', name: 'protokolas.pdf', content_type: 'Protokolai', document_date: dayAt(-2), language_code: 'lt', anonymous_url: null },
+  { id: 1, title: 'Nutarimas dėl studijų programos', name: 'nutarimas.pdf', content_type: 'Nutarimai', document_date: dayAt(-4), language_code: 'lt', anonymous_url: 'https://example.com/nutarimas', can_update: true },
+  { id: 2, title: 'Posėdžio protokolas Nr. 4', name: 'protokolas.pdf', content_type: 'Protokolai', document_date: dayAt(-2), language_code: 'lt', anonymous_url: null, can_update: true },
 ];
 
 const done: MeetingCompletion = { status: 'complete', missingActions: [] };
@@ -164,6 +165,10 @@ const scenarios = {
   discard: { label: 'Just created, empty', meeting: { created_at: at(0) }, agenda: [], completion: noItems, page: { discard: true } },
 } satisfies Record<string, Scenario>;
 
+/**
+ * Representatives open this admin record to prepare an agenda, record outcomes and review a meeting's files or tasks.
+ * Public readers use the published meeting page.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowMeeting, {
     states: Object.fromEntries(Object.entries(scenarios).map(([key, { label }]) => [key, label])),
@@ -204,7 +209,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       return {
         meeting,
         representatives: representatives(scenario.representatives ?? 3),
-        abilities: { update: editor, delete: editor, discard: editor && discard, createAgendaItems: editor, reorderAgendaItems: editor, attachInstitution: editor },
+        abilities: { update: editor, delete: editor, discard: editor && discard, createAgendaItems: editor, reorderAgendaItems: editor, attachInstitution: editor, linkDocuments: editor, pickDocuments: editor },
         // The server lists only what this viewer may fill in.
         completion: editor ? completion : { ...completion, missingActions: [] },
         publicVisibility: editor ? { mode: 'internal', url: null } : PUBLIC,
@@ -221,36 +226,34 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       };
     },
   }),
-  title: 'Admin/Record pages/Meeting',
+  title: 'Admin/Meetings/Meeting',
   component: ShowMeeting,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);
 
 export default meta;
 
-const PHONE = { viewport: { value: 'phone', isRotated: false } };
-
 export const Incomplete = meta.story();
 
-export const IncompletePhone = meta.story({ globals: PHONE });
+export const IncompletePhone = meta.story({ ...phoneStory });
 
-export const VotesMissing = meta.story({ args: { state: 'missing_votes' } });
+export const VotesMissing = meta.story({ tags: ['variant'], args: { state: 'missing_votes' } });
 
-export const Unconfirmed = meta.story({ args: { state: 'unconfirmed' } });
+export const Unconfirmed = meta.story({ tags: ['variant'], args: { state: 'unconfirmed' } });
 
-export const PartlyUnconfirmed = meta.story({ args: { state: 'partly_unconfirmed' } });
+export const PartlyUnconfirmed = meta.story({ tags: ['variant'], args: { state: 'partly_unconfirmed' } });
 
-export const PartlyUnconfirmedPhone = meta.story({ args: { state: 'partly_unconfirmed' }, globals: PHONE });
+export const PartlyUnconfirmedPhone = meta.story({ args: { state: 'partly_unconfirmed' }, ...phoneStory, tags: ['variant'] });
 
 export const Complete = meta.story({ args: { state: 'complete' } });
 
-export const CompletePhone = meta.story({ args: { state: 'complete' }, globals: PHONE });
+export const CompletePhone = meta.story({ args: { state: 'complete' }, ...phoneStory, tags: ['variant'] });
 
-export const EveryOutcome = meta.story({ args: { state: 'mixed' } });
+export const EveryOutcome = meta.story({ tags: ['variant'], args: { state: 'mixed' } });
 
 export const LongAgenda = meta.story({ args: { state: 'long_agenda' } });
 
-export const TimedAgenda = meta.story({ args: { state: 'timed' } });
+export const TimedAgenda = meta.story({ tags: ['variant'], args: { state: 'timed' } });
 
 /** Internal items as a viewer outside the institution lists them. */
 export const RedactedItems = meta.story({ args: { state: 'redacted', access: 'reader' } });
@@ -258,71 +261,71 @@ export const RedactedItems = meta.story({ args: { state: 'redacted', access: 're
 /** One brand button per job: the empty agenda offers its own in outline. */
 export const NoAgenda = meta.story({ args: { state: 'no_agenda' } });
 
-export const NoAgendaReader = meta.story({ args: { state: 'no_agenda', access: 'reader' } });
+export const NoAgendaReader = meta.story({ tags: ['variant'], args: { state: 'no_agenda', access: 'reader' } });
 
 export const Upcoming = meta.story({ args: { state: 'upcoming' } });
 
-export const UpcomingWithAgenda = meta.story({ args: { state: 'upcoming_ready' } });
+export const UpcomingWithAgenda = meta.story({ tags: ['variant'], args: { state: 'upcoming_ready' } });
 
-export const Today = meta.story({ args: { state: 'today' } });
+export const Today = meta.story({ tags: ['variant'], args: { state: 'today' } });
 
 /** The time is a placeholder, so only the day shows. */
-export const ByEmail = meta.story({ args: { state: 'email' } });
+export const ByEmail = meta.story({ tags: ['variant'], args: { state: 'email' } });
 
-export const InPerson = meta.story({ args: { state: 'in_person' } });
+export const InPerson = meta.story({ tags: ['variant'], args: { state: 'in_person' } });
 
-export const NoMeetingType = meta.story({ args: { state: 'untyped' } });
+export const NoMeetingType = meta.story({ tags: ['variant'], args: { state: 'untyped' } });
 
-export const LongPast = meta.story({ args: { state: 'far' } });
+export const LongPast = meta.story({ tags: ['variant'], args: { state: 'far' } });
 
-export const FirstInSeries = meta.story({ args: { state: 'first' } });
+export const FirstInSeries = meta.story({ tags: ['variant'], args: { state: 'first' } });
 
-export const FirstInSeriesPhone = meta.story({ args: { state: 'first' }, globals: PHONE });
+export const FirstInSeriesPhone = meta.story({ args: { state: 'first' }, ...phoneStory, tags: ['variant'] });
 
-export const OnlyMeeting = meta.story({ args: { state: 'only' } });
+export const OnlyMeeting = meta.story({ tags: ['variant'], args: { state: 'only' } });
 
-export const InactiveInstitution = meta.story({ args: { state: 'inactive' } });
+export const InactiveInstitution = meta.story({ tags: ['variant'], args: { state: 'inactive' } });
 
-export const NoUploadFolder = meta.story({ args: { state: 'no_folder', tab: 'files' } });
+export const NoUploadFolder = meta.story({ tags: ['variant'], args: { state: 'no_folder', tab: 'files' } });
 
 /** VU SA's own bodies keep their documents on the meeting and may announce it in the calendar. */
 export const VusaBody = meta.story({ args: { state: 'internal' } });
 
-export const VusaBodyDraftEvent = meta.story({ args: { state: 'internal_draft' } });
+export const VusaBodyDraftEvent = meta.story({ tags: ['variant'], args: { state: 'internal_draft' } });
 
-export const VusaBodyPublishedEvent = meta.story({ args: { state: 'internal_event' } });
+export const VusaBodyPublishedEvent = meta.story({ tags: ['variant'], args: { state: 'internal_event' } });
 
-export const JointWithInactive = meta.story({ args: { state: 'joint' } });
+export const JointWithInactive = meta.story({ tags: ['variant'], args: { state: 'joint' } });
 
-export const NoInstitution = meta.story({ args: { state: 'no_institution' } });
+export const NoInstitution = meta.story({ tags: ['variant'], args: { state: 'no_institution' } });
 
-export const NoRepresentatives = meta.story({ args: { state: 'nobody' } });
+export const NoRepresentatives = meta.story({ tags: ['variant'], args: { state: 'nobody' } });
 
-export const OneRepresentative = meta.story({ args: { state: 'one_person' } });
+export const OneRepresentative = meta.story({ tags: ['variant'], args: { state: 'one_person' } });
 
-export const ManyRepresentatives = meta.story({ args: { state: 'many_people' } });
+export const ManyRepresentatives = meta.story({ tags: ['variant'], args: { state: 'many_people' } });
 
-export const ManyRepresentativesPhone = meta.story({ args: { state: 'many_people' }, globals: PHONE });
+export const ManyRepresentativesPhone = meta.story({ args: { state: 'many_people' }, ...phoneStory, tags: ['variant'] });
 
-export const JustCreated = meta.story({ args: { state: 'discard' } });
+export const JustCreated = meta.story({ tags: ['variant'], args: { state: 'discard' } });
 
 export const FilesTab = meta.story({ args: { state: 'files', tab: 'files' } });
 
-export const EmptyFilesTab = meta.story({ args: { state: 'in_person', tab: 'files' } });
+export const EmptyFilesTab = meta.story({ tags: ['variant'], args: { state: 'in_person', tab: 'files' } });
 
 export const TasksTab = meta.story({ args: { state: 'complete', tab: 'tasks' } });
 
 export const DocumentsTab = meta.story({ args: { state: 'internal', tab: 'documents' } });
 
-export const EmptyDocumentsTab = meta.story({ args: { state: 'internal_draft', tab: 'documents' } });
+export const EmptyDocumentsTab = meta.story({ tags: ['variant'], args: { state: 'internal_draft', tab: 'documents' } });
 
 export const Reader = meta.story({ args: { state: 'complete', access: 'reader' } });
 
-export const ReaderIncomplete = meta.story({ args: { access: 'reader' } });
+export const ReaderIncomplete = meta.story({ tags: ['variant'], args: { access: 'reader' } });
 
-export const LongTitle = meta.story({ args: { longTitle: true } });
+export const LongTitle = meta.story({ tags: ['variant'], args: { longTitle: true } });
 
-export const LongTitlePhone = meta.story({ args: { longTitle: true }, globals: PHONE });
+export const LongTitlePhone = meta.story({ args: { longTitle: true }, ...phoneStory, tags: ['variant'] });
 
 /** Pinned, so the accessibility check also reads a record over the winter sky. */
-export const WinterBackground = meta.story({ globals: { background: 'snow' } });
+export const WinterBackground = meta.story({ tags: ['variant'], globals: { background: 'snow' } });

@@ -1,9 +1,10 @@
 ---
 doc_status: reviewed
 title: Pranešimai
-last_reviewed: 2026-11-05
+last_reviewed: 2026-12-26
 tests:
   - tests/Feature/Admin/Core/UserNotificationsControllerTest.php
+  - tests/Feature/Commands/NotificationScheduleTest.php
   - tests/Feature/Notifications/NotificationCountTest.php
   - tests/Feature/Notifications/DigestSystemTest.php
   - tests/Feature/Notifications/NotificationSettingsTest.php
@@ -45,6 +46,9 @@ Pranešimų puslapyje rodomi tau skirti pranešimai, naujausi – pirmiausia:
 - **Greitieji filtrai viršuje**:
   - **Neskaityti** (su skaitliuku) – rodo tik naujus, dar neperžiūrėtus pranešimus. Tai numatytasis rodinys.
   - **Visi** – rodo ir skaitytus, ir neskaitytus pranešimus.
+
+Kasnakt pašalinami skaityti pranešimai, gauti daugiau nei prieš 90 dienų, ir visi pranešimai,
+gauti daugiau nei prieš 180 dienų. Laikas skaičiuojamas nuo pranešimo gavimo.
 
 ## Veiksmai
 

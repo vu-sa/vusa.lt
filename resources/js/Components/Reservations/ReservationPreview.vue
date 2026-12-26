@@ -13,7 +13,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti rezervaciją') }}
+            {{ entityText('open', 'reservation') }}
           </Link>
         </Button>
       </slot>
@@ -57,6 +57,7 @@ import ReservationStateSummary from '@/Components/Reservations/ReservationStateS
 import { Button } from '@/Components/ui/button';
 import { formatDate } from '@/Utils/dateTime';
 import { getReservationStates, isReservationUnresolved, type DashboardReservation, type ReservationResource } from '@/Utils/ReservationStatus';
+import { entityText } from '@/Utils/entityText';
 
 import ResourceThumb from './ResourceThumb.vue';
 

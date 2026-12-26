@@ -28,11 +28,11 @@ describe('ActionWindowHeader', () => {
   it('can always be closed, and goes back only when there is somewhere to go', async () => {
     const wrapper = mount(ActionWindowHeader, { props: { canGoBack: false } });
     expect(wrapper.findAll('button')).toHaveLength(1);
-    await wrapper.get('[aria-label="action_window.common.close"]').trigger('click');
+    await wrapper.get('[aria-label="common.close"]').trigger('click');
     expect(wrapper.emitted('close')).toHaveLength(1);
 
     await wrapper.setProps({ canGoBack: true });
-    await wrapper.get('[aria-label="action_window.common.back"]').trigger('click');
+    await wrapper.get('[aria-label="common.back"]').trigger('click');
     expect(wrapper.emitted('back')).toHaveLength(1);
   });
 });

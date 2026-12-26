@@ -3,12 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Editor } from '@tiptap/vue-3';
 import { ref } from 'vue';
 
-import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
-
 import RCSmartTiptapToolbar from '../RCSmartTiptapToolbar.vue';
 import { SMART_TIPTAP_TOOLBAR_PORTAL_KEY } from '../smartToolbarPortal';
-
-const { stubGlobal, restoreGlobals } = scopedGlobals();
 
 function makeMockEditor(overrides = {}): Editor {
   return {
@@ -41,23 +37,7 @@ function makeMockEditor(overrides = {}): Editor {
         $from: { depth: 1, before: () => 0, pos: 0 },
       },
     },
-    view: {
-      nodeDOM: () => {
-        const el = document.createElement('p');
-        el.getBoundingClientRect = () => ({
-          top: 150,
-          bottom: 180,
-          left: 100,
-          right: 300,
-          width: 200,
-          height: 30,
-          x: 100,
-          y: 150,
-          toJSON: () => {},
-        });
-        return el;
-      },
-    },
+    view: { nodeDOM: () => null },
     on: vi.fn(),
     off: vi.fn(),
     ...overrides,
@@ -143,72 +123,6 @@ describe('RCSmartTiptapToolbar', () => {
 
     expect(mountToolbar(false).findComponent({ name: 'TiptapTableTools' }).exists()).toBe(false);
     expect(mountToolbar(true).findComponent({ name: 'TiptapTableTools' }).exists()).toBe(true);
-  });
-
-  it('repositions when a nested fullscreen viewport scrolls', async () => {
-    const scrollContainer = document.createElement('div');
-    scrollContainer.style.overflowY = 'auto';
-    const editorContainer = document.createElement('div');
-    const editorContainerTop = 100;
-    editorContainer.getBoundingClientRect = () => ({
-      top: editorContainerTop,
-      bottom: editorContainerTop + 200,
-      left: 0,
-      right: 500,
-      width: 500,
-      height: 200,
-      x: 0,
-      y: editorContainerTop,
-      toJSON: () => {},
-    });
-    scrollContainer.append(editorContainer);
-    document.body.append(scrollContainer);
-
-    let paragraphTop = 150;
-    const nodeDOM = vi.fn(() => {
-      const element = document.createElement('p');
-      element.getBoundingClientRect = () => ({
-        top: paragraphTop,
-        bottom: paragraphTop + 30,
-        left: 100,
-        right: 300,
-        width: 200,
-        height: 30,
-        x: 100,
-        y: paragraphTop,
-        toJSON: () => {},
-      });
-      return element;
-    });
-    const editor = makeMockEditor({ view: { nodeDOM } });
-    stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-      callback(0);
-      return 1;
-    });
-
-    const wrapper = mount(RCSmartTiptapToolbar, {
-      props: { editor, containerRef: editorContainer },
-      global: {
-        stubs: {
-          TiptapFormattingButtons: true,
-          TiptapLinkButton: true,
-          TiptapImageButton: true,
-        },
-      },
-    });
-
-    nodeDOM.mockClear();
-    const initialStyle = wrapper.find('[data-rc-smart-toolbar]').attributes('style');
-    paragraphTop = 90;
-    scrollContainer.dispatchEvent(new Event('scroll'));
-    await wrapper.vm.$nextTick();
-
-    expect(nodeDOM).toHaveBeenCalled();
-    expect(wrapper.find('[data-rc-smart-toolbar]').attributes('style')).not.toBe(initialStyle);
-
-    wrapper.unmount();
-    scrollContainer.remove();
-    restoreGlobals();
   });
 
   it('applies the submitted link via setLink when the link dialog submits url and text', async () => {

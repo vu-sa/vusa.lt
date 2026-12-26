@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Edge, Node } from '@vue-flow/core';
+import type { Edge } from '@xyflow/vue';
 import { computed, shallowRef, watch } from 'vue';
 import { getActiveLanguage } from 'laravel-vue-i18n';
 
@@ -22,6 +22,7 @@ import StructureGraph from './StructureGraph.vue';
 import StructureGraphWrapper from './StructureGraphWrapper.vue';
 import { findGraph } from './registry';
 import { toFlow, type GraphArticle } from './toFlow';
+import type { StructureNode } from './handles';
 import type { GraphDef } from './types';
 
 const props = defineProps<{
@@ -34,7 +35,7 @@ const props = defineProps<{
 
 const entry = computed(() => findGraph(props.graphKey));
 const graph = shallowRef<GraphDef | null>(null);
-const flow = computed<{ nodes: Node[]; edges: Edge[] } | null>(() =>
+const flow = computed<{ nodes: StructureNode[]; edges: Edge[] } | null>(() =>
   graph.value ? toFlow(graph.value, getActiveLanguage() === 'en' ? 'en' : 'lt', { highlight: props.highlight, articles: props.articles }) : null);
 
 watch(entry, async (current) => {

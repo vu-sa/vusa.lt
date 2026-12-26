@@ -24,6 +24,10 @@ const page = publicPage({
   pageProps: { tenantSwitchTarget: 'same-page', importantContentTypes, hasDocumentRecommendations: true },
 });
 
+/**
+ * Visitors use this directory to search published documents, browse recommendations and filter the results.
+ * Use site search when the answer might be in a news article or regular page.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Search/Documents',

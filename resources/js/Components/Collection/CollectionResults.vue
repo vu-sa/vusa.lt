@@ -54,7 +54,7 @@
     >
       <span>{{ error }}</span>
       <Button variant="outline" size="sm" @click="emit('retry')">
-        {{ $t('Bandyti dar kartą') }}
+        {{ $t('common.try_again') }}
       </Button>
     </div>
 
@@ -136,7 +136,6 @@
                     <slot v-if="canShowTableAction?.(row.original)" name="table-action" :item="row.original" />
                     <CollectionRowActions
                       :actions="rowActions?.(row.original) ?? []"
-                      :spotlight="row.id === table.getRowModel().rows[0]?.id"
                       @select="key => emit('rowAction', row.original, key)"
                       @navigate="key => emit('rowNavigate', row.original, key)"
                     />
@@ -322,7 +321,7 @@ const { table, hideableColumns, toggleRow } = useCollectionTable<T>({
   itemKey: props.itemKey,
   columns: toRef(props, 'columns'),
   hasRowActions,
-  actionsLabel: $t('Veiksmai'),
+  actionsLabel: $t('common.actions'),
   selectable: toRef(props, 'selectable'),
   canSelect: item => props.canSelect?.(item) ?? true,
   selection,

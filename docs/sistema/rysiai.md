@@ -129,7 +129,7 @@ ryšys pažymėtas „Tiesioginis ryšys“, ir tik jį galima keisti iš instit
 meniu **⋯** spausk **Redaguoti ryšį** (tipo kortelėje – **Redaguoti**), kad pakeistum pobūdį,
 abipusiškumą ar [perduodamus klausimus](#perduodami-klausimai). Norėdamas susieti kitą
 instituciją, pakeisti kryptį ar apimtį, pašalink ryšį (**Pašalinti ryšį**, tipo kortelėje – **Pašalinti**) ir sukurk naują.
-Šalinimas galutinis – šiukšlinė nenaudojama.
+Šalinimas galutinis – šiukšliadėžė nenaudojama.
 
 Institucijos kortelės skirtukas **Ryšiai** rodo ir visas susijusias institucijas, taip pat atsiradusias
 per tipus. Jos pažymėtos „Per tipą“ ir keičiamos tipo kortelėje.

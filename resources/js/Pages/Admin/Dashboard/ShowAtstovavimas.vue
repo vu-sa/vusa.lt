@@ -28,7 +28,7 @@
           :institutions="myInstitutions"
           :limit="MY_INSTITUTIONS_LIMIT"
           :href="myInstitutionsHref"
-          :href-label="$t('Visos institucijos')"
+          :href-label="entityText('all', 'institution')"
           :count="myInstitutionsCount"
           :empty-text="$t('Neturi priskirtų institucijų')"
           @record="recordActivityFor"
@@ -61,7 +61,6 @@
     <section
       v-if="isAtLeastMd"
       data-tour="visak-timeline"
-      :aria-label="$t('visak.overview.timeline.title')"
     >
       <div ref="timelineAnchor">
         <TimelineGanttSkeleton v-if="!timelineVisible" :rows="userScopedInstitutions.length" />
@@ -129,7 +128,7 @@ import { Deferred, Link } from '@inertiajs/vue3';
 import { useIntersectionObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Building2, Eye } from '@lucide/vue';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { provideGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
@@ -149,6 +148,7 @@ import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { useProductTour } from '@/Composables/useProductTour';
 import { provideTour } from '@/Composables/useTourProvider';
+import { entityText } from '@/Utils/entityText';
 
 import {
   buildInstitutionNamesMap,
@@ -419,8 +419,14 @@ const { startTour, startTourIfNew } = useProductTour({
 provideTour(startTour);
 
 const TOUR_START_DELAY_MS = 1000;
+let tourTimeout: ReturnType<typeof setTimeout> | null = null;
 
 onMounted(() => {
-  setTimeout(() => startTourIfNew(), TOUR_START_DELAY_MS);
+  tourTimeout = setTimeout(() => startTourIfNew(), TOUR_START_DELAY_MS);
+});
+
+onUnmounted(() => {
+  if (tourTimeout) clearTimeout(tourTimeout);
+  if (meetingsLoadingTimeout) clearTimeout(meetingsLoadingTimeout);
 });
 </script>

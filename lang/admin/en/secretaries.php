@@ -14,19 +14,16 @@ return [
 
     'actions' => [
         'add' => 'Assign',
-        'manage' => 'Change',
         'remove' => 'Remove :name',
     ],
 
     'dashboard' => [
         'secretary_hint' => 'You are the secretary for this institution (you are not a member of it).',
-        'administered_hint' => 'You are the secretary for this institution (you are not a member of it).',
         'badge' => 'Secretary',
     ],
 
     'picker' => [
         'title' => 'Secretaries for :term',
-        'confirm' => 'Save',
         'search' => 'Search for a person...',
     ],
 ];

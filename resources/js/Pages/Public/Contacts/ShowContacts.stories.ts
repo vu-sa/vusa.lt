@@ -12,6 +12,10 @@ import ShowContacts from './ShowContacts.vue';
 type State = 'results' | 'loading' | 'empty';
 const page = publicPage({ component: 'Public/Contacts/ShowContacts', pageProps: { tenantSwitchTarget: 'same-page' } });
 
+/**
+ * Visitors use the public contacts directory to find institutions and their contact pages.
+ * Use the student representatives directory to search for a person by name.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Contacts/Directory',

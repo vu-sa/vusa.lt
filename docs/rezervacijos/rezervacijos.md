@@ -128,7 +128,7 @@ suvestinė.
 
 <ChangelogNote date="2026-10-02" title="Ištrinta rezervacija nebeatkuriama">
 
-Rezervacijos neturi šiukšlinės. **Atšaukti** ir **Ištrinti** yra skirtingi veiksmai: ištrynus įrašas pašalinamas visam laikui.
+Rezervacijos neturi šiukšliadėžės. **Atšaukti** ir **Ištrinti** yra skirtingi veiksmai: ištrynus įrašas pašalinamas visam laikui.
 
 </ChangelogNote>
 
@@ -234,8 +234,8 @@ ir netrukdomas atlikti sprendimus.
   daiktui nustatyti kitą skolinimosi laiką nei visai rezervacijai, pridėk jį jau sukūręs rezervaciją.
 - **Pridėti kitus teikėjus.** Narį randi įvesdamas bent dvi vardo raides. Pridėti naudotojai gauna pranešimą ir tampa lygiaverčiais teikėjais:
   mato rezervaciją, gali ją keisti ir atšaukti.
-- **Ištrinti** rezervaciją – ją ištrinti gali jos teikėjas, kol nė vienas jos daiktas dar nepatvirtintas (vėliau ją ištrinti gali tik rezervacijų administratorius). Rezervacija ištrinama **iškart ir negrįžtamai**
-  (ji nepatenka į šiukšlinę). Kartu atlaisvinami visi joje buvę ištekliai ir pašalinami su ja susiję komentarai bei užduotys.
+- **Ištrinti** rezervaciją – ją ištrinti gali jos teikėjas, kol nė vienas jos daiktas dar nepatvirtintas (vėliau ją ištrinti gali tik rezervacijų administratorius). Rezervacija ištrinama **iškart ir visam laikui**
+  (ji nepatenka į šiukšliadėžę). Kartu atlaisvinami visi joje buvę ištekliai ir pašalinami su ja susiję komentarai bei užduotys.
 
 Pačios rezervacijos (pavadinimo, laikotarpio) po pateikimo tiesiogiai redaguoti negalima. Keičiami
 tik jos ištekliai.

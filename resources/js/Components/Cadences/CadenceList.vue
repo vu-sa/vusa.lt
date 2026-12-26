@@ -62,10 +62,7 @@
 
     <ConfirmDialog
       :open="toDelete !== null"
-      :title="$t('cadences.delete.title')"
-      :description="$t('cadences.delete.description', { label: toDelete?.label ?? '' })"
-      :confirm-label="$t('cadences.delete.confirm')"
-      destructive
+      v-bind="deleteDialog(toDelete?.label, { entity: 'cadence', irreversible: true, note: $t('cadences.delete_note') })"
       @update:open="open => { if (!open) toDelete = null; }"
       @confirm="confirmDelete"
     />
@@ -92,6 +89,7 @@ import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { ROW_ITEM_CLASS, ROW_LIST_BOX_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import { ConfirmDialog, DateBadge } from '@/Components/Patterns';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import CadenceRowForm, { type CadenceAnchor, type CadenceDraft } from './CadenceRowForm.vue';
 
@@ -147,8 +145,8 @@ const emit = defineEmits<{
 const toDelete = ref<CadenceRow | null>(null);
 
 const rowActions = (): AdminRecordAction[] => [
-  { key: 'edit', label: $t('cadences.actions.edit'), icon: Pencil, role: 'edit' },
-  { key: 'delete', label: $t('cadences.actions.delete'), icon: Trash2, destructive: true },
+  { key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' },
+  { key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true },
 ];
 
 function selectAction(key: string, cadence: CadenceRow): void {

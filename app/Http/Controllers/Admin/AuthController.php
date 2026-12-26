@@ -149,13 +149,13 @@ class AuthController extends Controller
         if ($user instanceof User) {
             $accountResolver->link($user, $microsoftUser, $microsoftTenantId);
 
-            return $this->completeLogin($request, $user, $microsoftUser->token ?? null, $isPopup);
+            return $this->completeLogin($request, $user, $isPopup);
         }
 
         $account = $this->currentDutyHolder($microsoftUser->getEmail(), $isPopup);
 
         if ($account instanceof User) {
-            return $this->completeLogin($request, $account, $microsoftUser->token ?? null, $isPopup);
+            return $this->completeLogin($request, $account, $isPopup);
         }
 
         if ($account !== null) {
@@ -248,11 +248,8 @@ class AuthController extends Controller
         return redirect()->route('home', ['subdomain' => 'www', 'lang' => app()->getLocale()])->with('error', $errorMsg);
     }
 
-    private function completeLogin(Request $request, User $user, ?string $token, bool $isPopup)
+    private function completeLogin(Request $request, User $user, bool $isPopup)
     {
-        $user->microsoft_token = $token;
-        $user->save();
-
         Auth::login($user);
         $request->session()->regenerate();
 

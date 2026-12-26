@@ -56,7 +56,7 @@
 
       <DialogFooter>
         <Button variant="outline" @click="emit('close')">
-          {{ $t('Atšaukti') }}
+          {{ $t('common.cancel') }}
         </Button>
         <Button variant="brand" @click="submit">
           <CalendarOffIcon class="mr-2 size-4" />

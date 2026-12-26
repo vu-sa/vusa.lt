@@ -4,6 +4,10 @@ import { MailingListMode, MailingListSyncStatus } from '@/Types/enums';
 
 import ShowMailingList from './ShowMailingList.vue';
 
+/**
+ * Staff open this admin record to review a mailing list's recipients, sources and message archive.
+ * Use the mailing list form to edit its settings.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowMailingList, {
     states: { unmanaged: 'Managed by hand', managed: 'Synced', review: 'Needs review' },
@@ -42,7 +46,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       };
     },
   }),
-  title: 'Admin/Record pages/Mailing list',
+  title: 'Admin/Institutions/Mailing list',
   component: ShowMailingList,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

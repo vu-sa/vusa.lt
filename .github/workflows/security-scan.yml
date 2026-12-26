@@ -19,6 +19,7 @@ permissions:
 jobs:
   dependency-review:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.event_name == 'pull_request'
     steps:
       - name: 'Checkout Repository'
@@ -31,6 +32,7 @@ jobs:
 
   php-security:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -41,22 +43,15 @@ jobs:
           php-version: '8.5'
           tools: composer:v2
 
-      - name: Install PHP Security Checker
-        run: |
-          curl -L https://github.com/fabpot/local-php-security-checker/releases/download/v2.0.6/local-php-security-checker_2.0.6_linux_amd64 -o local-php-security-checker
-          chmod +x local-php-security-checker
-
+      # An abandoned package is no vulnerability, so it is listed without failing the job.
       - name: Check PHP Dependencies
-        run: ./local-php-security-checker
+        run: composer audit --locked --abandoned=report --no-interaction
 
   codeql-scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Skip on PRs from dependabot as they're already scanned
     if: ${{ !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'dependabot/')) }}
-    strategy:
-      fail-fast: false
-      matrix:
-        language: ['javascript', 'typescript']
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -64,15 +59,12 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
-          languages: ${{ matrix.language }}
+          # Covers TypeScript and Vue too; a separate `typescript` entry scans the same code twice.
+          languages: javascript
           queries: security-extended
-
-      # Autobuild attempts to build any compiled languages
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@v4
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
         with:
-          category: "/language:${{ matrix.language }}"
+          category: "/language:javascript"
 

@@ -13,7 +13,7 @@
         class="h-7 shrink-0 px-2 text-xs font-semibold uppercase tracking-wide text-brand hover:bg-brand/10 hover:text-brand pointer-coarse:h-11"
         @click="emit('edit')"
       >
-        {{ $t('action_window.common.change') }}
+        {{ $t('common.change') }}
       </Button>
     </dd>
   </div>

@@ -8,7 +8,6 @@ return [
     'group_other' => 'Susijusios',
 
     // Authorization
-    'authorized' => 'Su prieiga',
     'not_authorized' => 'Be prieigos',
 
     // Tooltip
@@ -25,11 +24,7 @@ return [
         'type_direct' => 'Tiesioginis',
         'type_type_based' => 'Per tipą',
         'type_cross_tenant' => 'Tarp padalinių',
-        'direction_outgoing' => 'Išeinantis',
-        'direction_incoming' => 'Įeinantis',
-        'direction_mutual' => 'Abipusis',
         'scope_within_tenant' => 'Tame pačiame padalinyje',
         'scope_cross_tenant' => 'Tarp padalinių',
-        'and_more' => '+:count daugiau',
     ],
 ];

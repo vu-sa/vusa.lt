@@ -144,7 +144,7 @@ return [
     'string' => ':attribute turi būti tekstas.',
     'timezone' => ':attribute turi būti teisinga laiko juosta.',
     'unique' => ':attribute jau naudojama. Pasirinkite / įrašykite kitą reikšmę.',
-    'unique_trashed' => ':attribute naudoja ištrintas įrašas. Susirask jį ištrintų įrašų rodinyje ir atkurk arba ištrink negrįžtamai — tik tada ši reikšmė atsilaisvins.',
+    'unique_trashed' => ':attribute naudoja ištrintas įrašas. Susirask jį šiukšliadėžėje ir atkurk arba ištrink visam laikui — tik tada ši reikšmė atsilaisvins.',
     'uploaded' => 'Nepavyko įkelti :attribute.',
     'uppercase' => ':attribute turi būti parašytas (-a) didžiosiomis raidėmis.',
     'url' => ':attribute formatas yra netinkamas.',

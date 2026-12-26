@@ -75,7 +75,7 @@ class PushSubscriptionApiController extends ApiController
                 ->update(['device_name' => $request->input('deviceName')]);
         }
 
-        return $this->jsonSuccess(message: __('Push notification subscription created successfully.'));
+        return $this->jsonSuccess(message: __('notifications.push_devices.subscribed'));
     }
 
     /**
@@ -91,10 +91,10 @@ class PushSubscriptionApiController extends ApiController
             ->delete();
 
         if ($deleted > 0) {
-            return $this->jsonSuccess(message: __('Push notification subscription removed successfully.'));
+            return $this->jsonSuccess(message: __('notifications.push_devices.unsubscribed'));
         }
 
-        return $this->jsonError(__('Subscription not found.'), 404);
+        return $this->jsonError(__('notifications.push_devices.subscription_not_found'), 404);
     }
 
     /**
@@ -110,10 +110,10 @@ class PushSubscriptionApiController extends ApiController
             ->delete();
 
         if ($deleted > 0) {
-            return $this->jsonSuccess(message: __('Push notification subscription removed successfully.'));
+            return $this->jsonSuccess(message: __('notifications.push_devices.unsubscribed'));
         }
 
-        return $this->jsonError(__('Subscription not found.'), 404);
+        return $this->jsonError(__('notifications.push_devices.subscription_not_found'), 404);
     }
 
     /**
@@ -126,7 +126,7 @@ class PushSubscriptionApiController extends ApiController
 
         if (! $user->pushSubscriptions()->exists()) {
             return $this->jsonError(
-                __('No push subscription found. Please enable push notifications first.'),
+                __('notifications.push_devices.enable_first'),
                 400
             );
         }

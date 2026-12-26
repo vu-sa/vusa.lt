@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="problemTitle || (isEditing ? $t('Problema') : $t('Nauja problema'))"
+    :title="problemTitle || (isEditing ? $t('Problema') : entityText('new', 'problem'))"
     :bar-title
     :head-title="barTitle"
     :entity-type="ModelEnum.PROBLEM"
@@ -169,9 +169,9 @@
             :base-filter-by="institutionBaseFilterBy"
             :initial-hits="selectedInstitutionHits"
             :title="capitalize($tChoice('entities.institution.model', 2))"
-            :confirm-label="$t('Pasirinkti')"
+            :confirm-label="$t('common.select')"
             :search-placeholder="$t('Ieškoti institucijos pagal pavadinimą...')"
-            :empty-message="$t('Institucijų nerasta')"
+            :empty-message="entityText('not_found', 'institution')"
             @confirm="onInstitutionsConfirm"
           >
             <template #trigger>
@@ -194,9 +194,8 @@
 
     <template v-if="isEditing && enableDelete" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti problemą')"
-        :title="$t('Ištrinti problemą?')"
-        :description="$t('Problema bus perkelta į šiukšlinę.')"
+        entity="problem"
+        :name="problemTitle"
         @confirm="emit('delete')"
       />
     </template>
@@ -229,6 +228,7 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { ModelEnum } from '@/Types/enums';
 import { formatDate, todayIso, toIsoDay } from '@/Utils/dateTime';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 interface Translated {
   lt: string;
@@ -292,7 +292,7 @@ const form = props.rememberKey ? useForm(props.rememberKey, initial()) : useForm
 const isEditing = computed(() => Boolean(form.id));
 
 const problemTitle = computed(() => form.title.lt || form.title.en || '');
-const barTitle = computed(() => (isEditing.value ? (getTranslatedValue(saved.value.title) || $t('Problema')) : $t('Nauja problema')));
+const barTitle = computed(() => (isEditing.value ? (getTranslatedValue(saved.value.title) || $t('Problema')) : entityText('new', 'problem')));
 
 const fieldIds = {
   'title.lt': 'problem-title',

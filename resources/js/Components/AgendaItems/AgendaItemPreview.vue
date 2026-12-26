@@ -23,7 +23,7 @@
       </slot>
       <Button v-if="item.meeting_id" as-child variant="outline" size="sm" voice="sentence">
         <Link :href="route('meetings.show', item.meeting_id)">
-          {{ $t('Atidaryti posėdį') }}
+          {{ entityText('open', 'meeting') }}
         </Link>
       </Button>
     </template>
@@ -40,7 +40,7 @@
           {{ institutionName }}
         </template>
       </PreviewFact>
-      <PreviewFact v-if="item.tenant_shortnames?.length" :label="$t('Padalinys')" :value="item.tenant_shortnames[0]" />
+      <PreviewFact v-if="item.tenant_shortnames?.length" :label="$t('forms.fields.tenant')" :value="item.tenant_shortnames[0]" />
       <PreviewFact :label="$t('Data')" :value="meetingDate" tabular />
       <PreviewFact v-if="studentVote" :label="$t('Kaip balsavo studentai')">
         <StatusBadge :status="studentVote" />
@@ -70,6 +70,7 @@ import { Button } from '@/Components/ui/button';
 import { statusFor, studentBenefitStatuses, voteStatuses } from '@/Constants/statusIcons';
 import type { AgendaItemSearchResult } from '@/Search/core/types';
 import { formatDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import AgendaItemTypeMark from './AgendaItemTypeMark.vue';
 

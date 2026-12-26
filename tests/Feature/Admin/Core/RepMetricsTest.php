@@ -7,13 +7,12 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
-use App\Models\RepMetricSnapshot;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Vote;
 use App\Tasks\Enums\ActionType;
-use Illuminate\Console\Scheduling\Schedule;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 
@@ -133,6 +132,22 @@ describe('GetRepOutcomeMetrics', function (): void {
             ->and($report['now']['periodicity_gap'])->toBe(50.0);
     });
 
+    test('a past day keeps what it knew: later vote edits and cancellations do not change it', function (): void {
+        $day = CarbonImmutable::parse('2026-09-15');
+        $meeting = pastMeeting($this->institution, '2026-09-10 10:00:00', 1);
+        $item = AgendaItem::factory()->create(['meeting_id' => $meeting->id, 'created_at' => '2026-09-10 12:00:00']);
+        $vote = Vote::factory()->create(['agenda_item_id' => $item->id, 'decision' => VoteValue::Positive, 'created_at' => '2026-09-11 08:00:00', 'updated_at' => '2026-09-11 08:00:00']);
+        $task = Task::factory()->for($this->institution, 'taskable')->create(['action_type' => ActionType::PeriodicityGap, 'created_at' => '2026-09-05 08:00:00']);
+        $measure = fn (): array => GetRepOutcomeMetrics::forWindow($day->subDays(30), $day, withActiveReps: false);
+        $before = $measure();
+
+        $vote->update(['decision' => VoteValue::Negative]);
+        $task->update(['cancelled_at' => now()]);
+
+        expect($measure())->toEqual($before)
+            ->and($before['periodicity_gap']['whole'])->toBe(1);
+    });
+
     test('a task that predates the window is left out', function (): void {
         Task::factory()->for($this->institution, 'taskable')->create(['action_type' => ActionType::Manual, 'created_at' => '2025-01-01 08:00:00']);
 
@@ -162,54 +177,5 @@ describe('metrics:reps', function (): void {
 
         expect(Artisan::call('metrics:reps'))->toBe(0)
             ->and(Artisan::output())->toContain('recorded_within_week', 'Current cadency', 'Comparison cadency');
-    });
-});
-
-describe('metrics:reps:snapshot', function (): void {
-    test('stores today\'s numbers over the last 30 days with the counts behind them', function (): void {
-        pastMeeting($this->institution, '2026-09-10 10:00:00', 2);
-        pastMeeting($this->institution, '2026-09-12 10:00:00', 20);
-        pastMeeting($this->institution, '2026-08-01 10:00:00', 1);
-
-        expect(Artisan::call('metrics:reps:snapshot'))->toBe(0);
-
-        $snapshot = RepMetricSnapshot::query()->whereDate('taken_on', '2026-09-20')->where('scope_key', 'global')->where('definition_version', 2)->sole();
-
-        expect($snapshot->window_days)->toBe(30)
-            ->and($snapshot->is_baseline)->toBeFalse()
-            ->and($snapshot->metrics['recorded_within_week'])->toBe(['value' => 100, 'part' => 1, 'whole' => 1])
-            ->and($snapshot->metrics['active_reps'])->toBe(['value' => 50, 'part' => 1, 'whole' => 2]);
-    });
-
-    test('running it again the same day preserves that day\'s numbers', function (): void {
-        Artisan::call('metrics:reps:snapshot');
-        pastMeeting($this->institution, '2026-09-10 10:00:00', 2);
-        Artisan::call('metrics:reps:snapshot');
-
-        expect(RepMetricSnapshot::query()->whereDate('taken_on', '2026-09-20')->where('scope_key', 'global')->where('definition_version', 2)->sole()->value('recorded_within_week'))->toBeNull();
-    });
-
-    test('a back-filled day leaves out active reps, which keep no history', function (): void {
-        pastMeeting($this->institution, '2026-08-20 10:00:00', 2);
-
-        Artisan::call('metrics:reps:snapshot', ['--date' => '2026-09-01']);
-
-        $snapshot = RepMetricSnapshot::query()->whereDate('taken_on', '2026-09-01')->where('scope_key', 'global')->where('definition_version', 2)->sole();
-
-        expect($snapshot->metrics)->not->toHaveKey('active_reps')
-            ->and($snapshot->value('recorded_within_week'))->toBe(100.0);
-    });
-
-    test('a future day is refused', function (): void {
-        expect(Artisan::call('metrics:reps:snapshot', ['--date' => '2026-09-21']))->toBe(1)
-            ->and(RepMetricSnapshot::query()->whereDate('taken_on', '2026-09-21')->exists())->toBeFalse();
-    });
-
-    test('runs every day on the scheduler', function (): void {
-        $event = collect(app(Schedule::class)->events())
-            ->first(fn ($event) => str_contains((string) $event->command, 'metrics:reps:snapshot'));
-
-        expect($event)->not->toBeNull()
-            ->and($event->expression)->toBe('50 2 * * *');
     });
 });

@@ -50,7 +50,14 @@ class SearchProfiles
             $params['query_by'] = implode(',', $fields);
             $params['query_by_weights'] = implode(',', $weights);
             $params['infix'] = implode(',', array_map(fn ($field) => ($schema[$field]['infix'] ?? false) ? 'fallback' : 'off', $fields));
-            $params['num_typos'] = implode(',', array_map(fn ($field) => in_array($field, ['email', 'phone', 'alias', 'location', 'document_year', 'document_date_formatted'], true) || str_starts_with($field, 'search_text_') ? 0 : 2, $fields));
+            $params['num_typos'] = implode(',', array_map(
+                fn (string $field): int => in_array($field, ['email', 'phone', 'alias', 'location', 'document_year', 'document_date_formatted'], true)
+                    || str_starts_with($field, 'search_text_')
+                    || ($collection === 'documents' && $field === 'body')
+                    ? 0
+                    : 2,
+                $fields,
+            ));
             if ($admin) {
                 $params['text_match_type'] = 'max_weight';
                 $params['drop_tokens_threshold'] = 0;

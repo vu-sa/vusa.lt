@@ -20,7 +20,7 @@
           v-model="form.type_ids"
           :types="available_types"
           :placeholder="$t('settings.meeting_settings.types_placeholder')"
-          :empty-text="$t('settings.meeting_settings.no_types_found')"
+          :empty-text="entityText('not_found', 'institutionType')"
         />
       </FormFieldWrapper>
     </FormPanel>
@@ -35,6 +35,7 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import { TypeTreeMultiSelect } from '@/Components/AdminForms/TypeTree';
+import { entityText } from '@/Utils/entityText';
 
 interface InstitutionType {
   id: number;

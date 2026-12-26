@@ -24,7 +24,7 @@
           {{ $t('tasks.manager.all_done') }}
         </p>
         <p class="text-sm text-muted-foreground">
-          {{ $t('tasks.manager.no_tasks_found') }}
+          {{ entityText('not_found', 'task') }}
         </p>
       </div>
     </div>
@@ -42,9 +42,9 @@
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
+          <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" @click="handleDelete">
-            {{ $t('forms.delete') }}
+            {{ $t('common.delete') }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -84,6 +84,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/Components/ui/alert-dialog';
+import { entityText } from '@/Utils/entityText';
 
 import TaskRow from './TaskRow.vue';
 import type { TaskActionKey } from './taskActions';

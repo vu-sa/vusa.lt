@@ -56,7 +56,7 @@ return [
         'collapse_group' => 'Suskleisti pareigybę',
         'expand_group' => 'Išskleisti pareigybę',
         'truncated' => 'Rodomi tik pirmi :max įrašai. Pasirink konkrečias pareigybes.',
-        'blocked_summary' => '{1} :count įrašas praleistas|[2,9] :count įrašai praleisti|[10,*] :count įrašų praleista',
+        'blocked_summary' => ':count įrašas praleistas|:count įrašai praleisti|:count įrašų praleista',
         'select_group' => 'Pažymėti visus grupėje',
 
         'empty' => [
@@ -70,7 +70,6 @@ return [
             'multi_hint' => 'Keisti galima :editable iš :total pažymėtų įrašų.',
             'save' => 'Pakeitimai',
             'open_panel' => 'Pažymėta ir pasiūlymai',
-            'selection_hint' => 'Pažymėk juostą grafike arba varnelę šalia vardo.',
         ],
 
         'legend' => [
@@ -90,7 +89,6 @@ return [
         ],
 
         'sort' => [
-            'label' => 'Rikiuoti',
             'default' => 'Numatytoji tvarka',
             'study_program' => 'Pagal studijų programą',
         ],
@@ -110,7 +108,6 @@ return [
             'tenant' => 'Padalinys',
             'clear' => 'Išvalyti filtrą',
             'no_cadence' => 'Be kadencijos',
-            'no_tenant' => 'Be padalinio',
             'empty_title' => 'Pagal filtrą nieko nerasta',
             'empty_description' => 'Išvalyk kadencijos arba padalinio filtrą, kad matytum daugiau įrašų.',
         ],
@@ -141,11 +138,9 @@ return [
 
         'actions' => [
             'apply_dates' => 'Taikyti datas (:count)',
-            'merge' => 'Sujungti',
             'merge_title' => 'Sujungti laikotarpius?',
             'merge_description' => ':count :holder laikotarpiai pareigose „:duty“ taps vienu: :start → :end. Kiti įrašai bus ištrinti.',
             'merge_extras_warning' => 'Keli įrašai turi papildomos informacijos. Sujungus liks tik pirmojo – kitų el. paštas, studijų programa ar aprašymas bus prarasti.',
-            'merge_confirm' => 'Sujungti',
             'merge_hint' => 'Sujungti galima tik to paties žmogaus tos pačios pareigybės laikotarpius.',
             'merge_swallows' => 'Tarp pasirinktų laikotarpių yra dar vienas to paties žmogaus laikotarpis. Pasirink ir jį, tada sujunk.',
             'merge_invalid' => 'Sujungti galima tik to paties žmogaus tos pačios pareigybės laikotarpius.',
@@ -156,20 +151,15 @@ return [
             'close_yesterday' => 'Vakar dienos data (:date)',
             'close_hint' => 'Taip pareigybės užbaigiamos ir kitose sistemos vietose.',
             'close_run' => 'Peržiūrėti pakeitimus',
-            'remove' => 'Pašalinti',
             'remove_title' => 'Pašalinti šį pareigybės laikotarpį?',
             'remove_description' => ':holder nebeeis pareigų „:duty“ šiuo laikotarpiu, kartu dings ir su jomis suteiktos teisės. Atkurti nebus galima.',
-            'remove_confirm' => 'Pašalinti',
-            'remove_cancel' => 'Atšaukti',
         ],
 
         'staging' => [
-            'dirty_count' => '{1} :count nesaugotas pakeitimas|[2,9] :count nesaugoti pakeitimai|[10,*] :count nesaugotų pakeitimų',
+            'dirty_count' => ':count nesaugotas pakeitimas|:count nesaugoti pakeitimai|:count nesaugotų pakeitimų',
             'clean' => 'Viskas išsaugota.',
             'preview' => 'Peržiūrėti',
             'discard' => 'Atšaukti',
-            'save' => 'Išsaugoti',
-            'saving' => 'Saugoma…',
             'sync_pending' => 'Sinchronizuojami ex officio įrašai',
         ],
 
@@ -183,8 +173,6 @@ return [
             'no_changes' => 'Pakeitimų nėra.',
             'self_affecting' => 'Tarp keičiamų įrašų yra tavo paties pareigybė. Išsaugojus gali tekti patvirtinti prieigos pakeitimą.',
             'diagnostics_delta' => 'Problemos: :before → :after',
-            'confirm' => 'Išsaugoti',
-            'cancel' => 'Grįžti',
         ],
 
         'blocked' => [
@@ -227,10 +215,8 @@ return [
         'page' => [
             'title' => 'Laikotarpių tvarkyklė',
             'eyebrow' => 'Organizacija · Laikotarpių tvarkyklė',
-            'open_institution' => 'Atidaryti instituciją',
             'description' => 'Visų institucijos pareigybių laikotarpiai vienoje laiko juostoje: kas, kada ir kiek laiko ėjo pareigas.',
             'pick_institution' => 'Pasirinkti instituciją',
-            'change_institution' => 'Keisti instituciją',
             'your_institutions' => 'Tavo institucijos',
             'search_all' => 'Ieškoti tarp visų institucijų…',
             'no_scope' => 'Pasirink instituciją, kad matytum laikotarpius.',

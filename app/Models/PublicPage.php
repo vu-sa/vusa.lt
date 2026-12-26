@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\MorphMap;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Laravel\Scout\EngineManager;
@@ -86,6 +87,18 @@ class PublicPage extends Page
         }
 
         return (bool) $this->is_active;
+    }
+
+    /**
+     * Re-declaring `use Searchable` replaces Page's version with the trait's empty one.
+     *
+     * @param  Builder<Page>  $query
+     * @return Builder<Page>
+     */
+    #[\Override]
+    protected function makeAllSearchableUsing(Builder $query)
+    {
+        return $query->withSearchableRelations();
     }
 
     /**

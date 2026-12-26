@@ -111,7 +111,7 @@ describe('MeetingReviewScreen.vue', () => {
 
     // One "change" button per editable row: type and agenda, never the locked date.
     const changeButtons = wrapper.findAll('button').filter(button =>
-      button.text().includes('action_window.common.change'));
+      button.text().includes('common.change'));
     expect(changeButtons).toHaveLength(2);
   });
 

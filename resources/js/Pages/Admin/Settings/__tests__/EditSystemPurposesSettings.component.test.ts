@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
-import { nextTick, ref } from 'vue';
+import { nextTick } from 'vue';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 
@@ -10,12 +10,7 @@ import EditSystemPurposesSettings from '../EditSystemPurposesSettings.vue';
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
 
-const { dismiss } = vi.hoisted(() => ({ dismiss: vi.fn() }));
-
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
-vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: ref(false), dismiss }),
-}));
 
 const mountSettings = (canEdit = true, typeCount = 0) => mount(EditSystemPurposesSettings, {
   props: {
@@ -31,7 +26,6 @@ const mountSettings = (canEdit = true, typeCount = 0) => mount(EditSystemPurpose
     stubs: {
       FormPage: { template: '<form><slot /></form>' },
       FormPanel: { template: '<section><slot /></section>' },
-      SpotlightPopover: { template: '<div data-testid="spotlight"><slot /></div>' },
     },
   },
 });
@@ -70,23 +64,9 @@ describe('field validation descriptions', () => {
     }
   });
 
-  it('describes the reservation selector when the spotlight is absent', () => {
+  it('describes the reservation selector for a read-only viewer', () => {
     const wrapper = mountSettings(false);
     const select = wrapper.get('select#purpose_reservation_handling');
     expect(wrapper.get(`#${select.attributes('aria-describedby')}`).text()).toBe('Gavėjai');
-  });
-});
-
-describe('reservation purpose discovery', () => {
-  it('dismisses the discovery hint when the manager engages the selector', async () => {
-    const wrapper = mountSettings();
-
-    await wrapper.get('[data-testid="spotlight"] select').trigger('pointerdown');
-
-    expect(dismiss).toHaveBeenCalledOnce();
-  });
-
-  it('does not show a management spotlight to a read-only viewer', () => {
-    expect(mountSettings(false).find('[data-testid="spotlight"]').exists()).toBe(false);
   });
 });

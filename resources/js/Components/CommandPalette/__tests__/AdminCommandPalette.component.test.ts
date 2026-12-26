@@ -216,7 +216,7 @@ it('shows personal records on open and every matching create command while searc
 
   await vi.dynamicImportSettled();
   await flushPromises();
-  expect(wrapper.find('[data-group="shell.palette.actions"]').exists()).toBe(false);
+  expect(wrapper.find('[data-group="common.actions"]').exists()).toBe(false);
   expect(wrapper.find('[data-group="shell.palette.create"]').exists()).toBe(false);
   const personal = wrapper.get('[data-group="shell.palette.personal"] button');
   expect(personal.text()).toContain('Universiteto senatas');
@@ -230,7 +230,7 @@ it('shows personal records on open and every matching create command while searc
   expect(commands[0]?.action).toHaveBeenCalledOnce();
 
   await wrapper.get('input').setValue('radio');
-  await wrapper.get('[data-group="shell.palette.actions"] button').trigger('click');
+  await wrapper.get('[data-group="common.actions"] button').trigger('click');
   expect(radio.action).toHaveBeenCalledOnce();
 
   await wrapper.get('input').setValue('   ');

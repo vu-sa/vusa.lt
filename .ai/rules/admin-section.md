@@ -26,8 +26,8 @@ each arrow fails when that step is missed. `QuickLink` is the smallest complete 
 6. **Navigation**: a `Section` in `AdminNavigationCatalog` consuming the policy via `Visibility`
    (never conferring a grant), with its `lang/admin/{lt,en}/shell.php` title and description, plus
    route-ownership and persona coverage (`AdminNavigationCatalogTest`, `TranslationIntegrityTest`).
-7. **Entity names**: `lang/admin/{lt,en}/entities.php` with plural forms and gender, used by
-   `TranslatesEntityMessages::entityMessage()` (`AdminEntityTranslationsTest`).
+7. **Entity names**: `lang/admin/{lt,en}/entities.php` with plural forms, accusative and gender. Every
+   shared text follows from them, so write no texts per model (`.ai/rules/lang.md`, `AdminEntityTranslationsTest`).
 8. **Frontend**: run `vendor/bin/sail artisan typescript:transform` for `resources/js/Types/enums.ts`,
    then add icons in `resources/js/Components/icons/model-icons.ts` and the entry in
    `resources/js/Constants/entityTypes.ts` (`typecheck:ratchet`: the registry is a

@@ -22,7 +22,7 @@ describe('DutiableTimelineDirtyBar', () => {
     const wrapper = mountBar({ isDirty: true, dirtyCount: 3 });
 
     const buttons = wrapper.findAll('button');
-    const save = buttons.find(button => button.text().includes('dutiables.timeline.staging.save'))!;
+    const save = buttons.find(button => button.text().includes('common.save'))!;
 
     expect(save.classes()).toContain('bg-brand-fill');
     expect(buttons.filter(button => button.classes().includes('bg-brand-fill'))).toHaveLength(1);

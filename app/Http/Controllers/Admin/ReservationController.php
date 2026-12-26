@@ -99,7 +99,7 @@ class ReservationController extends AdminController
             $request->validated('preview_token'),
         );
 
-        return back()->with('success', __('reservations.merge.success'));
+        return back()->with('success', __('messages.merged'));
     }
 
     public function redirectMerged(string $id): RedirectResponse

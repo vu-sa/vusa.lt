@@ -264,6 +264,18 @@
           ]
         },
         {
+          "key": "tikslai",
+          "label": "shell.sections.tikslai",
+          "routeName": "goals.index",
+          "routeParams": [],
+          "entityType": "goal",
+          "description": "shell.section_descriptions.tikslai",
+          "collectionActions": [],
+          "matches": [
+            "goals.*"
+          ]
+        },
+        {
           "key": "problemu_kategorijos",
           "label": "shell.sections.problemu_kategorijos",
           "routeName": "problemCategories.index",
@@ -328,6 +340,14 @@
           "sections": [
             "problemos",
             "problemu_kategorijos"
+          ]
+        },
+        {
+          "key": "tikslai",
+          "label": "shell.sections.tikslai",
+          "startsGroup": false,
+          "sections": [
+            "tikslai"
           ]
         }
       ],

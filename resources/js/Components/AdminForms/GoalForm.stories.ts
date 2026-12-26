@@ -16,7 +16,7 @@ const statuses = [
 /** A unit’s goal for a term. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Representation/Goal',
+  title: 'Admin/Goals and problems/Goal form',
   component: GoalForm,
   globals: { surface: 'admin' },
   args: {

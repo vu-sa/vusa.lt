@@ -466,7 +466,7 @@ describe('ShowSeasonTree', () => {
     await flushPromises();
     expect(request).toHaveBeenCalledTimes(2);
     expect(form.find('[role="alert"]').exists()).toBe(false);
-    expect(form.get('[role="status"]').text()).toBe('season.tree.greeting_saved');
+    expect(form.get('[role="status"]').text()).toBe('common.saved');
     await form.get('textarea').setValue('A new draft');
     expect(form.find('[role="status"]').exists()).toBe(false);
     wrapper.unmount();

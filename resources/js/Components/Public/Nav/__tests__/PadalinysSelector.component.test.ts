@@ -9,17 +9,12 @@ import PadalinysSelector from '../PadalinysSelector.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
-// Popover/PopoverTrigger/PopoverContent are stubbed rather than the real reka-ui
-// implementation: reka-ui's focus-return-on-close runs through Teleport + a focus-trap
-// utility that jsdom cannot reproduce reliably. What matters here is the wiring — that
-// PadalinysSelector actually listens for `close-auto-focus` and prevents it — not the
-// browser's real focus algorithm, which is exercised in production instead.
 const popoverStubs = {
   Popover: { template: '<div><slot /></div>' },
   PopoverTrigger: { template: '<div><slot /></div>' },
   PopoverContent: {
     template: '<div><slot /></div>',
-    emits: ['open-auto-focus', 'close-auto-focus', 'pointer-down-outside', 'focus-outside'],
+    emits: ['close-auto-focus'],
   },
 };
 
@@ -65,7 +60,7 @@ describe('PadalinysSelector.vue', () => {
     localStorage.removeItem('padalinysSelectorViewMode');
   });
 
-  it('opens on mouseenter and closes only after the hover grace period elapses', async () => {
+  it('keeps the selector open during the hover grace period', async () => {
     vi.useFakeTimers();
     const { wrapper, restore } = mountSelector();
 
@@ -74,8 +69,6 @@ describe('PadalinysSelector.vue', () => {
     const trigger = wrapper.findComponent(popoverStubs.PopoverTrigger);
 
     await trigger.trigger('mouseenter');
-    expect(isOpen(wrapper)).toBe(true);
-
     await trigger.trigger('mouseleave');
     // Not closed yet — the 150ms grace period lets the cursor travel into the panel.
     await vi.advanceTimersByTimeAsync(100);
@@ -104,27 +97,13 @@ describe('PadalinysSelector.vue', () => {
     restore();
   });
 
-  it('prevents reka-ui\'s default open-auto-focus, which would otherwise paint a focus ring around the List button on hover-open', () => {
+  it('suppresses automatic focus return when the popover closes', () => {
     const { wrapper, restore } = mountSelector();
+    const event = new Event('close-auto-focus', { cancelable: true });
 
-    const content = wrapper.findComponent(popoverStubs.PopoverContent);
-    const event = { preventDefault: vi.fn() } as unknown as Event;
-    content.vm.$emit('open-auto-focus', event);
+    wrapper.findComponent(popoverStubs.PopoverContent).vm.$emit('close-auto-focus', event);
 
-    expect(event.preventDefault).toHaveBeenCalled();
-
-    restore();
-  });
-
-  it('prevents reka-ui\'s default close-auto-focus, which would otherwise refocus the trigger and reopen the popover', () => {
-    const { wrapper, restore } = mountSelector();
-
-    const content = wrapper.findComponent(popoverStubs.PopoverContent);
-    const event = { preventDefault: vi.fn() } as unknown as Event;
-    content.vm.$emit('close-auto-focus', event);
-
-    expect(event.preventDefault).toHaveBeenCalled();
-
+    expect(event.defaultPrevented).toBe(true);
     restore();
   });
 

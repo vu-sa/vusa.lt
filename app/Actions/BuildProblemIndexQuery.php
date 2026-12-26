@@ -4,6 +4,8 @@ namespace App\Actions;
 
 use App\Http\Requests\IndexProblemRequest;
 use App\Models\Problem;
+use App\Models\User;
+use App\Services\ModelAuthorizer;
 use Illuminate\Database\Eloquent\Builder;
 
 final class BuildProblemIndexQuery
@@ -53,5 +55,33 @@ final class BuildProblemIndexQuery
         }
 
         return $query;
+    }
+
+    /**
+     * Restricts trashed problem queries to padaliniai where the user may restore or permanently delete.
+     *
+     * @param  Builder<Problem>  $query
+     * @return Builder<Problem>
+     */
+    public static function scopeTrash(Builder $query, User $user, ModelAuthorizer $authorizer): Builder
+    {
+        $deleteScope = $authorizer->scope($user, 'problems.delete.padalinys');
+        $forceDeleteScope = $authorizer->scope($user, 'problems.forceDelete.padalinys');
+
+        if ($deleteScope->isAllScope || $forceDeleteScope->isAllScope) {
+            return $query;
+        }
+
+        $tenantIds = $deleteScope->tenantIds()
+            ->merge($forceDeleteScope->tenantIds())
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($tenantIds === []) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereIn('problems.tenant_id', $tenantIds);
     }
 }

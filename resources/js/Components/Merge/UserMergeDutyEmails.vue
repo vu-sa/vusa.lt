@@ -7,7 +7,7 @@
       {{ $t('users.merge.periods_failed') }}
     </p>
     <Button type="button" variant="outline" size="sm" @click="loadOptions">
-      {{ $t('Bandyti dar kartą') }}
+      {{ $t('common.try_again') }}
     </Button>
   </div>
   <fieldset v-else-if="options.length" class="min-w-0 space-y-2" data-slot="merge-duty-emails">

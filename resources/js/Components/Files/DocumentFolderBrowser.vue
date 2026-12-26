@@ -96,7 +96,7 @@
                   {{ $t('Būsena') }}
                 </TableHead>
                 <TableHead :class="headClass()" :style="{ width: actionsWidth }">
-                  <span class="sr-only">{{ $t('Veiksmai') }}</span>
+                  <span class="sr-only">{{ $t('common.actions') }}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -148,7 +148,7 @@
                       :title="file.sync_error_message ?? undefined"
                       @click="retryLink(file)"
                     >
-                      {{ $t('Bandyti dar kartą') }}
+                      {{ $t('common.try_again') }}
                     </button>
                   </p>
                   <p v-else-if="linkState(file) === 'pending'" class="text-xs text-muted-foreground" data-slot="document-link-pending">
@@ -237,7 +237,7 @@
                       :disabled="busyIds.has(file.id)"
                       @click="retryLink(file)"
                     >
-                      {{ $t('Bandyti dar kartą') }}
+                      {{ $t('common.try_again') }}
                     </button>
                   </span>
                   <span v-else-if="linkState(file) === 'pending'" data-slot="document-link-pending">
@@ -266,7 +266,7 @@
 
       <div v-if="listing.next_offset !== null" class="mt-3 flex justify-center">
         <Button variant="outline" voice="sentence" :disabled="loading" data-slot="document-folder-more" @click="loadMore">
-          {{ $t('Rodyti daugiau') }}
+          {{ $t('common.show_more') }}
         </Button>
       </div>
     </div>
@@ -279,7 +279,7 @@
     >
       <Button v-if="status === 'removed'" variant="destructive" size="sm" voice="sentence" data-slot="document-bulk-delete" @click="requestDelete(selectedFiles)">
         <Trash2 aria-hidden="true" />
-        {{ $t('Ištrinti') }}
+        {{ $t('common.delete') }}
       </Button>
       <template v-else>
         <Button
@@ -321,7 +321,7 @@
     :open="deleteCandidates.length > 0"
     :title="$t('Ištrinti dokumentus (:count)?', { count: String(deleteCandidates.length) })"
     :description="$t('Jų failų SharePoint nebėra. Įrašai ir jų sąsajos su posėdžiais bus ištrinti visam laikui.')"
-    :confirm-label="$t('Ištrinti')"
+    :confirm-label="$t('common.delete')"
     destructive
     @update:open="!$event && (deleteCandidates = [])"
     @confirm="deleteFiles(deleteCandidates)"
@@ -555,7 +555,7 @@ const statusFilters = computed<CollectionQuickFilter[]>(() => [
 ]);
 
 const emptyTitle = computed(() => {
-  if (search.value) return $t('Nieko nerasta');
+  if (search.value) return $t('common.nothing_found');
 
   return {
     all: effectiveLayout.value === 'folders' ? $t('Aplankas tuščias') : $t('Failų čia nėra'),

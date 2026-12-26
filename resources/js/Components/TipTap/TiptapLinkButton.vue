@@ -63,7 +63,7 @@
                 </button>
               </li>
               <li v-if="!wikiOptions.length" class="px-3 py-2 text-sm text-muted-foreground">
-                {{ $t('rich-content.link_wiki_empty') }}
+                {{ entityText('not_found', 'knowledgeItem') }}
               </li>
             </ul>
           </div>
@@ -111,8 +111,8 @@
             <InlineCollectionSelect
               v-if="showModal"
               collection="documents"
-              :confirm-label="$t('Pridėti')"
-              :empty-message="$t('Dokumentų nerasta')"
+              :confirm-label="$t('common.add')"
+              :empty-message="entityText('not_found', 'document')"
               :search-placeholder="$t('Ieškoti dokumento...')"
               @confirm="onDocumentConfirm"
             />
@@ -131,7 +131,7 @@
           {{ $t('rich-content.link_as_button') }}
         </label>
         <Button type="button" variant="outline" @click="showModal = false">
-          {{ $t('Atšaukti') }}
+          {{ $t('common.cancel') }}
         </Button>
         <Button type="button" :disabled="tab === 'wiki' ? !target : !isValidTiptapLink(urlRef)" data-testid="link-apply" @click="tab === 'wiki' ? addWikiLink() : addLink()">
           {{ $t('rich-content.link_apply') }}
@@ -157,6 +157,7 @@ import FileSelector from '@/Components/FileManager/FileSelector.vue';
 import { InlineCollectionSelect } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Spinner } from '@/Components/ui/spinner';
+import { entityText } from '@/Utils/entityText';
 
 import { BUTTON_LINK_CLASS } from './composables/useTiptapCommands';
 import { linkTargetProvider, type LinkTarget } from './linkTargets';

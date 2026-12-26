@@ -42,7 +42,7 @@ describe('DutyHoldersPopover', () => {
     expect(wrapper.get('.popover-content').text()).toContain('Rūta Petraitė');
     expect(wrapper.get('.popover-content').text()).toContain('nuo');
 
-    const editBtn = wrapper.findAll('button').find(b => b.attributes('aria-label')?.includes('Redaguoti pareigybės laikotarpį'));
+    const editBtn = wrapper.findAll('button').find(b => b.attributes('aria-label')?.includes('entity_actions.edit:dutiable'));
     await editBtn!.trigger('click');
     expect(wrapper.emitted('edit-term')?.[0]).toEqual([holder]);
 

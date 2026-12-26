@@ -23,7 +23,7 @@ enum InstitutionScope: string
     public function label(string $locale = 'lt'): string
     {
         return match ($this) {
-            self::Vusa => $locale === 'en' ? 'VU SA body' : 'VU SA darinys',
+            self::Vusa => $locale === 'en' ? 'VU SR body' : 'VU SA darinys',
             self::University => $locale === 'en' ? 'VU body' : 'VU organas',
             self::National => $locale === 'en' ? 'National body' : 'Nacionalinis organas',
             self::International => $locale === 'en' ? 'International body' : 'Tarptautinis organas',

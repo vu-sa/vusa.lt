@@ -38,12 +38,12 @@ const sampleTerm: MyDutyTerm = {
  * panel.
  */
 const meta = preview.meta({
-  title: 'Admin/Features/MyDutyTermRow',
+  title: 'Admin/Home and account/My duty term',
   component: MyDutyTermRow,
   globals: { surface: 'admin' },
   decorators: [
     withPageProps({
-      app: { locale: 'lt', env: 'local', path: 'mano/profile/roles', url: 'https://www.vusa.test' },
+      app: { env: 'local', path: 'mano/profile/roles', url: 'https://www.vusa.test' },
       auth: {
         user: {
           id: 'u1',

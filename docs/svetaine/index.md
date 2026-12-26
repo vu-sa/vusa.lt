@@ -47,6 +47,6 @@ Lankomumą skaičiuoja svetainės statistikos įrankis Umami. Duomenys renkami n
 - **Apžvalga:** pasirink laikotarpį (7 d., 30 d. ar 12 mėn.). Matai peržiūras, lankytojus, apsilankymus, vidutinę apsilankymo trukmę ir kiek apsilankymų baigėsi pirmame puslapyje. Peržiūras gali matyti kreive arba mėnesio kalendoriumi (metų laikotarpiui – tik kreive); užvedęs ar bakstelėjęs matai dienos skaičių. Lankomiausi puslapiai rodomi plotais, nuspalvintais pagal turinio rūšį, arba sąrašu, kuris veda į jų redagavimą, jei turi teisę juos redaguoti. Kiekvieną grafiką galima atverti lentele arba atsisiųsti.
 - **Iš kur ateina lankytojai:** plotai rodo socialinių tinklų, paieškos, tiesioginių apsilankymų, nuorodų iš kitų svetainių ir el. laiškų dalis, o po jais – svetaines, iš kurių ateinama dažniausiai.
 - **Naujienos, puslapio ar renginio formoje:** peržiūros nuo paskelbimo, jų kreivė ir pagrindinis šaltinis. Renginio peržiūros sudedamos iš abiejų kalbų versijų.
-- **Sąrašuose:** stulpelis **Peržiūros** (įjunk jį per **Stulpeliai**) rodo pastarųjų 30 dienų peržiūras tiems įrašams, kuriuos gali redaguoti. Brūkšnys reiškia, kad skaičius nežinomas (pvz., statistika nepasiekiama). Šiukšlinėje stulpelio nėra.
+- **Sąrašuose:** stulpelis **Peržiūros** (įjunk jį per **Stulpeliai**) rodo pastarųjų 30 dienų peržiūras tiems įrašams, kuriuos gali redaguoti. Brūkšnys reiškia, kad skaičius nežinomas (pvz., statistika nepasiekiama). Šiukšliadėžėje stulpelio nėra.
 
 Automatinės naršyklės ir žinomi duomenų rinkėjai į statistiką neįskaičiuojami.

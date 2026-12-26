@@ -25,23 +25,23 @@ class ApplyReservationIndexFilters
      */
     public static function execute(Builder $query, IndexReservationRequest $request, User $user, ModelAuthorizer $authorizer): Builder
     {
-        // Without the list permission the list is the user's own, whatever the filters say.
-        if (! $user->can('viewAny', Reservation::class)) {
-            $query->whereHas('users', fn (Builder|Relation $users) => $users->where('users.id', $user->id));
-        }
-
         $scope = $request->getScope();
         $states = $request->getStates();
         $overdue = $request->getOverdue();
         $period = $request->getPeriod();
 
-        if ($scope === 'mine') {
-            $query->whereHas('users', fn (Builder|Relation $users) => $users->where('users.id', $user->id));
-        }
-
         $managedTenantIds = $scope === 'administered'
             ? $authorizer->tenants($user, config('permission.resource_managership_indicating_permission'))->pluck('id')
             : null;
+
+        // Without the list permission, only resource managers viewing their administered scope may see others' reservations.
+        if (! $user->can('viewAny', Reservation::class) && ($managedTenantIds === null || $managedTenantIds->isEmpty())) {
+            $query->whereHas('users', fn (Builder|Relation $users) => $users->where('users.id', $user->id));
+        }
+
+        if ($scope === 'mine') {
+            $query->whereHas('users', fn (Builder|Relation $users) => $users->where('users.id', $user->id));
+        }
 
         if ($managedTenantIds === null && $states === [] && ! $overdue && $period === null) {
             return $query;

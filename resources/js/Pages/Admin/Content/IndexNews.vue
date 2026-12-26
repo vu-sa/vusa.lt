@@ -5,27 +5,27 @@
     collection="news"
     :eyebrow
     :title="$t('Naujienos')"
-    :lead="isTrash ? $t('Ištrintos naujienos. Atkurk tai, ko dar reikia.') : undefined"
     default-view="table"
     :item-key="newsKey"
     :columns
+    record-dates
     table-fixed
     :selectable="canBulkEdit"
     :trash="{ resource: 'news', count: deletedCount, active: isTrash }"
-    :search-placeholder="$t('Ieškoti naujienų')"
+    :search-placeholder="entityText('search', 'news')"
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
     <template #actions>
       <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('news.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja naujiena') }}
+          {{ entityText('new', 'news') }}
         </Link>
       </Button>
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => !publishing.isPending([String(item.id)]) && actions.select(key, item.force_delete_blocked_reason)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-2.5 sm:px-4" @select="key => !publishing.isPending([String(item.id)]) && actions.select(key, item.force_delete_blocked_reason)">
         <template v-if="view !== 'preview'" #lead>
           <CollectionStatusIcon :status="newsStatus(item)" />
         </template>
@@ -59,7 +59,6 @@
       </div>
       <span v-else-if="column.key === 'date'" class="tabular-nums text-muted-foreground">{{ dateOf(item) }}</span>
       <ContentViewsCell v-else-if="column.key === 'views'" :state="contentViews.stateOf(item.id)" />
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -106,9 +105,9 @@
       <EmptyState
         mode="empty"
         :icon="NewsIcon"
-        :title="isTrash ? $t('Ištrintų naujienų nėra') : $t('Naujienų dar nėra')"
+        :title="isTrash ? entityText('empty_trash', 'news') : entityText('empty', 'news')"
         :description="isTrash ? undefined : $t('Parašyk pirmą naujieną – ji atsiras padalinio puslapyje, kai ją paskelbsi.')"
-        :action-label="canCreate && !isTrash ? $t('Nauja naujiena') : undefined"
+        :action-label="canCreate && !isTrash ? entityText('new', 'news') : undefined"
         :action-href="canCreate && !isTrash ? route('news.create') : undefined"
       />
     </template>
@@ -152,6 +151,7 @@ import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { stripHtml } from '@/Search/admin/Utils/html';
 import type { NewsSearchResult } from '@/Search/core/types';
 import { formatDate, formatDateTime, formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 type NewsRow = NewsSearchResult & {
   tenant_shortname?: string;
@@ -218,12 +218,10 @@ const contentViews = useContentViews('news', () => !isTrash);
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('Naujiena'), class: 'w-72', sortField: 'title' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-32' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-32' },
   { key: 'lang', label: $t('Kalba'), class: 'w-28' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   ...(isTrash ? [] : [{ key: 'date', label: $t('Paskelbimo laikas'), class: 'w-32', sortField: 'publish_time' }]),
   ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 </script>

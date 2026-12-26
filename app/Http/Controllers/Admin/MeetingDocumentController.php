@@ -11,6 +11,7 @@ use App\Models\Document;
 use App\Models\Meeting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -23,7 +24,7 @@ class MeetingDocumentController extends AdminController
     {
         UpdateDocumentStatus::linkToMeeting($request->resolveDocument(), $meeting, $request->user());
 
-        return back()->with('success', __('messages.meeting.document_linked'));
+        return back()->with('success', __('messages.linked'));
     }
 
     /**
@@ -42,9 +43,10 @@ class MeetingDocumentController extends AdminController
             ])]);
         }
 
-        $documents->each(fn (Document $document) => UpdateDocumentStatus::linkToMeeting($document, $meeting, $request->user()));
+        // One refused file must not leave the others linked and published.
+        DB::transaction(fn () => $documents->sortBy('id')->each(fn (Document $document) => UpdateDocumentStatus::linkToMeeting($document, $meeting, $request->user())));
 
-        return back()->with('success', __('messages.meeting.document_linked'));
+        return back()->with('success', __('messages.linked'));
     }
 
     #[Authorize('update', 'meeting')]
@@ -54,6 +56,6 @@ class MeetingDocumentController extends AdminController
         $document->meeting_id = null;
         $document->save();
 
-        return back()->with('success', __('messages.meeting.document_unlinked'));
+        return back()->with('success', __('messages.unlinked'));
     }
 }

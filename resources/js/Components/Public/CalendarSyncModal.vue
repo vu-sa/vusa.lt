@@ -40,7 +40,7 @@
                   :success-text="$t('calendar.sync.copied')"
                   class="shrink-0 h-9 px-3 text-xs font-bold uppercase tracking-wide border-border hover:border-brand hover:text-brand"
                 >
-                  {{ $t('calendar.sync.copy') }}
+                  {{ $t('common.copy') }}
                 </CopyToClipboardButton>
               </div>
             </div>
@@ -62,7 +62,7 @@
                     :success-text="$t('calendar.sync.copied')"
                     class="shrink-0 h-9 px-3 text-xs font-bold uppercase tracking-wide border-border hover:border-brand hover:text-brand"
                   >
-                    {{ $t('calendar.sync.copy') }}
+                    {{ $t('common.copy') }}
                   </CopyToClipboardButton>
                 </div>
               </div>
@@ -80,11 +80,11 @@
           </div>
 
           <Tabs default-value="google">
-            <TabsList class="mb-4 grid w-full grid-cols-[auto_minmax(0,1fr)] rounded-none border border-border bg-background p-0.5 sm:grid-cols-2">
+            <TabsList class="mb-4 flex h-auto w-full flex-wrap rounded-none border border-border bg-background p-0.5 sm:grid sm:grid-cols-2">
               <TabsTrigger
                 value="google"
                 :class="[
-                  'gap-1.5 rounded-none px-1 py-2 text-xs font-bold uppercase tracking-normal transition-colors sm:gap-2 sm:px-3 sm:tracking-wide',
+                  'h-auto flex-auto gap-1.5 rounded-none px-1 py-2 text-xs font-bold uppercase tracking-normal transition-colors sm:gap-2 sm:px-3 sm:tracking-wide',
                   'data-[state=active]:bg-brand-fill data-[state=active]:text-brand-foreground',
                 ]"
               >
@@ -94,7 +94,7 @@
               <TabsTrigger
                 value="outlook"
                 :class="[
-                  'gap-1.5 rounded-none px-1 py-2 text-xs font-bold uppercase tracking-normal transition-colors sm:gap-2 sm:px-3 sm:tracking-wide',
+                  'h-auto flex-auto gap-1.5 rounded-none px-1 py-2 text-xs font-bold uppercase tracking-normal transition-colors sm:gap-2 sm:px-3 sm:tracking-wide',
                   'data-[state=active]:bg-brand-fill data-[state=active]:text-brand-foreground',
                 ]"
               >

@@ -5,8 +5,8 @@
     <Popover :open @update:open="onOpenChange">
       <PopoverTrigger
         as-child
-        @mouseenter="openNow"
-        @mouseleave="scheduleClose"
+        @pointerenter="unlessTouch($event, openNow)"
+        @pointerleave="unlessTouch($event, scheduleClose)"
         @focusin="cancelClose"
         @blur="scheduleClose"
       >
@@ -24,15 +24,16 @@
       <!-- Auto-focus is skipped for hover opens alone: a keyboard open lands in the panel and Esc returns to the trigger. -->
       <PopoverContent
         align="start"
-        class="relative w-60 p-0 shadow-none"
-        @mouseenter="openNow"
-        @mouseleave="scheduleClose"
+        class="relative w-60 p-0"
+        @pointerenter="unlessTouch($event, openNow)"
+        @pointerleave="unlessTouch($event, scheduleClose)"
         @focusin="openNow"
         @focusout="scheduleClose"
         @open-auto-focus="skipForHover"
         @close-auto-focus="skipForHover"
+        @escape-key-down="close"
       >
-        <ul class="py-1">
+        <ul ref="workspacesEl" class="p-1">
           <li v-for="workspace in workspaces" :key="workspace.key">
             <Link
               :href="workspaceHref(workspace) ?? '#'"
@@ -42,11 +43,7 @@
               data-slot="workspace-link"
               :data-workspace="workspace.key"
               :data-previewed="workspace.key === previewed?.key || undefined"
-              :class="[
-                'group flex items-start gap-3 border-l-2 py-2.5 pr-3 pl-4 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11',
-                workspace.key === activeWorkspace?.key ? 'border-brand-fill' : 'border-transparent',
-                workspace.key === previewed?.key && 'bg-brand/8',
-              ]"
+              :class="cn(ROW_CLASS, 'static items-start', workspace.key === previewed?.key && 'bg-(--menu-highlight)')"
               @focus="previewOnKeyboardFocus($event, workspace.key)"
               @keydown="onWorkspaceKeydown"
               @pointerenter="previewOnHover($event, workspace.key)"
@@ -55,125 +52,127 @@
               @click.capture="previewOnFirstTap($event, workspace.key)"
               @click="close"
             >
-              <component :is="workspaceIcon(workspace.key)" :class="['mt-0.5 size-4 shrink-0 transition-colors', workspace.key === previewed?.key ? 'text-brand' : 'text-muted-foreground']" aria-hidden="true" />
+              <component :is="workspaceIcon(workspace.key)" class="mt-0.5" aria-hidden="true" />
               <span class="min-w-0 flex-1">
                 <span class="flex flex-wrap items-center gap-2">
-                  <span data-workspace-name :class="['text-xs leading-5 font-semibold uppercase tracking-wide transition-colors', workspace.key === previewed?.key && 'text-brand']">{{ $t(workspace.label) }}</span>
+                  <span data-workspace-name class="font-medium">{{ $t(workspace.label) }}</span>
                   <Badge v-if="workspace.experimental" variant="outline" data-testid="workspace-experimental">{{ $t('shell.chrome.experimental') }}</Badge>
                 </span>
-                <span v-if="DESCRIBED_WORKSPACES.includes(workspace.key)" class="mt-0.5 block text-xs text-pretty text-muted-foreground">{{ $t(workspace.description) }}</span>
+                <span v-if="DESCRIBED_WORKSPACES.includes(workspace.key)" class="block text-xs text-pretty text-muted-foreground">{{ $t(workspace.description) }}</span>
               </span>
-              <ChevronRight :class="['mt-0.5 size-4 shrink-0 text-muted-foreground transition-opacity', workspace.key === previewed?.key ? 'opacity-100' : 'opacity-40']" aria-hidden="true" />
+              <ChevronRight :class="['mt-0.5 transition-opacity', workspace.key !== previewed?.key && 'opacity-40']" aria-hidden="true" />
             </Link>
           </li>
         </ul>
 
-        <nav
-          v-if="previewed"
-          ref="pagesEl"
-          class="absolute left-full max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto rounded-md border border-border bg-popover py-2"
-          :style="{ top: `${pagesTop}px` }"
-          :aria-label="$t(previewed.label)"
-          data-slot="workspace-pages"
-          @pointerenter="cancelPreview"
-          @scroll="placeInnerPages"
-        >
-          <ul>
-            <li
-              v-for="item in previewedItems"
-              :key="item.key"
-              :class="item.startsGroup && 'mt-2 border-t border-border pt-2'"
-            >
-              <Link
-                :href="menuItemHref(item)"
-                prefetch
-                :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                v-bind="ariaCurrent(isActive(item))"
-                :class="[
-                  PAGE_CLASS,
-                  'pl-3.5 font-medium',
-                  isActive(item) ? 'border-brand-fill text-brand' : 'border-transparent text-foreground',
-                  item.key === previewedItem?.key && 'bg-brand/8 text-brand',
-                ]"
-                data-slot="workspace-page"
-                :data-page="item.key"
-                :data-previewed-item="item.key === previewedItem?.key || undefined"
-                @focus="previewItemOnKeyboardFocus($event, item.key)"
-                @keydown="onPagesKeydown($event, item)"
-                @pointerenter="previewItemOnHover($event, item.key)"
-                @pointerleave="cancelPreview"
-                @pointerdown="pointerType = $event.pointerType"
-                @click.capture="previewItemOnFirstTap($event, item)"
-                @click="close"
+        <!-- Keyed, so another workspace gets a pane of its own: the old one fades where it stood instead of moving. -->
+        <Transition v-bind="PANE_TRANSITION" @before-leave="retire">
+          <nav
+            v-if="previewed"
+            :key="previewed.key"
+            ref="pagesEl"
+            :class="[overlayPanelClass, 'absolute left-full max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto p-1']"
+            :style="{ top: `${pagesTop}px` }"
+            :aria-label="$t(previewed.label)"
+            data-slot="workspace-pages"
+            @pointerenter="cancelPreview"
+            @scroll="placeInnerPages"
+          >
+            <ul>
+              <li
+                v-for="item in previewedItems"
+                :key="item.key"
+                :class="item.startsGroup && '-mx-1 mt-1 border-t border-border px-1 pt-1'"
               >
-                <component :is="menuItemIcon(item)" :class="['size-4 shrink-0', isActive(item) || item.key === previewedItem?.key ? 'text-brand' : 'text-muted-foreground']" aria-hidden="true" />
-                <span class="min-w-0 flex-1 truncate">{{ $t(item.label) }}</span>
-                <ChevronRight
-                  v-if="item.pages.length > 1"
-                  :class="['size-4 shrink-0 text-muted-foreground transition', item.key === previewedItem?.key ? 'opacity-100' : 'opacity-40', !fitsThirdPane && 'rotate-90']"
-                  aria-hidden="true"
-                />
-              </Link>
-              <ul v-if="!fitsThirdPane && item.key === previewedItem?.key" data-inner-pages>
-                <li v-for="section in innerPages(item)" :key="section.key">
-                  <Link
-                    :href="sectionHref(section)"
-                    prefetch
-                    :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                    v-bind="ariaCurrent(isCurrentPage(section))"
-                    :class="[PAGE_CLASS, 'border-transparent pl-8 font-medium', isCurrentPage(section) ? 'text-brand' : 'text-foreground']"
-                    data-slot="workspace-inner-page"
-                    @keydown="onInnerPagesKeydown"
-                    @click="close"
-                  >
-                    <component :is="sectionIcon(section)" :class="['size-4 shrink-0', isCurrentPage(section) ? 'text-brand' : 'text-muted-foreground']" aria-hidden="true" />
-                    <span class="min-w-0 truncate">{{ $t(section.label) }}</span>
-                  </Link>
-                </li>
-              </ul>
-            </li>
-          </ul>
-        </nav>
+                <Link
+                  :href="menuItemHref(item)"
+                  prefetch
+                  :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                  v-bind="ariaCurrent(isActive(item))"
+                  :class="[ROW_CLASS, item.key === previewedItem?.key && 'bg-(--menu-highlight)']"
+                  data-slot="workspace-page"
+                  :data-page="item.key"
+                  :data-previewed-item="item.key === previewedItem?.key || undefined"
+                  @focus="previewItemOnKeyboardFocus($event, item.key)"
+                  @keydown="onPagesKeydown($event, item)"
+                  @pointerenter="previewItemOnHover($event, item.key)"
+                  @pointerleave="cancelPreview"
+                  @pointerdown="pointerType = $event.pointerType"
+                  @click.capture="previewItemOnFirstTap($event, item)"
+                  @click="close"
+                >
+                  <component :is="menuItemIcon(item)" aria-hidden="true" />
+                  <span class="min-w-0 flex-1 truncate">{{ $t(item.label) }}</span>
+                  <ChevronRight
+                    v-if="item.pages.length > 1"
+                    :class="['transition', item.key !== previewedItem?.key && 'opacity-40', !fitsThirdPane && 'rotate-90']"
+                    aria-hidden="true"
+                  />
+                </Link>
+                <ul v-if="!fitsThirdPane && item.key === previewedItem?.key" data-inner-pages>
+                  <li v-for="section in innerPages(item)" :key="section.key">
+                    <Link
+                      :href="sectionHref(section)"
+                      prefetch
+                      :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                      v-bind="ariaCurrent(isCurrentPage(section))"
+                      :class="cn(ROW_CLASS, 'pl-8')"
+                      data-slot="workspace-inner-page"
+                      @keydown="onInnerPagesKeydown"
+                      @click="close"
+                    >
+                      <component :is="sectionIcon(section)" aria-hidden="true" />
+                      <span class="min-w-0 truncate">{{ $t(section.label) }}</span>
+                    </Link>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </nav>
+        </Transition>
 
-        <nav
-          v-if="fitsThirdPane && previewedItem"
-          ref="innerPagesEl"
-          class="absolute left-[calc(100%+16rem-1px)] max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto rounded-md border border-border bg-popover py-2"
-          :style="{ top: `${innerPagesTop}px` }"
-          :aria-label="$t(previewedItem.label)"
-          data-slot="workspace-inner-pages"
-          data-inner-pages
-          @pointerenter="cancelPreview"
-        >
-          <ul>
-            <li v-for="section in previewedItem.pages" :key="section.key">
-              <Link
-                :href="sectionHref(section)"
-                prefetch
-                :cache-for="SHELL_PREFETCH_CACHE_FOR"
-                v-bind="ariaCurrent(isCurrentPage(section))"
-                :class="[PAGE_CLASS, 'pl-3.5 font-medium', isCurrentPage(section) ? 'border-brand-fill text-brand' : 'border-transparent text-foreground']"
-                data-slot="workspace-inner-page"
-                @keydown="onInnerPagesKeydown"
-                @click="close"
-              >
-                <component :is="sectionIcon(section)" :class="['size-4 shrink-0', isCurrentPage(section) ? 'text-brand' : 'text-muted-foreground']" aria-hidden="true" />
-                <span class="min-w-0 truncate">{{ $t(section.label) }}</span>
-              </Link>
-            </li>
-          </ul>
-        </nav>
+        <Transition v-bind="PANE_TRANSITION" @before-leave="retire">
+          <nav
+            v-if="fitsThirdPane && previewedItem"
+            :key="previewedItem.key"
+            ref="innerPagesEl"
+            :class="[overlayPanelClass, 'absolute left-[calc(100%+16rem-1px)] max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto p-1']"
+            :style="{ top: `${innerPagesTop}px` }"
+            :aria-label="$t(previewedItem.label)"
+            data-slot="workspace-inner-pages"
+            data-inner-pages
+            @pointerenter="cancelPreview"
+          >
+            <ul>
+              <li v-for="section in previewedItem.pages" :key="section.key">
+                <Link
+                  :href="sectionHref(section)"
+                  prefetch
+                  :cache-for="SHELL_PREFETCH_CACHE_FOR"
+                  v-bind="ariaCurrent(isCurrentPage(section))"
+                  :class="ROW_CLASS"
+                  data-slot="workspace-inner-page"
+                  @keydown="onInnerPagesKeydown"
+                  @click="close"
+                >
+                  <component :is="sectionIcon(section)" aria-hidden="true" />
+                  <span class="min-w-0 truncate">{{ $t(section.label) }}</span>
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </Transition>
 
-        <div v-if="showAllSections" class="border-t border-border">
+        <div v-if="showAllSections" class="border-t border-border p-1">
           <Link
             :href="route('administration')"
             prefetch
             :cache-for="SHELL_PREFETCH_CACHE_FOR"
-            class="flex items-center justify-between px-4 py-3 text-sm text-muted-foreground transition-colors hover:bg-brand/8 hover:text-brand focus-visible:bg-brand/8 focus-visible:text-brand focus-visible:outline-none"
+            :class="ROW_CLASS"
             @click="close"
           >
+            <LayoutGrid aria-hidden="true" />
             {{ $t('shell.chrome.all_sections') }}
-            <ArrowRight class="size-4" />
           </Link>
         </div>
       </PopoverContent>
@@ -184,11 +183,12 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowRight, ChevronDown, ChevronRight } from '@lucide/vue';
+import { ChevronDown, ChevronRight, LayoutGrid } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import { menuRowClass, overlayPanelClass } from '@/Components/ui/menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { menuItemIcon, sectionIcon } from '@/Constants/adminSections';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
@@ -206,6 +206,7 @@ import {
 } from '@/Composables/useAdminNavigation';
 import { useHoverPopover } from '@/Composables/useHoverPopover';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
+import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<{
   workspaces: AdminWorkspace[];
@@ -217,7 +218,16 @@ const props = defineProps<{
 
 /** The two whose names say nothing to a newcomer; the pages beside them explain the rest. */
 const DESCRIBED_WORKSPACES = ['pradzia', 'atstovavimas'];
-const PAGE_CLASS = 'flex items-center gap-3 border-l-2 py-2 pr-3 text-sm transition-colors hover:bg-brand/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11';
+const ROW_CLASS = `${menuRowClass} hover:bg-(--menu-highlight) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring`;
+const PANE_TRANSITION = {
+  enterActiveClass: 'animate-in fade-in-0 duration-120 ease-out',
+  leaveActiveClass: 'animate-out fade-out-0 duration-80 ease-out',
+};
+
+/** Two panes stand side by side while they swap; the fading one takes no pointer, focus or screen reader. */
+const retire = (pane: Element): void => {
+  pane.toggleAttribute('inert', true);
+};
 
 const isActive = (item: AdminMenuItem): boolean =>
   previewed.value?.key === props.activeWorkspace?.key && holdsSection(item, props.activeSection);
@@ -226,6 +236,13 @@ const isCurrentPage = (section: AdminSection): boolean =>
   previewed.value?.key === props.activeWorkspace?.key && section.key === props.activeSection?.key;
 
 const { open, openedByHover, openNow, cancelClose, close, scheduleClose, onOpenChange } = useHoverPopover();
+
+/** A tap also enters and leaves, which would close the menu it just opened. */
+function unlessTouch(event: PointerEvent, act: () => void): void {
+  if (event.pointerType !== 'touch') {
+    act();
+  }
+}
 
 const previewedKey = ref<string>();
 const previewed = computed(() => props.workspaces.find(workspace => workspace.key === previewedKey.value));
@@ -304,6 +321,8 @@ function previewItemOnFirstTap(event: MouseEvent, item: AdminMenuItem): void {
   }
 }
 
+const workspacesEl = ref<HTMLElement | null>(null);
+const panelEl = () => workspacesEl.value?.parentElement;
 const pagesEl = ref<HTMLElement | null>(null);
 const pagesTop = ref(0);
 const innerPagesEl = ref<HTMLElement | null>(null);
@@ -319,7 +338,7 @@ function centreOf(element: HTMLElement): number {
 /** The first link sits level with what opened the pane; a list too long for that moves up just enough to fit. */
 function topFor(pane: HTMLElement, openerCentre: number): number {
   const firstLink = pane.querySelector<HTMLElement>('a');
-  const panel = pane.parentElement;
+  const panel = panelEl();
   if (!firstLink || !panel) {
     return 0;
   }
@@ -331,15 +350,23 @@ function topFor(pane: HTMLElement, openerCentre: number): number {
 
 watch(previewedKey, () => {
   const pages = pagesEl.value;
-  const panel = pages?.parentElement;
+  const panel = panelEl();
   const name = panel?.querySelector<HTMLElement>('[data-previewed] [data-workspace-name]');
   if (!pages || !panel || !name) {
     return;
   }
   pages.scrollTop = 0;
   pagesTop.value = topFor(pages, centreOf(name));
-  fitsThirdPane.value = panel.getBoundingClientRect().left + panel.offsetWidth + pages.offsetWidth + THIRD_PANE_PX + VIEWPORT_MARGIN_PX <= window.innerWidth;
 }, { flush: 'post' });
+
+/** Measured per entry, before it renders: a keyboard open previews its first workspace before the panel is positioned. */
+function measureThirdPane(): void {
+  const pages = pagesEl.value;
+  const panel = panelEl();
+  if (pages && panel) {
+    fitsThirdPane.value = panel.getBoundingClientRect().left + panel.offsetWidth + pages.offsetWidth + THIRD_PANE_PX + VIEWPORT_MARGIN_PX <= window.innerWidth;
+  }
+}
 
 function placeInnerPages(): void {
   const pages = pagesEl.value;
@@ -349,6 +376,7 @@ function placeInnerPages(): void {
   }
 }
 
+watch(previewedItemKey, measureThirdPane);
 watch(previewedItemKey, placeInnerPages, { flush: 'post' });
 
 function moveFocus(event: KeyboardEvent): void {
@@ -375,14 +403,14 @@ async function onWorkspaceKeydown(event: KeyboardEvent): Promise<void> {
 async function onPagesKeydown(event: KeyboardEvent, item: AdminMenuItem): Promise<void> {
   if (event.key === 'ArrowLeft') {
     event.preventDefault();
-    pagesEl.value?.parentElement?.querySelector<HTMLElement>('[data-previewed]')?.focus();
+    workspacesEl.value?.querySelector<HTMLElement>('[data-previewed]')?.focus();
     return;
   }
   if (event.key === 'ArrowRight' && item.pages.length > 1) {
     event.preventDefault();
     previewedItemKey.value = item.key;
     await nextTick();
-    pagesEl.value?.parentElement?.querySelector<HTMLElement>('[data-inner-pages] a')?.focus();
+    (innerPagesEl.value ?? pagesEl.value?.querySelector('[data-inner-pages]'))?.querySelector('a')?.focus();
     return;
   }
   moveFocus(event);

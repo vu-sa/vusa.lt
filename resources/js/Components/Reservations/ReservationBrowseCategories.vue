@@ -4,7 +4,7 @@
     :title="$t('reservations.overview.browse_categories')"
     :icon="PackageSearch"
     :href="route('resources.index')"
-    :href-label="$t('reservations.overview.all_resources')"
+    :href-label="entityText('all', 'resource')"
     data-slot="reservation-browse-categories"
   >
     <ul
@@ -46,6 +46,7 @@ import { ArrowRight, PackageSearch } from '@lucide/vue';
 import { ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import { OverviewSection } from '@/Components/Patterns';
 import { PANEL_CLASS } from '@/Components/Patterns/panel';
+import { entityText } from '@/Utils/entityText';
 
 import type { BrowseCategoryItem } from './types';
 

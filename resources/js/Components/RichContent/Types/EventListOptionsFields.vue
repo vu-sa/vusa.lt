@@ -118,6 +118,7 @@ import { Field, FieldLabel } from '@/Components/ui/field';
 import { Input } from '@/Components/ui/input';
 import { NumberField } from '@/Components/ui/number-field';
 import { toIsoDay } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import RCEventTypeSelect from '../Editor/RCEventTypeSelect.vue';
 
@@ -146,7 +147,7 @@ const styleOptions = computed<FormSegmentOption<NonNullable<EventList['options']
 
 const tenantScopeOptions = computed<FormSegmentOption<'current' | 'all'>[]>(() => [
   { value: 'current', label: $t('rich-content.tenant_scope_current') },
-  { value: 'all', label: $t('rich-content.tenant_scope_all') },
+  { value: 'all', label: entityText('all', 'tenant') },
 ]);
 
 const groupByOptions = computed<FormSegmentOption<NonNullable<EventList['options']['groupBy']>>[]>(() => [

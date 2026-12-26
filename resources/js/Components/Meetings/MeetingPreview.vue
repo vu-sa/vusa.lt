@@ -22,7 +22,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti posėdį') }}
+            {{ entityText('open', 'meeting') }}
           </Link>
         </Button>
       </slot>
@@ -36,7 +36,7 @@
         <MeetingOutcome :outcome show="votes" />
       </ContextFact>
       <ContextFact :label="titleOmitsDate(meeting.title) ? $t('Data') : $t('Laikas')" :value="titleOmitsDate(meeting.title) ? startsAt : startsAtTime" />
-      <ContextFact v-if="meeting.tenant_shortname" :label="$t('Padalinys')" :value="meeting.tenant_shortname" />
+      <ContextFact v-if="meeting.tenant_shortname" :label="$t('forms.fields.tenant')" :value="meeting.tenant_shortname" />
       <ContextFact v-if="meeting.inactive_institution_ids?.length" :label="$t('Institucija')" :value="$t(inactiveInstitutionStatus.label)" />
     </ContextFacts>
 
@@ -52,7 +52,7 @@
       :title="$t('Darbotvarkė')"
       :loading="isLoading"
       :empty="!data?.agenda_items?.length"
-      :empty-message="$t('Nėra darbotvarkės klausimų')"
+      :empty-message="entityText('none', 'agendaItem')"
     >
       <ol class="divide-y divide-border">
         <li v-for="(item, index) in data?.agenda_items" :key="item.id">
@@ -90,6 +90,7 @@ import { usePreviewApi } from '@/Composables/usePreviewApi';
 import { inactiveInstitutionStatus, meetingCompletionStatuses, statusFor, statusRoleParts, voteStatuses } from '@/Constants/statusIcons';
 import type { MeetingSearchResult } from '@/Search/core/types';
 import { formatDateTime, formatTime } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import MeetingOutcome from './MeetingOutcome.vue';
 import { titleOmitsDate } from './meetingTitle';

@@ -182,7 +182,7 @@ test('the bell invites to the tree and ends with the thanks', function (bool $ha
     $user = User::factory()->create();
 
     expect($greeting->title($user))->toBe('Gražių švenčių! Aplankyk VU SA eglutę')
-        ->and($greeting->body($user))->toContain($invitation)->toEndWith(__('season-tree.greeting_email.thanks'));
+        ->and($greeting->body($user))->toContain($invitation)->toEndWith(__('season.greeting_email.thanks'));
 })->with([[false, 'pakabink jį'], [true, 'palik širdelę']]);
 
 test('a greeting still queued when the tree locks, or for a muted person, is not mailed', function (): void {

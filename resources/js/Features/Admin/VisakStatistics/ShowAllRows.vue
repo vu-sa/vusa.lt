@@ -1,6 +1,6 @@
 <template>
   <Button class="self-start" variant="ghost" size="sm" voice="sentence" :aria-expanded="expanded" data-export="hide" data-testid="show-all-rows" @click="expanded = !expanded">
-    {{ expanded ? $t('visak.statistics.panels.show_fewer') : $t('visak.statistics.panels.show_all', { count: String(total) }) }}
+    {{ expanded ? $t('common.show_less') : $t('visak.statistics.panels.show_all', { count: String(total) }) }}
   </Button>
 </template>
 

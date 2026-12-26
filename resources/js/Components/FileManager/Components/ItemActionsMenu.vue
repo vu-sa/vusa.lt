@@ -6,7 +6,7 @@
         size="icon-sm"
         :class="triggerClass"
         :aria-label="$t('files.ui.actions_for', { name: label })"
-        :title="$t('files.ui.actions')"
+        :title="$t('common.actions')"
         @click.stop
         @dblclick.stop
       >
@@ -18,7 +18,6 @@
         <DropdownMenuSeparator v-if="action.destructive" />
         <DropdownMenuItem
           :variant="action.destructive ? 'destructive' : 'default'"
-          class="min-h-9 cursor-pointer pointer-coarse:min-h-11"
           @select="emit('select', action.key)"
         >
           <component :is="action.icon" aria-hidden="true" />

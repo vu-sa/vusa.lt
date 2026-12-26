@@ -26,7 +26,7 @@
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel @click="$emit('cancel')">
-          {{ $t('access_change.cancel') }}
+          {{ $t('common.cancel') }}
         </AlertDialogCancel>
         <AlertDialogAction variant="destructive" @click="$emit('confirm')">
           {{ $t('access_change.proceed') }}

@@ -52,7 +52,7 @@ describe('ActivityLogFeed', () => {
       global: { stubs: commonStubs },
     });
 
-    expect(wrapper.text()).toContain('activity.load_more');
+    expect(wrapper.text()).toContain('common.show_more');
 
     await wrapper.find('button').trigger('click');
 
@@ -65,6 +65,6 @@ describe('ActivityLogFeed', () => {
       global: { stubs: commonStubs },
     });
 
-    expect(wrapper.text()).not.toContain('activity.load_more');
+    expect(wrapper.text()).not.toContain('common.show_more');
   });
 });

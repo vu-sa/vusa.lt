@@ -9,7 +9,7 @@ import MailingListSheetForm from './MailingListSheetForm.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(MailingListSheetForm, 'Atidaryti formą'),
-  title: 'Admin/Forms/People/Mailing list',
+  title: 'Admin/Institutions/Mailing list form',
   component: MailingListSheetForm,
   globals: { surface: 'admin' },
   args: {

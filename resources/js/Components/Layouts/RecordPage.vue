@@ -69,7 +69,7 @@
               data-testid="record-title-toggle"
               @click="titleExpanded = !titleExpanded"
             >
-              {{ titleExpanded ? $t('Rodyti mažiau') : $t('Rodyti daugiau') }}
+              {{ titleExpanded ? $t('common.show_less') : $t('common.show_more') }}
             </button>
             <div v-if="$slots.subtitle" class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm empty:hidden" data-slot="record-subtitle">
               <slot name="subtitle" />

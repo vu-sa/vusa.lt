@@ -55,7 +55,7 @@ const quickFilterLabels = (wrapper: ReturnType<typeof mount>) =>
 describe('IndexTask', () => {
   it('offers the way to all tasks only on the personal list of a user who may read them', () => {
     expect(mountPage().find('[data-testid="actions"] a').exists()).toBe(false);
-    expect(mountPage({ canViewAllTasks: true }).find('[data-testid="actions"] a').text()).toContain('tasks.collection.all_tasks');
+    expect(mountPage({ canViewAllTasks: true }).find('[data-testid="actions"] a').text()).toContain('entity_actions.all:task');
     expect(mountPage({ scope: 'tenant', canViewAllTasks: true }).find('[data-testid="actions"] a').exists()).toBe(false);
   });
 

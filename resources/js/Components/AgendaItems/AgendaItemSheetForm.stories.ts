@@ -14,7 +14,7 @@ type StoryProps = Omit<InstanceType<typeof AgendaItemSheetForm>['$props'], 'form
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(AgendaItemSheetForm, 'Redaguoti klausimą', () => ({ form: useForm(agendaItemFormData(agendaItem)) })),
-  title: 'Admin/Forms/Representation/Agenda item',
+  title: 'Admin/Meetings/Agenda item form',
   component: AgendaItemSheetForm as new () => { $props: StoryProps },
   globals: { surface: 'admin' },
   args: {

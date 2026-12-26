@@ -12,7 +12,7 @@ import SheetForm from './SheetForm.vue';
 /** A short form over its list or record, with the same fields and labels as a full-page form. */
 const meta = preview.meta({
   ...sheetForm(),
-  title: 'Admin/Forms/Building blocks/Sheet form',
+  title: 'Admin UI/Page layouts/Sheet form',
   component: SheetForm,
   globals: { surface: 'admin' },
 });
