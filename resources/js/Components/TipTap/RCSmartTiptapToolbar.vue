@@ -12,7 +12,7 @@
       <div class="flex flex-nowrap items-center gap-1">
         <!-- Heading Level Selector -->
         <Select :model-value="commands.currentHeadingLevel.value" @update:model-value="commands.setHeadingLevel($event as string)">
-          <SelectTrigger size="sm" class="h-8 w-28 text-xs">
+          <SelectTrigger size="sm" class="h-8 w-28 text-xs" :aria-label="$t('rich-content.text_style')">
             <!-- Reka copies the option's text once, possibly before the translations load. -->
             <SelectValue>{{ headingLevelLabel(commands.currentHeadingLevel.value) }}</SelectValue>
           </SelectTrigger>

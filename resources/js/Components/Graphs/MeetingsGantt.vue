@@ -75,7 +75,7 @@
       </div>
 
       <!-- Right: scrollable timeline with sticky header -->
-      <div ref="rightScroll" class="h-full w-0 min-w-0 flex-1 overflow-auto bg-background [scrollbar-width:thin]">
+      <div ref="rightScroll" tabindex="0" class="h-full w-0 min-w-0 flex-1 overflow-auto bg-background [scrollbar-width:thin] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
         <div class="sticky top-0 isolate z-30 border-b border-border bg-background">
           <svg ref="axisEl" role="group" :aria-label="$t('Laiko ašis')" class="block" :style="{ height: `${GANTT_AXIS_HEIGHT}px` }" />
         </div>
