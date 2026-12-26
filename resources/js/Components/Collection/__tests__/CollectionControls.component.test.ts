@@ -96,7 +96,7 @@ describe('collection controls', () => {
     });
 
     const deleted = wrapper.find('[data-slot="collection-filter-bar"] button');
-    expect(deleted.text()).toContain('common.delete');
+    expect(deleted.text()).toContain('trash.title');
     expect(deleted.attributes('aria-pressed')).toBe('false');
 
     await deleted.trigger('click');
