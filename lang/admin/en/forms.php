@@ -149,11 +149,6 @@ return [
     'field_model_attributes' => [
         'fullname' => 'Name',
     ],
-    'add' => 'Add',
-    'submit' => 'Submit',
-    'cancel' => 'Cancel',
-    'delete' => 'Delete',
-    'edit' => 'Edit',
     'messages' => [
         'submission_deleted' => 'Response deleted.',
         'all_submissions_deleted' => 'All responses deleted.',

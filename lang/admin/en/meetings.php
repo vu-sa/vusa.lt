@@ -177,7 +177,6 @@ return [
         'manage_votes' => 'Manage votes',
         'manage_votes_description' => 'Vote questions, notes, order and the main vote.',
         'change_answer' => 'Change',
-        'choose_type' => 'Choose type',
         'type_question' => [
             'meeting_past' => 'How was this item handled at the meeting?',
             'meeting_upcoming' => 'How will this item be handled at the meeting?',
@@ -193,7 +192,6 @@ return [
             'withdrawn' => 'Removed from the agenda or withdrawn; not considered.',
         ],
         'change_type' => 'Change type',
-        'clear_answer' => 'Clear',
     ],
     'card' => [
         'agenda_items' => ':count item|:count items',

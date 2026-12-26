@@ -37,7 +37,7 @@
           variant="ghost"
           size="icon-sm"
           class="pointer-coarse:size-11"
-          :title="$t('reservations.cart.remove')"
+          :title="$t('common.remove')"
           :aria-label="$t('reservations.cart.remove_named', { name: item.name ?? '' })"
           @click="remove(item.resource_id)"
         >

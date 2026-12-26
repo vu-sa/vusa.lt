@@ -112,7 +112,7 @@
             {{ $t('responsibilities.matrix.discard') }}
           </Button>
           <Button variant="outline" voice="sentence" @click="saveDelegation">
-            {{ $t('Išsaugoti') }}
+            {{ $t('common.save') }}
           </Button>
         </div>
       </OverviewSection>
@@ -209,7 +209,7 @@ const sections = computed<RecordPageSection[]>(() => [
   { value: 'delegation', label: $t('responsibilities.tabs.delegation'), count: props.attachableTypes.length },
 ]);
 
-const primaryAction = computed<RecordAction | undefined>(() => (props.can.update ? { key: 'edit', label: $t('Redaguoti'), icon: Edit } : undefined));
+const primaryAction = computed<RecordAction | undefined>(() => (props.can.update ? { key: 'edit', label: $t('common.edit'), icon: Edit } : undefined));
 const overflowActions = computed<RecordAction[]>(() => (props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('Šalinti'), icon: Trash2, destructive: true }] : []));
 
 const delegationDirty = computed(() => [...delegated.value].sort().join() !== [...props.attachableTypes].sort().join());

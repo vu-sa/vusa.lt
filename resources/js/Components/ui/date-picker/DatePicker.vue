@@ -13,7 +13,7 @@
     :size
     :clearable
     :disabled
-    :open-label="$t('Pasirinkti datą')"
+    :open-label="$t('common.choose_date')"
     :inputmode="isCoarsePointer ? undefined : 'numeric'"
     autocomplete="off"
     :class="props.class"

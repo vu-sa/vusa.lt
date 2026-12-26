@@ -34,7 +34,7 @@
               <button
                 type="button"
                 class="size-10 shrink-0 overflow-hidden rounded-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
-                :aria-label="`${$t('Peržiūrėti')} · ${item.title}`"
+                :aria-label="`${$t('common.view')} · ${item.title}`"
               >
                 <img :src="item.image_url" :alt="item.title" class="size-full object-cover">
               </button>
@@ -87,7 +87,7 @@
             <button
               type="button"
               class="size-8 shrink-0 overflow-hidden rounded-md border border-border bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
-              :aria-label="`${$t('Peržiūrėti')} · ${item.title}`"
+              :aria-label="`${$t('common.view')} · ${item.title}`"
             >
               <img :src="item.image_url" :alt="item.title" class="size-full object-cover">
             </button>
@@ -212,11 +212,11 @@ const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDe
 
 const rowActions = (item: BannerRow): CollectionRowAction[] => isDeleted.value
   ? [
-      { key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value },
+      { key: 'restore', label: $t('common.restore'), icon: RotateCcw, primary: !canForceDelete.value },
       ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
     ]
   : rowAbilities.can(item.id, 'update')
-    ? [{ key: 'edit', role: 'edit', label: $t('Redaguoti'), icon: Pencil, href: route('banners.edit', item.id) }]
+    ? [{ key: 'edit', role: 'edit', label: $t('common.edit'), icon: Pencil, href: route('banners.edit', item.id) }]
     : [];
 
 function selectRowAction(key: string, item: BannerRow): void {

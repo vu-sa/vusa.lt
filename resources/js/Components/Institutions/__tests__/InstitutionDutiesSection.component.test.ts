@@ -171,7 +171,7 @@ describe('InstitutionDutiesSection', () => {
     const wrapper = mountSection();
 
     await button(wrapper, 'Keisti tvarką')!.trigger('click');
-    await button(wrapper, 'Atšaukti')!.trigger('click');
+    await button(wrapper, 'common.cancel')!.trigger('click');
 
     expect(router.post).not.toHaveBeenCalled();
     expect(button(wrapper, 'Keisti tvarką')).toBeDefined();
@@ -225,7 +225,7 @@ it('points out reordering when a link asks for it, until it is used', async () =
   expect(button(wrapper, 'Keisti tvarką')!.attributes('data-attention')).toBe('true');
 
   await button(wrapper, 'Keisti tvarką')!.trigger('click');
-  await button(wrapper, 'Atšaukti')!.trigger('click');
+  await button(wrapper, 'common.cancel')!.trigger('click');
   expect(button(wrapper, 'Keisti tvarką')!.attributes('data-attention')).toBeUndefined();
 
   expect(button(mountSection(), 'Keisti tvarką')!.attributes('data-attention')).toBeUndefined();

@@ -85,7 +85,7 @@
           <div class="flex flex-wrap items-center gap-1">
             <Button variant="ghost" size="sm" class="gap-1.5 pointer-coarse:size-11" data-testid="restore-button" @click="handleRestore(item.id)">
               <RotateCcw class="size-4" />
-              {{ $t('trash.restore') }}
+              {{ $t('common.restore') }}
             </Button>
             <Button
               v-if="canForceDelete"

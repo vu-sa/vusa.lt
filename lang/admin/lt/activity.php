@@ -3,8 +3,6 @@
 return [
     'title' => 'Pakeitimų istorija',
     'empty' => 'Pakeitimų nėra.',
-    'load_more' => 'Rodyti daugiau',
-    'loading' => 'Kraunama...',
     'event' => [
         'created' => 'Sukurta',
         'updated' => 'Atnaujinta',
@@ -22,10 +20,6 @@ return [
         'scope_tree' => 'Su susijusiais',
         'subject_type' => 'Tipas',
         'all_types' => 'Visi tipai',
-    ],
-    'boolean' => [
-        'true' => 'Taip',
-        'false' => 'Ne',
     ],
     'empty_value' => '—',
     // Label for a locale-expanded translatable field row, e.g. "Aprašymas (LT)".

@@ -45,7 +45,7 @@
 
           <DropdownMenuContent align="start" class="w-52">
             <DropdownMenuLabel class="text-xs">
-              {{ $t('dutiables.timeline.sort.label') }}
+              {{ $t('common.sort') }}
             </DropdownMenuLabel>
             <DropdownMenuRadioGroup
               :model-value="sortMode"

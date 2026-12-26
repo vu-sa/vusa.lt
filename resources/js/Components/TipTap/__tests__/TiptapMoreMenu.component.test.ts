@@ -65,7 +65,7 @@ describe('TiptapMoreMenu', () => {
   it('carries undo and redo for phones when asked', () => {
     const wrapper = mountMenu({ editor: makeEditor(), tools: toolsFor('description'), showHistory: true });
 
-    expect(wrapper.text()).toContain('rich-content.undo');
-    expect(wrapper.text()).toContain('rich-content.redo');
+    expect(wrapper.text()).toContain('common.undo');
+    expect(wrapper.text()).toContain('common.redo');
   });
 });

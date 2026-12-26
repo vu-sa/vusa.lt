@@ -37,7 +37,7 @@ describe('DocumentFileActions', () => {
     const removed = { ...file, removed_from_sharepoint_at: '2026-10-28' };
     const wrapper = mount(DocumentFileActions, { props: { file: removed } as never });
     const button = wrapper.get('button[data-action="delete"]');
-    expect(button.text()).toBe('Ištrinti');
+    expect(button.text()).toBe('common.delete');
     expect(wrapper.find('a[href="https://vusa.sharepoint.com/test"]').exists()).toBe(false);
     await button.trigger('click');
     expect(wrapper.emitted('delete')?.[0]).toEqual([removed]);

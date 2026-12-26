@@ -454,7 +454,7 @@ describe('campaign choice and selection stability', () => {
     expect(wrapper.text()).not.toContain('action_window.activity_request.review.change_people');
     expect(previewExecute).toHaveBeenLastCalledWith({ institution_ids: ['a'], campaign_type: campaignType });
 
-    await wrapper.get('button[aria-label="action_window.common.back"]').trigger('click');
+    await wrapper.get('button[aria-label="common.back"]').trigger('click');
     await flushPromises();
     expect(window.current.value.id).toBe('activity.campaign');
     expect(wrapper.text()).toContain('action_window.common.step 1 / 2');

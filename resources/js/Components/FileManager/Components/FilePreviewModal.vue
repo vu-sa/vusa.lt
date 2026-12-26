@@ -21,10 +21,10 @@
           </div>
 
           <div class="flex shrink-0 items-center gap-1">
-            <Button variant="ghost" size="icon" :title="$t('files.ui.copy_link')" :aria-label="$t('files.ui.copy_link')" @click="emit('copyLink', current)">
+            <Button variant="ghost" size="icon" :title="$t('common.copy_link')" :aria-label="$t('common.copy_link')" @click="emit('copyLink', current)">
               <Link2 class="size-4" aria-hidden="true" />
             </Button>
-            <Button variant="ghost" size="icon" as="a" :href="originalUrl" :download="current.name" :title="$t('files.ui.download')" :aria-label="$t('files.ui.download')">
+            <Button variant="ghost" size="icon" as="a" :href="originalUrl" :download="current.name" :title="$t('common.download')" :aria-label="$t('common.download')">
               <Download class="size-4" aria-hidden="true" />
             </Button>
             <Button
@@ -43,7 +43,7 @@
               <Info class="size-4" aria-hidden="true" />
             </Button>
             <DialogClose as-child>
-              <Button variant="outline" size="icon" :aria-label="$t('files.ui.close')">
+              <Button variant="outline" size="icon" :aria-label="$t('common.close')">
                 <X class="size-4" aria-hidden="true" />
               </Button>
             </DialogClose>

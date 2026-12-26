@@ -28,7 +28,7 @@
           @click="openSheet"
         >
           <CalendarClock aria-hidden="true" />
-          {{ period ? formatReservationPeriod(period.start, period.end) : $t('reservations.cart.pick_period') }}
+          {{ period ? formatReservationPeriod(period.start, period.end) : $t('common.choose_time') }}
         </Button>
         <Button v-if="canCreate" as-child variant="brand">
           <Link :href="route('resources.create')">
@@ -367,8 +367,8 @@ onMounted(() => {
 });
 const rowActions = (item: ResourceSearchResult): AdminRecordAction[] => [
   collectionCopyLinkAction(route('resources.show', item.id)),
-  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('resources.edit', item.id) }] : []),
-  ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${nameOf(item)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('resources.edit', item.id) }] : []),
+  ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${nameOf(item)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ];
 
 const rowAbilities = useRowAbilities('resources', () => source.items.value.map(item => item.id));

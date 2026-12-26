@@ -55,19 +55,19 @@
             </button>
             <Button
               type="button" variant="ghost" size="icon" :disabled="index === 0"
-              :aria-label="$t('settings.document_settings.move_up')" @click="move(index, -1)"
+              :aria-label="$t('common.move_up')" @click="move(index, -1)"
             >
               <ArrowUp class="size-4" />
             </Button>
             <Button
               type="button" variant="ghost" size="icon" :disabled="index === form.recommendations.length - 1"
-              :aria-label="$t('settings.document_settings.move_down')" @click="move(index, 1)"
+              :aria-label="$t('common.move_down')" @click="move(index, 1)"
             >
               <ArrowDown class="size-4" />
             </Button>
             <Button
               type="button" variant="ghost" size="icon"
-              :aria-label="$t('settings.document_settings.remove')" @click="form.recommendations.splice(index, 1)"
+              :aria-label="$t('common.remove')" @click="form.recommendations.splice(index, 1)"
             >
               <Trash2 class="size-4" />
             </Button>

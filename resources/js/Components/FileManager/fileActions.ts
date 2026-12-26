@@ -16,9 +16,9 @@ export function fileActionsFor(file: FileEntry, abilities: FileManagerAbilities)
   }
   actions.push(
     { key: 'details', label: $t('files.ui.details'), icon: Info },
-    { key: 'copyLink', label: $t('files.ui.copy_link'), icon: Link2 },
+    { key: 'copyLink', label: $t('common.copy_link'), icon: Link2 },
     { key: 'open', label: $t('files.ui.open_original'), icon: ExternalLink },
-    { key: 'download', label: $t('files.ui.download'), icon: Download },
+    { key: 'download', label: $t('common.download'), icon: Download },
   );
   if (abilities.update) {
     actions.push(
@@ -27,7 +27,7 @@ export function fileActionsFor(file: FileEntry, abilities: FileManagerAbilities)
     );
   }
   if (abilities.delete) {
-    actions.push({ key: 'delete', label: $t('files.ui.delete'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true });
   }
 
   return actions;

@@ -8,7 +8,7 @@
       v-model:open="open"
       :title
       :description
-      :confirm-label="confirmLabel ?? $t('Ištrinti')"
+      :confirm-label="confirmLabel ?? $t('common.delete')"
       destructive
       @confirm="emit('confirm')"
     />

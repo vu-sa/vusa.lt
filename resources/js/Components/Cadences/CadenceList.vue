@@ -64,7 +64,7 @@
       :open="toDelete !== null"
       :title="$t('cadences.delete.title')"
       :description="$t('cadences.delete.description', { label: toDelete?.label ?? '' })"
-      :confirm-label="$t('cadences.delete.confirm')"
+      :confirm-label="$t('common.delete')"
       destructive
       @update:open="open => { if (!open) toDelete = null; }"
       @confirm="confirmDelete"
@@ -147,8 +147,8 @@ const emit = defineEmits<{
 const toDelete = ref<CadenceRow | null>(null);
 
 const rowActions = (): AdminRecordAction[] => [
-  { key: 'edit', label: $t('cadences.actions.edit'), icon: Pencil, role: 'edit' },
-  { key: 'delete', label: $t('cadences.actions.delete'), icon: Trash2, destructive: true },
+  { key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' },
+  { key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true },
 ];
 
 function selectAction(key: string, cadence: CadenceRow): void {

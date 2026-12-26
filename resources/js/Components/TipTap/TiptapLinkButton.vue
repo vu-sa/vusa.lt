@@ -111,7 +111,7 @@
             <InlineCollectionSelect
               v-if="showModal"
               collection="documents"
-              :confirm-label="$t('Pridėti')"
+              :confirm-label="$t('common.add')"
               :empty-message="$t('Dokumentų nerasta')"
               :search-placeholder="$t('Ieškoti dokumento...')"
               @confirm="onDocumentConfirm"
@@ -131,7 +131,7 @@
           {{ $t('rich-content.link_as_button') }}
         </label>
         <Button type="button" variant="outline" @click="showModal = false">
-          {{ $t('Atšaukti') }}
+          {{ $t('common.cancel') }}
         </Button>
         <Button type="button" :disabled="tab === 'wiki' ? !target : !isValidTiptapLink(urlRef)" data-testid="link-apply" @click="tab === 'wiki' ? addWikiLink() : addLink()">
           {{ $t('rich-content.link_apply') }}

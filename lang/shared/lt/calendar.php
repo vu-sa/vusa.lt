@@ -9,7 +9,6 @@ return [
         'step_copy' => 'Nukopijuok nuorodą',
         'all_events' => 'Visi renginiai',
         'only_english' => 'Tik renginiai anglų kalba',
-        'copy' => 'Kopijuoti',
         'copy_failed' => 'Nepavyko nukopijuoti nuorodos...',
         'copied' => 'Nuoroda nukopijuota!',
         'step_add' => 'Pridėk prie savo kalendoriaus',

@@ -150,7 +150,6 @@ return [
     'action_view_meeting' => 'View meeting',
     'action_view_duty' => 'View duty',
     'action_view_access' => 'View my responsibilities',
-    'action_view' => 'View',
 
     'action_open_support_request' => 'Open request',
     'support_request_created_title' => 'New support request: :title',
@@ -350,7 +349,6 @@ return [
     // Notifications index page
     'index' => [
         'filter_unread' => 'Unread',
-        'actions' => 'Actions',
         'mark_all_read' => 'Mark all as read',
         'delete_read' => 'Delete read',
         'delete_all' => 'Delete all',

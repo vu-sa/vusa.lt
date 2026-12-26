@@ -62,7 +62,7 @@
     />
 
     <Button v-if="canClear" variant="ghost" size="sm" voice="sentence" data-testid="statistics-clear" @click="emit('clear')">
-      {{ $t('Išvalyti') }}
+      {{ $t('common.clear') }}
     </Button>
   </div>
 </template>

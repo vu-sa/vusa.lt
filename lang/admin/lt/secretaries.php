@@ -14,7 +14,6 @@ return [
 
     'actions' => [
         'add' => 'Priskirti',
-        'manage' => 'Keisti',
         'remove' => 'Pašalinti :name',
     ],
 
@@ -25,7 +24,6 @@ return [
 
     'picker' => [
         'title' => 'Kadencijos :term sekretoriai',
-        'confirm' => 'Išsaugoti',
         'search' => 'Ieškoti žmogaus...',
     ],
 ];

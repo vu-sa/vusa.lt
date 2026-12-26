@@ -47,7 +47,6 @@ return [
         'agenda_view' => 'Darbotvarkė',
         'complete' => 'Atlikta',
         'reopen' => 'Grąžinti',
-        'delete' => 'Ištrinti',
     ],
     'create_new' => 'Sukurti naują',
     'due' => 'Terminas',

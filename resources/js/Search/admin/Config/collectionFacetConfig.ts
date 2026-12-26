@@ -743,12 +743,12 @@ export const FACET_VALUE_LABELS: Record<string, Record<string, string>> = {
     false: 'Neįrašyta',
   },
   brought_by_students: {
-    true: 'Taip',
-    false: 'Ne',
+    true: 'common.yes',
+    false: 'common.no',
   },
   is_reservable: {
-    true: 'Taip',
-    false: 'Ne',
+    true: 'common.yes',
+    false: 'common.no',
   },
 };
 

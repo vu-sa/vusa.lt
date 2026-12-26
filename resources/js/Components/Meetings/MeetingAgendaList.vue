@@ -29,7 +29,7 @@
   >
     <template v-if="canAdd || canReorder" #actions>
       <template v-if="ordering">
-        <SectionHeaderAction tone="muted" :label="$t('Atšaukti')" :disabled="saving" @click="cancelOrder" />
+        <SectionHeaderAction tone="muted" :label="$t('common.cancel')" :disabled="saving" @click="cancelOrder" />
         <SectionHeaderAction :icon="Save" :label="$t('Išsaugoti tvarką')" :disabled="saving || !changed" @click="saveOrder" />
       </template>
       <template v-else>
@@ -214,7 +214,7 @@ const timeRange = (item: AgendaListItem) => {
 
 // The title opens the record, so editing in place is the row's one action.
 const rowActions = (item: AgendaListItem): AdminRecordAction[] => item.can?.update
-  ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit', primary: true, loading: props.loadingItemId === item.id }]
+  ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit', primary: true, loading: props.loadingItemId === item.id }]
   : [];
 
 const ordering = ref(false);

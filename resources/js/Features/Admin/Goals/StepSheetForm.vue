@@ -66,7 +66,7 @@
             </Button>
           </template>
         </MultiCollectionSelectDialog>
-        <Button v-if="referenceLabel" type="button" variant="ghost" size="icon" :aria-label="$t('Išvalyti')" class="pointer-coarse:size-11" @click="setReference(null)">
+        <Button v-if="referenceLabel" type="button" variant="ghost" size="icon" :aria-label="$t('common.clear')" class="pointer-coarse:size-11" @click="setReference(null)">
           <X class="size-4" />
         </Button>
       </div>

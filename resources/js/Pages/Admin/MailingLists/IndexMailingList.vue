@@ -160,8 +160,8 @@ function importFromMailman(): void {
   });
 }
 const rowActions = (item: MailingListRow): AdminRecordAction[] => [
-  { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('mailingLists.show', item.id) },
-  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('mailingLists.show', { mailingList: item.id, action: 'edit' }) }] : []),
+  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('mailingLists.show', item.id) },
+  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('mailingLists.show', { mailingList: item.id, action: 'edit' }) }] : []),
   ...(item.address
     ? [{
         key: 'copy',

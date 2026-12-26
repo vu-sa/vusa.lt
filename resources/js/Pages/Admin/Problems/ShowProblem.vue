@@ -255,7 +255,7 @@ const primaryAction = computed<RecordAction | undefined>(() => {
   if (props.canUpdate) {
     return {
       key: 'edit',
-      label: $t('Redaguoti'),
+      label: $t('common.edit'),
       icon: Edit,
       href: route('problems.edit', props.problem.id),
     };

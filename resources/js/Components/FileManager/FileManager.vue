@@ -119,7 +119,7 @@
       <Button variant="outline" voice="sentence" size="sm" :disabled="downloading" @click="downloadChecked">
         <Spinner v-if="downloading" class="size-4" />
         <Download v-else class="size-4" aria-hidden="true" />
-        <span class="max-sm:sr-only">{{ $t('files.ui.download') }}</span>
+        <span class="max-sm:sr-only">{{ $t('common.download') }}</span>
       </Button>
       <Button v-if="abilities.update" variant="outline" voice="sentence" size="sm" @click="moveTarget = [...checked]">
         <FolderInput class="size-4" aria-hidden="true" />
@@ -134,7 +134,7 @@
         @click="pendingDelete = { kind: 'files', paths: [...checked] }"
       >
         <Trash2 class="size-4" aria-hidden="true" />
-        <span class="max-sm:sr-only">{{ $t('files.ui.delete') }}</span>
+        <span class="max-sm:sr-only">{{ $t('common.delete') }}</span>
       </Button>
     </CollectionSelectionBar>
 
@@ -162,7 +162,7 @@
       :open="pendingDelete?.kind === 'folder'"
       :title="$t('files.ui.confirm_delete_folder_title')"
       :description="$t('files.ui.confirm_delete_folder_body', { name: deleteFolderName })"
-      :confirm-label="$t('files.ui.delete')"
+      :confirm-label="$t('common.delete')"
       destructive
       @update:open="(open) => !open && (pendingDelete = null)"
       @confirm="confirmDelete"
@@ -499,7 +499,7 @@ function handleFolderAction(key: string, directory: FolderLike) {
 
 function copyLink(file: FileEntry) {
   void copy(`${window.location.origin}${publicUrl(file.path)}`).then(() => {
-    toasts.success($t('files.ui.link_copied'));
+    toasts.success($t('common.link_copied'));
   });
 }
 

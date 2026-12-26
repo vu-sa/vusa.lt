@@ -6,7 +6,7 @@
         v-if="canGoBack"
         type="button"
         :class="[BUTTON_CLASS, 'justify-self-start']"
-        :aria-label="$t('action_window.common.back')"
+        :aria-label="$t('common.back')"
         @click="emit('back')"
       >
         <ChevronLeft class="size-4" />
@@ -34,7 +34,7 @@
       <button
         type="button"
         :class="[BUTTON_CLASS, 'justify-self-end']"
-        :aria-label="$t('action_window.common.close')"
+        :aria-label="$t('common.close')"
         @click="emit('close')"
       >
         <X class="size-4" />

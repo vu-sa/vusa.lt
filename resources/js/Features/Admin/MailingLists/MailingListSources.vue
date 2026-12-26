@@ -27,7 +27,7 @@
             class="pointer-coarse:h-11"
             @click="removeTarget = source"
           >
-            {{ $t('mailing_lists.sources.remove') }}
+            {{ $t('common.remove') }}
           </Button>
         </li>
       </ul>
@@ -60,7 +60,7 @@
             class="pointer-coarse:h-11"
             @click="removeExclusion(exclusion.id)"
           >
-            {{ $t('mailing_lists.exclusions.remove') }}
+            {{ $t('common.remove') }}
           </Button>
         </li>
       </ul>
@@ -84,7 +84,7 @@
     <ConfirmDialog
       :open="removeTarget !== null"
       :title="$t('mailing_lists.sources.remove_confirm', { name: removeTarget?.label ?? '' })"
-      :confirm-label="$t('mailing_lists.sources.remove')"
+      :confirm-label="$t('common.remove')"
       destructive
       @update:open="!$event && (removeTarget = null)"
       @confirm="removeSource"

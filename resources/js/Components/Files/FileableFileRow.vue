@@ -45,10 +45,10 @@ const emit = defineEmits<{
 const openHref = computed(() => route('fileableFiles.open', props.file.id));
 
 const actions = computed<AdminRecordAction[]>(() => [
-  { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, href: openHref.value, external: true, role: 'open', primary: true },
-  { key: 'copy', label: $t('Kopijuoti nuorodą'), icon: Link2 },
+  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, href: openHref.value, external: true, role: 'open', primary: true },
+  { key: 'copy', label: $t('common.copy_link'), icon: Link2 },
   ...(props.canDelete && props.file.public_link ? [{ key: 'revoke', label: $t('Atšaukti nuorodą'), icon: Link2Off }] : []),
-  ...(props.canDelete ? [{ key: 'delete', label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+  ...(props.canDelete ? [{ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ]);
 
 const select = (key: string) => {

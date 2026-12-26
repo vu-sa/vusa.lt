@@ -92,7 +92,7 @@
           size="icon-sm"
           variant="ghost"
           :disabled="!editor.can().chain().focus().undo().run()"
-          :title="$t('rich-content.undo')"
+          :title="$t('common.undo')"
           @click="editor.chain().focus().undo().run()"
         >
           <Undo2 class="size-3.5" />
@@ -102,7 +102,7 @@
           size="icon-sm"
           variant="ghost"
           :disabled="!editor.can().chain().focus().redo().run()"
-          :title="$t('rich-content.redo')"
+          :title="$t('common.redo')"
           @click="editor.chain().focus().redo().run()"
         >
           <Redo2 class="size-3.5" />

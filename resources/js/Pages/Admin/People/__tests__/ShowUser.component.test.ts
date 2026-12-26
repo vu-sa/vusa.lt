@@ -288,7 +288,7 @@ describe('ShowUser.vue', () => {
     expect(rows[0].text()).toContain('Užbaigti pareigas');
     expect(rows[1].text()).toContain('Ex-officio');
     expect(rows[1].text()).toContain('Deleguota');
-    expect(rows[1].text()).toContain('Redaguoti');
+    expect(rows[1].text()).toContain('common.edit');
     expect(rows[1].text()).not.toContain('Užbaigti pareigas');
     wrapper.unmount();
   });

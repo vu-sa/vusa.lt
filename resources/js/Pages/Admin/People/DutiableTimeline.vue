@@ -81,7 +81,7 @@
         v-model:open="pickerOpen"
         collection="institutions"
         :title="$t('dutiables.timeline.page.pick_institution')"
-        :confirm-label="$t('Pasirinkti')"
+        :confirm-label="$t('common.select')"
         @confirm="onInstitutionSelected"
       />
     </header>

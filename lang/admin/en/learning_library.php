@@ -139,7 +139,6 @@ return [
         'search_placeholder' => 'Search document by title…',
         'searching' => 'Searching…',
         'no_results' => 'No documents found',
-        'clear' => 'Clear',
         'url_placeholder' => 'https://',
         'hidden_document_warning' => 'Hidden document — representatives will not be able to open it yet.',
     ],
@@ -150,6 +149,5 @@ return [
         'knowledge_action' => 'Delete entry',
         'knowledge_title' => 'Delete entry?',
         'knowledge_description' => 'The entry is removed from the wiki, and links to it in other entries become plain text.',
-        'confirm' => 'Delete',
     ],
 ];

@@ -9,7 +9,6 @@ return [
 
     // Feature spotlights (SpotlightPopover)
     'spotlight_eyebrow' => 'Nauja',
-    'spotlight_got_it' => 'Supratau',
     'spotlight_what_is_new' => 'Kas naujo?',
 
     // ViSAK overview (/mano/dashboard/atstovavimas)

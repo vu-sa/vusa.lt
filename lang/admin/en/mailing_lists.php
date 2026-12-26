@@ -56,8 +56,6 @@ return [
     'actions' => [
         'enable_managed' => 'Manage automatically',
         'disable_managed' => 'Return to manual',
-        'sync' => 'Sync',
-        'edit' => 'Edit',
         'copy_address' => 'Copy address',
         'address_copied' => 'Address copied',
         'load_preview' => 'Load differences',
@@ -66,7 +64,6 @@ return [
 
     'edit' => [
         'title' => 'Edit mailing list',
-        'submit' => 'Save',
     ],
 
     'create' => [
@@ -90,7 +87,6 @@ return [
     'sources' => [
         'intro' => 'Recipients are the union of all sources minus exclusions. Only duties in force today count.',
         'add' => 'Add source',
-        'remove' => 'Remove',
         'remove_confirm' => 'Remove source “:name”?',
         'empty_title' => 'No sources yet',
         'empty_description' => 'Add the duties, institutions or email addresses that should receive this list.',
@@ -126,13 +122,11 @@ return [
         'tenants' => 'Units',
         'authorized_tenants' => 'Your units',
         'load_failed' => 'Could not load sources. Try again.',
-        'retry' => 'Try again',
     ],
 
     'sheet' => [
         'title' => 'New source',
         'description' => 'Choose where recipients come from.',
-        'submit' => 'Add',
         'type' => 'Source',
         'target' => 'Who',
         'pick' => 'Choose…',
@@ -150,7 +144,6 @@ return [
     'exclusions' => [
         'intro' => 'These addresses are kept off the list even if a source matches them. Where a name is shown, the person stays off even if their address changes.',
         'add' => 'Add exclusion',
-        'remove' => 'Remove',
         'empty' => 'No exclusions.',
     ],
 

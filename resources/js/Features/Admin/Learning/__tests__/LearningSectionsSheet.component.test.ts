@@ -89,7 +89,7 @@ describe('learning sections', () => {
   it('edits the selected section and uses the update scope', async () => {
     const wrapper = render();
     const form = vi.mocked(useForm).mock.results[0]!.value;
-    await wrapper.get('[data-slot="managed-section"] button[aria-label^="Redaguoti"]').trigger('click');
+    await wrapper.get('[data-slot="managed-section"] button[aria-label^="common.edit"]').trigger('click');
     expect(wrapper.get<HTMLInputElement>('#section-title').element.value).toBe('Mokymai');
     await wrapper.get('[data-testid="form-locale-en"]').trigger('click');
     expect(wrapper.get<HTMLInputElement>('#section-title').element.value).toBe('Training');

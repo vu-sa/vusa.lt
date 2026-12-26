@@ -113,7 +113,7 @@
             multiple
             allow-empty
             :title="$t('Studijų programos komitetai')"
-            :confirm-label="$t('Pasirinkti')"
+            :confirm-label="$t('common.select')"
             :search-placeholder="$t('Ieškoti komiteto pagal pavadinimą')"
             :empty-message="$t('Komitetų nerasta')"
             :base-filter-by="committeeFilter"

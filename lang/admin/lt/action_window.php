@@ -94,7 +94,6 @@ return [
             'remove' => 'Šalinti klausimą',
             'bulk' => 'Įkopijuoti visą darbotvarkę',
             'bulk_description' => 'Sukūrus posėdį iš karto atsidarys langas, kur gali įklijuoti visą klausimų sąrašą.',
-            'skip' => 'Praleisti',
             'skip_description' => 'Pridėsiu klausimus vėliau.',
         ],
         'review' => [
@@ -184,9 +183,6 @@ return [
         'missing_decisions' => 'Trūksta sprendimų',
     ],
     'common' => [
-        'back' => 'Atgal',
-        'close' => 'Uždaryti',
-        'change' => 'Keisti',
         'continue' => 'Toliau',
         'step' => 'Žingsnis',
         'review' => 'Peržiūra',

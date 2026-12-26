@@ -6,8 +6,8 @@ import { i18nVue, loadLanguageAsync, reset } from 'laravel-vue-i18n';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/Components/ui/dialog';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/Components/ui/sheet';
 
-import en from '../../../../../../lang/shared/en.json';
-import lt from '../../../../../../lang/shared/lt.json';
+import en from '../../../../../../lang/php_admin_en.json';
+import lt from '../../../../../../lang/php_admin_lt.json';
 
 vi.unmock('laravel-vue-i18n');
 enableAutoUnmount(afterEach);

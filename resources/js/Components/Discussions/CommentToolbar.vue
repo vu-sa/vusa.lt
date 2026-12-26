@@ -35,10 +35,10 @@
             >
               <IndentDecrease />
             </TiptapToolButton>
-            <TiptapToolButton :label="$t('rich-content.undo')" :disabled="!editor.can().undo()" @click="editor.chain().focus().undo().run()">
+            <TiptapToolButton :label="$t('common.undo')" :disabled="!editor.can().undo()" @click="editor.chain().focus().undo().run()">
               <Undo2 />
             </TiptapToolButton>
-            <TiptapToolButton :label="$t('rich-content.redo')" :disabled="!editor.can().redo()" @click="editor.chain().focus().redo().run()">
+            <TiptapToolButton :label="$t('common.redo')" :disabled="!editor.can().redo()" @click="editor.chain().focus().redo().run()">
               <Redo2 />
             </TiptapToolButton>
             <TiptapToolButton :label="$t('rich-content.clear_formatting')" @click="commands.clearFormatting()">

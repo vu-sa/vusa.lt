@@ -164,7 +164,7 @@
     v-model:open="deleteDialogOpen"
     :title="$t('learning_library.delete.title')"
     :description="$t('learning_library.delete.description')"
-    :confirm-label="$t('learning_library.delete.confirm')"
+    :confirm-label="$t('common.delete')"
     destructive
     @confirm="destroyStep"
   />

@@ -9,7 +9,6 @@ return [
         'step_copy' => 'Copy the link',
         'all_events' => 'All events',
         'only_english' => 'English events only',
-        'copy' => 'Copy',
         'copy_failed' => "Couldn't copy the link...",
         'copied' => 'Link copied!',
         'step_add' => 'Add to your calendar',

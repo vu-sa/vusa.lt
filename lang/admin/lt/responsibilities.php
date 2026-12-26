@@ -163,7 +163,6 @@ return [
         'description' => 'Ką ši pareigybė daro. Atsakomybės suteikia ir tam reikalingas teises.',
         'empty' => 'Atsakomybių nėra',
         'add' => 'Pridėti atsakomybę',
-        'remove' => 'Pašalinti',
         'remove_confirm' => 'Pašalinti atsakomybę „:name“?',
         'via_duty_type' => 'Per tipą „:name“',
         'via_institution' => 'Per instituciją „:name“',
@@ -178,11 +177,9 @@ return [
         'tenant' => 'Padalinys',
         'institution_type' => 'Institucijų tipas',
         'type' => 'Institucijų tipas',
-        'type_placeholder' => 'Pasirinkti tipą',
         'institution' => 'Institucija',
         'institution_pick' => 'Pasirinkti instituciją',
         'institution_change' => 'Keisti',
-        'submit' => 'Pridėti',
     ],
 
     'attention' => [

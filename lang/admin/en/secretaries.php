@@ -14,7 +14,6 @@ return [
 
     'actions' => [
         'add' => 'Assign',
-        'manage' => 'Change',
         'remove' => 'Remove :name',
     ],
 
@@ -25,7 +24,6 @@ return [
 
     'picker' => [
         'title' => 'Secretaries for :term',
-        'confirm' => 'Save',
         'search' => 'Search for a person...',
     ],
 ];

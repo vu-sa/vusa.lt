@@ -15,7 +15,7 @@
         :initial-hits="selected ? [selected] : []"
         :title="$t('Pasirink posėdį')"
         :description="$t('meetings.announce.external_not_allowed')"
-        :confirm-label="$t('Pasirinkti')"
+        :confirm-label="$t('common.select')"
         :search-placeholder="$t('Ieškoti posėdžio...')"
         :empty-message="$t('Posėdžių nerasta')"
         @confirm="selected = $event[0] ?? null"

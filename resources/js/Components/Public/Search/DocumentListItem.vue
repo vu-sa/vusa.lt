@@ -55,23 +55,23 @@
               :class="actionClass"
               @click="trackDocumentClick"
             >
-              <span class="sr-only">{{ $t('download') }}</span>
+              <span class="sr-only">{{ $t('common.download') }}</span>
               <IFluentArrowDownload20Regular class="size-4" />
             </a>
           </TooltipTrigger>
           <TooltipContent side="bottom">
-            {{ $t('download') }}
+            {{ $t('common.download') }}
           </TooltipContent>
         </Tooltip>
 
         <Tooltip v-if="document.link_url || document.share_url">
           <TooltipTrigger as-child>
-            <button type="button" :aria-label="$t('search.document_copy_link')" :class="[actionClass, 'max-sm:hidden']" @click="copyShareUrl">
+            <button type="button" :aria-label="$t('common.copy_link')" :class="[actionClass, 'max-sm:hidden']" @click="copyShareUrl">
               <IFluentLink20Regular class="size-4" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="bottom">
-            {{ $t('search.document_copy_link') }}
+            {{ $t('common.copy_link') }}
           </TooltipContent>
         </Tooltip>
       </div>
@@ -150,7 +150,7 @@ const copyShareUrl = async () => {
     toasts.success($t('search.document_copy_link_success'));
   }
   catch {
-    toasts.error($t('search.document_copy_link_error'));
+    toasts.error($t('common.link_copy_failed'));
   }
 };
 </script>

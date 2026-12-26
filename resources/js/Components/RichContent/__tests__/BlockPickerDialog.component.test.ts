@@ -58,7 +58,7 @@ describe('BlockPickerDialog', () => {
     const wrapper = await mountDialog();
     await wrapper.find('input[type="search"]').setValue('xyznonexistent');
     await flushPromises();
-    expect(wrapper.text()).toContain('rich-content.no_content_types_found');
+    expect(wrapper.text()).toContain('common.nothing_found');
   });
 
   it('shows a fallback message for a type with no live sample (news)', async () => {

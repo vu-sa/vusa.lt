@@ -225,7 +225,7 @@ describe('DocumentListItem', () => {
       global: { stubs },
     });
 
-    await wrapper.get('button[aria-label="search.document_copy_link"]').trigger('click');
+    await wrapper.get('button[aria-label="common.copy_link"]').trigger('click');
 
     expect(writeText).toHaveBeenCalledWith('https://ataskaita2023.vusa.lt');
   });

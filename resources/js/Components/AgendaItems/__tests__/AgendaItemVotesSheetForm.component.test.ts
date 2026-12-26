@@ -45,7 +45,7 @@ describe('AgendaItemVotesSheetForm', () => {
   it('leaves the live votes alone until saved, then writes order, main and titles back with their answers', async () => {
     const { wrapper, form, saveThen } = factory();
 
-    await wrapper.findAll('[aria-label="Perkelti žemyn"]')[0]!.trigger('click');
+    await wrapper.findAll('[aria-label="common.move_down"]')[0]!.trigger('click');
     await wrapper.findAll('[data-testid="manage-vote-main"]')[0]!.trigger('click');
     await wrapper.findAll('input')[0]!.setValue('Pirmas');
     expect(form.votes.map(v => v.id)).toEqual(['a', 'b']);

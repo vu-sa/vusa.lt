@@ -26,7 +26,7 @@
           variant="ghost"
           size="icon"
           class="shrink-0 text-muted-foreground hover:text-destructive"
-          :aria-label="$t('Ištrinti')"
+          :aria-label="$t('common.delete')"
           data-testid="delete-public-url"
           @click="confirmDelete(props.destroyRoute(row.id))"
         >
@@ -42,7 +42,7 @@
       v-model:open="isOpen"
       :title="$t('Ištrinti šį adresą?')"
       :description="$t('Šis adresas nustos veikti ir nukreipti į dabartinį puslapį. Šio veiksmo negalima atšaukti.')"
-      :confirm-label="$t('Ištrinti')"
+      :confirm-label="$t('common.delete')"
       destructive
       @confirm="executeDelete"
     />

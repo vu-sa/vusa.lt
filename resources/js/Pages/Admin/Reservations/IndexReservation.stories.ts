@@ -86,7 +86,7 @@ export const MergeSelection = meta.story({
     const rows = (await canvas.findAllByRole('checkbox')).filter(box => !box.closest('thead') && !box.hasAttribute('disabled'));
     await userEvent.click(rows[0]!);
     await userEvent.click(rows[1]!);
-    await expect(await canvas.findByRole('button', { name: trans('Sujungti') })).toBeVisible();
+    await expect(await canvas.findByRole('button', { name: trans('common.merge') })).toBeVisible();
   },
 });
 export const Phone = meta.story({ ...phoneStory });

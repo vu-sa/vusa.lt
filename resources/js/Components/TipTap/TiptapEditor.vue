@@ -74,14 +74,14 @@
         <TiptapMoreMenu :editor :tools show-history />
         <div class="hidden items-center gap-0.5 sm:flex">
           <TiptapToolButton
-            :label="$t('rich-content.undo')"
+            :label="$t('common.undo')"
             :disabled="!editor.can().undo()"
             @click="editor.chain().focus().undo().run()"
           >
             <Undo2 />
           </TiptapToolButton>
           <TiptapToolButton
-            :label="$t('rich-content.redo')"
+            :label="$t('common.redo')"
             :disabled="!editor.can().redo()"
             @click="editor.chain().focus().redo().run()"
           >

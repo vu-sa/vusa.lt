@@ -17,8 +17,6 @@ return [
 
     // Filters and sorting
     'search_in' => 'Ieškoti',
-    'active_filters' => 'Aktyvūs filtrai',
-    'clear_all' => 'Išvalyti viską',
 
     // Filter options
     'language' => 'Kalba',
@@ -36,9 +34,7 @@ return [
     'document_link_badge' => 'Nuoroda',
     'document_link_hint' => 'Šis įrašas veda į išorinę svetainę',
     'document_link_unresolved' => 'Šis įrašas yra nuoroda į išorinę svetainę, tačiau tikslus adresas dar nenustatytas – atsidarys „SharePoint" peržiūra.',
-    'document_copy_link' => 'Kopijuoti nuorodą',
     'document_copy_link_success' => 'Nuoroda nukopijuota į iškarpinę!',
-    'document_copy_link_error' => 'Nepavyko nukopijuoti nuorodos',
 
     // Facet sidebar specific
     'document_type' => 'Dokumentų tipas',
@@ -48,7 +44,6 @@ return [
     'no_results_criteria' => 'Pagal jūsų paieškos kriterijus dokumentų nerasta.',
 
     // Filter component specific
-    'clear_all' => 'Išvalyti',
     'most_important' => 'Svarbiausi',
     'years' => 'Metai',
 

@@ -35,10 +35,10 @@
         <InactiveInstitutionBadge v-if="subject === 'institution'" :active="link.other.is_active" />
         <template v-if="canManage">
           <Button variant="ghost" size="sm" voice="sentence" class="pointer-coarse:h-11" data-testid="relationship-link-edit" @click="openEdit(link)">
-            {{ $t('Redaguoti') }}
+            {{ $t('common.edit') }}
           </Button>
           <Button variant="ghost" size="sm" voice="sentence" class="pointer-coarse:h-11" data-testid="relationship-link-remove" @click="removeTarget = link">
-            {{ $t('Pašalinti') }}
+            {{ $t('common.remove') }}
           </Button>
         </template>
       </li>
@@ -64,7 +64,7 @@
     :open="removeTarget !== null"
     :title="$t('Pašalinti ryšį?')"
     :description="$t('Susietų institucijų nariai gali nebematyti vieni kitų posėdžių.')"
-    :confirm-label="$t('Pašalinti')"
+    :confirm-label="$t('common.remove')"
     destructive
     @update:open="value => { if (!value) removeTarget = null; }"
     @confirm="remove"

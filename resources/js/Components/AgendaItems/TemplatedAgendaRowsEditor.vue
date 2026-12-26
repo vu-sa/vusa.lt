@@ -75,7 +75,7 @@
           variant="ghost"
           size="icon"
           class="mt-1 size-9 shrink-0 text-muted-foreground hover:text-destructive pointer-coarse:size-11"
-          :aria-label="$t('agenda_templates.ui.remove_row')"
+          :aria-label="$t('common.remove_row')"
           data-action="remove-row"
           @click="remove(index)"
         >

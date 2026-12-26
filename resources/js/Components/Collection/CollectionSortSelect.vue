@@ -4,12 +4,12 @@
     :class="[controlVariants({ size: 'sm', voice: 'sentence' }), 'relative min-w-0 pr-9 focus-within:border-brand']"
     data-slot="collection-sort-select"
   >
-    <span class="text-muted-foreground">{{ $t('Rikiuoti') }}</span>
+    <span class="text-muted-foreground">{{ $t('common.sort') }}</span>
     <span class="hidden max-w-44 truncate sm:inline">{{ selectedLabel }}</span>
     <ChevronDown class="pointer-events-none absolute right-3 size-4 text-muted-foreground" aria-hidden="true" />
     <select
       :value="modelValue"
-      :aria-label="$t('Rikiuoti')"
+      :aria-label="$t('common.sort')"
       class="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
       @change="emit('update:modelValue', ($event.target as HTMLSelectElement).value)"
     >

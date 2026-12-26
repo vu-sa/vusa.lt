@@ -55,7 +55,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const isIndeterminate = computed(() => props.indeterminate);
 const isActive = computed(() => props.active);
-const ariaLabel = computed(() => props.label || $t('Kraunama...'));
+const ariaLabel = computed(() => props.label || $t('common.loading'));
 
 const boundedValue = computed(() => {
   if (props.modelValue === undefined) return 0;

@@ -13,7 +13,7 @@ class Created extends ReservationResourceState
 
     public function description(): string
     {
-        return __('state.description.reservation_resource.created');
+        return __('reservations.status_description.created');
     }
 
     public function handleApprove(): void

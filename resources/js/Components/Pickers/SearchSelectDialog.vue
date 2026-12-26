@@ -48,7 +48,7 @@
         </span>
         <div class="flex items-center gap-2">
           <Button variant="outline" voice="sentence" @click="cancel">
-            {{ $t('Atšaukti') }}
+            {{ $t('common.cancel') }}
           </Button>
           <Button variant="brand" :disabled="!allowEmpty && selectedHits.length === 0" @click="confirm">
             {{ confirmLabel ?? $t('Pridėti pasirinktus') }}

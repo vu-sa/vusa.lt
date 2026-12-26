@@ -25,7 +25,7 @@ describe('SheetForm.vue', () => {
         open: true,
         title: 'Priskirti narį',
         description: 'Priskirk naudotoją pareigoms.',
-        saveLabel: 'Išsaugoti',
+        saveLabel: 'common.save',
       },
       slots: {
         default: '<div data-testid="form-body">Form Fields</div>',
@@ -36,8 +36,8 @@ describe('SheetForm.vue', () => {
     expect(wrapper.text()).toContain('Priskirti narį');
     expect(wrapper.text()).toContain('Priskirk naudotoją pareigoms.');
     expect(wrapper.find('[data-testid="form-body"]').exists()).toBe(true);
-    expect(wrapper.text()).toContain('Išsaugoti');
-    expect(wrapper.text()).toContain('Atšaukti');
+    expect(wrapper.text()).toContain('common.save');
+    expect(wrapper.text()).toContain('common.cancel');
   });
 
   it('shows required guidance only when the caller has mixed fields', async () => {
@@ -110,7 +110,7 @@ describe('SheetForm.vue', () => {
       global: { stubs },
     });
 
-    const cancelButton = wrapper.findAll('button').find(b => b.text().includes('Atšaukti'));
+    const cancelButton = wrapper.findAll('button').find(b => b.text().includes('common.cancel'));
     await cancelButton?.trigger('click');
 
     expect(wrapper.emitted('cancel')).toHaveLength(1);
@@ -118,7 +118,7 @@ describe('SheetForm.vue', () => {
   });
 
   describe('unsaved changes', () => {
-    const cancel = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('button').find(b => b.text().includes('Atšaukti'))!;
+    const cancel = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('button').find(b => b.text().includes('common.cancel'))!;
 
     it('asks before throwing edits away, and only closes once confirmed', async () => {
       const wrapper = mount(SheetForm, { props: { open: true, title: 'Forma', dirty: true }, global: { stubs } });
@@ -155,6 +155,6 @@ describe('SheetForm.vue', () => {
     const footer = wrapper.get('button[type="submit"]').element.parentElement!;
     expect(body.contains(remove)).toBe(true);
     expect(footer.contains(remove)).toBe(false);
-    expect(footer.textContent).toContain('Atšaukti');
+    expect(footer.textContent).toContain('common.cancel');
   });
 });

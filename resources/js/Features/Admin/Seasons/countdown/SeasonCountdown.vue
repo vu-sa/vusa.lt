@@ -15,7 +15,7 @@
           'pointer-coarse:size-11 pointer-coarse:-m-3.5',
         ]"
         :aria-pressed="gusting"
-        :aria-label="gusting ? $t('season_countdown.snow_stop') : $t('season_countdown.snow')"
+        :aria-label="gusting ? $t('season.countdown.snow_stop') : $t('season.countdown.snow')"
         data-slot="season-countdown-snow"
         @click="toggle"
       >
@@ -71,10 +71,10 @@ const remaining = computed(() => {
   const hours = Math.floor((totalMinutes % (DAY / MINUTE)) / (HOUR / MINUTE));
   const minutes = String(totalMinutes % (HOUR / MINUTE));
   if (days > 0) {
-    return $t('season_countdown.days_hours_minutes', { days: String(days), hours: String(hours), minutes });
+    return $t('season.countdown.days_hours_minutes', { days: String(days), hours: String(hours), minutes });
   }
   return hours > 0
-    ? $t('season_countdown.hours_minutes', { hours: String(hours), minutes })
-    : $t('season_countdown.minutes', { minutes });
+    ? $t('season.countdown.hours_minutes', { hours: String(hours), minutes })
+    : $t('season.countdown.minutes', { minutes });
 });
 </script>

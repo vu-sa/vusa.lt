@@ -50,7 +50,7 @@
         data-slot="ornament-card-open"
         @click.stop="emit('open')"
       >
-        {{ $t('season.tree.card_open') }}
+        {{ $t('common.open') }}
         <ArrowUpRight class="size-4" aria-hidden="true" />
       </button>
 

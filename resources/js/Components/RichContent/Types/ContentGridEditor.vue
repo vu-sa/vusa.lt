@@ -257,7 +257,7 @@
           <div class="mt-2 flex justify-center">
             <Button variant="ghost" :disabled="isMaxColumnsReached(row)" @click="addColumn(rowIndex)">
               <IFluentAdd24Filled />
-              {{ $t('Pridėti stulpelį') }}
+              {{ $t('common.add_column') }}
             </Button>
             <TooltipProvider v-if="isMaxColumnsReached(row)">
               <Tooltip>
@@ -279,7 +279,7 @@
       <div class="mt-2 flex justify-center">
         <Button variant="ghost" @click="addRow">
           <IFluentAdd24Filled />
-          {{ $t('Pridėti eilutę') }}
+          {{ $t('common.add_row') }}
         </Button>
       </div>
     </template>

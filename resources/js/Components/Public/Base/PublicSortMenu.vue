@@ -69,7 +69,7 @@ const props = defineProps<{
 
 const model = defineModel<T>({ required: true });
 
-const label = computed(() => props.label ?? $t('Rikiuoti'));
+const label = computed(() => props.label ?? $t('common.sort'));
 const current = computed(() => props.options.find(option => option.value === model.value));
 const isChanged = computed(() => model.value !== props.defaultValue);
 </script>

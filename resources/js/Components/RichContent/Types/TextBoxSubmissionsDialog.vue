@@ -81,7 +81,7 @@
                   <AlertDialogDescription>{{ $t('rich-content.text_box_delete_all_confirm_description') }}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>{{ $t('rich-content.cancel') }}</AlertDialogCancel>
+                  <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
                   <AlertDialogAction
                     variant="destructive"
                     @click="handleDeleteAll"
@@ -150,7 +150,7 @@
                     variant="ghost"
                     size="icon"
                     class="text-destructive hover:text-destructive"
-                    :aria-label="$t('rich-content.text_box_delete')"
+                    :aria-label="$t('common.delete')"
                     @click="confirmDeleteOne(submission.id)"
                   >
                     <Trash2 class="size-4" />
@@ -213,13 +213,13 @@
         <AlertDialogDescription>{{ $t('rich-content.text_box_delete_confirm_description') }}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>{{ $t('rich-content.cancel') }}</AlertDialogCancel>
+        <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
         <AlertDialogAction
           variant="destructive"
           :disabled="isDeletingOne"
           @click="handleDeleteOne"
         >
-          {{ $t('rich-content.text_box_delete') }}
+          {{ $t('common.delete') }}
         </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>

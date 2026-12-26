@@ -6,8 +6,8 @@
         v-if="hit.viewHref"
         type="button"
         :class="buttonClasses"
-        :title="$t('Peržiūrėti')"
-        :aria-label="$t('Peržiūrėti')"
+        :title="$t('common.view')"
+        :aria-label="$t('common.view')"
         @click.stop="visit(hit.viewHref)"
       >
         <Eye class="size-4" />
@@ -16,8 +16,8 @@
         v-if="hit.editHref"
         type="button"
         :class="buttonClasses"
-        :title="$t('Redaguoti')"
-        :aria-label="$t('Redaguoti')"
+        :title="$t('common.edit')"
+        :aria-label="$t('common.edit')"
         @click.stop="visit(hit.editHref)"
       >
         <Pencil class="size-4" />

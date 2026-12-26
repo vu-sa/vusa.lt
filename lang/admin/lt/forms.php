@@ -149,11 +149,6 @@ return [
     'field_model_attributes' => [
         'fullname' => 'Pavadinimas',
     ],
-    'add' => 'Pridėti',
-    'submit' => 'Pateikti',
-    'cancel' => 'Atšaukti',
-    'delete' => 'Ištrinti',
-    'edit' => 'Redaguoti',
     'messages' => [
         'submission_deleted' => 'Atsakymas ištrintas.',
         'all_submissions_deleted' => 'Visi atsakymai ištrinti.',

@@ -61,7 +61,7 @@
               <Button
                 size="icon-sm"
                 variant="ghost"
-                :aria-label="$t('Uždaryti')"
+                :aria-label="$t('common.close')"
                 @click="popoverOpen = false"
               >
                 <X class="size-4" />
@@ -120,7 +120,7 @@
         data-slot="impersonation-bar-close"
         size="icon-sm"
         variant="ghost"
-        :aria-label="$t('Uždaryti')"
+        :aria-label="$t('common.close')"
         @click="dismissed = true"
       >
         <X class="size-4" />

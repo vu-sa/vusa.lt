@@ -49,7 +49,7 @@
             <ActiveFilterChips
               class="flex-wrap"
               :chips="activeChips"
-              :label="$t('Aktyvūs filtrai')"
+              :label="$t('common.active_filters')"
               @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
               @clear="clearFilters"
             >

@@ -58,7 +58,6 @@ return [
         'group_empty' => 'Dar neužpildyta.',
         'group_fill' => 'Užpildyti',
         'reasoning_hint' => 'Balsavus prieš ar susilaikius, verta pagrįsti studentų poziciją.',
-        'remove_row' => 'Pašalinti eilutę',
         'details_missing' => 'Trūksta šablono laukų',
         'details_fill' => 'Užpildyti šablono laukus',
         'plain' => 'Paprastas klausimas',

@@ -9,7 +9,7 @@
           </Button>
         </div>
         <Button type="button" variant="ghost" class="min-h-11" @click="open = false">
-          {{ $t('Uždaryti') }}
+          {{ $t('common.close') }}
         </Button>
       </div>
       <p v-if="error" role="alert" class="p-4 text-destructive">

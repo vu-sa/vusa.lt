@@ -94,7 +94,7 @@ describe('RCGridColumnOptions', () => {
     hotspots.openPopover('grid-1:col-0-0');
     await wrapper.vm.$nextTick();
 
-    const removeButtons = wrapper.findAll('button').filter(b => b.text().includes('rich-content.grid_remove_column'));
+    const removeButtons = wrapper.findAll('button').filter(b => b.text().includes('common.remove_column'));
     expect(removeButtons[0]!.attributes('disabled')).toBeDefined();
   });
 
@@ -103,7 +103,7 @@ describe('RCGridColumnOptions', () => {
     hotspots.openPopover('grid-1:col-0-0');
     await wrapper.vm.$nextTick();
 
-    const removeButtons = wrapper.findAll('button').filter(b => b.text().includes('rich-content.grid_remove_column'));
+    const removeButtons = wrapper.findAll('button').filter(b => b.text().includes('common.remove_column'));
     await removeButtons[0]!.trigger('click');
     expect(wrapper.emitted('remove')).toBeTruthy();
   });

@@ -139,7 +139,7 @@
     :open="stepToDelete !== null"
     :title="$t('goals.steps.delete_confirm')"
     :description="$t('goals.steps.delete_description')"
-    :confirm-label="$t('Ištrinti')"
+    :confirm-label="$t('common.delete')"
     destructive
     @update:open="!$event && (stepToDelete = null)"
     @confirm="deleteStep"
@@ -149,7 +149,7 @@
     v-model:open="deleteOpen"
     :title="$t('goals.delete_confirm')"
     :description="$t('goals.delete_description')"
-    :confirm-label="$t('Ištrinti')"
+    :confirm-label="$t('common.delete')"
     destructive
     @confirm="router.delete(route('goals.destroy', goal.id))"
   />
@@ -240,7 +240,7 @@ const primaryAction = computed<RecordAction | undefined>(() => (props.can.update
   : undefined));
 
 const overflowActions = computed<RecordAction[]>(() => [
-  ...(props.can.update ? [{ key: 'edit', group: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('goals.edit', props.goal.id) }] : []),
+  ...(props.can.update ? [{ key: 'edit', group: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('goals.edit', props.goal.id) }] : []),
   ...(props.goal.public_url ? [{ key: 'public', group: 'view' as const, label: $t('goals.public_link'), icon: ExternalLink, href: props.goal.public_url, external: true }] : []),
   ...(props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('goals.delete'), icon: Trash2, destructive: true }] : []),
 ]);

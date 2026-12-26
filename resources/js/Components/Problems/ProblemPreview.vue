@@ -19,7 +19,7 @@
         </Button>
         <Button v-if="problem.can_update" as-child variant="outline" size="sm">
           <Link :href="route('problems.edit', problem.id)">
-            {{ $t('Redaguoti') }}
+            {{ $t('common.edit') }}
           </Link>
         </Button>
       </slot>

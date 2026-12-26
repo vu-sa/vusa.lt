@@ -45,10 +45,6 @@ return [
 
     'actions' => [
         'add' => 'Pridėti kadenciją',
-        'edit' => 'Redaguoti',
-        'delete' => 'Ištrinti',
-        'save' => 'Išsaugoti',
-        'cancel' => 'Atšaukti',
         'link_meeting' => 'Susieti su posėdžiu',
         'unlink_meeting' => 'Atsieti nuo posėdžio',
     ],
@@ -60,6 +56,5 @@ return [
     'delete' => [
         'title' => 'Ištrinti kadenciją?',
         'description' => 'Kadencija :label bus pašalinta. Pareigybių laikotarpiai nesikeis, bet nebeturės pagal ką lygiuotis.',
-        'confirm' => 'Ištrinti',
     ],
 ];

@@ -125,9 +125,9 @@ function changeTab(tab: string): void {
   router.get(route('mySupportRequests.index'), { tab }, { preserveState: false });
 }
 const rowActions = (item: SupportRequestItem): AdminRecordAction[] => [
-  { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('supportRequests.show', item.id) },
-  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('supportRequests.edit', item.id) }] : []),
-  ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${item.title}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('supportRequests.show', item.id) },
+  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('supportRequests.edit', item.id) }] : []),
+  ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${item.title}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ];
 
 const rowAbilities = useRowAbilities('supportRequests', () => source.items.value.map(item => item.id));

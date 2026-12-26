@@ -174,7 +174,7 @@ describe('DocumentFolderBrowser', () => {
     const wrapper = await mountBrowser();
 
     expect(wrapper.find('[data-slot="document-link-pending"]').exists()).toBe(true);
-    expect(wrapper.text()).not.toContain('Bandyti dar kartą');
+    expect(wrapper.text()).not.toContain('common.try_again');
   });
 
   it('offers a retry for a published file whose sync finished without a link', async () => {
@@ -182,7 +182,7 @@ describe('DocumentFolderBrowser', () => {
     const wrapper = await mountBrowser();
 
     expect(wrapper.find('[data-slot="document-link-failed"]').exists()).toBe(true);
-    expect(wrapper.text()).toContain('Bandyti dar kartą');
+    expect(wrapper.text()).toContain('common.try_again');
   });
 
   it('shows a read-only status on a file the user may not change', async () => {
@@ -279,7 +279,7 @@ describe('DocumentFolderBrowser', () => {
     expect(folderCalls().length).toBe(afterPublish + 1);
   });
 
-  it('adds the next files on "Rodyti daugiau"', async () => {
+  it('adds the next files on "common.show_more"', async () => {
     responses = [listing({ next_offset: 100 }), listing({ folders: [], files: [file({ id: 9, title: 'Kitas' })], next_offset: null })];
     const wrapper = await mountBrowser();
 

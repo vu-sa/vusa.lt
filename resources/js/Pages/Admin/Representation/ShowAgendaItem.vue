@@ -60,7 +60,7 @@
         </span>
         <span v-if="canUpdate && saveStatus !== 'idle'" aria-live="polite" data-slot="save-status">
           <span v-if="saveStatus === 'saving'" class="inline-flex items-center gap-1.5">
-            <Loader2 class="size-3.5 animate-spin" />{{ $t('Saugoma…') }}
+            <Loader2 class="size-3.5 animate-spin" />{{ $t('common.saving') }}
           </span>
           <span v-else-if="saveStatus === 'dirty'" class="inline-flex items-center gap-1.5 text-status-attention">
             <span class="size-1.5 bg-status-attention" />{{ $t('Neišsaugota') }}
@@ -149,7 +149,7 @@
           data-testid="agenda-item-template-facts"
         >
           <template v-if="canUpdate" #actions>
-            <SectionHeaderAction :icon="PenLine" :label="$t('Redaguoti')" @click="editTemplateFacts" />
+            <SectionHeaderAction :icon="PenLine" :label="$t('common.edit')" @click="editTemplateFacts" />
           </template>
           <dl class="-mt-3 divide-y divide-border border-b border-border text-sm">
             <div v-for="fact in templateFacts" :key="fact.key" class="grid grid-cols-[8rem_1fr] gap-x-4 py-3 sm:grid-cols-[10rem_1fr]">
@@ -801,7 +801,7 @@ const nextActions = computed<RecordNextAction[]>(() => [
     ? [{ key: 'fill-details', label: $t('agenda_templates.ui.details_fill'), icon: ListChecks, attention: true, run: () => templateFillAction('details', '', ListChecks)?.run() }]
     : []),
   ...(canUpdate.value && !form.type
-    ? [{ key: 'change-type', label: $t('meetings.item.choose_type'), icon: Shapes, attention: true, run: openTypeDialog }]
+    ? [{ key: 'change-type', label: $t('common.choose_type'), icon: Shapes, attention: true, run: openTypeDialog }]
     : []),
 ]);
 
@@ -822,7 +822,7 @@ const overflowActions = computed<RecordAction[]>(() => [
   ...(canUpdate.value && offeredSchemas.value.length > 0
     ? [{ key: 'change-template', group: 'change' as const, label: $t('agenda_templates.ui.change'), icon: ClipboardList }]
     : []),
-  { key: 'copy-link', group: 'view' as const, label: $t('Kopijuoti nuorodą'), icon: Copy },
+  { key: 'copy-link', group: 'view' as const, label: $t('common.copy_link'), icon: Copy },
   ...(props.abilities.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('meetings.item.delete'), icon: Trash2, destructive: true }] : []),
 ]);
 

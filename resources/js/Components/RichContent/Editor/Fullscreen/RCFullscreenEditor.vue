@@ -10,9 +10,9 @@
       <div class="flex h-full min-h-0 flex-col bg-background text-foreground">
         <!-- Admin chrome, like a form's bar; only the canvas below stands on the public surface. -->
         <div ref="bar" data-testid="fullscreen-toolbar" class="z-40 flex h-14 shrink-0 items-center gap-1 border-b border-border px-2 sm:gap-2 sm:px-4 md:h-16">
-          <Button v-if="!embedded" type="button" size="sm" variant="outline" :title="$t('rich-content.close_fullscreen_editor')" @click="$emit('close')">
+          <Button v-if="!embedded" type="button" size="sm" variant="outline" :title="$t('common.close')" @click="$emit('close')">
             <ArrowLeft />
-            <span :class="isNarrow && 'sr-only'">{{ $t('Grįžti') }}</span>
+            <span :class="isNarrow && 'sr-only'">{{ $t('common.go_back') }}</span>
           </Button>
           <SpotlightPopover :title="$t('editor.outline')" :description="$t('editor.outline_hint')" :is-dismissed="outlineSpotlight.isDismissed.value" @dismiss="outlineSpotlight.dismiss">
             <Button type="button" variant="ghost" size="sm" :title="$t('editor.outline')" :aria-expanded="outlineOpen" @click="outlineOpen = !outlineOpen; outlineSpotlight.dismiss()">
@@ -21,10 +21,10 @@
             </Button>
           </SpotlightPopover>
           <Separator orientation="vertical" class="mx-1 h-5! max-sm:hidden" />
-          <Button type="button" size="icon" variant="ghost" :title="$t('Atšaukti')" :aria-label="$t('Atšaukti')" :disabled="!history.canUndo" @click="history.undo()">
+          <Button type="button" size="icon" variant="ghost" :title="$t('common.undo')" :aria-label="$t('common.undo')" :disabled="!history.canUndo" @click="history.undo()">
             <Undo2 />
           </Button>
-          <Button type="button" size="icon" variant="ghost" :title="$t('editor.redo')" :aria-label="$t('editor.redo')" :disabled="!history.canRedo" @click="history.redo()">
+          <Button type="button" size="icon" variant="ghost" :title="$t('common.redo')" :aria-label="$t('common.redo')" :disabled="!history.canRedo" @click="history.redo()">
             <Redo2 />
           </Button>
 
@@ -41,7 +41,7 @@
             <DarkModeButton v-if="!isNarrow" size="icon" />
             <Button type="button" variant="brand" size="sm" data-testid="fullscreen-save" :disabled="context?.form.processing || (context && !context.ready.value)" @click="context ? context.save() : $emit('save')">
               <Save />
-              <span :class="isNarrow && 'sr-only'">{{ $t(context?.form.processing ? 'editor.saving' : 'Išsaugoti') }}</span>
+              <span :class="isNarrow && 'sr-only'">{{ $t(context?.form.processing ? 'common.saving' : 'common.save') }}</span>
             </Button>
           </div>
         </div>

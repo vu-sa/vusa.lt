@@ -145,7 +145,7 @@
       data-slot="tree-zoom-controls"
       @click.stop
     >
-      <Button variant="ghost" size="icon" class="size-11 rounded-none" :aria-label="$t('season.tree.zoom_in')" :disabled="zoom.view.scale >= ZOOM.max" @click="zoom.zoomIn">
+      <Button variant="ghost" size="icon" class="size-11 rounded-none" :aria-label="$t('common.zoom_in')" :disabled="zoom.view.scale >= ZOOM.max" @click="zoom.zoomIn">
         <Plus class="size-4" aria-hidden="true" />
       </Button>
       <Button variant="ghost" size="icon" class="size-11 rounded-none border-t border-border" :aria-label="$t('season.tree.zoom_out')" :disabled="!zoom.zoomed.value" @click="zoom.zoomOut">

@@ -36,7 +36,7 @@
     <template #cell="{ item, column }">
       <CollectionPrimaryCell v-if="column.key === 'name'" :title="title(item)" :clickable="!isDeleted && canUpdate" @open="openSheet(item)" />
       <span v-else-if="column.key === 'alias'">{{ item.alias || '—' }}</span>
-      <span v-else-if="column.key === 'topic'">{{ item.is_topic ? $t('Taip') : '—' }}</span>
+      <span v-else-if="column.key === 'topic'">{{ item.is_topic ? $t('common.yes') : '—' }}</span>
       <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
@@ -51,7 +51,7 @@
     <template #bulk-actions="{ selected }">
       <Button variant="brand" size="sm" :disabled="selected.length < 2" @click="mergeRecords = toMergeRecords(selected)">
         <Merge aria-hidden="true" />
-        {{ $t('Sujungti') }}
+        {{ $t('common.merge') }}
       </Button>
     </template>
 
@@ -135,12 +135,12 @@ const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDe
 const canMerge = computed(() => hasCollectionAction('tags.index', 'merge'));
 const rowActions = computed<CollectionRowAction[]>(() => isDeleted.value
   ? [
-      ...(canDelete.value ? [{ key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value }] : []),
+      ...(canDelete.value ? [{ key: 'restore', label: $t('common.restore'), icon: RotateCcw, primary: !canForceDelete.value }] : []),
       ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
     ]
   : [
-      ...(canUpdate.value ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil }] : []),
-      ...(canDelete.value ? [{ key: 'delete', label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      ...(canUpdate.value ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil }] : []),
+      ...(canDelete.value ? [{ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ]);
 
 const pendingIds = reactive(new Set<string>());
@@ -237,7 +237,7 @@ function mutateTag(tag: Tag, action: 'delete' | 'restore' | 'forceDelete', onRes
       if (action === 'delete') {
         toast.success($t('Žyma ištrinta.'), {
           action: {
-            label: $t('Atšaukti'),
+            label: $t('common.cancel'),
             // The hide outlives a successful delete, so the restored row stays hidden until released.
             onClick: () => mutateTag(tag, 'restore', undo),
           },

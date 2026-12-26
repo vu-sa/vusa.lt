@@ -34,7 +34,7 @@
           variant="ghost"
           size="sm"
           class="u-touch text-destructive"
-          :aria-label="$t('Pašalinti')"
+          :aria-label="$t('common.remove')"
           data-testid="former-name-remove"
           @click="emit('remove', index)"
         >

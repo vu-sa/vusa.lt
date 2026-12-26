@@ -189,7 +189,7 @@
             :options="studyProgramOptions"
             value-field="value"
             :placeholder="$t('Pasirink studijų programas')"
-            :empty-text="form.tenant_id ? $t('Nieko nerasta') : $t('Pirmiausia pasirink padalinį')"
+            :empty-text="form.tenant_id ? $t('common.nothing_found') : $t('Pirmiausia pasirink padalinį')"
           >
             <template #selected-item="{ item }">
               <span class="max-w-52 truncate" :title="item.label">{{ item.label }}</span>

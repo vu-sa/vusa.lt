@@ -194,7 +194,7 @@ describe('FormPage.vue', () => {
       const wrapper = mount(FormPage, { props: { title: 'Renginys', mode: 'view' }, global: { stubs } });
 
       expect(wrapper.find('[data-testid="form-page-eyebrow"]').text()).toBe('Peržiūri');
-      expect(wrapper.text()).not.toContain('Išsaugoti');
+      expect(wrapper.text()).not.toContain('common.save');
       expect(wrapper.text()).not.toContain('Visi pakeitimai išsaugoti');
     });
 
@@ -202,7 +202,7 @@ describe('FormPage.vue', () => {
       const wrapper = mount(FormPage, { props: { title: 'Forma' }, global: { stubs } });
 
       const formId = wrapper.find('form').attributes('id');
-      const save = wrapper.findAll('button').find(b => b.text().includes('Išsaugoti'));
+      const save = wrapper.findAll('button').find(b => b.text().includes('common.save'));
 
       expect(formId).toBeTruthy();
       expect(save?.attributes('form')).toBe(formId);

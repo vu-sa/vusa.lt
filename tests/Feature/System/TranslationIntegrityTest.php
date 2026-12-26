@@ -27,6 +27,8 @@ const DYNAMIC_TRANSLATION_KEY_PREFIXES = [
     // App\Notifications\BaseNotification::contextRows() — the row key is appended at call time;
     // NotificationContractTest asserts every act-tier label resolves.
     'notifications.context.',
+    // App\Notifications\SeasonGreetingNotification::text() — the paragraph's key is appended at call time.
+    'season.greeting_email.',
 ];
 
 /**

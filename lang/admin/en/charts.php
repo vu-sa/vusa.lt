@@ -7,7 +7,6 @@ return [
     'fewer_by' => ':count fewer',
     'points' => 'pp',
     'longest_gap' => 'Gap',
-    'in_total' => 'Total',
     'view_of' => 'View: :title',
     'download_of' => 'Download: :title',
     'picture' => 'Picture (PNG)',

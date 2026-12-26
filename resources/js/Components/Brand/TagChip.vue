@@ -14,7 +14,7 @@
       v-if="removable"
       type="button"
       class="ml-1.5 -mr-1 inline-flex size-3.5 items-center justify-center opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none"
-      :aria-label="removeAriaLabel || $t('Išvalyti')"
+      :aria-label="removeAriaLabel || $t('common.clear')"
       @click.stop="emit('remove')"
     >
       <IFluentDismiss16Regular class="size-3" />

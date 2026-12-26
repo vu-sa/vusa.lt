@@ -139,7 +139,6 @@ return [
         'search_placeholder' => 'Ieškoti dokumento pagal pavadinimą…',
         'searching' => 'Ieškoma…',
         'no_results' => 'Dokumentų nerasta',
-        'clear' => 'Išvalyti',
         'url_placeholder' => 'https://',
         'hidden_document_warning' => 'Paslėptas dokumentas — atstovai jo atidaryti kol kas negalės.',
     ],
@@ -150,6 +149,5 @@ return [
         'knowledge_action' => 'Ištrinti įrašą',
         'knowledge_title' => 'Ištrinti įrašą?',
         'knowledge_description' => 'Įrašas bus pašalintas iš wiki, o nuorodos į jį kituose įrašuose taps paprastu tekstu.',
-        'confirm' => 'Ištrinti',
     ],
 ];

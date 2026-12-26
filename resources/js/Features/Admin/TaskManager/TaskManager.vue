@@ -42,9 +42,9 @@
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
+          <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" @click="handleDelete">
-            {{ $t('forms.delete') }}
+            {{ $t('common.delete') }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

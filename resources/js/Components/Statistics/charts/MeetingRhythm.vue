@@ -3,7 +3,7 @@
     <svg :width :height="top + rows.length * ROW + 4" class="block" role="img" :aria-label="label">
       <text v-for="month in shownMonths" :key="month.label" :x="x(month.week)" y="12" class="fill-muted-foreground text-2xs">{{ month.label }}</text>
       <text v-if="!heat" :x="width - COUNT" y="12" text-anchor="end" class="fill-muted-foreground text-2xs">{{ $t('charts.longest_gap') }}</text>
-      <text :x="width" y="12" text-anchor="end" class="fill-muted-foreground text-2xs">{{ $t('charts.in_total') }}</text>
+      <text :x="width" y="12" text-anchor="end" class="fill-muted-foreground text-2xs">{{ $t('common.total') }}</text>
       <g v-for="(row, index) in rows" :key="row.key" :transform="`translate(0, ${top + index * ROW})`">
         <line :x1="0" :x2="width" :y1="ROW" :y2="ROW" class="stroke-border/60" />
         <text x="0" :y="ROW / 2" dominant-baseline="central" class="fill-foreground text-[12px]">{{ shorten(row.label) }}</text>

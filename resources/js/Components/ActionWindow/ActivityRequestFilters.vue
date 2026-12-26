@@ -5,7 +5,7 @@
       :model-value="selectedTenants"
       :options="tenants"
       :placeholder="$t('activity_requests.all_tenants')"
-      :empty-text="$t('Nieko nerasta')"
+      :empty-text="$t('common.nothing_found')"
       :max-visible-tags="2"
       @update:model-value="setTenants"
     />

@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'text_box_submit' => 'Pateikti',
     'text_box_closed_default' => 'Šio teksto lauko atsakymai šiuo metu nepriimami.',
     'text_box_success' => 'Jūsų atsakymas buvo pateiktas. Ačiū!',
     'text_box_label' => 'Tavo atsakymas',

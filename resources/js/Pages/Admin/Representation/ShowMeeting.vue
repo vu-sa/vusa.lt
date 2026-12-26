@@ -217,7 +217,7 @@
       v-model:open="showConfirmItems"
       :title="$tChoice('agenda_confirmation.all_title', unconfirmedCount, { count: String(unconfirmedCount) })"
       :description="$t('agenda_confirmation.all_body')"
-      :confirm-label="$t('agenda_confirmation.confirm')"
+      :confirm-label="$t('common.confirm')"
       @confirm="confirmItems"
     >
       <ul class="max-h-60 divide-y divide-border overflow-y-auto border-y border-border text-sm">
@@ -532,7 +532,7 @@ const showConfirmItems = ref(false);
 const onlyConfirmationsLeft = computed(() => unconfirmedCount.value > 0 && unconfirmedCount.value === props.completion.missingActions.length);
 const confirmLabel = computed(() => {
   return unconfirmedCount.value === 1
-    ? $t('agenda_confirmation.confirm')
+    ? $t('common.confirm')
     : $t('agenda_confirmation.confirm_all', { count: String(unconfirmedCount.value) });
 });
 
@@ -627,7 +627,7 @@ const overflowActions = computed<RecordAction[]>(() => {
     actions.push({ key: 'unlink-calendar', group: 'change', label: $t('Atsieti nuo kalendoriaus'), icon: CalendarX });
   }
 
-  actions.push({ key: 'copy-link', group: 'view', label: $t('Kopijuoti nuorodą'), icon: Copy });
+  actions.push({ key: 'copy-link', group: 'view', label: $t('common.copy_link'), icon: Copy });
 
   if (props.abilities.delete) {
     actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Šalinti posėdį'), icon: Trash2, destructive: true });

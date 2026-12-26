@@ -377,11 +377,11 @@ describe('ShowAgendaItem.vue', () => {
     expect(wrapper.find('[data-testid="sheet"]').exists()).toBe(false);
   });
 
-  it('shows "Pasirinkti tipą" in next actions only when unset, and a minimal eyebrow button once selected', async () => {
+  it('shows "common.choose_type" in next actions only when unset, and a minimal eyebrow button once selected', async () => {
     const unset = createWrapper({ agendaItem: { ...baseAgendaItem, type: null, votes: [] } });
     expect(unset.find('[data-testid="agenda-item-change-type"]').exists()).toBe(false);
     const chooseBtn = unset.get('[data-testid="record-next-action-change-type"]');
-    expect(chooseBtn.text()).toBe('meetings.item.choose_type');
+    expect(chooseBtn.text()).toBe('common.choose_type');
     expect(chooseBtn.attributes('data-attention')).toBe('true');
     await chooseBtn.trigger('click');
     expect(unset.findComponent({ name: 'AgendaItemTypeDialog' }).props('open')).toBe(true);

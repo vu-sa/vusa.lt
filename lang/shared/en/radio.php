@@ -5,7 +5,6 @@ return [
     'listen' => 'Listen to START FM',
     'pause' => 'Pause START FM',
     'close' => 'Stop and close START FM',
-    'retry' => 'Try again',
     'device_volume' => 'Use your device buttons to adjust volume.',
     'volume' => 'Volume',
     'mute' => 'Mute',

@@ -22,11 +22,11 @@
 
         <DialogFooter>
           <Button variant="outline" @click="open = false">
-            {{ $t('season.tree.cancel') }}
+            {{ $t('common.cancel') }}
           </Button>
           <Button :disabled="!picture || saving" data-slot="tree-picture-save" @click="save">
             <Spinner v-if="saving" />
-            {{ $t('season.picture.save') }}
+            {{ $t('common.save') }}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -41,7 +41,7 @@
         :icon="filtered ? undefined : FolderOpen"
         :title="emptyTitle"
         :description="emptyDescription"
-        :clear-label="filtered ? $t('files.ui.clear_filters') : undefined"
+        :clear-label="filtered ? $t('common.clear_filters') : undefined"
         class="flex-1"
         @clear="$emit('clearFilters')"
       />
@@ -91,7 +91,7 @@
                   {{ $t('files.ui.modified') }}
                 </th>
                 <th v-if="fileActionsFor" scope="col" class="w-12 px-2 py-2">
-                  <span class="sr-only">{{ $t('files.ui.actions') }}</span>
+                  <span class="sr-only">{{ $t('common.actions') }}</span>
                 </th>
               </tr>
             </thead>

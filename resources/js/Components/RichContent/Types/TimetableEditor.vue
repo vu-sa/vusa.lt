@@ -55,7 +55,7 @@
         :create-item="createRow"
         :empty-text="$t('rich-content.no_timetable_rows')"
         :add-first-text="$t('rich-content.add_first_timetable_row')"
-        :add-text="$t('rich-content.add_timetable_row')"
+        :add-text="$t('common.add_row')"
         compact
         allow-empty>
         <template #item="{ item, update }">

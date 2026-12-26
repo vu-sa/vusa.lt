@@ -35,8 +35,6 @@ return [
         'incoming' => 'Incoming',
         'empty' => 'There are no representatives in the selected units.',
         'no_results' => 'No representatives match the filters.',
-        'clear' => 'Clear filters',
-        'more' => 'Show more',
         'found' => 'Found: :count',
         'login' => [
             'week' => 'Logged in within 7 days',

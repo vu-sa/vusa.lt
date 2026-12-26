@@ -385,7 +385,7 @@ describe('ShowDuty.vue', () => {
     expect(wrapper.find('[data-testid="primary"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="overflow-edit"]').exists()).toBe(false);
     expect(wrapper.findAll('button').some(b => b.text().includes('Užbaigti pareigas'))).toBe(false);
-    expect(wrapper.findAll('button').some(b => b.text().includes('Redaguoti'))).toBe(false);
+    expect(wrapper.findAll('button').some(b => b.text().includes('common.edit'))).toBe(false);
   });
 
   it('ends a tenure only after a confirmation, with the Vilnius date', async () => {
@@ -417,7 +417,7 @@ describe('ShowDuty.vue', () => {
     await wrapper.find('[data-testid="overflow-delete"]').trigger('click');
     expect(router.delete).not.toHaveBeenCalled();
 
-    await wrapper.find('[data-testid="confirm-Ištrinti"] [data-testid="confirm-yes"]').trigger('click');
+    await wrapper.find('[data-testid="confirm-common.delete"] [data-testid="confirm-yes"]').trigger('click');
     expect(router.delete).toHaveBeenCalledTimes(1);
   });
 

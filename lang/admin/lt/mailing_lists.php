@@ -56,8 +56,6 @@ return [
     'actions' => [
         'enable_managed' => 'Įjungti automatinį valdymą',
         'disable_managed' => 'Grąžinti rankinį valdymą',
-        'sync' => 'Sinchronizuoti',
-        'edit' => 'Redaguoti',
         'copy_address' => 'Kopijuoti adresą',
         'address_copied' => 'Adresas nukopijuotas',
         'load_preview' => 'Įkelti skirtumus',
@@ -66,7 +64,6 @@ return [
 
     'edit' => [
         'title' => 'Redaguoti konferenciją',
-        'submit' => 'Išsaugoti',
     ],
 
     'create' => [
@@ -90,7 +87,6 @@ return [
     'sources' => [
         'intro' => 'Gavėjai – visų šaltinių sąjunga, atėmus išimtis. Pareigybės skaičiuojamos tik galiojančios šiandien.',
         'add' => 'Pridėti šaltinį',
-        'remove' => 'Pašalinti',
         'remove_confirm' => 'Pašalinti šaltinį „:name“?',
         'empty_title' => 'Šaltinių dar nėra',
         'empty_description' => 'Pridėk pareigybes, institucijas ar el. pašto adresus, kurie turi gauti šios konferencijos laiškus.',
@@ -126,13 +122,11 @@ return [
         'tenants' => 'Padaliniai',
         'authorized_tenants' => 'Tavo padaliniai',
         'load_failed' => 'Šaltinių įkelti nepavyko. Bandyk dar kartą.',
-        'retry' => 'Bandyti dar kartą',
     ],
 
     'sheet' => [
         'title' => 'Naujas šaltinis',
         'description' => 'Pasirink, iš kur imti gavėjus.',
-        'submit' => 'Pridėti',
         'type' => 'Šaltinis',
         'target' => 'Kas',
         'pick' => 'Pasirink…',
@@ -150,7 +144,6 @@ return [
     'exclusions' => [
         'intro' => 'Šie adresai nebus konferencijoje, net jei atitinka šaltinį. Jei po adresu matai vardą, žmogus nebus įtrauktas ir pasikeitus jo adresui.',
         'add' => 'Pridėti išimtį',
-        'remove' => 'Pašalinti',
         'empty' => 'Išimčių nėra.',
     ],
 

@@ -223,8 +223,8 @@ const rowActions = (item: DocumentSearchResult): CollectionRowAction[] => {
   const canEdit = rowAbilities.can(item.id, 'update');
 
   return [
-    ...(canEdit ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, primary: true, href: route('documents.edit', item.id) }] : []),
-    ...(item.anonymous_url ? [{ key: 'open', label: $t('Atidaryti'), icon: ExternalLink, role: 'open' as const, primary: !canEdit, menuOnly: canEdit, external: true, href: item.anonymous_url }] : []),
+    ...(canEdit ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, primary: true, href: route('documents.edit', item.id) }] : []),
+    ...(item.anonymous_url ? [{ key: 'open', label: $t('common.open'), icon: ExternalLink, role: 'open' as const, primary: !canEdit, menuOnly: canEdit, external: true, href: item.anonymous_url }] : []),
     ...(canEdit
       ? [
           { key: 'refresh', label: $t('Atnaujinti iš SharePoint'), icon: RefreshCw, loading: refreshingId.value === String(item.id) },

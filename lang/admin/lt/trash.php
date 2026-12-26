@@ -8,7 +8,6 @@ return [
     'exit_trash_view' => 'Išeiti iš ištrintų įrašų rodinio',
     'no_deleted_records' => 'Ištrintų įrašų nėra',
 
-    'restore' => 'Atkurti',
     'restore_conflict' => 'Įrašo atkurti nepavyko — kol jis buvo ištrintas, jo reikšmę užėmė kitas įrašas.',
     'restored' => 'Įrašas sėkmingai atkurtas!',
 

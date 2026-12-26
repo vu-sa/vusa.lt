@@ -24,11 +24,11 @@
           <div class="flex items-center justify-between gap-1 border-b border-border pb-2">
             <div class="flex items-center gap-0.5">
               <button type="button" class="flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent disabled:opacity-30"
-                :disabled="!canMoveUp" :title="$t('rich-content.move_up')" @click="$emit('move-up')">
+                :disabled="!canMoveUp" :title="$t('common.move_up')" @click="$emit('move-up')">
                 <IFluentArrowUp24Regular class="size-3.5" />
               </button>
               <button type="button" class="flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent disabled:opacity-30"
-                :disabled="!canMoveDown" :title="$t('rich-content.move_down')" @click="$emit('move-down')">
+                :disabled="!canMoveDown" :title="$t('common.move_down')" @click="$emit('move-down')">
                 <IFluentArrowDown24Regular class="size-3.5" />
               </button>
             </div>

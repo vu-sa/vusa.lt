@@ -163,7 +163,6 @@ return [
         'description' => 'What this duty does. Responsibilities also grant the permissions that work needs.',
         'empty' => 'No responsibilities',
         'add' => 'Add responsibility',
-        'remove' => 'Remove',
         'remove_confirm' => 'Remove the responsibility “:name”?',
         'via_duty_type' => 'Via the type ":name"',
         'via_institution' => 'Via the institution ":name"',
@@ -178,11 +177,9 @@ return [
         'tenant' => 'Padalinys',
         'institution_type' => 'Institution type',
         'type' => 'Institution type',
-        'type_placeholder' => 'Choose a type',
         'institution' => 'Institution',
         'institution_pick' => 'Choose an institution',
         'institution_change' => 'Change',
-        'submit' => 'Add',
     ],
 
     'attention' => [

@@ -174,7 +174,7 @@
         </div>
         <Button type="button" variant="destructive" size="sm" class="u-touch shrink-0" @click="deleteConfirmOpen = true">
           <Trash2 class="mr-1.5 size-4" />
-          {{ $t('Ištrinti') }}
+          {{ $t('common.delete') }}
         </Button>
       </div>
 
@@ -182,7 +182,7 @@
         v-model:open="deleteConfirmOpen"
         :title="$t('Ištrinti išteklių?')"
         :description="$t('Išteklius bus perkeltas į šiukšlinę; esamos rezervacijos liks istorijoje.')"
-        :confirm-label="$t('Ištrinti')"
+        :confirm-label="$t('common.delete')"
         destructive
         @confirm="emit('delete')"
       />

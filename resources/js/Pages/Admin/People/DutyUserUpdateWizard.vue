@@ -14,7 +14,7 @@
         <span class="flex size-9 items-center justify-center rounded-md border border-border transition-colors group-hover:border-brand pointer-coarse:size-11">
           <ArrowLeft class="size-4" />
         </span>
-        <span :class="shellFocus ? 'sr-only lg:not-sr-only' : ''">{{ !hasPrevious ? $t('Grįžti') : $t('Atgal') }}</span>
+        <span :class="shellFocus ? 'sr-only lg:not-sr-only' : ''">{{ !hasPrevious ? $t('common.go_back') : $t('common.back') }}</span>
       </button>
 
       <div class="min-w-0 flex-1 border-l border-border pl-3">
@@ -42,7 +42,7 @@
         >
           <Loader2 v-if="wizard.state.loading.submission" class="size-4 animate-spin" />
           <UserCheck v-else class="size-4" />
-          {{ $t('Patvirtinti') }}
+          {{ $t('common.confirm') }}
         </Button>
         <Button
           v-else
@@ -52,7 +52,7 @@
           :disabled="!wizard.canProceedToNext.value"
           @click="wizard.nextStep"
         >
-          <span>{{ $t('Toliau') }}</span>
+          <span>{{ $t('common.next') }}</span>
           <ArrowRight class="size-4 ml-1" />
         </Button>
       </div>
@@ -235,7 +235,7 @@
               @click="goBack"
             >
               <ArrowLeft class="size-4 mr-1.5" />
-              {{ !hasPrevious ? $t('Atšaukti') : $t('Atgal') }}
+              {{ !hasPrevious ? $t('common.cancel') : $t('common.back') }}
             </Button>
 
             <div class="flex items-center gap-3">
@@ -258,10 +258,10 @@
                 </template>
                 <template v-else-if="wizard.state.currentStep === wizard.totalSteps.value">
                   <UserCheck class="size-4 mr-1.5" />
-                  {{ $t('Patvirtinti') }}
+                  {{ $t('common.confirm') }}
                 </template>
                 <template v-else>
-                  {{ $t('Toliau') }}
+                  {{ $t('common.next') }}
                   <ArrowRight class="size-4 ml-1.5" />
                 </template>
               </Button>
@@ -298,7 +298,7 @@
         @click="goBack"
       >
         <ArrowLeft class="size-4 mr-1.5" />
-        {{ !hasPrevious ? $t('Atšaukti') : $t('Atgal') }}
+        {{ !hasPrevious ? $t('common.cancel') : $t('common.back') }}
       </Button>
       <Button
         variant="brand"
@@ -313,10 +313,10 @@
         </template>
         <template v-else-if="wizard.state.currentStep === wizard.totalSteps.value">
           <UserCheck class="size-4 mr-1.5" />
-          {{ $t('Patvirtinti') }}
+          {{ $t('common.confirm') }}
         </template>
         <template v-else>
-          {{ $t('Toliau') }}
+          {{ $t('common.next') }}
           <ArrowRight class="size-4 ml-1.5" />
         </template>
       </Button>

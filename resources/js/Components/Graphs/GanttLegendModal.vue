@@ -321,7 +321,7 @@
 
       <DialogFooter>
         <Button variant="outline" @click="$emit('update:is-open', false)">
-          {{ $t('Uždaryti') }}
+          {{ $t('common.close') }}
         </Button>
       </DialogFooter>
     </DialogContent>

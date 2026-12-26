@@ -30,7 +30,7 @@
             variant="ghost"
             size="icon"
             class="size-11 shrink-0"
-            :aria-label="$t('learning_library.source.clear')"
+            :aria-label="$t('common.clear')"
             :data-testid="`clear-document-${locale}`"
             @click="clearDocument(locale)"
           >

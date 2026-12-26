@@ -27,7 +27,7 @@
       >
         <span>{{ error }}</span>
         <Button type="button" variant="outline" voice="sentence" size="sm" @click="loadProblems">
-          {{ $t('Bandyti dar kartą') }}
+          {{ $t('common.try_again') }}
         </Button>
       </div>
 

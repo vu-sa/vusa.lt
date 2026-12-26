@@ -24,7 +24,7 @@
       </div>
       <Button v-if="canChangeDuty" type="button" variant="outline" size="sm" voice="sentence" class="u-touch" @click="goBack">
         <PenLine class="size-4" />
-        {{ $t('Keisti') }}
+        {{ $t('common.change') }}
       </Button>
     </div>
 
@@ -99,7 +99,7 @@
         </template>
       </CollectionRowList>
       <p v-else class="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">
-        {{ currentUsers.length ? $t('Nieko nerasta') : $t('Ši pareigybė neturi narių') }}
+        {{ currentUsers.length ? $t('common.nothing_found') : $t('Ši pareigybė neturi narių') }}
       </p>
     </section>
 

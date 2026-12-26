@@ -11,7 +11,7 @@
     :variant
     :clearable
     :disabled
-    :open-label="$t('Pasirinkti laiką')"
+    :open-label="$t('common.choose_time')"
     :inputmode="isCoarsePointer ? undefined : 'numeric'"
     :maxlength="isCoarsePointer ? undefined : 5"
     autocomplete="off"
@@ -25,7 +25,7 @@
       <ListboxContent
         ref="list"
         class="relative max-h-60 w-28 overflow-y-auto p-1 outline-none"
-        :aria-label="$t('Pasirinkti laiką')"
+        :aria-label="$t('common.choose_time')"
         data-slot="time-list"
       >
         <ListboxItem

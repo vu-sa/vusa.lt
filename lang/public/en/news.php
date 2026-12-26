@@ -16,9 +16,7 @@ return [
         'search_unit' => 'Search unit',
         'search_year' => 'Search year',
         'search_tag' => 'Search tags',
-        'active_filters' => 'Active filters',
         'no_news' => 'No news found',
         'no_news_description' => 'No news found matching the selected criteria. Try changing your search query or clearing filters.',
-        'clear_filters' => 'Clear filters',
     ],
 ];

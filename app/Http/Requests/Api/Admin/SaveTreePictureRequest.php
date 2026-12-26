@@ -26,7 +26,7 @@ class SaveTreePictureRequest extends FormRequest
     {
         $validator->after(function (Validator $validator): void {
             if (! app(Season::class)->treeIsOpen((int) $this->route('year'))) {
-                $validator->errors()->add('year', __('season-tree.closed'));
+                $validator->errors()->add('year', __('season.tree_errors.closed'));
             }
         });
     }

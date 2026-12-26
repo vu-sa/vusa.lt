@@ -90,7 +90,7 @@
     :open="taskPendingDeletion !== null"
     :title="$t('tasks.delete_confirm_title')"
     :description="$t('tasks.delete_confirm_description', { name: taskPendingDeletion?.name ?? '' })"
-    :confirm-label="$t('forms.delete')"
+    :confirm-label="$t('common.delete')"
     destructive
     @update:open="!$event && (taskPendingDeletion = null)"
     @confirm="deleteTask"

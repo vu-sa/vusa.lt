@@ -23,7 +23,7 @@
         <template v-if="canEdit" #action>
           <Button type="button" size="xs" variant="outline" class="pointer-coarse:min-h-11" @click="defaultsOpen = true">
             <Pencil class="size-3.5" aria-hidden="true" />
-            {{ $t('cadences.actions.edit') }}
+            {{ $t('common.edit') }}
           </Button>
         </template>
 

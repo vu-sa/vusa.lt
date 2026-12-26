@@ -10,10 +10,10 @@
         variant="ghost"
         class="gap-1 px-2"
         data-testid="tiptap-insert-menu"
-        :title="$t('rich-content.insert')"
+        :title="$t('common.insert')"
       >
         <IFluentAdd20Regular />
-        <span class="hidden sm:inline">{{ $t('rich-content.insert') }}</span>
+        <span class="hidden sm:inline">{{ $t('common.insert') }}</span>
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent data-rc-smart-toolbar-layer align="start" class="w-56">

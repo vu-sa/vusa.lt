@@ -35,8 +35,6 @@ return [
         'incoming' => 'Būsimi',
         'empty' => 'Pasirinktuose padaliniuose atstovų nėra.',
         'no_results' => 'Pagal filtrus atstovų nerasta.',
-        'clear' => 'Išvalyti filtrus',
-        'more' => 'Rodyti daugiau',
         'found' => 'Rasta: :count',
         'login' => [
             'week' => 'Prisijungė per 7 d.',

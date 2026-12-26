@@ -21,7 +21,7 @@
         <button
           type="button"
           class="flex size-6 shrink-0 items-center justify-center text-muted-foreground hover:bg-secondary hover:text-foreground pointer-coarse:size-11"
-          :aria-label="$t('Uždaryti')"
+          :aria-label="$t('common.close')"
           @click="emit('close')"
         >
           <X class="size-3.5" aria-hidden="true" />

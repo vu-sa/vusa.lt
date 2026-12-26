@@ -58,13 +58,13 @@
     <EmptyState v-else :title="$t(reps.length ? 'representatives.list.no_results' : 'representatives.list.empty')">
       <template v-if="reps.length" #action>
         <Button variant="outline" voice="sentence" @click="clear">
-          {{ $t('representatives.list.clear') }}
+          {{ $t('common.clear_filters') }}
         </Button>
       </template>
     </EmptyState>
 
     <Button v-if="shown.length < filtered.length" variant="outline" voice="sentence" class="self-start" data-slot="representative-list-more" @click="pages++">
-      {{ $t('representatives.list.more') }}
+      {{ $t('common.show_more') }}
     </Button>
   </div>
 </template>

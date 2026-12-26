@@ -76,7 +76,7 @@ describe('SearchSelectDialog', () => {
     const wrapper = mountDialog();
     await wrapper.find('.toggle-a').trigger('click');
 
-    const cancel = wrapper.findAll('button').find(b => /Atšaukti|Cancel/.test(b.text()))!;
+    const cancel = wrapper.findAll('button').find(b => /common\.cancel/.test(b.text()))!;
     await cancel.trigger('click');
 
     expect(wrapper.emitted('confirm')).toBeUndefined();

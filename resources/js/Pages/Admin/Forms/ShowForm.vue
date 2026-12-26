@@ -192,7 +192,7 @@ const overflowActions = computed<RecordAction[]>(() => {
     actions.push({
       key: 'copy-link',
       group: 'view',
-      label: $t('Kopijuoti nuorodą'),
+      label: $t('common.copy_link'),
       icon: Copy,
     });
   }

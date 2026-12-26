@@ -109,7 +109,7 @@
     :open="targetToDelete !== null"
     :title="$t('Ištrinti renginio tipą?')"
     :description="$t('Renginio tipas bus perkeltas į šiukšliadėžę.')"
-    :confirm-label="$t('Ištrinti')"
+    :confirm-label="$t('common.delete')"
     destructive
     @update:open="!$event && (targetToDelete = null)"
     @confirm="deleteEventType"
@@ -185,12 +185,12 @@ const canRestore = computed(() => props.abilities.restore);
 const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDelete?.eventType));
 const rowActions = computed<CollectionRowAction[]>(() => isDeleted.value
   ? [
-      ...(canRestore.value ? [{ key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value }] : []),
+      ...(canRestore.value ? [{ key: 'restore', label: $t('common.restore'), icon: RotateCcw, primary: !canForceDelete.value }] : []),
       ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
     ]
   : [
-      ...(canUpdate.value ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil }] : []),
-      ...(canDelete.value ? [{ key: 'delete', label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      ...(canUpdate.value ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil }] : []),
+      ...(canDelete.value ? [{ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ]);
 
 function selectRowAction(key: string, item: EventTypeRow): void {

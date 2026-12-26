@@ -22,7 +22,6 @@
   "Fiksuoti veiklą": "Fiksuoti veiklą",
   "Nevieši posėdžiai": "Nevieši posėdžiai",
   "Artimiausiu metu užduočių nėra": "Artimiausiu metu užduočių nėra",
-  "Atidaryti": "Atidaryti",
   "Super Admin": "Super administratorius",
   "User": "Vartotojas",
   "New Comment": "Naujas komentaras",
@@ -107,7 +106,6 @@
   "Pasirink bent vieną atsakomybę, kad pamatytum narius, turėsiančius prieigą.": "Pasirink bent vieną atsakomybę, kad pamatytum narius, turėsiančius prieigą.",
   "Pasirinkti atsakomybes:": "Pasirinkti atsakomybes:",
   "Pasirinkti sritį": "Pasirinkti sritį",
-  "Pasirinkti tipą": "Pasirinkti tipą",
   "Pasirinktoms atsakomybėms": "Pasirinktoms atsakomybėms",
   "Paskelbimas": "Paskelbimas",
   "Paskelbimas ir nuoroda": "Paskelbimas ir nuoroda",
@@ -178,8 +176,6 @@
   "Visos pareigybės": "Visos pareigybės",
   "Nepavyko atverti laikotarpio. Atnaujink puslapį ir bandyk dar kartą.": "Nepavyko atverti laikotarpio. Atnaujink puslapį ir bandyk dar kartą.",
   "Nepavyko įkelti duomenų. Bandyk dar kartą.": "Nepavyko įkelti duomenų. Bandyk dar kartą.",
-  "Remove": "Pašalinti",
-  "Cancel": "Atšaukti",
   "Your internet connection was lost.": "Nutrūko interneto ryšys.",
   "Your internet connection was restored.": "Interneto ryšys atkurtas."
 }

@@ -113,7 +113,7 @@ const groups = computed(() => shown.value.map((row) => {
 }));
 
 const table = computed(() => [
-  ['', ...markStates.map(state => $t(`visak.statistics.panels.votes.${state}`)), $t('visak.statistics.total')],
+  ['', ...markStates.map(state => $t(`visak.statistics.panels.votes.${state}`)), $t('common.total')],
   ...voting.value.map((row) => {
     const own = voteCounts(row.meetings);
 

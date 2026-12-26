@@ -33,7 +33,7 @@
       :open="stepToDelete !== null"
       :title="$t('goals.steps.delete_confirm')"
       :description="$t('goals.steps.delete_description')"
-      :confirm-label="$t('Ištrinti')"
+      :confirm-label="$t('common.delete')"
       destructive
       @update:open="!$event && (stepToDelete = null)"
       @confirm="deleteStep"

@@ -47,7 +47,6 @@ return [
         'agenda_view' => 'Agenda',
         'complete' => 'Done',
         'reopen' => 'Reopen',
-        'delete' => 'Delete',
     ],
     'create_new' => 'Create New',
     'due' => 'Due',

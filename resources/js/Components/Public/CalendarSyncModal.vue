@@ -40,7 +40,7 @@
                   :success-text="$t('calendar.sync.copied')"
                   class="shrink-0 h-9 px-3 text-xs font-bold uppercase tracking-wide border-border hover:border-brand hover:text-brand"
                 >
-                  {{ $t('calendar.sync.copy') }}
+                  {{ $t('common.copy') }}
                 </CopyToClipboardButton>
               </div>
             </div>
@@ -62,7 +62,7 @@
                     :success-text="$t('calendar.sync.copied')"
                     class="shrink-0 h-9 px-3 text-xs font-bold uppercase tracking-wide border-border hover:border-brand hover:text-brand"
                   >
-                    {{ $t('calendar.sync.copy') }}
+                    {{ $t('common.copy') }}
                   </CopyToClipboardButton>
                 </div>
               </div>

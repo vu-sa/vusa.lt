@@ -88,7 +88,7 @@
                 {{ $t('reservations.show.no_resources_for_tenant') }}
               </p>
               <Button variant="outline" size="sm" voice="sentence" @click="tenantFilter = 'all'">
-                {{ $t('reservations.dashboard.filters.clear') }}
+                {{ $t('common.clear_filters') }}
               </Button>
             </div>
             <ReservationResourceList
@@ -154,7 +154,7 @@
       v-model:open="showReservationAddUserModal"
       :title="$t('reservations.record.add_participant_title')"
       :description="$t('reservations.record.add_participant_description')"
-      :save-label="$t('Pridėti')"
+      :save-label="$t('common.add')"
       :processing="reservationUserForm.processing"
       :disabled="selectedUsersList.length === 0"
       :dirty="selectedUsersList.length > 0"
@@ -175,7 +175,7 @@
       v-model:open="deleteOpen"
       :title="$t('Ištrinti rezervaciją?')"
       :description="$t('Rezervacija bus perkelta į šiukšlinę.')"
-      :confirm-label="$t('Ištrinti')"
+      :confirm-label="$t('common.delete')"
       destructive
       @confirm="deleteReservation"
     />
@@ -423,7 +423,7 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
     actions.push({ key: 'cancel-all', group: 'change', label: $t('reservations.actions.cancel_reservation'), icon: Ban, destructive: true });
   }
 
-  actions.push({ key: 'copy-link', group: 'view', label: $t('reservations.resource.copy_link'), icon: Link2 });
+  actions.push({ key: 'copy-link', group: 'view', label: $t('common.copy_link'), icon: Link2 });
 
   if (props.can.delete) {
     actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti rezervaciją'), icon: Trash2, destructive: true });
@@ -460,7 +460,7 @@ const handleRecordAction = async (key: string) => {
       break;
     case 'copy-link':
       await copyUrl(window.location.href);
-      toast.success($t('reservations.resource.link_copied'));
+      toast.success($t('common.link_copied'));
       break;
     case 'delete':
       deleteOpen.value = true;

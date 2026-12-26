@@ -27,10 +27,10 @@
         </p>
         <div class="flex justify-end gap-2">
           <Button variant="outline" size="sm" @click="open = false">
-            {{ $t('Atšaukti') }}
+            {{ $t('common.cancel') }}
           </Button>
           <Button size="sm" :disabled="!institutionId" @click="attach">
-            {{ $t('Pridėti') }}
+            {{ $t('common.add') }}
           </Button>
         </div>
       </div>

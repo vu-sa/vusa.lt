@@ -25,7 +25,7 @@
         <DropdownMenuTrigger as-child>
           <Button variant="outline" voice="sentence">
             <MoreHorizontal aria-hidden="true" />
-            {{ $t('notifications.index.actions') }}
+            {{ $t('common.actions') }}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

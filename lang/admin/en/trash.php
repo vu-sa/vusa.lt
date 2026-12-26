@@ -8,7 +8,6 @@ return [
     'exit_trash_view' => 'Leave trash view',
     'no_deleted_records' => 'No deleted records',
 
-    'restore' => 'Restore',
     'restore_conflict' => 'The record could not be restored — another record took its value while it was deleted.',
     'restored' => 'Record restored successfully!',
 

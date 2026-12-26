@@ -125,7 +125,7 @@
                   type="button"
                   variant="ghost"
                   size="icon-xs"
-                  :aria-label="$t('Redaguoti')"
+                  :aria-label="$t('common.edit')"
                   @click="handleEditFormField(model)"
                 >
                   <Pencil class="size-3.5" />
@@ -136,7 +136,7 @@
                   size="icon-xs"
                   class="text-destructive hover:text-destructive"
                   :disabled="hasRegistrations"
-                  :aria-label="$t('Ištrinti')"
+                  :aria-label="$t('common.delete')"
                   @click="handleDeleteFormField(model)"
                 >
                   <Trash2 class="size-3.5" />
@@ -157,7 +157,7 @@
           @click="handleNewFormFieldCreate"
         >
           <Plus class="mr-1.5 size-4" />
-          {{ $t('forms.add') }}
+          {{ $t('common.add') }}
         </Button>
       </div>
     </FormSection>
@@ -227,7 +227,7 @@
         </div>
         <Button type="button" variant="destructive" size="sm" class="u-touch shrink-0" @click="deleteConfirmOpen = true">
           <Trash2 class="mr-1.5 size-4" />
-          {{ $t('Ištrinti') }}
+          {{ $t('common.delete') }}
         </Button>
       </div>
 
@@ -235,7 +235,7 @@
         v-model:open="deleteConfirmOpen"
         :title="$t('Ištrinti formą?')"
         :description="$t('Forma bus perkelta į šiukšlinę.')"
-        :confirm-label="$t('Ištrinti')"
+        :confirm-label="$t('common.delete')"
         destructive
         @confirm="emit('delete')"
       />

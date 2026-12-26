@@ -52,7 +52,7 @@
       <ActionResult v-for="action in createActions" :key="action.id" :action />
     </PaletteGroup>
 
-    <PaletteGroup v-if="otherActions.length > 0" :heading="$t('shell.palette.actions')">
+    <PaletteGroup v-if="otherActions.length > 0" :heading="$t('common.actions')">
       <ActionResult v-for="action in otherActions" :key="action.id" :action />
     </PaletteGroup>
 

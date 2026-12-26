@@ -15,7 +15,7 @@
             <span class="block truncate text-sm font-semibold">{{ subject.title }}</span>
             <span class="block text-xs text-muted-foreground">{{ $t(`learning.wiki.subject_types.${subject.type}`) }}</span>
           </span>
-          <Button type="button" variant="ghost" size="icon" :aria-label="`${$t('Pašalinti')}: ${subject.title}`" @click="remove(subject)">
+          <Button type="button" variant="ghost" size="icon" :aria-label="`${$t('common.remove')}: ${subject.title}`" @click="remove(subject)">
             <X class="size-4" aria-hidden="true" />
           </Button>
         </li>
@@ -24,7 +24,7 @@
         {{ $t('learning.wiki.subjects_empty') }}
       </p>
 
-      <FormFieldWrapper id="wiki-subject-type" :label="$t('learning.wiki.subjects_add')">
+      <FormFieldWrapper id="wiki-subject-type" :label="$t('common.add')">
         <NativeSelect id="wiki-subject-type" v-model="adding" :options="typeOptions" />
       </FormFieldWrapper>
       <InstitutionSelectDialog v-if="adding === 'institution'" v-model:open="institutionDialogOpen" :institutions="[]" @confirm="pickInstitution">
@@ -36,10 +36,10 @@
         </template>
       </InstitutionSelectDialog>
       <template v-else-if="adding === 'knowledge_item'">
-        <SingleSelect v-if="termOptions.length > 16" v-model="pickedTerm" :options="termOptions" label-field="title" value-field="id" :placeholder="$t('Pasirinkti')" data-testid="wiki-subject-term" />
-        <NativeSelect v-else id="wiki-subject-term" v-model="termId" :aria-label="$t('Pasirinkti')" :placeholder-value="null" :options="termOptions.map(term => ({ value: term.id, label: term.title }))" :placeholder="$t('Pasirinkti')" data-testid="wiki-subject-term" />
+        <SingleSelect v-if="termOptions.length > 16" v-model="pickedTerm" :options="termOptions" label-field="title" value-field="id" :placeholder="$t('common.select')" data-testid="wiki-subject-term" />
+        <NativeSelect v-else id="wiki-subject-term" v-model="termId" :aria-label="$t('common.select')" :placeholder-value="null" :options="termOptions.map(term => ({ value: term.id, label: term.title }))" :placeholder="$t('common.select')" data-testid="wiki-subject-term" />
       </template>
-      <TypeTreeSelect v-else id="wiki-subject-target" v-model="typeId" :types="treeTypes" as-string :placeholder="$t('Pasirinkti')" />
+      <TypeTreeSelect v-else id="wiki-subject-target" v-model="typeId" :types="treeTypes" as-string :placeholder="$t('common.select')" />
     </div>
   </SheetForm>
 </template>

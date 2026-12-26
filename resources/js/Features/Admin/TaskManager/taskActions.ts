@@ -61,8 +61,8 @@ export function getTaskActions(task: TaskDisplayData): TaskAction[] {
   if (task.can_delete) {
     actions.push({
       key: 'delete',
-      label: $t('forms.delete'),
-      shortLabel: $t('tasks.short_actions.delete'),
+      label: $t('common.delete'),
+      shortLabel: $t('common.delete'),
       icon: Trash2,
       destructive: true,
     });
@@ -77,7 +77,7 @@ export function getTaskRowActions(task: TaskDisplayData): TaskAction[] {
   const stepDue = actions.some(action => action.primary);
 
   return [
-    { key: 'open', label: $t('Atidaryti'), shortLabel: $t('Atidaryti'), role: 'open', icon: ArrowUpRight, primary: !stepDue, menuOnly: stepDue },
+    { key: 'open', label: $t('common.open'), shortLabel: $t('common.open'), role: 'open', icon: ArrowUpRight, primary: !stepDue, menuOnly: stepDue },
     ...actions,
   ];
 }

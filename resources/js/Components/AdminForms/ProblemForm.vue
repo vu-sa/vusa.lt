@@ -169,7 +169,7 @@
             :base-filter-by="institutionBaseFilterBy"
             :initial-hits="selectedInstitutionHits"
             :title="capitalize($tChoice('entities.institution.model', 2))"
-            :confirm-label="$t('Pasirinkti')"
+            :confirm-label="$t('common.select')"
             :search-placeholder="$t('Ieškoti institucijos pagal pavadinimą...')"
             :empty-message="$t('Institucijų nerasta')"
             @confirm="onInstitutionsConfirm"

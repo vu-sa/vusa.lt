@@ -107,7 +107,7 @@
 
     <template #bulk-actions="{ selected }">
       <Button variant="brand" size="sm" :disabled="selected.length < 2" @click="mergeRecords = toMergeRecords(selected)">
-        <Merge aria-hidden="true" />{{ $t('Sujungti') }}
+        <Merge aria-hidden="true" />{{ $t('common.merge') }}
       </Button>
     </template>
 
@@ -171,13 +171,13 @@ const forceDeleteTarget = ref<Duty | null>(null);
 
 const rowActions = (item: Duty): CollectionRowAction[] => isDeleted.value
   ? [
-      { key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value },
+      { key: 'restore', label: $t('common.restore'), icon: RotateCcw, primary: !canForceDelete.value },
       ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
     ]
   : [
-      { key: 'open', label: $t('Atidaryti'), icon: ArrowRight, role: 'open' as const, primary: true, href: route('duties.show', item.id) },
-      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('duties.edit', item.id) }] : []),
-      ...(item.can_delete ? [{ key: `delete:${item.id}:${titleOf(item.name)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      { key: 'open', label: $t('common.open'), icon: ArrowRight, role: 'open' as const, primary: true, href: route('duties.show', item.id) },
+      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('duties.edit', item.id) }] : []),
+      ...(item.can_delete ? [{ key: `delete:${item.id}:${titleOf(item.name)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];
 
 function selectRowAction(key: string, item: Duty): void {

@@ -21,7 +21,7 @@ describe('FormDangerZone', () => {
     expect(wrapper.find('[data-testid="confirm"]').exists()).toBe(false);
 
     await wrapper.get('button').trigger('click');
-    expect(wrapper.findComponent({ name: 'ConfirmDialog' }).props()).toMatchObject({ open: true, destructive: true, confirmLabel: 'Ištrinti' });
+    expect(wrapper.findComponent({ name: 'ConfirmDialog' }).props()).toMatchObject({ open: true, destructive: true, confirmLabel: 'common.delete' });
     expect(wrapper.emitted('confirm')).toBeUndefined();
 
     await wrapper.get('[data-testid="confirm-action"]').trigger('click');

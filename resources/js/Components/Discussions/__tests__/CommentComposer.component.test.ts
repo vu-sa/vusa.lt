@@ -168,7 +168,7 @@ describe('CommentComposer', () => {
     await wrapper.find('[data-testid="poll-yes-no"]').trigger('click');
     await submitButton().trigger('click');
 
-    expect(submitted()).toMatchObject({ mode: 'poll', poll: { options: [{ label: 'Taip' }, { label: 'Ne' }], allow_multiple: false, closes_at: null } });
+    expect(submitted()).toMatchObject({ mode: 'poll', poll: { options: [{ label: 'common.yes' }, { label: 'common.no' }], allow_multiple: false, closes_at: null } });
   });
 
   it('keeps poll options when switching to another tab and back', async () => {
@@ -178,7 +178,7 @@ describe('CommentComposer', () => {
     await wrapper.find('[data-testid="composer-mode-comment"]').trigger('click');
     await wrapper.find('[data-testid="composer-mode-poll"]').trigger('click');
 
-    expect(wrapper.findAll<HTMLInputElement>('[data-testid="poll-option"]').map(input => input.element.value)).toEqual(['Taip', 'Ne']);
+    expect(wrapper.findAll<HTMLInputElement>('[data-testid="poll-option"]').map(input => input.element.value)).toEqual(['common.yes', 'common.no']);
   });
 
   it('returns to the suggested duty after posting, so a one-off former duty does not stick', async () => {

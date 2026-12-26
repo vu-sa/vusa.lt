@@ -162,7 +162,7 @@ describe('ActionWindow.vue', () => {
     expect(window.current.value.id).toBe('persona.actions');
     expect(wrapper.text()).toContain('shell.actions.new_meeting.title');
 
-    await wrapper.find('button[aria-label="action_window.common.back"]').trigger('click');
+    await wrapper.find('button[aria-label="common.back"]').trigger('click');
     await settle(wrapper);
 
     expect(window.current.value.id).toBe('persona');
@@ -177,7 +177,7 @@ describe('ActionWindow.vue', () => {
 
     expect(window.current.value.id).toBe('persona.actions');
     // Replaced rather than pushed, so there is nothing to go back to.
-    expect(wrapper.find('button[aria-label="action_window.common.back"]').exists()).toBe(false);
+    expect(wrapper.find('button[aria-label="common.back"]').exists()).toBe(false);
     expect(wrapper.text()).toContain('shell.actions.no_meeting.title');
   });
 
@@ -186,7 +186,7 @@ describe('ActionWindow.vue', () => {
     window.open();
     await settle(wrapper);
 
-    await wrapper.find('button[aria-label="action_window.common.close"]').trigger('click');
+    await wrapper.find('button[aria-label="common.close"]').trigger('click');
 
     expect(window.isOpen.value).toBe(false);
   });

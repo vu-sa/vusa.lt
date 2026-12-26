@@ -179,7 +179,7 @@ const facets: DatabaseFacetDefinition[] = [
       { value: '1', label: $t('Juodraštis') },
     ],
   },
-  { field: 'untyped', label: $t('Be tipo'), single: true, values: [{ value: 'true', label: $t('Taip') }] },
+  { field: 'untyped', label: $t('Be tipo'), single: true, values: [{ value: 'true', label: $t('common.yes') }] },
 ];
 
 const source = useDatabaseCollectionSource<EventRow>({

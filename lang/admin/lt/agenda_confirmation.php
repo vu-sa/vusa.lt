@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'confirm' => 'Patvirtinti',
     'confirm_and_pass' => 'Patvirtinti ir perduoti',
     'confirm_all' => 'Patvirtinti visus (:count)',
     'undo' => 'Atšaukti patvirtinimą',

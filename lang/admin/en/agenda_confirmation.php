@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'confirm' => 'Confirm',
     'confirm_and_pass' => 'Confirm and pass on',
     'confirm_all' => 'Confirm all (:count)',
     'undo' => 'Undo confirmation',

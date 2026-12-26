@@ -47,7 +47,7 @@
             @click="controller.resetCollections"
           >
             <IFluentDismiss16Regular class="size-3" />
-            {{ $t('search.clear_all') }}
+            {{ $t('common.clear') }}
           </button>
         </div>
 
@@ -77,7 +77,7 @@
           </template>
           <template v-if="hasCollectionFilter" #default>
             <Button voice="brand" variant="outline" size="sm" @click="controller.resetCollections">
-              {{ $t('search.clear_all') }}
+              {{ $t('common.clear') }}
             </Button>
           </template>
         </PublicEmptyState>

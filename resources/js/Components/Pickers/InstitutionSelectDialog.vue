@@ -5,7 +5,7 @@
     :multiple="false"
     :title="$t('Pasirinkti instituciją')"
     :description="$t('Ieškok ir filtruok institucijas pagal padalinį.')"
-    :confirm-label="$t('Pasirinkti')"
+    :confirm-label="$t('common.select')"
     :base-filter-by
     :initial-hits
     :allow-empty

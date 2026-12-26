@@ -361,9 +361,9 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTra
       ? { ...action, label: $t('Atkurti ir atidaryti') }
       : action)
   : [
-      { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, href: route('institutions.show', institution.id), role: 'open' as const, primary: true },
-      ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('institutions.edit', institution.id) }] : []),
-      ...(rowAbilities.can(institution.id, 'delete') ? [{ key: `delete:${institution.id}:${nameOf(institution)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      { key: 'open', label: $t('common.open'), icon: ArrowUpRight, href: route('institutions.show', institution.id), role: 'open' as const, primary: true },
+      ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('institutions.edit', institution.id) }] : []),
+      ...(rowAbilities.can(institution.id, 'delete') ? [{ key: `delete:${institution.id}:${nameOf(institution)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
       ...(canRecordActivity(institution)
         ? [{ key: 'activity', group: 'work' as const, label: $t('Fiksuoti veiklą'), icon: CalendarIcon }]
         : []),

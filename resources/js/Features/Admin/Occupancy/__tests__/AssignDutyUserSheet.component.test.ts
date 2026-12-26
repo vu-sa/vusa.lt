@@ -553,7 +553,7 @@ describe('AssignDutyUserSheet.vue', () => {
     it('asks before deleting the assignment', async () => {
       const wrapper = mountSheet({ dutiable, duty: null });
 
-      const deleteButton = wrapper.findAll('button').find(b => b.text() === 'Ištrinti');
+      const deleteButton = wrapper.findAll('button').find(b => b.text() === 'common.delete');
       await deleteButton!.trigger('click');
 
       expect(wrapper.find('[data-testid="confirm"]').exists()).toBe(true);
@@ -563,7 +563,7 @@ describe('AssignDutyUserSheet.vue', () => {
       const wrapper = mountSheet({ dutiable: { ...dutiable, start_date: '2027-01-01' }, duty: null });
 
       expect(wrapper.findAll('button').some(b => b.text().includes('Užbaigti pareigas'))).toBe(false);
-      expect(wrapper.findAll('button').some(b => b.text() === 'Ištrinti')).toBe(true);
+      expect(wrapper.findAll('button').some(b => b.text() === 'common.delete')).toBe(true);
     });
 
     it('locks dates and hides ending or deleting for an ex-officio term', () => {

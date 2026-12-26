@@ -399,7 +399,7 @@ export function useContentEditor<T extends Record<string, unknown>>(kind: Conten
       currentId.value = saved.id;
       savedRecord.value = saved;
       restored.value = null;
-      toast.success($t('Išsaugota'));
+      toast.success($t('common.saved'));
       await options.onSaved?.(saved);
       if (unchanged) {
         try {

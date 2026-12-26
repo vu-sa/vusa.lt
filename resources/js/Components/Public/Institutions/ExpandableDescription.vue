@@ -19,7 +19,7 @@
       :aria-controls="contentId"
       @click="expanded = !expanded"
     >
-      {{ expanded ? $t('Rodyti mažiau') : $t('Skaityti daugiau') }}
+      {{ expanded ? $t('common.show_less') : $t('Skaityti daugiau') }}
     </button>
   </div>
 </template>

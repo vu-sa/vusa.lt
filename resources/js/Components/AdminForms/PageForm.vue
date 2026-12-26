@@ -161,7 +161,7 @@
             :disabled-ids="parentDisabledIds"
             :initial-hits="parentInitialHits"
             :title="$t('Tėvinis puslapis')"
-            :confirm-label="$t('Pasirinkti')"
+            :confirm-label="$t('common.select')"
             :search-placeholder="$t('Ieškoti puslapio pagal pavadinimą...')"
             :empty-message="$t('Puslapių nerasta')"
             @confirm="onParentConfirm"

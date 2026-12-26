@@ -226,7 +226,7 @@ describe('FileManager', () => {
     await items[2].trigger('click', { shiftKey: true });
     const ticked = files.map(file => file.path);
 
-    await wrapper.findComponent(CollectionSelectionBar).findAll('button').find(button => button.text().trim() === 'files.ui.delete')!.trigger('click');
+    await wrapper.findComponent(CollectionSelectionBar).findAll('button').find(button => button.text().trim() === 'common.delete')!.trigger('click');
     respondToUsageScan([usageOf(ticked[0], true), usageOf(ticked[1]), usageOf(ticked[2])]);
     const check = wrapper.find('[data-testid="delete-usage-check"]').findAll('button').find(button => button.text().includes('files.ui.check_usage'));
     await check!.trigger('click');

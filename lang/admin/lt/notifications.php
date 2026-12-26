@@ -150,7 +150,6 @@ return [
     'action_view_meeting' => 'Peržiūrėti posėdį',
     'action_view_duty' => 'Peržiūrėti pareigas',
     'action_view_access' => 'Peržiūrėti mano atsakomybes',
-    'action_view' => 'Peržiūrėti',
 
     'action_open_support_request' => 'Atverti užklausą',
     'support_request_created_title' => 'Nauja pagalbos užklausa: :title',
@@ -350,7 +349,6 @@ return [
     // Notifications index page
     'index' => [
         'filter_unread' => 'Neskaityti',
-        'actions' => 'Veiksmai',
         'mark_all_read' => 'Pažymėti visus kaip skaitytus',
         'delete_read' => 'Ištrinti perskaitytus',
         'delete_all' => 'Ištrinti visus',

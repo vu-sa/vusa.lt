@@ -18,7 +18,7 @@
           {{ $t("consent.privacy_policy") }}
         </Button>
         <Button variant="brand" @click="acknowledge">
-          {{ $t("Supratau") }}
+          {{ $t("common.got_it") }}
         </Button>
       </div>
     </section>

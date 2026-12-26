@@ -14,7 +14,7 @@
         size="sm"
         :model-value="search"
         :placeholder="$t('files.ui.search_placeholder')"
-        :clear-label="$t('files.ui.clear_search')"
+        :clear-label="$t('common.clear_search')"
         :loading="searching"
         class="flex-1 basis-32 @3xl/toolbar:max-w-md"
         @update:model-value="$emit('update:search', $event)"

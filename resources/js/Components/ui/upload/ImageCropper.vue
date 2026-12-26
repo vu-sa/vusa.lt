@@ -54,7 +54,7 @@
         <div class="flex min-w-44 flex-1 flex-col gap-2">
           <label for="cropper-zoom" class="text-xs font-bold uppercase tracking-wide text-muted-foreground">{{ $t('Mastelis') }}</label>
           <div class="flex items-center gap-2">
-            <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('Atitolinti')" @click="zoomOut">
+            <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('common.zoom_out')" @click="zoomOut">
               <ZoomOut aria-hidden="true" />
             </Button>
             <Slider
@@ -67,7 +67,7 @@
               class="min-w-24 flex-1"
               @update:model-value="handleZoom"
             />
-            <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('Priartinti')" @click="zoomIn">
+            <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('common.zoom_in')" @click="zoomIn">
               <ZoomIn aria-hidden="true" />
             </Button>
           </div>
@@ -91,7 +91,7 @@
 
     <DialogFooter class="sticky bottom-0 gap-2 border-t border-border bg-popover px-4 py-4 sm:px-6">
       <Button type="button" variant="outline" @click="emit('cancel')">
-        {{ $t('Atšaukti') }}
+        {{ $t('common.cancel') }}
       </Button>
       <Button type="button" variant="brand" :disabled="isProcessing || !isReady" @click="handleCrop">
         <LoaderCircle v-if="isProcessing" class="animate-spin" aria-hidden="true" />

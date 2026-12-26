@@ -12,7 +12,7 @@
       :disabled
       class="sr-only"
       :aria-labelledby="fieldLabelId"
-      :aria-label="fieldLabelId ? undefined : $t('Įkelti')"
+      :aria-label="fieldLabelId ? undefined : $t('common.upload')"
       @change="handleInputChange"
     >
 

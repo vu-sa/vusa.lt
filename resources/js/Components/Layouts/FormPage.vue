@@ -22,7 +22,7 @@
           <span class="flex size-9 items-center justify-center rounded-md border border-(--button-outline-border) bg-(--button-outline-fill) backdrop-blur-sm transition-colors group-hover:border-(--button-outline-hover-border) group-hover:bg-(--button-outline-hover-fill) group-active:bg-(--button-outline-active-fill) pointer-coarse:size-11">
             <ArrowLeft class="size-4" />
           </span>
-          <span :class="shellFocus ? 'sr-only lg:not-sr-only' : ''">{{ backLabel ?? $t('Grįžti') }}</span>
+          <span :class="shellFocus ? 'sr-only lg:not-sr-only' : ''">{{ backLabel ?? $t('common.go_back') }}</span>
         </Link>
 
         <div class="min-w-0 flex-1 border-l border-border pl-3">
@@ -66,7 +66,7 @@
           >
             <Loader2 v-if="processing" class="size-4 animate-spin" />
             <Save v-else class="size-4" />
-            {{ saveLabel ?? $t('Išsaugoti') }}
+            {{ saveLabel ?? $t('common.save') }}
           </Button>
         </div>
       </div>
@@ -211,7 +211,7 @@
         >
           <Loader2 v-if="processing" class="size-4 animate-spin" />
           <Save v-else class="size-4" />
-          {{ saveLabel ?? $t('Išsaugoti') }}
+          {{ saveLabel ?? $t('common.save') }}
         </Button>
       </div>
     </Teleport>
@@ -355,7 +355,7 @@ const saveState = computed<SaveStateKind | null>(() => {
 
 const SaveState: FunctionalComponent<{ state: SaveStateKind }> = ({ state }) => {
   const label = {
-    saving: $t('Saugoma…'),
+    saving: $t('common.saving'),
     dirty: [$t('Neišsaugota'), props.dirtyNote].filter(Boolean).join(' · '),
     saved: $t('Visi pakeitimai išsaugoti'),
   }[state];

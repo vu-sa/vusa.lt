@@ -95,7 +95,7 @@
           </template>
           <template v-else>
             <Ellipsis class="size-4 shrink-0" aria-hidden="true" />
-            {{ $t('shell.chrome.more_sections') }}
+            {{ $t('common.more') }}
           </template>
           <ChevronDown class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
         </template>

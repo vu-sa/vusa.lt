@@ -63,7 +63,7 @@ describe('DataTableFilter client-side facets', () => {
     await wrapper.find('input').setValue('xyz-no-match');
 
     expect(wrapper.findAll('label')).toHaveLength(0);
-    expect(wrapper.text()).toContain('tables.no_results');
+    expect(wrapper.text()).toContain('common.nothing_found');
   });
 
   it('keeps selected values hidden by the search term when applying', async () => {

@@ -2,7 +2,7 @@
   <Transition name="fade" mode="out-in">
     <span v-if="status === 'saving'" key="saving" class="flex items-center gap-1 text-xs text-muted-foreground">
       <Loader2 class="h-3 w-3 animate-spin" />
-      {{ $t('Saugoma…') }}
+      {{ $t('common.saving') }}
     </span>
     <span v-else-if="status === 'dirty'" key="dirty" class="flex items-center gap-1 text-xs text-status-attention">
       <span class="size-1.5 animate-pulse bg-status-attention" />

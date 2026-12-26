@@ -66,7 +66,7 @@
         <div class="border-t border-border pt-4">
           <Button type="button" variant="destructive" size="sm" :disabled="!canRemove" @click="$emit('remove')">
             <IFluentDelete24Regular class="mr-1 size-4" />
-            {{ $t('rich-content.grid_remove_column') }}
+            {{ $t('common.remove_column') }}
           </Button>
         </div>
       </div>

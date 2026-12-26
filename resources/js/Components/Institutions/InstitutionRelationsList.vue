@@ -58,7 +58,7 @@
       :open="removeTarget !== null"
       :title="$t('Pašalinti ryšį?')"
       :description="$t('Susietų institucijų nariai gali nebematyti vieni kitų posėdžių.')"
-      :confirm-label="$t('Pašalinti')"
+      :confirm-label="$t('common.remove')"
       destructive
       @update:open="value => { if (!value) removeTarget = null; }"
       @confirm="remove"

@@ -14,11 +14,11 @@
               <NativeSelect v-if="!showsProfile" v-model="followedValue" size="sm" class="w-40 sm:w-56" :aria-label="$t('visak.statistics.term.follow')" :options="followOptions" data-testid="term-follow-select" />
               <span class="ml-auto flex items-center gap-1">
                 <Button v-if="!showsProfile && (story.hidden > 0 || expanded)" variant="ghost" size="sm" voice="sentence" :aria-expanded="expanded" data-testid="term-expand" @click="expanded = !expanded">
-                  {{ expanded ? $t('visak.statistics.panels.show_fewer') : $t('visak.statistics.term.hidden', { count: String(story.hidden) }) }}
+                  {{ expanded ? $t('common.show_less') : $t('visak.statistics.term.hidden', { count: String(story.hidden) }) }}
                 </Button>
                 <Button variant="outline" size="sm" voice="sentence" :aria-pressed="full" data-testid="term-full" @click="toggle">
                   <component :is="full ? Minimize2 : Maximize2" class="size-4" aria-hidden="true" />
-                  <span class="max-sm:sr-only">{{ $t(full ? 'visak.statistics.term.full_exit' : 'visak.statistics.term.full') }}</span>
+                  <span class="max-sm:sr-only">{{ $t(full ? 'common.close' : 'visak.statistics.term.full') }}</span>
                 </Button>
               </span>
             </div>
@@ -76,7 +76,7 @@
 
             <nav class="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2" :aria-label="$t('visak.statistics.term.steps')">
               <Button variant="ghost" size="sm" voice="sentence" :disabled="active === 0" data-testid="term-back" @keydown="onArrow" @click="goTo(active - 1)">
-                <ChevronLeft class="size-4" aria-hidden="true" /> {{ $t('visak.statistics.term.back') }}
+                <ChevronLeft class="size-4" aria-hidden="true" /> {{ $t('common.back') }}
               </Button>
               <ol class="hidden min-w-0 justify-center @3xl/picture:flex">
                 <li v-for="(entry, index) in steps" :key="entry.scene">
@@ -95,7 +95,7 @@
                 {{ active + 1 }} / {{ steps.length }} · {{ $t(`visak.statistics.term.names.${scene}`) }}
               </p>
               <Button variant="ghost" size="sm" voice="sentence" :disabled="active === steps.length - 1" data-testid="term-forward" @keydown="onArrow" @click="goTo(active + 1)">
-                {{ $t('visak.statistics.term.forward') }} <ChevronRight class="size-4" aria-hidden="true" />
+                {{ $t('common.next') }} <ChevronRight class="size-4" aria-hidden="true" />
               </Button>
             </nav>
           </div>

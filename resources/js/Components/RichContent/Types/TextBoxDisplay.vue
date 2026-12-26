@@ -73,9 +73,9 @@
         >
           <span v-if="http.processing" class="flex items-center gap-2">
             <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" />
-            {{ $t('rich-content.text_box_submit') }}
+            {{ $t('common.submit') }}
           </span>
-          <span v-else>{{ $t('rich-content.text_box_submit') }}</span>
+          <span v-else>{{ $t('common.submit') }}</span>
         </Button>
         <p v-if="errorMessage" role="alert" class="text-sm text-destructive">
           {{ errorMessage }}

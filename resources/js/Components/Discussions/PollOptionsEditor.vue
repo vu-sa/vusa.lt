@@ -28,7 +28,7 @@
         <Plus class="size-3.5" />
         {{ $t('discussions.poll.add_option') }}
       </Button>
-      <Button v-if="isBlank" type="button" variant="ghost" size="xs" class="text-muted-foreground" data-testid="poll-yes-no" @click="options = [$t('Taip'), $t('Ne')]">
+      <Button v-if="isBlank" type="button" variant="ghost" size="xs" class="text-muted-foreground" data-testid="poll-yes-no" @click="options = [$t('common.yes'), $t('common.no')]">
         {{ $t('Taip / Ne') }}
       </Button>
       <Button

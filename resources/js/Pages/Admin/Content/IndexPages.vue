@@ -223,7 +223,7 @@ function actionsFor(item: PageRow): CollectionRowAction[] {
 
   return [
     ...rowActions.filter(action => action.key.startsWith('edit:')),
-    ...(viewUrl ? [{ key: `view:${item.id}`, group: 'view' as const, label: $t('Peržiūrėti'), icon: Eye, href: viewUrl, external: true }] : []),
+    ...(viewUrl ? [{ key: `view:${item.id}`, group: 'view' as const, label: $t('common.view'), icon: Eye, href: viewUrl, external: true }] : []),
     ...rowActions.filter(action => !action.key.startsWith('edit:')),
   ];
 }

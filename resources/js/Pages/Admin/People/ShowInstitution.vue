@@ -573,7 +573,7 @@ const primaryAction = computed<ActionDescriptor | undefined>(() => {
   }
 
   return props.can.update
-    ? { key: 'edit', label: $t('Redaguoti'), icon: Edit3, href: route('institutions.edit', props.institution.id) }
+    ? { key: 'edit', label: $t('common.edit'), icon: Edit3, href: route('institutions.edit', props.institution.id) }
     : undefined;
 });
 

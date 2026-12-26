@@ -122,7 +122,7 @@ const openedByNotch = ref(false);
 let showTimeout: ReturnType<typeof setTimeout> | null = null;
 let hideTimeout: ReturnType<typeof setTimeout> | null = null;
 
-const computedDismissText = computed(() => props.dismissText ?? $t('tutorials.spotlight_got_it'));
+const computedDismissText = computed(() => props.dismissText ?? $t('common.got_it'));
 
 const anchorRef = ref<HTMLElement | null>(null);
 const instanceId = Symbol('spotlight');

@@ -6,7 +6,7 @@
     :updated-at="mailingList?.updated_at"
     :title="mailingList ? $t('mailing_lists.edit.title') : $t('mailing_lists.create.title')"
     :description="mailingList ? undefined : $t('mailing_lists.create.description')"
-    :save-label="mailingList ? $t('mailing_lists.edit.submit') : $t('mailing_lists.create.submit')"
+    :save-label="mailingList ? $t('common.save') : $t('mailing_lists.create.submit')"
     :processing="form.processing"
     :dirty="form.isDirty"
     :initial-focus="mailingList ? 'mailing_list_display_name' : 'mailing_list_local_part'"

@@ -47,7 +47,7 @@
 
       <DialogFooter>
         <Button type="button" variant="outline" voice="sentence" @click="$emit('close')">
-          {{ $t('files.ui.cancel') }}
+          {{ $t('common.cancel') }}
         </Button>
         <Button
           type="button"
@@ -57,7 +57,7 @@
           data-testid="delete-files-confirm"
           @click="$emit('confirm')"
         >
-          {{ $t('files.ui.delete') }}
+          {{ $t('common.delete') }}
         </Button>
       </DialogFooter>
     </DialogContent>

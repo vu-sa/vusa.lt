@@ -7,7 +7,7 @@
     :entity-type="ModelEnum.RESERVATION"
     :back-href="route('reservations.index')"
     :back-label="capitalize($tChoice('entities.reservation.model', 2))"
-    :save-label="$t('Pateikti')"
+    :save-label="$t('common.submit')"
     :processing="form.processing"
     :dirty="form.isDirty"
     :errors="form.errors"
@@ -274,7 +274,7 @@ const browseResources = () => {
 
 const draftStatus = computed<StatusPresentation | null>(() => {
   if (isSaving.value) {
-    return { label: $t('reservations.cart.saving'), role: 'neutral', icon: Loader2 };
+    return { label: $t('common.saving'), role: 'neutral', icon: Loader2 };
   }
 
   return props.cart ? { label: $t('reservations.cart.draft_saved'), role: 'neutral', icon: CloudCheck } : null;

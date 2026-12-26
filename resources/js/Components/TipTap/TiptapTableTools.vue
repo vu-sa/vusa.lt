@@ -3,10 +3,10 @@
     <TiptapToolButton :label="$t('rich-content.table_toggle_header')" @click="editor.chain().focus().toggleHeaderRow().run()">
       <IFluentTableFreezeRow24Regular />
     </TiptapToolButton>
-    <TiptapToolButton :label="$t('rich-content.table_add_row')" @click="editor.chain().focus().addRowAfter().run()">
+    <TiptapToolButton :label="$t('common.add_row')" @click="editor.chain().focus().addRowAfter().run()">
       <IFluentTableInsertRow24Regular />
     </TiptapToolButton>
-    <TiptapToolButton :label="$t('rich-content.table_add_column')" @click="editor.chain().focus().addColumnAfter().run()">
+    <TiptapToolButton :label="$t('common.add_column')" @click="editor.chain().focus().addColumnAfter().run()">
       <IFluentTableInsertColumn24Regular />
     </TiptapToolButton>
     <TiptapToolButton v-if="editor.can().mergeCells()" :label="$t('rich-content.table_merge_cells')" @click="editor.chain().focus().mergeCells().run()">
@@ -16,10 +16,10 @@
       <IFluentTableCellsSplit24Regular />
     </TiptapToolButton>
     <Separator orientation="vertical" class="mx-0.5 h-5" />
-    <TiptapToolButton :label="$t('rich-content.table_delete_row')" @click="editor.chain().focus().deleteRow().run()">
+    <TiptapToolButton :label="$t('common.remove_row')" @click="editor.chain().focus().deleteRow().run()">
       <IFluentTableDeleteRow24Regular />
     </TiptapToolButton>
-    <TiptapToolButton :label="$t('rich-content.table_delete_column')" @click="editor.chain().focus().deleteColumn().run()">
+    <TiptapToolButton :label="$t('common.remove_column')" @click="editor.chain().focus().deleteColumn().run()">
       <IFluentTableDeleteColumn24Regular />
     </TiptapToolButton>
     <TiptapToolButton :label="$t('rich-content.table_delete')" class="text-destructive hover:text-destructive" @click="editor.chain().focus().deleteTable().run()">

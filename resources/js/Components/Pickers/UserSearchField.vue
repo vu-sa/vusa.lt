@@ -60,7 +60,7 @@
             {{ $t('Naudoti šį narį') }}
           </Button>
           <Button type="button" size="sm" voice="sentence" variant="ghost" class="u-touch" @click="creating = false">
-            {{ $t('Atšaukti') }}
+            {{ $t('common.cancel') }}
           </Button>
         </div>
       </div>

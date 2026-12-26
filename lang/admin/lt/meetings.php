@@ -177,7 +177,6 @@ return [
         'manage_votes' => 'Tvarkyti balsavimus',
         'manage_votes_description' => 'Balsavimų klausimai, pastabos, tvarka ir pagrindinis balsavimas.',
         'change_answer' => 'Keisti',
-        'choose_type' => 'Pasirinkti tipą',
         'type_question' => [
             'meeting_past' => 'Kaip šis klausimas buvo svarstomas posėdyje?',
             'meeting_upcoming' => 'Kaip šis klausimas bus svarstomas posėdyje?',
@@ -193,7 +192,6 @@ return [
             'withdrawn' => 'Klausimas išbrauktas iš darbotvarkės ar atsiimtas ir nesvarstomas.',
         ],
         'change_type' => 'Keisti tipą',
-        'clear_answer' => 'Išvalyti',
     ],
     'card' => [
         'agenda_items' => ':count klausimas|:count klausimai|:count klausimų',

@@ -382,8 +382,8 @@ describe('ShowInstitution.vue', () => {
   it.each([
     ['own', true, { update: true, recordMeeting: true, reportActivity: true }, 'Fiksuoti veiklą', 'institution-edit'],
     ['own, no editing', true, { update: false, recordMeeting: true, reportActivity: true }, 'Fiksuoti veiklą', null],
-    ['not own', false, { update: true, recordMeeting: true, reportActivity: true }, 'Redaguoti', 'institution-activity'],
-    ['not own, no recording', false, { update: true, recordMeeting: false, reportActivity: false }, 'Redaguoti', null],
+    ['not own', false, { update: true, recordMeeting: true, reportActivity: true }, 'common.edit', 'institution-activity'],
+    ['not own, no recording', false, { update: true, recordMeeting: false, reportActivity: false }, 'common.edit', null],
     ['not own, no editing', false, { update: false, recordMeeting: false, reportActivity: true }, 'Fiksuoti veiklą', null],
     ['reader', false, { update: false, recordMeeting: false, reportActivity: false }, null, null],
   ])('leads with recording for its own people and with editing for the rest: %s', (_, isOwn, can, primary, icon) => {

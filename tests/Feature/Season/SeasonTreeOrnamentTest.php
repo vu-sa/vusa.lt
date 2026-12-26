@@ -223,7 +223,7 @@ test('changes at the adjustment boundary are refused until the cooldown boundary
     $this->travel(5)->minutes();
 
     asUser($user)->putJson($url, treeOrnamentInput(['x' => 0.51]))->assertUnprocessable()
-        ->assertJsonPath('message', __('season-tree.cooldown'));
+        ->assertJsonPath('message', __('season.tree_errors.cooldown'));
     expect((float) $ornament->fresh()->x)->toBe(0.5);
     Event::assertNotDispatched(SeasonTreeBroadcast::class);
 

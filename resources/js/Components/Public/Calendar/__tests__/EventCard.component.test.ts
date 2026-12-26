@@ -69,15 +69,15 @@ describe('Calendar/EventCard.vue', () => {
   it('shows Peržiūrėti for past events', () => {
     const wrapper = mountCard({ variant: 'past' });
 
-    expect(wrapper.text()).toContain('Peržiūrėti');
-    expect(wrapper.text()).not.toContain('Daugiau');
+    expect(wrapper.text()).toContain('common.view');
+    expect(wrapper.text()).not.toContain('common.more');
   });
 
   it('shows Daugiau for upcoming events', () => {
     const wrapper = mountCard({ variant: 'upcoming' });
 
-    expect(wrapper.text()).toContain('Daugiau');
-    expect(wrapper.text()).not.toContain('Peržiūrėti');
+    expect(wrapper.text()).toContain('common.more');
+    expect(wrapper.text()).not.toContain('common.view');
   });
 
   it('links to the canonical public_url when the list provides one', () => {

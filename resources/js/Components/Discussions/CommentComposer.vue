@@ -101,12 +101,12 @@
             variant="ghost"
             size="sm"
             class="text-muted-foreground"
-            :aria-label="$t('Atšaukti')"
+            :aria-label="$t('common.cancel')"
             data-testid="comment-cancel"
             @click="cancel"
           >
             <X />
-            <span class="max-sm:sr-only">{{ $t('Atšaukti') }}</span>
+            <span class="max-sm:sr-only">{{ $t('common.cancel') }}</span>
           </Button>
           <Button type="button" variant="brand" size="sm" :disabled="!canSubmit" data-testid="comment-submit" @click="submit">
             <Loader2 v-if="submitting || attachments.uploading.value" class="animate-spin" />

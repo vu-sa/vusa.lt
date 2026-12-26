@@ -59,7 +59,7 @@
     :open="targetToDelete !== null"
     :title="$t('Ištrinti padalinį?')"
     :description="$t('Padalinys bus pašalintas iš sistemos.')"
-    :confirm-label="$t('Ištrinti')"
+    :confirm-label="$t('common.delete')"
     destructive
     @update:open="!$event && (targetToDelete = null)"
     @confirm="deleteTenant"
@@ -96,8 +96,8 @@ const props = defineProps<{
 const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.tenant));
 const editHref = (item: TenantRow) => item.can.update ? route('tenants.edit', item.id) : undefined;
 const rowActions = (item: TenantRow): CollectionRowAction[] => [
-  ...(item.can.update ? [{ key: 'edit', role: 'edit' as const, primary: true, label: $t('Redaguoti'), icon: Pencil, href: editHref(item) }] : []),
-  ...(item.can.delete ? [{ key: 'delete', label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+  ...(item.can.update ? [{ key: 'edit', role: 'edit' as const, primary: true, label: $t('common.edit'), icon: Pencil, href: editHref(item) }] : []),
+  ...(item.can.delete ? [{ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ];
 
 function selectRowAction(key: string, item: TenantRow): void {

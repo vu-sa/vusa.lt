@@ -13,7 +13,7 @@ class Rejected extends ReservationResourceState
 
     public function description(): string
     {
-        return __('state.description.reservation_resource.rejected');
+        return __('reservations.status_description.rejected');
     }
 
     public function handleApprove(): void

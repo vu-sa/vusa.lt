@@ -14,7 +14,7 @@
         {{ $t('files.ui.create') }}
       </Button>
       <Button type="button" variant="outline" voice="sentence" @click="close">
-        {{ $t('files.ui.cancel') }}
+        {{ $t('common.cancel') }}
       </Button>
     </div>
   </form>
@@ -36,7 +36,7 @@
 
         <DialogFooter>
           <Button type="button" variant="outline" voice="sentence" @click="close">
-            {{ $t('files.ui.cancel') }}
+            {{ $t('common.cancel') }}
           </Button>
           <Button type="submit" variant="brand" :disabled="!canSubmit">
             {{ $t('files.ui.create') }}

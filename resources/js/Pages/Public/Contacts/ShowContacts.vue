@@ -76,7 +76,7 @@
           <ActiveFilterChips
             class="flex-wrap"
             :chips="activeChips"
-            :label="$t('search.active_filters')"
+            :label="$t('common.active_filters')"
             @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
             @clear="clearAllFilters"
           >
@@ -108,7 +108,7 @@
           </template>
           <template v-if="hasActiveFilters" #default>
             <Button voice="brand" variant="outline" size="sm" @click="clearAllFilters">
-              {{ $t('Išvalyti filtrus') }}
+              {{ $t('common.clear_filters') }}
             </Button>
           </template>
         </PublicEmptyState>

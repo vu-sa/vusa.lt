@@ -179,13 +179,13 @@ type ProblemRow = App.Entities.Problem & { can_update?: boolean; can_delete?: bo
 
 const rowActions = (item: ProblemRow): CollectionRowAction[] => isDeleted.value
   ? [
-      { key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value },
+      { key: 'restore', label: $t('common.restore'), icon: RotateCcw, primary: !canForceDelete.value },
       ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
     ]
   : [
-      { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('problems.show', item.id) },
-      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('problems.edit', item.id) }] : []),
-      ...(item.can_delete ? [{ key: `delete:${item.id}:${localizedTitle(item)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('problems.show', item.id) },
+      ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('problems.edit', item.id) }] : []),
+      ...(item.can_delete ? [{ key: `delete:${item.id}:${localizedTitle(item)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];
 
 function selectRowAction(key: string, item: App.Entities.Problem): void {

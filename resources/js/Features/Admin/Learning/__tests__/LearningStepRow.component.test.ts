@@ -68,7 +68,7 @@ describe('LearningStepRow', () => {
     const wrapper = render(step({ state: 'updated' }));
     expect(wrapper.text()).toContain('learning.path.updated');
     await wrapper.setProps({ step: step({ kind: LearningStepKind.Action, actionUrl: '/mano/profile', state: 'done' }) });
-    expect(wrapper.get('a[href="/mano/profile"]').text()).toBe('learning.path.open');
+    expect(wrapper.get('a[href="/mano/profile"]').text()).toBe('common.open');
     expect(wrapper.text()).not.toContain('Atlikta');
     expect(wrapper.text()).not.toContain('learning.states.done');
     expect(wrapper.find('[role="checkbox"]').attributes('aria-checked')).toBe('true');

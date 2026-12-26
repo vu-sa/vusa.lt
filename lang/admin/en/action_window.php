@@ -94,7 +94,6 @@ return [
             'remove' => 'Remove question',
             'bulk' => 'Paste the whole agenda',
             'bulk_description' => 'Once the meeting is created, the bulk agenda dialog opens straight away.',
-            'skip' => 'Skip',
             'skip_description' => 'I will add the questions later.',
         ],
         'review' => [
@@ -184,9 +183,6 @@ return [
         'missing_decisions' => 'Decisions missing',
     ],
     'common' => [
-        'back' => 'Back',
-        'close' => 'Close',
-        'change' => 'Change',
         'continue' => 'Continue',
         'step' => 'Step',
         'review' => 'Review',

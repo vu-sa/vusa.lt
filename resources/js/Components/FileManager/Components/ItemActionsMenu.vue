@@ -6,7 +6,7 @@
         size="icon-sm"
         :class="triggerClass"
         :aria-label="$t('files.ui.actions_for', { name: label })"
-        :title="$t('files.ui.actions')"
+        :title="$t('common.actions')"
         @click.stop
         @dblclick.stop
       >

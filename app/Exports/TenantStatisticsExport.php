@@ -83,7 +83,7 @@ class TenantStatisticsExport
             $representatives[] = self::representativeRow($tenant['shortname'], $tenant);
         }
 
-        $representatives[] = self::representativeRow(__('visak.statistics.export.columns.total'), $stats['totals']);
+        $representatives[] = self::representativeRow(__('common.total'), $stats['totals']);
 
         return [
             __('visak.statistics.export.sheets.by_type') => $byType,
@@ -138,7 +138,7 @@ class TenantStatisticsExport
             'email' => array_sum(array_column($stats['formats_by_tenant'], 'email')),
         ];
         $rows[] = [
-            (string) __('visak.statistics.export.columns.total'),
+            (string) __('common.total'),
             (int) $stats['outcomes']['totals']['aligned'],
             (int) $stats['outcomes']['totals']['misaligned'],
             (int) $stats['outcomes']['totals']['unknown'],

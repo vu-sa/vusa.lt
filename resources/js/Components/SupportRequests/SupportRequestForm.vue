@@ -146,7 +146,7 @@
             id="support_request_type_id"
             v-model="form.support_request_type_id"
             :options="typeOptions"
-            :placeholder="$t('Pasirinkti tipą')"
+            :placeholder="$t('common.choose_type')"
           />
         </FormFieldWrapper>
 

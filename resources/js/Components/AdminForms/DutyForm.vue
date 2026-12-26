@@ -235,7 +235,7 @@
             :disabled-ids="exOfficioDisabledIds"
             :initial-hits="exOfficioInitialHits"
             :title="$t('forms.fields.ex_officio_duties')"
-            :confirm-label="$t('Pasirinkti')"
+            :confirm-label="$t('common.select')"
             :search-placeholder="$t('Ieškoti pareigų pagal pavadinimą…')"
             @confirm="onExOfficioConfirm"
           >
@@ -287,7 +287,7 @@
               data-testid="duty-seats-clear"
               @click="clearSeatCount"
             >
-              {{ $t('Išvalyti') }}
+              {{ $t('common.clear') }}
             </Button>
           </FormFieldWrapper>
           <SpotlightPopover

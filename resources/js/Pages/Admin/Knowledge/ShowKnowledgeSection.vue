@@ -25,7 +25,7 @@
           </p>
           <div class="flex flex-wrap gap-2">
             <Button type="button" variant="ghost" voice="sentence" :disabled="saving" @click="reordering = false">
-              {{ $t('Atšaukti') }}
+              {{ $t('common.cancel') }}
             </Button>
             <Button type="button" :disabled="saving || !orderChanged" data-testid="save-section-order" @click="saveOrder">
               {{ $t('Išsaugoti tvarką') }}

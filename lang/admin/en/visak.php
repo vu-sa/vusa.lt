@@ -58,7 +58,6 @@ return [
     'gantt' => [
         'loading_meetings' => 'Loading meetings…',
         'members_load_failed' => 'Failed to load member history.',
-        'retry' => 'Try again',
         'meetings_load_failed' => 'Failed to load meetings. Please try again.',
         'agenda_loading' => 'Loading agenda…',
         'agenda' => 'Agenda',
@@ -116,7 +115,6 @@ return [
             'last_meeting' => 'Last meeting',
             'check_in_end' => '“No meeting” check-in valid until',
         ],
-        'sort_by' => 'Sort',
         'sort_by_current' => 'Sort: :option',
         'sort_by_short' => [
             'name' => 'Name',
@@ -209,11 +207,9 @@ return [
         ],
         'other_type' => 'Other',
         'tenants_without_institutions' => 'Without institutions: :tenants',
-        'total' => 'Total',
         'panels' => [
             'by_type' => 'Institutions by type',
             'show_all' => 'Show all (:count)',
-            'show_fewer' => 'Show fewer',
             'status_one' => 'Institution status',
             'profile' => [
                 'title' => 'The term at a glance',
@@ -297,8 +293,6 @@ return [
         ],
         'term' => [
             'steps' => 'Steps',
-            'back' => 'Back',
-            'forward' => 'Next',
             'follow' => 'Follow',
             'follow_all' => 'Everyone',
             'all_units' => 'All units',
@@ -306,7 +300,6 @@ return [
             'group_single' => 'Institutions',
             'hidden' => 'Show :count more',
             'full' => 'Full screen',
-            'full_exit' => 'Close',
             'to_numbers' => 'Back to the overview',
             'dot' => 'Meeting',
             'names' => [

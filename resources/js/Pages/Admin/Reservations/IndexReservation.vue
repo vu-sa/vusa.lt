@@ -135,7 +135,7 @@
       <Button v-if="validMergeSelection || (canMerge && selectedReservations.length === 0)"
         :disabled="!validMergeSelection" variant="outline" size="sm" voice="sentence" data-testid="merge-selected" @click="openMerge">
         <Merge aria-hidden="true" />
-        {{ $t('Sujungti') }}
+        {{ $t('common.merge') }}
       </Button>
     </template>
   </CollectionPage>
@@ -239,7 +239,7 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
   {
     field: 'state',
     label: $t('Būsena'),
-    values: STATES.map(state => ({ value: state, label: capitalize($t(`state.status.${state}`)) })),
+    values: STATES.map(state => ({ value: state, label: capitalize($t(`reservations.status.${state}`)) })),
   },
   { field: 'overdue', label: $t('Terminas'), single: true, values: [{ value: '1', label: $t('reservations.period_filter.ended') }] },
   {

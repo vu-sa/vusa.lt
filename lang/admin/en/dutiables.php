@@ -89,7 +89,6 @@ return [
         ],
 
         'sort' => [
-            'label' => 'Sort',
             'default' => 'Default order',
             'study_program' => 'By study programme',
         ],
@@ -139,11 +138,9 @@ return [
 
         'actions' => [
             'apply_dates' => 'Apply dates (:count)',
-            'merge' => 'Merge',
             'merge_title' => 'Merge these periods?',
             'merge_description' => ':count of :holder’s periods on “:duty” become one: :start → :end. The other rows are deleted.',
             'merge_extras_warning' => 'More than one row carries extra details. Only the earliest row’s are kept — the others’ email, study programme or description are lost.',
-            'merge_confirm' => 'Merge',
             'merge_hint' => 'Only one person’s periods on one duty can be merged.',
             'merge_swallows' => 'This person has another period between the selected ones. Select it too, then merge.',
             'merge_invalid' => 'Only one person’s periods on one duty can be merged.',
@@ -154,11 +151,8 @@ return [
             'close_yesterday' => "Yesterday's date (:date)",
             'close_hint' => 'This is the date the rest of the system uses when ending a duty.',
             'close_run' => 'Preview changes',
-            'remove' => 'Remove',
             'remove_title' => 'Remove this duty period?',
             'remove_description' => ':holder will no longer hold “:duty” for this period, and any access it granted goes with it. This cannot be undone.',
-            'remove_confirm' => 'Remove',
-            'remove_cancel' => 'Cancel',
         ],
 
         'staging' => [
@@ -166,8 +160,6 @@ return [
             'clean' => 'Everything is saved.',
             'preview' => 'Preview',
             'discard' => 'Discard',
-            'save' => 'Save',
-            'saving' => 'Saving…',
             'sync_pending' => 'Syncing ex officio rows',
         ],
 
@@ -181,8 +173,6 @@ return [
             'no_changes' => 'Nothing would change.',
             'self_affecting' => 'One of your own duties is among the rows being changed. Saving may ask you to confirm an access change.',
             'diagnostics_delta' => 'Issues: :before → :after',
-            'confirm' => 'Save',
-            'cancel' => 'Back',
         ],
 
         'blocked' => [

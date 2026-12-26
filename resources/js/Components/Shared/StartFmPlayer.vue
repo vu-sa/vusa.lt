@@ -92,7 +92,7 @@ const { height } = useElementSize(panel, undefined, { box: 'border-box' });
 const icons = computed(() => props.surface === 'admin'
   ? { play: Play, pause: Pause, retry: RotateCcw, volume: Volume2, muted: VolumeX, close: X }
   : { play: IFluentPlay, pause: IFluentPause, retry: IFluentRetry, volume: IFluentVolume, muted: IFluentMuted, close: IFluentClose });
-const playLabel = computed(() => $t(status.value === 'error' ? 'radio.retry' : ['playing', 'connecting'].includes(status.value) ? 'radio.pause' : 'radio.listen'));
+const playLabel = computed(() => $t(status.value === 'error' ? 'common.try_again' : ['playing', 'connecting'].includes(status.value) ? 'radio.pause' : 'radio.listen'));
 
 watch([height, desktop, isOpen], () => {
   player.desktopHeight.value = desktop.value && isOpen.value ? height.value + 24 : 0;

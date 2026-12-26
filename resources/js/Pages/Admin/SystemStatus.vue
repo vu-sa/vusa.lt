@@ -102,7 +102,7 @@
           {{ $t('Prisijungimai pagal įrenginį (30 d.)') }}
         </h2>
         <p class="text-sm text-muted-foreground">
-          {{ $t('Iš viso') }}: <span class="tabular-nums">{{ deviceMetrics.summary.total_logins }}</span>
+          {{ $t('common.total') }}: <span class="tabular-nums">{{ deviceMetrics.summary.total_logins }}</span>
         </p>
       </div>
       <dl class="grid grid-cols-2 gap-px border border-border bg-border lg:grid-cols-4">

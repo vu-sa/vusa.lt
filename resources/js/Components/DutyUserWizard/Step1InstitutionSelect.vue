@@ -130,7 +130,7 @@
         <!-- Actions -->
         <div class="flex items-center justify-between pt-4 border-t border-border">
           <Button variant="ghost" :disabled="http.processing" @click="cancelCreate">
-            {{ $t('Atšaukti') }}
+            {{ $t('common.cancel') }}
           </Button>
           <Button variant="brand" :disabled="http.processing" @click="createInstitution">
             <Loader2 v-if="http.processing" class="size-4 mr-2 animate-spin" />
@@ -262,7 +262,7 @@
               v-if="!hasResults"
               mode="no-results"
               :title="$t('Nerasta institucijų pagal paiešką')"
-              :clear-label="$t('Išvalyti paiešką')"
+              :clear-label="$t('common.clear_search')"
               @clear="clearSearch"
             />
           </div>

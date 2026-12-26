@@ -58,7 +58,6 @@ return [
     'gantt' => [
         'loading_meetings' => 'Kraunami posėdžiai…',
         'members_load_failed' => 'Nepavyko įkelti narių istorijos.',
-        'retry' => 'Bandyti dar kartą',
         'meetings_load_failed' => 'Nepavyko įkelti posėdžių. Bandyk dar kartą.',
         'agenda_loading' => 'Kraunama darbotvarkė…',
         'agenda' => 'Darbotvarkė',
@@ -116,7 +115,6 @@ return [
             'last_meeting' => 'Paskutinis posėdis',
             'check_in_end' => 'Pranešimas „Posėdžio nebuvo“ galioja iki',
         ],
-        'sort_by' => 'Rikiuoti',
         'sort_by_current' => 'Rikiuoti: :option',
         'sort_by_short' => [
             'name' => 'Pavadinimas',
@@ -209,11 +207,9 @@ return [
         ],
         'other_type' => 'Kitos',
         'tenants_without_institutions' => 'Be institucijų: :tenants',
-        'total' => 'Iš viso',
         'panels' => [
             'by_type' => 'Institucijos pagal tipą',
             'show_all' => 'Rodyti visas (:count)',
-            'show_fewer' => 'Rodyti mažiau',
             'status_one' => 'Institucijų būklė',
             'profile' => [
                 'title' => 'Kadencija vienu žvilgsniu',
@@ -297,8 +293,6 @@ return [
         ],
         'term' => [
             'steps' => 'Žingsniai',
-            'back' => 'Atgal',
-            'forward' => 'Toliau',
             'follow' => 'Sekti',
             'follow_all' => 'Visi',
             'all_units' => 'Visi padaliniai',
@@ -306,7 +300,6 @@ return [
             'group_single' => 'Institucijos',
             'hidden' => 'Rodyti dar :count',
             'full' => 'Per visą ekraną',
-            'full_exit' => 'Uždaryti',
             'to_numbers' => 'Grįžti į apžvalgą',
             'dot' => 'Posėdis',
             'names' => [

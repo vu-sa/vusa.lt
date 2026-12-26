@@ -77,7 +77,7 @@
               size="icon"
               class="size-7"
               :disabled="index === 0"
-              :title="$t('rich-content.move_up')"
+              :title="$t('common.move_up')"
               @click="moveManualLink(index, index - 1)"
             >
               <IFluentArrowUp24Regular class="size-3.5" />
@@ -88,7 +88,7 @@
               size="icon"
               class="size-7"
               :disabled="index === manualLinks.length - 1"
-              :title="$t('rich-content.move_down')"
+              :title="$t('common.move_down')"
               @click="moveManualLink(index, index + 1)"
             >
               <IFluentArrowDown24Regular class="size-3.5" />

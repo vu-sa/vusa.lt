@@ -56,10 +56,10 @@
       <div class="flex flex-wrap gap-2">
         <Button type="submit" variant="default" size="sm" voice="sentence" class="u-touch" :disabled="draft.name.trim().length < 3">
           <Check class="size-4" />
-          {{ $t('Pridėti') }}
+          {{ $t('common.add') }}
         </Button>
         <Button type="button" variant="ghost" size="sm" voice="sentence" class="u-touch" @click="reset">
-          {{ $t('Atšaukti') }}
+          {{ $t('common.cancel') }}
         </Button>
       </div>
     </form>

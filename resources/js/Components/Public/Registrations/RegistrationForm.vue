@@ -10,7 +10,7 @@
         :error="fieldError(field.id)" @validate="validateField(field.id)" />
     </template>
     <Button type="submit" variant="brand" size="lg" :disabled="form.processing">
-      {{ $t('Pateikti') }}
+      {{ $t('common.submit') }}
     </Button>
   </form>
   <AlertDialog :open="pendingVisit !== null" @update:open="handleDiscardDialogOpen">

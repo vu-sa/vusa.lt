@@ -56,7 +56,7 @@
               size="icon"
               type="button"
               class="pointer-coarse:size-11"
-              :aria-label="$t('Pašalinti')"
+              :aria-label="$t('common.remove')"
               @click="removeCourse(index)"
             >
               <Trash2 class="size-4 text-destructive" />
@@ -118,7 +118,7 @@
               size="icon"
               type="button"
               class="pointer-coarse:size-11"
-              :aria-label="$t('Pašalinti')"
+              :aria-label="$t('common.remove')"
               @click="removeReview(index)"
             >
               <Trash2 class="size-4 text-destructive" />

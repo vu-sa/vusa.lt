@@ -132,7 +132,7 @@ const sections = computed<RecordPageSection[]>(() => [
   { value: 'evidence', label: $t('Failai'), count: props.supportRequest.media?.length },
   { value: 'discussion', label: $t('Diskusija') },
 ]);
-const primaryAction = computed<RecordAction | undefined>(() => props.permissions.can_update ? { key: 'edit', label: $t('Redaguoti'), icon: Edit } : undefined);
+const primaryAction = computed<RecordAction | undefined>(() => props.permissions.can_update ? { key: 'edit', label: $t('common.edit'), icon: Edit } : undefined);
 const overflowActions = computed<RecordAction[]>(() => props.permissions.can_delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('Šalinti'), icon: Trash2, destructive: true }] : []);
 function changeStatus(value: string): void {
   if (value !== statusValue.value) {

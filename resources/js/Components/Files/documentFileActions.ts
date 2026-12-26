@@ -14,9 +14,9 @@ export function documentFileActions(file: DocumentFolderRow): AdminRecordAction[
   const sharepointLeads = Boolean(file.sharepoint_web_url) && !removed && !canEdit && !file.public_url;
 
   return [
-    ...(canEdit ? [{ key: 'edit', role: 'edit' as const, primary: true, label: $t('Redaguoti'), icon: Pencil, href: route('documents.edit', file.id) }] : []),
+    ...(canEdit ? [{ key: 'edit', role: 'edit' as const, primary: true, label: $t('common.edit'), icon: Pencil, href: route('documents.edit', file.id) }] : []),
     ...(file.public_url ? [{ key: 'public', role: publicLeads ? 'open' as const : undefined, primary: publicLeads, label: $t('Atidaryti vusa.lt nuorodą'), icon: ExternalLink, href: file.public_url, external: true }] : []),
     ...(file.sharepoint_web_url && !removed ? [{ key: 'sharepoint', role: sharepointLeads ? 'open' as const : undefined, primary: sharepointLeads, label: $t('Atidaryti SharePoint'), icon: Folder, href: file.sharepoint_web_url, external: true }] : []),
-    ...(cleanup ? [{ key: 'delete', label: $t('Ištrinti'), icon: Trash2, destructive: true, primary: true }] : []),
+    ...(cleanup ? [{ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true, primary: true }] : []),
   ];
 }

@@ -50,7 +50,6 @@ return [
         'direct_roles' => ':name has a directly assigned responsibility. Remove it before merging.',
         'unassignable_duties' => ':name holds a duty you cannot assign to the account you are keeping.',
         'outside_scope' => 'Only administrators covering every unit of both records can merge them.',
-        'action' => 'Merge',
         'login_email' => 'Sign-in email',
         'login_email_hint' => 'The other email addresses will no longer sign in.',
         'permanent' => 'The merged records will be deleted permanently.',

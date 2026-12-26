@@ -17,8 +17,6 @@ return [
 
     // Filters and sorting
     'search_in' => 'Search in',
-    'active_filters' => 'Active Filters',
-    'clear_all' => 'Clear All',
 
     // Filter options
     'language' => 'Language',
@@ -36,9 +34,7 @@ return [
     'document_link_badge' => 'Link',
     'document_link_hint' => 'This entry points to an external website',
     'document_link_unresolved' => 'This entry is a link to an external website, but its address has not been resolved yet — a SharePoint preview will open instead.',
-    'document_copy_link' => 'Copy link',
     'document_copy_link_success' => 'Link copied to clipboard!',
-    'document_copy_link_error' => 'Failed to copy link',
 
     // Facet sidebar specific
     'document_type' => 'Document type',
@@ -48,7 +44,6 @@ return [
     'no_results_criteria' => 'No documents found matching your search criteria.',
 
     // Filter component specific
-    'clear_all' => 'Clear',
     'most_important' => 'Most important',
     'years' => 'Years',
 

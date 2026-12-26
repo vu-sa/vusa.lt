@@ -87,7 +87,7 @@
             {{ $t('season.tree.carrying_hint') }}
           </p>
           <Button variant="outline" size="sm" voice="sentence" class="shrink-0 pointer-coarse:min-h-11" data-slot="tree-cancel" @click="cancelHanging">
-            {{ $t('season.tree.cancel') }}
+            {{ $t('common.cancel') }}
           </Button>
         </div>
 
@@ -246,7 +246,7 @@
             </div>
             <DialogFooter class="shrink-0 gap-2 border-t border-border pt-3">
               <Button variant="ghost" voice="sentence" @click="choosing = false">
-                {{ $t('season.tree.cancel') }}
+                {{ $t('common.cancel') }}
               </Button>
               <Button variant="brand" :disabled="busy" data-slot="ornament-dialog-hang" @click="hangFromBox">
                 {{ mine.ornament ? $t('season.tree.rehang') : $t('season.tree.hang') }}

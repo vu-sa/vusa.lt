@@ -69,7 +69,7 @@
           <AlertDialogTrigger as-child>
             <Button size="xs" variant="outline">
               <Merge class="size-3.5" />
-              {{ $t('dutiables.timeline.actions.merge') }}
+              {{ $t('common.merge') }}
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
@@ -93,9 +93,9 @@
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>{{ $t('dutiables.timeline.actions.remove_cancel') }}</AlertDialogCancel>
+              <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
               <AlertDialogAction :disabled="!mergePreview.isSuccess.value || mergePreview.isFetching.value" @click="emit('merge', selectedRows.map(entry => entry.id), mergePreview.data.value?.fingerprint)">
-                {{ $t('dutiables.timeline.actions.merge_confirm') }}
+                {{ $t('common.merge') }}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -143,7 +143,7 @@
                 <AlertDialogDescription>{{ $t('dutiables.timeline.review.detach_description') }}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>{{ $t('dutiables.timeline.actions.remove_cancel') }}</AlertDialogCancel>
+                <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
                 <AlertDialogAction variant="destructive" @click="reviewAssignment('detach')">
                   {{ $t('dutiables.timeline.review.confirm') }}
                 </AlertDialogAction>
@@ -179,7 +179,7 @@
                 <AlertDialogDescription>{{ choice.description }}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>{{ $t('dutiables.timeline.actions.remove_cancel') }}</AlertDialogCancel>
+                <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
                 <AlertDialogAction @click="reviewAssignment(choice.id)">
                   {{ $t('dutiables.timeline.review.confirm') }}
                 </AlertDialogAction>
@@ -312,8 +312,8 @@
               size="icon-sm"
               variant="outline"
               class="text-destructive hover:border-destructive hover:text-destructive"
-              :aria-label="$t('dutiables.timeline.actions.remove')"
-              :title="$t('dutiables.timeline.actions.remove')"
+              :aria-label="$t('common.remove')"
+              :title="$t('common.remove')"
             >
               <Trash2 class="size-3.5" />
             </Button>
@@ -331,12 +331,12 @@
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>{{ $t('dutiables.timeline.actions.remove_cancel') }}</AlertDialogCancel>
+              <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
                 @click="emit('remove', row.id)"
               >
-                {{ $t('dutiables.timeline.actions.remove_confirm') }}
+                {{ $t('common.remove') }}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

@@ -4,7 +4,7 @@
     :required-note="Boolean(options)"
     :title="$t('mailing_lists.sheet.title')"
     :description="$t('mailing_lists.sheet.description')"
-    :save-label="$t('mailing_lists.sheet.submit')"
+    :save-label="$t('common.add')"
     :processing="form.processing"
     :disabled="!options || !isComplete"
     :dirty="form.isDirty"
@@ -15,7 +15,7 @@
         {{ $t(loadFailed ? 'mailing_lists.sources.load_failed' : 'Įkeliama…') }}
       </p>
       <Button v-if="loadFailed" variant="outline" voice="sentence" @click="emit('retry')">
-        {{ $t('mailing_lists.sources.retry') }}
+        {{ $t('common.try_again') }}
       </Button>
     </div>
     <div v-else class="space-y-6">

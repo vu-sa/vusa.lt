@@ -89,7 +89,6 @@ return [
         ],
 
         'sort' => [
-            'label' => 'Rikiuoti',
             'default' => 'Numatytoji tvarka',
             'study_program' => 'Pagal studijų programą',
         ],
@@ -139,11 +138,9 @@ return [
 
         'actions' => [
             'apply_dates' => 'Taikyti datas (:count)',
-            'merge' => 'Sujungti',
             'merge_title' => 'Sujungti laikotarpius?',
             'merge_description' => ':count :holder laikotarpiai pareigose „:duty“ taps vienu: :start → :end. Kiti įrašai bus ištrinti.',
             'merge_extras_warning' => 'Keli įrašai turi papildomos informacijos. Sujungus liks tik pirmojo – kitų el. paštas, studijų programa ar aprašymas bus prarasti.',
-            'merge_confirm' => 'Sujungti',
             'merge_hint' => 'Sujungti galima tik to paties žmogaus tos pačios pareigybės laikotarpius.',
             'merge_swallows' => 'Tarp pasirinktų laikotarpių yra dar vienas to paties žmogaus laikotarpis. Pasirink ir jį, tada sujunk.',
             'merge_invalid' => 'Sujungti galima tik to paties žmogaus tos pačios pareigybės laikotarpius.',
@@ -154,11 +151,8 @@ return [
             'close_yesterday' => 'Vakar dienos data (:date)',
             'close_hint' => 'Taip pareigybės užbaigiamos ir kitose sistemos vietose.',
             'close_run' => 'Peržiūrėti pakeitimus',
-            'remove' => 'Pašalinti',
             'remove_title' => 'Pašalinti šį pareigybės laikotarpį?',
             'remove_description' => ':holder nebeeis pareigų „:duty“ šiuo laikotarpiu, kartu dings ir su jomis suteiktos teisės. Atkurti nebus galima.',
-            'remove_confirm' => 'Pašalinti',
-            'remove_cancel' => 'Atšaukti',
         ],
 
         'staging' => [
@@ -166,8 +160,6 @@ return [
             'clean' => 'Viskas išsaugota.',
             'preview' => 'Peržiūrėti',
             'discard' => 'Atšaukti',
-            'save' => 'Išsaugoti',
-            'saving' => 'Saugoma…',
             'sync_pending' => 'Sinchronizuojami ex officio įrašai',
         ],
 
@@ -181,8 +173,6 @@ return [
             'no_changes' => 'Pakeitimų nėra.',
             'self_affecting' => 'Tarp keičiamų įrašų yra tavo paties pareigybė. Išsaugojus gali tekti patvirtinti prieigos pakeitimą.',
             'diagnostics_delta' => 'Problemos: :before → :after',
-            'confirm' => 'Išsaugoti',
-            'cancel' => 'Grįžti',
         ],
 
         'blocked' => [

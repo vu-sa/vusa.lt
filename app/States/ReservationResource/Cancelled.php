@@ -13,7 +13,7 @@ class Cancelled extends ReservationResourceState
 
     public function description(): string
     {
-        return __('state.description.reservation_resource.cancelled');
+        return __('reservations.status_description.cancelled');
     }
 
     public function handleApprove(): void

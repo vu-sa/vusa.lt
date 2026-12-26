@@ -99,7 +99,7 @@
                   :data-testid="`vote-${row.key}-clear`"
                   @click="answer(vote, row.key, null)"
                 >
-                  {{ $t('meetings.item.clear_answer') }}
+                  {{ $t('common.clear') }}
                 </button>
               </div>
             </template>

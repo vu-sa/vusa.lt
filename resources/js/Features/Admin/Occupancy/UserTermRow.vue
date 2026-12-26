@@ -36,7 +36,7 @@
     <div v-if="canManage" class="flex shrink-0 items-center gap-2">
       <Button voice="sentence" variant="ghost" size="sm" class="u-touch" @click="emit('edit')">
         <Edit3 class="size-3.5" aria-hidden="true" />
-        {{ $t('Redaguoti') }}
+        {{ $t('common.edit') }}
       </Button>
       <Button v-if="canEnd" voice="sentence" variant="ghost" size="sm" class="u-touch" @click="emit('end')">
         <CalendarCheck class="size-3.5" aria-hidden="true" />

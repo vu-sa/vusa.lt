@@ -330,7 +330,7 @@
     v-model:open="deleteDutyOpen"
     :title="$t('Ištrinti pareigybę?')"
     :description="$t('Pareigybė bus pašalinta iš sistemos.')"
-    :confirm-label="$t('Ištrinti')"
+    :confirm-label="$t('common.delete')"
     destructive
     @confirm="deleteDuty"
   />

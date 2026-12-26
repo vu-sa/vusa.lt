@@ -3,8 +3,6 @@
 return [
     'title' => 'Activity log',
     'empty' => 'No changes yet.',
-    'load_more' => 'Load more',
-    'loading' => 'Loading...',
     'event' => [
         'created' => 'Created',
         'updated' => 'Updated',
@@ -22,10 +20,6 @@ return [
         'scope_tree' => 'Including related',
         'subject_type' => 'Type',
         'all_types' => 'All types',
-    ],
-    'boolean' => [
-        'true' => 'Yes',
-        'false' => 'No',
     ],
     'empty_value' => '—',
     // Label for a locale-expanded translatable field row, e.g. "Description (LT)".

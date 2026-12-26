@@ -31,7 +31,7 @@
         data-tour="command-palette-mobile"
         type="button"
         :class="[barButtonClass, 'w-12 shrink-0 justify-center border-l border-border text-muted-foreground']"
-        :aria-label="$t('shell.chrome.search')"
+        :aria-label="$t('common.search')"
         @pointerenter="preloadPalette(page.props.auth?.user?.id)"
         @click="toggleSearch"
       >

@@ -29,7 +29,7 @@
 
       <DialogFooter>
         <Button variant="brand" @click="$emit('update:open', false)">
-          {{ $t('Supratau') }}
+          {{ $t('common.got_it') }}
         </Button>
       </DialogFooter>
     </DialogContent>

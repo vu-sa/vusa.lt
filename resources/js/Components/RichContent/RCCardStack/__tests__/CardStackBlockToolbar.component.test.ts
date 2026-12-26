@@ -91,7 +91,7 @@ describe('CardStackBlockToolbar', () => {
 
   it('moves card order using move buttons', async () => {
     const wrapper = mountToolbar(makeContent(2));
-    const moveDownBtn = wrapper.findAll('button[title="rich-content.move_down"]')[0]!;
+    const moveDownBtn = wrapper.findAll('button[title="common.move_down"]')[0]!;
     await moveDownBtn.trigger('click');
 
     const emitted = wrapper.emitted('update:content');

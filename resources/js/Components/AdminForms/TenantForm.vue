@@ -58,8 +58,8 @@
           allow-empty
           :title="$t('forms.tenants.pick_institution')"
           :description="$t('forms.tenants.picker_description')"
-          :confirm-label="$t('Pasirinkti')"
-          :clear-label="$t('Išvalyti')"
+          :confirm-label="$t('common.select')"
+          :clear-label="$t('common.clear')"
           :base-filter-by="`tenant_ids:[${tenant.id}]`"
           :initial-hits
           :empty-message="$t('forms.tenants.no_institutions')"

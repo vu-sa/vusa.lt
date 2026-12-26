@@ -15,7 +15,7 @@
       </div>
       <Button variant="outline" size="sm" @click="context ? context.goBack() : wizard.previousStep()">
         <Edit3 class="size-3.5 mr-1.5" />
-        {{ $t('Keisti') }}
+        {{ $t('common.change') }}
       </Button>
     </div>
 
@@ -148,7 +148,7 @@
         <!-- Form actions -->
         <div class="flex justify-end gap-2 pt-2 border-t border-border">
           <Button variant="ghost" :disabled="http.processing" @click="cancelCreate">
-            {{ $t('Atšaukti') }}
+            {{ $t('common.cancel') }}
           </Button>
           <Button variant="brand" :disabled="http.processing || !http.name.lt" @click="createDuty">
             <Plus v-if="!http.processing" class="size-4 mr-1.5" />
@@ -263,7 +263,7 @@
             :mode="searchQuery ? 'no-results' : 'empty'"
             :icon="DutyIcon"
             :title="searchQuery ? $t('Nerasta pareigybių pagal paiešką') : $t('Ši institucija neturi pareigybių')"
-            :clear-label="searchQuery ? $t('Išvalyti paiešką') : undefined"
+            :clear-label="searchQuery ? $t('common.clear_search') : undefined"
             :action-label="!searchQuery && canCreateDuty ? $t('Sukurti pirmą pareigybę') : undefined"
             @clear="clearSearch"
             @action="openCreateForm"

@@ -137,7 +137,7 @@ describe('OrnamentDialog', () => {
     await wrapper.find('[data-slot="ornament-greeting-form"]').trigger('submit');
     expect(saveGreeting).toHaveBeenCalledWith('Ramių švenčių!', 'snow');
     await flushPromises();
-    expect(wrapper.get('[role="status"]').text()).toBe('season.tree.greeting_saved');
+    expect(wrapper.get('[role="status"]').text()).toBe('common.saved');
 
     await option('fir').trigger('click');
     expect(wrapper.find('[role="status"]').exists()).toBe(false);

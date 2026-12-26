@@ -255,7 +255,7 @@ describe('SectionTabs', () => {
       expect(tabs[2].find('a').attributes('tabindex')).toBe('-1');
       expect(wrapper.find('[data-testid="dropdown-menu-content"]').findAll('a').map(link => link.text()))
         .toEqual(['shell.sections.pareigybes', 'shell.sections.institucijos']);
-      expect(wrapper.find('[data-slot="section-tabs-more"]').text()).toContain('shell.chrome.more_sections');
+      expect(wrapper.find('[data-slot="section-tabs-more"]').text()).toContain('common.more');
       expect(wrapper.find('[data-slot="section-tabs-more"]').attributes('aria-current')).toBeUndefined();
     });
 

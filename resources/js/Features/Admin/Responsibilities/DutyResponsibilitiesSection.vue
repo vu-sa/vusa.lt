@@ -47,7 +47,7 @@
             data-testid="responsibility-remove"
             @click="removeTarget = item"
           >
-            {{ $t('responsibilities.duty.remove') }}
+            {{ $t('common.remove') }}
           </Button>
         </li>
       </ul>
@@ -60,7 +60,7 @@
       v-model:open="sheetOpen"
       :title="$t('responsibilities.sheet.title')"
       :description="$t('responsibilities.sheet.description')"
-      :save-label="$t('responsibilities.sheet.submit')"
+      :save-label="$t('common.add')"
       :processing="form.processing"
       :disabled="!options || !form.role_id || (scopes.length > 0 && !form.scope_id)"
       :dirty="form.isDirty"
@@ -118,7 +118,7 @@
               v-model="form.scope_id"
               :types="options.types"
               as-string
-              :placeholder="$t('responsibilities.sheet.type_placeholder')"
+              :placeholder="$t('common.choose_type')"
             />
           </FormFieldWrapper>
           <FormFieldWrapper v-else id="scope_institution" :label="$t('responsibilities.sheet.institution')" :error="form.errors.scope_id">
@@ -137,7 +137,7 @@
     <ConfirmDialog
       :open="removeTarget !== null"
       :title="$t('responsibilities.duty.remove_confirm', { name: removeTarget?.title ?? '' })"
-      :confirm-label="$t('responsibilities.duty.remove')"
+      :confirm-label="$t('common.remove')"
       destructive
       @update:open="!$event && (removeTarget = null)"
       @confirm="remove"

@@ -174,15 +174,15 @@ const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDe
 
 const rowActions = (item: FormRow): CollectionRowAction[] => isDeleted.value
   ? [
-      { key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value },
+      { key: 'restore', label: $t('common.restore'), icon: RotateCcw, primary: !canForceDelete.value },
       ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
     ]
   : [
-      { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('forms.show', item.id) },
-      ...(item.can?.update ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('forms.edit', item.id) }] : []),
+      { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('forms.show', item.id) },
+      ...(item.can?.update ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('forms.edit', item.id) }] : []),
       ...(item.public_url ? [{ key: 'public', group: 'view' as const, label: $t('Atidaryti viešą formą'), icon: ExternalLink, href: item.public_url, external: true }] : []),
       collectionCopyLinkAction(route('forms.show', item.id)),
-      ...(item.can?.delete ? [{ key: `delete:${item.id}:${localizedName(item)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      ...(item.can?.delete ? [{ key: `delete:${item.id}:${localizedName(item)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];
 
 function selectRowAction(key: string, item: FormRow): void {

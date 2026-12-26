@@ -127,9 +127,9 @@
                   {{ saveError }}
                 </p>
                 <div class="flex items-center justify-end gap-2">
-                  <span v-if="saved" class="mr-auto text-xs text-muted-foreground" role="status">{{ $t('season.tree.greeting_saved') }}</span>
+                  <span v-if="saved" class="mr-auto text-xs text-muted-foreground" role="status">{{ $t('common.saved') }}</span>
                   <Button type="submit" variant="brand" size="sm" :disabled="saving" data-slot="ornament-greeting-save">
-                    {{ $t('season.tree.greeting_save') }}
+                    {{ $t('common.save') }}
                   </Button>
                 </div>
               </form>

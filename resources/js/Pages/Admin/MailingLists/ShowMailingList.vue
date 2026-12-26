@@ -65,7 +65,7 @@
           <template #next="{ loading, fetch, hasMore, failed }">
             <div v-if="hasMore" class="mt-4 flex flex-wrap items-center gap-3">
               <Button variant="outline" voice="sentence" :disabled="loading" @click="fetch">
-                {{ $t(loading ? 'Įkeliama…' : failed ? 'Bandyti dar kartą' : 'Rodyti daugiau') }}
+                {{ $t(loading ? 'Įkeliama…' : failed ? 'common.try_again' : 'common.show_more') }}
               </Button>
               <p v-if="failed && !loading" role="alert" class="text-sm text-destructive">
                 {{ $t('mailing_lists.archive.load_failed') }}
@@ -214,13 +214,13 @@ const primaryAction = computed<RecordAction | undefined>(() => {
   }
 
   return managed.value
-    ? { key: 'sync', label: $t('mailing_lists.actions.sync'), icon: RefreshCw }
+    ? { key: 'sync', label: $t('common.sync'), icon: RefreshCw }
     : { key: 'enable-managed', label: $t('mailing_lists.actions.enable_managed'), icon: RefreshCw };
 });
 
 const overflowActions = computed<RecordAction[]>(() => [
   { key: 'copy', group: 'view' as const, label: $t('mailing_lists.actions.copy_address'), icon: Copy },
-  ...(props.can.update ? [{ key: 'edit', group: 'edit' as const, label: $t('mailing_lists.actions.edit'), icon: Pencil }] : []),
+  ...(props.can.update ? [{ key: 'edit', group: 'edit' as const, label: $t('common.edit'), icon: Pencil }] : []),
   ...(props.can.update && managed.value ? [{ key: 'disable-managed', group: 'work' as const, label: $t('mailing_lists.actions.disable_managed'), icon: Hand }] : []),
 ]);
 

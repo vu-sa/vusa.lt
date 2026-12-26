@@ -16,7 +16,7 @@
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-56">
-      <DropdownMenuLabel>{{ $t('visak.gantt.sort_by') }}</DropdownMenuLabel>
+      <DropdownMenuLabel>{{ $t('common.sort') }}</DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuRadioGroup :model-value @update:model-value="value => emit('update:modelValue', value as GanttSortBy)">
         <DropdownMenuRadioItem v-for="option in GANTT_SORT_OPTIONS" :key="option" :value="option">

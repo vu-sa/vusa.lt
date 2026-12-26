@@ -45,10 +45,6 @@ return [
 
     'actions' => [
         'add' => 'Add a cadence',
-        'edit' => 'Edit',
-        'delete' => 'Delete',
-        'save' => 'Save',
-        'cancel' => 'Cancel',
         'link_meeting' => 'Link to a meeting',
         'unlink_meeting' => 'Unlink from the meeting',
     ],
@@ -60,6 +56,5 @@ return [
     'delete' => [
         'title' => 'Delete this cadence?',
         'description' => 'The :label cadence will be removed. Duty periods stay as they are, but will have nothing to align against.',
-        'confirm' => 'Delete',
     ],
 ];

@@ -48,7 +48,7 @@
           <Input readonly :model-value="generatedPassword" class="max-w-xs font-mono" />
           <Button type="button" variant="outline" size="sm" class="pointer-coarse:h-11" @click="copyPassword">
             <Copy class="size-4" aria-hidden="true" />
-            {{ hasCopied ? $t('Nukopijuota!') : $t('Kopijuoti') }}
+            {{ hasCopied ? $t('Nukopijuota!') : $t('common.copy') }}
           </Button>
         </div>
         <p class="pt-1.5 text-xs text-muted-foreground">
@@ -174,7 +174,7 @@
     v-model:open="deletePasswordOpen"
     :title="$t('Ar tikrai nori ištrinti šio naudotojo slaptažodį?')"
     :description="$t('Dėmesio: Naudotojas nebegalės prisijungti su slaptažodžiu!')"
-    :confirm-label="$t('Ištrinti')"
+    :confirm-label="$t('common.delete')"
     destructive
     @confirm="deletePassword"
   />
@@ -182,7 +182,7 @@
     v-model:open="deleteUserOpen"
     :title="$t('Ištrinti narį?')"
     :description="$t('Profilis bus perkeltas į šiukšlinę.')"
-    :confirm-label="$t('Ištrinti')"
+    :confirm-label="$t('common.delete')"
     destructive
     @confirm="deleteUser"
   />
@@ -412,7 +412,7 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
   if (canEdit.value) {
-    actions.push({ key: 'edit', group: 'edit', label: $t('Redaguoti'), icon: Edit3 });
+    actions.push({ key: 'edit', group: 'edit', label: $t('common.edit'), icon: Edit3 });
     actions.push({ key: 'timeline', group: 'view', label: $t('dutiables.timeline.open'), icon: CalendarRange });
   }
 

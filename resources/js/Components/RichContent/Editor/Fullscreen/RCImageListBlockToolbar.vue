@@ -32,11 +32,11 @@
             {{ image.alt || image.title || `${$t('rich-content.image')} ${index + 1}` }}
           </span>
           <Button type="button" variant="ghost" size="icon" class="size-7"
-            :disabled="index === 0" :title="$t('rich-content.move_up')" @click="moveImage(index, index - 1)">
+            :disabled="index === 0" :title="$t('common.move_up')" @click="moveImage(index, index - 1)">
             <IFluentArrowUp24Regular class="size-3.5" />
           </Button>
           <Button type="button" variant="ghost" size="icon" class="size-7"
-            :disabled="index === images.length - 1" :title="$t('rich-content.move_down')" @click="moveImage(index, index + 1)">
+            :disabled="index === images.length - 1" :title="$t('common.move_down')" @click="moveImage(index, index + 1)">
             <IFluentArrowDown24Regular class="size-3.5" />
           </Button>
           <Button type="button" variant="ghost" size="icon" class="size-7 text-muted-foreground hover:text-destructive"

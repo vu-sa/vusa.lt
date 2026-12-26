@@ -9,7 +9,7 @@
     <template v-if="canManage || canCreate || preview" #actions>
       <SectionHeaderAction v-if="preview" :label="remainingCount ? `${$t('Visos pareigybės')} · +${remainingCount}` : $t('Visos pareigybės')" trailing-chevron @click="$emit('view-all')" />
       <template v-if="reordering">
-        <SectionHeaderAction tone="muted" :label="$t('Atšaukti')" :disabled="saving" @click="cancelReorder" />
+        <SectionHeaderAction tone="muted" :label="$t('common.cancel')" :disabled="saving" @click="cancelReorder" />
         <SectionHeaderAction :icon="Save" :label="$t('Išsaugoti tvarką')" :disabled="saving || !changed" @click="saveOrder" />
       </template>
       <template v-else-if="!preview">
@@ -167,7 +167,7 @@ const rowFacts = (duty: DutyWithUsers) => {
 const rowActions = (duty: DutyWithUsers): AdminRecordAction[] => props.canManage
   ? [
       { key: 'assign', label: $t('Pridėti asmenį'), icon: UserPlus, primary: true },
-      { key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit', menuOnly: true, href: route('duties.edit', duty.id) },
+      { key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit', menuOnly: true, href: route('duties.edit', duty.id) },
     ]
   : [];
 
