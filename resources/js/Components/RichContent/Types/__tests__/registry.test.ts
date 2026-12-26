@@ -24,7 +24,6 @@ const EXPECTED_TYPES = [
   'flow-graph',
   'number-stat-section',
   'form',
-  'text-box',
   'content-grid',
   'carousel-slide-deck',
   'hero-carousel',

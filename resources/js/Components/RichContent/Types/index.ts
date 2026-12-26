@@ -21,7 +21,6 @@ import {
   Newspaper,
   Quote,
   Share2,
-  TextCursorInput,
   Workflow,
 } from '@lucide/vue';
 import { defineAsyncComponent, type Component } from 'vue';
@@ -56,9 +55,6 @@ export interface ContentType extends ContentDisplayType {
 
   /** Legacy displays accept inline editing props. */
   inlineEditable?: true;
-
-  /** Still rendered and editable where it exists, but no longer offered. */
-  retired?: true;
 }
 
 export const contentTypeRegistry: Record<string, ContentType> = {
@@ -250,23 +246,6 @@ export const contentTypeRegistry: Record<string, ContentType> = {
     defaultOptions: () => ({ formId: null }),
     inlineEditable: true,
     editor: defineAsyncComponent(() => import('./FormBlockEditor.vue')),
-  },
-  'text-box': {
-    ...displayTypeRegistry['text-box']!,
-    label: 'Teksto laukas',
-    icon: TextCursorInput,
-    description: 'Teksto įvedimo laukas su pateikimo mygtuku',
-    retired: true,
-    category: 'embed',
-    defaultContent: () => ({}),
-    defaultOptions: () => ({
-      title: { lt: '', en: '' },
-      placeholder: { lt: '', en: '' },
-      isClosed: false,
-      closedMessage: { lt: '', en: '' },
-    }),
-    inlineEditable: true,
-    editor: defineAsyncComponent(() => import('./TextBoxEditor.vue')),
   },
   'content-grid': {
     ...displayTypeRegistry['content-grid'],

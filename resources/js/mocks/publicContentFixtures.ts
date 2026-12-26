@@ -6,7 +6,7 @@ import type { EventListResolved, InstitutionListItem, InstitutionListResolved, L
 import { GoalStatus, TenantType } from '@/Types/enums';
 import type { ImageData } from '@/Types/media';
 
-import { useForm, useHttp } from './inertia.storybook';
+import { useForm } from './inertia.storybook';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -123,15 +123,7 @@ type MockFunction<T extends (...args: never[]) => unknown> = T & {
   mockImplementation: (implementation: T) => unknown;
 };
 
-interface HttpPostOptions {
-  onSuccess?: (json: unknown) => void;
-  onHttpException?: () => void;
-  onNetworkError?: () => void;
-}
-
 const defaultUseForm = useForm.getMockImplementation();
-const useHttpMock = useHttp as unknown as MockFunction<(data?: Record<string, unknown>) => Record<string, unknown>>;
-const defaultUseHttp = useHttpMock.getMockImplementation();
 
 /** Pre-populates Inertia `useForm` errors for a story; restores only if still the active stub. */
 export function stubFormErrors(errors: Record<string, string>): () => void {
@@ -145,25 +137,6 @@ export function stubFormErrors(errors: Record<string, string>): () => void {
   return () => {
     if (useForm.getMockImplementation() === impl && defaultUseForm) {
       useForm.mockImplementation(defaultUseForm);
-    }
-  };
-}
-
-/** Drives `useHttp().post` into an HTTP exception so failed submissions can be shown without network. */
-export function stubHttpFailure(): () => void {
-  const impl = (data?: Record<string, unknown>) => {
-    const http = defaultUseHttp!(data);
-    http.post = fn((_url: string, options?: HttpPostOptions) => {
-      options?.onHttpException?.();
-      return Promise.resolve();
-    });
-    return http;
-  };
-  useHttpMock.mockImplementation(impl);
-
-  return () => {
-    if (useHttpMock.getMockImplementation() === impl && defaultUseHttp) {
-      useHttpMock.mockImplementation(defaultUseHttp);
     }
   };
 }

@@ -1,10 +1,6 @@
-import { expect, userEvent, within } from 'storybook/test';
-import { computed, onBeforeUnmount } from 'vue';
+import { computed } from 'vue';
 
 import preview from '#storybook/preview';
-import { trans } from '@/mocks/i18n';
-import { inDocsFrame } from '@/mocks/overlayStory';
-import { stubHttpFailure } from '@/mocks/publicContentFixtures';
 import { withPageProps } from '@/mocks/withPageProps';
 
 import BlockPreviewRenderer from './Editor/BlockPreviewRenderer.vue';
@@ -159,101 +155,6 @@ export const FormClosed = meta.story({
   render: () => renderBlock('form', {
     resolved: { type: 'form', status: 'closed', form: { name: 'Pasiūlyk idėją', closed_message: 'Ačiū už idėjas! Rezultatus skelbsime sausį.' } },
   }),
-});
-
-/** Already-submitted text box read from visitor storage after mount. */
-export const TextBoxSubmitted = meta.story({
-  parameters: {
-    controls: { disable: true, include: [] },
-    docs: { story: { inline: false, height: '240px' } },
-  },
-  render: () => ({
-    components: { BlockPreviewRenderer },
-    setup() {
-      const sample = contentSamples['text-box']!();
-      const storageKey = 'text_box_submitted_901';
-      localStorage.setItem(storageKey, '1');
-      onBeforeUnmount(() => {
-        localStorage.removeItem(storageKey);
-      });
-
-      const element = { id: 901, type: 'text-box', json_content: sample.json_content, options: sample.options ?? null };
-
-      return { element };
-    },
-    template: `
-      <div class="rc-canvas" style="--rc-measure: 44rem">
-        <BlockPreviewRenderer :element="element" />
-      </div>
-    `,
-  }),
-});
-
-/** Failed text box submission showing the error copy returned on an HTTP exception. */
-export const TextBoxFailed = meta.story({
-  parameters: {
-    controls: { disable: true, include: [] },
-    docs: { story: { inline: false, height: '320px' } },
-  },
-  render: () => ({
-    components: { BlockPreviewRenderer },
-    setup() {
-      const sample = contentSamples['text-box']!();
-      localStorage.removeItem('text_box_submitted_902');
-      const restoreHttp = stubHttpFailure();
-      onBeforeUnmount(() => {
-        restoreHttp();
-      });
-
-      const element = { id: 902, type: 'text-box', json_content: sample.json_content, options: sample.options ?? null };
-
-      return { element };
-    },
-    template: `
-      <div class="rc-canvas" style="--rc-measure: 44rem">
-        <BlockPreviewRenderer :element="element" />
-      </div>
-    `,
-  }),
-  play: async ({ canvasElement }) => {
-    if (inDocsFrame()) return;
-
-    const canvas = within(canvasElement);
-    await userEvent.type(await canvas.findByPlaceholderText('Įrašyk savo pasiūlymą...'), 'Siūlau pratęsti skaityklos darbo laiką per sesiją.');
-    await userEvent.click(await canvas.findByRole('button', { name: 'Pateikti' }));
-    await expect(await canvas.findByText('Atsakymo pateikti nepavyko. Bandyk dar kartą.')).toBeVisible();
-  },
-});
-
-/** Text box with no placeholder falls back to its localized accessible label. */
-export const TextBoxWithoutPlaceholder = meta.story({
-  parameters: {
-    controls: { disable: true, include: [] },
-    docs: { story: { inline: false, height: '280px' } },
-  },
-  render: () => ({
-    components: { BlockPreviewRenderer },
-    setup() {
-      const sample = contentSamples['text-box']!();
-      localStorage.removeItem('text_box_submitted_903');
-      const options = Object.fromEntries(Object.entries(sample.options ?? {}).filter(([key]) => key !== 'placeholder'));
-      const element = { id: 903, type: 'text-box', json_content: sample.json_content, options };
-
-      return { element };
-    },
-    template: `
-      <div class="rc-canvas" style="--rc-measure: 44rem">
-        <BlockPreviewRenderer :element="element" />
-      </div>
-    `,
-  }),
-  play: async ({ canvasElement }) => {
-    if (inDocsFrame()) return;
-
-    const textbox = await within(canvasElement).findByRole('textbox', { name: trans('rich-content.text_box_label') });
-    await expect(textbox).toBeVisible();
-    await expect(textbox).toHaveAttribute('placeholder', '');
-  },
 });
 
 /** Panelled `content-grid` with 1px hairline dividers instead of boxed cards. */

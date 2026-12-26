@@ -76,11 +76,6 @@ describe('deriveBlockSummary', () => {
     expect(deriveBlockSummary(part('number-stat-section', [], { title: 'VU SA skaičiais' }))).toBe('VU SA skaičiais');
   });
 
-  it('prefers the lt title for text-box, falling back to en', () => {
-    expect(deriveBlockSummary(part('text-box', {}, { title: { lt: 'Pasiūlymai', en: 'Suggestions' } }))).toBe('Pasiūlymai');
-    expect(deriveBlockSummary(part('text-box', {}, { title: { lt: '', en: 'Suggestions' } }))).toBe('Suggestions');
-  });
-
   it('shows carousel/card-stack/hero-carousel first item title plus remaining count', () => {
     const slides = [{ title: 'Bendruomenė' }, { title: 'Poveikis' }, { title: 'Augimas' }];
     expect(deriveBlockSummary(part('carousel-slide-deck', slides))).toBe('Bendruomenė (+2)');

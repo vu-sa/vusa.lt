@@ -313,17 +313,6 @@ export type FormBlockResolved = { type: 'form' } & (
   | { status: 'unavailable'; form: null }
 );
 
-export interface TextBox {
-  json_content: Record<string, never>;
-  options: {
-    title?: { lt: string; en: string };
-    placeholder?: { lt: string; en: string };
-    isClosed?: boolean;
-    closedMessage?: { lt: string; en: string };
-    width?: BlockWidth;
-  };
-}
-
 /**
  * Public-facing news item structure returned by API and Inertia props.
  * Matches the shape from NewsCollection::toPublicArray()

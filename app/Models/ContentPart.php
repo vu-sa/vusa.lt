@@ -20,7 +20,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -41,7 +40,6 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read mixed $content_summary
  * @property-read mixed $html
  * @property-read array $image_srcsets
- * @property-read Collection<int, TextBoxSubmission> $textBoxSubmissions
  *
  * @method static \Database\Factories\ContentPartFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ContentPart newModelQuery()
@@ -199,7 +197,7 @@ class ContentPart extends Model
      */
     private const array FORMDATA_BOOLEAN_KEYS = [
         'autoplay', 'showNavigation', 'showThumbnails', 'showArrows', 'showIndicators',
-        'showAvatar', 'showCaption', 'showLightbox', 'showPlus', 'isClosed',
+        'showAvatar', 'showCaption', 'showLightbox', 'showPlus',
         'is_active', 'allTenants', 'mobileStacking', 'equalHeight',
         'textLeft', 'imageLeft', 'overlayOverhang', 'dividers',
     ];
@@ -305,11 +303,6 @@ class ContentPart extends Model
     public function content(): BelongsTo
     {
         return $this->belongsTo(Content::class);
-    }
-
-    public function textBoxSubmissions(): HasMany
-    {
-        return $this->hasMany(TextBoxSubmission::class);
     }
 
     /**

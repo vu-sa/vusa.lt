@@ -109,7 +109,6 @@ final class MorphMap
         'task' => Models\Task::class,
         'tenant' => Models\Tenant::class,
         'tenant_homepage_content' => Models\TenantHomepageContent::class,
-        'text_box_submission' => Models\TextBoxSubmission::class,
         'tree_ornament' => Models\TreeOrnament::class,
         'tree_ornament_heart' => Models\TreeOrnamentHeart::class,
         'advent_door' => Models\AdventDoor::class,

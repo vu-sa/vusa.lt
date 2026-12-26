@@ -153,7 +153,6 @@ return [
     ],
     'messages' => [
         'submission_deleted' => 'Response deleted.',
-        'all_submissions_deleted' => 'All responses deleted.',
     ],
     'merge_duty_summary' => 'Merged: :assignments assignments (:collapsed of which overlapped), :types types, :roles responsibilities, :exOfficio ex-officio links, :quotas tenant quotas.',
     'duty_duplicate' => [
@@ -199,6 +198,7 @@ return [
             'required' => 'The content is required.',
             'parts_required' => 'The content parts are required.',
             'part_type_required' => 'Each content part must have a type.',
+            'retired_block' => 'This draft contains a retired text box. Remove it or replace it with a Form block to save.',
             'part_type_exists' => 'The selected content part type is invalid.',
             'form_unavailable' => 'Choose a form you can view and embed.',
             'form_duplicate' => 'You can embed the same form only once.',

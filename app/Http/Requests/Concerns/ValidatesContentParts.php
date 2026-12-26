@@ -24,7 +24,7 @@ trait ValidatesContentParts
         $rules = [
             'content.parts' => 'required|array',
             'content.parts.*.id' => 'nullable|integer',
-            'content.parts.*.type' => ['required', 'string', Rule::in(ContentPartEnum::toArray())],
+            'content.parts.*.type' => ['bail', 'required', 'string', 'not_in:text-box', Rule::in(ContentPartEnum::toArray())],
             'content.parts.*.json_content' => 'present',
             'content.parts.*.order' => 'nullable|integer',
 
@@ -32,15 +32,8 @@ trait ValidatesContentParts
             'content.parts.*.options.formId' => 'exclude_unless:content.parts.*.type,form|required|ulid',
             'content.parts.*.options.showTitle' => 'nullable|boolean',
             'content.parts.*.options.width' => ['nullable', 'string', Rule::in(['prose', 'content', 'wide', 'full'])],
-            // Shared RCSection chrome (Editor/RCSectionOptions.vue) — any type that
-            // renders through RCSection may carry these. `title` is a plain string for
-            // most types but a translatable {lt, en} object for text-box
-            // (TextBoxEditor.vue), so accept both shapes: the parent rule lets either a
-            // string or an array through, and the .lt/.en rules only match when title is
-            // the translatable object. Resolver clamping remains the security boundary.
-            'content.parts.*.options.title' => ['nullable'],
-            'content.parts.*.options.title.lt' => ['nullable', 'string', 'max:255'],
-            'content.parts.*.options.title.en' => ['nullable', 'string', 'max:255'],
+            // Shared RCSection chrome (Editor/RCSectionOptions.vue).
+            'content.parts.*.options.title' => ['nullable', 'string'],
             'content.parts.*.options.subtitle' => 'nullable|string|max:255',
             // Band ground (see resources/js/Components/RichContent/bandLayout.ts) — replaces
             // the old background/padding/rounded/divider/bleed authoring surface. `auto`
@@ -98,14 +91,6 @@ trait ValidatesContentParts
             'content.parts.*.json_content.snapshot.name' => 'nullable|string|max:255',
             'content.parts.*.json_content.snapshot.photoUrl' => 'nullable|string|max:2048',
             'content.parts.*.json_content.snapshot.attribution' => 'nullable|string|max:255',
-
-            // text-box — placeholder/closedMessage are translatable {lt, en} and title
-            // lives with the shared chrome rules above (TextBoxEditor.vue).
-            'content.parts.*.options.placeholder.lt' => ['nullable', 'string', 'max:512'],
-            'content.parts.*.options.placeholder.en' => ['nullable', 'string', 'max:512'],
-            'content.parts.*.options.closedMessage.lt' => ['nullable', 'string', 'max:1000'],
-            'content.parts.*.options.closedMessage.en' => ['nullable', 'string', 'max:1000'],
-            'content.parts.*.options.isClosed' => ['nullable', 'boolean'],
 
             // timetable — author-written time rows (an "import from meeting" helper
             // pre-fills them, but they persist as a static snapshot afterwards).
@@ -209,6 +194,7 @@ trait ValidatesContentParts
         $messages = [
             'content.parts.required' => trans('forms.validation.content.parts_required'),
             'content.parts.*.type.required' => trans('forms.validation.content.part_type_required'),
+            'content.parts.*.type.not_in' => trans('forms.validation.content.retired_block'),
             'content.parts.*.type.in' => trans('forms.validation.content.part_type_exists'),
             'content.parts.*.json_content.present' => trans('forms.validation.content.part_content_required'),
         ];

@@ -90,8 +90,7 @@ siaurinti paieška arba pagal grupę, o klaviatūra – judėti rodyklėmis ir p
 Nuotraukų tinklelyje ir galerijoje paveikslėlį pakeiti paspaudęs jo peržiūrą; meniu leidžia pakeisti
 tvarką, fokusavimo tašką ar pašalinti nuotrauką. Tvarkaraščio eilutes galima įrašyti ranka arba
 importuoti iš posėdžio (importas nukopijuoja dabartinę darbotvarkę; vėlesni posėdžio pakeitimai
-tvarkaraščio nekeičia). Esamame teksto laukelio bloke atsakymus galima peržiūrėti, eksportuoti arba
-ištrinti. Naujų teksto laukelio blokų pridėti nebegalima.
+tvarkaraščio nekeičia).
 
 ### Formos blokas {#formos-blokas}
 
@@ -112,7 +111,7 @@ Tą pačią formą gali įterpti į kelis puslapius, pavyzdžiui, į lietuvišk�
 
 Kiekvienas, kas gali redaguoti turinį, gali perkelti esamą bloką, pakeisti jo plotį, pašalinti jį ir išsaugoti turinį. Pašalinus bloką forma ir atsakymai lieka. Įterpus formą, prieiga prie jos nustatymų ir atsakymų nesikeičia.
 
-Formos nustatymai, naudojimo vietos ir atsakymų tvarkymas aprašyti [Formų ir registracijų gide](/organizacija/formos-ir-registracijos).
+Jei turi prieigą prie formos, jos atsakymus rasi atvėręs ją sąraše **Formos**. Formos nustatymai, naudojimo vietos ir atsakymų tvarkymas aprašyti [Formų ir registracijų gide](/organizacija/formos-ir-registracijos).
 
 ### Teksto rašymas {#teksto-rasymas}
 

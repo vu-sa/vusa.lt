@@ -173,7 +173,7 @@ const mobilePreviewOpen = ref(false);
 const isMobile = useIsMobile();
 
 const { canPick: canAddForm } = useFormBlockAccess();
-const allTypes = computed(() => getAllContentTypes().filter(type => !type.retired && (type.value !== 'form' || canAddForm.value)));
+const allTypes = computed(() => getAllContentTypes().filter(type => type.value !== 'form' || canAddForm.value));
 
 const categoryList = computed(() => [
   { value: 'all' as const, label: $t('rich-content.category_all'), count: allTypes.value.length },

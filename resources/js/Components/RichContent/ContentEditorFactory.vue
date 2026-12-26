@@ -1,6 +1,9 @@
 <template>
   <div>
-    <Suspense>
+    <p v-if="content.type === 'text-box'" class="text-sm text-muted-foreground">
+      {{ $t('forms.validation.content.retired_block') }}
+    </p>
+    <Suspense v-else>
       <div class="flex flex-col gap-5">
         <component
           :is="editorComponent"
@@ -88,7 +91,7 @@ const jsonContent = computed({
 
 // Content saved without options gets its type's defaults, so child editors can bind to them.
 watch(content, (block) => {
-  if (block && !block.options) {
+  if (block && block.type !== 'text-box' && !block.options) {
     block.options = getContentType(block.type).defaultOptions?.() ?? {};
   }
 }, { immediate: true, flush: 'sync' });

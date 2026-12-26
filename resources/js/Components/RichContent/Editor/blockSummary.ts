@@ -76,8 +76,6 @@ export function deriveBlockSummary(part: ContentPart): string {
       return json?.preset ?? '—';
     case 'number-stat-section':
       return options?.title ? truncate(options.title) : '—';
-    case 'text-box':
-      return truncate(options?.title?.lt || options?.title?.en || '') || '—';
     case 'content-grid': {
       const rows = Array.isArray(json) ? json.length : 0;
       return $tChoice('rich-content.summary_rows', rows);

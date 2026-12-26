@@ -126,13 +126,6 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     display: defineAsyncComponent(() => import('../RCForm/FormBlockDisplay.vue')),
     skeleton: { height: 'min-h-[200px]' },
   },
-  'text-box': {
-    value: 'text-box',
-    defaultWidth: 'prose',
-    allowedWidths: ['prose', 'content'],
-    display: defineAsyncComponent(() => import('./TextBoxDisplay.vue')),
-    skeleton: { height: 'min-h-[200px]' },
-  },
   'content-grid': {
     value: 'content-grid',
     defaultWidth: 'wide',

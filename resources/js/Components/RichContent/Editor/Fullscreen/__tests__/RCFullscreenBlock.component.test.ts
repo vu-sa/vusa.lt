@@ -24,7 +24,6 @@ const stubs = {
   ProcessStepsBlockToolbar: { template: '<div class="process-steps-toolbar" />' },
   SpotifyBlockToolbar: { template: '<div class="spotify-toolbar" />' },
   SocialEmbedBlockToolbar: { template: '<div class="social-embed-toolbar" />' },
-  TextBoxBlockToolbar: { template: '<div class="text-box-toolbar" />' },
   TimetableBlockToolbar: { template: '<div class="timetable-toolbar" />' },
   RCImageListBlockToolbar: { template: '<div class="image-list-toolbar" />' },
   RCBlockToolbarShell: { template: '<div class="block-toolbar"><slot /></div>' },
@@ -93,7 +92,6 @@ describe('RCFullscreenBlock', () => {
     ['process-steps', '.process-steps-toolbar'],
     ['spotify-embed', '.spotify-toolbar'],
     ['social-embed', '.social-embed-toolbar'],
-    ['text-box', '.text-box-toolbar'],
     ['timetable', '.timetable-toolbar'],
   ])('routes %s to its dedicated toolbar, not the generic fallback', (type, toolbarSelector) => {
     const wrapper = mount(RCFullscreenBlock, {

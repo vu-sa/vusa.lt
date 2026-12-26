@@ -47,7 +47,6 @@ use App\Http\Controllers\Api\Admin\SeasonTreeApiController;
 use App\Http\Controllers\Api\Admin\SupportRequestCollectionApiController;
 use App\Http\Controllers\Api\Admin\TagApiController;
 use App\Http\Controllers\Api\Admin\TaskApiController;
-use App\Http\Controllers\Api\Admin\TextBoxSubmissionApiController;
 use App\Http\Controllers\Api\Admin\TrashApiController;
 use App\Http\Controllers\Api\Admin\TutorialApiController;
 use App\Http\Controllers\Api\Admin\UserApiController;
@@ -59,7 +58,6 @@ use App\Http\Controllers\Api\Admin\WeatherApiController;
 use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\NewsController;
-use App\Http\Controllers\Api\TextBoxSubmissionController;
 use App\Http\Middleware\KeepFlashForNextPage;
 use App\Services\Typesense\TypesenseManager;
 use App\Support\TrashCollections;
@@ -103,11 +101,6 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
 
     // Typesense configuration for frontend search
     Route::get('typesense/config', fn () => response()->json(TypesenseManager::getFrontendConfig()))->name('typesense.config');
-
-    // Text box submissions (public) - 'web' middleware needed to read session for optional user association
-    Route::post('text-box-submissions', [TextBoxSubmissionController::class, 'store'])
-        ->middleware(['web', 'throttle:textBoxSubmissions'])
-        ->name('text-box-submissions.store');
 
     // Tenant-specific public content
     Route::prefix('tenants/{tenant:alias}')->name('tenants.')->group(function (): void {
@@ -381,11 +374,5 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
             Route::post('start', [ImpersonateApiController::class, 'start'])->name('start');
             Route::post('stop', [ImpersonateApiController::class, 'stop'])->name('stop');
         });
-
-        // Text box submissions
-        Route::get('text-box-submissions', [TextBoxSubmissionApiController::class, 'index'])->name('text-box-submissions.index');
-        Route::get('text-box-submissions/export', [TextBoxSubmissionApiController::class, 'export'])->name('text-box-submissions.export');
-        Route::delete('text-box-submissions/{submission}', [TextBoxSubmissionApiController::class, 'destroy'])->name('text-box-submissions.destroy');
-        Route::delete('text-box-submissions', [TextBoxSubmissionApiController::class, 'destroyAll'])->name('text-box-submissions.destroyAll');
     });
 });

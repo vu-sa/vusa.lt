@@ -66,6 +66,40 @@ test('private recovery accepts incomplete forms without changing live content', 
     $this->actingAs($other)->getJson(editorDraftUrl($this->page))->assertOk()->assertJsonPath('data', null);
 });
 
+test('opens a stored draft with a retired text box and refuses to save it', function (string $locale): void {
+    $snapshot = app(ContentEditorService::class)->snapshot($this->page);
+    unset($snapshot['tenant'], $snapshot['created_at'], $snapshot['updated_at'], $snapshot['translated_parent_id']);
+    $snapshot['content']['parts'][] = ['type' => 'text-box', 'json_content' => [], 'options' => ['title' => ['lt' => 'Klausimas']]];
+    $index = array_key_last($snapshot['content']['parts']);
+    $draft = ContentEditorDraft::create([
+        'user_id' => $this->admin->id,
+        'kind' => 'pages',
+        'identity' => 'record-'.$this->page->id,
+        'snapshot' => $snapshot,
+        'revision' => 1,
+    ]);
+    $message = trans('forms.validation.content.retired_block', locale: $locale);
+
+    $this->actingAs($this->admin)->withSession(['lang' => $locale])
+        ->getJson(editorDraftUrl($this->page))->assertOk()
+        ->assertJsonPath("data.snapshot.content.parts.{$index}.type", 'text-box');
+
+    $this->putJson(editorDraftUrl($this->page), ['revision' => 1, 'snapshot' => $snapshot])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['snapshot.content.parts' => $message]);
+
+    $this->patchJson(route('api.v1.admin.contentEditor.pages.update', $this->page), [...$snapshot, 'lang' => $locale])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(["content.parts.{$index}.type" => $message]);
+
+    expect($draft->fresh()->revision)->toBe(1)
+        ->and($this->page->content->parts()->where('type', 'text-box')->exists())->toBeFalse();
+
+    array_pop($snapshot['content']['parts']);
+    $this->putJson(editorDraftUrl($this->page), ['revision' => 1, 'snapshot' => $snapshot])
+        ->assertOk()->assertJsonPath('data.snapshot.content.parts', $snapshot['content']['parts']);
+})->with(['lt', 'en']);
+
 test('recovery revisions reject stale writes and deletes', function (): void {
     $url = editorDraftUrl($this->page);
     $this->actingAs($this->admin)->putJson($url, ['revision' => 0, 'snapshot' => ['title' => 'First']])->assertOk();
