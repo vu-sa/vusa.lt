@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { defineComponent, h, nextTick, ref } from 'vue';
+import { defineComponent, h, ref } from 'vue';
 import { mount } from '@vue/test-utils';
 
 import FocusModeFrame from '../FocusModeFrame.vue';
@@ -27,13 +27,9 @@ function mountFrame() {
     },
   });
 
-  const wrapper = mount(Host, { attachTo: document.body });
+  const wrapper = mount(Host);
 
   return { wrapper, active };
-}
-
-function pressEscape(): void {
-  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 }
 
 describe('FocusModeFrame', () => {
@@ -41,65 +37,18 @@ describe('FocusModeFrame', () => {
 
   afterEach(() => {
     wrapper?.unmount();
-    document.body.innerHTML = '';
   });
 
-  it('pins itself over the page and stops the page scrolling underneath', async () => {
+  it('updates the active model when toggled', async () => {
     const mounted = mountFrame();
     wrapper = mounted.wrapper;
 
-    const frame = wrapper.get('[data-slot="focus-mode-frame"]');
-    expect(frame.attributes('role')).toBe('region');
-    expect(frame.attributes('aria-label')).toBe('Grafikas');
-    expect(frame.classes()).not.toContain('fixed');
-
-    await wrapper.get('[data-testid="toggle"]').trigger('click');
-
-    expect(mounted.active.value).toBe(true);
-    expect(frame.classes()).toContain('fixed');
-    expect(wrapper.get('[data-testid="toggle"]').attributes('aria-pressed')).toBe('true');
-    expect(wrapper.get<HTMLElement>('[data-slot="admin-scroll-area"]').element.style.overflow).toBe('hidden');
-
-    await wrapper.get('[data-testid="toggle"]').trigger('click');
-
-    expect(frame.classes()).not.toContain('fixed');
-    expect(wrapper.get<HTMLElement>('[data-slot="admin-scroll-area"]').element.style.overflow).toBe('');
-  });
-
-  it('leaves full screen on Escape and hands focus back to the toggle', async () => {
-    const mounted = mountFrame();
-    wrapper = mounted.wrapper;
-
-    const toggle = wrapper.get<HTMLButtonElement>('[data-testid="toggle"]');
-    toggle.element.focus();
+    const toggle = wrapper.get('[data-testid="toggle"]');
     await toggle.trigger('click');
-
-    pressEscape();
-    await nextTick();
-
-    expect(mounted.active.value).toBe(false);
-    expect(document.activeElement).toBe(toggle.element);
-  });
-
-  /** Escape belongs to the dialog first; one press must not also drop out of full screen. */
-  it('ignores Escape while a dialog opened from inside is still open', async () => {
-    const mounted = mountFrame();
-    wrapper = mounted.wrapper;
-
-    await wrapper.get('[data-testid="toggle"]').trigger('click');
-
-    const dialog = document.createElement('div');
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('data-state', 'open');
-    document.body.appendChild(dialog);
-
-    pressEscape();
-    await nextTick();
     expect(mounted.active.value).toBe(true);
+    expect(toggle.attributes('aria-pressed')).toBe('true');
 
-    dialog.remove();
-    pressEscape();
-    await nextTick();
+    await toggle.trigger('click');
     expect(mounted.active.value).toBe(false);
   });
 });

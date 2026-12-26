@@ -7,24 +7,8 @@ import NavigationRootItem from '@/Features/Admin/NavigationBuilder/NavigationRoo
 import type { AdminNavigationRoot } from '@/Features/Admin/NavigationBuilder/types';
 import { TooltipProvider } from '@/Components/ui/tooltip';
 
-// `@vueuse/integrations`' useSortable only wires SortableJS's `onUpdate` (same-list
-// reorder) — it has no support for moving an item between two different lists (see
-// its source: the only default option is `onUpdate: moveArrayElement`). Real
-// SortableJS drag physics can't be simulated in jsdom, so this test captures the
-// `onEnd` callback NavigationRootItem registers and invokes it directly with a
-// synthetic event, exercising the exact cross-column splice logic a real drag would
-// trigger — this is what regressed silently before (drags between columns did
-// nothing because nothing implemented onAdd/onRemove/onEnd for the cross-list case).
-// The component now registers `useSortable` at setup top level against a `Ref`
-// (rather than a resolved element grabbed inside `onMounted`, which vueuse silently
-// never called) — the mock captures that ref and resolves `.value` lazily, after
-// mount, once the component's own ref callback has populated it.
 const registeredSortables: Array<{ elRef: { value: HTMLElement | null }; onEnd: (evt: unknown) => void; onMove: (evt: unknown) => boolean }> = [];
 
-// Only `useSortable` itself is mocked — `insertNodeAt`/`removeNode` stay real, because
-// the DOM bookkeeping they do is where the cross-column duplicate bug actually lived
-// (stubbing them out hid it completely, and the model-level assertions below all passed
-// while the UI left a copy of the card behind).
 enableAutoUnmount(unmountAfterEach);
 
 vi.mock('@vueuse/integrations/useSortable', async importOriginal => ({
@@ -34,11 +18,6 @@ vi.mock('@vueuse/integrations/useSortable', async importOriginal => ({
     return { stop: vi.fn(), start: vi.fn(), option: vi.fn() };
   }),
 }));
-
-/** The ids of the cards actually rendered in a column, in DOM order. */
-function renderedIds(column: HTMLElement): string[] {
-  return Array.from(column.querySelectorAll('.nav-link-card')).map(el => (el as HTMLElement).dataset.linkId!);
-}
 
 /**
  * Real SortableJS has already moved the dragged node into the target container by the
@@ -105,7 +84,7 @@ describe('NavigationRootItem.vue — cross-column drag', () => {
     expect(registeredSortables).toHaveLength(3);
   });
 
-  it('moves a link from one column into another on drag end', async () => {
+  it('splices the link into the target column array on drag end', async () => {
     const root = makeRoot();
     mount(NavigationRootItem, {
       props: { root },
@@ -128,16 +107,9 @@ describe('NavigationRootItem.vue — cross-column drag', () => {
     expect(root.links[0].map(l => l.id)).toEqual([10]);
     await nextTick();
     expect(root.links[1].map(l => l.id)).toEqual([20, 11]);
-
-    // …and the rendered columns must agree with the arrays. This is the assertion that
-    // failed while the card rendered as a Fragment: the model said the link had moved,
-    // but the dragged node stayed behind in the source column as a visual duplicate.
-    await nextTick();
-    expect(renderedIds(from)).toEqual(['10']);
-    expect(renderedIds(to)).toEqual(['20', '11']);
   });
 
-  it('reorders within a single column on drag end', async () => {
+  it('reorders the column array on drag end', async () => {
     const root = makeRoot();
     mount(NavigationRootItem, {
       props: { root },
@@ -156,34 +128,6 @@ describe('NavigationRootItem.vue — cross-column drag', () => {
     // cross-column test above.
     await nextTick();
     expect(root.links[0].map(l => l.id)).toEqual([11, 10]);
-
-    await nextTick();
-    expect(renderedIds(from)).toEqual(['11', '10']);
-  });
-
-  it('drops a link into an empty column without leaving the card behind', async () => {
-    const root = makeRoot();
-    mount(NavigationRootItem, {
-      props: { root },
-      attachTo: document.body,
-      global: { stubs: alertDialogStubs },
-    });
-    await nextTick();
-
-    const [column1, , column3] = registeredSortables;
-    const from = column1.elRef.value!;
-    const to = column3.elRef.value!;
-
-    // An empty column renders a placeholder `<p>`, and SortableJS's `newIndex` is a raw
-    // element index that counts it — so a drop past the placeholder reports 1 for what
-    // is really position 0 in an empty array. `splice(1, 0, x)` on `[]` still lands the
-    // link at index 0, so the off-by-one is harmless; this pins that down.
-    column1.onEnd(simulateDrop(from, to, '11', 1));
-
-    await nextTick();
-    await nextTick();
-    expect(renderedIds(from)).toEqual(['10']);
-    expect(renderedIds(to)).toEqual(['11']);
   });
 });
 

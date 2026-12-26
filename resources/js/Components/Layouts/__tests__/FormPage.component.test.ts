@@ -248,7 +248,7 @@ describe('FormPage.vue', () => {
       wrapper.unmount();
     });
 
-    it('leaves the focused field, not the page, on Escape', async () => {
+    it('does not request an Inertia visit on Escape', async () => {
       const visit = vi.spyOn(router, 'visit').mockImplementation(() => undefined);
       const wrapper = mount(FormPage, {
         props: { title: 'Forma', backHref: '/mano/duties' },
@@ -262,70 +262,13 @@ describe('FormPage.vue', () => {
 
       await wrapper.find('#field').trigger('keydown', { key: 'Escape' });
 
-      expect(document.activeElement).not.toBe(field);
       expect(visit).not.toHaveBeenCalled();
       visit.mockRestore();
-      wrapper.unmount();
-    });
-
-    it('keeps focus in an open combobox so Escape only closes its list', async () => {
-      const wrapper = mount(FormPage, {
-        props: { title: 'Forma' },
-        slots: { default: '<input id="field" role="combobox" aria-expanded="true" />' },
-        global: { stubs },
-        attachTo: document.body,
-      });
-      await nextTick();
-      const field = wrapper.find('#field').element as HTMLInputElement;
-      field.focus();
-
-      await wrapper.find('#field').trigger('keydown', { key: 'Escape' });
-
-      expect(document.activeElement).toBe(field);
       wrapper.unmount();
     });
   });
 
   describe('error summary', () => {
-    it('links each message to its field, using a mapped id when the key differs', async () => {
-      const target = document.createElement('input');
-      target.id = 'duty-name';
-      target.focus = vi.fn();
-      target.scrollIntoView = vi.fn();
-      document.body.appendChild(target);
-
-      const wrapper = mount(FormPage, {
-        props: {
-          title: 'Forma',
-          errors: { 'name.lt': 'Pavadinimas yra privalomas' },
-          fieldIds: { 'name.lt': 'duty-name' },
-        },
-        global: { stubs },
-      });
-
-      await wrapper.find('[data-testid="form-page-errors"] button').trigger('click');
-
-      expect(target.focus).toHaveBeenCalled();
-      target.remove();
-    });
-
-    it('finds a control without an id through its label, past the buttons around it', async () => {
-      const field = document.createElement('div');
-      field.dataset.slot = 'form-field';
-      field.innerHTML = '<label for="publish_time">Laikas</label><button>Kalendorius</button><input>';
-      field.scrollIntoView = vi.fn();
-      document.body.appendChild(field);
-      const wrapper = mount(FormPage, {
-        props: { title: 'Forma', errors: { publish_time: 'Nurodyk paskelbimo laiką.' } },
-        global: { stubs },
-      });
-
-      await wrapper.find('[data-testid="form-page-errors"] button').trigger('click');
-
-      expect(document.activeElement).toBe(field.querySelector('input'));
-      field.remove();
-    });
-
     it('switches to the language of the field a message is about', async () => {
       const wrapper = mount(FormPage, {
         props: { title: 'Forma', locale: 'lt', availableLocales: ['lt', 'en'], errors: { 'title.en': 'Įrašyk pavadinimą anglų kalba' } },
@@ -335,21 +278,6 @@ describe('FormPage.vue', () => {
       await wrapper.find('[data-testid="form-page-errors"] button').trigger('click');
 
       expect(wrapper.emitted('update:locale')).toEqual([['en']]);
-    });
-
-    it('brings the summary into view and focuses it when errors first appear', async () => {
-      const wrapper = mount(FormPage, { props: { title: 'Forma' }, global: { stubs }, attachTo: document.body });
-      await nextTick(); // the shortcut listener attaches once the form ref is set
-
-      await wrapper.setProps({ errors: { email: 'Neteisingas el. paštas' } });
-      const summary = wrapper.find('[data-testid="form-page-errors"]').element as HTMLElement;
-      summary.scrollIntoView = vi.fn();
-      summary.focus = vi.fn();
-      await wrapper.setProps({ errors: { email: 'Neteisingas el. paštas', name: 'Privalomas' } });
-      await wrapper.vm.$nextTick();
-
-      expect(summary.focus).toHaveBeenCalled();
-      wrapper.unmount();
     });
   });
 

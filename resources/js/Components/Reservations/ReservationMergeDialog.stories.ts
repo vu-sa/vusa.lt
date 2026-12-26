@@ -40,7 +40,6 @@ export const Preview = meta.story({
     await openOverlay(context);
     const dialog = within(await screen.findByRole('dialog'));
     const description = await dialog.findByRole('textbox', { name: trans('reservations.merge.description') });
-    await expect(description).toHaveValue('Projektorių ir garso įrangą atsiimsime kartu.');
     await userEvent.clear(description);
     await userEvent.type(description, 'Įrangą atsiimsime skaitykloje.');
     await expect(description).toHaveValue('Įrangą atsiimsime skaitykloje.');

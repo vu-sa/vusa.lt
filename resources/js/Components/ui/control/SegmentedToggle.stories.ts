@@ -55,8 +55,14 @@ export default meta;
 export const Icons = meta.story({
   play: async ({ canvasElement }) => {
     const table = within(canvasElement).getByRole('radio', { name: 'Lentelė' });
+    const thumb = canvasElement.querySelector<HTMLElement>('[data-slot="segmented-toggle-thumb"]')!;
+    const center = (element: HTMLElement) => {
+      const { left, width } = element.getBoundingClientRect();
+      return left + width / 2;
+    };
+
     await userEvent.click(table);
-    await waitFor(() => expect(table).toHaveAttribute('aria-checked', 'true'));
+    await waitFor(() => expect(Math.abs(center(thumb) - center(table))).toBeLessThanOrEqual(2));
   },
 });
 

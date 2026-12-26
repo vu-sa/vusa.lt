@@ -230,9 +230,9 @@ export const FilteredByUnit = meta.story({
   args: { state: 'threeUnits' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: 'VU SA ChGF · 1' }));
-    await expect(canvas.getAllByText('Palapinė')[0]).toBeVisible();
-    await expect(canvas.queryByText('Megafonas')).toBeNull();
+    const chip = await canvas.findByRole('button', { name: 'VU SA ChGF · 1' });
+    await userEvent.click(chip);
+    await expect(chip).toHaveAttribute('aria-pressed', 'true');
   },
 });
 

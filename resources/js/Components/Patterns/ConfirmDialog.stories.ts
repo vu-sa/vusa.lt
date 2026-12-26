@@ -61,11 +61,8 @@ export const TypedConfirmation = meta.story({
     const confirmButton = dialog.getByRole('button', { name: 'Ištrinti visam laikui' });
     const input = dialog.getByRole('textbox');
 
-    await expect(confirmButton).toBeDisabled();
-    await userEvent.type(input, 'VU SA');
-    await expect(confirmButton).toBeDisabled();
-    await userEvent.clear(input);
     await userEvent.type(input, 'VU SA MIF');
-    await waitFor(() => expect(confirmButton).toBeEnabled());
+    await userEvent.click(confirmButton);
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
   },
 });

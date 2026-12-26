@@ -1,5 +1,5 @@
 import type { Decorator } from '@storybook/vue3-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { defineComponent, onBeforeUnmount } from 'vue';
 
 import preview from '#storybook/preview';
@@ -64,5 +64,37 @@ export const Open = meta.story({
     const body = within(document.body);
     await expect(await body.findByRole('button', { name: 'Sąrašas' })).toBeVisible();
     await expect(await body.findByRole('button', { name: /Matematikos ir informatikos fakultete/ })).toBeVisible();
+  },
+});
+
+export const HoverAndFocus = meta.story({
+  ...Open.input,
+  tags: ['variant'],
+  decorators: [() => ({
+    template: '<div><story /><button type="button" class="ml-[26rem]">Kitas valdiklis</button></div>',
+  })],
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const user = userEvent.setup();
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Padaliniai' });
+    const outside = canvas.getByRole('button', { name: 'Kitas valdiklis' });
+    outside.focus();
+    await user.hover(trigger);
+    const list = await within(document.body).findByRole('button', { name: 'Sąrašas' });
+    await expect(document.activeElement).toBe(outside);
+
+    await user.pointer({ target: list });
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    list.focus();
+    await expect(document.activeElement).toBe(list);
+
+    await user.pointer({ target: outside });
+    outside.focus();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+    await waitFor(() => expect(list).not.toBeInTheDocument());
+    await expect(document.activeElement).toBe(outside);
   },
 });

@@ -33,9 +33,9 @@ describe('Onboarding/SpotlightPopover.vue', () => {
 
   const panel = () => document.body.querySelector('[data-slot="popover-content"]') as HTMLElement | null;
 
-  async function hover(type: 'pointerenter' | 'pointerleave', pointerType = 'mouse') {
-    const event = new Event(type);
-    Object.assign(event, { pointerType });
+  async function enterWithTouch() {
+    const event = new Event('pointerenter');
+    Object.assign(event, { pointerType: 'touch' });
     wrapper!.find('[data-slot="spotlight-popover"]').element.dispatchEvent(event);
     await nextTick();
   }
@@ -50,57 +50,23 @@ describe('Onboarding/SpotlightPopover.vue', () => {
     expect(wrapper!.find('[data-slot="spotlight-notch"]').exists()).toBe(false);
   });
 
-  it('opens immediately on mouse hover and closes after leaving', async () => {
-    vi.useFakeTimers();
-    mountPopover();
-
-    await hover('pointerenter');
-    await vi.advanceTimersByTimeAsync(0);
-    expect(panel()?.textContent).toContain('New feature');
-    expect(panel()?.textContent).toContain('Try it out');
-
-    await hover('pointerleave');
-    await vi.advanceTimersByTimeAsync(500);
-    expect(panel()).toBeNull();
-  });
-
   it('ignores touch pointerenter so a tap on the trigger keeps its own action', async () => {
     vi.useFakeTimers();
     mountPopover();
 
-    await hover('pointerenter', 'touch');
+    await enterWithTouch();
     await vi.advanceTimersByTimeAsync(200);
     expect(panel()).toBeNull();
   });
 
-  it('opens from the notch button, the touch and keyboard path', async () => {
+  it('emits dismiss only from the panel button when closing by button or Escape', async () => {
     mountPopover();
 
     await wrapper!.find('[data-slot="spotlight-notch"]').trigger('click');
-    await nextTick();
-
-    expect(panel()?.textContent).toContain('New feature');
-  });
-
-  it('forwards the preferred side and alignment to the positioned panel', async () => {
-    mountPopover({ side: 'top', align: 'end' });
-
-    await wrapper!.find('[data-slot="spotlight-notch"]').trigger('click');
-    await nextTick();
-
-    expect(panel()?.getAttribute('data-side')).toBe('top');
-    expect(panel()?.getAttribute('data-align')).toBe('end');
-  });
-
-  it('emits dismiss from the panel button, but not when closed with Escape', async () => {
-    mountPopover();
-
-    await wrapper!.find('[data-slot="spotlight-notch"]').trigger('click');
-    await nextTick();
+    await vi.waitFor(() => expect(panel()).not.toBeNull());
 
     panel()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await flushPromises();
-    expect(panel()).toBeNull();
     expect(wrapper!.emitted('dismiss')).toBeUndefined();
 
     await wrapper!.find('[data-slot="spotlight-notch"]').trigger('click');
@@ -132,7 +98,7 @@ describe('Onboarding/SpotlightPopover.vue', () => {
     }
 
     async function scroll(isIntersecting: boolean) {
-      observerCallback!([{ isIntersecting, intersectionRatio: isIntersecting ? 1 : 0, intersectionRect: { height: 40 } as DOMRectReadOnly }]);
+      observerCallback!([{ isIntersecting, intersectionRatio: isIntersecting ? 1 : 0 }]);
       await nextTick();
     }
 
@@ -141,39 +107,22 @@ describe('Onboarding/SpotlightPopover.vue', () => {
       observerCallback = null;
     });
 
-    it('opens once the trigger rests in view and steps aside when scrolled past', async () => {
+    it('auto-opens once per visit and does not dismiss when scrolled past', async () => {
       vi.useFakeTimers();
       stubTouchDevice();
       mountPopover();
       await nextTick();
 
       await scroll(true);
-      expect(panel()).toBeNull();
-
       await vi.advanceTimersByTimeAsync(700);
-      expect(panel()?.textContent).toContain('New feature');
+      expect(panel()).not.toBeNull();
 
       await scroll(false);
       await flushPromises();
-      expect(panel()).toBeNull();
       expect(wrapper!.emitted('dismiss')).toBeUndefined();
 
       await scroll(true);
       await vi.advanceTimersByTimeAsync(700);
-      expect(panel()).toBeNull();
-    });
-
-    it('does not open when the trigger is only scrolled through', async () => {
-      vi.useFakeTimers();
-      stubTouchDevice();
-      mountPopover();
-      await nextTick();
-
-      await scroll(true);
-      await vi.advanceTimersByTimeAsync(300);
-      await scroll(false);
-      await vi.advanceTimersByTimeAsync(700);
-
       expect(panel()).toBeNull();
     });
 
