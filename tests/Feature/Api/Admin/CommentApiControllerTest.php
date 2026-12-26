@@ -301,10 +301,10 @@ describe('resolve', function (): void {
         $comment = $this->agendaItem->comment('<p>Question?</p>', attributes: ['kind' => CommentKind::Topic, 'title' => 'Question']);
 
         asUser($this->viewer)->postJson(route('api.v1.admin.comments.resolve', $comment))
-            ->assertOk()->assertJsonPath('data.is_resolved', true)->assertJsonPath('data.is_closed', true);
+            ->assertOk()->assertJsonPath('data.is_closed', true);
 
         asUser($this->viewer)->deleteJson(route('api.v1.admin.comments.resolve', $comment))
-            ->assertOk()->assertJsonPath('data.is_resolved', false)->assertJsonPath('data.is_closed', false);
+            ->assertOk()->assertJsonPath('data.is_closed', false);
 
         expect($comment->fresh()->resolved_at)->toBeNull();
     });

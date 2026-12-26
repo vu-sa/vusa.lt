@@ -66,7 +66,7 @@ function makeComment(overrides: Partial<CommentData> = {}): CommentData {
     edited_at: null,
     resolved_at: null,
     resolved_by: null,
-    is_resolved: false,
+    is_closed: false,
     mentioned_user_ids: [],
     reactions: [],
     replies: [],
@@ -206,7 +206,7 @@ describe('DiscussionPanel', () => {
     mocks.fetchThread.mockResolvedValue(thread([
       makeComment({ id: 'c1', body: '<p>Plain comment</p>' }),
       topic({ id: 't1', title: 'Atvira tema' }),
-      topic({ id: 't2', title: 'Užbaigta tema', is_closed: true, is_resolved: true }),
+      topic({ id: 't2', title: 'Užbaigta tema', is_closed: true }),
     ]));
 
     const wrapper = mountPanel();
@@ -240,7 +240,7 @@ describe('DiscussionPanel', () => {
     mocks.fetchThread.mockResolvedValue(thread([], 'topics'));
     mocks.nextDraft = { body: '<p>Body</p>', mode: 'topic', title: 'Nauja tema', imageIds: [], dutiableId: null };
     mocks.postComment.mockResolvedValue(topic({ id: 't9', title: 'Nauja tema', body: '<p>Body</p>', can: { update: true, delete: true, resolve: true } }));
-    mocks.closeTopic.mockResolvedValue(topic({ id: 't9', title: 'Nauja tema', is_closed: true, is_resolved: true, can: { update: true, delete: true, resolve: true } }));
+    mocks.closeTopic.mockResolvedValue(topic({ id: 't9', title: 'Nauja tema', is_closed: true, can: { update: true, delete: true, resolve: true } }));
 
     const wrapper = mountPanel('learningStep');
     await flushPromises();
@@ -327,7 +327,7 @@ describe('DiscussionPanel', () => {
 
   it('closes an open reply box when its topic is closed', async () => {
     mocks.fetchThread.mockResolvedValue(thread([topic({ id: 't1', can: { update: false, delete: false, resolve: true } })]));
-    mocks.closeTopic.mockResolvedValue(topic({ id: 't1', is_closed: true, is_resolved: true, can: { update: false, delete: false, resolve: true } }));
+    mocks.closeTopic.mockResolvedValue(topic({ id: 't1', is_closed: true, can: { update: false, delete: false, resolve: true } }));
     const wrapper = mountPanel();
     await flushPromises();
     await wrapper.find('[data-testid="topic-toggle"]').trigger('click');

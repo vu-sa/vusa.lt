@@ -149,7 +149,7 @@ const bodyId = useId();
 const thread = useTemplateRef<InstanceType<typeof CommentThread>>('thread');
 const { formatNearDate } = useDateFormatter();
 
-const closed = computed(() => Boolean(props.topic.is_closed ?? props.topic.is_resolved));
+const closed = computed(() => Boolean(props.topic.is_closed));
 const replies = computed(() => (props.topic.replies ?? []).filter(reply => !reply.is_erased));
 const replyCount = computed(() => replies.value.length);
 

@@ -124,7 +124,6 @@ export interface CommentData {
   edited_at: string | null;
   resolved_at: string | null;
   resolved_by: string | null;
-  is_resolved: boolean;
   /** A topic its author or a moderator closed. */
   is_closed?: boolean;
   author_duty?: CommentAuthorDuty | null;

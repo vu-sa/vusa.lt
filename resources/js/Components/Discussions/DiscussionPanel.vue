@@ -216,7 +216,7 @@ function lastActivity(comment: CommentData): string {
 }
 
 const isTopic = (comment: CommentData) => comment.kind === 'topic';
-const isClosed = (comment: CommentData) => Boolean(comment.is_closed ?? comment.is_resolved);
+const isClosed = (comment: CommentData) => Boolean(comment.is_closed);
 
 const topics = computed(() => (layout.value === 'conversation' ? [] : visibleRoots.value.filter(isTopic)));
 const openTopics = computed(() => topics.value.filter(topic => !isClosed(topic)).sort((a, b) => lastActivity(b).localeCompare(lastActivity(a))));
