@@ -3,7 +3,6 @@
 return [
     'title' => 'Responsibilities and duties',
     'lead' => 'Here you can see which duties and responsibilities you hold and where they let you go. If something is missing, ask your coordinator.',
-    'link' => 'My responsibilities and duties',
     'current' => [
         'title' => 'Current duties',
         'empty' => 'you have no duties right now',
@@ -23,13 +22,6 @@ return [
     'ended' => [
         'title' => 'Term history',
     ],
-    'band' => [
-        'started' => 'Your access changed: from :date you have the duty “:duty”.',
-        'ended' => 'Your access changed: from :date you no longer have the duty “:duty”.',
-        'many' => 'Your access changed: :count duty changes.',
-        'view' => 'View',
-        'dismiss' => 'OK',
-    ],
     'history' => [
         'title' => 'Access changes',
         'empty' => 'your duties have not changed in the past year',
@@ -40,7 +32,6 @@ return [
         'until_now' => 'now',
         'ex_officio' => 'Ex officio',
         'represents' => 'Representing: :tenant',
-        'roles' => 'Responsibilities: :roles',
         'responsibilities' => 'Responsibilities',
         'toggle_responsibilities' => 'Toggle responsibilities for “:duty”',
     ],

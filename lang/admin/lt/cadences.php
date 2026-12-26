@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'title' => 'Kadencijos',
-    'description' => 'Kadencijų pradžios ir pabaigos datos, pagal kurias tvarkomi pareigybių laikotarpiai.',
 
     'defaults' => [
         'title' => 'Numatytosios datos',
@@ -41,7 +39,6 @@ return [
     'fields' => [
         'start_date' => 'Pradžia',
         'end_date' => 'Pabaiga',
-        'institution' => 'Institucija',
         'anchor_untitled' => 'Posėdis be pavadinimo',
         'anchor_hint' => 'Galima pasirinkti bet kurį prieinamą posėdį, taip pat ir kitos institucijos. Kadencijos riba imama iš jo datos ir keičiasi kartu su juo.',
     ],
@@ -64,6 +61,5 @@ return [
         'title' => 'Ištrinti kadenciją?',
         'description' => 'Kadencija :label bus pašalinta. Pareigybių laikotarpiai nesikeis, bet nebeturės pagal ką lygiuotis.',
         'confirm' => 'Ištrinti',
-        'cancel' => 'Atšaukti',
     ],
 ];

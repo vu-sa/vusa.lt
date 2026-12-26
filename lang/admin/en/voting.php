@@ -1,11 +1,8 @@
 <?php
 
 return [
-    'field_decision_label' => 'Decision',
     'field_decision_tooltip' => "The final decision of the entire body on this issue. Select: approved (positive vote), rejected (negative vote), or abstained (no decision was made / didn't vote).",
-    'field_student_vote_label' => 'How students voted',
     'field_student_vote_tooltip' => 'How the student representative(s) voted on this issue.',
-    'field_student_benefit_label' => 'Is the decision favorable to students',
     'field_student_benefit_tooltip' => 'Assess and reflect, whether the decision is beneficial to students. For example: favorable – improves study quality, provides more flexibility; unfavorable – reduces retake opportunities, tightens requirements.',
     'field_description_tooltip' => 'Briefly describe what was discussed or decided. Include key points that may be relevant to other representatives (and students, if the meeting is made public).',
     'help_title' => 'How to fill in voting data',
@@ -31,10 +28,6 @@ return [
     'status_unset_admin_help' => 'The item type has not been specified yet. Make sure to select the appropriate type!',
 
     // Agenda item type tooltips
-    'type_voting_tooltip' => 'An item that was voted on. You need to fill in the voting results (decision, student vote, and student benefit).',
-    'type_deferred_tooltip' => 'The discussion of this item was postponed to another meeting. No voting data required.',
-    'type_informational_tooltip' => 'An item presented or discussed without a vote. No voting data required.',
-    'main_vote_required_tooltip' => 'The main vote is required for voting type items and cannot be removed.',
     'validation' => [
         'agenda_item_required' => 'The agenda item is required.',
         'agenda_item_exists' => 'The selected agenda item does not exist.',

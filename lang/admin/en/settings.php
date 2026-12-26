@@ -51,7 +51,6 @@ return [
         'registration_form_title' => 'Member Registration Form',
         'registration_form_description' => 'Select which registration form from the database will be used for member registration. If the registration form has a unit field, emails will be automatically sent to registrants and to the padalinys members who hold the member registration responsibility.',
         'form_label' => 'Form',
-        'form_placeholder' => 'Select a form',
         'recipients_title' => 'Who receives registrations',
         'recipients_description' => 'Holders of the "Member registration" responsibility receive and see registrations in their padalinys.',
         'recipients_link' => 'Open the responsibility',
@@ -129,11 +128,9 @@ return [
         'intro' => 'The system uses some responsibilities and duty types for more than permissions or display: it finds people and groups public contacts by them.',
         'responsibilities_title' => 'Responsibility purposes',
         'responsibilities_description' => 'The system finds people through these responsibilities. Other responsibilities only grant permissions.',
-        'responsibility_label' => 'Responsibility',
         'responsibility_none' => 'Not assigned',
         'duty_types_title' => 'Public contacts',
         'duty_types_description' => 'Padalinys contact pages are grouped by these duty types. The links do not change.',
-        'duty_type_label' => 'Duty type',
         'fallback' => 'Not chosen.',
         'duty_types' => [
             'coordinator' => [
@@ -157,16 +154,6 @@ return [
     'messages' => [
         'updated' => 'Settings updated successfully.',
         'unauthorized' => 'You are not authorized to manage settings.',
-    ],
-
-    // Breadcrumbs
-    'breadcrumbs' => [
-        'index' => 'Settings',
-        'forms' => 'Form Settings',
-        'meetings' => 'Meeting Settings',
-        'documents' => 'Document Settings',
-        'atstovavimas' => 'Representation Settings',
-        'purposes' => 'System purposes',
     ],
 
     'site_settings' => [

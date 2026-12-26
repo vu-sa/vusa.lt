@@ -15,15 +15,8 @@ return [
 
     // Channels
     'channels' => [
-        'in_app' => 'In-App',
-        'in_app_description' => 'Receive notifications directly in the app',
-        'push' => 'Push Notifications',
-        'push_description' => 'Receive notifications to your browser/device',
         'push_enable' => 'Enable',
         'push_disable' => 'Disable',
-        'push_blocked' => 'Blocked',
-        'email_digest' => 'Email',
-        'email_digest_description' => 'Urgent notifications arrive right away, the rest in an email digest',
     ],
 
     // Digest
@@ -35,16 +28,9 @@ return [
     'reservation_batch_hint_reserved' => 'You will find a task to pick up the approved resources (:date).',
     'reservation_batch_hint_lent' => 'You will find a task to return the lent resources (:date).',
 
-    'digest_subject' => '{1} You have :count new notification|[2,*] You have :count new notifications',
-    'digest_greeting' => 'Hello, :name!',
-    'digest_intro' => 'Here is your notification digest (:count notifications):',
-    'digest_intro_short' => 'Here\'s your notification summary:',
     'digest_footer' => 'You can change notification settings in your profile.',
-    'digest_count_label' => '{1} notification|[2,*] notifications',
-    'digest_total' => 'total',
     'digest_more_items' => '{1} :count more item|[2,*] :count more items',
     'digest_open_system' => 'Open Mano VU SA',
-    'digest_view_all' => 'View all notifications',
     'view_all' => 'View All Notifications',
     'toast_fallback_title' => 'New Notification',
 
@@ -58,13 +44,10 @@ return [
     'comment_poll_body' => ':commenter started a poll',
     'poll_posted_title' => 'New poll: :name',
     'poll_mentioned_body' => ':commenter mentioned you in a poll',
-    'commented_on' => 'commented on',
-    'changed_status_on' => 'changed status on',
 
     // Assignment notifications
     'assigned_to_resource_title' => 'Assigned to: :resource',
     'assigned_to_resource_body' => ':assigner added you to this.',
-    'assigned_you_to' => 'assigned you to',
 
     // Task notifications
     'task_assigned_title' => 'New task: :task',
@@ -74,8 +57,6 @@ return [
     'task_reminder_deadline_title' => 'Deadline: :task',
     'task_reminder_body' => ':days days left until the deadline.',
     'task_reminder_deadline' => 'The task deadline is :date.',
-    'task_completed_title' => 'Task Completed',
-    'task_completed_body' => ':user completed task ":task"',
     'task_auto_completed_title' => 'Automatically completed: :task',
     'task_auto_completed_body' => 'Reason: :reason.',
     'task_auto_completed_body_with_user' => ':user performed the action. Reason: :reason.',
@@ -83,12 +64,7 @@ return [
     'task_overdue_body_single' => ':task',
     'task_overdue_body_multiple_more' => ':tasks and :count more',
     'overdue_tasks' => 'Overdue Tasks',
-    'periodicity_gap_title' => 'Time to report activity for :institution',
-    'periodicity_gap_question_title' => 'Did “:institution” meet?',
-    'periodicity_gap_body' => 'Has “:institution” met since :date? Answer in one tap – no sign-in needed.',
-    'periodicity_gap_body_days' => 'No meetings recorded for “:institution” in :days days. Has a meeting taken place since :date? You can reply without signing in.',
     'activity_request_multi_title' => 'Did your institutions meet?',
-    'activity_request_multi_body' => 'Reply for each institution. No sign-in needed.',
     'activity_request_note' => ':name writes: “:note”',
     'action_register_meeting' => 'Yes, it met',
     'action_report_activity' => 'No, it did not',
@@ -116,8 +92,6 @@ return [
     // Approval notifications
     'approval_requested_title' => 'Review for approval: :item',
     'approval_requested_body' => 'Review it and make a decision.',
-    'approval_escalation_title' => 'Approval Overdue',
-    'approval_escalation_body' => 'Approval for :item is overdue and requires your attention',
 
     // Meeting notifications
     'meeting_reminder_title' => 'Upcoming meeting: :meeting',
@@ -165,10 +139,6 @@ return [
     'test_email_hint' => 'The email is sent to your saved addresses. Save your changes first.',
     'test_email_failed' => 'Could not send the email: :error',
 
-    // Misc UI labels
-    'category' => 'Category',
-    'mark_as_read' => 'Mark as read',
-
     // Actions
     'action_view_comment' => 'View comment',
     'action_view_resource' => 'View resource',
@@ -180,9 +150,7 @@ return [
     'action_view_meeting' => 'View meeting',
     'action_view_duty' => 'View duty',
     'action_view_access' => 'View my responsibilities',
-    'action_explore_dashboard' => 'Explore dashboard',
     'action_view' => 'View',
-    'action_review' => 'Review',
 
     'action_open_support_request' => 'Open request',
     'support_request_created_title' => 'New support request: :title',
@@ -209,13 +177,10 @@ return [
         'days_value' => ':count d',
         'date' => 'Time',
         'format' => 'Format',
-        'object' => 'Item',
         'step' => 'Step',
         'access_started' => 'From :date you have',
         'access_ended' => 'From :date you no longer have',
-        'author' => 'Author',
         'since' => 'Period',
-        'since_value' => 'since :date',
         'asked_by' => 'Asked by',
         'type' => 'Type',
         'visibility' => 'Visibility',
@@ -331,8 +296,6 @@ return [
 
     // Preferences UI
     'preferences' => [
-        'spotlight_title' => 'New notification settings',
-        'spotlight_description' => 'You now choose email (at once, in digest or off) and push for each notification separately.',
         'lead' => 'Choose how each notification reaches you. The bell always shows everything.',
         'email_label' => 'Email',
         'push_label' => 'Push',
@@ -347,37 +310,16 @@ return [
         'section_all' => 'All',
         'push_no_devices' => 'You have no connected devices, so push notifications won\'t arrive. Turn them on in the side panel.',
         'emails_title' => 'Emails',
-        'emails_description' => 'Both immediate emails and the digest go to these addresses.',
-        'emails_default_info' => 'With no address selected, emails go to :email.',
-        'quiet_hours' => 'From 22:00 to 07:00, push notifications and digests wait until morning.',
         'mute_description' => 'While muted, no emails, push notifications or digests are sent. The bell still shows everything.',
-        'mute_locked_note' => 'Registration emails to a duty inbox are sent even while muted.',
         'unmuted' => 'Notifications are back on.',
-        'in_app_title' => 'Bell',
-        'in_app_description' => 'Every notification appears in real time in the bell and the notification centre — even with email off or notifications muted.',
-        'push_description' => 'Reaches a connected device even when the system is closed.',
-        'email_description' => '“At once” sends its own email right away. “In digest” bundles it with others at your chosen frequency.',
         'title' => 'Notification Settings',
-        'description' => 'Choose how and when you want to receive notifications.',
         'mute_all' => 'Temporary Mute',
-        'mute_all_description' => 'Temporarily disable all notifications',
-        'mute' => 'Mute...',
         'muted_until' => 'Muted until :date',
         'unmute' => 'Unmute',
-        'digest_frequency' => 'Digest Frequency',
-        'digest_frequency_description' => 'How often to send email digest',
-        'digest_emails' => 'Digest Email Addresses',
-        'digest_emails_description' => 'Choose which email addresses should receive your notification digest.',
-        'digest_emails_default_info' => 'If no address is selected, the digest will be sent to your duty email (if available) or personal email.',
         'personal_email' => 'personal',
         'duty_email' => 'duty',
-        'category_settings' => 'Notification Categories',
-        'category_settings_description' => 'Choose which notification types you want to receive on each channel.',
-        'reminder_settings' => 'Reminder Settings',
         'task_reminder_days' => 'When to remind you about a task',
-        'task_reminder_days_description' => 'Choose one reminder: 3 days or 1 day before the deadline.',
         'meeting_reminder_hours' => 'Meeting Reminder Hours',
-        'meeting_reminder_hours_description' => 'How many hours before to remind about upcoming meetings',
         'emails_hint' => 'Both immediate emails and the digest go here. With no address selected, they go to :email.',
         'emails_label' => 'Addresses',
         'digest_daily' => 'Daily, at your chosen time',
@@ -405,30 +347,6 @@ return [
         'how_list' => 'You only see the notifications your duties and responsibilities can bring you.',
     ],
 
-    // Legacy compatibility
-    'preferences_title' => 'Notification Settings',
-    'preferences_description' => 'Choose how you want to receive notifications',
-    'digest_frequency' => 'Email Digest Frequency',
-    'mute_all' => 'Mute All Notifications',
-    'mute_for_1h' => 'Mute for 1 hour',
-    'mute_for_4h' => 'Mute for 4 hours',
-    'mute_until_tomorrow' => 'Mute until tomorrow',
-    'unmute' => 'Unmute Notifications',
-    'muted_until' => 'Notifications muted until :time',
-    'mute_thread' => 'Mute this thread',
-    'unmute_thread' => 'Unmute this thread',
-
-    // Reminder settings
-    'reminder_settings' => 'Reminder Settings',
-    'task_reminder_days' => 'When to remind you about a task',
-    'task_reminder_days_description' => 'Choose one reminder: 3 days or 1 day before the deadline.',
-    'meeting_reminder_hours' => 'Meeting Reminder Hours',
-    'meeting_reminder_hours_description' => 'How many hours before to remind about upcoming meetings',
-
-    // Notification catalog
-    'catalog_title' => 'Notification Catalog',
-    'catalog_description' => 'All notifications sent by the system',
-
     // Notifications index page
     'index' => [
         'filter_unread' => 'Unread',
@@ -449,17 +367,12 @@ return [
     // Push device management UI
     'push_devices' => [
         'title' => 'Push Notification Devices',
-        'description' => 'Manage the devices where push notifications are enabled.',
         'this_device' => 'This Device',
-        'not_supported' => 'Not Supported',
-        'blocked_in_browser' => 'Blocked in Browser',
         'all_devices' => 'All Devices',
         'no_devices' => 'No devices with push notifications enabled',
         'unknown_device' => 'Unknown Device',
         'current_badge' => 'This',
-        'added_at' => 'Added',
         'send_test' => 'Send Test Notification',
-        'test_sent' => 'Test notification sent!',
         'status_not_supported' => 'Push notifications are not supported in this browser',
         'status_blocked' => 'Push notifications are blocked in browser settings',
         'status_enabled' => 'Push notifications are enabled',

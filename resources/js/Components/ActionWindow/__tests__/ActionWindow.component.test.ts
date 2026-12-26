@@ -40,7 +40,7 @@ const createActionsForPermissions = (can: Record<string, unknown>) => {
     actions.push(
       { key: 'new_meeting', label: 'action_window.actions.new_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.institution' } },
       { key: 'no_meeting', label: 'action_window.actions.no_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'checkin.institution' } },
-      { key: 'complete_meeting', label: 'action_window.actions.complete_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.pick' } },
+      { key: 'complete_meeting', label: 'shell.actions.complete_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.pick' } },
     );
   }
 
@@ -54,8 +54,8 @@ const createActionsForPermissions = (can: Record<string, unknown>) => {
 
   if (create.duty) {
     actions.push(
-      { key: 'duty_update', label: 'action_window.actions.duty_update.title', description: null, entityType: null, target: { kind: 'route', routeName: 'duties.updateUsersWizard' } },
-      { key: 'duty_periods', label: 'action_window.actions.cadences.title', description: null, entityType: null, target: { kind: 'route', routeName: 'dutiables.timeline' } },
+      { key: 'duty_update', label: 'shell.actions.duty_update.title', description: null, entityType: null, target: { kind: 'route', routeName: 'duties.updateUsersWizard' } },
+      { key: 'duty_periods', label: 'shell.actions.duty_periods.title', description: null, entityType: null, target: { kind: 'route', routeName: 'dutiables.timeline' } },
     );
   }
 

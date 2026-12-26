@@ -15,15 +15,8 @@ return [
 
     // Channels
     'channels' => [
-        'in_app' => 'Programėlėje',
-        'in_app_description' => 'Gauti pranešimus tiesiogiai programėlėje',
-        'push' => 'Push pranešimai',
-        'push_description' => 'Gauti pranešimus į naršyklę / įrenginį',
         'push_enable' => 'Įjungti',
         'push_disable' => 'Išjungti',
-        'push_blocked' => 'Užblokuota',
-        'email_digest' => 'El. paštas',
-        'email_digest_description' => 'Skubūs pranešimai ateina iškart, kiti – el. pašto santraukoje',
     ],
 
     // Digest
@@ -35,16 +28,9 @@ return [
     'reservation_batch_hint_reserved' => 'Užduotyse rasi priminimą atsiimti patvirtintus išteklius (:date).',
     'reservation_batch_hint_lent' => 'Užduotyse rasi priminimą grąžinti paskolintus išteklius (:date).',
 
-    'digest_subject' => '{1} Turi :count naują pranešimą|[2,9] Turi :count naujus pranešimus|[10,*] Turi :count naujų pranešimų',
-    'digest_greeting' => 'Labas, :name!',
-    'digest_intro' => 'Štai tavo pranešimų santrauka (:count pranešimai):',
-    'digest_intro_short' => 'Štai tavo pranešimų santrauka:',
     'digest_footer' => 'Gali keisti pranešimų nustatymus savo profilyje.',
-    'digest_count_label' => '{1} pranešimas|[2,9] pranešimai|[10,*] pranešimų',
-    'digest_total' => 'iš viso',
     'digest_more_items' => '{1} dar :count pranešimas|[2,9] dar :count pranešimai|[10,*] dar :count pranešimų',
     'digest_open_system' => 'Atidaryti Mano VU SA',
-    'digest_view_all' => 'Peržiūrėti visus pranešimus',
     'view_all' => 'Rodyti visus pranešimus',
     'toast_fallback_title' => 'Naujas pranešimas',
 
@@ -58,13 +44,10 @@ return [
     'comment_poll_body' => ':commenter pradėjo apklausą',
     'poll_posted_title' => 'Nauja apklausa: :name',
     'poll_mentioned_body' => ':commenter paminėjo tave apklausoje',
-    'commented_on' => 'pakomentavo',
-    'changed_status_on' => 'pakeitė statusą',
 
     // Assignment notifications
     'assigned_to_resource_title' => 'Priskirta prie: :resource',
     'assigned_to_resource_body' => ':assigner pridėjo tave prie šio įrašo.',
-    'assigned_you_to' => 'priskyrė tave prie',
 
     // Task notifications
     'task_assigned_title' => 'Nauja užduotis: :task',
@@ -74,8 +57,6 @@ return [
     'task_reminder_deadline_title' => 'Terminas: :task',
     'task_reminder_body' => 'Iki termino liko :days d.',
     'task_reminder_deadline' => 'Užduoties terminas – :date.',
-    'task_completed_title' => 'Užduotis atlikta',
-    'task_completed_body' => ':user atliko užduotį „:task"',
     'task_auto_completed_title' => 'Automatiškai atlikta: :task',
     'task_auto_completed_body' => 'Priežastis: :reason.',
     'task_auto_completed_body_with_user' => 'Veiksmą atliko :user. Priežastis: :reason.',
@@ -83,12 +64,7 @@ return [
     'task_overdue_body_single' => ':task',
     'task_overdue_body_multiple_more' => ':tasks ir dar :count',
     'overdue_tasks' => 'Vėluojančios užduotys',
-    'periodicity_gap_title' => 'Laikas pranešti apie :institution veiklą',
-    'periodicity_gap_question_title' => 'Ar vyko „:institution“ posėdis?',
-    'periodicity_gap_body' => 'Ar „:institution“ posėdžiavo nuo :date? Atsakyk vienu paspaudimu – prisijungti nereikia.',
-    'periodicity_gap_body_days' => '„:institution“ posėdžių įrašų nėra :days d. Ar nuo :date vyko posėdis? Atsakyti gali neprisijungęs.',
     'activity_request_multi_title' => 'Ar vyko tavo institucijų posėdžiai?',
-    'activity_request_multi_body' => 'Atsakyk apie kiekvieną instituciją. Prisijungti nereikia.',
     'activity_request_note' => ':name rašo: „:note“',
     'action_register_meeting' => 'Taip, vyko',
     'action_report_activity' => 'Ne, nevyko',
@@ -116,8 +92,6 @@ return [
     // Approval notifications
     'approval_requested_title' => 'Patvirtink: :item',
     'approval_requested_body' => 'Peržiūrėk ir priimk sprendimą.',
-    'approval_escalation_title' => 'Patvirtinimas vėluoja',
-    'approval_escalation_body' => ':item patvirtinimas vėluoja ir reikalauja tavo dėmesio',
 
     // Meeting notifications
     'meeting_reminder_title' => 'Artėja posėdis: :meeting',
@@ -165,10 +139,6 @@ return [
     'test_email_sent' => 'Bandomasis laiškas išsiųstas: :emails',
     'test_email_failed' => 'Nepavyko išsiųsti laiško: :error',
 
-    // Misc UI labels
-    'category' => 'Kategorija',
-    'mark_as_read' => 'Pažymėti kaip skaitytą',
-
     // Actions
     'action_view_comment' => 'Peržiūrėti komentarą',
     'action_view_resource' => 'Peržiūrėti išteklių',
@@ -180,9 +150,7 @@ return [
     'action_view_meeting' => 'Peržiūrėti posėdį',
     'action_view_duty' => 'Peržiūrėti pareigas',
     'action_view_access' => 'Peržiūrėti mano atsakomybes',
-    'action_explore_dashboard' => 'Atidaryti Mano VU SA',
     'action_view' => 'Peržiūrėti',
-    'action_review' => 'Peržiūrėti',
 
     'action_open_support_request' => 'Atverti užklausą',
     'support_request_created_title' => 'Nauja pagalbos užklausa: :title',
@@ -209,13 +177,10 @@ return [
         'days_value' => ':count d.',
         'date' => 'Laikas',
         'format' => 'Formatas',
-        'object' => 'Objektas',
         'step' => 'Etapas',
         'access_started' => 'Nuo :date turi',
         'access_ended' => 'Nuo :date nebeturi',
-        'author' => 'Autorius',
         'since' => 'Laikotarpis',
-        'since_value' => 'nuo :date',
         'asked_by' => 'Klausia',
         'type' => 'Tipas',
         'visibility' => 'Matomumas',
@@ -331,8 +296,6 @@ return [
 
     // Preferences UI
     'preferences' => [
-        'spotlight_title' => 'Nauji pranešimų nustatymai',
-        'spotlight_description' => 'Dabar kiekvienam pranešimui atskirai renkiesi el. laišką (iškart, suvestinėje ar ne) ir push.',
         'lead' => 'Pasirink, kaip gauti kiekvieną pranešimą. Varpelyje visi pranešimai rodomi visada.',
         'email_label' => 'El. paštas',
         'push_label' => 'Push',
@@ -347,37 +310,16 @@ return [
         'section_all' => 'Visiems',
         'push_no_devices' => 'Neturi prijungtų įrenginių, todėl push pranešimai neateis. Įjunk juos šoninėje skiltyje.',
         'emails_title' => 'El. laiškai',
-        'emails_description' => 'Šiais adresais ateina ir iškart siunčiami laiškai, ir suvestinė.',
-        'emails_default_info' => 'Nepasirinkus adreso, laiškai siunčiami :email.',
-        'quiet_hours' => '22:00–07:00 push pranešimai ir suvestinės laukia ryto.',
         'mute_description' => 'Nutildžius nesiunčiami el. laiškai, push pranešimai ir suvestinės. Varpelyje pranešimai vis tiek rodomi.',
-        'mute_locked_note' => 'Registracijų laiškai pareigybės el. paštu siunčiami ir nutildžius.',
         'unmuted' => 'Pranešimai vėl įjungti.',
-        'in_app_title' => 'Varpelis',
-        'in_app_description' => 'Visi pranešimai realiuoju laiku rodomi varpelyje ir pranešimų centre – net kai el. paštas išjungtas ar pranešimai nutildyti.',
-        'push_description' => 'Pasiekia prijungtą įrenginį, net kai sistema neatidaryta.',
-        'email_description' => '„Iškart“ – atskiras laiškas tuoj pat. „Suvestinėje“ – kartu su kitais pasirinktu dažnumu.',
         'title' => 'Pranešimų nustatymai',
-        'description' => 'Pasirink, kaip nori gauti pranešimus ir kada.',
         'mute_all' => 'Laikinas išjungimas',
-        'mute_all_description' => 'Laikinai išjungti visus pranešimus',
-        'mute' => 'Išjungti...',
         'muted_until' => 'Nutildyta iki :date',
         'unmute' => 'Įjungti',
-        'digest_frequency' => 'Santraukos dažnumas',
-        'digest_frequency_description' => 'Kaip dažnai siųsti el. pašto santrauką',
-        'digest_emails' => 'Santraukos el. pašto adresai',
-        'digest_emails_description' => 'Pasirink, kuriais el. pašto adresais nori gauti pranešimų santrauką.',
-        'digest_emails_default_info' => 'Nepasirinkus jokio adreso, santrauka bus siunčiama į tavo pareigybės el. paštą (jei toks yra) arba į asmeninį el. paštą.',
         'personal_email' => 'asmeninis',
         'duty_email' => 'pareigybės',
-        'category_settings' => 'Pranešimų kategorijos',
-        'category_settings_description' => 'Pasirink, kuriuos pranešimų tipus nori gauti kiekvienu kanalu.',
-        'reminder_settings' => 'Priminimų nustatymai',
         'task_reminder_days' => 'Kada priminti apie užduotį',
-        'task_reminder_days_description' => 'Pasirink vieną priminimą: likus 3 arba 1 dienai iki termino.',
         'meeting_reminder_hours' => 'Posėdžių priminimo valandos',
-        'meeting_reminder_hours_description' => 'Prieš kiek valandų priminti apie artėjančius posėdžius',
         'emails_hint' => 'Čia ateina ir iškart siunčiami laiškai, ir suvestinė. Nepasirinkus adreso, siunčiama :email.',
         'emails_label' => 'Adresai',
         'digest_daily' => 'Kasdien, pasirinktu laiku',
@@ -405,30 +347,6 @@ return [
         'how_list' => 'Čia matai tik tuos pranešimus, kuriuos gali gauti pagal savo pareigas ir atsakomybes.',
     ],
 
-    // Legacy compatibility
-    'preferences_title' => 'Pranešimų nustatymai',
-    'preferences_description' => 'Pasirink, kaip nori gauti pranešimus',
-    'digest_frequency' => 'El. pašto santraukos dažnumas',
-    'mute_all' => 'Išjungti visus pranešimus',
-    'mute_for_1h' => 'Išjungti 1 valandai',
-    'mute_for_4h' => 'Išjungti 4 valandoms',
-    'mute_until_tomorrow' => 'Išjungti iki rytojaus',
-    'unmute' => 'Įjungti pranešimus',
-    'muted_until' => 'Pranešimai išjungti iki :time',
-    'mute_thread' => 'Nutildyti šią temą',
-    'unmute_thread' => 'Įjungti šios temos pranešimus',
-
-    // Reminder settings
-    'reminder_settings' => 'Priminimų nustatymai',
-    'task_reminder_days' => 'Kada priminti apie užduotį',
-    'task_reminder_days_description' => 'Pasirink vieną priminimą: likus 3 arba 1 dienai iki termino.',
-    'meeting_reminder_hours' => 'Posėdžių priminimo valandos',
-    'meeting_reminder_hours_description' => 'Prieš kiek valandų priminti apie artėjančius posėdžius',
-
-    // Notification catalog
-    'catalog_title' => 'Pranešimų katalogas',
-    'catalog_description' => 'Visi sistemos siunčiami pranešimai',
-
     // Notifications index page
     'index' => [
         'filter_unread' => 'Neskaityti',
@@ -449,17 +367,12 @@ return [
     // Push device management UI
     'push_devices' => [
         'title' => 'Push pranešimų įrenginiai',
-        'description' => 'Valdyk įrenginius, kuriuose įjungti push pranešimai.',
         'this_device' => 'Šis įrenginys',
-        'not_supported' => 'Nepalaikoma',
-        'blocked_in_browser' => 'Užblokuota naršyklėje',
         'all_devices' => 'Visi įrenginiai',
         'no_devices' => 'Nėra įrenginių su įjungtais push pranešimais',
         'unknown_device' => 'Nežinomas įrenginys',
         'current_badge' => 'Šis',
-        'added_at' => 'Pridėta',
         'send_test' => 'Siųsti bandomąjį pranešimą',
-        'test_sent' => 'Bandomasis pranešimas išsiųstas!',
         'status_not_supported' => 'Push pranešimai nepalaikomi šioje naršyklėje',
         'status_blocked' => 'Push pranešimai užblokuoti naršyklės nustatymuose',
         'status_enabled' => 'Push pranešimai įjungti',

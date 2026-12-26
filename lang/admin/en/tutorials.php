@@ -5,7 +5,6 @@ return [
     'next' => 'Next',
     'previous' => 'Previous',
     'done' => 'Done',
-    'skip' => 'Skip',
     'step_of' => '{{current}} of {{total}}',
 
     // Feature spotlights (SpotlightPopover)
@@ -38,46 +37,6 @@ return [
         'complete' => [
             'title' => 'All set!',
             'description' => 'Questions? Reach out to your unit coordinator. You can replay this tour any time from <strong>Help</strong>.',
-        ],
-    ],
-
-    // Gantt Chart Tour
-    'gantt_tour' => [
-        'fullscreen' => [
-            'title' => 'Fullscreen Mode',
-            'description' => 'We recommend starting with <strong>fullscreen mode</strong> – you\'ll see more information and it\'s easier to navigate.',
-        ],
-        'chart_overview' => [
-            'title' => 'Timeline Diagram',
-            'description' => 'This is a <strong>Gantt chart</strong> showing all institutions\' meeting history and upcoming meetings on a time axis. Each row represents one institution.',
-        ],
-        'date_navigation' => [
-            'title' => 'Year Navigation',
-            'description' => 'Click the date to <strong>jump to other years</strong>. You\'ll also find a button to return to today.',
-        ],
-        'scale' => [
-            'title' => 'Scale Control',
-            'description' => 'Use the slider to <strong>change the scale size</strong> – decrease to see more time, or increase for a more detailed view.',
-        ],
-        'filters' => [
-            'title' => 'Filter Options',
-            'description' => 'Click this button to <strong>open the filters</strong>. You can select units, show only active institutions, or public institutions.',
-        ],
-        'institution_row' => [
-            'title' => 'Institution Name',
-            'description' => 'The institution name is a <strong>link</strong> – click to open the institution page with all information.',
-        ],
-        'meeting_icons' => [
-            'title' => 'Meeting Markers',
-            'description' => 'The dots on the diagram mark <strong>meetings</strong>. Click on any dot to open meeting details.',
-        ],
-        'safety_bands' => [
-            'title' => 'Periodicity Zones',
-            'description' => 'Green bands show the <strong>recommended meeting frequency</strong>. If a meeting occurs within the zone – all is well. Orange lines indicate missing meetings.',
-        ],
-        'legend' => [
-            'title' => 'Legend',
-            'description' => 'We\'re done! Click here to <strong>open the legend</strong> with explanations of all diagram elements.',
         ],
     ],
 

@@ -20,7 +20,6 @@ return [
         'no_personal_data' => 'Do not upload or store unnecessary personal information or personal files.',
         'publish_hint' => 'After saving, the original title and item content will appear wherever this meeting’s agenda is published.',
         'placeholder' => 'This agenda item’s content is intended for internal work.',
-        'back_to_meeting' => 'Return to the meeting',
         'spotlight_title' => 'Choose an item’s visibility',
         'spotlight_body' => 'When editing an item, you can keep its content internal and provide a public title.',
         'documents_hint' => 'Item visibility does not change separately published documents, the meeting description, or text copied elsewhere. Check these before publishing too.',

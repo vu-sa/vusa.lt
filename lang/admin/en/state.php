@@ -10,11 +10,6 @@ return [
         'cancelled' => 'cancelled',
 
     ],
-    'decision' => [
-        'approve' => 'approve',
-        'reject' => 'reject',
-        'cancel' => 'cancel',
-    ],
     'description' => [
         'reservation_resource' => [
             'created' => 'The reservation request has been submitted! Waiting for the resource administrators to approve the reservation.',
@@ -24,9 +19,5 @@ return [
             'reserved' => 'The resource is reserved! Pick up the reserved resource at the specified time.',
             'returned' => 'The resource is successfully returned.',
         ],
-    ],
-    'comment' => [
-        'lent' => 'mark as lent',
-        'return' => 'mark as returned',
     ],
 ];

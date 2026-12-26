@@ -3,7 +3,6 @@
 return [
     'lead' => 'Mailman mailing lists and who receives them. On automatically managed lists, recipients change along with duties.',
     'search' => 'Search by address or name…',
-    'new' => 'New mailing list',
     'import' => 'Refresh from Mailman',
     'not_configured' => 'The Mailman connection is not configured, so the last saved data is shown.',
     'empty_title' => 'No mailing lists yet',
@@ -21,12 +20,10 @@ return [
     ],
 
     'fields' => [
-        'required_note' => 'Fields marked with an asterisk (*) are required; you can leave the others empty.',
         'address' => 'address',
         'local_part' => 'Address',
         'display_name' => 'Name',
         'description' => 'Description',
-        'tenant' => 'Unit',
         'members' => 'Recipients',
         'last_post' => 'Last post',
         'posts_last_year' => 'Posts in a year',
@@ -37,7 +34,6 @@ return [
 
     'hints' => [
         'local_part' => 'Lowercase letters, numbers, dots and dashes only.',
-        'tenant' => 'Who can manage this mailing list.',
     ],
 
     'archive_policies' => [
@@ -61,9 +57,7 @@ return [
         'enable_managed' => 'Manage automatically',
         'disable_managed' => 'Return to manual',
         'sync' => 'Sync',
-        'apply_review' => 'Reviewed, apply',
         'edit' => 'Edit',
-        'open_in_mailman' => 'Open archive in Mailman',
         'copy_address' => 'Copy address',
         'address_copied' => 'Address copied',
         'load_preview' => 'Load differences',
@@ -158,14 +152,11 @@ return [
         'add' => 'Add exclusion',
         'remove' => 'Remove',
         'empty' => 'No exclusions.',
-        'sheet_title' => 'New exclusion',
-        'submit' => 'Add',
     ],
 
     'recipients' => [
         'empty' => 'No recipients in the last saved roster.',
         'unmanaged_note' => 'A manually managed list shows its recipients as they are in Mailman.',
-        'why' => 'Why',
         'unknown_reason' => 'Added in Mailman',
     ],
 
@@ -183,17 +174,9 @@ return [
     'archive' => [
         'empty' => 'No posts in the archive yet.',
         'load_failed' => 'Could not load the messages.',
-        'no_access' => 'The archive is visible to the list’s recipients and those who manage it.',
         'attachments' => 'Attachments',
         'open' => 'Open in Mailman',
-        'show_more' => 'Show full message',
-        'show_less' => 'Collapse',
         'importing' => 'Importing archive history: :count messages saved (last known total: :total). Yearly counts will appear when the import finishes.',
-    ],
-
-    'spotlight' => [
-        'title' => 'Mailing lists live here now',
-        'body' => 'See who receives each list and why, and let duties keep the recipients up to date.',
     ],
 
     'reasons' => [
@@ -207,7 +190,6 @@ return [
     'messages' => [
         'not_configured' => 'The Mailman connection is not configured.',
         'imported' => 'Refreshed from Mailman: :created new, :updated updated.',
-        'synced' => 'Synced: :added added, :removed removed.',
         'sync_queued' => 'Sync queued.',
         'sync_failed' => 'Could not sync with Mailman. Try again later.',
         'preview_failed' => 'Could not load recipients from Mailman.',

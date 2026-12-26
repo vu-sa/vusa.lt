@@ -70,7 +70,6 @@ return [
             'multi_hint' => ':editable of :total selected rows can be changed.',
             'save' => 'Changes',
             'open_panel' => 'Selection and suggestions',
-            'selection_hint' => 'Select a bar in the chart or tick the box next to a name.',
         ],
 
         'legend' => [
@@ -110,7 +109,6 @@ return [
             'tenant' => 'Unit',
             'clear' => 'Clear the filter',
             'no_cadence' => 'No cadence',
-            'no_tenant' => 'No unit',
             'empty_title' => 'Nothing matches the filter',
             'empty_description' => 'Clear the cadence or unit filter to see more rows.',
         ],
@@ -230,7 +228,6 @@ return [
             'open_institution' => 'Open institution',
             'description' => 'Every duty period of an institution on one timeline: who held which seat, when and for how long.',
             'pick_institution' => 'Pick an institution',
-            'change_institution' => 'Change institution',
             'your_institutions' => 'Your institutions',
             'search_all' => 'Search all institutions…',
             'no_scope' => 'Pick an institution to see its periods.',

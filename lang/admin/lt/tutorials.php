@@ -5,7 +5,6 @@ return [
     'next' => 'Kitas',
     'previous' => 'Atgal',
     'done' => 'Baigti',
-    'skip' => 'Praleisti',
     'step_of' => '{{current}} iš {{total}}',
 
     // Feature spotlights (SpotlightPopover)
@@ -38,46 +37,6 @@ return [
         'complete' => [
             'title' => 'Viskas!',
             'description' => 'Turi klausimų? Kreipkis į savo padalinio koordinatorių. Šį turą bet kada pakartosi per <strong>Pagalba</strong>.',
-        ],
-    ],
-
-    // Gantt Chart Tour
-    'gantt_tour' => [
-        'fullscreen' => [
-            'title' => 'Viso ekrano režimas',
-            'description' => 'Rekomenduojame pradėti nuo <strong>viso ekrano režimo</strong> – taip matysi daugiau informacijos ir bus patogiau naršyti.',
-        ],
-        'chart_overview' => [
-            'title' => 'Laiko juostos diagrama',
-            'description' => 'Tai yra <strong>Ganto diagrama</strong>, rodanti visų institucijų susitikimų istoriją ir būsimus susitikimus laiko ašyje. Kiekviena eilutė atspindi vieną instituciją.',
-        ],
-        'date_navigation' => [
-            'title' => 'Metų navigacija',
-            'description' => 'Spustelėk datą, kad <strong>peršoktum į kitus metus</strong>. Taip pat rasi mygtuką grįžti į šiandieną.',
-        ],
-        'scale' => [
-            'title' => 'Mastelio valdymas',
-            'description' => 'Slankikliu gali <strong>keisti mastelio dydį</strong> – sumažinti, kad matytum daugiau laiko, arba padidinti detalesniam vaizdui.',
-        ],
-        'filters' => [
-            'title' => 'Filtravimo parinktys',
-            'description' => 'Spustelėk šį mygtuką, kad <strong>atidarytum filtrus</strong>. Gali pasirinkti padalinius, rodyti tik aktyvias institucijas ar viešas institucijas.',
-        ],
-        'institution_row' => [
-            'title' => 'Institucijos pavadinimas',
-            'description' => 'Institucijos pavadinimas yra <strong>nuoroda</strong> – spustelėk, kad atidarytum institucijos puslapį su visa informacija.',
-        ],
-        'meeting_icons' => [
-            'title' => 'Susitikimų žymėjimai',
-            'description' => 'Taškai diagramoje žymi <strong>susitikimus</strong>. Spustelėk ant bet kurio taško, kad atidarytum susitikimo detales.',
-        ],
-        'safety_bands' => [
-            'title' => 'Periodiškumo zonos',
-            'description' => 'Žalios juostos rodo <strong>rekomenduojamą susitikimų dažnumą</strong>. Jei susitikimas vyksta zonoje – viskas gerai. Oranžinės linijos rodo, kad susitikimų trūksta.',
-        ],
-        'legend' => [
-            'title' => 'Legenda',
-            'description' => 'Baigėme! Spustelėk čia, kad <strong>atidarytum legendą</strong> su visais diagramos elementų paaiškinimais.',
         ],
     ],
 

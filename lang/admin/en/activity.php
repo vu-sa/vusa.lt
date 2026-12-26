@@ -18,7 +18,6 @@ return [
     'detached' => 'Removed',
     'system' => 'System',
     'filter' => [
-        'all' => 'All',
         'scope_self' => 'This record only',
         'scope_tree' => 'Including related',
         'subject_type' => 'Type',
@@ -75,19 +74,5 @@ return [
         'month' => 'Active within 30 days',
         'stale' => 'Inactive > 30 days',
         'never' => 'Never logged in',
-    ],
-    'status_short' => [
-        'today' => 'Today',
-        'week' => 'Past 7 d.',
-        'month' => 'Past 30 d.',
-        'stale' => 'Long ago',
-        'never' => 'Never',
-    ],
-    'status_tooltip' => [
-        'today' => 'Logged in today',
-        'week' => 'Logged in during the past 7 days',
-        'month' => 'Logged in during the past 30 days',
-        'stale' => 'Has not logged in for over 30 days',
-        'never' => 'Has never logged in to the system',
     ],
 ];

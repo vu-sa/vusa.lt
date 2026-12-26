@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'show_deleted' => 'Show deleted',
-    'deleted_only' => 'Deleted only',
     'active_records' => 'Active',
     'deleted_records' => 'Deleted',
     'showing_deleted_only' => 'Only deleted records are being shown.',
@@ -19,10 +17,8 @@ return [
     'bulk_skipped' => 'Failed: :count. Reason for the first record: :reason',
     'selection_changed' => 'Some of the selected records have already been restored or deleted. Select them again.',
 
-    'cancel' => 'Cancel',
     'permanently_delete' => 'Delete permanently',
     'permanently_deleted' => 'Record permanently deleted.',
-    'permanently_delete_title' => 'Delete permanently?',
     'permanently_delete_description' => 'This will permanently delete the record and cannot be undone.',
     'must_be_deleted_first' => 'Only records that are already deleted can be permanently deleted.',
 
@@ -43,42 +39,6 @@ return [
         'type_assignments' => '{1} type assignment|[2,*] type assignments',
         'primary_institution_of_tenant' => '{1} unit it is the primary institution for|[2,*] units it is the primary institution for',
         'reported_problems' => '{1} reported problem|[2,*] reported problems',
-    ],
-
-    // One extra sentence per model in the delete / permanent-delete dialogs, resolved
-    // by model name. Models without an entry simply get the generic wording.
-    'notes' => [
-        'duties' => [
-            'delete' => "Members' service history stays intact and the duty can be restored next term.",
-        ],
-        'meetings' => [
-            'delete' => 'The agenda, votes and decisions are kept and come back when the meeting is restored.',
-            'force_delete' => 'The agenda, votes and decisions are destroyed along with it.',
-        ],
-        'tags' => [
-            'delete' => 'Articles keep the tag and regain it when it is restored.',
-            'force_delete' => 'The tag is removed from every article.',
-        ],
-        'users' => [
-            'delete' => 'Their duties and history are preserved — they simply stop appearing in lists.',
-        ],
-        'institutions' => [
-            'delete' => "The institution's duties, meetings and contacts are preserved.",
-        ],
-        'forms' => [
-            'delete' => 'Submitted registrations are kept.',
-        ],
-        'news' => [
-            'delete' => 'It stops being public immediately, and the language pairing is released so the other language keeps working.',
-            'force_delete' => 'The URL becomes free to reuse.',
-        ],
-        'pages' => [
-            'delete' => 'It stops being public immediately, and the language pairing is released so the other language keeps working.',
-            'force_delete' => 'The URL becomes free to reuse.',
-        ],
-        'navigation' => [
-            'delete' => 'Its sub-items are deleted with it and restored with it.',
-        ],
     ],
 
     'type_to_confirm' => 'Type this text to confirm:',

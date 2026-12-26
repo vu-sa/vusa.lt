@@ -13,12 +13,6 @@ return [
             'inactive' => 'Has not logged in for over 30 days',
         ],
     ],
-    'numbers' => [
-        'total' => 'Representatives',
-        'active' => 'Active in 30 days',
-        'ready' => 'Finished essential steps',
-        'incoming' => 'Incoming representatives',
-    ],
     'activity' => [
         'title' => 'Activity',
         'caption' => 'When representatives last used My VU SA. This is not a measure of representation quality.',
@@ -27,18 +21,10 @@ return [
         'stale' => 'Earlier',
         'never' => 'Never',
     ],
-    'onboarding' => [
-        'title' => 'Onboarding',
-        'caption' => 'Essential Learning path steps. Shown only for representatives you coordinate.',
-        'not_started' => 'Not started',
-        'in_progress' => 'Started',
-        'finished' => 'Finished',
-    ],
     'metrics' => [
         'title' => 'Representation metrics',
     ],
     'list' => [
-        'title' => 'All representatives',
         'search' => 'Search',
         'search_placeholder' => 'Name or institution',
         'institution' => 'Institution',
@@ -52,7 +38,6 @@ return [
         'clear' => 'Clear filters',
         'more' => 'Show more',
         'found' => 'Found: :count',
-        'never' => 'Never logged in',
         'login' => [
             'week' => 'Logged in within 7 days',
             'month' => 'Logged in within 30 days',

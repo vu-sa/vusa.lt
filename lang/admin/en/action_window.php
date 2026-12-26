@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'trigger' => 'Quick actions',
-    'trigger_short' => 'Actions',
     'personas' => [
         'title' => 'What would you like to do?',
         'representative' => [
@@ -21,31 +19,15 @@ return [
     'actions' => [
         'new_meeting' => [
             'title' => 'Report a meeting',
-            'description' => 'A meeting is coming up or already happened — let us record it.',
         ],
         'no_meeting' => [
             'title' => 'There were or will be no meetings',
-            'description' => 'Mark a period without meetings — so you stop getting reminders.',
-        ],
-        'complete_meeting' => [
-            'title' => 'Fill in a meeting',
-            'description' => 'Add an agenda or decisions to a meeting that already happened.',
         ],
         'new_problem' => [
             'title' => 'Report a problem',
-            'description' => 'You noticed something that does not work for students — tell us.',
         ],
         'new_reservation' => [
             'title' => 'Reserve equipment',
-            'description' => 'Borrow VU SR equipment or an item.',
-        ],
-        'duty_update' => [
-            'title' => 'Update duties',
-            'description' => 'Assign people to duties for the new cadence.',
-        ],
-        'cadences' => [
-            'title' => 'Manage duty periods',
-            'description' => 'Set when people hold their duties, on a timeline.',
         ],
         'manage_info' => [
             'title' => 'Manage information',
@@ -126,7 +108,6 @@ return [
             'bulk_description' => 'Once the meeting is created, the bulk agenda dialog opens straight away.',
             'skip' => 'Skip',
             'skip_description' => 'I will add the questions later.',
-            'back_to_choice' => 'Back to the choice',
         ],
         'review' => [
             'title' => 'Does this look right?',
@@ -166,7 +147,6 @@ return [
         'review' => [
             'title' => 'What we will send, and to whom',
             'subtitle' => 'Each recipient gets their questions in one notification. Emails follow their notification settings.',
-            'recipients' => 'To: :names · asking since :date',
             'change_people' => 'Change representatives',
             'change_institutions' => 'Change institutions',
             'note' => 'Message to recipients',
@@ -222,7 +202,6 @@ return [
         'continue' => 'Continue',
         'step' => 'Step',
         'review' => 'Review',
-        'loading' => 'Loading…',
         'error' => 'Could not load the data. Please try again.',
     ],
 ];

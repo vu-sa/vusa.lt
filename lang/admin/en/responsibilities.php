@@ -34,12 +34,6 @@ return [
         'institution' => 'Institution',
     ],
 
-    'sources' => [
-        'tenant' => 'Assigned to the whole padalinys',
-        'institution_type' => 'Assigned to the institution type',
-        'institution' => 'Assigned to this institution',
-    ],
-
     'index' => [
         'lead' => 'A responsibility says what a duty does and grants the permissions that work needs. Give it to a duty, a duty type or a whole institution.',
         'search' => 'Search responsibilities',
@@ -55,8 +49,6 @@ return [
 
     'form' => [
         'create' => 'New responsibility',
-        'what' => 'What is it?',
-        'what_description' => 'Name the work, not the person: e.g. "Communication", "Running the organisation".',
         'title_hint' => 'Shown in lists and on the duty page.',
         'title_example' => 'e.g. Communication',
         'description_hint' => 'This text is shown to people who hold this responsibility.',
@@ -64,7 +56,6 @@ return [
     ],
 
     'page' => [
-        'purpose' => 'System purpose: :purpose',
         'purpose_settings' => 'Change in settings',
         'gaps' => ':count duty lacks permissions this work needs.|:count duties lack permissions this work needs.',
         'super_admin' => 'The super admin can do everything; there is nothing to change here.',
@@ -83,9 +74,6 @@ return [
         'permissions' => 'Permissions',
         'duties' => 'Duties',
         'people' => 'People now',
-        'direct' => ':count directly|:count directly',
-        'via_types' => ':count via a type|:count via types',
-        'via_institutions' => ':count via an institution|:count via institutions',
     ],
 
     'matrix' => [
@@ -157,10 +145,6 @@ return [
         'applies_in' => 'Applies in:',
         'no_current_duties' => 'No current duties',
         'submit' => 'Give',
-    ],
-
-    'type_page' => [
-        'manage' => 'Manage responsibilities',
     ],
 
     'people' => [

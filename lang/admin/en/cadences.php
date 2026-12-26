@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'title' => 'Cadences',
-    'description' => 'The term start and end dates duty periods are managed against.',
 
     'defaults' => [
         'title' => 'Default dates',
@@ -41,7 +39,6 @@ return [
     'fields' => [
         'start_date' => 'Start',
         'end_date' => 'End',
-        'institution' => 'Institution',
         'anchor_untitled' => 'Untitled meeting',
         'anchor_hint' => 'Pick any meeting you have access to — including another institution’s. The boundary is taken from its date and keeps in step with it.',
     ],
@@ -64,6 +61,5 @@ return [
         'title' => 'Delete this cadence?',
         'description' => 'The :label cadence will be removed. Duty periods stay as they are, but will have nothing to align against.',
         'confirm' => 'Delete',
-        'cancel' => 'Cancel',
     ],
 ];

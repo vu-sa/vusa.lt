@@ -5,7 +5,6 @@ return [
     'pageviews' => 'Peržiūros',
     'visitors' => 'Lankytojai',
     'visits' => 'Apsilankymai',
-    'top_pages' => 'Populiariausi puslapiai',
     'trend' => 'Peržiūros per dieną',
     'trend_monthly' => 'Peržiūros per mėnesį',
     'period_7d' => '7 d.',

@@ -10,11 +10,6 @@ return [
         'cancelled' => 'atšaukta',
 
     ],
-    'decision' => [
-        'approve' => 'patvirtinti',
-        'reject' => 'atmesti',
-        'cancel' => 'atšaukti',
-    ],
     'description' => [
         'reservation_resource' => [
             'created' => 'Daikto rezervacijos užklausa pateikta! Laukiama, kol išteklių administratoriai patvirtins rezervaciją.',
@@ -24,9 +19,5 @@ return [
             'reserved' => 'Išteklius rezervuotas! Rezervuotą išteklių atsiimk nurodytu laiku.',
             'returned' => 'Išteklio grąžinimas sėkmingas.',
         ],
-    ],
-    'comment' => [
-        'lent' => 'pažymėti, kaip paskolintą',
-        'return' => 'pažymėti, kaip grąžintą',
     ],
 ];

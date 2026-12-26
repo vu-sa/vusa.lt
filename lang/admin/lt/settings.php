@@ -51,7 +51,6 @@ return [
         'registration_form_title' => 'Narių registracijos forma',
         'registration_form_description' => 'Pasirinkti, kuri registracijos forma iš duombazės bus naudojama narių registracijai. Jeigu registracijos forma turi padalinio laukelį, automatiškai bus siunčiami laiškai užsiregistravusiems ir narių registracijos atsakomybę turintiems padalinio nariams.',
         'form_label' => 'Forma',
-        'form_placeholder' => 'Pasirinkti formą',
         'recipients_title' => 'Kas gauna registracijas',
         'recipients_description' => 'Registracijas gauna ir mato atsakomybės „Narių registracija“ turėtojai savo padalinyje.',
         'recipients_link' => 'Atverti atsakomybę',
@@ -129,11 +128,9 @@ return [
         'intro' => 'Kai kurias atsakomybes ir pareigybių tipus sistema naudoja ne tik teisėms ar rodymui: pagal juos ji randa žmones ir grupuoja viešus kontaktus.',
         'responsibilities_title' => 'Atsakomybių paskirtys',
         'responsibilities_description' => 'Pagal šias atsakomybes sistema randa žmones. Kitos atsakomybės tik suteikia teises.',
-        'responsibility_label' => 'Atsakomybė',
         'responsibility_none' => 'Nepriskirta',
         'duty_types_title' => 'Viešieji kontaktai',
         'duty_types_description' => 'Pagal šiuos pareigybių tipus grupuojami padalinių kontaktų puslapiai. Nuorodos nesikeičia.',
-        'duty_type_label' => 'Pareigybių tipas',
         'fallback' => 'Nepasirinkta.',
         'duty_types' => [
             'coordinator' => [
@@ -157,16 +154,6 @@ return [
     'messages' => [
         'updated' => 'Nustatymai atnaujinti sėkmingai.',
         'unauthorized' => 'Tu neturi teisių valdyti nustatymus.',
-    ],
-
-    // Breadcrumbs
-    'breadcrumbs' => [
-        'index' => 'Nustatymai',
-        'forms' => 'Formų nustatymai',
-        'meetings' => 'Posėdžių nustatymai',
-        'documents' => 'Dokumentų nustatymai',
-        'atstovavimas' => 'Atstovavimo nustatymai',
-        'purposes' => 'Sistemos paskirtys',
     ],
 
     'site_settings' => [

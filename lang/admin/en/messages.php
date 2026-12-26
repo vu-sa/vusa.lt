@@ -80,17 +80,9 @@ return [
         'main_changed' => 'Main vote changed successfully!',
     ],
 
-    'comment' => [
-        'invalid_type' => 'Invalid comment type.',
-        'model_not_found' => 'Model not found.',
-    ],
-
     'document' => [
         'edit_unavailable' => 'The document has no SharePoint link or the file has been removed.',
-        'none_to_process' => 'No documents to process.',
-        'stored' => 'Documents have been successfully stored.',
         'refresh_queued' => 'Document refresh has been queued. It will be updated shortly.',
-        'bulk_sync_queued' => 'Bulk sync queued for :count documents. They will be updated shortly.',
         'published' => 'Documents published: :count. Public links will be ready in a few minutes.',
         'hidden' => 'Documents hidden: :count. They are no longer shown on vusa.lt.',
         'hidden_unpublished' => 'Documents hidden: :count. They will not be shown on vusa.lt.',
@@ -106,7 +98,6 @@ return [
 
     'duty' => [
         'order_updated' => 'Duty order updated successfully!',
-        'email_updated' => 'Duty email updated successfully!',
     ],
 
     'tenant' => [
@@ -137,9 +128,7 @@ return [
     'role' => [
         'not_editable' => 'This responsibility cannot be edited.',
         'not_deletable' => 'This responsibility cannot be deleted.',
-        'permissions_updated' => 'Role permissions updated.',
         'attachables_updated' => 'Role attachables updated.',
-        'duties_updated' => 'Role duties updated.',
         'not_assignable_to_duty' => 'This responsibility cannot be given to duties.',
     ],
 
@@ -187,12 +176,7 @@ return [
     ],
 
     'sharepoint' => [
-        'not_fileable' => 'This file cannot be attached to the object.',
-        'fileable_missing' => 'The related object does not exist.',
-        'fileable_not_allowed' => 'The related object cannot hold files.',
-        'uploaded' => 'File uploaded to SharePoint successfully!',
         'file_deleted' => 'File deleted.',
-        'invalid_request' => 'Invalid request. Please report this to an administrator.',
         'deleted_locally_only' => 'The file was marked as deleted, but the SharePoint operation failed.',
         'uploaded_many' => 'Files uploaded: :count.',
         'uploaded_partially' => 'Uploaded :uploaded of :total. Failed: :failed.',

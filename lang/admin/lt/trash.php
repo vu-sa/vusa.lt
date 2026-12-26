@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'show_deleted' => 'Rodyti ištrintus',
-    'deleted_only' => 'Tik ištrinti',
     'active_records' => 'Aktyvūs',
     'deleted_records' => 'Ištrinti',
     'showing_deleted_only' => 'Rodomi tik ištrinti įrašai.',
@@ -19,10 +17,8 @@ return [
     'bulk_skipped' => 'Nepavyko: :count. Pirmo įrašo priežastis: :reason',
     'selection_changed' => 'Dalis pažymėtų įrašų jau atkurta arba ištrinta. Pažymėk juos iš naujo.',
 
-    'cancel' => 'Atšaukti',
     'permanently_delete' => 'Ištrinti negrįžtamai',
     'permanently_deleted' => 'Įrašas negrįžtamai ištrintas.',
-    'permanently_delete_title' => 'Ištrinti negrįžtamai?',
     'permanently_delete_description' => 'Įrašas bus negrįžtamai ištrintas. Šio veiksmo atšaukti nepavyks.',
     'must_be_deleted_first' => 'Negrįžtamai ištrinti galima tik jau ištrintus įrašus.',
 
@@ -43,42 +39,6 @@ return [
         'type_assignments' => '{1} tipo priskyrimas|[2,9] tipo priskyrimai|[10,*] tipo priskyrimų',
         'primary_institution_of_tenant' => '{1} padalinys, kuriam ji yra pagrindinė institucija|[2,*] padaliniai, kuriems ji yra pagrindinė institucija',
         'reported_problems' => '{1} užregistruota problema|[2,9] užregistruotos problemos|[10,*] užregistruotų problemų',
-    ],
-
-    // One extra sentence per model in the delete / permanent-delete dialogs, resolved
-    // by model name. Models without an entry simply get the generic wording.
-    'notes' => [
-        'duties' => [
-            'delete' => 'Narių tarnybos istorija išlieka, o pareigybę galima atkurti kitą kadenciją.',
-        ],
-        'meetings' => [
-            'delete' => 'Darbotvarkė, balsavimai ir sprendimai išsaugomi ir grįžta atkūrus posėdį.',
-            'force_delete' => 'Kartu negrįžtamai dings darbotvarkė, balsavimai ir sprendimai.',
-        ],
-        'tags' => [
-            'delete' => 'Naujienos žymą išlaiko ir atgaus ją atkūrus.',
-            'force_delete' => 'Žyma bus pašalinta nuo visų naujienų.',
-        ],
-        'users' => [
-            'delete' => 'Pareigos ir istorija išsaugomos — asmuo tiesiog nebematomas sąrašuose.',
-        ],
-        'institutions' => [
-            'delete' => 'Institucijos pareigybės, posėdžiai ir kontaktai išsaugomi.',
-        ],
-        'forms' => [
-            'delete' => 'Pateiktos registracijos išsaugomos.',
-        ],
-        'news' => [
-            'delete' => 'Naujiena iškart nustos būti vieša, o kalbos pora atsilaisvins, kad kita kalba veiktų toliau.',
-            'force_delete' => 'Nuoroda atsilaisvins ir ją bus galima panaudoti iš naujo.',
-        ],
-        'pages' => [
-            'delete' => 'Puslapis iškart nustos būti viešas, o kalbos pora atsilaisvins, kad kita kalba veiktų toliau.',
-            'force_delete' => 'Nuoroda atsilaisvins ir ją bus galima panaudoti iš naujo.',
-        ],
-        'navigation' => [
-            'delete' => 'Vidiniai punktai ištrinami kartu ir atkuriami kartu.',
-        ],
     ],
 
     'type_to_confirm' => 'Patvirtinimui įvesk šį tekstą:',

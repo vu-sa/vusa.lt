@@ -8,7 +8,6 @@ return [
     'group_other' => 'Related',
 
     // Authorization
-    'authorized' => 'Authorized',
     'not_authorized' => 'Not authorized',
 
     // Tooltip
@@ -25,11 +24,7 @@ return [
         'type_direct' => 'Direct',
         'type_type_based' => 'By type',
         'type_cross_tenant' => 'Cross-unit',
-        'direction_outgoing' => 'Outgoing',
-        'direction_incoming' => 'Incoming',
-        'direction_mutual' => 'Mutual',
         'scope_within_tenant' => 'Within the same unit',
         'scope_cross_tenant' => 'Across units',
-        'and_more' => '+:count more',
     ],
 ];

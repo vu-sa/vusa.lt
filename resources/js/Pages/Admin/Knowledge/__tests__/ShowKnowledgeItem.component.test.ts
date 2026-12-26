@@ -81,7 +81,6 @@ it('lets you tick an article that is not on your path, and opens with its summar
   await wrapper.setProps({ item: knowledge({ source: null, state: 'done' }) });
   expect(wrapper.get('[data-testid="step-checkbox"]').attributes('aria-checked')).toBe('true');
   expect(wrapper.find('[data-slot="step-meta"]').exists()).toBe(false);
-  expect(wrapper.text()).not.toContain('learning.wiki.self_learned_done');
   await wrapper.setProps({ item: knowledge({ source: null, state: 'done', section: { id: 'section', title: 'Studijos' } }) });
   expect(wrapper.get('[data-slot="step-meta"]').text()).toBe('Studijos');
   wrapper.unmount();

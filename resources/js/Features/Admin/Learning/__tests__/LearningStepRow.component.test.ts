@@ -142,10 +142,9 @@ describe('LearningStepRow', () => {
     wrapper.unmount();
   });
 
-  it('leaves the description to the step page and has no separate open button', () => {
+  it('leaves the description to the step page', () => {
     const wrapper = render(step({ description: 'Full instructions.' }));
     expect(wrapper.text()).not.toContain('Full instructions.');
-    expect(wrapper.find('a[aria-label="learning.path.open_step"]').exists()).toBe(false);
     wrapper.unmount();
   });
 
@@ -184,7 +183,6 @@ it('uses a document icon without redundant type text, and an article without a s
   expect(wrapper.find('[aria-label="learning.path.kind_document"]').exists()).toBe(true);
   expect(wrapper.get('[data-slot="learning-step-action"]').attributes('href')).toContain('knowledgeItems.show');
   expect(wrapper.get('[data-slot="learning-step-action"]').attributes('target')).toBeUndefined();
-  expect(wrapper.text()).not.toContain('learning.path.kind_task');
   expect(wrapper.text()).not.toContain('learning.path.kind_document');
   wrapper.unmount();
 });

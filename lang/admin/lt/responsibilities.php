@@ -34,12 +34,6 @@ return [
         'institution' => 'Institucija',
     ],
 
-    'sources' => [
-        'tenant' => 'Priskirta visam padaliniui',
-        'institution_type' => 'Priskirta institucijos tipui',
-        'institution' => 'Priskirta šiai institucijai',
-    ],
-
     'index' => [
         'lead' => 'Atsakomybė nusako, ką pareigybė daro, ir suteikia tam reikalingas teises. Ją suteiki pareigybei, pareigybės tipui ar visai institucijai.',
         'search' => 'Ieškoti atsakomybių',
@@ -55,8 +49,6 @@ return [
 
     'form' => [
         'create' => 'Nauja atsakomybė',
-        'what' => 'Kas tai?',
-        'what_description' => 'Pavadink darbą, o ne žmogų: pvz., „Komunikacija“, „Organizacijos valdymas“.',
         'title_hint' => 'Rodomas sąrašuose ir pareigybės puslapyje.',
         'title_example' => 'pvz. Komunikacija',
         'description_hint' => 'Šis tekstas rodomas žmonėms, turintiems šią atsakomybę.',
@@ -64,7 +56,6 @@ return [
     ],
 
     'page' => [
-        'purpose' => 'Sistemos paskirtis: :purpose',
         'purpose_settings' => 'Keisti nustatymuose',
         'gaps' => ':count pareigybei trūksta teisių, kurių reikia šiam darbui.|:count pareigybėms trūksta teisių, kurių reikia šiam darbui.|:count pareigybių trūksta teisių, kurių reikia šiam darbui.',
         'super_admin' => 'Super administratorius gali viską; jo teisių keisti nereikia.',
@@ -83,9 +74,6 @@ return [
         'permissions' => 'Teisės',
         'duties' => 'Pareigybės',
         'people' => 'Žmonės dabar',
-        'direct' => ':count tiesiogiai|:count tiesiogiai|:count tiesiogiai',
-        'via_types' => ':count per tipą|:count per tipus|:count per tipų',
-        'via_institutions' => ':count per instituciją|:count per institucijas|:count per institucijų',
     ],
 
     'matrix' => [
@@ -157,10 +145,6 @@ return [
         'applies_in' => 'Galioja:',
         'no_current_duties' => 'Šiuo metu pareigų neturi',
         'submit' => 'Suteikti',
-    ],
-
-    'type_page' => [
-        'manage' => 'Tvarkyti atsakomybes',
     ],
 
     'people' => [

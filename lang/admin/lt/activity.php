@@ -18,7 +18,6 @@ return [
     'detached' => 'Pašalinta',
     'system' => 'Sistema',
     'filter' => [
-        'all' => 'Visi',
         'scope_self' => 'Tik šis įrašas',
         'scope_tree' => 'Su susijusiais',
         'subject_type' => 'Tipas',
@@ -75,19 +74,5 @@ return [
         'month' => 'Aktyvus per 30 dienų',
         'stale' => 'Neaktyvus > 30 d.',
         'never' => 'Niekada neprisijungęs',
-    ],
-    'status_short' => [
-        'today' => 'Šiandien',
-        'week' => 'Per 7 d.',
-        'month' => 'Per 30 d.',
-        'stale' => 'Seniai',
-        'never' => 'Niekada',
-    ],
-    'status_tooltip' => [
-        'today' => 'Prisijungė šiandien',
-        'week' => 'Prisijungė per pastarąsias 7 dienas',
-        'month' => 'Prisijungė per pastarąsias 30 dienų',
-        'stale' => 'Neprisijungė daugiau nei 30 dienų',
-        'never' => 'Niekada neprisijungė prie sistemos',
     ],
 ];

@@ -70,7 +70,6 @@ return [
             'multi_hint' => 'Keisti galima :editable iš :total pažymėtų įrašų.',
             'save' => 'Pakeitimai',
             'open_panel' => 'Pažymėta ir pasiūlymai',
-            'selection_hint' => 'Pažymėk juostą grafike arba varnelę šalia vardo.',
         ],
 
         'legend' => [
@@ -110,7 +109,6 @@ return [
             'tenant' => 'Padalinys',
             'clear' => 'Išvalyti filtrą',
             'no_cadence' => 'Be kadencijos',
-            'no_tenant' => 'Be padalinio',
             'empty_title' => 'Pagal filtrą nieko nerasta',
             'empty_description' => 'Išvalyk kadencijos arba padalinio filtrą, kad matytum daugiau įrašų.',
         ],
@@ -230,7 +228,6 @@ return [
             'open_institution' => 'Atidaryti instituciją',
             'description' => 'Visų institucijos pareigybių laikotarpiai vienoje laiko juostoje: kas, kada ir kiek laiko ėjo pareigas.',
             'pick_institution' => 'Pasirinkti instituciją',
-            'change_institution' => 'Keisti instituciją',
             'your_institutions' => 'Tavo institucijos',
             'search_all' => 'Ieškoti tarp visų institucijų…',
             'no_scope' => 'Pasirink instituciją, kad matytum laikotarpius.',

@@ -91,7 +91,6 @@ const GENDERLESS_ENTITY_KEYS = ['meta', 'common', 'contentPart'];
 test('every entity declares a gender the message files can resolve', function (string $locale): void {
     $entities = require base_path("lang/admin/{$locale}/entities.php");
     $messages = require base_path("lang/admin/{$locale}/messages.php");
-    $forms = require base_path("lang/admin/{$locale}/forms.php");
 
     $problems = [];
 
@@ -108,17 +107,10 @@ test('every entity declares a gender the message files can resolve', function (s
             continue;
         }
 
-        // entityMessage() / newEntityTitle() build the key from the gender, so a variant
-        // missing for one gender only surfaces on the entity that happens to use it.
+        // A missing participle only surfaces when an entity uses that gender.
         foreach (['created', 'updated', 'deleted', 'restored'] as $action) {
             if (! isset($messages[$action][$gender])) {
                 $problems[] = "{$entity}: messages.{$action}.{$gender} is missing";
-            }
-        }
-
-        foreach (['new_model', 'edit_model'] as $key) {
-            if (! isset($forms[$key][$gender])) {
-                $problems[] = "{$entity}: forms.{$key}.{$gender} is missing";
             }
         }
     }

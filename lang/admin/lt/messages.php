@@ -82,17 +82,9 @@ return [
         'main_changed' => 'Pagrindinis balsavimas pakeistas sėkmingai!',
     ],
 
-    'comment' => [
-        'invalid_type' => 'Neleistinas komentaro tipas.',
-        'model_not_found' => 'Modelis nerastas.',
-    ],
-
     'document' => [
         'edit_unavailable' => 'Dokumento SharePoint nuorodos nėra arba failas jau pašalintas.',
-        'none_to_process' => 'Nėra dokumentų, kuriuos būtų galima apdoroti.',
-        'stored' => 'Dokumentai sėkmingai išsaugoti.',
         'refresh_queued' => 'Dokumento atnaujinimas įtrauktas į eilę. Jis bus atnaujintas netrukus.',
-        'bulk_sync_queued' => 'Į eilę įtrauktas :count dokumentų atnaujinimas. Jie bus atnaujinti netrukus.',
         'published' => 'Paskelbta dokumentų: :count. Viešos nuorodos bus sukurtos per kelias minutes.',
         'hidden' => 'Paslėpta dokumentų: :count. Jie nebematomi vusa.lt.',
         'hidden_unpublished' => 'Paslėpta dokumentų: :count. Jie nebus rodomi vusa.lt.',
@@ -108,7 +100,6 @@ return [
 
     'duty' => [
         'order_updated' => 'Pareigų tvarka sėkmingai atnaujinta!',
-        'email_updated' => 'Pareigybės el. paštas sėkmingai atnaujintas!',
     ],
 
     'tenant' => [
@@ -139,9 +130,7 @@ return [
     'role' => [
         'not_editable' => 'Šios atsakomybės redaguoti negalima.',
         'not_deletable' => 'Šios atsakomybės ištrinti negalima.',
-        'permissions_updated' => 'Atsakomybės teisės atnaujintos.',
         'attachables_updated' => 'Atnaujinta, kokius tipus gali priskirti šios atsakomybės nariai.',
-        'duties_updated' => 'Atsakomybės pareigybės atnaujintos.',
         'not_assignable_to_duty' => 'Šios atsakomybės pareigybėms suteikti negalima.',
     ],
 
@@ -189,12 +178,7 @@ return [
     ],
 
     'sharepoint' => [
-        'not_fileable' => 'Failas negali būti priskirtas objektui.',
-        'fileable_missing' => 'Susijęs objektas neegzistuoja.',
-        'fileable_not_allowed' => 'Susijęs objektas negali turėti failų.',
-        'uploaded' => 'Failas sėkmingai įkeltas į Sharepoint!',
         'file_deleted' => 'Failas ištrintas.',
-        'invalid_request' => 'Neteisinga užklausa. Pranešk administratoriui.',
         'deleted_locally_only' => 'Failas pažymėtas kaip ištrintas, bet SharePoint operacija nepavyko.',
         'uploaded_many' => 'Įkelta failų: :count.',
         'uploaded_partially' => 'Įkelta :uploaded iš :total. Nepavyko: :failed.',

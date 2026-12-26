@@ -60,8 +60,6 @@ return [
         'menu' => 'Menu',
         'close_menu' => 'Close menu',
         'account' => 'Account',
-        'breadcrumbs' => 'Page path',
-        'back_to' => 'Back to :page',
         'switch_section' => 'Jump to another section of this workspace.',
         'other_workspaces' => 'Other workspaces',
     ],
@@ -76,7 +74,6 @@ return [
         'appearance' => 'Appearance', 'light' => 'Light theme', 'dark' => 'Dark theme', 'language' => 'Language: :language',
         'help' => 'Help', 'docs' => 'Documentation', 'tour' => 'Show me how it works', 'report_problem' => 'Report a vusa.lt problem',
         'roles' => 'My responsibilities and duties', 'notifications' => 'Notification settings', 'whats_new' => 'Updates', 'start_fm' => 'Listen to START FM', 'about' => 'About',
-        'listen' => 'Listen', 'pause' => 'Pause', 'close' => 'Close',
     ],
 
     'badges' => [
@@ -167,7 +164,6 @@ return [
         'sistemos_busena' => 'System status',
         'laisku_eile' => 'Mail queue',
         'laisku_perziura' => 'Mail previews',
-        'rep_metrics' => 'Representative metrics',
         'pagalbos_uzklausos' => 'Received requests',
     ],
 
@@ -226,7 +222,6 @@ return [
         'sistemos_busena' => 'Server, queue and search health',
         'laisku_eile' => 'Outgoing and stuck emails',
         'laisku_perziura' => 'System emails with sample data',
-        'rep_metrics' => 'How reps record their meetings',
         'pagalbos_uzklausos' => 'Problems reported by users',
     ],
 
@@ -298,10 +293,6 @@ return [
         'curator_update' => [
             'title' => 'Mentor update',
             'description' => 'Hand mentor duties over to new members',
-        ],
-        'mailing_list' => [
-            'title' => 'Mailing list',
-            'description' => 'A new Mailman list whose recipients follow duties',
         ],
         'duty_periods' => [
             'title' => 'Period manager',

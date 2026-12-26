@@ -60,9 +60,9 @@ describe('Split Translation Loading', function (): void {
 
         it('loads messages translations from admin directory', function (): void {
             // messages.php is in lang/admin/
-            $translation = __('messages.created', [], 'lt');
+            $translation = __('messages.created.f', ['model' => 'naujiena'], 'lt');
 
-            expect($translation)->not()->toBe('messages.created');
+            expect($translation)->toBe('Naujiena sėkmingai sukurta.');
         });
 
         it('loads entities translations from admin directory', function (): void {
@@ -90,7 +90,7 @@ describe('Split Translation Loading', function (): void {
     describe('public translations', function (): void {
         it('loads search translations from public directory', function (): void {
             // search.php is in lang/public/
-            $translation = __('search.document_search_title', [], 'lt');
+            $translation = __('search.section_documents', [], 'lt');
 
             expect($translation)->toBe('Dokumentai');
         });

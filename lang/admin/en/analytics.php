@@ -5,7 +5,6 @@ return [
     'pageviews' => 'Page views',
     'visitors' => 'Visitors',
     'visits' => 'Visits',
-    'top_pages' => 'Top pages',
     'trend' => 'Page views per day',
     'trend_monthly' => 'Page views per month',
     'period_7d' => '7 d.',

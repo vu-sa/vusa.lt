@@ -63,7 +63,6 @@ describe('cancelled task', () => {
 
     expect(wrapper.get('[data-slot="task-cancelled"]').text()).toContain('tasks.cancelled');
     expect(wrapper.text()).toContain('tasks.cancelled_hint');
-    expect(wrapper.text()).not.toContain('tasks.auto_completing');
     expect(wrapper.text()).not.toContain('tasks.periodicity_gap.report_no_meeting');
   });
 });

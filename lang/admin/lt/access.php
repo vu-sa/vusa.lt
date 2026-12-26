@@ -3,7 +3,6 @@
 return [
     'title' => 'Atsakomybės ir pareigybės',
     'lead' => 'Čia matai, kokias pareigybes ir atsakomybes turi ir kur jos tau leidžia patekti. Jei ko trūksta, kreipkis į savo koordinatorių.',
-    'link' => 'Mano atsakomybės ir pareigybės',
     'current' => [
         'title' => 'Dabartinės pareigybės',
         'empty' => 'šiuo metu pareigybių neturi',
@@ -23,13 +22,6 @@ return [
     'ended' => [
         'title' => 'Kadencijų istorija',
     ],
-    'band' => [
-        'started' => 'Tavo prieiga pasikeitė: nuo :date turi pareigybę „:duty“.',
-        'ended' => 'Tavo prieiga pasikeitė: nuo :date nebeturi pareigybės „:duty“.',
-        'many' => 'Tavo prieiga pasikeitė: :count pareigybių pakeitimai.',
-        'view' => 'Peržiūrėti',
-        'dismiss' => 'Gerai',
-    ],
     'history' => [
         'title' => 'Prieigos pasikeitimai',
         'empty' => 'per pastaruosius metus tavo pareigybės nesikeitė',
@@ -40,7 +32,6 @@ return [
         'until_now' => 'dabar',
         'ex_officio' => 'Ex officio',
         'represents' => 'Atstovauji: :tenant',
-        'roles' => 'Atsakomybės: :roles',
         'responsibilities' => 'Atsakomybės',
         'toggle_responsibilities' => 'Rodyti pareigybės „:duty“ atsakomybes',
     ],
