@@ -130,6 +130,7 @@ import {
   createGanttTooltip,
   createCenterLine,
   type CenterLineManager,
+  type GanttTooltipManager,
   type ParsedActivityRequest,
 } from './renderers';
 
@@ -223,6 +224,7 @@ const svgEl = ref<SVGSVGElement | null>(null);
 const axisEl = ref<SVGSVGElement | null>(null);
 const curXRef = ref<d3.ScaleTime<number, number> | null>(null);
 let centerLineManager: CenterLineManager | null = null;
+let tooltipManager: GanttTooltipManager | null = null;
 
 const page = usePage();
 const locale = () => (page.props.app as { locale?: string } | undefined)?.locale ?? 'lt';
@@ -505,7 +507,8 @@ function render(): void {
   setupDefs({ defs, colors });
   setupDragSelectionPattern(defs, colors);
 
-  const tooltipManager = createGanttTooltip(container, colors);
+  tooltipManager ??= createGanttTooltip(colors);
+  tooltipManager.hide();
 
   centerLineManager?.destroy();
   if (chartArea.value) {
@@ -617,13 +620,12 @@ function render(): void {
     locale: locale(),
   });
 
-  renderActivityRequests({ g, container, x, requests, colors, ...rowGeometry, visibleLeft, visibleRight, tooltipManager });
+  renderActivityRequests({ g, x, requests, colors, ...rowGeometry, visibleLeft, visibleRight, tooltipManager });
 
   renderGaps({ g, x, gaps, colors, rowCenter, ...rowGeometry, onCreateMeeting: createMeetingOn });
 
   renderMeetings({
     g,
-    container,
     x,
     meetings,
     colors,
@@ -649,7 +651,6 @@ function render(): void {
     renderDutyMembers({
       g,
       defs,
-      container,
       x,
       groupedDutyMembers: Array.from(groups.values()),
       innerWidth,
@@ -666,7 +667,6 @@ function render(): void {
 
   renderHoverEffects({
     g,
-    container,
     x,
     innerHeight: height,
     layoutRows: visibleRows,
@@ -781,6 +781,8 @@ onMounted(() => {
     themeObserver.disconnect();
     cleanups.forEach(cleanup => cleanup?.());
     centerLineManager?.destroy();
+    tooltipManager?.destroy();
+    tooltipManager = null;
     scrollEl?.removeEventListener('scroll', onScroll);
     window.removeEventListener('beforeunload', savePosition);
   });
@@ -788,13 +790,15 @@ onMounted(() => {
 </script>
 
 <style scoped>
-svg :global(text) {
-  font-size: 11px;
-  fill: var(--muted-foreground);
+@layer base {
+  [data-slot='meetings-gantt'] :deep(svg text) {
+    font-size: 11px;
+    fill: var(--muted-foreground);
+  }
 }
 
 /* Pulsing skeleton pill per row whose meetings are being fetched */
-svg :global(.gantt-loading-range) {
+[data-slot='meetings-gantt'] :deep(.gantt-loading-range) {
   fill: var(--muted-foreground);
   animation: gantt-loading-pulse 1.6s ease-in-out infinite;
   pointer-events: none;
@@ -812,7 +816,7 @@ svg :global(.gantt-loading-range) {
 }
 
 /* Rows outside the rendered band: subtler and slower than the loading pulse — "not drawn yet", not "fetching". */
-svg :global(.gantt-row-skeleton) {
+[data-slot='meetings-gantt'] :deep(.gantt-row-skeleton) {
   fill: var(--muted-foreground);
   animation: gantt-row-skeleton-pulse 2s ease-in-out infinite;
   pointer-events: none;

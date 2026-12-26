@@ -162,7 +162,7 @@ export const MeetingTooltip = meta.story({
     if (inDocsFrame()) return;
 
     const canvas = within(canvasElement);
-    const tooltip = () => canvasElement.querySelector<HTMLElement>('.gantt-unified-tooltip')!;
+    const tooltip = () => canvasElement.ownerDocument.body.querySelector<HTMLElement>('.gantt-unified-tooltip')!;
     const meeting = () => canvas.getByRole('link', { name: /Senato posėdis/ });
     await canvas.findByRole('link', { name: /Senato posėdis/ });
     const user = userEvent.setup();

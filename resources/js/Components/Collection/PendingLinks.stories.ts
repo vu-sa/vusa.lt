@@ -1,17 +1,18 @@
 import { Calendar, FileText, Users } from '@lucide/vue';
-import { onMounted, ref, type ConcreteComponent } from 'vue';
+import { onMounted, onUnmounted, ref, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
 import { phoneStory } from '@/mocks/phoneStory';
 import { EntityLinkCard, NavigationTiles, SectionHeaderAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
+import { cn } from '@/Utils/Shadcn/utils';
 
 import CollectionPrimaryCell from './CollectionPrimaryCell.vue';
 import CollectionRow from './CollectionRow.vue';
 import CollectionRowList from './CollectionRowList.vue';
 import { ROW_LINK_CLASS, ROW_PADDING_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from './rowList';
 
-/** Links whose page is still loading: the row stays tinted and a ring stands at its end. The pending states are preset. */
+/** Links whose page is still loading: the row stays tinted and a ring stands at its end. Click any link to preview the pending state. */
 const meta = preview.meta({
   title: 'Admin UI/Lists and tables/Pending links',
   component: CollectionRowList as unknown as ConcreteComponent,
@@ -32,8 +33,30 @@ const meta = preview.meta({
         }
       });
 
+      const timers = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
+
+      function onLinkClick(event: MouseEvent): void {
+        const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a');
+        if (!link) return;
+        event.preventDefault();
+        const existing = timers.get(link);
+        if (existing) clearTimeout(existing);
+        link.setAttribute('data-loading', '');
+        timers.set(link, setTimeout(() => {
+          link.removeAttribute('data-loading');
+          timers.delete(link);
+        }, 2000));
+      }
+
+      onUnmounted(() => {
+        timers.forEach(timer => clearTimeout(timer));
+        timers.clear();
+      });
+
       return {
         root,
+        cn,
+        onLinkClick,
         ROW_LINK_CLASS,
         ROW_PADDING_CLASS,
         ROW_SUB_CLASS,
@@ -45,10 +68,10 @@ const meta = preview.meta({
       };
     },
     template: `
-      <div ref="root" class="flex max-w-3xl flex-col gap-8 bg-background p-6 text-foreground">
+      <div ref="root" class="flex max-w-3xl flex-col gap-8 bg-background p-6 text-foreground" @click="onLinkClick">
         <CollectionRowList :items="rows" frame="box">
           <template #default="{ item }">
-            <a href="#" :class="[ROW_LINK_CLASS, 'items-center']" :data-loading="item.pending">
+            <a href="#" :class="cn(ROW_LINK_CLASS, 'items-center')" :data-loading="item.pending">
               <span :class="[ROW_TITLE_CLASS, 'min-w-0 flex-1 truncate']">{{ item.title }}</span>
               <time :class="ROW_SUB_CLASS">vakar</time>
             </a>

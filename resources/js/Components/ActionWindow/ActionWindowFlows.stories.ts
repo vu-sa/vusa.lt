@@ -84,7 +84,7 @@ export const OtherDay = meta.story({
   },
 });
 
-/** A toast that stays can be closed while the window is open, and the window stays open. */
+/** A lasting toast stays visible alongside the open action window. */
 export const WithLastingToast = meta.story({
   parameters: { controls: { disable: true } },
   render: () => ({
@@ -110,14 +110,27 @@ export const WithLastingToast = meta.story({
 
     await openOverlay(context);
     const message = await screen.findByText('Darbotvarkė atnaujinta');
+    await waitFor(() => expect(message).toBeVisible());
+    await expect(await screen.findByRole('button', { name: /MIF taryba/ })).toBeVisible();
+  },
+});
+
+export const WithLastingToastPhone = WithLastingToast.extend({ ...phoneStory, parameters: { ...phoneStory.parameters, controls: { disable: true } } });
+
+/** A toast that stays can be closed while the window is open, and the window stays open. */
+export const CloseLastingToast = WithLastingToast.extend({
+  tags: ['variant'],
+  play: async (context) => {
+    if (inDocsFrame()) return;
+
+    await openOverlay(context);
+    const message = await screen.findByText('Darbotvarkė atnaujinta');
     await userEvent.click(message.closest('[data-sonner-toast]')!.querySelector('[data-close-button]')!);
 
     await waitFor(() => expect(screen.queryByText('Darbotvarkė atnaujinta')).toBeNull());
     await expect(await screen.findByRole('button', { name: /MIF taryba/ })).toBeVisible();
   },
 });
-
-export const WithLastingToastPhone = WithLastingToast.extend({ ...phoneStory, parameters: { ...phoneStory.parameters, controls: { disable: true } } });
 
 export const NoMeetings = meta.story({ args: { flow: 'check-in', knownInstitution: true }, play: openOverlay });
 

@@ -27,7 +27,6 @@ export interface ParsedActivityRequest {
 
 export interface ActivityRequestRenderContext {
   g: d3.Selection<SVGGElement, unknown, null, undefined>;
-  container: HTMLElement;
   x: d3.ScaleTime<number, number>;
   requests: ParsedActivityRequest[];
   colors: GanttColors;
@@ -56,7 +55,7 @@ export function buildActivityRequestTooltipHtml(request: ParsedActivityRequest, 
 }
 
 export function renderActivityRequests(ctx: ActivityRequestRenderContext): void {
-  const { g, container, x, requests, colors, rowTop, rowHeightFor, visibleLeft, visibleRight, tooltipManager } = ctx;
+  const { g, x, requests, colors, rowTop, rowHeightFor, visibleLeft, visibleRight, tooltipManager } = ctx;
   if (requests.length === 0) return;
 
   const fmtDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
@@ -115,13 +114,12 @@ export function renderActivityRequests(ctx: ActivityRequestRenderContext): void 
   }
 
   const show = (event: MouseEvent | FocusEvent, d: ParsedActivityRequest) => {
-    const rect = container.getBoundingClientRect();
     const target = (event.currentTarget as Element).getBoundingClientRect();
     const pointer = event instanceof MouseEvent ? event : { clientX: target.right, clientY: target.bottom };
     tooltipManager.show(
       { type: 'request', html: buildActivityRequestTooltipHtml(d, fmtDate), priority: TOOLTIP_PRIORITIES.request },
-      pointer.clientX - rect.left,
-      pointer.clientY - rect.top,
+      pointer.clientX,
+      pointer.clientY,
     );
   };
 
@@ -129,8 +127,7 @@ export function renderActivityRequests(ctx: ActivityRequestRenderContext): void 
     .on('mouseenter', show)
     .on('focus', show)
     .on('mousemove', (event: MouseEvent) => {
-      const rect = container.getBoundingClientRect();
-      tooltipManager.updatePosition(event.clientX - rect.left, event.clientY - rect.top);
+      tooltipManager.updatePosition(event.clientX, event.clientY);
     })
     .on('mouseleave', () => tooltipManager.hide())
     .on('blur', () => tooltipManager.hide());

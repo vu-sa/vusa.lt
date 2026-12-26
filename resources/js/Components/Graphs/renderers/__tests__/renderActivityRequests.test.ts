@@ -19,11 +19,16 @@ describe('activity request tooltip', () => {
       expiresAt: date,
       recipients_count: 1,
     }, fmt);
-    const manager = createGanttTooltip(document.createElement('div'), ganttColors);
-    manager.show({ type: 'request', html, priority: 3 }, 0, 0);
+    const manager = createGanttTooltip(ganttColors);
+    try {
+      manager.show({ type: 'request', html, priority: 3 }, 0, 0);
 
-    expect(manager.getElement().node()?.textContent).toContain(value);
-    expect(manager.getElement().node()?.querySelector('strong')).toBeNull();
+      expect(manager.getElement().node()?.textContent).toContain(value);
+      expect(manager.getElement().node()?.querySelector('strong')).toBeNull();
+    }
+    finally {
+      manager.destroy();
+    }
   });
 
   it('shows the inclusive last day, not the day after it that the bar is drawn to', () => {

@@ -342,6 +342,7 @@ export const RequestError = meta.story({
   render: collectionResults('error'),
 });
 
+/** Old rows stay visible while new results load; only the top progress bar moves. */
 export const RefreshOverRows = meta.story({
   parameters: noControls,
   render: collectionResults('refreshing'),

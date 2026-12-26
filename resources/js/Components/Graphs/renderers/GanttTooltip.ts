@@ -11,6 +11,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import { getAgendaItemStatus, type AgendaItemStatus, type AgendaItemType, type Vote } from '@/Composables/useAgendaItemStyling';
 import { escapeHtml } from '@/Utils/String';
+import { placeTooltip } from '@/Utils/tooltipPosition';
 
 import type { GanttColors } from '../ganttColors';
 
@@ -37,22 +38,21 @@ export interface GanttTooltipManager {
   /** Get current content type */
   getCurrentType: () => TooltipContentType;
   /** Get the tooltip element for external styling */
-  getElement: () => d3.Selection<HTMLDivElement, null, HTMLElement, unknown>;
+  getElement: () => d3.Selection<HTMLDivElement, unknown, null, undefined>;
+  /** Remove the tooltip and listeners */
+  destroy: () => void;
 }
 
 /**
- * Create a unified tooltip manager
+ * Create a unified tooltip manager mounted on document.body (above isolated page sections and fixed focus-mode frames).
  */
 export function createGanttTooltip(
-  container: HTMLElement,
   colors: GanttColors,
+  host: HTMLElement = document.body,
 ): GanttTooltipManager {
-  // Create single tooltip element
-  const tooltip = d3.select(container)
-    .selectAll<HTMLDivElement, null>('.gantt-unified-tooltip')
-    .data([null])
-    .join('div')
-    .attr('class', 'gantt-unified-tooltip pointer-events-none absolute z-50 hidden text-xs ring-1 px-2 py-1')
+  const tooltip = d3.select<HTMLElement, unknown>(host)
+    .append('div')
+    .attr('class', 'gantt-unified-tooltip pointer-events-none fixed z-50 hidden text-xs ring-1 px-2 py-1')
     .style('background', colors.tooltipBg)
     .style('color', colors.tooltipText)
     .style('--tw-ring-color', colors.tooltipBorder)
@@ -71,6 +71,33 @@ export function createGanttTooltip(
   // content until something else of equal-or-higher priority happens to fire.
   const AMBIENT_TYPES: TooltipContentType[] = ['date', 'gap'];
 
+  const position = (x: number, y: number) => {
+    const box = tooltip.node()?.getBoundingClientRect();
+    const placed = placeTooltip({
+      x,
+      y,
+      width: box?.width ?? 0,
+      height: box?.height ?? 0,
+      offset: 8,
+    });
+    tooltip.style('left', `${placed.x}px`).style('top', `${placed.y}px`);
+  };
+
+  const hide = () => {
+    currentType = 'none';
+    currentPriority = 0;
+    tooltip.classed('hidden', true);
+  };
+
+  const onScroll = () => {
+    if (currentType !== 'none') {
+      hide();
+    }
+  };
+
+  window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+
   return {
     show(content: TooltipContent, x: number, y: number) {
       const isAmbientSelfUpdate = AMBIENT_TYPES.includes(currentType) && AMBIENT_TYPES.includes(content.type);
@@ -83,18 +110,14 @@ export function createGanttTooltip(
       currentType = content.type;
       currentPriority = content.priority;
       tooltip.html(content.html).classed('hidden', false);
-      tooltip.style('left', `${x + 8}px`).style('top', `${y + 8}px`);
+      position(x, y);
     },
 
-    hide() {
-      currentType = 'none';
-      currentPriority = 0;
-      tooltip.classed('hidden', true);
-    },
+    hide,
 
     updatePosition(x: number, y: number) {
       if (currentType !== 'none') {
-        tooltip.style('left', `${x + 8}px`).style('top', `${y + 8}px`);
+        position(x, y);
       }
     },
 
@@ -108,6 +131,12 @@ export function createGanttTooltip(
 
     getElement() {
       return tooltip;
+    },
+
+    destroy() {
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('resize', onScroll);
+      tooltip.remove();
     },
   };
 }

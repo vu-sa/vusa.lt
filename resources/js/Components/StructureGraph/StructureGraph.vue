@@ -18,8 +18,7 @@
     :zoom-on-double-click="!readonly && !isReducedMotion"
     :prevent-scrolling="!readonly && scrollZoom"
     v-bind="{ ariaLabelConfig }"
-    attribution-position="bottom-left"
-    :pro-options="{ hideAttribution: readonly }"
+    :pro-options="{ hideAttribution: true }"
     @node-click="({ node }) => focusedId = node.id"
     @pane-click="focusedId = null"
   >

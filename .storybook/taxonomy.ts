@@ -22,7 +22,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Lists and tables': { icon: 'ListUnorderedIcon', entries: ['Collection parts', 'Collection row', 'Pending links', 'Table cells'] },
     'Record parts': { icon: 'ProfileIcon', entries: ['Record header', 'Fact strip', 'Action menu'] },
     'Text editors': { icon: 'ParagraphIcon', entries: ['Fields and blocks', 'Elements', 'Full-screen editor', 'Full-screen text block', 'Block picker', 'Comment', 'Meeting notes', 'Meeting notes outdated'] },
-    'Charts': { icon: 'GraphBarIcon', entries: ['Building blocks', 'Charts', 'Meetings timeline', 'Structure graph', 'Content statistics', 'Views column'] },
+    'Charts': { icon: 'GraphBarIcon', entries: ['Building blocks', 'Charts', 'Meetings timeline', 'Structure graph', 'Content statistics', 'Views cell'] },
     'Action window': { icon: 'PlusIcon', entries: ['Screens', 'Flows'] },
   },
 
