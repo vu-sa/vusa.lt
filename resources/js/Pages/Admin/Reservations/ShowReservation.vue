@@ -223,7 +223,8 @@ import { useSheetSide } from '@/Composables/useSheetSide';
 import { RESERVATION_CARD_MODAL_TITLES } from '@/Constants/I18n/CardModalTitles';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
 import { ModelEnum } from '@/Types/enums';
-import { formatEventDateSpan, formatNearDate, parseDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
 import {
   getCancellablePivotIds,
   getLendablePivotIds,
@@ -235,6 +236,8 @@ import {
   summarizeStates,
   type ReservationResourceState,
 } from '@/Utils/ReservationStatus';
+
+const { formatNearDate } = useDateFormatter();
 
 const props = defineProps<{
   reservation: ReservationRecordPayload;

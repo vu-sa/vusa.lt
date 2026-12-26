@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 
 import { newsStatus } from '@/Search/admin/Utils/newsStatus';
 import { getTranslatedValue, getSearchTranslation, getSearchTranslations } from '@/Composables/useTranslatedTitle';
@@ -136,7 +136,7 @@ export function formatSearchDate(timestamp?: number): string | undefined {
   if (!timestamp) {
     return undefined;
   }
-  return formatDateWith(timestamp * 1000, { year: 'numeric', month: 'short', day: 'numeric' });
+  return formatDateWith(timestamp * 1000, { year: 'numeric', month: 'short', day: 'numeric' }, { locale: getActiveLanguage() });
 }
 
 /** Format a Unix (seconds) timestamp as a localized date + time, or undefined. */
@@ -150,7 +150,7 @@ export function formatSearchDateTime(timestamp?: number): string | undefined {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-  });
+  }, { locale: getActiveLanguage() });
 }
 
 type Mapper<T> = (doc: T, ctx?: MapperContext) => Omit<SearchHit<string>, 'id' | 'collection' | 'raw'>;

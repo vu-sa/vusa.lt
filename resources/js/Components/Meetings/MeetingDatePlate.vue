@@ -51,8 +51,11 @@ import { stepButtonClass } from '@/Components/ui/control';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
 import { LocaleEnum } from '@/Types/enums';
 import type { MeetingNavigation } from '@/Types/MeetingPage';
-import { formatDateWith, formatMonthAbbr, parseDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatDateWith, parseDate } from '@/Utils/dateTime';
 import { formatMeetingDateTime } from '@/Utils/MeetingDisplay';
+
+const { formatMonthAbbr } = useDateFormatter();
 
 const props = defineProps<{
   value: string;

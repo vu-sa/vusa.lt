@@ -170,7 +170,9 @@ import { ConfirmDialog, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import type { StatusPresentation } from '@/Constants/statusIcons';
-import { formatNearDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+
+const { formatNearDate } = useDateFormatter();
 
 type ServiceStatus = Record<string, unknown> & { status?: string; error?: string; message?: string };
 interface DeviceMetricRow { date: string; phone_logins: number; tablet_logins: number; desktop_logins: number; pwa_launches: number }

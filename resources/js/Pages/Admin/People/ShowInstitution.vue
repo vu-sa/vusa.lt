@@ -316,7 +316,9 @@ import { useInstitutionSubscription } from '@/Composables/useInstitutionSubscrip
 import { useOptionalPanelProps } from '@/Composables/useOptionalPanelProps';
 import { InstitutionActivityStatus, InstitutionScope, ModelEnum } from '@/Types/enums';
 import type { ShowInstitutionPageProps } from '@/Types/ShowInstitutionPage';
-import { formatDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+
+const { formatDate } = useDateFormatter();
 
 const props = defineProps<ShowInstitutionPageProps>();
 

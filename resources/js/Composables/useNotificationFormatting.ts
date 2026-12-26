@@ -5,7 +5,7 @@
  * across toasts, dropdown indicator, and full page views.
  * Handles both new standardized structure and legacy notification formats.
  */
-import { trans as $t } from 'laravel-vue-i18n';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import type { Component } from 'vue';
 import {
   Bell,
@@ -435,5 +435,5 @@ export function getNotificationCategoryTag(notification: Notification): string {
  * Format notification timestamp
  */
 export function formatNotificationTime(notification: Notification): string {
-  return formatNearDate(notification.created_at);
+  return formatNearDate(notification.created_at, { locale: getActiveLanguage() });
 }

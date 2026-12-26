@@ -56,9 +56,11 @@ import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitut
 import { ROW_MUTED_CLASS } from '@/Components/Collection/rowList';
 import DutyLabel, { type DutyLabelHolder } from '@/Components/Duties/DutyLabel.vue';
 import { Button } from '@/Components/ui/button';
-import { formatDateWith } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { dutyNameOn, termStatus, type FormerDutyName } from '@/Utils/occupancy';
 import { studyScopeLabel } from '@/Utils/studyLevels';
+
+const { formatDateWith } = useDateFormatter();
 
 interface Term {
   id?: string;

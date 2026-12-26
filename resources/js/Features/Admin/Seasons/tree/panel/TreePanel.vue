@@ -437,7 +437,8 @@ import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/Components/ui/tooltip';
-import { formatNearDate, formatTime } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatTime } from '@/Utils/dateTime';
 
 import HeartGiversHoverCard from '../ornament/HeartGiversHoverCard.vue';
 import { useOrnamentText } from '../ornament/ornamentText';
@@ -452,6 +453,8 @@ import OrnamentBox from './OrnamentBox.vue';
 import OrnamentChooser from './OrnamentChooser.vue';
 import OrnamentCustomizer from './OrnamentCustomizer.vue';
 import OrnamentPreview from './OrnamentPreview.vue';
+
+const { formatNearDate } = useDateFormatter();
 
 const ornamentText = useOrnamentText();
 

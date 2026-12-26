@@ -181,8 +181,11 @@ import FilePicker from '@/Components/Files/Sharepoint/FilePicker.vue';
 import { isPickerAvailable, pickedDocuments, type Item } from '@/Components/Files/Sharepoint/picker';
 import { onLiveUpdate } from '@/Plugins/inertiaLive';
 import type { DocumentSearchResult } from '@/Search/core/types';
-import { formatRecordDate, formatDate, formatNearDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatRecordDate, formatDate } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
+
+const { formatNearDate } = useDateFormatter();
 
 const props = defineProps<{
   importantContentTypes: string[];

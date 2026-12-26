@@ -121,7 +121,10 @@ import type {
   MailingListSummary,
 } from '@/Features/Admin/MailingLists/types';
 import { MailingListMode, ModelEnum } from '@/Types/enums';
-import { formatDate, formatNearDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatDate } from '@/Utils/dateTime';
+
+const { formatNearDate } = useDateFormatter();
 
 const props = defineProps<{
   mailingList: MailingListSummary & {

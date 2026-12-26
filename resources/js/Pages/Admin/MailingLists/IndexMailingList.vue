@@ -85,7 +85,10 @@ import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import { mailingListModes, mailingListSyncStatuses } from '@/Constants/statusIcons';
 import MailingListSheetForm from '@/Features/Admin/MailingLists/MailingListSheetForm.vue';
 import type { MailingListSummary } from '@/Features/Admin/MailingLists/types';
-import { formatDate, formatNearDate, formatRecordDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatDate, formatRecordDate } from '@/Utils/dateTime';
+
+const { formatNearDate } = useDateFormatter();
 
 type MailingListRow = MailingListSummary & { sources_count: number };
 

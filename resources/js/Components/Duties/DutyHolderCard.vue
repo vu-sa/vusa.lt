@@ -30,8 +30,10 @@ import { Calendar } from '@lucide/vue';
 import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import { useUserLink } from '@/Components/Avatars/useUserLink';
 import { Badge } from '@/Components/ui/badge';
-import { formatDateWith } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { interactiveCardClass } from '@/Utils/interactiveCard';
+
+const { formatDateWith } = useDateFormatter();
 
 const props = defineProps<{
   member: App.Entities.User;

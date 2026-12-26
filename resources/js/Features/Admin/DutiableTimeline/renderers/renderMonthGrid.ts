@@ -1,4 +1,5 @@
 import * as d3 from 'd3';
+import { getActiveLanguage } from 'laravel-vue-i18n';
 
 import type { GanttColors } from '@/Components/Graphs/ganttColors';
 import { formatMonthAbbr } from '@/Utils/dateTime';
@@ -125,5 +126,5 @@ export function renderMonthHeader(ctx: MonthHeaderContext): void {
     .attr('fill', colors.monthHeaderText)
     .attr('font-size', 9)
     // d3's month ticks are local midnights, so read the month in the browser's own zone.
-    .text(d => formatMonthAbbr(d, { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }));
+    .text(d => formatMonthAbbr(d, { locale: getActiveLanguage(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }));
 }

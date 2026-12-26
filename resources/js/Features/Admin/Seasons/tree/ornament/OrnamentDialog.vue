@@ -205,7 +205,7 @@ import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
-import { formatNearDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 
 import type { HeartGiver, SeasonRewardsData, TreeOrnamentData } from '../live/types';
 import { tierText } from '../panel/tierText';
@@ -215,6 +215,8 @@ import CardBand from './CardBand.vue';
 import { useOrnamentText } from './ornamentText';
 import { BORDERS, CARD_FRAME, tierOf, type CardBorder, type PremiumTier } from './premium';
 import TreeOrnament from './TreeOrnament.vue';
+
+const { formatNearDate } = useDateFormatter();
 
 const ornamentText = useOrnamentText();
 

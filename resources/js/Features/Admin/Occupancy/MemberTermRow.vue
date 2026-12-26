@@ -56,9 +56,11 @@ import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import { useUserLink } from '@/Components/Avatars/useUserLink';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { Button } from '@/Components/ui/button';
-import { formatDateWith } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { termStatus } from '@/Utils/occupancy';
 import { studyScopeLabel } from '@/Utils/studyLevels';
+
+const { formatDateWith } = useDateFormatter();
 
 const props = defineProps<{
   user: {
