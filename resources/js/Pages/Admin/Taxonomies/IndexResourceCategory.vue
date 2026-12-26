@@ -57,7 +57,7 @@
     </template>
   </CollectionPage>
 
-  <ResourceCategorySheetForm v-model:open="sheetOpen" :category="editing" @saved="refresh" />
+  <ResourceCategorySheetForm v-model:open="sheetOpen" :category="editing" @saved="editing = null" />
 
   <ConfirmDialog
     :open="toDelete !== null"
@@ -75,7 +75,7 @@ import { Icon } from '@iconify/vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Pencil, Plus, Trash2 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, toRef } from 'vue';
 
 import { useCreateSheetLink } from '@/Composables/useCreateSheetLink';
 import type { CollectionColumn } from '@/Components/Collection/types';
@@ -85,7 +85,8 @@ import { CategoryIcon } from '@/Components/icons';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
+import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
+import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import ResourceCategorySheetForm from '@/Features/Admin/ResourceCategories/ResourceCategorySheetForm.vue';
 
 interface Translation { lt?: string; en?: string }
@@ -93,7 +94,7 @@ type Category = App.Entities.ResourceCategory & { name: Translation; description
 
 const props = defineProps<{
   abilities: { update: boolean; delete: boolean };
-  resourceCategories: { data: Category[]; meta: { total: number; per_page: number; current_page: number; last_page: number } };
+  resourceCategories: Category[];
 }>();
 
 const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.resource));
@@ -113,19 +114,17 @@ const sheetOpen = useCreateSheetLink(canCreate.value);
 const editing = ref<Category | null>(null);
 const toDelete = ref<Category | null>(null);
 
-const source = useDatabaseCollectionSource<Category>({
-  endpoint: route('api.v1.admin.resourceCategories.index'),
-  initial: {
-    items: props.resourceCategories.data,
-    total: props.resourceCategories.meta.total,
-    perPage: props.resourceCategories.meta.per_page,
-    currentPage: props.resourceCategories.meta.current_page,
-    lastPage: props.resourceCategories.meta.last_page,
-  },
+const categoryKey = (category: Category) => String(category.id);
+const title = (category: Category) => category.name.lt || category.name.en || '—';
+const description = (category: Category) => category.description?.lt || category.description?.en || '';
+
+const source = useLocalCollectionSource<Category>({
+  items: toRef(props, 'resourceCategories'),
+  searchText: category => [getTranslatedValue(category.name, 'lt'), getTranslatedValue(category.name, 'en')],
   defaultSort: 'name:asc',
   sortOptions: () => [
-    { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)') },
-    { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)') },
+    { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)'), by: title },
+    { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)'), by: title },
   ],
 });
 
@@ -134,18 +133,9 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'description', label: $t('Aprašymas'), class: 'w-64' },
 ]);
 
-const categoryKey = (category: Category) => String(category.id);
-const title = (category: Category) => category.name.lt || category.name.en || '—';
-const description = (category: Category) => category.description?.lt || category.description?.en || '';
-
 function openSheet(category: Category | null = null): void {
   editing.value = category;
   sheetOpen.value = true;
-}
-
-function refresh(): void {
-  editing.value = null;
-  source.refresh();
 }
 
 function remove(): void {
@@ -156,9 +146,6 @@ function remove(): void {
   const { id } = toDelete.value;
   toDelete.value = null;
 
-  router.delete(route('resourceCategories.destroy', id), {
-    preserveScroll: true,
-    onSuccess: () => source.refresh(),
-  });
+  router.delete(route('resourceCategories.destroy', id), { preserveScroll: true });
 }
 </script>

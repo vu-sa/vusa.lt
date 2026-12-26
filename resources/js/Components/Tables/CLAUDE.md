@@ -17,8 +17,8 @@ selection bar, trash) and never learns where rows come from. Pick the source by 
 | Source (`@/Composables/useCollectionSource`) | Use for | Backend |
 |---|---|---|
 | `useTypesenseCollectionSource` | big searchable collections already in Typesense (pages, news, institutions, meetings, documents, resources) | scoped search key; the controller sends no rows |
-| `useDatabaseCollectionSource` | workflow collections with server facets (reservations, problems, forms, tags, calendar, users, duties) | Inertia first page + an `Api\Admin\*ApiController::index` twin via `HasTanstackTables` |
-| `useLocalCollectionSource` | short config lists sent whole as a prop (roles, permissions, types, tenants, study programmes) | `->get()`, no paging |
+| `useDatabaseCollectionSource` | workflow collections with server facets (reservations, problems, forms, calendar, users, duties) | Inertia first page + an `Api\Admin\*ApiController::index` twin via `HasTanstackTables` |
+| `useLocalCollectionSource` | short config lists sent whole as a prop (roles, permissions, types, categories, tags, tenants, study programmes) | `->get()`, no paging |
 
 **Trash is a filter, not a page.** Pass `:trash="{ count: deletedCount, active: isTrashView() }"`;
 the control visits `?showDeleted=true` on the same route. Typesense never indexes deleted rows, so

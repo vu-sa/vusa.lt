@@ -94,6 +94,8 @@ describe('auth: simple user without permissions', function (): void {
 
 describe('auth: admin user with permissions', function (): void {
     test('can index tags', function (): void {
+        $expectedCount = Tag::query()->count();
+
         asUserWithInertia($this->admin)
             ->get(route('tags.index'))
             ->assertStatus(200)
@@ -101,20 +103,38 @@ describe('auth: admin user with permissions', function (): void {
                 ->component('Admin/Taxonomies/IndexTag')
                 ->where('abilities.update', true)
                 ->where('abilities.delete', true)
-                ->has('tags.data')
-                ->has('tags.meta')
+                ->has('tags', $expectedCount)
+                ->where('deletedCount', 0)
+                ->missing('filters')
+                ->missing('sorting')
+                ->missing('initialSorting')
+                ->missing('showDeleted')
             );
     });
 
-    test('returns tags through the database collection API', function (): void {
-        $this->actingAs($this->admin)
-            ->getJson(route('api.v1.admin.tags.index'))
+    test('trash view lists only deleted tags and keeps deletedCount accurate in both views', function (): void {
+        $liveTag = Tag::factory()->create(['alias' => 'live-tag']);
+        $this->tag->delete();
+
+        asUserWithInertia($this->admin)
+            ->get(route('tags.index'))
             ->assertOk()
-            ->assertJsonPath('success', true)
-            ->assertJsonFragment(['alias' => 'test-alias'])
-            ->assertJsonStructure([
-                'data' => ['items', 'total', 'per_page', 'current_page', 'last_page'],
-            ]);
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Taxonomies/IndexTag')
+                ->where('deletedCount', 1)
+                ->where('tags', fn ($rows): bool => collect($rows)->pluck('id')->contains($liveTag->id)
+                    && ! collect($rows)->pluck('id')->contains($this->tag->id))
+            );
+
+        asUserWithInertia($this->admin)
+            ->get(route('tags.index', ['showDeleted' => 'true']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Taxonomies/IndexTag')
+                ->where('deletedCount', 1)
+                ->has('tags', 1)
+                ->where('tags.0.id', $this->tag->id)
+            );
     });
 
     test('old create links open the create sheet on the list', function (): void {
@@ -170,17 +190,24 @@ describe('auth: admin user with permissions', function (): void {
                 ->where('linkedTag.id', $this->tag->id)
                 ->where('linkedTag.name', ['lt' => 'Testas', 'en' => 'Test'])
                 ->whereType('linkedTag.public_url', 'string')
-                ->whereType('tags.data.0.public_url', 'string|null')
+                ->whereType('tags.0.public_url', 'string|null')
             );
     });
 
     test('lists a topic tag with its public page and a plain tag without one', function (): void {
         $topic = Tag::factory()->create(['alias' => 'stipendijos', 'is_topic' => true]);
 
-        $rows = collect($this->actingAs($this->admin)->getJson(route('api.v1.admin.tags.index'))->json('data.items'))->keyBy('id');
+        asUserWithInertia($this->admin)
+            ->get(route('tags.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('tags', function ($tags) use ($topic): bool {
+                    $rows = collect($tags)->keyBy('id');
 
-        expect($rows[$topic->id]['public_url'])->toContain('/tema/stipendijos')
-            ->and($rows[$this->tag->id]['public_url'])->toBeNull();
+                    return str_contains((string) $rows[$topic->id]['public_url'], '/tema/stipendijos')
+                        && $rows[$this->tag->id]['public_url'] === null;
+                })
+            );
     });
 
     test('can update existing tag', function (): void {

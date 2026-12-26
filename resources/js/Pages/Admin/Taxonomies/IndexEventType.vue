@@ -95,13 +95,12 @@
   <EventTypeSheetForm
     v-model:open="sheetOpen"
     :event-type="editing"
-    @saved="refresh"
+    @saved="editing = null"
   />
 
   <EventTypeReorderSheet
     v-model:open="reorderOpen"
     :event-types="reorderableEventTypes"
-    @saved="refresh"
   />
 
   <ConfirmDialog
@@ -130,7 +129,7 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ArrowDownUp, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, toRef } from 'vue';
 
 import { useCreateSheetLink } from '@/Composables/useCreateSheetLink';
 import type { CollectionColumn } from '@/Components/Collection/types';
@@ -141,7 +140,8 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { operatingStatuses } from '@/Constants/statusIcons';
-import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
+import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
+import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import EventTypeReorderSheet, { type ReorderableEventType } from '@/Features/Admin/EventTypes/EventTypeReorderSheet.vue';
 import EventTypeSheetForm from '@/Features/Admin/EventTypes/EventTypeSheetForm.vue';
 
@@ -155,25 +155,11 @@ type EventTypeRow = App.Entities.EventType & {
 
 const props = defineProps<{
   abilities: { update: boolean; delete: boolean; restore: boolean };
-  eventTypes: {
-    data: EventTypeRow[];
-    meta: {
-      total: number;
-      current_page: number;
-      per_page: number;
-      last_page: number;
-      from: number;
-      to: number;
-    };
-  };
-  allEventTypes?: ReorderableEventType[];
-  filters?: Record<string, unknown>;
-  sorting?: { id: string; desc: boolean }[];
-  showDeleted?: boolean;
+  eventTypes: EventTypeRow[];
   deletedCount?: number;
 }>();
 
-const isDeleted = computed(() => Boolean(props.showDeleted));
+const isDeleted = isTrashView();
 const deletedCount = computed(() => props.deletedCount ?? 0);
 
 const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.eventType));
@@ -181,7 +167,7 @@ const canUpdate = computed(() => props.abilities.update);
 const canDelete = computed(() => props.abilities.delete);
 const canRestore = computed(() => props.abilities.restore);
 const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDelete?.eventType));
-const rowActions = computed<CollectionRowAction[]>(() => isDeleted.value
+const rowActions = computed<CollectionRowAction[]>(() => isDeleted
   ? [
       ...(canRestore.value ? [{ key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value }] : []),
       ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
@@ -198,12 +184,12 @@ function selectRowAction(key: string, item: EventTypeRow): void {
   if (key === 'forceDelete') targetToForceDelete.value = item;
 }
 
-const sheetOpen = useCreateSheetLink(canCreate.value && !isDeleted.value);
+const sheetOpen = useCreateSheetLink(canCreate.value && !isDeleted);
 const reorderOpen = ref(false);
 const editing = ref<EventTypeRow | null>(null);
 const targetToDelete = ref<EventTypeRow | null>(null);
 const targetToForceDelete = ref<EventTypeRow | null>(null);
-const reorderableEventTypes = computed<ReorderableEventType[]>(() => props.allEventTypes ?? props.eventTypes.data);
+const reorderableEventTypes = computed<ReorderableEventType[]>(() => props.eventTypes);
 
 const eventTypeKey = (item: EventTypeRow) => String(item.id);
 
@@ -214,27 +200,22 @@ const title = (item: EventTypeRow) => {
   return String(item.name ?? '—');
 };
 
-const source = useDatabaseCollectionSource<EventTypeRow>({
-  endpoint: route('api.v1.admin.eventTypes.index'),
-  initial: {
-    items: props.eventTypes.data,
-    total: props.eventTypes.meta.total,
-    perPage: props.eventTypes.meta.per_page,
-    currentPage: props.eventTypes.meta.current_page,
-    lastPage: props.eventTypes.meta.last_page,
-  },
+const source = useLocalCollectionSource<EventTypeRow>({
+  items: toRef(props, 'eventTypes'),
+  searchText: item => [getTranslatedValue(item.name, 'lt'), getTranslatedValue(item.name, 'en'), item.slug],
   defaultSort: 'sort_order:asc',
   sortOptions: () => [
-    { value: 'sort_order:asc', label: $t('Pagal rikiavimo tvarką') },
-    { value: 'sort_order:desc', label: $t('Pagal rikiavimo tvarką (atvirkščiai)') },
-    { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)') },
-    { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)') },
+    { value: 'sort_order:asc', label: $t('Pagal rikiavimo tvarką'), by: item => item.sort_order },
+    { value: 'sort_order:desc', label: $t('Pagal rikiavimo tvarką (atvirkščiai)'), by: item => item.sort_order },
+    { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)'), by: title },
+    { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)'), by: title },
   ],
-  facets: [{ field: 'is_active', label: $t('Būsena'), single: true, values: [
-    { value: '1', label: $t('Aktyvus') },
-    { value: '0', label: $t('Neaktyvus') },
-  ] }],
-  preserveUrlKeys: ['showDeleted'],
+  facets: [{
+    field: 'is_active',
+    label: $t('Būsena'),
+    get: item => (item.is_active ? '1' : '0'),
+    valueLabel: value => (value === '1' ? $t('Aktyvus') : $t('Neaktyvus')),
+  }],
 });
 
 const columns = computed<CollectionColumn[]>(() => [
@@ -247,29 +228,17 @@ function openSheet(item: EventTypeRow | null = null): void {
   sheetOpen.value = true;
 }
 
-function refresh(): void {
-  editing.value = null;
-  source.refresh();
-  router.reload({ only: ['allEventTypes'] });
-}
-
 function deleteEventType(): void {
   if (!targetToDelete.value) return;
 
   const { id } = targetToDelete.value;
   targetToDelete.value = null;
 
-  router.delete(route('eventTypes.destroy', id), {
-    preserveScroll: true,
-    onSuccess: () => source.refresh(),
-  });
+  router.delete(route('eventTypes.destroy', id), { preserveScroll: true });
 }
 
 function restoreEventType(item: EventTypeRow): void {
-  router.patch(route('eventTypes.restore', item.id), {}, {
-    preserveScroll: true,
-    onSuccess: () => source.refresh(),
-  });
+  router.patch(route('eventTypes.restore', item.id), {}, { preserveScroll: true });
 }
 
 function forceDeleteEventType(): void {
@@ -278,9 +247,6 @@ function forceDeleteEventType(): void {
   const { id } = targetToForceDelete.value;
   targetToForceDelete.value = null;
 
-  router.delete(route('eventTypes.forceDelete', id), {
-    preserveScroll: true,
-    onSuccess: () => source.refresh(),
-  });
+  router.delete(route('eventTypes.forceDelete', id), { preserveScroll: true });
 }
 </script>
