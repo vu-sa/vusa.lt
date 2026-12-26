@@ -58,6 +58,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import { placeTooltip } from '@/Utils/tooltipPosition';
 
 import { chartTones } from './chartTones';
 import type { ChartPerson, TooltipEntry } from './types';
@@ -88,25 +89,22 @@ const clampedX = ref(props.x + 12);
 const clampedY = ref(props.y + 12);
 
 function position(): void {
-  const offset = 12;
-  const targetX = props.x + offset;
-  const targetY = props.y + offset;
   const box = tooltipEl.value?.getBoundingClientRect();
-  if (!box) {
-    clampedX.value = targetX;
-    clampedY.value = targetY;
-    return;
-  }
-  clampedX.value = Math.max(8, Math.min(window.innerWidth - box.width - 8, targetX));
-  clampedY.value = Math.max(8, Math.min(window.innerHeight - box.height - 8, targetY));
+  const placed = placeTooltip({
+    x: props.x,
+    y: props.y,
+    width: box?.width ?? 0,
+    height: box?.height ?? 0,
+  });
+  clampedX.value = placed.x;
+  clampedY.value = placed.y;
 }
 
 watch(() => [props.visible, props.x, props.y, props.title, props.entries.length, props.representatives.length], async () => {
   if (!props.visible) {
     return;
   }
-  clampedX.value = props.x + 12;
-  clampedY.value = props.y + 12;
+  position();
   await nextTick();
   position();
 }, { immediate: true });

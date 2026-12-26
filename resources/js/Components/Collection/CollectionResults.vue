@@ -47,16 +47,14 @@
       </div>
     </div>
 
-    <div
-      v-if="error"
-      role="alert"
-      class="flex flex-wrap items-center justify-between gap-3 border border-status-danger-border bg-status-danger-surface px-4 py-3 text-sm text-status-danger"
-    >
-      <span>{{ error }}</span>
-      <Button variant="outline" size="sm" @click="emit('retry')">
-        {{ $t('common.try_again') }}
-      </Button>
-    </div>
+    <RecordAlert v-if="error" tone="danger" role="alert">
+      {{ error }}
+      <template #actions>
+        <Button variant="outline" size="sm" @click="emit('retry')">
+          {{ $t('common.try_again') }}
+        </Button>
+      </template>
+    </RecordAlert>
 
     <CollectionSkeleton v-else-if="isInitialLoad" :view-mode="view === 'table' ? 'table' : 'rows'" :rows="8" />
 
@@ -224,7 +222,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Columns3 } from '@lucide/vue';
 import { computed, nextTick, ref, toRef, watch, useTemplateRef } from 'vue';
 
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
-import { CollectionSkeleton, EmptyState, TopProgressBar } from '@/Components/Patterns';
+import { CollectionSkeleton, EmptyState, RecordAlert, TopProgressBar } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { controlVariants } from '@/Components/ui/control';

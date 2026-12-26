@@ -1,12 +1,12 @@
 <template>
   <div
-    class="fixed inset-x-4 bottom-4 z-40 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-foreground/80 bg-popover p-3 text-popover-foreground sm:left-auto sm:right-6"
+    class="fixed inset-x-4 bottom-4 z-40 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-(--overlay-shadow) sm:left-auto sm:right-6"
     role="region"
     :aria-label="countLabel"
     data-slot="collection-selection-bar"
   >
-    <span class="text-xs font-semibold uppercase tracking-wide">
-      {{ countLabel }}: <span class="tabular-nums text-brand">{{ count }}</span>
+    <span class="text-sm font-semibold">
+      {{ countLabel }}: <span class="tabular-nums">{{ count }}</span>
     </span>
 
     <div class="flex min-w-0 flex-wrap items-center gap-2">

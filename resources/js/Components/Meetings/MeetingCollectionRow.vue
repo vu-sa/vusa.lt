@@ -6,27 +6,29 @@
     :data-meeting-id="meeting.id"
     @select="emit('select', $event)"
   >
-    <Link
-      :href="route('meetings.show', meeting.id)"
-      prefetch
-      data-collection-open
-      class="group/row block min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      <span class="line-clamp-2 font-semibold text-foreground group-hover/row:text-brand">
-        {{ heading }}
-      </span>
-      <span class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-        <template v-for="(part, index) in facts" :key="part">
-          <span v-if="index > 0" aria-hidden="true">·</span>
-          <span>{{ part }}</span>
-        </template>
-        <template v-if="pinned">
-          <span v-if="facts.length > 0" aria-hidden="true">·</span>
-          <span class="text-status-info">{{ $t('Ką tik atnaujinta') }}</span>
-        </template>
-      </span>
-    </Link>
-    <MeetingOutcome v-if="!compact" :outcome="meeting" class="mt-1.5" />
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+      <Link
+        :href="route('meetings.show', meeting.id)"
+        prefetch
+        data-collection-open
+        class="group/row block min-w-0 flex-1 basis-64 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <span class="line-clamp-2 font-semibold text-foreground group-hover/row:text-brand">
+          {{ heading }}
+        </span>
+        <span class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+          <template v-for="(part, index) in facts" :key="part">
+            <span v-if="index > 0" aria-hidden="true">·</span>
+            <span>{{ part }}</span>
+          </template>
+          <template v-if="pinned">
+            <span v-if="facts.length > 0" aria-hidden="true">·</span>
+            <span class="text-status-info">{{ $t('Ką tik atnaujinta') }}</span>
+          </template>
+        </span>
+      </Link>
+      <MeetingOutcome v-if="!compact" :outcome="meeting" class="max-w-full shrink-0" />
+    </div>
   </CollectionRow>
 </template>
 

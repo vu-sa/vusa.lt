@@ -26,7 +26,7 @@
    `u-pending-icon` turns an icon into the ring, `u-pending-row` and `u-pending-cell` add one. */
 @keyframes pending-ring {
   to {
-    background: conic-gradient(transparent 25%, var(--pending-colour, currentColor));
+    background: conic-gradient(transparent 25%, currentColor);
     mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
   }
 }
@@ -79,8 +79,6 @@
   }
 
   &::after {
-    --pending-colour: var(--brand);
-
     content: '';
     position: absolute;
     inset-inline-end: 0.75rem;
@@ -111,8 +109,6 @@
   }
 
   &::after {
-    --pending-colour: var(--brand);
-
     content: '';
     position: absolute;
     inset-inline-end: 0.75rem;

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-nowrap items-center gap-2 lg:flex-wrap" data-slot="active-filter-chips">
+  <div class="flex flex-wrap items-center gap-2" data-slot="active-filter-chips">
     <template v-if="chips.length > 0">
       <span v-if="label" :class="['mr-1 shrink-0 text-xs text-muted-foreground', voice === 'brand' ? 'font-bold uppercase tracking-wider' : 'font-semibold']">{{ label }}:</span>
       <span

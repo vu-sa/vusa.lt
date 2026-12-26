@@ -42,8 +42,6 @@ interface ParsedMeeting {
 export interface MeetingRenderContext {
   /** Main group element */
   g: d3.Selection<SVGGElement, unknown, null, undefined>;
-  /** Container element for positioning */
-  container: HTMLElement;
   /** Time scale */
   x: d3.ScaleTime<number, number>;
   /** Meetings data */
@@ -97,6 +95,18 @@ export const MEETING_ICON_PATHS = {
   'email': { filled: ICON_EMAIL_FILLED, regular: ICON_EMAIL_REGULAR },
   'other': { filled: ICON_CALENDAR_FILLED, regular: ICON_CALENDAR_REGULAR },
 } as const;
+
+/** A vote's outcome as a shape as well as a colour (24x24 strokes: check, minus, cross). */
+export const VOTE_MARK_PATHS = {
+  all_match: 'M6 12.5l4 4l8-9',
+  mixed: 'M6 12h12',
+  all_mismatch: 'M7 7l10 10M17 7L7 17',
+} as const;
+
+function voteMark(d: ParsedMeeting): string | null {
+  if (d.authorized === false || d.completion_status !== 'complete') return null;
+  return VOTE_MARK_PATHS[d.vote_alignment_status as keyof typeof VOTE_MARK_PATHS] ?? null;
+}
 
 // Lucide MailQuestion (24x24), the activity-request mark
 export const MAIL_QUESTION_PATH = 'M22 10.5V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h12.5M22 7l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7M18 15.28c.2-.4.5-.8.9-1a2.1 2.1 0 0 1 2.6.4c.3.4.5.8.5 1.3 0 1.3-2 2-2 2M20 22v.01';
@@ -155,7 +165,7 @@ function openMeeting(d: ParsedMeeting, newTab: boolean): void {
 }
 
 export function renderMeetings(ctx: MeetingRenderContext): void {
-  const { g, container, x, meetings, colors, rowCenter, labelFor, interactive, tooltipManager, institutionPeriodicity, requestedMeetingIds } = ctx;
+  const { g, x, meetings, colors, rowCenter, labelFor, interactive, tooltipManager, institutionPeriodicity, requestedMeetingIds } = ctx;
   const isRequested = (d: ParsedMeeting) => requestedMeetingIds?.has(String(d.id)) ?? false;
 
   // Default periodicity in days (half for each side of the meeting)
@@ -230,6 +240,45 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
     .attr('fill', 'transparent')
     .attr('rx', 4);
 
+  const meetingColor = (d: ParsedMeeting): string => {
+    // Unauthorized meetings get grey color
+    if (d.authorized === false) {
+      return colors.meetingUnauthorized;
+    }
+
+    if (isRequested(d)) {
+      return colors.activityRequest;
+    }
+
+    // No agenda items - amber outline
+    if (d.completion_status === 'no_items') {
+      return colors.meetingNoItems;
+    }
+
+    // Incomplete meetings - amber warning
+    if (d.completion_status === 'incomplete') {
+      return colors.meetingIncomplete;
+    }
+
+    // Complete meetings - use alignment status for color
+    if (d.completion_status === 'complete') {
+      switch (d.vote_alignment_status) {
+        case 'all_match':
+          return colors.meetingAligned;
+        case 'mixed':
+          return colors.meetingMixed;
+        case 'all_mismatch':
+          return colors.meetingMisaligned;
+        default:
+          // Neutral or unknown alignment - use complete color
+          return colors.meetingComplete;
+      }
+    }
+
+    // Default fallback
+    return colors.meetingComplete;
+  };
+
   // Add icon path (centered within hit area)
   // Icon varies by meeting type: in-person, remote, email, or calendar (fallback)
   const iconOffset = (HIT_AREA_SIZE - ICON_SIZE) / 2;
@@ -239,44 +288,28 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
       return getMeetingIconPath(d.type_slug, d.completion_status, d.authorized);
     })
     .attr('transform', `translate(${iconOffset}, ${iconOffset}) scale(${ICON_SIZE / 20})`)
-    .attr('fill', (d: ParsedMeeting) => {
-      // Unauthorized meetings get grey color
-      if (d.authorized === false) {
-        return colors.meetingUnauthorized;
-      }
+    .attr('fill', meetingColor);
 
-      if (isRequested(d)) {
-        return colors.activityRequest;
-      }
-
-      // No agenda items - neutral grey
-      if (d.completion_status === 'no_items') {
-        return colors.meetingNoItems;
-      }
-
-      // Incomplete meetings - amber warning
-      if (d.completion_status === 'incomplete') {
-        return colors.meetingIncomplete;
-      }
-
-      // Complete meetings - use alignment status for color
-      if (d.completion_status === 'complete') {
-        switch (d.vote_alignment_status) {
-          case 'all_match':
-            return colors.meetingAligned;
-          case 'mixed':
-            return colors.meetingMixed;
-          case 'all_mismatch':
-            return colors.meetingMisaligned;
-          default:
-            // Neutral or unknown alignment - use complete color
-            return colors.meetingComplete;
-        }
-      }
-
-      // Default fallback
-      return colors.meetingComplete;
-    });
+  const MARK_SIZE = 9;
+  dots.filter(d => !isRequested(d) && voteMark(d) !== null)
+    .append('g')
+    .attr('class', 'meeting-vote-mark')
+    .attr('transform', `translate(${HIT_AREA_SIZE - MARK_SIZE - 1}, ${HIT_AREA_SIZE - MARK_SIZE - 1})`)
+    .call(mark => mark.append('circle')
+      .attr('cx', MARK_SIZE / 2)
+      .attr('cy', MARK_SIZE / 2)
+      .attr('r', MARK_SIZE / 2)
+      .attr('fill', meetingColor)
+      .attr('stroke', colors.meetingMarkInk)
+      .attr('stroke-width', 1))
+    .append('path')
+    .attr('d', voteMark)
+    .attr('fill', 'none')
+    .attr('stroke', colors.meetingMarkInk)
+    .attr('stroke-width', 4)
+    .attr('stroke-linecap', 'round')
+    .attr('stroke-linejoin', 'round')
+    .attr('transform', `scale(${MARK_SIZE / 24})`);
 
   // Records were asked for: a small mail-question badge on the icon's corner.
   const BADGE_SIZE = 9;
@@ -351,21 +384,18 @@ export function renderMeetings(ctx: MeetingRenderContext): void {
 
     dots
       .on('mouseenter', (event, d: ParsedMeeting) => {
-        const rect = container.getBoundingClientRect();
-        pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        pointer = { x: event.clientX, y: event.clientY };
         showFor(event.currentTarget as Element, d);
       })
       .on('mousemove', (event) => {
-        const rect = container.getBoundingClientRect();
-        pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        pointer = { x: event.clientX, y: event.clientY };
         tooltipManager.updatePosition(pointer.x, pointer.y);
       })
       .on('mouseleave', hide)
       // Keyboard users get the same tooltip, anchored to the icon.
       .on('focus', (event, d: ParsedMeeting) => {
-        const rect = container.getBoundingClientRect();
         const icon = (event.currentTarget as Element).getBoundingClientRect();
-        pointer = { x: icon.left + icon.width / 2 - rect.left, y: icon.top + icon.height / 2 - rect.top };
+        pointer = { x: icon.left + icon.width / 2, y: icon.top + icon.height / 2 };
         showFor(event.currentTarget as Element, d);
       })
       .on('blur', hide);

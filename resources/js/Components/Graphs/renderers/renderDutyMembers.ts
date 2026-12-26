@@ -39,8 +39,6 @@ export interface DutyMemberRenderContext {
   g: d3.Selection<SVGGElement, unknown, null, undefined>;
   /** SVG defs element for clipPaths */
   defs: d3.Selection<SVGDefsElement, unknown, null, undefined>;
-  /** Container element for positioning */
-  container: HTMLElement;
   /** Time scale */
   x: d3.ScaleTime<number, number>;
   /** Members stacked per row and start day, keyed by row key */
@@ -63,7 +61,7 @@ export interface DutyMemberRenderContext {
  * Render duty member avatar markers
  */
 export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
-  const { g, defs, container, x, groupedDutyMembers, innerWidth, colors, rowTop, rowHeightFor, tooltipManager, showActivityStatus } = ctx;
+  const { g, defs, x, groupedDutyMembers, innerWidth, colors, rowTop, rowHeightFor, tooltipManager, showActivityStatus } = ctx;
 
   if (groupedDutyMembers.length === 0) return;
 
@@ -150,17 +148,15 @@ export function renderDutyMembers(ctx: DutyMemberRenderContext): void {
       if (tooltipManager) {
         memberG
           .on('mouseenter', (event) => {
-            const rect = container.getBoundingClientRect();
             // Pass activity info to tooltip builder only for current duties with activity data
             const activityLabel = shouldShowActivityRing
               ? getActivityLabel(member.user.activityCategory as RepresentativeActivityCategory)
               : undefined;
             const content = buildMemberTooltipContent(member, activityLabel);
-            tooltipManager.show(content, event.clientX - rect.left, event.clientY - rect.top);
+            tooltipManager.show(content, event.clientX, event.clientY);
           })
           .on('mousemove', (event) => {
-            const rect = container.getBoundingClientRect();
-            tooltipManager.updatePosition(event.clientX - rect.left, event.clientY - rect.top);
+            tooltipManager.updatePosition(event.clientX, event.clientY);
           })
           .on('mouseleave', () => {
             tooltipManager.hide();

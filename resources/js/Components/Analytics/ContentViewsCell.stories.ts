@@ -2,9 +2,9 @@ import preview from '#storybook/preview';
 
 import ContentViewsCell from './ContentViewsCell.vue';
 
-/** 30-day views in the news, pages and events lists. The column starts hidden. */
+/** One table cell with 30-day views, used by news, pages and events. */
 const meta = preview.meta({
-  title: 'Admin UI/Charts/Views column',
+  title: 'Admin UI/Charts/Views cell',
   component: ContentViewsCell,
   globals: { surface: 'admin' },
   args: { state: { status: 'ready', views: 634 } },

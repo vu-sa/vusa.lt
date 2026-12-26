@@ -1,12 +1,24 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { buildDateTooltipContent, buildMemberTooltipContent, buildMeetingTooltipContent, createGanttTooltip } from '../GanttTooltip';
+import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
+
+import { buildDateTooltipContent, buildMemberTooltipContent, buildMeetingTooltipContent, createGanttTooltip, type GanttTooltipManager } from '../GanttTooltip';
 import { ganttColors } from '../../ganttColors';
 
+const { stubProperty, restoreGlobals } = scopedGlobals();
+const managers: GanttTooltipManager[] = [];
+
 function makeManager() {
-  const container = document.createElement('div');
-  return createGanttTooltip(container, ganttColors);
+  const manager = createGanttTooltip(ganttColors);
+  managers.push(manager);
+  return manager;
 }
+
+afterEach(() => {
+  managers.splice(0).forEach(manager => manager.destroy());
+  restoreGlobals();
+  vi.restoreAllMocks();
+});
 
 describe('GanttTooltipManager priority', () => {
   it('allows the ambient hover handler to downgrade from gap to date content', () => {
@@ -57,6 +69,43 @@ describe('GanttTooltipManager priority', () => {
     manager.show({ type: 'date', html: 'plain date', priority: 1 }, 0, 0);
 
     expect(manager.getCurrentType()).toBe('date');
+  });
+
+  it('mounts fixed on document.body, flips left near the right edge, hides on scroll and removes on destroy', () => {
+    stubProperty(window, 'innerWidth', 800);
+    stubProperty(window, 'innerHeight', 600);
+    const manager = makeManager();
+    const element = manager.getElement().node()!;
+
+    expect(element.parentElement).toBe(document.body);
+    expect(element.classList.contains('fixed')).toBe(true);
+    expect(element.classList.contains('z-50')).toBe(true);
+
+    vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({
+      width: 200,
+      height: 80,
+      top: 0,
+      left: 0,
+      right: 200,
+      bottom: 80,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    manager.show({ type: 'meeting', html: 'meeting', priority: 3 }, 700, 100);
+    expect(element.style.left).toBe('492px');
+    expect(element.style.top).toBe('108px');
+
+    const scroller = document.createElement('div');
+    document.body.appendChild(scroller);
+    scroller.dispatchEvent(new Event('scroll'));
+    scroller.remove();
+    expect(manager.getCurrentType()).toBe('none');
+    expect(element.classList.contains('hidden')).toBe(true);
+
+    manager.destroy();
+    expect(element.isConnected).toBe(false);
   });
 });
 
