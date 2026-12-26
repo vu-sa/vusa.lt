@@ -6,6 +6,7 @@ use App\Contracts\GuardsForceDelete;
 use App\Contracts\ImageMediaOwner;
 use App\Helpers\AddressivizeHelper;
 use App\Models\Pivots\Dutiable;
+use App\Models\Pivots\ReservationUser;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasNotificationPreferences;
@@ -371,14 +372,6 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
         app(ContactSearchIndexSynchronizer::class)->userChanged($this);
     }
 
-    /**
-     * Transitional(legacy-images): remove when media:migrate-images --status shows 0 pending.
-     */
-    public function legacyImageColumns(): array
-    {
-        return ['profile_photo' => ['url' => 'profile_photo_path', 'focal' => 'profile_photo_focal_point']];
-    }
-
     /** Settings, tokens and presence a person changes for themselves; none of them is an edit of the member record. */
     private const array UNTIMESTAMPED_ATTRIBUTES = [
         'ui_preferences', 'notification_preferences', 'tutorial_progress', 'last_changelog_check',
@@ -515,7 +508,7 @@ class User extends Authenticatable implements GuardsForceDelete, ImageMediaOwner
 
     public function reservations(): BelongsToMany
     {
-        return $this->belongsToMany(Reservation::class)->withTimestamps();
+        return $this->belongsToMany(Reservation::class)->using(ReservationUser::class)->withTimestamps();
     }
 
     /** @return HasOne<ReservationDraft, $this> */

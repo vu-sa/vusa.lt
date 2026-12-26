@@ -48,8 +48,6 @@ class CommentResource extends JsonResource
             'edited_at' => $this->edited_at?->toISOString(),
             'resolved_at' => $this->resolved_at?->toISOString(),
             'resolved_by' => $this->resolved_by,
-            // Transitional(topic-closed): remove is_resolved when all discussion clients read is_closed.
-            'is_resolved' => $this->isResolved(),
             'is_closed' => $this->isResolved(),
             'mentioned_user_ids' => $this->mentioned_user_ids ?? [],
             'reactions' => $this->reactionsTally($userId),

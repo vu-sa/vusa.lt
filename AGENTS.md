@@ -51,6 +51,8 @@ Before editing, open `.ai/rules/index.md` and read every rule whose globs cover 
 
 Add or update a test when a change affects observable behaviour, a business rule, a security boundary, a data transformation, or a regression likely to recur. Do not add a test solely for deleting dead code, an unused asset/preload or retired integration; comments, formatting, copy-only edits; framework behaviour; or implementation details without a user-facing contract.
 
+**Stories ship with the change.** A new component, or a new visible state or interaction on a component or page that already has stories, gets its own story in the same change, with a play test when it can be clicked. Read [.storybook/CLAUDE.md](.storybook/CLAUDE.md) first; it does not load by itself.
+
 For a component behaviour that depends on a real browser + CSS pipeline (e.g. whether Tailwind's `dark:` variant actually matches a `.dark` ancestor, or other visual rendering that jsdom can't model), assert the wiring instead (props, emitted events, class bindings, refs toggled) and skip the visual assertion.
 
 ## Development Commands

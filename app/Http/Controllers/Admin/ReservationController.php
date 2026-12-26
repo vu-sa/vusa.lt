@@ -7,6 +7,7 @@ use App\Actions\EnsureReservationCapacity;
 use App\Actions\LoadReservationResourceApprovals;
 use App\Actions\NotifyAffectedReservationDrafts;
 use App\Actions\Reservations\MergeReservations;
+use App\Events\RecordUpdated;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\AddReservationUsersRequest;
 use App\Http\Requests\IndexReservationRequest;
@@ -19,12 +20,16 @@ use App\Notifications\AssignedToResourceNotification;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\Reservations\ReservationPresenter;
 use App\Services\TanstackTableService;
+use App\Support\LiveRecords;
+use Closure;
+use Illuminate\Broadcasting\PrivateChannel;
 /* use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests; */
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
+use Inertia\LiveProp;
 
 class ReservationController extends AdminController
 {
@@ -184,19 +189,25 @@ class ReservationController extends AdminController
 
         $user = $request->user();
 
-        $reservation->load('users:id,name,email,phone,profile_photo_path', 'resources.media', 'resources.tenant:id,shortname');
-        LoadReservationResourceApprovals::execute([$reservation], ['approvals.user:id,name,profile_photo_path', 'approvals.revertedBy:id,name,profile_photo_path']);
+        $loadReservation = fn () => once(function () use ($reservation): Reservation {
+            $reservation->loadMissing('users:id,name,email,phone,profile_photo_path', 'resources.media', 'resources.tenant:id,shortname');
+            LoadReservationResourceApprovals::execute([$reservation], ['approvals.user:id,name,profile_photo_path', 'approvals.revertedBy:id,name,profile_photo_path']);
+
+            return $reservation;
+        });
+        $channel = new PrivateChannel(LiveRecords::channel('reservation', $reservation->id));
+        $live = fn (Closure $prop): LiveProp => Inertia::live($prop, on: RecordUpdated::class, channel: $channel, throttle: LiveRecords::THROTTLE);
 
         return Inertia::render('Admin/Reservations/ShowReservation', [
-            'reservation' => ReservationPresenter::record($reservation, $user, $this->authorizer),
+            'reservation' => $live(fn () => ReservationPresenter::record($loadReservation(), $user, $this->authorizer)),
             // The same payload the collection page reads, so a row's approve / reject / backtrack /
             // cancel flags cannot disagree with the list the user came from.
-            'decisionTarget' => ReservationPresenter::tableRows([$reservation], $user, $this->authorizer)[0],
-            'can' => [
-                'update' => $user->can('update', $reservation),
-                'delete' => $user->can('delete', $reservation),
-                'addUsers' => $user->can('addUsers', $reservation),
-            ],
+            'decisionTarget' => $live(fn () => ReservationPresenter::tableRows([$loadReservation()], $user, $this->authorizer)[0]),
+            'can' => $live(fn () => [
+                'update' => $user->can('update', $loadReservation()),
+                'delete' => $user->can('delete', $loadReservation()),
+                'addUsers' => $user->can('addUsers', $loadReservation()),
+            ]),
             'allResources' => Inertia::optional(fn () => ReservationPresenter::availableResources(
                 $dateTimeRange,
                 $exceptReservations,

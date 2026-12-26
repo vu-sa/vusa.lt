@@ -13,7 +13,7 @@ class MergeTagsRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $target = Tag::find($this->input('target_tag_id'));
+        $target = $this->model('target_tag_id', Tag::class);
         $sourceIds = (array) $this->input('source_tag_ids', []);
 
         if (! $target) {
@@ -24,10 +24,9 @@ class MergeTagsRequest extends FormRequest
             return false;
         }
 
-        $sources = Tag::query()->whereIn('id', $sourceIds)->get();
+        $sources = $this->models('source_tag_ids', Tag::class);
 
-        return $sources->count() !== count($sourceIds)
-            || $sources->every(fn (Tag $source): bool => $this->user()->can('delete', $source));
+        return $sources->every(fn (Tag $source): bool => $this->user()->can('delete', $source));
     }
 
     /**

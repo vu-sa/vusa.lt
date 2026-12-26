@@ -69,18 +69,14 @@ class PublicPageController extends PublicController
             Head::link('preload', $firstNewsImageUrl, ['as' => 'image', 'fetchpriority' => 'high']);
         }
 
-        $response = Inertia::render('Public/HomePage', [
+        Head::schema($this->getWebSiteSchema($this->tenant));
+
+        return Inertia::render('Public/HomePage', [
             'tenantSwitchTarget' => 'same-page',
             'heading' => $heading,
             'content' => $content,
             'resolvedParts' => (object) $resolvedParts,
         ]);
-
-        $response->withViewData([
-            'JSONLD_Schemas' => [$this->getWebSiteSchema($this->tenant)],
-        ]);
-
-        return $response;
     }
 
     /**
@@ -176,7 +172,9 @@ class PublicPageController extends PublicController
         $locale = app()->getLocale();
         $breadcrumbs = $this->pageBreadcrumbs($page, $ancestors);
 
-        $response = Inertia::render('Public/ContentPage', [
+        Head::schema($this->getBreadcrumbSchema($breadcrumbs));
+
+        return Inertia::render('Public/ContentPage', [
             'navigationItemId' => $navigation_item?->id,
             // Server-resolved dynamic blocks (link-list, event-list, the news/calendar
             // bridge) — outside the page cache above, since resolution can be
@@ -202,12 +200,6 @@ class PublicPageController extends PublicController
                 ], $ancestors),
             ],
         ]);
-
-        $response->withViewData([
-            'JSONLD_Schemas' => [$this->getBreadcrumbSchema($breadcrumbs)],
-        ]);
-
-        return $response;
     }
 
     /**
@@ -726,7 +718,10 @@ class PublicPageController extends PublicController
             ],
         ];
 
-        $response = Inertia::render('Public/CalendarEvent', [
+        Head::schema($this->getBreadcrumbSchema($breadcrumbs));
+        Head::schema($calendar->toEventSchema());
+
+        return Inertia::render('Public/CalendarEvent', [
             'event' => [
                 ...$calendar->toArray(),
                 'images' => $calendar->getMedia('images'),
@@ -736,14 +731,5 @@ class PublicPageController extends PublicController
             'googleLink' => $calendar->googleLink(),
             'meeting' => $meeting,
         ]);
-
-        $response->withViewData([
-            'JSONLD_Schemas' => [
-                $this->getBreadcrumbSchema($breadcrumbs),
-                $calendar->toEventSchema(),
-            ],
-        ]);
-
-        return $response;
     }
 }

@@ -33,15 +33,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
+use Laravel\Head\Schema\Organization;
+use Laravel\Head\Schema\SchemaFactory;
+use Laravel\Head\Schema\SchemaObject;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
 use Spatie\Feed\Feedable;
 use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
-use Spatie\SchemaOrg\NewsArticle;
-use Spatie\SchemaOrg\Organization;
 use Spatie\Sitemap\Contracts\Sitemapable;
 use Spatie\Sitemap\Tags\Url;
 
@@ -139,23 +139,6 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
     public function afterImageMediaChanged(string $collection): void
     {
         $this->touch();
-    }
-
-    /**
-     * Readers not yet moved to media keep reading `image` and `image_author`.
-     *
-     * Transitional(legacy-images): remove once nothing reads the columns, then drop them.
-     */
-    public function imageCacheColumns(): array
-    {
-        return Schema::hasColumn('news', 'image')
-            ? ['image' => ['url' => 'image', 'author' => 'image_author', 'conversion' => 'large']]
-            : [];
-    }
-
-    public function legacyImageColumns(): array
-    {
-        return ['image' => ['url' => 'image', 'author' => 'image_author']];
     }
 
     #[\Override]
@@ -538,47 +521,39 @@ class News extends Model implements Feedable, ImageMediaOwner, Sitemapable
         return $this->getFirstMedia('image')?->getUrl();
     }
 
-    public function toNewsArticleSchema()
+    public function toNewsArticleSchema(): SchemaObject
     {
-        $schema = new NewsArticle;
+        $schema = app(SchemaFactory::class)->make('NewsArticle');
 
-        $imageUrl = $this->getImageUrl();
-        if ($imageUrl !== null) {
-            $imageUrl = str_starts_with($imageUrl, 'http') ? $imageUrl : url($imageUrl);
-            $schema = $schema->image($imageUrl);
+        if ($imageUrl = $this->getImageUrl()) {
+            $schema->set('image', str_starts_with($imageUrl, 'http') ? $imageUrl : url($imageUrl));
         }
 
-        $schema = $schema->datePublished($this->publish_time);
-        $schema = $schema->dateModified($this->updated_at);
-        $schema = $schema->headline($this->title);
-
-        // Add description from short field
-        if ($this->short) {
-            $schema = $schema->description(strip_tags($this->short));
-        }
+        $schema
+            ->set('datePublished', $this->publish_time)
+            ->set('dateModified', $this->updated_at)
+            ->set('headline', $this->title ?: null)
+            ->set('description', strip_tags((string) $this->short) ?: null);
 
         if ($this->highlights !== []) {
-            $abstract = array_map(
+            $abstract = array_filter(array_map(
                 static fn (string $html): string => html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
                 $this->highlights,
-            );
-            $schema = $schema->abstract(implode(' • ', $abstract));
+            ));
+            $schema->set('abstract', implode(' • ', $abstract) ?: null);
         }
 
         $organization = (new Organization)
-            ->name($this->tenant->shortname)
-            ->url(route('home', ['subdomain' => $this->tenant->subdomain(), 'lang' => $this->lang]));
+            ->set('name', $this->tenant->shortname ?: null)
+            ->url(route('home', ['subdomain' => $this->tenant->subdomain(), 'lang' => $this->lang]))
+            ->set('alternateName', $this->tenant->fullname ?: null);
 
-        // Add full organization name if available
-        if ($this->tenant->fullname) {
-            $organization = $organization->alternateName($this->tenant->fullname);
-        }
-
-        $schema = $schema->author($organization);
-        $schema = $schema->publisher($organization);
+        $schema
+            ->set('author', $organization)
+            ->set('publisher', $organization);
 
         if ($url = $this->publicUrl()) {
-            $schema = $schema->mainEntityOfPage($url)->url($url);
+            $schema->set('mainEntityOfPage', $url)->set('url', $url);
         }
 
         return $schema;

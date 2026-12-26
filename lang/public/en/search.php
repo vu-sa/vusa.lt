@@ -150,6 +150,7 @@ return [
     'newest_first' => '(newest first)',
     'by_query' => 'for',
     'no_documents_found' => 'No documents found',
+    'show_expired_documents' => 'Also show no longer valid (:count)',
     'min_chars_search' => 'Enter at least 3 characters to search',
     'enter_search_or_browse' => 'Enter search terms or browse all documents',
     'view_mode_list' => 'List',

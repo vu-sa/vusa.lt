@@ -2,6 +2,8 @@ export interface CollectionQuickFilter {
   id: string;
   label: string;
   active: boolean;
+  /** Its count just changed under the reader. */
+  changed?: boolean;
   spotlight?: { id: string; title: string; description: string };
 }
 

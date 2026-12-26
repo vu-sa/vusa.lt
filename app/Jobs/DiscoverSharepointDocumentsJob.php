@@ -2,8 +2,10 @@
 
 namespace App\Jobs;
 
+use App\Events\RecordUpdated;
 use App\Services\Documents\SharepointDocumentDiscovery;
 use App\Settings\DocumentDiscoverySettings;
+use App\Support\LiveRecords;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -35,14 +37,18 @@ class DiscoverSharepointDocumentsJob implements ShouldBeUnique, ShouldQueue
 
     public function handle(SharepointDocumentDiscovery $discovery, DocumentDiscoverySettings $settings): void
     {
-        // Decided here rather than by a second schedule, which the unique lock would silently drop.
-        $lastFull = $settings->last_full_run_at;
-        $full = $this->full || ($lastFull !== null && Carbon::parse($lastFull)->lt(now()->subDays(self::FULL_LISTING_EVERY_DAYS)));
+        try {
+            // Decided here rather than by a second schedule, which the unique lock would silently drop.
+            $lastFull = $settings->last_full_run_at;
+            $full = $this->full || ($lastFull !== null && Carbon::parse($lastFull)->lt(now()->subDays(self::FULL_LISTING_EVERY_DAYS)));
 
-        $result = $discovery->run(full: $full);
+            $result = $discovery->run(full: $full);
 
-        if ($result->wasAborted() || $result->failed > 0) {
-            Log::warning('SharePoint document discovery did not finish cleanly', $result->toArray());
+            if ($result->wasAborted() || $result->failed > 0) {
+                Log::warning('SharePoint document discovery did not finish cleanly', $result->toArray());
+            }
+        } finally {
+            (new RecordUpdated(LiveRecords::DOCUMENT_DISCOVERY))->send();
         }
     }
 }

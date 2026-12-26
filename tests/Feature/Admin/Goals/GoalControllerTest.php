@@ -398,6 +398,12 @@ describe('agenda items', function (): void {
         expect($step->fresh())->not->toBeNull();
     });
 
+    test('rejects an array as the goal id when linking an agenda item', function (): void {
+        asUser($this->editor)->postJson(route('agendaItems.goals.store', $this->agendaItem), [
+            'goal_id' => [$this->goal->id],
+        ])->assertUnprocessable()->assertJsonValidationErrors('goal_id');
+    });
+
     test('adding an agenda item to a goal logs a step dated by its meeting, and removing it takes the step away', function (): void {
         asUser($this->editor)->post(route('agendaItems.goals.store', $this->agendaItem), ['goal_id' => $this->goal->id])
             ->assertRedirect()->assertSessionHasNoErrors();

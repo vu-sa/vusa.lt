@@ -161,12 +161,3 @@ test('existing duty photos take precedence even when a source period starts earl
     expect($survivor->getFirstMedia('photo')->id)->toBe($existing->id)
         ->and($survivor->additional_photo_focal_point)->toBe('70% 80%');
 })->with([false, true]);
-
-test('legacy profile photo references remain paired with their focal point on duty periods', function (): void {
-    $this->source->update(['profile_photo_path' => '/missing-legacy-photo.jpg', 'profile_photo_focal_point' => '10% 20%']);
-
-    asUser($this->actor)->post(route('users.mergeUsers'), ($this->payload)())->assertSessionHasNoErrors();
-
-    expect($this->sourcePeriod->fresh()->additional_photo)->toBe('/missing-legacy-photo.jpg')
-        ->and($this->sourcePeriod->fresh()->additional_photo_focal_point)->toBe('10% 20%');
-});

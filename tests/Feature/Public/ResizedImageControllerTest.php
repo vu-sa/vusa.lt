@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\ContentPart;
-use App\Support\Media\ImageData;
 use App\Support\Media\ResizableImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -114,6 +113,5 @@ test('CMS blocks serialize source-checked candidates including a nonstandard nat
     expect($part->toArray()['image_srcsets'])->toBe([
         '/uploads/files/hero.jpg' => '/img/400/files/hero.jpg 400w, /img/900/files/hero.jpg 900w, /uploads/files/hero.jpg 1200w',
     ])
-        ->and(ImageData::fromLegacy('/uploads/files/hero.jpg')['srcset'])->toBe($part->toArray()['image_srcsets']['/uploads/files/hero.jpg'])
         ->and(ResizableImage::withSrcset('<img src="/uploads/files/missing.jpg">'))->toBe('<img src="/uploads/files/missing.jpg">');
 });

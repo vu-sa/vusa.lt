@@ -182,6 +182,7 @@ return [
 
     'archive' => [
         'empty' => 'No posts in the archive yet.',
+        'load_failed' => 'Could not load the messages.',
         'no_access' => 'The archive is visible to the list’s recipients and those who manage it.',
         'attachments' => 'Attachments',
         'open' => 'Open in Mailman',

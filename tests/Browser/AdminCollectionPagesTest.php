@@ -111,7 +111,7 @@ it('keeps collection actions reachable across widths and themes', function (): v
         $page->script('document.documentElement.classList.remove("dark")');
     }
 
-    navigateTo($page, '/mano/tenants');
+    $page->navigate('/mano/tenants');
     foreach ([390, 820, 1180, 1440] as $width) {
         $page->resize($width, 900);
         waitForInertiaRender($page, '[data-slot=collection-row-actions]');
@@ -123,7 +123,7 @@ it('keeps collection actions reachable across widths and themes', function (): v
         $page->click('[role=alertdialog] button:has-text("Atšaukti")');
     }
 
-    navigateTo($page, '/mano/duties?showDeleted=true&view=table');
+    $page->navigate('/mano/duties?showDeleted=true&view=table');
     foreach ([820, 1180] as $width) {
         $page->resize($width, 900);
         waitForInertiaRender($page, '[data-slot=collection-table] [data-slot=collection-row-actions]');
@@ -219,7 +219,7 @@ it('mounts every admin page without JavaScript errors and fits a phone without s
         $page->resize($width, $width === 390 ? 844 : 900);
 
         foreach (ADMIN_PAGES as $path) {
-            navigateTo($page, $path);
+            $page->navigate($path);
             waitForInertiaRender($page, '[data-slot=admin-shell] main');
 
             foreach ($page->page()->javaScriptErrors() as $error) {
@@ -250,7 +250,7 @@ describe('Puslapiai', function (): void {
             ->assertPresent('[data-slot=collection-filter-bar] button[aria-pressed="false"]')
             ->assertNoJavaScriptErrors();
 
-        navigateTo($page, '/mano/pages?showDeleted=true');
+        $page->navigate('/mano/pages?showDeleted=true');
         waitForInertiaRender($page, '[data-slot=collection-table]');
         $page->assertNoJavaScriptErrors();
 
@@ -266,7 +266,7 @@ describe('Puslapiai', function (): void {
         $page->assertPresent('[data-slot=collection-table]');
         expect($page->script(NO_SIDEWAYS_SCROLL))->toBeTrue();
 
-        navigateTo($page, '/mano/pages?showDeleted=true&view=preview');
+        $page->navigate('/mano/pages?showDeleted=true&view=preview');
         waitForInertiaRender($page, '[data-slot=collection-rows]');
         $page->assertPresent('[data-slot=collection-preview] [data-slot=collection-row-actions]');
         expect($page->script('document.querySelector("[data-slot=collection-rows] [data-slot=collection-row-actions]")'))->toBeNull()
@@ -281,6 +281,8 @@ describe('Puslapiai', function (): void {
 
 describe('Žymos', function (): void {
     it('opens the tag editor as a phone-sized sheet without JavaScript errors', function (): void {
+        // An empty list repeats the create button.
+        Tag::factory()->create();
         $page = openAdminPage('/mano/tags', 390, 844);
 
         $page->click('button:has-text("Nauja žyma")')

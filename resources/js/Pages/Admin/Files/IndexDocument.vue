@@ -8,6 +8,7 @@
     :pending-count="discovery.counts.pending"
     :removed-count="discovery.counts.removed"
     :refresh-key="discovery.lastRunAt"
+    :changed-counts
   >
     <template #actions>
       <FilePicker v-if="pickerAvailable" @pick="handlePick">
@@ -156,7 +157,7 @@
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Pencil, ExternalLink, EyeOff, FileUp, RefreshCw } from '@lucide/vue';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onScopeDispose, ref } from 'vue';
 
 import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
 import { highlightText, matchTitle } from '@/Search/core/matches';
@@ -172,11 +173,13 @@ import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import DocumentPreview from '@/Components/Files/DocumentPreview.vue';
 import { Button } from '@/Components/ui/button';
 import { Spinner } from '@/Components/ui/spinner';
+import { useLiveChanges } from '@/Composables/useLiveChanges';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import FilePicker from '@/Components/Files/Sharepoint/FilePicker.vue';
 import { isPickerAvailable, pickedDocuments, type Item } from '@/Components/Files/Sharepoint/picker';
+import { onLiveUpdate } from '@/Plugins/inertiaLive';
 import type { DocumentSearchResult } from '@/Search/core/types';
 import { formatRecordDate, formatDate, formatNearDate } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
@@ -319,42 +322,36 @@ function handlePick(items: Item[]): void {
   });
 }
 
+const DISCOVERY_CHANNEL = 'document-discovery';
 const discoverLoading = ref(false);
 
-// The check runs in the background; watch for it to finish so new files and counts appear without a reload.
-const DISCOVERY_POLL_MS = 5000;
-const DISCOVERY_POLL_LIMIT = 36;
-let discoveryPoll: ReturnType<typeof setTimeout> | null = null;
+// Ends the spinner if the check's event never arrives, e.g. while the socket is down.
+const DISCOVERY_TIMEOUT_MS = 180_000;
+let discoveryTimeout: ReturnType<typeof setTimeout> | undefined;
 
-function stopDiscoveryPolling(): void {
-  if (discoveryPoll) clearTimeout(discoveryPoll);
-  discoveryPoll = null;
+function stopWaitingForDiscovery(): void {
+  clearTimeout(discoveryTimeout);
   discoverLoading.value = false;
 }
 
-function waitForDiscovery(startedFrom: string | null, attempt = 1): void {
-  if (attempt > DISCOVERY_POLL_LIMIT || (props.discovery?.lastRunAt ?? null) !== startedFrom) {
-    stopDiscoveryPolling();
-    return;
-  }
-
-  discoveryPoll = setTimeout(() => {
-    router.reload({ only: ['discovery'], onFinish: () => waitForDiscovery(startedFrom, attempt + 1) });
-  }, DISCOVERY_POLL_MS);
-}
-
-onBeforeUnmount(stopDiscoveryPolling);
+// The event, not `lastRunAt`: a failed check leaves that unchanged.
+const { changedIds: changedCounts } = useLiveChanges(() => DISCOVERY_CHANNEL, () => Object.entries(props.discovery?.counts ?? {}).map(([id, count]) => ({ id, count })));
+onScopeDispose(onLiveUpdate(({ channel }) => {
+  if (channel === DISCOVERY_CHANNEL) stopWaitingForDiscovery();
+}));
+onScopeDispose(stopWaitingForDiscovery);
 
 function handleDiscover(): void {
-  const startedFrom = props.discovery?.lastRunAt ?? null;
-
   discoverLoading.value = true;
+  discoveryTimeout = setTimeout(() => {
+    stopWaitingForDiscovery();
+    router.reload({ only: ['discovery'] });
+  }, DISCOVERY_TIMEOUT_MS);
   router.post(route('documents.discover'), {}, {
     preserveScroll: true,
-    // The same page instance keeps watching; a fresh one would lose the poll.
+    // A fresh page instance would lose the spinner.
     preserveState: true,
-    onSuccess: () => waitForDiscovery(startedFrom),
-    onError: () => stopDiscoveryPolling(),
+    onError: stopWaitingForDiscovery,
   });
 }
 

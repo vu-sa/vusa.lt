@@ -69,12 +69,23 @@ export function csrfHeaders(): Record<string, string> {
   return typeof propToken === 'string' && propToken !== '' ? { 'X-CSRF-TOKEN': propToken } : {};
 }
 
+let socketId: () => string | null = () => null;
+
+/** Set by the live transport. Importing Inertia's own resolver would load all of its core into every spec. */
+export function sendSocketIdFrom(resolve: () => string | null): void {
+  socketId = resolve;
+}
+
 export function jsonHeaders(withBody: boolean): Record<string, string> {
+  const socket = socketId();
+
   return {
     'Accept': 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
     ...(withBody ? { 'Content-Type': 'application/json' } : {}),
     ...csrfHeaders(),
+    // Keeps this tab's own save from coming back as someone else's live update.
+    ...(socket ? { 'X-Socket-ID': socket } : {}),
   };
 }
 

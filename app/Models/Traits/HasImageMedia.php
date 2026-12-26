@@ -33,7 +33,7 @@ trait HasImageMedia
     {
         $media = $this->getFirstMedia($collection);
 
-        return $media !== null ? ImageData::fromMedia($media) : $this->legacyImageData($collection);
+        return $media !== null ? ImageData::fromMedia($media) : null;
     }
 
     /**
@@ -115,45 +115,5 @@ trait HasImageMedia
         $appUrl = rtrim((string) config('app.url'), '/');
 
         return $appUrl !== '' && str_starts_with($url, $appUrl.'/') ? substr($url, strlen($appUrl)) : $url;
-    }
-
-    /**
-     * The owner columns a collection replaced, keyed by collection: `url`, and optionally `focal`
-     * and `author`.
-     *
-     * Transitional(legacy-images): remove when media:migrate-images --status shows 0 pending.
-     *
-     * @return array<string, array{url: string, focal?: string, author?: string}>
-     */
-    public function legacyImageColumns(): array
-    {
-        return [];
-    }
-
-    /**
-     * Transitional(legacy-images): remove when media:migrate-images --status shows 0 pending.
-     *
-     * @return ImageDataArray|null
-     */
-    public function legacyImageData(string $collection): ?array
-    {
-        $columns = $this->legacyImageColumns()[$collection] ?? null;
-
-        if ($columns === null) {
-            return null;
-        }
-
-        return ImageData::fromLegacy(
-            $this->stringAttribute($columns['url']),
-            isset($columns['focal']) ? $this->stringAttribute($columns['focal']) : null,
-            isset($columns['author']) ? $this->stringAttribute($columns['author']) : null,
-        );
-    }
-
-    private function stringAttribute(string $key): ?string
-    {
-        $value = $this->getAttribute($key);
-
-        return is_string($value) ? $value : null;
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Events\RecordUpdated;
 use App\Events\ReservationResourceCreated;
 use App\Models\Approval;
 use App\Models\Comment;
@@ -35,7 +36,7 @@ it('moves intact bookings, comments, tasks and participants, then redirects the 
     $resource = Resource::factory()->create(['capacity' => 10]);
     $start = now()->addDay()->startOfHour();
     $end = $start->copy()->addHours(2);
-    Event::fake([ReservationResourceCreated::class]);
+    Event::fake([ReservationResourceCreated::class, RecordUpdated::class]);
     $existing = $this->target->bookingItems()->create(['resource_id' => $resource->id, 'start_time' => $start, 'end_time' => $end, 'state' => 'reserved']);
     $moved = $this->source->bookingItems()->create(['resource_id' => $resource->id, 'start_time' => $start, 'end_time' => $end->copy()->addHour(), 'state' => 'lent', 'quantity' => 2]);
     $approval = Approval::factory()->for($moved, 'approvable')->create(['decision' => 'approved']);
@@ -78,6 +79,11 @@ it('moves intact bookings, comments, tasks and participants, then redirects the 
         ->and($this->target->users()->count())->toBe(2)
         ->and(ResourceCapacityCalculator::available($resource, $start, $end))->toBe($available);
     $this->assertModelMissing($this->source);
+
+    Event::assertDispatchedTimes(RecordUpdated::class, 2);
+    foreach ([$this->target, $this->source] as $reservation) {
+        Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event) => $event->broadcastOn()->name === "private-records.reservation.{$reservation->id}");
+    }
 
     asUser($participant)->get(route('reservations.show', $this->source))->assertRedirect(route('reservations.show', $this->target));
     asUser(User::factory()->create())->get(route('reservations.show', $this->source))->assertForbidden();

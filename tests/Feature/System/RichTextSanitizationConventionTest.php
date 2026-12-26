@@ -69,7 +69,6 @@ const PLAIN_TEXT_COLUMNS = [
     'support_requests.selected_text' => 'text the reporter selected on the page',
     'tasks.description' => 'plain input',
     'text_box_submissions.text' => 'plain input',
-    'types.description' => 'legacy type, no edit form',
     'votes.note' => 'plain input',
 ];
 

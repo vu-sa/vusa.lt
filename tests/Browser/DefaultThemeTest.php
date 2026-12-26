@@ -21,7 +21,7 @@ it('starts the admin app in light mode even when the system prefers dark', funct
     $user = makeUser(Tenant::query()->first());
     $page = loginAsAdmin($user);
     $page->script('localStorage.removeItem("vueuse-color-scheme")');
-    navigateTo($page, '/mano');
+    $page->navigate('/mano');
     waitForInertiaRender($page);
 
     expect($page->script('localStorage.getItem("vueuse-color-scheme")'))->toBe('light')
@@ -33,7 +33,7 @@ it('keeps a saved dark choice', function (): void {
     $page = visitPublicSubdomain('www', '/lt/naujienos');
     $page->script('localStorage.setItem("vueuse-color-scheme", "dark")');
     // The full URL: a relative navigate() resolves against the plugin's 127.0.0.1 origin, whose assets are CORS-blocked.
-    navigateTo($page, $page->script('location.href'));
+    $page->navigate($page->script('location.href'));
     waitForInertiaRender($page);
 
     expect($page->script('localStorage.getItem("vueuse-color-scheme")'))->toBe('dark')

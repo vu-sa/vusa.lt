@@ -87,11 +87,11 @@ it('opens articles for you from the Wiki menu and switches grouping on its own p
         ->assertVisible('#documents-'.$section->id)
         ->assertAttribute('[data-testid=documents-view-sections]', 'aria-pressed', 'true');
     $page->resize(390, 844)->assertNoJavaScriptErrors();
-    navigateTo($page, route('knowledgeBase.mine', ['view' => 'sections'], absolute: false));
+    $page->navigate(route('knowledgeBase.mine', ['view' => 'sections'], absolute: false));
     $page->assertAttribute('[data-testid=documents-view-sections]', 'aria-pressed', 'true');
-    navigateTo($page, route('knowledgeBase.show', absolute: false));
+    $page->navigate(route('knowledgeBase.show', absolute: false));
     $page->assertVisible('[data-slot=wiki-search] input');
-    navigateTo($page, route('learningPath.show', absolute: false));
+    $page->navigate(route('learningPath.show', absolute: false));
     $page->assertVisible('[data-slot=documents-entry] [data-slot=wiki-progress-assigned]')
         ->assertNotPresent('[data-slot=learning-summary]')->assertNotPresent('[data-slot=wiki-progress-legend]')
         ->assertVisible('[data-slot=learning-coordinators]')
@@ -122,7 +122,7 @@ it('lets a reader complete an off-path article in the built app', function (): v
     $page->hover('[data-slot=article-related] a')->assertVisible('[data-slot=wiki-link-card]')
         ->assertSee('Komitetas rūpinasi studijų programa.');
     $page->click('[data-testid=step-checkbox]')->assertAttribute('[data-testid=step-checkbox]', 'aria-checked', 'true');
-    navigateTo($page, route('knowledgeItems.show', $item, absolute: false));
+    $page->navigate(route('knowledgeItems.show', $item, absolute: false));
     $page->assertAttribute('[data-testid=step-checkbox]', 'aria-checked', 'true')->assertNoJavaScriptErrors();
 });
 

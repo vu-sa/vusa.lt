@@ -123,6 +123,14 @@ export const useDocumentSearch = (): DocumentSearchController => {
     baseSearch.debouncedSearch();
   };
 
+  // Not mergedFacets: those fall back to the unsearched count when nothing expired matches.
+  const hiddenExpiredCount = computed<number>(() => {
+    const statuses = baseSearch.filters.value.effectStatuses ?? defaultEffectStatuses;
+    if (!hasQuery.value || statuses.length === 0 || statuses.includes('false')) return 0;
+    const facet = baseSearch.facets.value.find(({ field }) => field === 'is_in_effect');
+    return facet?.values.find(({ value }) => value === 'false')?.count ?? 0;
+  });
+
   const toggleEffectStatus = (value: DocumentEffectStatusValue) => {
     const current = baseSearch.filters.value.effectStatuses ?? defaultEffectStatuses;
     baseSearch.filters.value = {
@@ -384,6 +392,7 @@ export const useDocumentSearch = (): DocumentSearchController => {
     filters: baseSearch.filters,
     hasQuery,
     activeSort,
+    hiddenExpiredCount,
     viewMode: computed(() => documentPreferences.value.viewMode),
     recentSearches: computed(() => documentPreferences.value.recentSearches),
 

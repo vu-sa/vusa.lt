@@ -11,6 +11,7 @@ import { notifySessionExpired } from './Composables/apiRequest';
 import { initPWA } from './Composables/usePWA';
 import { initProgress } from './Composables/useTutorialProgress';
 import { isReducedMotionActive, useAccessibilityPreferences } from './Composables/useAccessibilityPreferences';
+import { createLiveTransport } from './Plugins/inertiaLive';
 import { createTranslationResolver, type TranslationModule } from './Utils/resolveTranslations';
 import { wantsViewTransition } from './Utils/viewTransition';
 
@@ -39,6 +40,7 @@ const metaTitle
 const pageTitle = metaTitle.replace(' - VU SA', '');
 
 createInertiaApp({
+  live: createLiveTransport(),
   title: (title) => {
     return title ? `${title} - VU SA` : pageTitle;
   },

@@ -69,7 +69,7 @@ it('renders document prefix search across widths and themes without JavaScript e
         }
     }
     $page->assertNoJavaScriptErrors();
-    navigateTo($page, '/lt/dokumentai');
+    $page->navigate('/lt/dokumentai');
     $page->assertVisible('[data-slot="recommended-documents"]');
     $page->click('button[aria-label="Rikiuoti"]');
     $newestFirst = '[role="menu"] [role="menuitemradio"][aria-checked="true"]:has-text("Naujausi pirmi")';
@@ -88,7 +88,7 @@ it('saves a selected document recommendation through the settings form', functio
     $page->fill('#recommendation-phrases-0', 'įstatai, VU SA įstatai');
     $page->click('[data-testid="form-page-save"]');
     $page->assertDontSee('Pasirinkta recommendations');
-    navigateTo($page, '/mano/settings/documents');
+    $page->navigate('/mano/settings/documents');
     $page->assertValue('#recommendation-phrases-0', 'įstatai, VU SA įstatai');
     foreach ([390, 820, 1440] as $width) {
         $page->resize($width, 844);

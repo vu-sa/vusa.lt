@@ -134,3 +134,30 @@ it.each([true, false])('opens the mailing list edit sheet from its collection li
   wrapper.unmount();
   window.history.replaceState({}, '', '/');
 });
+
+describe('mailing list archive', () => {
+  it('says when older messages could not be loaded and lets the same button retry', async () => {
+    const fetchNext = vi.fn();
+    const wrapper = mount(ShowMailingList, {
+      props: mountPage().props() as never,
+      global: {
+        stubs: {
+          ...commonStubs,
+          RecordPage: { template: '<div><slot name="archyvas" /></div>' },
+          MailingListSheetForm: true,
+          MailingListArchive: true,
+          ConfirmDialog: true,
+          Deferred: { template: '<div><slot /></div>' },
+          InfiniteScroll: {
+            setup: () => ({ fetchNext }),
+            template: '<div><slot name="next" :loading="false" :has-more="true" :failed="true" :fetch="fetchNext" /></div>',
+          },
+        },
+      },
+    });
+
+    expect(wrapper.get('[role="alert"]').text()).toBeTruthy();
+    await wrapper.get('button').trigger('click');
+    expect(fetchNext).toHaveBeenCalledOnce();
+  });
+});

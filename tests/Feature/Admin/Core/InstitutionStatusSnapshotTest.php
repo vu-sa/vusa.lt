@@ -1,13 +1,16 @@
 <?php
 
+use App\Enums\InstitutionActivityStatus;
 use App\Models\Institution;
 use App\Models\InstitutionCheckIn;
 use App\Models\InstitutionStatusSnapshot;
 use App\Models\Meeting;
 use App\Models\Tenant;
 use App\Services\InstitutionStatusSnapshotService;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 
 pest()->use(RefreshDatabase::class);
 
@@ -21,6 +24,13 @@ beforeEach(function (): void {
 function snapshotFor(Tenant $tenant, string $day): InstitutionStatusSnapshot
 {
     return InstitutionStatusSnapshot::query()->where('tenant_id', $tenant->id)->whereDate('taken_on', $day)->firstOrFail();
+}
+
+function capturedStatusRows(): array
+{
+    return InstitutionStatusSnapshot::query()->orderBy('taken_on')->orderBy('tenant_id')->get()
+        ->map(fn ($row) => $row->attributesToArray())
+        ->map(fn ($row) => array_diff_key($row, ['id' => true]))->all();
 }
 
 test('a late-registered meeting is activity on the day it was entered, not a rewrite of the past', function (): void {
@@ -71,6 +81,21 @@ test('capturing a range twice keeps one row per padalinys and day, and never sto
         ->and($rows->pluck('taken_on')->map->toDateString()->contains('2026-10-20'))->toBeFalse();
 });
 
+test('changes in attention are counted from the stored day before, not from a replay of it', function (): void {
+    // Replayed, the institution has no activity on either day, so nothing would have changed.
+    InstitutionStatusSnapshot::factory()->for($this->tenant)->create([
+        'taken_on' => '2026-10-18',
+        'institution_statuses' => [$this->institution->id => InstitutionActivityStatus::Healthy->value],
+    ]);
+
+    app(InstitutionStatusSnapshotService::class)->capture(now()->subDay(), now()->subDay(), reconstructed: false);
+
+    $snapshot = snapshotFor($this->tenant, '2026-10-19');
+    expect($snapshot->no_activity)->toBe(1)
+        ->and($snapshot->entered_attention)->toBe(1)
+        ->and($snapshot->left_attention)->toBe(0);
+});
+
 test('metrics:reps:snapshot closes yesterday, and --from rebuilds a range as reconstructed', function (): void {
     Artisan::call('metrics:reps:snapshot');
 
@@ -80,4 +105,51 @@ test('metrics:reps:snapshot closes yesterday, and --from rebuilds a range as rec
 
     expect(InstitutionStatusSnapshot::query()->where('tenant_id', $this->tenant->id)->count())->toBe(180)
         ->and(snapshotFor($this->tenant, '2026-10-17')->is_reconstructed)->toBeTrue();
+});
+
+test('capture resumes after a failed progress callback without rewriting committed days', function (): void {
+    $service = app(InstitutionStatusSnapshotService::class);
+    $from = CarbonImmutable::parse('2026-10-16');
+    $progress = 0;
+    expect(fn () => $service->capture($from, now(), false, progress: function () use (&$progress): void {
+        if (++$progress === 2) {
+            throw new RuntimeException('Interrupted');
+        }
+    }))->toThrow(RuntimeException::class, 'Interrupted');
+    $committed = capturedStatusRows();
+
+    expect(collect($committed)->pluck('taken_on')->unique()->values()->all())->toBe(['2026-10-16', '2026-10-17']);
+    $service->capture($from, now(), false);
+    expect(array_slice(capturedStatusRows(), 0, count($committed)))->toBe($committed);
+});
+
+test('a failed bulk write rolls back only its day', function (): void {
+    $writes = 0;
+    $interrupt = true;
+    DB::listen(function ($query) use (&$writes, &$interrupt): void {
+        if ($interrupt && str_starts_with($query->sql, 'insert') && str_contains($query->sql, 'institution_status_snapshots') && ++$writes === 2) {
+            throw new RuntimeException('Write interrupted');
+        }
+    });
+    $service = app(InstitutionStatusSnapshotService::class);
+    expect(fn () => $service->capture(now()->subDays(3), now(), false))->toThrow(RuntimeException::class, 'Write interrupted')
+        ->and(InstitutionStatusSnapshot::query()->pluck('taken_on')->map->toDateString()->unique()->values()->all())->toBe(['2026-10-17']);
+
+    $interrupt = false;
+    $service->capture(now()->subDays(3), now(), false);
+    expect(InstitutionStatusSnapshot::query()->distinct()->count('taken_on'))->toBe(3);
+});
+
+test('snapshot reads are constant and writes are batched by day', function (): void {
+    $queries = [];
+    DB::listen(function ($query) use (&$queries): void {
+        if (str_contains($query->sql, 'institution_status_snapshots')) {
+            $queries[] = $query->sql;
+        }
+    });
+
+    app(InstitutionStatusSnapshotService::class)->capture(now()->subDays(3), now(), false);
+
+    expect(collect($queries)->filter(fn ($sql) => str_starts_with($sql, 'select')))->toHaveCount(1)
+        ->and(collect($queries)->filter(fn ($sql) => str_starts_with($sql, 'insert')))->toHaveCount(3);
 });

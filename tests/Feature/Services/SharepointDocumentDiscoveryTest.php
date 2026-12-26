@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\DocumentStatus;
+use App\Events\RecordUpdated;
 use App\Exceptions\SharepointDeltaExpiredException;
 use App\Exceptions\SharepointThrottledException;
 use App\Jobs\DiscoverSharepointDocumentsJob;
@@ -16,6 +17,7 @@ use App\Services\SystemMonitorService;
 use App\Settings\DocumentDiscoverySettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Microsoft\Graph\Generated\Models\Deleted;
 use Microsoft\Graph\Generated\Models\DriveItem;
@@ -667,6 +669,8 @@ test('a long throttle pauses discovery without moving the checkpoint', function 
 });
 
 test('the scheduled job turns a run into a full listing once a week', function (?string $lastFull, bool $expectFull): void {
+    Event::fake([RecordUpdated::class]);
+
     $settings = app(DocumentDiscoverySettings::class);
     $settings->last_full_run_at = $lastFull;
     $settings->save();
@@ -675,7 +679,28 @@ test('the scheduled job turns a run into a full listing once a week', function (
     $discovery->shouldReceive('run')->once()->with($expectFull)->andReturn(new DiscoveryResult);
 
     (new DiscoverSharepointDocumentsJob)->handle($discovery, app(DocumentDiscoverySettings::class));
+
+    Event::assertDispatchedOnce(RecordUpdated::class);
+    Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event) => $event->broadcastOn()->name === 'private-document-discovery'
+        && $event->broadcastWith()['actor'] === null);
 })->with([
     'recent full listing' => [fn () => now()->subDays(2)->toIso8601String(), false],
     'over a week ago' => [fn () => now()->subDays(8)->toIso8601String(), true],
 ]);
+
+test('a failed discovery run refreshes document managers without advancing the last run', function (): void {
+    Event::fake([RecordUpdated::class]);
+    $settings = app(DocumentDiscoverySettings::class);
+    $settings->last_run_at = '2026-10-01T00:00:00+03:00';
+    $settings->save();
+    $discovery = Mockery::mock(SharepointDocumentDiscovery::class);
+    $discovery->shouldReceive('run')->once()->andThrow(new RuntimeException('SharePoint unavailable'));
+
+    expect(fn () => (new DiscoverSharepointDocumentsJob)->handle($discovery, $settings))
+        ->toThrow(RuntimeException::class, 'SharePoint unavailable');
+
+    Event::assertDispatchedOnce(RecordUpdated::class);
+    Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event) => $event->broadcastOn()->name === 'private-document-discovery'
+        && $event->broadcastWith()['actor'] === null);
+    expect(app(DocumentDiscoverySettings::class)->last_run_at)->toBe('2026-10-01T00:00:00+03:00');
+});

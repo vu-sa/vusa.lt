@@ -33,6 +33,15 @@ beforeEach(function (): void {
 });
 
 describe('unauthorized access', function (): void {
+    test('an unusable id beside another unit\'s programme does not skip its delete check', function (): void {
+        $foreign = StudyProgram::factory()->create(['tenant_id' => $this->otherTenant->id]);
+
+        asUser($this->admin)->postJson(route('studyPrograms.mergeStudyPrograms'), [
+            'target_study_program_id' => $this->studyProgram->id,
+            'source_study_program_ids' => [$foreign->id, 'nera-tokio'],
+        ])->assertForbidden();
+    });
+
     test('cannot index study programs', function (): void {
         $this->actingAs($this->user);
 
@@ -287,6 +296,19 @@ describe('validation', function (): void {
 });
 
 describe('merge functionality', function (): void {
+    test('rejects an array in a scalar study program merge id', function (bool $targetIsArray, string $field): void {
+        $target = StudyProgram::factory()->for($this->tenant)->create();
+        $source = StudyProgram::factory()->for($this->tenant)->create();
+
+        asUser($this->admin)->postJson(route('studyPrograms.merge'), [
+            'target_study_program_id' => $targetIsArray ? [$target->id] : $target->id,
+            'source_study_program_ids' => $targetIsArray ? [$source->id] : [[$source->id]],
+        ])->assertUnprocessable()->assertJsonValidationErrors($field);
+    })->with([
+        'target id' => [true, 'target_study_program_id'],
+        'source id' => [false, 'source_study_program_ids.0'],
+    ]);
+
     test('rejects duplicate source study program ids without deleting the source', function (): void {
         $this->actingAs($this->admin);
 

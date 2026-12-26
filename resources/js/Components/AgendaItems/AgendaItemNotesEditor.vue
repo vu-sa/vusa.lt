@@ -65,9 +65,11 @@ const props = withDefaults(defineProps<{
   contentClass: undefined,
 });
 
-const emit = defineEmits<{ htmlChange: [html: string] }>();
+const emit = defineEmits<{ htmlChange: [html: string]; contentError: [] }>();
 
 const linkOpen = ref(false);
+/** The shared notes hold content this build's schema does not know, so its HTML would be missing it. */
+let contentInvalid = false;
 const mentionPluginKey = new PluginKey('agendaMention');
 
 /** "@" → mention the meeting's student representatives. */
@@ -83,8 +85,23 @@ const mentionSuggestion = {
   render: createSuggestionRenderer<NotesMentionUser, { id: string; label: string }>(AgendaItemNotesMentionList, mentionPluginKey),
 };
 
+/** Waits a microtask: the Yjs binding renders the reduced content just before it reports `contentError`. */
+function reportHtml(instance: Editor): void {
+  queueMicrotask(() => {
+    if (contentInvalid || instance.isDestroyed) return;
+    emit('htmlChange', instance.getHTML());
+  });
+}
+
 const editor = useEditor({
   editable: props.editable,
+  // Without it the Yjs binding deletes unknown nodes from the shared doc, for everyone.
+  enableContentCheck: true,
+  onContentError: ({ editor: instance }) => {
+    contentInvalid = true;
+    instance.setEditable(false);
+    emit('contentError');
+  },
   extensions: [
     // Yjs owns history; StarterKit history would conflict with collaborative undo.
     StarterKit.configure({
@@ -121,12 +138,8 @@ const editor = useEditor({
       'class': 'rc-prose-editing tracking-normal focus:outline-none px-4 py-3 min-h-24',
     },
   },
-  onCreate: ({ editor: instance }) => {
-    emit('htmlChange', instance.getHTML());
-  },
-  onUpdate: ({ editor: instance }) => {
-    emit('htmlChange', instance.getHTML());
-  },
+  onCreate: ({ editor: instance }) => reportHtml(instance),
+  onUpdate: ({ editor: instance }) => reportHtml(instance),
 });
 
 // --- Menu visibility (focus-gated so menus never linger when the editor is not active) ---

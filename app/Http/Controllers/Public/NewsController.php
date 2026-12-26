@@ -14,6 +14,7 @@ use App\Support\CanonicalRedirect;
 use App\Support\LocalizedRouteSlugs;
 use Illuminate\Database\Eloquent\Builder;
 use Inertia\Inertia;
+use Laravel\Head\Facades\Head;
 
 class NewsController extends PublicController
 {
@@ -82,21 +83,15 @@ class NewsController extends PublicController
             ],
         ];
 
-        $response = Inertia::render('Public/NewsPage', [
+        Head::schema($news->toNewsArticleSchema());
+        Head::schema($this->getBreadcrumbSchema($breadcrumbs));
+
+        return Inertia::render('Public/NewsPage', [
             // Empty resolved content must serialize as {}.
             'resolvedParts' => (object) $this->resolveContentParts($news->content),
             'article' => NewsArticlePresenter::article($news, $imageUrl),
             'relatedArticles' => $relatedArticles,
         ]);
-
-        $response->withViewData([
-            'JSONLD_Schemas' => [
-                $news->toNewsArticleSchema(),
-                $this->getBreadcrumbSchema($breadcrumbs),
-            ],
-        ]);
-
-        return $response;
     }
 
     public function newsArchive(IndexPublicNewsArchiveRequest $request)
@@ -173,20 +168,14 @@ class NewsController extends PublicController
 
         $breadcrumbs = $this->archiveBreadcrumbs($currentTag);
 
-        $response = Inertia::render('Public/NewsArchive', [
+        Head::schema($this->getBreadcrumbSchema($breadcrumbs));
+
+        return Inertia::render('Public/NewsArchive', [
             'tenantSwitchTarget' => 'same-page',
             'news' => $news,
             'currentTag' => $currentTag,
             'allTenants' => $allTenants,
         ]);
-
-        $response->withViewData(
-            [
-                'JSONLD_Schemas' => [$this->getBreadcrumbSchema($breadcrumbs)],
-            ]
-        );
-
-        return $response;
     }
 
     /** @return list<array{id: int, title: string, short: string, lang: string, image: string|null, image_media: array{id: int|null, url: string, thumb: string, srcset: string|null, width: int|null, height: int|null, focal_point: string|null, alt: string|null, author: string|null}|null, permalink: string|null, publish_time: string|null, url: string}> */

@@ -6,6 +6,7 @@ return [
         'restore' => 'Merge draft into notes',
         'discard' => 'Discard draft',
     ],
+    'note_outdated' => 'These notes use newer formatting that this tab does not recognise yet. Reload the page to keep writing.',
     'outcome' => [
         'matched_of' => ':matched of :total vote matched|:matched of :total votes matched',
         'votes' => 'vote:|votes:',

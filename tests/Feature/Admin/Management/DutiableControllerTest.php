@@ -44,6 +44,13 @@ beforeEach(function (): void {
     ]);
 });
 
+test('rejects an array as a duty assignment id field', function (string $field): void {
+    $payload = ['duty_id' => $this->dutyManagerDuty->id, 'user_id' => $this->regularUser->id];
+    $payload[$field] = [$payload[$field]];
+
+    asUser($this->dutyManager)->postJson(route('dutiables.store'), $payload)->assertForbidden();
+})->with(['duty_id', 'user_id']);
+
 test('cannot update dutiable without permission', function (): void {
     $unauthorizedUser = User::factory()->create();
     $plainDuty = Duty::factory()->for(Institution::factory()->for($this->tenant))->create();

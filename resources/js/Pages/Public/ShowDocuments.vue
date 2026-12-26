@@ -170,9 +170,18 @@
           </div>
 
           <!-- Total count indicator -->
-          <div class="text-xs uppercase tracking-wider text-muted-foreground shrink-0">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs uppercase tracking-wider text-muted-foreground">
             <template v-if="!isSearching">
               {{ $t('Rasta :count dokumentų', { count: totalHits || 0 }) }}
+              <Button
+                v-if="hiddenExpiredCount > 0"
+                variant="link"
+                size="sm"
+                data-slot="show-expired-documents"
+                @click="searchController.toggleEffectStatus('false')"
+              >
+                {{ $t('search.show_expired_documents', { count: String(hiddenExpiredCount) }) }}
+              </Button>
             </template>
           </div>
         </div>
@@ -334,6 +343,7 @@ const {
   filters,
   hasQuery,
   activeSort,
+  hiddenExpiredCount,
   viewMode,
 } = searchController;
 // The filters load before the first search; until then nothing has been looked for yet.

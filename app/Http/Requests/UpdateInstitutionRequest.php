@@ -30,7 +30,9 @@ class UpdateInstitutionRequest extends InstitutionRequest
         $alias = $this->input('alias');
 
         if (blank($alias) || ($renamed && $alias === $institution->alias)) {
-            $tenant = Tenant::query()->find($this->input('tenant_id', $institution->tenant_id));
+            $tenant = $this->has('tenant_id')
+                ? $this->model('tenant_id', Tenant::class)
+                : $institution->tenant;
 
             $this->merge(['alias' => GenerateInstitutionAlias::execute($name, $tenant, $institution->getKey())]);
         }

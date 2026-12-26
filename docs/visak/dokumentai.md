@@ -1,19 +1,17 @@
 ---
 doc_status: reviewed
 title: Dokumentai
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 tests:
   - tests/Feature/Admin/Resources/DocumentControllerTest.php
   - tests/Feature/Admin/Resources/DocumentPublicationTest.php
   - tests/Feature/Admin/Resources/DocumentPickTest.php
   - tests/Feature/DocumentLinkConcurrencyTest.php
   - tests/Unit/Services/Sharepoint/SharepointPublicLinkTest.php
-  - tests/Feature/Console/AuditDocumentPermissionsTest.php
   - tests/Feature/Services/SharepointDocumentDiscoveryTest.php
   - tests/Feature/Services/SharepointDocumentFieldsTest.php
   - tests/Feature/DocumentShortcutSyncTest.php
   - tests/Feature/DocumentSyncTest.php
-  - tests/Feature/Migrations/ResetSuccessfulDocumentSyncAttemptsTest.php
   - tests/Feature/DocumentPermissionRevocationTest.php
   - tests/Feature/DocumentSyncMissingModelTest.php
   - tests/Feature/Meetings/MeetingDocumentTest.php
@@ -161,6 +159,10 @@ Nustatymų valdytojas gali pasirinkti dokumentus ir frazes skiltyje
 jiems. Pradinė bendro sąrašo tvarka – **Naujausi pirmi**, pažymėta ir rikiavimo
 valdiklyje; svarbiausi dokumentai lieka virš jo. Įvedus paiešką sąrašas savaime rikiuojamas
 **Pagal aktualumą**. **Seniausi pirmi** rodo vien chronologinį sąrašą.
+
+Nebegaliojantys dokumentai (kurių galiojimo pabaigos data jau praėjo) iš pradžių nerodomi. Jei
+paieška randa ir tokių, prie rezultatų skaičiaus atsiranda **Rodyti ir negaliojančius**. Juos
+taip pat galima įjungti filtre **Galiojimas** pasirinkus **Negalioja**.
 
 ## Veiksmai {#veiksmai}
 

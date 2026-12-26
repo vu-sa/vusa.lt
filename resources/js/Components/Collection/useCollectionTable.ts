@@ -1,4 +1,4 @@
-import { columnVisibilityFeature, rowSelectionFeature, rowSortingFeature, tableFeatures, useTable, type ColumnDef, type RowSelectionState, type SortingState, type Table, type Updater, type VisibilityState } from '@tanstack/vue-table';
+import { columnVisibilityFeature, rowSelectionFeature, rowSortingFeature, tableFeatures, useTable, type ColumnDef, type RowSelectionState, type SortingState, type Table, type Updater, type ColumnVisibilityState } from '@tanstack/vue-table';
 import { useStorage } from '@vueuse/core';
 import { computed, watch, type Ref } from 'vue';
 
@@ -45,13 +45,13 @@ function resolve<V>(updater: Updater<V>, current: V): V {
 export function useCollectionTable<T>(options: CollectionTableOptions<T>): {
   table: Table<typeof features, T>;
   hideableColumns: Ref<CollectionColumn[]>;
-  columnVisibility: Ref<VisibilityState>;
+  columnVisibility: Ref<ColumnVisibilityState>;
   isSortable: (column: CollectionColumn) => boolean;
   toggleRow: (rowId: string, value: boolean, options?: { range?: boolean }) => void;
 } {
-  const columnVisibility = useStorage<VisibilityState>(`admin-collection-columns:${options.collection}`, {});
+  const columnVisibility = useStorage<ColumnVisibilityState>(`admin-collection-columns:${options.collection}`, {});
 
-  const effectiveVisibility = computed<VisibilityState>(() => ({
+  const effectiveVisibility = computed<ColumnVisibilityState>(() => ({
     ...Object.fromEntries(options.columns.value.filter(column => column.defaultHidden).map(column => [column.key, false])),
     ...columnVisibility.value,
   }));

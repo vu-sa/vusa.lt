@@ -26,6 +26,7 @@ export { default as PreviewFact } from './PreviewFact.vue';
 export { default as PreviewFacts } from './PreviewFacts.vue';
 export { default as PreviewPane } from './PreviewPane.vue';
 export { default as PreviewSection } from './PreviewSection.vue';
+export { LIVE_WASH_CLASS } from './liveWash';
 export { default as RecordAlert } from './RecordAlert.vue';
 export { default as RecordFactStrip } from './RecordFactStrip.vue';
 export type { RecordFact } from './RecordFactStrip.vue';

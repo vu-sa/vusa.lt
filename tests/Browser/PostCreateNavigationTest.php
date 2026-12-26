@@ -19,7 +19,7 @@ it('opens the created duty after saving on desktop and phone', function (): void
         $name = "Nauja pareigybė {$width}";
         if ($width !== 1440) {
             $page->resize($width, 900);
-            navigateTo($page, $createPath);
+            $page->navigate($createPath);
         }
         waitForInertiaRender($page, '#duty-name');
         $page->fill('#duty-name', $name);

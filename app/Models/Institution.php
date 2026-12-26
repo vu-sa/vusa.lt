@@ -15,6 +15,7 @@ use App\Events\FileableNameUpdated;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\InstitutionInstitutionType;
+use App\Models\Pivots\InstitutionMeeting;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasImageMedia;
@@ -49,7 +50,6 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
 use Spatie\MediaLibrary\MediaCollections\Models\Collections\MediaCollection;
@@ -281,11 +281,11 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
     }
 
     /**
-     * @return BelongsToMany<Meeting, $this>
+     * @return BelongsToMany<Meeting, $this, InstitutionMeeting>
      */
     public function meetings(): BelongsToMany
     {
-        return $this->belongsToMany(Meeting::class);
+        return $this->belongsToMany(Meeting::class)->using(InstitutionMeeting::class);
     }
 
     /** @return BelongsToMany<Problem, $this> */
@@ -488,23 +488,7 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
 
     public function imageCacheColumns(): array
     {
-        $columns = [
-            'logo' => ['url' => 'logo_url', 'conversion' => 'thumb'],
-        ];
-
-        if (Schema::hasColumn('institutions', 'image_url')) {
-            $columns['image'] = ['url' => 'image_url', 'focal' => 'image_focal_point', 'conversion' => 'thumb'];
-        }
-
-        return $columns;
-    }
-
-    public function legacyImageColumns(): array
-    {
-        return [
-            'image' => ['url' => 'image_url', 'focal' => 'image_focal_point'],
-            'logo' => ['url' => 'logo_url'],
-        ];
+        return ['logo' => ['url' => 'logo_url', 'conversion' => 'thumb']];
     }
 
     #[\Override]

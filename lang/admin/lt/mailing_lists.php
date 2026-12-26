@@ -182,6 +182,7 @@ return [
 
     'archive' => [
         'empty' => 'Archyve laiškų dar nėra.',
+        'load_failed' => 'Nepavyko įkelti laiškų.',
         'no_access' => 'Archyvą mato konferencijos gavėjai ir ją tvarkantys.',
         'attachments' => 'Priedai',
         'open' => 'Atidaryti Mailman',

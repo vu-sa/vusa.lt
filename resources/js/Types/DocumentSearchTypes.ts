@@ -89,6 +89,7 @@ export interface DocumentSearchController {
   filters: any;
   hasQuery: ComputedRef<boolean>;
   activeSort: ComputedRef<DocumentSearchSort>;
+  hiddenExpiredCount: ComputedRef<number>;
   viewMode: any;
   recentSearches: any;
 

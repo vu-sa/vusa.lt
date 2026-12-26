@@ -40,7 +40,7 @@ it('filters duplicate members and keeps trash reachable across desktop and phone
     $page->assertPathIs('/mano/users')->assertVisible('[data-filter-id=duplicates][aria-pressed=true]');
     $page->assertSee('Jonas Jonaitis')->assertSee('Jonaitis Jonas')->assertDontSee('Petras Petraitis');
 
-    navigateTo($page, '/mano/users?duplicates=possible');
+    $page->navigate('/mano/users?duplicates=possible');
     waitForInertiaRender($page, '[data-slot=collection-page]');
     $page->click('[data-slot=collection-filters-toggle]');
     $page->click('button:has-text("Ištrinti"):has(svg)');

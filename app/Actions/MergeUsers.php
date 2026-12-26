@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Observers\RepStatisticsObserver;
 use App\Services\ContactSearchIndexSynchronizer;
 use App\Services\Duties\DutyAssignmentService;
-use App\Services\Media\LegacyImageImporter;
 use App\Services\TreeOrnamentPresenter;
 use App\Services\UserMergeDutyEmails;
 use App\Support\Dutiables\DutyAssignmentActor;
@@ -332,24 +331,16 @@ class MergeUsers
     /** @param Collection<int, Dutiable> $periods */
     private static function copyPhotoToPeriods(User $source, Collection $periods): void
     {
-        if ($periods->isEmpty()) {
+        $photo = $periods->isEmpty() ? null : $source->getFirstMedia('profile_photo');
+
+        if ($photo === null) {
             return;
         }
 
-        $photo = $source->getFirstMedia('profile_photo')
-            ?? app(LegacyImageImporter::class)->importCollection($source, 'profile_photo');
-
         foreach ($periods as $period) {
-            if ($photo !== null) {
-                $photo->copy($period, 'photo');
-                $period->refreshImageCache('photo');
-                DB::afterCommit(fn () => $period->fresh()?->afterImageMediaChanged('photo'));
-            } elseif (filled($source->profile_photo_path)) {
-                $period->update([
-                    'additional_photo' => $source->profile_photo_path,
-                    'additional_photo_focal_point' => $source->profile_photo_focal_point,
-                ]);
-            }
+            $photo->copy($period, 'photo');
+            $period->refreshImageCache('photo');
+            DB::afterCommit(fn () => $period->fresh()?->afterImageMediaChanged('photo'));
         }
     }
 }

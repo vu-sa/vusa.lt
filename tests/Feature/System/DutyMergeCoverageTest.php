@@ -34,7 +34,7 @@ test('every column referencing duties is handled by MergeDuties', function (): v
         })
         ->values();
 
-    expect($referencing)->toContain('duty_responsibilities.duty_id')
+    expect($referencing)->toContain('duty_duty_type.duty_id')
         ->and($referencing->diff(mergeDutiesHandledColumns())->values()->all())->toBeEmpty();
 });
 

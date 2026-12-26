@@ -42,7 +42,7 @@ class StoreDutyResponsibilityRequest extends FormRequest
                 ? ['required', Rule::enum(ResponsibilityScope::class), $this->scopeAllowed(...)]
                 : ['prohibited'],
             'scope_id' => $scoped
-                ? ['required', 'string', 'max:26', $this->targetWithinReach(...)]
+                ? ['bail', 'required', 'string', 'max:26', $this->targetWithinReach(...)]
                 : ['prohibited'],
         ];
     }
@@ -54,7 +54,7 @@ class StoreDutyResponsibilityRequest extends FormRequest
 
     private function role(): ?Role
     {
-        return Role::query()->find($this->input('role_id'));
+        return $this->model('role_id', Role::class);
     }
 
     private function grantable(string $attribute, mixed $value, Closure $fail): void
@@ -79,9 +79,9 @@ class StoreDutyResponsibilityRequest extends FormRequest
     {
         $allowed = match (ResponsibilityScope::tryFrom((string) $this->input('scope_type'))) {
             ResponsibilityScope::Tenant => in_array((string) $value, array_map(strval(...), $this->authorizedTenantIds('duties.update.padalinys')), true),
-            ResponsibilityScope::Institution => ($institution = Institution::query()->find($value)) !== null
+            ResponsibilityScope::Institution => ($institution = $this->model('scope_id', Institution::class)) !== null
                 && in_array((int) $institution->tenant_id, $this->authorizedTenantIds('duties.update.padalinys'), true),
-            ResponsibilityScope::InstitutionType => ($type = InstitutionType::query()->find($value)) !== null
+            ResponsibilityScope::InstitutionType => ($type = $this->model('scope_id', InstitutionType::class)) !== null
                 && $this->user()->can('update', $type),
             null => true,
         };

@@ -19,7 +19,7 @@ class LinkAgendaItemGoalRequest extends FormRequest
             return false;
         }
 
-        $goal = Goal::query()->find($this->input('goal_id'));
+        $goal = $this->model('goal_id', Goal::class);
 
         // An unknown goal is the `exists` rule's to report, not a 403.
         return $goal === null || $this->user()->can('update', $goal);

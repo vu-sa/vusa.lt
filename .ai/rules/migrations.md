@@ -1,7 +1,8 @@
 ---
 paths:
   - 'database/migrations/**'
-  - 'tests/Feature/Migrations/**'
+  - 'database/schema/**'
+  - 'database/settings/**'
 ---
 
 # Migrations
@@ -16,8 +17,14 @@ When a change needs a transition (backfill + read fallback, old and new keys sid
 - A data-only migration that calls scaffolding classes breaks once they are deleted. In the removal release, delete that migration and its test instead of leaving it dangling. Prod and staging already record it in `migrations`, and a fresh database has no data for it to touch. Schema migrations are never deleted this way.
 
 ## Migration tests are temporary; prune them with their migration
-A test in tests/Feature/Migrations proves a data migration on prod-shaped data before it deploys. Once the migration has run on production it has no further value. Delete the test together with the data-only migration it `require`s; never leave one without the other.
-The migration set itself should be pruned over time. Squash schema migrations with `schema:dump --prune`, but only as a planned change: tests run every migration on SQLite `:memory:`, and `database/schema/mysql-schema.sql` is a stale March 2024 dump. A squash must regenerate the MySQL dump and give tests an SQLite schema in the same change. Until then, keep schema migrations.
+A test in tests/Feature/Migrations <!-- ref-ignore --> proves a data migration on prod-shaped data before it deploys. Once production has run the migration, delete both together; never leave one without the other.
+
+## Squash into two schema dumps, never with `--prune`
+Fresh databases load `database/schema/mysql-schema.sql` or, in tests, `sqlite-schema.sql`, then run the files in `database/migrations`. Existing databases ignore the dumps. Squash only when production has run every migration being removed.
+- Dump from empty scratch databases migrated from scratch, one per driver, not from a developer's database. `schema:dump --prune` deletes the whole folder, including migrations production has not run yet; delete the squashed files by hand.
+- Before dumping, delete the `database/settings` rows from the scratch `migrations` table. A dump holds no data, so a settings migration recorded as run leaves a fresh database without its settings.
+- Merge the settings migrations into one file that adds only the settings that are missing.
+- Rows a migration inserted are lost too. Reference data belongs in a seeder called from both `TestSeeder` and `DatabaseSeeder`.
 
 ## Many timestamp columns carry ON UPDATE current_timestamp()
 Dozens of columns (e.g. `institutions.updated_at`) are defined `ON UPDATE current_timestamp()`, so MariaDB rewrites them on any row update — even `DB::table()` / `toBase()`, which skip Eloquent. A data fix that must keep timestamps sets the column to itself in the same statement: `->update([..., 'updated_at' => DB::raw('updated_at')])`. Check `SHOW CREATE TABLE` before claiming a write leaves timestamps alone, and test the write inside a rolled-back transaction.
