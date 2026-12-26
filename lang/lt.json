@@ -234,5 +234,12 @@
     "Nepavyko atverti laikotarpio. Atnaujink puslapį ir bandyk dar kartą.": "Nepavyko atverti laikotarpio. Atnaujink puslapį ir bandyk dar kartą.",
     "Nepavyko įkelti duomenų. Bandyk dar kartą.": "Nepavyko įkelti duomenų. Bandyk dar kartą.",
     "Šios schemos nebėra.": "Šios schemos nebėra.",
-    "Paspausk elementą – liks matomi tik su juo susiję.": "Paspausk elementą – liks matomi tik su juo susiję."
+    "Paspausk elementą – liks matomi tik su juo susiję.": "Paspausk elementą – liks matomi tik su juo susiję.",
+  "Remove": "Pašalinti",
+  "Cancel": "Atšaukti",
+  "Loading map...": "Kraunamas žemėlapis...",
+  "Your internet connection was lost.": "Nutrūko interneto ryšys.",
+  "Your internet connection was restored.": "Interneto ryšys atkurtas.",
+  "No contacts available": "Kontaktų nėra",
+  "There are currently no contacts available for this category.": "Šioje kategorijoje kontaktų kol kas nėra."
 }

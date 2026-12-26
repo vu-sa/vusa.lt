@@ -247,3 +247,35 @@ test('every rich-content translation key referenced in resources/js/ exists in t
     expect($keys)->not->toBeEmpty()
         ->and(array_values(array_diff(array_unique($keys), array_keys($lines))))->toBeEmpty();
 })->with(['lt', 'en']);
+
+// A text key shows as itself when untranslated: Lithuanian text needs an English entry, English text a Lithuanian one.
+test('every text key used in resources/js/ has a translation', function (): void {
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('js')));
+    $translated = json_decode((string) file_get_contents(lang_path('en.json')), true, flags: JSON_THROW_ON_ERROR)
+        + json_decode((string) file_get_contents(lang_path('lt.json')), true, flags: JSON_THROW_ON_ERROR);
+    $missing = [];
+
+    foreach ($files as $file) {
+        if (! in_array($file->getExtension(), ['vue', 'ts'], true)
+            || preg_match('#/(__tests__|mocks|tests)/|\.(test|stories)\.ts$#', $file->getPathname())) {
+            continue;
+        }
+
+        preg_match_all(
+            '/(?<![\w.$])(?:\$t|\$tChoice|trans|transChoice|wTrans|wTransChoice|trans_choice)\(\s*(["\'])((?:\\\\.|(?!\1)[^\\\\])+)\1/su',
+            (string) file_get_contents($file->getPathname()),
+            $matches
+        );
+
+        foreach ($matches[2] as $key) {
+            $key = html_entity_decode(stripslashes($key));
+
+            // Dotted short keys live in the PHP files, which the tests above cover.
+            if (preg_match('/\p{L}/u', $key) && ! preg_match('/^[a-z_-]+(\.[\w-]+)+$/i', $key) && ! isset($translated[$key])) {
+                $missing[$key] = $file->getFilename();
+            }
+        }
+    }
+
+    expect($missing)->toBeEmpty();
+});
