@@ -4,10 +4,10 @@ import { focusOn } from '../focus';
 
 const nodes = [
   { id: 'seimas' },
-  { id: 'komitetas', parentNode: 'seimas' },
-  { id: 'kiti', parentNode: 'seimas' },
+  { id: 'komitetas', parentId: 'seimas' },
+  { id: 'kiti', parentId: 'seimas' },
   { id: 'skvc' },
-  { id: 'skvc-taryba', parentNode: 'skvc' },
+  { id: 'skvc-taryba', parentId: 'skvc' },
   { id: 'vsf' },
   { id: 'lss' },
 ];

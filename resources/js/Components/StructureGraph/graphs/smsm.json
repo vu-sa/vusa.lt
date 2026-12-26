@@ -37,7 +37,7 @@
     {"id":"edge-ministras-komisijos","source":"node-smsm-ministras","target":"node-komisijos","sourceHandle":"right","targetHandle":"bottom","label":{"lt":"Formuoja","en":"Forms"}},
     {"id":"edge-ministras-skyriai","source":"node-smsm-ministras","target":"node-skyriai","sourceHandle":"right","targetHandle":"bottom","label":{"lt":"Vadovauja","en":"Leads"}},
     {"id":"edge-ministras-patarejai","source":"node-smsm-ministras","target":"node-patarejai","sourceHandle":"right","targetHandle":"bottom","label":{"lt":"Skiria","en":"Appoints"}},
-    {"id":"edge-ministras-viceministrai","source":"node-smsm-ministras","target":"node-smsm-viceministrai","sourceHandle":"bottom","targetHandle":"left","label":{"lt":"Skiria","en":"Appoints"}},
+    {"id":"edge-ministras-viceministrai","source":"node-smsm-ministras","target":"node-smsm-viceministrai","sourceHandle":"bottom","targetHandle":"top","label":{"lt":"Skiria","en":"Appoints"}},
     {"id":"edge-viceministrai-departamentai","source":"node-smsm-viceministrai","target":"parent-node-departamentai","sourceHandle":"bottom","label":{"lt":"Vadovauja","en":"Leads"}}
   ]
 }
