@@ -8,7 +8,6 @@ tests:
   - tests/Feature/Admin/Resources/DocumentPickTest.php
   - tests/Feature/DocumentLinkConcurrencyTest.php
   - tests/Unit/Services/Sharepoint/SharepointPublicLinkTest.php
-  - tests/Feature/Console/AuditDocumentPermissionsTest.php
   - tests/Feature/Services/SharepointDocumentDiscoveryTest.php
   - tests/Feature/Services/SharepointDocumentFieldsTest.php
   - tests/Feature/DocumentShortcutSyncTest.php
