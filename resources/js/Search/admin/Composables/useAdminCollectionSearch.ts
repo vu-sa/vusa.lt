@@ -6,6 +6,7 @@
  */
 
 import { ref, computed, watch, onMounted, onUnmounted, shallowRef, toValue, type MaybeRefOrGetter } from 'vue';
+import { trans } from 'laravel-vue-i18n';
 import { usePage, useRemember } from '@inertiajs/vue3';
 import { useUrlSearchParams, useDebounceFn } from '@vueuse/core';
 
@@ -273,7 +274,7 @@ export function useAdminCollectionSearch(options: UseAdminCollectionSearchOption
       error.value = {
         type: 'server',
         message: err instanceof Error ? err.message : 'Unknown error',
-        userMessage: 'Paieška nepavyko. Bandyk dar kartą.',
+        userMessage: trans('search.failed'),
         retryable: true,
       };
 

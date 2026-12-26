@@ -12,6 +12,7 @@ import { initPWA } from './Composables/usePWA';
 import { initProgress } from './Composables/useTutorialProgress';
 import { isReducedMotionActive, useAccessibilityPreferences } from './Composables/useAccessibilityPreferences';
 import { createLiveTransport } from './Plugins/inertiaLive';
+import { mountTranslatedApp } from './Utils/mountTranslatedApp';
 import { createTranslationResolver, type TranslationModule } from './Utils/resolveTranslations';
 import { wantsViewTransition } from './Utils/viewTransition';
 
@@ -68,14 +69,17 @@ createInertiaApp({
 
     return page;
   },
-  setup({ App, props, el, plugin }) {
+  async setup({ App, props, el, plugin }) {
     // The settings dialog only mounts on open, so stored preferences must be applied at boot.
     useAccessibilityPreferences();
+
+    const { locale } = props.initialPage.props.app;
 
     // https://github.com/inertiajs/inertia/discussions/372#discussioncomment-6052940
     const application = createApp({ render: () => h(App, props) })
       .use(plugin)
       .use(i18nVue, {
+        lang: locale,
         fallbackLang: 'en',
         resolve: createTranslationResolver(
           import.meta.glob<TranslationModule>('../../lang/php_admin_*.json'),
@@ -84,7 +88,8 @@ createInertiaApp({
       })
       .use(ZiggyVue, globalThis.Ziggy);
 
-    application.mount(el);
+    // Mounting earlier would freeze every `$t()` read once in setup as a raw key.
+    await mountTranslatedApp(application, el, locale);
 
     // Initialize tutorial progress from server data after mounting
     // Inertia props are only available after the app is mounted

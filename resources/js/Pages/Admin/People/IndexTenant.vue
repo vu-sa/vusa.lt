@@ -27,7 +27,7 @@
         <div class="min-w-0 flex-1">
           <CollectionPrimaryCell :title="item.fullname" :href="editHref(item)" :sub="item.alias" mono />
           <p class="mt-2 text-xs text-muted-foreground">
-            {{ item.shortname }} · {{ item.type }}
+            {{ item.shortname }} · {{ typeLabel(item.type) }}
           </p>
           <p class="mt-2 text-sm text-muted-foreground">
             {{ $t('forms.tenants.primary_institution') }}: {{ item.primary_institution?.name ?? $t('forms.tenants.not_assigned') }}
@@ -46,7 +46,7 @@
         mono
       />
       <span v-else-if="column.key === 'shortname'">{{ item.shortname }}</span>
-      <span v-else-if="column.key === 'type'" class="text-muted-foreground">{{ item.type }}</span>
+      <span v-else-if="column.key === 'type'" class="text-muted-foreground">{{ typeLabel(item.type) }}</span>
       <span v-else-if="column.key === 'primary_institution'" class="text-sm">
         {{ item.primary_institution?.name ?? $t('forms.tenants.not_assigned') }}
         <InactiveInstitutionBadge :active="item.primary_institution?.is_active" />
@@ -106,6 +106,8 @@ function selectRowAction(key: string, item: TenantRow): void {
 
 const targetToDelete = ref<TenantRow | null>(null);
 
+const typeLabel = (type: string | null) => (type ? $t(`forms.options.tenant_type_${type}`) : '—');
+
 const source = useLocalCollectionSource<TenantRow>({
   items: toRef(props, 'tenants'),
   searchText: tenant => [tenant.fullname, tenant.shortname, tenant.alias],
@@ -122,7 +124,7 @@ const source = useLocalCollectionSource<TenantRow>({
     { value: 'updated_at:asc', label: `${$t('Atnaujinta')} · ↑`, by: tenant => tenant.updated_at ? new Date(tenant.updated_at).getTime() : 0 },
     { value: 'updated_at:desc', label: `${$t('Atnaujinta')} · ↓`, by: tenant => tenant.updated_at ? new Date(tenant.updated_at).getTime() : 0 },
   ],
-  facets: [{ field: 'type', label: $t('Tipas'), get: tenant => tenant.type }],
+  facets: [{ field: 'type', label: $t('Tipas'), get: tenant => tenant.type, valueLabel: typeLabel }],
 });
 
 const columns = computed<CollectionColumn[]>(() => [

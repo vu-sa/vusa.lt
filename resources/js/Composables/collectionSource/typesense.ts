@@ -140,7 +140,7 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
     chips,
     activeFilterCount: computed(() => chips.value.length),
     sortBy: controller.sortBy,
-    sortOptions: computed(() => controller.sortOptions.value.map(({ value, label }) => ({ value, label }))),
+    sortOptions: computed(() => controller.sortOptions.value.map(({ value, label }) => ({ value, label: trans(label) }))),
     search: controller.search,
     toggleFilter: (field, value) => controller.toggleFilter(field, field.includes('year') ? Number(value) : value),
     setFilter: controller.setFilter,
