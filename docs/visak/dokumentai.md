@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Dokumentai
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 tests:
   - tests/Feature/Admin/Resources/DocumentControllerTest.php
   - tests/Feature/Admin/Resources/DocumentPublicationTest.php
@@ -160,6 +160,10 @@ Nustatymų valdytojas gali pasirinkti dokumentus ir frazes skiltyje
 jiems. Pradinė bendro sąrašo tvarka – **Naujausi pirmi**, pažymėta ir rikiavimo
 valdiklyje; svarbiausi dokumentai lieka virš jo. Įvedus paiešką sąrašas savaime rikiuojamas
 **Pagal aktualumą**. **Seniausi pirmi** rodo vien chronologinį sąrašą.
+
+Nebegaliojantys dokumentai (kurių galiojimo pabaigos data jau praėjo) iš pradžių nerodomi. Jei
+paieška randa ir tokių, prie rezultatų skaičiaus atsiranda **Rodyti ir negaliojančius**. Juos
+taip pat galima įjungti filtre **Galiojimas** pasirinkus **Negalioja**.
 
 ## Veiksmai {#veiksmai}
 

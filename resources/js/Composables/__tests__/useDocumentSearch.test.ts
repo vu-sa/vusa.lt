@@ -100,6 +100,40 @@ describe('useDocumentSearch (refactored)', () => {
     });
   });
 
+  describe('hidden expired documents', () => {
+    it('counts the matches the validity filter leaves out, only for a typed query', async () => {
+      const { DocumentSearchService } = await import('@/Search/public/DocumentSearchService');
+      const facet = (count: number) => ({ field: 'is_in_effect', label: '', values: count ? [{ value: 'false', label: 'false', count }] : [] });
+      const performSearch = vi.fn(({ query }: { query: string }) => Promise.resolve({
+        hits: [],
+        totalHits: 0,
+        totalPages: 0,
+        currentPage: 1,
+        facets: [facet(query === 'RK-18' ? 2 : 0)],
+      }));
+      // eslint-disable-next-line prefer-arrow-callback
+      vi.mocked(DocumentSearchService).mockImplementationOnce(function () {
+        return { performSearch, loadInitialFacets: vi.fn(() => Promise.resolve([facet(34)])), cancelCurrentSearch: vi.fn() } as never;
+      });
+      const { useDocumentSearch } = await import('../useDocumentSearch');
+      const controller = useDocumentSearch();
+      await controller.initializeSearchClient();
+      await controller.loadInitialFacets();
+      expect(controller.hiddenExpiredCount.value).toBe(0);
+
+      controller.search('RK-18', true);
+      await vi.waitFor(() => expect(controller.hiddenExpiredCount.value).toBe(2));
+
+      controller.search('nieko', true);
+      await vi.waitFor(() => expect(controller.hiddenExpiredCount.value).toBe(0));
+
+      controller.search('RK-18', true);
+      await vi.waitFor(() => expect(controller.hiddenExpiredCount.value).toBe(2));
+      controller.toggleEffectStatus('false');
+      expect(controller.hiddenExpiredCount.value).toBe(0);
+    });
+  });
+
   describe('search term analytics', () => {
     it('reports a settled document search, and not the browse wildcard', async () => {
       vi.useFakeTimers();

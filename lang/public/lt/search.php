@@ -150,6 +150,7 @@ return [
     'newest_first' => '(naujausi pirmiausia)',
     'by_query' => 'pagal',
     'no_documents_found' => 'Dokumentų nerasta',
+    'show_expired_documents' => 'Rodyti ir negaliojančius (:count)',
     'min_chars_search' => 'Įveskite bent 3 simbolius paieškai',
     'enter_search_or_browse' => 'Įveskite paieškos žodžius arba naršykite visus dokumentus',
     'view_mode_list' => 'Sąrašas',
