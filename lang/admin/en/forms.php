@@ -209,4 +209,10 @@ return [
             'all_mimes' => 'Images must be in JPEG, PNG or WebP format.',
         ],
     ],
+    'delete_notes' => [
+        'institution' => 'Its duties and meetings will stay.',
+        'form' => 'All of its responses will be kept.',
+        'form_forever' => 'All of the form’s responses will be deleted too.',
+        'resource' => 'Existing reservations will stay in the history.',
+    ],
 ];

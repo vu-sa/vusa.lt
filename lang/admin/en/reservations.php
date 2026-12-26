@@ -281,8 +281,6 @@ return [
         'history_empty' => 'This resource has no returned or cancelled reservations yet.',
         'description_empty' => 'No description.',
         'check_period' => 'Availability at the picked time',
-        'delete_title' => 'Delete resource?',
-        'delete_description' => 'The resource will be moved to the trash; its reservation history stays.',
         'photos' => 'Photos',
         'open_photo' => 'Enlarge photo :number',
     ],

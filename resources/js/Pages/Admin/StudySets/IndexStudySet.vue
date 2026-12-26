@@ -5,9 +5,7 @@
     collection="study-sets"
     :eyebrow="$t('shell.workspaces.svetaine.title')"
     :title="$t('Studijų komplektai')"
-    :lead="isTrash
-      ? $t('Ištrinti komplektai. Atkurk tai, ko dar reikia.')
-      : $t('Individualių studijų dalykų komplektai, rodomi viešoje svetainėje eilės tvarka.')"
+    :lead="isTrash ? undefined : $t('Individualių studijų dalykų komplektai, rodomi viešoje svetainėje eilės tvarka.')"
     default-view="table"
     :item-key="set => String(set.id)"
     :columns

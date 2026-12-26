@@ -5,7 +5,6 @@
     collection="pages"
     :eyebrow
     :title="$t('Puslapiai')"
-    :lead="isTrash ? $t('Ištrinti svetainės puslapiai. Atkurk tai, ko dar reikia.') : undefined"
     default-view="table"
     :item-key="pageKey"
     :columns

@@ -122,9 +122,10 @@
 
     <template v-if="isEditing && enableDelete" #danger-zone>
       <FormDangerZone
-        :label="entityText('delete', 'goal')"
-        :title="$t('goals.delete_confirm')"
-        :description="$t('goals.delete_description')"
+        entity="goal"
+        :name="goalTitle"
+        irreversible
+        :note="$t('goals.delete_note')"
         @confirm="emit('delete')"
       />
     </template>

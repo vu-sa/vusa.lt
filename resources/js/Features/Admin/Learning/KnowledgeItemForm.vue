@@ -126,10 +126,7 @@
   <ConfirmDialog
     v-if="isEdit && canDelete"
     v-model:open="deleteDialogOpen"
-    :title="$t('learning_library.delete.knowledge_title')"
-    :description="$t('learning_library.delete.knowledge_description')"
-    :confirm-label="$t('common.delete')"
-    destructive
+    v-bind="deleteDialog(barTitle, { entity: 'knowledgeItem', irreversible: true, note: $t('learning_library.delete.knowledge_note') })"
     @confirm="destroy"
   />
 </template>
@@ -156,6 +153,7 @@ import type { KnowledgeItemEditData, LearningTenantOption, LearningTypeOption } 
 import { stripHtmlTags } from '@/Utils/String';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import LearningAudienceList from './LearningAudienceList.vue';
 import LearningSourceField, { type LearningSourceDraft } from './LearningSourceField.vue';

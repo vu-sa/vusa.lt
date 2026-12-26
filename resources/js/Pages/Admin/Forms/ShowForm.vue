@@ -84,10 +84,7 @@
 
   <ConfirmDialog
     v-model:open="showDeleteDialog"
-    :title="$t('Šalinti formą?')"
-    :description="$t('Ar tikrai nori ištrinti šią formą? Forma bus perkelta į šiukšlinę.')"
-    :confirm-label="$t('Šalinti')"
-    destructive
+    v-bind="deleteDialog(localizedTitle, { note: $t('forms.delete_notes.form') })"
     @confirm="handleDelete"
   />
 </template>
@@ -108,6 +105,7 @@ import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { ModelEnum } from '@/Types/enums';
 import { formatDateTime } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import RegistrationTable from './Components/RegistrationTable.vue';
 
@@ -203,7 +201,7 @@ const overflowActions = computed<RecordAction[]>(() => {
       key: 'delete',
       group: 'delete',
       role: 'delete',
-      label: $t('Šalinti formą'),
+      label: entityText('delete', 'form'),
       icon: Trash2,
       destructive: true,
     });

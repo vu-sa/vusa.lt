@@ -133,9 +133,9 @@
 
     <template v-if="canDelete" #danger-zone>
       <FormDangerZone
-        :label="entityText('delete', 'tenant')"
-        :title="$t('Ištrinti padalinį?')"
-        :description="$t('Padalinys bus pašalintas iš sistemos.')"
+        entity="tenant"
+        :name="form.fullname"
+        irreversible
         @confirm="emit('delete')"
       />
     </template>

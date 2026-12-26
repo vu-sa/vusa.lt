@@ -328,10 +328,7 @@
 
   <ConfirmDialog
     v-model:open="deleteDutyOpen"
-    :title="$t('Ištrinti pareigybę?')"
-    :description="$t('Pareigybė bus pašalinta iš sistemos.')"
-    :confirm-label="$t('common.delete')"
-    destructive
+    v-bind="deleteDialog(dutyTitle)"
     @confirm="deleteDuty"
   />
 
@@ -398,6 +395,7 @@ import type { TenantType, ResponsibilityPurpose, ResponsibilityScope } from '@/T
 import { ModelEnum } from '@/Types/enums';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 interface DutyTerm {
   duty_id: string;

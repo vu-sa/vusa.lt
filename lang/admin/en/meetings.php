@@ -197,4 +197,8 @@ return [
         'upcoming' => 'Upcoming',
         'fallback_title' => 'Meeting',
     ],
+    'delete_notes' => [
+        'discard' => 'It is empty and was just created.',
+        'tasks' => 'Its unfinished tasks will be removed. If you restore the meeting, its unfinished agenda task comes back.',
+    ],
 ];

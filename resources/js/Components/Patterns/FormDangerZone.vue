@@ -2,14 +2,11 @@
   <div data-slot="form-danger-zone" class="contents">
     <Button type="button" variant="destructive-outline" :disabled @click="open = true">
       <Trash2 aria-hidden="true" />
-      {{ label }}
+      {{ label ?? entityText('delete', entity) }}
     </Button>
     <ConfirmDialog
       v-model:open="open"
-      :title
-      :description
-      :confirm-label="confirmLabel ?? $t('common.delete')"
-      destructive
+      v-bind="{ ...deleteDialog(name, { entity, irreversible, note }), ...(title ? { title } : {}) }"
       @confirm="emit('confirm')"
     />
   </div>
@@ -17,25 +14,29 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { trans as $t } from 'laravel-vue-i18n';
 import { Trash2 } from '@lucide/vue';
 
 import { Button } from '@/Components/ui/button';
+import { deleteDialog } from '@/Utils/deleteDialog';
+import { entityText } from '@/Utils/entityText';
 
 import ConfirmDialog from './ConfirmDialog.vue';
 
 /** A form's `#danger-zone` action: an outlined destructive button behind a confirmation. */
-withDefaults(defineProps<{
-  /** The button's verb ("Ištrinti pareigybę"). */
-  label: string;
-  title: string;
-  description?: string;
-  confirmLabel?: string;
+defineProps<{
+  /** What is deleted: a key in lang/admin/{locale}/entities.php. */
+  entity: string;
+  /** The record's own name, for the question. */
+  name?: string | null;
+  /** The button's text, where "Ištrinti pareigybę" would not do. */
+  label?: string;
+  /** The question, where the record's name would not do. */
+  title?: string;
+  irreversible?: boolean;
+  /** A consequence the reader cannot guess. */
+  note?: string;
   disabled?: boolean;
-}>(), {
-  description: undefined,
-  confirmLabel: undefined,
-});
+}>();
 
 const emit = defineEmits<{ confirm: [] }>();
 

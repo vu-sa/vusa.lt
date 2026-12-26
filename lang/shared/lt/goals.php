@@ -41,7 +41,6 @@ return [
         'also_counts_for_problem' => 'Taip pat problemai',
         'also_counts_for_goal' => 'Taip pat tikslui',
         'none' => 'Ne',
-        'delete_confirm' => 'Ištrinti veiksmą?',
         'delete_description' => 'Veiksmas dings iš tikslo ir problemos istorijos.',
     ],
     'problems' => [
@@ -62,8 +61,7 @@ return [
         'no_goals' => 'Problema dar nesusieta su jokiu tikslu.',
     ],
     'public_link' => 'Peržiūrėti vusa.lt',
-    'delete_confirm' => 'Ištrinti tikslą?',
-    'delete_description' => 'Tikslas ir jo veiksmai bus ištrinti visam laikui. Susietos problemos liks.',
+    'delete_note' => 'Kartu bus ištrinti jo veiksmai. Susietos problemos liks.',
     'validation' => [
         'reference_hidden' => 'Šio įrašo atidaryti negali, todėl susieti su juo negali.',
         'title_required' => 'Pavadinimas turi būti nurodytas bent viena kalba.',

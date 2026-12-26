@@ -140,9 +140,6 @@ return [
     ],
     'delete' => [
         'action' => 'Ištrinti žingsnį',
-        'title' => 'Ištrinti mokymosi žingsnį?',
-        'description' => 'Šis žingsnis bus pašalintas iš kelio žingsnių.',
-        'knowledge_title' => 'Ištrinti įrašą?',
-        'knowledge_description' => 'Įrašas bus pašalintas iš wiki, o nuorodos į jį kituose įrašuose taps paprastu tekstu.',
+        'knowledge_note' => 'Nuorodos į jį kituose įrašuose taps paprastu tekstu.',
     ],
 ];

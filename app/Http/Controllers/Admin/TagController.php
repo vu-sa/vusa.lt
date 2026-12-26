@@ -180,8 +180,8 @@ class TagController extends AdminController
     {
         $tag->delete();
 
-        return to_route('tags.index')
-            ->with('success', __('Tag deleted successfully'));
+        // The list shows its own message, with the way to undo.
+        return to_route('tags.index');
     }
 
     #[Authorize('restore', 'tag')]

@@ -792,7 +792,7 @@ it('ignores duplicate meeting delete confirms while a delete request is in fligh
     abilities: { update: true, delete: true, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false },
   });
 
-  const dialog = wrapper.findAllComponents(ConfirmDialog).find(component => component.props('title') === 'Šalinti posėdį?');
+  const dialog = wrapper.findAllComponents(ConfirmDialog).find(component => String(component.props('description')).includes('meetings.delete_notes'));
   expect(dialog).toBeDefined();
 
   dialog!.vm.$emit('confirm');

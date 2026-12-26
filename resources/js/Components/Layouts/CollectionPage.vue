@@ -61,7 +61,7 @@
       role="status"
     >
       <Trash2 class="size-4 shrink-0" aria-hidden="true" />
-      {{ $t('Rodomi ištrinti įrašai. Juos gali atkurti arba ištrinti visam laikui.') }}
+      {{ $t('trash.notice') }}
     </p>
 
     <CollectionResults
@@ -318,7 +318,7 @@ const { sheetOpen, toggleFilters } = useCollectionControls(isAtLeastMd, filtersO
 const isFiltered = computed(() => props.source.query.value.trim() !== '' || props.source.activeFilterCount.value > 0);
 
 const activeChips = computed<CollectionChip[]>(() => [
-  ...(props.trash?.active ? [{ id: '__trash', label: $t('common.delete') }] : []),
+  ...(props.trash?.active ? [{ id: '__trash', label: $t('trash.title') }] : []),
   ...props.source.chips.value,
 ]);
 

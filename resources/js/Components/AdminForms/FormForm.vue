@@ -216,27 +216,10 @@
     </template>
 
     <template v-if="isEditing && enableDelete" #danger-zone>
-      <div class="flex items-center justify-between gap-4">
-        <div>
-          <h2 class="text-sm font-semibold text-destructive">
-            {{ entityText('delete', 'form') }}
-          </h2>
-          <p class="text-xs text-muted-foreground">
-            {{ $t('Forma bus perkelta į šiukšlinę; visi jos atsakymai bus išsaugoti.') }}
-          </p>
-        </div>
-        <Button type="button" variant="destructive" size="sm" class="u-touch shrink-0" @click="deleteConfirmOpen = true">
-          <Trash2 class="mr-1.5 size-4" />
-          {{ $t('common.delete') }}
-        </Button>
-      </div>
-
-      <ConfirmDialog
-        v-model:open="deleteConfirmOpen"
-        :title="$t('Ištrinti formą?')"
-        :description="$t('Forma bus perkelta į šiukšlinę.')"
-        :confirm-label="$t('common.delete')"
-        destructive
+      <FormDangerZone
+        entity="form"
+        :name="formTitle"
+        :note="$t('forms.delete_notes.form')"
         @confirm="emit('delete')"
       />
     </template>
@@ -274,7 +257,7 @@ import {
 } from '@lucide/vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { ConfirmDialog, FormPanel } from '@/Components/Patterns';
+import { FormDangerZone, FormPanel } from '@/Components/Patterns';
 import FormSection from '@/Components/Patterns/FormSection.vue';
 import SortableFormFieldsTable from '@/Components/Tables/SortableFormFieldsTable.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
@@ -320,7 +303,6 @@ const emit = defineEmits<{
 
 const activeLocale = ref<Locale>('lt');
 const isReordering = ref(false);
-const deleteConfirmOpen = ref(false);
 
 const showFormFieldModal = ref(false);
 const selectedFormField = ref<typeof formFieldTemplate & { id?: string | number; order?: number }>(formFieldTemplate);

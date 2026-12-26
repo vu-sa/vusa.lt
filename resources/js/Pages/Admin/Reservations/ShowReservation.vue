@@ -173,10 +173,7 @@
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      :title="$t('Ištrinti rezervaciją?')"
-      :description="$t('Rezervacija bus perkelta į šiukšlinę.')"
-      :confirm-label="$t('common.delete')"
-      destructive
+      v-bind="deleteDialog(reservation.name, { irreversible: true })"
       @confirm="deleteReservation"
     />
   </div>
@@ -237,6 +234,7 @@ import {
   type ReservationResourceState,
 } from '@/Utils/ReservationStatus';
 import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 const { formatNearDate } = useDateFormatter();
 

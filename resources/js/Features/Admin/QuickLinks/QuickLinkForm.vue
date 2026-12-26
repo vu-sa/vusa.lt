@@ -75,9 +75,8 @@
 
     <template v-if="enableDelete && !isCreate" #danger-zone>
       <FormDangerZone
-        :label="entityText('delete', 'quickLink')"
-        :title="$t('Ištrinti greitąją nuorodą?')"
-        :description="$t('Ar tikrai nori perkelti šią greitąją nuorodą į šiukšliadėžę?')"
+        entity="quickLink"
+        :name="form.text"
         @confirm="emit('delete')"
       />
     </template>

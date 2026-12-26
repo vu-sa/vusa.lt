@@ -229,12 +229,7 @@
 
     <ConfirmDialog
       v-model:open="showDeleteDialog"
-      :title="$t('Šalinti posėdį?')"
-      :description="abilities?.discard
-        ? $t('Posėdis tuščias ir ką tik sukurtas, todėl bus ištrintas visam laikui.')
-        : $t('Posėdis bus perkeltas į šiukšlinę, o jo neužbaigtos užduotys pašalintos. Atkūrus posėdį, neužbaigta darbotvarkės užduotis grįš.')"
-      :confirm-label="$t('Šalinti posėdį')"
-      destructive
+      v-bind="deleteDialog(meetingTitle, abilities?.discard ? { irreversible: true, note: $t('meetings.delete_notes.discard') } : { note: $t('meetings.delete_notes.tasks') })"
       @confirm="handleMeetingDelete"
     />
     <AnnounceMeetingDialog
@@ -301,6 +296,7 @@ import { useLiveChanges } from '@/Composables/useLiveChanges';
 import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';
 import { countIncompleteTasks } from '@/Composables/useTaskUrgency';
 import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 const props = withDefaults(defineProps<{
   meeting: MeetingRecord;
@@ -631,7 +627,7 @@ const overflowActions = computed<RecordAction[]>(() => {
   actions.push({ key: 'copy-link', group: 'view', label: $t('common.copy_link'), icon: Copy });
 
   if (props.abilities.delete) {
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Šalinti posėdį'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'meeting'), icon: Trash2, destructive: true });
   }
 
   return actions;

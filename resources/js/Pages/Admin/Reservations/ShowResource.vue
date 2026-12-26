@@ -157,10 +157,7 @@
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      :title="$t('reservations.resource.delete_title')"
-      :description="$t('reservations.resource.delete_description')"
-      :confirm-label="$t('common.delete')"
-      destructive
+      v-bind="deleteDialog(resource.name, { entity: 'resource', note: $t('forms.delete_notes.resource') })"
       @confirm="router.delete(route('resources.destroy', resource.id))"
     />
   </div>
@@ -192,6 +189,7 @@ import type { StatusPresentation } from '@/Constants/statusIcons';
 import { useResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import { ModelEnum } from '@/Types/enums';
 import { formatDate } from '@/Utils/dateTime';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 interface ShowResourcePayload {
   id: string;

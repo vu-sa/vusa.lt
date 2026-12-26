@@ -5,9 +5,7 @@
     collection="study-programs"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
     :title="$t('Studijų programos')"
-    :lead="isTrash
-      ? $t('Ištrintos studijų programos. Atkurk tai, ko dar reikia.')
-      : $t('Studijų programos, kurias gali nurodyti nariai ir studentų atstovai.')"
+    :lead="isTrash ? undefined : $t('Studijų programos, kurias gali nurodyti nariai ir studentų atstovai.')"
     default-view="table"
     :item-key="program => String(program.id)"
     :columns

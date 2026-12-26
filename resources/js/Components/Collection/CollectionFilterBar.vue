@@ -33,7 +33,7 @@
       @click="emit('toggleTrash')"
     >
       <Trash2 class="size-4" aria-hidden="true" />
-      {{ $t('common.delete') }}
+      {{ $t('trash.title') }}
       <span v-if="trash.count > 0" :class="controlCountClass">{{ trash.count }}</span>
     </button>
   </div>
@@ -73,7 +73,7 @@
           @click="emit('toggleTrash')"
         >
           <Trash2 class="size-4" aria-hidden="true" />
-          {{ $t('common.delete') }}
+          {{ $t('trash.title') }}
           <span v-if="trash.count > 0" :class="controlCountClass">{{ trash.count }}</span>
         </button>
       </div>

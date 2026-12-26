@@ -11,7 +11,7 @@ const ConfirmDialog = {
 };
 
 const mountZone = () => mount(FormDangerZone, {
-  props: { label: 'Ištrinti pareigybę', title: 'Ištrinti pareigybę?' },
+  props: { entity: 'duty', name: 'Koordinatorius' },
   global: { stubs: { ConfirmDialog } },
 });
 
@@ -21,11 +21,15 @@ describe('FormDangerZone', () => {
     expect(wrapper.find('[data-testid="confirm"]').exists()).toBe(false);
 
     await wrapper.get('button').trigger('click');
-    expect(wrapper.findComponent({ name: 'ConfirmDialog' }).props()).toMatchObject({ open: true, destructive: true, confirmLabel: 'common.delete' });
+    expect(wrapper.findComponent({ name: 'ConfirmDialog' }).props()).toMatchObject({ open: true, destructive: true, title: 'trash.delete_named', confirmLabel: 'common.delete' });
     expect(wrapper.emitted('confirm')).toBeUndefined();
 
     await wrapper.get('[data-testid="confirm-action"]').trigger('click');
     expect(wrapper.emitted('confirm')).toHaveLength(1);
+  });
+
+  it('names what it deletes on the button', () => {
+    expect(mountZone().get('button').text()).toBe('entity_actions.delete:duty');
   });
 
   it('uses the outlined destructive button', () => {

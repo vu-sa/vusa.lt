@@ -3,9 +3,8 @@
     :row-actions="item => rowActions(item)"
     :source
     collection="banners"
-    :eyebrow="isDeleted ? $t('Ištrinti baneriai') : $t('shell.workspaces.svetaine.title')"
-    :title="isDeleted ? $t('Ištrinti baneriai') : $t('Baneriai')"
-    :lead="isDeleted ? $t('Peržiūrėk ištrintus banerius arba atkurk juos.') : undefined"
+    :eyebrow="$t('shell.workspaces.svetaine.title')"
+    :title="$t('Baneriai')"
     default-view="table"
     :available-views="['table', 'rows']"
     :item-key="bannerKey"
@@ -14,7 +13,7 @@
     table-fixed
     :quick-filters
     :search-placeholder="entityText('search', 'banner')"
-    @row-action="(item, key) => selectRowAction(key, item)"
+    @row-action="(item, key) => deleteActions.select(key)"
     @quick-filter="id => source.toggleFilter(id, '1')"
   >
     <template #actions>
@@ -27,7 +26,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
+      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => deleteActions.select(key)">
         <div class="flex min-w-0 flex-1 items-center gap-3">
           <HoverCard v-if="item.image_url" :open-delay="150">
             <HoverCardTrigger as-child>
@@ -150,24 +149,14 @@
       />
     </template>
   </CollectionPage>
-
-  <ConfirmDialog
-    :open="targetBannerToForceDelete !== null"
-    :title="$t('Ištrinti banerį visam laikui?')"
-    :description="$t('Šis veiksmas negrįžtamas. Baneris bus visiškai pašalintas.')"
-    :confirm-label="$t('Ištrinti visam laikui')"
-    destructive
-    @update:open="!$event && (targetBannerToForceDelete = null)"
-    @confirm="forceDeleteBanner"
-  />
+  <CollectionConfirmAction :dialog="deleteActions.dialog.value" @confirm="deleteActions.confirm" @cancel="deleteActions.pending.value = null" />
 </template>
 
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ExternalLink, Image as ImageIcon, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
-import { computed, ref } from 'vue';
-import { toast } from 'vue-sonner';
+import { ExternalLink, Image as ImageIcon, Pencil, Plus } from '@lucide/vue';
+import { computed } from 'vue';
 
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
@@ -175,9 +164,11 @@ import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Colle
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionStatusIcon from '@/Components/Collection/CollectionStatusIcon.vue';
 import CollectionStatusMenu from '@/Components/Collection/CollectionStatusMenu.vue';
+import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
+import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
-import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
+import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/Components/ui/hover-card';
 import { bannerStatuses } from '@/Constants/statusIcons';
@@ -212,20 +203,10 @@ const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.bann
 const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDelete?.banner));
 
 const rowActions = (item: BannerRow): CollectionRowAction[] => isDeleted.value
-  ? [
-      { key: 'restore', label: $t('common.restore'), icon: RotateCcw, primary: !canForceDelete.value },
-      ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
-    ]
+  ? deleteActions.rowActions(item, item.title, true)
   : rowAbilities.can(item.id, 'update')
     ? [{ key: 'edit', role: 'edit', label: $t('common.edit'), icon: Pencil, href: route('banners.edit', item.id) }]
     : [];
-
-function selectRowAction(key: string, item: BannerRow): void {
-  if (key === 'restore') restoreBanner(item);
-  if (key === 'forceDelete') targetBannerToForceDelete.value = item;
-}
-
-const targetBannerToForceDelete = ref<BannerRow | null>(null);
 
 const bannerKey = (item: BannerRow) => String(item.id);
 const facets: DatabaseFacetDefinition[] = [{
@@ -300,40 +281,9 @@ const emptyTitle = computed(() => {
   if (isFiltered.value) return undefined;
   return isDeleted.value ? entityText('empty_trash', 'banner') : entityText('empty', 'banner');
 });
-const emptyDescription = computed(() => {
-  if (isFiltered.value) return undefined;
-  return isDeleted.value
-    ? $t('Šiukšliadėžėje nėra pašalintų banerių.')
-    : $t('Sukurk pirmąjį banerį, kad jis būtų rodomas svetainėje.');
-});
+const emptyDescription = computed(() => isFiltered.value || isDeleted.value
+  ? undefined
+  : $t('Sukurk pirmąjį banerį, kad jis būtų rodomas svetainėje.'));
 
-function restoreBanner(item: BannerRow): void {
-  router.patch(route('banners.restore', item.id), {}, {
-    preserveScroll: true,
-    onSuccess: () => {
-      source.refresh();
-      toast.success($t('Baneris atkurtas.'));
-    },
-    onError: () => {
-      toast.error($t('Nepavyko atkurti banerio.'));
-    },
-  });
-}
-
-function forceDeleteBanner(): void {
-  if (!targetBannerToForceDelete.value) return;
-  const { id } = targetBannerToForceDelete.value;
-  targetBannerToForceDelete.value = null;
-
-  router.delete(route('banners.forceDelete', id), {
-    preserveScroll: true,
-    onSuccess: () => {
-      source.refresh();
-      toast.success($t('Baneris ištrintas visam laikui.'));
-    },
-    onError: () => {
-      toast.error($t('Nepavyko ištrinti banerio.'));
-    },
-  });
-}
+const deleteActions = useCollectionRecordActions<BannerRow>({ source, routePrefix: 'banners', canForceDelete: () => canForceDelete.value });
 </script>

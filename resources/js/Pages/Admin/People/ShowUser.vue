@@ -180,10 +180,7 @@
   />
   <ConfirmDialog
     v-model:open="deleteUserOpen"
-    :title="$t('Ištrinti narį?')"
-    :description="$t('Profilis bus perkeltas į šiukšlinę.')"
-    :confirm-label="$t('common.delete')"
-    destructive
+    v-bind="deleteDialog(user.name)"
     @confirm="deleteUser"
   />
 
@@ -225,6 +222,7 @@ import { ModelEnum } from '@/Types/enums';
 import { changeDutyNameEndings } from '@/Utils/String';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 const TaskDetailDialog = defineAsyncComponent(() => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'));
 

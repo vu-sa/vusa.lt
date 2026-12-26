@@ -133,9 +133,8 @@
 
     <template v-if="enableDelete && !isCreate && !inUse" #danger-zone>
       <FormDangerZone
-        :label="entityText('delete', 'studyProgram')"
-        :title="$t('Ištrinti studijų programą?')"
-        :description="$t('Studijų programa bus perkelta į šiukšliadėžę.')"
+        entity="studyProgram"
+        :name="title"
         @confirm="emit('delete')"
       />
     </template>

@@ -5,7 +5,6 @@
     collection="duties"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
     :title="$t('Pareigybės')"
-    :lead="isDeleted ? $t('Peržiūrėk ištrintas pareigybes arba jas atkurk.') : undefined"
     default-view="rows"
     :item-key="dutyKey"
     :trash="{ resource: 'duties', count: deletedCount ?? 0, active: isDeleted }"
@@ -15,7 +14,7 @@
     :selectable="mergeMode"
     :quick-filters
     :search-placeholder="entityText('search', 'duty')"
-    @row-action="(item, key) => selectRowAction(key, item)"
+    @row-action="(item, key) => deleteActions.select(key)"
     @quick-filter="toggleQuickFilter"
   >
     <template #actions>
@@ -30,7 +29,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" :spotlight="item === source.items.value[0]" class="px-3 py-2.5 sm:px-4" data-slot="duty-collection-row" @select="key => selectRowAction(key, item)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" :spotlight="item === source.items.value[0]" class="px-3 py-2.5 sm:px-4" data-slot="duty-collection-row" @select="key => deleteActions.select(key)">
         <CollectionPrimaryCell :title="title(item)" :href="isDeleted ? undefined : route('duties.show', item.id)">
           <span class="inline-flex items-baseline gap-1.5">
             <template v-if="isInactive(item)">
@@ -100,7 +99,7 @@
           />
         </template>
         <template #actions>
-          <CollectionRowActions :actions="recordActions" layout="preview" full-labels @select="key => selectRowAction(key, item)" />
+          <CollectionRowActions :actions="recordActions" layout="preview" full-labels @select="key => deleteActions.select(key)" />
         </template>
       </DutyPreview>
     </template>
@@ -112,19 +111,18 @@
     </template>
 
     <template #empty>
-      <EmptyState :mode="isFiltered ? 'no-results' : 'empty'" :icon="DutyIcon" :title="isDeleted ? entityText('empty_trash', 'duty') : entityText('empty', 'duty')" :description="isDeleted ? $t('Šiukšliadėžėje nėra pašalintų pareigybių.') : $t('Sukurk pareigybę ir galėsi priskirti jos narius.')" :action-label="canCreate && !isDeleted ? entityText('new', 'duty') : undefined" @action="router.visit(route('duties.create'))" />
+      <EmptyState :mode="isFiltered ? 'no-results' : 'empty'" :icon="DutyIcon" :title="isDeleted ? entityText('empty_trash', 'duty') : entityText('empty', 'duty')" :description="isDeleted ? undefined : $t('Sukurk pareigybę ir galėsi priskirti jos narius.')" :action-label="canCreate && !isDeleted ? entityText('new', 'duty') : undefined" @action="router.visit(route('duties.create'))" />
     </template>
   </CollectionPage>
 
   <MergeRecordsDialog :open="mergeRecords.length > 0" type="duties" :records="mergeRecords" :initial-target-id="mergeTargetId" :submit-url="route('duties.mergeDuties')" target-field="target_duty_id" source-field="source_duty_ids" @close="closeMerge" @merged="merged" />
-  <ConfirmDialog :open="forceDeleteTarget !== null" :title="$t('Ištrinti pareigybę visam laikui?')" :description="$t('Šis veiksmas negrįžtamas. Pareigybė bus visiškai pašalinta.')" :confirm-label="$t('Ištrinti visam laikui')" destructive @update:open="!$event && (forceDeleteTarget = null)" @confirm="forceDelete" />
   <CollectionConfirmAction :dialog="deleteActions.dialog.value" @confirm="deleteActions.confirm" @cancel="deleteActions.pending.value = null" />
 </template>
 
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { ArrowRight, Merge, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
+import { ArrowRight, Merge, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import { operatingStatuses } from '@/Constants/statusIcons';
@@ -144,7 +142,7 @@ import { dutyPreviewFromRecord } from '@/Components/Duties/dutyPreview';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import MergeRecordsDialog, { type MergeRecord } from '@/Components/Merge/MergeRecordsDialog.vue';
-import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
+import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
@@ -168,24 +166,14 @@ const canMerge = computed(() => hasCollectionAction('duties.index', 'merge'));
 const mergeMode = ref(false);
 const mergeRecords = ref<MergeRecord[]>([]);
 const mergeTargetId = ref<string | null>(null);
-const forceDeleteTarget = ref<Duty | null>(null);
 
 const rowActions = (item: Duty): CollectionRowAction[] => isDeleted.value
-  ? [
-      { key: 'restore', label: $t('common.restore'), icon: RotateCcw, primary: !canForceDelete.value },
-      ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
-    ]
+  ? deleteActions.rowActions(item, titleOf(item.name), true)
   : [
       { key: 'open', label: $t('common.open'), icon: ArrowRight, role: 'open' as const, primary: true, href: route('duties.show', item.id) },
       ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('duties.edit', item.id) }] : []),
       ...(item.can_delete ? [{ key: `delete:${item.id}:${titleOf(item.name)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];
-
-function selectRowAction(key: string, item: Duty): void {
-  if (key.startsWith('delete:')) deleteActions.select(key);
-  if (key === 'restore') restore(item);
-  if (key === 'forceDelete') forceDeleteTarget.value = item;
-}
 
 const source = useDatabaseCollectionSource<Duty>({
   endpoint: route('api.v1.admin.duties.index'),
@@ -333,17 +321,6 @@ function merged(): void {
   mergeMode.value = false;
   source.refresh();
 }
-function restore(duty: Duty): void {
-  router.patch(route('duties.restore', duty.id), {}, { preserveScroll: true, onSuccess: () => source.refresh() });
-}
-function forceDelete(): void {
-  if (!forceDeleteTarget.value) {
-    return;
-  }
-  const duty = forceDeleteTarget.value;
-  forceDeleteTarget.value = null;
-  router.delete(route('duties.forceDelete', duty.id), { preserveScroll: true, onSuccess: () => source.refresh() });
-}
 
-const deleteActions = useCollectionRecordActions({ source, routePrefix: 'duties' });
+const deleteActions = useCollectionRecordActions<Duty>({ source, routePrefix: 'duties', canForceDelete: () => canForceDelete.value });
 </script>

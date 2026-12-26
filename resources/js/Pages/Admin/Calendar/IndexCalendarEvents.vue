@@ -5,9 +5,7 @@
     collection="calendar"
     :eyebrow
     :title="$t('Renginiai')"
-    :lead="isTrash
-      ? $t('Ištrinti renginiai. Atkurk tai, ko dar reikia.')
-      : $t('Visi kalendoriaus renginiai. Juodraščiai matomi tik čia, kol jų nepaskelbsi.')"
+    :lead="isTrash ? undefined : $t('Visi kalendoriaus renginiai. Juodraščiai matomi tik čia, kol jų nepaskelbsi.')"
     default-view="table"
     :item-key="eventKey"
     :columns

@@ -170,10 +170,11 @@
     <template v-if="cart" #danger-zone>
       <FormDangerZone
         data-testid="reservation-draft-delete"
+        entity="reservation"
         :label="$t('reservations.cart.delete_draft')"
         :title="$t('reservations.cart.delete_draft_title')"
-        :description="$t('reservations.cart.clear_description')"
-        :confirm-label="$t('reservations.cart.delete_draft')"
+        irreversible
+        :note="$t('reservations.cart.clear_description')"
         @confirm="deleteDraft"
       />
     </template>

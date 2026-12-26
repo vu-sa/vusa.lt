@@ -40,7 +40,7 @@ export const collectionStates = {
   empty: 'Tuščias sąrašas',
   noMatch: 'Nėra atitikmenų',
   reader: 'Skaitytojas',
-  trash: 'Šiukšlinė',
+  trash: 'Šiukšliadėžė',
 };
 
 interface CollectionOptions<State extends string> {

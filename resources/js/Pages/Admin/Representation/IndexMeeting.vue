@@ -131,7 +131,7 @@ type MeetingRow = MeetingSearchResult & { abilities?: { restore: boolean; forceD
 const actionsFor = (meeting: MeetingRow) => isTrash
   ? [
       ...(meeting.abilities?.restore ? [{ key: `restore:${meeting.id}`, label: $t('common.restore'), icon: RotateCcw, primary: !meeting.abilities?.forceDelete }] : []),
-      ...(meeting.abilities?.forceDelete ? [{ key: `forceDelete:${meeting.id}:${meeting.title}`, label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
+      ...(meeting.abilities?.forceDelete ? [{ key: `forceDelete:${meeting.id}:${meeting.title}`, label: $t('trash.delete_forever'), icon: Trash2, destructive: true }] : []),
     ]
   : [...liveActionsFor(meeting), collectionCopyLinkAction(route('meetings.show', meeting.id))];
 

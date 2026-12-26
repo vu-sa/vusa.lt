@@ -311,6 +311,7 @@ export const Delete = meta.story({
     await openMenuItem(canvasElement, /Ištrinti rezervaciją/);
     const dialog = await dialogIsOpen('alertdialog');
     await expect(dialog.getByRole('button', { name: 'Ištrinti' })).toBeVisible();
+    await expect(dialog.getByText('Šis veiksmas negrįžtamas.')).toBeVisible();
   },
 });
 

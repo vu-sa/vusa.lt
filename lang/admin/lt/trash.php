@@ -1,31 +1,38 @@
 <?php
 
 return [
+    'title' => 'Šiukšliadėžė',
     'active_records' => 'Aktyvūs',
-    'deleted_records' => 'Ištrinti',
-    'showing_deleted_only' => 'Rodomi tik ištrinti įrašai.',
-    'showing_deleted_only_description' => 'Šie įrašai yra ištrinti. Juos galima atkurti arba ištrinti negrįžtamai.',
-    'exit_trash_view' => 'Išeiti iš ištrintų įrašų rodinio',
-    'no_deleted_records' => 'Ištrintų įrašų nėra',
+    'notice' => 'Rodomi ištrinti įrašai. Juos gali atkurti arba ištrinti visam laikui.',
+    'exit_trash_view' => 'Išeiti iš šiukšliadėžės',
+
+    // Every delete dialog: resources/js/Utils/deleteDialog.ts.
+    'delete_named' => 'Ištrinti „:name“?',
+    'delete_named_forever' => 'Ištrinti „:name“ visam laikui?',
+    'delete_forever' => 'Ištrinti visam laikui',
+    'delete_forever_blocked' => 'Negalima ištrinti visam laikui',
+    'moves_to_trash' => 'Įrašas bus perkeltas į šiukšliadėžę – iš ten jį galėsi atkurti.',
+    'moves_many_to_trash' => 'Įrašai bus perkelti į šiukšliadėžę – iš ten juos galėsi atkurti.',
+    'irreversible' => 'Šis veiksmas negrįžtamas.',
+    'restore_failed' => 'Įrašo atkurti nepavyko.',
+    'delete_failed' => 'Įrašo ištrinti nepavyko.',
 
     'restore_conflict' => 'Įrašo atkurti nepavyko — kol jis buvo ištrintas, jo reikšmę užėmė kitas įrašas.',
-    'restored' => 'Įrašas sėkmingai atkurtas!',
+    'restored' => 'Įrašas atkurtas.',
 
     'bulk_restored' => 'Atkurta įrašų: :count.',
     'bulk_permanently_deleted' => 'Visam laikui ištrinta įrašų: :count.',
     'bulk_skipped' => 'Nepavyko: :count. Pirmo įrašo priežastis: :reason',
     'selection_changed' => 'Dalis pažymėtų įrašų jau atkurta arba ištrinta. Pažymėk juos iš naujo.',
 
-    'permanently_delete' => 'Ištrinti negrįžtamai',
-    'permanently_deleted' => 'Įrašas negrįžtamai ištrintas.',
-    'permanently_delete_description' => 'Įrašas bus negrįžtamai ištrintas. Šio veiksmo atšaukti nepavyks.',
-    'must_be_deleted_first' => 'Negrįžtamai ištrinti galima tik jau ištrintus įrašus.',
+    'permanently_deleted' => 'Įrašas ištrintas visam laikui.',
+    'must_be_deleted_first' => 'Visam laikui ištrinti galima tik šiukšliadėžėje esančius įrašus.',
 
     'blocked' => [
-        'generic' => 'Šio įrašo negalima ištrinti negrįžtamai — su juo susieta: :blockers. Šie duomenys turi išlikti, todėl įrašas lieka ištrintas.',
-        'has_related_records' => 'Įrašo negalima ištrinti negrįžtamai, nes su juo yra susietų kitų įrašų.',
+        'generic' => 'Šio įrašo negalima ištrinti visam laikui – su juo susieta: :blockers. Šie duomenys turi išlikti, todėl įrašas lieka šiukšliadėžėje.',
+        'has_related_records' => 'Įrašo negalima ištrinti visam laikui, nes su juo yra susietų kitų įrašų.',
         'duty_has_members' => 'Pareigybės ištrinti negalima, kol ji turi dabartinių ar būsimų narių. Pirmiau užbaik jų pareigas, tada ištrink pareigybę.',
-        'duty_has_membership_history' => 'Pareigybės negalima ištrinti negrįžtamai — su ja susieta narystės istorija (:count įr.), kurią būtina išsaugoti. Pareigybė lieka ištrinta.',
+        'duty_has_membership_history' => 'Pareigybės negalima ištrinti visam laikui – su ja susieta narystės istorija (:count įr.), kurią būtina išsaugoti. Pareigybė lieka šiukšliadėžėje.',
     ],
 
     // Referenced-record labels used by trash.blocked.generic. Models that already have

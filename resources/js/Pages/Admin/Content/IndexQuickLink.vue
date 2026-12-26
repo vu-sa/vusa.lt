@@ -4,10 +4,8 @@
     :source
     collection="quickLinks"
     :eyebrow="$t('shell.workspaces.svetaine.title')"
-    :title="isTrash ? $t('Ištrintos greitosios nuorodos') : $t('Greitosios nuorodos')"
-    :lead="isTrash
-      ? $t('Peržiūrėk ištrintas greitąsias nuorodas arba atkurk jas.')
-      : $t('Nuorodos ir mygtukai, rodomi pradiniame svetainės puslapyje.')"
+    :title="$t('Greitosios nuorodos')"
+    :lead="isTrash ? undefined : $t('Nuorodos ir mygtukai, rodomi pradiniame svetainės puslapyje.')"
     default-view="table"
     :available-views="['table', 'rows']"
     :item-key="link => String(link.id)"

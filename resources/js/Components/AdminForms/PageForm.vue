@@ -249,9 +249,8 @@
 
     <template v-if="!isCreate && enableDelete" #danger-zone>
       <FormDangerZone
-        :label="entityText('delete', 'page')"
-        :title="$t('Ištrinti puslapį?')"
-        :description="$t('Puslapis bus perkeltas į šiukšlinę.')"
+        entity="page"
+        :name="barTitle"
         @confirm="emit('delete')"
       />
     </template>

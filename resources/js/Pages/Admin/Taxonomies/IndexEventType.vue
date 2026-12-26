@@ -1,11 +1,10 @@
 <template>
   <CollectionPage
-    :row-actions="() => rowActions"
+    :row-actions
     :source
     collection="eventTypes"
-    :eyebrow="isDeleted ? $t('Ištrinti renginių tipai') : $t('shell.workspaces.svetaine.title')"
-    :title="isDeleted ? $t('Ištrinti renginių tipai') : $t('Renginių tipai')"
-    :lead="isDeleted ? $t('Peržiūrėk ištrintus renginių tipus arba atkurk juos.') : undefined"
+    :eyebrow="$t('shell.workspaces.svetaine.title')"
+    :title="$t('Renginių tipai')"
     default-view="table"
     :item-key="eventTypeKey"
     :trash="{ resource: 'eventTypes', count: deletedCount ?? 0, active: isDeleted }"
@@ -86,7 +85,7 @@
         mode="empty"
         :icon="CalendarIcon"
         :title="isDeleted ? entityText('empty_trash', 'eventType') : entityText('empty', 'eventType')"
-        :description="isDeleted ? $t('Šiukšliadėžėje nėra pašalintų renginių tipų.') : $t('Sukurk renginio tipą renginiams grupuoti.')"
+        :description="isDeleted ? undefined : $t('Sukurk renginio tipą renginiams grupuoti.')"
         :action-label="canCreate && !isDeleted ? entityText('new', 'eventType') : undefined"
         @action="openSheet()"
       />
@@ -104,42 +103,24 @@
     :event-types="reorderableEventTypes"
     @saved="refresh"
   />
-
-  <ConfirmDialog
-    :open="targetToDelete !== null"
-    :title="$t('Ištrinti renginio tipą?')"
-    :description="$t('Renginio tipas bus perkeltas į šiukšliadėžę.')"
-    :confirm-label="$t('common.delete')"
-    destructive
-    @update:open="!$event && (targetToDelete = null)"
-    @confirm="deleteEventType"
-  />
-
-  <ConfirmDialog
-    :open="targetToForceDelete !== null"
-    :title="$t('Ištrinti renginio tipą visam laikui?')"
-    :description="targetToForceDelete?.force_delete_blocked_reason ?? $t('Šis veiksmas negrįžtamas. Renginio tipas bus visiškai pašalintas.')"
-    :confirm-label="$t('Ištrinti visam laikui')"
-    :confirm-disabled="Boolean(targetToForceDelete?.force_delete_blocked_reason)"
-    destructive
-    @update:open="!$event && (targetToForceDelete = null)"
-    @confirm="forceDeleteEventType"
-  />
+  <CollectionConfirmAction :dialog="deleteActions.dialog.value" @confirm="deleteActions.confirm" @cancel="deleteActions.pending.value = null" />
 </template>
 
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowDownUp, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
+import { ArrowDownUp, Plus } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import { useCreateSheetLink } from '@/Composables/useCreateSheetLink';
 import type { CollectionColumn } from '@/Components/Collection/types';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
+import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
+import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { CalendarIcon } from '@/Components/icons';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
-import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
+import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { operatingStatuses } from '@/Constants/statusIcons';
 import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
@@ -184,28 +165,16 @@ const canUpdate = computed(() => props.abilities.update);
 const canDelete = computed(() => props.abilities.delete);
 const canRestore = computed(() => props.abilities.restore);
 const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDelete?.eventType));
-const rowActions = computed<CollectionRowAction[]>(() => isDeleted.value
-  ? [
-      ...(canRestore.value ? [{ key: 'restore', label: $t('common.restore'), icon: RotateCcw, primary: !canForceDelete.value }] : []),
-      ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
-    ]
-  : [
-      ...(canUpdate.value ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil }] : []),
-      ...(canDelete.value ? [{ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
-    ]);
+const rowActions = (item: EventTypeRow): CollectionRowAction[] => deleteActions.rowActions(item, title(item), isDeleted.value);
 
 function selectRowAction(key: string, item: EventTypeRow): void {
-  if (key === 'edit') openSheet(item);
-  if (key === 'delete') targetToDelete.value = item;
-  if (key === 'restore') restoreEventType(item);
-  if (key === 'forceDelete') targetToForceDelete.value = item;
+  if (key.startsWith('edit:')) openSheet(item);
+  else deleteActions.select(key, item.force_delete_blocked_reason);
 }
 
 const sheetOpen = useCreateSheetLink(canCreate.value && !isDeleted.value);
 const reorderOpen = ref(false);
 const editing = ref<EventTypeRow | null>(null);
-const targetToDelete = ref<EventTypeRow | null>(null);
-const targetToForceDelete = ref<EventTypeRow | null>(null);
 const reorderableEventTypes = computed<ReorderableEventType[]>(() => props.allEventTypes ?? props.eventTypes.data);
 
 const eventTypeKey = (item: EventTypeRow) => String(item.id);
@@ -262,34 +231,13 @@ function refresh(): void {
   router.reload({ only: ['allEventTypes'] });
 }
 
-function deleteEventType(): void {
-  if (!targetToDelete.value) return;
-
-  const { id } = targetToDelete.value;
-  targetToDelete.value = null;
-
-  router.delete(route('eventTypes.destroy', id), {
-    preserveScroll: true,
-    onSuccess: () => source.refresh(),
-  });
-}
-
-function restoreEventType(item: EventTypeRow): void {
-  router.patch(route('eventTypes.restore', item.id), {}, {
-    preserveScroll: true,
-    onSuccess: () => source.refresh(),
-  });
-}
-
-function forceDeleteEventType(): void {
-  if (!targetToForceDelete.value) return;
-
-  const { id } = targetToForceDelete.value;
-  targetToForceDelete.value = null;
-
-  router.delete(route('eventTypes.forceDelete', id), {
-    preserveScroll: true,
-    onSuccess: () => source.refresh(),
-  });
-}
+const deleteActions = useCollectionRecordActions<EventTypeRow>({
+  source,
+  routePrefix: 'eventTypes',
+  editInPlace: true,
+  canEdit: () => canUpdate.value,
+  canDelete: () => canDelete.value,
+  canRestore: () => canRestore.value,
+  canForceDelete: () => canForceDelete.value,
+});
 </script>

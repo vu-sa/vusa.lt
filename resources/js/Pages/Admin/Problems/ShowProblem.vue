@@ -145,10 +145,7 @@
 
   <ConfirmDialog
     v-model:open="showDeleteDialog"
-    :title="$t('Šalinti problemą?')"
-    :description="$t('Problema bus perkelta į šiukšlinę.')"
-    :confirm-label="$t('Šalinti')"
-    destructive
+    v-bind="deleteDialog(localizedTitle)"
     @confirm="handleDelete"
   />
 </template>
@@ -179,6 +176,8 @@ import ProblemStepsPanel from '@/Features/Admin/Goals/ProblemStepsPanel.vue';
 import type { ProblemGoalLinks } from '@/Features/Admin/Goals/types';
 import { ModelEnum } from '@/Types/enums';
 import { formatDate } from '@/Utils/dateTime';
+import { deleteDialog } from '@/Utils/deleteDialog';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   problem: App.Entities.Problem;
@@ -271,7 +270,7 @@ const overflowActions = computed<RecordAction[]>(() => {
       key: 'delete',
       group: 'delete',
       role: 'delete',
-      label: $t('Šalinti problemą'),
+      label: entityText('delete', 'problem'),
       icon: Trash2,
       destructive: true,
     });

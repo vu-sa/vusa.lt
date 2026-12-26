@@ -56,7 +56,6 @@ return [
         'purpose_settings' => 'Change in settings',
         'gaps' => ':count duty lacks permissions this work needs.|:count duties lack permissions this work needs.',
         'super_admin' => 'The super admin can do everything; there is nothing to change here.',
-        'delete_title' => 'Delete the responsibility?',
         'delete_description' => 'It is taken from every duty it was given to, and their holders lose its permissions.',
     ],
 

@@ -443,7 +443,7 @@ describe('CollectionPage', () => {
 
     await wrapper.get('[data-slot="collection-filters-toggle"]').trigger('click');
 
-    const control = wrapper.findAll('[data-slot="collection-filter-bar"] button').find(button => button.text().includes('common.delete'));
+    const control = wrapper.findAll('[data-slot="collection-filter-bar"] button').find(button => button.text().includes('trash.title'));
     expect(control?.text()).toContain('3');
 
     await control?.trigger('click');
@@ -510,7 +510,7 @@ describe('CollectionPage', () => {
     const { source } = makeSource();
     const wrapper = mountPage(source, { trash: { resource: 'news', count: 0, active: false } });
 
-    expect(wrapper.find('[data-slot="collection-control-row"]').text()).not.toContain('common.delete');
+    expect(wrapper.find('[data-slot="collection-control-row"]').text()).not.toContain('trash.title');
   });
 
   it('hands the selected rows to the bulk actions and clears them when the result set changes', async () => {

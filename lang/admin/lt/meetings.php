@@ -197,4 +197,8 @@ return [
         'upcoming' => 'Būsimas',
         'fallback_title' => 'Posėdis',
     ],
+    'delete_notes' => [
+        'discard' => 'Jis tuščias ir ką tik sukurtas.',
+        'tasks' => 'Neužbaigtos užduotys bus pašalintos. Atkūrus posėdį, neužbaigta darbotvarkės užduotis grįš.',
+    ],
 ];

@@ -90,7 +90,7 @@
     <ConfirmDialog
       :open="fileToDelete !== null"
       :title="$t('Ištrinti failą?')"
-      :description="$t('Failas bus perkeltas į SharePoint šiukšlinę, o jo vieša nuoroda nustos veikti.')"
+      :description="$t('Failas bus perkeltas į SharePoint šiukšliadėžę, o jo vieša nuoroda nustos veikti.')"
       :confirm-label="$t('common.delete')"
       destructive
       @update:open="(open) => { if (!open) fileToDelete = null; }"

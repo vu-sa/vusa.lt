@@ -41,7 +41,6 @@ return [
         'also_counts_for_problem' => 'Also for problem',
         'also_counts_for_goal' => 'Also for goal',
         'none' => 'No',
-        'delete_confirm' => 'Delete step?',
         'delete_description' => 'The step will disappear from the goal\'s and the problem\'s history.',
     ],
     'problems' => [
@@ -62,8 +61,7 @@ return [
         'no_goals' => 'This problem is not linked to any goal yet.',
     ],
     'public_link' => 'View on vusa.lt',
-    'delete_confirm' => 'Delete goal?',
-    'delete_description' => 'The goal and its steps will be deleted permanently. Linked problems stay.',
+    'delete_note' => 'Its steps will be deleted too. Linked problems will stay.',
     'validation' => [
         'reference_hidden' => 'You cannot open this record, so you cannot link to it.',
         'title_required' => 'The title must be given in at least one language.',

@@ -191,9 +191,8 @@
 
     <template v-if="enableDelete && !isCreate" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti komplektą')"
-        :title="$t('Ištrinti komplektą?')"
-        :description="$t('Komplektas bus perkeltas į šiukšliadėžę.')"
+        entity="studySet"
+        :name="getTranslatedValue(form.name)"
         @confirm="$emit('delete')"
       />
     </template>

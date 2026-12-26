@@ -56,7 +56,6 @@ return [
         'purpose_settings' => 'Keisti nustatymuose',
         'gaps' => ':count pareigybei trūksta teisių, kurių reikia šiam darbui.|:count pareigybėms trūksta teisių, kurių reikia šiam darbui.|:count pareigybių trūksta teisių, kurių reikia šiam darbui.',
         'super_admin' => 'Super administratorius gali viską; jo teisių keisti nereikia.',
-        'delete_title' => 'Šalinti atsakomybę?',
         'delete_description' => 'Atsakomybė bus atimta iš visų pareigybių, kurioms ji suteikta, o jų nariai neteks jos teisių.',
     ],
 
@@ -90,10 +89,10 @@ return [
             'read' => 'Matyti',
             'create' => 'Kurti',
             'update' => 'Redaguoti',
-            'delete' => 'Perkelti į šiukšlinę',
-            'forceDelete' => 'Trinti negrįžtamai',
-            'delete_permanent' => 'Trinti negrįžtamai',
-            'delete_permanent_hint' => 'be šiukšlinės – iškart negrįžtamai',
+            'delete' => 'Perkelti į šiukšliadėžę',
+            'forceDelete' => 'Ištrinti visam laikui',
+            'delete_permanent' => 'Ištrinti visam laikui',
+            'delete_permanent_hint' => 'be šiukšliadėžės – iškart visam laikui',
         ],
         'scopes' => [
             'own' => 'Savo',
@@ -200,8 +199,8 @@ return [
         'not_grantable' => 'Šios atsakomybės suteikti negali: ją gali suteikti tik ją turintys arba atsakomybes valdantys nariai.',
         'scope_not_allowed' => 'Šiai atsakomybei toks priskyrimas negalimas.',
         'target_out_of_reach' => 'Šio padalinio, institucijos ar tipo tvarkyti negali.',
-        'not_type_grantable' => 'Šios atsakomybės pareigybių tipui suteikti negali: tipui suteikiamos atsakomybės negali turėti leidimų „Visur“ ar „Trinti negrįžtamai“ (:permissions). Suteik ją pareigybėms atskirai.',
-        'type_granted_role' => 'Šią atsakomybę gauna pareigybių tipai, todėl ji negali turėti leidimų „Visur“ ar „Trinti negrįžtamai“ (:permissions). Pirma pašalink tipų suteikimus arba atsisakyk šių leidimų.',
+        'not_type_grantable' => 'Šios atsakomybės pareigybių tipui suteikti negali: tipui suteikiamos atsakomybės negali turėti leidimų „Visur“ ar „Ištrinti visam laikui“ (:permissions). Suteik ją pareigybėms atskirai.',
+        'type_granted_role' => 'Šią atsakomybę gauna pareigybių tipai, todėl ji negali turėti leidimų „Visur“ ar „Ištrinti visam laikui“ (:permissions). Pirma pašalink tipų suteikimus arba atsisakyk šių leidimų.',
         'self_lockout' => 'Taip atimtum iš savęs galimybę tvarkyti atsakomybes. Paprašyk kito administratoriaus.',
     ],
 ];

@@ -134,6 +134,7 @@ const rowAbilities = useRowAbilities('supportRequests', () => source.items.value
 const collectionActions = useCollectionRecordActions({
   source,
   routePrefix: 'supportRequests',
+  deletePermanently: true,
   onMutated: id => rowAbilities.invalidate([id]),
 });
 </script>

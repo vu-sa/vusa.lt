@@ -194,9 +194,8 @@
 
     <template v-if="isEditing && enableDelete" #danger-zone>
       <FormDangerZone
-        :label="entityText('delete', 'problem')"
-        :title="$t('Ištrinti problemą?')"
-        :description="$t('Problema bus perkelta į šiukšlinę.')"
+        entity="problem"
+        :name="problemTitle"
         @confirm="emit('delete')"
       />
     </template>

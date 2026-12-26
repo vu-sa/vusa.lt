@@ -90,9 +90,8 @@
 
     <template v-if="enableDelete && !isCreate" #danger-zone>
       <FormDangerZone
-        :label="entityText('delete', 'banner')"
-        :title="$t('Ištrinti banerį?')"
-        :description="$t('Ar tikrai nori perkelti šį banerį į šiukšliadėžę?')"
+        entity="banner"
+        :name="barTitle"
         @confirm="emit('delete')"
       />
     </template>

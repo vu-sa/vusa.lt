@@ -140,9 +140,6 @@ return [
     ],
     'delete' => [
         'action' => 'Delete step',
-        'title' => 'Delete learning step?',
-        'description' => 'This step and its source links will be removed from the library.',
-        'knowledge_title' => 'Delete entry?',
-        'knowledge_description' => 'The entry is removed from the wiki, and links to it in other entries become plain text.',
+        'knowledge_note' => 'Links to it in other entries will become plain text.',
     ],
 ];

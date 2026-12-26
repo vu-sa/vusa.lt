@@ -1,11 +1,11 @@
 <template>
   <div class="space-y-6">
-    <Head :title="showDeleted ? $t('trash.showing_deleted_only') : $t('navigation.title')" />
+    <Head :title="showDeleted ? $t('trash.title') : $t('navigation.title')" />
 
     <CollectionTitleBand
       :eyebrow="$t('shell.workspaces.svetaine.title')"
-      :title="showDeleted ? $t('trash.showing_deleted_only') : $t('navigation.title')"
-      :lead="showDeleted ? $t('trash.showing_deleted_only_description') : $t('navigation.builder.footer_description')"
+      :title="showDeleted ? $t('trash.title') : $t('navigation.title')"
+      :lead="showDeleted ? undefined : $t('navigation.builder.footer_description')"
     >
       <template v-if="shouldShowDeletedToggle" #actions>
         <TrashViewToggle
@@ -25,14 +25,7 @@
     >
       <div class="flex items-start gap-2.5">
         <Trash2 class="mt-0.5 size-4 shrink-0 text-status-attention" />
-        <div class="space-y-0.5">
-          <AlertTitle class="font-medium">
-            {{ $t('trash.showing_deleted_only') }}
-          </AlertTitle>
-          <AlertDescription class="text-sm text-muted-foreground">
-            {{ $t('trash.showing_deleted_only_description') }}
-          </AlertDescription>
-        </div>
+        <AlertDescription>{{ $t('trash.notice') }}</AlertDescription>
       </div>
       <Button
         variant="outline"
@@ -50,8 +43,7 @@
         <EmptyState
           mode="empty"
           :icon="NavigationIcon"
-          :title="$t('trash.no_deleted_records')"
-          :description="$t('trash.showing_deleted_only_description')"
+          :title="entityText('empty_trash', 'navigation')"
         />
       </div>
 
@@ -96,7 +88,7 @@
               @click="openForceDeleteDialog(item)"
             >
               <Trash2 class="size-4" />
-              {{ $t('trash.permanently_delete') }}
+              {{ $t('trash.delete_forever') }}
             </Button>
           </div>
         </div>
@@ -138,11 +130,8 @@
 
     <ConfirmDialog
       v-model:open="isForceDeleteDialogOpen"
-      :title="$t('trash.permanently_delete')"
-      :description="$t('trash.permanently_delete_description')"
       :confirmation-text="forceDeleteConfirmationText"
-      :confirm-label="$t('trash.permanently_delete')"
-      destructive
+      v-bind="deleteDialog(forceDeleteConfirmationText, { forever: true })"
       @confirm="handleForceDelete"
     />
 
@@ -186,6 +175,8 @@ import FooterNavigationManager from '@/Features/Admin/NavigationBuilder/FooterNa
 import NavigationBuilder from '@/Features/Admin/NavigationBuilder/NavigationBuilder.vue';
 import type { NavigationRootRecord } from '@/Features/Admin/NavigationBuilder/NavigationRootSheetForm.vue';
 import type { AdminFooterColumn, AdminNavigationLink, AdminNavigationRoot, TranslationSummary } from '@/Features/Admin/NavigationBuilder/types';
+import { deleteDialog } from '@/Utils/deleteDialog';
+import { entityText } from '@/Utils/entityText';
 
 // Kept in sync with NavigationService::FOOTER_MAX_COLUMNS — purely a UI cap (hides the
 // "add column" button once reached); the server is the actual enforcement.

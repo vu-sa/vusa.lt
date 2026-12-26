@@ -105,7 +105,7 @@ describe('IndexNavigation.vue', () => {
     });
 
     expect(wrapper.find('[data-testid="show-deleted-toggle"]').exists()).toBe(true);
-    expect(wrapper.text()).toContain('trash.showing_deleted_only_description');
+    expect(wrapper.text()).toContain('trash.notice');
     expect(wrapper.text()).toContain('Deleted navigation');
     expect(wrapper.find('.handle').exists()).toBe(false);
     expect(wrapper.find('[data-testid="main-navigation-menu-content"]').exists()).toBe(false);

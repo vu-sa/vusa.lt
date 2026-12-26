@@ -137,20 +137,14 @@
 
   <ConfirmDialog
     :open="stepToDelete !== null"
-    :title="$t('goals.steps.delete_confirm')"
-    :description="$t('goals.steps.delete_description')"
-    :confirm-label="$t('common.delete')"
-    destructive
+    v-bind="deleteDialog(stepToDelete ? translatedText(stepToDelete.title, locale) : '', { entity: 'step', irreversible: true, note: $t('goals.steps.delete_description') })"
     @update:open="!$event && (stepToDelete = null)"
     @confirm="deleteStep"
   />
 
   <ConfirmDialog
     v-model:open="deleteOpen"
-    :title="$t('goals.delete_confirm')"
-    :description="$t('goals.delete_description')"
-    :confirm-label="$t('common.delete')"
-    destructive
+    v-bind="deleteDialog(goalTitle, { irreversible: true, note: $t('goals.delete_note') })"
     @confirm="router.delete(route('goals.destroy', goal.id))"
   />
 </template>
@@ -176,6 +170,7 @@ import type { GoalStatus } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
 import { safeHref } from '@/Utils/safeHref';
 import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 const props = defineProps<{
   goal: {

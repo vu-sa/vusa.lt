@@ -163,27 +163,10 @@
     </template>
 
     <template v-if="isEditing && enableDelete" #danger-zone>
-      <div class="flex items-center justify-between gap-4">
-        <div>
-          <h2 class="text-sm font-semibold text-destructive">
-            {{ entityText('delete', 'resource') }}
-          </h2>
-          <p class="text-xs text-muted-foreground">
-            {{ $t('Išteklius bus perkeltas į šiukšlinę; esamos rezervacijos liks istorijoje.') }}
-          </p>
-        </div>
-        <Button type="button" variant="destructive" size="sm" class="u-touch shrink-0" @click="deleteConfirmOpen = true">
-          <Trash2 class="mr-1.5 size-4" />
-          {{ $t('common.delete') }}
-        </Button>
-      </div>
-
-      <ConfirmDialog
-        v-model:open="deleteConfirmOpen"
-        :title="$t('Ištrinti išteklių?')"
-        :description="$t('Išteklius bus perkeltas į šiukšlinę; esamos rezervacijos liks istorijoje.')"
-        :confirm-label="$t('common.delete')"
-        destructive
+      <FormDangerZone
+        entity="resource"
+        :name="resourceTitle"
+        :note="$t('forms.delete_notes.resource')"
         @confirm="emit('delete')"
       />
     </template>
@@ -193,13 +176,12 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { ArrowRight, Boxes, MapPin, Trash2 } from '@lucide/vue';
+import { ArrowRight, Boxes, MapPin } from '@lucide/vue';
 import { capitalize, computed, ref, watch } from 'vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { ConfirmDialog, FormPanel } from '@/Components/Patterns';
+import { FormDangerZone, FormPanel } from '@/Components/Patterns';
 import ResourceBookingRow, { type ResourceBooking } from '@/Components/Reservations/ResourceBookingRow.vue';
-import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
@@ -234,7 +216,6 @@ const emit = defineEmits<{
 
 const isEditing = computed(() => !props.rememberKey);
 const activeLocale = ref<'lt' | 'en'>('lt');
-const deleteConfirmOpen = ref(false);
 
 const resourceTitle = computed(() => form.name?.[activeLocale.value] || form.name?.lt || '');
 

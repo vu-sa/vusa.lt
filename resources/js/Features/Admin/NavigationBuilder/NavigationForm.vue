@@ -154,9 +154,8 @@
 
     <template v-if="enableDelete && !isCreate" #danger-zone>
       <FormDangerZone
-        :label="entityText('delete', 'navigation')"
-        :title="$t('Ištrinti navigacijos elementą?')"
-        :description="$t('Ar tikrai nori perkelti šį elementą į šiukšliadėžę?')"
+        entity="navigation"
+        :name="form.name"
         @confirm="emit('delete')"
       />
     </template>

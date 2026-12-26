@@ -31,10 +31,7 @@
 
     <ConfirmDialog
       :open="stepToDelete !== null"
-      :title="$t('goals.steps.delete_confirm')"
-      :description="$t('goals.steps.delete_description')"
-      :confirm-label="$t('common.delete')"
-      destructive
+      v-bind="deleteDialog(stepToDelete ? translatedText(stepToDelete.title, getActiveLanguage()) : '', { entity: 'step', irreversible: true, note: $t('goals.steps.delete_description') })"
       @update:open="!$event && (stepToDelete = null)"
       @confirm="deleteStep"
     />
@@ -43,7 +40,7 @@
 
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { trans as $t } from 'laravel-vue-i18n';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { ListChecks, Plus } from '@lucide/vue';
 import { ref } from 'vue';
 
@@ -51,10 +48,11 @@ import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import GoalStepList from './GoalStepList.vue';
 import StepSheetForm from './StepSheetForm.vue';
-import type { GoalStep, LinkedGoal } from './types';
+import { translatedText, type GoalStep, type LinkedGoal } from './types';
 
 const props = defineProps<{
   problemId: string;

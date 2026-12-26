@@ -281,8 +281,6 @@ return [
         'history_empty' => 'Šis išteklius dar nebuvo grąžintas ar atšauktas.',
         'description_empty' => 'Aprašymo nėra.',
         'check_period' => 'Laisvumas pasirinktu laiku',
-        'delete_title' => 'Ištrinti išteklių?',
-        'delete_description' => 'Išteklius bus perkeltas į šiukšlinę, o jo rezervacijų istorija išliks.',
         'photos' => 'Nuotraukos',
         'open_photo' => 'Padidinti nuotrauką :number',
     ],

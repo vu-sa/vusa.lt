@@ -43,7 +43,7 @@ it('filters duplicate members and keeps trash reachable across desktop and phone
     $page->navigate('/mano/users?duplicates=possible');
     waitForInertiaRender($page, '[data-slot=collection-page]');
     $page->click('[data-slot=collection-filters-toggle]');
-    $page->click('button:has-text("Ištrinti"):has(svg)');
+    $page->click('button:has-text("Šiukšliadėžė"):has(svg)');
     $page->assertSee('Ištrintas Narys')->assertDontSee('Jonas Jonaitis')->assertNoJavaScriptErrors();
     expect($page->script('document.querySelector("[data-filter-id=duplicates]")'))->toBeNull();
 });

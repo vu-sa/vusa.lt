@@ -70,7 +70,7 @@ export function useCollectionPublishing<T extends { id: string | number }>(optio
 
   const deleteDialog = computed(() => pendingDelete.value && {
     title: $t('Ištrinti pažymėtus įrašus (:count)?', { count: String(pendingDelete.value.ids.length) }),
-    description: $t('Įrašai bus perkelti į ištrintus — iš ten juos galėsi atkurti.'),
+    description: $t('trash.moves_many_to_trash'),
     confirmLabel: $t('common.delete'),
     destructive: true,
   });

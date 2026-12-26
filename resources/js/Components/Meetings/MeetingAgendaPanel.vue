@@ -28,16 +28,9 @@
     />
     <ConfirmDialog
       v-model:open="deleteDialogOpen"
-      :title="$t('Šalinti darbotvarkės punktą?')"
-      :description="$t('Ar tikrai nori ištrinti šį darbotvarkės punktą? Šis veiksmas negrįžtamas.')"
-      :confirm-label="$t('Šalinti')"
-      destructive
+      v-bind="deleteDialog(pendingDelete?.title, { entity: 'agendaItem', irreversible: true, note: $t('meetings.item.delete_description') })"
       @confirm="confirmDelete"
-    >
-      <p v-if="pendingDelete" class="border border-border u-inset px-3 py-2 text-sm font-medium text-foreground">
-        {{ pendingDelete.title }}
-      </p>
-    </ConfirmDialog>
+    />
   </div>
 </template>
 
@@ -56,6 +49,7 @@ import type { EditableAgendaItemSource } from '@/Composables/useAgendaItemAutosa
 import type { AgendaListItem, FullAgendaItem, MeetingRecord } from '@/Types/MeetingPage';
 import { formatTime } from '@/Utils/dateTime';
 import { isEmailMeeting } from '@/Utils/MeetingDisplay';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import type { AddAgendaMode } from './AddAgendaItemsSheet.vue';
 

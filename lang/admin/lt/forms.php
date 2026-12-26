@@ -209,4 +209,10 @@ return [
             'all_mimes' => 'Paveikslėliai turi būti JPEG, PNG arba WebP formato.',
         ],
     ],
+    'delete_notes' => [
+        'institution' => 'Pareigybės ir posėdžiai liks.',
+        'form' => 'Visi atsakymai bus išsaugoti.',
+        'form_forever' => 'Kartu bus ištrinti ir visi formos atsakymai.',
+        'resource' => 'Esamos rezervacijos liks istorijoje.',
+    ],
 ];

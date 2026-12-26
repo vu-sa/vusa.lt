@@ -57,10 +57,7 @@
 
   <ConfirmDialog
     :open="targetToDelete !== null"
-    :title="$t('Ištrinti padalinį?')"
-    :description="$t('Padalinys bus pašalintas iš sistemos.')"
-    :confirm-label="$t('common.delete')"
-    destructive
+    v-bind="deleteDialog(targetToDelete?.fullname, { entity: 'tenant', irreversible: true })"
     @update:open="!$event && (targetToDelete = null)"
     @confirm="deleteTenant"
   />
@@ -84,6 +81,7 @@ import { Button } from '@/Components/ui/button';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import type { TenantInstitution } from '@/Components/AdminForms/TenantForm.vue';
 import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 type TenantRow = Pick<App.Entities.Tenant, 'id' | 'fullname' | 'shortname' | 'alias' | 'type' | 'created_at' | 'updated_at'> & {
   can: { update: boolean; delete: boolean };

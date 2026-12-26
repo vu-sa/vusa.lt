@@ -73,7 +73,7 @@ const meta = preview.type<{ args: SonnerStoryArgs }>().meta({
         duration: args.duration,
       });
 
-      const showWithAction = () => toast('Įrašas perkeltas į šiukšlinę', {
+      const showWithAction = () => toast('Įrašas perkeltas į šiukšliadėžę', {
         description: 'Jį gali atkurti per 30 dienų.',
         duration: args.duration,
         action: {
@@ -136,7 +136,7 @@ export const ActionToast = meta.story({
     }
 
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Su veiksmu' }));
-    await waitFor(() => expect(screen.getByText('Įrašas perkeltas į šiukšlinę')).toBeVisible());
+    await waitFor(() => expect(screen.getByText('Įrašas perkeltas į šiukšliadėžę')).toBeVisible());
     await expect(screen.getByRole('button', { name: 'Atšaukti' })).toBeVisible();
   },
 });

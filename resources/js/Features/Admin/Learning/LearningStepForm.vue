@@ -162,10 +162,7 @@
   <ConfirmDialog
     v-if="isEdit && !isSystem && canDelete"
     v-model:open="deleteDialogOpen"
-    :title="$t('learning_library.delete.title')"
-    :description="$t('learning_library.delete.description')"
-    :confirm-label="$t('common.delete')"
-    destructive
+    v-bind="deleteDialog(barTitle, { entity: 'learningStep', irreversible: true })"
     @confirm="destroyStep"
   />
 </template>
@@ -189,6 +186,7 @@ import { LearningAudienceType, LearningStage, LearningStepKind, ModelEnum } from
 import type { LearningStepEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import LearningAudienceList from './LearningAudienceList.vue';
 import type { LearningAudienceDraft } from './types';

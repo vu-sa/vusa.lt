@@ -122,7 +122,7 @@ return [
     'text_box_delete_confirm_description' => 'Šio veiksmo negalima atšaukti.',
     'text_box_delete_all' => 'Ištrinti visus',
     'text_box_delete_all_confirm_title' => 'Ištrinti visus atsakymus?',
-    'text_box_delete_all_confirm_description' => 'Tai negrįžtamai ištrins visus šio teksto lauko atsakymus. Šio veiksmo negalima atšaukti.',
+    'text_box_delete_all_confirm_description' => 'Visi šio teksto lauko atsakymai bus ištrinti visam laikui. Šio veiksmo negalima atšaukti.',
     'text_box_closed_label' => 'Nebepriimti atsakymų',
     'text_box_closed_description' => 'Kai įjungta, lankytojai nebegalės pateikti atsakymų.',
     'text_box_closed_message_label' => 'Uždarymo pranešimas',

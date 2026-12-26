@@ -1,31 +1,38 @@
 <?php
 
 return [
+    'title' => 'Trash',
     'active_records' => 'Active',
-    'deleted_records' => 'Deleted',
-    'showing_deleted_only' => 'Only deleted records are being shown.',
-    'showing_deleted_only_description' => 'These records are deleted. You can restore them or delete them permanently.',
-    'exit_trash_view' => 'Leave trash view',
-    'no_deleted_records' => 'No deleted records',
+    'notice' => 'Showing deleted records. You can restore them or delete them permanently.',
+    'exit_trash_view' => 'Leave trash',
+
+    // Every delete dialog: resources/js/Utils/deleteDialog.ts.
+    'delete_named' => 'Delete “:name”?',
+    'delete_named_forever' => 'Delete “:name” permanently?',
+    'delete_forever' => 'Delete permanently',
+    'delete_forever_blocked' => 'Cannot be deleted permanently',
+    'moves_to_trash' => 'The record will be moved to the trash. You can restore it from there.',
+    'moves_many_to_trash' => 'The records will be moved to the trash. You can restore them from there.',
+    'irreversible' => 'This cannot be undone.',
+    'restore_failed' => 'The record could not be restored.',
+    'delete_failed' => 'The record could not be deleted.',
 
     'restore_conflict' => 'The record could not be restored — another record took its value while it was deleted.',
-    'restored' => 'Record restored successfully!',
+    'restored' => 'Record restored.',
 
     'bulk_restored' => 'Records restored: :count.',
     'bulk_permanently_deleted' => 'Records permanently deleted: :count.',
     'bulk_skipped' => 'Failed: :count. Reason for the first record: :reason',
     'selection_changed' => 'Some of the selected records have already been restored or deleted. Select them again.',
 
-    'permanently_delete' => 'Delete permanently',
-    'permanently_deleted' => 'Record permanently deleted.',
-    'permanently_delete_description' => 'This will permanently delete the record and cannot be undone.',
-    'must_be_deleted_first' => 'Only records that are already deleted can be permanently deleted.',
+    'permanently_deleted' => 'Record deleted permanently.',
+    'must_be_deleted_first' => 'Only records in the trash can be deleted permanently.',
 
     'blocked' => [
-        'generic' => 'This record cannot be deleted permanently — it is referenced by: :blockers. That data has to be preserved, so the record stays deleted.',
+        'generic' => 'This record cannot be deleted permanently — it is referenced by: :blockers. That data has to be preserved, so the record stays in the trash.',
         'has_related_records' => 'This record cannot be deleted permanently because other records reference it.',
         'duty_has_members' => 'A duty with current or upcoming members cannot be deleted. End their duty periods first, then delete the duty.',
-        'duty_has_membership_history' => 'This duty cannot be deleted permanently — :count membership records reference it and must be preserved. The duty stays deleted.',
+        'duty_has_membership_history' => 'This duty cannot be deleted permanently — :count membership records reference it and must be preserved. The duty stays in the trash.',
     ],
 
     // Referenced-record labels used by trash.blocked.generic. Models that already have

@@ -357,10 +357,7 @@
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      :title="$t('Šalinti darbotvarkės punktą?')"
-      :description="$t('meetings.item.delete_description')"
-      :confirm-label="$t('meetings.item.delete')"
-      destructive
+      v-bind="deleteDialog(displayTitle, { irreversible: true, note: $t('meetings.item.delete_description') })"
       @confirm="deleteItem"
     />
   </RecordPage>
@@ -414,6 +411,7 @@ import type { MeetingRepresentative } from '@/Types/MeetingPage';
 import { formatDate, formatTime } from '@/Utils/dateTime';
 import { isEmailMeeting } from '@/Utils/MeetingDisplay';
 import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 // Yjs and the Reverb provider load with the notes, not with the page.
 const AgendaItemNotesSidebar = defineAsyncComponent(() => import('@/Components/AgendaItems/AgendaItemNotesSidebar.vue'));

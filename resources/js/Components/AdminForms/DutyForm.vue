@@ -315,9 +315,8 @@
     <!-- Danger Zone Slot -->
     <template v-if="isEditing && canEditDuty" #danger-zone>
       <FormDangerZone
-        :label="entityText('delete', 'duty')"
-        :title="$t('Ištrinti pareigybę?')"
-        :description="$t('Pareigybė bus visiškai pašalinta iš sistemos.')"
+        entity="duty"
+        :name="dutyTitle"
         @confirm="emit('delete')"
       />
     </template>

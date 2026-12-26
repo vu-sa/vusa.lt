@@ -9,7 +9,7 @@ return [
         'create' => 'Kurti',
         'update' => 'Redaguoti',
         'delete' => 'Ištrinti',
-        'forceDelete' => 'Ištrinti negrįžtamai',
+        'forceDelete' => 'Ištrinti visam laikui',
     ],
     'who_can_help' => 'Kas gali padėti',
     'help_text' => 'Nesupranti, kodėl trūksta teisės? Pagalbos puslapyje rasi, kokias atsakomybes ir teises turi skirtingos pareigybės. Jei jos vis tiek reikia – kreipkis į savo koordinatorių.',

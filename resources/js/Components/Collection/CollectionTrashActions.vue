@@ -27,7 +27,7 @@
       @click="emit('delete')"
     >
       <Trash2 aria-hidden="true" />
-      {{ label($t('Ištrinti visam laikui'), deleteCount) }}
+      {{ label($t('trash.delete_forever'), deleteCount) }}
     </Button>
   </div>
 </template>

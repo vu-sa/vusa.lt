@@ -312,9 +312,9 @@
 
     <template v-if="isEditing && enableDelete" #danger-zone>
       <FormDangerZone
-        :label="entityText('delete', 'institution')"
-        :title="$t('Ištrinti instituciją?')"
-        :description="$t('Institucija bus perkelta į šiukšlinę; pareigybės ir posėdžiai liks.')"
+        entity="institution"
+        :name="institutionTitle"
+        :note="$t('forms.delete_notes.institution')"
         @confirm="emit('delete')"
       />
     </template>

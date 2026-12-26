@@ -384,9 +384,8 @@
     <!-- Danger Zone Slot -->
     <template v-if="!isCreate && enableDelete && !readOnly" #danger-zone>
       <FormDangerZone
-        :label="entityText('delete', 'calendar')"
-        :title="$t('Ištrinti renginį?')"
-        :description="$t('Renginys bus perkeltas į šiukšlinę.')"
+        entity="calendar"
+        :name="calendarTitle"
         @confirm="emit('delete')"
       />
     </template>
