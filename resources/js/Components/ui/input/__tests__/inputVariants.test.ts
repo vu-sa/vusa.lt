@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { inputVariants } from '../index';
 
 describe('inputVariants', () => {
-  it('defaults to h-11 default size and a border', () => {
+  it('defaults to h-10 default size and a border', () => {
     const classes = inputVariants({}).split(' ');
 
-    expect(classes).toContain('h-11');
+    expect(classes).toContain('h-10');
     // Same hairline as outline buttons, so a field and its adjacent button read as one row.
     expect(classes).toContain('border-border');
     expect(classes).not.toContain('border-input');
@@ -18,7 +18,7 @@ describe('inputVariants', () => {
 
     expect(classes).toContain('bg-field');
     expect(classes).toContain('border-border');
-    expect(classes).toContain('h-11');
+    expect(classes).toContain('h-10');
   });
 
   it('supports sm size for compact controls', () => {

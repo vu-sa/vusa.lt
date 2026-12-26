@@ -1,8 +1,6 @@
 <template>
   <div data-slot="cadence-list" class="space-y-3">
-    <p v-if="cadences.length === 0 && !adding" class="py-4 text-center text-sm text-muted-foreground">
-      {{ emptyMessage }}
-    </p>
+    <EmptyState v-if="cadences.length === 0 && !adding" compact :title="emptyMessage" />
 
     <ul v-else-if="cadences.length" :class="ROW_LIST_BOX_CLASS">
       <li v-for="cadence in cadences" :key="cadence.id" :class="ROW_ITEM_CLASS">
@@ -85,6 +83,7 @@ import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { ref } from 'vue';
 
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { ROW_ITEM_CLASS, ROW_LIST_BOX_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import { ConfirmDialog, DateBadge } from '@/Components/Patterns';

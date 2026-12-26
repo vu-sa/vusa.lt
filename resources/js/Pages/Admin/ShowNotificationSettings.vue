@@ -191,7 +191,7 @@
           :label="$t('notifications.preferences.digest_send_hour')"
         >
           <Select v-model="form.digest_send_hour">
-            <SelectTrigger id="digest-send-hour" class="w-full pointer-coarse:min-h-11" data-testid="digest-send-hour">
+            <SelectTrigger id="digest-send-hour" class="w-full" data-testid="digest-send-hour">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

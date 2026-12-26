@@ -57,7 +57,7 @@
       <p class="text-xs text-muted-foreground">
         {{ $t('action_window.check_in.until.max_hint') }}
       </p>
-      <Button variant="ghost" size="sm" class="pointer-coarse:h-11" @click="custom = false">
+      <Button variant="ghost" size="sm" @click="custom = false">
         <ChevronLeft class="size-4" />
         {{ $t('common.back') }}
       </Button>

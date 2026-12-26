@@ -34,7 +34,7 @@
       :key="action.key"
       variant="outline"
       voice="sentence"
-      class="h-11 text-[13px]"
+      class="text-[13px]"
       :data-testid="`record-next-action-${action.key}`"
       @click="action.run()"
     >
@@ -47,13 +47,13 @@
       v-if="additions.length === 1"
       :label="additions[0]!.label"
       :icon="additions[0]!.icon"
-      class="h-11 px-4 text-[13px]"
+      class="h-10 px-4 text-[13px]"
       :data-testid="`record-fill-action-${additions[0]!.key}`"
       @click="additions[0]!.run()"
     />
     <DropdownMenu v-else-if="additions.length">
       <DropdownMenuTrigger as-child>
-        <FillActionButton :label="$t('common.add')" class="h-11 px-4 text-[13px]" data-testid="record-add-menu" />
+        <FillActionButton :label="$t('common.add')" class="h-10 px-4 text-[13px]" data-testid="record-add-menu" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuItem

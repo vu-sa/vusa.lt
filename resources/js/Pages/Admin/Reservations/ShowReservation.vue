@@ -38,7 +38,6 @@
                 variant="outline"
                 size="sm"
                 voice="sentence"
-                class="pointer-coarse:h-11"
                 data-testid="overdue-resolve-action"
                 @click="openDecision(overdueAction.decision, overdueTarget)"
               >

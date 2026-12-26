@@ -49,10 +49,10 @@
             {{ activeErrors.answer }}
           </p>
           <div class="flex flex-col gap-2 sm:flex-row">
-            <Button type="button" voice="sentence" disabled class="min-h-11 flex-1">
+            <Button type="button" voice="sentence" disabled class="flex-1">
               {{ choice.submit }}
             </Button>
-            <Button v-if="refreshUrl && choice.value === 'complete'" as-child variant="outline" voice="sentence" class="min-h-11">
+            <Button v-if="refreshUrl && choice.value === 'complete'" as-child variant="outline" voice="sentence">
               <a :href="refreshUrl">
                 <RefreshCw class="size-4 shrink-0" aria-hidden="true" />
                 {{ text.recheck_status }}
@@ -137,7 +137,7 @@
                 {{ text.remove_meeting }}
               </Button>
             </fieldset>
-            <Button v-if="canAddMeeting" type="button" variant="ghost" voice="sentence" class="min-h-11" data-slot="add-meeting" @click="addMeeting">
+            <Button v-if="canAddMeeting" type="button" variant="ghost" voice="sentence" data-slot="add-meeting" @click="addMeeting">
               <Plus class="size-4 shrink-0" aria-hidden="true" />
               {{ text.add_meeting }}
             </Button>
@@ -190,7 +190,7 @@
           <p v-if="activeErrors.answer" class="text-sm text-destructive">
             {{ activeErrors.answer }}
           </p>
-          <Button type="submit" :variant="choice.secondary ? 'outline' : 'default'" voice="sentence" class="min-h-11 w-full">
+          <Button type="submit" :variant="choice.secondary ? 'outline' : 'default'" voice="sentence" class="w-full">
             {{ choice.submit }}
           </Button>
         </template>

@@ -12,7 +12,7 @@ const icons = {
 
 /**
  * Empty and zero-results states for collections, cards, and inboxes.
- * Switch `mode` and copy in Controls to preview both teaching and filtered-empty states.
+ * It frames itself; pass `plain` inside a card, sheet or dialog, and `compact` for a section's one-line text.
  */
 const meta = preview.meta({
   title: 'Admin UI/Page layouts/Empty state',
@@ -69,4 +69,20 @@ export const MinimalEmpty = meta.story({
     docsLabel: undefined,
     docsHref: undefined,
   },
+});
+
+export const Compact = meta.story({
+  args: {
+    compact: true,
+    title: 'Šiuo metu nėra priskirtų narių.',
+    description: undefined,
+    actionLabel: undefined,
+    docsLabel: undefined,
+    docsHref: undefined,
+  },
+});
+
+export const Plain = meta.story({
+  tags: ['variant'],
+  args: { plain: true },
 });

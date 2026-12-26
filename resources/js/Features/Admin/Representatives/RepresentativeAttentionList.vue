@@ -18,7 +18,7 @@
             {{ institutionNames(rep) }}
           </span>
         </span>
-        <Button as="a" :href="`mailto:${rep.email}`" variant="outline" size="sm" voice="sentence" class="pointer-coarse:h-11">
+        <Button as="a" :href="`mailto:${rep.email}`" variant="outline" size="sm" voice="sentence">
           <Mail aria-hidden="true" />
           {{ $t('representatives.attention.write') }}
         </Button>
@@ -29,7 +29,7 @@
       variant="ghost"
       size="sm"
       voice="sentence"
-      class="-ml-3 self-start pointer-coarse:h-11"
+      class="-ml-3 self-start"
       data-slot="representative-attention-more"
       @click="emit('showAll')"
     >

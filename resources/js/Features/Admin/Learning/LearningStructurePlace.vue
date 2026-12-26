@@ -23,8 +23,8 @@
       <Button
         type="button"
         variant="ghost"
-        size="icon"
-        class="size-11 shrink-0 text-muted-foreground hover:text-destructive"
+        size="icon-lg"
+        class="shrink-0 text-muted-foreground hover:text-destructive"
         :aria-label="$t('learning_library.fields.structure_remove')"
         :data-testid="`structure-remove-${index}`"
         @click="$emit('remove')"

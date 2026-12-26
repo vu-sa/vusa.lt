@@ -21,7 +21,7 @@
         data-testid="cadence-defaults"
       >
         <template v-if="canEdit" #action>
-          <Button type="button" size="xs" variant="outline" class="pointer-coarse:min-h-11" @click="defaultsOpen = true">
+          <Button type="button" size="xs" variant="outline" @click="defaultsOpen = true">
             <Pencil class="size-3.5" aria-hidden="true" />
             {{ $t('common.edit') }}
           </Button>
@@ -89,7 +89,7 @@
               </p>
             </div>
 
-            <Button as-child size="xs" variant="ghost" class="pointer-coarse:min-h-11">
+            <Button as-child size="xs" variant="ghost">
               <Link :href="route('institutions.edit', group.institutionId)">
                 {{ entityText('open', 'institution') }}
                 <ExternalLink class="size-3.5" />

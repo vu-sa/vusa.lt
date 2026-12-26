@@ -7,7 +7,7 @@
           <StatisticsModeSwitch :options :label="$t('charts.view_of', { title })" @toggle="show" />
         </div>
         <Button
-          class="shrink-0 aria-pressed:bg-secondary pointer-coarse:size-11"
+          class="shrink-0 aria-pressed:bg-secondary"
           variant="ghost"
           size="icon"
           :aria-pressed="current === 'table'"
@@ -20,7 +20,7 @@
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger as-child>
-            <Button class="shrink-0 pointer-coarse:size-11" variant="ghost" size="icon" :aria-label="$t('charts.download_of', { title })">
+            <Button class="shrink-0" variant="ghost" size="icon" :aria-label="$t('charts.download_of', { title })">
               <Download class="size-4" aria-hidden="true" />
             </Button>
           </DropdownMenuTrigger>

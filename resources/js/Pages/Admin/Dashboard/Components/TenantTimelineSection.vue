@@ -43,9 +43,11 @@
 
       <!-- A skeleton only before the first load: a reload keeps the chart, and its scroll position, mounted. -->
       <TimelineGanttSkeleton v-if="!isReady || (!filters.tenantInstitutionsLoaded.value && filters.tenantInstitutionsLoading.value)" />
-      <p v-else-if="!filters.tenantInstitutionsLoaded.value && tenantInstitutions.length === 0" class="py-12 text-center text-sm text-muted-foreground">
-        {{ $t('Pasirink padalinį norėdami matyti institucijų laiko juostą') }}
-      </p>
+      <EmptyState
+        v-else-if="!filters.tenantInstitutionsLoaded.value && tenantInstitutions.length === 0"
+        compact
+        :title="$t('Pasirink padalinį norėdami matyti institucijų laiko juostą')"
+      />
       <div v-else data-tour="gantt-chart" :class="active && 'min-h-0 flex-1'">
         <TimelineGanttChart :class="active && 'h-full'" :height="active ? '100%' : undefined" :fullscreen-active="active"
           :institutions="tenantInstitutions" :meetings :gaps
@@ -74,6 +76,7 @@ import { ref, onMounted } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { CalendarRange } from '@lucide/vue';
 
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import FocusModeFrame from '@/Components/Patterns/FocusModeFrame.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from '@/Components/Graphs/types';

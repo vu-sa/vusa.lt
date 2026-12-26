@@ -7,7 +7,7 @@
       <Skeleton v-for="n in 3" :key="n" class="h-16 w-full" />
     </div>
 
-    <EmptyState v-else-if="meetings.length === 0" :title="emptyTitle" description="">
+    <EmptyState plain v-else-if="meetings.length === 0" :title="emptyTitle" description="">
       <template #icon>
         <CheckCircle2 class="size-10 text-muted-foreground" />
       </template>

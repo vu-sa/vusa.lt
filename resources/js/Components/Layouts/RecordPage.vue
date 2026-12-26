@@ -86,7 +86,7 @@
               v-if="navigation"
               ref="navigationElement"
               :class="[
-                'flex h-11 items-center rounded-md border border-border',
+                'flex h-10 items-center rounded-md border border-border pointer-coarse:h-11',
                 // Reaches up past the eyebrow's line instead of pushing the title down.
                 'group-data-[controls-layout=beside]/record-header:row-start-2 group-data-[controls-layout=beside]/record-header:-mt-5',
                 'group-data-[controls-layout=beside]/record-header:h-9 group-data-[controls-layout=beside]/record-header:self-end group-data-[controls-layout=beside]/record-header:justify-self-end',

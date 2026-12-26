@@ -7,7 +7,7 @@
         'grid w-full rounded-md border border-border bg-field p-0.5 transition-[color,background-color,border-color,box-shadow]',
         stackWhenNarrow
           ? ['grid-cols-2', options.length > 3 ? STACK_CLASS.many : STACK_CLASS.few]
-          : 'h-11 grid-cols-[repeat(var(--segments),minmax(0,1fr))] pointer-coarse:h-12',
+          : 'h-10 grid-cols-[repeat(var(--segments),minmax(0,1fr))] pointer-coarse:h-11',
         'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
         props.class,
       )"
@@ -68,8 +68,8 @@ const props = defineProps<{
 
 // Four long labels need about 32rem in one row; three fit a form's sidebar.
 const STACK_CLASS = {
-  few: '@max-xs/segments:[&>button]:min-h-10 @max-xs/segments:pointer-coarse:[&>button]:min-h-11 @xs/segments:h-11 @xs/segments:grid-cols-[repeat(var(--segments),minmax(0,1fr))] @xs/segments:pointer-coarse:h-12',
-  many: '@max-lg/segments:[&>button]:min-h-10 @max-lg/segments:pointer-coarse:[&>button]:min-h-11 @lg/segments:h-11 @lg/segments:grid-cols-[repeat(var(--segments),minmax(0,1fr))] @lg/segments:pointer-coarse:h-12',
+  few: '@max-xs/segments:[&>button]:min-h-10 @max-xs/segments:pointer-coarse:[&>button]:min-h-11 @xs/segments:h-10 @xs/segments:grid-cols-[repeat(var(--segments),minmax(0,1fr))] @xs/segments:pointer-coarse:h-11',
+  many: '@max-lg/segments:[&>button]:min-h-10 @max-lg/segments:pointer-coarse:[&>button]:min-h-11 @lg/segments:h-10 @lg/segments:grid-cols-[repeat(var(--segments),minmax(0,1fr))] @lg/segments:pointer-coarse:h-11',
 };
 
 const model = defineModel<T>({ required: true });

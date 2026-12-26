@@ -21,6 +21,22 @@ describe('EmptyState (Patterns)', () => {
     expect(wrapper.find('[data-slot="empty-state"]').exists()).toBe(true);
   });
 
+  it('frames itself unless its parent already draws a box', async () => {
+    const wrapper = mount(EmptyState, { props: defaultProps });
+    expect(wrapper.classes()).toContain('u-panel');
+
+    await wrapper.setProps({ plain: true });
+    expect(wrapper.classes()).not.toContain('u-panel');
+  });
+
+  it('is one quiet line without heading or mascot when compact', () => {
+    const wrapper = mount(EmptyState, { props: { title: defaultProps.title, compact: true } });
+
+    expect(wrapper.findComponent(TurtleMascot).exists()).toBe(false);
+    expect(wrapper.find('h3').exists()).toBe(false);
+    expect(wrapper.get('p').text()).toBe(defaultProps.title);
+  });
+
   it('renders a custom icon in a square hairline chip rather than rounded-full', () => {
     const TestIcon = markRaw(defineComponent({
       template: '<svg data-testid="test-icon" />',

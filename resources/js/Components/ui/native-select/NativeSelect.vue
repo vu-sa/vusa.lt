@@ -27,7 +27,7 @@
         'disabled:u-field-disabled',
         size === 'sm'
           ? ['h-8 text-xs pr-8 pointer-coarse:min-h-11', icon ? 'pl-8' : 'px-2.5']
-          : ['h-11 text-sm pr-9 pointer-coarse:min-h-11', icon ? 'pl-9' : 'px-3'],
+          : ['h-10 text-sm pr-9 pointer-coarse:min-h-11', icon ? 'pl-9' : 'px-3'],
         (error || ariaInvalid === true || ariaInvalid === 'true') ? 'border-destructive focus:border-destructive focus:ring-destructive/20' : '',
         selectClass
       )"

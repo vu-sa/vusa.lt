@@ -58,7 +58,7 @@
             type="button"
             variant="ghost"
             size="icon-sm"
-            class="shrink-0 pointer-coarse:size-11"
+            class="shrink-0"
             :aria-label="$t('common.remove')"
             @click="rows.splice(index, 1)"
           >

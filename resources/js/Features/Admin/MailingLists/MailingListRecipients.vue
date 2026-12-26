@@ -30,7 +30,7 @@
                   <span class="block truncate text-sm">{{ entry.display_name ?? entry.email }}</span>
                   <span class="block truncate text-xs text-muted-foreground">{{ entry.email }} · {{ entry.reasons.join(' · ') }}</span>
                 </span>
-                <Button variant="ghost" size="sm" voice="sentence" class="pointer-coarse:min-h-11" data-testid="diff-exclude" @click="exclude(entry.email)">
+                <Button variant="ghost" size="sm" voice="sentence" data-testid="diff-exclude" @click="exclude(entry.email)">
                   {{ $t('mailing_lists.diff.exclude') }}
                 </Button>
               </li>
@@ -47,7 +47,7 @@
                   <span class="block truncate text-sm">{{ entry.display_name ?? entry.email }}</span>
                   <span v-if="entry.display_name" class="block truncate text-xs text-muted-foreground">{{ entry.email }}</span>
                 </span>
-                <Button variant="ghost" size="sm" voice="sentence" class="pointer-coarse:min-h-11" data-testid="diff-keep" @click="keep(entry)">
+                <Button variant="ghost" size="sm" voice="sentence" data-testid="diff-keep" @click="keep(entry)">
                   {{ $t('mailing_lists.diff.keep') }}
                 </Button>
               </li>

@@ -150,7 +150,7 @@ describe('FormPage.vue', () => {
       global: { stubs },
     });
 
-    expect(wrapper.find('[role="group"][aria-label="Kalba"]').exists()).toBe(false);
+    expect(wrapper.find('[role="radiogroup"][aria-label="Kalba"]').exists()).toBe(false);
   });
 
   it('keeps the missing-translation notice in place across languages, so the form never shifts', async () => {
@@ -160,9 +160,9 @@ describe('FormPage.vue', () => {
     });
     const notice = () => wrapper.get('[data-testid="form-locale-missing"]');
 
-    expect(wrapper.get('[role="group"]').classes()).toContain('h-11');
-    expect(notice().classes()).toContain('h-11');
-    expect(notice().classes()).toContain('pointer-coarse:h-12');
+    expect(wrapper.get('[role="radiogroup"]').classes()).toContain('h-10');
+    expect(notice().classes()).toContain('h-10');
+    expect(notice().classes()).toContain('pointer-coarse:h-11');
     expect(notice().classes()).toContain('invisible');
     expect(notice().attributes('aria-hidden')).toBe('true');
 

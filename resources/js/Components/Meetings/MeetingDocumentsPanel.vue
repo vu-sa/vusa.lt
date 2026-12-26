@@ -50,6 +50,7 @@
 
     <template #empty>
       <EmptyState
+        plain
         :title="entityText('empty', 'document')"
         :description="$t('meetings.documents.empty_description')"
       />

@@ -55,7 +55,6 @@
               variant="ghost"
               size="icon"
               type="button"
-              class="pointer-coarse:size-11"
               :aria-label="$t('common.remove')"
               @click="removeCourse(index)"
             >
@@ -99,7 +98,7 @@
         </li>
       </ol>
 
-      <Button variant="outline" type="button" class="pointer-coarse:min-h-11" @click="addCourse">
+      <Button variant="outline" type="button" @click="addCourse">
         <Plus class="size-4" />
         {{ entityText('add', 'studySetCourse') }}
       </Button>
@@ -117,7 +116,6 @@
               variant="ghost"
               size="icon"
               type="button"
-              class="pointer-coarse:size-11"
               :aria-label="$t('common.remove')"
               @click="removeReview(index)"
             >
@@ -156,7 +154,7 @@
       </ol>
 
       <div class="space-y-2">
-        <Button v-if="savedCourses.length > 0" variant="outline" type="button" class="pointer-coarse:min-h-11" @click="addReview">
+        <Button v-if="savedCourses.length > 0" variant="outline" type="button" @click="addReview">
           <Plus class="size-4" />
           {{ $t("Pridėti atsiliepimą") }}
         </Button>

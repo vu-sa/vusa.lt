@@ -8,7 +8,7 @@
       <DropdownMenuTrigger as-child>
         <Button
           variant="outline" size="icon" voice="sentence"
-          :class="['hidden pointer-coarse:size-11 md:inline-flex', triggerSize === 'default' && 'size-11', triggerSize === 'row' && 'size-8']"
+          :class="['hidden pointer-coarse:size-11 md:inline-flex', triggerSize === 'default' && 'size-10', triggerSize === 'row' && 'size-8']"
           :aria-label="menuLabel" :title="menuLabel" data-testid="record-overflow-trigger"
         >
           <MoreHorizontal class="size-4" aria-hidden="true" />
@@ -48,7 +48,7 @@
       <SheetTrigger as-child>
         <Button
           variant="outline" size="icon" voice="sentence"
-          :class="['pointer-coarse:size-11 md:hidden', triggerSize === 'default' && 'size-11', triggerSize === 'row' && 'size-8']"
+          :class="['pointer-coarse:size-11 md:hidden', triggerSize === 'default' && 'size-10', triggerSize === 'row' && 'size-8']"
           :aria-label="menuLabel" :title="menuLabel" data-testid="record-overflow-sheet-trigger"
         >
           <MoreHorizontal class="size-4" aria-hidden="true" />

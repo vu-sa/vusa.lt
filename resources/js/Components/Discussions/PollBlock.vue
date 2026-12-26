@@ -31,7 +31,7 @@
               :key="voter.id"
               :user="{ id: voter.id, name: voter.name ?? '' }"
               :size="18"
-              :class="index > 0 ? '-ml-1.5 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background' : undefined"
+              :class="index > 0 ? '-ml-1.5 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background [&_[data-slot=avatar]]:bg-background' : undefined"
             />
           </span>
           <span class="relative w-16 shrink-0 text-right text-xs tabular-nums text-muted-foreground">

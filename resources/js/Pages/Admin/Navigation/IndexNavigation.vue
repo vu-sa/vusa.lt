@@ -39,13 +39,12 @@
 
     <!-- Trash View Content -->
     <template v-if="showDeleted">
-      <div v-if="contents.length === 0" class="flex flex-col items-center justify-center border border-dashed py-12">
-        <EmptyState
-          mode="empty"
-          :icon="NavigationIcon"
-          :title="entityText('empty_trash', 'navigation')"
-        />
-      </div>
+      <EmptyState
+        v-if="contents.length === 0"
+        mode="empty"
+        :icon="NavigationIcon"
+        :title="entityText('empty_trash', 'navigation')"
+      />
 
       <div v-else class="flex flex-col gap-2">
         <label v-if="trashActions.hasSelectable.value" class="inline-flex w-fit items-center gap-3 px-3 py-1 text-sm text-muted-foreground pointer-coarse:min-h-11">
@@ -75,7 +74,7 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1">
-            <Button variant="ghost" size="sm" class="gap-1.5 pointer-coarse:size-11" data-testid="restore-button" @click="handleRestore(item.id)">
+            <Button variant="ghost" size="sm" class="gap-1.5" data-testid="restore-button" @click="handleRestore(item.id)">
               <RotateCcw class="size-4" />
               {{ $t('common.restore') }}
             </Button>
@@ -83,7 +82,7 @@
               v-if="canForceDelete"
               variant="ghost"
               size="sm"
-              class="gap-1.5 text-destructive hover:text-destructive pointer-coarse:size-11"
+              class="gap-1.5 text-destructive hover:text-destructive"
               data-testid="force-delete-button"
               @click="openForceDeleteDialog(item)"
             >

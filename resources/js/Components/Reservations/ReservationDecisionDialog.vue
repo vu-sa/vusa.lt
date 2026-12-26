@@ -49,12 +49,11 @@
         </div>
 
         <div class="flex justify-end gap-2">
-          <Button variant="ghost" voice="sentence" class="pointer-coarse:h-11" @click="emit('update:open', false)">
+          <Button variant="ghost" voice="sentence" @click="emit('update:open', false)">
             {{ $t('reservations.actions.cancel') }}
           </Button>
           <Button
             :variant="isDestructive ? 'destructive' : 'brand'"
-            class="pointer-coarse:h-11"
             :disabled="processing || pivotIds.length === 0"
             @click="submit"
           >

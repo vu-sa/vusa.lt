@@ -88,9 +88,7 @@
             <p v-if="resource.description" class="whitespace-pre-line text-sm text-foreground">
               {{ resource.description }}
             </p>
-            <p v-else class="text-sm text-muted-foreground">
-              {{ $t('reservations.resource.description_empty') }}
-            </p>
+            <EmptyState v-else compact :title="$t('reservations.resource.description_empty')" />
           </OverviewSection>
 
           <OverviewSection v-if="resource.images.length > 0" variant="home" :title="$t('reservations.resource.photos')" :icon="ImageIcon">
@@ -120,9 +118,7 @@
             </div>
           </template>
 
-          <p v-if="(history ?? []).length === 0" class="max-w-3xl text-sm text-muted-foreground">
-            {{ $t('reservations.resource.history_empty') }}
-          </p>
+          <EmptyState v-if="(history ?? []).length === 0" compact class="max-w-3xl" :title="$t('reservations.resource.history_empty')" />
           <ul v-else class="max-w-3xl divide-y divide-border border-y border-border">
             <ResourceBookingRow v-for="booking in history" :key="booking.id" :booking />
           </ul>
@@ -171,6 +167,7 @@ import { Ban, CalendarClock, CalendarPlus, Check, Clock, Edit3, FileText, Image 
 import { toast } from 'vue-sonner';
 import { capitalize, computed, ref, useTemplateRef, watch } from 'vue';
 
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import type { ImageData } from '@/Types/media';
 import MediaImage from '@/Components/Brand/MediaImage.vue';
 import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';

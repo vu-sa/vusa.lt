@@ -4,7 +4,8 @@
     :icon="ListOrdered"
     :title="entityText('none', 'agendaItem')"
     :description="canAdd ? $t('meetings.agenda.empty_description') : $t('meetings.agenda.empty_readonly')"
-    :class="['border-border u-panel-ground', tabbed ? [ATTACH_TO_RECORD_TABS_CLASS, 'border-x border-b'] : 'border']"
+    :plain="tabbed"
+    :class="tabbed && [ATTACH_TO_RECORD_TABS_CLASS, 'border-x border-b border-border u-panel-ground']"
   >
     <template v-if="canAdd" #default>
       <!-- Outline: the record header already holds the one brand action. -->

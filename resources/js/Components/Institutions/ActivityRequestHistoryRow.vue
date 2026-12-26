@@ -196,7 +196,7 @@
             variant="outline"
             size="sm"
             voice="sentence"
-            class="min-h-8 pointer-coarse:min-h-11"
+            class="min-h-8"
           >
             <a :href="request.answer_url!">
               <MessageSquareReply class="size-3.5 shrink-0" aria-hidden="true" />

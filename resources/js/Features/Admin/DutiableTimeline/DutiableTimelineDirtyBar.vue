@@ -26,14 +26,14 @@
         {{ $tChoice('dutiables.timeline.staging.dirty_count', dirtyCount, { count: dirtyCount }) }}
       </p>
 
-      <Button size="xs" variant="ghost" class="pointer-coarse:min-h-11" :disabled="processing" @click="emit('discard')">
+      <Button size="xs" variant="ghost" :disabled="processing" @click="emit('discard')">
         {{ $t('dutiables.timeline.staging.discard') }}
       </Button>
-      <Button size="xs" variant="outline" class="pointer-coarse:min-h-11" :disabled="processing" @click="emit('preview')">
+      <Button size="xs" variant="outline" :disabled="processing" @click="emit('preview')">
         <ListChecks class="size-3.5" />
         {{ $t('dutiables.timeline.staging.preview') }}
       </Button>
-      <Button size="xs" variant="brand" class="pointer-coarse:min-h-11" :disabled="processing" @click="emit('save')">
+      <Button size="xs" variant="brand" :disabled="processing" @click="emit('save')">
         <Save class="size-3.5" />
         {{ processing ? $t('common.saving') : $t('common.save') }}
       </Button>

@@ -43,7 +43,7 @@
             variant="ghost"
             size="sm"
             voice="sentence"
-            class="shrink-0 pointer-coarse:h-11"
+            class="shrink-0"
             data-testid="responsibility-remove"
             @click="removeTarget = item"
           >

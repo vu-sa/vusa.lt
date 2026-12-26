@@ -32,7 +32,7 @@
             variant="ghost"
             size="sm"
             voice="sentence"
-            class="shrink-0 pointer-coarse:h-11"
+            class="shrink-0"
             @click="removeTarget = { kind: 'user', id: holder.id, label: holder.name }"
           >
             {{ $t('responsibilities.grants.remove') }}
@@ -63,7 +63,7 @@
               {{ $t('responsibilities.grants.missing', { permissions: grant.missing_permissions.map(permissionLabel).join(', ') }) }}
             </span>
           </span>
-          <Button v-if="canUpdate" variant="ghost" size="sm" voice="sentence" class="shrink-0 pointer-coarse:h-11" @click="removeTarget = { kind: 'grant', id: grant.id, label: grant.duty.name }">
+          <Button v-if="canUpdate" variant="ghost" size="sm" voice="sentence" class="shrink-0" @click="removeTarget = { kind: 'grant', id: grant.id, label: grant.duty.name }">
             {{ $t('responsibilities.grants.remove') }}
           </Button>
         </li>
@@ -91,7 +91,7 @@
               {{ $t('types.grant_needs_scope') }}
             </span>
           </span>
-          <Button v-if="canUpdate" variant="ghost" size="sm" voice="sentence" class="shrink-0 pointer-coarse:h-11" @click="removeTarget = { kind: 'grant', id: grant.id, label: grant.type.title }">
+          <Button v-if="canUpdate" variant="ghost" size="sm" voice="sentence" class="shrink-0" @click="removeTarget = { kind: 'grant', id: grant.id, label: grant.type.title }">
             {{ $t('responsibilities.grants.remove') }}
           </Button>
         </li>
@@ -122,7 +122,7 @@
               {{ $tChoice('responsibilities.grants.reaches', grant.duties_count, { count: grant.duties_count }) }}<template v-if="scopeLabel(grant)"> · {{ scopeLabel(grant) }}</template>
             </span>
           </span>
-          <Button v-if="canUpdate" variant="ghost" size="sm" voice="sentence" class="shrink-0 pointer-coarse:h-11" @click="removeTarget = { kind: 'grant', id: grant.id, label: grant.institution.name }">
+          <Button v-if="canUpdate" variant="ghost" size="sm" voice="sentence" class="shrink-0" @click="removeTarget = { kind: 'grant', id: grant.id, label: grant.institution.name }">
             {{ $t('responsibilities.grants.remove') }}
           </Button>
         </li>

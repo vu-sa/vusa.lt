@@ -133,7 +133,7 @@
                 type="button"
                 variant="ghost"
                 size="icon"
-                class="mr-1 size-9 shrink-0 pointer-coarse:size-11"
+                class="mr-1 size-9 shrink-0"
                 :aria-label="`${$t('agenda_templates.ui.view')}: ${template.label}`"
                 :title="$t('agenda_templates.ui.view')"
                 :data-testid="`agenda-template-view-${template.key}`"

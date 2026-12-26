@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { cn } from '@/Utils/Shadcn/utils';
+
 import { buttonVariants } from '..';
 
 describe('buttonVariants', () => {
@@ -21,16 +23,24 @@ describe('buttonVariants', () => {
     expect(buttonVariants({ variant: 'link' }).split(' ')).toContain('font-medium');
   });
 
-  it('gives the sentence voice its own 40px action height at the default size', () => {
-    const classes = buttonVariants({ voice: 'sentence' }).split(' ');
+  it('makes every voice 40px at the default size, and 44px on touch', () => {
+    expect(buttonVariants({ voice: 'sentence' }).split(' ')).toEqual(expect.arrayContaining(['min-h-10', 'h-auto', 'text-sm', 'pointer-coarse:min-h-11']));
+    expect(buttonVariants({ variant: 'brand' }).split(' ')).toEqual(expect.arrayContaining(['h-10', 'text-xs', 'pointer-coarse:min-h-11']));
+  });
 
-    expect(classes).toEqual(expect.arrayContaining(['min-h-10', 'h-auto', 'text-sm', 'normal-case', 'pointer-coarse:min-h-11']));
+  it('keeps a link free of the button box at every size', () => {
+    for (const size of ['default', 'sm', 'lg'] as const) {
+      const classes = cn(buttonVariants({ variant: 'link', size })).split(' ');
+
+      expect(classes).toEqual(expect.arrayContaining(['h-auto', 'px-0']));
+      expect(classes).not.toContain('px-4');
+    }
   });
 
   it('makes a picker trigger read as a field', () => {
     const classes = buttonVariants({ variant: 'field' }).split(' ');
 
-    expect(classes).toEqual(expect.arrayContaining(['bg-field', 'h-11', 'justify-between', 'font-normal', 'normal-case']));
+    expect(classes).toEqual(expect.arrayContaining(['bg-field', 'h-10', 'justify-between', 'font-normal', 'normal-case']));
   });
 
   it('leaves an explicit size alone', () => {

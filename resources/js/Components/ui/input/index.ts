@@ -23,7 +23,7 @@ export const inputVariants = cva(
         ghost: 'border-transparent bg-transparent focus-visible:border-border',
       },
       size: {
-        default: 'h-11 px-3.5 py-2 text-sm',
+        default: 'h-10 px-3.5 py-2 pointer-coarse:min-h-11 text-sm',
         sm: 'h-9 px-3 py-1 text-xs md:text-sm',
         xs: 'h-8 px-2.5 py-1 text-xs',
       },

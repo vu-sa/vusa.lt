@@ -26,7 +26,7 @@
           type="button"
           size="xs"
           variant="outline"
-          class="mr-auto pointer-coarse:min-h-11 lg:hidden"
+          class="mr-auto lg:hidden"
           @click="openPanel"
         >
           <PanelRight class="size-3.5" />

@@ -4,7 +4,7 @@
       variant="ghost"
       size="sm"
       voice="sentence"
-      class="text-muted-foreground pointer-coarse:h-11"
+      class="text-muted-foreground"
       @click="showModal = true"
     >
       <HelpCircle class="size-4" />

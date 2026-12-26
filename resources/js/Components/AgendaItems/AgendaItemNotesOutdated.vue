@@ -4,7 +4,7 @@
       <p class="text-sm text-foreground">
         {{ $t('meetings.note_outdated') }}
       </p>
-      <Button variant="outline" size="sm" voice="sentence" class="pointer-coarse:h-11" @click="reload">
+      <Button variant="outline" size="sm" voice="sentence" @click="reload">
         {{ $t('common.reload_page') }}
       </Button>
     </div>

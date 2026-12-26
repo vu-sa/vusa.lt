@@ -36,7 +36,7 @@
       <p class="text-sm text-destructive">
         {{ $t('action_window.common.error') }}
       </p>
-      <Button type="button" variant="outline" size="sm" class="pointer-coarse:h-11" @click="loadSchemas">
+      <Button type="button" variant="outline" size="sm" @click="loadSchemas">
         {{ $t('common.try_again') }}
       </Button>
     </div>
@@ -54,7 +54,7 @@
 
     <template v-if="editing" #footer>
       <div class="flex items-center gap-2">
-        <Button variant="ghost" size="lg" class="pointer-coarse:h-11" @click="editing = false">
+        <Button variant="ghost" size="lg" @click="editing = false">
           <ChevronLeft class="size-4" />
           {{ $t('common.back') }}
         </Button>

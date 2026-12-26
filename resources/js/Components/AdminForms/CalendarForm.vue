@@ -27,7 +27,7 @@
     </template>
 
     <template v-if="!isCreate && (meeting || canAddMeeting)" #locale-addon>
-      <Button v-if="meeting" as-child variant="outline" class="min-h-11">
+      <Button v-if="meeting" as-child variant="outline">
         <a
           :href="route('meetings.show', { meeting: meeting.id })"
           target="_blank"
@@ -43,7 +43,6 @@
         v-if="!meeting && canAddMeeting"
         type="button"
         variant="outline"
-        class="min-h-11"
         @click="openMeetingCreation"
       >
         <CalendarClock class="size-4" />
@@ -108,7 +107,7 @@
         </FormFieldWrapper>
         <!-- Clears the start date's label and matches its height, so the two line up. -->
         <div v-else-if="!readOnly && !isTimingLocked" class="flex items-start sm:mt-7">
-          <FillActionButton :label="$t('Pridėti pabaigą')" class="h-11" data-testid="calendar-add-end" @click="reveal('end_date')" />
+          <FillActionButton :label="$t('Pridėti pabaigą')" class="h-10" data-testid="calendar-add-end" @click="reveal('end_date')" />
         </div>
       </div>
 

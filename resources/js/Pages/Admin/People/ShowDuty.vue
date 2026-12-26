@@ -24,7 +24,7 @@
               variant="ghost"
               size="icon-sm"
               voice="sentence"
-              class="-my-1.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+              class="-my-1.5 pointer-coarse:min-w-11"
               :aria-label="$t('Būsena')"
               data-testid="duty-vacancy-help"
               v-on="vacancyHelp.triggerListeners"
@@ -83,9 +83,7 @@
       <div class="grid gap-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-16">
         <div class="flex min-w-0 flex-col gap-10">
           <OverviewSection variant="home" :title="$t('Dabartiniai nariai')" :icon="Users" :count="currentHolders.length">
-            <p v-if="currentHolders.length === 0" class="text-sm text-muted-foreground">
-              {{ $t('Šiuo metu nėra priskirtų narių.') }}
-            </p>
+            <EmptyState v-if="currentHolders.length === 0" compact :title="$t('Šiuo metu nėra priskirtų narių.')" />
             <div v-else>
               <MemberTermRow
                 v-for="user in currentHolders"
@@ -338,6 +336,7 @@ import {
   UserX,
 } from '@lucide/vue';
 
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import { useHoverPopover } from '@/Components/Avatars/useHoverPopover';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';

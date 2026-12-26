@@ -11,7 +11,7 @@
       <Skeleton v-for="n in 3" :key="n" class="h-16 w-full" />
     </div>
 
-    <EmptyState
+    <EmptyState plain
       v-else-if="visible.length === 0 && !canSearchAll"
       :title="emptyTitle"
       :description="emptyDescription"

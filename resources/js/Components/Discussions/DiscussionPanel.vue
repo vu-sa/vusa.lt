@@ -13,7 +13,7 @@
             :key="member.id"
             :user="member"
             :size="20"
-            :class="index > 0 ? '-ml-1.5 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background' : undefined"
+            :class="index > 0 ? '-ml-1.5 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background [&_[data-slot=avatar]]:bg-background' : undefined"
           />
         </span>
         {{ $tChoice('discussions.viewing_now', otherViewers.length, { count: String(otherViewers.length) }) }}

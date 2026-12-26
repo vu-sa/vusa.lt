@@ -24,7 +24,7 @@
             :key="actor.id"
             :user="actor"
             size="xxs"
-            :class="index > 0 ? '-ml-0.5 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background' : undefined"
+            :class="index > 0 ? '-ml-0.5 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background [&_[data-slot=avatar]]:bg-background' : undefined"
           />
         </span>
         <span v-if="label" :class="['truncate font-medium', keepsWidth && 'max-sm:hidden']">{{ label }}</span>

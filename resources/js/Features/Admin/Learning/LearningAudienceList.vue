@@ -29,16 +29,16 @@
           </p>
         </div>
         <div class="flex gap-1">
-          <Button type="button" variant="ghost" voice="sentence" class="min-h-11" :aria-label="`${$t('common.edit')}: ${audience.label}`" @click="edit(index)">
+          <Button type="button" variant="ghost" voice="sentence" :aria-label="`${$t('common.edit')}: ${audience.label}`" @click="edit(index)">
             {{ $t('common.edit') }}
           </Button>
-          <Button v-if="!isSystem" type="button" variant="ghost" voice="sentence" class="min-h-11" :aria-label="`${$t('common.remove')}: ${audience.label}`" @click="audiences.splice(index, 1)">
+          <Button v-if="!isSystem" type="button" variant="ghost" voice="sentence" :aria-label="`${$t('common.remove')}: ${audience.label}`" @click="audiences.splice(index, 1)">
             {{ $t('common.remove') }}
           </Button>
         </div>
       </li>
     </ul>
-    <Button v-if="!isSystem" type="button" variant="outline" voice="sentence" class="min-h-11" data-testid="add-audience" @click="edit(null)">
+    <Button v-if="!isSystem" type="button" variant="outline" voice="sentence" data-testid="add-audience" @click="edit(null)">
       <Plus class="size-4" aria-hidden="true" />{{ $t('learning_library.audiences.add') }}
     </Button>
   </section>

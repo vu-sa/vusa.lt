@@ -24,7 +24,6 @@
             variant="ghost"
             size="sm"
             voice="sentence"
-            class="pointer-coarse:h-11"
             @click="removeTarget = source"
           >
             {{ $t('common.remove') }}
@@ -57,7 +56,6 @@
             variant="ghost"
             size="sm"
             voice="sentence"
-            class="pointer-coarse:h-11"
             @click="removeExclusion(exclusion.id)"
           >
             {{ $t('common.remove') }}

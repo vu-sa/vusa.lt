@@ -125,7 +125,7 @@ describe('MeetingAgendaList', () => {
     }).get('[data-slot="empty-state"]').classes();
 
     expect(emptyState(true)).toEqual(expect.arrayContaining([ATTACH_TO_RECORD_TABS_CLASS, 'border-x', 'border-b']));
-    expect(emptyState(false)).toContain('border');
+    expect(emptyState(false)).toContain('u-panel');
     expect(emptyState(false)).not.toContain(ATTACH_TO_RECORD_TABS_CLASS);
   });
 
