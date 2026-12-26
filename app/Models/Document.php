@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Scout\EngineManager;
@@ -64,6 +65,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property string|null $thumbnail_path
  * @property string|null $thumbnail_etag
  * @property-read Collection<int, Activity> $activitiesAsSubject
+ * @property-read DocumentContent|null $content
  * @property-read Institution|null $institution
  * @property-read mixed $is_in_effect
  * @property-read Collection<int, KnowledgeItemSource> $knowledgeItemSources
@@ -145,7 +147,7 @@ class Document extends Model
     #[Scope]
     protected function withSearchableRelations(Builder $query): void
     {
-        $query->with(['institution.tenant', 'meeting.calendarEvent']);
+        $query->with(['institution.tenant', 'meeting.calendarEvent', 'content']);
     }
 
     /**
@@ -170,7 +172,7 @@ class Document extends Model
             $this->load('institution.tenant');
         }
 
-        $this->loadMissing('meeting.calendarEvent');
+        $this->loadMissing(['meeting.calendarEvent', 'content']);
         $calendarEvent = $this->meeting?->calendarEvent;
 
         $searchableArray = [
@@ -449,6 +451,12 @@ class Document extends Model
     public function institution(): BelongsTo
     {
         return $this->belongsTo(Institution::class);
+    }
+
+    /** @return HasOne<DocumentContent, $this> */
+    public function content(): HasOne
+    {
+        return $this->hasOne(DocumentContent::class);
     }
 
     /** @return HasMany<KnowledgeItemSource, $this> */

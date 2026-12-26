@@ -39,6 +39,7 @@ final class MorphMap
         'content_part' => Models\ContentPart::class,
         'daily_device_metric' => Models\DailyDeviceMetric::class,
         'document' => Models\Document::class,
+        'document_content' => Models\DocumentContent::class,
         'dutiable' => Models\Pivots\Dutiable::class,
         'duty_succession' => Models\Pivots\DutySuccession::class,
         'duty' => Models\Duty::class,

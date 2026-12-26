@@ -36,6 +36,7 @@ const PLAIN_TEXT_COLUMNS = [
     'approval_flows.steps' => 'JSON step configuration',
     'approvals.notes' => 'plain input',
     'approvals.reversion_notes' => 'plain input',
+    'document_contents.text' => 'plain text extracted from SharePoint documents for search',
     'documents.summary' => 'synced from SharePoint metadata',
     'documents.sync_error_message' => 'error text written by code',
     'dutiables.study_program_note' => 'plain input',

@@ -76,6 +76,7 @@ class SyncDocumentFromSharePointJob implements ShouldQueue
             }
 
             $this->queueThumbnailRefresh();
+            $this->queueTextExtraction(synced: $result !== null);
         } catch (\Throwable $e) {
             Log::error('SharePoint sync job failed', [
                 'document_id' => $this->document->id,
@@ -102,6 +103,26 @@ class SyncDocumentFromSharePointJob implements ShouldQueue
 
         if ($document !== null && $document->knowledgeItemSources()->exists() && app(DocumentPreviewService::class)->needsThumbnail($document)) {
             RefreshDocumentThumbnailJob::dispatch($document);
+        }
+    }
+
+    private function queueTextExtraction(bool $synced): void
+    {
+        try {
+            $document = $this->document->fresh();
+
+            if ($document === null || ! $document->shouldBeSearchable() || $document->sync_status === Document::SYNC_STATUS_FAILED) {
+                return;
+            }
+
+            if ($synced || ! $document->content()->exists()) {
+                ExtractDocumentTextJob::dispatch($document);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Could not queue document text extraction after SharePoint sync', [
+                'document_id' => $this->document->id,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 
