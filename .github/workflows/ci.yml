@@ -407,7 +407,11 @@ jobs:
     if: ${{ needs.changes.outputs.js == 'true' || needs.changes.outputs.css == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    name: Storybook Tests
+    name: Storybook Tests (${{ matrix.shard }}/2)
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
     - uses: actions/checkout@v7
 
@@ -439,7 +443,7 @@ jobs:
       uses: ./.github/actions/playwright-chromium
 
     - name: Run Storybook stories as tests
-      run: npm run test:storybook -- --run
+      run: npm run test:storybook -- --run --shard=${{ matrix.shard }}/2
 
   # Real-browser tests (Playwright via pestphp/pest-plugin-browser). Separate from php-tests
   # because it needs Node + Playwright browser binaries, which that job doesn't otherwise use.
