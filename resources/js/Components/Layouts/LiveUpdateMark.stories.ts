@@ -8,6 +8,7 @@ const ona = { id: '1', name: 'Ona Petraitytė' };
 const jonas = { id: '2', name: 'Jonas Jonaitis' };
 const at = () => new Date().toISOString();
 
+/** The mark in each of its states. To watch it on a page that someone else edits, open Record pages → Meeting, live changes. */
 const meta = preview.meta({
   title: 'Admin/Patterns/LiveUpdateMark',
   component: LiveUpdateMark,
