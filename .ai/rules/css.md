@@ -47,6 +47,7 @@ Utilities in `theme/surface-palette.css`, values per site in `admin/surface.css`
 - `components/seasonal.css` — seasonal decoration visibility and entrance transitions
 
 Plain CSS outside `app.css` is loaded by its own importer: `admin/tour.css` via `admin.ts`, and `vendor/vue-flow.css` via `StructureGraph/StructureGraph.vue`. Don't move Tailwind `@theme` tokens into them, since only `app.css`'s import graph is a Tailwind entry point; a token declared outside it never compiles into a utility (e.g. `--font-mono`, though only admin may use it).
+Vue Flow's own stylesheet arrives with that component in `@layer xyflow`; the `@layer` line at the top of `app.css` places it under the utilities, so keep it first.
 
 ## Admin colour system: shape carries the meaning
 Token values live in `theme/base-tokens.css`, and Tailwind utility aliases live in `theme/design-tokens.css`. Shape tells the three kinds apart:

@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { Handle } from '@vue-flow/core';
+import { Handle } from '@xyflow/vue';
 import { computed } from 'vue';
 
 import NodeDetails from './NodeDetails.vue';

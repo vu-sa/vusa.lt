@@ -1,5 +1,6 @@
-import { MarkerType, Position, type Edge, type Node } from '@vue-flow/core';
+import { MarkerType, Position, type Edge } from '@xyflow/vue';
 
+import type { StructureNode } from './handles';
 import { nodeKindClasses } from './nodeKinds';
 import type { GraphDef, GraphLocale, GraphNodeDef } from './types';
 
@@ -17,7 +18,7 @@ export interface FlowOptions {
   articles?: Record<string, GraphArticle>;
 }
 
-function toNode(node: GraphNodeDef, locale: GraphLocale, options: FlowOptions): Node {
+function toNode(node: GraphNodeDef, locale: GraphLocale, options: FlowOptions): StructureNode {
   const classes = nodeKindClasses[node.kind];
   const isGroup = node.kind === 'group';
 
@@ -41,7 +42,7 @@ function toNode(node: GraphNodeDef, locale: GraphLocale, options: FlowOptions): 
       ...(node.width ? { width: `${node.width}px` } : {}),
       ...(node.height ? { height: `${node.height}px` } : {}),
     },
-    ...(node.parentNode ? { parentNode: node.parentNode, extent: 'parent' as const } : {}),
+    ...(node.parentNode ? { parentId: node.parentNode, extent: 'parent' as const } : {}),
     ...(isGroup ? {
       sourcePosition: positions[node.sourcePosition ?? 'bottom'],
       targetPosition: positions[node.targetPosition ?? 'top'],
@@ -52,7 +53,7 @@ function toNode(node: GraphNodeDef, locale: GraphLocale, options: FlowOptions): 
 }
 
 /** A graph definition as vue-flow nodes and edges, in one language. */
-export function toFlow(graph: GraphDef, locale: GraphLocale, options: FlowOptions = {}): { nodes: Node[]; edges: Edge[] } {
+export function toFlow(graph: GraphDef, locale: GraphLocale, options: FlowOptions = {}): { nodes: StructureNode[]; edges: Edge[] } {
   return {
     nodes: graph.nodes.map(node => toNode(node, locale, options)),
     edges: graph.edges.map(edge => ({

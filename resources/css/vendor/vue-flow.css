@@ -3,8 +3,22 @@
   --flow-surface: var(--background);
   --flow-border: var(--border);
 
+  --xy-background-color: var(--flow-surface);
+  --xy-edge-stroke: var(--muted-foreground);
+  --xy-edge-label-background-color: var(--flow-surface);
+  --xy-edge-label-color: var(--foreground);
+  --xy-node-background-color: var(--flow-surface);
+  --xy-node-border: 1px solid var(--flow-border);
+  --xy-node-border-radius: 0;
+  --xy-controls-button-background-color: var(--popover);
+  --xy-controls-button-background-color-hover: var(--accent);
+  --xy-controls-button-color: var(--popover-foreground);
+  --xy-controls-button-color-hover: var(--brand);
+  --xy-controls-button-border-color: transparent;
+  --xy-controls-box-shadow: none;
+  --xy-attribution-background-color: transparent;
+
   border-color: var(--flow-border);
-  background: var(--flow-surface);
   color: var(--foreground);
 }
 
@@ -16,33 +30,21 @@
   --flow-border: var(--border);
 }
 
-.basic-flow .vue-flow__node.selected {
+.basic-flow .vue-flow__node.is-focused {
   box-shadow: 0 0 0 2px var(--brand);
 }
 
 .basic-flow .vue-flow__controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
   gap: 0.25rem;
   border: 1px solid var(--flow-border);
   background: var(--popover);
-  box-shadow: none;
 }
 
 .basic-flow .vue-flow__controls .vue-flow__controls-button {
-  cursor: pointer;
+  width: 2rem;
+  height: 2rem;
   padding: 0.5rem;
-  border: 0;
-  border-radius: 0;
-  background: var(--popover);
-  color: var(--popover-foreground);
   transition: background-color 150ms ease, color 150ms ease;
-}
-
-.basic-flow .vue-flow__controls .vue-flow__controls-button:hover {
-  background: var(--accent);
-  color: var(--brand);
 }
 
 .basic-flow .vue-flow__controls .vue-flow__controls-button:focus-visible {
@@ -55,42 +57,19 @@
 .basic-flow .vue-flow__controls .vue-flow__controls-button svg {
   width: 12px;
   height: 12px;
-  fill: currentColor;
 }
 
-.basic-flow .vue-flow__edge-text {
-  fill: var(--foreground);
-}
-
-.basic-flow .vue-flow__edge-path {
-  stroke: var(--muted-foreground);
-}
-
-.basic-flow .vue-flow__edge-textbg {
-  fill: var(--flow-surface);
-}
-
-.basic-flow :is(.vue-flow__node-multiple-handle, .vue-flow__handle) {
-  border: 1px solid var(--muted-foreground);
-  background: var(--muted);
-}
-
-/* Overwrite padding for node div, so button would use it */
-.vue-flow__node-default,
-.vue-flow__node-input,
-.vue-flow__node-output {
+/* The button inside carries the padding. */
+.basic-flow .vue-flow__node-default {
   padding: 0;
 }
 
-.basic-flow .vue-flow__node-default {
-  border-radius: 0;
-  border-color: var(--flow-border);
-  background: var(--flow-surface);
+.basic-flow .vue-flow__attribution a {
+  color: var(--muted-foreground);
 }
 
 /* A group frames its members on a tint, so nested groups read as layers. */
 .basic-flow .vue-flow__node-parent.vue-flow__node-default {
-  border-color: var(--flow-border);
   background: color-mix(in oklab, var(--muted) 55%, transparent);
 }
 
