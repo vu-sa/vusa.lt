@@ -197,7 +197,10 @@ todėl nuoroda atveria tą patį įrašą. Rodyklėmis **↑** / **↓** pereina
 ### Pasirinkti susijusį įrašą {#pasirinkti-susijusi-irasa}
 
 Kai forma prašo susieti kitą įrašą, pasirinkimo lange galima ieškoti, filtruoti ir peržiūrėti
-radinį prieš jį pridedant. Nepasiekiamą išteklių galima peržiūrėti, bet negalima pasirinkti.
+radinį prieš jį pridedant. Įrašas pasirenkamas paspaudus bet kurią jo eilutės vietą, o rodyklėmis
+**↑** / **↓** pereinama prie kito. Telefone radinio duomenis atveria atskiras mygtukas eilutėje.
+Nuoroda šalia radinio pavadinimo atveria jo puslapį naujame skirtuke, todėl pasirinkimas išlieka.
+Nepasiekiamą išteklių galima peržiūrėti, bet negalima pasirinkti.
 
 Formų nustatymai, kurie įsigalioja tik paspaudus **Išsaugoti**, žymimi varnelėmis; jungikliai
 išsaugo pakeitimą iš karto.
@@ -355,7 +358,7 @@ Jei nepavyko išsaugoti darbotvarkės klausimo pastabų, tuo pačiu įrenginiu i
 ## START FM {#start-fm}
 
 Studentų radijo gali klausytis pasirinkęs **Klausyti START FM** paskyros meniu, telefono meniu arba
-komandų paletėje (viešoje svetainėje – muzikos natos mygtuku apačioje). Telefone garsumo
+komandų paletėje (viešoje svetainėje – mygtuku **Start FM** apačioje). Telefone garsumo
 valdikliai išskleidžiami garsiakalbio mygtuku; jei naršyklė neleidžia keisti garsumo, naudok
 įrenginio mygtukus.
 

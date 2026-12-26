@@ -153,6 +153,6 @@ export const UserCard = meta.story({
     expect(screen.getByText('+2')).toBeVisible();
     expect(screen.getByText('MIF taryba')).toBeVisible();
     expect(screen.getByText('ieva.petrauskaite@mif.stud.vu.lt')).toBeVisible();
-    expect(screen.getByRole('link', { name: /Atidaryti narį/ })).toHaveAttribute('href', /users\.show/);
+    expect(screen.getByRole('link', { name: /Atidaryti narį/ })).toHaveAttribute('href', expect.stringMatching(/users\.show/));
   },
 });
