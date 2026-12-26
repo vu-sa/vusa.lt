@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Facades\Permission;
+use App\Services\AtstovavimasDashboardService;
 use App\Services\InstitutionAccessService;
 use App\Services\MeetingAccessService;
 use App\Services\Permissions\PermissionMapBuilder;
@@ -34,6 +35,7 @@ class ForgetUserAccess
                 InstitutionAccessService::invalidateForUser($userId);
                 TypesenseScopedKeyService::invalidateForUser($userId);
                 AuthorityCacheExpiry::forget($userId);
+                AtstovavimasDashboardService::forgetUserAccessCache($userId);
             }
 
             app(MeetingAccessService::class)->flush();

@@ -287,7 +287,7 @@ class InstitutionQueries
             return new EloquentCollection;
         }
 
-        return Institution::select('id')->active()
+        return Institution::select(['id', 'tenant_id'])->active()
             ->whereKey($institutionIds)
             ->whereHas('tenant', fn (Builder $query) => $query->whereIn('type', TenantType::representationalValues()))
             ->tap(fn (Builder $query) => self::withMembershipPeriods($query, withActivity: true))

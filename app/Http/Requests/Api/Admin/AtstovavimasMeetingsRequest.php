@@ -30,6 +30,10 @@ class AtstovavimasMeetingsRequest extends AtstovavimasGanttRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
+            if ($validator->errors()->hasAny(['from', 'until'])) {
+                return;
+            }
+
             $from = $this->input('from');
             $until = $this->input('until');
 

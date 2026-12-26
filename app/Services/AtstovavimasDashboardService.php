@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class AtstovavimasDashboardService
 {
@@ -31,6 +33,8 @@ class AtstovavimasDashboardService
     public const string PROJECTION_RESTRICTED = 'restricted';
 
     private const array PROJECTION_RANK = [self::PROJECTION_RESTRICTED => 0, self::PROJECTION_PUBLIC => 1, self::PROJECTION_FULL => 2];
+
+    private const string ACCESS_REVISION_PREFIX = 'gantt-access:user-rev:';
 
     public function __construct(
         private readonly InstitutionActivityStatusService $activityStatusService,
@@ -275,6 +279,16 @@ class AtstovavimasDashboardService
             ]));
     }
 
+    public static function userAccessRevision(int|string $userId): string
+    {
+        return (string) Cache::get(self::ACCESS_REVISION_PREFIX.$userId, '0');
+    }
+
+    public static function forgetUserAccessCache(int|string $userId): void
+    {
+        Cache::forever(self::ACCESS_REVISION_PREFIX.$userId, Str::uuid()->toString());
+    }
+
     /**
      * @param  list<int>  $tenantIds
      * @return SupportCollection<string, string>
@@ -285,7 +299,7 @@ class AtstovavimasDashboardService
         sort($tenantIds, SORT_NUMERIC);
 
         return RepStatisticsCache::remember(
-            'gantt-access:v2:'.$actor->id.':'.InstitutionRelationService::version().':'.implode(',', $tenantIds),
+            'gantt-access:v2:'.$actor->id.':'.self::userAccessRevision($actor->id).':'.InstitutionRelationService::version().':'.implode(',', $tenantIds),
             fn () => $this->ganttInstitutionAccess($actor, $tenantIds),
             refresh: $refresh,
             tenantIds: $tenantIds,
@@ -316,12 +330,18 @@ class AtstovavimasDashboardService
      * @param  SupportCollection<string, string>  $access
      * @return array{users: object, institutions: object}
      */
-    public function ganttMembers(SupportCollection $access): array
+    public function ganttMembers(User $actor, SupportCollection $access): array
     {
+        $visibleTenantIds = array_fill_keys(
+            $this->atstovavimasSettings->getVisibleTenantIds($actor)->map(intval(...))->all(),
+            true,
+        );
         $users = [];
         $institutions = [];
         foreach (InstitutionQueries::getGanttMemberInstitutions($access->keys()) as $institution) {
-            $fullAccess = $access[$institution->id] === self::PROJECTION_FULL;
+            $showActivity = $access[$institution->id] === self::PROJECTION_FULL
+                && $institution->tenant_id !== null
+                && isset($visibleTenantIds[(int) $institution->tenant_id]);
             $periods = [];
             $activity = [];
             foreach (AtstovavimasInstitutionPresenter::membershipTerms($institution) as ['term' => $term, 'user' => $user]) {
@@ -332,13 +352,13 @@ class AtstovavimasDashboardService
                     'start_date' => $term->start_date->toDateString(),
                     'end_date' => $term->end_date?->toDateString(),
                 ];
-                if ($fullAccess) {
+                if ($showActivity) {
                     $activity[$user->id] ??= $this->activityCategory($user->last_action);
                 }
             }
 
             $institutions[$institution->id] = ['periods' => $periods];
-            if ($fullAccess) {
+            if ($showActivity) {
                 $institutions[$institution->id]['activity'] = (object) $activity;
             }
         }
@@ -455,8 +475,8 @@ class AtstovavimasDashboardService
      */
     private function mapInstitution(Institution $institution, bool $authorized = true): array
     {
-        $now = now();
-        $activeCheckIn = $institution->checkIns->where('end_date', '>=', $now)->where('start_date', '<=', $now)->first();
+        $today = today();
+        $activeCheckIn = $institution->checkIns->where('end_date', '>=', $today)->where('start_date', '<=', $today)->first();
 
         return [
             'id' => (string) $institution->id,
