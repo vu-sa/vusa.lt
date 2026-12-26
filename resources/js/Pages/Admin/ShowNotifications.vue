@@ -42,7 +42,7 @@
       </DropdownMenu>
     </template>
     <template #row="{ item, actions }">
-      <NotificationCard :notification="item" :actions :spotlight="item === source.items.value[0]" @mark-as-read="handleMarkAsRead" @delete="handleDelete" />
+      <NotificationCard :notification="item" :actions @mark-as-read="handleMarkAsRead" @delete="handleDelete" />
     </template>
     <template #empty>
       <EmptyState

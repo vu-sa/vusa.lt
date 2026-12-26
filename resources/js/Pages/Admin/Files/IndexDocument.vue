@@ -45,7 +45,7 @@
     @quick-filter="toggleQuickFilter"
   >
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :spotlight="item === source?.items.value[0]" :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" data-slot="document-collection-row" @select="key => selectRowAction(key, item)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" data-slot="document-collection-row" @select="key => selectRowAction(key, item)">
         <div class="flex min-w-0 flex-1 items-center gap-3">
           <div class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
             <DocumentIcon class="size-5" />

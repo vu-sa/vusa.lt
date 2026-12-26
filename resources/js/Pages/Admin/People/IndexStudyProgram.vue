@@ -37,7 +37,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key, item.force_delete_blocked_reason)">
+      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key, item.force_delete_blocked_reason)">
         <div class="min-w-0 flex-1">
           <CollectionPrimaryCell :title="item.name" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studyPrograms.edit', item.id)" />
           <p class="mt-2 text-xs text-muted-foreground">

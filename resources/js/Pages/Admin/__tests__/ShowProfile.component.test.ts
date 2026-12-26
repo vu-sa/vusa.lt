@@ -29,11 +29,6 @@ vi.mock('@/Composables/useTutorialProgress', () => ({
   resetInitialization: () => resetInitializationMock(),
 }));
 
-const dismissSpotlightMock = vi.fn();
-vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: { value: false }, dismiss: dismissSpotlightMock }),
-}));
-
 beforeEach(() => {
   stubGlobal('route', (name?: string) => (name === undefined ? { current: () => false } : `/mocked/${name}`));
 });
@@ -41,7 +36,6 @@ beforeEach(() => {
 const stubs = {
   ...commonStubs,
   Dialog: false,
-  SpotlightPopover: { template: '<div><slot /></div>' },
   FormPage: {
     props: ['title', 'barTitle', 'headTitle', 'mode', 'processing', 'dirty', 'errors', 'backHref', 'entityType'],
     emits: ['submit'],
@@ -196,12 +190,11 @@ describe('ShowProfile.vue', () => {
     ]);
   });
 
-  it('opens accessibility settings, dismisses the spotlight and applies reduced motion', async () => {
+  it('opens accessibility settings and applies reduced motion', async () => {
     const wrapper = mountProfile();
     await wrapper.get('[data-slot="profile-accessibility-trigger"]').trigger('click');
 
     expect(wrapper.findComponent(Dialog).props('open')).toBe(true);
-    expect(dismissSpotlightMock).toHaveBeenCalledOnce();
     await wrapper.get('[data-preference="reduce-motion"]').trigger('click');
 
     expect(wrapper.get('[data-preference="reduce-motion"]').attributes('aria-checked')).toBe('true');

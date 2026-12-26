@@ -29,6 +29,7 @@ Record action bar, in order: the primary action (the record's only brand fill), 
 
 ## Surface changes returning users would miss
 Wrap the entry point of a new or relocated feature with `@/Components/Patterns/SpotlightPopover.vue` when a returning user would miss it unaided. Visible section tabs already show the entry point.
+Put it on the control it describes, never on a parent menu: an item inside a menu gets a "New" `Badge` instead, as in `Components/Layouts/Shell/ShellAccountMenu.vue`. Give none to create buttons, standard controls (filters, ⋯) or anything whose label or adjacent text already says it.
 Use `useFeatureSpotlight('<feature>-v<n>')` from `@/Composables/useFeatureSpotlight` to persist dismissal per user through the tutorial-progress API. Dismiss when the user engages the feature, including opening its menu. Bump the version when the feature changes enough to surface again. See `Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue`.
 
 ## Row actions in a rows view

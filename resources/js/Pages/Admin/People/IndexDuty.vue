@@ -30,7 +30,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" :spotlight="item === source.items.value[0]" class="px-3 py-2.5 sm:px-4" data-slot="duty-collection-row" @select="key => selectRowAction(key, item)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-2.5 sm:px-4" data-slot="duty-collection-row" @select="key => selectRowAction(key, item)">
         <CollectionPrimaryCell :title="title(item)" :href="isDeleted ? undefined : route('duties.show', item.id)">
           <span class="inline-flex items-baseline gap-1.5">
             <template v-if="isInactive(item)">
@@ -266,21 +266,11 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => [
     id: 'untyped',
     label: $t('Be tipo'),
     active: source.filters.value.duty_type_id === 'none',
-    spotlight: {
-      id: 'duty-type-filter-v1',
-      title: $t('forms.duty_type_filter.label'),
-      description: $t('forms.duty_type_filter.spotlight'),
-    },
   },
   {
     id: 'history',
     label: $t('Su istorija'),
     active: source.filters.value.history === 'any',
-    spotlight: {
-      id: 'duty-history-filter-v1',
-      title: $t('Su istorija'),
-      description: $t('Atrink pareigybes, kurios buvo pervadintos arba susietos su ankstesnėmis ar vėlesnėmis pareigybėmis.'),
-    },
   },
   ...(isDeleted.value
     ? []

@@ -99,14 +99,9 @@
           </div>
         </li>
       </ol>
-      <SpotlightPopover
-        :is-dismissed="spotlight.isDismissed.value" :title="$t('settings.document_settings.recommendations_title')"
-        :description="$t('settings.document_settings.recommendations_description')" @dismiss="spotlight.dismiss"
-      >
-        <Button v-if="form.recommendations.length < 20" type="button" variant="outline" data-testid="add-document-recommendation" @click="addRecommendation">
-          <Plus class="size-4" />{{ $t('settings.document_settings.add_recommendation') }}
-        </Button>
-      </SpotlightPopover>
+      <Button v-if="form.recommendations.length < 20" type="button" variant="outline" data-testid="add-document-recommendation" @click="addRecommendation">
+        <Plus class="size-4" />{{ $t('settings.document_settings.add_recommendation') }}
+      </Button>
       <p v-if="form.errors.recommendations" class="text-sm text-destructive">
         {{ form.errors.recommendations }}
       </p>
@@ -132,8 +127,6 @@ import { MultiSelect } from '@/Components/ui/multi-select';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { CollectionSelectDialog } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 
@@ -177,7 +170,6 @@ const form = useForm({
   recommendations: props.recommendations.map(({ phrases, ...rule }) => ({ ...rule, phrases_text: phrases.join(', ') })),
 });
 
-const spotlight = useFeatureSpotlight('document-recommendations-v1');
 const selectedDocuments = reactive(Object.fromEntries(props.selected_documents.map(document => [document.id, document.title])));
 const pickerIndex = ref<number | null>(null);
 const selectedDocumentIds = computed(() => new Set(form.recommendations
@@ -190,7 +182,6 @@ function openPicker(index: number): void {
   pickerIndex.value = index;
 }
 function addRecommendation(): void {
-  spotlight.dismiss();
   form.recommendations.push({ document_id: '', phrases_text: '', enabled: true, show_without_query: true });
   openPicker(form.recommendations.length - 1);
 }

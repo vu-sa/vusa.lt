@@ -7,7 +7,6 @@ return [
     'facet_search_loading' => 'Ieškoma parinkčių…',
     'facet_only' => 'Tik šis',
     'facet_none_is_all' => 'Nieko nepažymėjus rodoma viskas.',
-    'filters_spotlight_title' => 'Ieškok filtro parinkčių',
     // Search interface
     'search' => 'Paieška',
     'search_placeholder' => 'Ieškokite naujienų, puslapių, dokumentų, renginių...',

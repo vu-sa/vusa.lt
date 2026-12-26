@@ -8,12 +8,9 @@ return [
     'grant_inherited_from' => 'Inherited from type',
     'parent_changes_responsibilities' => 'You can’t move this type: its duties would gain or lose responsibilities you can’t give yourself (:responsibilities).',
     'grant_needs_scope' => 'The scope is missing or invalid. On the responsibility page, remove this grant and grant it again with a scope.',
-    'grants_spotlight_title' => 'Manage grants on the responsibility page',
-    'grants_spotlight' => 'Open a responsibility and choose the type and scope in “Given to”. This page lists every grant to the type.',
     'no_responsibilities' => 'No responsibilities have been granted to this type.',
     'directory_title' => 'Types and categories',
     'directory_lead' => 'Choose the types or categories you want to manage.',
-    'spotlight' => 'Institution and duty types now have separate lists. You can also find event types, resource categories and problem categories here.',
     'institutionType' => [
         'singular' => 'Institution type',
         'title' => 'Institution types',

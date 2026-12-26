@@ -136,7 +136,6 @@
                     <slot v-if="canShowTableAction?.(row.original)" name="table-action" :item="row.original" />
                     <CollectionRowActions
                       :actions="rowActions?.(row.original) ?? []"
-                      :spotlight="row.id === table.getRowModel().rows[0]?.id"
                       @select="key => emit('rowAction', row.original, key)"
                       @navigate="key => emit('rowNavigate', row.original, key)"
                     />

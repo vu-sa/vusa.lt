@@ -27,7 +27,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-3 sm:px-4">
+      <CollectionRow :actions="recordActions" class="px-3 py-3 sm:px-4">
         <div class="min-w-0 flex-1">
           <Link :href="route('mailingLists.show', item.id)" data-collection-open class="block truncate font-medium hover:text-brand">
             {{ item.address }}

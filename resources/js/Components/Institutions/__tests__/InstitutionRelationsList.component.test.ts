@@ -1,16 +1,12 @@
 import { mount } from '@vue/test-utils';
 import { router } from '@inertiajs/vue3';
 import { describe, expect, it, vi } from 'vitest';
-import { ref } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';
 
 import InstitutionRelationsList from '../InstitutionRelationsList.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
-vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: ref(true), dismiss: vi.fn() }),
-}));
 
 const related = [
   { id: 'a', name: 'KAP Taryba', direction: 'outgoing' as const, via: 'direct' as const, kind_label: 'Tvirtina sudėtį', authorized: true },
@@ -24,7 +20,6 @@ const links = [
 
 const stubs = {
   ...commonStubs,
-  SpotlightPopover: { template: '<div><slot /></div>' },
   RelationshipLinkSheet: { name: 'RelationshipLinkSheet', props: ['open', 'link'], template: '<div />' },
   ConfirmDialog: { name: 'ConfirmDialog', props: ['open'], emits: ['confirm', 'update:open'], template: '<div />' },
 };

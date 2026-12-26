@@ -26,7 +26,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key)">
+      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key)">
         <div class="min-w-0 flex-1">
           <div class="flex items-start justify-between gap-3">
             <CollectionPrimaryCell :title="nameOf(item)" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studySets.edit', item.id)" :sub="item.tenant?.shortname" />

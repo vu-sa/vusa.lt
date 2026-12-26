@@ -1,5 +1,5 @@
 <template>
-  <CollectionRow :actions :spotlight :class="ROW_PADDING_CLASS" data-slot="problem-row" @select="emit('select', $event)">
+  <CollectionRow :actions :class="ROW_PADDING_CLASS" data-slot="problem-row" @select="emit('select', $event)">
     <div class="flex min-w-0 items-center gap-2">
       <Link
         v-if="href"
@@ -42,7 +42,6 @@ const props = withDefaults(defineProps<{
   /** None for a trashed problem, which cannot be opened. */
   href?: string;
   actions?: AdminRecordAction[];
-  spotlight?: boolean;
   /** Off beside the detail card, which shows the status itself. */
   showStatus?: boolean;
 }>(), {

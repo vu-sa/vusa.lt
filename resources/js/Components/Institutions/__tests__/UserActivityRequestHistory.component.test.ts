@@ -10,10 +10,6 @@ import ActivityRequestHistoryRow from '../ActivityRequestHistoryRow.vue';
 import type { ActivityRequestHistoryItem } from '../InstitutionActivityRequestHistory.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
-const { dismiss } = vi.hoisted(() => ({ dismiss: vi.fn() }));
-vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: { value: false }, dismiss }),
-}));
 
 const request = (id: string, overrides: Partial<ActivityRequestHistoryItem> = {}): ActivityRequestHistoryItem => ({
   id,
@@ -73,8 +69,6 @@ describe('received activity requests', () => {
     expect(wrapper.text()).toContain('Senatas');
     expect(wrapper.text()).toContain('Ar vyko posėdis?');
     expect(wrapper.findAll('a')).toHaveLength(1);
-    await wrapper.get('a').trigger('click');
-    expect(wrapper.emitted('answer')).toHaveLength(1);
     await wrapper.setProps({ request: request('one', { status: 'expired' }) });
     expect(wrapper.find('a').exists()).toBe(false);
     expect(wrapper.get('[data-slot=status-badge]').attributes('data-status-role')).toBe('neutral');
@@ -179,13 +173,9 @@ describe('received activity requests', () => {
       answer_url: '/signed-answer',
     }] } });
     expect(wrapper.findAll('li')).toHaveLength(1);
-    const answer = wrapper.get('a[href="/signed-answer"]');
-    await answer.trigger('click');
-    expect(dismiss).toHaveBeenCalledOnce();
+    expect(wrapper.find('a[href="/signed-answer"]').exists()).toBe(true);
     const more = wrapper.findAll('a').find(link => link.attributes('href')?.includes('profile.activityRequests'));
     expect(more?.exists()).toBe(true);
-    await more?.trigger('click');
-    expect(dismiss).toHaveBeenCalledTimes(2);
   });
 
   it('shows incomplete meeting progress and ready-to-confirm cues on open missing-meetings requests', async () => {

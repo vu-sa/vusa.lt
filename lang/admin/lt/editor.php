@@ -28,7 +28,6 @@ return [
     'headings' => 'Antraštės',
     'outline' => 'Turinio struktūra',
     'redo' => 'Pakartoti',
-    'outline_hint' => 'Redaguodamas turinį pereik prie antraštės, skyriaus ar bloko.',
     'saving' => 'Saugoma…',
     'published' => 'Paskelbta',
     'publish_time' => 'Paskelbimo laikas',

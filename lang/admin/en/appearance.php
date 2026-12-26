@@ -5,8 +5,6 @@ return [
     'all_settings' => 'All appearance settings',
     'manage' => 'Change appearance',
     'background_and_weather' => 'Background and weather',
-    'spotlight_title' => 'Pick your background',
-    'spotlight_description' => 'Choose the theme, background, snow or rain and the Home photo here.',
     'theme' => [
         'title' => 'Theme',
         'light' => 'Light',

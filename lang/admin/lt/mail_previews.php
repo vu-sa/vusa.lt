@@ -18,7 +18,6 @@ return [
     'select' => 'Pasirink laišką',
     'no_results' => 'Laiškų nerasta',
     'failed' => 'Šio laiško peržiūrėti nepavyko',
-    'spotlight' => 'Sistemoje atsirado laiškų pavyzdžiai. Čia gali patikrinti jų išvaizdą telefone ir kompiuteryje nieko nesiųsdamas.',
     'groups' => ['digest' => 'Pranešimų santraukos', 'other' => 'Kiti laiškai'],
     'scenarios' => [
         'single' => 'Vienas pranešimas',

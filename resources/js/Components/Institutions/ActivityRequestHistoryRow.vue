@@ -198,7 +198,7 @@
             voice="sentence"
             class="min-h-8 pointer-coarse:min-h-11"
           >
-            <a :href="request.answer_url!" @click="emit('answer')">
+            <a :href="request.answer_url!">
               <MessageSquareReply class="size-3.5 shrink-0" aria-hidden="true" />
               {{ $t('activity_requests.personal.answer') }}
             </a>
@@ -236,7 +236,6 @@ const props = defineProps<{
   deadlineInHeader?: boolean;
   noteInHeader?: boolean;
 }>();
-const emit = defineEmits<{ answer: [] }>();
 const RECIPIENT_GROUP_THRESHOLD = 10;
 const { locale, formatDate, formatDateTime } = useDateFormatter();
 const recordLinkClass = 'hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';

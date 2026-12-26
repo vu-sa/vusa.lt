@@ -39,7 +39,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => selectAction(item, key)">
+      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => selectAction(item, key)">
         <template #lead>
           <QuickLinkIconMark :icon="item.icon" />
         </template>

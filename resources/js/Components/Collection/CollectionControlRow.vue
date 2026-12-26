@@ -15,22 +15,21 @@
 
     <div class="flex shrink-0 items-center gap-2">
       <!-- Filled only while the filters are showing; set filters are told by the count alone. -->
-      <SpotlightPopover v-if="hasFilters" :is-dismissed="!spotlight || isDismissed" :title="$t('search.filters_spotlight_title')" :description="$t('search.filters_spotlight_description')" @dismiss="dismiss">
-        <FilterToggle
-          :open="filtersOpen"
-          :active="filtersOpen"
-          :count="activeFilterCount"
-          voice="sentence"
-          class="max-md:px-3"
-          label-class="sr-only md:not-sr-only"
-          data-slot="collection-filters-toggle"
-          @toggle="spotlight && dismiss(); emit('toggleFilters')"
-        >
-          <template #icon>
-            <SlidersHorizontal class="size-4" aria-hidden="true" />
-          </template>
-        </FilterToggle>
-      </SpotlightPopover>
+      <FilterToggle
+        v-if="hasFilters"
+        :open="filtersOpen"
+        :active="filtersOpen"
+        :count="activeFilterCount"
+        voice="sentence"
+        class="max-md:px-3"
+        label-class="sr-only md:not-sr-only"
+        data-slot="collection-filters-toggle"
+        @toggle="emit('toggleFilters')"
+      >
+        <template #icon>
+          <SlidersHorizontal class="size-4" aria-hidden="true" />
+        </template>
+      </FilterToggle>
 
       <slot name="view-toggle" />
     </div>
@@ -43,8 +42,6 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { SlidersHorizontal } from '@lucide/vue';
 import { ref, watch } from 'vue';
 
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import FilterToggle from '@/Components/Shared/FilterToggle.vue';
 import SearchField from '@/Components/Shared/SearchField.vue';
 
@@ -55,14 +52,11 @@ const props = withDefaults(defineProps<{
   hasFilters: boolean;
   filtersOpen: boolean;
   activeFilterCount: number;
-  /** Disable inside modal/sheet pickers so the main-page spotlight doesn't auto-open. */
-  spotlight?: boolean;
   /** Disable inside modal/sheet pickers so `/` keeps targeting the underlying page. */
   shortcutTarget?: boolean;
   /** A search is in flight; the rows stay visible meanwhile, so the field says so. */
   loading?: boolean;
 }>(), {
-  spotlight: true,
   shortcutTarget: true,
   loading: false,
 });
@@ -73,7 +67,6 @@ const emit = defineEmits<{
 }>();
 
 const text = ref(props.query);
-const { isDismissed, dismiss } = useFeatureSpotlight('search-filters-v1');
 
 watch(() => props.query, (query) => {
   if (query !== text.value) {

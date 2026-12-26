@@ -14,12 +14,10 @@
             <ArrowLeft />
             <span :class="isNarrow && 'sr-only'">{{ $t('Grįžti') }}</span>
           </Button>
-          <SpotlightPopover :title="$t('editor.outline')" :description="$t('editor.outline_hint')" :is-dismissed="outlineSpotlight.isDismissed.value" @dismiss="outlineSpotlight.dismiss">
-            <Button type="button" variant="ghost" size="sm" :title="$t('editor.outline')" :aria-expanded="outlineOpen" @click="outlineOpen = !outlineOpen; outlineSpotlight.dismiss()">
-              <ListTree />
-              <span :class="isNarrow && 'sr-only'">{{ $t('editor.outline') }}</span>
-            </Button>
-          </SpotlightPopover>
+          <Button type="button" variant="ghost" size="sm" :title="$t('editor.outline')" :aria-expanded="outlineOpen" @click="outlineOpen = !outlineOpen">
+            <ListTree />
+            <span :class="isNarrow && 'sr-only'">{{ $t('editor.outline') }}</span>
+          </Button>
           <Separator orientation="vertical" class="mx-1 h-5! max-sm:hidden" />
           <Button type="button" size="icon" variant="ghost" :title="$t('Atšaukti')" :aria-label="$t('Atšaukti')" :disabled="!history.canUndo" @click="history.undo()">
             <Undo2 />
@@ -124,8 +122,6 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import { preferredScrollBehavior } from '@/Composables/useAccessibilityPreferences';
 import InfoHint from '@/Components/Patterns/InfoHint.vue';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { SMART_TIPTAP_TOOLBAR_PORTAL_KEY } from '@/Components/TipTap/smartToolbarPortal';
 import { Button } from '@/Components/ui/button';
 import SegmentedToggle from '@/Components/ui/control/SegmentedToggle.vue';
@@ -182,7 +178,6 @@ const isNarrow = computed(() => barWidth.value > 0 && barWidth.value < 720);
 const OUTLINE_ROW_CLASS = 'flex min-h-11 w-full items-start gap-3 rounded-md px-3 py-2 text-left outline-none transition-colors hover:bg-foreground/[0.07] focus-visible:ring-[3px] focus-visible:ring-ring/40';
 const context = inject(CONTENT_EDITOR_CONTEXT, null);
 const outlineOpen = ref(false);
-const outlineSpotlight = useFeatureSpotlight('content-editor-outline-v1');
 const groups = computed(() => groupContent(contents.value ?? []));
 const outlineAnchors = computed(() => extractAnchorLinks(contents.value as AnchorablePart[]).flatMap(anchor => [anchor, ...anchor.children]));
 // Anchors already in the document may be linked to from elsewhere, so a retitle keeps them.
