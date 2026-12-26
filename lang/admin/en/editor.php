@@ -28,7 +28,6 @@ return [
     'headings' => 'Headings',
     'outline' => 'Outline',
     'redo' => 'Redo',
-    'outline_hint' => 'Jump to a heading, section, or block while editing rich content.',
     'saving' => 'Saving…',
     'published' => 'Published',
     'publish_time' => 'Publication time',

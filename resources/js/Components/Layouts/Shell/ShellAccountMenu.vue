@@ -1,39 +1,31 @@
 <template>
   <DropdownMenu v-model:open="isOpen">
-    <SpotlightPopover
-      :is-dismissed="appearanceSpotlight.isDismissed.value"
-      :title="$t('appearance.spotlight_title')"
-      :description="$t('appearance.spotlight_description')"
-      align="end"
-      @dismiss="appearanceSpotlight.dismiss"
-    >
-      <DropdownMenuTrigger as-child>
-        <Button
-          variant="ghost"
-          voice="plain"
-          data-slot="account-menu-trigger"
-          class="u-touch h-8 gap-2 pl-3 pr-2.5 transition-colors focus-visible:bg-foreground/[0.07]"
-        >
-          <span class="sr-only">{{ user?.name ? `${user.name}, ${$t('shell.chrome.account')}` : $t('shell.chrome.account') }}</span>
-          <span class="relative inline-flex" aria-hidden="true">
-            <Avatar class="size-7">
-              <AvatarImage v-if="user?.profile_photo_path" :src="user.profile_photo_path" alt="" />
-              <AvatarFallback class="border border-border bg-secondary text-xs font-semibold text-foreground">
-                {{ initials(user?.name) }}
-              </AvatarFallback>
-            </Avatar>
-            <!-- Your own ornament shows here below the 32px other avatars need. -->
-            <SeasonAvatarBadge v-if="decorationsOn && user?.id" :user-id="String(user.id)" :size="28" />
-          </span>
-          <span class="hidden max-w-28 truncate text-xs font-semibold text-foreground lg:inline" aria-hidden="true">{{ user?.name }}</span>
-          <ChevronDown
-            class="hidden size-3.5 text-muted-foreground transition-transform duration-200 lg:inline"
-            :class="{ 'rotate-180': isOpen }"
-            aria-hidden="true"
-          />
-        </Button>
-      </DropdownMenuTrigger>
-    </SpotlightPopover>
+    <DropdownMenuTrigger as-child>
+      <Button
+        variant="ghost"
+        voice="plain"
+        data-slot="account-menu-trigger"
+        class="u-touch h-8 gap-2 pl-3 pr-2.5 transition-colors focus-visible:bg-foreground/[0.07]"
+      >
+        <span class="sr-only">{{ user?.name ? `${user.name}, ${$t('shell.chrome.account')}` : $t('shell.chrome.account') }}</span>
+        <span class="relative inline-flex" aria-hidden="true">
+          <Avatar class="size-7">
+            <AvatarImage v-if="user?.profile_photo_path" :src="user.profile_photo_path" alt="" />
+            <AvatarFallback class="border border-border bg-secondary text-xs font-semibold text-foreground">
+              {{ initials(user?.name) }}
+            </AvatarFallback>
+          </Avatar>
+          <!-- Your own ornament shows here below the 32px other avatars need. -->
+          <SeasonAvatarBadge v-if="decorationsOn && user?.id" :user-id="String(user.id)" :size="28" />
+        </span>
+        <span class="hidden max-w-28 truncate text-xs font-semibold text-foreground lg:inline" aria-hidden="true">{{ user?.name }}</span>
+        <ChevronDown
+          class="hidden size-3.5 text-muted-foreground transition-transform duration-200 lg:inline"
+          :class="{ 'rotate-180': isOpen }"
+          aria-hidden="true"
+        />
+      </Button>
+    </DropdownMenuTrigger>
 
     <DropdownMenuContent align="end" class="w-72 rounded-md border border-border bg-popover p-0 shadow-none">
       <!-- User Identity Header -->
@@ -74,7 +66,8 @@
         <DropdownMenuSub>
           <DropdownMenuSubTrigger data-slot="appearance-settings-trigger" class="gap-3 px-3.5 py-2.5 cursor-pointer text-sm font-medium">
             <Palette class="size-4 shrink-0" />
-            <span>{{ $t('shell.account.appearance') }}</span>
+            <span class="flex-1">{{ $t('shell.account.appearance') }}</span>
+            <Badge v-if="appearanceSpotlight.isVisible.value" data-slot="appearance-new-badge">{{ $t('tutorials.spotlight_eyebrow') }}</Badge>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent class="w-64 rounded-md border border-border bg-popover p-1 shadow-none">
             <DropdownMenuItem class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium" @select="toggleDarkMode">
@@ -85,7 +78,8 @@
             <DropdownMenuItem as-child class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium">
               <Link :href="route('profile.appearance')" data-slot="appearance-link">
                 <Wallpaper class="size-4 shrink-0" />
-                <span>{{ $t('appearance.all_settings') }}</span>
+                <span class="flex-1">{{ $t('appearance.all_settings') }}</span>
+                <Badge v-if="appearanceSpotlight.isVisible.value">{{ $t('tutorials.spotlight_eyebrow') }}</Badge>
               </Link>
             </DropdownMenuItem>
             <SeasonAccountMenuItems />
@@ -216,9 +210,10 @@ import {
   UserRound,
   Wallpaper,
 } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/Components/ui/avatar';
+import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/Components/ui/dialog';
 import {
@@ -239,7 +234,6 @@ import { useStartFm } from '@/Composables/useStartFm';
 import { useTour } from '@/Composables/useTourProvider';
 import { useDocsUpdateIndicator } from '@/Composables/useDocsUpdateIndicator';
 import { SeasonAccountMenuItems, SeasonAvatarBadge, useSeason } from '@/Features/Admin/Seasons';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import AccessibilitySettings from '@/Components/Shared/AccessibilitySettings.vue';
 import { initials } from '@/Utils/String';
 
@@ -254,12 +248,7 @@ const user = computed(() => page.props.auth?.user);
 const { decorationsOn } = useSeason();
 
 const isOpen = ref(false);
-const appearanceSpotlight = useFeatureSpotlight('appearance-page-v1');
-watch(isOpen, (open) => {
-  if (open) {
-    appearanceSpotlight.dismiss();
-  }
-});
+const appearanceSpotlight = useFeatureSpotlight('appearance-page-v2');
 const accessibilityOpen = ref(false);
 
 function openAccessibilitySettings(): void {

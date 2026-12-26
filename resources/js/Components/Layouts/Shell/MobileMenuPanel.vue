@@ -166,6 +166,7 @@
                   <span class="flex items-center gap-3">
                     <Wallpaper class="size-5 text-muted-foreground" />
                     {{ $t('appearance.all_settings') }}
+                    <Badge v-if="appearanceSpotlight.isVisible.value">{{ $t('tutorials.spotlight_eyebrow') }}</Badge>
                   </span>
                 </Link>
               </li>
@@ -304,6 +305,7 @@ import {
   type AdminWorkspace,
 } from '@/Composables/useAdminNavigation';
 import { useDocsUpdateIndicator } from '@/Composables/useDocsUpdateIndicator';
+import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useLogout } from '@/Composables/useLogout';
 import { useShellAccountActions } from '@/Composables/useShellAccountActions';
 import { useStartFm } from '@/Composables/useStartFm';
@@ -351,6 +353,7 @@ const { logout, logoutMicrosoft } = useLogout();
 const startFm = useStartFm();
 const { isDark, otherLanguage, reportProblemHref, toggleDarkMode, changeLocale } = useShellAccountActions();
 const { season } = useSeason();
+const appearanceSpotlight = useFeatureSpotlight('appearance-page-v2');
 
 const { docsBase, changelogHref } = useDocsUpdateIndicator();
 

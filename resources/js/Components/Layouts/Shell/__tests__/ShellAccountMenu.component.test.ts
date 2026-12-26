@@ -2,9 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { loadLanguageAsync } from 'laravel-vue-i18n';
 import { usePage } from '@inertiajs/vue3';
+import { nextTick } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';
 import { router } from '@/mocks/inertia.mock';
+import { globalProgress } from '@/Composables/useTutorialProgress';
 import { SeasonAvatarBadge } from '@/Features/Admin/Seasons';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -84,6 +86,22 @@ describe('ShellAccountMenu', () => {
     expect(links.some(l => l.attributes('href')?.includes('/profile') || l.text().includes('shell.chrome.account'))).toBe(true);
     expect(links.some(l => l.text().includes('shell.account.notifications'))).toBe(true);
     expect(wrapper.get('[data-slot="appearance-link"]').attributes('href')).toContain('profile.appearance');
+  });
+
+  it('tags the appearance item as new until its page has been opened, never the avatar', async () => {
+    globalProgress.value = {};
+    const wrapper = mountMenu();
+
+    expect(wrapper.find('[data-slot="appearance-new-badge"]').exists()).toBe(true);
+    expect(wrapper.get('[data-slot="appearance-link"]').text()).toContain('tutorials.spotlight_eyebrow');
+    expect(wrapper.find('[data-slot="spotlight-popover"]').exists()).toBe(false);
+
+    globalProgress.value = { 'spotlight-appearance-page-v2': '2026-12-26' };
+    await nextTick();
+    expect(wrapper.text()).not.toContain('tutorials.spotlight_eyebrow');
+
+    globalProgress.value = {};
+    wrapper.unmount();
   });
 
   it('renders submenu triggers for appearance, help, and about without duplicating my support requests', () => {

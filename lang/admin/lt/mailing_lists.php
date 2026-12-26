@@ -191,11 +191,6 @@ return [
         'importing' => 'Įkeliama archyvo istorija: išsaugota :count laiškų (paskutinis žinomas bendras skaičius: :total). Metų statistika bus rodoma baigus įkėlimą.',
     ],
 
-    'spotlight' => [
-        'title' => 'Konferencijos dabar čia',
-        'body' => 'Matyk, kas gauna kiekvienos konferencijos laiškus ir kodėl, o gavėjus tegul atnaujina pareigybės.',
-    ],
-
     'reasons' => [
         'manual' => 'Pridėta rankiniu būdu',
         'manual_with_note' => 'Pridėta rankiniu būdu: :note',

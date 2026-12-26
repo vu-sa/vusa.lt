@@ -23,7 +23,6 @@
 
     <template #row="{ item, actions: recordActions }">
       <CollectionRow
-        :spotlight="item === source?.items.value[0]"
         :actions="recordActions"
         :class="ROW_PADDING_CLASS"
         @select="key => selectRowAction(key, item)"

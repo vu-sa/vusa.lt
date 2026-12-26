@@ -42,7 +42,6 @@
         :title="localizedTitle(item)"
         :href="isDeleted ? undefined : route('problems.show', item.id)"
         :actions="view === 'preview' ? [] : recordActions"
-        :spotlight="item === source?.items.value[0]"
         :show-status="view !== 'preview'"
         @select="key => selectRowAction(key, item)"
       />

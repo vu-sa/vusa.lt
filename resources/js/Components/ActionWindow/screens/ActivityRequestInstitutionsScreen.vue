@@ -12,17 +12,10 @@
       />
       <ActivityRequestFilters :institutions="candidates ?? []" />
       <div class="flex flex-wrap items-center gap-2">
-        <SpotlightPopover
-          :title="$t('activity_requests.bulk_title')"
-          :description="$t('activity_requests.bulk_hint')"
-          :is-dismissed="spotlight.isDismissed.value"
-          @dismiss="spotlight.dismiss()"
-        >
-          <Button variant="outline" voice="sentence" data-slot="activity-select-all"
-            :disabled="bulkSelecting || isFetching || controller.status.value !== 'idle' || selected.length >= 100" @click="selectAll">
-            {{ $t(bulkSelecting ? 'activity_requests.selecting' : 'activity_requests.select_matching') }}
-          </Button>
-        </SpotlightPopover>
+        <Button variant="outline" voice="sentence" data-slot="activity-select-all"
+          :disabled="bulkSelecting || isFetching || controller.status.value !== 'idle' || selected.length >= 100" @click="selectAll">
+          {{ $t(bulkSelecting ? 'activity_requests.selecting' : 'activity_requests.select_matching') }}
+        </Button>
         <Button variant="ghost" voice="sentence" data-slot="activity-deselect-all" :disabled="selected.length === 0 && !bulkSelecting" @click="deselectAll">
           {{ $t('activity_requests.deselect_all') }}
         </Button>
@@ -85,8 +78,6 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Landmark } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useActionWindow, type ActionWindowInstitutionRef } from '@/Composables/useActionWindow';
 import { useApi } from '@/Composables/useApi';
 import { describeInstitutionActivity, describeUntrackedInstitutionActivity } from '@/Components/Institutions/institutionActivity';
@@ -121,7 +112,6 @@ const dates = useWindowDates();
 const { data: candidates, error, isFetching } = useApi<Candidate[]>(route('api.v1.admin.activityRequests.candidates'), { showErrorToast: false });
 const selected = computed(() => draft.activityRequest.institutions);
 const { scopeKey, matchesScope } = useActivityRequestScope();
-const spotlight = useFeatureSpotlight('activity-request-selection-v1');
 const scopedCandidates = computed(() => (candidates.value ?? []).filter(matchesScope));
 const baseFilterBy = computed(() => {
   const { tenantIds } = draft.activityRequest.filters;
@@ -202,7 +192,6 @@ onBeforeUnmount(cancelBulk);
 
 const deselectAll = () => {
   cancelBulk();
-  spotlight.dismiss();
   updateActivityRequest({ institutions: [], selectionLimited: false });
 };
 
@@ -219,7 +208,6 @@ function selectEligible(matches: Candidate[]): number {
 
 async function selectAll() {
   if (bulkSelecting.value || controller.status.value !== 'idle') return;
-  spotlight.dismiss();
   const generation = ++bulkGeneration;
   bulkSelecting.value = true;
   bulkError.value = false;

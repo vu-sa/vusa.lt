@@ -1,6 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { commonStubs } from '@/tests/stubs';
 
@@ -11,25 +10,14 @@ import CollectionFilterBar from '../CollectionFilterBar.vue';
 import CollectionResults from '../CollectionResults.vue';
 import CollectionViewToggle from '../CollectionViewToggle.vue';
 
-const spotlightDismiss = vi.hoisted(() => vi.fn());
-vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: ref(false), dismiss: spotlightDismiss }),
-}));
-
 describe('collection controls', () => {
-  it('leaves the main-page filters spotlight alone when a picker opens its filters', async () => {
-    const rowWith = (spotlight: boolean) => mount(CollectionControlRow, {
-      props: { query: '', placeholder: 'Ieškoti', hasFilters: true, filtersOpen: false, activeFilterCount: 0, spotlight },
+  it('opens the filters from the toggle', async () => {
+    const row = mount(CollectionControlRow, {
+      props: { query: '', placeholder: 'Ieškoti', hasFilters: true, filtersOpen: false, activeFilterCount: 0 },
     });
 
-    spotlightDismiss.mockClear();
-    const picker = rowWith(false);
-    await picker.get('[data-slot="collection-filters-toggle"]').trigger('click');
-    expect(picker.emitted('toggleFilters')).toHaveLength(1);
-    expect(spotlightDismiss).not.toHaveBeenCalled();
-
-    await rowWith(true).get('[data-slot="collection-filters-toggle"]').trigger('click');
-    expect(spotlightDismiss).toHaveBeenCalledTimes(1);
+    await row.get('[data-slot="collection-filters-toggle"]').trigger('click');
+    expect(row.emitted('toggleFilters')).toHaveLength(1);
   });
 
   it('shows a spinner in the search field while a search is in flight', () => {
