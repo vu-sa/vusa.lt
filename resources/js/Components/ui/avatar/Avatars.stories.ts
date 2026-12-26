@@ -6,6 +6,7 @@ import PeopleContactList from '@/Components/Avatars/PeopleContactList.vue';
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
+import { defaultPageProps } from '@/mocks/defaultPageProps';
 import { formStage } from '@/mocks/formStory';
 import { inDocsFrame } from '@/mocks/overlayStory';
 
@@ -108,6 +109,31 @@ export const FactsAndContacts = meta.story({
 });
 
 export const UserCard = meta.story({
+  parameters: {
+    pageProps: {
+      auth: {
+        ...defaultPageProps().auth!,
+        can: {
+          ...defaultPageProps().auth!.can,
+          index: { ...defaultPageProps().auth!.can.index, user: true },
+        },
+      },
+    },
+    apiRoutes: {
+      'users.photo': {
+        data: {
+          image: null,
+          current_duty: {
+            name: 'Studentų atstovas',
+            use_original_duty_name: false,
+            institution: 'MIF taryba',
+            pronouns: { lt: 'ji/jos', en: 'she/her' },
+          },
+          current_duties_count: 3,
+        },
+      },
+    },
+  },
   render: () => ({
     components: { UserPopover },
     setup: () => ({ user: members[0]! }),
@@ -123,6 +149,10 @@ export const UserCard = meta.story({
     }
 
     await userEvent.click(within(canvasElement).getByRole('button', { name: /Ieva Petrauskaitė/ }));
-    await waitFor(() => expect(screen.getByText('ieva.petrauskaite@mif.stud.vu.lt')).toBeVisible());
+    await waitFor(() => expect(screen.getByText('Studentų atstovė')).toBeVisible());
+    expect(screen.getByText('+2')).toBeVisible();
+    expect(screen.getByText('MIF taryba')).toBeVisible();
+    expect(screen.getByText('ieva.petrauskaite@mif.stud.vu.lt')).toBeVisible();
+    expect(screen.getByRole('link', { name: /Atidaryti narį/ })).toHaveAttribute('href', /users\.show/);
   },
 });

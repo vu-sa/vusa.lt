@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { computed, nextTick, ref } from 'vue';
 
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
-import OverviewNumbers from '@/Components/Overview/OverviewNumbers.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import PageTabs from '@/Components/Patterns/PageTabs.vue';
 import TermStory from '@/Features/Admin/VisakStatistics/term/TermStory.vue';
@@ -19,7 +18,7 @@ import StateClusters from '@/Components/Statistics/charts/StateClusters.vue';
 import UnitLine from '@/Components/Statistics/charts/UnitLine.vue';
 import StatisticsLoadState from '@/Features/Admin/VisakStatistics/StatisticsLoadState.vue';
 import TenantTypeGrid from '@/Features/Admin/VisakStatistics/TenantTypeGrid.vue';
-import type { StatisticsCell, StatisticsComparison, StatisticsInstitution, StatisticsCoverage, StatisticsMeetings, StatisticsOverview, StatisticsRecords, StatisticsTenant } from '@/Features/Admin/VisakStatistics/types';
+import type { StatisticsCell, StatisticsComparison, StatisticsInstitution, StatisticsCoverage, StatisticsMeetings, StatisticsRecords, StatisticsTenant } from '@/Features/Admin/VisakStatistics/types';
 import { useStatisticsDataset } from '@/Features/Admin/VisakStatistics/useStatisticsDataset';
 import { useTenantStatusHistory } from '@/Features/Admin/VisakStatistics/useTenantStatusHistory';
 
@@ -161,14 +160,8 @@ function setPageQuery(query = '') {
 type PageProps = InstanceType<typeof ShowAtstovavimasStatistika>['$props'];
 
 function mountPage(props: Partial<PageProps> = {}, state: 'ready' | 'loading' | 'empty' = 'ready', meetings = records.meetings) {
-  const overview: StatisticsOverview = {
-    period,
-    totals: state === 'empty' ? { ...totals, institutions_total: 0 } : totals,
-    tenants: tenants.map(tenant => ({ ...tenant, institutions_total: tenant.institutions.length })),
-  };
   vi.mocked(useStatisticsDataset).mockImplementation((group) => {
     const datasets = {
-      overview,
       coverage: state === 'empty'
         ? { ...statistics, totals: { ...totals, institutions_total: 0 } }
         : { ...statistics, tenants: tenants.filter(tenant => (props.selectedTenantIds ?? [1, 2]).includes(tenant.id)) },
@@ -258,7 +251,6 @@ describe('statistics access and loading', () => {
     const wrapper = mountPage({}, 'loading');
 
     expect(wrapper.findComponent(StatisticsLoadState).exists()).toBe(true);
-    expect(wrapper.findComponent(OverviewNumbers).exists()).toBe(false);
   });
 
   it('does not request history without units and scopes the empty state to meeting sections', () => {
@@ -364,7 +356,7 @@ describe('statistics navigation', () => {
     mountPage();
     const needed = Object.fromEntries(vi.mocked(useStatisticsDataset).mock.calls.map(([group, , enabled]) => [group, enabled.value]));
 
-    expect(needed).toEqual({ overview: false, coverage: true, meetings: false, records: false, comparison: false, templates: false });
+    expect(needed).toEqual({ coverage: true, meetings: false, records: false, comparison: false, templates: false });
   });
 
   it('asks for template statistics only once a type is picked', () => {
@@ -391,9 +383,6 @@ describe('statistics charts', () => {
   it('compares several units and filters to the one picked', async () => {
     const wrapper = mountPage();
 
-    expect(wrapper.getComponent(OverviewNumbers).props('numbers').map(({ key, value }) => [key, value]))
-      .toEqual([['meetings', 7], ['institutions', '67%'], ['aligned', '77%'], ['coverage', '75%']]);
-    expect(wrapper.getComponent(OverviewNumbers).props('numbers').map(({ change }) => (change?.by ?? 0) > 0)).toEqual([true, true, true, true]);
     expect(wrapper.findComponent(RateProfile).exists()).toBe(false);
 
     const grid = wrapper.getComponent(TenantTypeGrid);
@@ -419,7 +408,6 @@ describe('statistics charts', () => {
   it('reads one unit by its institutions, beside the average and its last term', () => {
     const wrapper = mountPage({ selectedTenantIds: [1] });
 
-    expect(wrapper.findComponent(OverviewNumbers).exists()).toBe(false);
     expect(wrapper.findComponent(TenantTypeGrid).exists()).toBe(false);
     expect(wrapper.findComponent(UnitLine).exists()).toBe(false);
     expect(wrapper.getComponent(RateProfile).props('rates').map(({ key, value, before, average }) => [key, value, before, average]))
@@ -440,7 +428,6 @@ describe('statistics charts', () => {
     const aligned = mountPage({ selectedTenantIds: [1] }, 'ready', few).getComponent(RateProfile).props('rates')[1];
     expect(aligned?.value).toBeNull();
     expect(aligned?.instead).toBe('3 / 7');
-    expect(mountPage({}, 'ready', few).getComponent(OverviewNumbers).props('numbers')[2]).toMatchObject({ value: '3 / 7', change: undefined });
 
     setPageQuery('?view=posedziai');
     const many = mountPage({}, 'ready', few);

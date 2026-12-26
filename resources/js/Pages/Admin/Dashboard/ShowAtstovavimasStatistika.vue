@@ -43,25 +43,10 @@
 
       <div ref="content" class="flex min-w-0 flex-col gap-6 lg:gap-8" :style="loading && heldHeight ? { minHeight: `${heldHeight}px` } : undefined">
         <template v-if="view === 'apzvalga'">
-          <StatisticsLoadState v-if="!comparison || !records || (!singleUnit && !overview)" :failed="comparisonFailed || recordsFailed || overviewFailed" @retry="retryComparison(); retryRecords(); retryOverview()" />
-          <UnitProfilePanel v-else-if="singleUnit" :comparison :votes="voteCounts(records.meetings)" />
-          <OverviewNumbers v-else :numbers flush :against="comparison.previous?.label" :info-title="$t('visak.statistics.tabs.overview')">
-            <template #info>
-              <dl class="space-y-1">
-                <div v-for="count in counts" :key="count.key" class="flex justify-between gap-4">
-                  <dt class="text-muted-foreground">
-                    {{ count.label }}
-                  </dt>
-                  <dd class="shrink-0 font-medium tabular-nums">
-                    {{ count.value }}
-                  </dd>
-                </div>
-              </dl>
-              <p v-if="comparisonNote">
-                {{ comparisonNote }}
-              </p>
-            </template>
-          </OverviewNumbers>
+          <template v-if="singleUnit">
+            <StatisticsLoadState v-if="!comparison || !records" :failed="comparisonFailed || recordsFailed" @retry="retryComparison(); retryRecords()" />
+            <UnitProfilePanel v-else :comparison :votes="voteCounts(records.meetings)" />
+          </template>
 
           <template v-if="templates">
             <AgendaTemplatePanel v-for="template in shownTemplates" :key="template.key" :template :tenants="tenantFilterOptions" :single="singleUnit" />
@@ -152,7 +137,6 @@ import { computed, onMounted, ref, watch } from 'vue';
 
 import { useAtLeast } from '@/Composables/useAtLeast';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
-import OverviewNumbers from '@/Components/Overview/OverviewNumbers.vue';
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import PageTabs from '@/Components/Patterns/PageTabs.vue';
 import { Button } from '@/Components/ui/button';
@@ -167,7 +151,6 @@ import StatisticsFilterBar, { type PeriodPart } from '@/Features/Admin/VisakStat
 import StatisticsLoadState from '@/Features/Admin/VisakStatistics/StatisticsLoadState.vue';
 import UnitProfilePanel from '@/Features/Admin/VisakStatistics/UnitProfilePanel.vue';
 import VotesPanel from '@/Features/Admin/VisakStatistics/VotesPanel.vue';
-import { statisticsCounts, statisticsNumbers } from '@/Features/Admin/VisakStatistics/statisticsNumbers';
 import { statisticsRows, voteCounts } from '@/Features/Admin/VisakStatistics/statisticsViews';
 import TermStory from '@/Features/Admin/VisakStatistics/term/TermStory.vue';
 import { unitProfile } from '@/Features/Admin/VisakStatistics/unitProfile';
@@ -373,16 +356,6 @@ const filterSummary = computed(() => {
   ].filter(Boolean).join(' · ');
 });
 
-const numbers = computed(() => (overview.value && comparison.value && records.value
-  ? statisticsNumbers(overview.value.totals, comparison.value, voteCounts(records.value.meetings), {
-      meetings: route('meetings.index', selectedTenantShortnames.value ? { tenant_shortnames: selectedTenantShortnames.value } : {}),
-      institutions: route('institutions.index', selectedTenantShortnames.value ? { tenant_shortname: selectedTenantShortnames.value } : {}),
-      duties: route('duties.index', overview.value.totals.duties_vacant > 0 ? { data_quality: 'vacant' } : {}),
-    })
-  : []));
-const counts = computed(() => (overview.value && records.value ? statisticsCounts(overview.value.totals, voteCounts(records.value.meetings)) : []));
-const comparisonNote = computed(() => (comparison.value?.previous ? $t('visak.statistics.numbers.compared', { term: comparison.value.previous.label }) : undefined));
-
 const mounted = ref(false);
 onMounted(() => {
   mounted.value = true;
@@ -402,9 +375,8 @@ const datasetFilters = computed<StatisticsQuery>((previous) => {
   return JSON.stringify(previous) === JSON.stringify(current) ? previous! : current;
 });
 
-const recordsNeeded = computed(() => enabled.value && view.value !== 'atstovai');
+const recordsNeeded = computed(() => enabled.value && (view.value === 'posedziai' || view.value === 'eiga' || (view.value === 'apzvalga' && singleUnit.value)));
 
-const { data: overview, failed: overviewFailed, retry: retryOverview } = useStatisticsDataset('overview', datasetFilters, computed(() => enabled.value && view.value === 'apzvalga' && !singleUnit.value));
 const { data: coverage, failed: coverageFailed, retry: retryCoverage } = useStatisticsDataset('coverage', datasetFilters, enabled);
 const { data: meetings } = useStatisticsDataset('meetings', datasetFilters, computed(() => enabled.value && view.value === 'posedziai'));
 const { data: records, failed: recordsFailed, retry: retryRecords } = useStatisticsDataset('records', datasetFilters, recordsNeeded);

@@ -234,7 +234,7 @@ test('filtering by a column scopes institutions, meetings, duties and current re
     }
 
     $query = ['type_ids' => [999999, $this->root->id, $nested->id, $this->committee->id]];
-    visakStatisticsData($this->coordinator, 'overview')
+    visakStatisticsData($this->coordinator, 'coverage')
         ->where('totals.institutions_total', 3)
         ->where('totals.representatives.total', 3);
 
@@ -316,7 +316,7 @@ test('statistics is hidden in navigation and unavailable for export without visi
         ->where('selectedTenantIds', [])
         ->missing('statistics')
         ->etc());
-    asUser($rep)->getJson(route('api.v1.admin.visak.statistics', ['group' => 'overview']))->assertForbidden();
+    asUser($rep)->getJson(route('api.v1.admin.visak.statistics', ['group' => 'coverage']))->assertForbidden();
     asUser($rep)->get(route('dashboard.atstovavimas.statistika.export'))->assertForbidden();
 
     $sectionKeys = fn (User $actor) => collect(app(AdminNavigationCatalog::class)->for($actor)['workspaces'])
@@ -478,18 +478,15 @@ test('statistics reconciles untyped Kitos meetings, evaluates historical staffin
         ->where('timeliness.totals', ['within_week' => 1, 'late' => 1, 'total' => 2])
         ->missing('tenants');
 
-    visakStatisticsData($this->coordinator, 'overview')
+    visakStatisticsData($this->coordinator, 'coverage')
         ->where('totals.duties_vacant', 1)
-        ->missing('tenants.0.institutions')
         ->missing('meetings_by_type');
 
     $historical = ['cadence_id' => $previous->id];
-    visakStatisticsData($this->coordinator, 'overview', $historical)
+    visakStatisticsData($this->coordinator, 'coverage', $historical)
         ->where('totals.duties_vacant', 0)
         ->where('totals.representatives.total', 1)
-        ->where('totals.representatives.inactive_over_30_days', 1);
-
-    visakStatisticsData($this->coordinator, 'coverage', $historical)
+        ->where('totals.representatives.inactive_over_30_days', 1)
         ->where('tenants.0.institutions.0.representatives.0.id', (string) $historicalRep->id)
         ->where('tenants.0.institutions.0.representatives.0.name', $historicalRep->name)
         ->whereType('tenants.0.institutions.0.activity_status', 'string');
@@ -553,28 +550,28 @@ test('meeting statistics count a templated meeting as complete only with saved a
 
 test('statistics datasets require authentication and a known group', function (): void {
     $route = 'api.v1.admin.visak.statistics';
-    $this->getJson(route($route, ['group' => 'overview']))->assertUnauthorized();
+    $this->getJson(route($route, ['group' => 'coverage']))->assertUnauthorized();
+    asUser($this->coordinator)->getJson(route($route, ['group' => 'overview']))->assertNotFound();
     asUser($this->coordinator)->getJson(route($route, ['group' => 'unknown']))->assertNotFound();
 });
 
-test('the overview skips detailed meeting queries and refreshes after a meeting changes', function (): void {
+test('coverage skips detailed meeting queries and refreshes after a meeting changes', function (): void {
     $institution = visakStatisticsInstitution($this->tenant, $this->committee, 'Statistikos SPK');
     $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-10 10:00:00']);
     AgendaItem::factory()->for($meeting)->create(['type' => AgendaItemType::Informational]);
 
     DB::enableQueryLog();
     try {
-        visakStatisticsData($this->coordinator, 'overview')->where('totals.meetings_count', 1);
+        visakStatisticsData($this->coordinator, 'coverage')->where('totals.meetings_count', 1);
         $queries = implode("\n", array_column(DB::getQueryLog(), 'query'));
     } finally {
         DB::disableQueryLog();
         DB::flushQueryLog();
     }
 
-    expect($queries)->not->toContain('agenda_items', 'institution_activity_requests', 'profile_photo_focal_point');
+    expect($queries)->not->toContain('agenda_items', 'institution_activity_requests');
 
     Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-10-11 10:00:00']);
-    visakStatisticsData($this->coordinator, 'overview')->where('totals.meetings_count', 2);
     visakStatisticsData($this->coordinator, 'coverage')->where('totals.meetings_count', 2);
 });
 

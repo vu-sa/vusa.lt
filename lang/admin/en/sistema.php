@@ -22,13 +22,8 @@ return [
             'warning' => 'warning',
             'error' => 'error',
         ],
-        'numbers' => [
-            'open_requests' => 'Unresolved requests',
-            'queued_mail' => 'Emails in the queue',
-            'roles' => 'Responsibilities',
-            'users' => 'Users',
-            'future_duty_holders' => 'People with upcoming duties',
-        ],
+        'queued_mail' => 'Emails in the queue',
+        'future_duty_holders' => 'People with upcoming duties',
     ],
     'status' => [
         'database_check_failed' => 'The database health check failed.',

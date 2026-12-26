@@ -101,27 +101,6 @@ class TenantStatisticsPresenter
 
     /**
      * @param  Statistics  $statistics
-     * @return array{totals: Totals, tenants: list<array{id: int, shortname: string, institutions_total: int, duties_total: int, duties_vacant: int, representatives: Activity}>}
-     */
-    public static function overview(array $statistics): array
-    {
-        $tenants = [];
-        foreach ($statistics['tenants'] as $tenant) {
-            $tenants[] = [
-                'id' => $tenant['id'],
-                'shortname' => $tenant['shortname'],
-                'institutions_total' => count($tenant['institutions']),
-                'duties_total' => $tenant['duties_total'],
-                'duties_vacant' => $tenant['duties_vacant'],
-                'representatives' => $tenant['representatives'],
-            ];
-        }
-
-        return ['totals' => $statistics['totals'], 'tenants' => $tenants];
-    }
-
-    /**
-     * @param  Statistics  $statistics
      * @return array{
      *     types: list<array{id: int, title: string, short_name: string|null, per_body: bool}>,
      *     totals: Totals,

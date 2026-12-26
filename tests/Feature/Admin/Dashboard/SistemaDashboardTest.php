@@ -35,7 +35,13 @@ describe('access', function (): void {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/Dashboard/ShowSistema')
-                ->has('counts')
+                ->where('canSeeRequests', true)
+                ->where('canSeeRoles', true)
+                ->has('counts.queuedMail')
+                ->has('counts.futureDutyHolders')
+                ->missing('counts.openRequests')
+                ->missing('counts.roles')
+                ->missing('counts.users')
                 ->has('newRequests')
             );
     });
@@ -116,14 +122,13 @@ describe('what it counts', function (): void {
             ->assertInertia(fn (Assert $page) => $page->where('user.upcoming_duties.0.id', $firstDuty->id));
     });
 
-    test('open support requests exclude the finished ones, and new ones are listed', function (): void {
+    test('new support requests exclude the finished ones', function (): void {
         SupportRequest::factory()->create(['status' => SupportRequestStatus::New, 'title' => 'Neveikia prisijungimas']);
         SupportRequest::factory()->create(['status' => SupportRequestStatus::Done]);
         SupportRequest::factory()->create(['status' => SupportRequestStatus::Declined]);
 
         asUserWithInertia($this->admin)->get(route('dashboard.sistema'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('counts.openRequests', fn ($open) => $open >= 1)
                 ->has('newRequests', 1)
                 ->where('newRequests.0.title', 'Neveikia prisijungimas')
             );

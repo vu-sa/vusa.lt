@@ -22,13 +22,8 @@ return [
             'warning' => 'įspėjimas',
             'error' => 'klaida',
         ],
-        'numbers' => [
-            'open_requests' => 'Neišspręstos užklausos',
-            'queued_mail' => 'Laiškų eilėje',
-            'roles' => 'Atsakomybės',
-            'users' => 'Naudotojai',
-            'future_duty_holders' => 'Nariai su būsimomis pareigomis',
-        ],
+        'queued_mail' => 'Laiškų eilėje',
+        'future_duty_holders' => 'Nariai su būsimomis pareigomis',
     ],
     'status' => [
         'database_check_failed' => 'Nepavyko patikrinti duomenų bazės būsenos.',
