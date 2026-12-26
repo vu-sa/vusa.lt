@@ -8,12 +8,15 @@ use App\Models\Document;
 use App\Models\DocumentContent;
 use App\Services\Media\PdfTextExtractor;
 use App\Services\Sharepoint\SharepointGraphService;
+use Illuminate\Container\Attributes\Singleton;
 use Microsoft\Graph\Generated\Models\DriveItem;
 use Microsoft\Graph\Generated\Models\ODataErrors\ODataError;
 
 /**
  * Downloads and extracts plain text from published SharePoint documents for full-text search.
+ * One instance per worker: a new Graph client signs in again, which takes longer than most downloads.
  */
+#[Singleton]
 class DocumentTextService
 {
     public const int MAX_BYTES = 50 * 1024 * 1024;
@@ -26,6 +29,9 @@ class DocumentTextService
     /** @var list<string> */
     public const array OFFICE_EXTENSIONS = ['docx', 'pptx', 'xlsx', 'doc', 'ppt', 'xls'];
 
+    /** @var array<string, SharepointGraphService> */
+    private array $graphs = [];
+
     public function __construct(
         private readonly PdfTextExtractor $pdfExtractor,
     ) {}
@@ -33,7 +39,7 @@ class DocumentTextService
     public function extract(Document $document, bool $force = false): DocumentTextExtractionResult
     {
         $existing = $document->content()->first();
-        $graph = $this->makeGraphService($document);
+        $graph = $this->graphs[$document->sharepoint_site_id.'|'.$document->sharepoint_list_id] ??= $this->makeGraphService($document);
         $driveItem = $this->resolveDriveItem($document, $graph);
         $cTag = $driveItem->getCTag();
 

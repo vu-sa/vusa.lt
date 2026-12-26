@@ -29,7 +29,8 @@ use Symfony\Component\Console\Helper\ProgressBar;
     {--detach : Queue the batch and exit without waiting for progress}')]
 class ExtractDocumentText extends Command
 {
-    private const int DEFAULT_SPACING_MILLISECONDS = 500;
+    /** About one document's work, so other jobs on the single long-running worker get their turn. */
+    private const int DEFAULT_SPACING_MILLISECONDS = 5000;
 
     private const int DEFAULT_SYNC_DELAY_MILLISECONDS = 200;
 
