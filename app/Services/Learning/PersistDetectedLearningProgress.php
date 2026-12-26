@@ -13,47 +13,12 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Persists monotonic detector completions into `learning_progress` so pruning
- * `activity_log` never reopens steps a member already completed.
- */
 class PersistDetectedLearningProgress
 {
     /**
-     * Persist detected completions for every user found in the underlying source tables.
-     */
-    public function execute(): int
-    {
-        $step = LearningStep::query()
-            ->active()
-            ->where('is_system', true)
-            ->where('key', 'record_first_meeting')
-            ->first();
-
-        if ($step === null) {
-            return 0;
-        }
-
-        $firstRecordedByUser = $this->firstRecordedMeetingTimestamps();
-
-        if ($firstRecordedByUser->isEmpty()) {
-            return 0;
-        }
-
-        $validUserIds = User::query()
-            ->whereIn('id', $firstRecordedByUser->keys()->all())
-            ->pluck('id');
-
-        return $this->persistForStep($step, $validUserIds, $firstRecordedByUser);
-    }
-
-    /**
-     * Persist already-detected users for one persistent system step.
-     *
      * @param  Collection<int, string>  $userIds
-     * @param  Collection<string, string>|null  $completedAtByUser
      */
-    public function persistForStep(LearningStep $step, Collection $userIds, ?Collection $completedAtByUser = null): int
+    public function persistForStep(LearningStep $step, Collection $userIds): int
     {
         if ($userIds->isEmpty() || ! $step->is_active || ! SystemStepRegistry::persistsDetection($step)) {
             return 0;
@@ -77,7 +42,7 @@ class PersistDetectedLearningProgress
             return 0;
         }
 
-        $timestamps = $completedAtByUser ?? $this->firstRecordedMeetingTimestamps($pendingUserIds);
+        $timestamps = $this->firstRecordedMeetingTimestamps($pendingUserIds);
         $now = now()->format('Y-m-d H:i:s');
 
         $toInsert = [];
@@ -116,17 +81,16 @@ class PersistDetectedLearningProgress
     }
 
     /**
-     * @param  Collection<int, string>|null  $userIds
+     * @param  Collection<int, string>  $userIds
      * @return Collection<string, string>
      */
-    private function firstRecordedMeetingTimestamps(?Collection $userIds = null): Collection
+    private function firstRecordedMeetingTimestamps(Collection $userIds): Collection
     {
         return DB::table('activity_log')
             ->where('causer_type', MorphMap::alias(User::class))
             ->where('subject_type', MorphMap::alias(Meeting::class))
             ->where('event', 'created')
-            ->whereNotNull('causer_id')
-            ->when($userIds !== null, fn ($query) => $query->whereIn('causer_id', $userIds->all()))
+            ->whereIn('causer_id', $userIds->all())
             ->groupBy('causer_id')
             ->selectRaw('causer_id, MIN(created_at) as first_recorded_at')
             ->pluck('first_recorded_at', 'causer_id');

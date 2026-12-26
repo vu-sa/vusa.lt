@@ -4,8 +4,6 @@ namespace App\Actions;
 
 use App\Enums\ResponsibilityPurpose;
 use App\Models\Activity;
-use App\Models\Institution;
-use App\Models\InstitutionActivityRequest;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
@@ -31,9 +29,6 @@ class GetRepOutcomeMetrics
 
     /** Every metric a window measures, in display order. */
     public const array METRICS = ['recorded_within_week', 'vote_information', 'task_completion', 'periodicity_gap', 'active_reps', 'own_recording'];
-
-    /** A snapshot measures the days before it, so a daily series moves smoothly and stays comparable. */
-    public const int SNAPSHOT_WINDOW_DAYS = 30;
 
     private const int ACTIVE_DAYS = 30;
 
@@ -83,19 +78,19 @@ class GetRepOutcomeMetrics
      */
     public static function forWindow(CarbonInterface $from, CarbonInterface $to, bool $withActiveReps = true, ?array $tenantIds = null): array
     {
-        return self::measure($from, $to, $withActiveReps, $tenantIds)['metrics'];
-    }
-
-    public static function measure(CarbonInterface $from, CarbonInterface $to, bool $withActiveReps = true, ?array $tenantIds = null): array
-    {
         $institutionIds = RepStatisticsScope::institutions($tenantIds)->pluck('institutions.id');
         $meetings = self::knownMeetings($institutionIds, $from, $to);
-        [$meetingContributors, $delays] = self::meetingContributions($meetings, $to);
         $contributors = [
-            ...$meetingContributors,
+            ...self::meetingContributions($meetings, $to),
             ...self::taskContributions($tenantIds, $from, $to),
-            ...self::representativeContributions($institutionIds, $tenantIds, $to, $withActiveReps),
         ];
+        if ($withActiveReps) {
+            foreach (RepStatisticsScope::representatives($tenantIds, $to)->get(['id', 'last_action']) as $rep) {
+                $active = $rep->last_action !== null && $rep->last_action->gte($to->copy()->subDays(self::ACTIVE_DAYS)) && $rep->last_action->lte($to);
+                self::addContribution($contributors, 'active_reps', (string) $rep->id, $active);
+            }
+        }
+
         $metrics = [];
         foreach (self::METRICS as $key) {
             if ($key === 'active_reps' && ! $withActiveReps) {
@@ -104,9 +99,7 @@ class GetRepOutcomeMetrics
             $metrics[$key] = self::countContribution($contributors[$key] ?? ['part' => [], 'whole' => []]);
         }
 
-        return ['metrics' => $metrics, 'contributors' => $contributors, 'supplementary' => [
-            'recording_delays' => $delays, 'requests' => self::requestStates($institutionIds, $from, $to),
-        ]];
+        return $metrics;
     }
 
     /** Retrospective cohorts use all records available now, including late registrations. */
@@ -156,10 +149,9 @@ class GetRepOutcomeMetrics
 
     private static function meetingContributions(Collection $meetings, CarbonInterface $to): array
     {
-        $contributors = $delays = [];
+        $contributors = [];
         foreach ($meetings as $meeting) {
             self::addContribution($contributors, 'recorded_within_week', (string) $meeting->id, $meeting->created_at->lte($meeting->start_time->copy()->addDays(7)));
-            $delays[(string) $meeting->id] = max(0, $meeting->start_time->diffInSeconds($meeting->created_at) / 86400);
         }
         foreach (self::agendaItems($meetings->pluck('id'), $to) as $item) {
             self::addContribution($contributors, 'vote_information', (string) $item->id, $item->getAttribute('votes_with_information_count') > 0);
@@ -170,7 +162,7 @@ class GetRepOutcomeMetrics
             self::addContribution($contributors, 'own_recording', $meetingId, self::isRepresentativeAt($creatorId, $meetingsById[$meetingId], $terms));
         }
 
-        return [$contributors, $delays];
+        return $contributors;
     }
 
     private static function taskContributions(?array $tenantIds, CarbonInterface $from, CarbonInterface $to, ?CarbonInterface $observedAt = null, array $typeIds = []): array
@@ -188,46 +180,6 @@ class GetRepOutcomeMetrics
         }
 
         return $contributors;
-    }
-
-    private static function representativeContributions(Collection $institutionIds, ?array $tenantIds, CarbonInterface $to, bool $withActiveReps): array
-    {
-        $contributors = [];
-        if ($withActiveReps) {
-            foreach (RepStatisticsScope::representatives($tenantIds, $to)->get(['id', 'last_action']) as $rep) {
-                $active = $rep->last_action !== null && $rep->last_action->gte($to->copy()->subDays(30)) && $rep->last_action->lte($to);
-                self::addContribution($contributors, 'active_reps', (string) $rep->id, $active);
-            }
-        }
-        $represented = Dutiable::query()->activeOn($to->toDateString())->where('dutiable_type', MorphMap::alias(User::class))
-            ->whereHas('duty', fn ($duty) => $duty->holdingPurpose(ResponsibilityPurpose::StudentRepresentation)->whereIn('institution_id', $institutionIds))
-            ->with('duty:id,institution_id')->get()->pluck('duty.institution_id')->unique()->all();
-        foreach ($institutionIds as $id) {
-            self::addContribution($contributors, 'representation_coverage', (string) $id, in_array($id, $represented, true));
-        }
-
-        return $contributors;
-    }
-
-    private static function requestStates(Collection $institutionIds, CarbonInterface $from, CarbonInterface $to): array
-    {
-        $requests = [];
-        foreach (InstitutionActivityRequest::query()->whereIn('institution_id', $institutionIds)
-            ->where('created_at', '>=', $from)->where('created_at', '<', $to)->get() as $request) {
-            $key = $request->send_id.':'.$request->institution_id;
-            $state = match (true) {
-                $request->answered_at !== null && $request->answered_at->lte($to) => 'answered',
-                $request->resolved_at !== null && $request->resolved_at->lte($to) => 'resolved',
-                $request->expires_at->lte($to) => 'expired',
-                default => 'pending',
-            };
-            $priority = ['pending' => 0, 'expired' => 1, 'resolved' => 2, 'answered' => 3];
-            if (! isset($requests[$key]) || $priority[$state] > $priority[$requests[$key]]) {
-                $requests[$key] = $state;
-            }
-        }
-
-        return $requests;
     }
 
     public static function countContribution(array $contribution): array
