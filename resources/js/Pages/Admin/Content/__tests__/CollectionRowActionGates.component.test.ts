@@ -29,9 +29,6 @@ vi.mock('@/Composables/useRowAbilities', () => ({
 vi.mock('@/Composables/useAdminNavigation', () => ({
   useAdminNavigation: () => ({ hasCollectionAction: () => false }),
 }));
-vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: ref(true), dismiss: vi.fn() }),
-}));
 vi.mock('@/Composables/useCollectionSource', () => {
   const source = () => ({
     items: ref([]),

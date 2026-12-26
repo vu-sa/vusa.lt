@@ -7,7 +7,6 @@
         :has-filters="source.facets.value.length > 0"
         :filters-open
         :active-filter-count="source.activeFilterCount.value"
-        :spotlight="false"
         :shortcut-target="false"
         :loading="source.isLoading.value"
         @search="(query, immediate) => source.search(query, immediate)"

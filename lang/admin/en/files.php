@@ -279,8 +279,4 @@ return [
         'size_asc' => 'Smallest first',
     ],
 
-    'spotlight' => [
-        'title' => 'Folders can be managed',
-        'body' => 'A folder’s ⋯ menu lets you rename or delete it, and files can now be moved to another folder.',
-    ],
 ];

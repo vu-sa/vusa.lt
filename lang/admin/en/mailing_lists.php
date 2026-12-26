@@ -191,11 +191,6 @@ return [
         'importing' => 'Importing archive history: :count messages saved (last known total: :total). Yearly counts will appear when the import finishes.',
     ],
 
-    'spotlight' => [
-        'title' => 'Mailing lists live here now',
-        'body' => 'See who receives each list and why, and let duties keep the recipients up to date.',
-    ],
-
     'reasons' => [
         'manual' => 'Added manually',
         'manual_with_note' => 'Added manually: :note',

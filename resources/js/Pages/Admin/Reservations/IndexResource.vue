@@ -98,7 +98,7 @@
       </template>
 
       <template #row="{ item, actions: recordActions, view }">
-        <CollectionRow :spotlight="item === source?.items.value[0]" :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" data-slot="resource-collection-row" @select="key => collectionActions.select(key)">
+        <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" data-slot="resource-collection-row" @select="key => collectionActions.select(key)">
           <div class="flex min-w-0 items-center gap-2">
             <Link
               :href="route('resources.show', item.id)"
@@ -279,11 +279,6 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => managedIds.value.le
       id: 'managed',
       label: $t('Mano administruojami'),
       active: managedActive.value,
-      spotlight: {
-        id: 'managed-resources-v1',
-        title: $t('Mano administruojami'),
-        description: $t('Rodyk išteklius tų padalinių, kurių rezervacijas administruoji.'),
-      },
     }]
   : []);
 

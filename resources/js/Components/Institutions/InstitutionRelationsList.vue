@@ -2,14 +2,7 @@
   <div data-slot="institution-relations">
     <OverviewSection variant="home" :title="$t('Ryšiai')" :icon="Link2" :count="rows.length">
       <template v-if="canManage" #actions>
-        <SpotlightPopover
-          :title="$t('Ryšiai tvarkomi čia')"
-          :description="$t('Ryšius tarp institucijų ir jų tipų dabar kuri ir keiti jų kortelėse, skirtuke Ryšiai.')"
-          :is-dismissed="spotlight.isDismissed.value"
-          @dismiss="spotlight.dismiss()"
-        >
-          <SectionHeaderAction :icon="Plus" :label="$t('Pridėti ryšį')" data-testid="relationship-link-add" @click="openCreate" />
-        </SpotlightPopover>
+        <SectionHeaderAction :icon="Plus" :label="$t('Pridėti ryšį')" data-testid="relationship-link-add" @click="openCreate" />
       </template>
 
       <div v-if="rows.length" class="flex flex-col gap-6">
@@ -77,12 +70,10 @@ import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { ConfirmDialog, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import RelationshipLinkSheet from '@/Components/Relationships/RelationshipLinkSheet.vue';
 import type { PassTemplateOption, RelationKindOption, RelationshipLinkRow } from '@/Components/Relationships/types';
 import { useDocsHref } from '@/Composables/useDocsHref';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 
 import InactiveInstitutionBadge from './InactiveInstitutionBadge.vue';
@@ -127,8 +118,6 @@ const props = defineProps<{
   passTemplates?: PassTemplateOption[];
 }>();
 
-// The editor moved here from the retired Sistema → Ryšiai section.
-const spotlight = useFeatureSpotlight('relationship-links-v1');
 const relationsDocsHref = useDocsHref('/sistema/rysiai');
 
 const rows = computed<RelationRow[]>(() => {
@@ -196,7 +185,6 @@ const editing = ref<RelationshipLinkRow | null>(null);
 const removeTarget = ref<RelationshipLinkRow | null>(null);
 
 function openCreate(): void {
-  spotlight.dismiss();
   editing.value = null;
   sheetOpen.value = true;
 }

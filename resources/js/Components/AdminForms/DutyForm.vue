@@ -146,15 +146,7 @@
       @clear="clearAssignableTenants"
     />
 
-    <SpotlightPopover
-      v-if="fillActions.length"
-      :title="$t('Retesni laukai – formos apačioje')"
-      :description="$t('Ankstesnius pavadinimus ir kitų padalinių atstovus pridėsi šiais mygtukais, kai jų prireiks.')"
-      :is-dismissed="fillSpotlight.isDismissed.value"
-      @dismiss="fillSpotlight.dismiss()"
-    >
-      <FormFillActions :actions="fillActions" />
-    </SpotlightPopover>
+    <FormFillActions v-if="fillActions.length" :actions="fillActions" />
 
     <!-- Aside Slot -->
     <template v-if="canEditDuty" #aside>
@@ -277,7 +269,6 @@
               id="places_to_occupy"
               v-model="form.places_to_occupy"
               :min="1"
-              @update:model-value="seatCountSpotlight.dismiss()"
             />
             <Button
               type="button"
@@ -290,24 +281,17 @@
               {{ $t('Išvalyti') }}
             </Button>
           </FormFieldWrapper>
-          <SpotlightPopover
+          <Button
             v-else
-            :title="$t('forms.fields.duty_seats_spotlight_title')"
-            :description="$t('forms.fields.duty_seats_spotlight_body')"
-            :is-dismissed="!extrasOpen || seatCountSpotlight.isDismissed.value"
-            @dismiss="seatCountSpotlight.dismiss()"
+            type="button"
+            variant="outline"
+            voice="sentence"
+            data-testid="duty-seats-add"
+            @click="addSeatCount"
           >
-            <Button
-              type="button"
-              variant="outline"
-              voice="sentence"
-              data-testid="duty-seats-add"
-              @click="addSeatCount"
-            >
-              <Plus class="size-4" aria-hidden="true" />
-              {{ $t('forms.fields.add_duty_seats') }}
-            </Button>
-          </SpotlightPopover>
+            <Plus class="size-4" aria-hidden="true" />
+            {{ $t('forms.fields.add_duty_seats') }}
+          </Button>
         </div>
       </FormPanel>
     </template>
@@ -352,8 +336,6 @@ import { ModelEnum } from '@/Types/enums';
 import type { UserWithPivot } from '@/Types/DutyAssignment';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { formatDate, todayIso } from '@/Utils/dateTime';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 
 import ActivityStatusField from './ActivityStatusField.vue';
@@ -476,12 +458,10 @@ const form = useForm({
 
 const seatCountExpanded = ref(form.places_to_occupy != null);
 const seatCountControls = ref<HTMLElement | null>(null);
-const seatCountSpotlight = useFeatureSpotlight('duty-seat-count-v1');
 
 async function addSeatCount() {
   seatCountExpanded.value = true;
   form.places_to_occupy = 1;
-  void seatCountSpotlight.dismiss();
   await nextTick();
   seatCountControls.value?.querySelector<HTMLInputElement>('input')?.focus();
 }
@@ -490,7 +470,6 @@ async function clearSeatCount() {
   form.places_to_occupy = null;
   form.clearErrors('places_to_occupy');
   seatCountExpanded.value = false;
-  void seatCountSpotlight.dismiss();
   await nextTick();
   seatCountControls.value?.querySelector<HTMLButtonElement>('[data-testid="duty-seats-add"]')?.focus();
 }
@@ -668,8 +647,6 @@ const clearAssignableTenants = () => {
   }
 };
 
-const fillSpotlight = useFeatureSpotlight('duty-form-fill-actions-v1');
-
 const fillActions = computed<FormFillAction[]>(() => {
   if (!props.canEditDuty) {
     return [];
@@ -677,16 +654,10 @@ const fillActions = computed<FormFillAction[]>(() => {
 
   const actions: FormFillAction[] = [];
   if (isEditing.value && !showFormerNames.value) {
-    actions.push({ key: 'former-names', label: $t('Pridėti ankstesnį pavadinimą'), icon: History, run: () => {
-      void fillSpotlight.dismiss();
-      void addFormerName();
-    } });
+    actions.push({ key: 'former-names', label: $t('Pridėti ankstesnį pavadinimą'), icon: History, run: () => void addFormerName() });
   }
   if ((props.assignableTenants?.length ?? 0) > 0 && !showAssignableTenants.value) {
-    actions.push({ key: 'assignable-tenants', label: $t('Leisti kitiems padaliniams skirti atstovus'), icon: Users, run: () => {
-      void fillSpotlight.dismiss();
-      void revealAssignableTenants();
-    } });
+    actions.push({ key: 'assignable-tenants', label: $t('Leisti kitiems padaliniams skirti atstovus'), icon: Users, run: () => void revealAssignableTenants() });
   }
 
   return actions;

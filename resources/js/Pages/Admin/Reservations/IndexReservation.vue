@@ -31,7 +31,6 @@
 
     <template #row="{ item, actions, view }">
       <CollectionRow
-        :spotlight="item === source?.items.value[0]"
         :actions="view === 'preview' ? [] : actions"
         class="px-3 py-3 sm:px-4"
         @select="key => openDecision(key as ReservationDecision, item)"

@@ -18,7 +18,6 @@ return [
     'select' => 'Choose an email',
     'no_results' => 'No emails found',
     'failed' => 'This email could not be previewed',
-    'spotlight' => 'System email samples are now available. Check their phone and desktop appearance without sending anything.',
     'groups' => ['digest' => 'Notification digests', 'other' => 'Other emails'],
     'scenarios' => [
         'single' => 'Single notification',

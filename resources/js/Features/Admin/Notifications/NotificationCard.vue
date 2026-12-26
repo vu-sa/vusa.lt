@@ -1,7 +1,6 @@
 <template>
   <CollectionRow
     :actions="actions ?? notificationRowActions(notification)"
-    :spotlight
     class="p-4"
     :class="notification.read_at ? '' : 'bg-(--inset)'"
     data-slot="notification-row"
@@ -81,7 +80,6 @@ import { notificationRowActions } from './notificationRowActions';
 const props = defineProps<{
   notification: Notification;
   actions?: AdminRecordAction[];
-  spotlight?: boolean;
 }>();
 
 const emit = defineEmits<{

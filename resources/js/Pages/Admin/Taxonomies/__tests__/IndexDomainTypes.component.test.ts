@@ -1,7 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ref } from 'vue';
 
 import type { CollectionColumn } from '@/Components/Collection/types';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
@@ -10,11 +9,6 @@ import { createMockPage } from '@/tests/helpers/createMockPage';
 import IndexDomainTypes from '../IndexDomainTypes.vue';
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
-
-const dismiss = vi.fn();
-vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: ref(false), dismiss }),
-}));
 
 function render(typeKind: 'institutionType' | 'dutyType', canCreate: boolean) {
   const otherKind = typeKind === 'institutionType' ? 'dutyType' : 'institutionType';
@@ -28,7 +22,6 @@ function render(typeKind: 'institutionType' | 'dutyType', canCreate: boolean) {
       stubs: {
         CollectionPage: { name: 'CollectionPage', props: ['columns', 'source'], template: '<main><slot name="actions" /></main>' },
         CollectionConfirmAction: true,
-        SpotlightPopover: { template: '<div><slot /></div>' },
       },
     },
   });
@@ -40,16 +33,13 @@ describe.each([
 ] as const)('%s collection creation', (typeKind, resource) => {
   beforeEach(() => {
     window.history.replaceState({}, '', '/');
-    dismiss.mockClear();
   });
 
-  it('links to its create form and dismisses discovery when opened', async () => {
+  it('links to its create form', () => {
     const wrapper = render(typeKind, true);
     const link = wrapper.get('a');
 
     expect(link.attributes('href')).toBe(route(`${resource}.create`));
-    await link.trigger('click');
-    expect(dismiss).toHaveBeenCalledOnce();
   });
 
   it('offers created and updated dates as hidden sortable columns', () => {

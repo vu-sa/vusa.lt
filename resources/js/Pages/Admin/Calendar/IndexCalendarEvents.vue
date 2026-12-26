@@ -28,7 +28,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => select(key, item)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-2.5 sm:px-4" @select="key => select(key, item)">
         <template v-if="view !== 'preview'" #lead>
           <CollectionStatusIcon :status="item.is_draft ? contentStatuses.draft : contentStatuses.published" />
         </template>

@@ -18,7 +18,6 @@ const mountPage = (recommendation: Record<string, unknown> = {}) => mount(EditDo
     stubs: {
       FormPage: { template: '<form @submit.prevent="$emit(\'submit\')"><slot /></form>', emits: ['submit'] },
       CollectionSelectDialog: true,
-      SpotlightPopover: { template: '<div><slot /></div>' },
       MultiSelect: true,
     },
   },

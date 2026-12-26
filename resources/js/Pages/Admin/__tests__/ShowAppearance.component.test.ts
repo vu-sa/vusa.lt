@@ -3,6 +3,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
+import { globalProgress } from '@/Composables/useTutorialProgress';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 
@@ -61,6 +62,16 @@ describe('ShowAppearance', () => {
     expect(checked()).toBe('tenant:1');
     expect(saved()).toEqual([{ hero_photo: 'tenant:1' }]);
     expect(router.flushAll).toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('clears the "New" tag from the menus when opened', async () => {
+    globalProgress.value = {};
+    fetchSpy.mockImplementation(async () => Response.json({ success: true, data: {} }));
+    const wrapper = await mountPage();
+
+    expect(globalProgress.value).toHaveProperty('spotlight-appearance-page-v2');
+    globalProgress.value = {};
     wrapper.unmount();
   });
 

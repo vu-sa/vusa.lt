@@ -118,9 +118,4 @@ return [
         'inspect' => 'Institucijų skaičiai kiekvieną dieną. Dieną pasirink rodyklėmis į kairę arba į dešinę.',
         'total' => 'Iš viso :count institucijų',
     ],
-    'spotlight' => [
-        'title' => 'Atstovų rodikliai – po laiko juosta',
-        'description' => 'Pasirinktų padalinių veiklos įvedimą, atstovų aktyvumą ir užduočių atlikimą palygink su išsaugota pradine data.',
-        'action' => 'Peržiūrėti atstovų rodiklius',
-    ],
 ];

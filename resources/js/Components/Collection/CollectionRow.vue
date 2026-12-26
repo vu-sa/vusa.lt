@@ -9,7 +9,6 @@
       </div>
       <CollectionRowActions
         :actions
-        :spotlight
         stacked
         :fold-primary="width < WIDE_ROW"
         @select="emit('select', $event)"
@@ -35,7 +34,6 @@ import CollectionRowActions from './CollectionRowActions.vue';
  */
 withDefaults(defineProps<{
   actions?: AdminRecordAction[];
-  spotlight?: boolean;
 }>(), {
   actions: () => [],
 });

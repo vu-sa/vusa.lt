@@ -23,7 +23,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
+      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
         <div class="min-w-0 flex-1">
           <CollectionPrimaryCell :title="item.fullname" :href="editHref(item)" :sub="item.alias" mono />
           <p class="mt-2 text-xs text-muted-foreground">

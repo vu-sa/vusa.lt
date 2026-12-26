@@ -46,8 +46,6 @@ return [
     'menu_open' => 'Atidaryti prieinamumo nustatymus',
     'settings_description' => 'Pritaikyk teksto dydį, kontrastą, nuorodų pabraukimą ir animacijas pagal savo poreikius.',
     'manage_settings' => 'Valdyti prieinamumo nustatymus',
-    'spotlight_title' => 'Prieinamumo nustatymai tavo paskyroje',
-    'spotlight_description' => 'Pritaikyk teksto dydį, kontrastą ir nuorodų pabraukimą arba sumažink judesį. Tavo pasirinkimai galioja ir viešoje svetainėje šioje naršyklėje.',
     'text_size' => 'Teksto dydis',
     'text_size_option' => 'Teksto dydis: :size',
     'text_size_decrease' => 'Sumažinti teksto dydį',
