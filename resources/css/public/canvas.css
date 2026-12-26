@@ -101,6 +101,19 @@
       minmax(0, calc(var(--rc-wide-step) * 2)) [wide-end]
       minmax(0, 1fr) [full-end];
   }
+
+  /* A form keeps its measure but sits in the middle, as it does on a centered canvas. */
+  .rc-canvas[data-align='start']>.rc-centered {
+    --rc-centered-width: 44rem;
+
+    grid-column: full;
+    justify-self: center;
+    width: min(var(--rc-centered-width), 100% - var(--rc-gutter) * 2);
+
+    &.rc-content {
+      --rc-centered-width: 56rem;
+    }
+  }
 }
 
 /* Shorthand only: `grid-column-start: prose` alone would leave `grid-column-end`

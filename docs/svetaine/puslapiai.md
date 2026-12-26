@@ -106,6 +106,8 @@ Turinio redaktoriuje spausk **Įterpti** ir pasirink **Forma**. Blokas siūlomas
 - **Pasirinkti formą** – pasirink vieną iš formų, kurias gali peržiūrėti. Narių ir studentų atstovų registracijos formų įterpti negalima.
 - **Greitas klausimas** – jei gali kurti formas šio turinio padalinyje, užpildyk lauką **Klausimas**, pasirink **Ilgas atsakymas** arba **Trumpas atsakymas** ir spausk **Pridėti formą**. **Anoniminiai atsakymai** pažymėti iš anksto. Forma iškart atsiranda formų sąraše, net jei turinio neišsaugosi.
 
+Formos pavadinimas lankytojams nerodomas. Jei jo reikia, bloko nustatymuose įjunk **Rodyti formos pavadinimą**.
+
 Tą pačią formą gali įterpti į kelis puslapius, pavyzdžiui, į lietuvišką ir anglišką versiją. Viename puslapyje ją galima įterpti vieną kartą. Visų versijų atsakymai pateks į tos pačios formos atsakymų sąrašą.
 
 Kiekvienas, kas gali redaguoti turinį, gali perkelti esamą bloką, pakeisti jo plotį, pašalinti jį ir išsaugoti turinį. Pašalinus bloką forma ir atsakymai lieka. Įterpus formą, prieiga prie jos nustatymų ir atsakymų nesikeičia.

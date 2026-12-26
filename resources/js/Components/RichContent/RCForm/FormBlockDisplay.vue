@@ -1,11 +1,10 @@
 <template>
   <section
     v-if="name"
-    class="border border-border bg-card p-6 text-card-foreground sm:p-8"
     :aria-label="name"
     data-testid="form-block"
   >
-    <h3 v-if="showsHeading" class="mb-6 text-xl font-bold tracking-tight text-foreground">
+    <h3 v-if="element.options?.showTitle" class="mb-6 text-xl font-bold tracking-tight text-foreground">
       {{ name }}
     </h3>
 
@@ -42,12 +41,10 @@
 <script setup lang="ts">
 /** An existing `Form` embedded in content; a missing or unpublished one shows nothing to readers. */
 import { computed, nextTick, ref } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Check } from '@lucide/vue';
 
 import RegistrationForm from '@/Components/Public/Registrations/RegistrationForm.vue';
-import { localizedLabel } from '@/Components/Public/Registrations/types';
 import type { FormBlock, FormBlockResolved } from '@/Types/contentParts';
 
 const props = defineProps<{
@@ -67,12 +64,6 @@ const name = computed(() => (form.value ?? closed.value)?.name);
 const submitUrl = computed(() => route('registrations.store', { form: form.value?.id ?? '' }, false));
 
 const sent = ref(false);
-// A one-question form is named after its question, which the field label already shows.
-const showsHeading = computed(() => {
-  const fields = form.value?.form_fields ?? [];
-  return !form.value || sent.value || fields.length !== 1
-    || localizedLabel(fields[0]?.label, usePage().props.app.locale) !== form.value?.name;
-});
 const sentMessage = ref<HTMLElement | null>(null);
 
 async function onSent() {

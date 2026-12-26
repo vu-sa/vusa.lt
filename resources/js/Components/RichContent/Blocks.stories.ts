@@ -145,6 +145,13 @@ export const InstitutionListUnresolved = meta.story({
   render: () => renderBlock('institution-list', { resolved: undefined }),
 });
 
+/** The form's own title above its fields, off unless the author turns it on. */
+export const FormWithTitle = meta.story({
+  tags: ['variant'],
+  parameters: { controls: { disable: true, include: [] } },
+  render: () => renderBlock('form', { options: { formId: 'sample', showTitle: true } }),
+});
+
 /** An embedded form past its closing time shows its message instead of the fields. */
 export const FormClosed = meta.story({
   tags: ['variant'],

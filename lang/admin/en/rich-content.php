@@ -544,6 +544,7 @@ return [
     'form_answer_type' => 'Answer length',
     'form_answer_long' => 'Long answer',
     'form_answer_short' => 'Short answer',
+    'form_show_title' => 'Show the form title',
     'form_answers' => 'Answers',
     'form_no_access' => 'You can’t change this form, but you can move or remove the block.',
     'form_create_failed' => 'The form could not be created. Try again.',

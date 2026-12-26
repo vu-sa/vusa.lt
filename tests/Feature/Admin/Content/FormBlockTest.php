@@ -132,7 +132,7 @@ test('a homepage accepts an eligible form once and stores only its form options'
     $form = Form::factory()->for($tenant)->create();
     $editor = makeTenantUserWithPermissions(['pages.update.padalinys', 'forms.read.padalinys'], $tenant);
     $part = formBlockData($form);
-    $part['options']['title'] = 'Unrelated';
+    $part['options'] += ['verticalSpacing' => 'compact', 'showTitle' => '1', 'title' => 'Unrelated'];
     $part['json_content'] = ['arbitrary' => 'Unrelated'];
 
     asUser($editor)->postJson(route('tenants.updateMainPage', $tenant), ['locale' => 'lt', 'parts' => [$part]])
@@ -140,7 +140,7 @@ test('a homepage accepts an eligible form once and stores only its form options'
 
     $contentId = $tenant->homepageContents()->where('locale', 'lt')->value('content_id');
     $stored = Content::findOrFail($contentId)->parts()->sole();
-    expect($stored->options->toArray())->toBe(['formId' => $form->id, 'width' => 'prose'])
+    expect($stored->options->toArray())->toEqual(['formId' => $form->id, 'width' => 'prose', 'verticalSpacing' => 'compact', 'showTitle' => true])
         ->and($stored->json_content->toArray())->toBe([]);
 });
 

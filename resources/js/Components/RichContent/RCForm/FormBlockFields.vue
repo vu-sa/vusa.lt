@@ -38,6 +38,12 @@
           {{ $t('common.edit') }}
         </a>
       </div>
+      <div v-if="formId" class="flex min-h-11 items-center justify-between gap-3">
+        <FieldLabel :for="titleId">
+          {{ $t('rich-content.form_show_title') }}
+        </FieldLabel>
+        <Switch :id="titleId" v-model="showTitle" data-testid="form-block-show-title" />
+      </div>
     </template>
 
     <template v-else>
@@ -77,6 +83,7 @@ import { Checkbox } from '@/Components/ui/checkbox';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { Label } from '@/Components/ui/label';
 import { SingleSelect } from '@/Components/ui/single-select';
+import { Switch } from '@/Components/ui/switch';
 import { apiRequest } from '@/Composables/apiRequest';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { entityText } from '@/Utils/entityText';
@@ -92,10 +99,12 @@ interface FormRow {
 }
 
 const formId = defineModel<string | null | undefined>('formId', { required: true });
+const showTitle = defineModel<boolean>('showTitle', { default: false });
 
 const { tenantId, canPick, canCreate } = useFormBlockAccess();
 const pickerId = useId();
 const anonymousId = useId();
+const titleId = useId();
 
 const mode = ref<'pick' | 'create'>(formId.value || !canCreate.value ? 'pick' : 'create');
 const modes = computed(() => [

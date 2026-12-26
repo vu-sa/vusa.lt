@@ -52,9 +52,14 @@ describe('FormBlockDisplay', () => {
     expect(wrapper.findComponent(RegistrationForm).exists()).toBe(false);
   });
 
-  it('says a single question once', () => {
-    expect(render({ resolved: resolved('open', { name: 'Kas patiko?' }) }).find('h3').exists()).toBe(false);
-    expect(render({ resolved: resolved('open') }).get('h3').text()).toBe('Atsiliepimai');
+  it('shows the form title only when the block asks for it, before and after sending', async () => {
+    const plain = render({ resolved: resolved('open') });
+    plain.getComponent(RegistrationForm).vm.$emit('sent');
+    await plain.vm.$nextTick();
+    expect(plain.find('h3').exists()).toBe(false);
+
+    const titled = render({ resolved: resolved('open'), element: { json_content: {}, options: { formId: 'f1', showTitle: true } } });
+    expect(titled.get('h3').text()).toBe('Atsiliepimai');
   });
 
   it('tells only the editor about an unavailable form', () => {

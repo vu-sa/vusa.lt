@@ -544,6 +544,7 @@ return [
     'form_answer_type' => 'Atsakymo ilgis',
     'form_answer_long' => 'Ilgas atsakymas',
     'form_answer_short' => 'Trumpas atsakymas',
+    'form_show_title' => 'Rodyti formos pavadinimą',
     'form_answers' => 'Atsakymai',
     'form_no_access' => 'Šios formos keisti negali, bet bloką gali perkelti ar pašalinti.',
     'form_create_failed' => 'Formos sukurti nepavyko. Bandyk dar kartą.',

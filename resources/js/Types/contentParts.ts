@@ -301,6 +301,7 @@ export interface FormBlock {
   json_content: Record<string, never>;
   options: {
     formId?: string | null;
+    showTitle?: boolean;
     width?: BlockWidth;
   };
 }

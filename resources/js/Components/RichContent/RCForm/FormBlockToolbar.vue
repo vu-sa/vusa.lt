@@ -13,7 +13,8 @@
         <FieldLabel>{{ $t('rich-content.width') }}</FieldLabel>
         <RCWidthPicker :model-value="currentWidth" :allowed-widths @update:model-value="$emit('update:content', withWidth(content, $event))" />
       </div>
-      <FormBlockFields :form-id="content.options?.formId" @update:form-id="setFormId" />
+      <FormBlockFields :form-id="content.options?.formId" :show-title="content.options?.showTitle === true"
+        @update:form-id="setOption('formId', $event ?? null)" @update:show-title="setOption('showTitle', $event)" />
     </div>
   </RCBlockToolbarShell>
 </template>
@@ -52,7 +53,7 @@ const contentType = getContentType('form');
 const allowedWidths = contentType.allowedWidths ?? [contentType.defaultWidth];
 const currentWidth = computed(() => (props.content.options?.width as BlockWidth | undefined) ?? contentType.defaultWidth);
 
-function setFormId(formId: string | null | undefined) {
-  emit('update:content', { ...props.content, options: { ...(props.content.options ?? {}), formId: formId ?? null } });
+function setOption(key: 'formId' | 'showTitle', value: string | boolean | null) {
+  emit('update:content', { ...props.content, options: { ...(props.content.options ?? {}), [key]: value } });
 }
 </script>

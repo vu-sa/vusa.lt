@@ -70,6 +70,14 @@ describe('FormBlockFields', () => {
     expect(wrapper.getComponent({ name: 'SingleSelect' }).props('options')).toHaveLength(1);
   });
 
+  it('offers the title once a form is chosen', async () => {
+    expect((await render({ canPick: true, canCreate: false })).find('[data-testid="form-block-show-title"]').exists()).toBe(false);
+
+    const wrapper = await render({ canPick: true, canCreate: false }, 'a');
+    await wrapper.get('[data-testid="form-block-show-title"]').trigger('click');
+    expect(wrapper.emitted('update:showTitle')).toEqual([[true]]);
+  });
+
   it('creates a one-question form for the page tenant and selects it', async () => {
     const wrapper = await render({ canPick: true, canCreate: true });
     await wrapper.get('input[type="text"], input:not([type])').setValue('Kas patiko?');

@@ -12,6 +12,8 @@ export interface ContentDisplayType {
   fixedAlign?: boolean;
   bandRole?: 'flow' | 'band' | ((options?: Record<string, unknown> | null) => 'flow' | 'band');
   serverResolved?: true;
+  /** Stays in the middle where the page aligns its text to the left. */
+  centered?: true;
   display: Component;
   skeleton?: ContentTypeSkeleton;
 }
@@ -120,6 +122,7 @@ export const displayTypeRegistry: Record<string, ContentDisplayType> = {
     defaultWidth: 'prose',
     allowedWidths: ['prose', 'content'],
     serverResolved: true,
+    centered: true,
     display: defineAsyncComponent(() => import('../RCForm/FormBlockDisplay.vue')),
     skeleton: { height: 'min-h-[200px]' },
   },

@@ -30,6 +30,7 @@ trait ValidatesContentParts
 
             'content.parts.*.options' => 'nullable|array',
             'content.parts.*.options.formId' => 'exclude_unless:content.parts.*.type,form|required|ulid',
+            'content.parts.*.options.showTitle' => 'nullable|boolean',
             'content.parts.*.options.width' => ['nullable', 'string', Rule::in(['prose', 'content', 'wide', 'full'])],
             // Shared RCSection chrome (Editor/RCSectionOptions.vue) — any type that
             // renders through RCSection may carry these. `title` is a plain string for
