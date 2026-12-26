@@ -226,7 +226,7 @@ test('responsibility permission changes resolve existing labels in the viewing l
     ]);
 })->with([
     ['lt', 'naujienos · redaguoti · padalinyje', 'Teisės'],
-    ['en', 'news items · edit · in padalinys', 'Permissions'],
+    ['en', 'news items · edit · in tenant', 'Permissions'],
 ]);
 
 test('responsibility grant and attachable type snapshots render as localized text', function (string $locale, string $expected): void {
