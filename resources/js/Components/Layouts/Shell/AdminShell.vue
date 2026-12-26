@@ -73,7 +73,7 @@
         :style="scrollAreaStyle"
       >
         <main id="main-content" tabindex="-1" class="min-w-0 flex-1 pt-(--shell-chrome-height) outline-none">
-          <div class="mx-auto min-h-full min-w-0 w-full max-w-7xl px-4 pt-4 pb-24 sm:px-6 lg:px-8 md:pt-6 md:pb-32" data-slot="admin-page-measure">
+          <div class="mx-auto min-h-full min-w-0 w-full max-w-7xl px-5 pt-4 pb-24 sm:px-8 lg:px-12 md:pt-6 md:pb-32" data-slot="admin-page-measure">
             <slot />
           </div>
         </main>

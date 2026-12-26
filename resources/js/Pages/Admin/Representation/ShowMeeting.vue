@@ -117,10 +117,9 @@
       <MeetingPublicVisibilityDialog v-model:open="showVisibilityDialog" :mode="publicVisibility.mode" />
     </template>
 
-    <template #agenda="{ tabbed }">
+    <template #agenda>
       <MeetingAgendaPanel
         :meeting
-        :tabbed
         :can-add="abilities.createAgendaItems"
         :can-reorder="abilities.reorderAgendaItems"
         :requires-student-perspective="!isInternalBody"

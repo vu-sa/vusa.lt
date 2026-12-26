@@ -33,20 +33,14 @@ describe('TaskCountBadge', () => {
     expect(badge.text()).toContain('shell.badges.tasks_pending');
   });
 
-  it('turns danger once any of them is overdue, and says so to assistive tech', () => {
+  it('shows the same number-only attention badge when tasks are overdue and announces the overdue count', () => {
     setTasks(3, 1);
-    const badge = mount(TaskCountBadge).find('[data-slot="task-count-badge"]');
+    const badge = mount(TaskCountBadge).get('[data-slot="task-count-badge"]');
 
-    expect(badge.attributes('data-status-role')).toBe('danger');
-    expect(badge.text()).toContain('shell.badges.tasks_overdue');
-  });
-
-  it('marks overdue with an icon, not colour alone', () => {
-    setTasks(3);
-    expect(mount(TaskCountBadge).find('svg').exists()).toBe(false);
-
-    setTasks(3, 1);
-    expect(mount(TaskCountBadge).find('svg').exists()).toBe(true);
+    expect(badge.attributes('data-status-role')).toBe('attention');
+    expect(badge.get('[aria-hidden="true"]').text()).toBe('3');
+    expect(badge.find('svg').exists()).toBe(false);
+    expect(badge.get('.sr-only').text()).toContain('shell.badges.tasks_overdue');
   });
 
   it('caps a very long list', () => {

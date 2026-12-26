@@ -196,6 +196,7 @@ function mountPage(props: Partial<PageProps> = {}, state: 'ready' | 'loading' | 
       stubs: {
         OverviewPage: { template: '<main><slot name="actions" /><slot /></main>' },
         PageTabs: false,
+        TabStrip: false,
         StatisticsPanel: false,
         InstitutionCoveragePanels: false,
         InstitutionStatusTrendPanel: false,

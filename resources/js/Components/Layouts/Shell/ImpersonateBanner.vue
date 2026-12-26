@@ -8,7 +8,7 @@
       props.class,
     ]"
   >
-    <div class="mx-auto flex min-h-11 w-full max-w-7xl items-center justify-between gap-3 px-4 py-1 text-sm sm:px-6 lg:px-8">
+    <div class="mx-auto flex min-h-11 w-full max-w-7xl items-center justify-between gap-3 px-5 py-1 text-sm sm:px-8 lg:px-12">
       <div class="flex min-w-0 items-center gap-3">
         <UserCog class="size-4 shrink-0" />
         <p class="min-w-0 truncate font-medium">
@@ -30,7 +30,7 @@
         <span class="sr-only sm:hidden">{{ $t('Grįžti į savo paskyrą') }}</span>
       </Button>
     </div>
-    <p v-if="requestError" role="alert" class="mx-auto w-full max-w-7xl px-4 pb-2 text-sm sm:px-6 lg:px-8">
+    <p v-if="requestError" role="alert" class="mx-auto w-full max-w-7xl px-5 pb-2 text-sm sm:px-8 lg:px-12">
       {{ requestError }}
     </p>
   </div>
@@ -40,7 +40,7 @@
     data-slot="impersonation-launcher"
     class="border-b border-border bg-(--inset) print:hidden"
   >
-    <div class="mx-auto flex w-full max-w-7xl items-center justify-end gap-2 px-4 py-1 sm:px-6 lg:px-8">
+    <div class="mx-auto flex w-full max-w-7xl items-center justify-end gap-2 px-5 py-1 sm:px-8 lg:px-12">
       <Popover v-model:open="popoverOpen">
         <PopoverTrigger as-child>
           <Button

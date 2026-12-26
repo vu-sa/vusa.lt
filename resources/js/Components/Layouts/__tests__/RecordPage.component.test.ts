@@ -272,6 +272,8 @@ describe('RecordPage', () => {
 
     expect(wrapper.find('[role="tablist"]').exists()).toBe(true);
     expect(tabs()[0]!.attributes('tabindex')).toBe('0');
+    expect(tabs()[0]!.attributes('data-section')).toBe('agenda');
+    expect(tabs()[0]!.text()).toMatch(/Darbotvarkė\s*2/);
     expect(wrapper.find(`[id="${tabs()[0]!.attributes('aria-controls')}"]`).exists()).toBe(true);
     expect(tabs()[1]!.attributes('tabindex')).toBe('-1');
     expect(wrapper.find('[id^="record-panel-"][id$="-files"]').exists()).toBe(true);

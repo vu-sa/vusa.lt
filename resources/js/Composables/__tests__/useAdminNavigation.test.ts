@@ -20,7 +20,7 @@ const workspace = (key: string, sections: AdminSection[]): AdminWorkspace => ({
   description: '',
   experimental: false,
   sections,
-  menu: sections.map(item => ({ key: item.key, label: item.label, startsGroup: false, sections: [item.key] })),
+  menu: sections.map(item => ({ key: item.key, label: item.label, startsGroup: false, featured: false, sections: [item.key] })),
   createActions: [],
 });
 
@@ -42,8 +42,8 @@ describe('menuItems', () => {
   const organizacija: AdminWorkspace = {
     ...catalog[2]!,
     menu: [
-      { key: 'pareigybes', label: 'pareigybes', startsGroup: false, sections: ['pareigybes', 'pareigybiu_atnaujinimas'] },
-      { key: 'anketos', label: 'anketos', startsGroup: true, sections: ['formos', 'registracija_nariai'] },
+      { key: 'pareigybes', label: 'pareigybes', startsGroup: false, featured: false, sections: ['pareigybes', 'pareigybiu_atnaujinimas'] },
+      { key: 'anketos', label: 'anketos', startsGroup: true, featured: false, sections: ['formos', 'registracija_nariai'] },
     ],
   };
 

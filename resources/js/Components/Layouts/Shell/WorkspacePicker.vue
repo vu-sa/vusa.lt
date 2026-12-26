@@ -71,7 +71,7 @@
             v-if="previewed"
             :key="previewed.key"
             ref="pagesEl"
-            :class="[overlayPanelClass, 'absolute left-full max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto p-1']"
+            :class="[overlayPanelClass, 'absolute left-full max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto p-1 transition-none']"
             :style="{ top: `${pagesTop}px` }"
             :aria-label="$t(previewed.label)"
             data-slot="workspace-pages"
@@ -102,7 +102,7 @@
                   @click="close"
                 >
                   <component :is="menuItemIcon(item)" aria-hidden="true" />
-                  <span class="min-w-0 flex-1 truncate">{{ $t(item.label) }}</span>
+                  <span class="min-w-0 flex-1 truncate" :class="item.featured ? 'font-semibold' : 'font-normal'">{{ $t(item.label) }}</span>
                   <ChevronRight
                     v-if="item.pages.length > 1"
                     :class="['transition', item.key !== previewedItem?.key && 'opacity-40', !fitsThirdPane && 'rotate-90']"
@@ -136,7 +136,7 @@
             v-if="fitsThirdPane && previewedItem"
             :key="previewedItem.key"
             ref="innerPagesEl"
-            :class="[overlayPanelClass, 'absolute left-[calc(100%+16rem-1px)] max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto p-1']"
+            :class="[overlayPanelClass, 'absolute left-[calc(100%+16rem-1px)] max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto p-1 transition-none']"
             :style="{ top: `${innerPagesTop}px` }"
             :aria-label="$t(previewedItem.label)"
             data-slot="workspace-inner-pages"

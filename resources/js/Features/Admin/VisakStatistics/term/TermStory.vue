@@ -7,7 +7,7 @@
         :style="{ '--view': `${view}px` }"
         data-testid="term-story"
       >
-        <div ref="picture" class="sticky top-(--top) z-10 -mx-4 h-[calc(var(--view)*0.6)] bg-background px-2 pt-2 sm:-mx-6 lg:order-2 lg:mx-0 lg:h-(--view) lg:bg-transparent lg:px-0 lg:py-4">
+        <div ref="picture" class="sticky top-(--top) z-10 -mx-5 h-[calc(var(--view)*0.6)] bg-background px-3 pt-2 sm:-mx-8 lg:order-2 lg:mx-0 lg:h-(--view) lg:bg-transparent lg:px-0 lg:py-4">
           <div class="@container/picture flex h-full flex-col u-panel p-3 sm:p-5">
             <div class="mb-3 flex items-center justify-between gap-2">
               <!-- The profile has no rows to follow. -->

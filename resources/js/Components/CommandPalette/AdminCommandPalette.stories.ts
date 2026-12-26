@@ -37,10 +37,9 @@ const openPalette = async () => {
   return screen.findByRole('dialog');
 };
 
+/** Šis pavyzdys atveria paletę ir dokumentacijos rėmelyje, kad būtų matomas jos pradinis turinys. */
 export const Opened = meta.story({
   play: async () => {
-    if (inDocsFrame()) return;
-
     await openPalette();
     const followed = await screen.findByText('VU Senatas');
     await waitFor(() => expect(followed).toBeVisible());

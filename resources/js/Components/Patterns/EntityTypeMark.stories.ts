@@ -29,24 +29,3 @@ const meta = preview.meta({
 export default meta;
 
 export const Default = meta.story();
-
-export const Registry = meta.story({
-  parameters: { controls: { disable: true, include: [] } },
-  render: () => ({
-    components: { EntityTypeMark },
-    setup() {
-      const definitions = Object.values(entityTypeRegistry);
-
-      return { definitions };
-    },
-    template: `
-      <div class="grid gap-x-8 gap-y-3 bg-background p-6 text-foreground sm:grid-cols-2 lg:grid-cols-3">
-        <EntityTypeMark
-          v-for="definition in definitions"
-          :key="definition.type"
-          :type="definition.type"
-        />
-      </div>
-    `,
-  }),
-});

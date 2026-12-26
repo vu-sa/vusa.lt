@@ -136,7 +136,7 @@
 
     <div
       v-if="!readonly && draft.isDirty.value"
-      class="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0"
+      class="sticky bottom-0 z-10 -mx-5 flex flex-wrap items-center gap-3 border-t border-border bg-background/95 px-5 py-3 backdrop-blur sm:mx-0 sm:px-0"
       data-testid="matrix-save-bar"
     >
       <p class="min-w-0 flex-1 text-sm">
