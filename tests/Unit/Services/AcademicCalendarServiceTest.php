@@ -2,7 +2,6 @@
 
 use App\Services\AcademicCalendarService;
 use Carbon\CarbonImmutable;
-use Tests\Feature\Admin\Core\LegacyAcademicCalendarService;
 
 beforeEach(function (): void {
     $this->calendar = new AcademicCalendarService;
@@ -42,26 +41,26 @@ describe('isVacationDate', function (): void {
 });
 
 describe('effectiveDaysBetween', function (): void {
-    test('matches interval counting across vacation boundaries leap years and DST', function (): void {
-        $legacy = new LegacyAcademicCalendarService;
-        $dates = ['2023-12-23', '2024-01-01', '2024-02-29', '2024-03-31', '2024-07-01', '2024-08-31', '2024-09-01', '2024-10-27', '2025-01-02', '2026-02-04', '2026-04-07'];
-        foreach ($dates as $from) {
-            foreach ($dates as $to) {
-                $start = CarbonImmutable::parse($from)->setTime(23, 59, 59);
-                $end = CarbonImmutable::parse($to)->setTime(8, 30);
-                expect($this->calendar->effectiveDaysBetween($start, $end))->toBe($legacy->effectiveDaysBetween($start, $end));
-            }
-        }
-    });
+    test('ignores the time of day across vacations, leap years and clock changes', function (string $from, string $to, int $days): void {
+        $start = CarbonImmutable::parse($from)->setTime(23, 59, 59);
+        $end = CarbonImmutable::parse($to)->setTime(8, 30);
 
-    test('preserves interval counting for other and mixed timezones', function (): void {
-        $legacy = new LegacyAcademicCalendarService;
-        foreach (['UTC', 'America/New_York', 'Europe/Vilnius'] as $timezone) {
-            $from = CarbonImmutable::parse('2025-12-23', $timezone);
-            $to = CarbonImmutable::parse('2026-02-05', 'Europe/Vilnius');
-            expect($this->calendar->effectiveDaysBetween($from, $to))->toBe($legacy->effectiveDaysBetween($from, $to));
-        }
-    });
+        expect($this->calendar->effectiveDaysBetween($start, $end))->toBe($days);
+    })->with([
+        'leap day' => ['2024-02-01', '2024-03-15', 39],
+        'clocks forward and Easter' => ['2024-03-20', '2024-04-20', 21],
+        'clocks back' => ['2025-10-20', '2025-11-10', 21],
+        'winter vacations' => ['2023-12-23', '2024-03-01', 53],
+        'summer vacation' => ['2024-06-20', '2024-09-10', 20],
+        'several years' => ['2023-12-23', '2026-04-07', 630],
+    ]);
+
+    test('counts between dates in different timezones', function (string $timezone, int $days): void {
+        $from = CarbonImmutable::parse('2025-12-23', $timezone);
+        $to = CarbonImmutable::parse('2026-02-05', 'Europe/Vilnius');
+
+        expect($this->calendar->effectiveDaysBetween($from, $to))->toBe($days);
+    })->with([['UTC', 24], ['America/New_York', 24], ['Europe/Vilnius', 25]]);
 
     test('equals the calendar difference outside vacations', function (): void {
         $days = $this->calendar->effectiveDaysBetween(

@@ -12,7 +12,6 @@ tests:
   - tests/Feature/Services/SharepointDocumentFieldsTest.php
   - tests/Feature/DocumentShortcutSyncTest.php
   - tests/Feature/DocumentSyncTest.php
-  - tests/Feature/Migrations/ResetSuccessfulDocumentSyncAttemptsTest.php
   - tests/Feature/DocumentPermissionRevocationTest.php
   - tests/Feature/DocumentSyncMissingModelTest.php
   - tests/Feature/Meetings/MeetingDocumentTest.php

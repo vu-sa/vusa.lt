@@ -141,8 +141,6 @@ class FoldPredecessorIntoRename
                 ->lock($lock)->get(['role_id', 'scope_type', 'scope_id']));
         }
 
-        $formerGrants = DB::table('duty_responsibilities')->where('duty_id', $duty->id)
-            ->lock($lock)->get(['responsibility', 'scope_type', 'scope_id']);
         $assignableTenants = DB::table('duty_tenant')->where('duty_id', $duty->id)->lock($lock)->pluck('tenant_id');
         $targets = DB::table('ex_officio_duties')->where('source_duty_id', $duty->id)->lock($lock)->pluck('target_duty_id');
         $sources = DB::table('ex_officio_duties')->where('target_duty_id', $duty->id)->lock($lock)->pluck('source_duty_id');
@@ -151,7 +149,6 @@ class FoldPredecessorIntoRename
             ...$roles->map(fn ($id) => "role:{$id}"),
             ...$permissions->map(fn ($id) => "permission:{$id}"),
             ...$grants->map(fn (object $grant) => "grant:{$grant->role_id}:{$grant->scope_type}:{$grant->scope_id}"),
-            ...$formerGrants->map(fn (object $grant) => "former_grant:{$grant->responsibility}:{$grant->scope_type}:{$grant->scope_id}"),
             ...$assignableTenants->map(fn ($id) => "assignable_tenant:{$id}"),
             ...$targets->map(fn ($id) => "ex_officio_target:{$id}"),
             ...$sources->map(fn ($id) => "ex_officio_source:{$id}"),

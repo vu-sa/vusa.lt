@@ -43,7 +43,7 @@ Before planning or editing, check every row for a glob matching the file's path 
 | app/Http/Controllers/Admin/MailQueueController.php, app/Console/Commands/PruneNotificationDigests.php, resources/js/Pages/Admin/MailQueue.vue, app/Http/Controllers/Api/Admin/MailQueueApiController.php, app/Actions/BuildMailQueuePage.php | .ai/rules/mail-queue.md |
 | app/Models/Meeting.php, app/Models/Vote.php, app/Models/Pivots/AgendaItem.php, app/Http/Requests/UpdateAgendaItemRequest.php, app/Http/Controllers/Admin/AgendaItemController.php, app/Enums/AgendaItemType.php, app/Services/MeetingCompletionService.php, app/Tasks/Handlers/AgendaCompletionTaskHandler.php, resources/js/Composables/useAgendaItemStyling.ts | .ai/rules/meetings-agenda.md |
 | resources/js/Pages/Admin/**, app/Http/Controllers/Admin/**, app/Http/Middleware/HandleInertiaRequests.php | .ai/rules/middleware.md |
-| database/migrations/**, tests/Feature/Migrations/** | .ai/rules/migrations.md |
+| database/migrations/**, database/schema/**, database/settings/** | .ai/rules/migrations.md |
 | app/Models/**, app/Models/Tenant.php, app/Models/Calendar.php | .ai/rules/models.md |
 | app/Services/NavigationService.php, app/Http/Requests/NavigationRequest.php, app/Http/Controllers/Admin/NavigationController.php, app/Models/Navigation.php, resources/js/Features/Admin/NavigationBuilder/** | .ai/rules/navigation.md |
 | app/Http/Controllers/SitemapController.php, app/Models/News.php | .ai/rules/news-sitemap.md |

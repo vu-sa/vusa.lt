@@ -690,26 +690,6 @@ declare global {
       duty_exists: boolean
     }
 
-    export interface DutyResponsibility {
-      // columns
-      id: string
-      duty_id: string
-      responsibility: string
-      scope_type: string
-      scope_id: string
-      created_at?: string | null
-      updated_at?: string | null
-      // relations
-      duty?: Duty
-      scope?: DutyResponsibility
-      activities_as_subject?: Activity[]
-      // counts
-      activities_as_subject_count: number
-      // exists
-      duty_exists: boolean
-      activities_as_subject_exists: boolean
-    }
-
     export interface DutySuccession {
       // columns
       id: number
@@ -766,21 +746,6 @@ declare global {
       recursive_descendants_exists: boolean
       recursive_parent_exists: boolean
       activities_as_subject_exists: boolean
-    }
-
-    export interface DutyTypeRole {
-      // columns
-      role_id: string
-      duty_type_id: number
-      created_at?: string | null
-      updated_at?: string | null
-      // relations
-      type?: DutyType
-      role?: Role
-      // counts
-      // exists
-      type_exists: boolean
-      role_exists: boolean
     }
 
     export interface Emblem {
@@ -1211,6 +1176,14 @@ declare global {
       source_exists: boolean
       target_exists: boolean
       activities_as_subject_exists: boolean
+    }
+
+    export interface InstitutionMeeting {
+      // columns
+      institution_id: string
+      meeting_id: string
+      created_at: string
+      updated_at: string
     }
 
     export interface InstitutionSecretary {
@@ -2491,6 +2464,14 @@ declare global {
       root_comments_exists: boolean
     }
 
+    export interface ReservationUser {
+      // columns
+      reservation_id: string
+      user_id: string
+      created_at: string
+      updated_at: string
+    }
+
     export interface Resource {
       // columns
       id: string
@@ -2609,22 +2590,6 @@ declare global {
       activities_as_subject_exists: boolean
       permissions_exists: boolean
       users_exists: boolean
-    }
-
-    export interface RoleType {
-      // columns
-      id: number
-      role_id: string
-      type_id: number
-      created_at?: string | null
-      updated_at?: string | null
-      // relations
-      role?: Role
-      type?: Type
-      // counts
-      // exists
-      role_exists: boolean
-      type_exists: boolean
     }
 
     export interface SeasonUnlock {
@@ -3104,48 +3069,6 @@ declare global {
       // exists
       tree_ornament_exists: boolean
       user_exists: boolean
-    }
-
-    export interface Type {
-      // columns
-      id: number
-      parent_id?: number | null
-      title?: Array<unknown> | null
-      description?: Array<unknown> | null
-      model_type?: string | null
-      slug?: string | null
-      extra_attributes?: Array<unknown> | null
-      created_at: string
-      updated_at: string
-      deleted_at?: string | null
-      // mutators
-      translatable_columns_from: Array<unknown>
-      translations: unknown
-      // relations
-      institutions?: Institution[]
-      duties?: Duty[]
-      roles?: Role[]
-      // counts
-      institutions_count: number
-      duties_count: number
-      roles_count: number
-      // exists
-      institutions_exists: boolean
-      duties_exists: boolean
-      roles_exists: boolean
-    }
-
-    export interface Typeable {
-      // columns
-      type_id: number
-      typeable_type: string
-      typeable_id: string
-      // relations
-      type?: Type
-      typeable?: Typeable
-      // counts
-      // exists
-      type_exists: boolean
     }
 
     export interface User {
