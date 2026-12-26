@@ -25,27 +25,7 @@
         :hint="purpose.drives"
         :error="form.errors[`purposes.${purpose.key}`]"
       >
-        <SpotlightPopover
-          v-if="purpose.key === 'reservation_handling' && canEdit"
-          class="w-full"
-          :title="purpose.label"
-          :description="purpose.drives"
-          :is-dismissed="reservationSpotlight.isDismissed.value"
-          @dismiss="reservationSpotlight.dismiss()"
-        >
-          <NativeSelect
-            v-bind="controlAttrs"
-            :id="`purpose_${purpose.key}`"
-            v-model="form.purposes[purpose.key]"
-            :options="responsibilityOptions"
-            :placeholder="$t('settings.purposes.responsibility_none')"
-            placeholder-selectable
-            @change="reservationSpotlight.dismiss()"
-            @pointerdown="reservationSpotlight.dismiss()"
-          />
-        </SpotlightPopover>
         <NativeSelect
-          v-else
           v-bind="controlAttrs"
           :id="`purpose_${purpose.key}`"
           v-model="form.purposes[purpose.key]"
@@ -108,11 +88,9 @@ import { Compass, Users } from '@lucide/vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import FormPanel from '@/Components/Patterns/FormPanel.vue';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 
 interface Purpose { key: string; label: string; drives: string; responsibility_id: string | null }
 interface DutyTypePart { key: string; label: string; drives: string; type_id: number | null; effective_type_id: number | null }
@@ -126,8 +104,6 @@ const props = defineProps<{
   boardTypeId: number | null;
   institutionTypeOptions: { id: number; title: string; parent_id: number | null }[];
 }>();
-
-const reservationSpotlight = useFeatureSpotlight('reservation-handling-v1');
 
 const responsibilityOptions = computed(() => props.responsibilities.map(item => ({ value: item.id, label: item.title })));
 

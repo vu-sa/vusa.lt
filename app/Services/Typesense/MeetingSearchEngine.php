@@ -27,29 +27,50 @@ class MeetingSearchEngine extends TypesenseEngine
 
     public function update($models): void
     {
-        foreach ($models as $model) {
-            $meetingId = $model instanceof AgendaItem ? $model->meeting_id : $model->getKey();
+        /** @var Collection<int, Meeting|AgendaItem> $changed */
+        $changed = $models;
 
-            $model->getConnection()->afterCommit(fn () => app(MeetingSearchLock::class)->run((string) $meetingId, function () use ($model): void {
-                // A worker may have loaded its model before a restrictive save took the lock.
-                $fresh = $model->fresh();
-
-                if ($fresh === null || ($fresh instanceof Meeting && $fresh->trashed()) || (method_exists($fresh, 'shouldBeSearchable') && ! $fresh->shouldBeSearchable())) {
-                    parent::delete(new Collection([$model]));
-
-                    return;
-                }
-
-                parent::update(new Collection([$fresh]));
-            }));
+        foreach ($changed->groupBy(fn (Meeting|AgendaItem $model): string => $this->meetingId($model)) as $meetingId => $group) {
+            $group->first()->getConnection()->afterCommit(fn () => app(MeetingSearchLock::class)->run((string) $meetingId, fn () => $this->updateFresh($group)));
         }
+    }
+
+    /**
+     * A worker may have loaded its models before a restrictive save took the lock, so they are read again.
+     *
+     * @param  Collection<int, Meeting|AgendaItem>  $models
+     */
+    private function updateFresh(Collection $models): void
+    {
+        $freshModels = $models->first()->newQueryWithoutScopes()->withSearchableRelations()->useWritePdo()
+            ->whereKey($models->modelKeys())->get()->keyBy(fn (Meeting|AgendaItem $model): string => (string) $model->getKey());
+
+        [$searchable, $stale] = $models->partition(fn (Meeting|AgendaItem $model): bool => $this->isSearchable($freshModels->get((string) $model->getKey())));
+
+        if ($stale->isNotEmpty()) {
+            parent::delete($stale);
+        }
+
+        parent::update($searchable->map(fn (Meeting|AgendaItem $model) => $freshModels->get((string) $model->getKey()))->values());
+    }
+
+    private function isSearchable(Meeting|AgendaItem|null $model): bool
+    {
+        return $model !== null
+            && ! ($model instanceof Meeting && $model->trashed())
+            && $model->shouldBeSearchable();
+    }
+
+    private function meetingId(Meeting|AgendaItem $model): string
+    {
+        return (string) ($model instanceof AgendaItem ? $model->meeting_id : $model->getKey());
     }
 
     public function delete($models): void
     {
+        /** @var Collection<int, Meeting|AgendaItem> $models */
         foreach ($models as $model) {
-            $meetingId = $model instanceof AgendaItem ? $model->meeting_id : $model->getKey();
-            app(MeetingSearchLock::class)->run((string) $meetingId, fn () => parent::delete(new Collection([$model])));
+            app(MeetingSearchLock::class)->run($this->meetingId($model), fn () => parent::delete(new Collection([$model])));
         }
     }
 }

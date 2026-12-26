@@ -13,16 +13,11 @@
   >
     <template #actions>
       <div class="flex items-center gap-2">
-        <SpotlightPopover
-          :title="$t('mail_previews.title')" :description="$t('mail_previews.spotlight')"
-          :is-dismissed="previewSpotlight.isDismissed.value" @dismiss="previewSpotlight.dismiss"
-        >
-          <Button variant="outline" voice="sentence" as-child>
-            <Link :href="route('mailPreviews.index')" @click="previewSpotlight.dismiss">
-              {{ $t('mail_previews.title') }}
-            </Link>
-          </Button>
-        </SpotlightPopover>
+        <Button variant="outline" voice="sentence" as-child>
+          <Link :href="route('mailPreviews.index')">
+            {{ $t('mail_previews.title') }}
+          </Link>
+        </Button>
         <Button variant="outline" voice="sentence" @click="source.refresh()">
           <RefreshCwIcon class="mr-2 h-4 w-4" />
           {{ $t('Atnaujinti') }}
@@ -34,8 +29,8 @@
         </Button>
       </div>
     </template>
-    <template #row="{ item: recipient, actions, index }">
-      <CollectionRow :actions :spotlight="index === 0" class="border-b border-border px-3 py-3 last:border-b-0 sm:px-4" @select="action => handleRowAction(recipient, action)">
+    <template #row="{ item: recipient, actions }">
+      <CollectionRow :actions class="border-b border-border px-3 py-3 last:border-b-0 sm:px-4" @select="action => handleRowAction(recipient, action)">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex min-w-0 items-center gap-3">
             <MailIcon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -120,8 +115,6 @@ import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed, ref, watch } from 'vue';
 import { Mail as MailIcon, RefreshCw as RefreshCwIcon, Trash2 as Trash2Icon } from '@lucide/vue';
 
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
@@ -223,8 +216,6 @@ const confirmDiscard = () => {
   if (!pendingDiscard.value) return;
   submit(pendingDiscard.value.url, pendingDiscard.value.key);
 };
-
-const previewSpotlight = useFeatureSpotlight('mail-previews-v1');
 
 const handleRowAction = (recipient: Recipient, action: AdminRecordAction | string) => {
   if ((typeof action === 'string' ? action : action.key) === 'discard') requestClearRecipient(recipient);

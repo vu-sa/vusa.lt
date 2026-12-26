@@ -24,6 +24,11 @@ describe('structure graph data', () => {
       expect(ids, edge.id).toContain(edge.source);
       expect(ids, edge.id).toContain(edge.target);
       expect(localized(edge.label), edge.id).toBe(true);
+      // Vue Flow drops a line whose handle its node does not have; a group without a list has only the unnamed pair.
+      for (const [nodeId, handle] of [[edge.source, edge.sourceHandle], [edge.target, edge.targetHandle]] as const) {
+        const node = graph.nodes.find(candidate => candidate.id === nodeId)!;
+        if (handle) expect(node.handles ?? (node.kind === 'group' ? [] : [handle]), `${edge.id} at ${nodeId}`).toContain(handle);
+      }
     }
   });
 
@@ -49,6 +54,12 @@ describe('toFlow', () => {
     expect(nodes[1]).toMatchObject({ type: 'parent', style: { width: '200px', height: '100px' } });
     expect(edges[0]).toMatchObject({ label: 'Elects', type: 'smoothstep', class: 'structure-edge--dashed' });
     expect(toFlow(graph, 'lt').nodes[0]!.position).toEqual({ x: 0, y: 0 });
+  });
+
+  it('places a member inside its group', () => {
+    const member = { ...graph.nodes[0]!, parentNode: 'b' };
+
+    expect(toFlow({ nodes: [member, graph.nodes[1]!], edges: [] }, 'lt').nodes[0]).toMatchObject({ parentId: 'b', extent: 'parent' });
   });
 
   it('highlights the article being read and links the other nodes to theirs', () => {

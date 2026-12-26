@@ -39,13 +39,14 @@
     :item-key="documentKey"
     :quick-filters
     :columns
+    record-dates
     table-fixed
     :search-placeholder="entityText('search', 'document')"
     @row-action="(item, key) => selectRowAction(key, item)"
     @quick-filter="toggleQuickFilter"
   >
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :spotlight="item === source?.items.value[0]" :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" data-slot="document-collection-row" @select="key => selectRowAction(key, item)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" data-slot="document-collection-row" @select="key => selectRowAction(key, item)">
         <div class="flex min-w-0 flex-1 items-center gap-3">
           <div class="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
             <DocumentIcon class="size-5" />
@@ -122,7 +123,6 @@
         </span>
         <span v-else class="text-muted-foreground">—</span>
       </span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -258,8 +258,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'content_type', label: $t('Rūšis'), class: 'w-44' },
   { key: 'institution', label: $t('Institucija'), class: 'w-44' },
   { key: 'language', label: $t('Kalba'), class: 'w-20' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 
 function institutionMatch(item: DocumentSearchResult) {

@@ -53,3 +53,13 @@ it('uses doc.public_url for cross-tenant news and page search hits', () => {
   expect(newsWrapper.find('a').attributes('href')).toBe('https://mif.vusa.test/lt/naujiena/mif-naujiena');
   expect(pageWrapper.find('a').attributes('href')).toBe('https://mif.vusa.test/lt/mif-puslapis');
 });
+
+it('labels an excerpt from a document file, but not from a page body', () => {
+  const doc = { id: 1, title: 'Protokolas', _searchMatch: { field: 'body', segments: [{ text: 'dėl ', matched: false }, { text: 'stipendijų', matched: true }] } };
+  const render = (collection: 'documents' | 'pages') => mount(UnifiedResultItem, { props: { collection, doc, icon: { template: '<span />' } } });
+
+  expect(render('documents').text()).toContain('search.document_found_in_text');
+  expect(render('documents').get('mark').text()).toBe('stipendijų');
+  expect(render('pages').get('mark').text()).toBe('stipendijų');
+  expect(render('pages').text()).not.toContain('search.document_found_in_text');
+});

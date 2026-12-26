@@ -41,7 +41,7 @@
     {"id":"e21a","source":"node-seimo-frakcijos","target":"node-seimo-frakciju-seniunu-sueiga","sourceHandle":"right-bottom","targetHandle":"left","label":{"lt":"Skiria","en":"Appoints"}},
     {"id":"e21b","source":"node-seimo-frakcijos","target":"node-frakcijos-seniunas","sourceHandle":"right","targetHandle":"left","label":{"lt":"Renka","en":"Elects"}},
     {"id":"e22","source":"node-seimo-frakciju-seniunu-sueiga","target":"node-seimas","sourceHandle":"left-top","targetHandle":"right-bottom","label":{"lt":"Teikia siūlymus darbotvarkei","en":"Submits agenda proposals"},"variant":"dashed"},
-    {"id":"e23","source":"node-seimo-frakciju-seniunu-sueiga","target":"node-laikinosios-darbo-grupes","sourceHandle":"left-bottom","targetHandle":"right","label":{"lt":"Formuoja klausimus","en":"Formulates questions"},"variant":"dashed"},
+    {"id":"e23","source":"node-seimo-frakciju-seniunu-sueiga","target":"node-laikinosios-darbo-grupes","sourceHandle":"bottom","targetHandle":"right","label":{"lt":"Formuoja klausimus","en":"Formulates questions"},"variant":"dashed"},
     {"id":"e24","source":"node-seimas","target":"parent-node-seimo-grupes","sourceHandle":"left-bottom","label":{"lt":"Formuoja","en":"Forms"}}
   ]
 }

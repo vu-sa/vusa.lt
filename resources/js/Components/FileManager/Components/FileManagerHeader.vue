@@ -56,7 +56,7 @@
             <DropdownMenuItem
               v-for="option in sortOptions"
               :key="`${option.key}:${option.dir}`"
-              class="min-h-9 cursor-pointer justify-between pointer-coarse:min-h-11"
+              class="justify-between"
               @select="$emit('update:sort', option.key, option.dir)"
             >
               {{ option.label }}

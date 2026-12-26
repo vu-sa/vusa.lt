@@ -6,7 +6,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Requests\Files\FilePathRequest;
 use App\Http\Requests\Files\ScanFilesUsageRequest;
 use App\Models\File;
-use App\Services\FileStorageService;
+use App\Services\Files\FileStorageService;
 use App\Services\FileUsageScanner;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;

@@ -785,7 +785,7 @@ class SystemMonitorService
                         'collection' => $collectionName,
                         'issue' => 'collection_missing',
                         'message' => 'Collection does not exist in Typesense',
-                        'action' => 'Run: php artisan scout:import "'.$modelClass.'"',
+                        'action' => 'Run: php artisan search:reindex "'.class_basename($modelClass).'"',
                     ];
 
                     continue;

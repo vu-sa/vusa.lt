@@ -891,8 +891,10 @@ foreach ($settings['typesense']['model-settings'] as $model => &$modelSettings) 
     foreach (['lt', 'en'] as $locale) {
         $fields[] = ['name' => 'search_text_'.$locale, 'type' => 'string', 'optional' => true, 'stem' => true, 'locale' => $locale];
     }
-    if (in_array($model, [News::class, Page::class, PublicNews::class, PublicPage::class], true)) {
+    if (in_array($model, [News::class, Page::class, PublicNews::class, PublicPage::class, Document::class], true)) {
         $fields[] = ['name' => 'body', 'type' => 'string', 'optional' => true];
+    }
+    if (in_array($model, [News::class, Page::class, PublicNews::class, PublicPage::class], true)) {
         foreach ($fields as &$field) {
             if ($field['name'] === 'title') {
                 $field['sort'] = true;

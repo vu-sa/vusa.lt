@@ -197,3 +197,28 @@ test('browser archive links use the public host instead of the internal API host
 
     expect($this->list->messages()->sole()->url)->toBe('https://konf.vusa.lt/public-archives/list/akad.etika@konf.vusa.lt/message/PUBLIC/');
 });
+
+test('a message with an impossible date or an overlong sender does not stop the list', function (string $date): void {
+    $broken = [...archivedEmail('BAD', $date), 'sender' => ['address' => str_repeat('a', 300).' (a) vusa.lt']];
+    Http::fake([
+        ARCHIVES.'/api/list/akad.etika@konf.vusa.lt/' => Http::response(['name' => 'akad.etika@konf.vusa.lt']),
+        ARCHIVES.'/api/list/akad.etika@konf.vusa.lt/emails/*' => Http::response(['count' => 2, 'next' => null, 'results' => [$broken, archivedEmail('GOOD', '2026-10-01T09:00:00Z')]]),
+        ARCHIVES.'/api/list/akad.etika@konf.vusa.lt/email/*' => Http::response(['content' => 'Sveiki', 'attachments' => []]),
+    ]);
+
+    expect(app(FetchMailingListArchive::class)->execute($this->list))->toBe(2)
+        ->and($this->list->fresh()->archive_head_hash)->toBe('BAD');
+    $stored = $this->list->messages()->where('message_id_hash', 'BAD')->sole();
+    expect($stored->sent_at)->toBeNull()->and(strlen($stored->sender_email))->toBe(255);
+})->with(['unreadable' => 'not-a-date', 'beyond a timestamp' => '2099-01-01T00:00:00Z', 'before one' => '1960-01-01T00:00:00Z']);
+
+test('a missing archive is a failure when the list had one, or when the answer is not from HyperKitty', function (?string $head, mixed $body): void {
+    $this->list->update(['archive_head_hash' => $head]);
+    Http::fake([ARCHIVES.'/api/list/akad.etika@konf.vusa.lt/' => Http::response($body, 404)]);
+
+    expect(fn () => app(FetchMailingListArchive::class)->execute($this->list))->toThrow(MailmanException::class)
+        ->and($this->list->fresh()->archive_fetched_at)->toBeNull();
+})->with([
+    'archive disappeared' => ['OLD', ['detail' => 'Not found.']],
+    'proxy error page' => [null, '<html>404</html>'],
+]);

@@ -3,6 +3,7 @@ import { onBeforeUnmount } from 'vue';
 
 import preview from '#storybook/preview';
 import ShellAccountMenu from '@/Components/Layouts/Shell/ShellAccountMenu.vue';
+import { globalProgress } from '@/Composables/useTutorialProgress';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { stubApi } from '@/mocks/emptyApi';
 import { usePage } from '@/mocks/inertia.storybook';
@@ -84,5 +85,25 @@ export const AfterTheSeason = meta.story({
     await findVisible(body, '[data-slot="season-tree-archive-link"]');
     await expect(body.querySelector(decorationsSwitch)).toBeNull();
     await findVisible(body, appearanceLink);
+  },
+});
+
+/** Until the appearance page has been opened, its menu items carry a "New" tag. */
+export const AppearanceIsNew = meta.story({
+  decorators: [withPageProps({ ...defaults, season: null, seasonArchive: null })],
+  beforeEach: () => {
+    const before = globalProgress.value;
+    globalProgress.value = {};
+    return () => {
+      globalProgress.value = before;
+    };
+  },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    const body = await openAppearanceMenu(canvasElement);
+    await findVisible(body, '[data-slot="appearance-new-badge"]');
   },
 });

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -41,7 +42,8 @@ class TenantHomepageContent extends Model
 
     private function forgetCachedHomepage(): void
     {
-        Cache::tags(['homepage'])->forget("homepage_content_{$this->tenant_id}_{$this->locale}");
+        // Other tenants and locales cache fallbacks to this row, so flush the whole tag after commit.
+        DB::afterCommit(static fn () => Cache::tags(['homepage'])->flush());
     }
 
     public function content(): BelongsTo

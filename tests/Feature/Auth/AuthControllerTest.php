@@ -118,14 +118,14 @@ function attachCurrentDutyHolder(Duty $duty, User $user): void
     ]);
 }
 
-test('Microsoft login stores the token on a matched user', function (): void {
+test('Microsoft login signs in a matched user without storing the token', function (): void {
     $user = User::factory()->create(['email' => 'rep@example.com']);
     fakeMicrosoftCallbackUser('rep@example.com');
 
     $this->get(route('microsoft.callback'))->assertRedirect(route('dashboard'));
 
     $this->assertAuthenticatedAs($user);
-    expect($user->fresh()->microsoft_token)->toBe('access-token');
+    expect($user->fresh()->microsoft_token)->toBeNull();
 });
 
 test('Microsoft login cancelled by the user returns to login with a status', function (): void {
@@ -187,7 +187,7 @@ test('Microsoft login through a duty email signs in its single current holder', 
     $this->get(route('microsoft.callback'))->assertRedirect(route('dashboard'));
 
     $this->assertAuthenticatedAs($user);
-    expect($user->fresh()->microsoft_token)->toBe('access-token');
+    expect($user->fresh()->microsoft_token)->toBeNull();
 });
 
 test('Microsoft login through a duty email with several holders is refused', function (): void {

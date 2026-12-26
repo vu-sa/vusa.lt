@@ -15,7 +15,7 @@
       class="overflow-hidden bg-card"
     >
       <template #default="{ item }">
-        <ActivityRequestHistoryRow :request="item" @answer="spotlight.dismiss()" />
+        <ActivityRequestHistoryRow :request="item" />
       </template>
     </CollectionRowList>
     <Button v-if="history.next_page" variant="outline" voice="sentence" class="mt-4 min-h-11" :disabled="loading" @click="loadMore">
@@ -33,7 +33,6 @@ import { MailQuestion } from '@lucide/vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 
 import type { ActivityRequestHistoryItem } from './InstitutionActivityRequestHistory.vue';
 import ActivityRequestHistoryRow from './ActivityRequestHistoryRow.vue';
@@ -47,7 +46,6 @@ export interface UserActivityRequestHistory {
 const props = defineProps<{ history: UserActivityRequestHistory }>();
 const requests = ref<ActivityRequestHistoryItem[]>([]);
 const loading = ref(false);
-const spotlight = useFeatureSpotlight('user-activity-requests-v1');
 
 watch(() => props.history, (history) => {
   const incoming = new Set(history.data.map(request => request.id));

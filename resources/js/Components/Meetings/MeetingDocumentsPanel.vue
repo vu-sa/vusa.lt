@@ -6,7 +6,7 @@
     :empty="documents.length === 0"
   >
     <template #action>
-      <div v-if="canUpdate" class="flex flex-wrap items-center gap-2">
+      <div v-if="canLink || canPick" class="flex flex-wrap items-center gap-2">
         <MeetingPendingDocumentsDialog
           v-if="hasPending"
           :meeting-id
@@ -14,7 +14,7 @@
           @confirm="linkInTurn"
         />
 
-        <FilePicker v-if="pickerAvailable" @pick="linkFromSharepoint">
+        <FilePicker v-if="canPick && pickerAvailable" @pick="linkFromSharepoint">
           <template #trigger>
             <Button type="button" variant="outline" size="sm" voice="sentence" :disabled="picking">
               <Spinner v-if="picking" class="mr-1.5 size-3.5" />
@@ -25,6 +25,7 @@
         </FilePicker>
 
         <CollectionSelectDialog
+          v-if="canLink"
           v-model:open="pickerOpen"
           collection="documents"
           multiple
@@ -80,7 +81,7 @@
           </span>
         </div>
         <button
-          v-if="canUpdate"
+          v-if="canUnlink && document.can_update"
           type="button"
           class="flex size-8 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-destructive pointer-coarse:size-11"
           :title="$t('Atsieti dokumentą')"
@@ -122,6 +123,7 @@ export interface MeetingDocument {
   anonymous_url: string | null;
   /** Normalized `lt` / `en` / `unknown` — see Document::languageCode(). */
   language_code?: string | null;
+  can_update?: boolean;
 }
 
 /** `unknown` earns no chip — an unlabelled file is not a claim about its language. */
@@ -138,12 +140,15 @@ const props = defineProps<{
   /** …or from any institution of these tenants — internal bodies' paperwork is filed under
    *  the central institution of the same tenant, not under the body itself. */
   tenantShortnames?: string[];
-  canUpdate?: boolean;
+  canLink?: boolean;
+  canPick?: boolean;
+  /** Whether the meeting may be edited; each document also needs its own `can_update`. */
+  canUnlink?: boolean;
   /** Unpublished SharePoint files of the meeting's padaliniai, offered to publish and link. */
   pendingDocuments?: DocumentFolderRow[];
 }>();
 
-const hasPending = computed(() => Boolean(props.canUpdate && props.pendingDocuments?.length));
+const hasPending = computed(() => Boolean(props.canLink && props.pendingDocuments?.length));
 
 const pickerOpen = ref(false);
 
@@ -157,7 +162,8 @@ const documentFilter = computed(() => {
     clauses.push(`tenant_shortname:=[${props.tenantShortnames.map(name => `\`${name}\``).join(',')}]`);
   }
 
-  return clauses.length ? clauses.join(' || ') : undefined;
+  // The search joins this with the chosen facets by `&&`, which binds tighter than `||`.
+  return clauses.length > 1 ? `(${clauses.join(' || ')})` : clauses[0];
 });
 
 /** Already-linked rows are shown as unselectable rather than silently failing on confirm. */
@@ -196,7 +202,10 @@ const linkFromSharepoint = (items: Item[]) => {
     { documents: pickedDocuments(items) },
     {
       preserveScroll: true,
-      onError: errors => errors.documents && toast.error(errors.documents),
+      onError: (errors) => {
+        const message = errors.documents ?? errors.document_id;
+        if (message) toast.error(message);
+      },
       onFinish: () => { picking.value = false; },
     },
   );

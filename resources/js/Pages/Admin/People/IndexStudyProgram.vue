@@ -9,6 +9,7 @@
     default-view="table"
     :item-key="program => String(program.id)"
     :columns
+    record-dates
     table-fixed
     :selectable="mergeMode"
     :trash="{ resource: 'studyPrograms', count: deletedCount, active: isTrash }"
@@ -35,7 +36,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key, item.force_delete_blocked_reason)">
+      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key, item.force_delete_blocked_reason)">
         <div class="min-w-0 flex-1">
           <CollectionPrimaryCell :title="item.name" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studyPrograms.edit', item.id)" />
           <p class="mt-2 text-xs text-muted-foreground">
@@ -61,7 +62,6 @@
       <span v-else-if="column.key === 'curators'" class="line-clamp-2 break-words" :title="linksOf(item).curators.join(', ')">
         {{ linksOf(item).curators.join(', ') || '—' }}
       </span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #bulk-actions="{ selected }">
@@ -93,7 +93,6 @@ import { computed, ref, toRef } from 'vue';
 
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import { formatRecordDate } from '@/Utils/dateTime';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import type { CollectionColumn } from '@/Components/Collection/types';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
@@ -213,7 +212,5 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-32', sortField: 'tenant' },
   { key: 'committees', label: $t('Komitetas'), class: 'w-64', defaultHidden: true },
   { key: 'curators', label: $t('Kuratorius'), class: 'w-52', defaultHidden: true },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 </script>

@@ -31,7 +31,7 @@
         <span v-if="action === labelledAction" class="min-w-0 truncate">{{ fullLabels || stacked ? action.label : (action.shortLabel ?? action.label) }}</span>
       </component>
     </template>
-    <RecordActionMenu :actions="overflowActions" :spotlight trigger-size="row" @select="emit('select', $event)" @navigate="emit('navigate', $event)" />
+    <RecordActionMenu :actions="overflowActions" trigger-size="row" @select="emit('select', $event)" @navigate="emit('navigate', $event)" />
   </div>
 </template>
 
@@ -51,7 +51,6 @@ export type CollectionRowAction = AdminRecordAction;
 const props = defineProps<{
   actions: CollectionRowAction[];
   fullLabels?: boolean;
-  spotlight?: boolean;
   layout?: 'preview';
   /** For `CollectionRow`: its title covers secondary open links on wide rows. */
   stacked?: boolean;

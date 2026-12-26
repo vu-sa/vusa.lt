@@ -11,6 +11,7 @@ return [
         'url_max' => 'URL may not be longer than 500 characters.',
         'parent_required' => 'Parent element is required.',
         'parent_integer' => 'Parent element must be a number.',
+        'parent_invalid' => 'The selected parent item is invalid.',
         'tenant_exists' => 'The selected tenant does not exist.',
         'type_invalid' => 'The selected link style is invalid.',
         'image_required' => 'Add an image for the card.',

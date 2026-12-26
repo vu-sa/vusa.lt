@@ -131,7 +131,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { Activity, ChartNoAxesCombined } from '@lucide/vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { provideGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
@@ -338,6 +338,10 @@ watch(tenantMeetings.isFetching, (loading) => {
   else {
     meetingsLoadingVisible.value = false;
   }
+});
+
+onUnmounted(() => {
+  if (meetingsLoadingTimeout) clearTimeout(meetingsLoadingTimeout);
 });
 
 watch(ganttRows.isFetching, (loading) => {

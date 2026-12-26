@@ -128,7 +128,7 @@ import { Deferred, Link } from '@inertiajs/vue3';
 import { useIntersectionObserver } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Building2, Eye } from '@lucide/vue';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { provideGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
@@ -419,8 +419,14 @@ const { startTour, startTourIfNew } = useProductTour({
 provideTour(startTour);
 
 const TOUR_START_DELAY_MS = 1000;
+let tourTimeout: ReturnType<typeof setTimeout> | null = null;
 
 onMounted(() => {
-  setTimeout(() => startTourIfNew(), TOUR_START_DELAY_MS);
+  tourTimeout = setTimeout(() => startTourIfNew(), TOUR_START_DELAY_MS);
+});
+
+onUnmounted(() => {
+  if (tourTimeout) clearTimeout(tourTimeout);
+  if (meetingsLoadingTimeout) clearTimeout(meetingsLoadingTimeout);
 });
 </script>

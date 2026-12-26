@@ -274,39 +274,11 @@
     :can-assign-quota="can?.assignQuota ?? false"
   />
 
-  <SheetForm
-    :open="predecessorSheetOpen"
-    :title="$t('Susieti ankstesnę pareigybę')"
-    :description="$t('Pasirink pareigybę, kurios darbą perėmė ši. Jos nariai bus rodomi šios pareigybės istorijoje.')"
-    :save-label="$t('Susieti')"
-    :processing="predecessorForm.processing"
-    :dirty="!!predecessorChoice"
-    @update:open="predecessorSheetOpen = $event"
-    @submit="linkPredecessor"
-  >
-    <DutySearchField v-model="predecessorChoice" include-inactive :error="predecessorForm.errors.predecessor_id" />
-    <FormFieldWrapper
-      id="predecessor-effective-on"
-      :label="$t('Nuo')"
-      required
-      :hint="$t('Diena, nuo kurios ši pareigybė perėmė darbą. Pasiūlyta pagal pirmąjį laikotarpį arba kadenciją.')"
-      :error="predecessorForm.errors.effective_on"
-    >
-      <DatePicker
-        :model-value="predecessorForm.effective_on"
-        @update:model-value="(value?: Date) => predecessorForm.effective_on = value ? formatDate(value) : ''"
-      />
-    </FormFieldWrapper>
-  </SheetForm>
-
-  <ConfirmDialog
-    :open="foldTarget !== null"
-    :title="$t('Paversti pervadinimu?')"
-    :description="$t('„:name“ laikotarpiai bus perkelti į šią pareigybę, jos pavadinimas išsaugotas kaip ankstesnis, o pati pareigybė ištrinta.', { name: foldTarget?.name ?? '' })"
-    :confirm-label="$t('Paversti pervadinimu')"
-    destructive
-    @update:open="!$event && (foldTarget = null)"
-    @confirm="foldIntoRename"
+  <DutyPredecessorDialogs
+    v-model:open="predecessorSheetOpen"
+    v-model:fold-target="foldTarget"
+    :duty-id="duty.id"
+    :suggested-link-date="lineage?.suggestedLinkDate"
   />
 
   <ExOfficioReviewSheet v-if="exOfficioReviewOpen" v-model:open="exOfficioReviewOpen" :duty-id="duty.id" />
@@ -342,8 +314,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
-import { Deferred, Link, router, useForm } from '@inertiajs/vue3';
+import { computed, onMounted, ref } from 'vue';
+import { Deferred, Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
   Briefcase,
@@ -375,25 +347,23 @@ import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import DutyLineageTimeline, { type LineageLinkedDuty } from '@/Components/Duties/DutyLineageTimeline.vue';
-import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
-import { DatePicker } from '@/Components/ui/date-picker';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import RecordPage, { type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
-import { ConfirmDialog, OverviewSection, SheetForm } from '@/Components/Patterns';
+import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { operatingStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import ExOfficioReviewSheet from '@/Features/Admin/DutiableTimeline/ExOfficioReviewSheet.vue';
 import { DutiableTimelineDialog } from '@/Features/Admin/DutiableTimeline';
-import { AssignDutyUserSheet, DutySearchField, MemberTermRow, dutyNameOn, termStatus, type DutyHit, type QuotaTenant } from '@/Features/Admin/Occupancy';
+import { AssignDutyUserSheet, DutyPredecessorDialogs, MemberTermRow, dutyNameOn, groupByTerm, type QuotaTenant } from '@/Features/Admin/Occupancy';
 import DutyResponsibilitiesSection from '@/Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue';
 import { FileableFilesPanel } from '@/Components/Files';
 import { Skeleton } from '@/Components/ui/skeleton';
 import type { TenantType, ResponsibilityPurpose, ResponsibilityScope } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
-import { formatDate, todayIso } from '@/Utils/dateTime';
+import { todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 import { deleteDialog } from '@/Utils/deleteDialog';
 
@@ -651,21 +621,11 @@ const { report: accessWarningReport, open: accessWarningOpen, guardedSubmit, con
 const canAssignMembers = computed(() => props.can?.managePeople ?? false);
 const canManageDuty = computed(() => props.can?.update ?? false);
 
-const holdersWhere = (wanted: ReturnType<typeof termStatus>) => {
-  const today = todayIso();
-
-  return (props.duty.users ?? []).filter((user: DutyHolder) =>
-    !!user.pivot && termStatus(user.pivot, today) === wanted);
-};
-
-// Ordered by the server, the same way as the public contacts page.
-const currentHolders = computed(() => holdersWhere('current'));
-const upcomingHolders = computed(() => holdersWhere('upcoming'));
-const termDay = (value?: string | null) => String(value ?? '').slice(0, 10);
-// Newest first: by the last day in office, then by when the term began.
-const historicalHolders = computed(() => holdersWhere('ended').sort((a: DutyHolder, b: DutyHolder) =>
-  termDay(b.pivot?.end_date).localeCompare(termDay(a.pivot?.end_date))
-  || termDay(b.pivot?.start_date).localeCompare(termDay(a.pivot?.start_date))));
+// Current and upcoming keep the server's order, the same as on the public contacts page.
+const holderGroups = computed(() => groupByTerm((props.duty.users ?? []).filter(user => !!user.pivot)));
+const currentHolders = computed(() => holderGroups.value.current);
+const upcomingHolders = computed(() => holderGroups.value.upcoming);
+const historicalHolders = computed(() => holderGroups.value.ended);
 const isActive = computed(() => props.duty.is_active !== false);
 // An inactive duty is expected to be empty; only a staffed one can be vacant.
 const isVacant = computed(() => isActive.value && currentHolders.value.length === 0);
@@ -828,40 +788,10 @@ onMounted(() => {
 });
 
 const predecessorSheetOpen = ref(false);
-const predecessorChoice = ref<DutyHit | null>(null);
-const predecessorForm = useForm({ predecessor_id: '', effective_on: '' });
-
-watch(predecessorSheetOpen, (isOpen) => {
-  if (isOpen) {
-    predecessorChoice.value = null;
-    predecessorForm.reset();
-    predecessorForm.clearErrors();
-    predecessorForm.effective_on = props.lineage?.suggestedLinkDate ?? todayIso();
-  }
-});
-
-const linkPredecessor = () => {
-  predecessorForm.predecessor_id = predecessorChoice.value?.id ?? '';
-  predecessorForm.post(route('duties.predecessors.store', props.duty.id), {
-    preserveScroll: true,
-    onSuccess: () => {
-      predecessorSheetOpen.value = false;
-    },
-  });
-};
+const foldTarget = ref<LineageLinkedDuty | null>(null);
 
 const unlinkPredecessor = (linked: LineageLinkedDuty) => {
   router.delete(route('duties.predecessors.destroy', [props.duty.id, linked.link_id]), { preserveScroll: true });
-};
-
-const foldTarget = ref<LineageLinkedDuty | null>(null);
-const foldIntoRename = () => {
-  const linked = foldTarget.value;
-  foldTarget.value = null;
-
-  if (linked) {
-    router.post(route('duties.predecessors.foldRename', [props.duty.id, linked.link_id]), {}, { preserveScroll: true });
-  }
 };
 
 const deleteDuty = () => {

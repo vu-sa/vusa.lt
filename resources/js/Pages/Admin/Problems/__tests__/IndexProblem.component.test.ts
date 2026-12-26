@@ -1,10 +1,14 @@
+import { usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { ArrowUpRight } from '@lucide/vue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 import type { CollectionColumn } from '@/Components/Collection/types';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
 
 import IndexProblem from '../IndexProblem.vue';
@@ -72,5 +76,41 @@ describe('problem collection guidance', () => {
     expect(actions.find(action => action.key === 'open')).toMatchObject({ primary: true, icon: ArrowUpRight, href: route('problems.show', 'p1') });
     expect(actions.find(action => action.key === 'edit')).toMatchObject({ role: 'edit', href: route('problems.edit', 'p1') });
     wrapper.unmount();
+  });
+
+  it('uses per-row restore and forceDelete flags for trashed rows instead of global auth.can', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: { forceDelete: { problem: true } } } }));
+
+    try {
+      const collection = { name: 'CollectionPage', props: ['rowActions'], template: '<div />' };
+      const wrapper = mount(IndexProblem, {
+        props: {
+          data: [],
+          meta: { total: 0, current_page: 1, per_page: 50, last_page: 1, from: 0, to: 0 },
+          categories: [],
+          institutions: [],
+          showDeleted: true,
+        },
+        global: { stubs: { ...commonStubs, CollectionPage: collection } },
+      });
+
+      const getActions = wrapper.findComponent(collection).props('rowActions') as (row: Record<string, unknown>) => AdminRecordAction[];
+
+      expect(getActions({ id: 'p1', title: 'P1', can_restore: true, can_force_delete: false })).toMatchObject([
+        { key: 'restore:p1', primary: true },
+      ]);
+      expect(getActions({ id: 'p2', title: 'P2', can_restore: false, can_force_delete: true })).toMatchObject([
+        { key: 'forceDelete:p2:P2', destructive: true },
+      ]);
+      expect(getActions({ id: 'p3', title: 'P3', can_restore: true, can_force_delete: true })).toMatchObject([
+        { key: 'restore:p3', primary: false },
+        { key: 'forceDelete:p3:P3', destructive: true },
+      ]);
+      expect(getActions({ id: 'p4', title: 'P4', can_restore: false, can_force_delete: false })).toEqual([]);
+      wrapper.unmount();
+    }
+    finally {
+      vi.mocked(usePage).mockImplementation(() => createMockPage());
+    }
   });
 });

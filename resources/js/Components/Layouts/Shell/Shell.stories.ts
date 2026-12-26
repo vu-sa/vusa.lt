@@ -71,6 +71,26 @@ export const WorkspacePickerOpen = meta.story({
   },
 });
 
+/** Another workspace fades its own pages in beside it, while the old pane fades out where it stood. */
+export const WorkspacePickerSwitch = meta.story({
+  ...WorkspacePickerOpen.input,
+  play: async ({ canvasElement }) => {
+    await userEvent.hover(within(canvasElement).getByRole('button'));
+
+    const body = within(document.body);
+    await userEvent.hover(await body.findByRole('link', { name: 'Rezervacijos' }));
+    const old = await body.findByRole('navigation', { name: 'Rezervacijos' });
+    const { top } = old.style;
+
+    await userEvent.hover(body.getByRole('link', { name: /^Mano/ }));
+    const pages = await body.findByRole('navigation', { name: 'Mano' });
+    await expect(pages).not.toBe(old);
+    await expect(old.style.top).toBe(top);
+    await waitFor(() => expect(old).not.toBeInTheDocument());
+    await waitFor(() => expect(pages).toBeVisible());
+  },
+});
+
 export const BottomBarPhone = meta.story({
   ...phoneBar,
   render: () => ({

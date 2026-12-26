@@ -71,7 +71,7 @@
     </PopoverAnchor>
     <PopoverContent
       v-if="mode !== 'native'"
-      class="w-auto p-0"
+      class="w-auto overflow-hidden p-0"
       align="start"
       @open-auto-focus="event => typing && event.preventDefault()"
       @interact-outside="keepOpenInField"

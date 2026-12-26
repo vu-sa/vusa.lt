@@ -128,6 +128,21 @@ export function descriptionMatch(document: SearchMatchDocument, field?: string):
   return (field ? document._searchFieldMatches?.[field] : undefined) ?? document._searchMatch;
 }
 
+/**
+ * The excerpt from a document's file: a literal match, or another form of the word found through the stemmed text
+ * when nothing the row shows explains the hit.
+ */
+export function fileTextMatch(document: SearchMatchDocument & { summary?: string | null; content_type?: string | null }): SearchMatch | undefined {
+  if (document._searchMatch) return document._searchMatch.field === 'body' ? document._searchMatch : undefined;
+  if (document._searchFieldMatches || hasIdentityMatch({ ...document })) return undefined;
+
+  const stemmed = document._searchTitleMatches?.find(match => match.field.startsWith('search_text_'));
+  const shown = `${document.summary ?? ''} ${document.content_type ?? ''}`.toLocaleLowerCase();
+  const isShown = stemmed?.segments.some(segment => segment.matched && shown.includes(segment.text.toLocaleLowerCase()));
+
+  return stemmed && !isShown ? { ...stemmed, field: 'body' } : undefined;
+}
+
 /** Re-highlights a field's matched terms inside the text a row actually displays (e.g. a shortened label). */
 export function highlightText(text: string, match?: SearchMatch): SearchMatch | undefined {
   if (!match) return undefined;

@@ -63,15 +63,16 @@ Puslapio viršuje spausk **Naujas baneris** (arba eik adresu `/mano/banners/crea
 
 1. **Pavadinimas** – įrašyk partnerio arba akcijos pavadinimą (privalomas laukas). Jis padeda atpažinti banerį sąraše ir naudojamas kaip alternatyvusis paveikslėlio tekstas.
 2. **Nuoroda** – įklijuok visą adresą (su `https://`), į kurį lankytojas pateks paspaudęs banerį. Šalia esantis mygtukas leidžia atidaryti ir patikrinti įvestą adresą naujame lange.
-3. **Paveikslėlis** – įkelk skydelio failą. Formoje logotipas rodomas tokio dydžio, kokį matys lankytojai. Jei aplink logotipą yra daug tuščios vietos, apkirpk ją, kad jis nebūtų rodomas per mažas.
-4. **Būsena** – dešiniajame skydelyje nustatyk, ar baneris iškart taps aktyvus, ar bus neaktyvus.
-5. Spausk **Išsaugoti**.
+3. **Padalinys** – matomas tik turint teises keliuose padaliniuose. Iš pradžių parinktas pagrindinis VU SA padalinys, kurio baneriai rodomi visų padalinių svetainėse.
+4. **Paveikslėlis** – įkelk skydelio failą. Formoje logotipas rodomas tokio dydžio, kokį matys lankytojai. Jei aplink logotipą yra daug tuščios vietos, apkirpk ją, kad jis nebūtų rodomas per mažas.
+5. **Būsena** – dešiniajame skydelyje nustatyk, ar baneris iškart taps aktyvus, ar bus neaktyvus.
+6. Spausk **Išsaugoti**.
 
-Naujai sukurtas baneris automatiškai priskiriamas tavo atstovaujamam padaliniui (arba bendrai VU SA, jei turi centrinio biuro teises).
+Turint teises tik viename padalinyje, baneris priskiriamas jam automatiškai.
 
 ### Redagavimas
 
-Norėdamas pakeisti banerio nuorodą, pavadinimą ar paveikslėlį, sąraše paspausk banerio pavadinimo arba pasirink veiksmų meniu **Redaguoti**. Atlikęs pakeitimus spausk **Išsaugoti**.
+Norėdamas pakeisti banerio nuorodą, pavadinimą ar paveikslėlį, sąraše paspausk banerio pavadinimo arba pasirink veiksmų meniu **Redaguoti**. Ten pat galima pakeisti padalinį – baneris tada atsiduria jo banerių gale. Atlikęs pakeitimus spausk **Išsaugoti**.
 
 ### Šalinimas ir atkūrimas
 

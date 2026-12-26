@@ -10,6 +10,7 @@
     :item-key="formKey"
     :trash="{ resource: 'forms', count: deletedCount ?? 0, active: isDeleted }"
     :columns
+    record-dates
     table-fixed
     :search-placeholder="entityText('search', 'form')"
     @row-action="(item, key) => selectRowAction(key, item)"
@@ -24,7 +25,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
+      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
             <Link
@@ -77,10 +78,6 @@
 
       <span v-else-if="column.key === 'registrations_count'" class="tabular-nums">
         {{ item.registrations_count ?? 0 }}
-      </span>
-
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums text-muted-foreground">
-        {{ formatRecordDate(item[column.key]) }}
       </span>
     </template>
 
@@ -221,8 +218,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'path', label: $t('forms.fields.link'), class: 'w-48' },
   { key: 'tenant', label: $tChoice('entities.tenant.model', 1), class: 'w-28' },
   { key: 'registrations_count', label: $t('Registracijos'), class: 'w-32', sortField: 'registrations_count' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 const isFiltered = computed(() => source.query.value.trim() !== '' || source.activeFilterCount.value > 0);

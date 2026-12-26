@@ -8,12 +8,13 @@
     default-view="rows"
     :item-key="item => String(item.id)"
     :columns
+    record-dates
     table-fixed
     :search-placeholder="entityText('search', 'agendaItem')"
     @row-action="(_item, key) => collectionActions.select(key)"
   >
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :spotlight="item === source?.items.value[0]" :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" @select="key => collectionActions.select(key)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" @select="key => collectionActions.select(key)">
         <div class="min-w-0 flex-1">
           <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches" :title="item.title || $t('Be pavadinimo')" :href="route('agendaItems.show', item.id)" :sub="[item.meeting_title, getSearchTranslation(item, 'institution_name')].filter(Boolean).join(' · ')" />
           <AgendaItemTypeMark class="mt-1 text-xs" :type="item.type" />
@@ -26,7 +27,6 @@
       <AgendaItemTypeMark v-else-if="column.key === 'type'" :type="item.type" />
       <span v-else-if="column.key === 'meeting'">{{ item.meeting_title || '—' }}</span>
       <span v-else-if="column.key === 'institution'">{{ getSearchTranslation(item, 'institution_name') || '—' }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -65,7 +65,6 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState } from '@/Components/Patterns';
 import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import type { AgendaItemSearchResult } from '@/Search/core/types';
-import { formatRecordDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
@@ -85,8 +84,6 @@ const columns: CollectionColumn[] = [
   { key: 'type', label: $t('Tipas'), class: 'w-36' },
   { key: 'meeting', label: $t('Posėdis') },
   { key: 'institution', label: $t('Institucija'), class: 'w-48' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ];
 
 const openActions = (item: AgendaItemSearchResult) => [

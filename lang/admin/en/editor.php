@@ -27,7 +27,6 @@ return [
     'upload_failed' => 'File upload failed',
     'headings' => 'Headings',
     'outline' => 'Outline',
-    'outline_hint' => 'Jump to a heading, section, or block while editing rich content.',
     'published' => 'Published',
     'publish_time' => 'Publication time',
     'save_source_first' => 'Save the original first, then save its new language version.',

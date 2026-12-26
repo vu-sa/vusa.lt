@@ -528,12 +528,12 @@ interface CalendarFormData {
   location: LocalizedText;
   organizer: LocalizedText;
   cto_url: LocalizedText;
-  facebook_url: string | null;
+  facebook_url: string;
   date: string | null;
   end_date: string | null;
   tenant_id: number | null;
   event_type_id: number | null;
-  meeting_id: string | null;
+  meeting_id?: string | null;
   is_draft: boolean;
   is_all_day: boolean;
   is_international: boolean;
@@ -542,15 +542,21 @@ interface CalendarFormData {
   main_image_media: ImageData | null;
   images: File[];
   tags: number[];
-  keep_old_url: boolean;
+  keep_old_url?: boolean;
 }
 
-// Prepare form data
-const formData = {
-  ...props.calendar,
+const baseFormData = {
   title: {
     lt: props.calendar.title?.lt ?? '',
     en: props.calendar.title?.en ?? '',
+  },
+  permalink: {
+    lt: props.calendar.permalink?.lt ?? '',
+    en: props.calendar.permalink?.en ?? '',
+  },
+  description: {
+    lt: props.calendar.description?.lt ?? '',
+    en: props.calendar.description?.en ?? '',
   },
   location: {
     lt: props.calendar.location?.lt ?? '',
@@ -564,22 +570,28 @@ const formData = {
     lt: props.calendar.cto_url?.lt ?? '',
     en: props.calendar.cto_url?.en ?? '',
   },
-  description: {
-    lt: props.calendar.description?.lt ?? '',
-    en: props.calendar.description?.en ?? '',
-  },
-  permalink: {
-    lt: props.calendar.permalink?.lt ?? '',
-    en: props.calendar.permalink?.en ?? '',
-  },
+  facebook_url: props.calendar.facebook_url ?? '',
+  date: props.calendar.date ?? null,
+  end_date: props.calendar.end_date ?? null,
+  tenant_id: props.calendar.tenant_id ?? null,
+  event_type_id: props.calendar.event_type_id ?? null,
+  is_draft: Boolean(props.calendar.is_draft),
+  is_all_day: Boolean(props.calendar.is_all_day),
+  is_international: Boolean(props.calendar.is_international),
+  is_remote: Boolean(props.calendar.is_remote),
+  hero_style: props.calendar.hero_style ?? ('card' as CalendarEventForm['hero_style']),
   // Events that predate media-held focal points still carry theirs in the column.
   main_image_media: props.calendar.main_image_media
     ? { ...props.calendar.main_image_media, focal_point: props.calendar.main_image_media.focal_point ?? props.calendar.main_image_focal_point ?? null }
     : null,
-  meeting_id: props.meeting?.id ?? null,
-  keep_old_url: true,
-  tags: props.calendar.tags ?? [],
-} as unknown as CalendarFormData;
+  images: [] as File[],
+  tags: [...(props.calendar.tags ?? [])],
+};
+
+// StoreCalendarRequest validates meeting_id; UpdateCalendarRequest validates keep_old_url.
+const formData = (props.submitMethod === 'post'
+  ? { ...baseFormData, meeting_id: props.meeting?.id ?? null }
+  : { ...baseFormData, keep_old_url: true }) as unknown as CalendarFormData;
 
 const form = props.rememberKey
   ? useForm(props.rememberKey, formData).withPrecognition(props.submitMethod, props.submitUrl)
@@ -614,6 +626,10 @@ const isMeetingDialogOpen = ref(false);
 const isTimingLocked = computed(() => Boolean(props.meeting) || pickedMeeting.value !== null);
 
 watch(pickedMeeting, (hit) => {
+  if (props.submitMethod !== 'post') {
+    return;
+  }
+
   form.meeting_id = hit?.recordId ?? null;
   form.clearErrors('meeting_id');
   if (!hit) {
@@ -807,6 +823,10 @@ const permalinkChanged = computed(() => Boolean(savedPermalink.value)
 
 // A choice made for one save must not silently apply to a later one.
 watch(() => props.calendar?.updated_at, () => {
+  if (props.submitMethod !== 'patch') {
+    return;
+  }
+
   form.keep_old_url = true;
   form.defaults({ keep_old_url: true });
 });

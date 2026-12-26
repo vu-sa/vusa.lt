@@ -19,14 +19,17 @@ class AgendaItemGoalController extends AdminController
     // Authorized in LinkAgendaItemGoalRequest: the agenda item and the selected goal.
     public function store(LinkAgendaItemGoalRequest $request, AgendaItem $agendaItem): RedirectResponse
     {
-        $goal = Goal::query()->findOrFail($request->validated('goal_id'));
         $agendaItem->loadMissing('meeting');
+        $meeting = $agendaItem->meeting;
+        abort_if($meeting === null, 404);
+
+        $goal = Goal::query()->findOrFail($request->validated('goal_id'));
 
         $goal->steps()->firstOrCreate(['agenda_item_id' => $agendaItem->id], [
             'title' => $agendaItem->is_private
                 ? ['lt' => AgendaItemPresenter::publicTitle($agendaItem, 'lt'), 'en' => AgendaItemPresenter::publicTitle($agendaItem, 'en')]
                 : ($agendaItem->getTranslations('title') ?: ['lt' => (string) $agendaItem->title]),
-            'happened_on' => ($agendaItem->meeting->start_time ?? now())->toDateString(),
+            'happened_on' => ($meeting->start_time ?? now())->toDateString(),
             'created_by' => $request->user()->id,
         ]);
 

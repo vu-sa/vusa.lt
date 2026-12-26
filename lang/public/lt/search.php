@@ -7,7 +7,6 @@ return [
     'facet_search_loading' => 'Ieškoma parinkčių…',
     'facet_only' => 'Tik šis',
     'facet_none_is_all' => 'Nieko nepažymėjus rodoma viskas.',
-    'filters_spotlight_title' => 'Ieškok filtro parinkčių',
     // Search interface
     'searching' => 'Ieškoma...',
 
@@ -32,6 +31,7 @@ return [
 
     // Internet shortcut (.url) documents
     'document_link_badge' => 'Nuoroda',
+    'document_found_in_text' => 'Rasta tekste',
     'document_link_hint' => 'Šis įrašas veda į išorinę svetainę',
     'document_link_unresolved' => 'Šis įrašas yra nuoroda į išorinę svetainę, tačiau tikslus adresas dar nenustatytas – atsidarys „SharePoint" peržiūra.',
     'document_copy_link_success' => 'Nuoroda nukopijuota į iškarpinę!',

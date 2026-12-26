@@ -854,16 +854,6 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     state.newUsersToCreate.push(userData);
   };
 
-  const removeNewUserToCreate = (index: number) => {
-    state.newUsersToCreate.splice(index, 1);
-  };
-
-  const updateNewUserToCreate = (index: number, updates: Partial<NewUserData>) => {
-    if (state.newUsersToCreate[index]) {
-      state.newUsersToCreate[index] = { ...state.newUsersToCreate[index], ...updates };
-    }
-  };
-
   // Submission
   const submitChanges = (acknowledgeAccessChange = false) => {
     if (!state.duty || !hasChanges.value || quotaExceeded.value || !validateUsers()) return;
@@ -936,23 +926,6 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     });
   };
 
-  // Reset wizard
-  const reset = () => {
-    cadences.value = [];
-    state.currentStep = 1;
-    state.maxCompletedStep = 0;
-    state.institution = undefined;
-    state.duty = undefined;
-    clearChanges();
-    state.errors = {};
-    state.validation = {
-      institution: false,
-      duty: false,
-      users: false,
-      canProceed: false,
-    };
-  };
-
   return {
     state: readonly(state) as DeepReadonly<DutyUserWizardState>,
     /** The writable state, for keeping it across a remount. */
@@ -960,9 +933,7 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
 
     // Computed
     totalSteps,
-    currentStepValid,
     canProceedToNext,
-    canGoToPrevious,
     currentUsers,
     holderFacts,
     quota,
@@ -971,7 +942,6 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     currentUserCount,
     projectedUserCount,
     hasChanges,
-    lazyDataLoaded: readonly(lazyDataLoaded),
 
     // Step navigation
     goToStep,
@@ -1006,17 +976,10 @@ export function useDutyUserWizard(options: UseDutyUserWizardOptions = {}) {
     clearChanges,
     clearDuty,
     addNewUserToCreate,
-    removeNewUserToCreate,
-    updateNewUserToCreate,
 
     setCadences,
 
     // Actions
     submitChanges,
-    reset,
-    validateUsers,
-
-    // Helpers
-    formatDateForDisplay,
   };
 }

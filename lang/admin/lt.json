@@ -13,8 +13,6 @@
   "Klausimai": "Klausimai",
   "Mano administruojami": "Mano administruojami",
   "VU SA ištekliai pirmiausia": "VU SA ištekliai pirmiausia",
-  "Rodyk išteklius tų padalinių, kurių rezervacijas administruoji.": "Rodyk išteklius tų padalinių, kurių rezervacijas administruoji.",
-  "Kiti eilutės veiksmai yra šiame meniu.": "Kiti eilutės veiksmai yra šiame meniu.",
   "Atkurti ir atidaryti": "Atkurti ir atidaryti",
   "Fiksuoti veiklą": "Fiksuoti veiklą",
   "Nevieši posėdžiai": "Nevieši posėdžiai",
@@ -148,7 +146,6 @@
   "Seniausi pirmiausia": "Seniausi pirmiausia",
   "Seniausias laiškas": "Seniausias laiškas",
   "Seniausiai atnaujinti": "Seniausiai atnaujinti",
-  "Seniausiai atnaujintos": "Seniausiai atnaujintos",
   "Seniausiai išspręstos": "Seniausiai išspręstos",
   "Seniausiai prisijungę": "Seniausiai prisijungę",
   "Seniausios atnaujintos": "Seniausios atnaujintos",
@@ -158,5 +155,8 @@
   "Juodraštis matomas tik sistemoje. Svetainės lankytojai jo negali atidaryti net turėdami dabartinę ar ankstesnę nuorodą.": "Juodraštis matomas tik sistemoje. Svetainės lankytojai jo negali atidaryti net turėdami dabartinę ar ankstesnę nuorodą.",
   "Keisti laikotarpį": "Keisti laikotarpį",
   "Nepavyko atverti laikotarpio. Atnaujink puslapį ir bandyk dar kartą.": "Nepavyko atverti laikotarpio. Atnaujink puslapį ir bandyk dar kartą.",
-  "Nepavyko įkelti duomenų. Bandyk dar kartą.": "Nepavyko įkelti duomenų. Bandyk dar kartą."
+  "Nepavyko įkelti duomenų. Bandyk dar kartą.": "Nepavyko įkelti duomenų. Bandyk dar kartą.",
+  "Schemos valdymas": "Schemos valdymas",
+  "Paleisti animaciją": "Paleisti animaciją",
+  "Sustabdyti animaciją": "Sustabdyti animaciją"
 }

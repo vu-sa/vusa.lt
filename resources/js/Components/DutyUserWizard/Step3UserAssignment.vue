@@ -167,8 +167,8 @@ import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
-import { apiRequest } from '@/Composables/useApi';
-import { emptyStudyDetails, type DutyCadenceDates, type useDutyUserWizard, type UserChange } from '@/Composables/useDutyUserWizard';
+import { useDutyCadences } from '@/Composables/useDutyCadences';
+import { emptyStudyDetails, type useDutyUserWizard, type UserChange } from '@/Composables/useDutyUserWizard';
 import { formatDate, todayIso, toIsoDay } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
@@ -189,33 +189,13 @@ const page = usePage();
 const locale = computed(() => page.props.app?.locale);
 const countClass = 'rounded-sm border border-border bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground';
 
-const loadingCadences = ref(false);
-const isLoadingStepData = loadingCadences;
+const { cadences, loading: isLoadingStepData } = useDutyCadences(() => wizard.state.duty?.id ?? null);
 
-watch(() => wizard.state.duty?.id, async (dutyId, _, onCleanup) => {
-  if (!dutyId) return;
-
-  const request = new AbortController();
-  onCleanup(() => request.abort());
-  loadingCadences.value = true;
-  try {
-    const response = await apiRequest<DutyCadenceDates[]>(route('api.v1.admin.duties.cadences', dutyId), {
-      signal: request.signal,
-    });
-
-    if (!request.signal.aborted) {
-      wizard.setCadences(response.data ?? []);
-    }
+watch(cadences, (list) => {
+  if (wizard.state.duty?.id) {
+    wizard.setCadences(list);
   }
-  catch (error) {
-    if (!request.signal.aborted) throw error;
-  }
-  finally {
-    if (!request.signal.aborted) {
-      loadingCadences.value = false;
-    }
-  }
-}, { immediate: true });
+});
 
 const tenantQuota = computed(() => wizard.quota.value?.limit ?? null);
 const usersToAdd = computed(() => (wizard.state.userChanges as UserChange[]).filter(change => change.action === 'add'));

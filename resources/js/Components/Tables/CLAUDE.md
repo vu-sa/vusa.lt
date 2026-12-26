@@ -17,8 +17,8 @@ selection bar, trash) and never learns where rows come from. Pick the source by 
 | Source (`@/Composables/useCollectionSource`) | Use for | Backend |
 |---|---|---|
 | `useTypesenseCollectionSource` | big searchable collections already in Typesense (pages, news, institutions, meetings, documents, resources) | scoped search key; the controller sends no rows |
-| `useDatabaseCollectionSource` | workflow collections with server facets (reservations, problems, forms, tags, calendar, users, duties) | Inertia first page + an `Api\Admin\*ApiController::index` twin via `HasTanstackTables` |
-| `useLocalCollectionSource` | short config lists sent whole as a prop (roles, permissions, types, tenants, study programmes) | `->get()`, no paging |
+| `useDatabaseCollectionSource` | workflow collections with server facets (reservations, problems, forms, calendar, users, duties) | Inertia first page + an `Api\Admin\*ApiController::index` twin via `HasTanstackTables` |
+| `useLocalCollectionSource` | short config lists sent whole as a prop (roles, permissions, types, categories, tags, tenants, study programmes) | `->get()`, no paging |
 
 **Trash is a filter, not a page.** Pass `:trash="{ count: deletedCount, active: isTrashView() }"`;
 the control visits `?showDeleted=true` on the same route. Typesense never indexes deleted rows, so
@@ -35,6 +35,10 @@ both directions; `pinned` keeps a column out of the "Stulpeliai" menu; `defaultH
 
 Shift-click on a row checkbox selects the range since the last toggled row (`toggleRow` in
 `useCollectionTable`).
+
+**`record-dates`** adds the hidden Sukurta / Atnaujinta columns with their cells; the page only offers the four
+`created_at` / `updated_at` sort options. **`compact`** is for a configuration list of a few dozen rows at most:
+one view per screen size, every column always shown, no dates, `?view=` ignored.
 
 **Optimistic changes**: Scout syncs through the queue, so Typesense lags a save. Change rows with
 `source.patchItems(ids, patch)` / `source.hideItems(ids)` before the request and call the

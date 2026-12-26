@@ -149,6 +149,8 @@ const createWrapper = (overrides: Partial<PageProps> = {}) => {
       createAgendaItems: true,
       reorderAgendaItems: true,
       attachInstitution: true,
+      linkDocuments: true,
+      pickDocuments: true,
     },
     completion: { status: 'complete', missingActions: [] },
     ...overrides,
@@ -614,14 +616,14 @@ describe('ShowMeeting.vue', () => {
     expect(wrapper.getComponent({ name: 'MeetingForm' }).props('open')).toBe(true);
     expect(wrapper.get('[data-testid="dropdown-menu-content"]').text()).not.toContain('entity_actions.edit:meeting');
 
-    const abilities = { update: false, delete: false, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false };
+    const abilities = { update: false, delete: false, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false, linkDocuments: false, pickDocuments: false };
     expect(createWrapper({ completion, abilities }).find('[data-testid="meeting-edit"]').exists()).toBe(false);
     expect(createWrapper().find('[data-testid="meeting-edit"]').exists()).toBe(false);
   });
 
   it('lets someone who may only update items complete them', () => {
     const wrapper = createWrapper({
-      abilities: { update: false, delete: false, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false },
+      abilities: { update: false, delete: false, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false, linkDocuments: false, pickDocuments: false },
       completion: {
         status: 'incomplete',
         missingActions: [{ type: 'agenda_item_type_missing', agenda_item_id: 'a2', title: 'Biudžetas', position: 2 }],
@@ -777,7 +779,7 @@ describe('ShowMeeting.vue', () => {
 
 it.each([true, false])('opens the meeting edit sheet from action=edit only for editors (%s)', async (allowed) => {
   window.history.replaceState({}, '', '/mano/meetings/meet1?action=edit&tab=agenda');
-  const wrapper = createWrapper({ abilities: { update: allowed, delete: false, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false } });
+  const wrapper = createWrapper({ abilities: { update: allowed, delete: false, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false, linkDocuments: false, pickDocuments: false } });
   await wrapper.vm.$nextTick();
   expect(wrapper.findComponent({ name: 'MeetingForm' }).props('open')).toBe(allowed);
   if (allowed) expect(new URLSearchParams(window.location.search).has('action')).toBe(false);
@@ -789,7 +791,7 @@ it.each([true, false])('opens the meeting edit sheet from action=edit only for e
 it('ignores duplicate meeting delete confirms while a delete request is in flight', () => {
   vi.clearAllMocks();
   const wrapper = createWrapper({
-    abilities: { update: true, delete: true, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false },
+    abilities: { update: true, delete: true, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false, linkDocuments: false, pickDocuments: false },
   });
 
   const dialog = wrapper.findAllComponents(ConfirmDialog).find(component => String(component.props('description')).includes('meetings.delete_notes'));

@@ -10,6 +10,7 @@
     :available-views="['rows', 'table']"
     :item-key="goal => goal.id"
     :columns
+    record-dates
     table-fixed
     :search-placeholder="entityText('search', 'goal')"
     @row-action="(_item, key) => deleteActions.select(key)"
@@ -27,7 +28,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :spotlight="item === source?.items.value[0]" :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" @select="key => deleteActions.select(key)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" @select="key => deleteActions.select(key)">
         <div class="min-w-0 flex-1">
           <Link :href="route('goals.show', item.id)" data-collection-open class="block truncate font-medium hover:text-brand">
             {{ title(item) }}
@@ -59,7 +60,6 @@
       <span v-else-if="column.key === 'cadence'" class="text-xs tabular-nums">{{ item.cadence?.label ?? '—' }}</span>
       <span v-else-if="column.key === 'steps_count'" class="tabular-nums">{{ item.steps_count }}</span>
       <span v-else-if="column.key === 'problems_count'" class="tabular-nums">{{ item.problems_count }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #empty>
@@ -96,7 +96,6 @@ import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import { goalStatuses } from '@/Constants/statusIcons';
 import { translatedText, type Translated } from '@/Features/Admin/Goals/types';
 import type { GoalStatus } from '@/Types/enums';
-import { formatRecordDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
 interface GoalRow {
@@ -151,8 +150,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'cadence', label: $t('goals.filters.cadence'), class: 'w-28' },
   { key: 'steps_count', label: $tChoice('entities.step.model', 2), class: 'w-24', sortField: 'steps_count' },
   { key: 'problems_count', label: $tChoice('entities.problem.model', 2), class: 'w-24' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 const rowActions = (item: GoalRow): AdminRecordAction[] => [
   { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('goals.show', item.id) },

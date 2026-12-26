@@ -24,7 +24,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions, pinned, view }">
-      <CollectionRow v-if="isTrash" :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key)">
+      <CollectionRow v-if="isTrash" :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key)">
         <CollectionPrimaryCell :match="item._searchMatch" :title-matches="item._searchTitleMatches"
           :title="item.title" :title-lines="2" :sub="getSearchTranslation(item, 'institution_name')" />
         <p class="mt-0.5 text-xs tabular-nums text-muted-foreground">

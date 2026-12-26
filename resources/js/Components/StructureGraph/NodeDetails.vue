@@ -25,8 +25,7 @@
 
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Position } from '@vue-flow/core';
-import { NodeToolbar } from '@vue-flow/node-toolbar';
+import { NodeToolbar, Position } from '@xyflow/vue';
 
 import type { StructureNodeData } from './handles';
 

@@ -1,7 +1,7 @@
 <template>
   <SelectLabel
     data-slot="select-label"
-    :class="cn('px-2 py-1.5 text-sm font-medium', props.class)"
+    :class="cn(menuLabelClass, props.class)"
   >
     <slot />
   </SelectLabel>
@@ -11,6 +11,7 @@
 import type { HTMLAttributes } from 'vue';
 import { SelectLabel, type SelectLabelProps } from 'reka-ui';
 
+import { menuLabelClass } from '@/Components/ui/menu';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<SelectLabelProps & { class?: HTMLAttributes['class'] }>();

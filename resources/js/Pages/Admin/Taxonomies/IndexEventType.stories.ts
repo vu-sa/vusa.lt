@@ -16,10 +16,7 @@ const meta = preview.meta({
   },
   args: {
     abilities: { update: true, delete: true, restore: true },
-    eventTypes: {
-      data: eventTypes.map((type, index) => ({ ...type, name: text(type.name), is_active: index < 2, ...timestamps })) as never,
-      meta: { total: 3, per_page: 50, current_page: 1, last_page: 1, from: 1, to: 3 },
-    },
+    eventTypes: eventTypes.map((type, index) => ({ ...type, name: text(type.name), is_active: index < 2, ...timestamps })) as never,
     deletedCount: 0,
   },
 });

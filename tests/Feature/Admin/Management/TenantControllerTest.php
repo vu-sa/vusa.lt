@@ -6,6 +6,8 @@ use App\Models\Institution;
 use App\Models\Problem;
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 
@@ -333,6 +335,79 @@ describe('authorized access', function (): void {
 
         expect($enMessage)->toBe('Each content part must have content.')
             ->and($ltMessage)->toBe('Kiekvienas turinio blokas turi turėti turinį.');
+    });
+
+    test('clearing all homepage blocks saves an empty list and falls back publicly', function (array $clearedLocales, string $fallback): void {
+        $main = Tenant::main() ?? Tenant::factory()->create(['alias' => 'vusa', 'type' => TenantType::Pagrindinis]);
+        $mainLtContent = Content::factory()->create();
+        $mainLtContent->parts()->create(['type' => 'tiptap', 'json_content' => ['type' => 'doc', 'content' => []], 'order' => 0]);
+        $main->homepageContents()->updateOrCreate(['locale' => 'lt'], ['content_id' => $mainLtContent->id]);
+
+        $unit = Tenant::factory()->create(['alias' => 'emptyhome', 'type' => TenantType::Padalinys]);
+        $unitLtContent = Content::factory()->create();
+        $unitLtContent->parts()->create(['type' => 'tiptap', 'json_content' => ['type' => 'doc', 'content' => []], 'order' => 0]);
+        $unit->homepageContents()->create(['content_id' => $unitLtContent->id, 'locale' => 'lt']);
+
+        $unitEnContent = Content::factory()->create();
+        $unitEnContent->parts()->create(['type' => 'tiptap', 'json_content' => ['type' => 'doc', 'content' => []], 'order' => 0]);
+        $unit->homepageContents()->create(['content_id' => $unitEnContent->id, 'locale' => 'en']);
+
+        foreach ($clearedLocales as $locale) {
+            asUser($this->admin)
+                ->post(route('tenants.updateMainPage', $unit), ['locale' => $locale, 'parts' => []])
+                ->assertRedirect()
+                ->assertSessionHasNoErrors();
+        }
+
+        $fallbackId = ['unit' => $unitLtContent->id, 'main' => $mainLtContent->id][$fallback];
+        expect($unitEnContent->fresh()->parts)->toHaveCount(0);
+
+        // One visit per case: the test router keeps the controller and its loaded tenant between requests.
+        $this->get(route('home', ['subdomain' => $unit->alias, 'lang' => 'en']))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('content.id', $fallbackId));
+    })->with([
+        'English empty: the unit\'s Lithuanian page' => [['en'], 'unit'],
+        'both empty: the main unit\'s page' => [['en', 'lt'], 'main'],
+    ]);
+
+    test('saving or deleting TenantHomepageContent flushes the whole homepage cache tag after commit', function (): void {
+        $content = Content::factory()->create();
+        $fallbackKey = 'homepage_content_other_en';
+        Cache::tags(['homepage'])->put($fallbackKey, 'cached', 60);
+
+        try {
+            DB::transaction(function () use ($content): void {
+                $this->tenant->homepageContents()->create(['content_id' => $content->id, 'locale' => 'lt']);
+                throw new RuntimeException('Rollback homepage write');
+            });
+        } catch (RuntimeException) {
+            // Expected rollback.
+        }
+
+        expect(Cache::tags(['homepage'])->has($fallbackKey))->toBeTrue();
+
+        $homepageContent = $this->tenant->homepageContents()->create(['content_id' => $content->id, 'locale' => 'lt']);
+        expect(Cache::tags(['homepage'])->has($fallbackKey))->toBeFalse();
+
+        Cache::tags(['homepage'])->put($fallbackKey, 'cached', 60);
+        $homepageContent->delete();
+        expect(Cache::tags(['homepage'])->has($fallbackKey))->toBeFalse();
+    });
+
+    test('updating a tenant homepage flushes cached fallbacks for other tenants and locales', function (): void {
+        $content = Content::factory()->create();
+        $this->tenant->homepageContents()->create(['content_id' => $content->id, 'locale' => 'lt']);
+
+        $fallbackKey = 'homepage_content_other_en';
+        Cache::tags(['homepage'])->put($fallbackKey, 'cached', 60);
+
+        asUser($this->admin)
+            ->post(route('tenants.updateMainPage', $this->tenant), ['locale' => 'lt', 'parts' => []])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        expect(Cache::tags(['homepage'])->has($fallbackKey))->toBeFalse();
     });
 });
 

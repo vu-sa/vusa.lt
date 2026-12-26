@@ -9,6 +9,7 @@
     default-view="table"
     :item-key="eventKey"
     :columns
+    record-dates
     table-fixed
     :quick-filters
     :trash="{ resource: 'calendar', count: deletedCount, active: isTrash }"
@@ -26,7 +27,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => select(key, item)">
+      <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-2.5 sm:px-4" @select="key => select(key, item)">
         <template v-if="view !== 'preview'" #lead>
           <CollectionStatusIcon :status="item.is_draft ? contentStatuses.draft : contentStatuses.published" />
         </template>
@@ -67,7 +68,6 @@
         @update:model-value="value => updateEvent(item, { is_draft: value === 'draft' })"
       />
       <ContentViewsCell v-else-if="column.key === 'views'" :state="contentViews.stateOf(item.id)" />
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -255,7 +255,5 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'type', label: $t('Renginio tipas'), class: 'w-44' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 </script>

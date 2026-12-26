@@ -478,7 +478,12 @@ class SharepointDocumentDiscovery
         }
 
         if (! $dryRun) {
-            $document->save();
+            if ($isNew) {
+                $document->disableLogging()->save();
+                $document->enableLogging();
+            } else {
+                $document->save();
+            }
 
             if ($this->needsSync($document, $fileChanged || $driveItemChanged || $restored)) {
                 SyncDocumentFromSharePointJob::dispatch($document);

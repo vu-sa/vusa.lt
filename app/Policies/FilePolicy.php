@@ -83,26 +83,16 @@ class FilePolicy extends ModelPolicy
     }
 
     /**
-     * Helper method to extract padalinys alias from a directory path.
+     * The unit a path belongs to: only `public/files/padaliniai/<unit>/…`, never a deeper folder that happens to share the name.
      */
     protected function getDirectoryPadalinysAlias(string $directory): string
     {
-        $path = explode('/', $directory);
+        $segments = explode('/', $directory);
 
-        if (in_array('padaliniai', $path)) {
-            $index = array_search('padaliniai', $path) + 1;
-
-            if ($index < count($path)) {
-                $padalinys = $path[$index];
-
-                if (Str::startsWith($padalinys, 'vusa')) {
-                    return substr($padalinys, 4);
-                }
-
-                return $padalinys;
-            }
+        if (array_slice($segments, 0, 3) !== ['public', 'files', 'padaliniai']) {
+            return '';
         }
 
-        return '';
+        return Str::chopStart($segments[3] ?? '', 'vusa');
     }
 }

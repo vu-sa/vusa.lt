@@ -7,7 +7,6 @@ return [
     'facet_search_loading' => 'Searching options…',
     'facet_only' => 'Only this',
     'facet_none_is_all' => 'With nothing ticked, everything is shown.',
-    'filters_spotlight_title' => 'Search within filters',
     // Search interface
     'searching' => 'Searching...',
 
@@ -32,6 +31,7 @@ return [
 
     // Internet shortcut (.url) documents
     'document_link_badge' => 'Link',
+    'document_found_in_text' => 'Found in text',
     'document_link_hint' => 'This entry points to an external website',
     'document_link_unresolved' => 'This entry is a link to an external website, but its address has not been resolved yet — a SharePoint preview will open instead.',
     'document_copy_link_success' => 'Link copied to clipboard!',

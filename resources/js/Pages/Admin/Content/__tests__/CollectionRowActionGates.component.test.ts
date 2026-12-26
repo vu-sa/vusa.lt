@@ -29,9 +29,6 @@ vi.mock('@/Composables/useRowAbilities', () => ({
 vi.mock('@/Composables/useAdminNavigation', () => ({
   useAdminNavigation: () => ({ hasCollectionAction: () => false }),
 }));
-vi.mock('@/Composables/useFeatureSpotlight', () => ({
-  useFeatureSpotlight: () => ({ isDismissed: ref(true), dismiss: vi.fn() }),
-}));
 vi.mock('@/Composables/useCollectionSource', () => {
   const source = () => ({
     items: ref([]),
@@ -270,7 +267,7 @@ describe.each(publishingCases.filter(testCase => testCase.rowAbilities))('$prefi
 it('marks stopped event types before the name and mutes them without a duplicate status column', () => {
   const inactive = { id: 1, name: { lt: 'Tipas', en: 'Type' }, slug: 'type', is_active: false };
   const wrapper = mount(IndexEventType, {
-    props: { abilities: { update: true, delete: false, restore: false }, eventTypes: emptyPage },
+    props: { abilities: { update: true, delete: false, restore: false }, eventTypes: [], deletedCount: 0 },
     global: { stubs: {
       CollectionPage: {
         name: 'CollectionPage',

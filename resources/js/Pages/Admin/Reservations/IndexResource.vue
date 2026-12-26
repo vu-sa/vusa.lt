@@ -12,6 +12,7 @@
       :available-views="['cards', 'rows', 'table', 'preview']"
       :item-key="resourceKey"
       :columns
+      record-dates
       table-fixed
       :search-placeholder="entityText('search', 'resource')"
       @quick-filter="toggleQuickFilter"
@@ -98,7 +99,7 @@
       </template>
 
       <template #row="{ item, actions: recordActions, view }">
-        <CollectionRow :spotlight="item === source?.items.value[0]" :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" data-slot="resource-collection-row" @select="key => collectionActions.select(key)">
+        <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" data-slot="resource-collection-row" @select="key => collectionActions.select(key)">
           <div class="flex min-w-0 items-center gap-2">
             <Link
               :href="route('resources.show', item.id)"
@@ -159,7 +160,6 @@
           {{ item.is_reservable ? availabilityLabel(item) : (item.capacity ?? '—') }}
         </span>
         <StatusBadge v-else-if="column.key === 'status' && !item.is_reservable" :status="notReservableStatus" />
-        <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
       </template>
 
       <template #table-action="{ item }">
@@ -241,7 +241,6 @@ import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource'
 import { notReservableStatus } from '@/Constants/statusIcons';
 import { useResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import type { ResourceSearchResult } from '@/Search/core/types';
-import { formatRecordDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
@@ -280,11 +279,6 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => managedIds.value.le
       id: 'managed',
       label: $t('Mano administruojami'),
       active: managedActive.value,
-      spotlight: {
-        id: 'managed-resources-v1',
-        title: $t('Mano administruojami'),
-        description: $t('Rodyk išteklius tų padalinių, kurių rezervacijas administruoji.'),
-      },
     }]
   : []);
 
@@ -303,8 +297,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-32' },
   { key: 'availability', label: $t('reservations.cart.free_column'), class: 'w-32' },
   { key: 'status', label: '', class: 'w-48' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 
 // --- Availability: for the cart's period, or right now until one is picked ---------------------

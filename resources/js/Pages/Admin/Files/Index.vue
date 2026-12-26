@@ -8,24 +8,17 @@
       :lead="$t('files.ui.lead')"
     >
       <template #actions>
-        <SpotlightPopover
+        <Button
           v-if="props.abilities.createDirectory"
-          :title="$t('files.spotlight.title')"
-          :description="$t('files.spotlight.body')"
-          :is-dismissed="spotlight.isDismissed.value"
-          @dismiss="spotlight.dismiss()"
+          type="button"
+          variant="outline"
+          voice="sentence"
+          :aria-label="entityText('add', 'folder')"
+          @click="openCreateFolder"
         >
-          <Button
-            type="button"
-            variant="outline"
-            voice="sentence"
-            :aria-label="entityText('add', 'folder')"
-            @click="openCreateFolder"
-          >
-            <FolderPlus class="size-4" aria-hidden="true" />
-            <span class="hidden sm:inline">{{ entityText('add', 'folder') }}</span>
-          </Button>
-        </SpotlightPopover>
+          <FolderPlus class="size-4" aria-hidden="true" />
+          <span class="hidden sm:inline">{{ entityText('add', 'folder') }}</span>
+        </Button>
         <Button
           v-if="props.abilities.upload"
           type="button"
@@ -78,10 +71,8 @@ import type {
 } from '@/Components/FileManager/types';
 import { useFileSearch } from '@/Components/FileManager/useFileSearch';
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
-import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import StagingNote from '@/Components/StagingNote.vue';
 import { Button } from '@/Components/ui/button';
-import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
@@ -92,7 +83,6 @@ const props = defineProps<{
 }>();
 
 const fileManagerRef = ref<InstanceType<typeof FileManager> | null>(null);
-const spotlight = useFeatureSpotlight('files-folder-actions-v1');
 
 const navigating = ref(false);
 const refreshing = ref(false);
@@ -189,7 +179,6 @@ function handleSearch(query: string, recursive: boolean) {
 }
 
 function openCreateFolder() {
-  void spotlight.dismiss();
   fileManagerRef.value?.openCreateFolder();
 }
 </script>

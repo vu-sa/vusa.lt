@@ -10,6 +10,7 @@
     :item-key="bannerKey"
     :trash="{ resource: 'banners', count: deletedCount ?? 0, active: isDeleted }"
     :columns
+    record-dates
     table-fixed
     :quick-filters
     :search-placeholder="entityText('search', 'banner')"
@@ -26,7 +27,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => deleteActions.select(key)">
+      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => deleteActions.select(key)">
         <div class="flex min-w-0 flex-1 items-center gap-3">
           <HoverCard v-if="item.image_url" :open-delay="150">
             <HoverCardTrigger as-child>
@@ -38,7 +39,7 @@
                 <img :src="item.image_url" :alt="item.title" class="size-full object-cover">
               </button>
             </HoverCardTrigger>
-            <HoverCardContent class="w-80 overflow-hidden rounded-none p-2 shadow-none sm:w-96">
+            <HoverCardContent class="w-80 overflow-hidden p-2 sm:w-96">
               <img :src="item.image_url" :alt="item.title" class="max-h-72 w-full object-contain">
             </HoverCardContent>
           </HoverCard>
@@ -91,7 +92,7 @@
               <img :src="item.image_url" :alt="item.title" class="size-full object-cover">
             </button>
           </HoverCardTrigger>
-          <HoverCardContent class="w-80 overflow-hidden rounded-none p-2 shadow-none sm:w-96">
+          <HoverCardContent class="w-80 overflow-hidden p-2 sm:w-96">
             <img :src="item.image_url" :alt="item.title" class="max-h-72 w-full object-contain">
           </HoverCardContent>
         </HoverCard>
@@ -135,7 +136,6 @@
         :editable="rowAbilities.can(item.id, 'update') && !isDeleted"
         @update:model-value="value => updateStatus(item, value === 'active')"
       />
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #empty>
@@ -174,7 +174,6 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/Components/ui/h
 import { bannerStatuses } from '@/Constants/statusIcons';
 import { BannerIcon } from '@/Components/icons';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
-import { formatRecordDate } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
 import { entityText } from '@/Utils/entityText';
 
@@ -272,8 +271,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'link_url', label: $t('Nuoroda'), class: 'w-64' },
   { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-32' },
   { key: 'is_active', label: $t('Būsena'), class: 'w-28', sortField: 'is_active' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 const isFiltered = computed(() => source.query.value.trim() !== '' || source.activeFilterCount.value > 0);

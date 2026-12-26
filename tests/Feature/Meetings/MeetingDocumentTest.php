@@ -154,6 +154,7 @@ test('linked documents expose only the fields rendered in the optional panel', f
                     ->where('language_code', 'lt')
                     ->whereType('content_type', 'string|null')
                     ->whereType('anonymous_url', 'string|null')
+                    ->where('can_update', true)
                     ->missing('sharepoint_id')
                     ->missing('sharepoint_permission_id')
                 )

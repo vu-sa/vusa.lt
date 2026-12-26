@@ -44,13 +44,13 @@
           {{ clearLabel }}
         </Button>
         <span v-else class="text-sm text-muted-foreground">
-          {{ $t(':count pasirinkta', { count: String(selectedHits.length) }) }}
+          {{ $t(':count pasirinkta', { count: String(selectedCount) }) }}
         </span>
         <div class="flex items-center gap-2">
           <Button variant="outline" voice="sentence" @click="cancel">
             {{ $t('common.cancel') }}
           </Button>
-          <Button variant="brand" :disabled="!allowEmpty && selectedHits.length === 0" @click="confirm">
+          <Button variant="brand" :disabled="!allowEmpty && selectedCount === 0" @click="confirm">
             {{ confirmLabel ?? $t('Pridėti pasirinktus') }}
           </Button>
         </div>
@@ -60,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import {
@@ -95,35 +95,24 @@ const emit = defineEmits<{
   'confirm': [hits: NormalizedSearchHit[]];
 }>();
 
-// Working selection: a Set of record ids + a Map to retain the full hit objects
-// even after a new search removes them from the visible list.
-const selectedIds = ref<Set<string>>(new Set());
-const selectedMap = ref<Map<string, NormalizedSearchHit>>(new Map());
-const selectedHits = ref<NormalizedSearchHit[]>([]);
+// Map retains selected hit objects in selection order even after a new search hides them.
+const selected = shallowRef<Map<string, NormalizedSearchHit>>(new Map());
+const selectedIds = computed(() => new Set(selected.value.keys()));
+const selectedCount = computed(() => selected.value.size);
 
-const syncSelectedHits = () => {
-  selectedHits.value = Array.from(selectedIds.value)
-    .map(id => selectedMap.value.get(id))
-    .filter((hit): hit is NormalizedSearchHit => hit != null);
-};
-
-// Reset the working selection each time the dialog opens, seeding any initial
-// (currently-selected) hits so they render pre-checked and pinned first.
+// Reseed on every open so pre-selected hits appear checked and unconfirmed edits discard.
 watch(
   () => props.open,
   (open) => {
     if (open) {
-      const initial = props.initialHits ?? [];
-      selectedIds.value = new Set(initial.map(hit => hit.id));
-      selectedMap.value = new Map(initial.map(hit => [hit.id, hit]));
-      syncSelectedHits();
+      selected.value = new Map((props.initialHits ?? []).map(hit => [hit.id, hit]));
     }
   },
   { immediate: true },
 );
 
 const onToggle = (hit: NormalizedSearchHit) => {
-  const next = new Set(selectedIds.value);
+  const next = new Map(selected.value);
   if (next.has(hit.id)) {
     next.delete(hit.id);
   }
@@ -131,11 +120,9 @@ const onToggle = (hit: NormalizedSearchHit) => {
     if (!props.multiple) {
       next.clear();
     }
-    next.add(hit.id);
-    selectedMap.value.set(hit.id, hit);
+    next.set(hit.id, hit);
   }
-  selectedIds.value = next;
-  syncSelectedHits();
+  selected.value = next;
 };
 
 const cancel = () => {
@@ -148,7 +135,7 @@ const clear = () => {
 };
 
 const confirm = () => {
-  emit('confirm', selectedHits.value);
+  emit('confirm', [...selected.value.values()]);
   emit('update:open', false);
 };
 </script>

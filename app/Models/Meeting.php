@@ -585,9 +585,15 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
      */
     public function isAnnounceableInCalendar(): bool
     {
+        return $this->announcingInstitution() !== null;
+    }
+
+    /** The VU SA body a joint meeting is announced under; its unit owns the event. */
+    public function announcingInstitution(): ?Institution
+    {
         $this->loadMissing('institutions.types');
 
-        return $this->institutions->contains(
+        return $this->institutions->first(
             fn (Institution $institution): bool => $institution->governance_scope->isInternal()
         );
     }
@@ -755,7 +761,7 @@ class Meeting extends Model implements Commentable, SharepointFileableContract
 
         if ($this->wasChanged(['type', 'meeting_kind'])) {
             foreach (['lt', 'en'] as $locale) {
-                $event->setTranslation('title', $locale, AnnounceMeetingInCalendar::title($this, $this->institutions->first(), $locale));
+                $event->setTranslation('title', $locale, AnnounceMeetingInCalendar::title($this, $this->announcingInstitution() ?? $this->institutions->first(), $locale));
             }
         }
 

@@ -23,7 +23,6 @@
           v-for="option in options"
           :key="option.value"
           :value="option.value"
-          class="pointer-coarse:min-h-11"
         >
           <StatusBadge :status="option.status" />
         </DropdownMenuRadioItem>

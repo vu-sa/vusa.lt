@@ -14,13 +14,14 @@
 </template>
 
 <script setup lang="ts">
-import type { Edge, Node } from '@vue-flow/core';
+import type { Edge } from '@xyflow/vue';
 import { ref, useTemplateRef } from 'vue';
 
+import type { StructureNode } from './handles';
 import StructureGraph from './StructureGraph.vue';
 
 defineProps<{
-  nodes: Node[];
+  nodes: StructureNode[];
   edges: Edge[];
 }>();
 

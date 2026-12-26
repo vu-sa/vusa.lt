@@ -15,4 +15,15 @@ describe('useGanttChartData', () => {
 
     expect(formattedTenantInstitutions.value.map(i => i.is_internal)).toEqual([true, false]);
   });
+
+  it('counts a past check-in as activity', () => {
+    const institutions = ref([
+      { id: 'a', name: 'A', check_ins: [{ id: 'c1' }] },
+      { id: 'b', name: 'B', check_ins: [] },
+    ] as unknown as AtstovavimasInstitution[]);
+
+    const { tenantInstitutionHasActivity } = useGanttChartData(institutions, [], computed(() => []));
+
+    expect(tenantInstitutionHasActivity.value).toEqual({ a: true, b: false });
+  });
 });

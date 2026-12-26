@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
-import { h } from 'vue';
+import { h, ref } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
@@ -138,5 +138,39 @@ describe('SearchSelectDialog', () => {
 
     expect(wrapper.emitted('confirm')![0][0]).toEqual([]);
     expect(wrapper.emitted('update:open')![0]).toEqual([false]);
+  });
+
+  it('still emits a selected hit after a query change hides it from the list', async () => {
+    const query = ref('');
+    const hits = [hitA, hitB];
+    const wrapper = mount(SearchSelectDialog, {
+      props: { open: true, multiple: true, title: 'Select' },
+      slots: {
+        default: (slotProps: { toggle: (hit: NormalizedSearchHit) => void; selectedIds: Set<string> }) => [
+          h('input', {
+            class: 'query',
+            value: query.value,
+            onInput: (event: Event) => {
+              query.value = (event.target as HTMLInputElement).value;
+            },
+          }),
+          ...hits
+            .filter(hit => hit.title.toLowerCase().includes(query.value.toLowerCase()))
+            .map(hit => h('button', { 'data-hit': hit.id, 'onClick': () => slotProps.toggle(hit) }, hit.title)),
+          h('span', { class: 'count' }, String(slotProps.selectedIds.size)),
+        ],
+      },
+      global: { stubs },
+    });
+
+    await wrapper.find('[data-hit="r-1"]').trigger('click');
+    expect(wrapper.find('.count').text()).toBe('1');
+
+    await wrapper.find('.query').setValue('Beta');
+    expect(wrapper.find('[data-hit="r-1"]').exists()).toBe(false);
+    expect(wrapper.find('.count').text()).toBe('1');
+
+    await confirmButton(wrapper).trigger('click');
+    expect(wrapper.emitted('confirm')?.[0]?.[0]).toEqual([hitA]);
   });
 });

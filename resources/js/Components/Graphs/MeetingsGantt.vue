@@ -87,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
+import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, watch, nextTick } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import * as d3 from 'd3';
@@ -342,6 +342,7 @@ const {
     centerDateTimestamp,
     minBound,
     maxBound,
+    marginLeft: margin.left,
   },
   { rightScroll, leftLabels, curX: curXRef, dayWidthPx },
   { afterRender },
@@ -381,7 +382,7 @@ const dragSelection = useDragSelection(rightScroll, svgEl, curXRef, layoutRows, 
       emit('create-check-in', payload);
     }
   },
-});
+}, { marginLeft: margin.left });
 
 // --- Activity requests ------------------------------------------------------------------------
 
@@ -722,6 +723,17 @@ watch(() => dragSelection.state.value, (state) => {
   renderDragSelection({ g, x: curXRef.value, dragState: state, colors: ganttColors });
 }, { deep: true });
 
+// The view's position survives a reload: center date and vertical scroll, saved while scrolling.
+const savePosition = () => {
+  const el = rightScroll.value;
+  if (!el || !curXRef.value) return;
+  setCenterDate(curXRef.value.invert(el.scrollLeft + el.clientWidth / 2 - margin.left));
+  setVerticalScrollPosition(el.scrollTop);
+};
+
+// Template refs are cleared before onUnmounted, so capture the scroll position before teardown.
+onBeforeUnmount(savePosition);
+
 onMounted(() => {
   applyInitialExtension();
   scheduleRender();
@@ -733,7 +745,7 @@ onMounted(() => {
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   const cleanups = [
-    setupVerticalScrollSync(props.height === '100%'),
+    setupVerticalScrollSync(() => props.height === '100%'),
     attachScrollHandler(),
     viewport.attachViewportTracking(),
     attachKeyboardHandler(wrap.value),
@@ -744,20 +756,14 @@ onMounted(() => {
     })(),
   ];
 
-  // The view's position survives a reload: center date and vertical scroll, saved while scrolling.
-  const savePosition = () => {
-    const el = rightScroll.value;
-    if (!el || !curXRef.value) return;
-    setCenterDate(curXRef.value.invert(el.scrollLeft + el.clientWidth / 2 - margin.left));
-    setVerticalScrollPosition(el.scrollTop);
-  };
   let saveTimeout: ReturnType<typeof setTimeout> | null = null;
   const onScroll = () => {
     centerLineManager?.update();
     if (saveTimeout) clearTimeout(saveTimeout);
     saveTimeout = setTimeout(savePosition, 200);
   };
-  rightScroll.value?.addEventListener('scroll', onScroll, { passive: true });
+  const scrollEl = rightScroll.value;
+  scrollEl?.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('beforeunload', savePosition);
 
   if (verticalScrollPosition.value != null) {
@@ -775,9 +781,8 @@ onMounted(() => {
     themeObserver.disconnect();
     cleanups.forEach(cleanup => cleanup?.());
     centerLineManager?.destroy();
-    rightScroll.value?.removeEventListener('scroll', onScroll);
+    scrollEl?.removeEventListener('scroll', onScroll);
     window.removeEventListener('beforeunload', savePosition);
-    savePosition();
   });
 });
 </script>

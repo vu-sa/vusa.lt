@@ -8,10 +8,8 @@ use App\Http\Requests\MergeTagsRequest;
 use App\Http\Requests\StoreTagRequest;
 use App\Http\Requests\UpdateTagRequest;
 use App\Http\Traits\HandlesSoftDeletes;
-use App\Http\Traits\HasTanstackTables;
 use App\Models\Tag;
 use App\Services\Tags\TagPresenter;
-use App\Services\TanstackTableService;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -21,9 +19,7 @@ use Inertia\Response;
 
 class TagController extends AdminController
 {
-    use HandlesSoftDeletes, HasTanstackTables;
-
-    public function __construct(private TanstackTableService $tableService) {}
+    use HandlesSoftDeletes;
 
     /**
      * Display a listing of the resource.
@@ -31,53 +27,17 @@ class TagController extends AdminController
     #[Authorize('viewAny', Tag::class)]
     public function index(IndexTagRequest $request): Response
     {
-        // Build base query
-        $query = Tag::query();
-
-        // Define searchable columns
-        $searchableColumns = ['name', 'description', 'alias'];
-
-        // Apply Tanstack Table filters
-        $query = $this->applyTanstackFilters(
-            $query,
-            $request,
-            $this->tableService,
-            $searchableColumns,
-            [
-                'applySortBeforePagination' => true,
-            ]
-        );
-
-        // Paginate results
-        $deletedCount = $this->getTrashedCount($query);
-
-        $tags = $query->paginate($request->getPerPage())
-            ->withQueryString();
-
-        // Get the sorting state
-        $sorting = $request->getSorting();
+        // A short list sent whole: the collection searches, sorts and filters it in the browser.
+        $query = Tag::query()->orderByDesc('created_at')->orderByDesc('id');
+        $tags = ($request->getShowDeleted() ? $query->onlyTrashed() : $query)->get();
 
         return Inertia::render('Admin/Taxonomies/IndexTag', [
             'abilities' => [
                 'update' => $request->user()->can('update', new Tag),
                 'delete' => $request->user()->can('delete', new Tag),
             ],
-            'tags' => [
-                'data' => array_map(TagPresenter::row(...), $tags->items()),
-                'meta' => [
-                    'total' => $tags->total(),
-                    'per_page' => $tags->perPage(),
-                    'current_page' => $tags->currentPage(),
-                    'last_page' => $tags->lastPage(),
-                    'from' => $tags->firstItem(),
-                    'to' => $tags->lastItem(),
-                ],
-            ],
-            'filters' => $request->getFilters(),
-            'sorting' => $sorting,
-            'showDeleted' => $request->getShowDeleted(),
-            'deletedCount' => $deletedCount,
-            'initialSorting' => $sorting,
+            'tags' => array_map(TagPresenter::row(...), $tags->all()),
+            'deletedCount' => Tag::onlyTrashed()->count(),
             'linkedTag' => $this->linkedTag($request),
         ]);
     }

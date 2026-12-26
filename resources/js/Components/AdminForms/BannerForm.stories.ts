@@ -2,7 +2,7 @@ import { expect, screen } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { bannerHistory } from '@/mocks/activityFixtures';
-import { formImage, timestamps } from '@/mocks/formFixtures';
+import { formImage, tenants, timestamps } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
 
 import BannerForm from './BannerForm.vue';
@@ -14,7 +14,8 @@ const meta = preview.meta({
   component: BannerForm,
   globals: { surface: 'admin' },
   args: {
-    banner: { id: 1, title: 'Tapk VU SA nariu', link_url: 'https://www.vusa.lt/tapk-nariu', is_active: 1, image_media: formImage, ...timestamps },
+    banner: { id: 1, title: 'Tapk VU SA nariu', link_url: 'https://www.vusa.lt/tapk-nariu', is_active: 1, tenant_id: tenants[0]?.id, image_media: formImage, ...timestamps },
+    assignableTenants: tenants,
     enableDelete: true,
   },
 });
@@ -28,6 +29,9 @@ export const Create = meta.story({
     enableDelete: false,
   },
 });
+
+/** With a single unit there is nothing to choose, so the field is not shown. */
+export const OneUnit = meta.story({ args: { assignableTenants: tenants.slice(0, 1) } });
 
 export const Edit = meta.story();
 

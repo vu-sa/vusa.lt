@@ -9,6 +9,7 @@ use App\Http\Requests\Meetings\StoreMeetingCalendarEventRequest;
 use App\Models\Calendar;
 use App\Models\Meeting;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Links a meeting to the calendar event that announces it.
@@ -23,18 +24,31 @@ class MeetingCalendarController extends AdminController
     {
         $calendarId = $request->validated('calendar_id');
 
-        if ($calendarId === null) {
-            AnnounceMeetingInCalendar::execute($meeting);
+        DB::transaction(function () use ($calendarId, $meeting): void {
+            // The request checked both sides without a lock.
+            $meeting = Meeting::query()->lockForUpdate()->findOrFail($meeting->id);
+            abort_if($meeting->calendarEvent()->exists(), 409, 'This meeting already has a calendar event.');
 
-            return back()->with('success', __('messages.meeting.calendar_event_created'));
-        }
+            if ($calendarId === null) {
+                AnnounceMeetingInCalendar::execute($meeting);
 
-        // The id is already constrained to unlinked events in an authorized tenant by the request.
-        $event = Calendar::query()->findOrFail($calendarId);
-        $event->meeting_id = $meeting->id;
-        $event->save();
+                return;
+            }
 
-        return back()->with('success', __('messages.linked'));
+            $event = Calendar::query()->lockForUpdate()->findOrFail($calendarId);
+            abort_if($event->meeting_id !== null, 409, 'This event already announces another meeting.');
+            $event->meeting_id = $meeting->id;
+
+            // A decision by email only has a 23:59 deadline; the event may hold the real voting hours.
+            if (! $meeting->type?->isDateOnly()) {
+                $event->date = $meeting->start_time;
+                $event->end_date = $meeting->end_time;
+            }
+
+            $event->save();
+        });
+
+        return back()->with('success', __($calendarId === null ? 'messages.meeting.calendar_event_created' : 'messages.linked'));
     }
 
     public function destroy(DestroyMeetingCalendarEventRequest $request, Meeting $meeting): RedirectResponse

@@ -50,7 +50,6 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 /**
  * @property string $id
  * @property string $meeting_id
- * @property string|null $matter_id
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property int $order

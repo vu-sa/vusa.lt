@@ -59,7 +59,6 @@
         <DropdownMenuItem
           v-for="addition in additions"
           :key="addition.key"
-          class="pointer-coarse:min-h-11"
           :data-testid="`record-fill-action-${addition.key}`"
           @select="addition.run()"
         >

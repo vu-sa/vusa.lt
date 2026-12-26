@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Problemos
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 tests:
   - tests/Feature/Admin/Problems/ProblemControllerTest.php
   - tests/Feature/Admin/Problems/AgendaItemProblemControllerTest.php
@@ -82,13 +82,6 @@ padaliniams**, pvz., „Komunikacija“, „Procesai“, „Administracinės pro
   matyti, kiek problemų ją naudoja.
 
 Problemų skaičius prie kategorijos atveria pagal ją atrinktą problemų sąrašą.
-
-<ChangelogNote date="2026-12-25" title="Problemos kategorijos peržiūroje">
-
-Plačiame ekrane įjungus **Peržiūrą**, šalia sąrašo rodoma iki 20 naujausių pasirinktos kategorijos
-problemų su padaliniu ir būsena.
-
-</ChangelogNote>
 
 <DocScreenshot name="problem-categories" alt="Problemų kategorijų sąrašas su aprašymais, problemų skaičiumi ir veiksmais" caption="Kategorijos, kurias naudoja problemos, neturi trynimo mygtuko." />
 

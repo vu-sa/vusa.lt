@@ -10,6 +10,7 @@
     :item-key="problemKey"
     :trash="{ resource: 'problems', count: deletedCount ?? 0, active: isDeleted }"
     :columns
+    record-dates
     table-fixed
     :quick-filters
     :search-placeholder="entityText('search', 'problem')"
@@ -41,7 +42,6 @@
         :title="localizedTitle(item)"
         :href="isDeleted ? undefined : route('problems.show', item.id)"
         :actions="view === 'preview' ? [] : recordActions"
-        :spotlight="item === source?.items.value[0]"
         :show-status="view !== 'preview'"
         @select="key => deleteActions.select(key)"
       />
@@ -94,7 +94,6 @@
       <span v-else-if="column.key === 'tenant'" class="truncate text-xs">
         {{ item.tenant?.shortname ?? '—' }}
       </span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -162,10 +161,14 @@ const props = defineProps<{
 
 const isDeleted = computed(() => Boolean(props.showDeleted));
 const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.problem));
-const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDelete?.problem));
 
-/** The server decides per row: editing is scoped to the problem's padalinys. */
-type ProblemRow = App.Entities.Problem & { can_update?: boolean; can_delete?: boolean };
+/** The server decides per row: editing and trash actions are scoped to the problem's padalinys. */
+type ProblemRow = App.Entities.Problem & {
+  can_update?: boolean;
+  can_delete?: boolean;
+  can_restore?: boolean;
+  can_force_delete?: boolean;
+};
 
 const rowActions = (item: ProblemRow): CollectionRowAction[] => isDeleted.value
   ? deleteActions.rowActions(item, localizedTitle(item), true)
@@ -253,8 +256,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'resolved_at', label: $t('entities.problem.resolved_at'), class: 'w-32', defaultHidden: true, sortField: 'resolved_at' },
   { key: 'responsible_user', label: $t('entities.problem.responsible_user'), class: 'w-44' },
   { key: 'categories', label: $t('entities.problem.categories'), class: 'w-40' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 
 const asList = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : value ? [String(value)] : []);
@@ -304,5 +305,5 @@ function toggleQuickFilter(id: string): void {
 
 const isFiltered = computed(() => source.query.value.trim() !== '' || source.activeFilterCount.value > 0);
 
-const deleteActions = useCollectionRecordActions<ProblemRow>({ source, routePrefix: 'problems', canForceDelete: () => canForceDelete.value });
+const deleteActions = useCollectionRecordActions<ProblemRow>({ source, routePrefix: 'problems', canRestore: item => Boolean(item.can_restore), canForceDelete: item => Boolean(item.can_force_delete) });
 </script>

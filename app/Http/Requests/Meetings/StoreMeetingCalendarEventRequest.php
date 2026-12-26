@@ -33,7 +33,7 @@ class StoreMeetingCalendarEventRequest extends FormRequest
         // Adopting an existing event edits it; making a new one creates in the meeting's tenant.
         return $this->filled('calendar_id')
             ? $user->can('update', $this->existingEvent())
-            : $user->can('create', Calendar::class);
+            : in_array($this->meeting()->announcingInstitution()?->tenant_id, $this->authorizedTenantIds('calendars.create.padalinys'), true);
     }
 
     /**

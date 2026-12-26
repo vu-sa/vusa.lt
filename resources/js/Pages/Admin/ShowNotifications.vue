@@ -35,14 +35,14 @@
           <DropdownMenuItem v-if="readCount > 0" @click="handleDeleteRead">
             {{ $t('notifications.index.delete_read') }}
           </DropdownMenuItem>
-          <DropdownMenuItem class="text-destructive" @click="handleDeleteAll">
+          <DropdownMenuItem variant="destructive" @click="handleDeleteAll">
             {{ $t('notifications.index.delete_all') }}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </template>
     <template #row="{ item, actions }">
-      <NotificationCard :notification="item" :actions :spotlight="item === source.items.value[0]" @mark-as-read="handleMarkAsRead" @delete="handleDelete" />
+      <NotificationCard :notification="item" :actions @mark-as-read="handleMarkAsRead" @delete="handleDelete" />
     </template>
     <template #empty>
       <EmptyState

@@ -9,6 +9,7 @@
     default-view="table"
     :item-key="tenant => String(tenant.id)"
     :columns
+    record-dates
     table-fixed
     :search-placeholder="entityText('search', 'tenant')"
     @row-action="(item, key) => selectRowAction(key, item)"
@@ -23,7 +24,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
+      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
         <div class="min-w-0 flex-1">
           <CollectionPrimaryCell :title="item.fullname" :href="editHref(item)" :sub="item.alias" mono />
           <p class="mt-2 text-xs text-muted-foreground">
@@ -51,7 +52,6 @@
         {{ item.primary_institution?.name ?? $t('forms.tenants.not_assigned') }}
         <InactiveInstitutionBadge :active="item.primary_institution?.is_active" />
       </span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
   </CollectionPage>
 
@@ -70,7 +70,6 @@ import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { computed, ref, toRef } from 'vue';
 
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import { formatRecordDate } from '@/Utils/dateTime';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionColumn } from '@/Components/Collection/types';
@@ -131,8 +130,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'shortname', label: $t('Trumpinys'), class: 'w-40', sortField: 'shortname' },
   { key: 'type', label: $t('Tipas'), class: 'w-40', sortField: 'type' },
   { key: 'primary_institution', label: $t('forms.tenants.primary_institution'), class: 'w-64' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 function deleteTenant(): void {

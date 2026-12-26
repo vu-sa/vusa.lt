@@ -18,7 +18,6 @@
         <DropdownMenuSeparator v-if="action.destructive" />
         <DropdownMenuItem
           :variant="action.destructive ? 'destructive' : 'default'"
-          class="min-h-9 cursor-pointer pointer-coarse:min-h-11"
           @select="emit('select', action.key)"
         >
           <component :is="action.icon" aria-hidden="true" />

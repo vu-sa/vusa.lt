@@ -11,6 +11,7 @@ return [
         'url_max' => 'Nuoroda negali būti ilgesnė nei 500 simbolių.',
         'parent_required' => 'Tėvinis elementas yra privalomas.',
         'parent_integer' => 'Tėvinis elementas turi būti skaičius.',
+        'parent_invalid' => 'Pasirinktas tėvinis elementas negalimas.',
         'tenant_exists' => 'Pasirinktas padalinys neegzistuoja.',
         'type_invalid' => 'Pasirinktas nuorodos stilius yra neteisingas.',
         'image_required' => 'Pridėk kortelės paveikslėlį.',

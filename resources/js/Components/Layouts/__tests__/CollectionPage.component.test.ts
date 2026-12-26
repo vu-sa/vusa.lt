@@ -134,6 +134,25 @@ it('renders a custom lead with a navigation link instead of the plain lead', () 
 });
 
 describe('CollectionPage', () => {
+  it('adds the record dates as hidden columns and renders them itself', () => {
+    const { source } = makeSource();
+    const wrapper = mountPage(source, { defaultView: 'table', recordDates: true });
+
+    const { columns } = wrapper.findComponent(CollectionResults).props() as unknown as { columns: { key: string; defaultHidden?: boolean }[] };
+    expect(columns.map(column => [column.key, Boolean(column.defaultHidden)])).toEqual([['name', false], ['created_at', true], ['updated_at', true]]);
+  });
+
+  it('leaves a compact list without a view toggle, record dates or columns to hide', () => {
+    const { source } = makeSource();
+    localStorage.setItem('admin-collection-view:1:test', 'rows');
+    const wrapper = mountPage(source, { compact: true, recordDates: true });
+
+    expect(wrapper.find('[data-slot="collection-view-toggle"]').exists()).toBe(false);
+    expect(wrapper.find('table').exists()).toBe(true);
+    const { columns } = wrapper.findComponent(CollectionResults).props() as unknown as { columns: unknown[] };
+    expect(columns).toEqual([expect.objectContaining({ key: 'name', pinned: true })]);
+  });
+
   it('forwards link navigation with the row and action key', () => {
     const { source } = makeSource();
     const wrapper = mountPage(source);

@@ -27,7 +27,6 @@ return [
     'upload_failed' => 'Nepavyko įkelti failo',
     'headings' => 'Antraštės',
     'outline' => 'Turinio struktūra',
-    'outline_hint' => 'Redaguodamas turinį pereik prie antraštės, skyriaus ar bloko.',
     'published' => 'Paskelbta',
     'publish_time' => 'Paskelbimo laikas',
     'save_source_first' => 'Pirmiausia išsaugok originalą, tada – naują jo versiją kita kalba.',

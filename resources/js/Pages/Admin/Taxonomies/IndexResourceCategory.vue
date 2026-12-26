@@ -7,6 +7,7 @@
     default-view="table"
     :item-key="categoryKey"
     :columns
+    compact
     table-fixed
     :search-placeholder="$t('Ieškoti kategorijų')"
     @row-action="(item, key) => selectRowAction(key, item)"
@@ -18,8 +19,8 @@
       </Button>
     </template>
 
-    <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :spotlight="item === source?.items.value[0]" :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" @select="key => selectRowAction(key, item)">
+    <template #row="{ item, actions: recordActions }">
+      <CollectionRow :actions="recordActions" class="px-3 py-3 sm:px-4" @select="key => selectRowAction(key, item)">
         <template v-if="item.icon" #lead>
           <Icon :icon="`fluent:${item.icon}`" class="size-5 text-muted-foreground" aria-hidden="true" />
         </template>
@@ -42,7 +43,6 @@
       </button>
       <span v-else-if="column.key === 'name'" class="font-medium">{{ title(item) }}</span>
       <span v-else-if="column.key === 'description'" class="text-muted-foreground">{{ description(item) || '—' }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #empty>
@@ -57,7 +57,7 @@
     </template>
   </CollectionPage>
 
-  <ResourceCategorySheetForm v-model:open="sheetOpen" :category="editing" @saved="refresh" />
+  <ResourceCategorySheetForm v-model:open="sheetOpen" :category="editing" @saved="editing = null" />
 
   <ConfirmDialog
     :open="toDelete !== null"
@@ -75,7 +75,7 @@ import { Icon } from '@iconify/vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Pencil, Plus, Trash2 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, toRef } from 'vue';
 
 import { useCreateSheetLink } from '@/Composables/useCreateSheetLink';
 import type { CollectionColumn } from '@/Components/Collection/types';
@@ -85,16 +85,16 @@ import { CategoryIcon } from '@/Components/icons';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
+import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
+import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import ResourceCategorySheetForm from '@/Features/Admin/ResourceCategories/ResourceCategorySheetForm.vue';
-import { formatRecordDate } from '@/Utils/dateTime';
 
 interface Translation { lt?: string; en?: string }
 type Category = App.Entities.ResourceCategory & { name: Translation; description?: Translation | null; icon?: string | null };
 
 const props = defineProps<{
   abilities: { update: boolean; delete: boolean };
-  resourceCategories: { data: Category[]; meta: { total: number; per_page: number; current_page: number; last_page: number } };
+  resourceCategories: Category[];
 }>();
 
 const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.resource));
@@ -114,45 +114,28 @@ const sheetOpen = useCreateSheetLink(canCreate.value);
 const editing = ref<Category | null>(null);
 const toDelete = ref<Category | null>(null);
 
-const source = useDatabaseCollectionSource<Category>({
-  endpoint: route('api.v1.admin.resourceCategories.index'),
-  initial: {
-    items: props.resourceCategories.data,
-    total: props.resourceCategories.meta.total,
-    perPage: props.resourceCategories.meta.per_page,
-    currentPage: props.resourceCategories.meta.current_page,
-    lastPage: props.resourceCategories.meta.last_page,
-  },
+const categoryKey = (category: Category) => String(category.id);
+const title = (category: Category) => category.name.lt || category.name.en || '—';
+const description = (category: Category) => category.description?.lt || category.description?.en || '';
+
+const source = useLocalCollectionSource<Category>({
+  items: toRef(props, 'resourceCategories'),
+  searchText: category => [getTranslatedValue(category.name, 'lt'), getTranslatedValue(category.name, 'en')],
   defaultSort: 'name:asc',
   sortOptions: () => [
-    { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)') },
-    { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)') },
-    { value: 'created_at:desc', label: $t('Naujausios pirmiausia') },
-    { value: 'created_at:asc', label: $t('Seniausios pirmiausia') },
-    { value: 'updated_at:desc', label: $t('Paskutiniai atnaujinti') },
-    { value: 'updated_at:asc', label: $t('Seniausios atnaujintos') },
+    { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)'), by: title },
+    { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)'), by: title },
   ],
 });
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Kategorija'), sortField: 'name' },
   { key: 'description', label: $t('Aprašymas'), class: 'w-64' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
-
-const categoryKey = (category: Category) => String(category.id);
-const title = (category: Category) => category.name.lt || category.name.en || '—';
-const description = (category: Category) => category.description?.lt || category.description?.en || '';
 
 function openSheet(category: Category | null = null): void {
   editing.value = category;
   sheetOpen.value = true;
-}
-
-function refresh(): void {
-  editing.value = null;
-  source.refresh();
 }
 
 function remove(): void {
@@ -163,9 +146,6 @@ function remove(): void {
   const { id } = toDelete.value;
   toDelete.value = null;
 
-  router.delete(route('resourceCategories.destroy', id), {
-    preserveScroll: true,
-    onSuccess: () => source.refresh(),
-  });
+  router.delete(route('resourceCategories.destroy', id), { preserveScroll: true });
 }
 </script>

@@ -9,6 +9,7 @@
     default-view="table"
     :item-key="set => String(set.id)"
     :columns
+    record-dates
     table-fixed
     :trash="{ resource: 'studySets', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti komplektų')"
@@ -24,7 +25,7 @@
     </template>
 
     <template #row="{ item, actions: recordActions }">
-      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key)">
+      <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key)">
         <div class="min-w-0 flex-1">
           <div class="flex items-start justify-between gap-3">
             <CollectionPrimaryCell :title="nameOf(item)" :href="isTrash || !rowAbilities.can(item.id, 'update') ? undefined : route('studySets.edit', item.id)" :sub="item.tenant?.shortname" />
@@ -43,7 +44,6 @@
       <span v-else-if="column.key === 'courses'" class="tabular-nums text-muted-foreground">{{ item.courses_count ?? 0 }}</span>
       <span v-else-if="column.key === 'order'" class="tabular-nums text-muted-foreground">{{ item.order }}</span>
       <StatusBadge v-else-if="column.key === 'status' && !item.is_visible" :status="contentStatuses.draft" />
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
   </CollectionPage>
 
@@ -68,7 +68,6 @@ import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
-import { formatRecordDate } from '@/Utils/dateTime';
 
 type StudySetRow = App.Entities.StudySet & { courses_count?: number; tenant?: { id: number; shortname: string } | null };
 
@@ -121,7 +120,5 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'courses', label: $t('Dalykai'), class: 'w-28', sortField: 'courses_count' },
   { key: 'order', label: $t('Eilė'), class: 'w-20', sortField: 'order' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 </script>

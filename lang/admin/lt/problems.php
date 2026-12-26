@@ -7,10 +7,6 @@ return [
     ],
     'categories' => [
         'in_use' => 'Kategorija priskirta :count problemai – jos ištrinti negalima.|Kategorija priskirta :count problemoms – jos ištrinti negalima.|Kategorija priskirta :count problemų – jos ištrinti negalima.',
-        'preview_empty' => 'Šiai kategorijai dar nepriskirta nė viena problema.',
-        'preview_trashed' => 'Šiai kategorijai priskirtos tik ištrintos problemos. Kol jų nepašalinsi visam laikui, kategorijos ištrinti negalima.',
-        'preview_error' => 'Nepavyko įkelti šios kategorijos problemų.',
-        'preview_show_all' => 'Rodyti visas (:count)',
     ],
     'form' => [
         'responsible_user_placeholder' => 'Ieškok pagal vardą',

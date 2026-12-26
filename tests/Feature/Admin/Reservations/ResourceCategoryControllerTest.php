@@ -18,15 +18,19 @@ beforeEach(function (): void {
 });
 
 describe('the collection replaces the standalone pages', function (): void {
-    test('the index page carries the first page of categories for the collection', function (): void {
+    test('the index page carries the whole list of categories for the collection', function (): void {
+        ResourceCategory::factory()->count(3)->create();
+
         asUserWithInertia($this->resourceManager)->get(route('resourceCategories.index'))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Taxonomies/IndexResourceCategory')
                 ->where('abilities.update', true)
                 ->where('abilities.delete', true)
-                ->where('resourceCategories.data.0.id', $this->category->id)
-                ->has('resourceCategories.meta.total'));
+                ->has('resourceCategories', ResourceCategory::query()->count())
+                ->where('resourceCategories.0.id', $this->category->id)
+                ->missing('filters')
+                ->missing('sorting'));
     });
 });
 

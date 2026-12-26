@@ -68,7 +68,7 @@
 <script setup lang="ts">
 import { CloudRain, CloudOff, Monitor, Moon, Snowflake, Sun } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import FormSegmentedControl from '@/Components/Patterns/FormSegmentedControl.vue';
@@ -78,6 +78,7 @@ import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import { useColorScheme } from '@/Composables/useColorScheme';
+import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { useUIPreferences } from '@/Composables/useUIPreferences';
 import BackgroundPicker from '@/Features/Admin/Appearance/BackgroundPicker.vue';
 import HeroPhotoPicker from '@/Features/Admin/Appearance/HeroPhotoPicker.vue';
@@ -92,6 +93,10 @@ defineProps<{
   tenantPhotos: HeroPhoto[];
   communityPhotos: HeroPhoto[];
 }>();
+
+// Clears the menus' "New" tag, whichever link led here.
+const { dismiss: dismissNewTag } = useFeatureSpotlight('appearance-page-v2');
+onMounted(dismissNewTag);
 
 const { scheme } = useColorScheme();
 const { background, precipitation } = useAppearance();

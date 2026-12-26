@@ -4,7 +4,6 @@ title: Kategorijos
 last_reviewed: 2026-12-25
 tests:
   - tests/Feature/Admin/Reservations/ResourceCategoryControllerTest.php
-  - tests/Feature/Api/Admin/ResourceCategoryApiControllerTest.php
   - tests/Browser/ReservationPagesTest.php
 ---
 

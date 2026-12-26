@@ -6,7 +6,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Tenant;
 use App\Models\User;
-use App\Services\FileStorageService;
+use App\Services\Files\FileStorageService;
 use App\Services\Media\PdfFirstPageRenderer;
 use App\Services\ModelAuthorizer;
 use Database\Seeders\ResponsibilitySeeder;

@@ -228,8 +228,4 @@ return [
         'size_asc' => 'Mažiausi pirma',
     ],
 
-    'spotlight' => [
-        'title' => 'Aplankus gali tvarkyti',
-        'body' => 'Aplanko meniu ⋯ leidžia jį pervadinti ar ištrinti, o failus dabar gali perkelti į kitą aplanką.',
-    ],
 ];

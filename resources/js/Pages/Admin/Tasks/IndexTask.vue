@@ -9,6 +9,7 @@
     :available-views="['preview', 'table', 'rows']"
     :item-key="taskKey"
     :columns
+    record-dates
     table-fixed
     :quick-filters
     :search-placeholder="entityText('search', 'task')"
@@ -28,7 +29,6 @@
       <TaskRow
         :task="item"
         :actions="view === 'preview' ? [] : recordActions"
-        :spotlight="item === source.items.value[0]"
         :loading="loadingTaskId === item.id"
         :hide-actions="view === 'preview'"
         @open="detailDialogs.openTaskDetail(item)"
@@ -69,7 +69,6 @@
       <span v-else-if="column.key === 'due_date'" :class="['text-sm tabular-nums', getDueDateUrgencyClasses(item)]">
         {{ item.due_date ? formatTaskDueDate(item.due_date, dateLocale) : '—' }}
       </span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item }">
@@ -115,7 +114,6 @@ import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 
 import { withOptimisticRollback } from '@/Composables/useOptimisticVisit';
-import { formatRecordDate } from '@/Utils/dateTime';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
@@ -277,8 +275,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'subject', label: $t('tasks.collection.column_subject'), class: 'w-44' },
   { key: 'users', label: $t('tasks.collection.column_assignees'), class: 'w-36' },
   { key: 'due_date', label: $t('tasks.collection.column_due'), class: 'w-32' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 // --- Quick filters carry their counts; they replace the old stat cards --------------------------
