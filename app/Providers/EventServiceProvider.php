@@ -55,7 +55,6 @@ use App\Models\Reservation;
 use App\Models\Resource;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
-use App\Models\RoleType;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\Vote;
@@ -63,7 +62,6 @@ use App\Notifications\Subscribers\ApprovalNotificationSubscriber;
 use App\Observers\DocumentObserver;
 use App\Observers\LiveRecordObserver;
 use App\Observers\RepStatisticsObserver;
-use App\Observers\RoleTypeObserver;
 use App\Observers\UserPermissionObserver;
 use App\Services\LiveRecordChanges;
 use App\Tasks\Subscribers\ApprovalTaskSubscriber;
@@ -202,7 +200,6 @@ class EventServiceProvider extends ServiceProvider
         foreach ([Duty::class, User::class, Institution::class, DutyType::class, ResponsibilityGrant::class, Role::class, Resource::class, DutyDutyType::class] as $model) {
             $model::observe(QueueReservationReviewSync::class);
         }
-        RoleType::observe(RoleTypeObserver::class);
         // Permission cache invalidation for users, roles, duties
         // Clears permission cache, Atstovavimas cache, and Typesense scoped keys
         User::observe(UserPermissionObserver::class);

@@ -9,7 +9,7 @@
  * but a relation declared without `->using()` would delete raw rows and skip
  * `DutiableChanged` and the ex-officio cascade, so this test keeps every
  * `duties()->detach()` / `users()->detach()` call on the model path (with
- * `RoleTypeObserver`, `Reservation` and `Task` exempt) and also guards against
+ * `Reservation` and `Task` exempt) and also guards against
  * `duties()->attach()` and `attachAudited('users' | 'duties')` (with
  * `ReservationController` exempt).
  *
@@ -25,9 +25,6 @@ use Illuminate\Support\Str;
  * @var array<int, string>
  */
 const DETACH_EXEMPTIONS = [
-    // Role::duties() is Spatie's morphedByMany over model_has_roles, not the
-    // dutiables pivot; its cache invalidation is handled explicitly below the call.
-    'app/Observers/RoleTypeObserver.php',
     // Reservation::users() is a plain belongsToMany over reservation_user, not
     // the dutiables pivot.
     'app/Models/Reservation.php',

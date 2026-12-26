@@ -12,11 +12,8 @@ use Illuminate\Support\Str;
 class GenerateUniqueSlug
 {
     /**
-     * `permalink` column width, both `news` and `pages`
-     * (`database/migrations/2026_09_09_124357_widen_news_and_pages_permalink_columns.php`) — not
-     * a design choice, a hard technical ceiling. Uncapped titles are otherwise fine, but a slug
-     * this long overflows the column and `save()` throws a `QueryException` instead of writing
-     * anything.
+     * `permalink` column width in `news` and `pages`: a longer slug makes `save()` throw a
+     * `QueryException`.
      */
     private const int MAX_LENGTH = 255;
 

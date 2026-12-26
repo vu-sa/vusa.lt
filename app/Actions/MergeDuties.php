@@ -33,7 +33,6 @@ class MergeDuties
     /** duty_id columns repointed only where the kept duty has no row sharing these columns. */
     public const array REPOINT_DEDUPED = [
         'duty_duty_type' => ['duty_type_id'],
-        'duty_responsibilities' => ['responsibility', 'scope_type', 'scope_id'],
     ];
 
     /** Polymorphic owners: table => [morph name, columns shared with an existing kept row]. */
