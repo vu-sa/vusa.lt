@@ -35,7 +35,7 @@
           <DropdownMenuItem v-if="readCount > 0" @click="handleDeleteRead">
             {{ $t('notifications.index.delete_read') }}
           </DropdownMenuItem>
-          <DropdownMenuItem class="text-destructive" @click="handleDeleteAll">
+          <DropdownMenuItem variant="destructive" @click="handleDeleteAll">
             {{ $t('notifications.index.delete_all') }}
           </DropdownMenuItem>
         </DropdownMenuContent>

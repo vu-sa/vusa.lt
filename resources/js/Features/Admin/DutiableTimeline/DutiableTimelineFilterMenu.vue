@@ -14,7 +14,7 @@
     </DropdownMenuTrigger>
 
     <DropdownMenuContent align="start" class="max-h-72 w-56 overflow-y-auto">
-      <DropdownMenuLabel class="text-xs">
+      <DropdownMenuLabel>
         {{ label }}
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
@@ -23,7 +23,6 @@
         v-for="option in options"
         :key="option.value"
         :model-value="modelValue.includes(option.value)"
-        class="text-xs"
         @select="(event: Event) => event.preventDefault()"
         @update:model-value="toggle(option.value)"
       >
@@ -40,7 +39,7 @@
 
       <template v-if="modelValue.length > 0">
         <DropdownMenuSeparator />
-        <DropdownMenuItem class="text-xs" @select="emit('update:modelValue', [])">
+        <DropdownMenuItem @select="emit('update:modelValue', [])">
           {{ $t('dutiables.timeline.filters.clear') }}
         </DropdownMenuItem>
       </template>

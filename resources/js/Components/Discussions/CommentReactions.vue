@@ -40,7 +40,7 @@
             </span>
           </button>
         </HoverCardTrigger>
-        <HoverCardContent side="top" align="start" :side-offset="6" class="w-auto max-w-64 p-2.5 shadow-none" data-slot="reaction-voters">
+        <HoverCardContent side="top" align="start" :side-offset="6" class="w-auto max-w-64 p-2.5" data-slot="reaction-voters">
           <p class="flex items-center gap-1.5 text-xs font-semibold text-foreground">
             <component :is="tally.reaction.icon" class="size-3.5 text-brand" aria-hidden="true" />
             {{ $t(tally.reaction.label) }} · {{ tally.count }}

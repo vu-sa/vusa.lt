@@ -67,7 +67,7 @@
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" class="w-56">
-            <DropdownMenuLabel class="text-xs text-muted-foreground">
+            <DropdownMenuLabel>
               {{ $t('notifications.preferences.section_all_label') }}
             </DropdownMenuLabel>
             <template v-if="section.editableTypes.length > 0">

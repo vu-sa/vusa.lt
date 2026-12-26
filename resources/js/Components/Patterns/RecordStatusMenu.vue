@@ -28,7 +28,6 @@
       <DropdownMenuItem
         v-for="option in options"
         :key="option.value"
-        class="pointer-coarse:min-h-11"
         :data-status-option="option.value"
         :aria-current="option.value === value || undefined"
         @select="pick(option.value)"

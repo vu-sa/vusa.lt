@@ -39,12 +39,11 @@
         <!-- "Show ended" narrows the same set the term list does, so it lives in the same
              menu rather than as a switch competing with it for the toolbar. -->
         <template #extra>
-          <DropdownMenuLabel class="text-xs">
+          <DropdownMenuLabel>
             {{ $t('dutiables.timeline.filters.view') }}
           </DropdownMenuLabel>
           <DropdownMenuCheckboxItem
             :model-value="includeEnded"
-            class="text-xs"
             @select="(event: Event) => event.preventDefault()"
             @update:model-value="emit('update:includeEnded', $event)"
           >

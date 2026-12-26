@@ -18,19 +18,19 @@
       </button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="max-h-[min(24rem,70dvh)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto">
-      <DropdownMenuLabel class="text-xs font-normal text-muted-foreground">
+      <DropdownMenuLabel>
         {{ $t('discussions.author_duty.hint') }}
       </DropdownMenuLabel>
       <DropdownMenuRadioGroup :model-value="model ?? undefined" @update:model-value="value => model = String(value)">
         <DropdownMenuGroup v-for="group in groups" :key="group.key">
-          <DropdownMenuLabel v-if="groups.length > 1" class="pt-2 text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <DropdownMenuLabel v-if="groups.length > 1">
             {{ group.label }}
           </DropdownMenuLabel>
           <DropdownMenuRadioItem
             v-for="duty in group.duties"
             :key="duty.dutiable_id"
             :value="duty.dutiable_id"
-            class="items-start py-2 whitespace-normal"
+            class="items-start whitespace-normal"
             data-testid="author-duty-option"
           >
             <span class="min-w-0 break-words">

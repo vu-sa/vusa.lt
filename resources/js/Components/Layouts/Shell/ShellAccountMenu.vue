@@ -27,9 +27,9 @@
       </Button>
     </DropdownMenuTrigger>
 
-    <DropdownMenuContent align="end" class="w-72 rounded-md border border-border bg-popover p-0 shadow-none">
+    <DropdownMenuContent align="end" class="w-64">
       <!-- User Identity Header -->
-      <div class="border-b border-border px-4 py-3">
+      <div class="px-2 py-1.5">
         <p class="truncate text-sm font-semibold text-foreground">
           {{ user?.name }}
         </p>
@@ -38,143 +38,128 @@
         </p>
       </div>
 
-      <!-- Account navigation -->
-      <div class="p-1">
-        <DropdownMenuItem as-child class="gap-3 px-3.5 py-2.5 cursor-pointer text-sm font-medium">
-          <Link :href="route('profile')" prefetch>
-            <UserRound class="size-4 shrink-0" />
-            <span>{{ $t('shell.chrome.account') }}</span>
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem as-child class="gap-3 px-3.5 py-2.5 cursor-pointer text-sm font-medium">
-          <Link :href="route('profile.notifications')" prefetch>
-            <Bell class="size-4 shrink-0" />
-            <span>{{ $t('shell.account.notifications') }}</span>
-          </Link>
-        </DropdownMenuItem>
-      </div>
+      <DropdownMenuSeparator />
 
-      <DropdownMenuSeparator class="my-0" />
+      <!-- Account navigation -->
+      <DropdownMenuItem as-child>
+        <Link :href="route('profile')" prefetch>
+          <UserRound />
+          <span>{{ $t('shell.chrome.account') }}</span>
+        </Link>
+      </DropdownMenuItem>
+      <DropdownMenuItem as-child>
+        <Link :href="route('profile.notifications')" prefetch>
+          <Bell />
+          <span>{{ $t('shell.account.notifications') }}</span>
+        </Link>
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator />
 
       <!-- Tools & Preferences -->
-      <div class="p-1">
-        <DropdownMenuItem data-slot="language-settings" class="gap-3 px-3.5 py-2.5 cursor-pointer text-sm font-medium" @select="changeLocale">
-          <Languages class="size-4 shrink-0" />
-          <span>{{ $t('shell.account.language', { language: otherLanguage }) }}</span>
-        </DropdownMenuItem>
+      <DropdownMenuItem data-slot="language-settings" @select="changeLocale">
+        <Languages />
+        <span>{{ $t('shell.account.language', { language: otherLanguage }) }}</span>
+      </DropdownMenuItem>
 
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger data-slot="appearance-settings-trigger" class="gap-3 px-3.5 py-2.5 cursor-pointer text-sm font-medium">
-            <Palette class="size-4 shrink-0" />
-            <span class="flex-1">{{ $t('shell.account.appearance') }}</span>
-            <Badge v-if="appearanceSpotlight.isVisible.value" data-slot="appearance-new-badge">{{ $t('tutorials.spotlight_eyebrow') }}</Badge>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent class="w-64 rounded-md border border-border bg-popover p-1 shadow-none">
-            <DropdownMenuItem class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium" @select="toggleDarkMode">
-              <Sun v-if="isDark" class="size-4 shrink-0" />
-              <Moon v-else class="size-4 shrink-0" />
-              <span>{{ $t(isDark ? 'shell.account.light' : 'shell.account.dark') }}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem as-child class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium">
-              <Link :href="route('profile.appearance')" data-slot="appearance-link">
-                <Wallpaper class="size-4 shrink-0" />
-                <span class="flex-1">{{ $t('appearance.all_settings') }}</span>
-                <Badge v-if="appearanceSpotlight.isVisible.value">{{ $t('tutorials.spotlight_eyebrow') }}</Badge>
-              </Link>
-            </DropdownMenuItem>
-            <SeasonAccountMenuItems />
-            <DropdownMenuItem data-slot="accessibility-settings-open" class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium" @select="openAccessibilitySettings">
-              <IFluentAccessibility24Regular class="size-4 shrink-0" />
-              <span>{{ $t('accessibility.menu_title') }}</span>
-            </DropdownMenuItem>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger data-slot="appearance-settings-trigger">
+          <Palette />
+          <span class="flex-1">{{ $t('shell.account.appearance') }}</span>
+          <Badge v-if="appearanceSpotlight.isVisible.value" data-slot="appearance-new-badge">{{ $t('tutorials.spotlight_eyebrow') }}</Badge>
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent class="w-64">
+          <DropdownMenuItem @select="toggleDarkMode">
+            <Sun v-if="isDark" />
+            <Moon v-else />
+            <span>{{ $t(isDark ? 'shell.account.light' : 'shell.account.dark') }}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem as-child>
+            <Link :href="route('profile.appearance')" data-slot="appearance-link">
+              <Wallpaper />
+              <span class="flex-1">{{ $t('appearance.all_settings') }}</span>
+              <Badge v-if="appearanceSpotlight.isVisible.value">{{ $t('tutorials.spotlight_eyebrow') }}</Badge>
+            </Link>
+          </DropdownMenuItem>
+          <SeasonAccountMenuItems />
+          <DropdownMenuItem data-slot="accessibility-settings-open" @select="openAccessibilitySettings">
+            <IFluentAccessibility24Regular />
+            <span>{{ $t('accessibility.menu_title') }}</span>
+          </DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
 
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger class="gap-3 px-3.5 py-2.5 cursor-pointer text-sm font-medium">
-            <CircleHelp class="size-4 shrink-0" />
-            <span>{{ $t('shell.account.help') }}</span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent class="w-64 rounded-md border border-border bg-popover p-1 shadow-none">
-            <DropdownMenuItem as-child class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium">
-              <a :href="docsBase" target="_blank" rel="noopener noreferrer">
-                <BookOpen class="size-4 shrink-0" />
-                <span class="flex-1">{{ $t('shell.account.docs') }}</span>
-                <ArrowUpRight class="size-3.5 shrink-0 text-muted-foreground/60" />
-              </a>
-            </DropdownMenuItem>
-            <DropdownMenuItem v-if="hasTour" class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium" @select="startTour">
-              <Map class="size-4 shrink-0" />
-              <span>{{ $t('shell.account.tour') }}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem as-child class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium">
-              <Link :href="reportProblemHref" prefetch>
-                <Bug class="size-4 shrink-0" />
-                <span>{{ $t('shell.account.report_problem') }}</span>
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem as-child class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium">
-              <a :href="changelogHref" target="_blank" rel="noopener noreferrer">
-                <Sparkles class="size-4 shrink-0" />
-                <span class="flex-1">{{ $t('shell.account.whats_new') }}</span>
-                <ArrowUpRight class="size-3.5 shrink-0 text-muted-foreground/60" />
-              </a>
-            </DropdownMenuItem>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          <CircleHelp />
+          <span>{{ $t('shell.account.help') }}</span>
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent class="w-64">
+          <DropdownMenuItem as-child>
+            <a :href="docsBase" target="_blank" rel="noopener noreferrer">
+              <BookOpen />
+              <span class="flex-1">{{ $t('shell.account.docs') }}</span>
+              <ArrowUpRight class="size-3.5 shrink-0" />
+            </a>
+          </DropdownMenuItem>
+          <DropdownMenuItem v-if="hasTour" @select="startTour">
+            <Map />
+            <span>{{ $t('shell.account.tour') }}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem as-child>
+            <Link :href="reportProblemHref" prefetch>
+              <Bug />
+              <span>{{ $t('shell.account.report_problem') }}</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem as-child>
+            <a :href="changelogHref" target="_blank" rel="noopener noreferrer">
+              <Sparkles />
+              <span class="flex-1">{{ $t('shell.account.whats_new') }}</span>
+              <ArrowUpRight class="size-3.5 shrink-0" />
+            </a>
+          </DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
 
-        <DropdownMenuItem class="gap-3 px-3.5 py-2.5 cursor-pointer text-sm font-medium" @select="startFm.open">
-          <Radio class="size-4 shrink-0" />
-          <span>{{ $t('shell.account.start_fm') }}</span>
-        </DropdownMenuItem>
+      <DropdownMenuItem @select="startFm.open">
+        <Radio />
+        <span>{{ $t('shell.account.start_fm') }}</span>
+      </DropdownMenuItem>
 
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger class="gap-3 px-3.5 py-2.5 cursor-pointer text-sm font-medium">
-            <Info class="size-4 shrink-0" />
-            <span>{{ $t('shell.account.about') }}</span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent class="w-56 rounded-md border border-border bg-popover p-1 shadow-none">
-            <DropdownMenuLabel class="px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {{ lastUpdateDate ?? 'VU SA' }}
-            </DropdownMenuLabel>
-            <DropdownMenuItem as-child class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium">
-              <a href="https://github.com/vu-sa/vusa.lt" target="_blank" rel="noopener noreferrer">
-                <ISimpleIconsGithub class="size-4 shrink-0" />
-                <span class="flex-1">GitHub</span>
-                <ArrowUpRight class="size-3.5 shrink-0 text-muted-foreground/60" />
-              </a>
-            </DropdownMenuItem>
-            <DropdownMenuItem as-child class="gap-3 px-3.5 py-2 cursor-pointer text-sm font-medium">
-              <a :href="changelogHref" target="_blank" rel="noopener noreferrer">
-                <Sparkles class="size-4 shrink-0" />
-                <span class="flex-1">{{ $t('shell.account.whats_new') }}</span>
-                <ArrowUpRight class="size-3.5 shrink-0 text-muted-foreground/60" />
-              </a>
-            </DropdownMenuItem>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-      </div>
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          <Info />
+          <span>{{ $t('shell.account.about') }}</span>
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent class="w-56">
+          <DropdownMenuLabel>
+            {{ lastUpdateDate ?? 'VU SA' }}
+          </DropdownMenuLabel>
+          <DropdownMenuItem as-child>
+            <a href="https://github.com/vu-sa/vusa.lt" target="_blank" rel="noopener noreferrer">
+              <ISimpleIconsGithub />
+              <span class="flex-1">GitHub</span>
+              <ArrowUpRight class="size-3.5 shrink-0" />
+            </a>
+          </DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
 
-      <DropdownMenuSeparator class="my-0" />
+      <DropdownMenuSeparator />
 
       <!-- Session actions -->
-      <div class="p-1">
-        <DropdownMenuItem
-          variant="destructive"
-          class="gap-3 px-3.5 py-2.5 cursor-pointer text-sm font-medium"
-          @select="logout"
-        >
-          <LogOut class="size-4 shrink-0" />
-          <span>{{ $t('auth.logout') }}</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          class="gap-3 px-3.5 py-2.5 cursor-pointer text-sm font-medium"
-          @select="logoutMicrosoft"
-        >
-          <ISimpleIconsMicrosoft class="size-4 shrink-0" />
-          <span>{{ $t('auth.logout_microsoft') }}</span>
-        </DropdownMenuItem>
-      </div>
+      <DropdownMenuItem
+        variant="destructive"
+        @select="logout"
+      >
+        <LogOut />
+        <span>{{ $t('auth.logout') }}</span>
+      </DropdownMenuItem>
+      <DropdownMenuItem @select="logoutMicrosoft">
+        <ISimpleIconsMicrosoft />
+        <span>{{ $t('auth.logout_microsoft') }}</span>
+      </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>
 

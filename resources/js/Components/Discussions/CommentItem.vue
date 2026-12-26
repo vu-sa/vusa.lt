@@ -118,7 +118,7 @@
                   <Pencil class="size-4" />
                   {{ $t('Redaguoti') }}
                 </DropdownMenuItem>
-                <DropdownMenuItem v-if="comment.can.delete" data-testid="comment-delete" class="text-destructive focus:text-destructive" @click="$emit('delete', comment.id)">
+                <DropdownMenuItem v-if="comment.can.delete" data-testid="comment-delete" variant="destructive" @click="$emit('delete', comment.id)">
                   <Trash2 class="size-4" />
                   {{ $t('Ištrinti') }}
                 </DropdownMenuItem>
