@@ -25,7 +25,7 @@ return [
     'views_since' => 'view since :date|views since :date',
     'date' => 'Date',
     'page' => 'Page',
-    'kind' => 'Kind',
+    'kind' => 'Type',
     'source' => 'Source',
     'views' => [
         'line' => 'Line',

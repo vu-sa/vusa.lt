@@ -99,7 +99,7 @@ return [
             'tenant' => 'By tenant',
             'type' => 'By institution type',
             'upcoming' => 'By next meeting',
-            'none' => 'No groups',
+            'none' => 'No grouping',
         ],
         'upcoming_groups' => [
             'this_week' => 'This week',

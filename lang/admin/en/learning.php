@@ -66,7 +66,7 @@ return [
         'source' => 'Choose either a document or a URL.',
         'progress' => 'This progress change is not allowed.',
         'section_kind' => 'Put a term in a topic and material in a collection.',
-        'section_kind_locked' => 'This section already has articles, so its kind cannot change.',
+        'section_kind_locked' => 'This section already has articles, so its type cannot change.',
         'section_items' => 'Some articles do not belong to this section.',
     ],
     'system_steps' => [
