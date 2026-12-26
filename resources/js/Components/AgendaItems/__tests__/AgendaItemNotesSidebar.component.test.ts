@@ -17,6 +17,8 @@ const notesState = {
   saveStatus: ref<'idle' | 'saving' | 'saved' | 'dirty'>('idle'),
   isHydrating: ref(false),
   loadFailed: ref(false),
+  schemaMismatch: ref(false),
+  reportSchemaMismatch: vi.fn(),
   recoveredDraft: ref(''),
   recoveredAt: ref<number | null>(null),
   recoveredText: ref(''),
@@ -53,6 +55,7 @@ describe('AgendaItemNotesSidebar', () => {
     notesState.saveStatus.value = 'idle';
     notesState.isHydrating.value = false;
     notesState.loadFailed.value = false;
+    notesState.schemaMismatch.value = false;
     notesState.recoveredDraft.value = '';
     notesState.recoveredAt.value = null;
     notesState.recoveredText.value = '';
@@ -67,6 +70,19 @@ describe('AgendaItemNotesSidebar', () => {
     expect(wrapper.find('.notes-editor-stub').exists()).toBe(false);
     await wrapper.find('[role="alert"] button').trigger('click');
     expect(notesState.retryLoad).toHaveBeenCalledOnce();
+  });
+
+  it('replaces the editor with the last readable copy and a reload when the notes are newer than this build', async () => {
+    notesState.notesHtml.value = '<p>Pirma pastaba</p>';
+    const wrapper = mountSidebar();
+    await wrapper.findComponent({ name: 'AgendaItemNotesEditor' }).vm.$emit('contentError');
+    expect(notesState.reportSchemaMismatch).toHaveBeenCalledOnce();
+
+    notesState.schemaMismatch.value = true;
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.notes-editor-stub').exists()).toBe(false);
+    expect(wrapper.find('[role="alert"] button').exists()).toBe(true);
+    expect(wrapper.text()).toContain('Pirma pastaba');
   });
 
   it('shows the private notes header', () => {

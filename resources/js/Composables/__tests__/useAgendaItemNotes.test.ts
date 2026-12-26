@@ -101,6 +101,44 @@ describe('useAgendaItemNotes', () => {
     second.scope.stop();
   });
 
+  it('saves nothing once the notes hold content this build does not know, and offers the draft again', async () => {
+    vi.mocked(fetch).mockImplementation(async () => json(200, { success: true, data: { version: 1 } }));
+    const first = setup();
+    await vi.advanceTimersByTimeAsync(1);
+    first.notes.doc.getText('t').insert(0, 'Dar neišsaugota');
+    first.notes.reportSchemaMismatch();
+    first.notes.setHtml('<p>be užduočių</p>');
+    await vi.advanceTimersByTimeAsync(5000);
+    first.notes.flush({ keepalive: true });
+    first.scope.stop();
+
+    expect(saves()).toHaveLength(0);
+    expect(first.notes.notesHtml.value).toBe('');
+
+    const second = setup();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(second.notes.recoveredDraft.value).toBeTruthy();
+    second.scope.stop();
+  });
+
+  it('does not save the merge after a conflict when the merged content is unknown', async () => {
+    vi.mocked(fetch).mockImplementation(async (_, init) => init?.method === 'PUT'
+      ? json(409, { data: { yjs_state: storedState('naujas blokas'), version: 5 } })
+      : json(200, { success: true, data: { version: 1 } }));
+    const { notes, scope } = setup();
+    await vi.advanceTimersByTimeAsync(1);
+    notes.doc.getText('mine').insert(0, 'mano');
+    // The mounted editor reports the unknown content while the merge is being applied.
+    notes.doc.on('update', (_update: Uint8Array, origin: unknown) => {
+      if (origin === 'hydrate') notes.reportSchemaMismatch();
+    });
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(saves()).toHaveLength(1);
+    expect(notes.doc.getText('t').toString()).toBe('naujas blokas');
+    scope.stop();
+  });
+
   it('formats multi-paragraph and mention previews, discards drafts, and clears corrupt storage', async () => {
     const previewDoc = new Y.Doc();
     const fragment = previewDoc.getXmlFragment('default');

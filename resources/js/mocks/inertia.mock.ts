@@ -5,7 +5,7 @@ import { defaultMockPage } from './defaultPageProps';
 
 const mock = createInertiaMock(implementation => vi.fn(implementation));
 
-export const { useRemember, router, useForm, useHttp, Head, Link, Deferred, WhenVisible } = mock;
+export const { useRemember, router, useForm, useHttp, Head, Link, Deferred, WhenVisible, InfiniteScroll } = mock;
 
 export const usePage = vi.fn(defaultMockPage);
 
