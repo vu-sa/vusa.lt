@@ -397,7 +397,7 @@ const registrationColumns = computed<RegistrationColumn[]>(() => {
 });
 
 function deleteRegistration() {
-  router.delete(route('forms.registrations.destroy', { form: props.form.id, registration: selectedRegistration.value?.id }), {
+  router.delete(route('forms.registrations.destroy', { form: props.form.id, registration: String(selectedRegistration.value?.id) }), {
     only: ['registrationPanel', 'flash'],
     preserveScroll: true,
     onSuccess: () => {

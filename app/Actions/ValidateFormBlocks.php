@@ -20,20 +20,14 @@ final class ValidateFormBlocks
             return [];
         }
 
-        $stored = $contentId === null ? collect() : ContentPart::query()
-            ->where('content_id', $contentId)
-            ->where('type', ContentPartEnum::FORM->value)
-            ->get(['id', 'options'])
-            ->keyBy('id');
-
+        $stored = self::storedFormIds($contentId);
         $errors = [];
         $seen = [];
         $changes = [];
 
         foreach ($parts as $index => $part) {
             $attribute = "{$prefix}.{$index}.options.formId";
-            $options = $part['options'] ?? null;
-            $formId = is_array($options) ? ($options['formId'] ?? null) : null;
+            $formId = data_get($part, 'options.formId');
 
             if (! Str::isUlid($formId)) {
                 $errors[$attribute] = __('forms.validation.content.form_unavailable');
@@ -50,18 +44,36 @@ final class ValidateFormBlocks
             $seen[$formId] = true;
 
             $id = $part['id'] ?? null;
-            $original = is_int($id) || is_string($id) ? $stored->get($id) : null;
-
-            $originalFormId = $original?->options['formId'] ?? null;
-            if (! is_string($originalFormId) || strtolower($originalFormId) !== $formId) {
+            if (! (is_int($id) || is_string($id)) || ($stored[$id] ?? null) !== $formId) {
                 $changes[$formId] = $attribute;
             }
         }
 
+        return $errors + self::embeddingErrors($changes, $user);
+    }
+
+    /** @return array<int, string> Form ids already saved in this content, by block id. */
+    private static function storedFormIds(?int $contentId): array
+    {
+        return $contentId === null ? [] : ContentPart::query()
+            ->where('content_id', $contentId)
+            ->where('type', ContentPartEnum::FORM->value)
+            ->get(['id', 'options'])
+            ->mapWithKeys(fn (ContentPart $part) => [$part->id => strtolower((string) data_get($part->options, 'formId'))])
+            ->all();
+    }
+
+    /**
+     * @param  array<string, string>  $changes  Attribute by newly embedded form id.
+     * @return array<string, string>
+     */
+    private static function embeddingErrors(array $changes, User $user): array
+    {
         if ($changes === []) {
-            return $errors;
+            return [];
         }
 
+        $errors = [];
         $forms = Form::query()->whereKey(array_keys($changes))->with('tenant')->get()->keyBy('id');
         $settings = app(FormSettings::class);
 

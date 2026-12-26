@@ -79,4 +79,6 @@ return [
     'reset_view' => 'Atstatyti vaizdą',
     'form_input_lost' => 'Tai, ką įvedei formoje, nebus išsaugota.',
     'stay_on_page' => 'Likti puslapyje',
+    'leave_page' => 'Išeiti iš puslapio',
+    'unsaved_changes' => 'Neišsaugoti pakeitimai',
 ];

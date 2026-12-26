@@ -20,7 +20,7 @@
   <AlertDialog :open="pendingVisit !== null" @update:open="handleDiscardDialogOpen">
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{{ $t('Neišsaugoti pakeitimai') }}</AlertDialogTitle>
+        <AlertDialogTitle>{{ $t('common.unsaved_changes') }}</AlertDialogTitle>
         <AlertDialogDescription>{{ $t('common.form_input_lost') }}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
@@ -28,7 +28,7 @@
           {{ $t('common.stay_on_page') }}
         </AlertDialogCancel>
         <Button type="button" voice="brand" class="u-touch" data-slot="confirm-dialog-action" @click="continueNavigation">
-          {{ $t('Išeiti iš puslapio') }}
+          {{ $t('common.leave_page') }}
         </Button>
       </AlertDialogFooter>
     </AlertDialogContent>
@@ -108,11 +108,16 @@ async function focusErrors() {
 function submit() {
   if (form.processing) return;
   submitting = true;
+  let saved = false;
   form.submit({
     preserveScroll: props.embedded === true,
-    onSuccess: (page) => {
+    // Toast watchers consume the flash before onSuccess runs.
+    onBeforeUpdate: (page) => {
       const { flash } = page.props as PageProps;
-      if (flash?.success && !flash.error) {
+      saved = Boolean(flash?.success && !flash.error);
+    },
+    onSuccess: () => {
+      if (saved) {
         form.defaults();
         emit('sent');
       }
