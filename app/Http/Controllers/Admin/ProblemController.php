@@ -55,7 +55,13 @@ class ProblemController extends AdminController
             ['applySortBeforePagination' => true]
         );
 
-        $deletedCount = $this->getTrashedCount($query);
+        $deletedCount = $this->getTrashedCount(
+            BuildProblemIndexQuery::scopeTrash(clone $query, $request->user(), $this->authorizer)
+        );
+
+        if ($request->getShowDeleted()) {
+            BuildProblemIndexQuery::scopeTrash($query, $request->user(), $this->authorizer);
+        }
 
         $problems = $query->paginate($request->getPerPage())->withQueryString();
 
@@ -64,6 +70,8 @@ class ProblemController extends AdminController
                 ...$problem->toArray(),
                 'can_update' => $request->user()->can('update', $problem),
                 'can_delete' => $request->user()->can('delete', $problem),
+                'can_restore' => $request->user()->can('restore', $problem),
+                'can_force_delete' => $request->user()->can('forceDelete', $problem),
             ])->values(),
             'meta' => [
                 'total' => $problems->total(),

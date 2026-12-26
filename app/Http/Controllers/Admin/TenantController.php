@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Tenants\CreateTenant;
-use App\Enums\LocaleEnum;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\EditTenantMainPageRequest;
 use App\Http\Requests\IndexTenantRequest;
@@ -138,11 +137,10 @@ class TenantController extends AdminController
             ]);
 
             app(ContentService::class)->updateContentParts($homepageContent->content, $parts);
-        });
 
-        foreach (LocaleEnum::cases() as $locale) {
-            Cache::tags(['homepage'])->forget("homepage_content_{$tenant->id}_{$locale->value}");
-        }
+            // Other tenants and locales cache fallbacks to this homepage, so flush the whole tag.
+            DB::afterCommit(static fn () => Cache::tags(['homepage'])->flush());
+        });
 
         return redirect()->back()->with('success', $this->entityMessage('updated', 'tenant'));
     }

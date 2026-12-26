@@ -172,15 +172,19 @@ const props = defineProps<{
 
 const isDeleted = computed(() => Boolean(props.showDeleted));
 const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.problem));
-const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDelete?.problem));
 
-/** The server decides per row: editing is scoped to the problem's padalinys. */
-type ProblemRow = App.Entities.Problem & { can_update?: boolean; can_delete?: boolean };
+/** The server decides per row: editing and trash actions are scoped to the problem's padalinys. */
+type ProblemRow = App.Entities.Problem & {
+  can_update?: boolean;
+  can_delete?: boolean;
+  can_restore?: boolean;
+  can_force_delete?: boolean;
+};
 
 const rowActions = (item: ProblemRow): CollectionRowAction[] => isDeleted.value
   ? [
-      { key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value },
-      ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
+      ...(item.can_restore ? [{ key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !item.can_force_delete }] : []),
+      ...(item.can_force_delete ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
     ]
   : [
       { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('problems.show', item.id) },

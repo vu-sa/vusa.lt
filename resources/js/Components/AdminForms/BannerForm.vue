@@ -63,6 +63,15 @@
         </div>
       </FormFieldWrapper>
 
+      <TenantSelectField
+        v-if="assignableTenants.length > 1"
+        id="tenant_id"
+        v-model="form.tenant_id"
+        :tenants="assignableTenants"
+        :hint="isMainTenant ? $t('Rodomas visų padalinių svetainėse.') : undefined"
+        :error="form.errors.tenant_id"
+      />
+
       <FormFieldWrapper
         id="image_media"
         :label="$t('forms.fields.banner_logo')"
@@ -107,19 +116,24 @@ import { ExternalLink } from '@lucide/vue';
 
 import ContentPublishPanel from '@/Components/AdminForms/ContentPublishPanel.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import TenantSelectField, { pickDefaultTenantId } from '@/Components/AdminForms/TenantSelectField.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormDangerZone, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { contentStatuses, type StatusPresentation } from '@/Constants/statusIcons';
+import type { ImageData } from '@/Types/media';
 import { safeHref } from '@/Utils/safeHref';
 
 const props = withDefaults(defineProps<{
   banner: Partial<App.Entities.Banner> & Record<string, unknown>;
+  /** Units the banner may belong to; with a single one there is nothing to choose. */
+  assignableTenants?: Pick<App.Entities.Tenant, 'id' | 'shortname' | 'type'>[];
   rememberKey?: string;
   enableDelete?: boolean;
 }>(), {
+  assignableTenants: () => [],
   rememberKey: undefined,
 });
 
@@ -130,13 +144,30 @@ const emit = defineEmits<{
 
 const isCreate = computed(() => !props.banner?.id || props.rememberKey === 'CreateBanner');
 
-const initial = { image_media: null, ...props.banner } as Record<string, unknown>;
+interface BannerFormData {
+  title: string;
+  link_url: string;
+  is_active: number;
+  tenant_id: number | null;
+  image_media: ImageData | null;
+}
+
+const initial: BannerFormData = {
+  title: props.banner.title ?? '',
+  link_url: props.banner.link_url ?? '',
+  is_active: Number(props.banner.is_active ?? 0),
+  tenant_id: props.banner.tenant_id ?? pickDefaultTenantId(props.assignableTenants),
+  image_media: (props.banner.image_media ?? null) as ImageData | null,
+};
 
 const form = props.rememberKey
-  ? useForm(props.rememberKey, initial)
-  : useForm(initial);
+  ? useForm<BannerFormData>(props.rememberKey, initial)
+  : useForm<BannerFormData>(initial);
 
-const fieldIds = ['title', 'link_url', 'is_active', 'image_media'];
+const isMainTenant = computed(() =>
+  props.assignableTenants.find(tenant => tenant.id === form.tenant_id)?.type === 'pagrindinis');
+
+const fieldIds = { title: 'title', link_url: 'link_url', tenant_id: 'tenant_id', is_active: 'is_active', image_media: 'image_media' };
 
 const barTitle = computed(() =>
   isCreate.value ? $t('Naujas baneris') : (props.banner.title?.trim() || $t('Baneris')));

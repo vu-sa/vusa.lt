@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\Step;
 use App\Models\Tenant;
 use App\Settings\MeetingSettings;
+use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\PermissionRegistrar;
@@ -276,7 +277,7 @@ describe('steps and problems', function (): void {
             'title' => ['lt' => 'Veiksmas', 'en' => 'Step'],
             'happened_on' => today()->toDateString(),
             'goal_id' => $goal->id,
-        ])->assertSessionHasErrors('goal_id');
+        ])->assertForbidden();
         asUser($admin)->patch(route('problems.steps.update', ['problem' => $problem, 'step' => $step]), [])->assertNotFound();
         asUser($admin)->delete(route('problems.steps.destroy', ['problem' => $problem, 'step' => $step]))->assertNotFound();
 
@@ -287,7 +288,10 @@ describe('steps and problems', function (): void {
     });
 
     test('a step logged on a goal can also count towards a linked problem', function (): void {
-        $problem = Problem::factory()->create(['tenant_id' => $this->otherTenant->id]);
+        $problem = Problem::factory()->create(['tenant_id' => $this->tenant->id]);
+        $problemRole = Role::findOrCreate('Problemų redaktorius', 'web')->givePermissionTo('problems.update.padalinys');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $this->editor->duties()->first()->assignRole($problemRole);
 
         asUser($this->editor)->post(route('goals.problems.link', $this->goal), ['problem_id' => $problem->id])->assertRedirect();
 
@@ -305,12 +309,58 @@ describe('steps and problems', function (): void {
 
     test('a step cannot point at a problem the goal is not linked to', function (): void {
         $problem = Problem::factory()->create(['tenant_id' => $this->tenant->id]);
+        $problemRole = Role::findOrCreate('Problemų redaktorius', 'web')->givePermissionTo('problems.update.padalinys');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $this->editor->duties()->first()->assignRole($problemRole);
 
         asUser($this->editor)->post(route('goals.steps.store', $this->goal), [
             'title' => ['lt' => 'Veiksmas'],
             'happened_on' => '2026-09-01',
             'problem_id' => $problem->id,
         ])->assertSessionHasErrors('problem_id');
+    });
+
+    test('creating, changing, or deleting a step linked to both a goal and a problem requires update on both', function (): void {
+        $problem = Problem::factory()->create(['tenant_id' => $this->tenant->id]);
+        $this->goal->problems()->attach($problem);
+        $problemEditor = makeTenantUserWithRole(ResponsibilitySeeder::REP_COORDINATION, $this->tenant);
+
+        asUser($this->editor)->post(route('goals.steps.store', $this->goal), [
+            'title' => ['lt' => 'Dvigubas veiksmas'],
+            'happened_on' => '2026-09-01',
+            'problem_id' => $problem->id,
+        ])->assertForbidden();
+
+        asUser($problemEditor)->post(route('problems.steps.store', $problem), [
+            'title' => ['lt' => 'Dvigubas veiksmas'],
+            'happened_on' => '2026-09-01',
+            'goal_id' => $this->goal->id,
+        ])->assertForbidden();
+
+        $goalOnlyStep = Step::factory()->create(['goal_id' => $this->goal->id]);
+        asUser($this->editor)->patch(route('goals.steps.update', ['goal' => $this->goal, 'step' => $goalOnlyStep]), [
+            'title' => ['lt' => 'Pririštas'],
+            'happened_on' => '2026-09-01',
+            'problem_id' => $problem->id,
+        ])->assertForbidden();
+
+        $dualStep = Step::factory()->create(['goal_id' => $this->goal->id, 'problem_id' => $problem->id]);
+
+        asUser($this->editor)->patch(route('goals.steps.update', ['goal' => $this->goal, 'step' => $dualStep]), [
+            'title' => ['lt' => 'Pakeista'],
+            'happened_on' => '2026-09-01',
+            'problem_id' => null,
+        ])->assertForbidden();
+        asUser($this->editor)->delete(route('goals.steps.destroy', ['goal' => $this->goal, 'step' => $dualStep]))->assertForbidden();
+
+        asUser($problemEditor)->patch(route('problems.steps.update', ['problem' => $problem, 'step' => $dualStep]), [
+            'title' => ['lt' => 'Pakeista'],
+            'happened_on' => '2026-09-01',
+            'goal_id' => null,
+        ])->assertForbidden();
+        asUser($problemEditor)->delete(route('problems.steps.destroy', ['problem' => $problem, 'step' => $dualStep]))->assertForbidden();
+
+        expect($dualStep->fresh())->not->toBeNull();
     });
 
     test('a step authorizes against its goal', function (): void {
@@ -372,6 +422,22 @@ describe('step details', function (): void {
             'happened_on' => '2026-09-01',
             'agenda_item_id' => $agendaItem->id,
         ])->assertSessionHasErrors('agenda_item_id');
+    });
+
+    test('step descriptions keep plain text characters without HTML sanitization', function (): void {
+        asUser($this->editor)->post(route('goals.steps.store', $this->goal), [
+            'title' => ['lt' => 'Skaičiavimas'],
+            'description' => [
+                'lt' => 'Palyginimas: 5 < 10 & > 3',
+                'en' => 'Ratio <10> & ok',
+            ],
+            'happened_on' => '2026-09-01',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $step = $this->goal->steps()->sole();
+
+        expect($step->getTranslation('description', 'lt'))->toBe('Palyginimas: 5 < 10 & > 3')
+            ->and($step->getTranslation('description', 'en'))->toBe('Ratio <10> & ok');
     });
 });
 
@@ -467,6 +533,44 @@ describe('agenda items', function (): void {
         'custom public titles' => [['lt' => 'Viešas pavadinimas', 'en' => 'Public title']],
         'generic titles' => [null],
     ]);
+
+    test('returns 404 when linking an agenda item whose meeting is trashed', function (): void {
+        $this->meeting->delete();
+
+        asUser(makeAdminUser($this->tenant))
+            ->post(route('agendaItems.goals.store', $this->agendaItem), ['goal_id' => $this->goal->id])
+            ->assertNotFound();
+
+        expect($this->goal->steps()->exists())->toBeFalse();
+    });
+
+    test('a step requires view permission for a private agenda item, while an unchanged reference stays editable', function (): void {
+        $type = InstitutionType::factory()->create();
+        $this->meeting->institutions()->first()->types()->attach($type);
+        app(MeetingSettings::class)->fill(['public_meeting_institution_type_ids' => [$type->id]])->save();
+        $this->agendaItem->update(['is_private' => true]);
+        $summaryReader = makeTenantUserWithRole('Tikslų bandytojas', $this->tenant);
+
+        asUser($summaryReader)->post(route('goals.steps.store', $this->goal), [
+            'title' => ['lt' => 'Veiksmas'],
+            'happened_on' => '2026-09-01',
+            'agenda_item_id' => $this->agendaItem->id,
+        ])->assertSessionHasErrors('agenda_item_id');
+
+        $step = Step::factory()->create([
+            'goal_id' => $this->goal->id,
+            'agenda_item_id' => $this->agendaItem->id,
+        ]);
+
+        asUser($summaryReader)->patch(route('goals.steps.update', ['goal' => $this->goal, 'step' => $step]), [
+            'title' => ['lt' => 'Atnaujintas veiksmas'],
+            'happened_on' => '2026-09-02',
+            'agenda_item_id' => $this->agendaItem->id,
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        expect($step->fresh()->getTranslation('title', 'lt'))->toBe('Atnaujintas veiksmas')
+            ->and($step->fresh()->agenda_item_id)->toBe($this->agendaItem->id);
+    });
 });
 
 test('the goal\'s change history can be read', function (): void {

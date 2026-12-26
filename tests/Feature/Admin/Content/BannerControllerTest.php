@@ -41,7 +41,7 @@ describe('unauthorized access', function (): void {
     });
 
     test('cannot store banner', function (): void {
-        $validData = getControllerTestData('Banner')['valid'];
+        $validData = [...getControllerTestData('Banner')['valid'], 'tenant_id' => $this->tenant->id];
 
         asUser($this->user)
             ->post(route('banners.store'), $validData)
@@ -95,7 +95,7 @@ describe('authorized access', function (): void {
     });
 
     test('can store banner with valid data', function (): void {
-        $validData = getControllerTestData('Banner')['valid'];
+        $validData = [...getControllerTestData('Banner')['valid'], 'tenant_id' => $this->tenant->id];
         $uniqueSuffix = time();
         $validData['title'] = 'Naujas baneris '.$uniqueSuffix;
         $staged = stageImage($this->admin);
@@ -121,7 +121,7 @@ describe('authorized access', function (): void {
     });
 
     test('can store banner without a logo — it renders as a text mark instead', function (): void {
-        $validData = getControllerTestData('Banner')['valid'];
+        $validData = [...getControllerTestData('Banner')['valid'], 'tenant_id' => $this->tenant->id];
         $uniqueSuffix = time();
         $validData['title'] = 'Baneris be logotipo '.$uniqueSuffix;
         unset($validData['image_media']);
@@ -260,7 +260,7 @@ describe('banner functionality', function (): void {
     // banners_order_padalinys_id_unique index. The model now appends to the end of the
     // tenant's existing banners, counting trashed ones since they still hold their slot.
     test('banner is created at the end of its tenant order', function (): void {
-        $validData = getControllerTestData('Banner')['valid'];
+        $validData = [...getControllerTestData('Banner')['valid'], 'tenant_id' => $this->tenant->id];
         $validData['title'] = 'Banner with order';
 
         asUser($this->admin)
@@ -276,11 +276,36 @@ describe('banner functionality', function (): void {
         expect($banner->order)->toBe($highestOtherOrder + 1);
     });
 
+    test('someone with several units picks the unit, and a missing or foreign one is refused', function (): void {
+        $other = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+        $superAdmin = makeAdminUser($this->tenant);
+        $data = [...getControllerTestData('Banner')['valid'], 'title' => 'Padalinio baneris'];
+
+        asUser($superAdmin)->post(route('banners.store'), [...$data, 'tenant_id' => $other->id])->assertSessionHasNoErrors();
+        expect(Banner::query()->where('title', 'Padalinio baneris')->sole()->tenant_id)->toBe($other->id);
+
+        asUser($superAdmin)->post(route('banners.store'), $data)->assertSessionHasErrors('tenant_id');
+        asUser($this->admin)->post(route('banners.store'), [...$data, 'tenant_id' => $other->id])->assertSessionHasErrors('tenant_id');
+        asUser($this->admin)->patch(route('banners.update', $this->banner), [...$data, 'tenant_id' => $other->id])->assertSessionHasErrors('tenant_id');
+        expect($this->banner->fresh()->tenant_id)->toBe($this->tenant->id);
+    });
+
+    test('a banner moved to another unit goes to the end of its order', function (): void {
+        $other = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+        Banner::factory()->for($other)->create(['order' => $this->banner->order]);
+
+        asUser(makeAdminUser($this->tenant))
+            ->patch(route('banners.update', $this->banner), [...getControllerTestData('Banner')['valid'], 'tenant_id' => $other->id])
+            ->assertSessionHasNoErrors();
+
+        expect($this->banner->fresh())->tenant_id->toBe($other->id)->order->toBe($this->banner->order + 1);
+    });
+
     test('a trashed banner keeps its order slot so the unique index is not violated', function (): void {
         $trashed = Banner::factory()->for($this->tenant)->create(['order' => 500]);
         $trashed->delete();
 
-        $validData = getControllerTestData('Banner')['valid'];
+        $validData = [...getControllerTestData('Banner')['valid'], 'tenant_id' => $this->tenant->id];
         $validData['title'] = 'Banner after trashed';
 
         asUser($this->admin)
@@ -291,7 +316,7 @@ describe('banner functionality', function (): void {
     });
 
     test('banner defaults is_active to false when not provided', function (): void {
-        $validData = getControllerTestData('Banner')['valid'];
+        $validData = [...getControllerTestData('Banner')['valid'], 'tenant_id' => $this->tenant->id];
         unset($validData['is_active']);
         $validData['title'] = 'Inactive banner test';
 
@@ -306,7 +331,7 @@ describe('banner functionality', function (): void {
     });
 
     test('banner can have empty link_url', function (): void {
-        $validData = getControllerTestData('Banner')['valid'];
+        $validData = [...getControllerTestData('Banner')['valid'], 'tenant_id' => $this->tenant->id];
         $validData['link_url'] = '';
         $validData['title'] = 'Banner without link';
 

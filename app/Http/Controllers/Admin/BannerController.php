@@ -16,6 +16,7 @@ use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use App\Services\TanstackTableService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -82,9 +83,11 @@ class BannerController extends AdminController
      * Show the form for creating a new resource.
      */
     #[Authorize('create', Banner::class)]
-    public function create(): InertiaResponse
+    public function create(Request $request): InertiaResponse
     {
-        return Inertia::render('Admin/Content/CreateBanner');
+        return Inertia::render('Admin/Content/CreateBanner', [
+            'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'banners.create.padalinys', $this->authorizer),
+        ]);
     }
 
     /**
@@ -93,13 +96,11 @@ class BannerController extends AdminController
     #[Authorize('create', Banner::class)]
     public function store(StoreBannerRequest $request, SyncImageMedia $syncImage, PostCreateRedirect $redirect)
     {
-        $tenants = GetTenantsForUpserts::execute($request->user(), 'banners.create.padalinys', $this->authorizer);
-
         $banner = new Banner;
         $banner->title = $request->validated('title');
         $banner->is_active = $request->validated('is_active') ?? 0;
         $banner->link_url = $request->validated('link_url') ?? '';
-        $banner->tenant_id = $tenants->first()['id'] ?? null;
+        $banner->tenant_id = $request->validated('tenant_id');
         // Order is assigned by the model's creating hook, which knows about trashed banners still holding a slot.
 
         DB::transaction(function () use ($banner, $request, $syncImage): void {
@@ -118,10 +119,11 @@ class BannerController extends AdminController
      * Show the form for editing the specified resource.
      */
     #[Authorize('update', 'banner')]
-    public function edit(Banner $banner): InertiaResponse
+    public function edit(Request $request, Banner $banner): InertiaResponse
     {
         return Inertia::render('Admin/Content/EditBanner', [
             'banner' => [...$banner->toArray(), 'image_media' => $banner->imageData('image')],
+            'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'banners.update.padalinys', $this->authorizer),
         ]);
     }
 
@@ -134,6 +136,7 @@ class BannerController extends AdminController
         DB::transaction(function () use ($banner, $request, $syncImage): void {
             $banner->title = $request->validated('title');
             $banner->is_active = $request->validated('is_active');
+            $banner->tenant_id = $request->validated('tenant_id', $banner->tenant_id);
             $banner->link_url = $request->validated('link_url') ?? '';
             $banner->save();
 
