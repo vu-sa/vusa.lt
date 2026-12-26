@@ -28,7 +28,7 @@
         @toggle-filters="toggleFilters"
       >
         <template #view-toggle>
-          <CollectionViewToggle :model-value="view" :views="availableViews" @update:model-value="setView" />
+          <CollectionViewToggle :model-value="view" :views="availableViews" @update:model-value="changeView" />
         </template>
       </CollectionControlRow>
 
@@ -174,6 +174,8 @@ import { useCollectionView, type CollectionViewMode } from '@/Composables/useCol
 import { useListDetailSelection } from '@/Composables/useListDetailSelection';
 import { formatRecordDate } from '@/Utils/dateTime';
 
+import { useListUsage } from './useListUsage';
+
 provide(EMPTY_STATE_HEADING_KEY, 'h2');
 
 const props = withDefaults(defineProps<{
@@ -286,6 +288,16 @@ const { view, availableViews, setView, filtersOpen } = useCollectionView({
   hasPreview: Boolean(slots.preview),
   compact: props.compact,
 });
+
+const { onUserViewChange } = useListUsage({
+  collection: () => props.collection,
+  view,
+  disabled: () => Boolean(props.trash?.active),
+});
+
+function changeView(next: CollectionViewMode): void {
+  onUserViewChange(() => setView(next));
+}
 
 // --- Selection (TanStack row selection, keyed by itemKey) ------------------------------------
 

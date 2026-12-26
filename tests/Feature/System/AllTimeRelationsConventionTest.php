@@ -107,6 +107,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/Visak/GetTenantMeetingStatistics.php' => ["'duties" => 17, "'tenants'" => 2, "'users'" => 1, '->duties' => 2],
     // The wizard loads the institution's active duty catalog and uses permission-scoped assigning tenants.
     'app/Services/Duties/DutyUserWizardPresenter.php' => ['->duties' => 3, "'duties" => 5, '->tenants' => 1],
+    // Admin list names, not relations.
+    'app/Services/ListMetricService.php' => ["'users'" => 1, "'duties" => 1, "'tenants'" => 1],
     // Reservation participants and the actor's resource-management tenant scope.
     'app/Services/Reservations/ReservationPresenter.php' => ['->tenants' => 1, '->users' => 3, "'users'" => 2],
     // Eager-loads explicit reservation participants for the view policy.

@@ -1,9 +1,10 @@
 import { usePage } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
-import { onUnmounted, ref, watch, type ConcreteComponent } from 'vue';
+import { defineComponent, onBeforeUnmount, onUnmounted, ref, watch, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
+import { stubApi } from '@/mocks/emptyApi';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
@@ -106,12 +107,22 @@ const inView = (view: CollectionViewMode, shownColumns = columns) => () => ({
   `,
 });
 
+const StubApiStage = defineComponent({
+  setup(_, { slots }) {
+    const fetchSpy = stubApi();
+    onBeforeUnmount(() => fetchSpy.mockRestore());
+
+    return () => slots.default?.();
+  },
+});
+
 /** The whole index page: title and actions, quick filters, one row of controls, then the results. */
 const meta = preview.meta({
   title: 'Admin/Collections/Page layout',
   component: CollectionPage as unknown as ConcreteComponent,
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },
+  decorators: [() => ({ components: { StubApiStage }, template: '<StubApiStage><story /></StubApiStage>' })],
   render: inView('rows'),
 });
 
