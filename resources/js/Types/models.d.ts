@@ -2333,24 +2333,6 @@ declare global {
       field_responses_exists: boolean
     }
 
-    export interface RepMetricSnapshot {
-      // columns
-      id: number
-      taken_on: string
-      window_days: number
-      metrics: Array<unknown>
-      is_baseline: boolean
-      created_at?: string | null
-      updated_at?: string | null
-      tenant_id?: number | null
-      scope_key: string
-      definition_version: number
-      is_reconstructed: boolean
-      measured_at?: string | null
-      contributors?: Array<unknown> | null
-      supplementary?: Array<unknown> | null
-    }
-
     export interface Reservation {
       // columns
       id: string

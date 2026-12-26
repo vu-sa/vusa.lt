@@ -11,7 +11,6 @@ use App\Models\ContentEditorDraft;
 use App\Models\PendingUpload;
 use App\Models\ReservationDraft;
 use App\Models\User;
-use App\Services\Learning\PersistDetectedLearningProgress;
 use App\Services\SystemMonitorService;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Illuminate\Foundation\Inspiring;
@@ -195,13 +194,16 @@ Schedule::call(fn () => RecordNotificationDelivery::prune(now()->subDays(60)))
 // BACKUPS & RETENTION
 // =====================================================================
 
-// Until now a backup only existed if somebody deployed, so a quiet week left
-// the newest dump a week old. Runs before the retention sweeps below so the
-// day's backup captures the rows they are about to delete.
+// Take the daily backup before pruning notifications.
 Schedule::command('deployment:backup')
     ->dailyAt('01:30')
     ->name('database-backup')
     ->withoutOverlapping(60);
+
+Schedule::command('notifications:prune')
+    ->dailyAt('02:10')
+    ->name('prune-notifications')
+    ->withoutOverlapping();
 
 // Telescope was 53% of the production database (334 MB) and 92% of staging's
 // (1.5 GB) because nothing ever pruned it, on a disk that is 86% full.
@@ -209,15 +211,6 @@ Schedule::command('telescope:prune --hours=168')
     ->daily()
     ->name('prune-telescope')
     ->withoutOverlapping(30);
-
-// Retention comes from config/activitylog.php (clean_after_days), which was
-// already set to 365 — the command was simply never scheduled. Persist detected
-// learning steps first so pruning old meeting-creation logs never reopens them.
-Schedule::command('activitylog:clean')
-    ->weeklyOn(0, '02:30')
-    ->name('clean-activity-log')
-    ->before(fn () => app(PersistDetectedLearningProgress::class)->execute())
-    ->withoutOverlapping(60);
 
 // Staging tracks production's data as well as its code. The command refuses to
 // run outside APP_ENV=staging on its own, but scheduling it only there keeps it
@@ -259,7 +252,6 @@ Schedule::command('model:prune', ['--model' => [PendingUpload::class]])
     ->dailyAt('02:45')
     ->name('prune-pending-uploads');
 
-// Daily rep outcome metrics, so the Sistema page has a real history (incl. active reps, which keep none).
 Schedule::command('metrics:reps:snapshot')
     ->dailyAt('02:50')
     ->name('rep-metric-snapshot')

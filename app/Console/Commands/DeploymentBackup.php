@@ -18,9 +18,7 @@ class DeploymentBackup extends Command
      * Tables whose *data* is disposable — dumped as schema only.
      *
      * Measured on production: of 628 MB, telescope_entries alone is 334 MB (53%). Excluding these
-     * takes the dump from ~450 MB to ~60 MB before compression. `activity_log` is deliberately NOT
-     * here — it is real audit data; it is kept in the dump and pruned on retention instead
-     * (`activitylog:clean`, config/activitylog.php `clean_after_days`).
+     * takes the dump from ~450 MB to ~60 MB before compression. Backups include the full audit log.
      *
      * @var list<string>
      */
