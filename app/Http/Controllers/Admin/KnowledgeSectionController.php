@@ -42,7 +42,7 @@ class KnowledgeSectionController extends AdminController
             }
         });
 
-        return back()->with('success', __('learning.sections.reordered_items'));
+        return back()->with('success', __('messages.order_updated'));
     }
 
     #[Authorize('create', KnowledgeSection::class)]
@@ -54,7 +54,7 @@ class KnowledgeSectionController extends AdminController
             'created_by' => $request->user()->id,
         ]);
 
-        return back()->with('success', __('learning.sections.created'));
+        return back()->with('success', $this->entityMessage('created', 'knowledgeSection'));
     }
 
     #[Authorize('update', 'knowledgeSection')]
@@ -62,7 +62,7 @@ class KnowledgeSectionController extends AdminController
     {
         $knowledgeSection->update([...$request->safe()->only(['title', 'description', 'kind', 'order', 'tenant_id']), 'date' => $request->validated('date')]);
 
-        return back()->with('success', __('learning.sections.updated'));
+        return back()->with('success', $this->entityMessage('updated', 'knowledgeSection'));
     }
 
     // Authorized in ReorderKnowledgeSectionsRequest: every selected section.
@@ -73,7 +73,7 @@ class KnowledgeSectionController extends AdminController
             $sections->get($position['id'])?->update(['order' => $position['order']]);
         }
 
-        return back()->with('success', __('learning.sections.reordered'));
+        return back()->with('success', __('messages.order_updated'));
     }
 
     #[Authorize('delete', 'knowledgeSection')]
@@ -81,6 +81,6 @@ class KnowledgeSectionController extends AdminController
     {
         $knowledgeSection->delete();
 
-        return back()->with('success', __('learning.sections.deleted'));
+        return back()->with('success', $this->entityMessage('deleted', 'knowledgeSection'));
     }
 }

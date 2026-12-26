@@ -9,6 +9,10 @@ return [
     'merge' => [
         'redirect' => 'Įrašų sujungimą dabar rasi sąrašo veiksmuose.',
     ],
+    'connection' => [
+        'lost' => 'Nutrūko interneto ryšys.',
+        'restored' => 'Interneto ryšys atkurtas.',
+    ],
     'workspaces' => [
         'wiki' => [
             'title' => 'Wiki',

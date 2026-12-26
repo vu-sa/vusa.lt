@@ -20,7 +20,7 @@ return [
     ],
 
     // Digest
-    'digest_subject_categories' => '{1} :count pranešimas: :categories|[2,9] :count pranešimai: :categories|[10,*] :count pranešimų: :categories',
+    'digest_subject_categories' => ':count pranešimas: :categories|:count pranešimai: :categories|:count pranešimų: :categories',
     'meeting_created_digest_group' => 'Sukurti nauji posėdžiai',
     'meeting_agenda_completed_digest_group' => 'Užpildytos posėdžių darbotvarkės',
     'reservation_status_batch_body' => ':changes.',
@@ -29,7 +29,7 @@ return [
     'reservation_batch_hint_lent' => 'Užduotyse rasi priminimą grąžinti paskolintus išteklius (:date).',
 
     'digest_footer' => 'Gali keisti pranešimų nustatymus savo profilyje.',
-    'digest_more_items' => '{1} dar :count pranešimas|[2,9] dar :count pranešimai|[10,*] dar :count pranešimų',
+    'digest_more_items' => 'dar :count pranešimas|dar :count pranešimai|dar :count pranešimų',
     'digest_open_system' => 'Atidaryti Mano VU SA',
     'view_all' => 'Rodyti visus pranešimus',
     'toast_fallback_title' => 'Naujas pranešimas',
@@ -60,7 +60,7 @@ return [
     'task_auto_completed_title' => 'Automatiškai atlikta: :task',
     'task_auto_completed_body' => 'Priežastis: :reason.',
     'task_auto_completed_body_with_user' => 'Veiksmą atliko :user. Priežastis: :reason.',
-    'task_overdue_title' => '{1} Turi :count vėluojančią užduotį|[2,9] Turi :count vėluojančias užduotis|[10,*] Turi :count vėluojančių užduočių',
+    'task_overdue_title' => 'Turi :count vėluojančią užduotį|Turi :count vėluojančias užduotis|Turi :count vėluojančių užduočių',
     'task_overdue_body_single' => ':task',
     'task_overdue_body_multiple_more' => ':tasks ir dar :count',
     'overdue_tasks' => 'Vėluojančios užduotys',
@@ -377,6 +377,10 @@ return [
         'status_disabled' => 'Push pranešimai išjungti',
         'worker_missing' => 'Šioje naršyklėje push pranešimai dar neparuošti. Perkrauk puslapį; jei nepadeda, išvalyk svetainės duomenis.',
         'subscribe_failed' => 'Nepavyko įjungti push pranešimų. Patikrink naršyklės leidimus ir bandyk dar kartą.',
+        'subscribed' => 'Naršyklės pranešimų prenumerata sukurta.',
+        'unsubscribed' => 'Naršyklės pranešimų prenumerata pašalinta.',
+        'subscription_not_found' => 'Prenumerata nerasta.',
+        'enable_first' => 'Pirma įjunk naršyklės pranešimus.',
         'test_result' => 'Push paslauga priėmė pranešimą :accepted iš :total įrenginių. Jei jo nematai, patikrink įrenginio pranešimų leidimus naršyklei.',
         'test_failed' => 'Nė vienas įrenginys nepriėmė pranešimo. Pasenę įrenginiai pašalinti – įjunk push šiame įrenginyje iš naujo.',
     ],

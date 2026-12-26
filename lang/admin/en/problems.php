@@ -12,8 +12,6 @@ return [
         'preview_error' => 'Could not load problems for this category.',
         'preview_show_all' => 'Show all (:count)',
     ],
-    'linked' => 'Problem linked.',
-    'unlinked' => 'Problem unlinked.',
     'form' => [
         'responsible_user_placeholder' => 'Search by name',
     ],

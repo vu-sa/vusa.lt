@@ -68,14 +68,6 @@ return [
         'duty_in_tenant' => 'Atsakinga pareigybė turi būti to paties padalinio.',
         'link_first' => 'Pirmiausia susiek tikslą su šia problema.',
     ],
-    'messages' => [
-        'agenda_item_linked' => 'Darbotvarkės klausimas pridėtas prie tikslo.',
-        'agenda_item_unlinked' => 'Darbotvarkės klausimas pašalintas iš tikslo.',
-        'problem_linked' => 'Problema susieta su tikslu.',
-        'problem_unlinked' => 'Problema atsieta nuo tikslo.',
-        'step_saved' => 'Veiksmas išsaugotas.',
-        'step_deleted' => 'Veiksmas ištrintas.',
-    ],
     'public' => [
         'meeting' => 'Posėdis',
         'link' => 'Nuoroda',

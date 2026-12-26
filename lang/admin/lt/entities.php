@@ -17,6 +17,7 @@
 
 return [
     'knowledgeItem' => ['model' => 'įrašas|įrašai|įrašų', 'accusative' => 'įrašą', 'gender' => 'm'],
+    'knowledgeSection' => ['model' => 'skyrius|skyriai|skyrių', 'accusative' => 'skyrių', 'gender' => 'm'],
     'learningStep' => ['model' => 'mokymosi žingsnis|mokymosi žingsniai|mokymosi žingsnių', 'accusative' => 'mokymosi žingsnį', 'gender' => 'm'],
 
     'document' => [
@@ -232,6 +233,11 @@ return [
         'is_public' => 'vieša?',
         'is_visible' => 'matoma?',
         'studyPrograms' => 'studijų programos',
+    ],
+    'institutionCheckIn' => [
+        'model' => 'veiklos žyma|veiklos žymos|veiklos žymų',
+        'accusative' => 'veiklos žymą',
+        'gender' => 'f',
     ],
     'meeting' => [
         'model' => 'posėdis|posėdžiai|posėdžių',

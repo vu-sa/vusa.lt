@@ -153,7 +153,6 @@ return [
         'preview_failed' => 'The preview could not be loaded.',
         'retry' => 'Refresh preview',
         'stale' => 'This selection changed. Refresh the preview before merging.',
-        'success' => 'Reservations merged.',
     ],
 
     'messages' => [

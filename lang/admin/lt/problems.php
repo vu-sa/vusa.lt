@@ -6,14 +6,12 @@ return [
         'link' => '„vusa.lt pagalba“.',
     ],
     'categories' => [
-        'in_use' => '{1} Kategorija priskirta :count problemai – jos ištrinti negalima.|[2,9] Kategorija priskirta :count problemoms – jos ištrinti negalima.|[10,*] Kategorija priskirta :count problemų – jos ištrinti negalima.',
+        'in_use' => 'Kategorija priskirta :count problemai – jos ištrinti negalima.|Kategorija priskirta :count problemoms – jos ištrinti negalima.|Kategorija priskirta :count problemų – jos ištrinti negalima.',
         'preview_empty' => 'Šiai kategorijai dar nepriskirta nė viena problema.',
         'preview_trashed' => 'Šiai kategorijai priskirtos tik ištrintos problemos. Kol jų nepašalinsi visam laikui, kategorijos ištrinti negalima.',
         'preview_error' => 'Nepavyko įkelti šios kategorijos problemų.',
         'preview_show_all' => 'Rodyti visas (:count)',
     ],
-    'linked' => 'Problema susieta.',
-    'unlinked' => 'Problemos susiejimas panaikintas.',
     'form' => [
         'responsible_user_placeholder' => 'Ieškok pagal vardą',
     ],

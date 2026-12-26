@@ -30,7 +30,7 @@ class AgendaItemGoalController extends AdminController
             'created_by' => $request->user()->id,
         ]);
 
-        return back()->with('success', __('goals.messages.agenda_item_linked'));
+        return back()->with('success', __('messages.linked'));
     }
 
     // Unlinking deletes the goal's step, which its editors may do anyway (StepController::destroy).
@@ -39,6 +39,6 @@ class AgendaItemGoalController extends AdminController
     {
         $goal->steps()->where('agenda_item_id', $agendaItem->id)->get()->each->delete();
 
-        return back()->with('success', __('goals.messages.agenda_item_unlinked'));
+        return back()->with('success', __('messages.unlinked'));
     }
 }

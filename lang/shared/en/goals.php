@@ -68,14 +68,6 @@ return [
         'duty_in_tenant' => 'The responsible duty must belong to the same tenant.',
         'link_first' => 'Link the goal and this problem first.',
     ],
-    'messages' => [
-        'agenda_item_linked' => 'Agenda item added to the goal.',
-        'agenda_item_unlinked' => 'Agenda item removed from the goal.',
-        'problem_linked' => 'Problem linked to the goal.',
-        'problem_unlinked' => 'Problem unlinked from the goal.',
-        'step_saved' => 'Step saved.',
-        'step_deleted' => 'Step deleted.',
-    ],
     'public' => [
         'meeting' => 'Meeting',
         'link' => 'Link',

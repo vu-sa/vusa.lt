@@ -162,7 +162,7 @@ it('merges reservations ticked in the index on a phone', function (): void {
 
     $page->fill('#reservation-merge-description', 'Atnaujinta informacija')
         ->click('[data-slot=merge-submit]')
-        ->assertSee('Rezervacijos sujungtos.')
+        ->assertSee('Įrašai sujungti.')
         ->assertDontSee('Perkeliama rezervacija')
         ->assertNoJavaScriptErrors();
 

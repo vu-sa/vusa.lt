@@ -83,7 +83,7 @@ return [
         'no_unit' => 'Be padalinio',
         'other_unit_items' => 'Kito padalinio ištekliai',
         'overdue_today' => 'terminas pasibaigė šiandien',
-        'overdue_title' => '{1} Rezervacijos laikas pasibaigęs (:late) – :count išteklius dar neuždarytas.|[2,9] Rezervacijos laikas pasibaigęs (:late) – :count ištekliai dar neuždaryti.|[10,*] Rezervacijos laikas pasibaigęs (:late) – :count išteklių dar neuždaryta.',
+        'overdue_title' => 'Rezervacijos laikas pasibaigęs (:late) – :count išteklius dar neuždarytas.|Rezervacijos laikas pasibaigęs (:late) – :count ištekliai dar neuždaryti.|Rezervacijos laikas pasibaigęs (:late) – :count išteklių dar neuždaryta.',
         'overdue_hint_admin' => 'Pažymėk išteklius kaip grąžintus arba užbaik rezervaciją, jei įranga nebuvo paimta.',
         'overdue_hint_requester' => 'Susisiek su padalinio administratoriumi dėl grąžinimo arba rezervacijos uždarymo.',
         'overbooked_title' => 'Trūksta išteklių pasirinktam laikotarpiui',
@@ -153,7 +153,6 @@ return [
         'preview_failed' => 'Nepavyko įkelti sujungimo peržiūros.',
         'retry' => 'Atnaujinti peržiūrą',
         'stale' => 'Pasirinktos rezervacijos pasikeitė. Prieš sujungdamas atnaujink peržiūrą.',
-        'success' => 'Rezervacijos sujungtos.',
     ],
 
     'messages' => [
@@ -165,9 +164,9 @@ return [
         'backtrack_invalid_state' => 'Šioje būsenoje nėra veiksmo, kurį galima atšaukti.',
         'backtrack_missing_approval' => 'Nerastas aktyvus patvirtinimas, kurį galima atšaukti.',
         'backtrack_failed' => 'Nepavyko atšaukti nė vieno rezervacijos veiksmo.',
-        'backtracked' => '{1} Atšauktas :count rezervacijos veiksmas.|[2,9] Atšaukti :count rezervacijos veiksmai.|[10,*] Atšaukta :count rezervacijos veiksmų.',
+        'backtracked' => 'Atšauktas :count rezervacijos veiksmas.|Atšaukti :count rezervacijos veiksmai.|Atšaukta :count rezervacijos veiksmų.',
         'backtrack_capacity' => 'Nepavyko atšaukti ištekliaus „:resource“ grąžinimo. Šiai rezervacijai laisvo kiekio nebeužtenka.',
-        'backtrack_skipped' => '{1} :count išteklius praleistas.|[2,9] :count ištekliai praleisti.|[10,*] :count išteklių praleista.',
+        'backtrack_skipped' => ':count išteklius praleistas.|:count ištekliai praleisti.|:count išteklių praleista.',
     ],
     'show' => [
         'participants' => 'Rezervacijos dalyviai',

@@ -32,12 +32,7 @@ return [
         'purpose' => 'System responsibility',
     ],
     'sections' => [
-        'reordered' => 'Section order saved.',
-        'reordered_items' => 'Article order saved.',
         'create' => 'Create section',
-        'created' => 'Section created.',
-        'updated' => 'Section updated.',
-        'deleted' => 'Section deleted.',
     ],
     'stages' => [
         'before_start' => 'Before the start',

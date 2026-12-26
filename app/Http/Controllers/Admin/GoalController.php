@@ -171,7 +171,7 @@ class GoalController extends AdminController
         // Problems are shared across tenants, so any live problem may be linked.
         $goal->problems()->syncWithoutDetaching([$request->validated('problem_id')]);
 
-        return back()->with('success', __('goals.messages.problem_linked'));
+        return back()->with('success', __('messages.linked'));
     }
 
     #[Authorize('update', 'goal')]
@@ -179,7 +179,7 @@ class GoalController extends AdminController
     {
         $goal->problems()->detach($problem->id);
 
-        return back()->with('success', __('goals.messages.problem_unlinked'));
+        return back()->with('success', __('messages.unlinked'));
     }
 
     /**

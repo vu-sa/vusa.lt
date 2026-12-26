@@ -135,8 +135,8 @@ return [
 
     // Test email
     'test_email_button' => 'Send test email',
-    'test_email_sent' => 'Test email sent to: :emails',
     'test_email_hint' => 'The email is sent to your saved addresses. Save your changes first.',
+    'test_email_sent' => 'Test email sent to: :emails',
     'test_email_failed' => 'Could not send the email: :error',
 
     // Actions
@@ -377,6 +377,10 @@ return [
         'status_disabled' => 'Push notifications are disabled',
         'worker_missing' => 'Push notifications are not ready in this browser yet. Reload the page; if that does not help, clear the site data.',
         'subscribe_failed' => 'Could not turn push notifications on. Check the browser permission and try again.',
+        'subscribed' => 'Push notification subscription created.',
+        'unsubscribed' => 'Push notification subscription removed.',
+        'subscription_not_found' => 'Subscription not found.',
+        'enable_first' => 'Enable push notifications first.',
         'test_result' => 'The push service accepted the notification for :accepted of :total devices. If you do not see it, check the device\'s notification permission for the browser.',
         'test_failed' => 'No device accepted the notification. Stale devices were removed — turn push on again on this device.',
     ],

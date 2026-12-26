@@ -28,7 +28,7 @@ class InstitutionCheckInController extends AdminController
             $request->filled('note') ? (string) $request->input('note') : null
         );
 
-        return back()->with('success', __('Check-in created.'));
+        return back()->with('success', $this->entityMessage('created', 'institutionCheckIn'));
     }
 
     /**
@@ -50,13 +50,13 @@ class InstitutionCheckInController extends AdminController
                 $this->authorize('create', [InstitutionCheckIn::class, $institution]);
             }
 
-            return back()->with('info', __('No active check-ins to delete.'));
+            return back()->with('info', __('messages.institution_check_in.none_active'));
         }
 
         $this->authorize('delete', $checkIns->first());
 
         $this->service->deleteActive($institution, $canDeleteAll ? null : $user);
 
-        return back()->with('success', __('Active check-ins deleted successfully.'));
+        return back()->with('success', __('messages.institution_check_in.active_deleted'));
     }
 }

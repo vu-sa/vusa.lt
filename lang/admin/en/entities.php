@@ -10,20 +10,9 @@
 
 return [
     'knowledgeItem' => ['model' => 'entry|entries', 'gender' => 'm'],
+    'knowledgeSection' => ['model' => 'section|sections', 'gender' => 'm'],
     'learningStep' => ['model' => 'learning step|learning steps', 'gender' => 'm'],
 
-    'duty' => [
-        'model' => 'duty|duties',
-        'gender' => 'f',
-    ],
-    'dutiable' => [
-        'model' => 'duty period|duty periods',
-        'gender' => 'm',
-    ],
-    'cadence' => [
-        'model' => 'cadence|cadences',
-        'gender' => 'f',
-    ],
     'document' => [
         'model' => 'document|documents',
         'gender' => 'm',
@@ -40,6 +29,18 @@ return [
         'is_active' => 'active?',
         'sharepoint_site_id' => 'SharePoint site ID',
         'sharepoint_list_id' => 'SharePoint list ID',
+    ],
+    'duty' => [
+        'model' => 'duty|duties',
+        'gender' => 'f',
+    ],
+    'dutiable' => [
+        'model' => 'duty period|duty periods',
+        'gender' => 'm',
+    ],
+    'cadence' => [
+        'model' => 'cadence|cadences',
+        'gender' => 'f',
     ],
     'user' => [
         'model' => 'member|members',
@@ -202,6 +203,10 @@ return [
         'is_public' => 'public?',
         'is_visible' => 'visible?',
         'studyPrograms' => 'study programmes',
+    ],
+    'institutionCheckIn' => [
+        'model' => 'check-in|check-ins',
+        'gender' => 'f',
     ],
     'meeting' => [
         'model' => 'meeting|meetings',

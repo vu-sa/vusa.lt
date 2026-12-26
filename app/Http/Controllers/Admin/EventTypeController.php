@@ -123,7 +123,7 @@ class EventTypeController extends AdminController
             }
         });
 
-        return back()->with('success', __('messages.event_type.order_updated'));
+        return back()->with('success', __('messages.order_updated'));
     }
 
     /**

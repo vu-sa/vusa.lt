@@ -30,7 +30,7 @@ class AgendaItemProblemController extends AdminController
                 ->all()
         );
 
-        return back()->with('success', __('problems.linked'));
+        return back()->with('success', __('messages.linked'));
     }
 
     #[Authorize('update', 'agendaItem')]
@@ -40,6 +40,6 @@ class AgendaItemProblemController extends AdminController
 
         $agendaItem->problems()->detach($problem->id);
 
-        return back()->with('success', __('problems.unlinked'));
+        return back()->with('success', __('messages.unlinked'));
     }
 }

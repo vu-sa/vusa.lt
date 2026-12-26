@@ -65,7 +65,7 @@ class StepController extends AdminController
             $step->performers()->sync($request->has('performers') ? $request->validated('performers') ?? [] : [$request->user()->id]);
         });
 
-        return back()->with('success', __('goals.messages.step_saved'));
+        return back()->with('success', $this->entityMessage('created', 'step'));
     }
 
     private function update(StepRequest $request, Step $step): RedirectResponse
@@ -78,13 +78,13 @@ class StepController extends AdminController
             }
         });
 
-        return back()->with('success', __('goals.messages.step_saved'));
+        return back()->with('success', $this->entityMessage('updated', 'step'));
     }
 
     private function destroy(Step $step): RedirectResponse
     {
         $step->delete();
 
-        return back()->with('success', __('goals.messages.step_deleted'));
+        return back()->with('success', $this->entityMessage('deleted', 'step'));
     }
 }

@@ -27,12 +27,38 @@ return [
         'f' => ':Model sėkmingai atkurta.',
         'm' => ':Model sėkmingai atkurtas.',
     ],
+    'order_updated' => 'Tvarka atnaujinta.',
+    'merged' => 'Įrašai sujungti.',
+    'linked' => 'Įrašas susietas.',
+    'unlinked' => 'Susiejimas panaikintas.',
+    'no_available_tenant' => 'Nėra padalinio, kuriam galėtum sukurti šį įrašą.',
     'bulk_updated' => 'Atnaujinta įrašų: :count.',
     'bulk_deleted' => 'Ištrinta įrašų: :count.',
     'users_attached_to_reservation' => 'Rezervacijos valdytojai pridėti!',
 
+    'tag' => [
+        'merge_summary' => 'Sujungta žymų: :count. Palikta žyma „:target“.',
+    ],
+
+    'institution_check_in' => [
+        'none_active' => 'Nėra aktyvių veiklos žymų, kurias galėtum ištrinti.',
+        'active_deleted' => 'Aktyvios veiklos žymos ištrintos.',
+    ],
+
+    'approval' => [
+        'record_not_found' => 'Įrašas nerastas.',
+        'approved' => 'Patvirtinta.',
+        'rejected' => 'Atmesta.',
+        'cancelled' => 'Atšaukta.',
+        'bulk_approved' => 'Patvirtinta įrašų: :count.',
+        'bulk_rejected' => 'Atmesta įrašų: :count.',
+        'bulk_cancelled' => 'Atšaukta įrašų: :count.',
+        'skipped' => 'Dėl klaidų praleista: :skipped.',
+        'resolve_failed' => 'Nepavyko užbaigti nė vieno įrašo.',
+        'resolved' => 'Užbaigta įrašų: :count.',
+    ],
+
     'event_type' => [
-        'order_updated' => 'Renginių tipų tvarka sėkmingai atnaujinta!',
         'order_stale' => 'Renginių tipų sąrašas pasikeitė. Atverk tvarką iš naujo ir pabandyk dar kartą.',
     ],
 
@@ -49,21 +75,12 @@ return [
     ],
 
     'meeting' => [
-        'created' => 'Posėdis sukurtas sėkmingai!',
         'create_failed' => 'Nepavyko sukurti posėdžio.',
-        'updated' => 'Posėdis sėkmingai atnaujintas.',
-        'deleted' => 'Posėdis ištrintas sėkmingai!',
         'discarded' => 'Posėdis ištrintas visam laikui.',
-        'restored' => 'Posėdis sėkmingai atkurtas.',
-        'institution_attached' => 'Institucija sėkmingai pridėta prie posėdžio.',
         'calendar_event_created' => 'Sukurtas kalendoriaus įrašo juodraštis. Paskelbk jį, kad posėdis taptų matomas viešai.',
-        'calendar_event_linked' => 'Posėdis susietas su kalendoriaus įrašu.',
         'calendar_event_unlinked' => 'Posėdis atsietas nuo kalendoriaus įrašo. Pats įrašas nepašalintas.',
-        'document_linked' => 'Dokumentas susietas su posėdžiu.',
         'picked_document_elsewhere' => 'Šie failai priklauso kitam padaliniui arba jiems SharePoint nenurodytas padalinys: :titles.',
-        'document_unlinked' => 'Dokumentas atsietas nuo posėdžio.',
         'document_linked_elsewhere' => 'Šis dokumentas jau susietas su kitu posėdžiu. Pirma atsiek jį ten.',
-        'institution_detached' => 'Institucija sėkmingai pašalinta iš posėdžio.',
         'institution_required' => 'Posėdis turi turėti bent vieną instituciją.',
     ],
 
@@ -73,7 +90,6 @@ return [
         'confirmation_removed' => 'Patvirtinimas atšauktas',
         'not_filled' => 'Pirmiausia užpildyk visus klausimo laukus ir balsavimą',
         'created_many' => 'Darbotvarkės punktai sukurti sėkmingai!',
-        'reordered' => 'Darbotvarkės punktų tvarka pakeista sėkmingai!',
         'notes_saved' => 'Pastabos išsaugotos.',
         'notes_conflict' => 'Pastabos tuo metu pasikeitė. Sujungiame ir išsaugome dar kartą.',
     ],
@@ -98,10 +114,6 @@ return [
         'pick_not_found' => 'Pasirinkto failo SharePoint nerasta. Pabandyk dar kartą.',
     ],
 
-    'duty' => [
-        'order_updated' => 'Pareigų tvarka sėkmingai atnaujinta!',
-    ],
-
     'tenant' => [
         'has_records' => 'Padalinio ištrinti negalima: jam dar priklauso institucijų, naujienų ar kitų įrašų.',
     ],
@@ -110,21 +122,8 @@ return [
         'cannot_delete_own' => 'Negalima ištrinti institucijos, kurioje esate!',
     ],
 
-    'navigation' => [
-        'order_updated' => 'Navigacijos tvarka sėkmingai atnaujinta!',
-    ],
-
     'news' => [
         'duplicated' => 'Naujiena sėkmingai nukopijuota!',
-        'no_available_tenant' => 'Nėra prieinamo padalinio, kuriam galėtum sukurti naujieną.',
-    ],
-
-    'pages' => [
-        'no_available_tenant' => 'Nėra prieinamo padalinio, kuriam galėtum sukurti puslapį.',
-    ],
-
-    'quick_link' => [
-        'order_updated' => 'Greitųjų nuorodų tvarka sėkmingai atnaujinta!',
     ],
 
     'role' => [
@@ -135,7 +134,6 @@ return [
     ],
 
     'study_program' => [
-        'merged' => 'Studijų programos sėkmingai sujungtos.',
         'in_use' => 'Negalima ištrinti studijų programos. Ji priskirta :count pareigybės laikotarpiui (-iams). Kam ji priskirta, matysi programos redagavimo puslapyje.',
     ],
 
@@ -158,7 +156,6 @@ return [
     ],
 
     'user' => [
-        'merged' => 'Nariai sėkmingai sujungti.',
         'password_created' => 'Slaptažodis sėkmingai sukurtas!',
         'password_deleted' => 'Slaptažodis sėkmingai ištrintas!',
     ],

@@ -9,6 +9,10 @@ return [
     'merge' => [
         'redirect' => 'Record merging is now available from the list actions.',
     ],
+    'connection' => [
+        'lost' => 'Your internet connection was lost.',
+        'restored' => 'Your internet connection was restored.',
+    ],
     'workspaces' => [
         'wiki' => [
             'title' => 'Wiki',
