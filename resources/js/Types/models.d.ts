@@ -46,7 +46,6 @@ declare global {
       // columns
       id: string
       meeting_id: string
-      matter_id?: string | null
       created_at: string
       updated_at: string
       order: number

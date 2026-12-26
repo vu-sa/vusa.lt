@@ -67,7 +67,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
  * @property array<array-key, mixed>|null $tutorial_progress
  * @property array $notification_preferences
  * @property array $ui_preferences
- * @property string|null $microsoft_token
+ * @property string|null $microsoft_token Transitional(microsoft-token): drop the column once no user has a value in it.
  * @property Carbon $updated_at
  * @property Carbon $created_at
  * @property string|null $profile_photo_path
