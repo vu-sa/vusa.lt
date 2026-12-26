@@ -13,11 +13,19 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   changes:
     if: ${{ github.event_name != 'pull_request' || github.head_ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read # paths-filter lists a pull request's files through the API
     outputs:
+      docs: ${{ steps.filter.outputs.docs }}
       php: ${{ steps.filter.outputs.php }}
       js: ${{ steps.filter.outputs.js }}
       css: ${{ steps.filter.outputs.css }}
@@ -29,8 +37,16 @@ jobs:
       id: filter
       with:
         filters: |
+          docs:
+            - 'docs/**'
+            - 'package-lock.json'
+            - '.github/workflows/ci.yml'
           php:
             - '**/*.php'
+            - '.github/actions/**'
+            - '.github/workflows/ci.yml'
+            - '.github/workflows/setup.yml'
+            - '.github/workflows/deploy*.yml'
             - 'composer.json'
             - 'composer.lock'
             - 'phpunit.xml'
@@ -51,7 +67,9 @@ jobs:
             - 'eslint*.mjs'
             - 'scripts/*.mjs'
             - 'scripts/__tests__/*.test.mjs'
+            - '.github/actions/**'
             - '.github/workflows/ci.yml'
+            - '.github/workflows/setup.yml'
           css:
             - 'resources/css/**'
             - '.storybook/**/*.css'
@@ -93,6 +111,7 @@ jobs:
     needs: [changes, setup]
     if: ${{ needs.changes.outputs.guidance == 'true' || needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     name: Agent guidance
     steps:
       - uses: actions/checkout@v7
@@ -147,11 +166,11 @@ jobs:
     needs: [changes, setup]
     if: ${{ needs.changes.outputs.php == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     name: PHP Static Analysis
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
           # Full history, so the PHPMD step can diff against the base branch.
           fetch-depth: 0
 
@@ -204,6 +223,7 @@ jobs:
     needs: [changes, setup]
     if: ${{ needs.changes.outputs.php == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     name: PHP Tests (${{ matrix.shard }}/4)
     # Split across four runners: one 4-vCPU runner took 5-12 minutes. Pull requests shard too, because
     # TIA never paid off here: under --coverage Pest skips it whenever the graph is missing or
@@ -216,8 +236,10 @@ jobs:
       contents: read
     steps:
     - uses: actions/checkout@v7
-      with:
-        ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
+
+    # In the background, so the download overlaps the steps before `Start Typesense`.
+    - name: Pull Typesense
+      run: docker pull -q typesense/typesense:30.2 > /tmp/typesense-pull.log 2>&1 &
 
     - name: Download build artifacts
       uses: actions/download-artifact@v8
@@ -227,18 +249,6 @@ jobs:
 
     - name: Unpack vendor
       run: tar -xzf vendor.tar.gz
-
-    - name: Start Typesense
-      run: |
-        docker run -d --name typesense \
-          -p 8108:8108 \
-          -v /tmp/typesense-data:/data \
-          typesense/typesense:30.2 \
-          --data-dir /data \
-          --api-key=xyz \
-          --enable-cors
-        # Wait for Typesense to be ready
-        until curl -s http://localhost:8108/health | grep -q '"ok"'; do sleep 1; done
 
     - name: Setup PHP with PCOV
       uses: shivammathur/setup-php@v2
@@ -251,6 +261,18 @@ jobs:
       run: |
         cp .env.example .env
         php artisan key:generate --force
+
+    - name: Start Typesense
+      run: |
+        docker run -d --name typesense \
+          -p 8108:8108 \
+          -v /tmp/typesense-data:/data \
+          typesense/typesense:30.2 \
+          --data-dir /data \
+          --api-key=xyz \
+          --enable-cors
+        # Wait for Typesense to be ready
+        until curl -s http://localhost:8108/health | grep -q '"ok"'; do sleep 1; done
 
     # --ci keeps Pest's local-only TIA (tests/Pest.php) off: every CI run is a full run.
     # Not `artisan test`: since Collision 8.10 it adds --runner, which Pest rejects while listing tests for --shard.
@@ -297,6 +319,7 @@ jobs:
     needs: changes
     if: ${{ needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     name: ${{ github.event_name == 'pull_request' && 'Frontend Tests' || format('Frontend Tests ({0})', matrix.shard) }}
     strategy:
       fail-fast: false
@@ -357,6 +380,7 @@ jobs:
     needs: [changes, setup, php-tests, js-tests]
     if: ${{ !cancelled() && needs.setup.result == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     name: Codecov Notify
     continue-on-error: true
     permissions:
@@ -382,6 +406,7 @@ jobs:
     needs: changes
     if: ${{ needs.changes.outputs.js == 'true' || needs.changes.outputs.css == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     name: Storybook Tests
     steps:
     - uses: actions/checkout@v7
@@ -393,7 +418,7 @@ jobs:
         extensions: dom, curl, libxml, mbstring, zip, fileinfo
 
     - name: Install Composer dependencies
-      run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+      uses: ./.github/actions/composer-install
 
     - name: Generate translation catalogues
       run: |
@@ -410,14 +435,8 @@ jobs:
     - name: Install dependencies
       run: npm ci
 
-    - name: Cache Playwright browsers
-      uses: actions/cache@v6
-      with:
-        path: ~/.cache/ms-playwright
-        key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
-
     - name: Install Playwright Browsers
-      run: npx playwright install --with-deps chromium
+      uses: ./.github/actions/playwright-chromium
 
     - name: Run Storybook stories as tests
       run: npm run test:storybook -- --run
@@ -430,6 +449,7 @@ jobs:
     needs: [changes, setup]
     if: ${{ needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     name: Browser Tests (${{ matrix.shard }}/3)
     strategy:
       fail-fast: false
@@ -437,6 +457,10 @@ jobs:
         shard: [1, 2, 3]
     steps:
     - uses: actions/checkout@v7
+
+    # In the background, so the download overlaps the steps before `Start Typesense`.
+    - name: Pull Typesense
+      run: docker pull -q typesense/typesense:30.2 > /tmp/typesense-pull.log 2>&1 &
 
     - name: Download build artifacts
       uses: actions/download-artifact@v8
@@ -459,14 +483,8 @@ jobs:
     - name: Install dependencies
       run: npm ci
 
-    - name: Cache Playwright browsers
-      uses: actions/cache@v6
-      with:
-        path: ~/.cache/ms-playwright
-        key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
-
     - name: Install Playwright Browsers
-      run: npx playwright install --with-deps chromium
+      uses: ./.github/actions/playwright-chromium
 
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
@@ -557,6 +575,7 @@ jobs:
     needs: [changes, browser-tests]
     if: ${{ !cancelled() && needs.browser-tests.result != 'skipped' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     name: Merge docs screenshots
     steps:
     - uses: actions/upload-artifact/merge@v7
@@ -570,6 +589,7 @@ jobs:
     needs: [changes, setup]
     if: ${{ needs.changes.outputs.js == 'true' || needs.changes.outputs.types == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     name: TypeScript Ratchet
     steps:
     - uses: actions/checkout@v7
@@ -618,6 +638,7 @@ jobs:
     needs: [changes, setup]
     if: ${{ needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     continue-on-error: true
     name: ESLint (Advisory)
     steps:
@@ -663,6 +684,7 @@ jobs:
     needs: [changes, setup]
     if: ${{ needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     continue-on-error: true
     name: Unused Code (Advisory)
     steps:
@@ -713,9 +735,37 @@ jobs:
         name: knip-reports
         path: knip-*.md
 
+  # deploy-common.yml tolerates a failed PDF, so a broken guide link has to fail here.
+  docs-build:
+    needs: changes
+    if: ${{ needs.changes.outputs.docs == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    name: Docs Build
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+        cache: 'npm'
+
+    - name: Install npm dependencies
+      run: npm ci
+
+    - name: Setup Typst
+      uses: typst-community/setup-typst@v5
+
+    - name: Build docs PDF
+      run: npm run docs:pdf
+
+    - name: Build docs
+      run: npm run docs:build
+
   status-check:
     name: CI Status
-    needs: [changes, agent-guidance, php-static-analysis, php-tests, js-tests, typecheck, js-quality, browser-tests, storybook-tests]
+    needs: [changes, setup, agent-guidance, php-static-analysis, php-tests, js-tests, typecheck, js-quality, browser-tests, storybook-tests, docs-build]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -747,6 +797,8 @@ jobs:
       - name: Set status
         if: ${{ github.event_name != 'pull_request' || github.head_ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
+          CHANGES_RESULT="${{ needs.changes.result }}"
+          SETUP_RESULT="${{ needs.setup.result }}"
           GUIDANCE_RESULT="${{ needs.agent-guidance.result }}"
           STATIC_ANALYSIS_RESULT="${{ needs.php-static-analysis.result }}"
           PHP_TESTS_RESULT="${{ needs.php-tests.result }}"
@@ -755,10 +807,17 @@ jobs:
           JS_QUALITY_RESULT="${{ needs.js-quality.result }}"
           BROWSER_TESTS_RESULT="${{ needs.browser-tests.result }}"
           STORYBOOK_TESTS_RESULT="${{ needs.storybook-tests.result }}"
+          DOCS_RESULT="${{ needs.docs-build.result }}"
           TYPECHECK_REQUIRED="${{ needs.changes.outputs.js == 'true' || needs.changes.outputs.types == 'true' || github.ref == 'refs/heads/main' }}"
           GUIDANCE_REQUIRED="${{ needs.changes.outputs.guidance == 'true' || needs.changes.outputs.php == 'true' || needs.changes.outputs.js == 'true' || github.ref == 'refs/heads/main' }}"
 
-          echo "Results: Guidance=$GUIDANCE_RESULT, Static Analysis=$STATIC_ANALYSIS_RESULT, PHP Tests=$PHP_TESTS_RESULT, JS Tests=$JS_TESTS_RESULT, Typecheck=$TYPECHECK_RESULT, JS Quality=$JS_QUALITY_RESULT, Browser Tests=$BROWSER_TESTS_RESULT, Storybook Tests=$STORYBOOK_TESTS_RESULT"
+          echo "Results: Changes=$CHANGES_RESULT, Setup=$SETUP_RESULT, Docs=$DOCS_RESULT, Guidance=$GUIDANCE_RESULT, Static Analysis=$STATIC_ANALYSIS_RESULT, PHP Tests=$PHP_TESTS_RESULT, JS Tests=$JS_TESTS_RESULT, Typecheck=$TYPECHECK_RESULT, JS Quality=$JS_QUALITY_RESULT, Browser Tests=$BROWSER_TESTS_RESULT, Storybook Tests=$STORYBOOK_TESTS_RESULT"
+
+          # Without its outputs every other job is skipped, which would read as a pass below.
+          if [[ "$CHANGES_RESULT" != "success" ]]; then
+            echo "❌ Change detection did not finish"
+            exit 1
+          fi
 
           if [[ "$GUIDANCE_REQUIRED" == "true" && "$GUIDANCE_RESULT" != "success" ]]; then
             echo "❌ Agent guidance is stale or a rule reference no longer resolves"
@@ -770,11 +829,13 @@ jobs:
             exit 1
           fi
 
-          # Check if any required job failed (js-quality is non-blocking)
-          if [[ "$GUIDANCE_RESULT" == "failure" ]] || [[ "$STATIC_ANALYSIS_RESULT" == "failure" ]] || [[ "$PHP_TESTS_RESULT" == "failure" ]] || [[ "$JS_TESTS_RESULT" == "failure" ]] || [[ "$BROWSER_TESTS_RESULT" == "failure" ]] || [[ "$STORYBOOK_TESTS_RESULT" == "failure" ]]; then
-            echo "❌ Some checks failed"
-            exit 1
-          fi
+          # js-quality is non-blocking. A timed-out job reports `cancelled`.
+          for result in "$SETUP_RESULT" "$GUIDANCE_RESULT" "$STATIC_ANALYSIS_RESULT" "$PHP_TESTS_RESULT" "$JS_TESTS_RESULT" "$BROWSER_TESTS_RESULT" "$STORYBOOK_TESTS_RESULT" "$DOCS_RESULT"; do
+            if [[ "$result" != "success" && "$result" != "skipped" ]]; then
+              echo "❌ Some checks failed or were cancelled"
+              exit 1
+            fi
+          done
 
           # Report non-blocking job status (informational only)
           if [[ "$JS_QUALITY_RESULT" == "failure" ]]; then

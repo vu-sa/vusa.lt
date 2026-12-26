@@ -1,0 +1,32 @@
+name: Install Composer dependencies
+description: composer install from a cached package download directory. Needs PHP set up first.
+
+inputs:
+  args:
+    description: Extra composer install arguments
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Locate the Composer download cache
+      id: composer-cache
+      shell: bash
+      run: echo "dir=$(composer config --global cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+    # Never cache `vendor` itself: `restore-keys` falls back to another composer.lock, and a restored
+    # `vendor` keeps files of removed package versions. That once broke `artisan optimize` in production.
+    - name: Cache Composer downloads
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: ${{ runner.os }}-composer-files-${{ hashFiles('composer.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-composer-files-
+
+    - name: Install
+      shell: bash
+      env:
+        EXTRA_ARGS: ${{ inputs.args }}
+      run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist $EXTRA_ARGS

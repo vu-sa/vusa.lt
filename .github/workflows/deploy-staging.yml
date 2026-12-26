@@ -1,7 +1,5 @@
 name: Deploy To Staging
 
-concurrency: staging
-
 permissions:
   contents: read
   actions: read
@@ -74,6 +72,8 @@ jobs:
 
   deploy:
     needs: resolve
+    # On the job: at workflow level a run that `resolve` skips still queues, and replaces a waiting deploy.
+    concurrency: staging
     uses: ./.github/workflows/deploy-common.yml
     secrets: inherit
     with:
