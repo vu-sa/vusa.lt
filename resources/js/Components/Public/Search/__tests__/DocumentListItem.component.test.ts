@@ -76,6 +76,16 @@ describe('DocumentListItem', () => {
     expect(wrapper.text()).toContain('search.document_found_in_text');
   });
 
+  test('quotes the file when only another form of the word matched', () => {
+    const matches = documentWithMatch({ document: { title: baseDocument.title }, highlights: [
+      { field: 'search_text_lt', snippet: 'skirti ⟦stipendijas⟧ studentams' },
+    ] }) as SearchMatchDocument;
+    const row = (document: Partial<DocumentDisplayItem>) => mount(DocumentListItem, { props: { document: { ...baseDocument, ...matches, ...document } }, global: { stubs } });
+
+    expect(row({}).get('[data-field="body"] mark').text()).toBe('stipendijas');
+    expect(row({ summary: 'Dėl stipendijas gavusių' }).text()).not.toContain('search.document_found_in_text');
+  });
+
   test('does not claim a summary match came from the file text', () => {
     const matches = documentWithMatch({ document: { title: baseDocument.title, summary: 'Stipendijų tvarka' }, highlights: [
       { field: 'summary', snippet: '⟦Stipendijų⟧ tvarka' },

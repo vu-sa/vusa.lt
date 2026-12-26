@@ -46,7 +46,7 @@ import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import SearchMatch from '@/Components/ui/SearchMatch.vue';
-import { descriptionMatch, highlightText, matchTitle, type SearchMatchDocument } from '@/Search/core/matches';
+import { descriptionMatch, fileTextMatch, highlightText, matchTitle, type SearchMatchDocument } from '@/Search/core/matches';
 import HairlineRow from '@/Components/Public/Base/HairlineRow.vue';
 import { getDocumentTargetUrl, type DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
 import type { SearchCollectionId } from '@/Composables/usePublicMultiSearch';
@@ -154,6 +154,8 @@ const subtitleMatch = computed(() => {
   const source = subtitleField[props.collection];
   const doc = props.doc as SearchMatchDocument;
   if (!source) return undefined;
+  if (props.collection === 'documents') return descriptionMatch(doc, source.field) ?? fileTextMatch(doc);
+
   return source.prose
     ? descriptionMatch(doc, source.field)
     : highlightText(subtitle.value, doc._searchFieldMatches?.[source.field]);

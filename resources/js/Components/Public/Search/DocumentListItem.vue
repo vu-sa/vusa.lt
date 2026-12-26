@@ -86,7 +86,7 @@ import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
-import { descriptionMatch, matchTitle } from '@/Search/core/matches';
+import { descriptionMatch, fileTextMatch, matchTitle } from '@/Search/core/matches';
 import SearchMatch from '@/Components/ui/SearchMatch.vue';
 import { useDocumentDisplay, getDocumentTargetUrl, type DocumentDisplayItem } from '@/Composables/useDocumentDisplay';
 import { useToasts } from '@/Composables/useToasts';
@@ -107,7 +107,7 @@ interface Props {
 
 const props = defineProps<Props>();
 const titleMatch = computed(() => matchTitle(props.document.title, props.document._searchTitleMatches));
-const summaryMatch = computed(() => descriptionMatch(props.document, 'summary'));
+const summaryMatch = computed(() => descriptionMatch(props.document, 'summary') ?? fileTextMatch(props.document));
 const foundInText = computed(() => summaryMatch.value?.field === 'body');
 const toasts = useToasts();
 
