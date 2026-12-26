@@ -1,7 +1,5 @@
 name: Deploy To Production
 
-concurrency: production
-
 permissions:
   contents: read
   actions: read
@@ -19,6 +17,8 @@ jobs:
   deploy:
     # Only a successful branch push or a manual trigger can deploy.
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') }}
+    # On the job: at workflow level a run this `if` skips still queues, and replaces a waiting deploy.
+    concurrency: production
     uses: ./.github/workflows/deploy-common.yml
     secrets: inherit
     with:

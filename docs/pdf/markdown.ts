@@ -252,6 +252,8 @@ export function toCmarkerMarkdown(body: string, options: ConvertOptions): string
 export function compileTypst(entry: string, output: string, inputs: Record<string, string> = {}): void {
   const inputArgs = Object.entries(inputs).flatMap(([key, value]) => ['--input', `${key}=${value}`])
 
+  fs.mkdirSync(path.dirname(output), { recursive: true })
+
   try {
     execFileSync('typst', ['compile', '--root', repoRoot, ...inputArgs, entry, output], { stdio: 'inherit' })
   } catch (error) {
