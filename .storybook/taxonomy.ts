@@ -7,8 +7,8 @@ export interface StoryGroup {
 
 export const taxonomy: Record<string, Record<string, StoryGroup>> = {
   'Shared': {
-    'Brand': { icon: 'StarHollowIcon', entries: ['Display heading', 'Media image', 'Ruled grid'] },
-    'Controls': { icon: 'ButtonIcon', entries: ['Facet popover', 'StartFM player'] },
+    Brand: { icon: 'StarHollowIcon', entries: ['Display heading', 'Media image', 'Ruled grid'] },
+    Controls: { icon: 'ButtonIcon', entries: ['Facet popover', 'StartFM player'] },
   },
 
   // What pages are built from.
@@ -51,18 +51,18 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
   },
 
   'Public': {
-    'Foundations': { icon: 'PaintBrushIcon', entries: ['Design tokens'] },
-    'Base': { icon: 'ComponentIcon', entries: ['Primitives', 'Page title band', 'Filter popover'] },
-    'Chrome': { icon: 'BrowserIcon', entries: ['Header and footer', 'Mobile navigation', 'Unit selector', 'Consent', 'Feedback popover'] },
-    'Blocks': { icon: 'GridIcon', entries: ['Catalog', 'Published composition', 'News', 'Calendar', 'Partner banners'] },
-    'Pages': { icon: 'DocumentIcon', entries: ['Home', 'Content page', 'Topic', 'Study sets'] },
-    'News': { icon: 'BookIcon', entries: ['Archive', 'Article page', 'Article layout'] },
-    'Calendar': { icon: 'CalendarIcon', entries: ['Event list', 'Event details', 'Event row', 'Sync'] },
-    'Contacts': { icon: 'UsersIcon', entries: ['Directory', 'Category', 'Institution', 'Student representatives', 'Institution cards', 'Contact'] },
-    'Meetings': { icon: 'TimeIcon', entries: ['Directory', 'Meeting', 'Meeting row'] },
-    'Goals': { icon: 'FlagIcon', entries: ['Directory', 'Goal'] },
-    'Registrations': { icon: 'FormIcon', entries: ['Page', 'Form'] },
-    'Search': { icon: 'SearchIcon', entries: ['Site search', 'Documents'] },
+    Foundations: { icon: 'PaintBrushIcon', entries: ['Design tokens'] },
+    Base: { icon: 'ComponentIcon', entries: ['Primitives', 'Page title band', 'Filter popover'] },
+    Chrome: { icon: 'BrowserIcon', entries: ['Header and footer', 'Mobile navigation', 'Unit selector', 'Consent', 'Feedback popover'] },
+    Blocks: { icon: 'GridIcon', entries: ['Catalog', 'Published composition', 'News', 'Calendar', 'Partner banners'] },
+    Pages: { icon: 'DocumentIcon', entries: ['Home', 'Content page', 'Topic', 'Study sets'] },
+    News: { icon: 'BookIcon', entries: ['Archive', 'Article page', 'Article layout'] },
+    Calendar: { icon: 'CalendarIcon', entries: ['Event list', 'Event details', 'Event row', 'Sync'] },
+    Contacts: { icon: 'UsersIcon', entries: ['Directory', 'Category', 'Institution', 'Student representatives', 'Institution cards', 'Contact'] },
+    Meetings: { icon: 'TimeIcon', entries: ['Directory', 'Meeting', 'Meeting row'] },
+    Goals: { icon: 'FlagIcon', entries: ['Directory', 'Goal'] },
+    Registrations: { icon: 'FormIcon', entries: ['Page', 'Form'] },
+    Search: { icon: 'SearchIcon', entries: ['Site search', 'Documents'] },
   },
 };
 

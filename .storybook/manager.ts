@@ -34,8 +34,7 @@ addons.setConfig({
       const icon = sidebarIcon(item as SidebarItem);
       if (!icon) return item.name;
 
-      return createElement('span', { 'data-story-icon': item.type },
-        createElement(icons[icon as keyof typeof icons], { 'size': 14, 'aria-hidden': true }), item.name);
+      return createElement('span', { 'data-story-icon': item.type }, createElement(icons[icon as keyof typeof icons], { 'size': 14, 'aria-hidden': true }), item.name);
     },
   },
 });
