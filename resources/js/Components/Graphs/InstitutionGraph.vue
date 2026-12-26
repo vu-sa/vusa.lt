@@ -36,7 +36,7 @@
       </button>
       <button
         type="button"
-        :title="$t('Atstatyti vaizdą')"
+        :title="$t('common.reset_view')"
         class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground backdrop-blur transition-colors hover:bg-accent"
         @click="resetZoom"
       >

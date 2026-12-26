@@ -72,4 +72,11 @@ return [
     'yes' => 'Taip',
     'no' => 'Ne',
     'total' => 'Iš viso',
+    'play_animation' => 'Paleisti animaciją',
+    'stop_animation' => 'Sustabdyti animaciją',
+    'full_screen' => 'Visas ekranas',
+    'graph_controls' => 'Schemos valdymas',
+    'reset_view' => 'Atstatyti vaizdą',
+    'form_input_lost' => 'Tai, ką įvedei formoje, nebus išsaugota.',
+    'stay_on_page' => 'Likti puslapyje',
 ];

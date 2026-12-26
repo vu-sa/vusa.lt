@@ -16,13 +16,13 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Foundations': { icon: 'PaintBrushIcon', entries: ['Design tokens', 'Surfaces', 'Background', 'Skeletons', 'Entity type mark'] },
     'Shell': { icon: 'SidebarIcon', entries: ['Navigation', 'Page tabs', 'Command palette', 'Navigation tiles', 'Toasts', 'Top progress bar', 'Live update mark'] },
     'Actions and status': { icon: 'LightningIcon', entries: ['Buttons and badges', 'Status badge', 'Segmented toggle', 'Avatars'] },
-    'Overlays': { icon: 'BrowserIcon', entries: ['Dialog', 'Confirm dialog', 'Bottom sheet', 'Menus and popovers', 'Preview', 'Spotlight popover'] },
+    'Overlays': { icon: 'BrowserIcon', entries: ['Dialog', 'Confirm dialog', 'Bottom sheet', 'Menus and popovers', 'Menu rows', 'Preview', 'Spotlight popover'] },
     'Form fields': { icon: 'EditIcon', entries: ['Field', 'Field layout', 'Language switch', 'Selects', 'Search pickers', 'Date and time', 'Number field', 'Repeatable inputs', 'Highlights', 'Upload', 'Content list'] },
     'Page layouts': { icon: 'GridIcon', entries: ['Overview page', 'Collection page', 'Page form', 'Sheet form', 'Focus mode frame', 'Form panel', 'Cards and tabs', 'Unsaved changes', 'Empty state'] },
     'Lists and tables': { icon: 'ListUnorderedIcon', entries: ['Collection parts', 'Collection row', 'Pending links', 'Table cells'] },
     'Record parts': { icon: 'ProfileIcon', entries: ['Record header', 'Fact strip', 'Action menu'] },
     'Text editors': { icon: 'ParagraphIcon', entries: ['Fields and blocks', 'Elements', 'Full-screen editor', 'Full-screen text block', 'Block picker', 'Comment', 'Meeting notes', 'Meeting notes outdated'] },
-    'Charts': { icon: 'GraphBarIcon', entries: ['Building blocks', 'Charts', 'Meetings timeline', 'Content statistics', 'Views column'] },
+    'Charts': { icon: 'GraphBarIcon', entries: ['Building blocks', 'Charts', 'Meetings timeline', 'Structure graph', 'Content statistics', 'Views column'] },
     'Action window': { icon: 'PlusIcon', entries: ['Screens', 'Flows'] },
   },
 
@@ -32,7 +32,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Meetings': { icon: 'CalendarIcon', entries: ['Meeting list', 'Meeting', 'Meeting live changes', 'Meeting form', 'Agenda item list', 'Agenda item', 'Agenda item form', 'Add agenda items', 'Votes form', 'File upload'] },
     'Goals and problems': { icon: 'FlagIcon', entries: ['Goal list', 'Goal', 'Goal form', 'Goal step form', 'Link goal', 'Problem list', 'Problem', 'Problem form', 'Problem summary', 'Link problem'] },
     'Institutions': { icon: 'StructureIcon', entries: ['Institution list', 'Institution', 'Institution form', 'Relationship link', 'Cadence form', 'Tenant form', 'Mailing list', 'Mailing list form', 'Mailing list source'] },
-    'People': { icon: 'UsersIcon', entries: ['Member list', 'Member', 'Member form', 'Representative', 'Duty list', 'Duty', 'Duty form', 'Duty holders', 'Assign member', 'Ex officio review'] },
+    'People': { icon: 'UsersIcon', entries: ['Member list', 'Member', 'Member form', 'Representative', 'Duty list', 'Duty', 'Duty form', 'Duty holders', 'Link previous duty', 'Assign member', 'Ex officio review'] },
     'Access': { icon: 'KeyIcon', entries: ['Permission matrix', 'Responsibility', 'Responsibility form', 'Responsibility holders', 'Duty responsibilities'] },
     'Reservations': { icon: 'TimeIcon', entries: ['Overview', 'Reservation list', 'Reservation', 'Reservation live changes', 'Reservation form', 'Reservation item form', 'Reservation item row', 'Cart', 'Decision', 'Merge'] },
     'Resources': { icon: 'BoxIcon', entries: ['Resource list', 'Resource', 'Resource form', 'Resource category list', 'Resource category form'] },
@@ -62,7 +62,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     Meetings: { icon: 'TimeIcon', entries: ['Directory', 'Meeting', 'Meeting row'] },
     Goals: { icon: 'FlagIcon', entries: ['Directory', 'Goal'] },
     Registrations: { icon: 'FormIcon', entries: ['Page', 'Form'] },
-    Search: { icon: 'SearchIcon', entries: ['Site search', 'Documents'] },
+    Search: { icon: 'SearchIcon', entries: ['Site search', 'Documents', 'Document row'] },
   },
 };
 

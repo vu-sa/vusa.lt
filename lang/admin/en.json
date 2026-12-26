@@ -185,7 +185,6 @@
   "Išsaugoti kadrą": "Save crop",
   "Nepavyko atverti nuotraukos. Bandyk dar kartą.": "Could not open the photo. Please try again.",
   "Nepavyko apkirpti nuotraukos. Bandyk dar kartą.": "Could not crop the photo. Please try again.",
-  "Atstatyti vaizdą": "Reset view",
   "Šablonas": "Template",
   "Neturi tiesiogiai priskirtų institucijų": "No directly assigned institutions",
   "Arba": "Or",
@@ -604,7 +603,6 @@
   "Vienu metu galima pasirinkti iki :count įrašų.": "You can select up to :count records at a time.",
   "Tavo koordinatoriai": "Your coordinators",
   "Kuruoja": "Covers",
-  "Visas ekranas": "Full screen",
   "Išeiti iš viso ekrano": "Exit full screen",
   "Institucijų": "Institutions",
   "Laiko ašis": "Timeline axis",
@@ -1420,8 +1418,5 @@
   "Šiame padalinyje nėra institucijų": "This tenant has no institutions",
   "Sukūrimo laikas": "Created at",
   "Sąrašų naudojimas (30 d.)": "List usage (30 d.)",
-  "Rodomas visų padalinių svetainėse.": "Shown on every tenant's website.",
-  "Schemos valdymas": "Graph controls",
-  "Paleisti animaciją": "Play animation",
-  "Sustabdyti animaciją": "Stop animation"
+  "Rodomas visų padalinių svetainėse.": "Shown on every tenant's website."
 }

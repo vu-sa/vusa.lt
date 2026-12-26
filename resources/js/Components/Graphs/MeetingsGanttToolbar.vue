@@ -48,14 +48,14 @@
             class="pointer-coarse:size-11"
             data-tour="gantt-fullscreen"
             :aria-pressed="fullscreenActive"
-            :aria-label="fullscreenActive ? $t('Išeiti iš viso ekrano') : $t('Visas ekranas')"
+            :aria-label="fullscreenActive ? $t('Išeiti iš viso ekrano') : $t('common.full_screen')"
             @click="emit('fullscreen')"
           >
             <Minimize2 v-if="fullscreenActive" class="size-3.5" />
             <Maximize2 v-else class="size-3.5" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>{{ fullscreenActive ? $t('Išeiti iš viso ekrano') : $t('Visas ekranas') }}</TooltipContent>
+        <TooltipContent>{{ fullscreenActive ? $t('Išeiti iš viso ekrano') : $t('common.full_screen') }}</TooltipContent>
       </Tooltip>
     </div>
   </div>

@@ -51,8 +51,8 @@
     <ConfirmDialog
       :open="pendingLocale !== null"
       :title="$t('Palikti neišsaugojus?')"
-      :description="$t('Tai, ką įvedei formoje, nebus išsaugota.')"
-      :cancel-label="$t('Likti puslapyje')"
+      :description="$t('common.form_input_lost')"
+      :cancel-label="$t('common.stay_on_page')"
       :confirm-label="$t('Palikti neišsaugojus')"
       destructive
       @update:open="!$event && (pendingLocale = null)"

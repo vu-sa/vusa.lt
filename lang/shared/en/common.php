@@ -72,4 +72,11 @@ return [
     'yes' => 'Yes',
     'no' => 'No',
     'total' => 'Total',
+    'play_animation' => 'Play animation',
+    'stop_animation' => 'Stop animation',
+    'full_screen' => 'Full screen',
+    'graph_controls' => 'Graph controls',
+    'reset_view' => 'Reset view',
+    'form_input_lost' => 'What you entered in the form will not be saved.',
+    'stay_on_page' => 'Stay on the page',
 ];

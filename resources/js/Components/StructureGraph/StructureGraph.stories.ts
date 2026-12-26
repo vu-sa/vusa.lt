@@ -7,7 +7,7 @@ import { graphRegistry } from './registry';
 
 /** A structure graph from the registry. Clicking a box fades everything it is not tied to; an empty click restores it. */
 const meta = preview.meta({
-  title: 'Admin/Features/Structure graph',
+  title: 'Admin UI/Charts/Structure graph',
   component: FlowGraph,
   globals: { surface: 'admin' },
   parameters: { controls: { include: ['graphKey', 'highlight', 'preview'] } },
