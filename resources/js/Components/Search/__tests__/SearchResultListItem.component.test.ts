@@ -44,20 +44,23 @@ describe('SearchResultListItem selection mode', () => {
     expect(mountItem({ selectable: true, multiple: false, checked: true }).get('[role="radio"]').attributes('aria-checked')).toBe('true');
   });
 
-  it('keeps the mark and the row body as separate buttons, both toggling from the keyboard', async () => {
+  it('renders selection and details as separate buttons', async () => {
     const wrapper = mountItem({ selectable: true, multiple: true });
 
     expect(wrapper.findAll('button')).toHaveLength(2);
-    expect(wrapper.find('button button, [role="button"] button').exists()).toBe(false);
-    await wrapper.get('[data-hit-id]').trigger('keydown', { key: 'Enter' });
-    expect(wrapper.emitted('toggle')).toHaveLength(1);
+    expect(wrapper.find('button button').exists()).toBe(false);
+    const details = wrapper.get('[data-preview-hit]');
+    expect(details.attributes('aria-label')).toBeTruthy();
+    await details.trigger('click');
+    expect(wrapper.emitted('preview')).toHaveLength(1);
+    expect(wrapper.emitted('toggle')).toBeUndefined();
   });
 
-  it('multi-select row body click highlights for detail without toggling', async () => {
+  it('multi-select row body click both selects and highlights', async () => {
     const wrapper = mountItem({ selectable: true, multiple: true });
-    await wrapper.get('[data-hit-id]').trigger('click');
+    await wrapper.get('.hit-row').trigger('click');
     expect(wrapper.emitted('select')).toHaveLength(1);
-    expect(wrapper.emitted('toggle')).toBeUndefined();
+    expect(wrapper.emitted('toggle')).toHaveLength(1);
   });
 
   it('single-select row body click both selects and highlights', async () => {
@@ -70,8 +73,9 @@ describe('SearchResultListItem selection mode', () => {
   it('disabled rows can still be highlighted for detail but not toggled', async () => {
     const wrapper = mountItem({ selectable: true, multiple: false, disabled: true });
     await wrapper.get('[data-hit-id]').trigger('click');
-    // Detail viewing stays available; selection is blocked.
     expect(wrapper.emitted('select')).toHaveLength(1);
+    await wrapper.get('[data-preview-hit]').trigger('click');
+    expect(wrapper.emitted('preview')).toHaveLength(1);
     expect(wrapper.emitted('toggle')).toBeUndefined();
   });
 });

@@ -12,9 +12,9 @@
     <template #actions>
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
-          <Link :href="showHref">
+          <PreviewLink action :href="showHref">
             {{ entityText('open', 'reservation') }}
-          </Link>
+          </PreviewLink>
         </Button>
       </slot>
     </template>
@@ -48,10 +48,10 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewFact, PreviewFacts, PreviewPane, PreviewSection } from '@/Components/Patterns';
 import ReservationStateSummary from '@/Components/Reservations/ReservationStateSummary.vue';
 import { Button } from '@/Components/ui/button';

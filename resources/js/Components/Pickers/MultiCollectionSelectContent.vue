@@ -1,6 +1,7 @@
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-3">
+  <div ref="pickerRoot" class="flex min-h-0 flex-1 flex-col gap-3">
     <CollectionControlRow
+      data-picker-search
       :query
       :placeholder="searchPlaceholder"
       :has-filters="false"
@@ -16,6 +17,7 @@
 
     <SearchSplitView
       v-model:selected-hit="selectedHit"
+      :picker-root
       :hits
       :is-loading="isSearching"
       :has-searched
@@ -37,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, useTemplateRef } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 import { useDebounceFn } from '@vueuse/core';
 
@@ -75,6 +77,7 @@ const hasSearched = ref(false);
 const errorMessage = ref<string | null>(null);
 const results = ref<MultiSearchResults<AdminSearchCollectionId>>({});
 
+const pickerRoot = useTemplateRef<HTMLElement>('pickerRoot');
 const selectedHit = ref<NormalizedSearchHit | null>(null);
 
 type HitCollection = NormalizedSearchHit['collection'];

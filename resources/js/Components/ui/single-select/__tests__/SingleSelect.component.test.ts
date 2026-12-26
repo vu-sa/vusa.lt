@@ -80,6 +80,14 @@ describe('SingleSelect.vue', () => {
       wrapper = createWrapper({ disabled: true });
       expect(wrapper.find('input').exists()).toBe(false);
     });
+
+    it('keeps the options closed when the disabled control shell is clicked', async () => {
+      wrapper = createWrapper({ disabled: true });
+      await wrapper.get('[data-slot="select-trigger"]').trigger('click');
+
+      expect(document.body.querySelector('[role="listbox"]')).toBeNull();
+      expect((wrapper.vm as unknown as SelectVm).open).toBe(false);
+    });
   });
 
   describe('internal logic', () => {

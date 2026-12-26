@@ -16,35 +16,36 @@
         </div>
       </div>
 
-      <div class="mt-2 flex items-start justify-between gap-4">
-        <div class="min-w-0 flex-1">
-          <h2 class="text-lg font-semibold leading-snug text-foreground">
-            <Link
-              v-if="href"
-              :href
-              class="hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <slot name="title">
+      <div class="mt-2 flex items-start gap-4">
+        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">
+          <div class="min-w-0 flex-auto">
+            <h2 class="text-lg font-semibold leading-snug break-words text-foreground">
+              <PreviewLink
+                v-if="href"
+                :href
+                class="hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <slot name="title">
+                  {{ title }}
+                </slot>
+              </PreviewLink>
+              <slot v-else name="title">
                 {{ title }}
               </slot>
-            </Link>
-            <slot v-else name="title">
-              {{ title }}
-            </slot>
-          </h2>
-          <div v-if="subtitle || $slots.subtitle" class="mt-1 text-sm text-muted-foreground">
-            <slot name="subtitle">
-              {{ subtitle }}
-            </slot>
+            </h2>
+            <div v-if="subtitle || $slots.subtitle" class="mt-1 text-sm text-muted-foreground">
+              <slot name="subtitle">
+                {{ subtitle }}
+              </slot>
+            </div>
+          </div>
+          <div v-if="$slots.actions" class="flex max-w-full flex-wrap items-center gap-2" data-slot="preview-actions">
+            <slot name="actions" />
           </div>
         </div>
         <div v-if="$slots.media" class="shrink-0">
           <slot name="media" />
         </div>
-      </div>
-
-      <div v-if="$slots.actions" class="mt-4 flex flex-wrap items-center gap-2" data-slot="preview-actions">
-        <slot name="actions" />
       </div>
     </header>
 
@@ -55,11 +56,12 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import type { HTMLAttributes } from 'vue';
 
 import EntityTypeMark from '@/Components/Patterns/EntityTypeMark.vue';
 import { cn } from '@/Utils/Shadcn/utils';
+
+import PreviewLink from './PreviewLink.vue';
 
 /**
  * One record at a glance, beside a list (collection Peržiūra, pickers, search). It mirrors a

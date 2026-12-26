@@ -98,7 +98,7 @@ describe('form field native selects', () => {
     }, true);
 
     expect(wrapper.get('#is_required').attributes('disabled')).toBeDefined();
-    expect(wrapper.find('[data-dynamic-list] .group button').exists()).toBe(false);
+    expect(wrapper.find('[data-dynamic-list-row] button').exists()).toBe(false);
     expect(wrapper.get('[data-dynamic-list] input').attributes('disabled')).toBeDefined();
 
     await wrapper.get('[data-dynamic-list] > button').trigger('click');
@@ -112,7 +112,7 @@ describe('form field native selects', () => {
     const inputs = wrapper.findAll('[data-dynamic-list] input');
     expect(inputs[0]?.attributes('disabled')).toBeDefined();
     expect(inputs[2]?.attributes('disabled')).toBeUndefined();
-    expect(wrapper.findAll('[data-dynamic-list] .group button')).toHaveLength(1);
+    expect(wrapper.findAll('[data-dynamic-list-row] button')).toHaveLength(1);
   });
 
   it('locks one draft choice per equivalent saved value', async () => {

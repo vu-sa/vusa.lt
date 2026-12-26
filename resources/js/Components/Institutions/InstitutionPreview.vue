@@ -13,9 +13,9 @@
     <template #actions>
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
-          <Link :href="showHref">
+          <PreviewLink action :href="showHref">
             {{ entityText('open', 'institution') }}
-          </Link>
+          </PreviewLink>
         </Button>
       </slot>
     </template>
@@ -45,7 +45,7 @@
     >
       <ol class="divide-y divide-border">
         <li v-for="meeting in data?.last_meetings" :key="meeting.id" class="py-2">
-          <Link
+          <PreviewLink
             :href="route('meetings.show', meeting.id)"
             class="flex items-start gap-3 text-sm transition-colors hover:text-brand pointer-coarse:min-h-11"
           >
@@ -53,7 +53,7 @@
             <span v-if="meeting.start_time" class="mt-0.5 shrink-0 text-xs tabular-nums text-muted-foreground">
               {{ formatDate(meeting.start_time * 1000) }}
             </span>
-          </Link>
+          </PreviewLink>
           <MeetingOutcome v-if="meeting.outcome" :outcome="meeting.outcome" class="mt-1" />
         </li>
       </ol>
@@ -70,7 +70,6 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
@@ -78,6 +77,7 @@ import { getSearchTranslation, getSearchTranslations } from '@/Composables/useTr
 import RepresentativesList from '@/Components/Avatars/RepresentativesList.vue';
 import MeetingOutcome from '@/Components/Meetings/MeetingOutcome.vue';
 import { InstitutionIcon } from '@/Components/icons';
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { ContextFact, ContextFacts, PreviewChipList, PreviewPane, PreviewSection, StatusMark, type PreviewChipItem } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { usePreviewApi } from '@/Composables/usePreviewApi';

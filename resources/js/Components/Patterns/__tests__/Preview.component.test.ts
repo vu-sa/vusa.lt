@@ -12,6 +12,7 @@ describe('PreviewPane', () => {
     expect(wrapper.text()).toContain('Posėdis');
     expect(wrapper.text()).toContain('Senatas');
     expect(wrapper.find('h2 a').attributes('href')).toBe('/mano/meetings/1');
+    expect(wrapper.find('h2 a').attributes('target')).toBeUndefined();
   });
 
   it('renders the slots it is given and omits the empty regions', () => {

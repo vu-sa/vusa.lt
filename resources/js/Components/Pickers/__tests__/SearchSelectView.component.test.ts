@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { computed, ref } from 'vue';
+import { computed, h, nextTick, ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { CollectionSource } from '@/Composables/useCollectionSource';
@@ -62,6 +62,30 @@ const mapHit = (doc: unknown): NormalizedSearchHit => {
 };
 
 describe('SearchSelectView', () => {
+  it('lets the picker search input move through the results', async () => {
+    const source = createSource({
+      items: computed(() => [{ id: '1', title: 'Naujiena' }, { id: '2', title: 'Kita naujiena' }]),
+    });
+    const wrapper = mount(SearchSelectView, {
+      props: {
+        source,
+        mapHit,
+        multiple: true,
+        selectedIds: new Set<string>(),
+        emptyMessage: 'Nieko nerasta',
+        searchPlaceholder: 'Ieškoti naujienų',
+      },
+      slots: { detail: ({ hit }: { hit: NormalizedSearchHit | null }) => h('p', { class: 'detail-title' }, hit?.title) },
+    });
+
+    await nextTick();
+    expect(wrapper.get('.detail-title').text()).toBe('Naujiena');
+    await wrapper.get('input[type="search"]').trigger('keydown', { key: 'ArrowDown' });
+    expect(wrapper.get('.detail-title').text()).toBe('Kita naujiena');
+    expect(wrapper.emitted('toggle')).toBeUndefined();
+    wrapper.unmount();
+  });
+
   it('reuses the collection control row, inline filter bar, active chips, and native sort select', async () => {
     const source = createSource();
     const wrapper = mount(SearchSelectView, {

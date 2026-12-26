@@ -2,7 +2,7 @@
   <ul v-if="items.length" class="flex flex-wrap items-center gap-1.5" data-slot="preview-chip-list">
     <li v-for="(item, index) in visibleItems" :key="item.id ?? `${item.name}-${index}`" class="min-w-0">
       <component
-        :is="item.href ? Link : 'span'"
+        :is="item.href ? PreviewLink : 'span'"
         :href="item.href"
         :class="[
           'inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-1 text-xs text-foreground',
@@ -20,9 +20,9 @@
       </component>
     </li>
     <li v-if="hiddenCount > 0" class="text-xs font-medium text-muted-foreground" data-slot="preview-chip-more">
-      <Link v-if="moreHref" :href="moreHref" class="hover:text-brand">
+      <PreviewLink v-if="moreHref" :href="moreHref" class="hover:text-brand">
         +{{ hiddenCount }}
-      </Link>
+      </PreviewLink>
       <template v-else>
         +{{ hiddenCount }}
       </template>
@@ -34,10 +34,11 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/Components/ui/avatar';
+
+import PreviewLink from './PreviewLink.vue';
 
 export interface PreviewChipItem {
   id?: string | number;
