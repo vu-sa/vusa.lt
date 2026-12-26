@@ -98,8 +98,15 @@
       @click="emit('menu')"
     >
       <span :class="markerClass(menuActive)" aria-hidden="true" />
-      <span :class="iconClass">
+      <span :class="['relative', iconClass]">
         <Menu class="size-5" />
+        <span
+          v-if="isImpersonating"
+          data-slot="impersonation-mark"
+          class="absolute -top-1 -right-1.5 size-2.5 border border-background bg-status-attention"
+        >
+          <span class="sr-only">{{ $t('Prisijungei kaip') }} {{ page.props.auth?.user?.name }}</span>
+        </span>
       </span>
       <span>{{ $t('shell.chrome.menu') }}</span>
     </button>
@@ -115,6 +122,7 @@ import { computed, ref, watch } from 'vue';
 import { Button } from '@/Components/ui/button';
 import { workspaceIcon } from '@/Constants/adminWorkspaces';
 import { SHELL_PREFETCH_CACHE_FOR, type AdminSection, type AdminWorkspace } from '@/Composables/useAdminNavigation';
+import { useImpersonation } from '@/Composables/useImpersonation';
 import { useUnreadNotificationCount } from '@/Composables/useUnreadNotificationCount';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { ModelEnum } from '@/Types/enums';
@@ -178,6 +186,7 @@ const press = (tab: Tab) => {
 };
 
 const page = usePage();
+const { isImpersonating } = useImpersonation();
 
 watch(() => page.url, () => {
   pending.value = null;

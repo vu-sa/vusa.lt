@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1466,
+  "total": 1459,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -212,7 +212,6 @@
     "resources/js/Components/Layouts/FormPage.vue | TS7053 | Element implicitly has an 'any' type because expression of type '\"bar-title\"' can't be used to index type 'Readonly<__VLS_Slots> & __VLS_Slots'.": 1,
     "resources/js/Components/Layouts/FormPage.vue | TS7053 | Element implicitly has an 'any' type because expression of type '\"locale-addon\"' can't be used to index type 'Readonly<__VLS_Slots> & __VLS_Slots'.": 1,
     "resources/js/Components/Layouts/FormPage.vue | TS7053 | Element implicitly has an 'any' type because expression of type '\"title-status\"' can't be used to index type 'Readonly<__VLS_Slots> & __VLS_Slots'.": 1,
-    "resources/js/Components/Layouts/Shell/__tests__/AdminShell.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/Layouts/Shell/__tests__/MobileMenuPanel.component.test.ts | TS2532 | Object is possibly 'undefined'.": 5,
     "resources/js/Components/Layouts/Shell/__tests__/PaletteField.component.test.ts | TS2532 | Object is possibly 'undefined'.": 5,
     "resources/js/Components/Layouts/Shell/__tests__/SectionTabs.component.test.ts | TS18048 | 'meetings' is possibly 'undefined'.": 2,
@@ -514,8 +513,6 @@
     "resources/js/Composables/__tests__/usePublicEditLinkToast.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Composables/__tests__/usePublicMultiSearch.test.ts | TS2488 | Type '[name: string, data?: Record<string, unknown> | undefined] | undefined' must have a '[Symbol.iterator]()' method that returns an iterator.": 1,
     "resources/js/Composables/__tests__/usePublicMultiSearch.test.ts | TS2532 | Object is possibly 'undefined'.": 3,
-    "resources/js/Composables/__tests__/usePublicStagingToast.test.ts | TS18048 | 'options' is possibly 'undefined'.": 5,
-    "resources/js/Composables/__tests__/usePublicStagingToast.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Composables/__tests__/useTenantOptions.test.ts | TS2304 | Cannot find name 'jsdom'.": 3,
     "resources/js/Composables/__tests__/useUIPreferences.component.test.ts | TS18048 | 'call' is possibly 'undefined'.": 2,
     "resources/js/Composables/__tests__/useUIPreferences.component.test.ts | TS2532 | Object is possibly 'undefined'.": 14,

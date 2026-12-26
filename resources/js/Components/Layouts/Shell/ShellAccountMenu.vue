@@ -5,8 +5,15 @@
         variant="ghost"
         voice="plain"
         data-slot="account-menu-trigger"
-        class="u-touch h-8 gap-2 pl-3 pr-2.5 transition-colors focus-visible:bg-foreground/[0.07]"
+        :data-impersonating="impersonatorName ? true : undefined"
+        :class="[
+          'u-touch h-8 gap-2 pl-3 pr-2.5 transition-colors',
+          impersonatorName
+            ? 'border border-status-attention-border !bg-status-attention-surface'
+            : 'focus-visible:bg-foreground/[0.07]',
+        ]"
       >
+        <span v-if="impersonatorName" class="sr-only">{{ $t('Prisijungei kaip') }} </span>
         <span class="sr-only">{{ user?.name ? `${user.name}, ${$t('shell.chrome.account')}` : $t('shell.chrome.account') }}</span>
         <span class="relative inline-flex" aria-hidden="true">
           <Avatar class="size-7">
@@ -18,7 +25,10 @@
           <!-- Your own ornament shows here below the 32px other avatars need. -->
           <SeasonAvatarBadge v-if="decorationsOn && user?.id" :user-id="String(user.id)" :size="28" />
         </span>
-        <span class="hidden max-w-28 truncate text-xs font-semibold text-foreground lg:inline" aria-hidden="true">{{ user?.name }}</span>
+        <span
+          :class="['max-w-28 truncate text-xs font-semibold text-foreground', !impersonatorName && 'hidden lg:inline']"
+          aria-hidden="true"
+        >{{ user?.name }}</span>
         <ChevronDown
           class="hidden size-3.5 text-muted-foreground transition-transform duration-200 lg:inline"
           :class="{ 'rotate-180': isOpen }"
@@ -36,7 +46,14 @@
         <p class="truncate text-xs text-muted-foreground">
           {{ user?.email }}
         </p>
+        <p v-if="impersonatorName" class="mt-1 truncate text-xs text-status-attention">
+          {{ $t('Pradinė paskyra') }}: {{ impersonatorName }}
+        </p>
       </div>
+      <DropdownMenuItem v-if="impersonatorName" data-slot="impersonation-stop" @select="stopImpersonating">
+        <Undo2 />
+        <span>{{ $t('Grįžti į savo paskyrą') }}</span>
+      </DropdownMenuItem>
 
       <DropdownMenuSeparator />
 
@@ -146,6 +163,18 @@
         </DropdownMenuSubContent>
       </DropdownMenuSub>
 
+      <template v-if="canImpersonate || isStaging">
+        <DropdownMenuSeparator />
+        <DropdownMenuItem v-if="canImpersonate" data-slot="impersonation-open" @select="openImpersonatePicker">
+          <UserCog />
+          <span>{{ $t('Apsimesti nariu') }}</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem v-if="isStaging" data-slot="staging-details-open" @select="openStagingDetails">
+          <FlaskConical />
+          <span>{{ $t('staging.title') }}</span>
+        </DropdownMenuItem>
+      </template>
+
       <DropdownMenuSeparator />
 
       <!-- Session actions -->
@@ -183,6 +212,7 @@ import {
   Bug,
   ChevronDown,
   CircleHelp,
+  FlaskConical,
   Info,
   Languages,
   LogOut,
@@ -192,6 +222,8 @@ import {
   Radio,
   Sparkles,
   Sun,
+  Undo2,
+  UserCog,
   UserRound,
   Wallpaper,
 } from '@lucide/vue';
@@ -244,6 +276,18 @@ function openAccessibilitySettings(): void {
 const { logout, logoutMicrosoft } = useLogout();
 const { hasTour, startTour } = useTour();
 const startFm = useStartFm();
-const { isDark, otherLanguage, reportProblemHref, toggleDarkMode, changeLocale } = useShellAccountActions();
+const {
+  isDark,
+  otherLanguage,
+  reportProblemHref,
+  toggleDarkMode,
+  changeLocale,
+  canImpersonate,
+  impersonatorName,
+  openImpersonatePicker,
+  stopImpersonating,
+  isStaging,
+  openStagingDetails,
+} = useShellAccountActions();
 const { lastUpdateDate, docsBase, changelogHref } = useDocsUpdateIndicator();
 </script>

@@ -6,8 +6,6 @@
   >
     <SeasonalAnchor name="context-bar" class="pointer-events-none absolute inset-x-0 top-full z-10 mt-px" />
     <div class="flex h-12 items-stretch">
-      <slot name="staging-warning" />
-
       <button
         data-tour="section-switcher"
         type="button"

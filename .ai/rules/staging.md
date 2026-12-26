@@ -15,10 +15,11 @@ paths:
 
 # Staging
 
-## Staging differences: brief banner, details dialog, notes at the action
-The staging banner stays one line (title · summary + "Kas kitaip?"); every difference is listed in its dialog, sourced from `useStaging().notes`.
-A difference that changes what an action does (read-only files, SharePoint target, who gets an email) is shown with `<StagingNote topic="…">` next to that action — Files/Index, FileableFilesPanel, ActivityRequestReviewScreen — never added to the banner text.
-The banner can be collapsed, so `StagingWatermark` (admin shell + public layout) is the marker that never goes away: fixed, `pointer-events-none`, `aria-hidden`, hidden in print.
+## Staging differences: closable toast, details dialog, notes at the action
+Staging shows a toast (`useStagingToast`) in admin and on the public site, closed until the next day because the data is replaced nightly. Every difference is listed in `StagingDetailsDialog`, sourced from `useStaging().notes`, which the toast, the account menu and the phone Meniu open.
+The impersonation toast stays closed for good; the same two menus keep its dialog and the way back. The closed marks belong to the browser, not the user, so they survive impersonation. No bars and nothing in the navigation: they returned on every load.
+A difference that changes what an action does (read-only files, SharePoint target, who gets an email) is shown with `<StagingNote topic="…">` next to that action — Files/Index, FileableFilesPanel, ActivityRequestReviewScreen — never added to the toast text.
+The toast can be closed, so `StagingWatermark` (admin shell + public layout) is the marker that never goes away: fixed, `pointer-events-none`, `aria-hidden`, hidden in print.
 New difference = a topic in `useStaging` + `staging.topics.*` in lang/admin/{lt,en}/staging.php + a StagingNote where it bites.
 
 Staging mail (opt-in per notification, only to whoever caused it) is in audiences.md.

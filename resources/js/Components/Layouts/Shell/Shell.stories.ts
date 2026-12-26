@@ -164,6 +164,53 @@ export const WholeShellPhone = meta.story({
   },
 });
 
+const onStaging = (impersonating: { impersonator_name: string } | null) => ({
+  app: { ...defaultPageProps().app, env: 'staging' },
+  auth: { ...defaultPageProps().auth, user: { ...defaultPageProps().auth?.user, isSuperAdmin: !impersonating }, impersonating },
+  staging: { isStaging: true, filesReadOnly: true, sharepointReadOnly: true, mailToRequester: true },
+});
+
+const clearClosedToasts = () => {
+  ['staging-status', 'impersonate'].forEach(id => localStorage.removeItem(`toast-closed:${id}`));
+};
+
+/** Two toasts a super admin closes once; the account menu keeps what they offered. */
+export const StagingToasts = meta.story({
+  ...wholePage,
+  tags: ['variant'],
+  parameters: { ...wholePage.parameters, pageProps: onStaging(null) },
+  beforeEach: clearClosedToasts,
+  play: async () => {
+    if (inDocsFrame()) return;
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Pasirinkti' }));
+    await expect(await screen.findByRole('dialog', { name: 'Apsimesti nariu' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await expect(screen.getByRole('button', { name: 'Pasirinkti' })).toBeInTheDocument();
+  },
+});
+
+/** The account button names the member you act as, and its menu leads back. */
+export const Impersonating = meta.story({
+  ...wholePage,
+  tags: ['variant'],
+  parameters: {
+    ...wholePage.parameters,
+    pageProps: onStaging({ impersonator_name: 'Jonas Administratorius' }),
+    // An open menu hides the page from assistive tech and keeps focus inside, which axe doesn't see.
+    a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } },
+  },
+  beforeEach: clearClosedToasts,
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-slot="account-menu-trigger"]')!);
+    const back = await screen.findByRole('menuitem', { name: 'Grįžti į savo paskyrą' });
+    await waitFor(() => expect(back).toBeVisible());
+  },
+});
+
 export const WorkspacePickerKeyboard = meta.story({
   ...WorkspacePickerOpen.input,
   tags: ['variant'],

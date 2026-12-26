@@ -3,6 +3,8 @@ import { loadLanguageAsync } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 
 import { useColorScheme } from '@/Composables/useColorScheme';
+import { useImpersonation } from '@/Composables/useImpersonation';
+import { useStaging } from '@/Composables/useStaging';
 
 import type { PageProps } from '@/Types/index';
 
@@ -24,6 +26,17 @@ export function useShellAccountActions() {
     return `${route('mySupportRequests.create')}?context=${encodeURIComponent(JSON.stringify(context))}`;
   });
 
+  const { canImpersonate, impersonatorName, pickerOpen, stop: stopImpersonating } = useImpersonation();
+  const { isStaging, detailsOpen } = useStaging();
+
+  function openImpersonatePicker(): void {
+    pickerOpen.value = true;
+  }
+
+  function openStagingDetails(): void {
+    detailsOpen.value = true;
+  }
+
   function toggleDarkMode(): void {
     isDark.value = !isDark.value;
   }
@@ -33,5 +46,17 @@ export function useShellAccountActions() {
     router.reload({ data: { lang: locale }, onSuccess: () => loadLanguageAsync(locale) });
   }
 
-  return { isDark, otherLanguage, reportProblemHref, toggleDarkMode, changeLocale };
+  return {
+    isDark,
+    otherLanguage,
+    reportProblemHref,
+    toggleDarkMode,
+    changeLocale,
+    canImpersonate,
+    impersonatorName,
+    openImpersonatePicker,
+    stopImpersonating,
+    isStaging,
+    openStagingDetails,
+  };
 }
