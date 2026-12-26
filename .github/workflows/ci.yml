@@ -247,6 +247,10 @@ jobs:
         extensions: dom, curl, libxml, mbstring, zip, fileinfo
         coverage: pcov
 
+    # DocumentTextExtractionTest reads real PDFs with pdftotext.
+    - name: Install poppler-utils
+      run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends poppler-utils
+
     - name: Create .env
       run: |
         cp .env.example .env
