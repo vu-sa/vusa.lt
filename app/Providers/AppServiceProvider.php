@@ -184,10 +184,6 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(5)->by($email.$request->ip());
         });
-
-        RateLimiter::for('textBoxSubmissions', fn (Request $request) => $request->user()
-            ? Limit::perMinute(10)->by($request->user()->id)
-            : Limit::perMinute(5)->by($request->ip()));
     }
 
     /**

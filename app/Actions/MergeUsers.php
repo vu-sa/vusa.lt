@@ -55,6 +55,7 @@ class MergeUsers
         ['steps', 'created_by'],
         ['support_requests', 'assigned_to'],
         ['support_requests', 'created_by'],
+        // Transitional(text-box): remove when no text-box parts remain and production has run this migration.
         ['text_box_submissions', 'user_id'],
         ['user_microsoft_identities', 'user_id'],
     ];

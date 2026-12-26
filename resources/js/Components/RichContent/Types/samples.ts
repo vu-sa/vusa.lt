@@ -101,15 +101,6 @@ export const contentSamples: Record<string, () => ContentSample> = {
       },
     },
   }),
-  'text-box': () => ({
-    json_content: {},
-    options: {
-      title: { lt: 'Pasiūlyk idėją', en: 'Suggest an idea' },
-      placeholder: { lt: 'Įrašyk savo pasiūlymą...', en: 'Write your suggestion...' },
-      isClosed: false,
-      closedMessage: { lt: '', en: '' },
-    },
-  }),
   'content-grid': () => ({
     json_content: [
       {

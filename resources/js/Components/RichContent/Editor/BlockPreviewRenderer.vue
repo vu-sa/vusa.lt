@@ -6,7 +6,10 @@
     <!-- tiptap: when not inline-editable (e.g. BlockPickerDialog / static preview), render
          live json_content directly through RichContentTiptapHTML. When inline-editable,
          TiptapDisplay mounts the interactive editor canvas and smart toolbar. -->
-    <RichContentTiptapHTML v-if="element.type === 'tiptap' && !isEditingElement" :json_content="element.json_content" />
+    <p v-if="element.type === 'text-box'" class="py-4 text-sm text-muted-foreground">
+      {{ $t('forms.validation.content.retired_block') }}
+    </p>
+    <RichContentTiptapHTML v-else-if="element.type === 'tiptap' && !isEditingElement" :json_content="element.json_content" />
 
     <Suspense v-else>
       <template #default>

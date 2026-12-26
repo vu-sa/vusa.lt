@@ -80,13 +80,6 @@
       </div>
     </div>
   </div>
-  <div v-else-if="type === 'text-box'">
-    <div class="w-full rounded-lg border border-border p-6">
-      <Skeleton class="h-6 w-48 mb-4" />
-      <Skeleton class="h-28 w-full mb-3" />
-      <Skeleton class="h-10 w-28 rounded-md" />
-    </div>
-  </div>
   <div v-else-if="type === 'carousel-slide-deck'">
     <div class="w-full py-12 px-4">
       <div class="grid lg:grid-cols-2 gap-8 md:gap-12 items-center bg-card rounded-2xl p-8 md:p-12 border border-border">

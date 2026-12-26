@@ -153,7 +153,6 @@ return [
     ],
     'messages' => [
         'submission_deleted' => 'Atsakymas ištrintas.',
-        'all_submissions_deleted' => 'Visi atsakymai ištrinti.',
     ],
     'merge_duty_summary' => 'Sujungta: :assignments priskyrimų (iš jų :collapsed sutapo), :types tipų, :roles atsakomybių, :exOfficio ex-officio ryšių, :quotas padalinių kvotų.',
     'duty_duplicate' => [
@@ -199,6 +198,7 @@ return [
             'required' => 'Turinys yra privalomas.',
             'parts_required' => 'Turinio blokai yra privalomi.',
             'part_type_required' => 'Kiekvienas turinio blokas turi turėti tipą.',
+            'retired_block' => 'Juodraštyje yra senas teksto laukelio blokas. Pašalink jį arba pakeisk bloku „Forma“, kad galėtum išsaugoti.',
             'part_type_exists' => 'Pasirinktas turinio bloko tipas yra neteisingas.',
             'form_unavailable' => 'Pasirink formą, kurią gali peržiūrėti ir įterpti.',
             'form_duplicate' => 'Tą pačią formą galima įterpti tik kartą.',

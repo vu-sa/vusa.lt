@@ -428,14 +428,11 @@ declare global {
       html: unknown
       // relations
       content?: Content
-      text_box_submissions?: TextBoxSubmission[]
       activities_as_subject?: Activity[]
       // counts
-      text_box_submissions_count: number
       activities_as_subject_count: number
       // exists
       content_exists: boolean
-      text_box_submissions_exists: boolean
       activities_as_subject_exists: boolean
     }
 
@@ -2990,24 +2987,6 @@ declare global {
       // exists
       content_exists: boolean
       tenant_exists: boolean
-    }
-
-    export interface TextBoxSubmission {
-      // columns
-      id: string
-      content_part_id: number
-      text: string
-      user_id?: string | null
-      ip_address?: string | null
-      created_at: string
-      updated_at: string
-      // relations
-      content_part?: ContentPart
-      user?: User
-      // counts
-      // exists
-      content_part_exists: boolean
-      user_exists: boolean
     }
 
     export interface TreeOrnament {

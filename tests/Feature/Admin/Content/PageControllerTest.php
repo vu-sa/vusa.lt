@@ -621,31 +621,28 @@ describe('content part width validation', function (): void {
             ->assertSessionHasErrors(['content.parts.1.options.tenantLabelStyle']);
     });
 
-    test('accepts a text-box with a translatable title object', function (): void {
+    test('refuses a translatable title object, which no block reads', function (): void {
         $data = getControllerTestData('Page')['valid'];
         $data['tenant_id'] = $this->tenant->id;
-        $data['permalink'] = 'textbox-title-valid-'.time();
+        $data['permalink'] = 'section-title-object-'.time();
         $data['content']['parts'][] = [
-            'type' => 'text-box',
+            'type' => 'section',
             'json_content' => [],
             'options' => [
                 'title' => ['lt' => 'Klausimas', 'en' => 'Question'],
-                'placeholder' => ['lt' => 'Atsakyk...', 'en' => 'Answer...'],
-                'isClosed' => true,
-                'closedMessage' => ['lt' => 'Uždaryta', 'en' => 'Closed'],
             ],
         ];
 
         asUser($this->admin)
             ->post(route('pages.store'), $data)
             ->assertStatus(302)
-            ->assertSessionDoesntHaveErrors();
+            ->assertSessionHasErrors(['content.parts.1.options.title']);
     });
 
     test('still accepts a plain string options.title for section chrome', function (): void {
         $data = getControllerTestData('Page')['valid'];
         $data['tenant_id'] = $this->tenant->id;
-        $data['permalink'] = 'textbox-string-title-valid-'.time();
+        $data['permalink'] = 'section-string-title-valid-'.time();
         $data['content']['parts'][0]['options'] = ['title' => 'Paprastas pavadinimas'];
 
         asUser($this->admin)

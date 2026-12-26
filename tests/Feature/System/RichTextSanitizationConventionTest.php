@@ -71,6 +71,7 @@ const PLAIN_TEXT_COLUMNS = [
     'support_requests.description' => 'plain input',
     'support_requests.selected_text' => 'text the reporter selected on the page',
     'tasks.description' => 'plain input',
+    // Transitional(text-box): remove when no text-box parts remain and production has run this migration.
     'text_box_submissions.text' => 'plain input',
     'votes.note' => 'plain input',
 ];
