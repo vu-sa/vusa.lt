@@ -17,7 +17,7 @@ class SystemMaintenanceService
      */
     public const PUBLIC_CONTENT_CACHE_TAGS = [
         'homepage', 'navigation', 'banners', 'quick_links', 'pages',
-        'calendar', 'documents', 'sitemap', 'schemas', ContentPartResolver::CACHE_TAG,
+        'calendar', 'documents', 'sitemap', ContentPartResolver::CACHE_TAG,
     ];
 
     /**

@@ -43,26 +43,11 @@
     <link rel="apple-touch-startup-image" href="/images/pwa/splash-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)">
 
     {{-- Public-page head metadata (title, description, canonical, Open Graph, hreflang, pagination
-         links, …), set per-controller via PublicController::applyPageHead(). Admin pages set their
-         own title client-side and render no server head. --}}
+         links, JSON-LD, …), set per-controller via PublicController::applyPageHead(). Admin pages
+         set their own title client-side and render no server head. --}}
     @if (str_starts_with($page['component'] ?? '', 'Public/'))
         @head
     @endif
-
-    {{-- Site-wide structured data schemas --}}
-    @if (isset($SITE_JSONLD_Schemas) && is_array($SITE_JSONLD_Schemas))
-        @foreach ($SITE_JSONLD_Schemas as $schema)
-            {!! $schema->toScript() !!}
-        @endforeach
-    @endif
-
-    {{-- Page-specific structured data schemas --}}
-    @if (isset($JSONLD_Schemas) && is_array($JSONLD_Schemas))
-        @foreach($JSONLD_Schemas as $schema)
-            {!! $schema->toScript() !!}
-        @endforeach
-    @endif
-
 
     <meta id="theme-color" name="theme-color" content="#f5f3ef" />
 

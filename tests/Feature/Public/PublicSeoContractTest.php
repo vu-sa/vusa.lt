@@ -2,6 +2,7 @@
 
 use App\Actions\Media\AddImageMedia;
 use App\Enums\TenantType;
+use App\Http\Controllers\PublicController;
 use App\Models\Calendar;
 use App\Models\Content;
 use App\Models\ContentPart;
@@ -15,6 +16,7 @@ use App\Models\News;
 use App\Models\Page;
 use App\Models\Tag;
 use App\Models\Tenant;
+use App\Services\PublicAssetService;
 use App\Services\SystemDutyTypes;
 use App\Settings\DutyTypeSettings;
 use App\Settings\MeetingSettings;
@@ -25,6 +27,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Uri;
+use Laravel\Head\Facades\Head;
+use Laravel\Head\Schema\Breadcrumbs;
 use Tiptap\Editor;
 
 pest()->use(RefreshDatabase::class);
@@ -112,8 +116,14 @@ it('serves a complete head for every public page', function (Closure $arrange): 
         ->and($head['locale'])->toBe(app()->getLocale() === 'en' ? 'en_US' : 'lt_LT')
         ->and($head['alternates'])->toContain($head['canonical']);
 
+    $schemaTypes = [];
+
     foreach ($head['jsonLd'] as $schema) {
-        expect($schema)->toBeArray();
+        expect($schema)->toBeArray()
+            ->and($schema['@context'] ?? null)->toBe('https://schema.org')
+            ->and($schema)->not->toHaveKey('@graph');
+
+        $schemaTypes[] = $schema['@type'] ?? null;
 
         foreach (jsonLdUrls($schema) as $schemaUrl) {
             $uri = Uri::of($schemaUrl);
@@ -123,6 +133,9 @@ it('serves a complete head for every public page', function (Closure $arrange): 
                 ->and($uri->path())->toMatch('#^(/?|(lt|en)(/.*)?)$#', $schemaUrl);
         }
     }
+
+    expect($schemaTypes)->toContain('Organization')
+        ->and($schemaTypes)->toHaveCount(count(array_unique($schemaTypes)));
 })->with([
     'home on www' => fn () => [route('home', ['subdomain' => 'www', 'lang' => 'lt']), 'VU SA'],
     'home on a unit in English' => fn () => [route('home', ['subdomain' => 'mif', 'lang' => 'en']), seoTenant('mif')->shortname],
@@ -368,16 +381,188 @@ it('identifies the same site root on both language homepages', function (string 
 
 it('uses the published canonical URL in article and event structured data', function (): void {
     $news = News::factory()->create(['tenant_id' => seoTenant('mif')->id, 'lang' => 'en']);
-    $event = Calendar::factory()->create(['tenant_id' => seoTenant('vusa')->id]);
+    $event = Calendar::factory()->create([
+        'tenant_id' => seoTenant('vusa')->id,
+        'location' => ['lt' => 'Didlaukio g. 47', 'en' => 'Didlaukio st. 47'],
+        'is_remote' => false,
+    ]);
     app()->setLocale('en');
     $article = $news->toNewsArticleSchema()->toArray();
     $schema = $event->toEventSchema()->toArray();
 
-    expect($article['url'])->toBe($news->publicUrl())
+    expect($article['@type'])->toBe('NewsArticle')
+        ->and($article['url'])->toBe($news->publicUrl())
         ->and($article['mainEntityOfPage'])->toBe($news->publicUrl())
+        ->and($article['datePublished'])->toBe($news->publish_time->format(DateTimeInterface::ATOM))
+        ->and($article['dateModified'])->toBe($news->updated_at->format(DateTimeInterface::ATOM))
+        ->and($article['author']['@type'])->toBe('Organization')
+        ->and($article['author'])->not->toHaveKey('@context')
         ->and($article['publisher']['url'])->toBe(route('home', ['subdomain' => 'mif', 'lang' => 'en']))
+        ->and($schema['@type'])->toBe('Event')
         ->and($schema['url'])->toBe($event->publicUrl('en'))
+        ->and($schema['startDate'])->toBe($event->date->format(DateTimeInterface::ATOM))
+        ->and($schema['endDate'])->toBe($event->end_date->format(DateTimeInterface::ATOM))
+        ->and($schema['eventStatus'])->toBe('https://schema.org/EventScheduled')
+        ->and($schema['eventAttendanceMode'])->toBe('https://schema.org/OfflineEventAttendanceMode')
+        ->and($schema['location'])->toBe([
+            '@type' => 'Place',
+            'name' => 'Didlaukio st. 47',
+            'address' => 'Didlaukio st. 47',
+        ])
+        ->and($schema['organizer']['@type'])->toBe('Organization')
+        ->and($schema['organizer'])->not->toHaveKey('@context')
         ->and($schema['organizer']['url'])->toBe(route('home', ['subdomain' => 'www', 'lang' => 'en']));
+});
+
+it('renders each expected JSON-LD schema exactly once per page', function (Closure $arrange, array $expectedTypes): void {
+    $url = $arrange();
+    $head = parseSeoHead($this->get($url)->assertOk()->getContent());
+    $types = array_map(fn (array $schema): string => (string) ($schema['@type'] ?? ''), $head['jsonLd']);
+
+    expect($types)->toEqualCanonicalizing($expectedTypes)
+        ->and($types)->toHaveCount(count($expectedTypes));
+})->with([
+    'home' => [
+        fn () => route('home', ['subdomain' => 'www', 'lang' => 'lt']),
+        ['Organization', 'WebSite'],
+    ],
+    'news article' => [
+        function (): string {
+            $news = News::factory()->create([
+                'tenant_id' => seoTenant('mif')->id,
+                'lang' => 'lt',
+                'draft' => false,
+                'publish_time' => now()->subHour(),
+            ]);
+
+            return LocalizedRouteSlugs::route('news', ['subdomain' => 'mif', 'news' => $news->permalink], 'lt');
+        },
+        ['Organization', 'NewsArticle', 'BreadcrumbList'],
+    ],
+    'news archive' => [
+        fn () => LocalizedRouteSlugs::route('newsArchive', ['subdomain' => 'www'], 'lt'),
+        ['Organization', 'BreadcrumbList'],
+    ],
+    'content page' => [
+        function (): string {
+            $page = Page::factory()->create([
+                'permalink' => 'schema-once-puslapis',
+                'tenant_id' => seoTenant('vusa')->id,
+                'is_active' => true,
+            ]);
+
+            return route('page', ['subdomain' => 'www', 'lang' => 'lt', 'permalink' => $page->permalink]);
+        },
+        ['Organization', 'BreadcrumbList'],
+    ],
+    'calendar event' => [
+        function (): string {
+            $event = Calendar::factory()->create([
+                'tenant_id' => seoTenant('mif')->id,
+                'is_draft' => false,
+            ]);
+
+            return $event->publicUrl('lt');
+        },
+        ['Organization', 'BreadcrumbList', 'Event'],
+    ],
+]);
+
+it('omits empty properties from article, event and website JSON-LD schemas', function (): void {
+    $tenant = Tenant::factory()->create([
+        'alias' => 'tuscias',
+        'shortname' => 'VU SA T',
+        'fullname' => '',
+        'type' => TenantType::Padalinys,
+    ]);
+
+    $homeHead = parseSeoHead($this->get(route('home', ['subdomain' => 'tuscias', 'lang' => 'lt']))->assertOk()->getContent());
+    $website = collect($homeHead['jsonLd'])->firstWhere('@type', 'WebSite');
+
+    expect($website)->not->toHaveKey('name')
+        ->and($website['alternateName'])->toBe('VU SA T')
+        ->and($website['url'])->toBe(route('home', ['subdomain' => 'tuscias', 'lang' => null]));
+
+    $news = News::factory()->create([
+        'tenant_id' => $tenant->id,
+        'lang' => 'lt',
+        'short' => '<p></p>',
+        'highlights' => [],
+        'draft' => false,
+        'publish_time' => now()->subHour(),
+    ]);
+
+    $newsHead = parseSeoHead($this->get($news->publicUrl())->assertOk()->getContent());
+    $article = collect($newsHead['jsonLd'])->firstWhere('@type', 'NewsArticle');
+
+    expect($article)->not->toHaveKey('description')
+        ->not->toHaveKey('image')
+        ->not->toHaveKey('abstract')
+        ->and($article['author'])->not->toHaveKey('alternateName')
+        ->and($article['publisher'])->not->toHaveKey('alternateName');
+
+    $event = Calendar::factory()->create([
+        'tenant_id' => $tenant->id,
+        'description' => ['lt' => '<p></p>', 'en' => '<p></p>'],
+        'location' => ['lt' => '', 'en' => ''],
+        'end_date' => null,
+        'is_remote' => false,
+        'is_draft' => false,
+    ]);
+
+    $eventHead = parseSeoHead($this->get($event->publicUrl('lt'))->assertOk()->getContent());
+    $eventSchema = collect($eventHead['jsonLd'])->firstWhere('@type', 'Event');
+
+    expect($eventSchema)->not->toHaveKey('description')
+        ->not->toHaveKey('location')
+        ->not->toHaveKey('image')
+        ->not->toHaveKey('endDate')
+        ->and($eventSchema['eventAttendanceMode'])->toBe('https://schema.org/OnlineEventAttendanceMode');
+});
+
+it('omits item on breadcrumbs with an empty URL without failing schema validation', function (): void {
+    $controller = new class(app(PublicAssetService::class)) extends PublicController
+    {
+        public function breadcrumbs(array $items): Breadcrumbs
+        {
+            return $this->getBreadcrumbSchema($items);
+        }
+    };
+
+    Head::flush();
+    Head::schema($controller->breadcrumbs([
+        ['name' => 'Pradžia', 'url' => 'https://www.vusa.test/lt'],
+        ['name' => 'Dabartinis', 'url' => ''],
+        ['name' => 'Be adreso', 'url' => null],
+    ]));
+
+    $schemas = Head::toArray()['schemas'];
+    Head::flush();
+
+    expect($schemas)->toHaveCount(1)
+        ->and($schemas[0]['@type'])->toBe('BreadcrumbList')
+        ->and($schemas[0]['itemListElement'])->toBe([
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Pradžia', 'item' => 'https://www.vusa.test/lt'],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Dabartinis'],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => 'Be adreso'],
+        ]);
+});
+
+it('escapes closing script tags inside JSON-LD schemas', function (): void {
+    $evil = 'Naujiena </script><script>alert(1)</script>';
+    $news = News::factory()->create([
+        'tenant_id' => seoTenant('vusa')->id,
+        'title' => $evil,
+        'lang' => 'lt',
+        'draft' => false,
+        'publish_time' => now()->subHour(),
+    ]);
+
+    $html = $this->get($news->publicUrl())->assertOk()->getContent();
+    $article = collect(parseSeoHead($html)['jsonLd'])->firstWhere('@type', 'NewsArticle');
+
+    expect($html)->not->toContain('</script><script>alert(1)</script>')
+        ->and($article['headline'])->toBe($evil);
 });
 
 it('retains the meeting page noindex override alongside a complete description', function (): void {
