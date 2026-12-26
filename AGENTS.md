@@ -109,7 +109,7 @@ Container Git metadata is inaccessible. Give Pint explicit paths and run Pest fi
 | Use Shadcn Vue for UI | Mix UI library styles |
 | Use Tailwind utilities directly | Use `@apply` in `<style>` blocks (except line-clamp/keyframes) |
 | Support both `lt` and `en` | Hardcode user-facing strings |
-| `lang/{admin,public,shared}/{lt,en}/` PHP files for nested translations | Nested objects in `lang/*.json` |
+| `lang/{admin,public,shared}/{lt,en}/` PHP files for nested translations | New sentence keys in `lang/{admin,public,shared}/*.json` |
 | `vendor/bin/sail` for every CLI command | Run PHP/Node/Composer outside Sail |
 
 ## Comments

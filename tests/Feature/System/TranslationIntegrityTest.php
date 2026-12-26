@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Arr;
+
 /**
  * Translation Integrity Tests
  *
@@ -283,3 +285,46 @@ test('every text key used in resources/js/ has a translation', function (): void
 
     expect($missing)->toBeEmpty();
 });
+
+/** Legacy sentence keys per area, lt + en together. Lower a number when keys move to short ones; never raise it. */
+const SENTENCE_KEY_CEILINGS = ['admin' => 1698, 'public' => 80, 'shared' => 334];
+
+test('sentence keys only decrease', function (string $area, int $ceiling): void {
+    $keys = [];
+
+    foreach (['lt', 'en'] as $locale) {
+        $keys += json_decode((string) file_get_contents(lang_path("{$area}/{$locale}.json")), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    expect(count($keys))->toBeLessThanOrEqual($ceiling, "Give new {$area} texts a short key in lang/{$area}/{lt,en}/*.php (.ai/rules/lang.md).")
+        ->toBeGreaterThan($ceiling - 25, "Lower the {$area} ceiling to ".count($keys).'.');
+})->with(fn (): array => array_map(fn (string $area): array => [$area, SENTENCE_KEY_CEILINGS[$area]], LANG_AREAS));
+
+/** Retired English words (.ai/rules/lang.md). "unit" is retired only in the admin. */
+const RETIRED_ENGLISH = '/\\b(curators?|e-mails?|log(ged|ging)? ?(in|out)|logins?|divisions?|duty terms?|(this|last|current|whole|previous|your) terms?|Mano VU SA|colors?|centers?|centered|organiz\\w+|programs?|favorable)\\b/i';
+
+/** Keys whose text really means the word: counted items, SharePoint's own column. */
+const RETIRED_ENGLISH_EXCEPTIONS = [
+    'reservations.discrepancy.available_from_ended_reservations',
+    'messages.document.picked_no_institution',
+];
+
+test('english texts avoid retired words', function (string $area): void {
+    $texts = json_decode((string) file_get_contents(lang_path("{$area}/en.json")), true, flags: JSON_THROW_ON_ERROR);
+
+    foreach (glob(lang_path("{$area}/en/*.php")) ?: [] as $file) {
+        $texts += Arr::dot([basename($file, '.php') => require $file]);
+    }
+
+    $retired = [];
+
+    foreach (array_diff_key($texts, array_flip(RETIRED_ENGLISH_EXCEPTIONS)) as $key => $text) {
+        $words = preg_replace('/:\w+/', '', (string) $text);
+
+        if (preg_match(RETIRED_ENGLISH, $words, $match) || ($area === 'admin' && preg_match('/\b(units?|padalin\w+)\b/i', $words, $match))) {
+            $retired[] = "{$area} {$key}: \"{$match[0]}\" in \"{$text}\"";
+        }
+    }
+
+    expect($retired)->toBeEmpty(implode("\n", $retired));
+})->with(LANG_AREAS);

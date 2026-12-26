@@ -100,7 +100,7 @@ Mocks live in `resources/js/mocks/` — **not** in `.storybook/mocks/`: <!-- ref
 - `inertia.storybook.ts` — `usePage`, `router`, `useForm`, `useHttp` (uses `fn()` from `storybook/test` so it works in both `storybook dev` and `test:storybook`)
 - `withPageProps.ts` — `withPageProps(props)` decorator for per-story `$page.props` overrides across Canvas, Docs, and Vitest
 - `emptyApi.ts` — `stubApi(data?)` answers every `fetch`, with an empty list by default
-- `i18n.ts` — `trans`, `transChoice`, `$t`, `getActiveLanguage`, `loadLanguageAsync`, `i18nVue` (real translations from `lang/*.json`; only the `lt` catalogue, so stories render in Lithuanian). Export anything new a component imports from `laravel-vue-i18n` here, or its story fails to resolve
+- `i18n.ts` — `trans`, `transChoice`, `$t`, `getActiveLanguage`, `loadLanguageAsync`, `i18nVue` (real translations from the generated `lang/php_admin_lt.json`; only the `lt` catalogue, so stories render in Lithuanian). Export anything new a component imports from `laravel-vue-i18n` here, or its story fails to resolve
 - `route.ts` — `route()` returning predictable mock URLs; `setCurrentRoute()` names the page a story stands on
 - `liveRecord.ts` — `liveRecordStage()` plays the server and a colleague's edits for a page with live props; `LiveMeeting.stories.ts` is the reference
 - `echo.ts` — replaces `@/echo`, so no story opens the websocket
