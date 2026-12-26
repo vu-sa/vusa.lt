@@ -87,12 +87,13 @@ describe('ImageCropper', () => {
 
     const selection = wrapper.find('cropper-selection').element as TestCropperSelection;
     expect(selection.aspectRatio).toBeCloseTo(4 / 3);
-    expect(wrapper.find('button[aria-pressed="true"]').text()).toBe('4:3');
+    const ratio = wrapper.get<HTMLSelectElement>('select[aria-label="Proporcijos"]');
+    expect(ratio.element.value).toBe('4/3');
 
-    await wrapper.findAll('button').find(button => button.text() === '16:9')!.trigger('click');
+    await ratio.setValue('16/9');
     expect(selection.aspectRatio).toBeCloseTo(16 / 9);
 
-    await wrapper.findAll('button').find(button => button.text() === 'Laisvai')!.trigger('click');
+    await ratio.setValue('free');
     expect(selection.aspectRatio).toBe(0);
 
     await wrapper.findAll('button').find(button => button.text() === 'Atstatyti')!.trigger('click');

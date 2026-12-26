@@ -1,10 +1,18 @@
 <template>
-  <ol class="flex flex-col gap-2">
+  <TransitionGroup
+    tag="ol"
+    class="relative flex flex-col gap-2"
+    enter-active-class="transition duration-200 ease-out motion-reduce:transition-none"
+    enter-from-class="-translate-y-2 opacity-0"
+    leave-active-class="absolute inset-x-0 transition duration-150 ease-in motion-reduce:transition-none"
+    leave-to-class="-translate-y-1 opacity-0"
+    move-class="transition-transform duration-200 ease-out motion-reduce:transition-none"
+  >
     <li v-for="(row, index) in rows" :key="row.key" class="flex items-start gap-2" data-testid="highlight-row">
       <span
         :id="`${id}-${row.key}`"
         :class="[
-          'mt-3 flex size-5 shrink-0 items-center justify-center rounded-xs text-2xs font-bold select-none',
+          'mt-3 flex size-5 shrink-0 items-center justify-center rounded-xs text-2xs font-bold transition-colors duration-300 select-none motion-reduce:transition-none',
           row.html ? 'bg-brand-fill text-brand-foreground' : 'bg-secondary text-muted-foreground',
         ]"
       >
@@ -40,7 +48,7 @@
         </Button>
       </div>
     </li>
-  </ol>
+  </TransitionGroup>
 </template>
 
 <script setup lang="ts">
