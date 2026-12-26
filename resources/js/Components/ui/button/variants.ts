@@ -51,6 +51,8 @@ const buttonVariantClasses = cva(
     compoundVariants: [
       // Grows past 40px only when a label wraps (e.g. two-column grids on phones).
       { voice: 'sentence', size: 'default', class: 'h-auto min-h-10 py-2 text-sm pointer-coarse:min-h-11' },
+      // 12px reads as too small for the box; uppercase brand labels fill it already.
+      { voice: ['sentence', 'plain'], size: 'sm', class: 'text-[13px]' },
       { variant: 'link', class: 'h-auto px-0' },
       { variant: 'field', size: 'default', class: 'h-10 justify-between px-3.5 text-sm font-normal' },
     ],

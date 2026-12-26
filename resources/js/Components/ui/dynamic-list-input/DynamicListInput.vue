@@ -28,7 +28,7 @@
           <div
             v-if="compact && !sortingDisabled"
             :data-sort-handle="handleId"
-            class="absolute inset-y-0 left-0 flex w-6 cursor-grab touch-none items-center justify-center text-muted-foreground hover:bg-foreground/[0.07] active:cursor-grabbing"
+            class="absolute inset-y-0 left-0 flex w-6 cursor-grab rounded-l-[calc(var(--radius-lg)-1px)] touch-none items-center justify-center text-muted-foreground hover:bg-foreground/[0.07] active:cursor-grabbing"
             aria-hidden="true"
           >
             <GripVertical class="size-3.5" />
@@ -51,7 +51,7 @@
             <div
               v-if="!sortingDisabled"
               :data-sort-handle="handleId"
-              class="flex size-7 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground hover:bg-foreground/[0.07] active:cursor-grabbing"
+              class="flex size-7 shrink-0 cursor-grab rounded-md touch-none items-center justify-center text-muted-foreground hover:bg-foreground/[0.07] active:cursor-grabbing"
               aria-hidden="true"
             >
               <GripVertical class="size-4" />
