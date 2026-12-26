@@ -1,6 +1,6 @@
 <template>
   <section v-if="!content.url || resolvedEmbedUrl || editable" :id="anchorElementId" class="@container/rc-block" :class="band?.classes ?? []">
-    <div class="mx-auto max-w-7xl px-5 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8">
+    <div class="mx-auto max-w-[calc(76rem+2*var(--rc-inset,1rem))] px-(--rc-inset,1rem)">
       <div class="grid items-stretch gap-8 @min-[52rem]/rc-block:grid-cols-2 @min-[52rem]/rc-block:gap-14">
         <!-- Text side -->
         <div :class="['flex flex-col justify-center', textLeft ? 'order-first' : 'order-last @min-[52rem]/rc-block:order-first']">

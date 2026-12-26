@@ -63,7 +63,7 @@ describe('ContentGridDisplay', () => {
   it('renders the alternating tint and a title in the tinted automatic slot', () => {
     const element = {
       json_content: [{ columns: [{ width: 'col-span-12', content: { type: 'tiptap', value: {} } }] }],
-      options: { gap: 'gap-4', mobileStacking: true, equalHeight: false, presentation: 'auto' as const, title: 'Apie mus' },
+      options: { gap: 'gap-4', mobileStacking: true, equalHeight: false, presentation: 'auto' as const, width: 'full' as const, title: 'Apie mus' },
     };
     const band = resolveBand({ type: 'content-grid', options: element.options }, 1);
     const wrapper = mount(ContentGridDisplay, { props: { element, band } });

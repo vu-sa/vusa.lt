@@ -56,7 +56,7 @@
           <FieldLabel class="mb-0">
             {{ $t('rich-content.section_show_separator') }}
           </FieldLabel>
-          <Switch :model-value="options.showSeparator" @update:model-value="patchOptions({ showSeparator: $event })" />
+          <Switch :model-value="options.showSeparator ?? separatorDefault" @update:model-value="patchOptions({ showSeparator: $event })" />
         </div>
       </Field>
     </div>
@@ -80,11 +80,14 @@ import type { SectionOptions } from '@/Types/contentParts';
 
 import RCPresentationPicker from './RCPresentationPicker.vue';
 
-defineProps<{
+withDefaults(defineProps<{
   presentationDisabled?: boolean;
   /** The block always aligns to the left, so there is nothing to choose. */
   fixedAlign?: boolean;
-}>();
+  /** Whether the header line shows while the author has not chosen (`separatorDefault()`). */
+  separatorDefault?: boolean;
+  // eslint-disable-next-line vue/no-boolean-default -- an absent prop would read as "off"
+}>(), { separatorDefault: true });
 
 const options = defineModel<SectionOptions>({ required: true });
 

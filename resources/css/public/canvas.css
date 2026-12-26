@@ -70,10 +70,9 @@
 /* A `section` block (RCSection/SectionDisplay.vue) nests a second `.rc-canvas` inside
    its own `<section>` so wrapped children keep independent per-block widths. Without
    this, the nested canvas's own `.rc-canvas` rule above would re-declare
-   `--rc-measure: 44rem`, clobbering the page's actual measure (58rem on `wide` layout,
-   40rem on `focused`) for every block inside a section. `inherit` is a valid value for
-   any property, including custom properties, so this simply takes the ambient value
-   set by the page's outer canvas instead of resetting it. Must come after the plain
+   `--rc-measure: 44rem`, clobbering the page's actual measure for every block inside
+   a section. `inherit` is a valid value for any property, including custom properties,
+   so this simply takes the ambient value set by the page's outer canvas instead of resetting it. Must come after the plain
    `.rc-canvas` rule above — same specificity, so source order decides the winner. */
 .rc-canvas-nested {
   --rc-measure: inherit;
@@ -82,12 +81,12 @@
   --rc-inset: 0rem;
 }
 
-/* A plain block has no border or ground to pad from, so its edge is the text's edge. */
-.rc-canvas>:not(.rc-full, .rc-band, :has(>.rc-band)) {
+/* Only a full-width block pads its content; any other ends where its column does. */
+.rc-canvas>:not(.rc-full) {
   --rc-inset: 0rem;
 }
 
-/* Left-aligned measure — ContentPage beside a ToC, and its `wide` layout. Every width starts at
+/* Left-aligned measure — ContentPage beside a ToC. Every width starts at
    the masthead text's left edge; content/wide blocks grow rightward only.
 
    Gated to ≥1024px, the breakpoint where `.rc-shell` goes two-column and `.rc-aside`
@@ -100,19 +99,6 @@
       minmax(0, calc(var(--rc-content-step) * 2)) [content-end]
       minmax(0, calc(var(--rc-wide-step) * 2)) [wide-end]
       minmax(0, 1fr) [full-end];
-  }
-
-  /* A form keeps its measure but sits in the middle, as it does on a centered canvas. */
-  .rc-canvas[data-align='start']>.rc-centered {
-    --rc-centered-width: 44rem;
-
-    grid-column: full;
-    justify-self: center;
-    width: min(var(--rc-centered-width), 100% - var(--rc-gutter) * 2);
-
-    &.rc-content {
-      --rc-centered-width: 56rem;
-    }
   }
 }
 
@@ -138,7 +124,7 @@
 
 /* Vertical rhythm. `.rc-flush` marks a block whose own `py-*` already makes the gap, and
    `.rc-ground` one whose tint or photo would otherwise start right under the text beside it
-   (blockLayout.ts decides both). A bordered panel is neither, so it takes the ordinary flow. */
+   (blockLayout.ts decides both). */
 .rc-canvas>*+* {
   margin-block-start: var(--rc-flow);
 }
@@ -164,21 +150,9 @@
 }
 
 /* A page that opens on a band starts at its edge. */
-.rc-canvas:has(>.rc-band.rc-flush:first-child, >.rc-flush:first-child>.rc-band, >.rc-ground:first-child),
-.rc-shell:not(:has(>.rc-aside)):has(>.rc-canvas>.rc-band.rc-flush:first-child, >.rc-canvas>.rc-flush:first-child>.rc-band, >.rc-canvas>.rc-ground:first-child) {
+.rc-canvas:has(>.rc-edge:first-child),
+.rc-shell:not(:has(>.rc-aside)):has(>.rc-canvas>.rc-edge:first-child) {
   padding-block-start: 0;
-}
-
-/* Two "band" blocks back to back (event calendar, CTA band, the spotify-embed promo variant —
-   anything that paints its own full-bleed `border-y`) sit with zero gap between them (the
-   `.rc-flush` rule above), so each side's 1px rule stacks directly on the other's and reads as
-   one doubled/thickened line at the seam. Authors mark a band's bordered root `.rc-band`; this
-   drops the second band's top rule whenever it directly follows another one, so the shared seam
-   is a single hairline regardless of which two band types happen to be adjacent or which order
-   they're in. `:has()` reaches through RichContentBlock's per-block wrapper div, so it doesn't
-   matter that the two `.rc-band` sections are never actually DOM siblings themselves. */
-.rc-canvas>*:has(>.rc-band)+*:has(>.rc-band)>.rc-band {
-  border-top: 0;
 }
 
 /* Pairs a canvas with a sticky sidebar (e.g. ContentPage's table-of-contents layout)

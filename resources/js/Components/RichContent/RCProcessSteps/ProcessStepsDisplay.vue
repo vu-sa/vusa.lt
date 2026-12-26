@@ -4,7 +4,7 @@
     :subtitle="element.options?.subtitle"
     :eyebrow="element.options?.eyebrow" :band
     :align="element.options?.align ?? 'start'" :heading-level="element.options?.headingLevel"
-    :show-separator="element.options?.showSeparator" inner="wide"
+    :show-separator="element.options?.showSeparator ?? separatorDefault('process-steps')" inner="wide"
     :editable @update:header="updateOptions"
   >
     <div v-if="steps.length > 0">
@@ -111,6 +111,7 @@ import { Button } from '@/Components/ui/button';
 
 import type { BandResolution } from '../bandLayout';
 import RCSection from '../RCSection.vue';
+import { separatorDefault } from '../Types/display';
 
 import IFluentAdd12Regular from '~icons/fluent/add12-regular';
 import IFluentDelete24Regular from '~icons/fluent/delete24-regular';

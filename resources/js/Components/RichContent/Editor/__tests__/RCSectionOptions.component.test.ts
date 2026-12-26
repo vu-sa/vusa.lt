@@ -66,4 +66,16 @@ describe('RCSectionOptions', () => {
 
     expect(wrapper.emitted('update:modelValue')).toEqual([[{ ...options, title: 'Mano antraštė' }]]);
   });
+
+  it.each([
+    [undefined, true, 'true'],
+    [undefined, false, 'false'],
+    [true, false, 'true'],
+  ])('shows the separator switch as the page does: chosen %s, block default %s', (showSeparator, separatorDefault, checked) => {
+    const wrapper = mount(RCSectionOptions, {
+      props: { modelValue: { title: '', subtitle: '', showSeparator }, collapsible: false, separatorDefault },
+    });
+
+    expect(wrapper.get('button[role="switch"]').attributes('aria-checked')).toBe(checked);
+  });
 });

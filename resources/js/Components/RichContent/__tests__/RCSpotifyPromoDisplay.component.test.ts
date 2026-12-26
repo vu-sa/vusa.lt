@@ -92,24 +92,12 @@ describe('RCSpotifyPromoDisplay', () => {
     expect(wrapper.find('section').classes()).toContain('rc-viewport');
   });
 
-  // `.rc-band` is what lets two adjacent full-bleed bands (this, EventCalendarElement)
-  // collapse their touching borders into one hairline instead of a doubled
-  // line — see the `.rc-canvas>*:has(>.rc-band)+*:has(>.rc-band)>.rc-band` rule in canvas.css.
-  // Losing this class from the bordered root silently brings the doubled-border bug back.
-  it('marks the bordered root with .rc-band so adjacent bands can collapse their shared border', () => {
-    const wrapper = mountDisplay(makeElement());
-
-    expect(wrapper.find('section').classes()).toContain('rc-band');
-  });
-
-  it('renders as a contained, bordered panel instead of a viewport-edge band once narrowed off full width — rc-band stays, only the bleed treatment changes', () => {
+  it('has no band chrome once narrowed off full width', () => {
     const wrapper = mountDisplay(makeElement({}, { width: 'content' }));
 
-    const section = wrapper.find('section');
-    expect(section.classes()).not.toContain('rc-viewport');
-    expect(section.classes()).toContain('rc-band');
-    expect(section.classes()).toContain('rounded-xl');
-    expect(section.classes()).toContain('border');
+    const classes = wrapper.find('section').classes();
+    expect(classes).not.toContain('rc-viewport');
+    expect(classes).not.toContain('rc-band');
   });
 
   it('puts the embed panel first when textLeft is false', () => {

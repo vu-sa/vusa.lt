@@ -38,7 +38,7 @@
       </Button>
     </div>
 
-    <RCSectionOptionsFields v-model="options" :presentation-disabled :fixed-align />
+    <RCSectionOptionsFields v-model="options" :presentation-disabled :fixed-align :separator-default />
   </div>
 </template>
 
@@ -55,10 +55,13 @@ import RCPresentationPicker from './RCPresentationPicker.vue';
 import IFluentAdd12Regular from '~icons/fluent/add12-regular';
 import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
 
-const props = defineProps<{
+withDefaults(defineProps<{
   presentationDisabled?: boolean;
   fixedAlign?: boolean;
-}>();
+  /** Whether the header line shows while the author has not chosen (`separatorDefault()`). */
+  separatorDefault?: boolean;
+  // eslint-disable-next-line vue/no-boolean-default -- an absent prop would read as "off"
+}>(), { separatorDefault: true });
 
 const options = defineModel<SectionOptions>({ required: true });
 

@@ -4,7 +4,7 @@ import { resolveBand, resolveBands } from '../bandLayout';
 
 describe('rich-content band layout', () => {
   it('keeps automatic sections on the default band padding', () => {
-    const band = resolveBand({ type: 'content-grid', options: { presentation: 'auto' } }, 0);
+    const band = resolveBand({ type: 'content-grid', options: { presentation: 'auto', width: 'full' } }, 0);
 
     expect(band.isBand).toBe(true);
     expect(band.classes).toContain('py-16');
@@ -27,6 +27,20 @@ describe('rich-content band layout', () => {
     expect(band.isBand).toBe(false);
     if (expectedClass) expect(band.classes).toContain(expectedClass);
     else expect(band.classes).toEqual([]);
+  });
+
+  it.each(['prose', 'content', 'wide'])('gives a %s-width section no ground, border or padding', (width) => {
+    const band = resolveBand({ type: 'process-steps', options: { width } }, 1);
+
+    expect(band.isBand).toBe(false);
+    expect(band.classes).toEqual([]);
+  });
+
+  it('does not let a narrow section shift the tints around it', () => {
+    const [first, narrow, second] = [{ type: 'card-stack' }, { type: 'process-steps' }, { type: 'card-stack' }];
+    const bands = resolveBands([first, narrow, second]);
+
+    expect([first, narrow, second].map(part => bands.get(part)?.tint)).toEqual(['canvas', null, 'tint']);
   });
 
   it('keeps a self-spaced band outside a preceding section', () => {

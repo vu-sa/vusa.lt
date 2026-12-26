@@ -1,7 +1,7 @@
 /**
  * Resolves a block's *chrome* — whether it renders as a flow block (no ground, sits in
- * the content column) or a full-bleed "band" with an automatically-alternating tint —
- * the chrome analogue of `blockLayout.ts`, which resolves *measure*. Replaces the old
+ * its column) or a full-bleed "band" with an automatically-alternating tint. Only a
+ * full-width block is a band: a ground that stops short of the edges needs a box. The chrome analogue of `blockLayout.ts`, which resolves *measure*. Replaces the old
  * per-block `background`/`padding`/`rounded`/`divider`/`bleed` authoring surface: those
  * let every block opt independently out of the page's rhythm, so alternation is now
  * computed from document order. Authors can opt into a plain ground and choose only
@@ -24,16 +24,13 @@ export interface BandResolution {
   /** false → renders in the flow, no chrome at all (today's plain block). */
   isBand: boolean;
   tint: BandTint | null;
-  /** True iff the block resolved to the `full` canvas column — a band that doesn't
-   *  reach the viewport edge is a contained, bordered panel instead (see `classes`). */
-  bleeds: boolean;
   /** Ready-to-bind class list for the band's root element. Includes `.rc-band`. */
   classes: string[];
   /** True when a preceding section owns this block's presentation and vertical rhythm. */
   isSectionChild: boolean;
 }
 
-const FLOW: BandResolution = { isBand: false, tint: null, bleeds: false, classes: [], isSectionChild: false };
+const FLOW: BandResolution = { isBand: false, tint: null, classes: [], isSectionChild: false };
 
 /** Whether this type can ever render as a band, independent of any specific block's options. */
 export function resolveBandRole(type: string, options?: Record<string, unknown> | null): 'flow' | 'band' {
@@ -66,7 +63,7 @@ export function resolveBand(element: LayoutableElement, slot: number): BandResol
 
   const contentType = getDisplayType(element.type);
   const width = (element.options?.width as BlockWidth | undefined) ?? contentType.defaultWidth;
-  const bleeds = width === 'full';
+  if (width !== 'full') return FLOW;
 
   const tint: BandTint = slot % 2 === 0 ? 'canvas' : 'tint';
 
@@ -76,10 +73,10 @@ export function resolveBand(element: LayoutableElement, slot: number): BandResol
     'scroll-mt-32',
     BAND_PADDING,
     BAND_GROUND_CLASS[tint],
-    bleeds ? 'rc-viewport' : 'rounded-xl border border-border overflow-hidden',
+    'rc-viewport',
   ];
 
-  return { isBand: true, tint, bleeds, classes };
+  return { isBand: true, tint, classes, isSectionChild: false };
 }
 
 /**
@@ -98,7 +95,7 @@ export function withCompactPadding(band: BandResolution): BandResolution {
  * deep" counter through the document so tints alternate. Rules, in order:
  * - A `flow`-role type never consumes a slot (it was never in the running).
  * - `presentation: 'plain'` forces flow and does not consume a slot either — a block
- *   opting out must not shift its neighbours' tints.
+ *   opting out must not shift its neighbours' tints. A block narrower than `full` is the same.
  * - Every part following a `section` marker is forced flow until the next marker,
  *   `wraps: 'none'`, or a self-spaced band that renders an independent section.
  */

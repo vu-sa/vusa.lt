@@ -3,7 +3,7 @@
     :id="anchorId ? `rc-${anchorId}` : undefined" :title="element.options?.title" :subtitle="element.options?.subtitle"
     :eyebrow="element.options?.eyebrow" :band
     :align="element.options?.align ?? 'center'" :heading-level="element.options?.headingLevel"
-    :show-separator="element.options?.showSeparator" inner="content"
+    :show-separator="element.options?.showSeparator" :inner
     :editable @update:header="updateOptions"
   >
     <div class="relative">
@@ -108,6 +108,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 
 import RCSection from './RCSection.vue';
 import type { BandResolution } from './bandLayout';
+import type { SectionInner } from './sectionClasses';
 
 import IFluentDelete24Regular from '~icons/fluent/delete24-regular';
 
@@ -145,6 +146,9 @@ const emit = defineEmits<{
   (e: 'update:element', value: ShadcnAccordion): void;
   (e: 'claim-inline-field', field: string | null): void;
 }>();
+
+// Full width widens the ground only; the items stay with the text above and below.
+const inner = computed<SectionInner>(() => ((props.element.options?.width ?? 'full') === 'full' ? 'prose' : 'full'));
 
 // Independent of `activeInlineField` — which item is *open* has nothing to do with which
 // item's content field is *live*. Starts closed, same as the public accordion — nothing
