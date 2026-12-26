@@ -38,6 +38,7 @@ final class MorphMap
         'content_editor_draft' => Models\ContentEditorDraft::class,
         'content_part' => Models\ContentPart::class,
         'daily_device_metric' => Models\DailyDeviceMetric::class,
+        'daily_list_metric' => Models\DailyListMetric::class,
         'document' => Models\Document::class,
         'document_content' => Models\DocumentContent::class,
         'dutiable' => Models\Pivots\Dutiable::class,

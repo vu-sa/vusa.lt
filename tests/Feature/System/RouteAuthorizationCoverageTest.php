@@ -43,6 +43,8 @@ const SELF_SCOPED_ROUTE_NAMES = [
     'api.v1.admin.tutorials.resetAll',
     'api.v1.admin.user-preferences.update',
     'api.v1.admin.user-preferences.trackRecentPage',
+    // Anonymous daily aggregate counter per admin list/view; any signed-in admin user may record an open.
+    'api.v1.admin.listMetrics.store',
     'api.v1.admin.search.refreshKey',
     // Removing your own follow only touches rows keyed on the acting user.
     'api.v1.admin.institutions.unfollow',

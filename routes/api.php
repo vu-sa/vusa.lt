@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\Admin\ImpersonateApiController;
 use App\Http\Controllers\Api\Admin\InstitutionActivityRequestApiController;
 use App\Http\Controllers\Api\Admin\InstitutionApiController;
 use App\Http\Controllers\Api\Admin\InstitutionSubscriptionApiController;
+use App\Http\Controllers\Api\Admin\ListMetricApiController;
 use App\Http\Controllers\Api\Admin\MailQueueApiController;
 use App\Http\Controllers\Api\Admin\MeetingApiController;
 use App\Http\Controllers\Api\Admin\MergeCandidateApiController;
@@ -317,6 +318,9 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         // User preferences (sidebar customization, recent pages)
         Route::patch('user-preferences', [UserPreferencesApiController::class, 'updateUIPreferences'])->name('user-preferences.update');
         Route::patch('user-preferences/recent-page', [UserPreferencesApiController::class, 'trackRecentPage'])->name('user-preferences.trackRecentPage');
+
+        // Anonymous daily opens per admin collection and view mode
+        Route::post('list-metrics', [ListMetricApiController::class, 'store'])->name('listMetrics.store');
 
         // The member list's database twin (page 2+ and every filter change of the collection page).
         Route::get('users', [UserApiController::class, 'index'])->name('users.index');

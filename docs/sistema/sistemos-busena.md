@@ -1,10 +1,11 @@
 ---
 doc_status: reviewed
 title: Sistemos būsena
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 tests:
   - tests/Feature/System/SystemStatusTest.php
   - tests/Unit/Services/SystemMonitorServiceTest.php
+  - tests/Feature/Admin/ListMetricTest.php
   - tests/Feature/SystemMonitorStatusTest.php
   - tests/Feature/System/HealthUpTest.php
   - resources/js/Pages/Admin/__tests__/SystemStatus.component.test.ts
@@ -25,7 +26,7 @@ Skiltis **Sistemos būsena** (`/mano/system-status`) skirta platformos technini�
 
 ## Kaip tai veikia
 
-Puslapyje pateikiama trijų rūšių informacija: paslaugų sveikatos patikros, priežiūros veiksmai ir prisijungimų pagal įrenginius statistika.
+Puslapyje pateikiama keturių rūšių informacija: paslaugų sveikatos patikros, priežiūros veiksmai, prisijungimų pagal įrenginius ir sąrašų naudojimo statistika.
 
 ### Paslaugų stebėsena
 
@@ -82,6 +83,16 @@ Rodo bendrą prisijungimų skaičių per pastarąjį mėnesį ir jų pasiskirsty
 - **PWA paleidimai** – Mano VU SA paleidimai kaip įdiegtos mobiliosios programėlės.
 
 Žemiau esančioje lentelėje rodomas kiekvienos dienos prisijungimų skaičius.
+
+### Sąrašų naudojimas (30 d.) {#sarasu-naudojimas}
+
+<ChangelogNote date="2026-12-26" title="Sąrašų naudojimas">
+
+Rodo, kiek kartų per pastarąjį mėnesį atverti platformos sąrašai ir kuriuo rodiniu: eilutėmis,
+lentele, su peržiūra ar kortelėmis. Saugomas tik bendras dienos skaičius, todėl nematyti, kas
+sąrašą atvėrė. Šiukšlinės ir peržiūra kito nario vardu neskaičiuojamos.
+
+</ChangelogNote>
 
 ## Veiksmai
 

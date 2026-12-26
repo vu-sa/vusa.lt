@@ -29,17 +29,25 @@ const props = {
       desktop_percentage: 60,
     },
   },
+  listMetrics: {
+    days: 30,
+    total: 14,
+    records: [
+      { list: 'meetings', rows: 8, table: 2, preview: 0, cards: 0, total: 10 },
+      { list: 'custom-list', rows: 0, table: 4, preview: 0, cards: 0, total: 4 },
+    ],
+  },
 };
 
 describe('SystemStatus', () => {
-  it('refreshes the status snapshot, device metrics and timestamp on request', async () => {
+  it('refreshes the status snapshot, device metrics, list metrics and timestamp on request', async () => {
     vi.mocked(router.reload).mockClear();
     const wrapper = mount(SystemStatus, { props });
 
     await wrapper.findAll('button').find(button => button.text().includes('Atnaujinti'))!.trigger('click');
 
     expect(router.reload).toHaveBeenCalledOnce();
-    expect(router.reload).toHaveBeenCalledWith({ only: ['status', 'deviceMetrics', 'lastUpdated'] });
+    expect(router.reload).toHaveBeenCalledWith({ only: ['status', 'deviceMetrics', 'listMetrics', 'lastUpdated'] });
   });
 
   it('renders every check from the eagerly loaded status prop', () => {
@@ -63,6 +71,41 @@ describe('SystemStatus', () => {
 
     expect(section.text()).toContain('60%');
     expect(section.findAll('tbody tr')).toHaveLength(1);
+  });
+
+  it('shows list usage per view with dashes for zero and raw keys for unmapped lists', () => {
+    const wrapper = mount(SystemStatus, { props });
+    const section = wrapper.get('[data-testid="list-metrics"]');
+    const rows = section.findAll('tbody tr');
+
+    expect(section.text()).toContain('14');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]!.findAll('td').map(cell => cell.text())).toEqual([
+      'shell.sections.posedziai',
+      '8',
+      '2',
+      '—',
+      '—',
+      '10',
+    ]);
+    expect(rows[1]!.findAll('td').map(cell => cell.text())).toEqual([
+      'custom-list',
+      '—',
+      '4',
+      '—',
+      '—',
+      '4',
+    ]);
+  });
+
+  it('hides the list usage table when there are no opens yet', () => {
+    const wrapper = mount(SystemStatus, {
+      props: { ...props, listMetrics: { days: 30, total: 0, records: [] } },
+    });
+    const section = wrapper.get('[data-testid="list-metrics"]');
+
+    expect(section.text()).toContain('0');
+    expect(section.find('table').exists()).toBe(false);
   });
 
   it('hides maintenance when the user may not run it', () => {

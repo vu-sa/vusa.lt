@@ -1,7 +1,7 @@
 <template>
   <OverviewPage :eyebrow="$t('shell.workspaces.sistema.title')" :title="$t('Sistemos būsena')">
     <template #actions>
-      <Button variant="outline" class="u-touch" @click="router.reload({ only: ['status', 'deviceMetrics', 'lastUpdated'] })">
+      <Button variant="outline" class="u-touch" @click="router.reload({ only: ['status', 'deviceMetrics', 'listMetrics', 'lastUpdated'] })">
         <RefreshCw class="size-4" />
         {{ $t('Atnaujinti') }}
       </Button>
@@ -155,6 +155,59 @@
         </TableBody>
       </Table>
     </section>
+
+    <section v-if="listMetrics" data-testid="list-metrics" class="space-y-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-lg font-semibold text-foreground">
+          {{ $t('Sąrašų naudojimas (30 d.)') }}
+        </h2>
+        <p class="text-sm text-muted-foreground">
+          {{ $t('Iš viso') }}: <span class="tabular-nums">{{ listMetrics.total }}</span>
+        </p>
+      </div>
+      <Table v-if="listMetrics.records.length">
+        <TableHeader>
+          <TableRow>
+            <TableHead>{{ $t('Sąrašas') }}</TableHead>
+            <TableHead class="text-right">
+              {{ $t('Eilutės') }}
+            </TableHead>
+            <TableHead class="text-right">
+              {{ $t('Lentelė') }}
+            </TableHead>
+            <TableHead class="text-right">
+              {{ $t('Peržiūra') }}
+            </TableHead>
+            <TableHead class="text-right">
+              {{ $t('Kortelės') }}
+            </TableHead>
+            <TableHead class="text-right">
+              {{ $t('Iš viso') }}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="row in listMetrics.records" :key="row.list">
+            <TableCell>{{ listLabel(row.list) }}</TableCell>
+            <TableCell class="text-right tabular-nums">
+              {{ formatCount(row.rows) }}
+            </TableCell>
+            <TableCell class="text-right tabular-nums">
+              {{ formatCount(row.table) }}
+            </TableCell>
+            <TableCell class="text-right tabular-nums">
+              {{ formatCount(row.preview) }}
+            </TableCell>
+            <TableCell class="text-right tabular-nums">
+              {{ formatCount(row.cards) }}
+            </TableCell>
+            <TableCell class="text-right font-medium tabular-nums">
+              {{ formatCount(row.total) }}
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </section>
   </OverviewPage>
 </template>
 
@@ -187,11 +240,14 @@ interface DeviceMetrics {
     desktop_percentage: number;
   };
 }
+interface ListMetricRow { list: string; rows: number; table: number; preview: number; cards: number; total: number }
+interface ListMetrics { days: number; total: number; records: ListMetricRow[] }
 interface MaintenanceAction { action: string; queued: boolean; disruptive: boolean }
 const props = defineProps<{
   status?: Record<string, ServiceStatus>;
   lastUpdated: string;
   deviceMetrics?: DeviceMetrics;
+  listMetrics?: ListMetrics;
   maintenanceActions?: MaintenanceAction[];
 }>();
 const labels: Record<string, string> = { ex_officio: 'Ex officio', redis: 'Redis', database: 'Duomenų bazė', cache: 'Talpykla', typesense: 'Typesense', scheduler: 'Planuoklė', queue: 'Užduočių eilė', reverb: 'Reverb', digest: 'Laiškų eilė', mail: 'El. paštas', sharepoint_documents: 'SharePoint dokumentai', mailman: 'Konferencijos (Mailman)', system: 'Sistema', integrations: 'Integracijos' };
@@ -224,6 +280,50 @@ const deviceStats = computed(() => {
     { label: $t('PWA paleidimai'), value: summary.total_pwa_launches },
   ];
 });
+
+const listLabels: Record<string, string> = {
+  'agenda_items': 'shell.sections.darbotvarkes_klausimai',
+  'banners': 'shell.sections.baneriai',
+  'calendar': 'shell.sections.kalendorius',
+  'documents': 'shell.sections.dokumentai',
+  'duties': 'shell.sections.pareigybes',
+  'dutyTypes': 'shell.sections.pareigybiu_tipai',
+  'eventTypes': 'shell.sections.renginiu_tipai',
+  'forms': 'shell.sections.formos',
+  'goals': 'shell.sections.tikslai',
+  'institutions': 'shell.sections.institucijos',
+  'institutionTypes': 'shell.sections.instituciju_tipai',
+  'knowledgeItems': 'shell.sections.wiki_biblioteka',
+  'learningSteps': 'shell.sections.kelio_zingsniai',
+  'mailingLists': 'shell.sections.konferencijos',
+  'mailQueue': 'shell.sections.laisku_eile',
+  'meetings': 'shell.sections.posedziai',
+  'news': 'shell.sections.naujienos',
+  'notifications': 'shell.sections.pranesimai',
+  'pages': 'shell.sections.puslapiai',
+  'permissions': 'shell.sections.leidimai',
+  'problemCategories': 'shell.sections.problemu_kategorijos',
+  'problems': 'shell.sections.problemos',
+  'quickLinks': 'shell.sections.greitosios_nuorodos',
+  'reservations': 'shell.sections.rezervacijos',
+  'resourceCategories': 'shell.sections.kategorijos',
+  'resources': 'shell.sections.istekliai',
+  'roles': 'shell.sections.roles',
+  'study-programs': 'shell.sections.studiju_programos',
+  'study-sets': 'shell.sections.studiju_rinkiniai',
+  'supportRequests': 'shell.sections.mano_uzklausos',
+  'tags': 'shell.sections.zymos',
+  'tasks-mine': 'shell.sections.uzduotys',
+  'tasks-tenant': 'shell.sections.uzduociu_suvestine',
+  'tenants': 'shell.sections.padaliniai',
+  'users': 'shell.sections.nariai',
+};
+const listLabel = (list: string): string => {
+  const key = listLabels[list];
+
+  return key ? $t(key) : list;
+};
+const formatCount = (count: number): string => (count > 0 ? String(count) : '—');
 
 const pendingAction = ref<MaintenanceAction | null>(null);
 const runningAction = ref<string | null>(null);
