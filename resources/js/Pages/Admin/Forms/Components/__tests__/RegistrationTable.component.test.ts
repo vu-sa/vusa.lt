@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -28,8 +28,8 @@ const registrations = names.map((name, index) => ({
 })) as unknown as App.Entities.Registration[];
 
 let wrapper: ReturnType<typeof mountTable>;
-const mountTable = (rows = registrations) => mount(RegistrationTable, {
-  props: { form, registrations: rows, institutions: [] },
+const mountTable = (rows = registrations, canDelete = false) => mount(RegistrationTable, {
+  props: { form, registrations: rows, institutions: [], canDelete },
   slots: { empty: '<p data-testid="empty">Tuščia</p>' },
   global: { stubs: { ...commonStubs, DataTableFilter: true } },
 });
@@ -90,6 +90,21 @@ describe('RegistrationTable', () => {
     await wrapper.findAll('tbody tr')[1]!.get('button').trigger('click');
 
     expect(document.body.textContent + wrapper.text()).toContain('forms.registrations.details_hint');
+  });
+
+  it('deletes one answer after confirming, and only for those who may', async () => {
+    vi.stubGlobal('route', (name: string, params: Record<string, unknown>) => `${name}/${params.form}/${params.registration}`);
+    await wrapper.findAll('tbody tr')[1]!.get('button').trigger('click');
+    expect(wrapper.find('[data-testid="delete-registration"]').exists()).toBe(false);
+    wrapper.unmount();
+
+    wrapper = mountTable(registrations, true);
+    await wrapper.findAll('tbody tr')[1]!.get('button').trigger('click');
+    await wrapper.get('[data-testid="delete-registration"]').trigger('click');
+    expect(router.delete).not.toHaveBeenCalled();
+    wrapper.getComponent({ name: 'ConfirmDialog' }).vm.$emit('confirm');
+
+    expect(router.delete).toHaveBeenCalledWith('forms.registrations.destroy/form-1/2', expect.objectContaining({ only: ['registrationPanel', 'flash'] }));
   });
 
   it('shows the empty slot when nobody has registered', () => {

@@ -213,6 +213,29 @@
           />
         </FormFieldWrapper>
       </FormPanel>
+
+      <FormPanel :title="$t('forms.sections.answers')" :icon="Inbox">
+        <FormFieldWrapper id="form-close-time" :label="$t('forms.fields.close_time')" :error="form.errors.close_time">
+          <DateTimePicker id="form-close-time" v-model="closeTimeDate" clearable @change="onCloseTimeChange" />
+        </FormFieldWrapper>
+
+        <FormFieldWrapper
+          v-if="form.close_time"
+          id="form-closed-message"
+          :label="$t('forms.fields.closed_message')"
+          :error="form.errors[`closed_message.${activeLocale}`]"
+        >
+          <Textarea id="form-closed-message" v-model="form.closed_message[activeLocale]" rows="2" :placeholder="FIELD_EXAMPLES.formClosed[activeLocale]" />
+        </FormFieldWrapper>
+
+        <FormCheckboxRow
+          v-model="form.is_anonymous"
+          class="-mx-4 -mb-4 border-t"
+          :label="$t('forms.fields.is_anonymous')"
+          :hint="hasRegistrations ? $t('forms.validation.answered_anonymity') : $t('forms.helpers.is_anonymous')"
+          :disabled="hasRegistrations"
+        />
+      </FormPanel>
     </template>
 
     <template v-if="isEditing && enableDelete" #danger-zone>
@@ -247,6 +270,7 @@ import {
   Calendar,
   CheckSquare,
   Hash,
+  Inbox,
   Info,
   List,
   Pencil,
@@ -257,13 +281,14 @@ import {
 } from '@lucide/vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormDangerZone, FormPanel } from '@/Components/Patterns';
+import { FormCheckboxRow, FormDangerZone, FormPanel } from '@/Components/Patterns';
 import FormSection from '@/Components/Patterns/FormSection.vue';
 import SortableFormFieldsTable from '@/Components/Tables/SortableFormFieldsTable.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
 import { DateTimePicker } from '@/Components/ui/date-picker';
 import { Input } from '@/Components/ui/input';
+import { Textarea } from '@/Components/ui/textarea';
 import { formFieldTemplate } from '@/Types/formTemplates';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { ModelEnum } from '@/Types/enums';
@@ -284,7 +309,22 @@ interface FormFieldItem {
   label?: Record<string, string> | string;
   order?: number;
   is_required?: boolean;
-  [key: string]: unknown;
+  [key: string]: string | number | boolean | string[] | Record<string, string> | null | undefined;
+}
+
+interface FormValues {
+  id?: string | number;
+  name: Record<Locale, string>;
+  description: Record<Locale, string>;
+  path: Record<Locale, string>;
+  tenant_id?: number | null;
+  publish_time?: string | null;
+  close_time: string | null;
+  closed_message: Record<Locale, string>;
+  is_anonymous: boolean;
+  form_fields: FormFieldItem[];
+  created_at?: string;
+  updated_at?: string;
 }
 
 const props = defineProps<{
@@ -307,11 +347,14 @@ const showFormFieldModal = ref(false);
 const selectedFormField = ref<typeof formFieldTemplate & { id?: string | number; order?: number }>(formFieldTemplate);
 
 // Translatable columns normalisation
-const form = useForm({
+const form = useForm<FormValues>({
   ...props.form,
-  name: (props.form.name ?? { lt: '', en: '' }) as Record<string, string>,
-  description: (props.form.description ?? { lt: '', en: '' }) as Record<string, string>,
-  path: (props.form.path ?? { lt: '', en: '' }) as Record<string, string>,
+  name: (props.form.name ?? { lt: '', en: '' }) as Record<Locale, string>,
+  description: (props.form.description ?? { lt: '', en: '' }) as Record<Locale, string>,
+  path: (props.form.path ?? { lt: '', en: '' }) as Record<Locale, string>,
+  close_time: (props.form.close_time ?? null) as string | null,
+  closed_message: { lt: '', en: '', ...(props.form.closed_message as Record<Locale, string> | null) } as Record<Locale, string>,
+  is_anonymous: Boolean(props.form.is_anonymous),
   form_fields: (props.form.form_fields ?? []) as FormFieldItem[],
 });
 
@@ -340,10 +383,8 @@ const originalPath: Record<Locale, string> = {
   en: (props.form.path as Record<string, string> | undefined)?.en ?? '',
 };
 
-const pathTouched = ref<Record<Locale, boolean>>({
-  lt: originalPath.lt !== '',
-  en: originalPath.en !== '',
-});
+// A saved form without an address is reached only through the pages that embed it, so renaming it adds none.
+const pathTouched = ref<Record<Locale, boolean>>({ lt: isEditing.value, en: isEditing.value });
 
 const pathChanged = (locale: Locale) => originalPath[locale] !== '' && form.path[locale] !== originalPath[locale];
 
@@ -379,6 +420,12 @@ const onPublishTimeChange = (date: Date | null) => {
   form.publish_time = date ? date.toISOString() : null;
 };
 
+const closeTimeDate = ref<Date | null>(form.close_time ? new Date(form.close_time) : null);
+
+const onCloseTimeChange = (date: Date | null) => {
+  form.close_time = date ? date.toISOString() : null;
+};
+
 function isFirstField(model: FormFieldItem): boolean {
   return form.form_fields.findIndex((f: FormFieldItem) => f.id === model.id) === 0;
 }
@@ -390,8 +437,8 @@ function isLastField(model: FormFieldItem): boolean {
 function moveFieldUp(model: FormFieldItem): void {
   const index = form.form_fields.findIndex((f: FormFieldItem) => f.id === model.id);
   if (index <= 0) return;
-  const current = form.form_fields[index];
-  form.form_fields[index] = form.form_fields[index - 1];
+  const current = form.form_fields[index]!;
+  form.form_fields[index] = form.form_fields[index - 1]!;
   form.form_fields[index - 1] = current;
   updateFieldOrders();
 }
@@ -399,8 +446,8 @@ function moveFieldUp(model: FormFieldItem): void {
 function moveFieldDown(model: FormFieldItem): void {
   const index = form.form_fields.findIndex((f: FormFieldItem) => f.id === model.id);
   if (index < 0 || index >= form.form_fields.length - 1) return;
-  const current = form.form_fields[index];
-  form.form_fields[index] = form.form_fields[index + 1];
+  const current = form.form_fields[index]!;
+  form.form_fields[index] = form.form_fields[index + 1]!;
   form.form_fields[index + 1] = current;
   updateFieldOrders();
 }

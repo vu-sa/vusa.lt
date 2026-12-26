@@ -47,6 +47,10 @@
             <span>{{ $t('Registracijos') }}: {{ item.registrations_count ?? 0 }}</span>
             <span>·</span>
             <span>{{ $t('Atnaujinta') }}: {{ formatRecordDate(item.updated_at) }}</span>
+            <template v-if="item.usages.length">
+              <span>·</span>
+              <span class="min-w-0 truncate">{{ $t('forms.fields.usages') }}: {{ usageSummary(item) }}</span>
+            </template>
           </div>
         </div>
       </CollectionRow>
@@ -78,6 +82,14 @@
 
       <span v-else-if="column.key === 'registrations_count'" class="tabular-nums">
         {{ item.registrations_count ?? 0 }}
+      </span>
+
+      <span
+        v-else-if="column.key === 'usages'"
+        :class="['block truncate', !item.usages.length && 'text-muted-foreground']"
+        :title="item.usages.map(usage => usage.title).join(', ') || undefined"
+      >
+        {{ usageSummary(item) }}
       </span>
     </template>
 
@@ -116,6 +128,8 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatRecordDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
+import type { FormUsage } from './formUsages';
+
 interface FormTranslation { lt: string; en: string }
 
 interface FormRow {
@@ -130,6 +144,7 @@ interface FormRow {
   updated_at: string;
   deleted_at: string | null;
   registrations_count: number;
+  usages: FormUsage[];
   force_delete_blocked_reason: string | null;
   tenant: { id: number; shortname: string };
   can: { view: boolean; update: boolean; delete: boolean };
@@ -177,6 +192,9 @@ const localizedName = (form: FormRow): string => getTranslatedValue(form.name, g
 
 const localizedPath = (form: FormRow): string => getTranslatedValue(form.path, getActiveLanguage() as 'lt' | 'en');
 
+const usageSummary = ({ usages: [first, ...rest] }: FormRow): string =>
+  first ? first.title + (rest.length ? ` +${rest.length}` : '') : '—';
+
 const tenants = computed(() => usePage().props.tenants || []);
 
 const facets = computed<DatabaseFacetDefinition[]>(() => [
@@ -216,6 +234,7 @@ const source = useDatabaseCollectionSource<FormRow>({
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('forms.fields.name'), sortField: 'name' },
   { key: 'path', label: $t('forms.fields.link'), class: 'w-48' },
+  { key: 'usages', label: $t('forms.fields.usages'), class: 'w-48' },
   { key: 'tenant', label: $tChoice('entities.tenant.model', 1), class: 'w-28' },
   { key: 'registrations_count', label: $t('Registracijos'), class: 'w-32', sortField: 'registrations_count' },
 ]);

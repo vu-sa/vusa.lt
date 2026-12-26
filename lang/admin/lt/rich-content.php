@@ -535,4 +535,18 @@ return [
     // Timetable
     'row' => 'Eilutė',
     'rows' => 'Eilutės',
+    'form' => 'Forma',
+    'form_description' => 'Esama forma arba greitas klausimas lankytojams',
+    'form_source' => 'Formos pasirinkimas',
+    'form_pick' => 'Pasirinkti formą',
+    'form_quick' => 'Greitas klausimas',
+    'form_question' => 'Klausimas',
+    'form_answer_type' => 'Atsakymo ilgis',
+    'form_answer_long' => 'Ilgas atsakymas',
+    'form_answer_short' => 'Trumpas atsakymas',
+    'form_answers' => 'Atsakymai',
+    'form_no_access' => 'Šios formos keisti negali, bet bloką gali perkelti ar pašalinti.',
+    'form_create_failed' => 'Formos sukurti nepavyko. Bandyk dar kartą.',
+    'form_not_chosen' => 'Pasirink formą bloko nustatymuose',
+    'form_unavailable' => 'Ši forma nepaskelbta arba ištrinta, todėl lankytojai jos nemato',
 ];

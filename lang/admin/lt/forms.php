@@ -72,6 +72,10 @@ return [
         'technical_slug' => 'Techninė žymė',
         'link' => 'Nuoroda',
         'form_publish_time' => 'Formos paskelbimo laikas',
+        'close_time' => 'Priimti atsakymus iki',
+        'closed_message' => 'Pranešimas uždarius formą',
+        'is_anonymous' => 'Anoniminiai atsakymai',
+        'usages' => 'Naudojama',
         'type_label' => 'Tipas',
         'shortname_vu' => 'Trumpinys VU',
         'degree' => 'Laipsnis',
@@ -85,6 +89,7 @@ return [
         'duty_type' => 'Pareigybės tipas',
     ],
     'helpers' => [
+        'is_anonymous' => 'Neišsaugoma, kas atsakė, net jei žmogus prisijungęs.',
         'more_duties' => 'Dar :count',
         'institution_active_hint' => 'Išsaugojus nebeveikiančios būseną, institucija neberodoma viešai, o dabartinės narių pareigos užbaigiamos.',
         'institution_deactivation_consequence' => 'Išsaugojus bus užbaigti pareigybių laikotarpiai (:count). Paskutinė pareigų diena – :date. Iš šių pareigų gaunama prieiga baigsis iškart.',
@@ -127,6 +132,7 @@ return [
         'select_category' => 'Pasirinkti kategoriją...',
     ],
     'sections' => [
+        'answers' => 'Atsakymų priėmimas',
         'form_fields' => 'Formos elementai',
         'form_field' => 'Formos laukelis',
         'type_parameters' => 'Tipo parametrai',
@@ -167,6 +173,7 @@ return [
     'validation' => [
         'tenant_alias_format' => 'Naudok tik mažąsias lotyniškas raides, skaitmenis ir brūkšnelius.',
         'answered_structure' => 'Ši forma turi registracijų. Išsaugok esamus laukus, jų tipus ir duomenų šaltinius, o neprivalomus laukus palik neprivalomus.',
+        'answered_anonymity' => 'Gavus atsakymų, formos anonimiškumo keisti negalima.',
         'answered_choices' => 'Palik esamas pasirinkimų reikšmes. Gali keisti jų pavadinimus ir pridėti naujų pasirinkimų.',
         'agenda_item' => [
             'end_time_after' => 'Pabaigos laikas turi būti vėlesnis už pradžios laiką.',
@@ -193,6 +200,8 @@ return [
             'parts_required' => 'Turinio blokai yra privalomi.',
             'part_type_required' => 'Kiekvienas turinio blokas turi turėti tipą.',
             'part_type_exists' => 'Pasirinktas turinio bloko tipas yra neteisingas.',
+            'form_unavailable' => 'Pasirink formą, kurią gali peržiūrėti ir įterpti.',
+            'form_duplicate' => 'Tą pačią formą galima įterpti tik kartą.',
             'part_content_required' => 'Kiekvienas turinio blokas turi turėti turinį.',
         ],
         'image' => [

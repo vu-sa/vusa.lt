@@ -20,6 +20,7 @@
           :form
           :registrations="registrationPanel?.registrations ?? []"
           :institutions="registrationPanel?.institutions ?? []"
+          :can-delete="can.update"
         >
           <template #empty>
             <EmptyState
@@ -77,6 +78,32 @@
       </div>
     </template>
 
+    <template #naudojama>
+      <CollectionRowList :items="usages" :item-key="usage => `${usage.type}-${usage.id}-${usage.edit_url ?? ''}`" :row-hover="() => false" frame="box">
+        <template #default="{ item }">
+          <div :class="['flex items-center gap-3', ROW_PADDING_CLASS]">
+            <div class="min-w-0 flex-1">
+              <Link v-if="item.edit_url" :href="item.edit_url" :class="['block truncate hover:text-brand', ROW_TITLE_CLASS]">
+                {{ item.title }}
+              </Link>
+              <span v-else :class="['block truncate', ROW_TITLE_CLASS]">{{ item.title }}</span>
+              <span :class="ROW_SUB_CLASS">{{ formUsageType(item) }}</span>
+            </div>
+            <a
+              v-if="item.public_url"
+              :href="item.public_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              :class="buttonVariants({ variant: 'ghost', size: 'icon-sm' })"
+              :aria-label="`${entityText('open', 'page')}: ${item.title}`"
+            >
+              <ExternalLink class="size-4" aria-hidden="true" />
+            </a>
+          </div>
+        </template>
+      </CollectionRowList>
+    </template>
+
     <template #veikla>
       <RecordActivity commentable-type="form" :commentable-id="form.id" />
     </template>
@@ -90,7 +117,7 @@
 </template>
 
 <script setup lang="ts">
-import { Deferred, router } from '@inertiajs/vue3';
+import { Deferred, Link, router } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Copy, Download, Edit, ExternalLink, Inbox, Trash2 } from '@lucide/vue';
@@ -99,7 +126,10 @@ import { toast } from 'vue-sonner';
 
 import RecordPage, { type RecordAction, type RecordFact, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { CollectionSkeleton, ConfirmDialog, EmptyState } from '@/Components/Patterns';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import { ROW_PADDING_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/Collection/rowList';
 import { Badge } from '@/Components/ui/badge';
+import { buttonVariants } from '@/Components/ui/button';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { ModelEnum } from '@/Types/enums';
@@ -108,9 +138,10 @@ import { entityText } from '@/Utils/entityText';
 import { deleteDialog } from '@/Utils/deleteDialog';
 
 import RegistrationTable from './Components/RegistrationTable.vue';
+import { formUsageType, type FormUsage } from './formUsages';
 
 const props = defineProps<{
-  form: App.Entities.Form;
+  form: App.Entities.Form & { usages?: FormUsage[] };
   registrationPanel?: {
     registrations: App.Entities.Registration[];
     institutions: { id: string; name: string }[];
@@ -126,6 +157,7 @@ const props = defineProps<{
 
 const currentSection = ref('registracijos');
 const showDeleteDialog = ref(false);
+const usages = computed(() => props.form.usages ?? []);
 
 const localizedTitle = computed(() => {
   if (!props.form.name) return '';
@@ -145,12 +177,14 @@ const recordFacts = computed<RecordFact[]>(() => [
   { key: 'registrations', size: 'short', label: $t('Registracijos'), value: props.registrationPanel ? String(props.registrationPanel.registrations.length) : '—' },
   { key: 'latest', label: $t('Paskutinė registracija'), value: latestRegistrationDate.value ?? '—' },
   ...(props.form.tenant ? [{ key: 'tenant', size: 'short' as const, label: $tChoice('entities.tenant.model', 1), value: props.form.tenant.shortname }] : []),
+  ...(props.form.close_time ? [{ key: 'close_time', label: $t('forms.fields.close_time'), value: formatDateTime(props.form.close_time) }] : []),
   ...(props.publicUrl ? [{ key: 'public', label: $t('Nuoroda'), value: $t('Vieša forma'), href: props.publicUrl, external: true }] : []),
 ]);
 
 const tabs = computed<RecordPageSection[]>(() => [
   { value: 'registracijos', label: $t('Registracijos'), count: props.registrationPanel?.registrations.length },
   { value: 'laukai', label: $t('Formos laukai'), count: props.form.form_fields?.length ?? 0 },
+  ...(usages.value.length ? [{ value: 'naudojama', label: $t('forms.fields.usages'), count: usages.value.length }] : []),
 ]);
 
 const primaryAction = computed<RecordAction | undefined>(() => {

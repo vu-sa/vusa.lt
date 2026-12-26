@@ -44,6 +44,30 @@ describe('ShowForm', () => {
     expect(link.find('[data-slot="external-link-icon"]').exists()).toBe(true);
   });
 
+  it('lists where the form is embedded, linking only what the viewer may edit', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale: 'lt' } }));
+    const wrapper = mount(ShowForm, {
+      props: {
+        form: {
+          id: 'f1',
+          name: 'Atsiliepimai',
+          form_fields: [],
+          usages: [
+            { type: 'page', id: 1, title: 'Tvarumas', public_url: null, edit_url: '/mano/pages/1/edit' },
+            { type: 'news', id: 2, title: 'Naujiena', public_url: null, edit_url: null },
+          ],
+        } as unknown as App.Entities.Form,
+        exportUrl: null,
+        publicUrl: null,
+        can: { update: false, export: false, delete: false },
+      },
+      global: { stubs: { ...commonStubs, RecordActivity: true, RegistrationTable: true, RecordPage: { template: '<div><slot name="naudojama" /></div>' } } },
+    });
+
+    expect(wrapper.text()).toContain('Naujiena');
+    expect(wrapper.findAll('a').map(link => link.attributes('href'))).toEqual(['/mano/pages/1/edit']);
+  });
+
   it('renders the institution name in registration cells for a legacy select field', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ app: { locale: 'lt' } }));
     const formId = '01jh3wwesm90jdnpb293mtg87r';

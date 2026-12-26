@@ -131,6 +131,7 @@ import { Separator } from '@/Components/ui/separator';
 
 import { CONTENT_EDITOR_CONTEXT } from '../../contentEditorContext';
 import { groupContent } from '../../groupContent';
+import { CONTENT_TENANT_ID } from '../../RCForm/formBlockAccess';
 import { collectHeadingIds, normalizeHeadingAnchors } from '../../headingAnchors';
 import { extractAnchorLinks, type AnchorablePart } from '../../tocAnchors';
 import { deriveBlockSummary } from '../blockSummary';
@@ -193,6 +194,7 @@ const toolbarPortalRef = ref<HTMLElement | null>(null);
 
 provide(ACTIVE_HOTSPOT_KEY, useActiveHotspot());
 provide(SMART_TIPTAP_TOOLBAR_PORTAL_KEY, toolbarPortalRef);
+provide(CONTENT_TENANT_ID, computed(() => props.tenantId ?? null));
 
 const quickAddTypes = computed(getQuickAddTypes);
 

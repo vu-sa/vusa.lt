@@ -5,6 +5,10 @@
         {{ message }}
       </p>
     </div>
+    <div aria-hidden="true" class="absolute -left-[9999px] size-px overflow-hidden">
+      <label :for="`registration-website-${definition.id}`">Website</label>
+      <input :id="`registration-website-${definition.id}`" v-model="form.website" type="text" name="website" tabindex="-1" autocomplete="off">
+    </div>
     <template v-for="field in definition.form_fields" :key="field.id">
       <RegistrationField v-if="!prefilledValues?.[field.id]?.hidden" v-model="form.responses[String(field.id)].value" :field :locale
         :error="fieldError(field.id)" @validate="validateField(field.id)" />
@@ -56,7 +60,10 @@ const props = defineProps<{
   form: RegistrationDefinition;
   submitUrl: string;
   prefilledValues?: Record<string, PrefilledValue>;
+  /** Embedded in other content: sending keeps the reader's place on the page. */
+  embedded?: boolean;
 }>();
+const emit = defineEmits<{ sent: [] }>();
 const definition = computed(() => props.form);
 const currentPage = usePage<PageProps>();
 const locale = computed(() => currentPage.props.app.locale);
@@ -66,8 +73,8 @@ const values: Record<string, { value: RegistrationValue }> = Object.fromEntries(
     { value: initialValue(field, locale.value, props.prefilledValues?.[field.id]) },
   ]),
 );
-const form = useForm({ responses: values })
-  .transform(({ responses }) => ({ data: responses }))
+const form = useForm({ responses: values, website: '' })
+  .transform(({ responses, website }) => ({ data: responses, website }))
   .withPrecognition('post', props.submitUrl).setValidationTimeout(500);
 const formElement = ref<HTMLFormElement | null>(null);
 const errorSummary = ref<HTMLElement | null>(null);
@@ -102,9 +109,13 @@ function submit() {
   if (form.processing) return;
   submitting = true;
   form.submit({
+    preserveScroll: props.embedded === true,
     onSuccess: (page) => {
       const { flash } = page.props as PageProps;
-      if (flash?.success && !flash.error) form.defaults();
+      if (flash?.success && !flash.error) {
+        form.defaults();
+        emit('sent');
+      }
       // Inertia otherwise marks redirects carrying application errors as saved.
       else form.defaults({});
     },
@@ -114,7 +125,8 @@ function submit() {
 }
 
 const removeBeforeListener = router.on('before', (event) => {
-  if (event.detail.visit.prefetch || submitting || !form.isDirty) return;
+  // Another form on the same page posts without leaving it, so nothing typed here is lost.
+  if (event.detail.visit.prefetch || event.detail.visit.method !== 'get' || submitting || !form.isDirty) return;
   if (allowNextVisit) {
     allowNextVisit = false;
     return;

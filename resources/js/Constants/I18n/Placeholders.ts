@@ -51,6 +51,8 @@ export const FIELD_EXAMPLES = {
   event: { lt: 'pvz. Studentų dienos', en: 'e.g. Student Days' },
   duty: { lt: 'pvz. Koordinatorius', en: 'e.g. Coordinator' },
   form: { lt: 'pvz. Registracija į stovyklą', en: 'e.g. Camp registration' },
+  /** The default the public form shows (`rich-content.form_closed`). */
+  formClosed: { lt: 'Atsakymai nebepriimami.', en: 'This form no longer accepts answers.' },
   problem: { lt: 'pvz. Per vėlai skelbiami tvarkaraščiai', en: 'e.g. Timetables are published too late' },
   agendaItem: { lt: 'pvz. Dėl studijų kainų', en: 'e.g. Tuition fees' },
   institution: { lt: 'pvz. Komunikacijos komitetas', en: 'e.g. Communication committee' },

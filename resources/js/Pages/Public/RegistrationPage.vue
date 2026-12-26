@@ -16,14 +16,17 @@
         <div v-if="form.description" class="typography mb-8" v-html="form.description" />
 
         <!-- Show pre-filled institution name if provided -->
-        <div v-if="prefilledInstitutionName" class="mb-8 border border-border bg-secondary/40 p-4">
+        <div v-if="prefilledInstitutionName && !form.is_closed" class="mb-8 border border-border bg-secondary/40 p-4">
           <p class="text-sm text-muted-foreground">
             {{ $t('Registruojatės į') }}: <strong class="text-foreground">{{ prefilledInstitutionName }}</strong>
           </p>
         </div>
 
         <!-- Registration Form -->
-        <RegistrationForm :key="form.id" :form :prefilled-values :submit-url="route('registrations.store', { form: form.id })" />
+        <p v-if="form.is_closed" class="border border-border bg-secondary/40 p-4 text-muted-foreground" data-testid="form-closed">
+          {{ form.closed_message || $t('rich-content.form_closed') }}
+        </p>
+        <RegistrationForm v-else :key="form.id" :form :prefilled-values :submit-url="route('registrations.store', { form: form.id })" />
       </div>
     </section>
   </div>

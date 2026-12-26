@@ -12,7 +12,7 @@ import { publicPage } from '@/mocks/publicPageStory';
 
 import RegistrationPage from './RegistrationPage.vue';
 
-type State = 'empty' | 'prefilled' | 'fieldErrors';
+type State = 'empty' | 'prefilled' | 'fieldErrors' | 'closed';
 
 const pageConfig = publicPage({ component: 'Public/RegistrationPage' });
 
@@ -23,7 +23,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   component: RegistrationPage as Component,
   globals: { surface: 'public' },
   argTypes: {
-    state: { control: 'inline-radio', options: ['empty', 'prefilled', 'fieldErrors'] },
+    state: { control: 'inline-radio', options: ['empty', 'prefilled', 'fieldErrors', 'closed'] },
   },
   args: { state: 'empty' },
   parameters: {
@@ -49,7 +49,9 @@ const meta = preview.type<{ args: { state: State } }>().meta({
             restoreErrors?.();
           });
 
-          return () => h(RegistrationPage, { form: registrationForm });
+          return () => h(RegistrationPage, {
+            form: args.state === 'closed' ? { ...registrationForm, form_fields: [], is_closed: true, closed_message: null } : registrationForm,
+          });
         },
       });
 
@@ -68,6 +70,10 @@ export const Prefilled = meta.story({
 
 export const FieldErrors = meta.story({
   args: { state: 'fieldErrors' },
+});
+
+export const Closed = meta.story({
+  args: { state: 'closed' },
 });
 
 export const Phone = meta.story({ ...phoneStory });

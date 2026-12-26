@@ -80,7 +80,7 @@ describe('registration fields', () => {
       6: { value: null },
       7: { value: false },
       8: { value: null },
-    } }, expect.any(Object));
+    }, website: '' }, expect.any(Object));
   });
 
   it('validates the updated option value rather than its duplicate label', async () => {
@@ -146,8 +146,8 @@ describe('registration fields', () => {
 });
 
 describe('submission and navigation', () => {
-  function attemptVisit() {
-    const visit = { id: 'old-visit', url: new URL('https://www.vusa.test/en'), method: 'get', prefetch: false, preserveScroll: true };
+  function attemptVisit(method = 'get') {
+    const visit = { id: 'old-visit', url: new URL('https://www.vusa.test/en'), method, prefetch: false, preserveScroll: true };
     const preventDefault = vi.fn();
     (router as unknown as { __triggerBefore: (event: unknown) => void }).__triggerBefore({ detail: { visit }, preventDefault });
     return { visit, preventDefault };
@@ -165,6 +165,13 @@ describe('submission and navigation', () => {
     vi.mocked(router.visit).mockClear();
     await wrapper.find('[data-slot="confirm-dialog-action"]').trigger('click');
     expect(router.visit).toHaveBeenCalledWith(visit.url, { method: 'get', prefetch: false, preserveScroll: true });
+  });
+
+  it('lets another form on the same page send while this one has unsent answers', async () => {
+    const wrapper = createWrapper();
+    await wrapper.find('#registration-field-6').setValue('Jonas');
+
+    expect(attemptVisit('post').preventDefault).not.toHaveBeenCalled();
   });
 
   it('preserves answers and dirty state on flashed application errors and permits retry', async () => {

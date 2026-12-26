@@ -84,6 +84,23 @@ export const contentSamples: Record<string, () => ContentSample> = {
     ],
     options: { title: 'VU SA skaičiais' },
   }),
+  'form': () => ({
+    json_content: {},
+    options: { formId: 'sample' },
+    resolved: {
+      type: 'form',
+      status: 'open',
+      form: {
+        id: 'sample',
+        name: 'Pasiūlyk idėją',
+        description: null,
+        form_fields: [
+          { id: 'sample-1', label: 'Tavo idėja', type: 'string', subtype: 'textarea', is_required: true },
+          { id: 'sample-2', label: 'El. paštas', type: 'string', subtype: 'email', is_required: false },
+        ],
+      },
+    },
+  }),
   'text-box': () => ({
     json_content: {},
     options: {

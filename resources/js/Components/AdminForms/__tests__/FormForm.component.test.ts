@@ -187,9 +187,27 @@ describe('FormForm.vue', () => {
     });
   });
 
+  describe('answers', () => {
+    it('asks for a closing message only once a closing time is set', async () => {
+      wrapper = createWrapper();
+      expect(wrapper.find('#form-closed-message').exists()).toBe(false);
+      wrapper.unmount();
+
+      wrapper = createWrapper({ form: { ...defaultProps.form, close_time: '2026-12-31T10:00:00Z', closed_message: null } });
+      expect(wrapper.find('#form-closed-message').exists()).toBe(true);
+    });
+
+    it.each([[0, false], [5, true]])('with %s answers, locks anonymity: %s', (count, locked) => {
+      wrapper = createWrapper({ form: { ...defaultProps.form, registrations_count: count } });
+
+      expect(wrapper.getComponent({ name: 'FormCheckboxRow' }).props('disabled')).toBe(locked);
+    });
+  });
+
   describe('URL generation', () => {
     const blankPathForm = {
       ...defaultProps.form,
+      id: undefined,
       name: { lt: '', en: '' },
       path: { lt: '', en: '' },
     };
@@ -230,6 +248,16 @@ describe('FormForm.vue', () => {
       await nextTick();
 
       expect(vm.form.path.lt).toBe('testas');
+    });
+
+    it('adds no address when a saved form without one is renamed', async () => {
+      wrapper = createWrapper({ form: { ...defaultProps.form, path: { lt: '', en: '' } } });
+      const vm = wrapper.vm as unknown as FormFormVm;
+
+      vm.form.name.lt = 'Naujas pavadinimas';
+      await nextTick();
+
+      expect(vm.form.path.lt).toBe('');
     });
 
     it('warns only after the path of an existing form is changed', async () => {

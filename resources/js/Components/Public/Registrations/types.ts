@@ -23,6 +23,8 @@ export interface RegistrationDefinition {
   id: string | number;
   name: string;
   description?: string | null;
+  is_closed?: boolean;
+  closed_message?: string | null;
   form_fields: RegistrationFieldDefinition[];
 }
 
