@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1541,
+  "total": 1536,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -699,7 +699,6 @@
     "resources/js/Pages/Admin/People/IndexDuty.vue | TS2345 | Argument of type 'unknown[] | null | undefined' is not assignable to parameter of type 'string | Translation | null | undefined'.": 1,
     "resources/js/Pages/Admin/People/IndexInstitution.vue | TS2339 | Property 'activity_status' does not exist on type 'InstitutionRow'.": 1,
     "resources/js/Pages/Admin/People/IndexInstitution.vue | TS2367 | This comparison appears to be unintentional because the types 'boolean | undefined' and 'number' have no overlap.": 1,
-    "resources/js/Pages/Admin/People/IndexInstitution.vue | TS7053 | Element implicitly has an 'any' type because expression of type '\"created_at\" | \"updated_at\"' can't be used to index type 'InstitutionRow'.": 1,
     "resources/js/Pages/Admin/People/IndexStudyProgram.vue | TS2322 | Type '() => ({ value: string; label: string; by: (program: StudyProgramRow) => unknown[]; } | { value: string; label: string; by: (program: StudyProgramRow) => string; } | { ...; })[]' is not assignable to type 'MaybeRefOrGetter<LocalSortOption<StudyProgramRow>[]>'.": 1,
     "resources/js/Pages/Admin/People/IndexStudyProgram.vue | TS2322 | Type 'unknown[]' is not assignable to type 'string'.": 3,
     "resources/js/Pages/Admin/People/IndexStudyProgram.vue | TS2322 | Type '{ id: string; label: unknown[]; context: string | undefined; }[]' is not assignable to type 'MergeRecord[]'.": 1,
@@ -762,8 +761,6 @@
     "resources/js/Pages/Admin/Taxonomies/IndexResourceCategory.vue | TS2322 | Type '{ id: number; name: { [x: number]: unknown; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; }; ... 33 more ...; en?: string | undefined; }; ... 10 more ...; resources_exists: boolean; } | ...' is not assignable to type 'CategoryInput | null | undefined'.": 1,
     "resources/js/Pages/Admin/Taxonomies/IndexTag.vue | TS2322 | Type '{ id: number; alias: string; is_topic: boolean; sort_order: number; created_at: string; updated_at: string; name: { [x: number]: unknown; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; };...' is not assignable to type 'TagInput | null | undefined'.": 1,
     "resources/js/Pages/Admin/Taxonomies/ShowType.vue | TS2339 | Property 'slug' does not exist on type '(DutyType | InstitutionType) & { parent?: { title?: Translation; } | undefined; }'.": 1,
-    "resources/js/Pages/Admin/Taxonomies/__tests__/IndexTag.component.test.ts | TS2532 | Object is possibly 'undefined'.": 2,
-    "resources/js/Pages/Admin/Taxonomies/__tests__/IndexTag.component.test.ts | TS2722 | Cannot invoke an object which is possibly 'undefined'.": 2,
     "resources/js/Pages/Admin/__tests__/AccessDenied.component.test.ts | TS2322 | Type 'string' is not assignable to type 'null | undefined'.": 4,
     "resources/js/Pages/Admin/__tests__/ShowNotificationSettings.component.test.ts | TS2322 | Type 'string' is not assignable to type 'null'.": 1,
     "resources/js/Pages/Admin/__tests__/ShowNotificationSettings.component.test.ts | TS2322 | Type '{ notificationTypes: { value: string; section: string; sectionColor: string; sectionModelEnumKey: string; lockedEmail: null; email: string; push: boolean; }[]; notificationPreferences: { digest_frequency_hours: number; digest_send_hour: number; emails: never[]; muted_until: null; reminder_settings: { ...; }; }; avai...' is not assignable to type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { readonly notificationTypes: NotificationTypeOption[]; readonly notificationPreferences: { ...; }; readonly availableEmails: EmailOption[]; readonly defaultEmail: string; } & AllowedComponentProps & ComponentCustomProps'.": 1,
