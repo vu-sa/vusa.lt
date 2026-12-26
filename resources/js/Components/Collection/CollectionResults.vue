@@ -96,7 +96,7 @@
                   <button
                     v-else-if="header.column.getCanSort()"
                     type="button"
-                    class="-mx-1 inline-flex items-center gap-1.5 px-1 uppercase tracking-[inherit] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                    class="-mx-1 inline-flex items-center gap-1.5 px-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                     @click="header.column.toggleSorting(header.column.getIsSorted() === 'asc')"
                   >
                     {{ header.column.columnDef.header }}

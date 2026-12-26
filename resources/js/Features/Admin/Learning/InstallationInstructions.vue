@@ -17,7 +17,7 @@
     </p>
     <Button
       v-else-if="canInstall"
-      class="h-auto min-h-11 max-w-full whitespace-normal text-left"
+      class="h-auto max-w-full whitespace-normal text-left"
       variant="default"
       voice="sentence"
       :disabled="installing"

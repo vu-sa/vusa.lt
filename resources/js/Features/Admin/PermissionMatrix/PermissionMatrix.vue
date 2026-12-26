@@ -38,14 +38,14 @@
     <table v-if="visibleAreas.length" class="hidden w-full border-collapse text-sm xl:table" data-testid="matrix-table">
       <thead class="sticky top-[var(--shell-chrome-height,0px)] z-20 bg-background">
         <tr class="border-b border-border">
-          <th scope="col" class="w-[34%] py-2 pr-4 text-left text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <th scope="col" class="w-[34%] py-2 pr-4 text-left text-xs font-semibold text-muted-foreground">
             {{ $t('responsibilities.matrix.resource') }}
           </th>
           <th
             v-for="ability in ABILITIES"
             :key="ability"
             scope="col"
-            class="px-1 py-2 text-left text-2xs font-semibold tracking-wide text-muted-foreground uppercase"
+            class="px-1 py-2 text-left text-xs font-semibold text-muted-foreground"
           >
             {{ abilityLabel(ability) }}
           </th>

@@ -2,12 +2,14 @@
   <div
     data-slot="empty-state"
     :class="cn(
-      'flex flex-col items-center justify-center py-12 px-4 text-center sm:py-16',
+      'flex flex-col items-center justify-center px-4 text-center',
+      compact ? 'py-6' : 'py-12 sm:py-16',
+      !plain && 'u-panel',
       props.class,
     )"
   >
     <!-- Icon or mascot -->
-    <div class="mb-5 flex items-center justify-center">
+    <div v-if="!compact" class="mb-5 flex items-center justify-center">
       <div
         v-if="$slots.icon || shownIcon"
         class="flex size-12 items-center justify-center u-panel text-muted-foreground"
@@ -26,7 +28,10 @@
     </div>
 
     <!-- Title -->
-    <component :is="headingTag ?? defaultHeadingTag" class="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+    <component
+      :is="compact ? 'p' : headingTag ?? defaultHeadingTag"
+      :class="compact ? 'text-sm text-muted-foreground' : 'text-lg font-semibold tracking-tight text-foreground sm:text-xl'"
+    >
       <slot name="title">
         {{ displayTitle }}
       </slot>
@@ -45,7 +50,8 @@
     <!-- Actions & Teaching aids -->
     <div
       v-if="hasActionRow || $slots.default"
-      class="mt-6 flex flex-wrap items-center justify-center gap-3"
+      :class="compact ? 'mt-3' : 'mt-6'"
+      class="flex flex-wrap items-center justify-center gap-3"
     >
       <!-- Mode: No-results clear button -->
       <template v-if="mode === 'no-results'">
@@ -136,6 +142,10 @@ interface Props {
   clearLabel?: string;
   /** `h2` where the empty state is the page's whole content, right under its h1. */
   headingTag?: 'h2' | 'h3';
+  /** One quiet line for a section: no icon, no heading. */
+  compact?: boolean;
+  /** Without its own frame, inside a card, sheet, dialog or pane that already draws one. */
+  plain?: boolean;
   class?: HTMLAttributes['class'];
 }
 

@@ -1,7 +1,7 @@
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button size="sm" variant="outline" voice="sentence" class="pointer-coarse:h-11" data-tour="gantt-filter-trigger">
+      <Button size="sm" variant="outline" voice="sentence" data-tour="gantt-filter-trigger">
         <SlidersHorizontal aria-hidden="true" />
         {{ $t('Filtrai') }}
       </Button>

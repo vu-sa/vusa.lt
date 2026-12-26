@@ -12,7 +12,6 @@
         variant="ghost"
         size="sm"
         voice="sentence"
-        class="pointer-coarse:min-h-11"
         @click="emit('remove', goal)"
       >
         {{ $t('goals.problems.unlink') }}

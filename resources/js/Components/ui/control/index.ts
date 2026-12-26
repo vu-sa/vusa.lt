@@ -17,7 +17,7 @@ export const controlVariants = cva(
       size: {
         sm: 'h-8 px-3 text-xs pointer-coarse:min-h-11',
         md: 'h-9 px-3 text-sm pointer-coarse:min-h-11',
-        default: 'h-11 px-3 sm:px-4',
+        default: 'h-10 px-3 sm:px-4 pointer-coarse:min-h-11',
       },
       voice: {
         brand: 'uppercase tracking-wide',
@@ -48,7 +48,7 @@ export const controlCountClass = 'flex h-4 min-w-4 items-center justify-center r
 export const segmentGroupCompactClass = 'h-9 pointer-coarse:h-11';
 
 /** A segmented toggle (view modes): one hairline frame, the chosen segment is brand-filled. */
-export const segmentGroupClass = 'inline-flex h-11 shrink-0 rounded-md border u-control-ground p-0.5 [--button-outline-fill:var(--control-fill)] pointer-coarse:h-12';
+export const segmentGroupClass = 'inline-flex h-10 shrink-0 rounded-md border u-control-ground p-0.5 [--button-outline-fill:var(--control-fill)] pointer-coarse:h-11';
 
 export const segmentVariants = cva(
   [
@@ -83,7 +83,7 @@ export const inlineIconButtonClass = [
 
 /** The search field that opens a filter band; the same field as `ui/input`. */
 export const searchFieldClass = [
-  'h-11 w-full rounded-md border border-border bg-field pl-10 pr-9 text-base text-foreground md:text-sm',
+  'h-10 w-full rounded-md border border-border bg-field pl-10 pr-9 text-base text-foreground md:text-sm pointer-coarse:h-11',
   'placeholder:text-muted-foreground transition-[color,background-color,border-color,box-shadow] outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20',
 ].join(' ');
 

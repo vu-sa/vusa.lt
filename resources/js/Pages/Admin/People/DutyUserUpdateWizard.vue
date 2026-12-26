@@ -36,7 +36,7 @@
           v-if="wizard.state.currentStep === wizard.totalSteps.value"
           variant="brand"
           size="sm"
-          class="hidden sm:inline-flex pointer-coarse:h-11"
+          class="hidden sm:inline-flex"
           :disabled="!wizard.canProceedToNext.value || wizard.state.loading.submission"
           @click="wizard.nextStep"
         >
@@ -48,7 +48,7 @@
           v-else
           variant="brand"
           size="sm"
-          class="hidden sm:inline-flex pointer-coarse:h-11"
+          class="hidden sm:inline-flex"
           :disabled="!wizard.canProceedToNext.value"
           @click="wizard.nextStep"
         >
@@ -293,7 +293,7 @@
       <Button
         variant="outline"
         size="default"
-        class="flex-1 pointer-coarse:h-11"
+        class="flex-1"
         :disabled="wizard.state.loading.submission"
         @click="goBack"
       >
@@ -303,7 +303,7 @@
       <Button
         variant="brand"
         size="default"
-        class="flex-1 pointer-coarse:h-11"
+        class="flex-1"
         :disabled="!wizard.canProceedToNext.value || wizard.state.loading.submission"
         @click="wizard.nextStep"
       >

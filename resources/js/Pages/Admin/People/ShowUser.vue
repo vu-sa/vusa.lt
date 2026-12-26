@@ -46,7 +46,7 @@
       <RecordAlert v-if="generatedPassword" :title="$t('Sugeneruotas slaptažodis:')" data-testid="generated-password">
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <Input readonly :model-value="generatedPassword" class="max-w-xs font-mono" />
-          <Button type="button" variant="outline" size="sm" class="pointer-coarse:h-11" @click="copyPassword">
+          <Button type="button" variant="outline" size="sm" @click="copyPassword">
             <Copy class="size-4" aria-hidden="true" />
             {{ hasCopied ? $t('Nukopijuota!') : $t('common.copy') }}
           </Button>

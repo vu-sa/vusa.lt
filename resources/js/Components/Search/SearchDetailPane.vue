@@ -2,6 +2,7 @@
   <div class="flex h-full flex-col" data-slot="search-detail-pane">
     <EmptyState
       v-if="!hit"
+      plain
       mode="empty"
       :icon="MousePointerClick"
       :title="$t('Pasirink rezultatą')"

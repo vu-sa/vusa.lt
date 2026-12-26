@@ -24,7 +24,7 @@
     </template>
     <template v-if="permissions.can_assign" #fact-assignee>
       <Select :model-value="supportRequest.assignedTo?.id ?? 'unassigned'" @update:model-value="assign">
-        <SelectTrigger class="h-auto min-h-8 w-full py-1 pointer-coarse:min-h-11 [&>span]:whitespace-normal" :aria-label="$t('Priskirta')">
+        <SelectTrigger class="h-auto min-h-8 w-full py-1 [&>span]:whitespace-normal" :aria-label="$t('Priskirta')">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

@@ -52,9 +52,9 @@
           <Button
             v-if="form.link_url"
             variant="outline"
-            size="icon"
+            size="icon-lg"
             as-child
-            class="size-11 shrink-0"
+            class="shrink-0"
           >
             <a :href="safeHref(form.link_url)" target="_blank" rel="noopener noreferrer" :aria-label="$t('Atidaryti nuorodą')">
               <ExternalLink class="size-4" />

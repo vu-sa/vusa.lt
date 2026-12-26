@@ -4,11 +4,11 @@
       <div class="flex min-h-14 items-center justify-between gap-3 border-b border-border px-4">
         <DialogTitle>{{ $t('editor.translation_workspace') }}</DialogTitle>
         <div class="flex gap-2 lg:hidden">
-          <Button v-for="locale in ['lt', 'en']" :key="locale" :data-testid="`translation-locale-${locale}`" type="button" variant="outline" class="min-h-11" :aria-pressed="activeLocale === locale" @click="activeLocale = locale">
+          <Button v-for="locale in ['lt', 'en']" :key="locale" :data-testid="`translation-locale-${locale}`" type="button" variant="outline" :aria-pressed="activeLocale === locale" @click="activeLocale = locale">
             {{ locale.toUpperCase() }}
           </Button>
         </div>
-        <Button type="button" variant="ghost" class="min-h-11" @click="open = false">
+        <Button type="button" variant="ghost" @click="open = false">
           {{ $t('common.close') }}
         </Button>
       </div>

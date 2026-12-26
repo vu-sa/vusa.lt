@@ -2,7 +2,6 @@
   <div data-slot="reservation-resource-list">
     <EmptyState
       v-if="resources.length === 0"
-      :class="PANEL_CLASS"
       :title="$t('Ištekliai dar nepridėti')"
       :description="$t('Pridėk išteklių, kuriuos šiai rezervacijai reikia paimti.')"
       :icon="ResourceIcon"

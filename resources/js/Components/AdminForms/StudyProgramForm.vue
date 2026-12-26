@@ -98,7 +98,7 @@
                 type="button"
                 variant="ghost"
                 size="icon"
-                class="shrink-0 pointer-coarse:size-11"
+                class="shrink-0"
                 :aria-label="$t('Atsieti komitetą: :name', { name: committee.name })"
                 @click="form.committees = form.committees.filter(({ id }) => id !== committee.id)"
               >

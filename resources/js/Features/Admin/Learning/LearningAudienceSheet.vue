@@ -1,7 +1,7 @@
 <template>
   <SheetForm v-model:open="open" :title="$t(audience ? 'learning_library.audiences.edit' : 'learning_library.audiences.add')" :dirty="form.isDirty" :disabled="!complete || pickingInstitution" required-note @submit="save">
     <div v-if="pickingInstitution" class="space-y-3">
-      <Button type="button" variant="ghost" voice="sentence" class="min-h-11" @click="pickingInstitution = false">
+      <Button type="button" variant="ghost" voice="sentence" @click="pickingInstitution = false">
         {{ $t('common.back') }}
       </Button>
       <InlineCollectionSelect collection="institutions" :base-filter-by="canTargetEverywhere ? undefined : `tenant_id:=[${tenants.map(tenant => tenant.id).join(',') || '-1'}]`" :confirm-label="$t('common.select')" @confirm="pickInstitution" />
@@ -23,7 +23,7 @@
           <NativeSelect v-else id="audience-responsibility" v-model="form.source_id" :placeholder-value="null" :options="responsibilities.map(item => ({ value: item.id, label: item.title }))" :placeholder="$t('common.select')" />
         </FormFieldWrapper>
         <FormFieldWrapper v-else-if="form.type === LearningAudienceType.Institution" id="audience-institution" :label="$t('learning_library.audiences.target')" required>
-          <Button id="audience-institution" type="button" variant="outline" voice="sentence" class="min-h-11 w-full justify-start whitespace-normal text-left" @click="pickingInstitution = true">
+          <Button id="audience-institution" type="button" variant="outline" voice="sentence" class="w-full justify-start whitespace-normal text-left" @click="pickingInstitution = true">
             {{ targetLabel || $t('Pasirinkti instituciją…') }}
           </Button>
         </FormFieldWrapper>

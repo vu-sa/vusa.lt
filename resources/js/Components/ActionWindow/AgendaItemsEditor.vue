@@ -11,7 +11,7 @@
         :model-value="item"
         :aria-label="$t('action_window.meeting.agenda.item_label', { n: String(index + 1) })"
         :placeholder="$t('action_window.meeting.agenda.placeholder')"
-        class="h-11 min-w-0 flex-1"
+        class="min-w-0 flex-1"
         @update:model-value="(value: string | number) => update(index, String(value))"
         @keydown.enter.prevent="addAfter(index)"
         @keydown.backspace="removeIfEmpty(index, $event)"
@@ -21,7 +21,7 @@
         data-action="remove-agenda-item"
         variant="ghost"
         size="icon"
-        class="size-9 shrink-0 text-muted-foreground hover:text-destructive pointer-coarse:size-11"
+        class="size-9 shrink-0 text-muted-foreground hover:text-destructive"
         :aria-label="$t('action_window.meeting.agenda.remove')"
         :disabled="items.length === 1 && !item"
         @click="remove(index)"
@@ -33,7 +33,7 @@
     <p class="text-xs text-muted-foreground">
       {{ $t('meetings.privacy.creation_hint') }}
     </p>
-    <Button type="button" variant="ghost" size="sm" class="self-start gap-1.5 pointer-coarse:h-11" @click="addAfter(items.length - 1)">
+    <Button type="button" variant="ghost" size="sm" class="self-start gap-1.5" @click="addAfter(items.length - 1)">
       <Plus class="size-4" />
       {{ $t('action_window.meeting.agenda.add_another') }}
     </Button>

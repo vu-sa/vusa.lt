@@ -35,7 +35,7 @@
               :key="participant.id"
               :user="participant"
               :size="20"
-              :class="index > 0 ? '-ml-1.5 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background' : undefined"
+              :class="index > 0 ? '-ml-1.5 [&_[data-slot=avatar]]:ring-2 [&_[data-slot=avatar]]:ring-background [&_[data-slot=avatar]]:bg-background' : undefined"
             />
           </span>
           <span class="inline-flex items-center gap-1 text-xs tabular-nums text-muted-foreground" :title="$tChoice('discussions.topic.replies', replyCount, { count: String(replyCount) })">

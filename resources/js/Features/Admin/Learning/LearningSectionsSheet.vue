@@ -13,7 +13,7 @@
     @submit="submit"
   >
     <template v-if="view === 'list'" #footer>
-      <Button type="button" variant="outline" voice="sentence" class="min-h-11" @click="open = false">
+      <Button type="button" variant="outline" voice="sentence" @click="open = false">
         {{ $t('common.close') }}
       </Button>
     </template>

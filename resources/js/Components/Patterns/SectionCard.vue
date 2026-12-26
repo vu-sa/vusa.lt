@@ -41,7 +41,7 @@
       <slot v-else />
     </CardContent>
 
-    <CardFooter v-if="$slots.footer">
+    <CardFooter v-if="$slots.footer" :class="contentSize !== 'default' && (contentSize === 'sm' ? 'p-3 pt-0' : 'p-4 pt-0')">
       <slot name="footer" />
     </CardFooter>
   </Card>

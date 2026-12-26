@@ -1,8 +1,6 @@
 <template>
   <div data-slot="flow-graph" :data-graph="entry?.key">
-    <p v-if="!entry" class="border border-dashed border-border p-4 text-sm text-muted-foreground">
-      {{ $t('Šios schemos nebėra.') }}
-    </p>
+    <EmptyState v-if="!entry" compact :title="$t('Šios schemos nebėra.')" />
     <Skeleton v-else-if="!flow" :class="preview ? 'h-64' : 'h-96 sm:h-[468px]'" />
     <div v-else-if="preview" class="h-64">
       <StructureGraph readonly :min-zoom="0.1" :nodes="flow.nodes" :edges="flow.edges" class="!mb-0" />
@@ -16,6 +14,7 @@ import type { Edge } from '@xyflow/vue';
 import { computed, shallowRef, watch } from 'vue';
 import { getActiveLanguage } from 'laravel-vue-i18n';
 
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
 
 import StructureGraph from './StructureGraph.vue';

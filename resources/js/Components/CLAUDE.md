@@ -96,10 +96,10 @@ Rules for anything added there:
   and other variants to sentence case. An explicit `voice` wins on every variant. Public buttons that retain
   uppercase use `voice="brand"`; in admin, uppercase is only for primary actions
   (`.ai/rules/js-pages-admin.md`). `voice="sentence"` is the admin's sentence-case button for
-  outline, ghost, row actions and chips: at the default size it is 40px
-  (44px on touch) — don't pass `size="lg"` or a height class. `voice="plain"` is for calendar cells
-  and pagination numbers. Sizes: `lg` 48px for a page's primary,
-  `default` 44px, `sm` 36px in toolbars and row actions, `icon*` for squares.
+  outline, ghost, row actions and chips. `voice="plain"` is for calendar cells and pagination numbers.
+  `size` alone sets the height, whatever the variant or voice: `default` 40px like every field and control,
+  `sm` 36px in toolbars and row actions, `xs` 32px, `lg` 48px for a page's primary, `icon-lg` a 40px square
+  beside a field. All but `icon-xs` grow to 44px on touch by themselves — don't pass a height class.
 - `ui/control` holds the bordered control both sites build filters and toolbar triggers from:
   `controlVariants({ size, active, voice })` (`voice="brand"` uppercase default for public/standard controls; `voice="sentence"` for admin quick filters, facet pills, and toolbar buttons),
   `segmentGroupClass` + `segmentVariants({ active })` for view toggles, `searchFieldClass`,

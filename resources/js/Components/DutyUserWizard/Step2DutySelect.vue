@@ -102,7 +102,7 @@
         <!-- Extra fields (collapsible) -->
         <Collapsible v-model:open="showExtraFields" class="border border-border">
           <CollapsibleTrigger as-child>
-            <Button variant="ghost" class="w-full justify-between h-10 px-3 font-medium">
+            <Button variant="ghost" class="w-full justify-between px-3 font-medium">
               <span class="text-xs">{{ $t('Papildomi laukai') }}</span>
               <ChevronDown class="size-4 transition-transform" :class="{ 'rotate-180': showExtraFields }" />
             </Button>

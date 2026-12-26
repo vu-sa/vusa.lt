@@ -74,9 +74,7 @@
           <div v-for="model in attachedModels" :key="model.id" class="py-3 text-sm font-medium">
             {{ model.name }}
           </div>
-          <p v-if="!attachedModels.length" class="text-sm text-muted-foreground">
-            {{ $t('Susietų įrašų nėra.') }}
-          </p>
+          <EmptyState v-if="!attachedModels.length" compact :title="$t('Susietų įrašų nėra.')" />
         </div>
       </OverviewSection>
     </template>
@@ -121,9 +119,7 @@
               {{ $t('types.grant_needs_scope') }}
             </p>
           </div>
-          <p v-if="!responsibilityGrants.length" class="text-sm text-muted-foreground">
-            {{ $t('types.no_responsibilities') }}
-          </p>
+          <EmptyState v-if="!responsibilityGrants.length" compact :title="$t('types.no_responsibilities')" />
         </div>
       </OverviewSection>
     </template>
@@ -168,6 +164,7 @@ import { Link, router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { Compass, Edit, FileText, Link2, Shield, Trash2 } from '@lucide/vue';
 
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import RecordPage, { type RecordAction, type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, OverviewSection, SheetForm } from '@/Components/Patterns';

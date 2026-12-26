@@ -114,7 +114,7 @@
     </ol>
 
     <div v-if="editable" class="flex flex-wrap items-center gap-2">
-      <Button variant="outline" size="sm" voice="sentence" class="pointer-coarse:h-11" @click="addVote">
+      <Button variant="outline" size="sm" voice="sentence" @click="addVote">
         <Plus class="size-4" />
         {{ entityText('add', 'vote') }}
       </Button>
@@ -123,7 +123,7 @@
         variant="ghost"
         size="sm"
         voice="sentence"
-        class="text-muted-foreground pointer-coarse:h-11"
+        class="text-muted-foreground"
         @click="emit('manage')"
       >
         <Settings2 class="size-4" />

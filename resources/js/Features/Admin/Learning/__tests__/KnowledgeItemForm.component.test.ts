@@ -70,7 +70,7 @@ describe('KnowledgeItemForm', () => {
     expect(wrapper.text()).toContain('learning_library.fields.source_hint');
     expect(wrapper.text()).not.toContain('learning_library.source.en_optional_hint');
 
-    const localeButtons = wrapper.get('[role="group"][aria-label="Kalba"]').findAll('button');
+    const localeButtons = wrapper.get('[role="radiogroup"][aria-label="Kalba"]').findAll('button');
     await localeButtons[1]!.trigger('click');
     await nextTick();
 

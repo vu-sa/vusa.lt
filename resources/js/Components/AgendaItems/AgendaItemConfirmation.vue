@@ -14,7 +14,7 @@
           {{ confirmedDetail }}
         </p>
       </div>
-      <Button v-if="editable && confirmation.confirmed_at" variant="ghost" size="sm" voice="sentence" class="pointer-coarse:h-11" :disabled="processing" @click="emit('undo')">
+      <Button v-if="editable && confirmation.confirmed_at" variant="ghost" size="sm" voice="sentence" :disabled="processing" @click="emit('undo')">
         <Undo2 class="size-4" aria-hidden="true" />
         {{ $t('agenda_confirmation.undo') }}
       </Button>
@@ -36,7 +36,7 @@
               {{ check.label }}
               <span v-if="!check.done" class="text-muted-foreground">· {{ $t(check.optional ? 'agenda_confirmation.check_empty' : 'agenda_confirmation.check_missing') }}</span>
             </span>
-            <Button v-if="!check.done" variant="ghost" size="sm" voice="sentence" class="pointer-coarse:h-11" :aria-label="`${$t('agenda_confirmation.fill')}: ${check.label}`" @click="check.run()">
+            <Button v-if="!check.done" variant="ghost" size="sm" voice="sentence" :aria-label="`${$t('agenda_confirmation.fill')}: ${check.label}`" @click="check.run()">
               {{ $t('agenda_confirmation.fill') }}
             </Button>
           </li>

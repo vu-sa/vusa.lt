@@ -16,8 +16,8 @@
       <!-- Status, then the action bar -->
       <Skeleton class="h-6 w-24" />
       <div class="flex items-center gap-2">
-        <Skeleton class="h-11 w-32" />
-        <Skeleton class="size-11" />
+        <Skeleton class="h-10 w-32" />
+        <Skeleton class="size-10" />
       </div>
     </div>
 

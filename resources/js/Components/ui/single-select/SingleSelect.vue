@@ -121,7 +121,7 @@ const singleSelectTriggerVariants = cva(
   {
     variants: {
       size: {
-        default: 'h-11 px-3.5 text-sm',
+        default: 'h-10 px-3.5 text-sm pointer-coarse:min-h-11',
         sm: 'h-9 px-3 text-xs md:text-sm',
         xs: 'h-8 px-2.5 text-xs',
       },

@@ -16,7 +16,7 @@
       <Skeleton v-for="n in 3" :key="n" class="h-16 w-full" />
     </div>
 
-    <EmptyState
+    <EmptyState plain
       v-else-if="hits.length === 0"
       :title="emptyTitle"
       :description="$t('action_window.institution.search_empty')"
@@ -50,7 +50,7 @@
       <Button
         v-if="controller.hasMoreResults.value"
         variant="ghost"
-        class="mt-2 w-full pointer-coarse:h-11"
+        class="mt-2 w-full"
         :disabled="controller.isLoadingMore.value"
         @click="controller.loadMore"
       >

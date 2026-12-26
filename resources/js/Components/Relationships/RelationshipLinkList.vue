@@ -27,10 +27,10 @@
         </span>
         <InactiveInstitutionBadge v-if="subject === 'institution'" :active="link.other.is_active" />
         <template v-if="canManage">
-          <Button variant="ghost" size="sm" voice="sentence" class="pointer-coarse:h-11" data-testid="relationship-link-edit" @click="openEdit(link)">
+          <Button variant="ghost" size="sm" voice="sentence" data-testid="relationship-link-edit" @click="openEdit(link)">
             {{ $t('common.edit') }}
           </Button>
-          <Button variant="ghost" size="sm" voice="sentence" class="pointer-coarse:h-11" data-testid="relationship-link-remove" @click="removeTarget = link">
+          <Button variant="ghost" size="sm" voice="sentence" data-testid="relationship-link-remove" @click="removeTarget = link">
             {{ $t('common.remove') }}
           </Button>
         </template>

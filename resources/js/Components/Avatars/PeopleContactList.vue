@@ -14,7 +14,7 @@
           <slot name="details" :person />
         </div>
       </div>
-      <Button v-if="person.email" as-child variant="outline" size="sm" voice="sentence" class="w-full sm:w-auto pointer-coarse:h-11">
+      <Button v-if="person.email" as-child variant="outline" size="sm" voice="sentence" class="w-full sm:w-auto">
         <a :href="`mailto:${person.email}`">
           <Mail aria-hidden="true" />
           {{ $t('Parašyti') }}

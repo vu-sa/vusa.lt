@@ -82,8 +82,8 @@
               <Button
                 v-if="canManage"
                 variant="ghost"
-                size="icon"
-                class="size-11 shrink-0 text-destructive hover:text-destructive"
+                size="icon-lg"
+                class="shrink-0 text-destructive hover:text-destructive"
                 :disabled="busyKey !== null"
                 :aria-label="$t('common.remove_row')"
                 @click="requestDeleteItem(item)"

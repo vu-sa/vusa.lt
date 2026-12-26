@@ -86,9 +86,7 @@
           </p>
         </div>
 
-        <p v-if="items.length === 0" class="border border-dashed border-border p-4 text-sm text-muted-foreground">
-          {{ $t('reservations.cart.empty_checkout') }}
-        </p>
+        <EmptyState v-if="items.length === 0" compact :title="$t('reservations.cart.empty_checkout')" />
         <ul v-else class="divide-y divide-border rounded-md border border-border bg-field px-3" data-testid="selected-resources">
           <ReservationCartItemRow v-for="item in items" :key="item.resource_id" :item />
         </ul>
@@ -188,6 +186,7 @@ import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { CloudCheck, ExternalLink, Info, Loader2, Plus, Save, Search, Send } from '@lucide/vue';
 import { capitalize, computed, onMounted, ref, watch } from 'vue';
 
+import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
 import { FormDangerZone, FormPanel, StatusBadge } from '@/Components/Patterns';
 import ReservationCartItemRow from '@/Components/Reservations/ReservationCartItemRow.vue';

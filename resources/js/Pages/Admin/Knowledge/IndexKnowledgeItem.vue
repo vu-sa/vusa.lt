@@ -15,7 +15,7 @@
     @row-action="(item, key) => selectRowAction(key, item)"
   >
     <template #actions>
-      <Button variant="outline" voice="sentence" class="min-h-11" data-testid="manage-sections" @click="sectionsOpen = true">
+      <Button variant="outline" voice="sentence" data-testid="manage-sections" @click="sectionsOpen = true">
         {{ $t('learning_library.section_manager.title') }}
       </Button>
       <Button v-if="canCreateStep" as-child variant="brand" data-testid="create-knowledge-item">

@@ -1,7 +1,7 @@
 <template>
   <thead
     data-slot="table-header"
-    :class="cn('bg-secondary/50 [&_tr]:border-b [&_tr]:border-border [&_tr:hover]:bg-transparent', props.class)"
+    :class="cn('border-b border-border [&_tr:hover]:bg-transparent', props.class)"
   >
     <slot />
   </thead>

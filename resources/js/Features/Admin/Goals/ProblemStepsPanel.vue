@@ -5,7 +5,7 @@
         <Badge variant="outline">
           {{ $t('goals.experimental') }}
         </Badge>
-        <Button v-if="canUpdate" variant="outline" size="sm" voice="sentence" class="pointer-coarse:min-h-11" @click="openStep(null)">
+        <Button v-if="canUpdate" variant="outline" size="sm" voice="sentence" @click="openStep(null)">
           <Plus class="size-4" />
           {{ entityText('add', 'step') }}
         </Button>
