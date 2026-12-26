@@ -181,7 +181,6 @@ return [
     'campaign_spotlight' => 'Choose whether to ask about activity or request missing meeting records.',
     'send_section' => 'What we will send, and to whom',
     'skip_section' => 'Who will not receive an email',
-    'all_tenants' => 'All tenants',
     'delivery' => [
         'immediate' => 'Email now',
         'digest' => 'Notification digest',

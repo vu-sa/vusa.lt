@@ -154,7 +154,7 @@
 
     <template v-if="enableDelete && !isCreate" #danger-zone>
       <FormDangerZone
-        :label="$t('navigation.form.delete_link')"
+        :label="entityText('delete', 'navigation')"
         :title="$t('Ištrinti navigacijos elementą?')"
         :description="$t('Ar tikrai nori perkelti šį elementą į šiukšliadėžę?')"
         @confirm="emit('delete')"
@@ -190,6 +190,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { useTitleFromLink } from '@/Composables/useTitleFromLink';
 import { bannerStatuses } from '@/Constants/statusIcons';
+import { entityText } from '@/Utils/entityText';
 
 import { typeShows, type NavigationItemType } from './itemTypes';
 import NavigationImageStyle from './NavigationImageStyle.vue';

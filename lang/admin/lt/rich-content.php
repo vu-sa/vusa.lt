@@ -374,7 +374,6 @@ return [
     'tag_alias_none' => 'Be žymės',
     'tenant_scope' => 'Padaliniai',
     'tenant_scope_current' => 'Šis padalinys',
-    'tenant_scope_all' => 'Visi padaliniai',
     'tenant_scope_none' => 'Nė vieno',
     'tenant_scope_selected' => 'Pasirinkti padaliniai',
     'tenant_scope_selected_count' => 'Pasirinkta: :count',

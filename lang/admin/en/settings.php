@@ -72,7 +72,6 @@ return [
         'types_description' => 'Select which institution types will have their meetings displayed publicly on contact pages. For example: study board, QAP council, study programme committee.',
         'types_label' => 'Institution Types',
         'types_placeholder' => 'Select institution types',
-        'no_types_found' => 'No institution types found.',
     ],
 
     // Atstovavimas settings page
@@ -110,9 +109,7 @@ return [
         'no_types_found' => 'No document types found.',
         'recommendations_title' => 'Most important documents',
         'recommendations_description' => 'A document appears above the search results when every searched word is in one of its phrases, e.g. “statut” matches “VU SR statutes”. Separate phrases with commas; word forms are recognised automatically.',
-        'choose_document' => 'Choose a document',
         'phrases_label' => 'Show when searching (separate phrases with commas)',
-        'add_recommendation' => 'Add a document',
         'when_empty' => 'Also show when the search is empty',
         'pause' => 'Turn off for now',
         'phrases_placeholder' => 'e.g. statutes, VU SR statutes',
@@ -159,6 +156,5 @@ return [
         'privacy_page_label' => 'Privacy policy page',
         'privacy_page_placeholder' => 'Not set',
         'privacy_page_search_placeholder' => 'Search pages by title...',
-        'privacy_page_empty' => 'No pages found.',
     ],
 ];

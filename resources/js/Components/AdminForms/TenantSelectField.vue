@@ -11,7 +11,7 @@
       :id
       v-model="model"
       :options="tenantOptions"
-      :placeholder="$t('forms.placeholders.select_tenant')"
+      :placeholder="entityText('choose', 'tenant')"
       :disabled
       :error="Boolean(error || invalid)"
     />
@@ -29,6 +29,7 @@ export function pickDefaultTenantId(tenants: Pick<App.Entities.Tenant, 'id' | 't
 import { computed } from 'vue';
 
 import { NativeSelect } from '@/Components/ui/native-select';
+import { entityText } from '@/Utils/entityText';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 

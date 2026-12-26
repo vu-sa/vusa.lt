@@ -15,7 +15,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="editHref">
-            {{ $t('Redaguoti naujieną') }}
+            {{ entityText('edit', 'news') }}
           </Link>
         </Button>
         <Button v-if="publicUrl" as-child variant="outline" size="sm">
@@ -61,6 +61,7 @@ import type { NewsSearchResult } from '@/Search/core/types';
 import { formatDateTime } from '@/Utils/dateTime';
 import { localizedRoute } from '@/Utils/LocalizedRoutes';
 import { newsStatus } from '@/Search/admin/Utils/newsStatus';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   news: NewsSearchResult;

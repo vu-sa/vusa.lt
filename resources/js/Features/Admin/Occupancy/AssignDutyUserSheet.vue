@@ -345,6 +345,7 @@ import type { AssignmentDuty, AssignmentTerm, AssignmentUser, ExistingTerm } fro
 import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
 import { inheritedLanguages, MENTORING_LANGUAGES, offersMentoringLanguage, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
 import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
+import { entityText } from '@/Utils/entityText';
 
 import DutySearchField, { type DutyHit } from './DutySearchField.vue';
 
@@ -414,10 +415,10 @@ const canEndTerm = computed(() => !!props.dutiable && termStatus(props.dutiable 
 
 const sheetTitle = computed(() => {
   if (isEditing.value) {
-    return $t('Redaguoti pareigybės laikotarpį');
+    return entityText('edit', 'dutiable');
   }
 
-  return pickDuty.value ? $t('Pridėti pareigybę') : $t('Priskirti');
+  return pickDuty.value ? entityText('add', 'duty') : $t('Priskirti');
 });
 const sheetDescription = computed(() => {
   if (isEditing.value) {

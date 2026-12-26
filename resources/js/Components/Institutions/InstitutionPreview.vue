@@ -14,7 +14,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti instituciją') }}
+            {{ entityText('open', 'institution') }}
           </Link>
         </Button>
       </slot>
@@ -41,7 +41,7 @@
       :title="$t('Paskutiniai posėdžiai')"
       :loading="isLoading"
       :empty="!data?.last_meetings?.length"
-      :empty-message="$t('Nėra posėdžių')"
+      :empty-message="entityText('none', 'meeting')"
     >
       <ol class="divide-y divide-border">
         <li v-for="meeting in data?.last_meetings" :key="meeting.id" class="py-2">
@@ -84,6 +84,7 @@ import { usePreviewApi } from '@/Composables/usePreviewApi';
 import { operatingStatuses } from '@/Constants/statusIcons';
 import type { InstitutionSearchResult, MeetingSearchResult } from '@/Search/core/types';
 import { formatDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 interface InstitutionPreviewData {
   types: Array<{ id: string; title: string }>;

@@ -51,7 +51,7 @@
         </ul>
         <Button as-child class="mt-4 w-full" voice="sentence">
           <Link :href="selected.url">
-            {{ $t('learning.wiki.graph_open') }}
+            {{ entityText('open', 'knowledgeItem') }}
             <ArrowRight class="size-4" aria-hidden="true" />
           </Link>
         </Button>
@@ -97,6 +97,7 @@ import { ArrowRight, Maximize, Minus, Plus, X } from '@lucide/vue';
 import { Button } from '@/Components/ui/button';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import type { WikiGraphNode, WikiGraphPayload } from '@/Types/learning';
+import { entityText } from '@/Utils/entityText';
 
 const props = withDefaults(defineProps<{
   graph: WikiGraphPayload;

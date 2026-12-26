@@ -91,7 +91,7 @@
         :title="$t('Pareigų nėra')"
         :description="$t('Šiam nariui dar nėra priskirta pareigybių.')"
         :icon="Briefcase"
-        :action-label="can?.update ? $t('Pridėti pareigybę') : undefined"
+        :action-label="can?.update ? entityText('add', 'duty') : undefined"
         @action="openAssignSheet"
       />
     </template>
@@ -224,6 +224,7 @@ import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
 import { ModelEnum } from '@/Types/enums';
 import { changeDutyNameEndings } from '@/Utils/String';
 import { formatDate, todayIso } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 const TaskDetailDialog = defineAsyncComponent(() => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'));
 
@@ -406,7 +407,7 @@ const canDelete = computed(() => props.can?.delete ?? false);
 const canManagePasswords = computed(() => props.can?.managePasswords ?? false);
 
 const primaryAction = computed<ActionDescriptor | undefined>(() =>
-  canEdit.value ? { key: 'assign', label: $t('Pridėti pareigybę'), icon: Plus } : undefined);
+  canEdit.value ? { key: 'assign', label: entityText('add', 'duty'), icon: Plus } : undefined);
 
 const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
@@ -425,7 +426,7 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   }
 
   if (canDelete.value) {
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti narį'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'user'), icon: Trash2, destructive: true });
   }
 
   return actions;

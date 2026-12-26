@@ -13,7 +13,6 @@ return [
     'global' => [
         'title' => 'Shared cadences',
         'description' => 'These apply to every institution without cadences of its own.',
-        'empty' => 'No cadences yet.',
     ],
 
     'overrides' => [
@@ -21,7 +20,6 @@ return [
         'description' => 'An institution with at least one cadence of its own stops using the shared ones. Exceptions are managed on the institution itself.',
         'empty' => 'No exceptions.',
         'count' => ':count cadences',
-        'open' => 'Open institution',
     ],
 
     'institution' => [
@@ -44,7 +42,6 @@ return [
     ],
 
     'actions' => [
-        'add' => 'Add a cadence',
         'link_meeting' => 'Link to a meeting',
         'unlink_meeting' => 'Unlink from the meeting',
     ],

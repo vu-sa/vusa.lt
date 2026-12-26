@@ -50,19 +50,19 @@ describe('InstitutionRelationsList', () => {
   it('offers editing only for direct links, and only to someone who may manage them', async () => {
     const wrapper = mountList();
 
-    expect(rowFor(wrapper, 'Senatas').text()).not.toContain('Pašalinti ryšį');
-    await rowFor(wrapper, 'KAP Taryba').findAll('button').find(button => button.text().includes('Redaguoti ryšį'))!.trigger('click');
+    expect(rowFor(wrapper, 'Senatas').text()).not.toContain('entity_actions.remove:relationship');
+    await rowFor(wrapper, 'KAP Taryba').findAll('button').find(button => button.text().includes('entity_actions.edit:relationship'))!.trigger('click');
     expect(wrapper.findComponent({ name: 'RelationshipLinkSheet' }).props()).toMatchObject({ open: true, link: links[0] });
 
     const readOnly = mountList(false);
-    expect(readOnly.text()).not.toContain('Pridėti ryšį');
-    expect(readOnly.text()).not.toContain('Redaguoti ryšį');
+    expect(readOnly.text()).not.toContain('entity_actions.add:relationship');
+    expect(readOnly.text()).not.toContain('entity_actions.edit:relationship');
   });
 
   it('removes a link the relation summary left out', async () => {
     const wrapper = mountList();
 
-    await rowFor(wrapper, 'Archyvas').findAll('button').find(button => button.text().includes('Pašalinti ryšį'))!.trigger('click');
+    await rowFor(wrapper, 'Archyvas').findAll('button').find(button => button.text().includes('entity_actions.remove:relationship'))!.trigger('click');
     wrapper.findComponent({ name: 'ConfirmDialog' }).vm.$emit('confirm');
 
     expect(router.delete).toHaveBeenCalledWith('/mocked-route/institutionLinks.destroy', expect.objectContaining({ preserveScroll: true }));

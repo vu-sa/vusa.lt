@@ -300,8 +300,8 @@
           size="icon-sm"
           variant="outline"
           class="ml-auto"
-          :aria-label="$t('Redaguoti pareigybės laikotarpį')"
-          :title="$t('Redaguoti pareigybės laikotarpį')"
+          :aria-label="entityText('edit', 'dutiable')"
+          :title="entityText('edit', 'dutiable')"
         >
           <ExternalLink class="size-3.5" />
         </Button>
@@ -375,6 +375,7 @@ import { Label } from '@/Components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { Switch } from '@/Components/ui/switch';
 import { toIsoDay } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import type { ParsedCadence, ParsedRow, StagedDates } from './types';
 import { resolveCadenceFor } from './composables/useDutiableDiagnostics';

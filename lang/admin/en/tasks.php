@@ -3,8 +3,6 @@
 return [
     'collection' => [
         'title' => 'Tasks',
-        'all_tasks' => 'All tasks',
-        'search' => 'Search tasks…',
         'sort_due' => 'By due date',
         'sort_newest' => 'Newest',
         'column_task' => 'Task',
@@ -82,12 +80,10 @@ return [
     'orphaned' => 'Subject deleted',
     'orphaned_description' => 'The record this task was filed against no longer exists, so the task can never complete on its own.',
     'agenda' => [
-        'action_add_items' => 'Add agenda item',
         'action_view_agenda' => 'View agenda',
     ],
     'manager' => [
         'all_done' => 'All done!',
-        'no_tasks_found' => 'No tasks found.',
         'completes_automatically' => 'This task completes automatically',
         'cannot_complete_manually' => 'You cannot manually complete this task',
         'update_status_failed' => 'Failed to update task status',

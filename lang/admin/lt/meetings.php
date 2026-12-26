@@ -111,7 +111,6 @@ return [
         'documents_count' => ':count viešas dokumentas|:count vieši dokumentai|:count viešų dokumentų',
     ],
     'documents' => [
-        'empty_title' => 'Dokumentų dar nėra',
         'empty_description' => 'Susiek nutarimus ar protokolus su šiuo posėdžiu — jie bus rodomi ir viešame posėdžio bei renginio puslapyje.',
         'picker_explainer' => 'Rodomi šio posėdžio institucijų dokumentai, artimiausi posėdžio datai.',
         'none_available' => 'Nėra laisvų šios institucijos dokumentų.',
@@ -161,7 +160,6 @@ return [
         'next_item' => 'Kitas klausimas',
         'other_items' => 'Kiti darbotvarkės klausimai',
         'edit_visibility' => 'Keisti matomumą',
-        'add_vote' => 'Pridėti balsavimą',
         'vote_title' => 'Balsavimo klausimas',
         'vote_note' => 'Pastaba',
         'main_vote' => 'Pagrindinis',

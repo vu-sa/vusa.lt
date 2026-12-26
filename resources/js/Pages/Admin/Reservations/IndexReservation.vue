@@ -12,7 +12,7 @@
     :selectable="managesResources || canMergeAny"
     :can-select
     :quick-filters
-    :search-placeholder="$t('Ieškoti rezervacijų')"
+    :search-placeholder="entityText('search', 'reservation')"
     @row-action="(item, key) => openDecision(key as ReservationDecision, item)"
     @quick-filter="toggleQuickFilter"
   >
@@ -24,7 +24,7 @@
         </Link>
         <Link v-else :href="route('reservations.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja rezervacija') }}
+          {{ entityText('new', 'reservation') }}
         </Link>
       </Button>
     </template>
@@ -89,9 +89,9 @@
       <EmptyState
         :mode="isFiltered ? 'no-results' : 'empty'"
         :icon="ReservationIcon"
-        :title="$t('Rezervacijų dar nėra')"
+        :title="entityText('empty', 'reservation')"
         :description="$t('reservations.resource.reservations_empty')"
-        :action-label="canCreate ? $t('Nauja rezervacija') : undefined"
+        :action-label="canCreate ? entityText('new', 'reservation') : undefined"
         @action="router.visit(route('reservations.create'))"
       />
     </template>
@@ -194,6 +194,7 @@ import {
   isReservationUnresolved,
   type DashboardReservation,
 } from '@/Utils/ReservationStatus';
+import { entityText } from '@/Utils/entityText';
 
 const actionsFor = (reservation: DashboardReservation) => {
   const actions = reservationRowActions(reservation);

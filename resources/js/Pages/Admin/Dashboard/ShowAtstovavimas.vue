@@ -28,7 +28,7 @@
           :institutions="myInstitutions"
           :limit="MY_INSTITUTIONS_LIMIT"
           :href="myInstitutionsHref"
-          :href-label="$t('Visos institucijos')"
+          :href-label="entityText('all', 'institution')"
           :count="myInstitutionsCount"
           :empty-text="$t('Neturi priskirtų institucijų')"
           @record="recordActivityFor"
@@ -148,6 +148,7 @@ import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { useProductTour } from '@/Composables/useProductTour';
 import { provideTour } from '@/Composables/useTourProvider';
+import { entityText } from '@/Utils/entityText';
 
 import {
   buildInstitutionNamesMap,

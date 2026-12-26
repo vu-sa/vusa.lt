@@ -14,7 +14,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti problemą') }}
+            {{ entityText('open', 'problem') }}
           </Link>
         </Button>
         <Button v-if="problem.can_update" as-child variant="outline" size="sm">
@@ -53,6 +53,7 @@ import { Button } from '@/Components/ui/button';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { problemStatuses, statusFor } from '@/Constants/statusIcons';
 import { formatDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   problem: App.Entities.Problem & { can_update?: boolean };

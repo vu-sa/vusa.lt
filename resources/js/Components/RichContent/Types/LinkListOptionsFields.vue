@@ -302,6 +302,7 @@ import { Input } from '@/Components/ui/input';
 import { NumberField } from '@/Components/ui/number-field';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import ImageSelector from '@/Components/TipTap/ImageSelector.vue';
+import { entityText } from '@/Utils/entityText';
 
 import RCTopicAliasSelect from '../Editor/RCTopicAliasSelect.vue';
 
@@ -460,7 +461,7 @@ const modeOptions = computed<FormSegmentOption<NonNullable<LinkList['options']['
 
 const tenantScopeOptions = computed<FormSegmentOption<'current' | 'all'>[]>(() => [
   { value: 'current', label: $t('rich-content.tenant_scope_current') },
-  { value: 'all', label: $t('rich-content.tenant_scope_all') },
+  { value: 'all', label: entityText('all', 'tenant') },
 ]);
 
 const tenantScopeToggle = computed<'current' | 'all'>(() => (options.value.tenantScope === 'all' ? 'all' : 'current'));

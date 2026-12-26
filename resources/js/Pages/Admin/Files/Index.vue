@@ -19,11 +19,11 @@
             type="button"
             variant="outline"
             voice="sentence"
-            :aria-label="$t('files.ui.add_folder')"
+            :aria-label="entityText('add', 'folder')"
             @click="openCreateFolder"
           >
             <FolderPlus class="size-4" aria-hidden="true" />
-            <span class="hidden sm:inline">{{ $t('files.ui.add_folder') }}</span>
+            <span class="hidden sm:inline">{{ entityText('add', 'folder') }}</span>
           </Button>
         </SpotlightPopover>
         <Button
@@ -82,6 +82,7 @@ import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import StagingNote from '@/Components/StagingNote.vue';
 import { Button } from '@/Components/ui/button';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   directories: DirectoryEntry[];

@@ -40,7 +40,7 @@
       >
         <CalendarIcon class="size-4" aria-hidden="true" />
       </Button>
-      <Button v-else as-child variant="outline" size="icon-lg" voice="sentence" :aria-label="$t('Redaguoti instituciją')" :title="$t('Redaguoti instituciją')" data-testid="institution-edit">
+      <Button v-else as-child variant="outline" size="icon-lg" voice="sentence" :aria-label="entityText('edit', 'institution')" :title="entityText('edit', 'institution')" data-testid="institution-edit">
         <Link :href="route('institutions.edit', institution.id)">
           <Edit3 class="size-4" aria-hidden="true" />
         </Link>
@@ -178,7 +178,7 @@
         </template>
         <OverviewSection variant="home" :title="$t('Problemos')" :icon="getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon" :count="problems?.length" data-testid="institution-problems">
           <template v-if="can.createProblem" #actions>
-            <SectionHeaderAction :icon="Plus" :label="$t('Nauja problema')" :href="route('problems.create', { institution: institution.id })" />
+            <SectionHeaderAction :icon="Plus" :label="entityText('new', 'problem')" :href="route('problems.create', { institution: institution.id })" />
           </template>
           <ProblemSummaryList :problems="problems ?? []" frame="attached" />
         </OverviewSection>
@@ -317,6 +317,7 @@ import { useOptionalPanelProps } from '@/Composables/useOptionalPanelProps';
 import { InstitutionActivityStatus, InstitutionScope, ModelEnum } from '@/Types/enums';
 import type { ShowInstitutionPageProps } from '@/Types/ShowInstitutionPage';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { entityText } from '@/Utils/entityText';
 
 const { formatDate } = useDateFormatter();
 
@@ -395,7 +396,7 @@ const fillActions = computed<RecordNextAction[]>(() => [
   ...(props.can.manageLinks && props.institution.related_institutions_count === 0
     ? [{
         key: 'add-link',
-        label: $t('Pridėti ryšį'),
+        label: entityText('add', 'relationship'),
         icon: entityIcon(ModelEnum.RELATIONSHIP),
         run: () => {
           linkSheetMounted.value = true;

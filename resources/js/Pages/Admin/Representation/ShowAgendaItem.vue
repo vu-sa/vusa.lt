@@ -413,6 +413,7 @@ import type { AgendaItemConfirmation, AgendaItemHandoff } from '@/Types/PendingA
 import type { MeetingRepresentative } from '@/Types/MeetingPage';
 import { formatDate, formatTime } from '@/Utils/dateTime';
 import { isEmailMeeting } from '@/Utils/MeetingDisplay';
+import { entityText } from '@/Utils/entityText';
 
 // Yjs and the Reverb provider load with the notes, not with the page.
 const AgendaItemNotesSidebar = defineAsyncComponent(() => import('@/Components/AgendaItems/AgendaItemNotesSidebar.vue'));
@@ -808,7 +809,7 @@ const nextActions = computed<RecordNextAction[]>(() => [
 const fillActions = computed<RecordNextAction[]>(() => (!props.readOnly && !props.isRedacted && !showActivity.value
   ? [{
       key: 'comment',
-      label: $t('Pridėti komentarą'),
+      label: entityText('add', 'comment'),
       icon: commentIcon,
       run: revealComments,
     }]

@@ -1,7 +1,7 @@
 <template>
   <FormPage
-    :title="form.fullname || $t('Naujas padalinys')"
-    :bar-title="tenant?.fullname ?? $t('Naujas padalinys')"
+    :title="form.fullname || entityText('new', 'tenant')"
+    :bar-title="tenant?.fullname ?? entityText('new', 'tenant')"
     :entity-type="ModelEnum.TENANT"
     required-note
     :back-href="route('tenants.index')"
@@ -133,7 +133,7 @@
 
     <template v-if="canDelete" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti padalinį')"
+        :label="entityText('delete', 'tenant')"
         :title="$t('Ištrinti padalinį?')"
         :description="$t('Padalinys bus pašalintas iš sistemos.')"
         @confirm="emit('delete')"
@@ -157,6 +157,7 @@ import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { ModelEnum, TenantType } from '@/Types/enums';
+import { entityText } from '@/Utils/entityText';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 

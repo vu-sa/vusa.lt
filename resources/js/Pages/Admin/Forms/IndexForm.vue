@@ -11,14 +11,14 @@
     :trash="{ resource: 'forms', count: deletedCount ?? 0, active: isDeleted }"
     :columns
     table-fixed
-    :search-placeholder="$t('Ieškoti formų…')"
+    :search-placeholder="entityText('search', 'form')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
     <template #actions>
       <Button v-if="can.create && !isDeleted" as-child variant="brand">
         <Link :href="route('forms.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja forma') }}
+          {{ entityText('new', 'form') }}
         </Link>
       </Button>
     </template>
@@ -88,9 +88,9 @@
       <EmptyState
         :mode="isFiltered ? 'no-results' : 'empty'"
         :icon="FormIcon"
-        :title="isDeleted ? $t('Ištrintų formų nėra') : $t('Formų dar nėra')"
+        :title="isDeleted ? entityText('empty_trash', 'form') : entityText('empty', 'form')"
         :description="isDeleted ? $t('Šiukšliadėžėje nėra pašalintų formų.') : $t('Kurk naujas registracijos formas studentams ir nariams.')"
-        :action-label="can.create && !isDeleted ? $t('Nauja forma') : undefined"
+        :action-label="can.create && !isDeleted ? entityText('new', 'form') : undefined"
         @action="router.visit(route('forms.create'))"
       />
     </template>
@@ -128,6 +128,7 @@ import { FormIcon } from '@/Components/icons';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 interface FormTranslation { lt: string; en: string }
 

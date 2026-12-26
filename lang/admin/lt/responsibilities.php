@@ -36,8 +36,6 @@ return [
 
     'index' => [
         'lead' => 'Atsakomybė nusako, ką pareigybė daro, ir suteikia tam reikalingas teises. Ją suteiki pareigybei, pareigybės tipui ar visai institucijai.',
-        'search' => 'Ieškoti atsakomybių',
-        'create' => 'Nauja atsakomybė',
         'purpose' => 'Sistemos paskirtis',
         'access_only' => 'Prieiga',
         'sort_purpose' => 'Su paskirtimi pirmiau',
@@ -48,7 +46,6 @@ return [
     ],
 
     'form' => [
-        'create' => 'Nauja atsakomybė',
         'title_hint' => 'Rodomas sąrašuose ir pareigybės puslapyje.',
         'title_example' => 'pvz. Komunikacija',
         'description_hint' => 'Šis tekstas rodomas žmonėms, turintiems šią atsakomybę.',
@@ -161,15 +158,12 @@ return [
     'duty' => [
         'title' => 'Atsakomybės',
         'description' => 'Ką ši pareigybė daro. Atsakomybės suteikia ir tam reikalingas teises.',
-        'empty' => 'Atsakomybių nėra',
-        'add' => 'Pridėti atsakomybę',
         'remove_confirm' => 'Pašalinti atsakomybę „:name“?',
         'via_duty_type' => 'Per tipą „:name“',
         'via_institution' => 'Per instituciją „:name“',
     ],
 
     'sheet' => [
-        'title' => 'Nauja atsakomybė',
         'description' => 'Pareigybės nariai gaus atsakomybę ir jos teises. Kai atsakomybė turi sistemos paskirtį, nurodyk, už ką jie atsakingi.',
         'responsibility' => 'Atsakomybė',
         'only_yours' => 'Gali suteikti tik tas atsakomybes, kurias turi pats.',

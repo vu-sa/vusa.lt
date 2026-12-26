@@ -63,7 +63,7 @@
               {{ $t('learning_library.source.searching') }}
             </p>
             <p v-else-if="results[locale].length === 0" class="px-3 py-2 text-xs text-muted-foreground">
-              {{ $t('learning_library.source.no_results') }}
+              {{ entityText('not_found', 'document') }}
             </p>
             <button
               v-for="doc in results[locale]"
@@ -124,6 +124,7 @@ import { Input } from '@/Components/ui/input';
 import { documentStatuses } from '@/Constants/statusIcons';
 import { DocumentStatus } from '@/Types/enums';
 import type { LearningDocumentSearchHit } from '@/Types/learning';
+import { entityText } from '@/Utils/entityText';
 
 type LocaleKey = 'lt' | 'en';
 type SourceMode = 'document' | 'url';

@@ -14,7 +14,7 @@
     table-fixed
     :selectable="mergeMode"
     :quick-filters
-    :search-placeholder="$t('Ieškoti pareigybių')"
+    :search-placeholder="entityText('search', 'duty')"
     @row-action="(item, key) => selectRowAction(key, item)"
     @quick-filter="toggleQuickFilter"
   >
@@ -24,7 +24,7 @@
       </Button>
       <Button v-if="canCreate && !isDeleted" as-child variant="brand">
         <Link :href="route('duties.create')">
-          <Plus aria-hidden="true" />{{ $t('Nauja pareigybė') }}
+          <Plus aria-hidden="true" />{{ entityText('new', 'duty') }}
         </Link>
       </Button>
     </template>
@@ -112,7 +112,7 @@
     </template>
 
     <template #empty>
-      <EmptyState :mode="isFiltered ? 'no-results' : 'empty'" :icon="DutyIcon" :title="isDeleted ? $t('Ištrintų pareigybių nėra') : $t('Pareigybių dar nėra')" :description="isDeleted ? $t('Šiukšliadėžėje nėra pašalintų pareigybių.') : $t('Sukurk pareigybę ir galėsi priskirti jos narius.')" :action-label="canCreate && !isDeleted ? $t('Nauja pareigybė') : undefined" @action="router.visit(route('duties.create'))" />
+      <EmptyState :mode="isFiltered ? 'no-results' : 'empty'" :icon="DutyIcon" :title="isDeleted ? entityText('empty_trash', 'duty') : entityText('empty', 'duty')" :description="isDeleted ? $t('Šiukšliadėžėje nėra pašalintų pareigybių.') : $t('Sukurk pareigybę ir galėsi priskirti jos narius.')" :action-label="canCreate && !isDeleted ? entityText('new', 'duty') : undefined" @action="router.visit(route('duties.create'))" />
     </template>
   </CollectionPage>
 
@@ -148,6 +148,7 @@ import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
+import { entityText } from '@/Utils/entityText';
 
 interface Translation { lt?: string; en?: string }
 type Duty = App.Entities.Duty & { name: Translation; email?: string | null; dutiables_count: number; current_users_count?: number; can_update?: boolean; can_delete?: boolean; can_view_institution?: boolean; is_active?: boolean; institution?: { id: string | number; name?: Translation; is_active?: boolean; short_name?: Translation | null } | null; types?: { id: string | number; title: Translation }[] };

@@ -161,7 +161,7 @@ describe('ShowReservation.vue', () => {
       { name: 'Megafonas', state: 'lent' },
     ]));
 
-    expect(wrapper.get('[data-testid="primary"]').text()).toBe('Pridėti išteklių');
+    expect(wrapper.get('[data-testid="primary"]').text()).toBe('entity_actions.add:resource');
     expect(wrapper.findComponent({ name: 'ReservationResourceList' }).props('coveredPivotIds')).toEqual([['1']]);
   });
 
@@ -241,7 +241,7 @@ describe('ShowReservation.vue', () => {
     it('offers adding a resource as primary to a participant when fewer than two items await their decision', () => {
       const wrapper = createWrapper(makeRecord([{ name: 'Projektorius' }], 'both'));
 
-      expect(wrapper.find('[data-testid="primary"]').text()).toBe('Pridėti išteklių');
+      expect(wrapper.find('[data-testid="primary"]').text()).toBe('entity_actions.add:resource');
       expect(wrapper.find('[data-testid="overflow-add-user"]').exists()).toBe(true);
     });
 

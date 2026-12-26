@@ -39,7 +39,7 @@
         </ul>
       </section>
       <p v-if="groups.length === 0" class="text-muted-foreground">
-        {{ loading ? $t('Kraunami duomenys') : emptyText ?? $t('Institucijų nėra') }}
+        {{ loading ? $t('Kraunami duomenys') : emptyText ?? entityText('none', 'institution') }}
       </p>
     </PopoverContent>
   </Popover>
@@ -51,6 +51,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { termStatus, termYearSpan, type TermStatus } from '@/Utils/occupancy';
+import { entityText } from '@/Utils/entityText';
 
 interface MemberTerm {
   /** Names the line itself, for a list of people rather than institutions. */

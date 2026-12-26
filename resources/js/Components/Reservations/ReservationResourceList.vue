@@ -6,7 +6,7 @@
       :title="$t('Ištekliai dar nepridėti')"
       :description="$t('Pridėk išteklių, kuriuos šiai rezervacijai reikia paimti.')"
       :icon="ResourceIcon"
-      :action-label="canEdit ? $t('Pridėti išteklių') : undefined"
+      :action-label="canEdit ? entityText('add', 'resource') : undefined"
       @action="emit('add-resource')"
     />
 
@@ -119,6 +119,7 @@ import {
   type ReservationStepGroup as StepGroup,
 } from '@/Utils/ReservationStatus';
 import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import { reservationRowActions } from './reservationRowActions';
 import ReservationDecisionDialog from './ReservationDecisionDialog.vue';

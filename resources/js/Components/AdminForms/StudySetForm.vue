@@ -1,7 +1,7 @@
 <template>
   <FormPage
-    :title="getTranslatedValue(form.name) || (isCreate ? $t('Naujas individualių studijų komplektas') : $t('Komplektas'))"
-    :bar-title="isCreate ? $t('Naujas individualių studijų komplektas') : getTranslatedValue(studySet.name, undefined, $t('Komplektas'))"
+    :title="getTranslatedValue(form.name) || (isCreate ? entityText('new', 'studySet') : $t('Komplektas'))"
+    :bar-title="isCreate ? entityText('new', 'studySet') : getTranslatedValue(studySet.name, undefined, $t('Komplektas'))"
     :entity-type="ModelEnum.STUDY_SET"
     required-note
     :back-href="route('studySets.index')"
@@ -130,7 +130,7 @@
               :id="`review-course-${index}`"
               v-model="review.study_set_course_id"
               :options="savedCourses.map(course => ({ value: course.id!, label: getCourseName(course) }))"
-              :placeholder="$t('Pasirink dalyką')"
+              :placeholder="entityText('choose', 'studySetCourse')"
             />
           </FormFieldWrapper>
 
@@ -221,6 +221,7 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { bannerStatuses } from '@/Constants/statusIcons';
 import { ModelEnum } from '@/Types/enums';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 import TenantSelectField from './TenantSelectField.vue';
 import FormFieldWrapper from './FormFieldWrapper.vue';

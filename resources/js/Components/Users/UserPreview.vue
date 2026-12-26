@@ -18,7 +18,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti narį') }}
+            {{ entityText('open', 'user') }}
           </Link>
         </Button>
       </slot>
@@ -55,6 +55,7 @@ import { computed } from 'vue';
 import { PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge, type PreviewChipItem } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { deletedMemberStatus } from '@/Constants/statusIcons';
+import { entityText } from '@/Utils/entityText';
 
 import type { UserPreviewModel } from './userPreview';
 

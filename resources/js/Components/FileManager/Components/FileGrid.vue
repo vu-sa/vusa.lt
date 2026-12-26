@@ -169,6 +169,7 @@ import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { getFileExtension } from '@/Utils/fileIcons';
+import { entityText } from '@/Utils/entityText';
 
 import type { DirectoryEntry, FileEntry, FileViewMode, ItemAction } from '../types';
 import { formatBytes, formatDate, relativeToRoot } from '../utils';
@@ -225,7 +226,7 @@ const emit = defineEmits<{
 const dragOver = ref(false);
 
 const emptyTitle = computed(() => {
-  if (props.filtered) return $t('files.ui.no_files_found');
+  if (props.filtered) return entityText('not_found', 'file');
   return props.folders.length > 0 ? $t('files.ui.no_files_here') : $t('files.ui.empty_folder');
 });
 

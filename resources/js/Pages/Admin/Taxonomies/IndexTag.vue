@@ -12,7 +12,7 @@
     :columns
     table-fixed
     :selectable="mergeMode"
-    :search-placeholder="$t('Ieškoti žymų')"
+    :search-placeholder="entityText('search', 'tag')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
     <template #actions>
@@ -22,7 +22,7 @@
       </Button>
       <Button v-if="canCreate && !isDeleted" variant="brand" @click="openSheet()">
         <Plus aria-hidden="true" />
-        {{ $t('Nauja žyma') }}
+        {{ entityText('new', 'tag') }}
       </Button>
     </template>
 
@@ -59,9 +59,9 @@
       <EmptyState
         mode="empty"
         :icon="TagIcon"
-        :title="isDeleted ? $t('Ištrintų žymų nėra') : $t('Žymų dar nėra')"
+        :title="isDeleted ? entityText('empty_trash', 'tag') : entityText('empty', 'tag')"
         :description="isDeleted ? $t('Šiukšliadėžėje nėra pašalintų žymų.') : $t('Sukurk žymą, kad panašų svetainės turinį būtų lengviau rasti.')"
-        :action-label="canCreate && !isDeleted ? $t('Nauja žyma') : undefined"
+        :action-label="canCreate && !isDeleted ? entityText('new', 'tag') : undefined"
         @action="openSheet()"
       />
     </template>
@@ -113,6 +113,7 @@ import { TagIcon } from '@/Components/icons';
 import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 interface Translation { lt?: string; en?: string }
 type Tag = App.Entities.Tag & { name: Translation; description?: Translation | null };

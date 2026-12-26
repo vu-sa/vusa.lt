@@ -7,7 +7,7 @@
       </div>
       <label class="space-y-2">
         <span class="text-xs font-medium text-muted-foreground">{{ $t('representatives.list.institution') }}</span>
-        <NativeSelect v-model="institution" :options="institutionOptions" :placeholder="$t('representatives.list.all_institutions')" placeholder-selectable data-testid="rep-institution" />
+        <NativeSelect v-model="institution" :options="institutionOptions" :placeholder="entityText('all', 'institution')" placeholder-selectable data-testid="rep-institution" />
       </label>
       <label class="space-y-2">
         <span class="text-xs font-medium text-muted-foreground">{{ $t('representatives.list.activity') }}</span>
@@ -80,6 +80,7 @@ import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
+import { entityText } from '@/Utils/entityText';
 
 import { attentionText, institutionNames, lastLoginText, startsText } from './representativeText';
 import type { RepListFilter, RepRow } from './types';

@@ -10,14 +10,14 @@
     :item-key="responsibility => responsibility.id"
     :columns
     table-fixed
-    :search-placeholder="$t('responsibilities.index.search')"
+    :search-placeholder="entityText('search', 'role')"
     @row-action="(_item, key) => collectionActions.select(key)"
   >
     <template #actions>
       <Button v-if="canCreate" as-child variant="brand">
         <Link :href="route('responsibilities.create')">
           <Plus aria-hidden="true" />
-          {{ $t('responsibilities.index.create') }}
+          {{ entityText('new', 'role') }}
         </Link>
       </Button>
     </template>
@@ -65,6 +65,7 @@ import { Button } from '@/Components/ui/button';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import PurposeChip from '@/Features/Admin/Responsibilities/PurposeChip.vue';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 interface ResponsibilityRow {
   is_super_admin: boolean;

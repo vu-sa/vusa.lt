@@ -8,7 +8,7 @@
           :is-dismissed="spotlight.isDismissed.value"
           @dismiss="spotlight.dismiss()"
         >
-          <SectionHeaderAction :icon="Plus" :label="$t('responsibilities.duty.add')" data-testid="responsibility-add" @click="openSheet" />
+          <SectionHeaderAction :icon="Plus" :label="entityText('add', 'role')" data-testid="responsibility-add" @click="openSheet" />
         </SpotlightPopover>
       </template>
 
@@ -52,13 +52,13 @@
         </li>
       </ul>
       <p v-else class="text-sm text-muted-foreground">
-        {{ $t('responsibilities.duty.empty') }}
+        {{ entityText('none', 'role') }}
       </p>
     </OverviewSection>
 
     <SheetForm
       v-model:open="sheetOpen"
-      :title="$t('responsibilities.sheet.title')"
+      :title="entityText('new', 'role')"
       :description="$t('responsibilities.sheet.description')"
       :save-label="$t('common.add')"
       :processing="form.processing"
@@ -170,6 +170,7 @@ import { TypeTreeSelect } from '@/Components/AdminForms/TypeTree';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { permissionLabel } from '@/Features/Admin/PermissionMatrix/permissionLabels';
+import { entityText } from '@/Utils/entityText';
 
 import type { DutyResponsibilityItem, DutyResponsibilityOptions, ResponsibilityScopeValue } from './types';
 import PurposeChip from './PurposeChip.vue';

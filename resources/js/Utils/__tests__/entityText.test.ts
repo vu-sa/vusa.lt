@@ -1,8 +1,6 @@
 import { flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { entityText } from '@/Utils/entityText';
-
 import adminEn from '../../../../lang/php_admin_en.json';
 import adminLt from '../../../../lang/php_admin_lt.json';
 
@@ -29,6 +27,9 @@ async function speak(lang: 'lt' | 'en'): Promise<void> {
   translator.setLanguage({ lang, messages: catalogues[lang]! });
   active.translator = translator;
 }
+
+// tests/setup.ts replaces the helper for every other spec.
+const { entityText } = await vi.importActual<typeof import('../entityText')>('@/Utils/entityText');
 
 describe('entityText in Lithuanian', () => {
   beforeEach(() => speak('lt'));

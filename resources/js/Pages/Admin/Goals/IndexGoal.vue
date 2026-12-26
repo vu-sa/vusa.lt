@@ -11,7 +11,7 @@
     :item-key="goal => goal.id"
     :columns
     table-fixed
-    :search-placeholder="$t('goals.search')"
+    :search-placeholder="entityText('search', 'goal')"
     @row-action="(_item, key) => deleteActions.select(key)"
   >
     <template #actions>
@@ -21,7 +21,7 @@
       <Button v-if="canCreate" as-child variant="brand">
         <Link :href="route('goals.create')">
           <Plus aria-hidden="true" />
-          {{ $t('goals.new') }}
+          {{ entityText('new', 'goal') }}
         </Link>
       </Button>
     </template>
@@ -66,9 +66,9 @@
       <EmptyState
         :mode="source.query.value.trim() || source.activeFilterCount.value ? 'no-results' : 'empty'"
         :icon="GoalIcon"
-        :title="$t('goals.empty_title')"
+        :title="entityText('empty', 'goal')"
         :description="$t('goals.empty_description')"
-        :action-label="canCreate ? $t('goals.new') : undefined"
+        :action-label="canCreate ? entityText('new', 'goal') : undefined"
         @action="router.visit(route('goals.create'))"
       />
     </template>
@@ -97,6 +97,7 @@ import { goalStatuses } from '@/Constants/statusIcons';
 import { translatedText, type Translated } from '@/Features/Admin/Goals/types';
 import type { GoalStatus } from '@/Types/enums';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 interface GoalRow {
   id: string;

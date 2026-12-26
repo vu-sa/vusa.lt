@@ -13,7 +13,7 @@
     :columns
     table-fixed
     :quick-filters
-    :search-placeholder="$t('Ieškoti banerių…')"
+    :search-placeholder="entityText('search', 'banner')"
     @row-action="(item, key) => selectRowAction(key, item)"
     @quick-filter="id => source.toggleFilter(id, '1')"
   >
@@ -21,7 +21,7 @@
       <Button v-if="canCreate && !isDeleted" as-child variant="brand">
         <Link :href="route('banners.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Naujas baneris') }}
+          {{ entityText('new', 'banner') }}
         </Link>
       </Button>
     </template>
@@ -145,7 +145,7 @@
         :icon="BannerIcon"
         :title="emptyTitle"
         :description="emptyDescription"
-        :action-label="canCreate && !isDeleted && !isFiltered ? $t('Naujas baneris') : undefined"
+        :action-label="canCreate && !isDeleted && !isFiltered ? entityText('new', 'banner') : undefined"
         @action="router.visit(route('banners.create'))"
       />
     </template>
@@ -185,6 +185,7 @@ import { BannerIcon } from '@/Components/icons';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { formatRecordDate } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
+import { entityText } from '@/Utils/entityText';
 
 type BannerRow = App.Entities.Banner;
 
@@ -297,7 +298,7 @@ const columns = computed<CollectionColumn[]>(() => [
 const isFiltered = computed(() => source.query.value.trim() !== '' || source.activeFilterCount.value > 0);
 const emptyTitle = computed(() => {
   if (isFiltered.value) return undefined;
-  return isDeleted.value ? $t('Ištrintų banerių nėra') : $t('Banerių dar nėra');
+  return isDeleted.value ? entityText('empty_trash', 'banner') : entityText('empty', 'banner');
 });
 const emptyDescription = computed(() => {
   if (isFiltered.value) return undefined;

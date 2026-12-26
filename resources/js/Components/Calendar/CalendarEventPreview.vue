@@ -16,7 +16,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="editHref">
-            {{ $t('Redaguoti renginį') }}
+            {{ entityText('edit', 'calendar') }}
           </Link>
         </Button>
       </slot>
@@ -39,6 +39,7 @@ import { computed } from 'vue';
 import { PreviewFact, PreviewFacts, PreviewPane, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { contentStatuses } from '@/Constants/statusIcons';
+import { entityText } from '@/Utils/entityText';
 
 import type { CalendarEventPreviewModel } from './calendarEventPreview';
 

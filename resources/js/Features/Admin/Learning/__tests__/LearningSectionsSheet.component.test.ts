@@ -53,7 +53,7 @@ describe('learning sections', () => {
     const wrapper = render();
     const form = vi.mocked(useForm).mock.results[0]!.value;
     await wrapper.get('[data-testid="create-section"]').trigger('click');
-    expect(wrapper.get('#section-tenant').findAll('option').map(option => option.text())).toEqual(['forms.placeholders.select_tenant', 'MIF']);
+    expect(wrapper.get('#section-tenant').findAll('option').map(option => option.text())).toEqual(['entity_actions.choose:tenant', 'MIF']);
     await wrapper.get('#section-title').setValue('Įvadas');
     await wrapper.get('#section-description').setValue('Perskaityk prieš mokymus');
     await wrapper.get('[data-testid="form-locale-en"]').trigger('click');

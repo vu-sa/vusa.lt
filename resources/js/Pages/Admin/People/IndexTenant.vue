@@ -10,14 +10,14 @@
     :item-key="tenant => String(tenant.id)"
     :columns
     table-fixed
-    :search-placeholder="$t('Ieškoti padalinių')"
+    :search-placeholder="entityText('search', 'tenant')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
     <template #actions>
       <Button v-if="canCreate" as-child variant="brand">
         <Link :href="route('tenants.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Naujas padalinys') }}
+          {{ entityText('new', 'tenant') }}
         </Link>
       </Button>
     </template>
@@ -83,6 +83,7 @@ import { ConfirmDialog } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import type { TenantInstitution } from '@/Components/AdminForms/TenantForm.vue';
+import { entityText } from '@/Utils/entityText';
 
 type TenantRow = Pick<App.Entities.Tenant, 'id' | 'fullname' | 'shortname' | 'alias' | 'type' | 'created_at' | 'updated_at'> & {
   can: { update: boolean; delete: boolean };

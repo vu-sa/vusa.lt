@@ -54,7 +54,7 @@ describe('task actions', () => {
     const [add] = getTaskActions(creation);
     const [view] = getTaskActions(completion);
 
-    expect(add).toMatchObject({ key: 'agenda', label: 'tasks.agenda.action_add_items' });
+    expect(add).toMatchObject({ key: 'agenda', label: 'entity_actions.add:agendaItem' });
     expect(add.href).toBe('/mocked/meetings.show/meeting-1?tab=agenda&action=add');
     expect(view).toMatchObject({ key: 'agenda', label: 'tasks.agenda.action_view_agenda' });
     expect(view.href).toBe('/mocked/meetings.show/meeting-1?tab=agenda');

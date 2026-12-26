@@ -23,7 +23,7 @@
     <DialogContent class="sm:max-w-md">
       <form class="grid gap-4" @submit.prevent="create">
         <DialogHeader>
-          <DialogTitle>{{ $t('files.ui.add_folder_title') }}</DialogTitle>
+          <DialogTitle>{{ entityText('add', 'folder') }}</DialogTitle>
           <DialogDescription>
             {{ $t('files.ui.add_folder_in', { folder: folderLabel }) }}
           </DialogDescription>
@@ -56,6 +56,7 @@ import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
+import { entityText } from '@/Utils/entityText';
 
 /** Creates a folder in `path`: inline above the picker's list, or as a dialog on the files page. */
 const props = defineProps<{

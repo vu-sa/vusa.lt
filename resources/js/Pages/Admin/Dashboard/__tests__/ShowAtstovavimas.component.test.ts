@@ -217,7 +217,7 @@ describe('layout', () => {
     const list = wrapper.findComponent({ name: 'InstitutionsNeedingAttention' });
     expect(list.props('limit')).toBe(3);
     expect(list.props('href')).toBe('/mano/institutions.index?mine=1');
-    expect(list.props('hrefLabel')).toBe('Visos institucijos');
+    expect(list.props('hrefLabel')).toBe('entity_actions.all:institution');
     expect(list.props('count')).toBe(4);
     expect((list.props('institutions') as { id: string; status: string | null }[]).map(row => [row.id, row.status])).toEqual([
       ['overdue', 'overdue'],
@@ -239,7 +239,7 @@ describe('layout', () => {
     expect(primary.isVisible()).toBe(true);
     const list = wrapper.findComponent({ name: 'InstitutionsNeedingAttention' });
     expect((list.props('institutions') as { id: string }[]).map(row => row.id)).toEqual(['healthy', 'non-rep']);
-    expect(list.props('hrefLabel')).toBe('Visos institucijos');
+    expect(list.props('hrefLabel')).toBe('entity_actions.all:institution');
   });
 
   it('lists only institutions the user serves in now, as the mine filter does', () => {

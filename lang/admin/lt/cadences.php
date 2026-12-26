@@ -13,7 +13,6 @@ return [
     'global' => [
         'title' => 'Bendros kadencijos',
         'description' => 'Galioja visoms institucijoms, neturinčioms savo kadencijų.',
-        'empty' => 'Kadencijų dar nėra.',
     ],
 
     'overrides' => [
@@ -21,7 +20,6 @@ return [
         'description' => 'Institucija, turinti bent vieną savo kadenciją, bendromis kadencijomis nesinaudoja. Išimtys tvarkomos pačios institucijos redagavimo lange.',
         'empty' => 'Išimčių nėra.',
         'count' => 'Kadencijų: :count',
-        'open' => 'Atidaryti instituciją',
     ],
 
     'institution' => [
@@ -44,7 +42,6 @@ return [
     ],
 
     'actions' => [
-        'add' => 'Pridėti kadenciją',
         'link_meeting' => 'Susieti su posėdžiu',
         'unlink_meeting' => 'Atsieti nuo posėdžio',
     ],

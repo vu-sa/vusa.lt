@@ -31,7 +31,7 @@
           <div v-if="canEditDuty" class="ml-auto flex items-center gap-2">
             <Label :for="`quota-${row.tenant_id}`" class="text-xs text-muted-foreground">{{ $t('Kvota') }}</Label>
             <NumberField :id="`quota-${row.tenant_id}`" v-model="row.quota" size="sm" :min="1" placeholder="∞" class="w-32" />
-            <Button type="button" variant="ghost" size="icon-sm" class="u-touch text-destructive" :aria-label="`${$t('forms.fields.remove_assignable_tenant')}: ${shortnameOf(row)}`" @click="removeRow(row.tenant_id)">
+            <Button type="button" variant="ghost" size="icon-sm" class="u-touch text-destructive" :aria-label="`${entityText('remove', 'tenant')}: ${shortnameOf(row)}`" @click="removeRow(row.tenant_id)">
               <Trash2 class="size-3.5" />
             </Button>
           </div>
@@ -72,6 +72,7 @@ import { Label } from '@/Components/ui/label';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import { NumberField } from '@/Components/ui/number-field';
 import type { UserWithPivot } from '@/Types/DutyAssignment';
+import { entityText } from '@/Utils/entityText';
 
 import { visibleAssignableTenantRows, type AssignableTenantRow } from './dutyFormRows';
 

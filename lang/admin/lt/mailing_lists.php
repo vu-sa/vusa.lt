@@ -5,7 +5,6 @@ return [
     'search' => 'Ieškok pagal adresą ar pavadinimą…',
     'import' => 'Atnaujinti iš Mailman',
     'not_configured' => 'Ryšys su Mailman nesukonfigūruotas, todėl rodomi paskutiniai išsaugoti duomenys.',
-    'empty_title' => 'Konferencijų dar nėra',
     'empty_description' => 'Konferencijos įkeliamos iš Mailman.',
 
     'modes' => [
@@ -62,12 +61,7 @@ return [
         'copy_failed' => 'Adreso nukopijuoti nepavyko.',
     ],
 
-    'edit' => [
-        'title' => 'Redaguoti konferenciją',
-    ],
-
     'create' => [
-        'title' => 'Nauja konferencija',
         'description' => 'Konferencija bus sukurta Mailman su privačiu archyvu, o gavėjus nustatysi šaltiniais.',
         'submit' => 'Sukurti konferenciją',
     ],

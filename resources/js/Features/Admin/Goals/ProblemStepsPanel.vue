@@ -7,7 +7,7 @@
         </Badge>
         <Button v-if="canUpdate" variant="outline" size="sm" voice="sentence" class="pointer-coarse:min-h-11" @click="openStep(null)">
           <Plus class="size-4" />
-          {{ $t('goals.steps.add') }}
+          {{ entityText('add', 'step') }}
         </Button>
       </template>
       <GoalStepList
@@ -50,6 +50,7 @@ import { ref } from 'vue';
 import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
 import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
+import { entityText } from '@/Utils/entityText';
 
 import GoalStepList from './GoalStepList.vue';
 import StepSheetForm from './StepSheetForm.vue';

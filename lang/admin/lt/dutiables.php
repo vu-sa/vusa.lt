@@ -215,7 +215,6 @@ return [
         'page' => [
             'title' => 'Laikotarpių tvarkyklė',
             'eyebrow' => 'Organizacija · Laikotarpių tvarkyklė',
-            'open_institution' => 'Atidaryti instituciją',
             'description' => 'Visų institucijos pareigybių laikotarpiai vienoje laiko juostoje: kas, kada ir kiek laiko ėjo pareigas.',
             'pick_institution' => 'Pasirinkti instituciją',
             'your_institutions' => 'Tavo institucijos',

@@ -174,6 +174,7 @@ import { unitProfile } from '@/Features/Admin/VisakStatistics/unitProfile';
 import type { StatisticsPeriod, StatisticsType } from '@/Features/Admin/VisakStatistics/types';
 import { useStatisticsDataset, type StatisticsQuery } from '@/Features/Admin/VisakStatistics/useStatisticsDataset';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import type { AtstovavimasTenant } from './types';
 
@@ -243,7 +244,7 @@ const periodPart = computed<PeriodPart>(() => {
 const singleUnit = computed(() => props.selectedTenantIds.length === 1);
 const unitName = computed(() => (singleUnit.value ? props.tenantOptions.find(tenant => Number(tenant.id) === props.selectedTenantIds[0])?.shortname : undefined));
 
-const storyName = computed(() => unitName.value ?? $t(filteredTenantIds.value.length > 0 ? 'visak.statistics.term.some_units' : 'visak.statistics.term.all_units'));
+const storyName = computed(() => unitName.value ?? (filteredTenantIds.value.length > 0 ? $t('visak.statistics.term.some_units') : entityText('all', 'tenant')));
 
 const periodLead = computed(() => {
   const period = $t('visak.statistics.lead', { from: formatRecordDate(props.period.from), to: formatRecordDate(props.period.to) });

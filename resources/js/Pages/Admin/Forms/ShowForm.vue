@@ -107,6 +107,7 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { ModelEnum } from '@/Types/enums';
 import { formatDateTime } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import RegistrationTable from './Components/RegistrationTable.vue';
 
@@ -174,7 +175,7 @@ const overflowActions = computed<RecordAction[]>(() => {
     actions.push({
       key: 'edit',
       group: 'edit',
-      label: $t('Redaguoti formą'),
+      label: entityText('edit', 'form'),
       icon: Edit,
       href: route('forms.edit', props.form.id),
     });

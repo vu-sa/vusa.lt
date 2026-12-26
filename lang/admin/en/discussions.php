@@ -5,7 +5,6 @@ return [
     'viewing_now' => '{1} :count viewing now|[2,*] :count viewing now',
     'topics_placeholder' => 'Ask a question or share what you learned…',
     'empty_topics' => 'No topics yet. Ask a question or share what you learned.',
-    'empty_comments' => 'No comments yet.',
     'empty_conversation' => 'No messages yet.',
     'comments_heading' => 'Comments',
     'comment_actions' => 'Comment actions',

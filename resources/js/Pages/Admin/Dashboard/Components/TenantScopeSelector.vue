@@ -102,6 +102,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
+import { entityText } from '@/Utils/entityText';
 
 import type { AtstovavimasTenant } from '../types';
 
@@ -122,7 +123,7 @@ const emit = defineEmits<{
 
 const triggerLabel = computed(() => {
   if (props.selectedTenants.length === props.tenants.length) {
-    return $t('forms.fields.all_tenants');
+    return entityText('all', 'tenant');
   }
 
   if (props.selectedTenants.length === 1) {

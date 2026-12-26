@@ -28,7 +28,6 @@ return [
         'search' => 'Search',
         'search_placeholder' => 'Name or institution',
         'institution' => 'Institution',
-        'all_institutions' => 'All institutions',
         'activity' => 'Activity',
         'any_activity' => 'Any',
         'attention' => 'Needs attention',

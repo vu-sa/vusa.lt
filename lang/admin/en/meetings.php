@@ -111,7 +111,6 @@ return [
         'documents_count' => ':count public document|:count public documents',
     ],
     'documents' => [
-        'empty_title' => 'No documents yet',
         'empty_description' => 'Link nutarimai or protokolai to this meeting — they will also show on the public meeting and event pages.',
         'picker_explainer' => 'Documents of this meeting\'s institutions, nearest to the meeting date first.',
         'none_available' => 'No unlinked documents for this institution.',
@@ -161,7 +160,6 @@ return [
         'next_item' => 'Next item',
         'other_items' => 'Other agenda items',
         'edit_visibility' => 'Change visibility',
-        'add_vote' => 'Add a vote',
         'vote_title' => 'Vote question',
         'vote_note' => 'Note',
         'main_vote' => 'Main',

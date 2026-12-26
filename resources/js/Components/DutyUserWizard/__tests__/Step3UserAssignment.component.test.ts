@@ -149,7 +149,7 @@ describe('Step3UserAssignment.vue', () => {
     wizard.setSharedDates({ startDate: '2099-06-01', endDate: '2099-06-30' });
     wizard.setCadences([{ start_date: '2099-07-01', end_date: '2100-06-30' }]);
 
-    await button(wrapper, 'Pridėti narį')!.trigger('click');
+    await button(wrapper, 'entity_actions.add:user')!.trigger('click');
     const picker = wrapper.findComponent(PersonPicker);
     expect(picker.props('takenIds')).toEqual(['open']);
     picker.vm.$emit('pick', { user: { id: 'returning', name: 'Grįžta' } });
@@ -178,7 +178,7 @@ describe('Step3UserAssignment.vue', () => {
 
     expect(wrapper.text()).toContain('Pasirinktomis datomis padalinio kvota užimta.');
     expect(wrapper.find('[data-testid="wizard-use-free-date"]').exists()).toBe(false);
-    expect(button(wrapper, 'Pridėti narį')).toBeUndefined();
+    expect(button(wrapper, 'entity_actions.add:user')).toBeUndefined();
     await button(wrapper, 'Perduoti')!.trigger('click');
     expect(wrapper.findComponent(PersonPicker).exists()).toBe(true);
   });

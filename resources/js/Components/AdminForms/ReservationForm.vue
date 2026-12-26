@@ -1,8 +1,8 @@
 <template>
   <FormPage
-    :title="form.name || $t('Nauja rezervacija')"
-    :bar-title="$t('Nauja rezervacija')"
-    :head-title="$t('Nauja rezervacija')"
+    :title="form.name || entityText('new', 'reservation')"
+    :bar-title="entityText('new', 'reservation')"
+    :head-title="entityText('new', 'reservation')"
     :lead="$t('reservations.cart.checkout_lead')"
     :entity-type="ModelEnum.RESERVATION"
     :back-href="route('reservations.index')"
@@ -204,6 +204,7 @@ import type { StatusPresentation } from '@/Constants/statusIcons';
 import { ResourceSelectDialog } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { ModelEnum } from '@/Types/enums';
+import { entityText } from '@/Utils/entityText';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 

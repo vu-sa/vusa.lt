@@ -47,7 +47,7 @@
       :empty-text="$t('Šiai institucijai dar nėra suplanuota susitikimų.')"
     >
       <template v-if="displayMeetings.length > 0 && meetingsTab" #actions>
-        <SectionHeaderAction :label="$t('Visi posėdžiai')" trailing-chevron @click="$emit('navigate-tab', 'meetings')" />
+        <SectionHeaderAction :label="entityText('all', 'meeting')" trailing-chevron @click="$emit('navigate-tab', 'meetings')" />
       </template>
 
       <!-- Cards from md; below it a swipeable row, so three cards never make the phone overview three screens long. -->
@@ -85,6 +85,7 @@ import MeetingCard from '@/Components/Meetings/MeetingCard.vue';
 import { EmptyState, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import type { DutyWithUsers, UserWithPivot } from '@/Types/DutyAssignment';
 import type { InstitutionOverviewData, InstitutionPageData } from '@/Types/InstitutionPage';
+import { entityText } from '@/Utils/entityText';
 
 import InstitutionDutiesSection from './InstitutionDutiesSection.vue';
 

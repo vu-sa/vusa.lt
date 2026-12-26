@@ -13,7 +13,7 @@
       :item-key="resourceKey"
       :columns
       table-fixed
-      :search-placeholder="$t('Ieškoti išteklių')"
+      :search-placeholder="entityText('search', 'resource')"
       @quick-filter="toggleQuickFilter"
       @row-action="(_item, key) => collectionActions.select(key)"
     >
@@ -33,7 +33,7 @@
         <Button v-if="canCreate" as-child variant="brand">
           <Link :href="route('resources.create')">
             <Plus aria-hidden="true" />
-            {{ $t('Naujas išteklius') }}
+            {{ entityText('new', 'resource') }}
           </Link>
         </Button>
       </template>
@@ -194,9 +194,9 @@
         <EmptyState
           mode="empty"
           :icon="ResourceIcon"
-          :title="$t('Išteklių dar nėra')"
+          :title="entityText('empty', 'resource')"
           :description="$t('Čia atsiras rezervuojami ištekliai. Pridėk pirmąjį, kad kiti galėtų jį užsisakyti.')"
-          :action-label="canCreate ? $t('Naujas išteklius') : undefined"
+          :action-label="canCreate ? entityText('new', 'resource') : undefined"
           :action-href="canCreate ? route('resources.create') : undefined"
         />
       </template>
@@ -242,6 +242,7 @@ import { notReservableStatus } from '@/Constants/statusIcons';
 import { useResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import type { ResourceSearchResult } from '@/Search/core/types';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   reservationCart: ReservationCart | null;

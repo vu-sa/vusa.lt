@@ -36,8 +36,6 @@ return [
 
     'index' => [
         'lead' => 'A responsibility says what a duty does and grants the permissions that work needs. Give it to a duty, a duty type or a whole institution.',
-        'search' => 'Search responsibilities',
-        'create' => 'New responsibility',
         'purpose' => 'System purpose',
         'access_only' => 'Access',
         'sort_purpose' => 'With a purpose first',
@@ -48,7 +46,6 @@ return [
     ],
 
     'form' => [
-        'create' => 'New responsibility',
         'title_hint' => 'Shown in lists and on the duty page.',
         'title_example' => 'e.g. Communication',
         'description_hint' => 'This text is shown to people who hold this responsibility.',
@@ -161,15 +158,12 @@ return [
     'duty' => [
         'title' => 'Responsibilities',
         'description' => 'What this duty does. Responsibilities also grant the permissions that work needs.',
-        'empty' => 'No responsibilities',
-        'add' => 'Add responsibility',
         'remove_confirm' => 'Remove the responsibility “:name”?',
         'via_duty_type' => 'Via the type ":name"',
         'via_institution' => 'Via the institution ":name"',
     ],
 
     'sheet' => [
-        'title' => 'New responsibility',
         'description' => 'The duty\'s holders receive the responsibility and its permissions. When it has a system purpose, say what they are responsible for.',
         'responsibility' => 'Responsibility',
         'only_yours' => 'You can only give responsibilities you hold yourself.',

@@ -28,7 +28,6 @@ return [
         'search' => 'Paieška',
         'search_placeholder' => 'Vardas arba institucija',
         'institution' => 'Institucija',
-        'all_institutions' => 'Visos institucijos',
         'activity' => 'Aktyvumas',
         'any_activity' => 'Bet koks',
         'attention' => 'Reikia dėmesio',

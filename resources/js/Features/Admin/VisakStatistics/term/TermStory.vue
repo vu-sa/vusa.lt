@@ -135,7 +135,7 @@
                 <ArrowDown class="size-4" aria-hidden="true" /> {{ $t('visak.statistics.term.start.scroll') }}
               </Button>
               <Button v-if="entry.scene === 'ended' && example" variant="outline" voice="sentence" class="mt-6 self-start" data-testid="term-example" @click="openExample">
-                {{ $t('visak.statistics.term.ended.example') }}
+                {{ entityText('open', 'meeting') }}
               </Button>
 
               <div v-if="actionsFor(entry.scene).length > 0" :class="[entry.scene === 'ended' ? 'mt-2' : 'mt-6', 'flex flex-col items-start gap-2']">
@@ -174,6 +174,7 @@ import { NativeSelect } from '@/Components/ui/native-select';
 import { Popover as PopoverRoot, PopoverAnchor, PopoverContent } from '@/Components/ui/popover';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import type { StatisticsRow } from '../statisticsViews';
 import type { StatisticsComparison, StatisticsCoverage, StatisticsMeetingRecord, StatisticsPeriod } from '../types';

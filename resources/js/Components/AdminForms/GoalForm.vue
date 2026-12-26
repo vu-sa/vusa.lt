@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="goalTitle || $t('goals.new')"
+    :title="goalTitle || entityText('new', 'goal')"
     :bar-title
     :entity-type="ModelEnum.GOAL"
     required-note
@@ -122,7 +122,7 @@
 
     <template v-if="isEditing && enableDelete" #danger-zone>
       <FormDangerZone
-        :label="$t('goals.delete')"
+        :label="entityText('delete', 'goal')"
         :title="$t('goals.delete_confirm')"
         :description="$t('goals.delete_description')"
         @confirm="emit('delete')"
@@ -156,6 +156,7 @@ import { goalStatuses, statusRoleClasses } from '@/Constants/statusIcons';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { GoalStatus, ModelEnum } from '@/Types/enums';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 interface Translated { lt: string; en: string }
 interface DutyOption { id: string; name: string; institution: string | null; tenant_id: number | null }
@@ -199,7 +200,7 @@ const form = useForm({
 
 const isEditing = computed(() => Boolean(form.id));
 const goalTitle = computed(() => form.title.lt || form.title.en);
-const barTitle = computed(() => (isEditing.value ? getTranslatedValue(props.goal?.title) || $t('goals.new') : $t('goals.new')));
+const barTitle = computed(() => (isEditing.value ? getTranslatedValue(props.goal?.title) || entityText('new', 'goal') : entityText('new', 'goal')));
 
 const fieldIds = {
   'title.lt': 'goal-title',

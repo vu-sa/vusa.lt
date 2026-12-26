@@ -40,7 +40,7 @@
     :quick-filters
     :columns
     table-fixed
-    :search-placeholder="$t('Ieškoti dokumentų...')"
+    :search-placeholder="entityText('search', 'document')"
     @row-action="(item, key) => selectRowAction(key, item)"
     @quick-filter="toggleQuickFilter"
   >
@@ -137,7 +137,7 @@
       <EmptyState
         mode="empty"
         :icon="DocumentIcon"
-        :title="$t('Dokumentų dar nėra')"
+        :title="entityText('empty', 'document')"
         :description="$t('Dokumentai automatiškai sinchronizuojami iš SharePoint archyvo.')"
       />
     </template>
@@ -184,6 +184,7 @@ import type { DocumentSearchResult } from '@/Search/core/types';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { formatRecordDate, formatDate } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
+import { entityText } from '@/Utils/entityText';
 
 const { formatNearDate } = useDateFormatter();
 

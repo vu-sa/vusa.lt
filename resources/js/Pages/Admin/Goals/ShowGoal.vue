@@ -58,9 +58,9 @@
       <EmptyState
         v-if="!steps.length"
         :icon="ListChecks"
-        :title="$t('goals.steps.empty_title')"
+        :title="entityText('empty', 'step')"
         :description="$t('goals.steps.empty_description')"
-        :action-label="can.update ? $t('goals.steps.add') : undefined"
+        :action-label="can.update ? entityText('add', 'step') : undefined"
         @action="openStep(null)"
       />
     </template>
@@ -175,6 +175,7 @@ import { translatedText, type GoalStep, type Translated } from '@/Features/Admin
 import type { GoalStatus } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
 import { safeHref } from '@/Utils/safeHref';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   goal: {
@@ -236,13 +237,13 @@ const sections = computed<RecordPageSection[]>(() => [
 ]);
 
 const primaryAction = computed<RecordAction | undefined>(() => (props.can.update
-  ? { key: 'add-step', label: $t('goals.steps.add'), icon: Plus }
+  ? { key: 'add-step', label: entityText('add', 'step'), icon: Plus }
   : undefined));
 
 const overflowActions = computed<RecordAction[]>(() => [
   ...(props.can.update ? [{ key: 'edit', group: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('goals.edit', props.goal.id) }] : []),
   ...(props.goal.public_url ? [{ key: 'public', group: 'view' as const, label: $t('goals.public_link'), icon: ExternalLink, href: props.goal.public_url, external: true }] : []),
-  ...(props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('goals.delete'), icon: Trash2, destructive: true }] : []),
+  ...(props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: entityText('delete', 'goal'), icon: Trash2, destructive: true }] : []),
 ]);
 
 function handleAction(key: string): void {

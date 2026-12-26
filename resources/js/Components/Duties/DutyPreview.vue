@@ -22,7 +22,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti pareigybę') }}
+            {{ entityText('open', 'duty') }}
           </Link>
         </Button>
       </slot>
@@ -75,6 +75,7 @@ import { computed } from 'vue';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, type PreviewChipItem } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
+import { entityText } from '@/Utils/entityText';
 
 import InflectedDutyName from './InflectedDutyName.vue';
 import type { DutyPreviewModel } from './dutyPreview';

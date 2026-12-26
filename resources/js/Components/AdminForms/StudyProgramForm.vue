@@ -1,7 +1,7 @@
 <template>
   <FormPage
-    :title="title || (isCreate ? $t('Nauja studijų programa') : $t('Studijų programa'))"
-    :bar-title="isCreate ? $t('Nauja studijų programa') : getTranslatedValue(studyProgram.name, undefined, $t('Studijų programa'))"
+    :title="title || (isCreate ? entityText('new', 'studyProgram') : $t('Studijų programa'))"
+    :bar-title="isCreate ? entityText('new', 'studyProgram') : getTranslatedValue(studyProgram.name, undefined, $t('Studijų programa'))"
     :entity-type="ModelEnum.STUDY_PROGRAM"
     required-note
     :back-href="route('studyPrograms.index')"
@@ -133,7 +133,7 @@
 
     <template v-if="enableDelete && !isCreate && !inUse" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti studijų programą')"
+        :label="entityText('delete', 'studyProgram')"
         :title="$t('Ištrinti studijų programą?')"
         :description="$t('Studijų programa bus perkelta į šiukšliadėžę.')"
         @confirm="emit('delete')"
@@ -160,6 +160,7 @@ import { getDegreeOptions } from '@/Utils/Degrees';
 import { STUDY_LANGUAGES, type StudyLanguage } from '@/Utils/studyLanguages';
 import { ModelEnum } from '@/Types/enums';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 import StudyLanguageTags from './StudyLanguageTags.vue';
 import TenantSelectField from './TenantSelectField.vue';

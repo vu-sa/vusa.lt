@@ -181,7 +181,6 @@ return [
     'campaign_spotlight' => 'Pasirink, ar klausi apie veiklą, ar prašai papildyti posėdžių įrašus.',
     'send_section' => 'Ką ir kam išsiųsime',
     'skip_section' => 'Kam laiško nesiųsime',
-    'all_tenants' => 'Visi padaliniai',
     'delivery' => [
         'immediate' => 'Laiškas dabar',
         'digest' => 'Pranešimų santrauka',

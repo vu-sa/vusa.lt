@@ -5,7 +5,6 @@ return [
         'rules' => 'Reservation rules',
         'filters' => [
             'tenant' => 'Tenant',
-            'tenant_all' => 'All tenants',
         ],
         'not_yours' => 'This resource belongs to :tenant — you cannot approve it.',
     ],
@@ -45,7 +44,6 @@ return [
             'close_description' => 'The time has passed, but the items were never handed out. Reject the request or record what happened.',
         ],
         'browse_categories' => 'What can you borrow?',
-        'all_resources' => 'All resources',
         'requester_empty_title' => 'You have no active reservations',
         'requester_empty_description' => 'Browse tenant equipment, add what you need, and submit a reservation for your event.',
         'how_it_works' => [

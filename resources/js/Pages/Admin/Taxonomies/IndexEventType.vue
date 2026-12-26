@@ -12,7 +12,7 @@
     :columns
     :row-muted="item => !item.is_active"
     table-fixed
-    :search-placeholder="$t('Ieškoti renginių tipų…')"
+    :search-placeholder="entityText('search', 'eventType')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
     <template #actions>
@@ -28,7 +28,7 @@
       </Button>
       <Button v-if="canCreate && !isDeleted" variant="brand" @click="openSheet()">
         <Plus aria-hidden="true" />
-        {{ $t('Naujas renginio tipas') }}
+        {{ entityText('new', 'eventType') }}
       </Button>
     </template>
 
@@ -85,9 +85,9 @@
       <EmptyState
         mode="empty"
         :icon="CalendarIcon"
-        :title="isDeleted ? $t('Ištrintų renginių tipų nėra') : $t('Renginių tipų dar nėra')"
+        :title="isDeleted ? entityText('empty_trash', 'eventType') : entityText('empty', 'eventType')"
         :description="isDeleted ? $t('Šiukšliadėžėje nėra pašalintų renginių tipų.') : $t('Sukurk renginio tipą renginiams grupuoti.')"
-        :action-label="canCreate && !isDeleted ? $t('Naujas renginio tipas') : undefined"
+        :action-label="canCreate && !isDeleted ? entityText('new', 'eventType') : undefined"
         @action="openSheet()"
       />
     </template>
@@ -146,6 +146,7 @@ import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 import EventTypeReorderSheet, { type ReorderableEventType } from '@/Features/Admin/EventTypes/EventTypeReorderSheet.vue';
 import EventTypeSheetForm from '@/Features/Admin/EventTypes/EventTypeSheetForm.vue';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 type EventTypeRow = App.Entities.EventType & {
   name: { lt: string; en: string };

@@ -44,7 +44,6 @@ return [
     'form' => [
         'new_link' => 'New navigation link',
         'edit_link' => 'Navigation link',
-        'delete_link' => 'Delete navigation item',
         'section_emphasis' => 'Emphasis',
         'name' => 'Name',
         'footer_category_url_hint' => 'Leave empty to show this column heading as plain text instead of a link.',

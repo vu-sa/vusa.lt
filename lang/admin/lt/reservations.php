@@ -5,7 +5,6 @@ return [
         'rules' => 'Rezervacijų taisyklės',
         'filters' => [
             'tenant' => 'Padalinys',
-            'tenant_all' => 'Visi padaliniai',
         ],
         'not_yours' => 'Šis išteklius priklauso padaliniui :tenant — jo tvirtinti negali.',
     ],
@@ -45,7 +44,6 @@ return [
             'close_description' => 'Laikas pasibaigė, bet ištekliai nebuvo išduoti. Atmesk užklausą arba pažymėk, kas nutiko.',
         ],
         'browse_categories' => 'Ką gali pasiskolinti?',
-        'all_resources' => 'Visi ištekliai',
         'requester_empty_title' => 'Aktyvių rezervacijų neturi',
         'requester_empty_description' => 'Naršyk padalinių išteklius, pridėk reikiamus daiktus ir pateik rezervaciją renginiui.',
         'how_it_works' => [

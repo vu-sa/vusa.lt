@@ -12,7 +12,7 @@
     table-fixed
     :selectable="mergeMode"
     :trash="{ resource: 'users', count: deletedCount, active: isTrash }"
-    :search-placeholder="$t('Ieškoti narių')"
+    :search-placeholder="entityText('search', 'user')"
     :quick-filters
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
     @quick-filter="toggleQuickFilter"
@@ -96,7 +96,7 @@
       <EmptyState
         mode="empty"
         :icon="UserIcon"
-        :title="isTrash ? $t('Ištrintų narių nėra') : $t('Narių dar nėra')"
+        :title="isTrash ? entityText('empty_trash', 'user') : entityText('empty', 'user')"
         :description="isTrash ? undefined : $t('users.index.empty_description')"
         :action-label="canCreate && !isTrash ? $t('Naujas narys (-ė)') : undefined"
         :action-href="canCreate && !isTrash ? route('users.create') : undefined"
@@ -157,6 +157,7 @@ import { useCollectionRecordActions } from '@/Components/Collection/useCollectio
 import { isTrashView, useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 import { MemberTermsSummary, termYearSpan } from '@/Features/Admin/Occupancy';
+import { entityText } from '@/Utils/entityText';
 
 type UserRow = App.Entities.User & {
   duties_count?: number;

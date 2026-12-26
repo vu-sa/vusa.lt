@@ -397,6 +397,7 @@ import { Skeleton } from '@/Components/ui/skeleton';
 import type { TenantType, ResponsibilityPurpose, ResponsibilityScope } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
 import { formatDate, todayIso } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 interface DutyTerm {
   duty_id: string;
@@ -772,8 +773,8 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   }
 
   if (canManageDuty.value) {
-    actions.push({ key: 'edit', group: 'edit', label: $t('Redaguoti pareigybę'), icon: Edit3 });
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti pareigybę'), icon: Trash2, destructive: true });
+    actions.push({ key: 'edit', group: 'edit', label: entityText('edit', 'duty'), icon: Edit3 });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'duty'), icon: Trash2, destructive: true });
   }
 
   return actions;

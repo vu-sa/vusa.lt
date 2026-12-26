@@ -376,7 +376,7 @@ describe('AssignDutyUserSheet.vue', () => {
     it('asks for the duty and treats the member as fixed', () => {
       const wrapper = mountSheet({ duty: null, user: person });
 
-      expect(wrapper.text()).toContain('Pridėti pareigybę');
+      expect(wrapper.text()).toContain('entity_actions.add:duty');
       expect(wrapper.find('[data-testid="duty-search"]').exists()).toBe(true);
       expect(wrapper.find('[data-testid="member-search"]').exists()).toBe(false);
       expect(wrapper.text()).toContain('Ona');
@@ -491,7 +491,7 @@ describe('AssignDutyUserSheet.vue', () => {
     it('shows the member and no search, and reads the description as translations', () => {
       const wrapper = mountSheet({ dutiable, duty: null });
 
-      expect(wrapper.text()).toContain('Redaguoti pareigybės laikotarpį');
+      expect(wrapper.text()).toContain('entity_actions.edit:dutiable');
       expect(wrapper.text()).toContain('Jonas Jonaitis');
       expect(wrapper.text()).toContain('Sekretorius');
       expect(wrapper.find('[data-testid="member-search"]').exists()).toBe(false);

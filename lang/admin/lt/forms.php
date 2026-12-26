@@ -56,7 +56,6 @@ return [
         'ex_officio_period_managed' => 'Laikotarpis atkartojamas iš šaltinio pareigybės, todėl čia neredaguojamas. Ši pareiga baigsis kartu su ja.',
         'assignable_tenants' => 'Padaliniai, galintys skirti atstovus',
         'tenant_quota' => 'Kvota',
-        'remove_assignable_tenant' => 'Pašalinti padalinį',
         'external_duty_badge' => 'Kito padalinio',
         'manage_unit_representatives' => 'Tvarkyti padalinio atstovus',
         'cross_tenant_duty_notice' => 'Ši pareigybė priklauso kitam padaliniui — gali tvarkyti tik savo padalinio atstovus.',
@@ -69,7 +68,6 @@ return [
         'show_pronouns' => 'Rodyti įvardžius',
         'tenant' => 'Padalinys',
         'tenants' => 'Padaliniai',
-        'all_tenants' => 'Visi padaliniai',
         'is_active' => 'Ar aktyvus?',
         'banner_logo' => 'Logotipas',
         'banner_logo_help' => 'Čia logotipas rodomas tokio dydžio, kokį matys lankytojai. Jo neįkėlus, svetainėje rodomas banerio pavadinimas.',
@@ -128,7 +126,6 @@ return [
     'placeholders' => [
         'banner_title' => 'pvz. Rudens stovykla',
         'select_degree' => 'Pasirink laipsnį',
-        'select_tenant' => 'Pasirink padalinį',
         'select_tenants' => 'Pasirink padalinius...',
         'select_category' => 'Pasirinkti kategoriją...',
     ],

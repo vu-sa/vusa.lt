@@ -1,7 +1,7 @@
 <template>
   <FormPage
-    :title="resourceTitle || (isEditing ? $t('Išteklius') : $t('Naujas išteklius'))"
-    :bar-title="isEditing ? getTranslatedValue(resource.name, undefined, $t('Išteklius')) : $t('Naujas išteklius')"
+    :title="resourceTitle || (isEditing ? $t('Išteklius') : entityText('new', 'resource'))"
+    :bar-title="isEditing ? getTranslatedValue(resource.name, undefined, $t('Išteklius')) : entityText('new', 'resource')"
     :lead="isEditing ? undefined : $t('Pridėk ištekliaus pavadinimą, vietą ir kiekį — nuotraukas ir aprašymą galėsi papildyti vėliau.')"
     :entity-type="ModelEnum.RESOURCE"
     required-note
@@ -166,7 +166,7 @@
       <div class="flex items-center justify-between gap-4">
         <div>
           <h2 class="text-sm font-semibold text-destructive">
-            {{ $t('Ištrinti išteklių') }}
+            {{ entityText('delete', 'resource') }}
           </h2>
           <p class="text-xs text-muted-foreground">
             {{ $t('Išteklius bus perkeltas į šiukšlinę; esamos rezervacijos liks istorijoje.') }}
@@ -210,6 +210,7 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { RESOURCE_PLACEHOLDERS } from '@/Constants/I18n/Placeholders';
 import { ModelEnum } from '@/Types/enums';
+import { entityText } from '@/Utils/entityText';
 
 import type { ResourceCreationTemplate, ResourceMediaEntry, ResourceEditType } from './resourceFormTypes';
 import TenantSelectField from './TenantSelectField.vue';

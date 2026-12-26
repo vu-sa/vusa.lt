@@ -11,7 +11,7 @@
         <span>{{ $t('rich-content.tenant_scope') }}</span>
         <div class="flex gap-1">
           <Button size="xs" variant="ghost" class="h-6 px-2 text-xs" :disabled="isAllSelected" @click.stop="selectAll">
-            {{ $t('rich-content.tenant_scope_all') }}
+            {{ entityText('all', 'tenant') }}
           </Button>
           <Button size="xs" variant="ghost" class="h-6 px-2 text-xs" :disabled="isNoneSelected" @click.stop="selectNone">
             {{ $t('rich-content.tenant_scope_none') }}
@@ -62,6 +62,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
+import { entityText } from '@/Utils/entityText';
 
 const modelValue = defineModel<'all' | number[] | undefined>();
 
@@ -97,7 +98,7 @@ function selectNone(): void {
 }
 
 const triggerLabel = computed(() => {
-  if (isAllSelected.value) return $t('rich-content.tenant_scope_all');
+  if (isAllSelected.value) return entityText('all', 'tenant');
   if (isNoneSelected.value) return $t('rich-content.tenant_scope_none');
 
   const selected = modelValue.value as number[];

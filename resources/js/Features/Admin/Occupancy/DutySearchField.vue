@@ -7,7 +7,7 @@
     :selected
     selected-test-id="duty-search-selected"
     :clear-label="$t('Pakeisti pareigybę')"
-    :empty-message="$t('Pareigybių nerasta')"
+    :empty-message="entityText('not_found', 'duty')"
     :searching="isSearching"
     :loading-more="isLoadingMore"
     :has-more="collection.hasMoreResults.value"
@@ -27,6 +27,7 @@ import InlineSearchField from '@/Components/Pickers/InlineSearchField.vue';
 import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import type { MapperContext } from '@/Search/admin/Utils/searchHitMappers';
+import { entityText } from '@/Utils/entityText';
 
 /** What the sheet needs from a `duties` search document. */
 export interface DutyHit {

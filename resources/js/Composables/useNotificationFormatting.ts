@@ -31,6 +31,7 @@ import {
 import { formatNearDate } from '@/Utils/dateTime';
 import { getEntityTypeDefinition, type EntityCategory } from '@/Constants/entityTypes';
 import { ModelEnum } from '@/Types/enums';
+import { entityText } from '@/Utils/entityText';
 
 export interface NotificationAction {
   label: string;
@@ -258,7 +259,7 @@ export function getNotificationTitle(notification: Notification): string {
   switch (type) {
     case 'ModelCommented':
     case 'CommentPostedNotification':
-      return $t('New Comment');
+      return entityText('new', 'comment');
     case 'MemberRegistered':
     case 'MemberRegistrationNotification':
       return $t('New Member Registration');
@@ -272,7 +273,7 @@ export function getNotificationTitle(notification: Notification): string {
     case 'TaskOverdueNotification':
       return $t('Overdue Tasks');
     case 'TaskCreatedNotification':
-      return $t('New Task');
+      return entityText('new', 'task');
     case 'TaskReminderNotification':
       return $t('Task Reminder');
     case 'ReservationStatusChangedNotification':

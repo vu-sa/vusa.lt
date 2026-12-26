@@ -9,7 +9,7 @@
       >
         <Button size="sm" variant="outline" voice="sentence" class="u-touch" data-testid="relationship-link-add" @click="openCreate">
           <Plus class="size-4" aria-hidden="true" />
-          {{ $t('Pridėti ryšį') }}
+          {{ entityText('add', 'relationship') }}
         </Button>
       </SpotlightPopover>
     </template>
@@ -44,7 +44,7 @@
       </li>
     </ul>
     <p v-else class="text-sm text-muted-foreground">
-      {{ $t('Ryšių nėra.') }}
+      {{ entityText('none', 'relationship') }}
     </p>
   </OverviewSection>
 
@@ -83,6 +83,7 @@ import { ConfirmDialog, OverviewSection } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { InstitutionTypeLinkScope } from '@/Types/enums';
+import { entityText } from '@/Utils/entityText';
 
 import type { PassTemplateOption, RelationKindOption, RelationshipLinkRow, RelationshipSubject, RelationshipTypeOption } from './types';
 import RelationshipLinkSheet from './RelationshipLinkSheet.vue';

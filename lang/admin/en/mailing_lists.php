@@ -5,7 +5,6 @@ return [
     'search' => 'Search by address or name…',
     'import' => 'Refresh from Mailman',
     'not_configured' => 'The Mailman connection is not configured, so the last saved data is shown.',
-    'empty_title' => 'No mailing lists yet',
     'empty_description' => 'Mailing lists are imported from Mailman.',
 
     'modes' => [
@@ -62,12 +61,7 @@ return [
         'copy_failed' => 'Could not copy the address.',
     ],
 
-    'edit' => [
-        'title' => 'Edit mailing list',
-    ],
-
     'create' => [
-        'title' => 'New mailing list',
         'description' => 'The list is created in Mailman with a private archive; you set its recipients with sources.',
         'submit' => 'Create mailing list',
     ],

@@ -9,7 +9,7 @@
     :item-key="item => String(item.id)"
     :columns
     table-fixed
-    :search-placeholder="$t('Ieškoti darbotvarkės klausimų')"
+    :search-placeholder="entityText('search', 'agendaItem')"
     @row-action="(_item, key) => collectionActions.select(key)"
   >
     <template #row="{ item, actions: recordActions, view }">
@@ -66,6 +66,7 @@ import { EmptyState } from '@/Components/Patterns';
 import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import type { AgendaItemSearchResult } from '@/Search/core/types';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   /** The user's own padaliniai: a first visit starts filtered to them. */

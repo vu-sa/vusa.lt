@@ -19,7 +19,7 @@
           v-if="canScopeByInstitutionType"
           v-model="selectedTypes"
           :options="institutionTypes"
-          :placeholder="$t('visak.tenant_scope.all_institution_types')"
+          :placeholder="entityText('all', 'institutionType')"
           :empty-text="$t('common.nothing_found')"
           :max-visible-tags="1"
           class="min-w-0 sm:min-w-72"
@@ -148,6 +148,7 @@ import { MultiSelect } from '@/Components/ui/multi-select';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { OverviewSection } from '@/Components/Patterns';
 import RepresentativeShareBar, { type ShareSegment } from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
+import { entityText } from '@/Utils/entityText';
 
 import InstitutionAttentionSkeleton from './Components/InstitutionAttentionSkeleton.vue';
 import TenantRepMetrics from './Components/TenantRepMetrics.vue';

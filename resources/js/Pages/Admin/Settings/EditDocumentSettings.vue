@@ -104,7 +104,7 @@
         :description="$t('settings.document_settings.recommendations_description')" @dismiss="spotlight.dismiss"
       >
         <Button v-if="form.recommendations.length < 20" type="button" variant="outline" data-testid="add-document-recommendation" @click="addRecommendation">
-          <Plus class="size-4" />{{ $t('settings.document_settings.add_recommendation') }}
+          <Plus class="size-4" />{{ entityText('add', 'document') }}
         </Button>
       </SpotlightPopover>
       <p v-if="form.errors.recommendations" class="text-sm text-destructive">
@@ -112,7 +112,7 @@
       </p>
     </FormPanel>
     <CollectionSelectDialog
-      :open="pickerIndex !== null" collection="documents" :title="$t('settings.document_settings.choose_document')"
+      :open="pickerIndex !== null" collection="documents" :title="entityText('choose', 'document')"
       base-filter-by="is_active:=true" :disabled-ids="selectedDocumentIds"
       @update:open="value => { if (!value) pickerIndex = null; }" @confirm="selectDocument"
     />
@@ -136,6 +136,7 @@ import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { CollectionSelectDialog } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { entityText } from '@/Utils/entityText';
 
 interface ContentTypeOption {
   value: string;
@@ -183,7 +184,7 @@ const pickerIndex = ref<number | null>(null);
 const selectedDocumentIds = computed(() => new Set(form.recommendations
   .filter((_, index) => index !== pickerIndex.value)
   .map(rule => `documents-${rule.document_id}`)));
-const documentTitle = (id: string) => selectedDocuments[id] ?? $t('settings.document_settings.choose_document');
+const documentTitle = (id: string) => selectedDocuments[id] ?? entityText('choose', 'document');
 const recommendationError = (index: number) => Object.entries(form.errors)
   .find(([key]) => key.startsWith(`recommendations.${index}.`))?.[1];
 function openPicker(index: number): void {

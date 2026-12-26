@@ -33,7 +33,7 @@
           :description="$t('meetings.announce.link_hint')"
           :confirm-label="$t('Susieti')"
           :search-placeholder="$t('Ieškoti renginio pagal pavadinimą...')"
-          :empty-message="$t('Renginių nerasta')"
+          :empty-message="entityText('not_found', 'calendar')"
           @confirm="linkEvent"
         >
           <template #trigger>
@@ -64,6 +64,7 @@ import { DialogDescription } from 'reka-ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import CollectionSelectDialog from '@/Components/Pickers/CollectionSelectDialog.vue';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   open: boolean;

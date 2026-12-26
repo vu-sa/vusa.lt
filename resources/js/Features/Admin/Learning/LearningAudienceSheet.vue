@@ -29,7 +29,7 @@
         </FormFieldWrapper>
         <TenantSelectField v-if="!canTargetEverywhere" id="audience-tenant" v-model="form.tenant_id" :tenants />
         <FormFieldWrapper v-else id="audience-tenant" :label="$t('learning_library.fields.tenant')">
-          <NativeSelect id="audience-tenant" v-model="form.tenant_id" :placeholder-value="null" placeholder-selectable :options="tenants.map(tenant => ({ value: tenant.id, label: tenant.shortname }))" :placeholder="$t('learning_library.audiences.all_units')" />
+          <NativeSelect id="audience-tenant" v-model="form.tenant_id" :placeholder-value="null" placeholder-selectable :options="tenants.map(tenant => ({ value: tenant.id, label: tenant.shortname }))" :placeholder="entityText('all', 'tenant')" />
         </FormFieldWrapper>
       </template>
       <FormFieldWrapper v-if="!isSystem" id="audience-importance" :label="$t('learning_library.fields.importance')" :hint="$t('learning_library.fields.importance_hint')" required>
@@ -68,6 +68,7 @@ import InlineCollectionSelect from '@/Components/Pickers/InlineCollectionSelect.
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import DutySearchField, { type DutyHit } from '@/Features/Admin/Occupancy/DutySearchField.vue';
 import { LearningAudienceType, LearningImportance, LearningStage, LearningStepKind } from '@/Types/enums';
+import { entityText } from '@/Utils/entityText';
 
 import type { LearningAudienceDraft, LearningAudienceOptions } from './types';
 

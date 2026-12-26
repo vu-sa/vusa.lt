@@ -56,7 +56,6 @@ return [
         'ex_officio_period_managed' => 'The period mirrors the source duty and cannot be edited here. This seat ends when that one does.',
         'assignable_tenants' => 'Tenants that may assign representatives',
         'tenant_quota' => 'Quota',
-        'remove_assignable_tenant' => 'Remove tenant',
         'external_duty_badge' => 'Other tenant',
         'manage_unit_representatives' => 'Manage tenant representatives',
         'cross_tenant_duty_notice' => 'This duty belongs to another tenant — you can only manage your tenant\'s representatives.',
@@ -69,7 +68,6 @@ return [
         'show_pronouns' => 'Show pronouns',
         'tenant' => 'Tenant',
         'tenants' => 'Tenants',
-        'all_tenants' => 'All tenants',
         'is_active' => 'Is active?',
         'banner_logo' => 'Logo',
         'banner_logo_help' => 'The logo is shown here at the size visitors see. Without one, the website shows the banner\'s title.',
@@ -128,7 +126,6 @@ return [
     'placeholders' => [
         'banner_title' => 'e.g. Autumn camp',
         'select_degree' => 'Select a degree',
-        'select_tenant' => 'Select a tenant',
         'select_tenants' => 'Select tenants...',
         'select_category' => 'Select a category...',
     ],

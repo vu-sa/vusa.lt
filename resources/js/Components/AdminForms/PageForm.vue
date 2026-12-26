@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="form.title || (isCreate ? $t('Naujas puslapis') : $t('Puslapis'))"
+    :title="form.title || (isCreate ? entityText('new', 'page') : $t('Puslapis'))"
     :bar-title
     entity-type="page"
     :back-href="route('pages.index')"
@@ -163,7 +163,7 @@
             :title="$t('Tėvinis puslapis')"
             :confirm-label="$t('common.select')"
             :search-placeholder="$t('Ieškoti puslapio pagal pavadinimą...')"
-            :empty-message="$t('Puslapių nerasta')"
+            :empty-message="entityText('not_found', 'page')"
             @confirm="onParentConfirm"
           >
             <template #trigger>
@@ -249,7 +249,7 @@
 
     <template v-if="!isCreate && enableDelete" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti puslapį')"
+        :label="entityText('delete', 'page')"
         :title="$t('Ištrinti puslapį?')"
         :description="$t('Puslapis bus perkeltas į šiukšlinę.')"
         @confirm="emit('delete')"
@@ -280,6 +280,7 @@ import { CollectionSelectDialog } from '@/Components/Pickers';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Textarea } from '@/Components/ui/textarea';
 import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
+import { entityText } from '@/Utils/entityText';
 
 import { getContentType, type BlockWidth } from '../RichContent/Types';
 import RichContentFormElement from '../RichContent/RichContentFormElement.vue';
@@ -368,7 +369,7 @@ if (!Array.isArray(form.highlights)) {
 
 const pageBaseUrl = computed(() => resolveTenantPublicHost(form.tenant_id as number));
 
-const barTitle = computed(() => (isCreate.value ? $t('Naujas puslapis') : (editor.savedRecord.value.title || $t('Puslapis'))));
+const barTitle = computed(() => (isCreate.value ? entityText('new', 'page') : (editor.savedRecord.value.title || $t('Puslapis'))));
 
 const currentStatusPresentation = computed<StatusPresentation>(() =>
   editor.savedRecord.value.is_active ? contentStatuses.published : contentStatuses.draft);
@@ -457,7 +458,7 @@ const languageLabels = computed(() => ({
   editHint: $t('Susieja tą patį turinį kita kalba.'),
   dialogTitle: $t('Kitos kalbos puslapis'),
   searchPlaceholder: $t('Ieškoti puslapio pagal pavadinimą...'),
-  emptyMessage: $t('Puslapių nerasta'),
+  emptyMessage: entityText('not_found', 'page'),
 }));
 
 const parentDialogOpen = ref(false);

@@ -72,7 +72,6 @@ return [
         'types_description' => 'Pasirink, kurių institucijų tipų posėdžiai bus rodomi viešai kontaktų puslapiuose. Pavyzdžiui: studijų kolegija, KAP taryba, studijų programų komitetas.',
         'types_label' => 'Institucijų tipai',
         'types_placeholder' => 'Pasirinkti institucijų tipus',
-        'no_types_found' => 'Institucijų tipų nerasta.',
     ],
 
     // Atstovavimas settings page
@@ -110,9 +109,7 @@ return [
         'no_types_found' => 'Dokumentų tipų nerasta.',
         'recommendations_title' => 'Svarbiausi dokumentai',
         'recommendations_description' => 'Dokumentas rodomas virš paieškos rezultatų, kai visi ieškomi žodžiai yra vienoje jo frazėje, pvz., „įstat“ atitinka „VU SA įstatai“. Frazes atskirk kableliais; galūnės atpažįstamos automatiškai.',
-        'choose_document' => 'Pasirink dokumentą',
         'phrases_label' => 'Rodyti ieškant (frazes atskirk kableliais)',
-        'add_recommendation' => 'Pridėti dokumentą',
         'when_empty' => 'Rodyti ir tuščioje paieškoje',
         'pause' => 'Laikinai išjungti',
         'phrases_placeholder' => 'pvz. įstatai, VU SA įstatai',
@@ -159,6 +156,5 @@ return [
         'privacy_page_label' => 'Privatumo politikos puslapis',
         'privacy_page_placeholder' => 'Nepasirinkta',
         'privacy_page_search_placeholder' => 'Ieškoti puslapio pagal pavadinimą...',
-        'privacy_page_empty' => 'Puslapių nerasta.',
     ],
 ];

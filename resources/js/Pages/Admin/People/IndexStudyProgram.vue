@@ -14,7 +14,7 @@
     table-fixed
     :selectable="mergeMode"
     :trash="{ resource: 'studyPrograms', count: deletedCount, active: isTrash }"
-    :search-placeholder="$t('Ieškoti studijų programų')"
+    :search-placeholder="entityText('search', 'studyProgram')"
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
     <template #actions>
@@ -31,7 +31,7 @@
       <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('studyPrograms.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja studijų programa') }}
+          {{ entityText('new', 'studyProgram') }}
         </Link>
       </Button>
     </template>
@@ -106,6 +106,7 @@ import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
+import { entityText } from '@/Utils/entityText';
 
 type StudyProgramRow = App.Entities.StudyProgram & {
   tenant?: { id: number; shortname: string } | null;

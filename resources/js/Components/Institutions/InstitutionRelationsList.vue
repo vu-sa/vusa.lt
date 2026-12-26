@@ -8,7 +8,7 @@
           :is-dismissed="spotlight.isDismissed.value"
           @dismiss="spotlight.dismiss()"
         >
-          <SectionHeaderAction :icon="Plus" :label="$t('Pridėti ryšį')" data-testid="relationship-link-add" @click="openCreate" />
+          <SectionHeaderAction :icon="Plus" :label="entityText('add', 'relationship')" data-testid="relationship-link-add" @click="openCreate" />
         </SpotlightPopover>
       </template>
 
@@ -34,7 +34,7 @@
         </section>
       </div>
       <p v-else class="text-sm text-muted-foreground">
-        {{ $t('Ryšių nėra.') }}
+        {{ entityText('none', 'relationship') }}
       </p>
 
       <p class="mt-1 text-xs text-muted-foreground" data-slot="institution-relations-note">
@@ -84,6 +84,7 @@ import type { PassTemplateOption, RelationKindOption, RelationshipLinkRow } from
 import { useDocsHref } from '@/Composables/useDocsHref';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { entityText } from '@/Utils/entityText';
 
 import InactiveInstitutionBadge from './InactiveInstitutionBadge.vue';
 
@@ -186,8 +187,8 @@ const linkLabel = (row: RelationRow, link: RelationshipLinkRow, label: string) =
 
 const rowActions = (row: RelationRow): AdminRecordAction[] => props.canManage
   ? row.links.flatMap(link => [
-      { key: `edit:${link.id}`, label: linkLabel(row, link, $t('Redaguoti ryšį')), icon: Pencil, role: 'edit' as const, menuOnly: true },
-      { key: `remove:${link.id}`, label: linkLabel(row, link, $t('Pašalinti ryšį')), icon: Trash2, destructive: true },
+      { key: `edit:${link.id}`, label: linkLabel(row, link, entityText('edit', 'relationship')), icon: Pencil, role: 'edit' as const, menuOnly: true },
+      { key: `remove:${link.id}`, label: linkLabel(row, link, entityText('remove', 'relationship')), icon: Trash2, destructive: true },
     ])
   : [];
 

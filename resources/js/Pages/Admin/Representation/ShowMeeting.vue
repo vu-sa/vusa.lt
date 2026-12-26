@@ -44,8 +44,8 @@
         variant="outline"
         size="icon-lg"
         voice="sentence"
-        :aria-label="$t('Redaguoti posėdį')"
-        :title="$t('Redaguoti posėdį')"
+        :aria-label="entityText('edit', 'meeting')"
+        :title="entityText('edit', 'meeting')"
         data-testid="meeting-edit"
         @click="showMeetingModal = true"
       >
@@ -300,6 +300,7 @@ import { enterMeeting } from '@/Composables/useRecordTrail';
 import { useLiveChanges } from '@/Composables/useLiveChanges';
 import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';
 import { countIncompleteTasks } from '@/Composables/useTaskUrgency';
+import { entityText } from '@/Utils/entityText';
 
 const props = withDefaults(defineProps<{
   meeting: MeetingRecord;
@@ -559,7 +560,7 @@ const primaryAction = computed<RecordAction | undefined>(() => {
   }
 
   if (props.abilities.update) {
-    return { key: 'edit', label: $t('Redaguoti posėdį'), icon: Edit };
+    return { key: 'edit', label: entityText('edit', 'meeting'), icon: Edit };
   }
 
   return undefined;
@@ -594,7 +595,7 @@ const fillActions = computed<RecordNextAction[]>(() => [
   ...(!props.readOnly && !showActivity.value
     ? [{
         key: 'comment',
-        label: $t('Pridėti komentarą'),
+        label: entityText('add', 'comment'),
         icon: getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare,
         run: revealComments,
       }]
@@ -605,7 +606,7 @@ const overflowActions = computed<RecordAction[]>(() => {
   const actions: RecordAction[] = [];
 
   if (props.abilities.attachInstitution) {
-    actions.push({ key: 'attach-institution', group: 'work', label: $t('Pridėti instituciją'), icon: Link2 });
+    actions.push({ key: 'attach-institution', group: 'work', label: entityText('add', 'institution'), icon: Link2 });
   }
 
   if (props.abilities.update && (props.meeting.institutions?.length ?? 0) > 1) {
@@ -613,7 +614,7 @@ const overflowActions = computed<RecordAction[]>(() => {
       actions.push({
         key: `detach-institution:${institution.id}`,
         group: 'change',
-        label: `${$t('Pašalinti instituciją')}: ${institution.name}`,
+        label: `${entityText('remove', 'institution')}: ${institution.name}`,
         icon: Link2,
         destructive: true,
       });

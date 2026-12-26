@@ -59,7 +59,7 @@
       <EmptyState
         :mode="source.query.value.trim() || source.activeFilterCount.value ? 'no-results' : 'empty'"
         :icon="MailingListIcon"
-        :title="$t('mailing_lists.empty_title')"
+        :title="entityText('empty', 'mailingList')"
         :description="mailmanConfigured ? $t('mailing_lists.empty_description') : $t('mailing_lists.not_configured')"
       />
     </template>
@@ -87,6 +87,7 @@ import MailingListSheetForm from '@/Features/Admin/MailingLists/MailingListSheet
 import type { MailingListSummary } from '@/Features/Admin/MailingLists/types';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { formatDate, formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 const { formatNearDate } = useDateFormatter();
 

@@ -374,7 +374,6 @@ return [
     'tag_alias_none' => 'No tag',
     'tenant_scope' => 'Tenants',
     'tenant_scope_current' => 'This tenant',
-    'tenant_scope_all' => 'All tenants',
     'tenant_scope_none' => 'None',
     'tenant_scope_selected' => 'Selected tenants',
     'tenant_scope_selected_count' => 'Selected: :count',

@@ -41,7 +41,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti išteklių') }}
+            {{ entityText('open', 'resource') }}
           </Link>
         </Button>
       </slot>
@@ -158,6 +158,7 @@ import { notReservableStatus } from '@/Constants/statusIcons';
 import type { ResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import type { ResourceSearchResult } from '@/Search/core/types';
 import { formatDateTime } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import type { ReservationAvailabilityRow, ResourceManager } from './types';
 

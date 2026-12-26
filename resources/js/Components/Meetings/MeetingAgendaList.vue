@@ -2,7 +2,7 @@
   <EmptyState
     v-if="sortedItems.length === 0"
     :icon="ListOrdered"
-    :title="$t('Darbotvarkės klausimų nėra')"
+    :title="entityText('none', 'agendaItem')"
     :description="canAdd ? $t('meetings.agenda.empty_description') : $t('meetings.agenda.empty_readonly')"
     :class="['border-border u-panel-ground', tabbed ? [ATTACH_TO_RECORD_TABS_CLASS, 'border-x border-b'] : 'border']"
   >
@@ -124,6 +124,7 @@ import {
 } from '@/Composables/useAgendaItemStyling';
 import { useLiveRowMotion } from '@/Composables/useLiveRowMotion';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { entityText } from '@/Utils/entityText';
 
 interface RedactedAgendaListItem {
   id: string;

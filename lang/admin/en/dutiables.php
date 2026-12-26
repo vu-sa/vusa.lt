@@ -215,7 +215,6 @@ return [
         'page' => [
             'title' => 'Period manager',
             'eyebrow' => 'Organisation · Period manager',
-            'open_institution' => 'Open institution',
             'description' => 'Every duty period of an institution on one timeline: who held which seat, when and for how long.',
             'pick_institution' => 'Choose an institution',
             'your_institutions' => 'Your institutions',

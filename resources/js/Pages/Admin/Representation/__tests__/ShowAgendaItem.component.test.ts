@@ -245,7 +245,7 @@ describe('ShowAgendaItem.vue', () => {
     expect(wrapper.find('[data-testid="record-add-menu"]').exists()).toBe(false);
     expect(wrapper.find('[data-slot="record-actions"] [data-testid^="record-fill-action-"]').exists()).toBe(false);
     expect(actions.map(button => button.text())).toEqual([
-      'Pridėti komentarą',
+      'entity_actions.add:comment',
       'meetings.item.description_add',
       'meetings.item.student_position_add',
       'Susieti problemą',
@@ -255,10 +255,10 @@ describe('ShowAgendaItem.vue', () => {
     expect(wrapper.find('[data-testid="agenda-item-description"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="activity"]').exists()).toBe(false);
 
-    await action('Pridėti komentarą').trigger('click');
+    await action('entity_actions.add:comment').trigger('click');
     await wrapper.vm.$nextTick();
     expect(wrapper.find('[data-testid="activity"]').exists()).toBe(true);
-    expect(wrapper.findAll('[data-testid^="record-fill-action-"]').map(button => button.text())).not.toContain('Pridėti komentarą');
+    expect(wrapper.findAll('[data-testid^="record-fill-action-"]').map(button => button.text())).not.toContain('entity_actions.add:comment');
 
     wrapper.findComponent({ name: 'RecordActivity' }).vm.$emit('cancelEmpty');
     await wrapper.vm.$nextTick();
@@ -302,7 +302,7 @@ describe('ShowAgendaItem.vue', () => {
     const wrapper = createWrapper({ commentsCount: 2 });
 
     expect(wrapper.find('[data-testid="activity"]').exists()).toBe(true);
-    expect(wrapper.findAll('[data-testid^="record-fill-action-"]').map(button => button.text())).not.toContain('Pridėti komentarą');
+    expect(wrapper.findAll('[data-testid^="record-fill-action-"]').map(button => button.text())).not.toContain('entity_actions.add:comment');
   });
 
   it('hides empty parts and the next-actions strip from read-only viewers', async () => {

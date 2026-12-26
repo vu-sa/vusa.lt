@@ -15,7 +15,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="editHref">
-            {{ $t('Redaguoti puslapį') }}
+            {{ entityText('edit', 'page') }}
           </Link>
         </Button>
         <Button v-if="publicUrl" as-child variant="outline" size="sm">
@@ -51,6 +51,7 @@ import { Button } from '@/Components/ui/button';
 import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { stripHtml } from '@/Search/admin/Utils/html';
 import type { PageSearchResult } from '@/Search/core/types';
+import { entityText } from '@/Utils/entityText';
 
 import { pageStatus } from './pageStatus';
 

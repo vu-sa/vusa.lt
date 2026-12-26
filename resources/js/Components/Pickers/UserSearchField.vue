@@ -9,7 +9,7 @@
     :selected
     selected-test-id="member-search-selected"
     :clear-label="$t('Pakeisti narį')"
-    :empty-message="$t('Narių nerasta')"
+    :empty-message="entityText('not_found', 'user')"
     :hide-empty="allowCreate"
     :searching="isFetching"
     :is-disabled
@@ -23,7 +23,7 @@
         <div class="min-w-0">
           <p class="flex items-center gap-1.5 truncate text-sm font-medium text-foreground">
             {{ modelValue.name }}
-            <span v-if="modelValue.isNew" :class="chipClass" data-testid="member-search-new">{{ $t('Naujas narys') }}</span>
+            <span v-if="modelValue.isNew" :class="chipClass" data-testid="member-search-new">{{ entityText('new', 'user') }}</span>
           </p>
           <p v-if="modelValue.email" class="truncate text-xs text-muted-foreground">
             {{ modelValue.email }}
@@ -98,6 +98,7 @@ import { useApi } from '@/Composables/useApi';
 import { useDuplicateUserCheck } from '@/Components/AdminForms/useDuplicateUserCheck';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { normalizeUserApiHit } from '@/Search/admin/Utils/searchHitMappers';
+import { entityText } from '@/Utils/entityText';
 
 import InlineSearchField from './InlineSearchField.vue';
 

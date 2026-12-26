@@ -12,7 +12,7 @@
     :columns
     table-fixed
     :row-muted="isInactive"
-    :search-placeholder="$t('Ieškoti institucijų')"
+    :search-placeholder="entityText('search', 'institution')"
     :trash="{ resource: 'institutions', count: deletedCount, active: isTrash }"
     :quick-filters
     :selectable="!isTrash"
@@ -23,7 +23,7 @@
       <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('institutions.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja institucija') }}
+          {{ entityText('new', 'institution') }}
         </Link>
       </Button>
     </template>
@@ -147,9 +147,9 @@
         v-else
         mode="empty"
         :icon="InstitutionIcon"
-        :title="isTrash ? $t('Ištrintų institucijų nėra') : $t('Institucijų dar nėra')"
+        :title="isTrash ? entityText('empty_trash', 'institution') : entityText('empty', 'institution')"
         :description="isTrash ? undefined : $t('Čia atsiras VU SA ir VU organai. Sukūrusi instituciją, jos puslapyje pridėsi pareigybes ir narius.')"
-        :action-label="canCreate && !isTrash ? $t('Nauja institucija') : undefined"
+        :action-label="canCreate && !isTrash ? entityText('new', 'institution') : undefined"
         :action-href="canCreate && !isTrash ? route('institutions.create') : undefined"
       />
     </template>
@@ -195,6 +195,7 @@ import {
 import type { InstitutionSearchResult } from '@/Search/core/types';
 import { formatRecordDate } from '@/Utils/dateTime';
 import { localizedRoute } from '@/Utils/LocalizedRoutes';
+import { entityText } from '@/Utils/entityText';
 
 type InstitutionRow = InstitutionSearchResult & { force_delete_blocked_reason?: string | null };
 

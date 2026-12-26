@@ -15,7 +15,7 @@
       </div>
 
       <p v-else-if="isEmpty" class="text-sm text-muted-foreground" data-slot="fileable-files-empty">
-        {{ $t('Failų dar nėra') }}<template v-if="canUpload">
+        {{ entityText('empty', 'file') }}<template v-if="canUpload">
           — {{ $t('Nutempk failus čia arba spausk „Įkelti failus“.') }}
         </template>
       </p>
@@ -125,6 +125,7 @@ import { type FileableFileType, fileTypeLabel } from '@/Constants/fileTypes';
 import { useDocsHref } from '@/Composables/useDocsHref';
 import { useToasts } from '@/Composables/useToasts';
 import { safeHref } from '@/Utils/safeHref';
+import { entityText } from '@/Utils/entityText';
 
 import type { FileableFileItem } from './types';
 import FileableUploadSheet from './FileableUploadSheet.vue';

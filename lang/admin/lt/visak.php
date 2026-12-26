@@ -5,7 +5,6 @@ return [
     'institution_unfollowed' => 'Nebeseki institucijos',
     'cannot_unfollow_duty_institution' => 'Institucijos, kurioje atstovauji, nebesekti negalima',
     'tenant_scope' => [
-        'all_institution_types' => 'Visi institucijų tipai',
         'title' => 'Rodomi padaliniai',
         'description' => 'Pasirinkimas taikomas institucijų suvestinei, atstovų aktyvumui ir laiko juostai.',
         'selected_count' => 'Pasirinkta: :count',
@@ -163,9 +162,6 @@ return [
             'view_label' => 'Rodinys',
             'color_label' => 'Spalvos pagal',
         ],
-        'outcomes' => [
-            'empty' => 'Balsavimų nėra',
-        ],
         'formats' => [
             'title' => 'Posėdžių formatas',
             'in_person' => 'Gyvas posėdis',
@@ -295,7 +291,6 @@ return [
             'steps' => 'Žingsniai',
             'follow' => 'Sekti',
             'follow_all' => 'Visi',
-            'all_units' => 'Visi padaliniai',
             'some_units' => 'Pasirinkti padaliniai',
             'group_single' => 'Institucijos',
             'hidden' => 'Rodyti dar :count',
@@ -342,7 +337,6 @@ return [
             'ended' => [
                 'title' => 'Pagal studentų poziciją',
                 'info' => 'Tuščiaviduriai taškai yra posėdžiai be darbotvarkės arba rezultatų.',
-                'example' => 'Atverti posėdį',
                 'previous' => 'Ankstesnis posėdis',
                 'next' => 'Kitas posėdis',
             ],

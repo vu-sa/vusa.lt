@@ -112,7 +112,7 @@
               v-if="showModal"
               collection="documents"
               :confirm-label="$t('common.add')"
-              :empty-message="$t('Dokumentų nerasta')"
+              :empty-message="entityText('not_found', 'document')"
               :search-placeholder="$t('Ieškoti dokumento...')"
               @confirm="onDocumentConfirm"
             />
@@ -157,6 +157,7 @@ import FileSelector from '@/Components/FileManager/FileSelector.vue';
 import { InlineCollectionSelect } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Spinner } from '@/Components/ui/spinner';
+import { entityText } from '@/Utils/entityText';
 
 import { BUTTON_LINK_CLASS } from './composables/useTiptapCommands';
 import { linkTargetProvider, type LinkTarget } from './linkTargets';

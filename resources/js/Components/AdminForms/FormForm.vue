@@ -219,7 +219,7 @@
       <div class="flex items-center justify-between gap-4">
         <div>
           <h2 class="text-sm font-semibold text-destructive">
-            {{ $t('Ištrinti formą') }}
+            {{ entityText('delete', 'form') }}
           </h2>
           <p class="text-xs text-muted-foreground">
             {{ $t('Forma bus perkelta į šiukšlinę; visi jos atsakymai bus išsaugoti.') }}
@@ -287,6 +287,7 @@ import { ModelEnum } from '@/Types/enums';
 import { localizedSlug } from '@/Utils/LocalizedRoutes';
 import { generateSlug } from '@/Utils/String';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 import TenantSelectField from './TenantSelectField.vue';
 import PermalinkField from './PermalinkField.vue';

@@ -3,8 +3,6 @@
 return [
     'collection' => [
         'title' => 'Užduotys',
-        'all_tasks' => 'Visos užduotys',
-        'search' => 'Ieškoti užduočių…',
         'sort_due' => 'Pagal terminą',
         'sort_newest' => 'Naujausios',
         'column_task' => 'Užduotis',
@@ -82,12 +80,10 @@ return [
     'orphaned' => 'Objektas ištrintas',
     'orphaned_description' => 'Įrašas, kuriam priskirta ši užduotis, nebeegzistuoja, todėl užduotis niekada nebus užbaigta automatiškai.',
     'agenda' => [
-        'action_add_items' => 'Pridėti darbotvarkės klausimą',
         'action_view_agenda' => 'Peržiūrėti darbotvarkę',
     ],
     'manager' => [
         'all_done' => 'Viskas atlikta!',
-        'no_tasks_found' => 'Užduočių nerasta.',
         'completes_automatically' => 'Ši užduotis užsibaigia automatiškai',
         'cannot_complete_manually' => 'Negali rankiniu būdu užbaigti šios užduoties',
         'update_status_failed' => 'Nepavyko atnaujinti užduoties būsenos',

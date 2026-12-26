@@ -43,7 +43,7 @@
                   </span>
                   <button type="button" :data-tour="idx === 1 ? 'gantt-institution-row' : undefined"
                     class="cursor-pointer truncate text-left hover:underline focus-visible:underline focus-visible:outline-none"
-                    :aria-label="$t('Atidaryti instituciją') + ': ' + labelFor(row.institutionId!)"
+                    :aria-label="entityText('open', 'institution') + ': ' + labelFor(row.institutionId!)"
                     @click="visitInstitution(row.institutionId!, $event)"
                     @auxclick.middle.prevent="visitInstitution(row.institutionId!, $event)"
                     @keydown.enter.prevent="visitInstitution(row.institutionId!, $event)">
@@ -95,6 +95,7 @@ import { Globe, Link2, Lock, MailQuestion } from '@lucide/vue';
 
 import { useVacationPeriods } from '@/Composables/useVacationPeriods';
 import { useGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
+import { entityText } from '@/Utils/entityText';
 
 import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from './types';
 import { ganttColors } from './ganttColors';

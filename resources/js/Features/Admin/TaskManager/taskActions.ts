@@ -13,6 +13,7 @@ import {
   isPeriodicityGapTask,
   type TaskDisplayData,
 } from '@/Composables/useTaskPresentation';
+import { entityText } from '@/Utils/entityText';
 
 export type TaskActionKey = 'open' | 'report' | 'agenda' | 'complete' | 'delete';
 
@@ -44,7 +45,7 @@ export function getTaskActions(task: TaskDisplayData): TaskAction[] {
     const isCreation = isAgendaCreationTask(task);
     actions.push({
       key: 'agenda',
-      label: isCreation ? $t('tasks.agenda.action_add_items') : $t('tasks.agenda.action_view_agenda'),
+      label: isCreation ? entityText('add', 'agendaItem') : $t('tasks.agenda.action_view_agenda'),
       shortLabel: isCreation ? $t('tasks.short_actions.agenda_add') : $t('tasks.short_actions.agenda_view'),
       icon: isCreation ? FilePlus2 : FileCheck,
       href: agendaUrl,

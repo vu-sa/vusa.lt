@@ -44,7 +44,6 @@ return [
     'form' => [
         'new_link' => 'Nauja navigacijos nuoroda',
         'edit_link' => 'Navigacijos nuoroda',
-        'delete_link' => 'Ištrinti navigacijos elementą',
         'section_emphasis' => 'Pabrėžimas',
         'name' => 'Pavadinimas',
         'footer_category_url_hint' => 'Palik tuščią, kad ši stulpelio antraštė būtų rodoma kaip paprastas tekstas, o ne nuoroda.',

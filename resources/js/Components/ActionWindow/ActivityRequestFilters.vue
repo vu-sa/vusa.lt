@@ -4,7 +4,7 @@
       :aria-label="$t('forms.fields.tenants')"
       :model-value="selectedTenants"
       :options="tenants"
-      :placeholder="$t('activity_requests.all_tenants')"
+      :placeholder="entityText('all', 'tenant')"
       :empty-text="$t('common.nothing_found')"
       :max-visible-tags="2"
       @update:model-value="setTenants"
@@ -28,6 +28,7 @@ import { useActionWindow, type ActionWindowInstitutionRef } from '@/Composables/
 import { InstitutionScope, TenantType } from '@/Types/enums';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import { NativeSelect } from '@/Components/ui/native-select';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{ institutions: ActionWindowInstitutionRef[] }>();
 const { draft, updateActivityRequest } = useActionWindow();

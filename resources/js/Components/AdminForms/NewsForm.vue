@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="form.title || (isCreate ? $t('Nauja naujiena') : $t('Naujiena'))"
+    :title="form.title || (isCreate ? entityText('new', 'news') : $t('Naujiena'))"
     :bar-title
     entity-type="news"
     :required-note="true"
@@ -192,7 +192,7 @@
 
     <template v-if="!isCreate && enableDelete" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti naujieną')"
+        :label="entityText('delete', 'news')"
         :title="$t('Ištrinti naujieną?')"
         :description="$t('Naujiena bus perkelta į šiukšlinę.')"
         @confirm="emit('delete')"
@@ -224,6 +224,7 @@ import { newsTemplate } from '@/Types/formTemplates';
 import { formatDateTime } from '@/Utils/dateTime';
 import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
 import { stripHtmlTags } from '@/Utils/String';
+import { entityText } from '@/Utils/entityText';
 
 import RichContentFormElement from '../RichContent/RichContentFormElement.vue';
 import type { ContentPart } from '../RichContent/Types';
@@ -337,7 +338,7 @@ const publicNewsUrl = computed(() => {
   }, saved.lang ?? 'lt');
 });
 
-const barTitle = computed(() => (isCreate.value ? $t('Nauja naujiena') : (editor.savedRecord.value.title || $t('Naujiena'))));
+const barTitle = computed(() => (isCreate.value ? entityText('new', 'news') : (editor.savedRecord.value.title || $t('Naujiena'))));
 
 // The redirect note is a consequence of an edit, so it appears only once there is one.
 const permalinkChanged = computed(() => Boolean(editor.savedRecord.value.permalink) && form.permalink !== editor.savedRecord.value.permalink);
@@ -384,6 +385,6 @@ const languageLabels = computed(() => ({
   editHint: $t('Susieja tą patį turinį kita kalba.'),
   dialogTitle: $t('Kitos kalbos naujiena'),
   searchPlaceholder: $t('Ieškoti naujienos pagal pavadinimą...'),
-  emptyMessage: $t('Naujienų nerasta'),
+  emptyMessage: entityText('not_found', 'news'),
 }));
 </script>

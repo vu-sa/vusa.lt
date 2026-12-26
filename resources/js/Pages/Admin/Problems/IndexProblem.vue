@@ -12,7 +12,7 @@
     :columns
     table-fixed
     :quick-filters
-    :search-placeholder="$t('Ieškoti problemų…')"
+    :search-placeholder="entityText('search', 'problem')"
     @row-action="(item, key) => selectRowAction(key, item)"
     @quick-filter="toggleQuickFilter"
   >
@@ -30,7 +30,7 @@
       <Button v-if="canCreate && !isDeleted" as-child variant="brand">
         <Link :href="route('problems.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja problema') }}
+          {{ entityText('new', 'problem') }}
         </Link>
       </Button>
     </template>
@@ -109,9 +109,9 @@
       <EmptyState
         :mode="isFiltered ? 'no-results' : 'empty'"
         :icon="ProblemIcon"
-        :title="isDeleted ? $t('Ištrintų problemų nėra') : $t('Problemų dar nėra')"
+        :title="isDeleted ? entityText('empty_trash', 'problem') : entityText('empty', 'problem')"
         :description="isDeleted ? $t('Šiukšliadėžėje nėra pašalintų problemų.') : $t('Registruok studentų problemas ir sek sprendimo eigą.')"
-        :action-label="canCreate && !isDeleted ? $t('Nauja problema') : undefined"
+        :action-label="canCreate && !isDeleted ? entityText('new', 'problem') : undefined"
         @action="router.visit(route('problems.create'))"
       />
     </template>
@@ -151,6 +151,7 @@ import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Com
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { problemStatuses, type ProblemStatus } from '@/Constants/statusIcons';
 import { formatRecordDate, formatDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   data: ProblemRow[];

@@ -114,6 +114,11 @@ vi.mock('laravel-vue-i18n', () => ({
   getActiveLanguage: vi.fn(() => 'lt'),
 }));
 
+// Keys stay verbatim in specs, so keep the entity in the text: 'entity_actions.edit:duty'.
+vi.mock('@/Utils/entityText', () => ({
+  entityText: (action: string, entity: string) => `entity_actions.${action}:${entity}`,
+}));
+
 // Add global properties to Vue component instances for testing
 
 config.global.mocks = {

@@ -1,7 +1,7 @@
 <template>
   <FormPage
-    :title="localizedTitle || (isCreate ? $t(`types.${typeKind}.create`) : $t('Tipas'))"
-    :bar-title="isCreate ? $t(`types.${typeKind}.create`) : getTranslatedValue(type.title, undefined, $t('Tipas'))"
+    :title="localizedTitle || (isCreate ? entityText('new', typeKind) : $t('Tipas'))"
+    :bar-title="isCreate ? entityText('new', typeKind) : getTranslatedValue(type.title, undefined, $t('Tipas'))"
     :entity-type
     required-note
     :back-href="route(`${resource}.index`)"
@@ -180,6 +180,7 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { meetingKindOptions } from '@/Constants/meetingKinds';
 import type { AgendaTemplateSchema } from '@/Types/AgendaTemplate';
 import { InstitutionScope, MeetingKind, ModelEnum } from '@/Types/enums';
+import { entityText } from '@/Utils/entityText';
 
 import TiptapEditor from '../TipTap/TiptapEditor.vue';
 

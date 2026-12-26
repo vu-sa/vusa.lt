@@ -13,7 +13,7 @@
         ref="searchInput"
         size="sm"
         :model-value="search"
-        :placeholder="$t('files.ui.search_placeholder')"
+        :placeholder="entityText('search', 'file')"
         :clear-label="$t('common.clear_search')"
         :loading="searching"
         class="flex-1 basis-32 @3xl/toolbar:max-w-md"
@@ -125,6 +125,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/Components/ui/dropdown-menu';
+import { entityText } from '@/Utils/entityText';
 
 import { relativeToRoot, ROOT_PATH } from '../utils';
 import type { FileViewMode, SortDir, SortKey, TypeFilter } from '../types';

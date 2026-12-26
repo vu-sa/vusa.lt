@@ -5,7 +5,6 @@ return [
     'institution_unfollowed' => 'Institution unfollowed',
     'cannot_unfollow_duty_institution' => 'Cannot unfollow an institution you represent',
     'tenant_scope' => [
-        'all_institution_types' => 'All institution types',
         'title' => 'Displayed tenants',
         'description' => 'This selection scopes the institution summary, representative activity, and timeline.',
         'selected_count' => 'Selected: :count',
@@ -163,9 +162,6 @@ return [
             'view_label' => 'View',
             'color_label' => 'Colour by',
         ],
-        'outcomes' => [
-            'empty' => 'No votes',
-        ],
         'formats' => [
             'title' => 'Meeting format',
             'in_person' => 'In-person meeting',
@@ -295,7 +291,6 @@ return [
             'steps' => 'Steps',
             'follow' => 'Follow',
             'follow_all' => 'Everyone',
-            'all_units' => 'All tenants',
             'some_units' => 'Selected tenants',
             'group_single' => 'Institutions',
             'hidden' => 'Show :count more',
@@ -342,7 +337,6 @@ return [
             'ended' => [
                 'title' => 'Matching the student position',
                 'info' => 'Hollow dots are meetings without an agenda or results.',
-                'example' => 'Open a meeting',
                 'previous' => 'Previous meeting',
                 'next' => 'Next meeting',
             ],

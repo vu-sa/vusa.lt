@@ -34,7 +34,7 @@
       <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('pages.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Naujas puslapis') }}
+          {{ entityText('new', 'page') }}
         </Link>
       </Button>
     </template>
@@ -120,9 +120,9 @@
       <EmptyState
         mode="empty"
         :icon="PageIcon"
-        :title="isTrash ? $t('Ištrintų puslapių nėra') : $t('Puslapių dar nėra')"
+        :title="isTrash ? entityText('empty_trash', 'page') : entityText('empty', 'page')"
         :description="isTrash ? undefined : $t('Puslapis – tai ilgesnis, rečiau keičiamas turinys: apie mus, kontaktai, taisyklės.')"
-        :action-label="canCreate && !isTrash ? $t('Naujas puslapis') : undefined"
+        :action-label="canCreate && !isTrash ? entityText('new', 'page') : undefined"
         :action-href="canCreate && !isTrash ? route('pages.create') : undefined"
       />
     </template>
@@ -173,6 +173,7 @@ import {
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import type { PageSearchResult } from '@/Search/core/types';
 import { formatDate, formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 type PageRow = PageSearchResult & {
   deleted_at?: string | null;

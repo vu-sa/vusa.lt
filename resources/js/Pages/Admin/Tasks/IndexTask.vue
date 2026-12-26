@@ -11,14 +11,14 @@
     :columns
     table-fixed
     :quick-filters
-    :search-placeholder="$t('tasks.collection.search')"
+    :search-placeholder="entityText('search', 'task')"
     @row-action="(item, key) => runAction(item, key as TaskActionKey)"
     @quick-filter="toggleQuickFilter"
   >
     <template v-if="scope === 'mine' && canViewAllTasks" #actions>
       <Button as-child variant="outline" size="lg">
         <Link :href="route('tasks.summary')">
-          {{ $t('tasks.collection.all_tasks') }}
+          {{ entityText('all', 'task') }}
           <ArrowRight aria-hidden="true" />
         </Link>
       </Button>
@@ -140,6 +140,7 @@ import TaskCompletionControl from '@/Features/Admin/TaskManager/TaskCompletionCo
 import TaskPreview from '@/Features/Admin/TaskManager/TaskPreview.vue';
 import TaskRow from '@/Features/Admin/TaskManager/TaskRow.vue';
 import { TaskActionType } from '@/Types/TaskTypes';
+import { entityText } from '@/Utils/entityText';
 
 const TaskDetailDialog = defineAsyncComponent(() => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'));
 

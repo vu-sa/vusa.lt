@@ -236,6 +236,7 @@ import {
   summarizeStates,
   type ReservationResourceState,
 } from '@/Utils/ReservationStatus';
+import { entityText } from '@/Utils/entityText';
 
 const { formatNearDate } = useDateFormatter();
 
@@ -325,7 +326,7 @@ const resourceTenants = computed(() => {
 });
 
 const tenantFilterOptions = computed(() => [
-  { value: 'all', label: `${$t('reservations.dashboard.filters.tenant_all')} · ${props.reservation.resources.length}` },
+  { value: 'all', label: `${entityText('all', 'tenant')} · ${props.reservation.resources.length}` },
   ...resourceTenants.value.map(tenant => ({
     value: tenant.id,
     label: `${$t(tenant.shortname)} · ${tenant.count}`,
@@ -394,7 +395,7 @@ const primaryAction = computed<ActionDescriptor | undefined>(() => {
     return { key: 'lend-all', label: count > 1 ? `${verb} (${count})` : verb, icon: PackageCheck };
   }
 
-  return props.can.update ? { key: 'add-resource', label: $t('Pridėti išteklių'), icon: Plus } : undefined;
+  return props.can.update ? { key: 'add-resource', label: entityText('add', 'resource'), icon: Plus } : undefined;
 });
 
 /** What the header and the overdue alert act on, so the list does not offer the same again. */
@@ -408,7 +409,7 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
   if (props.can.update && (showDecisionAsPrimary.value || showLendAsPrimary.value)) {
-    actions.push({ key: 'add-resource', group: 'work', label: $t('Pridėti išteklių'), icon: Plus });
+    actions.push({ key: 'add-resource', group: 'work', label: entityText('add', 'resource'), icon: Plus });
   }
 
   if (canAddUsers.value) {
@@ -426,7 +427,7 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   actions.push({ key: 'copy-link', group: 'view', label: $t('common.copy_link'), icon: Link2 });
 
   if (props.can.delete) {
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti rezervaciją'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'reservation'), icon: Trash2, destructive: true });
   }
 
   return actions;

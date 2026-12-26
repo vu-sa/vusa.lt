@@ -41,6 +41,7 @@ import type { News } from '@/Types/contentParts';
 import FormSegmentedControl, { type FormSegmentOption } from '@/Components/Patterns/FormSegmentedControl.vue';
 import { Field, FieldLabel } from '@/Components/ui/field';
 import { NumberField } from '@/Components/ui/number-field';
+import { entityText } from '@/Utils/entityText';
 
 import RCTenantMultiSelect from '../Editor/RCTenantMultiSelect.vue';
 import RCTopicAliasSelect from '../Editor/RCTopicAliasSelect.vue';
@@ -50,7 +51,7 @@ const options = defineModel<News['options']>({ required: true });
 
 const tenantScopeOptions = computed<FormSegmentOption<'current' | 'all' | 'selected'>[]>(() => [
   { value: 'current', label: $t('rich-content.tenant_scope_current') },
-  { value: 'all', label: $t('rich-content.tenant_scope_all') },
+  { value: 'all', label: entityText('all', 'tenant') },
   { value: 'selected', label: $t('rich-content.tenant_scope_selected') },
 ]);
 

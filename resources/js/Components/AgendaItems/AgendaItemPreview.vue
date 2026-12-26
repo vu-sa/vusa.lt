@@ -23,7 +23,7 @@
       </slot>
       <Button v-if="item.meeting_id" as-child variant="outline" size="sm" voice="sentence">
         <Link :href="route('meetings.show', item.meeting_id)">
-          {{ $t('Atidaryti posėdį') }}
+          {{ entityText('open', 'meeting') }}
         </Link>
       </Button>
     </template>
@@ -70,6 +70,7 @@ import { Button } from '@/Components/ui/button';
 import { statusFor, studentBenefitStatuses, voteStatuses } from '@/Constants/statusIcons';
 import type { AgendaItemSearchResult } from '@/Search/core/types';
 import { formatDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import AgendaItemTypeMark from './AgendaItemTypeMark.vue';
 

@@ -22,7 +22,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti posėdį') }}
+            {{ entityText('open', 'meeting') }}
           </Link>
         </Button>
       </slot>
@@ -52,7 +52,7 @@
       :title="$t('Darbotvarkė')"
       :loading="isLoading"
       :empty="!data?.agenda_items?.length"
-      :empty-message="$t('Nėra darbotvarkės klausimų')"
+      :empty-message="entityText('none', 'agendaItem')"
     >
       <ol class="divide-y divide-border">
         <li v-for="(item, index) in data?.agenda_items" :key="item.id">
@@ -90,6 +90,7 @@ import { usePreviewApi } from '@/Composables/usePreviewApi';
 import { inactiveInstitutionStatus, meetingCompletionStatuses, statusFor, statusRoleParts, voteStatuses } from '@/Constants/statusIcons';
 import type { MeetingSearchResult } from '@/Search/core/types';
 import { formatDateTime, formatTime } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import MeetingOutcome from './MeetingOutcome.vue';
 import { titleOmitsDate } from './meetingTitle';

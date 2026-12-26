@@ -5,7 +5,7 @@
     required-note
     :created-at="eventType?.created_at"
     :updated-at="eventType?.updated_at"
-    :title="eventType ? $t('Redaguoti renginio tipą') : $t('Naujas renginio tipas')"
+    :title="eventType ? entityText('edit', 'eventType') : entityText('new', 'eventType')"
     :description="$t('Renginių tipai padeda grupuoti renginius pagal jų pobūdį.')"
     :processing="form.processing"
     :dirty="form.isDirty"
@@ -67,6 +67,7 @@ import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
 import { useSheetCrudForm } from '@/Composables/useSheetCrudForm';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 interface EventTypeInput {
   created_at?: string | null;

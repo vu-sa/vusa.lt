@@ -315,7 +315,7 @@
     <!-- Danger Zone Slot -->
     <template v-if="isEditing && canEditDuty" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti pareigybę')"
+        :label="entityText('delete', 'duty')"
         :title="$t('Ištrinti pareigybę?')"
         :description="$t('Pareigybė bus visiškai pašalinta iš sistemos.')"
         @confirm="emit('delete')"
@@ -355,6 +355,7 @@ import { formatDate, todayIso } from '@/Utils/dateTime';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { useFeatureSpotlight } from '@/Composables/useFeatureSpotlight';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 import ActivityStatusField from './ActivityStatusField.vue';
 import DutyAssignableTenantsSection from './Duty/DutyAssignableTenantsSection.vue';
@@ -497,10 +498,10 @@ async function clearSeatCount() {
 
 const barTitle = computed(() => isEditing.value
   ? getTranslatedValue(props.duty.name, undefined, $t('Pareigybė'))
-  : $t('Nauja pareigybė'));
+  : entityText('new', 'duty'));
 
 const dutyTitle = computed(() => form.name[activeLocale.value].trim()
-  || (isEditing.value ? $t('Pareigybė') : $t('Nauja pareigybė')));
+  || (isEditing.value ? $t('Pareigybė') : entityText('new', 'duty')));
 
 // Missing translation counts
 const missingLocaleCounts = computed(() => ({

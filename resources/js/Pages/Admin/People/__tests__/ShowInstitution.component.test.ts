@@ -322,7 +322,7 @@ describe('ShowInstitution.vue', () => {
   });
 
   it('offers editing beside the title, only to those who can', () => {
-    expect(createWrapper({ can: { update: true } }).get('[data-testid="institution-edit"]').attributes('aria-label')).toBe('Redaguoti instituciją');
+    expect(createWrapper({ can: { update: true } }).get('[data-testid="institution-edit"]').attributes('aria-label')).toBe('entity_actions.edit:institution');
     expect(createWrapper({ can: { update: false } }).find('[data-testid="institution-edit"]').exists()).toBe(false);
   });
 

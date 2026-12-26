@@ -22,7 +22,7 @@
     <!-- Create Duty Form -->
     <SectionCard
       v-if="showCreateForm"
-      :title="$t('Nauja pareigybė')"
+      :title="entityText('new', 'duty')"
       :icon="Plus"
       class="border-border"
     >
@@ -302,6 +302,7 @@ import { DutyIcon, InstitutionIcon } from '@/Components/icons';
 import DuplicateDutyWarning from '@/Components/AdminForms/DuplicateDutyWarning.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { initials } from '@/Utils/String';
+import { entityText } from '@/Utils/entityText';
 
 import type { CuratorGroup } from './useDutyWizardSteps';
 import { DUTY_WIZARD_CONTEXT } from './wizardContext';

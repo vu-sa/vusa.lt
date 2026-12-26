@@ -52,7 +52,7 @@ describe('RCTenantMultiSelect', () => {
     const items = wrapper.findAll('[role="menuitemcheckbox"]');
     expect(items).toHaveLength(3);
     expect(items.every(item => item.attributes('data-checked') === 'true')).toBe(true);
-    expect(wrapper.get('button').text()).toContain('tenant_scope_all');
+    expect(wrapper.get('button').text()).toContain('entity_actions.all:tenant');
   });
 
   it('"None" quick action emits an empty array, not "all"', async () => {
@@ -65,7 +65,7 @@ describe('RCTenantMultiSelect', () => {
 
   it('"All" quick action emits the "all" sentinel, not an exhaustive id list', async () => {
     const wrapper = mountSelect([]);
-    const allButton = wrapper.findAll('button').find(b => b.text().includes('tenant_scope_all'));
+    const allButton = wrapper.findAll('button').find(b => b.text().includes('entity_actions.all:tenant'));
     await allButton!.trigger('click');
 
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['all']);
