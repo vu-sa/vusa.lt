@@ -15,14 +15,13 @@ use App\Services\Institutions\AtstovavimasInstitutionPresenter;
 use App\Services\Institutions\InstitutionQueries;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\MeetingSettings;
+use App\Support\GanttAccessRevision;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection as SupportCollection;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 
 class AtstovavimasDashboardService
 {
@@ -33,8 +32,6 @@ class AtstovavimasDashboardService
     public const string PROJECTION_RESTRICTED = 'restricted';
 
     private const array PROJECTION_RANK = [self::PROJECTION_RESTRICTED => 0, self::PROJECTION_PUBLIC => 1, self::PROJECTION_FULL => 2];
-
-    private const string ACCESS_REVISION_PREFIX = 'gantt-access:user-rev:';
 
     public function __construct(
         private readonly InstitutionActivityStatusService $activityStatusService,
@@ -279,16 +276,6 @@ class AtstovavimasDashboardService
             ]));
     }
 
-    public static function userAccessRevision(int|string $userId): string
-    {
-        return (string) Cache::get(self::ACCESS_REVISION_PREFIX.$userId, '0');
-    }
-
-    public static function forgetUserAccessCache(int|string $userId): void
-    {
-        Cache::forever(self::ACCESS_REVISION_PREFIX.$userId, Str::uuid()->toString());
-    }
-
     /**
      * @param  list<int>  $tenantIds
      * @return SupportCollection<string, string>
@@ -299,7 +286,7 @@ class AtstovavimasDashboardService
         sort($tenantIds, SORT_NUMERIC);
 
         return RepStatisticsCache::remember(
-            'gantt-access:v2:'.$actor->id.':'.self::userAccessRevision($actor->id).':'.InstitutionRelationService::version().':'.implode(',', $tenantIds),
+            'gantt-access:v2:'.$actor->id.':'.GanttAccessRevision::current($actor->id).':'.InstitutionRelationService::version().':'.implode(',', $tenantIds),
             fn () => $this->ganttInstitutionAccess($actor, $tenantIds),
             refresh: $refresh,
             tenantIds: $tenantIds,
@@ -340,7 +327,6 @@ class AtstovavimasDashboardService
         $institutions = [];
         foreach (InstitutionQueries::getGanttMemberInstitutions($access->keys()) as $institution) {
             $showActivity = $access[$institution->id] === self::PROJECTION_FULL
-                && $institution->tenant_id !== null
                 && isset($visibleTenantIds[(int) $institution->tenant_id]);
             $periods = [];
             $activity = [];
