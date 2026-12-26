@@ -83,6 +83,16 @@ class StepController extends AdminController
 
     private function destroy(Step $step): RedirectResponse
     {
+        $step->loadMissing(['goal.tenant', 'problem.tenant']);
+
+        if ($step->goal !== null) {
+            $this->authorize('update', $step->goal);
+        }
+
+        if ($step->problem !== null) {
+            $this->authorize('update', $step->problem);
+        }
+
         $step->delete();
 
         return back()->with('success', __('goals.messages.step_deleted'));

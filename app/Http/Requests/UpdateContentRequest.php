@@ -22,6 +22,8 @@ class UpdateContentRequest extends FormRequest
         return [
             'locale' => ['required', new Enum(LocaleEnum::class)],
             ...$this->contentPartRules('parts'),
+            // An empty homepage falls back to the tenant's LT page or main tenant's homepage.
+            'parts' => 'present|array',
         ];
     }
 

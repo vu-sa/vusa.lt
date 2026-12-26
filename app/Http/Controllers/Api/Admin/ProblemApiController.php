@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\IndexProblemRequest;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Problem;
+use App\Services\ModelAuthorizer;
 use App\Services\TanstackTableService;
 use App\Support\CollectionFacetCounts;
 use Illuminate\Http\JsonResponse;
@@ -17,19 +18,26 @@ class ProblemApiController extends ApiController
     use HasTanstackTables;
 
     public function __construct(
+        private ModelAuthorizer $authorizer,
         private TanstackTableService $tableService,
     ) {}
 
     #[Authorize('viewAny', Problem::class)]
     public function index(IndexProblemRequest $request): JsonResponse
     {
-        $query = fn (IndexProblemRequest $request) => $this->applyTanstackFilters(
-            BuildProblemIndexQuery::execute($request),
-            $request,
-            $this->tableService,
-            ['title', 'description'],
-            ['applySortBeforePagination' => true]
-        );
+        $query = function (IndexProblemRequest $request) {
+            $builder = $this->applyTanstackFilters(
+                BuildProblemIndexQuery::execute($request),
+                $request,
+                $this->tableService,
+                ['title', 'description'],
+                ['applySortBeforePagination' => true]
+            );
+
+            return $request->getShowDeleted()
+                ? BuildProblemIndexQuery::scopeTrash($builder, $request->user(), $this->authorizer)
+                : $builder;
+        };
         $problems = $query($request)->paginate($request->getPerPage());
 
         return $this->jsonSuccess([
@@ -37,6 +45,8 @@ class ProblemApiController extends ApiController
                 ...$problem->toFullArray(),
                 'can_update' => $request->user()->can('update', $problem),
                 'can_delete' => $request->user()->can('delete', $problem),
+                'can_restore' => $request->user()->can('restore', $problem),
+                'can_force_delete' => $request->user()->can('forceDelete', $problem),
             ])->values(),
             'total' => $problems->total(),
             'per_page' => $problems->perPage(),

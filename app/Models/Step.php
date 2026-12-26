@@ -69,11 +69,6 @@ class Step extends Model
 
     public $translatable = ['title', 'description'];
 
-    protected function sanitizedHtmlTranslations(): array
-    {
-        return ['description'];
-    }
-
     /** @return BelongsTo<Goal, $this> */
     public function goal(): BelongsTo
     {

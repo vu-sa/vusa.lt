@@ -7,7 +7,9 @@ use App\Models\Pivots\AgendaItem;
 use App\Models\Problem;
 use App\Models\Tenant;
 use Database\Seeders\ResponsibilitySeeder;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
@@ -77,4 +79,32 @@ test('a problem reader does not see agenda items of meetings they cannot open', 
     asUserWithInertia(makeUser($this->otherTenant))->get(route('problems.show', $this->problem))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('agendaItems', []));
+});
+
+test('returns 404 when linking a problem to an agenda item whose meeting is trashed', function (): void {
+    $this->agendaItem->meeting->delete();
+
+    asUser(makeAdminUser($this->tenant))
+        ->post(route('agendaItems.problems.store', $this->agendaItem), ['problem_id' => $this->problem->id])
+        ->assertNotFound();
+
+    expect($this->agendaItem->problems()->exists())->toBeFalse();
+});
+
+test('rolls back the agenda item link when syncing the meeting institutions fails', function (): void {
+    $institutionPivot = $this->problem->institutions()->getTable();
+
+    DB::listen(function (QueryExecuted $query) use ($institutionPivot): void {
+        if (str_starts_with($query->sql, 'insert') && str_contains($query->sql, $institutionPivot)) {
+            throw new RuntimeException('Institution sync failed.');
+        }
+    });
+    $this->withoutExceptionHandling();
+
+    expect(fn () => asUser($this->coordinator)->post(
+        route('agendaItems.problems.store', $this->agendaItem),
+        ['problem_id' => $this->problem->id]
+    ))->toThrow(RuntimeException::class, 'Institution sync failed.')
+        ->and($this->agendaItem->problems()->exists())->toBeFalse()
+        ->and($this->problem->institutions()->exists())->toBeFalse();
 });

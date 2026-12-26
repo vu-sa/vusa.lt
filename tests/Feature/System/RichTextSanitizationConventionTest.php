@@ -65,6 +65,7 @@ const PLAIN_TEXT_COLUMNS = [
     'resource_categories.description' => 'plain input',
     'resources.description' => 'plain input in ResourceForm',
     'roles.description' => 'plain input',
+    'steps.description' => 'Textarea in StepSheetForm',
     'study_sets.description' => 'Textarea in StudySetForm',
     'support_requests.description' => 'plain input',
     'support_requests.selected_text' => 'text the reporter selected on the page',
