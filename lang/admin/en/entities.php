@@ -324,7 +324,7 @@ return [
         'help' => 'How :model work?',
     ],
     'problem' => [
-        'model' => '{1} problem|[2,*] problems',
+        'model' => '{0} problems|{1} problem|[2,*] problems',
         'gender' => 'f',
         'title' => 'problem title',
         'description' => 'problem description',

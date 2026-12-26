@@ -328,7 +328,7 @@ return [
         'help' => 'Kaip veikia :model?',
     ],
     'problem' => [
-        'model' => '{1} problema|[2,9] problemos|[10,*] problemų',
+        'model' => '{0} problemų|{1} problema|[2,9] problemos|[10,*] problemų',
         'gender' => 'f',
         'title' => 'problemos pavadinimas',
         'description' => 'problemos aprašymas',
