@@ -145,7 +145,7 @@ return [
         'semester' => 'Semester',
         'part' => ['whole' => 'Whole cadence', 'autumn' => 'Autumn semester', 'spring' => 'Spring semester'],
         'export_xlsx' => 'Download XLSX',
-        'no_access_title' => 'Statistics are for tenant coordinators',
+        'no_access_title' => 'Statistics are for unit coordinators',
         'no_access_description' => 'This page shows meetings and representatives across the tenants you manage. If you manage some, ask an administrator.',
         'empty_title' => 'No meetings recorded in this period',
         'empty_description' => 'Pick another cadence or semester, or ask representatives to record the meetings that took place.',

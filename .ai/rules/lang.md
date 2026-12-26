@@ -38,7 +38,7 @@ One English word per term, matching the database names. `TranslationIntegrityTes
 |---|---|
 | kadencija | cadence [term] |
 | pareigybės laikotarpis, a person's own kadencija | duty period [duty term] |
-| padalinys | tenant in the admin, its emails and errors [unit, division]; **unit** on the public site |
+| padalinys | tenant in the admin, its emails and errors [unit, division]; **unit** on the public site, and always "unit coordinator" |
 | kuratorius | mentor [curator] |
 | Mano VU SA, VU SA | My VU SR, VU SR |
 | prisijungti, atsijungti | sign in, sign out [log in, login, logout] |

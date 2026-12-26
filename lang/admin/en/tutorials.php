@@ -35,7 +35,7 @@ return [
         ],
         'complete' => [
             'title' => 'All set!',
-            'description' => 'Questions? Reach out to your tenant coordinator. You can replay this tour any time from <strong>Help</strong>.',
+            'description' => 'Questions? Reach out to your unit coordinator. You can replay this tour any time from <strong>Help</strong>.',
         ],
     ],
 

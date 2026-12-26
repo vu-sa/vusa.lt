@@ -21,7 +21,7 @@ return [
     'continue_microsoft' => 'Continue with Microsoft',
     'use_other_login' => 'Use other account',
     'usage_status' => 'right now can be used by VU SR coordinators and student representatives',
-    'account_deleted' => 'This account has been deleted. Please contact your tenant coordinator.',
+    'account_deleted' => 'This account has been deleted. Please contact your unit coordinator.',
     'welcome_back' => 'Welcome back',
     'recommended_vu_email' => 'Recommended — use your @vu.lt account',
     'login_with_email' => 'Sign in with email',
