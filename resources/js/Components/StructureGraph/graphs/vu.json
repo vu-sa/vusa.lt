@@ -84,7 +84,7 @@
     {"id":"edge-rektorius-senatas","source":"node-rektorius","target":"node-senatas","sourceHandle":"right-bottom","targetHandle":"top-left","label":{"lt":"Įeina","en":"Is part of"}},
     {"id":"edge-rektorius-darbo-grupes","source":"node-rektorius","target":"node-darbo-grupes","sourceHandle":"bottom-right","targetHandle":"left","label":{"lt":"Formuoja","en":"Forms"}},
     {"id":"edge-rektorius-komisijos-komitetai","source":"node-rektorius","target":"parent-node-komisijos-komitetai","sourceHandle":"bottom-right","label":{"lt":"Formuoja","en":"Forms"}},
-    {"id":"edge-rektorius-mazasis-rektoratas","source":"node-rektorius","target":"parent-node-mazasis-rektoratas","sourceHandle":"bottom","targetHandle":"top","label":{"lt":"Formuoja","en":"Forms"}},
+    {"id":"edge-rektorius-mazasis-rektoratas","source":"node-rektorius","target":"parent-node-mazasis-rektoratas","sourceHandle":"bottom","label":{"lt":"Formuoja","en":"Forms"}},
     {"id":"edge-senatas-senato-komitetai","source":"node-senatas","target":"parent-node-senato-komitetai","sourceHandle":"right-bottom","label":{"lt":"Formuoja","en":"Forms"}},
     {"id":"edge-senatas-senato-komisijos","source":"node-senatas","target":"parent-node-senato-komisijos","sourceHandle":"right-bottom","label":{"lt":"Formuoja","en":"Forms"}},
     {"id":"edge-senatas-senato-kolegija","source":"node-senatas","target":"node-senato-kolegija","sourceHandle":"right","targetHandle":"left","label":{"lt":"Formuoja","en":"Forms"}},

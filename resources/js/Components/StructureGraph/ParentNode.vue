@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import { Handle, Position } from '@vue-flow/core';
+import { Handle, Position } from '@xyflow/vue';
 import { computed } from 'vue';
 
 import NodeDetails from './NodeDetails.vue';

@@ -15,7 +15,7 @@
     {"id":"parent-node-dekanatas","kind":"group","label":{"lt":"Dekanatas / direktoratas","en":"Dean’s / Director’s Office"},"width":240,"height":400,"targetPosition":"bottom","position":{"x":530,"y":-140}},
     {"id":"node-sap-vadovas","kind":"leader","label":{"lt":"ŠAP vadovas","en":"Head of Academic Subunit"},"description":{"lt":"ŠAP vadovas atsako už vadovavimą ŠAP, ŠAP veiklos plano parengimą ir įgyvendinimą.","en":"The head of an academic subunit is responsible for leading it and preparing and implementing its activity plan."},"handles":["left","bottom"],"width":180,"position":{"x":45,"y":50},"parentNode":"parent-node-dekanatas"},
     {"id":"node-kap-vadovas","kind":"leader","label":{"lt":"KAP vadovas","en":"Head of Core Academic Unit"},"handles":["left","left-top","bottom","top"],"width":180,"position":{"x":45,"y":120},"parentNode":"parent-node-dekanatas"},
-    {"id":"parent-node-dekano-pavaduotojai","kind":"group","label":{"lt":"Dekano pavaduotojai","en":"Vice-Deans"},"width":180,"height":190,"targetPosition":"left","position":{"x":30,"y":195},"parentNode":"parent-node-dekanatas"},
+    {"id":"parent-node-dekano-pavaduotojai","kind":"group","handles":["left","top"],"label":{"lt":"Dekano pavaduotojai","en":"Vice-Deans"},"width":180,"height":190,"targetPosition":"left","position":{"x":30,"y":195},"parentNode":"parent-node-dekanatas"},
     {"id":"node-pavaduotojas-studijoms","kind":"leader","label":{"lt":"Pavaduotojas studijoms","en":"Vice-Dean for Studies"},"handles":["left"],"position":{"x":15,"y":125},"parentNode":"parent-node-dekano-pavaduotojai"},
     {"id":"node-kiti-pavaduotojai","kind":"leader","label":{"lt":"Bendrųjų reikalų / mokslo / kiti pavaduotojai","en":"Vice-Deans for General Affairs / Research / Other Areas"},"handles":[],"width":155,"position":{"x":15,"y":50},"parentNode":"parent-node-dekano-pavaduotojai"}
   ],
@@ -38,7 +38,7 @@
     {"id":"edge-vadovas-sap","source":"node-sap-vadovas","target":"node-sap","sourceHandle":"left","targetHandle":"right","label":{"lt":"Vadovauja","en":"Leads"}},
     {"id":"edge-kap-sap","source":"node-kap-vadovas","target":"node-sap-vadovas","sourceHandle":"top","targetHandle":"bottom","label":{"lt":"Teikia","en":"Submits"}},
     {"id":"edge-kap-pavaduotojai","source":"node-kap-vadovas","target":"parent-node-dekano-pavaduotojai","sourceHandle":"bottom","targetHandle":"top","label":{"lt":"Teikia","en":"Submits"}},
-    {"id":"edge-taryba-dekano-pavaduotojai","source":"node-taryba","target":"parent-node-dekano-pavaduotojai","sourceHandle":"bottom-right","label":{"lt":"Tvirtina","en":"Approves"}},
+    {"id":"edge-taryba-dekano-pavaduotojai","source":"node-taryba","target":"parent-node-dekano-pavaduotojai","sourceHandle":"bottom-right","targetHandle":"left","label":{"lt":"Tvirtina","en":"Approves"}},
     {"id":"edge-kolegija-studijoms","source":"node-studiju-kolegija","target":"node-pavaduotojas-studijoms","sourceHandle":"right","targetHandle":"left","label":{"lt":"Pataria","en":"Advises"},"variant":"dashed"},
     {"id":"edge-taryba-dekanas","source":"node-taryba","target":"node-kap-vadovas","sourceHandle":"right","targetHandle":"left","label":{"lt":"Renka","en":"Elects"}},
     {"id":"edge-taryba-doktoranturos-mokykla","source":"node-taryba","target":"node-doktoranturos-mokykla","sourceHandle":"right-bottom","targetHandle":"left","label":{"lt":"Steigia","en":"Establishes"}},

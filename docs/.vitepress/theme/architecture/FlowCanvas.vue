@@ -1,9 +1,10 @@
 <template>
   <div class="af-canvas" :style="{ '--af-height': `${height}px` }">
     <VueFlow
-      :nodes
-      :edges
-      fit-view-on-init
+      v-model:nodes="nodes"
+      v-model:edges="edges"
+      fit-view
+      attribution-position="bottom-left"
       :nodes-draggable="false"
       :nodes-connectable="false"
       :zoom-on-scroll="false"
@@ -19,13 +20,10 @@
 </template>
 
 <script setup lang="ts">
-import '@vue-flow/core/dist/style.css'
-import '@vue-flow/core/dist/theme-default.css'
-import '@vue-flow/controls/dist/style.css'
+import '@xyflow/vue/style.css'
 
-import { MarkerType, VueFlow, type Edge, type Node } from '@vue-flow/core'
-import { Controls } from '@vue-flow/controls'
-import { computed } from 'vue'
+import { Controls, MarkerType, VueFlow, type Edge, type Node } from '@xyflow/vue'
+import { computed, ref, watch } from 'vue'
 import FlowStepNode, { type StepData } from './FlowStepNode.vue'
 import type { Flow, Locale } from './flows'
 
@@ -36,7 +34,7 @@ const props = defineProps<{
 
 const bottom = computed(() => Math.max(...props.flow.nodes.map(node => node.position.y)))
 
-const nodes = computed<Node<StepData>[]>(() => props.flow.nodes.map(node => ({
+const steps = computed<Node<StepData>[]>(() => props.flow.nodes.map(node => ({
   id: node.id,
   type: 'step',
   position: node.position,
@@ -59,16 +57,25 @@ function breakable(label: string): string {
 // Tall flows would otherwise be shrunk to fit a fixed box and their labels become unreadable.
 const height = computed(() => Math.min(Math.max(bottom.value * 0.8 + 120, 420), 1000))
 
-const edges = computed<Edge[]>(() => props.flow.edges.map(edge => ({
+const lines = computed<Edge[]>(() => props.flow.edges.map(edge => ({
   id: `${edge.source}-${edge.target}`,
   source: edge.source,
   target: edge.target,
   label: edge.label?.[props.locale],
   type: 'smoothstep',
+  selectable: false,
   animated: edge.branch === 'async',
   class: edge.branch ? `af-edge--${edge.branch}` : undefined,
   markerEnd: MarkerType.ArrowClosed,
 })))
+
+// Bound with v-model so Vue Flow can write the selection back; it opens a step's tooltip.
+const nodes = ref<Node[]>(steps.value)
+const edges = ref<Edge[]>(lines.value)
+watch([steps, lines], () => {
+  nodes.value = steps.value
+  edges.value = lines.value
+})
 </script>
 
 <style>
@@ -76,6 +83,13 @@ const edges = computed<Edge[]>(() => props.flow.edges.map(edge => ({
   height: var(--af-height);
   border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
+  --xy-background-color: transparent;
+  --xy-attribution-background-color: transparent;
+}
+
+.af-canvas .vue-flow__attribution a {
+  color: var(--vp-c-text-2);
+  font-weight: 400;
 }
 
 @media (max-width: 640px) {

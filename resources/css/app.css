@@ -1,3 +1,5 @@
+/* Vue Flow's stylesheet loads later, with its component; without this order it would beat the utilities. */
+@layer theme, base, xyflow, components, utilities;
 @import 'tailwindcss' source(none);
 @import 'tw-animate-css';
 @import './theme/base-tokens.css';

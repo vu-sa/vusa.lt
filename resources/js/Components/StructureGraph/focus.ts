@@ -1,6 +1,6 @@
 interface FocusNode {
   id: string;
-  parentNode?: string;
+  parentId?: string;
 }
 
 interface FocusEdge {
@@ -15,7 +15,7 @@ function withMembers(ids: Iterable<string>, nodes: FocusNode[]): Set<string> {
   for (let grew = true; grew;) {
     grew = false;
     for (const node of nodes) {
-      if (node.parentNode && kept.has(node.parentNode) && !kept.has(node.id)) {
+      if (node.parentId && kept.has(node.parentId) && !kept.has(node.id)) {
         kept.add(node.id);
         grew = true;
       }
@@ -29,7 +29,7 @@ function withMembers(ids: Iterable<string>, nodes: FocusNode[]): Set<string> {
  * edge ties them to (a group with all its members), and the groups all of those sit in.
  */
 export function focusOn(id: string, nodes: FocusNode[], edges: FocusEdge[]): { nodes: Set<string>; edges: Set<string> } {
-  const parentOf = new Map(nodes.map(node => [node.id, node.parentNode]));
+  const parentOf = new Map(nodes.map(node => [node.id, node.parentId]));
   const inside = withMembers([id], nodes);
 
   const tied = new Set<string>();
