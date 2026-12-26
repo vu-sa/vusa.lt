@@ -1,12 +1,9 @@
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
-import { computed, defineComponent, h, onScopeDispose, provide, ref, type PropType } from 'vue';
 
 import preview from '#storybook/preview';
-import { Button } from '@/Components/ui/button';
-import { createLiveRecord, type LiveEdit } from '@/mocks/liveRecord';
+import { liveRecordStage, type LiveEdit } from '@/mocks/liveRecord';
 import { inDocsFrame } from '@/mocks/overlayStory';
-import { RECORD_PROPS_PATCH, STORY_MEETING_ID } from '@/Pages/Admin/recordPageStory';
-import { liveUpdatesHeld } from '@/Plugins/inertiaLive';
+import { STORY_MEETING_ID } from '@/Pages/Admin/recordPageStory';
 import { AgendaItemType } from '@/Types/enums';
 import type { AgendaListItem, FullAgendaItem, MeetingCompletion, MeetingRecord } from '@/Types/MeetingPage';
 
@@ -40,65 +37,23 @@ const add: LiveEdit<MeetingProps> = {
   actor: ona,
   apply: agenda(items => [...items, { ...items.at(-1), id: `item-new-${items.length}`, order: items.length + 1, title: 'Dėl egzaminų sesijos datų', type: AgendaItemType.Informational } as AgendaListItem]),
 };
-const remove: LiveEdit<MeetingProps> = { label: 'Jonas removes the first item', actor: jonas, apply: agenda(items => items.slice(1)) };
+const remove: LiveEdit<MeetingProps> = { label: 'Jonas removes the first item', actor: jonas, apply: agenda(items => items.filter(item => item.id !== 'item-1')) };
+const move: LiveEdit<MeetingProps> = {
+  label: 'Ona moves the last item to the top',
+  actor: ona,
+  apply: agenda((items) => {
+    const last = items.reduce((a, b) => (b.order > a.order ? b : a));
+
+    return items.map(item => ({ ...item, order: item === last ? 1 : item.order + 1 }));
+  }),
+};
 const deleteMeeting: LiveEdit<MeetingProps> = { label: 'Ona deletes the meeting', actor: ona, deletes: true };
 
-const EDITS = [vote, rename, add, remove, deleteMeeting];
-const PLAY_EVERY_MS = 4000;
-
-const LiveMeeting = defineComponent({
-  props: { page: { type: Object as PropType<object>, required: true } },
-  emits: ['restart'],
-  setup(props, { emit }) {
-    const record = createLiveRecord<MeetingProps>(`records.meeting.${STORY_MEETING_ID}`);
-    provide(RECORD_PROPS_PATCH, pageProps => record.pageProps(pageProps as unknown as MeetingProps) as unknown as Record<string, unknown>);
-
-    const playing = ref(false);
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const stop = () => {
-      clearInterval(timer);
-      playing.value = false;
-    };
-    onScopeDispose(stop);
-
-    const deleted = computed(() => record.saved.value.some(edit => edit.deletes));
-    const save = (edit: LiveEdit<MeetingProps>) => {
-      record.save(edit);
-      if (deleted.value) stop();
-    };
-    const next = () => {
-      const edit = EDITS.find(candidate => !record.saved.value.includes(candidate));
-      if (edit) save(edit);
-    };
-    const play = () => {
-      playing.value = true;
-      timer = setInterval(next, PLAY_EVERY_MS);
-    };
-    const pageState = computed(() => {
-      if (deleted.value) return 'record deleted';
-      if (liveUpdatesHeld.value) return 'waiting until you finish';
-
-      return record.loaded.value < record.saved.value.length ? 'refreshing' : 'up to date';
-    });
-
-    return () => h('div', [
-      // Pressing a button here is someone else's click, so it leaves your focus where it was.
-      h('section', { 'aria-label': 'Other people', 'class': 'border-b border-border bg-card px-4 py-3 text-sm text-foreground', 'onMousedown': (event: MouseEvent) => event.preventDefault() }, [
-        h('div', { class: 'flex flex-wrap items-center gap-2' }, [
-          h(Button, { voice: 'sentence', disabled: playing.value || deleted.value, onClick: play }, () => 'Play all, one every 4 s'),
-          ...EDITS.map(edit => h(Button, { key: edit.label, variant: 'outline', voice: 'sentence', disabled: deleted.value || record.saved.value.includes(edit), onClick: () => save(edit) }, () => edit.label)),
-          h(Button, { variant: 'ghost', voice: 'sentence', onClick: () => emit('restart') }, () => 'Start over'),
-        ]),
-        h('p', { 'class': 'mt-2 tabular-nums', 'data-testid': 'live-state' }, `Saved by others ${record.saved.value.length} · Your page: ${pageState.value}`),
-      ]),
-      h(props.page),
-    ]);
-  },
-});
-
+const EDITS = [vote, rename, add, move, remove, deleteMeeting];
 /**
  * Your meeting page while two colleagues work on the same meeting. Press a button in the top bar to make one of
- * their changes: a line above the title names them, and the changed row is tinted for a moment. To see how it waits
+ * their changes: a chip above the title names
+ * them and counts what they did, and the row shows it: a new one opens, a moved one slides, an edited one marks the part that differs. To see how it waits
  * for you, press "Play all", then open "Pridėti punktų" and start typing. The page stays still until you close it.
  */
 const meta = preview.meta({
@@ -110,13 +65,7 @@ const meta = preview.meta({
     type RenderParameters = Parameters<NonNullable<typeof meetingPage.input.render>>;
     const page = meetingPage.input.render!({ ...meetingPage.input.args, state: 'missing_votes' } as RenderParameters[0], context as unknown as RenderParameters[1]) as object;
 
-    return {
-      setup() {
-        const round = ref(0);
-
-        return () => h(LiveMeeting, { key: round.value, page, onRestart: () => round.value++ });
-      },
-    };
+    return liveRecordStage(page, `records.meeting.${STORY_MEETING_ID}`, EDITS);
   },
 });
 
@@ -136,6 +85,32 @@ export const VoteAppears = meta.story({
     press(canvasElement, vote.label);
     await waitFor(() => expect(mark(canvasElement)).toHaveTextContent(ona.name));
     await waitFor(() => expect(canvasElement.querySelector('[data-testid="live-state"]')).toHaveTextContent('up to date'));
+  },
+});
+
+export const ItemMoves = meta.story({
+  name: 'An item moves',
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    await waitFor(() => expect(mark(canvasElement)).not.toBeNull());
+    press(canvasElement, move.label);
+    const rows = () => [...canvasElement.querySelectorAll<HTMLElement>('[data-slot="meeting-agenda-list"] [data-row-key]')];
+    await waitFor(() => expect(rows()[0]).toHaveAttribute('data-row-key', 'item-4'));
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) await expect(rows()[0]!.getAnimations().length).toBeGreaterThan(0);
+    await expect(canvasElement.querySelector('[data-tally="moved"]')).toHaveTextContent('1');
+  },
+});
+
+export const ItemRemoved = meta.story({
+  name: 'An item is removed',
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    await waitFor(() => expect(mark(canvasElement)).not.toBeNull());
+    press(canvasElement, remove.label);
+    await waitFor(() => expect(canvasElement.querySelector('[data-row-key="item-1"]')).toBeNull());
+    // The closing copy leaves nothing behind.
+    await waitFor(() => expect(canvasElement.querySelectorAll('[data-slot="meeting-agenda-list"] li')).toHaveLength(3), { timeout: 3000 });
+    await expect(canvasElement.querySelector('[data-tally="removed"]')).toHaveTextContent('1');
   },
 });
 

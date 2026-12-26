@@ -102,7 +102,7 @@ Mocks live in `resources/js/mocks/` — **not** in `.storybook/mocks/`: <!-- ref
 - `emptyApi.ts` — `stubApi(data?)` answers every `fetch`, with an empty list by default
 - `i18n.ts` — `trans`, `transChoice`, `$t`, `getActiveLanguage`, `loadLanguageAsync`, `i18nVue` (real translations from `lang/*.json`; only the `lt` catalogue, so stories render in Lithuanian). Export anything new a component imports from `laravel-vue-i18n` here, or its story fails to resolve
 - `route.ts` — `route()` returning predictable mock URLs; `setCurrentRoute()` names the page a story stands on
-- `liveRecord.ts` — `createLiveRecord()` plays the server and a colleague's edits for a page with live props; `LiveMeeting.stories.ts` is the reference
+- `liveRecord.ts` — `liveRecordStage()` plays the server and a colleague's edits for a page with live props; `LiveMeeting.stories.ts` is the reference
 - `echo.ts` — replaces `@/echo`, so no story opens the websocket
 
 `.storybook/main.ts` and `vitest.config.ts` both alias `@inertiajs/vue3` → `resources/js/mocks/inertia.storybook.ts` and `laravel-vue-i18n` → `resources/js/mocks/i18n.ts`. The i18n alias is what renders real copy: `import { trans as $t }` shadows the global `$t`, so without it stories show raw keys. Use `decorators: [withPageProps({ ... })]` for page props; the mock is shared, so on a Docs page the last rendered story's props win.

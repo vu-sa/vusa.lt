@@ -19,19 +19,19 @@
             <Link :href="route('resources.show', resource.id)" class="text-sm font-medium text-foreground hover:text-brand hover:underline">
               {{ resource.name }}
             </Link>
-            <span v-if="resource.pivot.quantity > 1" class="text-sm text-muted-foreground tabular-nums" data-slot="item-quantity">
+            <span v-if="resource.pivot.quantity > 1" class="text-sm text-muted-foreground tabular-nums" data-slot="item-quantity" data-live-part="quantity">
               ×{{ resource.pivot.quantity }}
             </span>
           </p>
 
           <div v-if="hasDetails" class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-            <span v-if="outcome" class="inline-flex flex-wrap items-center gap-x-1.5">
+            <span v-if="outcome" class="inline-flex flex-wrap items-center gap-x-1.5" data-live-part="outcome">
               <StatusText :status="outcome" class="font-medium" />
               <span v-if="returnedOn" class="tabular-nums">{{ returnedOn }}</span>
               <span v-if="outcomeNote">„{{ outcomeNote }}“</span>
             </span>
             <span v-if="resource.location">{{ resource.location }}</span>
-            <span v-if="customPeriod" class="inline-flex items-center gap-1 tabular-nums" data-testid="custom-period">
+            <span v-if="customPeriod" class="inline-flex items-center gap-1 tabular-nums" data-testid="custom-period" data-live-part="period">
               <CalendarClock class="size-3.5 shrink-0" aria-hidden="true" />
               {{ customPeriod }}
             </span>

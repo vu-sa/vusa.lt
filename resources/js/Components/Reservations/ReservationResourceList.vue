@@ -64,6 +64,7 @@
               v-for="resource in step.resources"
               :key="resource.pivot.id"
               :resource
+              :data-row-key="resource.pivot.id"
               :actions="resourceActions(resource, step.isRepeated)"
               :custom-period="hasCustomPeriod(resource) ? formatCustomPeriod(resource.pivot.start_time!, resource.pivot.end_time!) : null"
               :overbooked="isOverbooked(resource)"
@@ -103,6 +104,7 @@ import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Pencil, Trash2 } from '@lucide/vue';
 
 import UserPopover from '@/Components/Avatars/UserPopover.vue';
+import { useLiveRowMotion } from '@/Composables/useLiveRowMotion';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { ResourceIcon } from '@/Components/icons';
 import { ConfirmDialog, EmptyState, LIVE_WASH_CLASS } from '@/Components/Patterns';
@@ -161,6 +163,8 @@ const emit = defineEmits<{
   /** A decision or removal went through; the page refreshes its props. */
   'changed': [];
 }>();
+
+useLiveRowMotion(() => props.changedIds);
 
 const page = usePage();
 const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');

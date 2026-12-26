@@ -48,11 +48,24 @@ describe('useLiveChanges', () => {
     rows.value = [{ id: 'a', title: 'A' }, { id: 'b', title: 'B2' }, { id: 'c', title: 'C' }];
     await nextTick();
     expect([...live.changedIds.value]).toEqual(['b', 'c']);
+    expect(live.change.value?.tally).toEqual({ added: 1, changed: 1, moved: 0, removed: 0 });
 
     await vi.advanceTimersByTimeAsync(2400);
     expect(live.changedIds.value.size).toBe(0);
     await vi.advanceTimersByTimeAsync(8000);
     expect(live.change.value).toBeNull();
+    scope.stop();
+  });
+
+  it('marks only the row that moved, not those it passed', async () => {
+    const { rows, live, scope } = setup();
+    rows.value = ['a', 'b', 'c', 'd'].map(id => ({ id, title: id }));
+    await nextTick();
+    bus.send(update(ona));
+    rows.value = ['d', 'a', 'b', 'c'].map(id => ({ id, title: id }));
+    await nextTick();
+    expect([...live.changedIds.value]).toEqual(['d']);
+    expect(live.change.value?.tally).toEqual({ added: 0, changed: 0, moved: 1, removed: 0 });
     scope.stop();
   });
 

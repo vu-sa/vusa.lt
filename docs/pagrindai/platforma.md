@@ -308,7 +308,7 @@ Būsenos ženkliukas visada turi tekstą; spalva padeda greitai atskirti skubum�
 
 ### Kitų žmonių pakeitimai {#gyvi-pakeitimai}
 
-Posėdžio ir rezervacijos puslapiai atsinaujina patys, kai įrašą pakeičia kas nors kitas. Virš pavadinimo trumpam parodoma, kas jį pakeitė, o pasikeitusios eilutės pažymimos. Įrašą ištrynus, ten lieka užrašas „ištrinta“.
+Posėdžio ir rezervacijos puslapiai atsinaujina patys, kai įrašą pakeičia kas nors kitas. Virš pavadinimo trumpam parodoma, kas jį pakeitė ir kiek eilučių pridėjo, pataisė, perkėlė ar pašalino, o pasikeitusios eilutės pažymimos. Įrašą ištrynus, ten lieka užrašas „ištrinta“.
 
 Kol rašai arba turi atidarytą langą, puslapis nesikeičia: rodoma „yra pakeitimų“, ir jie pritaikomi baigus. Nutrūkus ryšiui, pakeitimai pasirodo jam atsistačius arba atnaujinus puslapį.
 

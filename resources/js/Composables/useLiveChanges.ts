@@ -7,10 +7,27 @@ export interface LiveChange {
   actors: LiveActor[];
   at: string;
   deleted?: boolean;
+  /** What the last refresh did to the rows. */
+  tally?: { added: number; changed: number; moved: number; removed: number };
 }
 
 export interface LiveRow {
   id: string;
+}
+
+/** The fewest rows that had to move: everything outside the longest run that kept its order. */
+function movedIds(before: readonly LiveRow[], now: readonly LiveRow[]): Set<string> {
+  const was = new Map(before.map((row, index) => [row.id, index]));
+  const kept = now.filter(row => was.has(row.id));
+  const runs: string[][] = [];
+  kept.forEach((row, index) => {
+    const best = runs.slice(0, index).filter((_, other) => was.get(kept[other]!.id)! < was.get(row.id)!)
+      .reduce<string[]>((longest, run) => (run.length > longest.length ? run : longest), []);
+    runs.push([...best, row.id]);
+  });
+  const still = new Set(runs.reduce<string[]>((longest, run) => (run.length > longest.length ? run : longest), []));
+
+  return new Set(kept.filter(row => !still.has(row.id)).map(row => row.id));
 }
 
 const MARK_MS = 10_000;
@@ -19,7 +36,8 @@ const WASH_MS = 2400;
 
 /**
  * Who changed this record while it was open, and which of its rows changed. Feeds
- * `LiveUpdateMark` and the rows' `LIVE_WASH_CLASS`; the reader's own saves mark nothing.
+ * `LiveUpdateMark` and the rows' `LIVE_WASH_CLASS`; the reader's own saves mark nothing. Give `rows` in the
+ * order they are shown, without a position field, or one move marks every row after it.
  */
 export function useLiveChanges(channel: () => string, rows: () => readonly LiveRow[] = () => []) {
   const visibility = useDocumentVisibility();
@@ -65,7 +83,14 @@ export function useLiveChanges(channel: () => string, rows: () => readonly LiveR
     if (!awaitingRefresh.value || liveUpdatesHeld.value) return;
     awaitingRefresh.value = false;
     const known = new Map(before.map(row => [row.id, JSON.stringify(row)]));
-    changedIds.value = new Set(now.filter(row => known.get(row.id) !== JSON.stringify(row)).map(row => row.id));
+    const changed = now.filter(row => known.get(row.id) !== JSON.stringify(row));
+    const added = changed.filter(row => !known.has(row.id)).length;
+    const kept = new Set(now.map(row => row.id));
+    const moved = movedIds(before, now);
+    changedIds.value = new Set([...changed.map(row => row.id), ...moved]);
+    if (change.value) {
+      change.value = { ...change.value, tally: { added, changed: changed.length - added, moved: moved.size, removed: before.filter(row => !kept.has(row.id)).length } };
+    }
     clearTimeout(washTimer);
     washTimer = setTimeout(() => {
       changedIds.value = new Set();

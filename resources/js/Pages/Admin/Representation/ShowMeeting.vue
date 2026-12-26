@@ -345,7 +345,8 @@ const props = withDefaults(defineProps<{
   commentsCount: 0,
 });
 
-const { change, changedIds, waiting } = useLiveChanges(() => `records.meeting.${props.meeting.id}`, () => props.meeting.agenda_items);
+const { change, changedIds, waiting } = useLiveChanges(() => `records.meeting.${props.meeting.id}`, () =>
+  [...props.meeting.agenda_items].sort((a, b) => a.order - b.order).map(({ order: _order, ...item }) => item));
 
 const institutionIds = computed(() => props.meeting.institutions?.map(institution => institution.id) ?? []);
 const tenantIds = computed(() =>

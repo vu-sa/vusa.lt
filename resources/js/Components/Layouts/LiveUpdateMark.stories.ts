@@ -13,7 +13,7 @@ const meta = preview.meta({
   title: 'Admin/Patterns/LiveUpdateMark',
   component: LiveUpdateMark,
   globals: { surface: 'admin' },
-  args: { change: { actors: [ona], at: at() } },
+  args: { change: { actors: [ona], at: at(), tally: { added: 0, changed: 1, moved: 0, removed: 0 } } },
   render: args => ({
     components: { LiveUpdateMark, Landmark },
     setup: () => ({ args }),
@@ -32,6 +32,9 @@ export const OnePerson = meta.story();
 export const SeveralPeople = meta.story({
   args: { change: { actors: [ona, jonas, { id: '3', name: 'Eglė Kazlauskaitė' }, { id: '4', name: 'Marius Petrauskas' }], at: at() } },
 });
+
+/** ＋ added, pencil changed, arrows moved, − removed. */
+export const AddedAndRemoved = meta.story({ args: { change: { actors: [ona], at: at(), tally: { added: 2, changed: 0, moved: 0, removed: 1 } } } });
 
 export const System = meta.story({ args: { change: { actors: [], at: at() } } });
 
