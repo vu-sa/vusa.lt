@@ -31,6 +31,9 @@
               </dd>
             </div>
           </dl>
+          <Link v-if="check.href" :href="check.href" class="u-touch mt-3 inline-flex items-center text-sm font-medium text-brand hover:underline">
+            {{ $t('sistema.key_expiry.manage') }}
+          </Link>
         </article>
       </RuledGrid>
       <p class="text-xs text-muted-foreground">
@@ -213,7 +216,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { CircleCheck, CircleDashed, CircleX, Clock, LoaderCircle, Play, RefreshCw, TriangleAlert } from '@lucide/vue';
 
@@ -227,7 +230,7 @@ import { useDateFormatter } from '@/Composables/useDateFormatter';
 
 const { formatNearDate } = useDateFormatter();
 
-type ServiceStatus = Record<string, unknown> & { status?: string; error?: string; message?: string };
+type ServiceStatus = Record<string, unknown> & { status?: string; error?: string; message?: string | null; details?: { key: string; value: string }[] };
 interface DeviceMetricRow { date: string; phone_logins: number; tablet_logins: number; desktop_logins: number; pwa_launches: number }
 interface DeviceMetrics {
   records: DeviceMetricRow[];
@@ -252,7 +255,7 @@ const props = defineProps<{
   listMetrics?: ListMetrics;
   maintenanceActions?: MaintenanceAction[];
 }>();
-const labels: Record<string, string> = { ex_officio: 'Ex officio', redis: 'Redis', database: 'Duomenų bazė', cache: 'Talpykla', typesense: 'Typesense', scheduler: 'Planuoklė', queue: 'Užduočių eilė', reverb: 'Reverb', digest: 'Laiškų eilė', mail: 'El. paštas', sharepoint_documents: 'SharePoint dokumentai', mailman: 'Konferencijos (Mailman)', system: 'Sistema', integrations: 'Integracijos' };
+const labels: Record<string, string> = { ex_officio: 'Ex officio', redis: 'Redis', database: 'Duomenų bazė', cache: 'Talpykla', typesense: 'Typesense', scheduler: 'Planuoklė', queue: 'Užduočių eilė', reverb: 'Reverb', digest: 'Laiškų eilė', mail: 'El. paštas', sharepoint_documents: 'SharePoint dokumentai', mailman: 'Konferencijos (Mailman)', key_expiry: $t('sistema.overview.checks.key_expiry'), system: 'Sistema', integrations: 'Integracijos' };
 const present = (status?: string): StatusPresentation => {
   if (['healthy', 'connected', 'working', 'configured'].includes(status ?? '')) return { label: $t('Veikia'), role: 'success', icon: CircleCheck };
   if (['warning', 'degraded'].includes(status ?? '')) return { label: $t('Reikia dėmesio'), role: 'attention', icon: TriangleAlert };
@@ -264,12 +267,14 @@ const scalarDetails = (check: ServiceStatus) => Object.entries(check)
   .filter(([key, value]) => !['status', 'error', 'message'].includes(key) && ['string', 'number', 'boolean'].includes(typeof value))
   .slice(0, 4)
   .map(([key, value]) => ({ key: key.replaceAll('_', ' '), value: String(value) }));
+const settingsLinks: Record<string, string> = { key_expiry: 'settings.keys.edit' };
 const checks = computed(() => Object.entries(props.status ?? {}).map(([key, value]) => ({
   key,
   label: labels[key] ?? key.replaceAll('_', ' '),
   summary: value.error ?? value.message ?? value.status ?? $t('Duomenų nėra'),
   presentation: present(value.status),
-  details: scalarDetails(value),
+  details: value.details ?? scalarDetails(value),
+  href: settingsLinks[key] ? route(settingsLinks[key]) : undefined,
 })));
 const formattedUpdatedAt = computed(() => formatNearDate(props.lastUpdated));
 const deviceStats = computed(() => {

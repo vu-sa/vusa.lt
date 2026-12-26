@@ -48,7 +48,7 @@ Sukūrus registracijos formą, atveriamas jos puslapis su laukais ir registracij
 
 ### Formos struktūra ir viešinimas {#struktura}
 
-<ChangelogNote date="2026-12-26" title="Atsakymų priėmimo nustatymai">
+<ChangelogNote date="2026-12-27" title="Atsakymų priėmimo nustatymai">
 
 Formai galima nustatyti atsakymų priėmimo pabaigą ir įjungti anoniminius atsakymus.
 
@@ -159,7 +159,7 @@ Paspaudus formos pavadinimą atveriamas formos puslapis (`/mano/forms/{id}`).
 - Skirtuke **Formos laukai** galima peržiūrėti visus klausimus ir jų nustatymus.
 - Skiltyje **Komentarai** galima rašyti vidinius komentarus tarp administratorių.
 
-<ChangelogNote date="2026-12-26" title="Galima ištrinti vieną atsakymą">
+<ChangelogNote date="2026-12-27" title="Galima ištrinti vieną atsakymą">
 
 Jei gali redaguoti formą, lange **Registracijos informacija** spausk **Ištrinti** ir patvirtink. Atsakymas ištrinamas visam laikui.
 

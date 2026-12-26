@@ -96,7 +96,7 @@ tvarkaraščio nekeičia).
 
 ### Formos blokas {#formos-blokas}
 
-<ChangelogNote date="2026-12-26" title="Forma tiesiai svetainės turinyje">
+<ChangelogNote date="2026-12-27" title="Forma tiesiai svetainės turinyje">
 
 Lankytojai gali užpildyti formą puslapyje, naujienoje arba padalinio pagrindiniame puslapyje.
 

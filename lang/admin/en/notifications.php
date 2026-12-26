@@ -127,6 +127,12 @@ return [
     'access_changed_body' => 'Your duties changed. Check what you can do now.',
     'duty_expiring_body' => 'Your last day in office is :date. Prepare to hand over your experience.',
 
+    'key_expiring_title' => 'Key expiring: :key',
+    'key_expired_title' => 'Key expired: :key',
+    'key_expiring_body' => 'The key is valid until :date. Create a new one, set it on the server and update the date in the settings.',
+    'key_expired_body' => 'The key expired on :date, so features that use it may not work. Create a new one, set it on the server and update the date in the settings.',
+    'action_update_key_date' => 'Update date',
+
     // System notifications
     'welcome_title' => 'Welcome to My VU SR! 🎉',
     'welcome_body' => 'Great job, :name! You\'ve completed your first intro to the platform. Enjoy exploring!',
@@ -286,6 +292,10 @@ return [
         'support_request_status_changed' => [
             'label' => 'Support request status',
             'description' => 'When the status of a support request you submitted or are involved in changes.',
+        ],
+        'key_expiring' => [
+            'label' => 'A key is about to expire',
+            'description' => '30 and 7 days before a system key expires, and on the expiry day.',
         ],
         'season_greeting' => [
             'label' => 'Christmas greeting',

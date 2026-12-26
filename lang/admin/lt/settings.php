@@ -12,6 +12,10 @@ return [
 
     // Settings pages
     'pages' => [
+        'keys' => [
+            'title' => 'Raktų galiojimas',
+            'description' => 'Microsoft ir kitų prieigos raktų galiojimo datos.',
+        ],
         'season' => [
             'title' => 'Žiemos šventės',
             'description' => 'Šventinių dekoracijų ir eglutės datos',
@@ -44,6 +48,22 @@ return [
             'title' => 'Sistemos paskirtys',
             'description' => 'Nurodyk, kuri atsakomybė ir kurie pareigybių tipai atlieka sistemos numatytas paskirtis.',
         ],
+    ],
+
+    // Key expiry page
+    'key_expiry' => [
+        'microsoft_login' => 'Microsoft prisijungimas',
+        'microsoft_login_hint' => 'MICROSOFT_CLIENT_SECRET. Pasibaigus nebeveikia prisijungimas su Microsoft paskyra.',
+        'sharepoint' => 'SharePoint',
+        'sharepoint_hint' => 'SHAREPOINT_CLIENT_SECRET. Pasibaigus nebeveikia dokumentai ir failai iš SharePoint.',
+        'microsoft_description' => 'Datas rasi Entra administravimo centre, programos skiltyje „Certificates & secrets“. Pačių raktų čia nerašyk.',
+        'other_title' => 'Kiti raktai',
+        'name' => 'Pavadinimas',
+        'name_placeholder' => 'pvz. Mailgun API raktas',
+        'expires_on' => 'Galioja iki',
+        'add' => 'Pridėti raktą',
+        'remove' => 'Pašalinti raktą „:name“',
+        'remove_unnamed' => 'Pašalinti raktą',
     ],
 
     // Form settings page
