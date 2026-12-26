@@ -161,6 +161,7 @@ return [
 
     // Internet shortcut (.url) documents
     'document_link_badge' => 'Nuoroda',
+    'document_found_in_text' => 'Rasta tekste',
     'document_link_hint' => 'Šis įrašas veda į išorinę svetainę',
     'document_link_unresolved' => 'Šis įrašas yra nuoroda į išorinę svetainę, tačiau tikslus adresas dar nenustatytas – atsidarys „SharePoint" peržiūra.',
     'document_copy_link' => 'Kopijuoti nuorodą',

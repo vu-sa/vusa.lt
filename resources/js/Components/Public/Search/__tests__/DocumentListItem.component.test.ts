@@ -66,6 +66,26 @@ describe('DocumentListItem', () => {
     expect(wrapper.find('h3 [data-slot="search-match"]').exists()).toBe(false);
   });
 
+  test('shows where a file text match was found, even without a summary', () => {
+    const matches = documentWithMatch({ document: { title: baseDocument.title }, highlights: [
+      { field: 'body', snippet: 'dėl ⟦stipendijų⟧ skyrimo' },
+    ] }) as SearchMatchDocument;
+    const wrapper = mount(DocumentListItem, { props: { document: { ...baseDocument, ...matches } }, global: { stubs } });
+
+    expect(wrapper.get('[data-field="body"]').text()).toBe('dėl stipendijų skyrimo');
+    expect(wrapper.text()).toContain('search.document_found_in_text');
+  });
+
+  test('does not claim a summary match came from the file text', () => {
+    const matches = documentWithMatch({ document: { title: baseDocument.title, summary: 'Stipendijų tvarka' }, highlights: [
+      { field: 'summary', snippet: '⟦Stipendijų⟧ tvarka' },
+    ] }) as SearchMatchDocument;
+    const wrapper = mount(DocumentListItem, { props: { document: { ...baseDocument, ...matches, summary: 'Stipendijų tvarka' } }, global: { stubs } });
+
+    expect(wrapper.get('[data-field="summary"]').text()).toBe('Stipendijų tvarka');
+    expect(wrapper.text()).not.toContain('search.document_found_in_text');
+  });
+
   test('highlights a matched year in the date', () => {
     const matches = documentWithMatch({ document: { title: baseDocument.title, document_year: '2024' }, highlights: [
       { field: 'document_year', snippet: '⟦2024⟧' },

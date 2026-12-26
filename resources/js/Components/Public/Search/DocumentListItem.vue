@@ -27,7 +27,8 @@
       </div>
 
       <!-- Summary: a search excerpt takes its place rather than adding a line -->
-      <p v-if="document.summary" class="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+      <p v-if="document.summary || foundInText" class="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+        <span v-if="foundInText" class="font-medium text-foreground">{{ $t('search.document_found_in_text') }}: </span>
         <SearchMatch :match="summaryMatch" :title="document.summary" />
       </p>
     </div>
@@ -107,6 +108,7 @@ interface Props {
 const props = defineProps<Props>();
 const titleMatch = computed(() => matchTitle(props.document.title, props.document._searchTitleMatches));
 const summaryMatch = computed(() => descriptionMatch(props.document, 'summary'));
+const foundInText = computed(() => summaryMatch.value?.field === 'body');
 const toasts = useToasts();
 
 const { getDocumentIcon, isShortcut, isUnresolvedShortcut, trackDocumentClick } = useDocumentDisplay(props.document);
