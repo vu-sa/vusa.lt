@@ -11,6 +11,7 @@ use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\User;
 use App\Models\Vote;
+use App\Services\Meetings\MeetingPresenter;
 use App\Services\Meetings\PendingAgendaItems;
 use App\Support\AgendaTemplates\AgendaTemplateDefinition;
 use Illuminate\Database\Eloquent\Collection;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Meetings;
 
 use App\Actions\Documents\PendingMeetingDocuments;
 use App\Actions\GetAttachableMeetingInstitutions;
@@ -11,6 +11,7 @@ use App\Models\Document;
 use App\Models\Meeting;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\FileableFilePresenter;
 use App\Tasks\Enums\ActionType;
 use Illuminate\Support\Collection;
 
@@ -86,22 +87,22 @@ class MeetingPanelPresenter
         return $rows;
     }
 
-    /** @return list<array{id: int, title: string, name: string, content_type: string|null, document_date: string|null, language_code: string, anonymous_url: string|null}> */
+    /** @return list<array{id: int, title: string, name: string, content_type: string|null, document_date: string|null, language_code: string, anonymous_url: string|null, can_update: bool}> */
     public static function documents(Meeting $meeting, User $user): array
     {
         $documents = [];
         $linked = $meeting->documents()->with('institution.tenant')->orderBy('document_date')->orderBy('title')->get();
         foreach ($linked as $document) {
             if ($document->isPublished() || $user->can('view', $document)) {
-                $documents[] = self::document($document);
+                $documents[] = self::document($document, $user);
             }
         }
 
         return $documents;
     }
 
-    /** @return array{id: int, title: string, name: string, content_type: string|null, document_date: string|null, language_code: string, anonymous_url: string|null} */
-    private static function document(Document $document): array
+    /** @return array{id: int, title: string, name: string, content_type: string|null, document_date: string|null, language_code: string, anonymous_url: string|null, can_update: bool} */
+    private static function document(Document $document, User $user): array
     {
         return [
             'id' => $document->id,
@@ -111,6 +112,7 @@ class MeetingPanelPresenter
             'document_date' => $document->getRawOriginal('document_date'),
             'language_code' => $document->language_code,
             'anonymous_url' => $document->anonymous_url,
+            'can_update' => $user->can('update', $document),
         ];
     }
 

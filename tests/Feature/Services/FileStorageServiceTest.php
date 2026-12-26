@@ -1,7 +1,7 @@
 <?php
 
 use App\Exceptions\StagingResourceReadOnlyException;
-use App\Services\FileStorageService;
+use App\Services\Files\FileStorageService;
 use App\Services\FileUploadWriter;
 use App\Services\ImageUploadService;
 use Illuminate\Contracts\Cache\Lock;

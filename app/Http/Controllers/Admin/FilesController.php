@@ -8,7 +8,7 @@ use App\Http\Requests\Files\CreateDirectoryRequest;
 use App\Http\Requests\Files\FilePathRequest;
 use App\Http\Requests\Files\IndexFilesRequest;
 use App\Models\File;
-use App\Services\FileStorageService;
+use App\Services\Files\FileStorageService;
 use App\Services\ModelAuthorizer as Authorizer;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
@@ -84,9 +84,7 @@ class FilesController extends AdminController
         }
 
         try {
-            $publicPath = str_replace('public/', '', $newDirectoryPath);
-
-            if (! Storage::disk('public')->makeDirectory($publicPath)) {
+            if (! Storage::makeDirectory($newDirectoryPath)) {
                 throw new \Exception('Failed to create directory');
             }
 
@@ -347,9 +345,7 @@ class FilesController extends AdminController
         $directoryName = basename($path);
 
         try {
-            $publicPath = str_replace('public/', '', $path);
-
-            if (! Storage::disk('public')->deleteDirectory($publicPath)) {
+            if (! Storage::deleteDirectory($path)) {
                 throw new \Exception('Failed to delete directory');
             }
 

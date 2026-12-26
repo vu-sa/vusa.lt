@@ -92,7 +92,8 @@ class HyperkittyClient
     {
         $response = $this->request()->get($this->baseUrl()."/api/list/{$address}/");
 
-        if ($response->status() === 404) {
+        // A proxy's own 404 page says nothing about the list.
+        if ($response->status() === 404 && is_array($response->json())) {
             return false;
         }
 

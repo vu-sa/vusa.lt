@@ -229,7 +229,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duty-update permission key and its resolved tenant options.
     'app/Services/DutyResponsibilityPresenter.php' => ["'tenants'" => 1, "'duties" => 1],
     // Reads permission-scoped tenants for file directories.
-    'app/Services/FileStorageService.php' => ['->tenants' => 2],
+    'app/Services/Files/FileStorageService.php' => ['->tenants' => 2],
     // Duty and user table names and duty record routes.
     'app/Services/FileUsageScanner.php' => ["'users'" => 1, "'duties" => 3],
     // ModelAuthorizer supplies the form-read tenant scope.

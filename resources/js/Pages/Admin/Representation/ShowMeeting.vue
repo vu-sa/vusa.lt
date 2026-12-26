@@ -148,7 +148,9 @@
           :pending-documents
           :institution-ids
           :tenant-shortnames
-          :can-update="abilities.update"
+          :can-link="abilities.linkDocuments"
+          :can-pick="abilities.pickDocuments"
+          :can-unlink="abilities.update"
         />
       </WhenVisible>
     </template>
@@ -332,6 +334,8 @@ const props = withDefaults(defineProps<{
     createAgendaItems: false,
     reorderAgendaItems: false,
     attachInstitution: false,
+    linkDocuments: false,
+    pickDocuments: false,
   }),
   completion: () => ({ status: 'no_items', missingActions: [] }),
   publicVisibility: () => ({ mode: 'internal', url: null }),
