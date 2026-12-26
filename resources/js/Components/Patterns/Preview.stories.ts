@@ -5,6 +5,7 @@ import { meetingCompletionStatuses } from '@/Constants/statusIcons';
 import PreviewChipList from './PreviewChipList.vue';
 import PreviewFact from './PreviewFact.vue';
 import PreviewFacts from './PreviewFacts.vue';
+import PreviewLink from './PreviewLink.vue';
 import PreviewPane from './PreviewPane.vue';
 import PreviewSection from './PreviewSection.vue';
 import StatusBadge from './StatusBadge.vue';
@@ -16,7 +17,7 @@ const agenda = ['Dėl studijų programų atnaujinimo', 'Dėl stipendijų fondo p
 const meta = preview.type<{ args: { loading: boolean } }>().meta({
   title: 'Admin UI/Overlays/Preview',
   component: PreviewPane,
-  subcomponents: { PreviewFacts, PreviewFact, PreviewSection, PreviewChipList },
+  subcomponents: { PreviewFacts, PreviewFact, PreviewSection, PreviewChipList, PreviewLink },
   globals: { surface: 'admin' },
   argTypes: { loading: { control: 'boolean' } },
   args: {
@@ -28,7 +29,7 @@ const meta = preview.type<{ args: { loading: boolean } }>().meta({
     loading: false,
   },
   render: ({ loading, ...pane }) => ({
-    components: { Button, PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge },
+    components: { Button, PreviewChipList, PreviewFact, PreviewFacts, PreviewLink, PreviewPane, PreviewSection, StatusBadge },
     setup() {
       const status = Object.values(meetingCompletionStatuses)[0];
 
@@ -39,7 +40,9 @@ const meta = preview.type<{ args: { loading: boolean } }>().meta({
         <PreviewPane v-bind="pane">
           <template #badges><StatusBadge :status /></template>
           <template #actions>
-            <Button variant="brand" size="sm">Atidaryti</Button>
+            <Button as-child variant="outline" size="sm">
+              <PreviewLink action :href="pane.href">Atidaryti</PreviewLink>
+            </Button>
             <Button variant="outline" size="sm">Redaguoti</Button>
           </template>
           <PreviewFacts>

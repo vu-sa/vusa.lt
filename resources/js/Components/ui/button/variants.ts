@@ -45,6 +45,7 @@ const buttonVariantClasses = cva(
         'icon-xs': 'size-6',
         'icon-sm': 'size-8 pointer-coarse:size-11',
         'icon-lg': 'size-10 pointer-coarse:size-11',
+        'icon-touch': 'size-11',
       },
     },
     compoundVariants: [

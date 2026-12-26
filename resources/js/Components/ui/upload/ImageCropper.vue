@@ -5,81 +5,77 @@
       <DialogDescription>{{ $t('Vilk nuotrauką arba kadro rėmelį. Mastelį keisk ratuku arba valdikliais.') }}</DialogDescription>
     </DialogHeader>
 
-    <div class="relative mx-4 mt-4 overflow-hidden bg-ink sm:mx-6">
-      <cropper-canvas ref="canvas" class="h-[clamp(220px,40dvh,480px)] w-full" background scale-step="0.1">
-        <cropper-image ref="image" :src :alt="$t('Apkerpama nuotrauka')" rotatable scalable translatable />
-        <cropper-shade theme-color="rgba(0, 0, 0, 0.6)" />
-        <cropper-handle action="select" plain hidden />
-        <cropper-selection ref="selection" initial-coverage="0.8" movable resizable zoomable>
-          <cropper-grid role="grid" covered />
-          <cropper-crosshair centered />
-          <cropper-handle action="move" theme-color="rgba(255, 255, 255, 0.35)" />
-          <cropper-handle action="n-resize" />
-          <cropper-handle action="e-resize" />
-          <cropper-handle action="s-resize" />
-          <cropper-handle action="w-resize" />
-          <cropper-handle action="ne-resize" />
-          <cropper-handle action="nw-resize" />
-          <cropper-handle action="se-resize" />
-          <cropper-handle action="sw-resize" />
-        </cropper-selection>
-      </cropper-canvas>
-      <div v-if="isProcessing" class="absolute inset-0 flex items-center justify-center bg-ink/70" role="status">
-        <div class="flex items-center gap-2 text-white">
-          <LoaderCircle class="size-5 animate-spin" aria-hidden="true" />
-          <span class="text-sm font-medium">{{ $t('Apdorojama...') }}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="flex flex-col gap-5 px-4 py-5 sm:px-6">
-      <div class="flex flex-col gap-2">
-        <span class="text-xs font-bold uppercase tracking-wide text-muted-foreground">{{ $t('Proporcijos') }}</span>
-        <div role="group" :aria-label="$t('Proporcijos')" class="flex flex-wrap gap-1.5">
-          <button
-            v-for="preset in aspectRatioPresets"
-            :key="preset.value"
-            type="button"
-            :aria-pressed="selectedAspectRatio === preset.value"
-            :class="controlVariants({ active: selectedAspectRatio === preset.value })"
-            class="pointer-coarse:min-h-11"
-            @click="selectedAspectRatio = preset.value"
-          >
-            {{ $t(preset.label) }}
-          </button>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-end justify-between gap-4 border-t border-border pt-4">
-        <div class="flex min-w-44 flex-1 flex-col gap-2">
-          <label for="cropper-zoom" class="text-xs font-bold uppercase tracking-wide text-muted-foreground">{{ $t('Mastelis') }}</label>
-          <div class="flex items-center gap-2">
-            <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('common.zoom_out')" @click="zoomOut">
-              <ZoomOut aria-hidden="true" />
-            </Button>
-            <Slider
-              id="cropper-zoom"
-              :model-value="zoomLevel"
-              :min="0.5"
-              :max="3"
-              :step="0.1"
-              :aria-label="$t('Mastelis')"
-              class="min-w-24 flex-1"
-              @update:model-value="handleZoom"
-            />
-            <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('common.zoom_in')" @click="zoomIn">
-              <ZoomIn aria-hidden="true" />
-            </Button>
+    <div class="mx-4 mt-4 grid gap-4 sm:mx-6 sm:grid-cols-[minmax(0,1fr)_11rem]">
+      <div class="relative min-w-0 overflow-hidden rounded-md bg-ink">
+        <cropper-canvas ref="canvas" class="h-[clamp(180px,30dvh,480px)] sm:h-[clamp(220px,40dvh,480px)] w-full" background scale-step="0.1">
+          <cropper-image ref="image" :src :alt="$t('Apkerpama nuotrauka')" rotatable scalable translatable />
+          <cropper-shade />
+          <cropper-handle action="select" plain hidden />
+          <cropper-selection ref="selection" :id="selectionId" initial-coverage="0.8" movable resizable zoomable>
+            <cropper-grid role="grid" covered />
+            <cropper-crosshair centered />
+            <cropper-handle action="move" plain />
+            <cropper-handle action="n-resize" />
+            <cropper-handle action="e-resize" />
+            <cropper-handle action="s-resize" />
+            <cropper-handle action="w-resize" />
+            <cropper-handle action="ne-resize" />
+            <cropper-handle action="nw-resize" />
+            <cropper-handle action="se-resize" />
+            <cropper-handle action="sw-resize" />
+          </cropper-selection>
+        </cropper-canvas>
+        <div v-if="isProcessing" class="absolute inset-0 flex items-center justify-center bg-ink/70" role="status">
+          <div class="flex items-center gap-2 text-white">
+            <LoaderCircle class="size-5 animate-spin" aria-hidden="true" />
+            <span class="text-sm font-medium">{{ $t('Apdorojama...') }}</span>
           </div>
         </div>
-        <div class="flex items-center gap-1.5">
+      </div>
+      <figure class="flex items-center gap-4 sm:flex-col sm:items-stretch sm:gap-2">
+        <figcaption class="shrink-0 text-xs font-semibold text-muted-foreground">
+          {{ $t('rich-content.preview') }}
+        </figcaption>
+        <div ref="previewBox" class="flex h-20 min-w-0 flex-1 items-center sm:h-44 sm:flex-none sm:items-start sm:justify-start" data-slot="crop-preview">
+          <cropper-viewer ref="preview" :selection="`#${selectionId}`" resize="vertical" class="overflow-hidden rounded-sm border border-border" />
+        </div>
+      </figure>
+    </div>
+
+    <div class="flex flex-col gap-3 px-4 py-4 sm:px-6">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <NativeSelect
+          v-model="selectedAspectRatio"
+          size="sm"
+          class="w-24"
+          :options="aspectRatioOptions"
+          :aria-label="$t('Proporcijos')"
+        />
+        <div class="flex min-w-50 flex-1 items-center gap-2">
+          <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('common.zoom_out')" @click="zoomOut">
+            <ZoomOut aria-hidden="true" />
+          </Button>
+          <Slider
+            :model-value="zoomLevel"
+            :min="0.5"
+            :max="3"
+            :step="0.1"
+            :aria-label="$t('Mastelis')"
+            class="min-w-24 flex-1"
+            @update:model-value="handleZoom"
+          />
+          <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('common.zoom_in')" @click="zoomIn">
+            <ZoomIn aria-hidden="true" />
+          </Button>
+        </div>
+        <div class="flex items-center gap-2">
           <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('Pasukti į kairę')" @click="rotate(-90)">
             <RotateCcw aria-hidden="true" />
           </Button>
           <Button type="button" variant="outline" size="icon-sm" :aria-label="$t('Pasukti į dešinę')" @click="rotate(90)">
             <RotateCw aria-hidden="true" />
           </Button>
-          <Button type="button" variant="ghost" size="sm" @click="resetEditor">
+          <Button type="button" variant="outline" size="xs" @click="resetEditor">
             <Undo2 aria-hidden="true" />{{ $t('Atstatyti') }}
           </Button>
         </div>
@@ -89,11 +85,11 @@
       </p>
     </div>
 
-    <DialogFooter class="sticky bottom-0 gap-2 border-t border-border bg-popover px-4 py-4 sm:px-6">
+    <DialogFooter class="sticky bottom-0 flex-row gap-2 max-sm:*:flex-1 border-t border-border bg-popover px-4 py-4 sm:px-6">
       <Button type="button" variant="outline" @click="emit('cancel')">
         {{ $t('common.cancel') }}
       </Button>
-      <Button type="button" variant="brand" :disabled="isProcessing || !isReady" @click="handleCrop">
+      <Button type="button" variant="brand" voice="sentence" :disabled="isProcessing || !isReady" @click="handleCrop">
         <LoaderCircle v-if="isProcessing" class="animate-spin" aria-hidden="true" />
         <Crop v-else aria-hidden="true" />
         {{ isProcessing ? $t('Apdorojama...') : $t('Išsaugoti kadrą') }}
@@ -104,14 +100,14 @@
 
 <script setup lang="ts">
 import 'cropperjs';
-import type { CropperCanvas, CropperImage, CropperSelection } from 'cropperjs';
+import type { CropperCanvas, CropperImage, CropperSelection, CropperViewer } from 'cropperjs';
 import { Crop, LoaderCircle, RotateCcw, RotateCw, Undo2, ZoomIn, ZoomOut } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
-import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, useId, useTemplateRef, watch } from 'vue';
 
 import { Button } from '@/Components/ui/button';
-import { controlVariants } from '@/Components/ui/control';
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { NativeSelect } from '@/Components/ui/native-select';
 import { Slider } from '@/Components/ui/slider';
 import { cn } from '@/Utils/Shadcn/utils';
 
@@ -142,6 +138,9 @@ const src = defineModel<string>('src', { required: true });
 const canvas = useTemplateRef<CropperCanvas>('canvas');
 const image = useTemplateRef<CropperImage>('image');
 const selection = useTemplateRef<CropperSelection>('selection');
+const preview = useTemplateRef<CropperViewer>('preview');
+const previewBox = useTemplateRef<HTMLElement>('previewBox');
+const selectionId = `crop-${useId().replace(/\W/g, '')}`;
 
 const aspectRatioPresets = [
   { label: 'Laisvai', value: 'free', ratio: NaN },
@@ -155,6 +154,8 @@ function ratioChoice(ratio: number): string {
   if (!Number.isFinite(ratio) || ratio <= 0) return 'free';
   return aspectRatioPresets.find(preset => Math.abs(preset.ratio - ratio) < 0.0001)?.value ?? String(ratio);
 }
+
+const aspectRatioOptions = computed(() => aspectRatioPresets.map(({ value, label }) => ({ value, label: $t(label) })));
 
 const selectedAspectRatio = ref(ratioChoice(props.aspectRatio));
 const currentAspectRatio = computed(() => {
@@ -229,12 +230,21 @@ function placeSelectionWithinImage() {
   );
 }
 
+/** The viewer only follows its own width, so a tall crop is narrowed to fit the box. */
+function sizePreview(event: Event) {
+  const { width, height } = (event as CustomEvent<{ width: number; height: number }>).detail ?? {};
+  if (!preview.value || !previewBox.value || !width || !height) return;
+  preview.value.style.width = `${Math.min(previewBox.value.clientWidth, previewBox.value.clientHeight * width / height)}px`;
+}
+
 function handleCanvasTransform() {
   if (isReady.value) syncZoom();
 }
 
 onMounted(async () => {
   if (!image.value) return;
+  // Captured, so the width is set before the viewer draws the same change.
+  canvas.value?.addEventListener('change', sizePreview, true);
   try {
     const loadedImage = await image.value.$ready();
     naturalImageSize = { width: loadedImage.naturalWidth, height: loadedImage.naturalHeight };
@@ -250,7 +260,10 @@ onMounted(async () => {
   }
 });
 
-onUnmounted(() => canvas.value?.removeEventListener('transform', handleCanvasTransform));
+onUnmounted(() => {
+  canvas.value?.removeEventListener('transform', handleCanvasTransform);
+  canvas.value?.removeEventListener('change', sizePreview, true);
+});
 
 function handleZoom(value: number[]) {
   if (!image.value || !isReady.value || !value[0]) return;
@@ -319,6 +332,11 @@ async function handleCrop() {
 cropper-canvas {
   --cropper-backdrop-color: rgb(0 0 0 / 0.9);
   --cropper-overlay-color: rgb(0 0 0 / 0.5);
+}
+
+/* The app's base outline colour would otherwise tint the shade red. */
+cropper-shade {
+  outline-color: rgb(0 0 0 / 0.6);
 }
 
 cropper-selection {

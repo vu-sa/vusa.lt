@@ -558,7 +558,7 @@ table:is(.rc-table, .border-collapse.table-auto) {
 }
 
 .rc-tag-filled {
-  @apply rounded-full px-3 py-1;
+  @apply my-0.5 rounded-full px-3 py-1;
 }
 
 .rc-tag-plain {

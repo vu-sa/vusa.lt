@@ -1,4 +1,7 @@
+import { expect, userEvent, within } from 'storybook/test';
+
 import preview from '#storybook/preview';
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import { commentHtml } from '@/mocks/editorFixtures';
 import { people } from '@/mocks/formFixtures';
 import { formStage } from '@/mocks/formStory';
@@ -44,4 +47,24 @@ export const Resting = meta.story({ args: { collapsible: true, modes: ['comment'
 
 export const Editing = meta.story({
   args: { content: commentHtml, showCancel: true, quietMentions: true, submitLabel: 'Išsaugoti' },
+});
+
+export const WithAvatar = Resting.extend({
+  render: args => ({
+    components: { CommentComposer, UserAvatar },
+    setup: () => ({ args, author: people[0] }),
+    template: `
+      <div class="flex items-start gap-3">
+        <div class="mt-1.75 hidden shrink-0 sm:block">
+          <UserAvatar :user="author" :size="32" />
+        </div>
+        <CommentComposer v-bind="args" class="min-w-0 flex-1" />
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByLabelText('Komentaras'));
+    await expect(canvas.getByTestId('comment-submit')).toBeVisible();
+  },
 });

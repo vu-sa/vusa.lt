@@ -1,7 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 
+import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
+
 import { DynamicListInput } from '../index';
+
+vi.mock('@/Composables/useMotionAwareSortable', () => ({
+  useMotionAwareSortable: vi.fn(() => ({ option: vi.fn() })),
+}));
 
 function mountList(props: Record<string, unknown> = {}) {
   return mount(DynamicListInput, {
@@ -18,6 +24,13 @@ function mountList(props: Record<string, unknown> = {}) {
     },
   });
 }
+
+/** Sortable ships no types here, so its options are typed by what the test uses. */
+const sortableOptions = () => vi.mocked(useMotionAwareSortable).mock.lastCall?.[2] as unknown as {
+  handle: string;
+  disabled: boolean;
+  onUpdate: (event: { item: HTMLElement; from: HTMLElement; oldIndex: number; newIndex: number }) => void;
+};
 
 describe('DynamicListInput', () => {
   it('renders the full header row (drag handle + #N + delete) by default', () => {
@@ -108,5 +121,44 @@ describe('DynamicListInput', () => {
     await deleteButtons[1]!.trigger('click');
 
     expect(wrapper.props('modelValue')).toEqual(['a', 'c']);
+  });
+
+  it.each([false, true])('reorders the values and the original row nodes (compact: %s)', async (compact) => {
+    const wrapper = mountList({
+      compact,
+      'onUpdate:modelValue': (modelValue: string[]) => wrapper.setProps({ modelValue }),
+    });
+    const [first, second] = wrapper.findAll('[data-dynamic-list-row]').map(row => row.element as HTMLElement);
+    const list = first!.parentElement!;
+    const options = sortableOptions();
+    expect(first!.querySelector(options.handle)).not.toBeNull();
+
+    list.append(first!);
+    options.onUpdate({ item: first!, from: list, oldIndex: 0, newIndex: 1 });
+    expect(list.firstElementChild).toBe(first);
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.props('modelValue')).toEqual(['b', 'a']);
+    expect(wrapper.findAll('.item-slot').map(slot => slot.text())).toEqual(['b', 'a']);
+    expect(Array.from(list.children)).toEqual([second, first]);
+    wrapper.unmount();
+  });
+
+  it('enforces the minimum and maximum on add and remove', () => {
+    const minimum = mountList({ modelValue: ['a'] });
+    expect(minimum.get('button[aria-label="common.delete"]').attributes('disabled')).toBeDefined();
+    minimum.unmount();
+
+    const maximum = mountList({ modelValue: [], max: 0 });
+    expect(maximum.get('button').attributes('disabled')).toBeDefined();
+    maximum.unmount();
+  });
+
+  it('disables list actions and dragging when disabled', () => {
+    const wrapper = mountList({ disabled: true });
+    expect(wrapper.find('[data-sort-handle]').exists()).toBe(false);
+    expect(wrapper.findAll('button').every(button => button.attributes('disabled') !== undefined)).toBe(true);
+    expect(sortableOptions().disabled).toBe(true);
+    wrapper.unmount();
   });
 });

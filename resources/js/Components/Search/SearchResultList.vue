@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full flex-col">
+  <div class="flex min-h-0 flex-1 flex-col">
     <!-- Error -->
     <div
       v-if="error"
@@ -36,7 +36,7 @@
     </div>
 
     <!-- Results -->
-    <div v-else class="min-h-0 flex-1 divide-y divide-border/60 overflow-y-auto">
+    <div v-else class="min-h-0 flex-1 divide-y divide-border/60 overflow-y-auto" data-slot="search-results">
       <SearchResultListItem
         v-for="hit in hits"
         :key="hit.id"
@@ -47,6 +47,7 @@
         :checked="selectedIds?.has(hit.id)"
         :disabled="disabledIds?.has(hit.id)"
         @select="$emit('select', hit)"
+        @preview="$emit('preview', hit)"
         @toggle="$emit('toggle', hit)"
       />
 
@@ -99,6 +100,7 @@ withDefaults(defineProps<{
 
 defineEmits<{
   select: [hit: NormalizedSearchHit];
+  preview: [hit: NormalizedSearchHit];
   toggle: [hit: NormalizedSearchHit];
   loadMore: [];
 }>();

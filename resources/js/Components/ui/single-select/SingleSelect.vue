@@ -16,7 +16,7 @@
         (error || ariaInvalid === true || ariaInvalid === 'true') && 'border-destructive focus-within:border-destructive focus-within:ring-destructive/20',
         props.class,
       )"
-      @click.self="open = true"
+      @click.self="!disabled && (open = true)"
     >
       <slot name="prefix" :selected="selectedItem" />
       <ComboboxInput

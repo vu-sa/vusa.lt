@@ -35,11 +35,25 @@ export const OneRecord = meta.story({ ...overlayStory(CollectionSelectDialog, 'P
 export const SeveralRecords = meta.story({
   ...overlayStory(CollectionSelectDialog, 'Pasirinkti'),
   args: { multiple: true, title: 'Pasirink institucijas' },
+  globals: { viewport: { value: 'desktop', isRotated: false } },
   play: async (context) => {
     if (inDocsFrame()) return;
 
     await openOverlay(context);
-    await userEvent.click((await screen.findAllByRole('checkbox'))[0]!);
+    const [first, second, third] = await screen.findAllByRole('checkbox');
+    await userEvent.click(first!);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(second).toHaveFocus();
+    await userEvent.keyboard('[Space]');
+    await expect(second).toBeChecked();
+    await userEvent.keyboard('{Enter}');
+    await expect(second).not.toBeChecked();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(third).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(second).toHaveFocus();
+    await expect(await screen.findByRole('heading', { name: second!.getAttribute('aria-label')! })).toBeVisible();
+    await expect(await screen.findByRole('link', { name: 'Atidaryti instituciją' })).toHaveAttribute('target', '_blank');
     await expect(await screen.findByText(/^1 pasirinkt/)).toBeVisible();
     await userEvent.type(screen.getByRole('searchbox'), 'istorijos');
     await expect((await screen.findAllByText('Istorijos SPK'))[0]).toBeVisible();
@@ -76,4 +90,25 @@ export const People = meta.story({
   }),
 });
 
-export const OneRecordPhone = OneRecord.extend({ ...phoneStory });
+export const OneRecordPhone = OneRecord.extend({
+  ...phoneStory,
+  play: async (context) => {
+    if (inDocsFrame()) return;
+
+    await openOverlay(context);
+    const row = await screen.findByRole('radio', { name: 'MIF taryba' });
+    await userEvent.click(row);
+    await expect(row).toBeVisible();
+    await expect(row).toBeChecked();
+    await expect(screen.queryByRole('button', { name: 'Atgal į sąrašą' })).toBeNull();
+
+    const details = screen.getByRole('button', { name: 'Peržiūrėti „MIF taryba“' });
+    await userEvent.click(details);
+    const back = screen.getByRole('button', { name: 'Atgal į sąrašą' });
+    await expect(back).toHaveFocus();
+    await expect(await screen.findByRole('link', { name: 'Atidaryti instituciją' })).toHaveAttribute('rel', 'noopener noreferrer');
+    await userEvent.click(back);
+    await expect(details).toHaveFocus();
+    await expect(row).toBeChecked();
+  },
+});

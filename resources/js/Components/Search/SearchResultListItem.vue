@@ -1,48 +1,50 @@
 <template>
-  <!-- Selectable mode: a checkbox/radio indicator alongside the hit row.
-       The row body highlights (drives the detail pane); the indicator toggles membership.
-       Two buttons side by side: one inside the other is unreachable for a screen reader. -->
   <div
     v-if="selectable"
     :class="[
-      'group flex min-h-11 w-full items-center transition-colors',
-      disabled && 'opacity-50',
-      selected ? 'bg-secondary' : 'hover:bg-secondary/40',
+      'relative flex min-h-11 w-full items-center transition-colors',
+      checked ? 'bg-foreground/[0.07]' : 'hover:bg-foreground/[0.05]',
+      selected && '@3xl/split:bg-foreground/[0.07]',
     ]"
   >
-    <!-- One square mark for both modes (admin has no round controls); the 44px target is the button. -->
     <button
       type="button"
+      :data-hit-id="hit.id"
       :role="multiple ? 'checkbox' : 'radio'"
-      :aria-checked="checked"
+      :aria-checked="checked ?? false"
       :aria-label="hit.title"
-      :disabled
-      class="ml-1.5 flex size-8 shrink-0 items-center justify-center focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
-      @click="!disabled && $emit('toggle')"
+      :aria-disabled="disabled || undefined"
+      :class="[
+        'flex min-w-0 flex-1 items-center gap-3 self-stretch py-2.5 pr-14 pl-3 text-left @3xl/split:pr-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+        disabled && 'text-muted-foreground',
+      ]"
+      @click="onRowClick"
+      @keydown.enter.stop
     >
       <span
         aria-hidden="true"
         :class="[
-          'flex size-4.5 items-center justify-center border transition-colors',
-          checked ? 'border-brand-fill' : 'border-input bg-card group-hover:border-brand/80',
+          'flex size-4.5 shrink-0 items-center justify-center border transition-colors',
+          checked ? 'border-brand-fill' : 'border-input bg-field',
           checked && multiple && 'bg-brand-fill text-brand-foreground',
         ]"
       >
         <Check v-if="checked && multiple" class="size-3.5" />
         <span v-else-if="checked" class="size-2.5 bg-brand-fill" />
       </span>
+      <SearchHitRow :hit :selected trailing="none" />
     </button>
-    <button
+    <Button
       type="button"
-      :data-hit-id="hit.id"
-      :aria-disabled="disabled"
-      class="flex min-w-0 flex-1 items-center gap-3 self-stretch py-2.5 px-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-      @click="onRowClick"
-      @keydown.enter.prevent="!disabled && $emit('toggle')"
-      @keydown.space.prevent="!disabled && $emit('toggle')"
+      variant="ghost"
+      size="icon-touch"
+      class="absolute inset-y-0 right-0 my-auto @3xl/split:hidden"
+      :data-preview-hit="hit.id"
+      :aria-label="$t('files.ui.preview_name', { name: hit.title })"
+      @click="$emit('preview')"
     >
-      <SearchHitRow :hit :selected />
-    </button>
+      <ChevronRight aria-hidden="true" />
+    </Button>
   </div>
 
   <!-- Navigation mode -->
@@ -52,7 +54,7 @@
     type="button"
     :class="[
       'group flex min-h-11 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-      selected ? 'bg-secondary' : 'hover:bg-secondary/40',
+      selected ? 'bg-foreground/[0.07]' : 'hover:bg-foreground/[0.05]',
     ]"
     @click="$emit('select')"
   >
@@ -61,9 +63,11 @@
 </template>
 
 <script setup lang="ts">
-import { Check } from '@lucide/vue';
+import { Check, ChevronRight } from '@lucide/vue';
+import { trans as $t } from 'laravel-vue-i18n';
 
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { Button } from '@/Components/ui/button';
 
 import SearchHitRow from './SearchHitRow.vue';
 
@@ -83,16 +87,13 @@ const props = defineProps<{
 const emit = defineEmits<{
   select: [];
   toggle: [];
+  preview: [];
 }>();
 
-/**
- * Clicking a row always highlights it for the detail pane (even when disabled,
- * so unselectable rows can still be inspected). In single-select mode the row
- * also toggles the selection, so a click both picks and previews the option.
- */
-function onRowClick() {
+function onRowClick(event: MouseEvent): void {
+  (event.currentTarget as HTMLButtonElement).focus({ preventScroll: true });
   emit('select');
-  if (!props.multiple && !props.disabled) {
+  if (!props.disabled) {
     emit('toggle');
   }
 }

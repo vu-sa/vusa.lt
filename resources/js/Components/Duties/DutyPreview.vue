@@ -21,9 +21,9 @@
     <template #actions>
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
-          <Link :href="showHref">
+          <PreviewLink action :href="showHref">
             {{ entityText('open', 'duty') }}
-          </Link>
+          </PreviewLink>
         </Button>
       </slot>
     </template>
@@ -38,9 +38,9 @@
 
     <PreviewFacts>
       <PreviewFact v-if="duty.institution" :label="$t('Institucija')">
-        <Link v-if="duty.institution.id" :href="route('institutions.show', duty.institution.id)" class="hover:text-brand">
+        <PreviewLink v-if="duty.institution.id" :href="route('institutions.show', duty.institution.id)" class="hover:text-brand">
           {{ duty.institution.name }}
-        </Link>
+        </PreviewLink>
         <template v-else>
           {{ duty.institution.name }}
         </template>
@@ -67,12 +67,12 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { Building2 } from '@lucide/vue';
 import { computed } from 'vue';
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, type PreviewChipItem } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { entityText } from '@/Utils/entityText';

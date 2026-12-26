@@ -40,9 +40,9 @@
     <template #actions>
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
-          <Link :href="showHref">
+          <PreviewLink action :href="showHref">
             {{ entityText('open', 'resource') }}
-          </Link>
+          </PreviewLink>
         </Button>
       </slot>
     </template>
@@ -111,9 +111,9 @@
       <ol class="divide-y divide-border">
         <li v-for="reservation in list.items" :key="reservation.key" class="flex flex-col gap-1.5 py-2 text-sm">
           <div class="flex items-center justify-between gap-3">
-            <Link v-if="reservation.id" :href="route('reservations.show', reservation.id)" class="min-w-0 flex-1 truncate font-medium hover:text-brand">
+            <PreviewLink v-if="reservation.id" :href="route('reservations.show', reservation.id)" class="min-w-0 flex-1 truncate font-medium hover:text-brand">
               {{ reservation.name }}
-            </Link>
+            </PreviewLink>
             <span v-else class="min-w-0 flex-1 truncate text-muted-foreground">{{ $t('reservations.resource.other_reservation') }}</span>
             <span class="shrink-0 text-xs tabular-nums text-muted-foreground">{{ $t(':count vnt.', { count: String(reservation.quantity) }) }}</span>
           </div>
@@ -142,13 +142,13 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { AlertTriangle, Expand } from '@lucide/vue';
 import { computed } from 'vue';
 
 import { getSearchTranslation } from '@/Composables/useTranslatedTitle';
 import ResourceManagers from '@/Components/Reservations/ResourceManagers.vue';
+import PreviewLink from '@/Components/Patterns/PreviewLink.vue';
 import { PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge } from '@/Components/Patterns';
 import ReservationResourceStateTag from '@/Components/Reservations/ReservationResourceStateTag.vue';
 import { Button } from '@/Components/ui/button';

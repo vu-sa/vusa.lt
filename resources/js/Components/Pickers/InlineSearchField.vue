@@ -35,7 +35,7 @@
       </div>
 
       <!-- Stay in flow so the sheet body scrolls without clipping the results. -->
-      <ul v-if="showList" :id="listId" role="listbox" :aria-label="$t('Paieškos rezultatai')" class="max-h-64 divide-y divide-border overflow-y-auto border border-border bg-card">
+      <ul v-if="showList" :id="listId" role="listbox" :aria-label="$t('Paieškos rezultatai')" class="max-h-64 divide-y divide-border overflow-y-auto u-panel">
         <li
           v-for="(hit, index) in hits"
           :id="optionId(index)"
@@ -45,8 +45,8 @@
           :aria-disabled="isDisabled?.(hit) ?? false"
           :class="[
             'flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 py-2',
-            index === activeIndex && 'bg-accent',
-            isDisabled?.(hit) ? 'cursor-not-allowed opacity-60' : 'hover:bg-accent',
+            index === activeIndex && 'bg-foreground/[0.07]',
+            isDisabled?.(hit) ? 'cursor-not-allowed opacity-60' : 'hover:bg-foreground/[0.07]',
           ]"
           tabindex="-1"
           @mousedown.prevent
@@ -62,8 +62,8 @@
           :aria-selected="activeIndex === hits.length"
           :aria-disabled="loadingMore"
           :class="[
-            'flex min-h-11 cursor-pointer items-center justify-center gap-2 px-3 py-2 text-sm hover:bg-accent',
-            activeIndex === hits.length && 'bg-accent',
+            'flex min-h-11 cursor-pointer items-center justify-center gap-2 px-3 py-2 text-sm hover:bg-foreground/[0.07]',
+            activeIndex === hits.length && 'bg-foreground/[0.07]',
           ]"
           tabindex="-1"
           @mousedown.prevent
