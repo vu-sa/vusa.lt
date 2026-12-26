@@ -2,6 +2,7 @@ import { columnVisibilityFeature, rowSelectionFeature, rowSortingFeature, tableF
 import { useStorage } from '@vueuse/core';
 import { computed, watch, type Ref } from 'vue';
 
+import { capitalize } from '@/Utils/String';
 import type { CollectionColumn } from '@/Components/Collection/types';
 import type { CollectionSortOption } from '@/Composables/useCollectionSource';
 
@@ -68,7 +69,7 @@ export function useCollectionTable<T>(options: CollectionTableOptions<T>): {
       // TanStack only sorts a column that has an accessor; the value itself is never read,
       // since the source sorts and cells render through the page's slot.
       accessorFn: row => (row as Record<string, unknown>)[column.key],
-      header: column.label,
+      header: capitalize(column.label),
       enableSorting: isSortable(column),
       enableHiding: index > 0 && !column.pinned,
       meta: column,
