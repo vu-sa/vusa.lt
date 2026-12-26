@@ -17,33 +17,25 @@ Overview of Storybook 11 setup, architecture, and workflows in `vusa.lt`.
 
 | File | Responsibility |
 |---|---|
-| `.storybook/main.ts` | `defineMain` config: story globs, addons (`a11y`, `docs`, `vitest`), `staticDirs`, custom tag filters (`seasonal`, `dark-check`), `storySorts` (`Shared` → `Public` → `Admin`), and Vite aliases (`@`, `#storybook/preview`, `@inertiajs/vue3`, `laravel-vue-i18n`). |
-| `.storybook/preview.ts` | `definePreview` config: global Vue properties (`$t`, `$tChoice`, `route`, live `$page` getter), Surface/Theme decorator, `initialGlobals`, global `autodocs`, `docs.toc`/`codePanel`, and project viewports (`390`/`820`/`1180`/`1440`). |
-| `.storybook/manager.ts` | Sidebar configuration (`showRoots: true`), Surface on `Shared/` stories, and Background (Plain, Winter sky, or Winter sky, snowing) on `Admin/` stories. |
+| `.storybook/taxonomy.ts` | Sidebar order and group icons. |
+| `.storybook/main.ts` | Story globs, addons, `staticDirs`, tag filters and Vite aliases for the mocks. |
+| `.storybook/preview.ts` | Global Vue properties, the decorator behind the Surface, Theme, Language and Background toolbars, `autodocs`, and project viewports. |
+| `.storybook/manager.ts` | Sidebar icons, and the Surface and Background selects. |
+| `.storybook/manager-head.html` | Hides Storybook's own sidebar icons where ours are drawn. |
 | `.storybook/vitest.setup.ts` | Fallback-only browser shims for Vitest browser mode (does not override real Chromium `matchMedia`). |
 | `.storybook/storybook.css` | Surface wrapper transparency and inline-dialog styles for `.storybook-modal-container`. |
 | `vitest.config.ts` | `storybook` Vitest project running Playwright Chromium with matching `#storybook/preview`, `@inertiajs/vue3`, and `laravel-vue-i18n` aliases. |
 
-## Sidebar Organization & Tags
+## Tags
 
-Stories are grouped into three roots ordered by `storySorts` in `.storybook/main.ts`:
+| Tag | Effect |
+|---|---|
+| `variant` | Out of the sidebar until the filter menu turns it on |
+| `seasonal` | The same, for Advent stories |
+| `dark-check` | Never in the sidebar or Docs |
+| `!autodocs` | No Docs page, for full-screen record pages |
 
-1. **`Shared/`** — `Brand/*` and shared widgets (`StartFmPlayer`). Only these stories show the Surface select; it is locked where a story pins one surface.
-2. **`Public/`** — `vusa.lt` components (`Design tokens`, `Base`, `Chrome`, `Blocks`, `News`, `FeedbackPopover`), pinned to `globals: { surface: 'public' }`.
-3. **`Admin/`** — Mano VU SA (`Design tokens`, `Surface`, `Shell`, `Pages`, `Collections`, `Action window`, `Patterns`, `Forms`, `Features`, `Record pages`, `Seasons`), pinned to `globals: { surface: 'admin' }` unless a story shows the public side (Turtle loader).
-
-Custom tags configured in `.storybook/main.ts`:
-
-- `seasonal` — Applied to `Admin/Seasons/*`. Excluded from the sidebar by default (`defaultFilterSelection: 'exclude'`); toggle in the sidebar filter menu whenever working on Advent features.
-- `dark-check` — Hidden from the sidebar and Docs (`hideFromSidebar`, `hideFromAutodocs`), but still executed by `npm run test:storybook` so axe verifies dark-mode contrast without cluttering the catalogue.
-- `record-page` + `!autodocs` — Applied to full-screen `Admin/Record pages/*` stories.
-
-## Mocks (`resources/js/mocks/`)
-
-- `resources/js/mocks/inertia.storybook.ts` — `usePage`, `router`, `useForm`, `useHttp` backed by `storybook/test` `fn()`, plus stub `Link`, `Head` and `Deferred` components.
-- `resources/js/mocks/withPageProps.ts` — Decorator helper (`decorators: [withPageProps({ ... })]`) that sets `$page.props` consistently across Canvas, Docs, and Vitest.
-- `resources/js/mocks/i18n.ts` — Lithuanian translations from generated `lang/*.json` catalogues.
-- `resources/js/mocks/route.ts` — Predictable Ziggy `route()` mock.
+`npm run test:storybook` runs all of them.
 
 ## Commands
 

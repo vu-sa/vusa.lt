@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { defineMain } from '@storybook/vue3-vite/node';
 
-import { storyOrder } from './taxonomy';
+import { storyOrder } from './taxonomy.ts';
 
 /**
  * Absolute path to the project root. Aliases must be real filesystem paths:

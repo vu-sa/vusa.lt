@@ -1,5 +1,7 @@
 # Storybook 11 Story Templates
 
+The rules are in [CLAUDE.md](CLAUDE.md); these are shapes to copy. Add each new title to `.storybook/taxonomy.ts`.
+
 Standard CSF 4 Factory templates for `vusa.lt` stories.
 
 ## Standard Component Story
@@ -9,9 +11,9 @@ import preview from '#storybook/preview';
 
 import MyComponent from './MyComponent.vue'; // <!-- ref-ignore -->
 
-/** Brief description shown at the top of the component's Docs page. */
+/** What it is. When to use it. What to use instead. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/MyComponent', // <!-- ref-ignore -->
+  title: 'Admin UI/Overlays/My component', // <!-- ref-ignore -->
   component: MyComponent,
   globals: { surface: 'admin' }, // use 'public' for Public/*, omit for Shared/*
   argTypes: {
@@ -43,12 +45,12 @@ import { withPageProps } from '@/mocks/withPageProps';
 import MyWidget from './MyWidget.vue'; // <!-- ref-ignore -->
 
 const meta = preview.meta({
-  title: 'Public/MyWidget', // <!-- ref-ignore -->
+  title: 'Public/Chrome/My widget', // <!-- ref-ignore -->
   component: MyWidget,
   globals: { surface: 'public' },
   decorators: [
     withPageProps({
-      app: { locale: 'lt', subdomain: 'www', name: 'VU SA', path: 'lt' },
+      app: { subdomain: 'www', name: 'VU SA', path: 'lt' },
       auth: { user: null, can: {} },
     }),
   ],
@@ -100,7 +102,7 @@ interface GroupArgs {
 }
 
 const meta = preview.type<{ args: GroupArgs }>().meta({
-  title: 'Admin/Patterns/MyGroup', // <!-- ref-ignore -->
+  title: 'Admin UI/Record parts/My group', // <!-- ref-ignore -->
   component: MainPart,
   subcomponents: { SubPart },
   globals: { surface: 'admin' },
@@ -125,14 +127,3 @@ export const DarkCheck = Default.extend({ tags: ['dark-check'], globals: { theme
 ```
 
 An extension inherits its parent's play. If the variant needs extra steps, override `play` and call the parent's public `play(context)` before those steps.
-
-## Quality Checklist
-
-- Uses `#storybook/preview` (`preview.meta` + `meta.story`).
-- Placed under `Shared/`, `Public/`, or `Admin/` with matching `globals.surface` pin.
-- Sets `component:` when it shows a Vue component (and `subcomponents:` when showcasing sibling parts).
-- Uses `args` (and `argTypes` where helpful) so Controls update the rendered preview live.
-- Uses the `withPageProps(...)` decorator for `$page.props`.
-- Uses `waitFor` / `findBy*` in `play` functions (never `setTimeout` sleeps or swallowed `catch` blocks).
-- Uses project viewport names (`phone`, `tablet`, `laptop`, `desktop`) via `globals.viewport`.
-- Uses `tags: ['dark-check']` for automated dark-mode a11y checks instead of cluttering the sidebar with `*Dark` duplicates.

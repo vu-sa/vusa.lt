@@ -1,3 +1,4 @@
+import { expect } from 'storybook/test';
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
@@ -26,7 +27,7 @@ const meta = preview.meta({
   component: MainNavigation as Component,
   subcomponents: { SecondMenu, MainNavigationMenuContent, PublicBreadcrumbs, SiteFooter },
   globals: { surface: 'public' },
-  decorators: [withPageProps(publicPageProps())],
+  decorators: [withPageProps(() => publicPageProps())],
 });
 
 export default meta;
@@ -38,6 +39,17 @@ export const Header = meta.story({
     components: { MainNavigation },
     template: '<div class="relative min-h-64"><MainNavigation :is-theme-dark="false" /></div>',
   }),
+});
+
+/** Guards the Language toolbar on public chrome: copy, the language button and links all follow it. */
+export const HeaderInEnglish = Header.extend({
+  tags: ['variant'],
+  globals: { locale: 'en' },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(await canvas.findByText('EN')).toBeVisible();
+    await expect(document.documentElement).toHaveAttribute('lang', 'en');
+    await expect(canvasElement.querySelector('a[href="/en"]')).toBeVisible();
+  },
 });
 
 /** Tenant quick-links row (sentence case; primary nav stays uppercase). */

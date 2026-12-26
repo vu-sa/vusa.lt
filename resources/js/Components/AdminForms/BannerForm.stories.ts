@@ -37,3 +37,13 @@ export const EditHistory = Edit.extend({
     await expect(await screen.findByText('https://www.vusa.lt/nariai')).toBeInTheDocument();
   },
 });
+
+/** Guards the Language toolbar on admin forms. */
+export const EditInEnglish = Edit.extend({
+  tags: ['variant'],
+  globals: { locale: 'en' },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'Save' })).toBeVisible();
+    await expect(canvas.getByText('Publishing')).toBeVisible();
+  },
+});

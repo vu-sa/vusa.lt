@@ -6,23 +6,49 @@ For full configuration and setup details, see [README.md](README.md) and [STORY_
 
 Storybook is the **catalogue** for both VU SA surfaces (`vusa.lt` public and Mano VU SA admin): check here before building a component, and use the Surface/Theme/Viewport toolbars to verify rendered tokens in real Chromium.
 
-## Sidebar taxonomy and surface pinning
+## Which stories to write
 
-Every story lives under one of three top-level roots ordered by `storySorts` in `.storybook/main.ts`:
+**Required** for every component in `Patterns/`, `Shared/`, `Brand/` and `Public/Base/`, every form, and every page with its own layout. Not for thin Create/Edit wrappers around a form that has stories, or parts only ever seen inside one parent.
+
+**Add a story when** the layout, the available actions or the interaction differ. When only a value differs, offer a control. When it guards contrast, overflow or one odd state, add it and tag it `variant`.
+
+Start from this set and skip what doesn't apply: `Default`, `Empty`, `Loading`, `Error`, `Reader`, `LongContent`, `Phone`, `DarkCheck`. A phone or dark story of another state is `<State>Phone` or `<State>DarkCheck`.
+
+**Describe it** in the JSDoc above the meta: what it is, when to use it, what to use instead. `ui/dialog/Dialog.stories.ts` is the model.
+
+`resources/js/mocks/__tests__/storyConventions.test.ts` checks the sidebar entry, the limits, the description, `component:`, dark names and the required parts. Its exception lists may only get shorter.
+
+## Story or Vitest spec
+
+| What you check | Where |
+|---|---|
+| Emitted events, payloads, permissions, sorting, calculations | Vitest spec |
+| Focus, keyboard, overlays, scroll, dragging, layout, contrast | Story with `play` |
+| How it looks | Story without `play` |
+
+- Pair by behaviour, not by file: a story doesn't call for a spec, nor a spec for a story. Never assert the same thing in both.
+- When a component has both, they import one fixtures module; neither rebuilds the other's data.
+- No `composeStories`: plays already run in Chromium, and jsdom would only repeat them with less.
+
+## Sidebar
+
+`.storybook/taxonomy.ts` lists every root, group and entry in order, with each group's icon; `main.ts`, `manager.ts` and the convention test read it. **A new story file adds its entry there.**
 
 | Root | Surface pin (`globals`) | What belongs here |
 |---|---|---|
-| `Shared/` | *(none by default)* | `Brand/*`, `Shared/*` (`StartFmPlayer`) |
-| `Public/` | `globals: { surface: 'public' }` | `Public/Design tokens`, `Public/Base/*`, `Public/Chrome/*`, `Public/Pages/*` (home, content page, topic), one group per subject (`News`, `Calendar`, `Contacts`, `Meetings`, `Goals`, `Registrations`, `Search`) holding its pages and parts, `Public/Blocks/*` |
-| `Admin/` | `globals: { surface: 'admin' }` | `Admin/Design tokens`, `Admin/Surface`, `Admin/Shell/*`, `Admin/Pages/*` (home, overview, login), `Admin/Collections/*`, `Admin/Action window/*`, `Admin/Patterns/*`, `Admin/Forms/*`, `Admin/Text editors/*`, `Admin/Statistics/*`, `Admin/Features/*`, `Admin/Record pages/*`, `Admin/Processes/*`, `Admin/Seasons/*` |
+| `Shared/` | *(none)* | Parts both surfaces use |
+| `Admin UI/` | `{ surface: 'admin' }` | What admin pages are built from |
+| `Admin/` | `{ surface: 'admin' }` | One group per subject: list, record, forms, parts, in that order |
+| `Public/` | `{ surface: 'public' }` | The same for `vusa.lt`, with its own building blocks first |
 
-Inside `Admin/`, file a story by page type first and subject second: a list page goes in `Collections/<subject>`, a form or sheet in `Forms/<subject>`, a record in `Record pages`. `Forms/Building blocks` holds the parts forms are made of; `Text editors` holds every rich text editor, so they can be compared; `Statistics` holds every chart, statistics page and embedded statistics card, on `@/mocks/statisticsFixtures`; `Patterns` holds only parts shared across page types. `Processes` holds work that crosses people or pages, one collection per process: it composes the real pages from their own stories (`meta.input.render`) with one shared fixture and the `@/mocks/processStep` strip, main path only. A single form or page never gets one.
-
-The Surface select shows on `Shared/` stories only (`.storybook/manager.ts`). Pin the root's surface in every `Public/` and `Admin/` meta so switching surfaces on a `Shared/` story never leaks the wrong `data-surface` into the next story. A single story may override it to show the other surface (`SeasonalOnPublicPages`, RuledGrid's admin story).
+- Titles are `<root>/<group>/<entry>` in sentence case. Entries ending in `list` or `form` get that icon. At most 12 entries per group and 12 visible stories per file; split a group by subject, never with a third level.
+- `Admin/Processes` holds work that crosses people or pages, one collection per process: it composes the real pages from their own stories (`meta.input.render`) with one shared fixture and the `@/mocks/processStep` strip, main path only.
+- Statistics stories use `@/mocks/statisticsFixtures`.
+- The Surface select shows on `Shared/` stories only, so pin the surface in every other meta. A single story may override it to show the other surface (`SeasonalOnPublicPages`, RuledGrid's admin story).
 
 The decorator in `.storybook/preview.ts` stamps `data-surface` and `.dark` on the preview iframe's `<html>`, mirroring `app.blade.php` and production CSS. Colours must come from semantic tokens (`bg-card`, `text-muted-foreground`, `border-border`, `text-brand`), never hardcoded hues like `bg-white dark:bg-zinc-900`.
 
-`Admin/Design tokens` and `Public/Design tokens` are read from the CSS, so a new token appears by itself; give a new group its purpose line in `Shared/DesignTokens.vue`.
+The two `Design tokens` entries are read from the CSS, so a new token appears by itself; give a new group its purpose line in `Shared/DesignTokens.vue`.
 
 **`--brand`, not `--accent`.** `--accent` is shadcn's hover/muted surface. The VU SA brand colour (red on light, amber on dark) is `--brand` / `--brand-fill` / `--brand-foreground` (`text-brand`, `bg-brand-fill`).
 
@@ -37,7 +63,7 @@ import ComponentName from './ComponentName.vue'; // <!-- ref-ignore -->
 
 /** One-to-two sentence JSDoc shown at the top of the Docs page. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/ComponentName', // <!-- ref-ignore -->
+  title: 'Admin UI/Overlays/Component name', // <!-- ref-ignore -->
   component: ComponentName,
   globals: { surface: 'admin' },
   args: { title: 'Example' },
@@ -53,8 +79,9 @@ Rules for Docs and Controls:
 - **`autodocs` is enabled globally** in `.storybook/preview.ts` (`docs.toc` and `docs.codePanel` are on). Docs previews share one `<html>`, so full-screen page harnesses (`recordPageMeta`, `ShowSeasonTree`) and stories that write state to it (Turtle loader) opt out with `tags: ['!autodocs']`.
 - **Set `component:`** whenever the story shows a Vue component (token sheets and Blade markup have none), and `subcomponents:` for multi-part groups, so Storybook 11's server-side `vue-component-meta` docgen generates accurate Props, Events, and Slots tables.
 - **Bind `args` instead of hardcoding `render: () => ...`.** Prefer default rendering (no `render` needed) or `render: args => ({ ... })` with layout wrappers in `decorators` so Controls update the story live.
-- **The winter background is a toolbar switch** (`background` global: `plain`, `winter`, `snow`, `rain`) on every `Admin/` story, drawn by `resources/js/mocks/WinterBackdrop.ts`. Don't add it to a story; pin `globals: { background: 'plain' }` where a story draws its own sky.
+- **The winter background is a toolbar switch** (`background` global: `plain`, `winter`, `snow`, `rain`) on every admin story, drawn by `resources/js/mocks/WinterBackdrop.ts`. Don't add it to a story; pin `globals: { background: 'plain' }` where a story draws its own sky.
 - **Narrow the controls with `parameters.controls.include`** to what a person would turn: selects or radios for variants, booleans for switches, text for labels. Callbacks, icons and raw data stay out. A story that keeps its own copy of an arg needs `useArgs`, as in `SegmentedToggle.stories.ts`, or its control does nothing.
+- **Tag secondary stories `tags: ['variant']`**, written out in the story itself: the sidebar index doesn't see tags that come from a spread. They leave the sidebar until the filter menu turns them on, and CI still runs them.
 - **Don't duplicate stories just for dark mode.** Humans switch dark mode via the Theme toolbar. If a story needs an automated dark-mode axe contrast check in `npm run test:storybook`, tag it `tags: ['dark-check']` (hidden from sidebar and Docs, still executed by Vitest).
 - **Tag seasonal stories `tags: ['seasonal']`.** `.storybook/main.ts` excludes `seasonal` from the default sidebar filter so Advent stories stay tested and one click away without crowding daily work.
 - **Use the project viewports** (`phone`, `tablet`, `laptop`, `desktop` — 390 / 820 / 1180 / 1440px): `globals: { viewport: { value: 'phone', isRotated: false } }`, never the deprecated `parameters.viewport.defaultViewport`. For a phone story spread `...phoneStory` from `@/mocks/phoneStory`: Docs pages ignore the viewport, so it renders there in a phone-wide iframe.
@@ -62,7 +89,7 @@ Rules for Docs and Controls:
 ## Dialogs, sheets and forms
 
 - **Overlays stay closed on Docs pages.** Spread `...overlayStory(Component, 'Button label')` from `@/mocks/overlayStory` for a trigger and an opener. Framed Docs stories (`inline: false`) run their play, so return at the start with `inDocsFrame()` before opening, scrolling, focusing, or asserting overlay state. For markup without an `open` model, wrap it in `OverlayTrigger` with `play: openOverlay`. Never set `open: true` in `args`.
-- **Every form has a story beside its component**, titled `Admin/Forms/<Building blocks | Types and categories | Content | People | Representation | Reservations | Learning | Other | Settings>/<Name>`, with `Create` and `Edit` where both exist.
+- **Every form has a story beside its component**, titled `Admin/<Subject>/<Name> form`, with `Create` and `Edit` where both exist.
 - Spread `...pageForm()` (full page, framed on Docs because two copies share field ids) or `...sheetForm()` from `@/mocks/formStory`. `pageForm()` also puts a `FormPage`'s bar in the real `ShellTopBar`, fixed at the top as in the app. Both add page props, providers and an empty API; pass `{ pageProps, apiData }` to change them.
 - Stories with different `apiRoutes` need frames (`docs: { story: { inline: false, height } }`): inline ones share one `fetch`, so the last story mounted answers for all. `ContentAnalyticsCard.stories.ts` does this.
 - Docs pages with framed stories are widened, and a `pageForm()` frame is laid out at 1152px or more and scaled down to fit (`desktopFrame`), so asides stay beside the form without sideways scrolling.
@@ -84,14 +111,12 @@ Rules for Docs and Controls:
 - Dim inactive content with colour (`ROW_MUTED_CLASS`), not `opacity`, which takes muted text below 4.5:1.
 - A button whose visible content is not its name (avatars, a count) takes an `sr-only` span, not an `aria-label`, which must repeat all visible text.
 
-## When to use Storybook
+## Language
 
-```
-Visual appearance      → Storybook story
-User interactions      → Storybook story with `play` function
-Business logic         → Unit test (*.test.ts)
-Component API          → Component test (*.component.test.ts)
-```
+The Language toolbar (`locale` global, `lt` by default) switches the interface; sample content stays Lithuanian. `mocks/storyLocale.ts` holds it, and `app.locale`, `getActiveLanguage()` and `<html lang>` follow. A change mounts the story again, because many components translate once in `setup`.
+
+- Don't set `app.locale` in a story, and pass `publicPageProps` itself to `withPageProps`, not its result.
+- Write plays against Lithuanian copy. To check English, pin `globals: { locale: 'en' }`, as `HeaderInEnglish` in `Chrome.stories.ts` does.
 
 ## Mocks
 
@@ -100,7 +125,7 @@ Mocks live in `resources/js/mocks/` — **not** in `.storybook/mocks/`: <!-- ref
 - `inertia.storybook.ts` — `usePage`, `router`, `useForm`, `useHttp` (uses `fn()` from `storybook/test` so it works in both `storybook dev` and `test:storybook`)
 - `withPageProps.ts` — `withPageProps(props)` decorator for per-story `$page.props` overrides across Canvas, Docs, and Vitest
 - `emptyApi.ts` — `stubApi(data?)` answers every `fetch`, with an empty list by default
-- `i18n.ts` — `trans`, `transChoice`, `$t`, `getActiveLanguage`, `loadLanguageAsync`, `i18nVue` (real translations from the generated admin and public catalogues in `lang/`; only the `lt` catalogue, so stories render in Lithuanian). Export anything new a component imports from `laravel-vue-i18n` here, or its story fails to resolve
+- `i18n.ts` — `trans`, `transChoice`, `$t`, `getActiveLanguage`, `loadLanguageAsync`, `i18nVue` (real translations from the generated `lang/php_{admin,public}_{lt,en}.json`, in the language the toolbar picks). A key with no translation shows as itself, as on the site. Export anything new a component imports from `laravel-vue-i18n` here, or its story fails to resolve
 - `route.ts` — `route()` returning predictable mock URLs; `setCurrentRoute()` names the page a story stands on
 - `liveRecord.ts` — `liveRecordStage()` plays the server and a colleague's edits for a page with live props; `LiveMeeting.stories.ts` is the reference
 - `echo.ts` — replaces `@/echo`, so no story opens the websocket

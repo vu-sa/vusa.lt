@@ -40,7 +40,7 @@ export function publicPageProps(tenant: keyof typeof publicTenants = 'central') 
     otherLangURL: `/${otherStoryLocale()}`,
     tenantSwitchTarget: 'home',
     publicEditLink: null,
-    tenant: publicTenants[tenant],
+    tenant: { ...publicTenants[tenant], homeUrl: `/${storyLocale.value}` },
     mainNavigation: [
       navItem('VU SA', [
         [navLink('Kas yra VU SA?', '/lt/apie-mus', 'Daugiau nei 30 metų atstovaujame studentams'), navLink('Struktūra', '/lt/struktura', 'Kaip veikia organizacija')],
