@@ -48,7 +48,7 @@ it('submits several meetings through the signed form and renders without overflo
     app(Vite::class)->useHotFile(storage_path('framework/testing/vite-hot-disabled'));
     $page = visit('/robots.txt');
     $request = InstitutionActivityRequest::factory()->create(['campaign_type' => 'missing_meetings', 'period_end' => today(), 'locale' => 'lt']);
-    navigateTo($page, $request->answerUrl(InstitutionActivityAnswer::Met));
+    $page->navigate($request->answerUrl(InstitutionActivityAnswer::Met));
     $page->page()->waitForSelector('#activity-reply form', ['timeout' => 15000]);
     foreach ([390, 820, 1180, 1440] as $width) {
         $page->resize($width, 900);
@@ -221,7 +221,7 @@ it('captures documentation reference frames for activity requests', function ():
         'note' => null,
         'created_at' => now()->subMonths(2),
     ]);
-    navigateTo($page, route('institutions.show', $committee));
+    $page->navigate(route('institutions.show', $committee));
     waitForInertiaRender($page, '[data-slot=admin-shell]');
     $page->click('[role=tab]:has-text("Užklausos atstovams")');
     waitForInertiaRender($page, '[data-slot=activity-request-history]');
@@ -236,13 +236,13 @@ it('captures documentation reference frames for activity requests', function ():
     $mail = $notification->toMail($representative);
     $page->resize(640, 950);
     // setContent over the admin shell never reaches "load"; start from a bare page.
-    navigateTo($page, '/robots.txt');
+    $page->navigate('/robots.txt');
     $page->page()->setContent((string) $mail->render());
     docsScreenshot($page, 'activity-request-email');
 
     // 4. Public non-login answer page
     app(Vite::class)->useHotFile(storage_path('framework/testing/vite-hot-disabled'));
-    navigateTo($page, $request->answerUrl(InstitutionActivityAnswer::Met));
+    $page->navigate($request->answerUrl(InstitutionActivityAnswer::Met));
     $page->page()->waitForSelector('#activity-reply form', ['timeout' => 15000]);
     $page->resize(820, 900);
     docsScreenshot($page, 'activity-request-reply', selector: 'main');
@@ -276,7 +276,7 @@ it('shows locked confirmation state with explanation for incomplete meetings and
         expect($page->script('document.documentElement.scrollWidth <= innerWidth'))->toBeTrue();
     }
 
-    navigateTo($page, $missing->answerUrl(InstitutionActivityAnswer::Complete));
+    $page->navigate($missing->answerUrl(InstitutionActivityAnswer::Complete));
     $page->page()->waitForSelector('#activity-reply form', ['timeout' => 15000]);
     $page->assertPresent('[data-slot=choice-disabled-reason]')
         ->assertSee(__('activity_requests.recheck_status'))

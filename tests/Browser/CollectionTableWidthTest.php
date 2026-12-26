@@ -17,7 +17,7 @@ test('a table with every column on scrolls and keeps its action buttons whole', 
 
     $page = loginAsAdmin(makeAdminUser($tenant), '/mano/studyPrograms', 1180, 900);
     $page->script('localStorage.setItem("admin-collection-columns:study-programs", JSON.stringify({ created_at: true, updated_at: true }))');
-    navigateTo($page, '/mano/studyPrograms');
+    $page->navigate('/mano/studyPrograms');
     waitForInertiaRender($page, COLLECTION_TABLE);
     $page->wait(1);
 

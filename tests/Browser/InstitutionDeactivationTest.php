@@ -62,7 +62,7 @@ it('applies list status changes and retains inactive institution tags across nav
     waitForInertiaRender($page, '[data-slot=collection-preview] [data-slot=collection-status-menu] [data-status-role=neutral]');
     expect($institution->fresh()->is_active)->toBe(0);
 
-    navigateTo($page, '/mano/duties?view=preview');
+    $page->navigate('/mano/duties?view=preview');
     waitForInertiaRender($page, '[data-slot=collection-preview] [data-slot=collection-status-menu]');
     // The preview opens the first row; the actor's own (randomly named) duty can sort before this one.
     $page->click('[data-slot=collection-rows] li:has-text("Būsenos pareigybė") [data-collection-open]');
@@ -71,9 +71,9 @@ it('applies list status changes and retains inactive institution tags across nav
     $page->click('[role=menuitemradio]:has-text("Nebeveikianti")');
     waitForInertiaRender($page, '[data-slot=collection-preview] [data-slot=collection-status-menu] [data-status-role=neutral]');
     expect($duty->fresh()->is_active)->toBeFalse();
-    navigateTo($page, '/mano/institutions?view=table');
+    $page->navigate('/mano/institutions?view=table');
     waitForInertiaRender($page, '[data-slot=collection-table]');
-    navigateTo($page, '/mano/duties?view=table');
+    $page->navigate('/mano/duties?view=table');
     waitForInertiaRender($page, '[data-slot=collection-table]');
     $page->assertNoJavaScriptErrors();
 });
@@ -96,7 +96,7 @@ it('opens a restored untitled institution and keeps it identifiable in the live 
     $page->assertPathIs('/mano/institutions/'.$institution->id);
     $page->assertSee('Be pavadinimo · '.$institution->alias);
     expect($institution->fresh()->getRawOriginal('name'))->toBeNull();
-    navigateTo($page, '/mano/institutions');
+    $page->navigate('/mano/institutions');
     waitForInertiaRender($page, '[data-slot=institution-collection-row]:has-text("'.$institution->alias.'")');
     $page->assertNoJavaScriptErrors();
 });

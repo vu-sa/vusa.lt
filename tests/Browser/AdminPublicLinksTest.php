@@ -64,7 +64,7 @@ it('opens an activity answer and home news and events outside the admin Inertia 
     expect($request->fresh()->answer)->toBeNull()
         ->and($notification->fresh()->read_at)->not->toBeNull();
 
-    navigateTo($page, '/mano');
+    $page->navigate('/mano');
     waitForInertiaRender($page, '[data-slot=site-content] [data-slot=site-content-news]');
     $page->script('window.adminLinkProbe = true');
     $page->click('[data-slot=site-content] [data-slot=site-content-news]');
@@ -73,7 +73,7 @@ it('opens an activity answer and home news and events outside the admin Inertia 
     $page->assertSee($news->title)->assertNoJavaScriptErrors();
     expect($page->script('window.adminLinkProbe === undefined'))->toBeTrue();
 
-    navigateTo($page, '/lt/naujienos');
+    $page->navigate('/lt/naujienos');
     waitForInertiaRender($page, '[data-slot=news-card]');
     $page->script('window.publicLinkProbe = true');
     $page->click('a[href*="'.$news->permalink.'"]');
@@ -82,7 +82,7 @@ it('opens an activity answer and home news and events outside the admin Inertia 
     $page->assertNoJavaScriptErrors();
     expect($page->script('window.publicLinkProbe'))->toBeTrue();
 
-    navigateTo($page, '/mano');
+    $page->navigate('/mano');
     waitForInertiaRender($page, '[data-slot=site-content] [data-slot=site-content-event]');
     $page->script('window.adminLinkProbe = true');
     $page->click('[data-slot=site-content] [data-slot=site-content-event]');

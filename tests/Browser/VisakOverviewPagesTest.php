@@ -102,7 +102,7 @@ it('shows the padalinys overview and its statistics trend to a coordinator', fun
     docsScreenshot($page, 'v3-ask-representatives', highlights: ['[data-slot=institutions-needing-attention-ask]']);
 
     $statisticsUrl = ComputeUrl::from(route('dashboard.atstovavimas.statistika', absolute: false));
-    navigateTo($page, $statisticsUrl.'#tendencija');
+    $page->navigate($statisticsUrl.'#tendencija');
     waitForInertiaRender($page, '[data-slot=institution-trend-plot][aria-busy=false]');
     expectNoRawVisakKeys($page);
 
@@ -144,7 +144,7 @@ it('fits the Padaliniai representative indicators on phone, tablet and desktop',
     docsScreenshot($page, 'visak-atstovu-rodikliai');
 
     $representative = User::query()->firstWhere('email', DocsSeeder::REPRESENTATIVE_EMAIL);
-    navigateTo($page, route('representatives.show', $representative, absolute: false));
+    $page->navigate(route('representatives.show', $representative, absolute: false));
     waitForInertiaRender($page, '[data-slot=record-facts]');
     docsScreenshot($page, 'visak-atstovas');
 

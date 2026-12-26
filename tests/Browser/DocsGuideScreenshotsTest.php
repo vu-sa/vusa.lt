@@ -59,17 +59,17 @@ it('captures remaining admin section screenshots for the user guide', function (
     docsScreenshot($page, 'mano-learning');
 
     foreach ($pages as $name => $url) {
-        navigateTo($page, $url);
+        $page->navigate($url);
         waitForInertiaRender($page);
         docsScreenshot($page, $name);
     }
 
     $meeting = Meeting::query()->firstOrFail();
-    navigateTo($page, "/mano/meetings/{$meeting->id}?tab=files");
+    $page->navigate("/mano/meetings/{$meeting->id}?tab=files");
     waitForInertiaRender($page);
     docsScreenshot($page, 'visak-files');
 
-    navigateTo($page, "/mano/meetings/{$meeting->id}");
+    $page->navigate("/mano/meetings/{$meeting->id}");
     waitForInertiaRender($page);
     $page->script('document.querySelector("[data-slot=discussion-panel], #comments, section:last-of-type")?.scrollIntoView({ block: "center" })');
     docsScreenshot($page, 'visak-comments');

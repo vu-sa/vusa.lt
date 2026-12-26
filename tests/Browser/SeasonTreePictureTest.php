@@ -25,7 +25,7 @@ it('turns the tree on the page into a saved picture for the greeting email', fun
 
     // The tree page stands outside the admin shell, which the login helper waits for.
     $page = loginAsAdmin(makeAdminUser(Tenant::query()->first()), '/mano/profile', 1440, 900);
-    navigateTo($page, '/mano/eglute');
+    $page->navigate('/mano/eglute');
     waitForInertiaRender($page, '[data-slot="tree-picture-button"]');
     $page->click('[data-slot="tree-picture-button"]');
     $page->page()->waitForSelector('[data-slot="tree-picture-dialog"] img');
