@@ -119,10 +119,7 @@ class DeploymentRun extends Command
             'command' => 'reverb:restart',
             'critical' => false,
         ],
-        // After `online` on purpose. This drops and recreates all 14 Typesense collections and was
-        // measured at 53-63s on every deploy — the single largest avoidable chunk of downtime, paid
-        // even for a CSS-only change. Running it with the site up trades a full outage for degraded
-        // search, and only for the collection currently being rebuilt (1-16s each).
+        // Keep search maintenance outside the outage, including schema changes that require recreating a collection.
         'search' => [
             'name' => 'Reindex search',
             'command' => 'search:reindex',
