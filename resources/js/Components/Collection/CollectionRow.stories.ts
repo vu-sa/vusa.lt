@@ -32,6 +32,6 @@ export const Wide = meta.story({
   globals: { viewport: { value: 'desktop', isRotated: false } },
 });
 
-export const Narrow = meta.story({
+export const Phone = meta.story({
   ...phoneStory,
 });

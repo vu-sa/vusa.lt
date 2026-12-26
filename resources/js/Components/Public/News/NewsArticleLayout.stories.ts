@@ -158,6 +158,7 @@ export const Article = meta.story();
 
 /** With a counterpart in the other language, the switch joins the meta row as a hairline chip. */
 export const WithLanguageSwitch = meta.story({
+  tags: ['variant'],
   args: { otherLangURL: '/en/news/senate-elections' },
 });
 

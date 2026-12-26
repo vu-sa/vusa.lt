@@ -27,6 +27,10 @@ type State = keyof typeof states;
 
 const rows = (state: State) => state === 'trash' ? eventTrash : state === 'empty' ? [] : eventRows;
 
+/**
+ * Website editors use this admin collection to find calendar entries, preview events and manage publication.
+ * Visitors looking for events use the public calendar.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexCalendarEvents, {
     routeName: 'calendar.index',

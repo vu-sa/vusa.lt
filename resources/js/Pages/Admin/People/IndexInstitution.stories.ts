@@ -29,6 +29,10 @@ const states = {
 
 type State = keyof typeof states;
 
+/**
+ * Staff and representatives use this admin collection to find institutions, check their activity and follow the ones they work with.
+ * Use the public contacts directory to find published contact information.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexInstitution, {
     routeName: 'institutions.index',

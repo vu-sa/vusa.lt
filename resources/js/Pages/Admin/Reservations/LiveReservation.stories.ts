@@ -1,4 +1,5 @@
 import { expect, waitFor, within } from 'storybook/test';
+import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { reservationRecord, type RecordItemInput } from '@/Components/Reservations/reservationStoryFixtures';
@@ -6,6 +7,7 @@ import { liveRecordStage, type LiveEdit } from '@/mocks/liveRecord';
 import { inDocsFrame } from '@/mocks/overlayStory';
 
 import reservationPage from './ShowReservation.stories';
+import ShowReservation from './ShowReservation.vue';
 
 type ReservationProps = ReturnType<typeof reservationRecord>;
 
@@ -33,6 +35,7 @@ const EDITS = [approve, quantity, add, reject];
  */
 const meta = preview.meta({
   title: 'Admin/Reservations/Reservation live changes',
+  component: ShowReservation as Component,
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen', controls: { disable: true } },
   tags: ['record-page', '!autodocs'],

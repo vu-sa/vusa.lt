@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import { phoneStory } from '@/mocks/phoneStory';
 import { handoffCase, pendingForCentral } from '@/mocks/agendaHandoffFixtures';
 import { at, dayAt, duties, duty, filesOf, people, problems, tasksOf } from '@/Pages/Admin/recordPageFixtures';
 import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
@@ -228,6 +229,10 @@ const scenarios: Record<string, Scenario> = {
   members_only: { label: 'May only record activity', page: { can: { update: false, delete: false, recordMeeting: true, reportActivity: true, askAboutActivity: false, createProblem: true, createDuty: false, manageLinks: false } } },
 };
 
+/**
+ * Staff and representatives open this admin record to review one institution's meetings, duties, work and relationships.
+ * Use the public institution page for published contacts and meetings.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowInstitution, {
     states: Object.fromEntries(Object.entries(scenarios).map(([key, { label }]) => [key, label])),
@@ -296,57 +301,56 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
 
 export default meta;
 
-const PHONE = { viewport: { value: 'phone', isRotated: false } };
 const TABLET = { viewport: { value: 'tablet', isRotated: false } };
 
 export const Active = meta.story();
 
-export const ActivePhone = meta.story({ globals: PHONE });
+export const ActivePhone = meta.story({ ...phoneStory });
 
-export const ActiveTablet = meta.story({ globals: TABLET });
+export const ActiveTablet = meta.story({ tags: ['variant'], globals: TABLET });
 
-export const Approaching = meta.story({ args: { state: 'approaching' } });
+export const Approaching = meta.story({ tags: ['variant'], args: { state: 'approaching' } });
 
-export const Overdue = meta.story({ args: { state: 'overdue' } });
+export const Overdue = meta.story({ tags: ['variant'], args: { state: 'overdue' } });
 
-export const NoActivity = meta.story({ args: { state: 'no_activity' } });
+export const NoActivity = meta.story({ tags: ['variant'], args: { state: 'no_activity' } });
 
-export const UpcomingMeeting = meta.story({ args: { state: 'upcoming' } });
+export const UpcomingMeeting = meta.story({ tags: ['variant'], args: { state: 'upcoming' } });
 
-export const ActiveCheckIn = meta.story({ args: { state: 'check_in' } });
+export const ActiveCheckIn = meta.story({ tags: ['variant'], args: { state: 'check_in' } });
 
 /** The longest status detail. */
-export const UpcomingAndCheckIn = meta.story({ args: { state: 'upcoming_and_check_in' } });
+export const UpcomingAndCheckIn = meta.story({ tags: ['variant'], args: { state: 'upcoming_and_check_in' } });
 
-export const RecentCheckIn = meta.story({ args: { state: 'recent_check_in' } });
+export const RecentCheckIn = meta.story({ tags: ['variant'], args: { state: 'recent_check_in' } });
 
-export const Inactive = meta.story({ args: { state: 'inactive' } });
+export const Inactive = meta.story({ tags: ['variant'], args: { state: 'inactive' } });
 
-export const StatusWithheld = meta.story({ args: { state: 'withheld', access: 'reader' } });
+export const StatusWithheld = meta.story({ tags: ['variant'], args: { state: 'withheld', access: 'reader' } });
 
 export const VusaBody = meta.story({ args: { state: 'vusa' } });
 
-export const NationalBody = meta.story({ args: { state: 'national' } });
+export const NationalBody = meta.story({ tags: ['variant'], args: { state: 'national' } });
 
-export const InternationalBody = meta.story({ args: { state: 'international' } });
+export const InternationalBody = meta.story({ tags: ['variant'], args: { state: 'international' } });
 
-export const WithDescriptionAndSecretaries = meta.story({ args: { state: 'described' } });
+export const WithDescriptionAndSecretaries = meta.story({ tags: ['variant'], args: { state: 'described' } });
 
-export const WithDescriptionAndSecretariesPhone = meta.story({ args: { state: 'described' }, globals: PHONE });
+export const WithDescriptionAndSecretariesPhone = meta.story({ args: { state: 'described' }, ...phoneStory, tags: ['variant'] });
 
-export const OneCoordinator = meta.story({ args: { state: 'one_manager' } });
+export const OneCoordinator = meta.story({ tags: ['variant'], args: { state: 'one_manager' } });
 
-export const ManyCoordinators = meta.story({ args: { state: 'many_managers' } });
+export const ManyCoordinators = meta.story({ tags: ['variant'], args: { state: 'many_managers' } });
 
-export const NoCoordinators = meta.story({ args: { state: 'no_managers' } });
+export const NoCoordinators = meta.story({ tags: ['variant'], args: { state: 'no_managers' } });
 
 export const NoMeetings = meta.story({ args: { state: 'no_meetings' } });
 
-export const OneMeeting = meta.story({ args: { state: 'one_meeting' } });
+export const OneMeeting = meta.story({ tags: ['variant'], args: { state: 'one_meeting' } });
 
 export const NoDuties = meta.story({ args: { state: 'no_duties' } });
 
-export const ManyDuties = meta.story({ args: { state: 'many_duties' } });
+export const ManyDuties = meta.story({ tags: ['variant'], args: { state: 'many_duties' } });
 
 /** No "+ Pridėti ryšį": the tab is there once links are. */
 export const Connected = meta.story({ args: { state: 'connected' } });
@@ -354,46 +358,46 @@ export const Connected = meta.story({ args: { state: 'connected' } });
 /** Items a faculty commission accepted, waiting for this body's next meeting. */
 export const WaitingAgendaItems = meta.story({ args: { state: 'waiting' } });
 
-export const WaitingAgendaItemsPhone = meta.story({ args: { state: 'waiting' }, globals: PHONE });
+export const WaitingAgendaItemsPhone = meta.story({ args: { state: 'waiting' }, ...phoneStory, tags: ['variant'] });
 
-export const Followed = meta.story({ args: { state: 'followed' } });
+export const Followed = meta.story({ tags: ['variant'], args: { state: 'followed' } });
 
-export const OwnInstitution = meta.story({ args: { state: 'member' } });
+export const OwnInstitution = meta.story({ tags: ['variant'], args: { state: 'member' } });
 
 /** Editing leads; recording activity is the icon beside it. */
-export const OtherInstitution = meta.story({ args: { state: 'other' } });
+export const OtherInstitution = meta.story({ tags: ['variant'], args: { state: 'other' } });
 
 /** The eyebrow falls back to the scope's name. */
-export const NoType = meta.story({ args: { state: 'no_type' } });
+export const NoType = meta.story({ tags: ['variant'], args: { state: 'no_type' } });
 
 /** Records activity but may not edit, so there is no Edit button or empty Failai. */
-export const MayOnlyRecord = meta.story({ args: { state: 'members_only' } });
+export const MayOnlyRecord = meta.story({ tags: ['variant'], args: { state: 'members_only' } });
 
 export const DutiesTab = meta.story({ args: { state: 'many_duties', tab: 'duties' } });
 
-export const DutiesTabPhone = meta.story({ args: { state: 'many_duties', tab: 'duties' }, globals: PHONE });
+export const DutiesTabPhone = meta.story({ args: { state: 'many_duties', tab: 'duties' }, ...phoneStory, tags: ['variant'] });
 
 export const TasksTab = meta.story({ args: { tab: 'tasks' } });
 
-export const ProblemsTab = meta.story({ args: { state: 'connected', tab: 'problems' } });
+export const ProblemsTab = meta.story({ tags: ['variant'], args: { state: 'connected', tab: 'problems' } });
 
 export const RelatedTab = meta.story({ args: { state: 'connected', tab: 'related' } });
 
-export const FilesTab = meta.story({ args: { state: 'connected', tab: 'files' } });
+export const FilesTab = meta.story({ tags: ['variant'], args: { state: 'connected', tab: 'files' } });
 
 /** Where the first file is uploaded now. */
-export const EmptyFilesTab = meta.story({ args: { tab: 'files' } });
+export const EmptyFilesTab = meta.story({ tags: ['variant'], args: { tab: 'files' } });
 
-export const NoUploadFolder = meta.story({ args: { state: 'no_folder' } });
+export const NoUploadFolder = meta.story({ tags: ['variant'], args: { state: 'no_folder' } });
 
-export const ActivityRequestsTab = meta.story({ args: { state: 'requests', tab: 'activityRequests' } });
+export const ActivityRequestsTab = meta.story({ tags: ['variant'], args: { state: 'requests', tab: 'activityRequests' } });
 
-export const NoActivityRequestsTab = meta.story({ args: { state: 'no_requests', tab: 'activityRequests' } });
+export const NoActivityRequestsTab = meta.story({ tags: ['variant'], args: { state: 'no_requests', tab: 'activityRequests' } });
 
 export const TermsTab = meta.story({ args: { state: 'described', tab: 'terms' } });
 
 export const Reader = meta.story({ args: { access: 'reader' } });
 
-export const LongTitle = meta.story({ args: { longTitle: true } });
+export const LongTitle = meta.story({ tags: ['variant'], args: { longTitle: true } });
 
-export const LongTitlePhone = meta.story({ args: { longTitle: true }, globals: PHONE });
+export const LongTitlePhone = meta.story({ args: { longTitle: true }, ...phoneStory, tags: ['variant'] });

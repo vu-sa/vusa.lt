@@ -83,7 +83,7 @@ export const Admin = meta.story({
   globals: { surface: 'admin' },
 });
 
-export const AdminWithSaveBar = meta.story({
+export const AdminWithSaveBarPhone = meta.story({
   globals: { surface: 'admin', ...phoneStory.globals },
   parameters: phoneStory.parameters,
   args: { saveBar: true },

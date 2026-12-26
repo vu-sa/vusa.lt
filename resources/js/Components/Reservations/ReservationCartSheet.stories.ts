@@ -25,6 +25,10 @@ const CartOverlay = defineComponent({
   },
 });
 
+/**
+ * Borrowers use this sheet to review equipment, availability and dates before starting a reservation.
+ * Use the reservation record to review a request already submitted.
+ */
 const meta = preview.meta({
   ...overlayStory(CartOverlay, 'Atidaryti rezervacijos krepšelį'),
   title: 'Admin/Reservations/Cart',

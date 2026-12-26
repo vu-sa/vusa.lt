@@ -24,6 +24,7 @@ export const Edit = meta.story();
 
 /** The system relies on this one, so the form says what for. */
 export const WithPurpose = meta.story({
+  tags: ['variant'],
   args: {
     responsibility: { id: 'role-2', title: text('Išteklių administravimas', 'Resource administration'), description: text('Prižiūri išteklius ir patvirtina jų rezervacijas.', 'Looks after resources and approves their reservations.'), purpose_label: 'Išteklių administravimas' },
   },

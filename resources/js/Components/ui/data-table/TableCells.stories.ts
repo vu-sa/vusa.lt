@@ -44,8 +44,8 @@ interface TableCellsArgs {
 }
 
 /**
- * Reusable data-table cell parts that measure overflow and attach tooltips only when
- * text is actually clipped or relative.
+ * Use these parts for truncated text, links, tags or dates in table cells.
+ * Their tooltips reveal clipped text or the full date behind a relative one.
  */
 const meta = preview.type<{ args: TableCellsArgs }>().meta({
   title: 'Admin UI/Lists and tables/Table cells',

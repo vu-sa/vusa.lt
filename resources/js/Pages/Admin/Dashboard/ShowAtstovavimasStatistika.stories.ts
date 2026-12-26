@@ -49,8 +49,9 @@ export const TemplatedType = meta.story({
   parameters: { apiRoutes: statisticsRoutes(undefined, [templatedTypeId]) },
 });
 
-export const TemplatedTypeOneUnitOnPhone = meta.story({
+export const TemplatedTypeOneUnitPhone = meta.story({
   ...phoneStory,
+  tags: ['variant'],
   args: { ...statisticsPageProps([oneUnitId], [oneUnitId]), selectedTypeIds: [templatedTypeId] },
   parameters: { ...phoneStory.parameters, apiRoutes: statisticsRoutes([oneUnitId], [templatedTypeId]) },
 });
@@ -63,7 +64,7 @@ export const FailedToLoad = meta.story({
   parameters: { apiRoutes: { 'visak.statistics?group=overview': 'failed', 'visak.statistics?group=coverage': 'failed', 'visak.statistics?group=meetings': 'failed' } },
 });
 
-export const OneUnitOnPhone = meta.story({
+export const OneUnitPhone = meta.story({
   ...phoneStory,
   args: statisticsPageProps([oneUnitId], [oneUnitId]),
   parameters: { ...phoneStory.parameters, apiRoutes: statisticsRoutes([oneUnitId]) },
@@ -74,7 +75,7 @@ const people = { pageUrl: `${pagePath}?view=atstovai` };
 const story = { pageUrl: `${pagePath}?view=eiga` };
 
 export const Meetings = meta.story({ parameters: meetings });
-export const MeetingsOneUnit = meta.story({ args: statisticsPageProps([oneUnitId], [oneUnitId]), parameters: { ...meetings, apiRoutes: statisticsRoutes([oneUnitId]) } });
+export const MeetingsOneUnit = meta.story({ tags: ['variant'], args: statisticsPageProps([oneUnitId], [oneUnitId]), parameters: { ...meetings, apiRoutes: statisticsRoutes([oneUnitId]) } });
 export const People = meta.story({ parameters: people });
 
 /** The „Kadencijos eiga“ tab: the same data, read step by step while scrolling. */
@@ -82,8 +83,9 @@ export const TermAllUnits = meta.story({ parameters: story });
 
 export const TermOneUnit = meta.story({ args: statisticsPageProps([oneUnitId], [oneUnitId]), parameters: { ...story, apiRoutes: statisticsRoutes([oneUnitId]) } });
 
-export const TermOneUnitOnPhone = meta.story({
+export const TermOneUnitPhone = meta.story({
   ...phoneStory,
+  tags: ['variant'],
   args: statisticsPageProps([oneUnitId], [oneUnitId]),
   parameters: { ...phoneStory.parameters, ...story, apiRoutes: statisticsRoutes([oneUnitId]) },
 });

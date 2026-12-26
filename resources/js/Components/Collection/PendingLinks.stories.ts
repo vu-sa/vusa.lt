@@ -75,5 +75,5 @@ const meta = preview.meta({
 export default meta;
 
 export const Pending = meta.story();
-export const PendingDark = Pending.extend({ tags: ['dark-check'], globals: { theme: 'dark' } });
-export const Phone = Pending.extend({ ...phoneStory });
+export const PendingDarkCheck = Pending.extend({ tags: ['dark-check'], globals: { theme: 'dark' } });
+export const Phone = Pending.extend({ ...phoneStory, tags: ['variant'] });

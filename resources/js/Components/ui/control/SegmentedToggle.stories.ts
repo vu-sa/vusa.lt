@@ -7,7 +7,7 @@ import preview from '#storybook/preview';
 
 import SegmentedToggle from './SegmentedToggle.vue';
 
-/** Switches how the same content is shown; the fill slides to the chosen segment. */
+/** Use this toggle to switch between views of the same content. Use LinkTabs for navigation between pages. */
 const meta = preview.meta({
   title: 'Admin UI/Actions and status/Segmented toggle',
   component: SegmentedToggle as unknown as ConcreteComponent,

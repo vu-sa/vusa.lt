@@ -56,6 +56,7 @@ export const WithoutRule = meta.story({
 
 /** Long Lithuanian headlines are the real stress case: they must balance, not orphan a word. */
 export const LongTitle = meta.story({
+  tags: ['variant'],
   args: {
     eyebrow: 'Atstovavimas',
     title: 'Pradedama kandidatų (-čių) į VU Senato studentų atstovus (-es) registracija',

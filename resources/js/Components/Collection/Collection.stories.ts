@@ -127,6 +127,7 @@ export const FilterBarOpen = meta.story({
 });
 
 export const ActiveChips = meta.story({
+  tags: ['variant'],
   parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionActiveChips },

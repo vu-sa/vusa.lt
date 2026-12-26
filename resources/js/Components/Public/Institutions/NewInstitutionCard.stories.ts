@@ -9,6 +9,10 @@ import StudentRepInstitutionCard from './StudentRepInstitutionCard.vue';
 
 type State = 'standard' | 'withoutMedia';
 
+/**
+ * Use the full card for public directories that show an institution's photo, description and contact links.
+ * Use the compact representative institution card for directories that group many representative bodies together.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   title: 'Public/Contacts/Institution cards',
   component: NewInstitutionCard as Component,

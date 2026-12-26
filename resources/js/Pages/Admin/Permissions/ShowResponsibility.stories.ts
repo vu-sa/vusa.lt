@@ -3,6 +3,10 @@ import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArg
 
 import ShowResponsibility from './ShowResponsibility.vue';
 
+/**
+ * Access managers open this admin record to review a responsibility and the people or duties that hold it.
+ * Use the permission matrix to compare grants across responsibilities.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowResponsibility, {
     states: { purpose: 'With a purpose and gaps', plain: 'Plain' },

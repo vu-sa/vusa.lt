@@ -16,6 +16,10 @@ const states = {
 
 type State = keyof typeof states;
 
+/**
+ * Borrowers use this equipment catalogue to find items and add them to a reservation.
+ * Open an equipment record to check its bookings or the reservations list to find an existing request.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexResource, {
     routeName: 'resources.index',

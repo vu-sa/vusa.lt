@@ -28,6 +28,9 @@ const contactWithDetails = {
     : duty),
 };
 
+/**
+ * Use this contact block beside a person's duties on the public site when readers need direct contact details, with a portrait where available.
+ */
 const meta = preview.type<{ args: Args }>().meta({
   title: 'Public/Contacts/Contact',
   component: ContactWithPhoto as Component,

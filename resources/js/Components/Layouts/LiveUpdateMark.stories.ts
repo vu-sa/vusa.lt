@@ -30,13 +30,14 @@ export default meta;
 export const OnePerson = meta.story();
 
 export const SeveralPeople = meta.story({
+  tags: ['variant'],
   args: { change: { actors: [ona, jonas, { id: '3', name: 'Eglė Kazlauskaitė' }, { id: '4', name: 'Marius Petrauskas' }], at: at() } },
 });
 
 /** ＋ added, pencil changed, arrows moved, − removed. */
-export const AddedAndRemoved = meta.story({ args: { change: { actors: [ona], at: at(), tally: { added: 2, changed: 0, moved: 0, removed: 1 } } } });
+export const AddedAndRemoved = meta.story({ tags: ['variant'], args: { change: { actors: [ona], at: at(), tally: { added: 2, changed: 0, moved: 0, removed: 1 } } } });
 
-export const System = meta.story({ args: { change: { actors: [], at: at() } } });
+export const System = meta.story({ tags: ['variant'], args: { change: { actors: [], at: at() } } });
 
 export const Waiting = meta.story({ args: { waiting: true } });
 

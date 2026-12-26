@@ -23,6 +23,10 @@ const states = {
 
 type State = keyof typeof states;
 
+/**
+ * Website editors use this collection to find, preview and change the publication status of articles.
+ * Open the news form to edit an article or the public archive to read published news.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexNews, {
     routeName: 'news.index',

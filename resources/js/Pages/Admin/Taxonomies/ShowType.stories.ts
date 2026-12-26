@@ -3,6 +3,10 @@ import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArg
 
 import ShowType from './ShowType.vue';
 
+/**
+ * Staff open this admin record to review an institution or duty type, its linked records and its relationships.
+ * Use the type form to change its own details.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowType, {
     states: { institutionType: 'Institution type', dutyType: 'Duty type' },

@@ -1,4 +1,5 @@
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
+import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { liveRecordStage, type LiveEdit } from '@/mocks/liveRecord';
@@ -8,6 +9,7 @@ import { AgendaItemType } from '@/Types/enums';
 import type { AgendaListItem, FullAgendaItem, MeetingCompletion, MeetingRecord } from '@/Types/MeetingPage';
 
 import meetingPage from './ShowMeeting.stories';
+import ShowMeeting from './ShowMeeting.vue';
 
 interface MeetingProps {
   meeting: MeetingRecord;
@@ -58,6 +60,7 @@ const EDITS = [vote, rename, add, move, remove, deleteMeeting];
  */
 const meta = preview.meta({
   title: 'Admin/Meetings/Meeting live changes',
+  component: ShowMeeting as Component,
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen', controls: { disable: true } },
   tags: ['record-page', '!autodocs'],

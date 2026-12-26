@@ -49,7 +49,7 @@ export const TabsGarland = meta.story({
   }),
 });
 
-export const PhoneContextBar = meta.story({
+export const ContextBarPhone = meta.story({
   ...phoneStory,
   render: () => ({
     components: { MobileContextBar },

@@ -12,6 +12,10 @@ import ShowMeetings from './ShowMeetings.vue';
 type State = 'results' | 'loading' | 'empty';
 const page = publicPage({ component: 'Public/Meetings/ShowMeetings', pageProps: { tenantSwitchTarget: 'same-page' } });
 
+/**
+ * Visitors use this public directory to find meetings across institutions by search and filters.
+ * Open a meeting to read its agenda and outcomes.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Meetings/Directory',

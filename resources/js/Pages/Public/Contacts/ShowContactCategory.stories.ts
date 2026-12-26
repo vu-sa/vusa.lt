@@ -11,6 +11,10 @@ import ShowContactCategory from './ShowContactCategory.vue';
 type State = 'units' | 'projects' | 'empty';
 const page = publicPage({ component: 'Public/Contacts/ShowContactCategory', pageProps: { tenantSwitchTarget: 'same-page' } });
 
+/**
+ * Visitors use this Contacts page to browse a category such as units or projects.
+ * Use the searchable contacts directory to find an institution by name.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Contacts/Category',

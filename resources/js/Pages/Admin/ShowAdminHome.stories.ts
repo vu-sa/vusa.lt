@@ -95,6 +95,6 @@ const highPhoto = { pageProps: { auth: { ...auth, user: { ...auth.user, ui_prefe
 
 export const HighPhoto = meta.story({ parameters: highPhoto });
 
-export const HighPhotoPhone = meta.story({ ...phoneStory, parameters: highPhoto });
+export const HighPhotoPhone = meta.story({ ...phoneStory, parameters: highPhoto, tags: ['variant'] });
 
 export const BusyPhone = meta.story({ ...phoneStory });

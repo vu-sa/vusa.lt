@@ -131,10 +131,10 @@ export const Table = meta.story({ render: inView('table') });
 /** More columns than fit: the table scrolls sideways and the actions stay pinned. */
 export const WideTable = meta.story({ render: inView('table', wideColumns) });
 export const Preview = meta.story({ render: inView('preview') });
-export const TableDark = meta.story({ tags: ['dark-check'], render: inView('table'), globals: { theme: 'dark' } });
+export const TableDarkCheck = meta.story({ tags: ['dark-check'], render: inView('table'), globals: { theme: 'dark' } });
 export const Phone = meta.story({ ...phoneStory });
 
-export const KeyboardFilters = Phone.extend({
+export const KeyboardFiltersPhone = Phone.extend({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) {
       return;

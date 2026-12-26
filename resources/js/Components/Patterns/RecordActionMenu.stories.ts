@@ -16,7 +16,10 @@ const actions: AdminRecordAction[] = [
   { key: 'timeline', group: 'view', label: 'Laiko juosta', icon: CalendarRange },
 ];
 
-/** Record and collection overflow actions share their order in both menu surfaces; one line sets the dangerous ones apart. */
+/**
+ * Use this menu for secondary record or collection actions that belong behind an overflow trigger.
+ * It opens as a dropdown on desktop and a bottom sheet on phones.
+ */
 const meta = preview.meta({
   title: 'Admin UI/Record parts/Action menu',
   component: RecordActionMenu,
@@ -36,7 +39,7 @@ export const Dropdown = meta.story({
   },
 });
 
-export const PhoneSheet = meta.story({
+export const Phone = meta.story({
   ...phoneStory,
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) {

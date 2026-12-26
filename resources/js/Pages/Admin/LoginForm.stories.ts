@@ -27,5 +27,6 @@ export const WithErrors = meta.story({
 });
 
 export const WithStatus = meta.story({
+  tags: ['variant'],
   args: { status: 'Prisijungimo sesija atnaujinta.' },
 });

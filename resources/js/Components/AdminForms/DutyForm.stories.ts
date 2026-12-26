@@ -75,4 +75,4 @@ export const AnotherUnitsDuty = DelegatedUnits.extend({
   },
 });
 
-export const Inactive = meta.story({ args: { duty: { ...duty, is_active: false } } });
+export const Inactive = meta.story({ tags: ['variant'], args: { duty: { ...duty, is_active: false } } });

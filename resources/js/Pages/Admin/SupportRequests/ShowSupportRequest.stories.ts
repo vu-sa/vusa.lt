@@ -5,6 +5,10 @@ import ShowSupportRequest from './ShowSupportRequest.vue';
 
 const availableStatuses = ['new', 'reviewing', 'planned', 'in_progress', 'done', 'declined'].map(value => ({ value, label: value, badgeVariant: 'default' }));
 
+/**
+ * Staff open this admin record to read a help request, review its evidence and follow the discussion.
+ * Staff with permission can also assign it or change its status.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowSupportRequest, {
     states: { new: 'New', in_progress: 'In progress', done: 'Done' },
@@ -46,6 +50,6 @@ export default meta;
 
 export const New = meta.story();
 
-export const Done = meta.story({ args: { state: 'done' } });
+export const Done = meta.story({ tags: ['variant'], args: { state: 'done' } });
 
 export const Reader = meta.story({ args: { access: 'reader' } });

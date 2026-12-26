@@ -31,8 +31,8 @@ interface StatusBadgeArgs {
 }
 
 /**
- * Semantic status badge paired with status icon maps in `Constants/statusIcons.ts`.
- * Sentence case by default; content publishing and operating statuses auto-uppercase.
+ * Use this badge to show a record or task's status with its shared label, colour and icon.
+ * Use EntityTypeMark to identify the kind of record.
  */
 const meta = preview.type<{ args: StatusBadgeArgs }>().meta({
   title: 'Admin UI/Actions and status/Status badge',

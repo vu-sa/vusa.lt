@@ -26,6 +26,10 @@ type State = keyof typeof states;
 
 const rows = (state: State) => state === 'trash' ? bannerTrash : state === 'empty' ? [] : bannerRows;
 
+/**
+ * Website editors use this collection to find partner banners and change which ones appear.
+ * Open the banner form to edit its image or destination.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexBanner, {
     routeName: 'banners.index',

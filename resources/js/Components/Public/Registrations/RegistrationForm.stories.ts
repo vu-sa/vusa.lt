@@ -31,4 +31,4 @@ export default meta;
 
 export const Default = meta.story();
 
-export const Phone = meta.story({ ...phoneStory });
+export const Phone = meta.story({ ...phoneStory, tags: ['variant'] });

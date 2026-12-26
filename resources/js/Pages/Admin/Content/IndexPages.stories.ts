@@ -24,6 +24,10 @@ const states = {
 
 type State = keyof typeof states;
 
+/**
+ * Website editors use this collection to find, preview and publish site pages.
+ * Open the page form to change the content or the home page form to edit a unit's landing page.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexPages, {
     routeName: 'pages.index',

@@ -31,6 +31,10 @@ const boardContacts = curatorContacts.map((person, index) => ({
   })),
 }));
 
+/**
+ * Visitors open this page from Contacts to find the people and meeting history of one institution.
+ * Use the directory to browse several institutions.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Contacts/Institution',
@@ -88,8 +92,8 @@ export const ManyMeetings = meta.story({
     await expect(canvas.queryByRole('heading', { name: lastYear })).toBeNull();
   },
 });
-export const OneMeeting = meta.story({ args: { state: 'oneMeeting' } });
-export const ManyPeople = meta.story({ args: { state: 'manyPeople' } });
+export const OneMeeting = meta.story({ tags: ['variant'], args: { state: 'oneMeeting' } });
+export const ManyPeople = meta.story({ tags: ['variant'], args: { state: 'manyPeople' } });
 export const NoPhotoOrDescription = meta.story({ args: { state: 'noPhoto' } });
 export const RepresentativeBody = meta.story({ args: { state: 'representativeBody' } });
 export const Phone = meta.story({ ...phoneStory });

@@ -28,7 +28,10 @@ const seedItems = (count: number): AgendaPoint[] => [
   { title: 'Kiti aktualūs semestro klausimai' },
 ].slice(0, count);
 
-/** Repeatable input list with add, remove and drag reordering. */
+/**
+ * Use this input when a form needs a repeatable group of fields that people can add, remove or reorder.
+ * Use a single field for one value.
+ */
 const meta = preview.type<{ args: DynamicListStoryArgs }>().meta({
   title: 'Admin UI/Form fields/Repeatable inputs',
   component: DynamicListInput as unknown as ConcreteComponent,

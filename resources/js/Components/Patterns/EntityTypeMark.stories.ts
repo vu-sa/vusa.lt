@@ -6,8 +6,8 @@ import EntityTypeMark from './EntityTypeMark.vue';
 const entityTypes = Object.keys(entityTypeRegistry);
 
 /**
- * Icon + categorical tint mark for every Mano VU SA entity type.
- * Use Controls on `Default` to inspect sizes and `iconOnly` mode, or browse the full `Registry`.
+ * Use the icon and category tint to show what kind of record a title, row or search result refers to.
+ * Use StatusBadge to show its current state.
  */
 const meta = preview.meta({
   title: 'Admin UI/Foundations/Entity type mark',

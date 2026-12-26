@@ -106,6 +106,7 @@ export const Default = meta.story();
 
 /** An authored title matching the default suppresses the eyebrow. */
 export const WithAuthoredTitle = meta.story({
+  tags: ['variant'],
   args: { title: 'Naujienos' },
 });
 

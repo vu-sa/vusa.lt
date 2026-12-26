@@ -10,6 +10,9 @@ import { phoneStory } from '@/mocks/phoneStory';
 
 import ReservationMergeDialog from './ReservationMergeDialog.vue';
 
+/**
+ * Reservation managers use this dialog to preview a merge, choose the record to keep and review its items and participants before confirming.
+ */
 const meta = preview.meta({
   title: 'Admin/Reservations/Merge',
   component: ReservationMergeDialog as Component,

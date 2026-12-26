@@ -27,17 +27,17 @@ const meta = preview.meta({
 export default meta;
 
 export const NeedsApproval = meta.story();
-export const StartsSoon = meta.story({ args: { reservation: reservations.startsSoon } });
+export const StartsSoon = meta.story({ tags: ['variant'], args: { reservation: reservations.startsSoon } });
 export const Ready = meta.story({ args: { reservation: reservations.ready } });
-export const PickupMissed = meta.story({ args: { reservation: reservations.pickupMissed } });
+export const PickupMissed = meta.story({ tags: ['variant'], args: { reservation: reservations.pickupMissed } });
 export const OnLoan = meta.story({ args: { reservation: reservations.onLoan } });
-export const DueToday = meta.story({ args: { reservation: reservations.dueToday } });
-export const Late = meta.story({ args: { reservation: reservations.late } });
+export const DueToday = meta.story({ tags: ['variant'], args: { reservation: reservations.dueToday } });
+export const Late = meta.story({ tags: ['variant'], args: { reservation: reservations.late } });
 export const ExpiredRequest = meta.story({ args: { reservation: reservations.expiredRequest } });
-export const ExpiredApproval = meta.story({ args: { reservation: reservations.expiredApproval } });
+export const ExpiredApproval = meta.story({ tags: ['variant'], args: { reservation: reservations.expiredApproval } });
 export const ManyItemsAndParticipants = meta.story({ args: { reservation: reservations.manyItems } });
-export const LongNames = meta.story({ args: { reservation: reservations.longNames } });
-export const OwnItemPeriod = meta.story({ args: { reservation: reservations.ownItemPeriod } });
+export const LongNames = meta.story({ tags: ['variant'], args: { reservation: reservations.longNames } });
+export const OwnItemPeriod = meta.story({ tags: ['variant'], args: { reservation: reservations.ownItemPeriod } });
 export const Mine = meta.story({ args: { reservation: reservations.ready, perspective: 'mine' } });
 export const MineMixed = meta.story({ args: { reservation: reservations.mixed, perspective: 'mine' } });
 

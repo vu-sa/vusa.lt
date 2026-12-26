@@ -77,7 +77,7 @@ export default meta;
 export const EditMode = meta.story();
 
 /** Phone width: columns, root header, and full-height card must stay inside the admin content area. */
-export const EditModeMobile = meta.story({
+export const EditModePhone = meta.story({
   ...phoneStory,
 });
 

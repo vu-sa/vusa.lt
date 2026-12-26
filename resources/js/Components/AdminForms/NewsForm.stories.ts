@@ -57,9 +57,9 @@ export const Create = meta.story({
 export const Edit = meta.story();
 
 /** Only the author's colleagues see it. */
-export const Draft = meta.story({ args: { news: { ...news, draft: true } as never } });
+export const Draft = meta.story({ tags: ['variant'], args: { news: { ...news, draft: true } as never } });
 
-export const Scheduled = meta.story({ args: { news: { ...news, publish_time: '2030-09-01T07:00:00Z' } as never } });
+export const Scheduled = meta.story({ tags: ['variant'], args: { news: { ...news, publish_time: '2030-09-01T07:00:00Z' } as never } });
 
 export const WithTranslation = meta.story({ args: { news: { ...news, other_lang_id: 11 } as never } });
 

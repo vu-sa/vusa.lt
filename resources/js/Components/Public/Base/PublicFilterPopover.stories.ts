@@ -93,6 +93,7 @@ export const WithSelection = meta.story({
 
 export const Phone = meta.story({
   ...phoneStory,
+  tags: ['variant'],
   args: {
     selected: ['mif'],
     searchable: true,

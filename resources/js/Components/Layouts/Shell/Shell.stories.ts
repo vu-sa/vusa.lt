@@ -70,8 +70,7 @@ export const WorkspacePickerOpen = meta.story({
   },
 });
 
-export const MobileBottomBarStory = meta.story({
-  name: 'MobileBottomBar',
+export const BottomBarPhone = meta.story({
   ...phoneBar,
   render: () => ({
     components: { MobileBottomBar },
@@ -89,7 +88,7 @@ export const MobileBottomBarStory = meta.story({
   }),
 });
 
-export const MobileMenu = meta.story({
+export const MenuPhone = meta.story({
   ...phoneStory,
   play: openOverlay,
   render: () => ({
@@ -120,10 +119,10 @@ const bottomBar = () => ({
 });
 
 /** The phone bar counts waiting tasks: `attention` while none is late. */
-export const TaskCountPending = meta.story({ ...phoneBar, decorators: [taskCount(0)], render: bottomBar });
+export const TaskCountPendingPhone = meta.story({ ...phoneBar, decorators: [taskCount(0)], render: bottomBar, tags: ['variant'] });
 
 /** One late task turns the count `danger` and adds an icon, so colour is not the only cue. */
-export const TaskCountOverdue = meta.story({ ...phoneBar, decorators: [taskCount(1)], render: bottomBar });
+export const TaskCountOverduePhone = meta.story({ ...phoneBar, decorators: [taskCount(1)], render: bottomBar, tags: ['variant'] });
 
 const wholePage = {
   ...adminPage({ routeName: 'meetings.index' }),

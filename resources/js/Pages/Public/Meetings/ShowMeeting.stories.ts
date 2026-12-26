@@ -59,6 +59,10 @@ const variants = {
   },
 };
 
+/**
+ * Visitors open this public meeting page to read its agenda, published outcomes and documents.
+ * Representatives use the admin meeting record to prepare the agenda or enter votes.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Meetings/Meeting',

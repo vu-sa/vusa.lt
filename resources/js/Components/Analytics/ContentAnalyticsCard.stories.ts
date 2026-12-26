@@ -26,6 +26,7 @@ export default meta;
 export const CalendarEvent = meta.story();
 
 export const NewsItem = meta.story({
+  tags: ['variant'],
   args: { type: 'news' },
   parameters: answer({
     sources: {
@@ -53,6 +54,6 @@ export const Unavailable = meta.story({ parameters: answer({ available: false, t
 
 export const Loading = meta.story({ parameters: { apiRoutes: { 'analytics.content': 'pending' } } });
 
-export const Phone = meta.story({ ...phoneStory });
+export const Phone = meta.story({ ...phoneStory, tags: ['variant'] });
 
 export const DarkCheck = meta.story({ tags: ['dark-check'], globals: { theme: 'dark' } });

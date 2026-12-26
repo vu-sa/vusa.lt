@@ -11,6 +11,10 @@ const duty = (id: string, name: string, end: string | null) => ({
   pivot: { id: `term-${id}`, start_date: '2023-05-01', end_date: end },
 });
 
+/**
+ * Staff open this admin record to review a member's profile and duty assignments.
+ * Use the representative record to focus on representation activity and learning progress.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowUser, {
     props: (args, title) => ({

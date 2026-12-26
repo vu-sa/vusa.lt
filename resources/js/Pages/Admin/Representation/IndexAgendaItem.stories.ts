@@ -22,6 +22,10 @@ const states = {
 
 type State = keyof typeof states;
 
+/**
+ * Representatives use this admin collection to find agenda items across meetings.
+ * Open a meeting record to work through the agenda for one sitting.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexAgendaItem, {
     routeName: 'agendaItems.index',

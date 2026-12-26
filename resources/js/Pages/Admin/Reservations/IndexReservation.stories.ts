@@ -28,6 +28,10 @@ const states = {
 
 type State = keyof typeof states;
 
+/**
+ * Borrowers and unit managers use this admin collection to find equipment requests they can access.
+ * Open a reservation record to review individual items or act on one request.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexReservation, {
     routeName: 'reservations.index',

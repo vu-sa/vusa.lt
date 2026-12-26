@@ -47,8 +47,8 @@ const BADGE_VARIANTS: NonNullable<BadgeVariants['variant']>[] = [
 ];
 
 /**
- * Token-driven `Button` and `Badge` primitives shared across Mano VU SA.
- * `brand` buttons default to uppercase; other variants stay sentence case unless `voice="brand"` is set.
+ * Use Button for an action or link and Badge for a short label or count.
+ * Use StatusBadge when the label represents a workflow state.
  */
 const meta = preview.meta({
   title: 'Admin UI/Actions and status/Buttons and badges',
