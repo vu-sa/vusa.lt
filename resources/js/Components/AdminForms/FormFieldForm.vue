@@ -3,7 +3,7 @@
     v-model:locale="locale"
     :open
     :title="$t('forms.sections.form_field')"
-    :save-label="$t('Pateikti')"
+    :save-label="$t('common.submit')"
     :dirty="model.isDirty"
     required-note
     initial-focus="form-field-label"

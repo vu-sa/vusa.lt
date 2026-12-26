@@ -12,6 +12,10 @@ const states = [...Object.keys(calendarEvents), 'meetingWithoutPage'] as Array<k
 type State = typeof states[number];
 const page = publicPage({ component: 'Public/CalendarEvent' });
 
+/**
+ * Visitors open this page from the public calendar to check an event's time, location and registration options.
+ * For a linked meeting, follow the meeting page when available to read its full record.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Calendar/Event details',
@@ -44,5 +48,5 @@ export const NoImage = meta.story({ args: { state: 'noImage' } });
 export const MeetingLinked = meta.story({ args: { state: 'meetingLinked' } });
 /** The meeting has no public page, so its decisions are shown on the event. */
 export const MeetingWithoutPage = meta.story({ args: { state: 'meetingWithoutPage' } });
-export const MeetingPhone = meta.story({ ...phoneStory, args: { state: 'meetingLinked' } });
+export const MeetingPhone = meta.story({ ...phoneStory, args: { state: 'meetingLinked' }, tags: ['variant'] });
 export const Phone = meta.story({ ...phoneStory });

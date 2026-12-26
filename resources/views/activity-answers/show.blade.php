@@ -54,7 +54,7 @@
     </head>
     <body data-surface="public" class="min-h-screen bg-background text-foreground antialiased">
         <main class="mx-auto max-w-xl px-5 py-10 sm:py-16">
-            <p class="text-xs font-bold uppercase tracking-wide text-muted-foreground">Mano VU SA</p>
+            <p class="text-xs font-bold uppercase tracking-wide text-muted-foreground">{{ __('Mano VU SA') }}</p>
             <h1 class="mt-2 text-2xl font-bold">{{ __('activity_requests.campaigns.'.$activityRequest->campaign_type->value) }}</h1>
             <p class="mt-2 font-medium">{{ $institution->name }}</p>
 
@@ -266,7 +266,7 @@
                             'oldCustom' => $oldUntilCustom,
                             'text' => collect(['title', 'custom', 'custom_required', 'max_hint'])->mapWithKeys(fn ($key) => [$key => __('activity_requests.until.'.$key)])->all(),
                         ],
-                        'translations' => ['Pasirinkti datą' => app()->getLocale() === 'en' ? 'Choose a date' : 'Pasirinkti datą', 'Išvalyti' => app()->getLocale() === 'en' ? 'Clear' : 'Išvalyti'],
+                        'translations' => ['common.choose_date' => __('common.choose_date'), 'common.clear' => __('common.clear')],
                     ];
                 @endphp
                 <script type="application/json" id="activity-reply-config">@json($replyProps)</script>
@@ -334,9 +334,9 @@
                                                     @endforeach
                                                     <label class="flex min-h-11 items-center gap-3 text-sm">
                                                         <input type="radio" name="until" value="custom" @checked($oldUntil === 'custom')>
-                                                        {{ __('activity_requests.until.custom') }}
+                                                        {{ __('common.choose_date') }}
                                                     </label>
-                                                    <input type="date" name="until_custom" value="{{ $oldUntilCustom }}" min="{{ $untilOptions[0]['value'] }}" max="{{ $untilMax }}" aria-label="{{ __('activity_requests.until.custom') }}" class="{{ $inputClass }}">
+                                                    <input type="date" name="until_custom" value="{{ $oldUntilCustom }}" min="{{ $untilOptions[0]['value'] }}" max="{{ $untilMax }}" aria-label="{{ __('common.choose_date') }}" class="{{ $inputClass }}">
                                                     <p class="text-xs text-muted-foreground">{{ __('activity_requests.until.max_hint') }}</p>
                                                 </fieldset>
                                             @elseif ($nextMeetingDate !== null)

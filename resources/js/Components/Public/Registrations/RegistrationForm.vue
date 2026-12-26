@@ -10,18 +10,18 @@
         :error="fieldError(field.id)" @validate="validateField(field.id)" />
     </template>
     <Button type="submit" variant="brand" size="lg" :disabled="form.processing">
-      {{ $t('Pateikti') }}
+      {{ $t('common.submit') }}
     </Button>
   </form>
   <AlertDialog :open="pendingVisit !== null" @update:open="handleDiscardDialogOpen">
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>{{ $t('Neišsaugoti pakeitimai') }}</AlertDialogTitle>
-        <AlertDialogDescription>{{ $t('Tai, ką įvedei formoje, nebus išsaugota.') }}</AlertDialogDescription>
+        <AlertDialogDescription>{{ $t('common.form_input_lost') }}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel class="u-touch">
-          {{ $t('Likti puslapyje') }}
+          {{ $t('common.stay_on_page') }}
         </AlertDialogCancel>
         <Button type="button" voice="brand" class="u-touch" data-slot="confirm-dialog-action" @click="continueNavigation">
           {{ $t('Išeiti iš puslapio') }}

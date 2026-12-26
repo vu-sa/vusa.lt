@@ -41,7 +41,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti išteklių') }}
+            {{ entityText('open', 'resource') }}
           </Link>
         </Button>
       </slot>
@@ -75,7 +75,7 @@
     <PreviewFacts>
       <PreviewFact v-if="resource.location" :label="$t('Vieta')" :value="resource.location" />
       <PreviewFact v-if="resource.capacity != null" :label="$t('Kiekis')" :value="resource.capacity" tabular />
-      <PreviewFact :label="$t('Padalinys')" :value="resource.tenant_shortname" />
+      <PreviewFact :label="$t('forms.fields.tenant')" :value="resource.tenant_shortname" />
     </PreviewFacts>
 
     <PreviewSection
@@ -158,6 +158,7 @@ import { notReservableStatus } from '@/Constants/statusIcons';
 import type { ResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import type { ResourceSearchResult } from '@/Search/core/types';
 import { formatDateTime } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import type { ReservationAvailabilityRow, ResourceManager } from './types';
 

@@ -10,7 +10,7 @@ import BannerForm from './BannerForm.vue';
 /** Banner shown on public pages. */
 const meta = preview.meta({
   ...pageForm({ apiRoutes: bannerHistory }),
-  title: 'Admin/Forms/Content/Banner',
+  title: 'Admin/Content/Banner form',
   component: BannerForm,
   globals: { surface: 'admin' },
   args: {
@@ -39,5 +39,15 @@ export const EditHistory = Edit.extend({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole('button', { name: 'Pakeitimų istorija' }));
     await expect(await screen.findByText('https://www.vusa.lt/nariai')).toBeInTheDocument();
+  },
+});
+
+/** Guards the Language toolbar on admin forms. */
+export const EditInEnglish = Edit.extend({
+  tags: ['variant'],
+  globals: { locale: 'en' },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'Save' })).toBeVisible();
+    await expect(canvas.getByText('Publishing')).toBeVisible();
   },
 });

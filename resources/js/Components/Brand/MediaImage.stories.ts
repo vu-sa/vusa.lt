@@ -21,7 +21,7 @@ const image: ImageData = {
  * Inside `MediaFrame` it fills the frame's aspect ratio.
  */
 const meta = preview.meta({
-  title: 'Shared/Brand/MediaImage',
+  title: 'Shared/Brand/Media image',
   component: MediaImage,
   subcomponents: { MediaFrame },
   args: {

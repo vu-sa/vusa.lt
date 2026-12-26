@@ -808,13 +808,13 @@ describe('CalendarForm.vue — a new event', () => {
 
   it('names itself after the typed title', async () => {
     const page = wrapper.findComponent({ name: 'FormPage' });
-    expect(page.props('title')).toBe('Naujas renginys');
+    expect(page.props('title')).toBe('entity_actions.new:calendar');
 
     (wrapper.vm as unknown as FormVm).form.title.lt = 'Pirmakursių stovykla';
     await wrapper.vm.$nextTick();
 
     expect(page.props('title')).toBe('Pirmakursių stovykla');
-    expect(page.props('barTitle')).toBe('Naujas renginys');
+    expect(page.props('barTitle')).toBe('entity_actions.new:calendar');
   });
 
   it('calls the date the event time until there is an end', async () => {

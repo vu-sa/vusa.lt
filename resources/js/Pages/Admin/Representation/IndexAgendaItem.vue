@@ -10,7 +10,7 @@
     :columns
     record-dates
     table-fixed
-    :search-placeholder="$t('Ieškoti darbotvarkės klausimų')"
+    :search-placeholder="entityText('search', 'agendaItem')"
     @row-action="(_item, key) => collectionActions.select(key)"
   >
     <template #row="{ item, actions: recordActions, view }">
@@ -65,6 +65,7 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState } from '@/Components/Patterns';
 import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import type { AgendaItemSearchResult } from '@/Search/core/types';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   /** The user's own padaliniai: a first visit starts filtered to them. */
@@ -86,10 +87,10 @@ const columns: CollectionColumn[] = [
 ];
 
 const openActions = (item: AgendaItemSearchResult) => [
-  { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, href: route('agendaItems.show', item.id), role: 'open' as const, primary: true },
+  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, href: route('agendaItems.show', item.id), role: 'open' as const, primary: true },
   collectionCopyLinkAction(route('agendaItems.show', item.id)),
-  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('agendaItems.edit', { agendaItem: item.id, action: 'edit' }) }] : []),
-  ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${item.title}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('agendaItems.edit', { agendaItem: item.id, action: 'edit' }) }] : []),
+  ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${item.title}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ];
 
 const rowAbilities = useRowAbilities('agenda_items', () => source.items.value.map(item => item.id));

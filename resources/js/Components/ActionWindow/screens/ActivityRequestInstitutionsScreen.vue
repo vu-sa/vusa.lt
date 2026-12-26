@@ -63,7 +63,7 @@
     </ActionChoiceList>
 
     <Button v-if="controller.hasMoreResults.value" variant="ghost" voice="sentence" class="mt-2 w-full" @click="controller.loadMore">
-      {{ $t('Rodyti daugiau') }}
+      {{ $t('common.show_more') }}
     </Button>
     <template #footer>
       <ActionWindowPrimaryButton :disabled="bulkSelecting || selected.length === 0 || selected.length > 100" @click="advance('activity.review')">

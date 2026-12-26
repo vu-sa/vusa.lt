@@ -39,7 +39,7 @@
         :options="labelled"
         label-field="label"
         value-field="id"
-        :placeholder="$t('goals.agenda_item.pick')"
+        :placeholder="entityText('choose', 'goal')"
       />
     </FormFieldWrapper>
   </SheetForm>
@@ -59,6 +59,7 @@ import { Badge } from '@/Components/ui/badge';
 import SingleSelect from '@/Components/ui/single-select/SingleSelect.vue';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { ModelEnum } from '@/Types/enums';
+import { entityText } from '@/Utils/entityText';
 
 import type { LinkedGoal } from './types';
 import LinkedGoalList from './LinkedGoalList.vue';

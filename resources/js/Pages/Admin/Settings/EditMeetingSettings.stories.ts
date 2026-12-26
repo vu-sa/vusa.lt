@@ -7,7 +7,7 @@ import EditMeetingSettings from './EditMeetingSettings.vue';
 /** Institution types whose meetings are public. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Settings/Meetings',
+  title: 'Admin/Settings/Meetings',
   component: EditMeetingSettings,
   globals: { surface: 'admin' },
   argTypes: {

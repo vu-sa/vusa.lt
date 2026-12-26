@@ -30,7 +30,7 @@
             :hits
             :is-loading="isFetching"
             has-searched
-            :empty-message="$t('Nieko nerasta')"
+            :empty-message="$t('common.nothing_found')"
             selectable
             multiple
             :selected-ids

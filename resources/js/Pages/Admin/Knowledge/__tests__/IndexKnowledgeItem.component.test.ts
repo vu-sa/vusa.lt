@@ -69,12 +69,12 @@ it.each([true, false])('leads the Wiki table with Open and shows an edit pencil 
   const open = actions.get('[data-action="open"]');
 
   expect(open.attributes('data-collection-row-action')).toBe('primary');
-  expect(open.text()).toBe('Atidaryti');
+  expect(open.text()).toBe('common.open');
   expect(open.findComponent(ArrowUpRight).exists()).toBe(true);
   const edit = actions.find('a[data-action="edit"]');
   expect(edit.exists()).toBe(canUpdate);
   if (canUpdate) {
-    expect(edit.attributes('aria-label')).toBe('Redaguoti');
+    expect(edit.attributes('aria-label')).toBe('common.edit');
     expect(edit.findComponent(Pencil).exists()).toBe(true);
     expect(edit.text()).toBe('');
   }

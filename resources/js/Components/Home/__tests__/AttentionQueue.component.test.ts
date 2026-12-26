@@ -45,7 +45,7 @@ describe('AttentionQueue', () => {
     expect(wrapper.get('[data-slot="overview-section-count"]').text()).toBe('1');
     expect(wrapper.find('.bg-border').exists()).toBe(false);
     expect(wrapper.findAll('ul li')).toHaveLength(1);
-    expect(wrapper.text()).toContain('Visos užduotys');
+    expect(wrapper.text()).toContain('entity_actions.all:task');
   });
 
   it('counts every open task beside the heading and links to all of them', () => {
@@ -55,7 +55,7 @@ describe('AttentionQueue', () => {
 
     const moreLink = wrapper.find('header a');
     expect(moreLink.attributes('href')).toBe('/mano/tasks');
-    expect(moreLink.text()).toBe('Visos užduotys');
+    expect(moreLink.text()).toBe('entity_actions.all:task');
     expect(wrapper.get('[data-slot="overview-section-count"]').text()).toBe('4');
   });
 

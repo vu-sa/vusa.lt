@@ -1,11 +1,8 @@
 <?php
 
 return [
-    'field_decision_label' => 'Sprendimas',
     'field_decision_tooltip' => 'Galutinis viso organo sprendimas šiuo klausimu. Pasirink: priimtas (teigiamas balsavimas), nepriimtas (neigiamas balsavimas) arba susilaikyta (nebuvo priimtas joks sprendimas, nebuvo balsuota).',
-    'field_student_vote_label' => 'Kaip balsavo studentai',
     'field_student_vote_tooltip' => 'Kaip balsavo studentų atstovas(-ai) šiuo klausimu.',
-    'field_student_benefit_label' => 'Ar sprendimas palankus studentams',
     'field_student_benefit_tooltip' => 'Įvertink, ar sprendimas naudingas studentams. Pavyzdžiui: palankus – gerina studijų kokybę, suteikia daugiau lankstumo; nepalankus – mažina perlaikymo galimybes, griežtina reikalavimus.',
     'field_description_tooltip' => 'Trumpai aprašyk, kas buvo svarstoma ar nuspręsta. Įtrauk pagrindinius punktus, kurie gali būti svarbūs kitiems atstovams arba studentams (jeigu susitikimas rodomas viešai).',
     'help_title' => 'Kaip pildyti balsavimo duomenis',
@@ -31,10 +28,6 @@ return [
     'status_unset_admin_help' => 'Klausimo tipas dar nenurodytas. Būtinai pasirink atitinkamą tipą!',
 
     // Agenda item type tooltips
-    'type_voting_tooltip' => 'Klausimas, dėl kurio buvo balsuojama. Reikia užpildyti balsavimo rezultatus (sprendimą, studentų balsą ir palankumą studentams).',
-    'type_deferred_tooltip' => 'Klausimo svarstymas atidėtas kitam posėdžiui. Balsavimo duomenų pildyti nereikia.',
-    'type_informational_tooltip' => 'Klausimas pristatytas ar aptartas be balsavimo. Balsavimo duomenų pildyti nereikia.',
-    'main_vote_required_tooltip' => 'Pagrindinis balsavimas yra privalomas balsavimo tipo klausimams. Jo pašalinti negalima.',
     'validation' => [
         'agenda_item_required' => 'Darbotvarkės punktas yra privalomas.',
         'agenda_item_exists' => 'Nurodytas darbotvarkės punktas neegzistuoja.',

@@ -48,7 +48,7 @@
           <Input readonly :model-value="generatedPassword" class="max-w-xs font-mono" />
           <Button type="button" variant="outline" size="sm" class="pointer-coarse:h-11" @click="copyPassword">
             <Copy class="size-4" aria-hidden="true" />
-            {{ hasCopied ? $t('Nukopijuota!') : $t('Kopijuoti') }}
+            {{ hasCopied ? $t('Nukopijuota!') : $t('common.copy') }}
           </Button>
         </div>
         <p class="pt-1.5 text-xs text-muted-foreground">
@@ -91,7 +91,7 @@
         :title="$t('Pareigų nėra')"
         :description="$t('Šiam nariui dar nėra priskirta pareigybių.')"
         :icon="Briefcase"
-        :action-label="can?.update ? $t('Pridėti pareigybę') : undefined"
+        :action-label="can?.update ? entityText('add', 'duty') : undefined"
         @action="openAssignSheet"
       />
     </template>
@@ -174,16 +174,13 @@
     v-model:open="deletePasswordOpen"
     :title="$t('Ar tikrai nori ištrinti šio naudotojo slaptažodį?')"
     :description="$t('Dėmesio: Naudotojas nebegalės prisijungti su slaptažodžiu!')"
-    :confirm-label="$t('Ištrinti')"
+    :confirm-label="$t('common.delete')"
     destructive
     @confirm="deletePassword"
   />
   <ConfirmDialog
     v-model:open="deleteUserOpen"
-    :title="$t('Ištrinti narį?')"
-    :description="$t('Profilis bus perkeltas į šiukšlinę.')"
-    :confirm-label="$t('Ištrinti')"
-    destructive
+    v-bind="deleteDialog(user.name)"
     @confirm="deleteUser"
   />
 
@@ -223,6 +220,8 @@ import { AssignDutyUserSheet, MemberTermsSummary, UserTermRow, groupByTerm, nest
 import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
 import { ModelEnum } from '@/Types/enums';
 import { changeDutyNameEndings } from '@/Utils/String';
+import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 const TaskDetailDialog = defineAsyncComponent(() => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'));
 
@@ -372,13 +371,13 @@ const canDelete = computed(() => props.can?.delete ?? false);
 const canManagePasswords = computed(() => props.can?.managePasswords ?? false);
 
 const primaryAction = computed<ActionDescriptor | undefined>(() =>
-  canEdit.value ? { key: 'assign', label: $t('Pridėti pareigybę'), icon: Plus } : undefined);
+  canEdit.value ? { key: 'assign', label: entityText('add', 'duty'), icon: Plus } : undefined);
 
 const overflowActions = computed<ActionDescriptor[]>(() => {
   const actions: ActionDescriptor[] = [];
 
   if (canEdit.value) {
-    actions.push({ key: 'edit', group: 'edit', label: $t('Redaguoti'), icon: Edit3 });
+    actions.push({ key: 'edit', group: 'edit', label: $t('common.edit'), icon: Edit3 });
     actions.push({ key: 'timeline', group: 'view', label: $t('dutiables.timeline.open'), icon: CalendarRange });
   }
 
@@ -391,7 +390,7 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   }
 
   if (canDelete.value) {
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti narį'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'user'), icon: Trash2, destructive: true });
   }
 
   return actions;

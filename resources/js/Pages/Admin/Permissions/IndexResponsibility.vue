@@ -11,14 +11,14 @@
     :columns
     compact
     table-fixed
-    :search-placeholder="$t('responsibilities.index.search')"
+    :search-placeholder="entityText('search', 'role')"
     @row-action="(_item, key) => collectionActions.select(key)"
   >
     <template #actions>
       <Button v-if="canCreate" as-child variant="brand">
         <Link :href="route('responsibilities.create')">
           <Plus aria-hidden="true" />
-          {{ $t('responsibilities.index.create') }}
+          {{ entityText('new', 'role') }}
         </Link>
       </Button>
     </template>
@@ -64,6 +64,7 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { Button } from '@/Components/ui/button';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import PurposeChip from '@/Features/Admin/Responsibilities/PurposeChip.vue';
+import { entityText } from '@/Utils/entityText';
 
 interface ResponsibilityRow {
   is_super_admin: boolean;
@@ -113,9 +114,9 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'people', label: $t('responsibilities.facts.people'), class: 'w-24', sortField: 'people' },
 ]);
 const rowActions = (item: ResponsibilityRow): AdminRecordAction[] => [
-  { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('responsibilities.show', item.id) },
-  ...(rowAbilities.can(item.id, 'update') && !item.is_super_admin ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('responsibilities.edit', item.id) }] : []),
-  ...(rowAbilities.can(item.id, 'delete') && !item.delete_blocked ? [{ key: `delete:${item.id}:${item.title}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('responsibilities.show', item.id) },
+  ...(rowAbilities.can(item.id, 'update') && !item.is_super_admin ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('responsibilities.edit', item.id) }] : []),
+  ...(rowAbilities.can(item.id, 'delete') && !item.delete_blocked ? [{ key: `delete:${item.id}:${item.title}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ];
 
 const rowAbilities = useRowAbilities('responsibilities', () => source.items.value.map(item => item.id));

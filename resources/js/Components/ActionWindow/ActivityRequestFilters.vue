@@ -1,11 +1,11 @@
 <template>
   <div class="grid gap-2 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-slot="activity-request-filters">
     <MultiSelect
-      :aria-label="$t('Padaliniai')"
+      :aria-label="$t('forms.fields.tenants')"
       :model-value="selectedTenants"
       :options="tenants"
-      :placeholder="$t('activity_requests.all_tenants')"
-      :empty-text="$t('Nieko nerasta')"
+      :placeholder="entityText('all', 'tenant')"
+      :empty-text="$t('common.nothing_found')"
       :max-visible-tags="2"
       @update:model-value="setTenants"
     />
@@ -28,6 +28,7 @@ import { useActionWindow, type ActionWindowInstitutionRef } from '@/Composables/
 import { InstitutionScope, TenantType } from '@/Types/enums';
 import { MultiSelect } from '@/Components/ui/multi-select';
 import { NativeSelect } from '@/Components/ui/native-select';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{ institutions: ActionWindowInstitutionRef[] }>();
 const { draft, updateActivityRequest } = useActionWindow();

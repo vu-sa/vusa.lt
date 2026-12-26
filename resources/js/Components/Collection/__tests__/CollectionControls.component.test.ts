@@ -13,7 +13,7 @@ import CollectionViewToggle from '../CollectionViewToggle.vue';
 describe('collection controls', () => {
   it('opens the filters from the toggle', async () => {
     const row = mount(CollectionControlRow, {
-      props: { query: '', placeholder: 'Ieškoti', hasFilters: true, filtersOpen: false, activeFilterCount: 0 },
+      props: { query: '', placeholder: 'common.search', hasFilters: true, filtersOpen: false, activeFilterCount: 0 },
     });
 
     await row.get('[data-slot="collection-filters-toggle"]').trigger('click');
@@ -22,7 +22,7 @@ describe('collection controls', () => {
 
   it('shows a spinner in the search field while a search is in flight', () => {
     const rowWith = (loading: boolean) => mount(CollectionControlRow, {
-      props: { query: 'posėdis', placeholder: 'Ieškoti', hasFilters: false, filtersOpen: false, activeFilterCount: 0, loading },
+      props: { query: 'posėdis', placeholder: 'common.search', hasFilters: false, filtersOpen: false, activeFilterCount: 0, loading },
     });
 
     expect(rowWith(true).find('[data-slot="search-field-loading"]').exists()).toBe(true);
@@ -59,7 +59,7 @@ describe('collection controls', () => {
 
   it('fills the Filtrai button only while the filters show, and lets the count tell set filters', () => {
     const toggleOf = (filtersOpen: boolean, activeFilterCount: number) => mount(CollectionControlRow, {
-      props: { query: '', placeholder: 'Ieškoti', hasFilters: true, filtersOpen, activeFilterCount },
+      props: { query: '', placeholder: 'common.search', hasFilters: true, filtersOpen, activeFilterCount },
     }).get('[data-slot="collection-filters-toggle"]');
 
     const closedWithFilters = toggleOf(false, 2);
@@ -84,7 +84,7 @@ describe('collection controls', () => {
     });
 
     const deleted = wrapper.find('[data-slot="collection-filter-bar"] button');
-    expect(deleted.text()).toContain('Ištrinti');
+    expect(deleted.text()).toContain('trash.title');
     expect(deleted.attributes('aria-pressed')).toBe('false');
 
     await deleted.trigger('click');
@@ -138,7 +138,7 @@ describe('collection controls', () => {
         columns: [
           { key: 'title', label: 'Pavadinimas' },
           { key: 'tenant', label: 'Padalinys' },
-          { key: 'actions', label: 'Veiksmai', pinned: true },
+          { key: 'actions', label: 'common.actions', pinned: true },
         ],
         isLoading: false,
         isLoadingMore: false,

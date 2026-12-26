@@ -12,14 +12,14 @@
     :columns
     record-dates
     table-fixed
-    :search-placeholder="$t('Ieškoti formų…')"
+    :search-placeholder="entityText('search', 'form')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
     <template #actions>
       <Button v-if="can.create && !isDeleted" as-child variant="brand">
         <Link :href="route('forms.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja forma') }}
+          {{ entityText('new', 'form') }}
         </Link>
       </Button>
     </template>
@@ -85,32 +85,21 @@
       <EmptyState
         :mode="isFiltered ? 'no-results' : 'empty'"
         :icon="FormIcon"
-        :title="isDeleted ? $t('Ištrintų formų nėra') : $t('Formų dar nėra')"
-        :description="isDeleted ? $t('Šiukšliadėžėje nėra pašalintų formų.') : $t('Kurk naujas registracijos formas studentams ir nariams.')"
-        :action-label="can.create && !isDeleted ? $t('Nauja forma') : undefined"
+        :title="isDeleted ? entityText('empty_trash', 'form') : entityText('empty', 'form')"
+        :description="isDeleted ? undefined : $t('Kurk naujas registracijos formas studentams ir nariams.')"
+        :action-label="can.create && !isDeleted ? entityText('new', 'form') : undefined"
         @action="router.visit(route('forms.create'))"
       />
     </template>
   </CollectionPage>
-
-  <ConfirmDialog
-    :open="targetFormToForceDelete !== null"
-    :title="$t('Ištrinti formą visam laikui?')"
-    :description="$t('Šis veiksmas negrįžtamas. Forma ir visi jos atsakymai bus visiškai pašalinti.')"
-    :confirm-label="$t('Ištrinti visam laikui')"
-    destructive
-    @update:open="!$event && (targetFormToForceDelete = null)"
-    @confirm="forceDeleteForm"
-  />
   <CollectionConfirmAction :dialog="deleteActions.dialog.value" @confirm="deleteActions.confirm" @cancel="deleteActions.pending.value = null" />
 </template>
 
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { ExternalLink, ArrowUpRight, Pencil, Plus, RotateCcw, Trash2 } from '@lucide/vue';
-import { computed, ref } from 'vue';
-import { toast } from 'vue-sonner';
+import { ExternalLink, ArrowUpRight, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { computed } from 'vue';
 
 import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
@@ -119,12 +108,13 @@ import type { CollectionColumn } from '@/Components/Collection/types';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
-import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
+import { EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { FormIcon } from '@/Components/icons';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 interface FormTranslation { lt: string; en: string }
 
@@ -170,25 +160,16 @@ const isDeleted = computed(() => Boolean(props.showDeleted));
 const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDelete?.form));
 
 const rowActions = (item: FormRow): CollectionRowAction[] => isDeleted.value
-  ? [
-      { key: 'restore', label: $t('Atkurti'), icon: RotateCcw, primary: !canForceDelete.value },
-      ...(canForceDelete.value ? [{ key: 'forceDelete', label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
-    ]
+  ? deleteActions.rowActions(item, localizedName(item), true)
   : [
-      { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('forms.show', item.id) },
-      ...(item.can?.update ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('forms.edit', item.id) }] : []),
+      { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('forms.show', item.id) },
+      ...(item.can?.update ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('forms.edit', item.id) }] : []),
       ...(item.public_url ? [{ key: 'public', group: 'view' as const, label: $t('Atidaryti viešą formą'), icon: ExternalLink, href: item.public_url, external: true }] : []),
       collectionCopyLinkAction(route('forms.show', item.id)),
-      ...(item.can?.delete ? [{ key: `delete:${item.id}:${localizedName(item)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      ...(item.can?.delete ? [{ key: `delete:${item.id}:${localizedName(item)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];
 
-function selectRowAction(key: string, item: FormRow): void {
-  if (key.startsWith('delete:')) deleteActions.select(key);
-  if (key === 'restore') restoreForm(item);
-  if (key === 'forceDelete') targetFormToForceDelete.value = item;
-}
-
-const targetFormToForceDelete = ref<FormRow | null>(null);
+const selectRowAction = (key: string, item: FormRow) => deleteActions.select(key, item.force_delete_blocked_reason);
 
 const formKey = (item: FormRow) => String(item.id);
 
@@ -241,35 +222,10 @@ const columns = computed<CollectionColumn[]>(() => [
 
 const isFiltered = computed(() => source.query.value.trim() !== '' || source.activeFilterCount.value > 0);
 
-function restoreForm(item: FormRow): void {
-  router.patch(route('forms.restore', item.id), {}, {
-    preserveScroll: true,
-    onSuccess: () => {
-      source.refresh();
-      toast.success($t('Forma atkurta.'));
-    },
-    onError: () => {
-      toast.error($t('Nepavyko atkurti formos.'));
-    },
-  });
-}
-
-function forceDeleteForm(): void {
-  if (!targetFormToForceDelete.value) return;
-  const { id } = targetFormToForceDelete.value;
-  targetFormToForceDelete.value = null;
-
-  router.delete(route('forms.forceDelete', id), {
-    preserveScroll: true,
-    onSuccess: () => {
-      source.refresh();
-      toast.success($t('Forma ištrinta visam laikui.'));
-    },
-    onError: () => {
-      toast.error($t('Nepavyko ištrinti formos.'));
-    },
-  });
-}
-
-const deleteActions = useCollectionRecordActions({ source, routePrefix: 'forms' });
+const deleteActions = useCollectionRecordActions<FormRow>({
+  source,
+  routePrefix: 'forms',
+  canForceDelete: () => canForceDelete.value,
+  forceDeleteNote: () => $t('forms.delete_notes.form_forever'),
+});
 </script>

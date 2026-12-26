@@ -53,7 +53,7 @@
         <Button variant="brand" class="max-sm:w-full" :disabled="processing" data-testid="agenda-item-confirm" @click="emit('confirm')">
           <Loader2 v-if="processing" class="size-4 animate-spin" aria-hidden="true" />
           <BadgeCheck v-else class="size-4" aria-hidden="true" />
-          {{ $t(confirmation.passes_to.length ? 'agenda_confirmation.confirm_and_pass' : 'agenda_confirmation.confirm') }}
+          {{ $t(confirmation.passes_to.length ? 'agenda_confirmation.confirm_and_pass' : 'common.confirm') }}
         </Button>
       </div>
     </template>

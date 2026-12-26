@@ -65,7 +65,7 @@
       </FormFieldWrapper>
       <Button variant="brand" :disabled="!canSubmit || reservationResourceForm.processing" @click="handleSubmit">
         <Spinner v-if="reservationResourceForm.processing" class="mr-2 size-4" />
-        {{ $t("forms.submit") }}
+        {{ $t("common.submit") }}
       </Button>
     </div>
   </div>

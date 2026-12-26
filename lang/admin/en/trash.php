@@ -1,84 +1,50 @@
 <?php
 
 return [
-    'show_deleted' => 'Show deleted',
-    'deleted_only' => 'Deleted only',
+    'title' => 'Trash',
     'active_records' => 'Active',
-    'deleted_records' => 'Deleted',
-    'showing_deleted_only' => 'Only deleted records are being shown.',
-    'showing_deleted_only_description' => 'These records are deleted. You can restore them or delete them permanently.',
-    'exit_trash_view' => 'Leave trash view',
-    'no_deleted_records' => 'No deleted records',
+    'notice' => 'Showing deleted records. You can restore them or delete them permanently.',
+    'exit_trash_view' => 'Leave trash',
 
-    'restore' => 'Restore',
+    // Every delete dialog: resources/js/Utils/deleteDialog.ts.
+    'delete_named' => 'Delete “:name”?',
+    'delete_named_forever' => 'Delete “:name” permanently?',
+    'delete_forever' => 'Delete permanently',
+    'delete_forever_blocked' => 'Cannot be deleted permanently',
+    'moves_to_trash' => 'The record will be moved to the trash. You can restore it from there.',
+    'moves_many_to_trash' => 'The records will be moved to the trash. You can restore them from there.',
+    'irreversible' => 'This cannot be undone.',
+    'restore_failed' => 'The record could not be restored.',
+    'delete_failed' => 'The record could not be deleted.',
+
     'restore_conflict' => 'The record could not be restored — another record took its value while it was deleted.',
-    'restored' => 'Record restored successfully!',
+    'restored' => 'Record restored.',
 
     'bulk_restored' => 'Records restored: :count.',
     'bulk_permanently_deleted' => 'Records permanently deleted: :count.',
     'bulk_skipped' => 'Failed: :count. Reason for the first record: :reason',
     'selection_changed' => 'Some of the selected records have already been restored or deleted. Select them again.',
 
-    'cancel' => 'Cancel',
-    'permanently_delete' => 'Delete permanently',
-    'permanently_deleted' => 'Record permanently deleted.',
-    'permanently_delete_title' => 'Delete permanently?',
-    'permanently_delete_description' => 'This will permanently delete the record and cannot be undone.',
-    'must_be_deleted_first' => 'Only records that are already deleted can be permanently deleted.',
+    'permanently_deleted' => 'Record deleted permanently.',
+    'must_be_deleted_first' => 'Only records in the trash can be deleted permanently.',
 
     'blocked' => [
-        'generic' => 'This record cannot be deleted permanently — it is referenced by: :blockers. That data has to be preserved, so the record stays deleted.',
+        'generic' => 'This record cannot be deleted permanently — it is referenced by: :blockers. That data has to be preserved, so the record stays in the trash.',
         'has_related_records' => 'This record cannot be deleted permanently because other records reference it.',
-        'duty_has_members' => 'A duty with current or upcoming members cannot be deleted. End their terms first, then delete the duty.',
-        'duty_has_membership_history' => 'This duty cannot be deleted permanently — :count membership records reference it and must be preserved. The duty stays deleted.',
+        'duty_has_members' => 'A duty with current or upcoming members cannot be deleted. End their duty periods first, then delete the duty.',
+        'duty_has_membership_history' => 'This duty cannot be deleted permanently — :count membership records reference it and must be preserved. The duty stays in the trash.',
     ],
 
     // Referenced-record labels used by trash.blocked.generic. Models that already have
     // an entities.*.model pluralisation reuse that instead of appearing here.
     'blockers' => [
-        'check_ins' => '{1} activity check-in|[2,*] activity check-ins',
-        'registrations' => '{1} registration|[2,*] registrations',
-        'comments' => '{1} comment|[2,*] comments',
-        'membership_history' => '{1} membership record|[2,*] membership records',
-        'type_assignments' => '{1} type assignment|[2,*] type assignments',
-        'primary_institution_of_tenant' => '{1} unit it is the primary institution for|[2,*] units it is the primary institution for',
-        'reported_problems' => '{1} reported problem|[2,*] reported problems',
-    ],
-
-    // One extra sentence per model in the delete / permanent-delete dialogs, resolved
-    // by model name. Models without an entry simply get the generic wording.
-    'notes' => [
-        'duties' => [
-            'delete' => "Members' service history stays intact and the duty can be restored next term.",
-        ],
-        'meetings' => [
-            'delete' => 'The agenda, votes and decisions are kept and come back when the meeting is restored.',
-            'force_delete' => 'The agenda, votes and decisions are destroyed along with it.',
-        ],
-        'tags' => [
-            'delete' => 'Articles keep the tag and regain it when it is restored.',
-            'force_delete' => 'The tag is removed from every article.',
-        ],
-        'users' => [
-            'delete' => 'Their duties and history are preserved — they simply stop appearing in lists.',
-        ],
-        'institutions' => [
-            'delete' => "The institution's duties, meetings and contacts are preserved.",
-        ],
-        'forms' => [
-            'delete' => 'Submitted registrations are kept.',
-        ],
-        'news' => [
-            'delete' => 'It stops being public immediately, and the language pairing is released so the other language keeps working.',
-            'force_delete' => 'The URL becomes free to reuse.',
-        ],
-        'pages' => [
-            'delete' => 'It stops being public immediately, and the language pairing is released so the other language keeps working.',
-            'force_delete' => 'The URL becomes free to reuse.',
-        ],
-        'navigation' => [
-            'delete' => 'Its sub-items are deleted with it and restored with it.',
-        ],
+        'check_ins' => 'activity check-in|activity check-ins',
+        'registrations' => 'registration|registrations',
+        'comments' => 'comment|comments',
+        'membership_history' => 'membership record|membership records',
+        'type_assignments' => 'type assignment|type assignments',
+        'primary_institution_of_tenant' => 'tenant it is the primary institution for|tenants it is the primary institution for',
+        'reported_problems' => 'reported problem|reported problems',
     ],
 
     'type_to_confirm' => 'Type this text to confirm:',

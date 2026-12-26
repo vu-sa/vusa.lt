@@ -300,10 +300,7 @@
 
   <ConfirmDialog
     v-model:open="deleteDutyOpen"
-    :title="$t('Ištrinti pareigybę?')"
-    :description="$t('Pareigybė bus pašalinta iš sistemos.')"
-    :confirm-label="$t('Ištrinti')"
-    destructive
+    v-bind="deleteDialog(dutyTitle)"
     @confirm="deleteDuty"
   />
 
@@ -367,6 +364,8 @@ import { Skeleton } from '@/Components/ui/skeleton';
 import type { TenantType, ResponsibilityPurpose, ResponsibilityScope } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
 import { todayIso } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 interface DutyTerm {
   duty_id: string;
@@ -684,7 +683,7 @@ const recordFacts = computed<RecordFact[]>(() => {
   }
 
   if (props.duty.institution?.tenant?.shortname) {
-    facts.push({ key: 'tenant', icon: Briefcase, size: 'short', label: $t('Padalinys'), value: props.duty.institution.tenant.shortname });
+    facts.push({ key: 'tenant', icon: Briefcase, size: 'short', label: $t('forms.fields.tenant'), value: props.duty.institution.tenant.shortname });
   }
 
   facts.push({ key: 'email', label: $t('El. paštas'), value: props.duty.email ?? '—' });
@@ -732,8 +731,8 @@ const overflowActions = computed<ActionDescriptor[]>(() => {
   }
 
   if (canManageDuty.value) {
-    actions.push({ key: 'edit', group: 'edit', label: $t('Redaguoti pareigybę'), icon: Edit3 });
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Ištrinti pareigybę'), icon: Trash2, destructive: true });
+    actions.push({ key: 'edit', group: 'edit', label: entityText('edit', 'duty'), icon: Edit3 });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'duty'), icon: Trash2, destructive: true });
   }
 
   return actions;

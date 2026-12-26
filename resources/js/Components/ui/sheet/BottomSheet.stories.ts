@@ -11,9 +11,12 @@ import { Button } from '@/Components/ui/button';
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '.';
 
-/** Bottom sheets share one handle. Pull it down to close; the content scrolls without moving the sheet. */
+/**
+ * Use a bottom sheet on phones for filters, short forms or an action menu.
+ * Use ConfirmDialog for a decision that needs an explicit confirmation.
+ */
 const meta = preview.meta({
-  title: 'Admin/Patterns/Bottom sheet',
+  title: 'Admin UI/Overlays/Bottom sheet',
   component: SheetContent,
   subcomponents: { SheetForm, RecordActionMenu },
   globals: { surface: 'admin', ...phoneStory.globals },

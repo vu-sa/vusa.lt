@@ -118,7 +118,7 @@
     <template v-if="isEdit && canDelete" #danger-zone>
       <Button type="button" variant="destructive" voice="sentence" data-testid="delete-learning-step" @click="deleteDialogOpen = true">
         <Trash2 class="size-4" aria-hidden="true" />
-        {{ $t('learning_library.delete.knowledge_action') }}
+        {{ entityText('delete', 'knowledgeItem') }}
       </Button>
     </template>
   </FormPage>
@@ -126,10 +126,7 @@
   <ConfirmDialog
     v-if="isEdit && canDelete"
     v-model:open="deleteDialogOpen"
-    :title="$t('learning_library.delete.knowledge_title')"
-    :description="$t('learning_library.delete.knowledge_description')"
-    :confirm-label="$t('learning_library.delete.confirm')"
-    destructive
+    v-bind="deleteDialog(barTitle, { entity: 'knowledgeItem', irreversible: true, note: $t('learning_library.delete.knowledge_note') })"
     @confirm="destroy"
   />
 </template>
@@ -155,6 +152,8 @@ import { KnowledgeItemKind, KnowledgeSectionKind, LearningAudienceType } from '@
 import type { KnowledgeItemEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
 import { stripHtmlTags } from '@/Utils/String';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import LearningAudienceList from './LearningAudienceList.vue';
 import LearningSourceField, { type LearningSourceDraft } from './LearningSourceField.vue';
@@ -266,9 +265,9 @@ const missingLocaleCounts = computed<Record<LocaleKey, number>>(() => ({
 
 const pageTitle = computed(() => {
   const title = form.title[activeLocale.value].trim() || form.title.lt.trim() || form.title.en.trim();
-  return title || $t(isEdit.value ? 'learning.pages.knowledge_edit' : 'learning.pages.knowledge_create');
+  return title || entityText(isEdit.value ? 'edit' : 'new', 'knowledgeItem');
 });
-const barTitle = computed(() => isEdit.value ? props.item?.title.lt || props.item?.title.en || $t('learning.pages.knowledge_edit') : $t('learning.pages.knowledge_create'));
+const barTitle = computed(() => isEdit.value ? props.item?.title.lt || props.item?.title.en || entityText('edit', 'knowledgeItem') : entityText('new', 'knowledgeItem'));
 
 const kindOptions = computed<{ value: string; label: string }[]>(() => [
   { value: KnowledgeItemKind.Term, label: $t('learning.kinds.term') },

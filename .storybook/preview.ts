@@ -11,6 +11,7 @@ import './storybook.css';
 import { trans, transChoice } from '../resources/js/mocks/i18n';
 import { usePage } from '../resources/js/mocks/inertia.storybook';
 import { route } from '../resources/js/mocks/route';
+import { type StoryLocale, storyLocale } from '../resources/js/mocks/storyLocale';
 import { WinterBackdrop } from '../resources/js/mocks/WinterBackdrop';
 
 setup((app) => {
@@ -29,7 +30,7 @@ setup((app) => {
   }
 });
 
-interface ToolbarGlobals { surface?: string; theme?: string; background?: string }
+interface ToolbarGlobals { surface?: string; theme?: string; background?: string; locale?: string }
 
 interface PreviewWindow extends Window {
   __STORYBOOK_ADDONS_CHANNEL__?: ReturnType<typeof addons.getChannel>;
@@ -76,10 +77,13 @@ const winter = ref<string>();
  * Mirrors production: `data-surface="public"|"admin"` and `.dark` on `<html>`, plus syncing
  * VueUse's `vueuse-color-scheme` key so components calling `useDark()` stay in step.
  */
-function applyToolbar({ surface, theme, background }: ToolbarGlobals) {
+function applyToolbar({ surface, theme, background, locale }: ToolbarGlobals) {
+  storyLocale.value = (locale ?? 'lt') as StoryLocale;
+
   winter.value = surface === 'admin' && background !== 'plain' ? background : undefined;
 
   const root = document.documentElement;
+  root.lang = storyLocale.value;
 
   if (surface === 'public' || surface === 'admin') {
     root.setAttribute('data-surface', surface);
@@ -115,8 +119,8 @@ if (docsPage) {
 
 const withSurfaceAndTheme: Decorator = (story, context) => {
   if (typeof document !== 'undefined') {
-    // Only `Admin/` stories offer the background, so it must not follow the user to other ones.
-    pinnedGlobals = { ...(context.title.startsWith('Admin/') ? {} : { background: 'plain' }), ...context.storyGlobals };
+    // Only the admin roots offer the background, so it must not follow the user to other ones.
+    pinnedGlobals = { ...(/^Admin( UI)?\//.test(context.title) ? {} : { background: 'plain' }), ...context.storyGlobals };
     applyToolbar({ ...context.globals, ...docsPageGlobals(), ...pinnedGlobals });
   }
 
@@ -136,11 +140,11 @@ const withSurfaceAndTheme: Decorator = (story, context) => {
 
   return {
     components: { story, WinterBackdrop },
-    setup: () => ({ winter, contained: context.viewMode === 'docs' }),
+    setup: () => ({ winter, storyLocale, contained: context.viewMode === 'docs' }),
     template: `
       <div data-sb-surface :data-sb-winter="winter" class="bg-background text-foreground ${frameClass}" :class="winter && 'relative isolate'">
         <WinterBackdrop v-if="winter" :falling="winter" :contained />
-        <story />
+        <story :key="storyLocale" />
       </div>
     `,
   };
@@ -157,14 +161,27 @@ export default definePreview({
       .catch((error: unknown) => console.warn('Atkinson did not load; stories use the fallback font.', error));
   },
 
-  // `manager.ts` offers `surface` on `Shared/` stories and `background` on `Admin/` ones.
+  // `manager.ts` offers `surface` on `Shared/` stories and `background` on admin ones.
   initialGlobals: {
     surface: 'public',
     theme: 'light',
     background: 'plain',
+    locale: 'lt',
   },
 
   globalTypes: {
+    locale: {
+      description: 'Interface language; sample content stays Lithuanian',
+      toolbar: {
+        title: 'Language',
+        icon: 'globe',
+        items: [
+          { value: 'lt', title: 'LT', right: 'Lietuvių' },
+          { value: 'en', title: 'EN', right: 'English' },
+        ],
+        dynamicTitle: true,
+      },
+    },
     theme: {
       description: 'Colour scheme',
       toolbar: {

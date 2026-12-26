@@ -62,6 +62,7 @@ export const WithActionsAndBreadcrumbs = meta.story({
 });
 
 export const LongTitle = WithActionsAndBreadcrumbs.extend({
+  tags: ['variant'],
   args: {
     eyebrow: 'Studijų procesas',
     title: 'Vilniaus universiteto studentų akademinių teisių, apeliacijų ir studijų programų vertinimo tvarka',

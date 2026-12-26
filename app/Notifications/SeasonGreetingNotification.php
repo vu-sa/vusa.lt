@@ -29,12 +29,12 @@ class SeasonGreetingNotification extends BaseNotification
 
     public function title(object $notifiable): string
     {
-        return __('season-tree.greeting_email.title');
+        return __('season.greeting_email.title');
     }
 
     public function body(object $notifiable): string
     {
-        return $this->text('invitation').' '.__('season-tree.greeting_email.thanks');
+        return $this->text('invitation').' '.__('season.greeting_email.thanks');
     }
 
     public function url(): string
@@ -67,29 +67,29 @@ class SeasonGreetingNotification extends BaseNotification
         $otherLocale = app()->getLocale() === 'en' ? 'lt' : 'en';
 
         return (new MailMessage)
-            ->subject(__('season-tree.greeting_email.subject'))
+            ->subject(__('season.greeting_email.subject'))
             ->action($this->primaryAction()['label'], $this->url())
             ->markdown('emails.season-greeting', [
                 'recipientName' => $notifiable->name ?? null,
-                'title' => __('season-tree.greeting_email.subject'),
+                'title' => __('season.greeting_email.subject'),
                 'pictureUrl' => $this->pictureUrl,
-                'pictureAlt' => __('season-tree.greeting_email.picture_alt'),
-                'story' => __('season-tree.greeting_email.story'),
+                'pictureAlt' => __('season.greeting_email.picture_alt'),
+                'story' => __('season.greeting_email.story'),
                 'greetings' => $this->greetings,
                 'otherGreetings' => $this->otherGreetingsLine(app()->getLocale()),
                 'invitation' => $this->text('invitation'),
-                'thanks' => __('season-tree.greeting_email.thanks'),
+                'thanks' => __('season.greeting_email.thanks'),
                 'otherLocale' => $otherLocale,
-                'otherLanguageBelow' => __('season-tree.greeting_email.below', [], $otherLocale),
+                'otherLanguageBelow' => __('season.greeting_email.below', [], $otherLocale),
                 'otherLanguage' => [
                     'paragraphs' => array_values(array_filter([
                         MailGreeting::forName($notifiable->name ?? null, $otherLocale),
-                        __('season-tree.greeting_email.story', [], $otherLocale),
+                        __('season.greeting_email.story', [], $otherLocale),
                         $this->otherGreetingsLine($otherLocale),
                         $this->text('invitation', $otherLocale),
                     ])),
                     'action' => $this->text('action', $otherLocale),
-                    'thanks' => __('season-tree.greeting_email.thanks', [], $otherLocale),
+                    'thanks' => __('season.greeting_email.thanks', [], $otherLocale),
                 ],
                 'category' => __($this->category()->labelKey()),
                 'settingsUrl' => route('profile.notifications'),
@@ -100,14 +100,14 @@ class SeasonGreetingNotification extends BaseNotification
     {
         return $this->greetings === [] || $this->otherGreetings < 1
             ? null
-            : trans_choice('season-tree.greeting_email.other_greetings', $this->otherGreetings, ['count' => $this->otherGreetings], $locale);
+            : trans_choice('season.greeting_email.other_greetings', $this->otherGreetings, ['count' => $this->otherGreetings], $locale);
     }
 
     private function text(string $key, ?string $locale = null): string
     {
         $locale ??= app()->getLocale();
 
-        return __('season-tree.greeting_email.'.$key.($this->hasOrnament ? '_hung' : ''), [
+        return __('season.greeting_email.'.$key.($this->hasOrnament ? '_hung' : ''), [
             'date' => $this->lastDay->locale($locale)->isoFormat($locale === 'en' ? 'D MMMM' : 'MMMM D [d.]'),
         ], $locale);
     }

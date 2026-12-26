@@ -7,7 +7,7 @@ import EditFormSettings from './EditFormSettings.vue';
 /** Which forms register members and student representatives. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Settings/Forms',
+  title: 'Admin/Settings/Forms',
   component: EditFormSettings,
   globals: { surface: 'admin' },
   argTypes: {

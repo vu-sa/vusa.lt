@@ -13,6 +13,10 @@ import Search from './Search.vue';
 type State = 'mixed' | 'documentsOnly' | 'empty' | 'loading';
 const page = publicPage({ component: 'Public/Search', pageProps: { tenantSwitchTarget: 'same-page' } });
 
+/**
+ * Visitors use site search to find matching content across the public site.
+ * Use the documents directory when document-specific filters are needed.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Search/Site search',

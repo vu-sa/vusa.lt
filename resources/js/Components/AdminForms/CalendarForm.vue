@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="calendarTitle || (isCreate ? $t('Naujas renginys') : $t('Renginys'))"
+    :title="calendarTitle || (isCreate ? entityText('new', 'calendar') : $t('Renginys'))"
     :bar-title
     entity-type="calendar"
     required-note
@@ -384,9 +384,8 @@
     <!-- Danger Zone Slot -->
     <template v-if="!isCreate && enableDelete && !readOnly" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti renginį')"
-        :title="$t('Ištrinti renginį?')"
-        :description="$t('Renginys bus perkeltas į šiukšlinę.')"
+        entity="calendar"
+        :name="calendarTitle"
         @confirm="emit('delete')"
       />
     </template>
@@ -443,6 +442,7 @@ import { contentStatuses } from '@/Constants/statusIcons';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { resolveTenantPublicHost } from '@/Composables/useTenantSubdomain';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 import TenantSelectField, { pickDefaultTenantId } from './TenantSelectField.vue';
 import TagMultiSelect from './TagMultiSelect.vue';
@@ -796,7 +796,7 @@ const savedTitle = computed(() =>
   props.calendar.title?.[activeLocale.value] || props.calendar.title?.lt || props.calendar.title?.en || '');
 
 // The bar states what is saved; the heading and fields follow the edit. Props refresh after each save.
-const barTitle = computed(() => (isCreate.value ? $t('Naujas renginys') : (savedTitle.value || $t('Renginys'))));
+const barTitle = computed(() => (isCreate.value ? entityText('new', 'calendar') : (savedTitle.value || $t('Renginys'))));
 
 // The year the event's URL is nested under — same value the backend derives from `date`.
 const eventYear = computed(() => getZonedParts(parseDate(form.date) ?? new Date()).year);

@@ -11,7 +11,8 @@
       <AvatarImage
         v-if="user?.profile_photo_path"
         :src="user.profile_photo_path"
-        :alt="user.name ?? 'Profile photo'"
+        :alt="decorative ? '' : user.name ?? 'Profile photo'"
+        :role="decorative ? 'presentation' : 'img'"
         class="object-cover"
         :style="focalPointStyle"
       />
@@ -50,6 +51,8 @@ const props = defineProps<{
   size?: number | AvatarSize;
   interactive?: boolean;
   border?: boolean;
+  /** The name is written beside it, so a screen reader should not hear it twice. */
+  decorative?: boolean;
   class?: string;
 }>();
 

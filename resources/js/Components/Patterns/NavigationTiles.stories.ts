@@ -15,7 +15,7 @@ const svetaine = [
 
 /** Ruled destination grid used in All Sections, workspace overviews, and quick access. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/NavigationTiles',
+  title: 'Admin UI/Shell/Navigation tiles',
   component: NavigationTiles,
   globals: { surface: 'admin' },
   argTypes: {

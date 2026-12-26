@@ -45,9 +45,13 @@ const SelectorOverlay = defineComponent({
   },
 });
 
+/**
+ * Use this browser to choose a file for a form.
+ * Open the file manager page for maintenance tasks such as organizing files into folders.
+ */
 const meta = preview.meta({
   ...overlayStory(SelectorOverlay, 'Rinktis failą'),
-  title: 'Admin/Features/Files/File selector',
+  title: 'Admin/Files/File selector',
   component: FileSelector as Component,
   globals: { surface: 'admin' },
   decorators: [formStage({ apiRoutes: fileRoutes })],

@@ -29,11 +29,11 @@ interface FieldStoryArgs {
 }
 
 /**
- * Composable field layout primitives (`Field`, `FieldGroup`, `FieldSet`) supporting vertical,
- * horizontal and container-responsive orientations.
+ * Use these primitives to lay out individual fields or group related controls into a fieldset.
+ * Use FormFieldWrapper for the standard label, hint and error around an admin form input.
  */
 const meta = preview.type<{ args: FieldStoryArgs }>().meta({
-  title: 'Admin/Forms/Building blocks/Field layout',
+  title: 'Admin UI/Form fields/Field layout',
   component: Field,
   subcomponents: {
     FieldContent,

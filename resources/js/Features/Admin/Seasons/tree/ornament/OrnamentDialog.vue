@@ -127,9 +127,9 @@
                   {{ saveError }}
                 </p>
                 <div class="flex items-center justify-end gap-2">
-                  <span v-if="saved" class="mr-auto text-xs text-muted-foreground" role="status">{{ $t('season.tree.greeting_saved') }}</span>
+                  <span v-if="saved" class="mr-auto text-xs text-muted-foreground" role="status">{{ $t('common.saved') }}</span>
                   <Button type="submit" variant="brand" size="sm" :disabled="saving" data-slot="ornament-greeting-save">
-                    {{ $t('season.tree.greeting_save') }}
+                    {{ $t('common.save') }}
                   </Button>
                 </div>
               </form>
@@ -205,7 +205,7 @@ import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Label } from '@/Components/ui/label';
 import { Textarea } from '@/Components/ui/textarea';
-import { formatNearDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 
 import type { HeartGiver, SeasonRewardsData, TreeOrnamentData } from '../live/types';
 import { tierText } from '../panel/tierText';
@@ -215,6 +215,8 @@ import CardBand from './CardBand.vue';
 import { useOrnamentText } from './ornamentText';
 import { BORDERS, CARD_FRAME, tierOf, type CardBorder, type PremiumTier } from './premium';
 import TreeOrnament from './TreeOrnament.vue';
+
+const { formatNearDate } = useDateFormatter();
 
 const ornamentText = useOrnamentText();
 

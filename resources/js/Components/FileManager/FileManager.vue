@@ -119,7 +119,7 @@
       <Button variant="outline" voice="sentence" size="sm" :disabled="downloading" @click="downloadChecked">
         <Spinner v-if="downloading" class="size-4" />
         <Download v-else class="size-4" aria-hidden="true" />
-        <span class="max-sm:sr-only">{{ $t('files.ui.download') }}</span>
+        <span class="max-sm:sr-only">{{ $t('common.download') }}</span>
       </Button>
       <Button v-if="abilities.update" variant="outline" voice="sentence" size="sm" @click="moveTarget = [...checked]">
         <FolderInput class="size-4" aria-hidden="true" />
@@ -134,7 +134,7 @@
         @click="pendingDelete = { kind: 'files', paths: [...checked] }"
       >
         <Trash2 class="size-4" aria-hidden="true" />
-        <span class="max-sm:sr-only">{{ $t('files.ui.delete') }}</span>
+        <span class="max-sm:sr-only">{{ $t('common.delete') }}</span>
       </Button>
     </CollectionSelectionBar>
 
@@ -160,10 +160,7 @@
 
     <ConfirmDialog
       :open="pendingDelete?.kind === 'folder'"
-      :title="$t('files.ui.confirm_delete_folder_title')"
-      :description="$t('files.ui.confirm_delete_folder_body', { name: deleteFolderName })"
-      :confirm-label="$t('files.ui.delete')"
-      destructive
+      v-bind="deleteDialog(deleteFolderName, { entity: 'folder', irreversible: true })"
       @update:open="(open) => !open && (pendingDelete = null)"
       @confirm="confirmDelete"
     />
@@ -210,6 +207,7 @@ import { SessionExpiredError } from '@/Composables/apiRequest';
 import { uploadFiles, type UploadedFileResult } from '@/Composables/useFileUpload';
 import { useToasts } from '@/Composables/useToasts';
 import { getFileExtension } from '@/Utils/fileIcons';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import CreateFolderDialog from './Components/CreateFolderDialog.vue';
 import DeleteFilesDialog from './Components/DeleteFilesDialog.vue';
@@ -499,7 +497,7 @@ function handleFolderAction(key: string, directory: FolderLike) {
 
 function copyLink(file: FileEntry) {
   void copy(`${window.location.origin}${publicUrl(file.path)}`).then(() => {
-    toasts.success($t('files.ui.link_copied'));
+    toasts.success($t('common.link_copied'));
   });
 }
 

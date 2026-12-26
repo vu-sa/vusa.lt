@@ -41,7 +41,7 @@
     :columns
     record-dates
     table-fixed
-    :search-placeholder="$t('Ieškoti dokumentų...')"
+    :search-placeholder="entityText('search', 'document')"
     @row-action="(item, key) => selectRowAction(key, item)"
     @quick-filter="toggleQuickFilter"
   >
@@ -137,7 +137,7 @@
       <EmptyState
         mode="empty"
         :icon="DocumentIcon"
-        :title="$t('Dokumentų dar nėra')"
+        :title="entityText('empty', 'document')"
         :description="$t('Dokumentai automatiškai sinchronizuojami iš SharePoint archyvo.')"
       />
     </template>
@@ -181,8 +181,12 @@ import FilePicker from '@/Components/Files/Sharepoint/FilePicker.vue';
 import { isPickerAvailable, pickedDocuments, type Item } from '@/Components/Files/Sharepoint/picker';
 import { onLiveUpdate } from '@/Plugins/inertiaLive';
 import type { DocumentSearchResult } from '@/Search/core/types';
-import { formatRecordDate, formatDate, formatNearDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatRecordDate, formatDate } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
+import { entityText } from '@/Utils/entityText';
+
+const { formatNearDate } = useDateFormatter();
 
 const props = defineProps<{
   importantContentTypes: string[];
@@ -220,8 +224,8 @@ const rowActions = (item: DocumentSearchResult): CollectionRowAction[] => {
   const canEdit = rowAbilities.can(item.id, 'update');
 
   return [
-    ...(canEdit ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, primary: true, href: route('documents.edit', item.id) }] : []),
-    ...(item.anonymous_url ? [{ key: 'open', label: $t('Atidaryti'), icon: ExternalLink, role: 'open' as const, primary: !canEdit, menuOnly: canEdit, external: true, href: item.anonymous_url }] : []),
+    ...(canEdit ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, primary: true, href: route('documents.edit', item.id) }] : []),
+    ...(item.anonymous_url ? [{ key: 'open', label: $t('common.open'), icon: ExternalLink, role: 'open' as const, primary: !canEdit, menuOnly: canEdit, external: true, href: item.anonymous_url }] : []),
     ...(canEdit
       ? [
           { key: 'refresh', label: $t('Atnaujinti iš SharePoint'), icon: RefreshCw, loading: refreshingId.value === String(item.id) },

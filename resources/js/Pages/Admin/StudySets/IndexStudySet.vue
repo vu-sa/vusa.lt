@@ -5,9 +5,7 @@
     collection="study-sets"
     :eyebrow="$t('shell.workspaces.svetaine.title')"
     :title="$t('Studijų komplektai')"
-    :lead="isTrash
-      ? $t('Ištrinti komplektai. Atkurk tai, ko dar reikia.')
-      : $t('Individualių studijų dalykų komplektai, rodomi viešoje svetainėje eilės tvarka.')"
+    :lead="isTrash ? undefined : $t('Individualių studijų dalykų komplektai, rodomi viešoje svetainėje eilės tvarka.')"
     default-view="table"
     :item-key="set => String(set.id)"
     :columns
@@ -101,7 +99,7 @@ const source = useLocalCollectionSource<StudySetRow>({
     { value: 'courses_count:desc', label: $t('Daugiausia dalykų'), by: set => set.courses_count ?? 0 },
     { value: 'courses_count:asc', label: $t('Mažiausiai dalykų'), by: set => set.courses_count ?? 0 },
   ],
-  facets: [{ field: 'tenant', label: $t('Padalinys'), get: set => set.tenant?.shortname }],
+  facets: [{ field: 'tenant', label: $t('forms.fields.tenant'), get: set => set.tenant?.shortname }],
 });
 
 const rowAbilities = useRowAbilities('studySets', () => isTrash ? [] : source.items.value.map(item => item.id));
@@ -118,7 +116,7 @@ const actionsFor = (set: StudySetRow) => actions.rowActions(set, nameOf(set), is
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Komplektas'), sortField: 'name' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-32' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-32' },
   { key: 'courses', label: $t('Dalykai'), class: 'w-28', sortField: 'courses_count' },
   { key: 'order', label: $t('Eilė'), class: 'w-20', sortField: 'order' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },

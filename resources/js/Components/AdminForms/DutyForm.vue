@@ -227,7 +227,7 @@
             :disabled-ids="exOfficioDisabledIds"
             :initial-hits="exOfficioInitialHits"
             :title="$t('forms.fields.ex_officio_duties')"
-            :confirm-label="$t('Pasirinkti')"
+            :confirm-label="$t('common.select')"
             :search-placeholder="$t('Ieškoti pareigų pagal pavadinimą…')"
             @confirm="onExOfficioConfirm"
           >
@@ -278,7 +278,7 @@
               data-testid="duty-seats-clear"
               @click="clearSeatCount"
             >
-              {{ $t('Išvalyti') }}
+              {{ $t('common.clear') }}
             </Button>
           </FormFieldWrapper>
           <Button
@@ -299,9 +299,8 @@
     <!-- Danger Zone Slot -->
     <template v-if="isEditing && canEditDuty" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti pareigybę')"
-        :title="$t('Ištrinti pareigybę?')"
-        :description="$t('Pareigybė bus visiškai pašalinta iš sistemos.')"
+        entity="duty"
+        :name="dutyTitle"
         @confirm="emit('delete')"
       />
     </template>
@@ -337,6 +336,7 @@ import type { UserWithPivot } from '@/Types/DutyAssignment';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 import ActivityStatusField from './ActivityStatusField.vue';
 import DutyAssignableTenantsSection from './Duty/DutyAssignableTenantsSection.vue';
@@ -476,10 +476,10 @@ async function clearSeatCount() {
 
 const barTitle = computed(() => isEditing.value
   ? getTranslatedValue(props.duty.name, undefined, $t('Pareigybė'))
-  : $t('Nauja pareigybė'));
+  : entityText('new', 'duty'));
 
 const dutyTitle = computed(() => form.name[activeLocale.value].trim()
-  || (isEditing.value ? $t('Pareigybė') : $t('Nauja pareigybė')));
+  || (isEditing.value ? $t('Pareigybė') : entityText('new', 'duty')));
 
 // Missing translation counts
 const missingLocaleCounts = computed(() => ({

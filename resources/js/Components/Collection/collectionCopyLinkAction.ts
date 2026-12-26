@@ -7,7 +7,7 @@ export function collectionCopyLinkAction(url: string): AdminRecordAction {
   return {
     key: 'copy-link',
     group: 'view',
-    label: $t('Kopijuoti nuorodą'),
+    label: $t('common.copy_link'),
     icon: Link2,
     menuOnly: true,
     clipboard: { text: url },

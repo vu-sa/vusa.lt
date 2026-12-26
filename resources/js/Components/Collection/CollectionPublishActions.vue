@@ -9,7 +9,7 @@
   </Button>
   <Button v-if="canDelete" :disabled="pending" variant="destructive" size="sm" data-slot="collection-delete" @click="emit('delete')">
     <Trash2 aria-hidden="true" />
-    {{ $t('Ištrinti') }}
+    {{ $t('common.delete') }}
   </Button>
 </template>
 

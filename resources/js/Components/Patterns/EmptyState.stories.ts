@@ -15,7 +15,7 @@ const icons = {
  * Switch `mode` and copy in Controls to preview both teaching and filtered-empty states.
  */
 const meta = preview.meta({
-  title: 'Admin/Patterns/EmptyState',
+  title: 'Admin UI/Page layouts/Empty state',
   component: EmptyState,
   globals: { surface: 'admin' },
   argTypes: {

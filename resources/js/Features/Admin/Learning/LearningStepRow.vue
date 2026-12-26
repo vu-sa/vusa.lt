@@ -31,7 +31,7 @@
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem data-testid="skip-step" @select="save('skipped')">
-            {{ $t('learning.path.skip') }}
+            {{ $t('common.skip') }}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

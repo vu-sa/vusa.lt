@@ -18,12 +18,12 @@
           </Badge>
 
           <div class="ml-auto flex items-center gap-1">
-            <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: column.id })" :aria-label="`${$t('Redaguoti')}: ${column.name || `#${column.id}`}`">
+            <Button :as="Link" size="icon-xs" variant="ghost" :href="route('navigation.edit', { navigation: column.id })" :aria-label="`${$t('common.edit')}: ${column.name || `#${column.id}`}`">
               <Pencil class="size-3.5" aria-hidden="true" />
             </Button>
             <AlertDialog>
               <AlertDialogTrigger as-child>
-                <Button size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('navigation.builder.delete')}: ${column.name || `#${column.id}`}`">
+                <Button size="icon-xs" variant="ghost" class="text-destructive hover:text-destructive" :aria-label="`${$t('common.delete')}: ${column.name || `#${column.id}`}`">
                   <Trash2 class="size-3.5" />
                 </Button>
               </AlertDialogTrigger>
@@ -35,9 +35,9 @@
                   <AlertDialogDescription>{{ $t('navigation.builder.delete_confirm_description') }}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>{{ $t('forms.cancel') }}</AlertDialogCancel>
+                  <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
                   <AlertDialogAction variant="destructive" @click="$emit('delete-column', column)">
-                    {{ $t('forms.delete') }}
+                    {{ $t('common.delete') }}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

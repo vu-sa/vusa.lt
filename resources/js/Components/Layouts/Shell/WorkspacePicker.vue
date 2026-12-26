@@ -31,6 +31,7 @@
         @focusout="scheduleClose"
         @open-auto-focus="skipForHover"
         @close-auto-focus="skipForHover"
+        @escape-key-down="close"
       >
         <ul ref="workspacesEl" class="p-1">
           <li v-for="workspace in workspaces" :key="workspace.key">
@@ -356,8 +357,16 @@ watch(previewedKey, () => {
   }
   pages.scrollTop = 0;
   pagesTop.value = topFor(pages, centreOf(name));
-  fitsThirdPane.value = panel.getBoundingClientRect().left + panel.offsetWidth + pages.offsetWidth + THIRD_PANE_PX + VIEWPORT_MARGIN_PX <= window.innerWidth;
 }, { flush: 'post' });
+
+/** Measured per entry, before it renders: a keyboard open previews its first workspace before the panel is positioned. */
+function measureThirdPane(): void {
+  const pages = pagesEl.value;
+  const panel = panelEl();
+  if (pages && panel) {
+    fitsThirdPane.value = panel.getBoundingClientRect().left + panel.offsetWidth + pages.offsetWidth + THIRD_PANE_PX + VIEWPORT_MARGIN_PX <= window.innerWidth;
+  }
+}
 
 function placeInnerPages(): void {
   const pages = pagesEl.value;
@@ -367,6 +376,7 @@ function placeInnerPages(): void {
   }
 }
 
+watch(previewedItemKey, measureThirdPane);
 watch(previewedItemKey, placeInnerPages, { flush: 'post' });
 
 function moveFocus(event: KeyboardEvent): void {

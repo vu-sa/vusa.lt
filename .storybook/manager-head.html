@@ -1,0 +1,8 @@
+<style>
+  /* Storybook always draws its own type icon; `renderLabel` in manager.ts draws ours over the same spot. */
+  [data-story-icon] svg { position: absolute; left: 7px; top: 50%; translate: 0 -50%; opacity: .8; }
+  :has(+ * > [data-story-icon]) .static-only,
+  svg:has(+ * > [data-story-icon]) { visibility: hidden; }
+  /* A folder's icon gives way to its chevron. */
+  [role="row"]:is(:hover, [data-focus-visible]) [data-story-icon]:not([data-story-icon="story"]) svg { visibility: hidden; }
+</style>

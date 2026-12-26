@@ -11,7 +11,7 @@
     <section class="flex min-w-0 max-w-full flex-col gap-2 border-y border-border py-3" :aria-label="$t('Paieška ir filtrai')">
       <CollectionControlRow
         :query="source.query.value"
-        :placeholder="searchPlaceholder ?? $t('Ieškoti')"
+        :placeholder="searchPlaceholder ?? $t('common.search')"
         :has-filters="source.facets.value.length > 0 || (!isAtLeastMd && Boolean(quickFilters?.length))"
         :filters-open="isAtLeastMd ? filtersOpen : sheetOpen"
         :active-filter-count="source.activeFilterCount.value"

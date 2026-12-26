@@ -10,7 +10,7 @@ import AddAgendaItemsSheet from './AddAgendaItemsSheet.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(AddAgendaItemsSheet, 'Pridėti klausimų'),
-  title: 'Admin/Forms/Representation/Add agenda items',
+  title: 'Admin/Meetings/Add agenda items',
   component: AddAgendaItemsSheet,
   globals: { surface: 'admin' },
   args: {

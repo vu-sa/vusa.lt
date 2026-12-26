@@ -5,9 +5,7 @@
     collection="study-programs"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
     :title="$t('Studijų programos')"
-    :lead="isTrash
-      ? $t('Ištrintos studijų programos. Atkurk tai, ko dar reikia.')
-      : $t('Studijų programos, kurias gali nurodyti nariai ir studentų atstovai.')"
+    :lead="isTrash ? undefined : $t('Studijų programos, kurias gali nurodyti nariai ir studentų atstovai.')"
     default-view="table"
     :item-key="program => String(program.id)"
     :columns
@@ -15,7 +13,7 @@
     table-fixed
     :selectable="mergeMode"
     :trash="{ resource: 'studyPrograms', count: deletedCount, active: isTrash }"
-    :search-placeholder="$t('Ieškoti studijų programų')"
+    :search-placeholder="entityText('search', 'studyProgram')"
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
     <template #actions>
@@ -32,7 +30,7 @@
       <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('studyPrograms.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja studijų programa') }}
+          {{ entityText('new', 'studyProgram') }}
         </Link>
       </Button>
     </template>
@@ -69,7 +67,7 @@
     <template #bulk-actions="{ selected }">
       <Button variant="brand" size="sm" :disabled="selected.length < 2" @click="mergeRecords = toMergeRecords(selected)">
         <Merge aria-hidden="true" />
-        {{ $t('Sujungti') }}
+        {{ $t('common.merge') }}
       </Button>
     </template>
   </CollectionPage>
@@ -105,6 +103,7 @@ import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
+import { entityText } from '@/Utils/entityText';
 
 type StudyProgramRow = App.Entities.StudyProgram & {
   tenant?: { id: number; shortname: string } | null;
@@ -180,7 +179,7 @@ const source = useLocalCollectionSource<StudyProgramRow>({
       get: program => (linksOf(program).curators.length ? 'yes' : 'no'),
       valueLabel: value => (value === 'no' ? $t('Be kuratoriaus') : $t('Su kuratoriumi')),
     },
-    { field: 'tenant', label: $t('Padalinys'), get: program => program.tenant?.shortname },
+    { field: 'tenant', label: $t('forms.fields.tenant'), get: program => program.tenant?.shortname },
   ],
 });
 
@@ -210,7 +209,7 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'state_code', label: $t('Valstybinis kodas'), class: 'w-36' },
   { key: 'degree', label: $t('Laipsnis'), class: 'w-40', sortField: 'degree' },
   { key: 'languages', label: $t('Dėstymo kalba'), class: 'w-40' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-32', sortField: 'tenant' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-32', sortField: 'tenant' },
   { key: 'committees', label: $t('Komitetas'), class: 'w-64', defaultHidden: true },
   { key: 'curators', label: $t('Kuratorius'), class: 'w-52', defaultHidden: true },
 ]);

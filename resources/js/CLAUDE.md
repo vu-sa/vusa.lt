@@ -2,6 +2,10 @@
 
 This project uses **Vitest** with **@vue/test-utils** for component and unit testing.
 
+## Spec or story
+
+Logic, emitted events and payloads are tested here; focus, keyboard, overlays, scroll, dragging and layout in a story's `play`, which runs in Chromium. If a spec needs fake rectangles, a patched `scrollIntoView` or a stubbed overlay to assert something, write a play instead. The table is in [.storybook/CLAUDE.md](../../.storybook/CLAUDE.md).
+
 ## Test Location
 
 Place tests in `__tests__/` directories adjacent to the source files they test:
@@ -109,6 +113,9 @@ vendor/bin/sail npx vitest run --project component resources/js/Components/Admin
 
 # Unit tests
 vendor/bin/sail npx vitest run --project unit
+
+# One story file, in Chromium
+vendor/bin/sail npx vitest run --project storybook resources/js/Components/ui/dialog/Dialog.stories.ts
 ```
 
 ## What CI actually runs

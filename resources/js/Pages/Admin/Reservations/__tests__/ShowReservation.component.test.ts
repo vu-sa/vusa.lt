@@ -6,8 +6,7 @@ import { ref } from 'vue';
 import { commonStubs } from '@/tests/stubs';
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import ShowReservation from '@/Pages/Admin/Reservations/ShowReservation.vue';
-import type { ReservationRecordPayload } from '@/Components/Reservations/types';
-import type { ReservationResourceState } from '@/Utils/ReservationStatus';
+import { at, reservationRecord, type RecordInput, type ReservationViewer } from '@/Components/Reservations/reservationStoryFixtures';
 
 const { stubGlobal, restoreGlobals } = scopedGlobals();
 afterEach(restoreGlobals);
@@ -100,82 +99,21 @@ const stubs = {
   ...commonStubs,
 };
 
-const futureStart = new Date(Date.now() + 86400000).toISOString();
-const futureEnd = new Date(Date.now() + 3 * 86400000).toISOString();
-const pastStart = new Date(Date.now() - 4 * 86400000).toISOString();
-const pastEnd = new Date(Date.now() - 2 * 86400000).toISOString();
+const future: [string, string] = [at(1, 9), at(3, 17)];
+const past: [string, string] = [at(-4, 9), at(-2, 17)];
+const description = 'Reikia renginiui vasario 5 d.';
 
-const resourceFromTenant = (
-  id: string,
-  tenantId: number,
-  tenantShortname: string,
-  state: ReservationResourceState = 'created',
-  overrides: { start_time?: string; end_time?: string; lowestCapacityAtDateTimeRange?: number } = {},
-) => ({
-  id,
-  name: `Resource ${id}`,
-  image_url: null,
-  location: 'Kab. 204',
-  identifier: null,
-  capacity: 5,
-  tenant: { id: tenantId, shortname: tenantShortname },
-  managers: [],
-  lowestCapacityAtDateTimeRange: overrides.lowestCapacityAtDateTimeRange ?? 5,
-  can_edit: true,
-  pivot: {
-    id: Number(id.replace(/\D/g, '')),
-    reservation_id: 'res1',
-    resource_id: id,
-    state,
-    state_properties: { tagType: 'default', description: '' },
-    quantity: 1,
-    start_time: overrides.start_time ?? futureStart,
-    end_time: overrides.end_time ?? futureEnd,
-    returned_at: null,
-    created_at: futureStart,
-    updated_at: futureStart,
-    approvable: true,
-    backtrackable: false,
-    cancellable: false,
-    approvals: [],
-  },
-});
+function makeRecord(items: RecordInput['items'] = [], viewer: ReservationViewer = 'manager') {
+  return reservationRecord({
+    name: 'Test Reservation',
+    description,
+    period: future,
+    items: items.map(item => ({ approvals: [], ...item })),
+  }, viewer);
+}
 
-const baseReservation: Omit<ReservationRecordPayload, 'resources'> = {
-  id: 'res1',
-  name: 'Test Reservation',
-  description: 'Reikia renginiui vasario 5 d.',
-  start_time: futureStart,
-  end_time: futureEnd,
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
-  users: [
-    { id: 'u1', name: 'Ona Onaitė', email: 'ona@vusa.lt', phone: '+37060000000', profile_photo_path: null },
-  ],
-};
-
-const targetFor = (resources: ReturnType<typeof resourceFromTenant>[], approvable = true, cancellable = false) => ({
-  ...baseReservation,
-  resources: resources.map(resource => ({
-    ...resource,
-    pivot: { ...resource.pivot, approvable, backtrackable: false, cancellable },
-  })),
-});
-
-function createWrapper(
-  props: Record<string, unknown> = {},
-  resources: ReturnType<typeof resourceFromTenant>[] = [],
-  { approvable = true, cancellable = false } = {},
-) {
-  return mount(ShowReservation, {
-    props: {
-      reservation: { ...baseReservation, resources } as unknown as ReservationRecordPayload,
-      decisionTarget: targetFor(resources, approvable, cancellable),
-      can: { update: true, delete: true, addUsers: true },
-      ...props,
-    },
-    global: { stubs },
-  });
+function createWrapper(record = makeRecord(), props: Partial<ReturnType<typeof makeRecord>> = {}) {
+  return mount(ShowReservation, { props: { ...record, ...props }, global: { stubs } });
 }
 
 const visibleIds = (wrapper: ReturnType<typeof mount>) =>
@@ -187,19 +125,19 @@ describe('ShowReservation.vue', () => {
   });
 
   it('drops the top mini-card facts strip and separate description tab, showing description inline', () => {
-    const wrapper = createWrapper({}, [resourceFromTenant('r1', 1, 'VU SA MIF')]);
+    const wrapper = createWrapper(makeRecord([{ name: 'Projektorius' }]));
 
     expect(wrapper.find('[data-testid="facts"]').text()).toBe('');
     expect(wrapper.find('[data-testid="tabs"]').text()).toBe('content:');
-    expect(wrapper.find('[data-slot="reservation-description"]').text()).toContain('Reikia renginiui vasario 5 d.');
+    expect(wrapper.find('[data-slot="reservation-description"]').text()).toContain(description);
   });
 
   it('shows named participants with contact links in the details sidebar', () => {
-    const wrapper = createWrapper({}, [resourceFromTenant('r1', 1, 'VU SA MIF')]);
+    const wrapper = createWrapper(makeRecord([{ name: 'Projektorius' }]));
     const sidebar = wrapper.get('[data-slot="reservation-details-aside"]');
 
     expect(sidebar.text()).toContain('Ona Onaitė');
-    expect(sidebar.find('a[href="mailto:ona@vusa.lt"]').exists()).toBe(true);
+    expect(sidebar.find('a[href="mailto:narys@vusa.lt"]').exists()).toBe(true);
     expect(sidebar.find('a[href="tel:+37060000000"]').exists()).toBe(true);
   });
 
@@ -208,26 +146,27 @@ describe('ShowReservation.vue', () => {
     const activity = wrapper.find('[data-testid="record-activity"]');
 
     expect(activity.attributes('data-commentable-type')).toBe('reservation');
-    expect(activity.attributes('data-commentable-id')).toBe('res1');
+    expect(activity.attributes('data-commentable-id')).toBe('reservation-1');
   });
 
   it('shows how many items are at each step', () => {
-    const wrapper = createWrapper({}, [resourceFromTenant('r1', 1, 'VU SA MIF'), resourceFromTenant('r2', 1, 'VU SA MIF', 'lent')]);
+    const wrapper = createWrapper(makeRecord([{ name: 'Projektorius' }, { name: 'Megafonas', state: 'lent' }]));
 
     expect(wrapper.get('[data-testid="progress"]').text()).toBe('created:1|lent:1');
   });
 
   it('leaves late returns to the alert, so the header does not offer them too', () => {
-    const late = resourceFromTenant('r1', 1, 'VU SA MIF', 'lent', { start_time: pastStart, end_time: pastEnd });
-    const wrapper = createWrapper({}, [late, resourceFromTenant('r2', 1, 'VU SA MIF', 'lent')]);
+    const wrapper = createWrapper(makeRecord([
+      { name: 'Projektorius', state: 'lent', period: past },
+      { name: 'Megafonas', state: 'lent' },
+    ]));
 
-    expect(wrapper.get('[data-testid="primary"]').text()).toBe('Pridėti išteklių');
+    expect(wrapper.get('[data-testid="primary"]').text()).toBe('entity_actions.add:resource');
     expect(wrapper.findComponent({ name: 'ReservationResourceList' }).props('coveredPivotIds')).toEqual([['1']]);
   });
 
   it('surfaces an overdue alert banner once without repeating it in the sidebar', () => {
-    const overdue = resourceFromTenant('r1', 1, 'VU SA MIF', 'lent', { start_time: pastStart, end_time: pastEnd });
-    const wrapper = createWrapper({}, [overdue]);
+    const wrapper = createWrapper(makeRecord([{ name: 'Projektorius', state: 'lent', period: past }]));
 
     expect(wrapper.find('[data-testid="reservation-overdue-alert"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="overdue-resolve-action"]').exists()).toBe(true);
@@ -235,65 +174,64 @@ describe('ShowReservation.vue', () => {
   });
 
   it('closes only the overdue items from the alert, as never collected when nobody took them', async () => {
-    const overdue = resourceFromTenant('r1', 1, 'VU SA MIF', 'reserved', { start_time: pastStart, end_time: pastEnd });
-    const upcoming = resourceFromTenant('r2', 1, 'VU SA MIF', 'created');
-    const wrapper = createWrapper({}, [overdue, upcoming]);
+    const wrapper = createWrapper(makeRecord([
+      { name: 'Projektorius', state: 'reserved', period: past },
+      { name: 'Megafonas' },
+    ]));
 
     await wrapper.get('[data-testid="overdue-resolve-action"]').trigger('click');
 
     const dialog = wrapper.findComponent({ name: 'ReservationDecisionDialog' });
     const targets = dialog.props('targets') as { resources: { id: string }[] }[];
     expect(dialog.props('decision')).toBe('not_collected');
-    expect(targets.flatMap(target => target.resources.map(resource => resource.id))).toEqual(['r1']);
+    expect(targets.flatMap(target => target.resources.map(resource => resource.id))).toEqual(['resource-0']);
   });
 
   it('does not offer to resolve an overdue item the viewer does not manage', () => {
-    const overdue = resourceFromTenant('r1', 1, 'VU SA MIF', 'lent', { start_time: pastStart, end_time: pastEnd });
-    const wrapper = createWrapper({}, [overdue], { approvable: false });
+    const wrapper = createWrapper(makeRecord([{ name: 'Projektorius', state: 'lent', period: past }], 'reader'));
 
     expect(wrapper.find('[data-testid="reservation-overdue-alert"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="overdue-resolve-action"]').exists()).toBe(false);
   });
 
   it('edits an item without its own period from the reservation\'s dates', async () => {
-    const resource = resourceFromTenant('r1', 1, 'VU SA MIF');
-    const wrapper = createWrapper({}, [resource]);
+    const record = makeRecord([{ name: 'Projektorius' }]);
+    const [resource] = record.reservation.resources;
+    const wrapper = createWrapper(record);
     await wrapper.findComponent({ name: 'ReservationResourceList' }).vm.$emit('edit', {
-      id: 'r1',
-      pivot: { ...resource.pivot, start_time: null, end_time: null },
+      id: resource!.id,
+      pivot: { ...resource!.pivot, start_time: null, end_time: null },
     });
 
     const vm = wrapper.vm as unknown as { reservationResourceForm: { start_time: number; end_time: number } };
-    expect(vm.reservationResourceForm.start_time).toBe(new Date(futureStart).getTime());
-    expect(vm.reservationResourceForm.end_time).toBe(new Date(futureEnd).getTime());
+    expect(vm.reservationResourceForm.start_time).toBe(new Date(future[0]).getTime());
+    expect(vm.reservationResourceForm.end_time).toBe(new Date(future[1]).getTime());
   });
 
   it('hides the tenant filter when every resource belongs to the same tenant', () => {
-    const wrapper = createWrapper({}, [
-      resourceFromTenant('r1', 1, 'VU SA MIF'),
-      resourceFromTenant('r2', 1, 'VU SA MIF'),
-    ]);
+    const wrapper = createWrapper(makeRecord([{ name: 'Projektorius' }, { name: 'Megafonas' }]));
 
     expect(wrapper.find('[data-testid="tenant-filter"]').exists()).toBe(false);
   });
 
   it('filters the resource list down to the selected unit chip', async () => {
-    const wrapper = createWrapper({}, [
-      resourceFromTenant('r1', 1, 'VU SA MIF'),
-      resourceFromTenant('r2', 2, 'VU SA CHGF'),
-      resourceFromTenant('r3', 2, 'VU SA CHGF'),
-    ]);
+    const wrapper = createWrapper(makeRecord([
+      { name: 'Projektorius' },
+      { name: 'Megafonas', unit: 'chgf' },
+      { name: 'Palapinė', unit: 'chgf' },
+    ]));
 
     expect(wrapper.find('[data-testid="tenant-filter"]').exists()).toBe(true);
-    expect(visibleIds(wrapper)).toEqual(['r1', 'r2', 'r3']);
+    expect(visibleIds(wrapper)).toEqual(['resource-0', 'resource-1', 'resource-2']);
 
-    await wrapper.get('[data-tenant-filter="2"]').trigger('click');
+    await wrapper.get('[data-tenant-filter="5"]').trigger('click');
 
-    expect(visibleIds(wrapper)).toEqual(['r2', 'r3']);
+    expect(visibleIds(wrapper)).toEqual(['resource-1', 'resource-2']);
   });
 
   it('feeds the list the flagged decision target, not the record payload', () => {
-    const wrapper = createWrapper({}, [resourceFromTenant('r1', 1, 'VU SA MIF')]);
+    const items = [{ name: 'Projektorius' }];
+    const wrapper = createWrapper(makeRecord(items, 'reader'), { decisionTarget: makeRecord(items).decisionTarget });
     const target = wrapper.findComponent({ name: 'ReservationResourceList' }).props('target') as { resources: { pivot: { approvable: boolean } }[] };
 
     expect(target.resources[0].pivot.approvable).toBe(true);
@@ -301,17 +239,17 @@ describe('ShowReservation.vue', () => {
 
   describe('actions', () => {
     it('offers adding a resource as primary to a participant when fewer than two items await their decision', () => {
-      const wrapper = createWrapper({}, [resourceFromTenant('r1', 1, 'VU SA MIF')]);
+      const wrapper = createWrapper(makeRecord([{ name: 'Projektorius' }], 'both'));
 
-      expect(wrapper.find('[data-testid="primary"]').text()).toBe('Pridėti išteklių');
+      expect(wrapper.find('[data-testid="primary"]').text()).toBe('entity_actions.add:resource');
       expect(wrapper.find('[data-testid="overflow-add-user"]').exists()).toBe(true);
     });
 
     it('uses the real next-stage verb on the primary button when multiple items await hand-over or return', async () => {
-      const wrapper = createWrapper({}, [
-        resourceFromTenant('r1', 1, 'VU SA MIF', 'reserved'),
-        resourceFromTenant('r2', 1, 'VU SA MIF', 'reserved'),
-      ]);
+      const wrapper = createWrapper(makeRecord([
+        { name: 'Projektorius', state: 'reserved' },
+        { name: 'Megafonas', state: 'reserved' },
+      ]));
 
       expect(wrapper.find('[data-testid="primary"]').text()).toContain('reservations.actions.hand_over');
       expect(wrapper.find('[data-testid="decision-dialog"]').attributes('data-open')).toBe('false');
@@ -323,23 +261,21 @@ describe('ShowReservation.vue', () => {
     });
 
     it('offers the single decision as primary for a read-only manager viewing one actionable item', () => {
-      const wrapper = createWrapper({ can: { update: false, delete: false, addUsers: false } }, [
-        resourceFromTenant('r1', 1, 'VU SA MIF', 'created'),
-      ]);
+      const wrapper = createWrapper(makeRecord([{ name: 'Projektorius' }]), {
+        can: { update: false, delete: false, addUsers: false },
+      });
 
       expect(wrapper.find('[data-testid="primary"]').text()).toBe('reservations.actions.approve');
     });
 
     it('offers cancelling the reservation in overflow when cancellable items exist', () => {
-      const wrapper = createWrapper({}, [resourceFromTenant('r1', 1, 'VU SA MIF', 'created')], { approvable: false, cancellable: true });
+      const wrapper = createWrapper(makeRecord([{ name: 'Projektorius' }], 'requester'));
 
       expect(wrapper.find('[data-testid="overflow-cancel-all"]').exists()).toBe(true);
     });
 
     it('offers no editing actions to someone who may only view', () => {
-      const wrapper = createWrapper({ can: { update: false, delete: false, addUsers: false } }, [
-        resourceFromTenant('r1', 1, 'VU SA MIF', 'reserved'),
-      ], { approvable: false });
+      const wrapper = createWrapper(makeRecord([{ name: 'Projektorius', state: 'reserved' }], 'reader'));
 
       expect(wrapper.find('[data-testid="primary"]').exists()).toBe(false);
       expect(wrapper.find('[data-testid="overflow-add-user"]').exists()).toBe(false);

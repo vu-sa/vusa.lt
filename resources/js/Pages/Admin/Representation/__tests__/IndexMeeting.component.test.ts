@@ -59,7 +59,7 @@ describe('meeting trash actions', () => {
     const wrapper = mountPage();
     const row = wrapper.findComponent(CollectionRowActions);
 
-    expect(row.props('actions')[0]).toMatchObject({ label: 'Atkurti', primary: true });
+    expect(row.props('actions')[0]).toMatchObject({ label: 'common.restore', primary: true });
     row.vm.$emit('select', row.props('actions')[0].key);
     expect(router.patch).toHaveBeenCalledWith(expect.stringContaining('meetings.restore'), {}, expect.objectContaining({ preserveScroll: true }));
     vi.mocked(router.patch).mock.calls.at(-1)?.[2].onSuccess();

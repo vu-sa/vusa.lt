@@ -16,11 +16,7 @@ import { VILNIUS_TIMEZONE } from './Utils/dateTime';
 process.env.TZ = VILNIUS_TIMEZONE;
 
 const pages = import.meta.glob<{ default: DefineComponent }>('./Pages/Public/{HomePage,ContentPage,NewsPage}.vue');
-const translations = import.meta.glob<{ default: Record<string, string> }>([
-  '../../lang/lt.json',
-  '../../lang/en.json',
-  '../../lang/php_public_*.json',
-], { eager: true });
+const translations = import.meta.glob<{ default: Record<string, string> }>('../../lang/php_public_*.json', { eager: true });
 
 // Mirrors Laravel's `inertia.ssr.timeout`: past it, Laravel has already fallen back to client rendering.
 const budgetMs = Number(process.env.INERTIA_SSR_TIMEOUT ?? 1) * 1000;
@@ -60,10 +56,7 @@ async function renderPage(page: Page) {
         .use(i18nVue, {
           lang: locale,
           fallbackLang: 'en',
-          resolve: (lang: string) => ({
-            ...translations[`../../lang/${lang}.json`]?.default,
-            ...translations[`../../lang/php_public_${lang}.json`]?.default,
-          }),
+          resolve: (lang: string) => ({ ...translations[`../../lang/php_public_${lang}.json`]?.default }),
         })
         .use(ZiggyVue, ziggy);
       app.config.errorHandler = (error) => {

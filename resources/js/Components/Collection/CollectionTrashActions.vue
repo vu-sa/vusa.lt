@@ -14,7 +14,7 @@
       @click="emit('restore')"
     >
       <RotateCcw aria-hidden="true" />
-      {{ label($t('Atkurti'), restoreCount) }}
+      {{ label($t('common.restore'), restoreCount) }}
     </Button>
     <Button
       v-if="deleteCount > 0"
@@ -27,7 +27,7 @@
       @click="emit('delete')"
     >
       <Trash2 aria-hidden="true" />
-      {{ label($t('Ištrinti visam laikui'), deleteCount) }}
+      {{ label($t('trash.delete_forever'), deleteCount) }}
     </Button>
   </div>
 </template>

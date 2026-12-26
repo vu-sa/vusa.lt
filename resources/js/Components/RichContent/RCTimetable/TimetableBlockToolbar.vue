@@ -35,7 +35,7 @@
         </span>
         <Button variant="outline" size="sm" @click="addRow">
           <IFluentAdd12Regular class="mr-1 size-3.5" />
-          {{ $t('rich-content.add_timetable_row') }}
+          {{ $t('common.add_row') }}
         </Button>
       </div>
 
@@ -62,7 +62,7 @@
               size="icon"
               class="size-6"
               :disabled="index === 0"
-              :title="$t('rich-content.move_up')"
+              :title="$t('common.move_up')"
               @click="moveRow(index, -1)"
             >
               <IFluentArrowUp12Regular class="size-3" />
@@ -73,7 +73,7 @@
               size="icon"
               class="size-6"
               :disabled="index === rows.length - 1"
-              :title="$t('rich-content.move_down')"
+              :title="$t('common.move_down')"
               @click="moveRow(index, 1)"
             >
               <IFluentArrowDown12Regular class="size-3" />
@@ -83,7 +83,7 @@
               variant="ghost"
               size="icon"
               class="size-6 text-muted-foreground hover:text-destructive"
-              :title="$t('rich-content.delete')"
+              :title="$t('common.delete')"
               @click="removeRow(index)"
             >
               <IFluentDelete12Regular class="size-3" />

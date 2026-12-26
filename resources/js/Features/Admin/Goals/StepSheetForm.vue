@@ -5,7 +5,7 @@
     required-note
     :created-at="step?.created_at"
     :updated-at="step?.updated_at"
-    :title="step ? $t('goals.steps.edit') : $t('goals.steps.add')"
+    :title="step ? entityText('edit', 'step') : entityText('add', 'step')"
     :description="$t('goals.steps.sheet_description')"
     :processing="form.processing"
     :dirty="form.isDirty"
@@ -66,7 +66,7 @@
             </Button>
           </template>
         </MultiCollectionSelectDialog>
-        <Button v-if="referenceLabel" type="button" variant="ghost" size="icon" :aria-label="$t('Išvalyti')" class="pointer-coarse:size-11" @click="setReference(null)">
+        <Button v-if="referenceLabel" type="button" variant="ghost" size="icon" :aria-label="$t('common.clear')" class="pointer-coarse:size-11" @click="setReference(null)">
           <X class="size-4" />
         </Button>
       </div>
@@ -117,6 +117,7 @@ import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/admi
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import { localeOfErrors, missingTranslationCounts, type FormLocale } from '@/Utils/formLocale';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 import type { GoalStep, LinkOption, StepParent, Translated } from './types';
 

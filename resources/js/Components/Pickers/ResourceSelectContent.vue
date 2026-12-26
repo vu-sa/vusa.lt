@@ -6,7 +6,7 @@
     :selected-ids
     :disabled-ids
     :pinned-hits
-    :empty-message="$t('Išteklių nerasta')"
+    :empty-message="entityText('not_found', 'resource')"
     :search-placeholder="$t('Ieškoti išteklių pagal pavadinimą, vietą...')"
     @toggle="$emit('toggle', $event)"
   >
@@ -34,6 +34,7 @@ import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource'
 import { useResourceAvailability, type DateTimeRange } from '@/Search/admin/Composables/useResourceAvailability';
 import { normalizeHit, type NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { resourceAvailabilityDiscrepancyStatus } from '@/Constants/statusIcons';
+import { entityText } from '@/Utils/entityText';
 
 import SearchSelectView from './SearchSelectView.vue';
 

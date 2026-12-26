@@ -33,7 +33,7 @@
         :base-filter-by
         :initial-hits
         :title="labels.dialogTitle"
-        :confirm-label="$t('Pasirinkti')"
+        :confirm-label="$t('common.select')"
         :search-placeholder="labels.searchPlaceholder"
         :empty-message="labels.emptyMessage"
         @confirm="onConfirm"

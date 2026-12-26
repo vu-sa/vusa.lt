@@ -107,7 +107,7 @@ Programų sąraše (`/mano/studyPrograms`) pateikiamos visos pasiekiamos studij�
   - *Padalinys* – atrenka konkretaus padalinio programas (aktualu Centrinio biuro koordinatoriams).
 - **Stulpeliai**: lentelėje galima įjungti **Komitetas** ir **Kuratorius**. Prie kuratorių rodomi ir tie, kurie kuruoja visą programos pakopą tame padalinyje.
 - **Rikiavimas**: pagal pavadinimą nuo A iki Z arba nuo Z iki A.
-- **Šiukšlinė**: viršuje rodo ištrintų programų skaičių ir leidžia peržiūrėti bei atkurti pašalintus įrašus.
+- **Šiukšliadėžė**: viršuje rodo ištrintų programų skaičių ir leidžia peržiūrėti bei atkurti pašalintus įrašus.
 
 ### Metinis atnaujinimas {#metinis-atnaujinimas}
 
@@ -165,7 +165,7 @@ senoji programa buvo pervadinta:
 5. Patvirtink sujungimą:
    - Visi narių laikotarpiai, kurie buvo priskirti naikinamoms programoms, automatiškai perkeliami į pagrindinę programą.
    - Jei prijungiamos programos dėstymo kalba kitokia, jos kuratoriams išsaugoma ankstesnė kalba.
-   - Prijungiamos programos perkeliamos į šiukšlinę.
+   - Prijungiamos programos perkeliamos į šiukšliadėžę.
    - Narių veiklos istorija neprarandama.
 
 ### Kur programa naudojama {#kur-naudojama}
@@ -174,10 +174,10 @@ Programos redagavimo puslapio skiltyje **Kur naudojama** matyti, kam ir kokiose 
 buvusias. Paspaudus pareigybę, atsidaro jos puslapis, kur programą galima pakeisti. Jei dalies pareigų negali
 peržiūrėti, rodomas tik jų skaičius.
 
-### Šiukšlinė ir galutinis trynimas {#trynimas}
+### Šiukšliadėžė ir galutinis trynimas {#trynimas}
 
-- Nenaudojamą programą, kuri neturi priskirtų narių, galima ištrinti formos apačioje paspaudus **Ištrinti** (perkeliama į šiukšlinę). Kol programa priskirta, mygtukas nerodomas.
-- Ištrintą programą galima bet kada **atkurti** šiukšlinės rodinyje.
+- Nenaudojamą programą, kuri neturi priskirtų narių, galima ištrinti formos apačioje paspaudus **Ištrinti** (perkeliama į šiukšliadėžę). Kol programa priskirta, mygtukas nerodomas.
+- Ištrintą programą galima bet kada **atkurti** šiukšliadėžės rodinyje.
 - **Galutinis trynimas visam laikui yra blokuojamas**, jei programa turi narystės istoriją.
 
 ## Kas ką gali {#teises}

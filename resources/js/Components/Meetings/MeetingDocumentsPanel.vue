@@ -50,7 +50,7 @@
 
     <template #empty>
       <EmptyState
-        :title="$t('meetings.documents.empty_title')"
+        :title="entityText('empty', 'document')"
         :description="$t('meetings.documents.empty_description')"
       />
     </template>
@@ -110,6 +110,7 @@ import { CollectionSelectDialog, type NormalizedSearchHit } from '@/Components/P
 import FilePicker from '@/Components/Files/Sharepoint/FilePicker.vue';
 import { isPickerAvailable, pickedDocuments, type Item } from '@/Components/Files/Sharepoint/picker';
 import { safeHref } from '@/Utils/safeHref';
+import { entityText } from '@/Utils/entityText';
 
 import MeetingPendingDocumentsDialog from './MeetingPendingDocumentsDialog.vue';
 

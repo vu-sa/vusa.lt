@@ -169,12 +169,12 @@ class ReservationStatusChangedNotification extends BaseNotification
     protected function getStateLabel(string $state): string
     {
         return match ($state) {
-            'created' => __('state.status.created'),
-            'reserved' => __('state.status.reserved'),
-            'rejected' => __('state.status.rejected'),
-            'cancelled' => __('state.status.cancelled'),
-            'lent' => __('state.status.lent'),
-            'returned' => __('state.status.returned'),
+            'created' => __('reservations.status.created'),
+            'reserved' => __('reservations.status.reserved'),
+            'rejected' => __('reservations.status.rejected'),
+            'cancelled' => __('reservations.status.cancelled'),
+            'lent' => __('reservations.status.lent'),
+            'returned' => __('reservations.status.returned'),
             default => $state,
         };
     }

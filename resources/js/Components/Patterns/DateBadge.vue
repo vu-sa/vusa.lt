@@ -20,7 +20,10 @@ import type { HTMLAttributes } from 'vue';
 import { computed } from 'vue';
 
 import { cn } from '@/Utils/Shadcn/utils';
-import { formatDateWith, formatMonthAbbr } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatDateWith } from '@/Utils/dateTime';
+
+const { formatMonthAbbr } = useDateFormatter();
 
 const props = withDefaults(defineProps<{
   /** Accepts an ISO string (what the API returns) or an already-parsed Date. */

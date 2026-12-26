@@ -39,8 +39,8 @@
         variant="ghost"
         size="sm"
         class="shrink-0 pointer-coarse:min-h-11"
-        :aria-label="`${$t('Redaguoti pareigybės laikotarpį')}: ${user.name}`"
-        :title="$t('Redaguoti pareigybės laikotarpį')"
+        :aria-label="`${entityText('edit', 'dutiable')}: ${user.name}`"
+        :title="entityText('edit', 'dutiable')"
         @click="editTerm(user)"
       >
         <CalendarCog class="size-4 text-muted-foreground" aria-hidden="true" />
@@ -73,6 +73,7 @@ import { Button } from '@/Components/ui/button';
 import { PopoverFooterAction } from '@/Components/ui/popover';
 import type { UserWithPivot } from '@/Types/DutyAssignment';
 import { formatDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 /** Who holds a duty, behind its avatars: each holder's term can be edited from here. */
 const props = withDefaults(defineProps<{

@@ -8,7 +8,7 @@ import FileableUploadSheet from './FileableUploadSheet.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(FileableUploadSheet, 'Įkelti failus'),
-  title: 'Admin/Forms/Representation/File upload',
+  title: 'Admin/Meetings/File upload',
   component: FileableUploadSheet,
   globals: { surface: 'admin' },
   args: {

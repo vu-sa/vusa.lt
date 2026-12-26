@@ -15,10 +15,11 @@ import UploadDropzone from './UploadDropzone.vue';
 import type { UploadVariants } from './variants';
 
 /**
- * File upload primitives: dropzone, focal point picker and image cropper dialog.
+ * Use the dropzone to add files and the image tools when editors need to crop a photo or choose what stays in view.
+ * Use FileSelector to choose an existing file.
  */
 const meta = preview.meta({
-  title: 'Admin/Forms/Building blocks/Upload',
+  title: 'Admin UI/Form fields/Upload',
   component: Upload,
   subcomponents: {
     UploadDropzone,

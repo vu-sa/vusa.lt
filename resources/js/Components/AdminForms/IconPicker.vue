@@ -28,7 +28,7 @@
             <Spinner class="size-5 text-muted-foreground" />
           </div>
           <p v-else-if="shown.length === 0" class="flex h-full items-center justify-center text-sm text-muted-foreground">
-            {{ $t('Nieko nerasta') }}
+            {{ $t('common.nothing_found') }}
           </p>
           <div v-else class="grid grid-cols-6 gap-1">
             <button

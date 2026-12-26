@@ -15,6 +15,7 @@ import type { route as mockRoute } from './route';
 import { answerSearch, type SearchParams } from './searchAnswer';
 
 export const at = (days: number, hours = 0) => new Date(Date.now() + (days * 24 + hours) * 3_600_000).toISOString();
+export const dayAt = (days: number) => at(days).slice(0, 10);
 const seconds = (iso: string) => Math.floor(Date.parse(iso) / 1000);
 const instant = (days: number) => seconds(at(days));
 const stamps = { created_at: '2025-11-18T10:00:00Z', updated_at: '2025-11-21T12:00:00Z' };
@@ -39,7 +40,7 @@ export const collectionStates = {
   empty: 'Tuščias sąrašas',
   noMatch: 'Nėra atitikmenų',
   reader: 'Skaitytojas',
-  trash: 'Šiukšlinė',
+  trash: 'Šiukšliadėžė',
 };
 
 interface CollectionOptions<State extends string> {
@@ -232,10 +233,10 @@ interface TrashRow {
 
 const trashAbilities = { restore: true, forceDelete: true };
 
-const trashed = <Row extends object>(row: Row) => ({
+const trashed = <Row extends object>(row: Row, blockedReason: string | null = null) => ({
   ...row,
   deleted_at: at(-3),
-  force_delete_blocked_reason: null,
+  force_delete_blocked_reason: blockedReason,
 });
 
 export function paginated<Row>(data: Row[]) {
@@ -253,8 +254,8 @@ export function paginated<Row>(data: Row[]) {
 }
 
 interface DatabaseRow {
-  title?: string | { lt: string };
-  name?: string;
+  title?: string | { lt?: string };
+  name?: string | { lt?: string };
   name_lt?: string;
 }
 
@@ -263,7 +264,9 @@ type RowFacets<Row> = (row: Row) => Record<string, string | string[]>;
 function databaseAnswer<Row extends DatabaseRow>(rows: Row[], url: URL, rowFacets?: RowFacets<Row>) {
   const needle = (url.searchParams.get('search') ?? '').trim().toLocaleLowerCase('lt');
   const matched = rows.filter((row) => {
-    const title = typeof row.title === 'string' ? row.title : row.title?.lt ?? row.name ?? row.name_lt ?? '';
+    const title = typeof row.title === 'string'
+      ? row.title
+      : row.title?.lt ?? (typeof row.name === 'string' ? row.name : row.name?.lt) ?? row.name_lt ?? '';
     return title.toLocaleLowerCase('lt').includes(needle);
   });
   const facets: Record<string, Record<string, number>> = {};
@@ -867,3 +870,361 @@ export function documentFolderRoutes(state: 'ready' | 'pending' | 'removed'): Ap
     },
   };
 }
+
+export const userRows = [
+  {
+    ...stamps,
+    id: 'user-1',
+    name: 'Ieva Petrauskaitė',
+    email: 'ieva.petrauskaite@mif.stud.vu.lt',
+    phone: '+370 612 34567',
+    profile_photo_path: null,
+    profile_photo_focal_point: null,
+    pronouns: 'ji/jos',
+    show_pronouns: true,
+    is_active: 1,
+    deleted_at: null,
+    duties_count: 2,
+    current_duties_count: 1,
+    is_current: true,
+    last_term_end: null,
+    force_delete_blocked_reason: null,
+    can_update_identity: true,
+    duties: [
+      {
+        id: 'duty-1',
+        name: 'Studentų atstovas',
+        institution: { id: 'institution-2', name: 'Bibliotekų taryba', short_name: 'Bibliotekų taryba' },
+        pivot: { id: 'term-1', start_date: dayAt(-320), end_date: dayAt(180) },
+      },
+      {
+        id: 'duty-2',
+        name: 'Kuratorius',
+        institution: { id: 'institution-1', name: 'Studijų prieinamumo komisija', short_name: null },
+        pivot: { id: 'term-2', start_date: dayAt(-700), end_date: dayAt(-360) },
+      },
+    ],
+  },
+  {
+    ...stamps,
+    id: 'user-2',
+    name: 'Jonas Kazlauskas',
+    email: 'jonas.kazlauskas@if.stud.vu.lt',
+    phone: null,
+    profile_photo_path: null,
+    profile_photo_focal_point: null,
+    pronouns: null,
+    show_pronouns: false,
+    is_active: 1,
+    deleted_at: null,
+    duties_count: 1,
+    current_duties_count: 0,
+    is_current: false,
+    last_term_end: dayAt(-140),
+    force_delete_blocked_reason: null,
+    can_update_identity: true,
+    duties: [
+      {
+        id: 'duty-3',
+        name: 'Tarybos narys',
+        institution: { id: 'institution-3', name: 'Studijų krūvio darbo grupė', short_name: null },
+        pivot: { id: 'term-3', start_date: dayAt(-500), end_date: dayAt(-140) },
+      },
+    ],
+  },
+  {
+    ...stamps,
+    id: 'user-3',
+    name: 'Miglė Jankauskaitė',
+    email: 'migle.jankauskaite@fsf.stud.vu.lt',
+    phone: null,
+    profile_photo_path: null,
+    profile_photo_focal_point: null,
+    pronouns: null,
+    show_pronouns: false,
+    is_active: 1,
+    deleted_at: null,
+    duties_count: 0,
+    current_duties_count: 0,
+    is_current: false,
+    last_term_end: null,
+    force_delete_blocked_reason: null,
+    can_update_identity: false,
+    duties: [],
+  },
+];
+
+export const userTrash = [
+  trashed({
+    ...userRows[1]!,
+    id: 'user-4',
+    name: 'Tomas Vaitkus',
+    email: 'tomas.vaitkus@evaf.stud.vu.lt',
+  }, 'Paskyra turi sukurtų komentarų arba problemų.'),
+];
+
+export const dutyTypeOptions = [
+  { id: 1, title: { lt: 'Studentų atstovai', en: 'Student representatives' } },
+  { id: 2, title: { lt: 'Tarybos nariai', en: 'Council members' } },
+  { id: 3, title: { lt: 'Koordinatoriai', en: 'Coordinators' } },
+];
+
+export const dutyRows = (editable = true) => [
+  {
+    ...stamps,
+    id: 'duty-1',
+    name: { lt: 'Studentų atstovas', en: 'Student representative' },
+    description: { lt: '', en: '' },
+    institution_id: 'institution-2',
+    order: 1,
+    email: 'atstovai@mif.vusa.lt',
+    contacts_grouping: 'none',
+    places_to_occupy: 3,
+    is_active: true,
+    deleted_at: null,
+    dutiables_count: 2,
+    current_users_count: 2,
+    can_update: editable,
+    can_delete: editable,
+    can_view_institution: true,
+    institution: {
+      id: 'institution-2',
+      name: { lt: 'Bibliotekų taryba', en: 'Library Council' },
+      short_name: null,
+      is_active: true,
+      tenant: { id: tenant.id, shortname: tenant.shortname },
+    },
+    types: [dutyTypeOptions[0]!],
+    tenants: [{ id: tenant.id, shortname: tenant.shortname, laravel_through_key: 'institution-2' }],
+  },
+  {
+    ...stamps,
+    id: 'duty-2',
+    name: { lt: 'Akademinio proceso koordinatorius', en: 'Academic Process Coordinator' },
+    description: { lt: '', en: '' },
+    institution_id: 'institution-1',
+    order: 2,
+    email: 'akademinis@mif.vusa.lt',
+    contacts_grouping: 'none',
+    places_to_occupy: 1,
+    is_active: true,
+    deleted_at: null,
+    dutiables_count: 0,
+    current_users_count: 0,
+    can_update: editable,
+    can_delete: editable,
+    can_view_institution: true,
+    institution: {
+      id: 'institution-1',
+      name: { lt: 'Studijų prieinamumo komisija', en: 'Study Accessibility Commission' },
+      short_name: null,
+      is_active: true,
+      tenant: { id: facultyTenant.id, shortname: facultyTenant.shortname },
+    },
+    types: [dutyTypeOptions[2]!],
+    tenants: [{ id: facultyTenant.id, shortname: facultyTenant.shortname, laravel_through_key: 'institution-1' }],
+  },
+  {
+    ...stamps,
+    id: 'duty-3',
+    name: { lt: 'Skaityklos darbo grupės sekretorius', en: 'Reading Room Working Group Secretary' },
+    description: { lt: '', en: '' },
+    institution_id: 'institution-3',
+    order: 3,
+    email: null,
+    contacts_grouping: 'none',
+    places_to_occupy: 1,
+    is_active: false,
+    deleted_at: null,
+    dutiables_count: 0,
+    current_users_count: 0,
+    can_update: editable,
+    can_delete: editable,
+    can_view_institution: true,
+    institution: {
+      id: 'institution-3',
+      name: { lt: 'Studijų krūvio darbo grupė', en: 'Workload Working Group' },
+      short_name: null,
+      is_active: false,
+      tenant: { id: tenant.id, shortname: tenant.shortname },
+    },
+    types: [dutyTypeOptions[1]!],
+    tenants: [{ id: tenant.id, shortname: tenant.shortname, laravel_through_key: 'institution-3' }],
+  },
+];
+
+export const dutyTrash = [
+  trashed({
+    ...dutyRows(true)[2]!,
+    id: 'duty-4',
+    name: { lt: 'Laikinosios komisijos narys', en: 'Temporary Commission Member' },
+  }),
+];
+
+export const formRows = (editable = true) => [
+  {
+    ...stamps,
+    id: 'form-1',
+    name: { lt: 'Studentų atstovų registracija', en: 'Student representative registration' },
+    description: { lt: 'Registracija į fakulteto tarybą ir SPK.', en: '' },
+    tenant_id: tenant.id,
+    path: { lt: 'atstovu-registracija', en: 'representative-registration' },
+    publish_time: at(-14),
+    public_url: 'https://www.vusa.lt/lt/registracija/atstovu-registracija',
+    deleted_at: null,
+    registrations_count: 24,
+    force_delete_blocked_reason: null,
+    tenant: { id: tenant.id, shortname: tenant.shortname },
+    can: { view: true, update: editable, delete: editable },
+  },
+  {
+    ...stamps,
+    id: 'form-2',
+    name: { lt: 'Pirmakursių stovyklos dalyvio anketa', en: 'Freshers camp registration' },
+    description: { lt: 'Registracija į rudens stovyklą.', en: '' },
+    tenant_id: facultyTenant.id,
+    path: { lt: 'mif-stovykla-2026', en: 'mif-camp-2026' },
+    publish_time: at(10),
+    public_url: null,
+    deleted_at: null,
+    registrations_count: 0,
+    force_delete_blocked_reason: null,
+    tenant: { id: facultyTenant.id, shortname: facultyTenant.shortname },
+    can: { view: true, update: editable, delete: editable },
+  },
+];
+
+export const formTrash = [
+  trashed({
+    ...formRows(true)[0]!,
+    id: 'form-3',
+    name: { lt: 'Ankstesnės konferencijos registracija', en: '' },
+    path: { lt: 'konferencija-2025', en: '' },
+    public_url: null,
+    registrations_count: 52,
+  }, 'Forma turi pateiktų registracijų.'),
+];
+
+export const goalRows = (editable = true) => [
+  {
+    id: 'goal-1',
+    title: { lt: 'Aiškesnė pasirenkamųjų dalykų registracijos tvarka', en: 'Clearer elective course registration process' },
+    status: 'in_progress' as const,
+    is_public: true,
+    public_url: 'https://www.vusa.lt/lt/tikslai/goal-1',
+    tenant: { id: tenant.id, shortname: tenant.shortname },
+    cadence: { id: 'cadence-1', label: '2026–2027' },
+    responsible_duty: 'Akademinio proceso koordinatorius',
+    steps_count: 4,
+    problems_count: 2,
+    created_at: at(-45),
+    updated_at: at(-2),
+    can_update: editable,
+    can_delete: editable,
+  },
+  {
+    id: 'goal-2',
+    title: { lt: 'Ilgesnis skaityklų darbo laikas sesijos metu', en: 'Extended reading room hours during exams' },
+    status: 'planned' as const,
+    is_public: false,
+    public_url: null,
+    tenant: { id: facultyTenant.id, shortname: facultyTenant.shortname },
+    cadence: { id: 'cadence-1', label: '2026–2027' },
+    responsible_duty: 'Socialinio proceso koordinatorius',
+    steps_count: 2,
+    problems_count: 1,
+    created_at: at(-20),
+    updated_at: at(-5),
+    can_update: editable,
+    can_delete: editable,
+  },
+  {
+    id: 'goal-3',
+    title: { lt: 'Sklandesnis grįžtamasis ryšys po tarpinių atsiskaitymų', en: 'Timely feedback after midterms' },
+    status: 'achieved' as const,
+    is_public: true,
+    public_url: 'https://www.vusa.lt/lt/tikslai/goal-3',
+    tenant: { id: tenant.id, shortname: tenant.shortname },
+    cadence: { id: 'cadence-2', label: '2025–2026' },
+    responsible_duty: 'Studijų kokybės koordinatorius',
+    steps_count: 5,
+    problems_count: 3,
+    created_at: at(-180),
+    updated_at: at(-30),
+    can_update: editable,
+    can_delete: editable,
+  },
+];
+
+export const problemCategories = [
+  { id: 1, name: 'Studijų kokybė', slug: 'studiju-kokybe' },
+  { id: 2, name: 'Tvarkaraščiai', slug: 'tvarkarasciai' },
+  { id: 3, name: 'Infrastruktūra', slug: 'infrastruktura' },
+];
+
+export const problemInstitutions = [
+  { id: 'institution-1', name: 'Studijų prieinamumo komisija', is_active: true },
+  { id: 'institution-2', name: 'Bibliotekų taryba', is_active: true },
+];
+
+export const problemRows = (editable = true) => [
+  {
+    ...stamps,
+    id: 'problem-1',
+    title: { lt: 'Egzaminų tvarkaraščiai skelbiami per vėlai', en: 'Exam schedules published too late' },
+    description: { lt: '<p>Studentai sužino egzaminų datas likus mažiau nei dviem savaitėms iki sesijos.</p>', en: '' },
+    status: 'open',
+    occurred_at: dayAt(-18),
+    resolved_at: null,
+    tenant_id: facultyTenant.id,
+    tenant: { id: facultyTenant.id, shortname: facultyTenant.shortname },
+    responsible_user: { id: 'user-1', name: 'Ieva Petrauskaitė' },
+    categories: [problemCategories[0]!, problemCategories[1]!],
+    institutions: [problemInstitutions[0]!],
+    deleted_at: null,
+    can_update: editable,
+    can_delete: editable,
+  },
+  {
+    ...stamps,
+    id: 'problem-2',
+    title: { lt: 'Trūksta rakinamų spintelių skaitykloje', en: 'Not enough lockers in the reading room' },
+    description: { lt: '<p>Sesijos metu spintelės užimtos jau nuo ryto.</p>', en: '' },
+    status: 'in_progress',
+    occurred_at: dayAt(-40),
+    resolved_at: null,
+    tenant_id: tenant.id,
+    tenant: { id: tenant.id, shortname: tenant.shortname },
+    responsible_user: { id: 'user-2', name: 'Jonas Kazlauskas' },
+    categories: [problemCategories[2]!],
+    institutions: [problemInstitutions[1]!],
+    deleted_at: null,
+    can_update: editable,
+    can_delete: editable,
+  },
+  {
+    ...stamps,
+    id: 'problem-3',
+    title: { lt: 'Neprieinami paskaitų įrašai sergantiems studentams', en: '' },
+    description: { lt: '<p>Dėstytojai susitarė skelbti konspektus ir skaidres VMA aplinkoje.</p>', en: '' },
+    status: 'resolved',
+    occurred_at: dayAt(-95),
+    resolved_at: dayAt(-12),
+    tenant_id: facultyTenant.id,
+    tenant: { id: facultyTenant.id, shortname: facultyTenant.shortname },
+    responsible_user: null,
+    categories: [problemCategories[0]!],
+    institutions: [],
+    deleted_at: null,
+    can_update: editable,
+    can_delete: editable,
+  },
+];
+
+export const problemTrash = [
+  trashed({
+    ...problemRows(true)[0]!,
+    id: 'problem-4',
+    title: { lt: 'Pasikartojantis įrašas apie auditorijų šildymą', en: '' },
+  }),
+];

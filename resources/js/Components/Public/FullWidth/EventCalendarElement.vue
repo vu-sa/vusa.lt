@@ -55,7 +55,7 @@
         </Alert>
         <Button voice="brand" variant="outline" size="sm" @click="refresh">
           <IFluentArrowSync16Regular class="size-4" />
-          {{ $t("Bandyti dar kartą") }}
+          {{ $t("common.try_again") }}
         </Button>
       </div>
 

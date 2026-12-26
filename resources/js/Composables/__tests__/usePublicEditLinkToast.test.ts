@@ -53,7 +53,7 @@ describe('usePublicEditLinkToast', () => {
     expect(options.id).toBe('public-edit-link:page:1');
     expect(options.duration).toBe(Infinity);
     expect(options.closeButton).toBe(true);
-    expect(options.action.label).toBe('edit-link.edit');
+    expect(options.action.label).toBe('common.edit');
     expect(options.class).toBe('public-toast');
   });
 

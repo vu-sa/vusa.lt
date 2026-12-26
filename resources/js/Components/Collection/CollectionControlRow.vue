@@ -6,7 +6,7 @@
       class="flex-1"
       :loading
       :placeholder
-      :clear-label="$t('Išvalyti paiešką')"
+      :clear-label="$t('common.clear_search')"
       :data-admin-collection-search="shortcutTarget ? '' : undefined"
       @input="emit('search', ($event.target as HTMLInputElement).value)"
       @submit="value => emit('search', value, true)"

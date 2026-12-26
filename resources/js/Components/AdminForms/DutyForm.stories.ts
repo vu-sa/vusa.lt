@@ -27,7 +27,7 @@ const duty = {
 /** A duty’s own attributes; its members are managed on the record. Rare fields start as dashed buttons. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/People/Duty',
+  title: 'Admin/People/Duty form',
   component: DutyForm,
   globals: { surface: 'admin' },
   args: {
@@ -75,4 +75,4 @@ export const AnotherUnitsDuty = DelegatedUnits.extend({
   },
 });
 
-export const Inactive = meta.story({ args: { duty: { ...duty, is_active: false } } });
+export const Inactive = meta.story({ tags: ['variant'], args: { duty: { ...duty, is_active: false } } });

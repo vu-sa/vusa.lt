@@ -5,7 +5,6 @@
     collection="users"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
     :title="$t('Nariai')"
-    :lead="isTrash ? $t('Ištrinti nariai. Atkurk paskyrą, jei jos dar reikia.') : undefined"
     default-view="table"
     :item-key="userKey"
     :columns
@@ -13,7 +12,7 @@
     table-fixed
     :selectable="mergeMode"
     :trash="{ resource: 'users', count: deletedCount, active: isTrash }"
-    :search-placeholder="$t('Ieškoti narių')"
+    :search-placeholder="entityText('search', 'user')"
     :quick-filters
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
     @quick-filter="toggleQuickFilter"
@@ -88,7 +87,7 @@
     <template #bulk-actions="{ selected }">
       <Button variant="brand" size="sm" :disabled="selected.length < 2" @click="mergeRecords = toMergeRecords(selected)">
         <Merge aria-hidden="true" />
-        {{ $t('Sujungti') }}
+        {{ $t('common.merge') }}
       </Button>
     </template>
 
@@ -96,7 +95,7 @@
       <EmptyState
         mode="empty"
         :icon="UserIcon"
-        :title="isTrash ? $t('Ištrintų narių nėra') : $t('Narių dar nėra')"
+        :title="isTrash ? entityText('empty_trash', 'user') : entityText('empty', 'user')"
         :description="isTrash ? undefined : $t('users.index.empty_description')"
         :action-label="canCreate && !isTrash ? $t('Naujas narys (-ė)') : undefined"
         :action-href="canCreate && !isTrash ? route('users.create') : undefined"
@@ -156,6 +155,7 @@ import { useCollectionRecordActions } from '@/Components/Collection/useCollectio
 import { isTrashView, useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 import type { StatusPresentation } from '@/Constants/statusIcons';
 import { MemberTermsSummary, termYearSpan } from '@/Features/Admin/Occupancy';
+import { entityText } from '@/Utils/entityText';
 
 type UserRow = App.Entities.User & {
   duties_count?: number;
@@ -242,9 +242,9 @@ const actions = useCollectionRecordActions({
 const actionsFor = (user: UserRow): CollectionRowAction[] => isTrash
   ? actions.rowActions(user, user.name, true)
   : [
-      { key: 'open', label: $t('Atidaryti'), role: 'open' as const, primary: true, icon: ArrowUpRight, href: route('users.show', user.id) },
-      ...(rowAbilities.can(user.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('users.edit', user.id) }] : []),
-      ...(rowAbilities.can(user.id, 'delete') ? [{ key: `delete:${user.id}:${user.name}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, icon: ArrowUpRight, href: route('users.show', user.id) },
+      ...(rowAbilities.can(user.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('users.edit', user.id) }] : []),
+      ...(rowAbilities.can(user.id, 'delete') ? [{ key: `delete:${user.id}:${user.name}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];
 
 /** A member with no duties belongs to no unit, so no other tenant admin sees them until one is assigned. */

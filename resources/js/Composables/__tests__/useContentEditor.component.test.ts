@@ -79,7 +79,7 @@ describe('content recovery and saves', () => {
 
     await active.editor.save();
 
-    expect(toast.success).toHaveBeenCalledExactlyOnceWith('Išsaugota');
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith('common.saved');
     expect(active.form.content_version).toBe('new');
     await active.editor.save();
     expect(toast.success).toHaveBeenCalledTimes(2);
@@ -112,7 +112,7 @@ describe('content recovery and saves', () => {
 
     await active.editor.save();
 
-    expect(toast.success).toHaveBeenCalledExactlyOnceWith('Išsaugota');
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith('common.saved');
     expect(active.editor.status.value).toBe('offline');
     expect(active.editor.saveError.value).toBe('');
   });
@@ -417,7 +417,7 @@ describe('content recovery and saves', () => {
     finish(success({ id: 1, title: 'Sent', content_version: 'new', content: { parts: [] } }));
     await saving;
     expect(active.form.title).toBe('Newer');
-    expect(toast.success).toHaveBeenCalledExactlyOnceWith('Išsaugota');
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith('common.saved');
     expect(active.form.defaults).toHaveBeenCalledWith(expect.objectContaining({ title: 'Sent' }));
     expect(requests.delete).not.toHaveBeenCalled();
     expect(storage).toHaveBeenCalledWith(expect.any(String), 'put', expect.objectContaining({ snapshot: expect.objectContaining({ title: 'Newer' }) }));

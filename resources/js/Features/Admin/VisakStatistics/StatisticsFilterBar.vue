@@ -37,7 +37,7 @@
 
     <FacetPopover
       v-if="tenants.length > 1"
-      :label="$t('Padaliniai')"
+      :label="$t('forms.fields.tenants')"
       :options="tenantOptions"
       :selected="shownTenantIds"
       :count="filteredTenantIds.length"
@@ -62,7 +62,7 @@
     />
 
     <Button v-if="canClear" variant="ghost" size="sm" voice="sentence" data-testid="statistics-clear" @click="emit('clear')">
-      {{ $t('Išvalyti') }}
+      {{ $t('common.clear') }}
     </Button>
   </div>
 </template>

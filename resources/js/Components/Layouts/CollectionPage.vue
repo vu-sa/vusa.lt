@@ -20,7 +20,7 @@
     <section class="min-w-0 max-w-full flex flex-col gap-2 border-b border-border pb-3 lg:gap-3 lg:pb-4" :aria-label="$t('Paieška ir filtrai')">
       <CollectionControlRow
         :query="source.query.value"
-        :placeholder="searchPlaceholder ?? $t('Ieškoti')"
+        :placeholder="searchPlaceholder ?? $t('common.search')"
         :has-filters="source.facets.value.length > 0 || Boolean(trash && (trash.active || trash.count > 0)) || (!isAtLeastMd && Boolean(quickFilters?.length))"
         :filters-open="isAtLeastMd ? filtersOpen : sheetOpen"
         :active-filter-count="source.activeFilterCount.value + (trash?.active ? 1 : 0)"
@@ -61,7 +61,7 @@
       role="status"
     >
       <Trash2 class="size-4 shrink-0" aria-hidden="true" />
-      {{ $t('Rodomi ištrinti įrašai. Juos gali atkurti arba ištrinti visam laikui.') }}
+      {{ $t('trash.notice') }}
     </p>
 
     <CollectionResults
@@ -354,7 +354,7 @@ const { sheetOpen, toggleFilters } = useCollectionControls(isAtLeastMd, filtersO
 const isFiltered = computed(() => props.source.query.value.trim() !== '' || props.source.activeFilterCount.value > 0);
 
 const activeChips = computed<CollectionChip[]>(() => [
-  ...(props.trash?.active ? [{ id: '__trash', label: $t('Ištrinti') }] : []),
+  ...(props.trash?.active ? [{ id: '__trash', label: $t('trash.title') }] : []),
   ...props.source.chips.value,
 ]);
 

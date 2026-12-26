@@ -7,7 +7,7 @@
     value-field="key"
     :locked-values="lockedKeys"
     :placeholder="$t('Pasirink programas arba visą pakopą')"
-    :empty-text="$t('Nieko nerasta')"
+    :empty-text="$t('common.nothing_found')"
     @update:model-value="select"
   >
     <template #selected-item="{ item }">

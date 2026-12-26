@@ -18,7 +18,7 @@
           @click="showModal = true"
         >
           <IFluentArrowSync20Regular class="size-4" />
-          <span>{{ $t('Sinchronizuoti') }}</span>
+          <span>{{ $t('common.sync') }}</span>
         </Button>
       </template>
     </PageTitleBand>
@@ -124,7 +124,7 @@
           <ActiveFilterChips
             class="flex-wrap"
             :chips="activeChips"
-            :label="$t('calendar.filters.active')"
+            :label="$t('common.active_filters')"
             @remove="id => activeChips.find(chip => chip.id === id)?.remove()"
             @clear="clearFilters"
           >
@@ -170,7 +170,7 @@
               size="sm"
               @click="clearFilters"
             >
-              {{ $t('Išvalyti filtrus') }}
+              {{ $t('common.clear_filters') }}
             </Button>
           </template>
         </PublicEmptyState>
@@ -194,7 +194,7 @@
           voice="brand"
           :has-more
           :loading="isLoadingMore"
-          :label="isLoadingMore ? $t('Kraunama...') : $t('Rodyti daugiau renginių')"
+          :label="isLoadingMore ? $t('common.loading') : $t('Rodyti daugiau renginių')"
           @load="loadMore"
         >
           <template #spinner>

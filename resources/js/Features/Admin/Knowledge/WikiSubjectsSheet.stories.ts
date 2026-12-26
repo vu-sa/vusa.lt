@@ -10,7 +10,7 @@ import WikiSubjectsSheet from './WikiSubjectsSheet.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(WikiSubjectsSheet, 'Keisti temas'),
-  title: 'Admin/Forms/Learning/Wiki subjects',
+  title: 'Admin/Learning and wiki/Wiki subjects form',
   component: WikiSubjectsSheet,
   globals: { surface: 'admin' },
   args: {

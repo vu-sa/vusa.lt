@@ -10,7 +10,7 @@ import LearningAudienceSheet from './LearningAudienceSheet.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(LearningAudienceSheet, 'Pridėti auditoriją'),
-  title: 'Admin/Forms/Learning/Audience',
+  title: 'Admin/Learning and wiki/Learning audience form',
   component: LearningAudienceSheet,
   globals: { surface: 'admin' },
   args: {

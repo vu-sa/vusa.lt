@@ -93,7 +93,7 @@ describe('CadenceRowForm', () => {
       anchors: { start: { id: 'meeting-1', title: 'Konferencija', start_time: '' }, end: null },
     });
 
-    await wrapper.findAll('button').find(button => button.text().includes('actions.save'))!.trigger('click');
+    await wrapper.findAll('button').find(button => button.text().includes('common.save'))!.trigger('click');
 
     expect(wrapper.emitted('save')![0][0]).toMatchObject({
       start_date: '2025-05-18',

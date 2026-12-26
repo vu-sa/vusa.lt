@@ -28,7 +28,7 @@ describe('RecordNextActions', () => {
     registry.set('files', { title: 'Failai' });
     const wrapper = mountActions({ fill: [{ key: 'time', label: 'Pridėti laiką', run: vi.fn() }] }, registry);
 
-    expect(wrapper.get('[data-testid="record-add-menu"]').text()).toBe('Pridėti');
+    expect(wrapper.get('[data-testid="record-add-menu"]').text()).toBe('common.add');
     expect(wrapper.findAll('[data-testid^="record-fill-action-"]')).toHaveLength(2);
     await wrapper.get('[data-testid="record-fill-action-problems"]').trigger('click');
     expect(link).toHaveBeenCalledOnce();
@@ -37,12 +37,12 @@ describe('RecordNextActions', () => {
   it('names every step and addition in a strip, asking for attention only where the step needs it', () => {
     const wrapper = mountActions({
       layout: 'strip',
-      actions: [{ key: 'type', label: 'Pasirinkti tipą', attention: true, run: vi.fn() }, { key: 'other', label: 'Kita', run: vi.fn() }],
+      actions: [{ key: 'type', label: 'common.choose_type', attention: true, run: vi.fn() }, { key: 'other', label: 'Kita', run: vi.fn() }],
       fill: [{ key: 'time', label: 'Pridėti laiką', run: vi.fn() }, { key: 'text', label: 'Pridėti aprašymą', run: vi.fn() }],
     });
 
-    expect(wrapper.findAll('button').map(button => button.text())).toEqual(['Pasirinkti tipą', 'Kita', 'Pridėti laiką', 'Pridėti aprašymą']);
-    expect(wrapper.findAll('[data-attention]').map(button => button.text())).toEqual(['Pasirinkti tipą']);
+    expect(wrapper.findAll('button').map(button => button.text())).toEqual(['common.choose_type', 'Kita', 'Pridėti laiką', 'Pridėti aprašymą']);
+    expect(wrapper.findAll('[data-attention]').map(button => button.text())).toEqual(['common.choose_type']);
     expect(wrapper.findAll('[data-slot="record-next-action-separator"]')).toHaveLength(1);
   });
 

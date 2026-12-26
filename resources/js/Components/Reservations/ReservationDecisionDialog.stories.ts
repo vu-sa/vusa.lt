@@ -12,9 +12,13 @@ import ReservationDecisionDialog from './ReservationDecisionDialog.vue';
 
 const targets = reservationRows(true).slice(0, 3);
 
+/**
+ * Reservation managers use this dialog to review which items a decision will affect and add a note before confirming it.
+ * Use the merge dialog when combining requests.
+ */
 const meta = preview.meta({
   ...overlayStory(ReservationDecisionDialog, 'Peržiūrėti sprendimą'),
-  title: 'Admin/Features/Reservations/Decision',
+  title: 'Admin/Reservations/Decision',
   component: ReservationDecisionDialog as Component,
   globals: { surface: 'admin' },
   decorators: [formStage()],

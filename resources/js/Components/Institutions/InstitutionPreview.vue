@@ -14,7 +14,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti instituciją') }}
+            {{ entityText('open', 'institution') }}
           </Link>
         </Button>
       </slot>
@@ -24,7 +24,7 @@
       <ContextFact v-if="$slots.status" :label="$t('Būsena')">
         <slot name="status" />
       </ContextFact>
-      <ContextFact v-if="institution.tenant_shortname" :label="$t('Padalinys')" :value="institution.tenant_shortname" />
+      <ContextFact v-if="institution.tenant_shortname" :label="$t('forms.fields.tenant')" :value="institution.tenant_shortname" />
       <ContextFact v-if="types.length" :label="$t('Tipai')" :value="types.join(', ')" />
       <ContextFact v-if="institution.email" :label="$t('El. paštas')" :value="institution.email" />
     </ContextFacts>
@@ -41,7 +41,7 @@
       :title="$t('Paskutiniai posėdžiai')"
       :loading="isLoading"
       :empty="!data?.last_meetings?.length"
-      :empty-message="$t('Nėra posėdžių')"
+      :empty-message="entityText('none', 'meeting')"
     >
       <ol class="divide-y divide-border">
         <li v-for="meeting in data?.last_meetings" :key="meeting.id" class="py-2">
@@ -84,6 +84,7 @@ import { usePreviewApi } from '@/Composables/usePreviewApi';
 import { operatingStatuses } from '@/Constants/statusIcons';
 import type { InstitutionSearchResult, MeetingSearchResult } from '@/Search/core/types';
 import { formatDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 interface InstitutionPreviewData {
   types: Array<{ id: string; title: string }>;

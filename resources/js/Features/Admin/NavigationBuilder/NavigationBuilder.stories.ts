@@ -1,4 +1,7 @@
+import { expect, userEvent, waitFor } from 'storybook/test';
+
 import preview from '#storybook/preview';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { phoneStory } from '@/mocks/phoneStory';
 import { TooltipProvider } from '@/Components/ui/tooltip';
 
@@ -59,7 +62,7 @@ const apieRoot: AdminNavigationRoot = {
 
 /** Interactive visual mega-menu navigation editor for public site roots and columns. */
 const meta = preview.meta({
-  title: 'Admin/Features/NavigationBuilder',
+  title: 'Admin/Navigation/Navigation builder',
   component: NavigationBuilder,
   globals: { surface: 'admin' },
   decorators: [() => ({ components: { TooltipProvider }, template: '<TooltipProvider><story /></TooltipProvider>' })],
@@ -77,12 +80,84 @@ export default meta;
 export const EditMode = meta.story();
 
 /** Phone width: columns, root header, and full-height card must stay inside the admin content area. */
-export const EditModeMobile = meta.story({
+export const EditModePhone = meta.story({
   ...phoneStory,
 });
 
 export const WithInactiveRoot = meta.story({
   args: {
     roots: [{ ...studentamsRoot, is_active: false }],
+  },
+});
+
+export const DragLinks = meta.story({
+  tags: ['variant'],
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  args: { roots: [{
+    ...studentamsRoot,
+    links: [
+      [link(10, 'Dokumentai'), link(11, 'Studijos')],
+      [link(20, 'Karjera', { extra_attributes: { column: 2 } })],
+      [],
+    ],
+  }] },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const pointer = userEvent.setup();
+    const [first, second, empty] = canvasElement.querySelectorAll<HTMLElement>('[data-column]');
+    const card = (id: number) => canvasElement.querySelector<HTMLElement>(`.nav-link-card[data-link-id="${id}"]`)!;
+    const ids = (column: HTMLElement) => Array.from(
+      column.querySelectorAll<HTMLElement>(':scope > .nav-link-card'),
+      item => item.dataset.linkId,
+    );
+
+    async function drag(id: number, destination: HTMLElement, target: HTMLElement, afterCard = false) {
+      const item = card(id);
+      const handle = item.querySelector<HTMLElement>('.nav-link-handle')!;
+      const start = handle.getBoundingClientRect();
+      const end = target.getBoundingClientRect();
+      const clientX = start.left + start.width / 2;
+      const clientY = start.top + start.height / 2;
+
+      // Sortable's touch path hit-tests the real page while the pointer is held.
+      await pointer.pointer({ keys: '[TouchA>]', target: handle, coords: { clientX, clientY } });
+      try {
+        await pointer.pointer({ pointerName: 'TouchA', target: handle, coords: { clientX, clientY: clientY + 8 } });
+        await waitFor(() => expect(canvasElement.querySelector('.sortable-fallback')).toBeInTheDocument());
+        await pointer.pointer({
+          pointerName: 'TouchA',
+          target,
+          coords: { clientX: end.left + end.width / 2, clientY: afterCard ? end.bottom - 3 : end.top + end.height / 2 },
+        });
+        await waitFor(() => {
+          expect(item.parentElement).toBe(destination);
+          if (afterCard) expect(item.previousElementSibling).toBe(target);
+        });
+      }
+      finally {
+        await pointer.pointer('[/TouchA]');
+      }
+      await waitFor(() => {
+        expect(canvasElement.querySelector('.sortable-fallback')).toBeNull();
+        expect(destination.getAnimations({ subtree: true }).filter(animation =>
+          animation instanceof CSSTransition && animation.transitionProperty === 'transform')).toHaveLength(0);
+      });
+    }
+
+    await drag(10, first!, card(11), true);
+    await waitFor(() => expect(ids(first!)).toEqual(['11', '10']));
+
+    await drag(11, second!, card(20), true);
+    await waitFor(() => {
+      expect(ids(first!)).toEqual(['10']);
+      expect(ids(second!)).toEqual(['20', '11']);
+    });
+
+    await drag(11, empty!, empty!);
+    await waitFor(() => {
+      expect(ids(second!)).toEqual(['20']);
+      expect(ids(empty!)).toEqual(['11']);
+    });
   },
 });

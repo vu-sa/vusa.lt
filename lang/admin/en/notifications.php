@@ -15,15 +15,8 @@ return [
 
     // Channels
     'channels' => [
-        'in_app' => 'In-App',
-        'in_app_description' => 'Receive notifications directly in the app',
-        'push' => 'Push Notifications',
-        'push_description' => 'Receive notifications to your browser/device',
         'push_enable' => 'Enable',
         'push_disable' => 'Disable',
-        'push_blocked' => 'Blocked',
-        'email_digest' => 'Email',
-        'email_digest_description' => 'Urgent notifications arrive right away, the rest in an email digest',
     ],
 
     // Digest
@@ -35,16 +28,9 @@ return [
     'reservation_batch_hint_reserved' => 'You will find a task to pick up the approved resources (:date).',
     'reservation_batch_hint_lent' => 'You will find a task to return the lent resources (:date).',
 
-    'digest_subject' => '{1} You have :count new notification|[2,*] You have :count new notifications',
-    'digest_greeting' => 'Hello, :name!',
-    'digest_intro' => 'Here is your notification digest (:count notifications):',
-    'digest_intro_short' => 'Here\'s your notification summary:',
     'digest_footer' => 'You can change notification settings in your profile.',
-    'digest_count_label' => '{1} notification|[2,*] notifications',
-    'digest_total' => 'total',
     'digest_more_items' => '{1} :count more item|[2,*] :count more items',
-    'digest_open_system' => 'Open Mano VU SA',
-    'digest_view_all' => 'View all notifications',
+    'digest_open_system' => 'Open My VU SR',
     'view_all' => 'View All Notifications',
     'toast_fallback_title' => 'New Notification',
 
@@ -58,13 +44,10 @@ return [
     'comment_poll_body' => ':commenter started a poll',
     'poll_posted_title' => 'New poll: :name',
     'poll_mentioned_body' => ':commenter mentioned you in a poll',
-    'commented_on' => 'commented on',
-    'changed_status_on' => 'changed status on',
 
     // Assignment notifications
     'assigned_to_resource_title' => 'Assigned to: :resource',
     'assigned_to_resource_body' => ':assigner added you to this.',
-    'assigned_you_to' => 'assigned you to',
 
     // Task notifications
     'task_assigned_title' => 'New task: :task',
@@ -74,8 +57,6 @@ return [
     'task_reminder_deadline_title' => 'Deadline: :task',
     'task_reminder_body' => ':days days left until the deadline.',
     'task_reminder_deadline' => 'The task deadline is :date.',
-    'task_completed_title' => 'Task Completed',
-    'task_completed_body' => ':user completed task ":task"',
     'task_auto_completed_title' => 'Automatically completed: :task',
     'task_auto_completed_body' => 'Reason: :reason.',
     'task_auto_completed_body_with_user' => ':user performed the action. Reason: :reason.',
@@ -83,12 +64,7 @@ return [
     'task_overdue_body_single' => ':task',
     'task_overdue_body_multiple_more' => ':tasks and :count more',
     'overdue_tasks' => 'Overdue Tasks',
-    'periodicity_gap_title' => 'Time to report activity for :institution',
-    'periodicity_gap_question_title' => 'Did “:institution” meet?',
-    'periodicity_gap_body' => 'Has “:institution” met since :date? Answer in one tap – no sign-in needed.',
-    'periodicity_gap_body_days' => 'No meetings recorded for “:institution” in :days days. Has a meeting taken place since :date? You can reply without signing in.',
     'activity_request_multi_title' => 'Did your institutions meet?',
-    'activity_request_multi_body' => 'Reply for each institution. No sign-in needed.',
     'activity_request_note' => ':name writes: “:note”',
     'action_register_meeting' => 'Yes, it met',
     'action_report_activity' => 'No, it did not',
@@ -116,8 +92,6 @@ return [
     // Approval notifications
     'approval_requested_title' => 'Review for approval: :item',
     'approval_requested_body' => 'Review it and make a decision.',
-    'approval_escalation_title' => 'Approval Overdue',
-    'approval_escalation_body' => 'Approval for :item is overdue and requires your attention',
 
     // Meeting notifications
     'meeting_reminder_title' => 'Upcoming meeting: :meeting',
@@ -148,26 +122,22 @@ return [
     'meeting_agenda_additional_votes_note' => 'If there were additional votes, don\'t forget to add them.',
 
     // Duty notifications
-    'duty_expiring_title' => 'Term ending: :duty',
+    'duty_expiring_title' => 'Duty period ending: :duty',
     'access_changed_title' => 'Your access changed',
     'access_changed_body' => 'Your duties changed. Check what you can do now.',
     'duty_expiring_body' => 'Your last day in office is :date. Prepare to hand over your experience.',
 
     // System notifications
-    'welcome_title' => 'Welcome to VU SA Mano! 🎉',
+    'welcome_title' => 'Welcome to My VU SR! 🎉',
     'welcome_body' => 'Great job, :name! You\'ve completed your first intro to the platform. Enjoy exploring!',
     'test_notification_title' => 'Test notification',
     'test_notification_body' => 'Push notifications are working.',
 
     // Test email
     'test_email_button' => 'Send test email',
-    'test_email_sent' => 'Test email sent to: :emails',
     'test_email_hint' => 'The email is sent to your saved addresses. Save your changes first.',
+    'test_email_sent' => 'Test email sent to: :emails',
     'test_email_failed' => 'Could not send the email: :error',
-
-    // Misc UI labels
-    'category' => 'Category',
-    'mark_as_read' => 'Mark as read',
 
     // Actions
     'action_view_comment' => 'View comment',
@@ -180,9 +150,6 @@ return [
     'action_view_meeting' => 'View meeting',
     'action_view_duty' => 'View duty',
     'action_view_access' => 'View my responsibilities',
-    'action_explore_dashboard' => 'Explore dashboard',
-    'action_view' => 'View',
-    'action_review' => 'Review',
 
     'action_open_support_request' => 'Open request',
     'support_request_created_title' => 'New support request: :title',
@@ -206,16 +173,13 @@ return [
         'deadline' => 'Deadline',
         'days_overdue' => 'Overdue by',
         'days_since_activity' => 'No activity for',
-        'days_value' => ':count d',
+        'days_value' => ':count d.',
         'date' => 'Time',
         'format' => 'Format',
-        'object' => 'Item',
         'step' => 'Step',
         'access_started' => 'From :date you have',
         'access_ended' => 'From :date you no longer have',
-        'author' => 'Author',
         'since' => 'Period',
-        'since_value' => 'since :date',
         'asked_by' => 'Asked by',
         'type' => 'Type',
         'visibility' => 'Visibility',
@@ -269,7 +233,7 @@ return [
         ],
         'approval_requested' => [
             'label' => 'Reservation needs approval',
-            'description' => 'When your duty handles reservations for a padalinys and a new or handed-over request needs review.',
+            'description' => 'When your duty handles reservations for a tenant and a new or handed-over request needs review.',
         ],
         'reservation_status_changed' => [
             'label' => 'Reservation status changed',
@@ -292,7 +256,7 @@ return [
             'description' => 'When someone comments on your meeting, task or other record, or replies to your comment.',
         ],
         'duty_expiring' => [
-            'label' => 'Your term is ending',
+            'label' => 'Your duty period is ending',
             'description' => 'About 30 days before your duty ends.',
         ],
         'access_changed' => [
@@ -301,11 +265,11 @@ return [
         ],
         'member_registration' => [
             'label' => 'New member registration',
-            'description' => 'When someone registers to become a VU SR member in your unit.',
+            'description' => 'When someone registers to become a VU SR member in your tenant.',
         ],
         'student_rep_registration' => [
             'label' => 'Student representative registration',
-            'description' => 'When someone registers to become a student representative in your unit.',
+            'description' => 'When someone registers to become a student representative in your tenant.',
         ],
         'support_request_created' => [
             'label' => 'New support request',
@@ -345,37 +309,16 @@ return [
         'section_all' => 'All',
         'push_no_devices' => 'You have no connected devices, so push notifications won\'t arrive. Turn them on in the side panel.',
         'emails_title' => 'Emails',
-        'emails_description' => 'Both immediate emails and the digest go to these addresses.',
-        'emails_default_info' => 'With no address selected, emails go to :email.',
-        'quiet_hours' => 'From 22:00 to 07:00, push notifications and digests wait until morning.',
         'mute_description' => 'While muted, no emails, push notifications or digests are sent. The bell still shows everything.',
-        'mute_locked_note' => 'Registration emails to a duty inbox are sent even while muted.',
         'unmuted' => 'Notifications are back on.',
-        'in_app_title' => 'Bell',
-        'in_app_description' => 'Every notification appears in real time in the bell and the notification centre — even with email off or notifications muted.',
-        'push_description' => 'Reaches a connected device even when the system is closed.',
-        'email_description' => '“At once” sends its own email right away. “In digest” bundles it with others at your chosen frequency.',
         'title' => 'Notification Settings',
-        'description' => 'Choose how and when you want to receive notifications.',
         'mute_all' => 'Temporary Mute',
-        'mute_all_description' => 'Temporarily disable all notifications',
-        'mute' => 'Mute...',
         'muted_until' => 'Muted until :date',
         'unmute' => 'Unmute',
-        'digest_frequency' => 'Digest Frequency',
-        'digest_frequency_description' => 'How often to send email digest',
-        'digest_emails' => 'Digest Email Addresses',
-        'digest_emails_description' => 'Choose which email addresses should receive your notification digest.',
-        'digest_emails_default_info' => 'If no address is selected, the digest will be sent to your duty email (if available) or personal email.',
         'personal_email' => 'personal',
         'duty_email' => 'duty',
-        'category_settings' => 'Notification Categories',
-        'category_settings_description' => 'Choose which notification types you want to receive on each channel.',
-        'reminder_settings' => 'Reminder Settings',
         'task_reminder_days' => 'When to remind you about a task',
-        'task_reminder_days_description' => 'Choose one reminder: 3 days or 1 day before the deadline.',
         'meeting_reminder_hours' => 'Meeting Reminder Hours',
-        'meeting_reminder_hours_description' => 'How many hours before to remind about upcoming meetings',
         'emails_hint' => 'Both immediate emails and the digest go here. With no address selected, they go to :email.',
         'emails_label' => 'Addresses',
         'digest_daily' => 'Daily, at your chosen time',
@@ -395,42 +338,17 @@ return [
         'how_email' => '“Email at once” sends its own email right away; “In digest” bundles it with others at your chosen frequency. The daily digest arrives at your chosen time (15:00 by default), in Lithuania time.',
         'how_quiet' => 'From 22:00 to 07:00, push notifications and digests wait until morning; urgent emails still go at once.',
         'how_mute' => 'While muted, no emails, push or digests are sent, except registration emails to a duty inbox.',
-        'how_tasks' => 'Task notifications go to the people the task is assigned to who still hold a duty in that institution. When secretaries are appointed for the term, meeting tasks go to them rather than to every representative. Automatic tasks are created without a separate notice; reminders follow as the deadline approaches.',
-        'how_meetings' => 'Meeting reminders go to everyone holding a duty in the institution on the meeting day, and to that term\'s secretaries. Coordinators and whoever carries the agenda task hear about a new meeting (except the person who created it); only coordinators hear about a filled-in agenda. Items passed on by another institution go to current secretaries, or to student representatives if no secretary is appointed.',
+        'how_tasks' => 'Task notifications go to the people the task is assigned to who still hold a duty in that institution. When secretaries are appointed for the cadence, meeting tasks go to them rather than to every representative. Automatic tasks are created without a separate notice; reminders follow as the deadline approaches.',
+        'how_meetings' => 'Meeting reminders go to everyone holding a duty in the institution on the meeting day, and to that cadence\'s secretaries. Coordinators and whoever carries the agenda task hear about a new meeting (except the person who created it); only coordinators hear about a filled-in agenda. Items passed on by another institution go to current secretaries, or to student representatives if no secretary is appointed.',
         'how_followed' => 'Followed-institution notices reach you only when your duties do not already bring you the same news. Unfollow the institution to stop receiving these notices.',
         'how_reservations' => 'Review requests go to people holding the reservation-handling purpose. Outstanding reviews and their reminders follow current holders after a handover. Reservation participants hear about status changes.',
         'how_self' => 'You are never notified about your own action (an approval, closing a task, a status change).',
         'how_list' => 'You only see the notifications your duties and responsibilities can bring you.',
     ],
 
-    // Legacy compatibility
-    'preferences_title' => 'Notification Settings',
-    'preferences_description' => 'Choose how you want to receive notifications',
-    'digest_frequency' => 'Email Digest Frequency',
-    'mute_all' => 'Mute All Notifications',
-    'mute_for_1h' => 'Mute for 1 hour',
-    'mute_for_4h' => 'Mute for 4 hours',
-    'mute_until_tomorrow' => 'Mute until tomorrow',
-    'unmute' => 'Unmute Notifications',
-    'muted_until' => 'Notifications muted until :time',
-    'mute_thread' => 'Mute this thread',
-    'unmute_thread' => 'Unmute this thread',
-
-    // Reminder settings
-    'reminder_settings' => 'Reminder Settings',
-    'task_reminder_days' => 'When to remind you about a task',
-    'task_reminder_days_description' => 'Choose one reminder: 3 days or 1 day before the deadline.',
-    'meeting_reminder_hours' => 'Meeting Reminder Hours',
-    'meeting_reminder_hours_description' => 'How many hours before to remind about upcoming meetings',
-
-    // Notification catalog
-    'catalog_title' => 'Notification Catalog',
-    'catalog_description' => 'All notifications sent by the system',
-
     // Notifications index page
     'index' => [
         'filter_unread' => 'Unread',
-        'actions' => 'Actions',
         'mark_all_read' => 'Mark all as read',
         'delete_read' => 'Delete read',
         'delete_all' => 'Delete all',
@@ -447,23 +365,22 @@ return [
     // Push device management UI
     'push_devices' => [
         'title' => 'Push Notification Devices',
-        'description' => 'Manage the devices where push notifications are enabled.',
         'this_device' => 'This Device',
-        'not_supported' => 'Not Supported',
-        'blocked_in_browser' => 'Blocked in Browser',
         'all_devices' => 'All Devices',
         'no_devices' => 'No devices with push notifications enabled',
         'unknown_device' => 'Unknown Device',
         'current_badge' => 'This',
-        'added_at' => 'Added',
         'send_test' => 'Send Test Notification',
-        'test_sent' => 'Test notification sent!',
         'status_not_supported' => 'Push notifications are not supported in this browser',
         'status_blocked' => 'Push notifications are blocked in browser settings',
         'status_enabled' => 'Push notifications are enabled',
         'status_disabled' => 'Push notifications are disabled',
         'worker_missing' => 'Push notifications are not ready in this browser yet. Reload the page; if that does not help, clear the site data.',
         'subscribe_failed' => 'Could not turn push notifications on. Check the browser permission and try again.',
+        'subscribed' => 'Push notification subscription created.',
+        'unsubscribed' => 'Push notification subscription removed.',
+        'subscription_not_found' => 'Subscription not found.',
+        'enable_first' => 'Enable push notifications first.',
         'test_result' => 'The push service accepted the notification for :accepted of :total devices. If you do not see it, check the device\'s notification permission for the browser.',
         'test_failed' => 'No device accepted the notification. Stale devices were removed — turn push on again on this device.',
     ],

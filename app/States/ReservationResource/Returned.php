@@ -13,7 +13,7 @@ class Returned extends ReservationResourceState
 
     public function description(): string
     {
-        return __('state.description.reservation_resource.returned');
+        return __('reservations.status_description.returned');
     }
 
     public function handleApprove(): void

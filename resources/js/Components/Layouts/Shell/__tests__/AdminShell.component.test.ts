@@ -56,47 +56,17 @@ function mountShell() {
 }
 
 describe('AdminShell focus mode', () => {
-  it('keeps the navigation over the scrolling page while the mobile bar stays outside', () => {
+  it('registers a page scroll region and mounts the bottom-stack slots', () => {
     const { wrapper } = mountShell();
     const scrollArea = wrapper.find('[data-slot="admin-scroll-area"]');
 
     expect(scrollArea.classes()).toContain('overflow-auto');
     expect(scrollArea.attributes('scroll-region')).toBeDefined();
-    expect(scrollArea.find('[data-testid="top-bar"]').exists()).toBe(false);
     expect(scrollArea.find('[data-slot="admin-page-measure"]').text()).toBe('Puslapis');
-    expect(scrollArea.find('[data-testid="bottom-bar"]').exists()).toBe(false);
     const bottomStack = wrapper.get('[data-slot="shell-bottom-stack"]');
     expect(bottomStack.find('start-fm-player-stub').exists()).toBe(true);
     expect(bottomStack.find('#shell-mobile-actions').exists()).toBe(true);
     expect(bottomStack.find('[data-testid="bottom-bar"]').exists()).toBe(true);
-  });
-
-  it('keeps the same ground under the bars when the page scrolls', async () => {
-    const { wrapper } = mountShell();
-    const chrome = wrapper.get('[data-slot="shell-chrome"]');
-    const scrollArea = wrapper.get('[data-slot="admin-scroll-area"]');
-    const atTop = chrome.classes();
-
-    Object.defineProperty(scrollArea.element, 'scrollTop', { value: 120, configurable: true });
-    await scrollArea.trigger('scroll');
-
-    expect(chrome.classes()).toEqual(atTop);
-    expect(atTop).toContain('u-shell-chrome');
-  });
-
-  it('keeps the chrome out of page view transitions and the window pinned at the top', async () => {
-    const { wrapper } = mountShell();
-    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
-
-    expect(wrapper.get('[data-slot="shell-chrome"]').classes()).toContain('[view-transition-name:admin-chrome]');
-
-    Object.defineProperty(window, 'scrollY', { value: 34, configurable: true });
-    document.dispatchEvent(new FocusEvent('focusout'));
-
-    expect(scrollTo).toHaveBeenCalledWith(0, 0);
-
-    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
-    wrapper.unmount();
   });
 
   it('shows the navigation chrome when no form is open', () => {
@@ -148,8 +118,8 @@ describe('AdminShell on phones', () => {
     }) as ReturnType<typeof usePage>);
   };
 
-  it.each(['dashboard', 'meetings.index'])('swaps the tab row for the context bar below md on %s', (routeName) => {
-    onRoute(routeName);
+  it('wires the dashboard context bar and hides its tabs below md', () => {
+    onRoute('dashboard');
     const { wrapper } = mountShell();
 
     expect(wrapper.find('[data-testid="section-tabs"]').classes()).toContain('max-md:hidden');

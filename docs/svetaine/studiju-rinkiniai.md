@@ -37,7 +37,7 @@ Sukūrus studijų rinkinį, atveriama jo redagavimo forma su dalykais ir atsilie
 Sąraše (`/mano/studySets`) matomi visi pasiekiami komplektai:
 
 - Pateikiamas komplekto pavadinimas, padalinys, priskirtų dalykų skaičius, rikiavimo numeris ir matomumo būsena.
-- Galima ieškoti pagal pavadinimą arba peržiūrėti ištrintus rinkinius paspaudus **Šiukšlinė**.
+- Galima ieškoti pagal pavadinimą arba peržiūrėti ištrintus rinkinius paspaudus **Šiukšliadėžė**.
 
 ### Naujo rinkinio kūrimas
 
@@ -70,9 +70,9 @@ Atlikęs pakeitimus spausk **Išsaugoti**.
 
 ### Šalinimas ir atkūrimas
 
-- **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Rinkinys paslepiamas iš viešo puslapio ir perkeliamas į šiukšlinę.
-- **Atkūrimas:** šiukšlinės sąraše pasirink **Atkurti**.
-- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Kartu pašalinami ir su šiuo rinkiniu susieti dalykai bei atsiliepimai (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
+- **Perkėlimas į šiukšliadėžę:** veiksmų meniu pasirink **Ištrinti**. Rinkinys paslepiamas iš viešo puslapio ir perkeliamas į šiukšliadėžę.
+- **Atkūrimas:** šiukšliadėžės sąraše pasirink **Atkurti**.
+- **Galutinis ištrynimas:** šiukšliadėžėje pasirink **Ištrinti visam laikui**. Kartu pašalinami ir su šiuo rinkiniu susieti dalykai bei atsiliepimai (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
@@ -81,7 +81,7 @@ Atlikęs pakeitimus spausk **Išsaugoti**.
 | Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus) |
 | Sukurti rinkinį | – | ✓ (savo padaliniui) | ✓ (visiems) |
 | Redaguoti rinkinį ir dalykus | – | ✓ (savo padalinio) | ✓ (visų) |
-| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Trinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti visam laikui | – | – | ✓ |
 
 **Revizuoti VU SA veiklą** leidžia peržiūrėti visų padalinių studijų rinkinius (be redagavimo).

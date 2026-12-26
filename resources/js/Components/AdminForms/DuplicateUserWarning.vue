@@ -27,7 +27,7 @@
             <template v-else>
               <Button v-if="showMergeAction && match.keepable_ids?.length" size="sm" voice="sentence" variant="secondary" @click="$emit('merge', match)">
                 <Merge aria-hidden="true" />
-                {{ $t('users.merge.action') }}
+                {{ $t('common.merge') }}
               </Button>
               <Button
                 v-if="match.can_manage"

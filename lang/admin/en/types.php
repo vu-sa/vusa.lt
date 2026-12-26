@@ -14,14 +14,12 @@ return [
     'institutionType' => [
         'singular' => 'Institution type',
         'title' => 'Institution types',
-        'create' => 'New institution type',
         'example' => 'e.g. Student representative body',
         'lead' => 'Types group institutions and define their representation, relationship and meeting rules.',
     ],
     'dutyType' => [
         'singular' => 'Duty type',
         'title' => 'Duty types',
-        'create' => 'New duty type',
         'example' => 'e.g. Student representative',
         'lead' => 'Types group duties. Every duty of a type receives the responsibilities given to it.',
     ],

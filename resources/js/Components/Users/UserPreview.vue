@@ -18,7 +18,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti narį') }}
+            {{ entityText('open', 'user') }}
           </Link>
         </Button>
       </slot>
@@ -32,7 +32,7 @@
         </template>
       </PreviewFact>
       <PreviewFact v-if="user.phone" :label="$t('Telefonas')" :value="user.phone" />
-      <PreviewFact v-if="user.tenantShortname" :label="$t('Padalinys')" :value="user.tenantShortname" />
+      <PreviewFact v-if="user.tenantShortname" :label="$t('forms.fields.tenant')" :value="user.tenantShortname" />
     </PreviewFacts>
 
     <PreviewSection v-if="user.currentDuties?.length" :title="$t('Pareigos')">
@@ -55,6 +55,7 @@ import { computed } from 'vue';
 import { PreviewChipList, PreviewFact, PreviewFacts, PreviewPane, PreviewSection, StatusBadge, type PreviewChipItem } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { deletedMemberStatus } from '@/Constants/statusIcons';
+import { entityText } from '@/Utils/entityText';
 
 import type { UserPreviewModel } from './userPreview';
 

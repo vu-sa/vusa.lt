@@ -14,6 +14,10 @@ const page = publicPage({
   pageProps: { otherLangURL: articleTranslationUrl },
 });
 
+/**
+ * Readers open an article from the public news archive to read its published content.
+ * Use the archive to browse or search across articles.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/News/Article page',

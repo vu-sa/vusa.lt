@@ -62,6 +62,10 @@ const states = {
 };
 type State = keyof typeof states;
 
+/**
+ * Staff use this admin page to browse and manage shared files in grid or table view.
+ * Use FileSelector when a form only needs someone to choose a file.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(FilesPage, {
     routeName: 'files.index',
@@ -80,7 +84,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     }),
     routes: () => fileRoutes,
   }),
-  title: 'Admin/Features/Files/File manager',
+  title: 'Admin/Files/File manager',
   component: FilesIndex as Component,
   globals: { surface: 'admin' },
 });

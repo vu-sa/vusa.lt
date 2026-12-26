@@ -19,8 +19,8 @@
           v-if="canScopeByInstitutionType"
           v-model="selectedTypes"
           :options="institutionTypes"
-          :placeholder="$t('visak.tenant_scope.all_institution_types')"
-          :empty-text="$t('Nieko nerasta')"
+          :placeholder="entityText('all', 'institutionType')"
+          :empty-text="$t('common.nothing_found')"
           :max-visible-tags="1"
           class="min-w-0 sm:min-w-72"
           data-testid="institution-type-scope"
@@ -60,7 +60,7 @@
     </div>
 
     <!-- The timeline is a workbench: it renders only once it is near the viewport, and never on a phone. -->
-    <section v-if="isAtLeastMd" :aria-label="$t('visak.overview.timeline.title')">
+    <section v-if="isAtLeastMd">
       <div ref="timelineAnchor">
         <TimelineGanttSkeleton v-if="!timelineVisible || !hasCurrentGanttRows" />
         <TenantTimelineSection
@@ -91,7 +91,7 @@
         <div v-if="rowMembers.failed.value || tenantMeetings.lastError.value" class="flex flex-wrap items-center gap-2 text-sm" role="alert">
           <span>{{ $t(rowMembers.failed.value ? 'visak.gantt.members_load_failed' : 'visak.gantt.meetings_load_failed') }}</span>
           <Button variant="outline" size="sm" voice="sentence" @click="retryGanttData">
-            {{ $t('visak.gantt.retry') }}
+            {{ $t('common.try_again') }}
           </Button>
         </div>
       </div>
@@ -148,6 +148,7 @@ import { MultiSelect } from '@/Components/ui/multi-select';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { OverviewSection } from '@/Components/Patterns';
 import RepresentativeShareBar, { type ShareSegment } from '@/Features/Admin/Representatives/RepresentativeShareBar.vue';
+import { entityText } from '@/Utils/entityText';
 
 import InstitutionAttentionSkeleton from './Components/InstitutionAttentionSkeleton.vue';
 import TenantRepMetrics from './Components/TenantRepMetrics.vue';

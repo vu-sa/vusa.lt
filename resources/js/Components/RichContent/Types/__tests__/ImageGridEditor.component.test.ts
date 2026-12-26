@@ -151,7 +151,7 @@ describe('ImageGridEditor', () => {
     });
 
     const menus = wrapper.findAll('[data-testid="dropdown-menu-content"]');
-    const moveDown = menus[0]!.findAll('button').find(button => button.text().includes('rich-content.move_down'))!;
+    const moveDown = menus[0]!.findAll('button').find(button => button.text().includes('common.move_down'))!;
     await moveDown.trigger('click');
 
     expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toEqual([modelValue[1], modelValue[0]]);

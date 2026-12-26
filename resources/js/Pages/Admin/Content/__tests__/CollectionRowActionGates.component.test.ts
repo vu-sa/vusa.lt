@@ -114,11 +114,11 @@ describe.each(cases)('$prefix row actions', (testCase) => {
   it.each([false, true])('retains labelled editor access and the existing delete/duplicate gates (%s)', (allowed) => {
     const actions = actionsFor(testCase, allowed);
     if (testCase.domainType) {
-      expect(actions[0]).toMatchObject({ role: 'open', primary: true, label: 'Atidaryti', href: route(`${testCase.prefix}.show`, '1') });
-      expect(actions[1]).toMatchObject({ role: 'edit', label: 'Redaguoti', href: route(`${testCase.prefix}.edit`, '1') });
+      expect(actions[0]).toMatchObject({ role: 'open', primary: true, label: 'common.open', href: route(`${testCase.prefix}.show`, '1') });
+      expect(actions[1]).toMatchObject({ role: 'edit', label: 'common.edit', href: route(`${testCase.prefix}.edit`, '1') });
     }
     else {
-      expect(actions[0]).toMatchObject({ role: 'edit', label: 'Redaguoti', href: route(`${testCase.prefix}.edit`, '1') });
+      expect(actions[0]).toMatchObject({ role: 'edit', label: 'common.edit', href: route(`${testCase.prefix}.edit`, '1') });
     }
     expect(kinds(actions)).toEqual([
       ...(testCase.domainType ? ['open'] : []),

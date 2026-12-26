@@ -25,7 +25,7 @@
 
     <form v-else class="space-y-4 border border-border u-inset p-4" data-testid="wizard-new-person" @submit.prevent="create">
       <p class="text-sm font-semibold text-foreground">
-        {{ $t('Naujas narys') }}
+        {{ entityText('new', 'user') }}
       </p>
       <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_14rem]">
         <div class="space-y-4">
@@ -56,10 +56,10 @@
       <div class="flex flex-wrap gap-2">
         <Button type="submit" variant="default" size="sm" voice="sentence" class="u-touch" :disabled="draft.name.trim().length < 3">
           <Check class="size-4" />
-          {{ $t('Pridėti') }}
+          {{ $t('common.add') }}
         </Button>
         <Button type="button" variant="ghost" size="sm" voice="sentence" class="u-touch" @click="reset">
-          {{ $t('Atšaukti') }}
+          {{ $t('common.cancel') }}
         </Button>
       </div>
     </form>
@@ -90,6 +90,7 @@ import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearch
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
+import { entityText } from '@/Utils/entityText';
 
 defineProps<{
   label?: string;

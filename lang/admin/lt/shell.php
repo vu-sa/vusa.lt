@@ -9,6 +9,10 @@ return [
     'merge' => [
         'redirect' => 'Įrašų sujungimą dabar rasi sąrašo veiksmuose.',
     ],
+    'connection' => [
+        'lost' => 'Nutrūko interneto ryšys.',
+        'restored' => 'Interneto ryšys atkurtas.',
+    ],
     'workspaces' => [
         'wiki' => [
             'title' => 'Wiki',
@@ -45,7 +49,6 @@ return [
         'workspaces' => 'Skyriai',
         'experimental' => 'Eksperimentinė',
         'sections_nav' => 'Skyriaus puslapiai',
-        'more_sections' => 'Daugiau',
         'all_clear' => 'Viskas tvarkoje',
         'main_nav' => 'Pagrindinė naršymo juosta',
         'all_sections' => 'Visi skyriai',
@@ -54,14 +57,10 @@ return [
         'no_sections' => 'Skyrių nerasta',
         'tools' => 'Įrankiai',
         'sections' => 'Skyriai',
-        'actions' => 'Veiksmai',
-        'search' => 'Ieškoti',
         'search_field' => 'Ieškoti ar pereiti…',
         'menu' => 'Meniu',
         'close_menu' => 'Uždaryti meniu',
         'account' => 'Paskyra',
-        'breadcrumbs' => 'Puslapio kelias',
-        'back_to' => 'Atgal į :page',
         'switch_section' => 'Pereik į kitą šios srities skyrių.',
         'other_workspaces' => 'Kitos sritys',
     ],
@@ -76,7 +75,6 @@ return [
         'appearance' => 'Išvaizda', 'light' => 'Šviesi tema', 'dark' => 'Tamsi tema', 'language' => 'Kalba: :language',
         'help' => 'Pagalba', 'docs' => 'Dokumentacija', 'tour' => 'Parodyk, kaip veikia', 'report_problem' => 'Pranešti apie vusa.lt problemą',
         'roles' => 'Mano atsakomybės ir pareigybės', 'notifications' => 'Pranešimų nustatymai', 'whats_new' => 'Atnaujinimai', 'start_fm' => 'Klausyti START FM', 'about' => 'Apie',
-        'listen' => 'Klausyti', 'pause' => 'Pristabdyti', 'close' => 'Uždaryti',
     ],
 
     'badges' => [
@@ -92,7 +90,6 @@ return [
         'personal_followed' => 'Sekama institucija',
         'personal_duty' => 'Tavo pareigybė',
         'go_to' => 'Pereiti į',
-        'actions' => 'Veiksmai',
         'pinned' => 'Prisegta',
         'recent' => 'Neseniai',
         'pin' => 'Prisegti',
@@ -167,7 +164,6 @@ return [
         'sistemos_busena' => 'Sistemos būsena',
         'laisku_eile' => 'Laiškų eilė',
         'laisku_perziura' => 'Laiškų peržiūra',
-        'rep_metrics' => 'Atstovų rodikliai',
         'pagalbos_uzklausos' => 'Gautos užklausos',
     ],
 
@@ -226,7 +222,6 @@ return [
         'sistemos_busena' => 'Serverio, eilių ir paieškos būklė',
         'laisku_eile' => 'Siunčiami ir įstrigę laiškai',
         'laisku_perziura' => 'Sistemos laiškai su pavyzdiniais duomenimis',
-        'rep_metrics' => 'Kaip atstovai fiksuoja posėdžius',
         'pagalbos_uzklausos' => 'Naudotojų pranešimai apie problemas',
     ],
 
@@ -298,10 +293,6 @@ return [
         'curator_update' => [
             'title' => 'Kuratorių atnaujinimas',
             'description' => 'Perduok kuratorių pareigas naujiems nariams',
-        ],
-        'mailing_list' => [
-            'title' => 'Konferencija',
-            'description' => 'Nauja Mailman konferencija, kurios gavėjai seka pareigybes',
         ],
         'duty_periods' => [
             'title' => 'Laikotarpių tvarkyklė',

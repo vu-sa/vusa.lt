@@ -15,6 +15,10 @@ const holder = {
   pivot: { id: 'term-1', duty_id: 'duty-1', dutiable_id: 'user-1', dutiable_type: 'user', start_date: dayAt(-90), end_date: null, via_dutiable_id: null, tenant_id: null, tenant: null, study_programs: [], study_degrees: [] },
 };
 
+/**
+ * Staff open this admin record to see who holds a duty, review past terms and manage assignments where permitted.
+ * Use the institution record to see all of its duties together.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowDuty, {
     states: { vacant: 'Vacant', occupied: 'Occupied', inactive: 'Inactive' },
@@ -45,7 +49,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       files: [],
     }),
   }),
-  title: 'Admin/Record pages/Duty',
+  title: 'Admin/People/Duty',
   component: ShowDuty,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);
@@ -56,6 +60,6 @@ export const Vacant = meta.story();
 
 export const Occupied = meta.story({ args: { state: 'occupied' } });
 
-export const Inactive = meta.story({ args: { state: 'inactive' } });
+export const Inactive = meta.story({ tags: ['variant'], args: { state: 'inactive' } });
 
 export const Reader = meta.story({ args: { access: 'reader' } });

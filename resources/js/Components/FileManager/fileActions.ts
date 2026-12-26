@@ -1,6 +1,8 @@
 import { trans as $t } from 'laravel-vue-i18n';
 import { Download, ExternalLink, Eye, FolderInput, Info, Link2, PencilLine, Trash2 } from '@lucide/vue';
 
+import { entityText } from '@/Utils/entityText';
+
 import type { DirectoryEntry, FileEntry, FileManagerAbilities, ItemAction } from './types';
 import { getFilesArchive } from './fileApi';
 import { previewKind, publicUrl } from './utils';
@@ -16,9 +18,9 @@ export function fileActionsFor(file: FileEntry, abilities: FileManagerAbilities)
   }
   actions.push(
     { key: 'details', label: $t('files.ui.details'), icon: Info },
-    { key: 'copyLink', label: $t('files.ui.copy_link'), icon: Link2 },
+    { key: 'copyLink', label: $t('common.copy_link'), icon: Link2 },
     { key: 'open', label: $t('files.ui.open_original'), icon: ExternalLink },
-    { key: 'download', label: $t('files.ui.download'), icon: Download },
+    { key: 'download', label: $t('common.download'), icon: Download },
   );
   if (abilities.update) {
     actions.push(
@@ -27,7 +29,7 @@ export function fileActionsFor(file: FileEntry, abilities: FileManagerAbilities)
     );
   }
   if (abilities.delete) {
-    actions.push({ key: 'delete', label: $t('files.ui.delete'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true });
   }
 
   return actions;
@@ -43,7 +45,7 @@ export function folderActionsFor(directory: FolderLike, abilities: FileManagerAb
   }
   if (abilities.deleteDirectory) {
     if ((directory.items ?? 0) === 0) {
-      actions.push({ key: 'delete', label: $t('files.ui.delete_folder'), icon: Trash2, destructive: true });
+      actions.push({ key: 'delete', label: entityText('delete', 'folder'), icon: Trash2, destructive: true });
     }
     else {
       note = $t('files.ui.delete_folder_not_empty', { count: String(directory.items) });

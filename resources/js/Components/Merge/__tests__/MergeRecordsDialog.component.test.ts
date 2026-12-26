@@ -43,7 +43,7 @@ describe('MergeRecordsDialog.vue', () => {
     const wrapper = mountDialog();
 
     await recordButton(wrapper, 'jonas@gmail.com').trigger('click');
-    await recordButton(wrapper, 'Sujungti').trigger('click');
+    await recordButton(wrapper, 'common.merge').trigger('click');
 
     expect(router.post).toHaveBeenCalledWith(
       '/merge',
@@ -55,7 +55,7 @@ describe('MergeRecordsDialog.vue', () => {
   it('preselects the kept record passed in, so a "merge into this one" link opens ready to confirm', async () => {
     const wrapper = mountDialog({ initialTargetId: 'other' });
     await flushPromises();
-    await recordButton(wrapper, 'Sujungti').trigger('click');
+    await recordButton(wrapper, 'common.merge').trigger('click');
 
     expect(router.post).toHaveBeenCalledWith(
       '/merge',
@@ -76,8 +76,8 @@ describe('MergeRecordsDialog.vue', () => {
     const wrapper = mountDialog({ submitDisabled: true });
     await recordButton(wrapper, 'jonas@gmail.com').trigger('click');
 
-    expect(recordButton(wrapper, 'Sujungti').attributes('disabled')).toBeDefined();
-    await recordButton(wrapper, 'Sujungti').trigger('click');
+    expect(recordButton(wrapper, 'common.merge').attributes('disabled')).toBeDefined();
+    await recordButton(wrapper, 'common.merge').trigger('click');
     expect(router.post).not.toHaveBeenCalled();
   });
 
@@ -87,7 +87,7 @@ describe('MergeRecordsDialog.vue', () => {
 
     expect(recordButton(wrapper, 'jonas@gmail.com').attributes('disabled')).toBeDefined();
 
-    await recordButton(wrapper, 'Sujungti').trigger('click');
+    await recordButton(wrapper, 'common.merge').trigger('click');
 
     expect(router.post).toHaveBeenCalledWith(
       '/merge',

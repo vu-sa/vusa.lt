@@ -232,22 +232,22 @@ pridedant susijusį įrašą atvertame puslapyje, liekama tame pačiame veiksme.
 
 ## Bendrosios platformos galimybės {#bendrosios-galimybes}
 
-### Šiukšlinė ir atkūrimas {#siuksline}
+### Šiukšliadėžė ir atkūrimas {#siuksline}
 
 Turinio ir konfigūracijos įrašai (naujienos, puslapiai, baneriai, kalendoriaus renginiai, failai,
-ištekliai, institucijos, posėdžiai, problemos) ištrynus perkeliami į **šiukšlinę**:
+ištekliai, institucijos, posėdžiai, problemos) ištrynus perkeliami į **šiukšliadėžę**:
 
 - Prie kiekvieno įrašo rodoma, kada jis ištrintas.
 - Turint trynimo teisę įrašą galima grąžinti mygtuku **Atkurti** (sąrašo meniu **⋯**).
 - **Ištrinti visam laikui** leidžiama tik turint negrįžtamo trynimo teisę (pvz., atsakomybę
   **Pilnai administruoti ir matyti vusa.lt** arba superadministratoriui) ir tik tada, kai nėra tai
-  draudžiančių ryšių. Skaičiuojami ir šiukšlinėje esantys susiję įrašai.
-- Šiukšlinėje galima pažymėti kelis arba visus rodomus įrašus ir juos kartu **Atkurti** arba
+  draudžiančių ryšių. Skaičiuojami ir šiukšliadėžėje esantys susiję įrašai.
+- Šiukšliadėžėje galima pažymėti kelis arba visus rodomus įrašus ir juos kartu **Atkurti** arba
   **Ištrinti visam laikui** – vienu metu iki 100. Jei kurio nors pažymėto įrašo ištrinti negalima, šalia
-  mygtuko rodoma, kiek įrašų bus ištrinta, o kiti lieka šiukšlinėje. Įrašai, kurių negali nei atkurti, nei
+  mygtuko rodoma, kiek įrašų bus ištrinta, o kiti lieka šiukšliadėžėje. Įrašai, kurių negali nei atkurti, nei
   ištrinti, nepažymimi.
-- **Operaciniai įrašai** (pvz., **rezervacijos**) į šiukšlinę nekeliami – jie ištrinami iš karto
-  negrįžtamai.
+- **Operaciniai įrašai** (pvz., **rezervacijos**) į šiukšliadėžę nekeliami – jie ištrinami iš karto
+  visam laikui.
 
 ### Daugiakalbiškumas ir vertimai {#vertimai}
 

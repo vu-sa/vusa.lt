@@ -188,12 +188,12 @@ Puslapio viršuje spausk **Naujas puslapis** (arba eik adresu `/mano/pages/creat
 Sąraše pažymėjęs kelis puslapius varnelėmis, viršutinėje veiksmų juostoje gali atlikti grupinius veiksmus:
 
 - **Keisti būseną:** pakeisti visų pažymėtų puslapių būseną į „Paskelbta“ arba „Juodraštis“.
-- **Ištrinti:** perkelti pažymėtus puslapius į šiukšlinę.
+- **Ištrinti:** perkelti pažymėtus puslapius į šiukšliadėžę.
 
 ### Šalinimas ir atkūrimas
 
-- **Perkėlimas į šiukšlinę:** puslapio meniu pasirink **Ištrinti**.
-- **Šiukšlinės peržiūra ir atkūrimas:** šiukšlinės rodinyje spausk **Atkurti**. Puslapis vėl atsiranda aktyvių puslapių sąraše.
+- **Perkėlimas į šiukšliadėžę:** puslapio meniu pasirink **Ištrinti**.
+- **Šiukšliadėžės peržiūra ir atkūrimas:** šiukšliadėžės rodinyje spausk **Atkurti**. Puslapis vėl atsiranda aktyvių puslapių sąraše.
 - **Ištrinti visam laikui:** galutinai pašalina įrašą ir jo turinio blokus (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
@@ -203,9 +203,9 @@ Sąraše pažymėjęs kelis puslapius varnelėmis, viršutinėje veiksmų juosto
 | Matyti sąrašą | – | ✓ (savo padalinio) | ✓ (visus) |
 | Redaguoti esamus puslapius | – | ✓ (savo padalinio) | ✓ (visus) |
 | Kurti naujus puslapius | – | ✓ (savo padaliniui) | ✓ (visiems) |
-| Trinti puslapius į šiukšlinę | – | ✓ (savo padalinio) | ✓ (visus) |
+| Trinti puslapius į šiukšliadėžę | – | ✓ (savo padalinio) | ✓ (visus) |
 | Keisti tėvinį puslapį / struktūrą | – | ✓ (savo padalinio) | ✓ (visų) |
-| Atkurti iš šiukšlinės | – | ✓ (savo padalinio) | ✓ (visų) |
+| Atkurti iš šiukšliadėžės | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti visam laikui | – | – | ✓ |
 
 **Revizuoti VU SA veiklą** leidžia peržiūrėti visų padalinių puslapių sąrašą (be redagavimo).

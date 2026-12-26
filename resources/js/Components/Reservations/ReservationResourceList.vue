@@ -6,7 +6,7 @@
       :title="$t('Ištekliai dar nepridėti')"
       :description="$t('Pridėk išteklių, kuriuos šiai rezervacijai reikia paimti.')"
       :icon="ResourceIcon"
-      :action-label="canEdit ? $t('Pridėti išteklių') : undefined"
+      :action-label="canEdit ? entityText('add', 'resource') : undefined"
       @action="emit('add-resource')"
     />
 
@@ -88,9 +88,9 @@
 
     <ConfirmDialog
       v-model:open="removeOpen"
-      :title="$t('Pašalinti išteklių?')"
+      :title="`${entityText('remove', 'resource')}?`"
       :description="$t('Išteklius bus pašalintas iš šios rezervacijos.')"
-      :confirm-label="$t('Pašalinti')"
+      :confirm-label="$t('common.remove')"
       destructive
       @confirm="remove"
     />
@@ -119,6 +119,7 @@ import {
   type ReservationStepGroup as StepGroup,
 } from '@/Utils/ReservationStatus';
 import { formatEventDateSpan, parseDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import { reservationRowActions } from './reservationRowActions';
 import ReservationDecisionDialog from './ReservationDecisionDialog.vue';
@@ -347,10 +348,10 @@ function resourceActions(resource: ListResource, folded: boolean): AdminRecordAc
     ...reservationRowActions(itemTarget, false, { includeOpen: false, includeResolve: true })
       .map(action => (folded ? { ...action, primary: false, menuOnly: true } : action)),
     ...(props.canEdit && isEditable(resource)
-      ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, menuOnly: hasWorkflowPrimary && !folded }]
+      ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, menuOnly: hasWorkflowPrimary && !folded }]
       : []),
     ...(props.canEdit && isRemovable(resource)
-      ? [{ key: 'remove', label: $t('Pašalinti'), icon: Trash2, destructive: true, menuOnly: true }]
+      ? [{ key: 'remove', label: $t('common.remove'), icon: Trash2, destructive: true, menuOnly: true }]
       : []),
   ];
 }

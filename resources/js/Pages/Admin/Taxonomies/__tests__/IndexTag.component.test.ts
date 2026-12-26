@@ -48,7 +48,7 @@ describe('tag deletion', () => {
     const success = vi.spyOn(toast, 'success');
     const wrapper = mountPage();
     const collection = wrapper.findComponent({ name: 'CollectionPage' });
-    collection.vm.$emit('rowAction', tag, 'delete');
+    collection.vm.$emit('rowAction', tag, 'delete:tag-1:Žyma');
     expect(collection.props('source').items.value).toEqual([]);
     expect(router.delete).toHaveBeenCalledWith(route('tags.destroy', tag.id), expect.objectContaining({ preserveScroll: true }));
     vi.mocked(router.delete).mock.calls.at(-1)?.[1]?.onSuccess?.(createMockPage() as never, {} as never);
@@ -62,21 +62,24 @@ describe('tag deletion', () => {
     const success = vi.spyOn(toast, 'success');
     const wrapper = mountPage();
     const collection = wrapper.findComponent({ name: 'CollectionPage' });
-    collection.vm.$emit('rowAction', tag, 'delete');
+    collection.vm.$emit('rowAction', tag, 'delete:tag-1:Žyma');
     vi.mocked(router.delete).mock.calls.at(-1)?.[1]?.onSuccess?.(createMockPage() as never, {} as never);
     vi.mocked(router.delete).mock.calls.at(-1)?.[1]?.onFinish?.({} as never);
-    const action = success.mock.calls.at(-1)?.[1]?.action as { onClick: (event: MouseEvent) => void };
+    const action = success.mock.calls.at(-1)?.[1]?.action as { label: string; onClick: (event: MouseEvent) => void };
+    expect(action.label).toBe('common.undo');
     action.onClick(new MouseEvent('click'));
     expect(router.patch).toHaveBeenCalledWith(route('tags.restore', tag.id), {}, expect.anything());
     vi.mocked(router.patch).mock.calls.at(-1)?.[2]?.onSuccess?.(createMockPage() as never, {} as never);
     expect(collection.props('source').items.value).toEqual([tag]);
+    // The server announces the restored tag; a second message here would repeat it.
+    expect(success).toHaveBeenCalledOnce();
     wrapper.unmount();
   });
 
   it('restores the optimistic row when deletion fails', () => {
     const wrapper = mountPage();
     const collection = wrapper.findComponent({ name: 'CollectionPage' });
-    collection.vm.$emit('rowAction', tag, 'delete');
+    collection.vm.$emit('rowAction', tag, 'delete:tag-1:Žyma');
     vi.mocked(router.delete).mock.calls.at(-1)?.[1]?.onError?.({ name: 'Invalid' }, {} as never);
     expect(collection.props('source').items.value).toEqual([tag]);
     wrapper.unmount();
@@ -85,7 +88,7 @@ describe('tag deletion', () => {
   it('reconciles via Inertia reload when deletion is cancelled', () => {
     const wrapper = mountPage();
     const collection = wrapper.findComponent({ name: 'CollectionPage' });
-    collection.vm.$emit('rowAction', tag, 'delete');
+    collection.vm.$emit('rowAction', tag, 'delete:tag-1:Žyma');
     vi.mocked(router.delete).mock.calls.at(-1)?.[1]?.onCancel?.();
     expect(collection.props('source').items.value).toEqual([tag]);
     expect(router.reload).toHaveBeenCalledWith({ only: ['tags', 'deletedCount'] });

@@ -28,7 +28,7 @@
           :institutions="myInstitutions"
           :limit="MY_INSTITUTIONS_LIMIT"
           :href="myInstitutionsHref"
-          :href-label="$t('Visos institucijos')"
+          :href-label="entityText('all', 'institution')"
           :count="myInstitutionsCount"
           :empty-text="$t('Neturi priskirtų institucijų')"
           @record="recordActivityFor"
@@ -61,7 +61,6 @@
     <section
       v-if="isAtLeastMd"
       data-tour="visak-timeline"
-      :aria-label="$t('visak.overview.timeline.title')"
     >
       <div ref="timelineAnchor">
         <TimelineGanttSkeleton v-if="!timelineVisible" :rows="userScopedInstitutions.length" />
@@ -149,6 +148,7 @@ import AddCheckInDialog from '@/Components/Institutions/AddCheckInDialog.vue';
 import { useActionWindow } from '@/Composables/useActionWindow';
 import { useProductTour } from '@/Composables/useProductTour';
 import { provideTour } from '@/Composables/useTourProvider';
+import { entityText } from '@/Utils/entityText';
 
 import {
   buildInstitutionNamesMap,

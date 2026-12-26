@@ -67,7 +67,7 @@ const page = `
 
 /** The background someone chose on Išvaizda, with the snow and rain of their city falling behind the page. */
 const meta = preview.type<{ args: BackgroundArgs }>().meta({
-  title: 'Admin/Appearance/Background',
+  title: 'Admin UI/Foundations/Background',
   component: AppBackground,
   // Draws its own background.
   globals: { surface: 'admin', background: 'plain' },

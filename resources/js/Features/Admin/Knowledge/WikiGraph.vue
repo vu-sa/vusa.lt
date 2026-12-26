@@ -4,10 +4,10 @@
       <svg ref="svgRef" class="size-full cursor-grab touch-none active:cursor-grabbing" :aria-label="$t('learning.wiki.graph_canvas')" role="group" />
 
       <div class="absolute top-3 right-3 flex flex-col rounded-md border border-border bg-background/95 backdrop-blur">
-        <button type="button" :aria-label="$t('learning.wiki.graph_zoom_in')" :title="$t('learning.wiki.graph_zoom_in')" class="flex size-9 items-center justify-center text-foreground hover:bg-accent pointer-coarse:size-11" @click="zoomBy(1.3)">
+        <button type="button" :aria-label="$t('common.zoom_in')" :title="$t('common.zoom_in')" class="flex size-9 items-center justify-center text-foreground hover:bg-accent pointer-coarse:size-11" @click="zoomBy(1.3)">
           <Plus class="size-4" aria-hidden="true" />
         </button>
-        <button type="button" :aria-label="$t('learning.wiki.graph_zoom_out')" :title="$t('learning.wiki.graph_zoom_out')" class="flex size-9 items-center justify-center border-t border-border text-foreground hover:bg-accent pointer-coarse:size-11" @click="zoomBy(1 / 1.3)">
+        <button type="button" :aria-label="$t('common.zoom_out')" :title="$t('common.zoom_out')" class="flex size-9 items-center justify-center border-t border-border text-foreground hover:bg-accent pointer-coarse:size-11" @click="zoomBy(1 / 1.3)">
           <Minus class="size-4" aria-hidden="true" />
         </button>
         <button type="button" :aria-label="$t('learning.wiki.graph_reset')" :title="$t('learning.wiki.graph_reset')" class="flex size-9 items-center justify-center border-t border-border text-foreground hover:bg-accent pointer-coarse:size-11" @click="resetZoom">
@@ -31,7 +31,7 @@
               <span v-if="selected.abbreviation" class="font-normal text-muted-foreground">({{ selected.abbreviation }})</span>
             </h2>
           </div>
-          <button type="button" class="-mt-1 -mr-1 flex size-9 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground pointer-coarse:size-11" :aria-label="$t('learning.wiki.graph_close')" @click="selectedId = null">
+          <button type="button" class="-mt-1 -mr-1 flex size-9 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground pointer-coarse:size-11" :aria-label="$t('common.close')" @click="selectedId = null">
             <X class="size-4" aria-hidden="true" />
           </button>
         </div>
@@ -51,7 +51,7 @@
         </ul>
         <Button as-child class="mt-4 w-full" voice="sentence">
           <Link :href="selected.url">
-            {{ $t('learning.wiki.graph_open') }}
+            {{ entityText('open', 'knowledgeItem') }}
             <ArrowRight class="size-4" aria-hidden="true" />
           </Link>
         </Button>
@@ -97,6 +97,7 @@ import { ArrowRight, Maximize, Minus, Plus, X } from '@lucide/vue';
 import { Button } from '@/Components/ui/button';
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 import type { WikiGraphNode, WikiGraphPayload } from '@/Types/learning';
+import { entityText } from '@/Utils/entityText';
 
 const props = withDefaults(defineProps<{
   graph: WikiGraphPayload;

@@ -54,7 +54,7 @@
     >
       <span>{{ error }}</span>
       <Button variant="outline" size="sm" @click="emit('retry')">
-        {{ $t('Bandyti dar kartą') }}
+        {{ $t('common.try_again') }}
       </Button>
     </div>
 
@@ -321,7 +321,7 @@ const { table, hideableColumns, toggleRow } = useCollectionTable<T>({
   itemKey: props.itemKey,
   columns: toRef(props, 'columns'),
   hasRowActions,
-  actionsLabel: $t('Veiksmai'),
+  actionsLabel: $t('common.actions'),
   selectable: toRef(props, 'selectable'),
   canSelect: item => props.canSelect?.(item) ?? true,
   selection,

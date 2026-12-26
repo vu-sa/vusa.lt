@@ -22,7 +22,7 @@ const meta = preview.meta({
       'knowledgeItems.linkOptions': { data: [] },
     },
   }),
-  title: 'Admin/Shell/Command palette',
+  title: 'Admin UI/Shell/Command palette',
   component: AdminCommandPalette,
   globals: { surface: 'admin' },
   render: () => ({ template: '<div class="min-h-96" />' }),

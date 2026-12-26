@@ -53,7 +53,7 @@ describe('ConsentCard', () => {
     expect(card.classes()).toContain('bg-card');
     expect(card.classes()).toContain('border-t-brand');
     expect(card.classes()).not.toContain('rounded-xl');
-    expect(findButtonByText(wrapper, 'Supratau')!.classes()).toContain('bg-brand-fill');
+    expect(findButtonByText(wrapper, 'common.got_it')!.classes()).toContain('bg-brand-fill');
   });
 
   it('offers no analytics opt-in — Umami is cookieless, so there is nothing to consent to', () => {
@@ -66,7 +66,7 @@ describe('ConsentCard', () => {
   it('dismisses the notice on acknowledge', async () => {
     const wrapper = mountCard();
 
-    await findButtonByText(wrapper, 'Supratau')!.trigger('click');
+    await findButtonByText(wrapper, 'common.got_it')!.trigger('click');
 
     expect(acknowledge).toHaveBeenCalledTimes(1);
   });
@@ -87,6 +87,6 @@ describe('ConsentCard', () => {
 
     expect(wrapper.find('a').exists()).toBe(false);
     // The acknowledge button must still be there.
-    expect(findButtonByText(wrapper, 'Supratau')).toBeDefined();
+    expect(findButtonByText(wrapper, 'common.got_it')).toBeDefined();
   });
 });

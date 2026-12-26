@@ -5,6 +5,10 @@ import ShowResource from './ShowResource.vue';
 
 const projectorPhoto = '/images/placeholders/projector.webp';
 
+/**
+ * Borrowers and equipment managers open this admin record to check availability, current loans and upcoming bookings for one resource.
+ * Use the equipment catalogue to compare resources.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowResource, {
     states: { available: 'Available', with_photo: 'With photo', all_out: 'All out', not_reservable: 'Not reservable', overdue: 'Overdue loan' },
@@ -32,7 +36,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       can: { update: isEditor(args), delete: isEditor(args), reserve: args.state !== 'not_reservable' },
     }),
   }),
-  title: 'Admin/Record pages/Resource',
+  title: 'Admin/Resources/Resource',
   component: ShowResource,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

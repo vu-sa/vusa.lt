@@ -23,27 +23,19 @@ return [
         ],
         'member_registration' => [
             'label' => 'Member registration',
-            'drives' => 'Its holders receive new member registrations in their padalinys and may read them.',
+            'drives' => 'Its holders receive new member registrations in their tenant and may read them.',
         ],
     ],
 
     'scopes' => [
-        'tenant' => 'Whole padalinys',
-        'own_tenant' => 'Own padalinys',
+        'tenant' => 'Whole tenant',
+        'own_tenant' => 'Own tenant',
         'institution_type' => 'Institution type',
         'institution' => 'Institution',
     ],
 
-    'sources' => [
-        'tenant' => 'Assigned to the whole padalinys',
-        'institution_type' => 'Assigned to the institution type',
-        'institution' => 'Assigned to this institution',
-    ],
-
     'index' => [
         'lead' => 'A responsibility says what a duty does and grants the permissions that work needs. Give it to a duty, a duty type or a whole institution.',
-        'search' => 'Search responsibilities',
-        'create' => 'New responsibility',
         'purpose' => 'System purpose',
         'access_only' => 'Access',
         'sort_purpose' => 'With a purpose first',
@@ -54,9 +46,6 @@ return [
     ],
 
     'form' => [
-        'create' => 'New responsibility',
-        'what' => 'What is it?',
-        'what_description' => 'Name the work, not the person: e.g. "Communication", "Running the organisation".',
         'title_hint' => 'Shown in lists and on the duty page.',
         'title_example' => 'e.g. Communication',
         'description_hint' => 'This text is shown to people who hold this responsibility.',
@@ -64,17 +53,15 @@ return [
     ],
 
     'page' => [
-        'purpose' => 'System purpose: :purpose',
         'purpose_settings' => 'Change in settings',
         'gaps' => ':count duty lacks permissions this work needs.|:count duties lack permissions this work needs.',
         'super_admin' => 'The super admin can do everything; there is nothing to change here.',
-        'delete_title' => 'Delete the responsibility?',
         'delete_description' => 'It is taken from every duty it was given to, and their holders lose its permissions.',
     ],
 
     'tabs' => [
         'permissions' => 'Permissions',
-        'grants' => 'Given to',
+        'grants' => 'Granted to',
         'people' => 'People',
         'delegation' => 'Delegation',
     ],
@@ -83,13 +70,10 @@ return [
         'permissions' => 'Permissions',
         'duties' => 'Duties',
         'people' => 'People now',
-        'direct' => ':count directly|:count directly',
-        'via_types' => ':count via a type|:count via types',
-        'via_institutions' => ':count via an institution|:count via institutions',
     ],
 
     'matrix' => [
-        'intro' => 'For each action, choose where it applies: own records, the whole padalinys or everywhere. Locked actions are available without a responsibility. The matrix shows who can use them.',
+        'intro' => 'For each action, choose where it applies: own records, the whole tenant or everywhere. Locked actions are available without a responsibility. The matrix shows who can use them.',
         'search' => 'Search areas',
         'only_granted' => 'Granted only',
         'nothing_found' => 'No such areas.',
@@ -112,7 +96,7 @@ return [
         ],
         'scopes' => [
             'own' => 'Own',
-            'padalinys' => 'In padalinys',
+            'padalinys' => 'In tenant',
             'all' => 'Everywhere',
         ],
         'resources' => [
@@ -131,7 +115,7 @@ return [
         'duty_types_empty' => 'Not given to any type.',
         'institutions' => 'Institutions',
         'institutions_hint' => 'Rare: every duty in the institution receives the responsibility, e.g. everyone in the Central office.',
-        'add' => 'Give',
+        'add' => 'Grant',
         'add_type' => 'Give to a type',
         'add_institution' => 'Give to an institution',
         'remove' => 'Take away',
@@ -149,18 +133,14 @@ return [
         'duty_type' => 'Duty type',
         'institution' => 'Institution',
         'scope_hint' => 'What the duty is responsible for: a more specific grant overrides a broader one.',
-        'own_tenant_hint' => "Each duty is responsible for its own institution's padalinys.",
-        'institution_tenant_hint' => "The institution's duties are responsible for its padalinys.",
+        'own_tenant_hint' => "Each duty is responsible for its own institution's tenant.",
+        'institution_tenant_hint' => "The institution's duties are responsible for its tenant.",
         'users' => 'Users',
-        'users_hint' => 'The old way: the responsibility is given to the user themselves, not to a duty. It applies in every padalinys they hold a duty in, so give it to a duty instead and take it away here.',
+        'users_hint' => 'The old way: the responsibility is given to the user themselves, not to a duty. It applies in every tenant they hold a duty in, so give it to a duty instead and take it away here.',
         'users_super_admin_hint' => 'A member is made a super admin in the “Access” section of their page.',
         'applies_in' => 'Applies in:',
         'no_current_duties' => 'No current duties',
-        'submit' => 'Give',
-    ],
-
-    'type_page' => [
-        'manage' => 'Manage responsibilities',
+        'submit' => 'Grant',
     ],
 
     'people' => [
@@ -177,33 +157,27 @@ return [
     'duty' => [
         'title' => 'Responsibilities',
         'description' => 'What this duty does. Responsibilities also grant the permissions that work needs.',
-        'empty' => 'No responsibilities',
-        'add' => 'Add responsibility',
-        'remove' => 'Remove',
         'remove_confirm' => 'Remove the responsibility “:name”?',
         'via_duty_type' => 'Via the type ":name"',
         'via_institution' => 'Via the institution ":name"',
     ],
 
     'sheet' => [
-        'title' => 'New responsibility',
         'description' => 'The duty\'s holders receive the responsibility and its permissions. When it has a system purpose, say what they are responsible for.',
         'responsibility' => 'Responsibility',
         'only_yours' => 'You can only give responsibilities you hold yourself.',
         'scope' => 'For',
-        'tenant' => 'Padalinys',
+        'tenant' => 'Tenant',
         'institution_type' => 'Institution type',
         'type' => 'Institution type',
-        'type_placeholder' => 'Choose a type',
         'institution' => 'Institution',
         'institution_pick' => 'Choose an institution',
         'institution_change' => 'Change',
-        'submit' => 'Add',
     ],
 
     'attention' => [
-        'no_coordinator' => 'Padaliniai without a student representative coordinator',
-        'no_coordinator_empty' => 'Every padalinys has a student representative coordinator',
+        'no_coordinator' => 'Tenants without a student representative coordinator',
+        'no_coordinator_empty' => 'Every tenant has a student representative coordinator',
         'no_coordinator_hint' => 'Representatives here have nobody to turn to, and registration notifications reach no one. Give the coordination responsibility to the coordinator\'s duty.',
     ],
 
@@ -224,7 +198,7 @@ return [
     'validation' => [
         'not_grantable' => 'You cannot grant this responsibility: only its holders or members who manage responsibilities can.',
         'scope_not_allowed' => 'This responsibility cannot be assigned that way.',
-        'target_out_of_reach' => 'You cannot manage this padalinys, institution or type.',
+        'target_out_of_reach' => 'You cannot manage this tenant, institution or type.',
         'not_type_grantable' => 'This responsibility can’t be given to a duty type: a responsibility given to a type can’t hold “Everywhere” or “Delete permanently” permissions (:permissions). Give it to the duties one by one instead.',
         'type_granted_role' => 'Duty types receive this responsibility, so it can’t hold “Everywhere” or “Delete permanently” permissions (:permissions). Remove the type grants first, or leave these permissions out.',
         'self_lockout' => 'This would take away your own ability to manage responsibilities. Ask another administrator.',

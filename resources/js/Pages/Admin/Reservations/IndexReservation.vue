@@ -13,7 +13,7 @@
     :selectable="managesResources || canMergeAny"
     :can-select
     :quick-filters
-    :search-placeholder="$t('Ieškoti rezervacijų')"
+    :search-placeholder="entityText('search', 'reservation')"
     @row-action="(item, key) => openDecision(key as ReservationDecision, item)"
     @quick-filter="toggleQuickFilter"
   >
@@ -25,7 +25,7 @@
         </Link>
         <Link v-else :href="route('reservations.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja rezervacija') }}
+          {{ entityText('new', 'reservation') }}
         </Link>
       </Button>
     </template>
@@ -88,9 +88,9 @@
       <EmptyState
         :mode="isFiltered ? 'no-results' : 'empty'"
         :icon="ReservationIcon"
-        :title="$t('Rezervacijų dar nėra')"
+        :title="entityText('empty', 'reservation')"
         :description="$t('reservations.resource.reservations_empty')"
-        :action-label="canCreate ? $t('Nauja rezervacija') : undefined"
+        :action-label="canCreate ? entityText('new', 'reservation') : undefined"
         @action="router.visit(route('reservations.create'))"
       />
     </template>
@@ -134,7 +134,7 @@
       <Button v-if="validMergeSelection || (canMerge && selectedReservations.length === 0)"
         :disabled="!validMergeSelection" variant="outline" size="sm" voice="sentence" data-testid="merge-selected" @click="openMerge">
         <Merge aria-hidden="true" />
-        {{ $t('Sujungti') }}
+        {{ $t('common.merge') }}
       </Button>
     </template>
   </CollectionPage>
@@ -193,6 +193,7 @@ import {
   isReservationUnresolved,
   type DashboardReservation,
 } from '@/Utils/ReservationStatus';
+import { entityText } from '@/Utils/entityText';
 
 const actionsFor = (reservation: DashboardReservation) => {
   const actions = reservationRowActions(reservation);
@@ -238,7 +239,7 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
   {
     field: 'state',
     label: $t('Būsena'),
-    values: STATES.map(state => ({ value: state, label: capitalize($t(`state.status.${state}`)) })),
+    values: STATES.map(state => ({ value: state, label: capitalize($t(`reservations.status.${state}`)) })),
   },
   { field: 'overdue', label: $t('Terminas'), single: true, values: [{ value: '1', label: $t('reservations.period_filter.ended') }] },
   {

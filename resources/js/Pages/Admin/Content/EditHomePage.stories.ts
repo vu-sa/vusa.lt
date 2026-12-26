@@ -11,7 +11,7 @@ import EditHomePage from './EditHomePage.vue';
 /** Content blocks of a unit’s home page. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Content/Home page',
+  title: 'Admin/Content/Home page form',
   component: EditHomePage,
   globals: { surface: 'admin' },
   argTypes: {
@@ -44,7 +44,7 @@ export const UnsavedLanguageSwitch = meta.story({
     });
     await userEvent.click(editor);
     await userEvent.keyboard('Naujas sakinys. ');
-    await userEvent.click(screen.getByTitle(trans('rich-content.close_fullscreen_editor')));
+    await userEvent.click(screen.getByTitle(trans('common.close')));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await userEvent.click(screen.getByTestId('form-locale-en'));
 

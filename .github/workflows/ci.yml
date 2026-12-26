@@ -446,6 +446,10 @@ jobs:
     - name: Install Playwright Browsers
       uses: ./.github/actions/playwright-chromium
 
+    # Here because `vitest --changed` in js-tests cannot tell that this spec reads the story files.
+    - name: Check story conventions
+      run: npx vitest run --project unit resources/js/mocks/__tests__/storyConventions.test.ts
+
     - name: Run Storybook stories as tests
       run: npm run test:storybook -- --run --shard=${{ matrix.shard }}/2
 

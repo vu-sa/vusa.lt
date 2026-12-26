@@ -127,7 +127,7 @@ describe('DutyResponsibilitiesSection', () => {
     const wrapper = mountSection([]);
 
     expect(wrapper.find('[data-testid="responsibility-row"]').exists()).toBe(false);
-    expect(wrapper.text()).toContain('responsibilities.duty.empty');
+    expect(wrapper.text()).toContain('entity_actions.none:role');
   });
 
   it('hides add and remove actions without update permission', () => {

@@ -124,7 +124,7 @@ Narių sąraše (`/mano/users`) pateikiama visų pasiekiamų narių suvestinė:
   su kitu neištrintu profiliu, atsižvelgiant į žodžių tvarką, lietuviškas raides ir papildomus vardus.
   Kitas profilis gali priklausyti kitam padaliniui: filtras neišplečia tavo prieigos ir neatskleidžia jo duomenų.
   Sutapimas nėra patvirtinimas, kad tai tas pats žmogus ar kad įrašus leidžiama sujungti. Filtrą galima
-  derinti su paieška ir narystės filtrais; šiukšlinėje jis netaikomas.
+  derinti su paieška ir narystės filtrais; šiukšliadėžėje jis netaikomas.
 - **Stulpelis „Metai“** rodo, kuriais metais narys ėjo pareigas: nuo pirmųjų pareigų pradžios iki
   dabar (pvz., „2023–dabar“) arba iki paskutinių pareigų pabaigos (pvz., „2019–2021“).
 - **Stulpelis „Pareigos“** rodo, kiek pareigų narys eina dabar ir kiek jų turėjo iš viso (paspaudus
@@ -141,7 +141,7 @@ pirmiausia rodomi dabartiniai nariai, o buvę pažymimi metais, todėl ilgėjant
 Narių sąraše atsirado filtrai „Dabartiniai“ ir „Buvę“, o buvę nariai pažymimi pareigų pabaigos metais.
 
 </ChangelogNote>
-- **Šiukšlinė**: viršuje rodo ištrintų narių skaičių ir leidžia peržiūrėti bei atkurti pašalintas paskyras.
+- **Šiukšliadėžė**: viršuje rodo ištrintų narių skaičių ir leidžia peržiūrėti bei atkurti pašalintas paskyras.
 
 ### Nario profilio kortelė {#kortele}
 
@@ -252,17 +252,17 @@ Sujungus:
   fokuso tašku; jei laikotarpis ar su juo sujungiamas persidengiantis laikotarpis jau turi savo
   nuotrauką, ji išlieka ir profilio nuotrauka jos nepakeičia;
 - išsaugomi perkeliamuose turinio juodraščiuose naudojami, dar nepriskirti nuotraukų įkėlimai;
-- prijungti įrašai **ištrinami visam laikui** – į šiukšlinę jie nepatenka ir atkurti jų negalima;
+- prijungti įrašai **ištrinami visam laikui** – į šiukšliadėžę jie nepatenka ir atkurti jų negalima;
 - prisijungti galima tik pasirinktu el. paštu, kiti sujungtų įrašų adresai prisijungti nebeleidžia;
 - jei palikto įrašo prisijungimo el. pašto keisti negali, prijungtų įrašų „Microsoft“ prisijungimas ir naršyklės
   pranešimai neperkeliami.
 
-### Šiukšlinė ir galutinis trynimas {#trynimas}
+### Šiukšliadėžė ir galutinis trynimas {#trynimas}
 
-- Pasirinkus **Ištrinti narį**, profilis perkeliamas į šiukšlinę. Narys nebegali prisijungti prie platformos, tačiau jo buvusi veiklos istorija išlieka.
-- Ištrintą narį galima bet kada **atkurti** šiukšlinės rodinyje paspaudus **Atkurti**.
+- Pasirinkus **Ištrinti narį**, profilis perkeliamas į šiukšliadėžę. Narys nebegali prisijungti prie platformos, tačiau jo buvusi veiklos istorija išlieka.
+- Ištrintą narį galima bet kada **atkurti** šiukšliadėžės rodinyje paspaudus **Atkurti**.
 - **Trynimas visam laikui yra blokuojamas**, jei narys sistemoje yra palikęs komentarų, pranešimų
-  „Posėdžio nebuvo“ arba problemų, net jei tos problemos jau šiukšlinėje.
+  „Posėdžio nebuvo“ arba problemų, net jei tos problemos jau šiukšliadėžėje.
 - Ištrynus narį visam laikui, jo priimti rezervacijų sprendimai lieka istorijoje su jo vardu ir pavarde.
 
 ### Veiklos užklausos {#veiklos-uzklausos}
@@ -286,7 +286,7 @@ Jei narys dirba keliuose padaliniuose, kito padalinio užklausos savaime neatskl
 | Sujungti to paties asmens įrašus | – | ✓, tik savo padaliniui priklausančius | – | ✓ | ✓ |
 | Suteikti ar atimti superadministratoriaus teises | – | – | – | – | ✓ |
 | Generuoti / trinti slaptažodį | – | – | – | – | ✓ |
-| Ištrinti narį į šiukšlinę / atkurti | – | ✓, tik savo padaliniui priklausantį narį | – | ✓ | ✓ |
+| Ištrinti narį į šiukšliadėžę / atkurti | – | ✓, tik savo padaliniui priklausantį narį | – | ✓ | ✓ |
 | Ištrinti narį visam laikui (jei nėra blokatorių) | – | – | – | ✓ | ✓ |
 
 ::: warning Bendrų narių apsauga

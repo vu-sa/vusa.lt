@@ -59,7 +59,7 @@
             variant="ghost"
             size="icon-sm"
             class="shrink-0 pointer-coarse:size-11"
-            :aria-label="$t('Pašalinti')"
+            :aria-label="$t('common.remove')"
             @click="rows.splice(index, 1)"
           >
             <X class="size-4" />
@@ -157,7 +157,7 @@ const saveLabel = computed(() => {
     return `${$t('Įkeliama')} ${progress.value}%`;
   }
 
-  return rows.value.length > 1 ? `${$t('Įkelti')} (${rows.value.length})` : $t('Įkelti');
+  return rows.value.length > 1 ? `${$t('common.upload')} (${rows.value.length})` : $t('common.upload');
 });
 
 const parseDate = (value?: string): Date => {

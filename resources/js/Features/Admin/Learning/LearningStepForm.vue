@@ -162,10 +162,7 @@
   <ConfirmDialog
     v-if="isEdit && !isSystem && canDelete"
     v-model:open="deleteDialogOpen"
-    :title="$t('learning_library.delete.title')"
-    :description="$t('learning_library.delete.description')"
-    :confirm-label="$t('learning_library.delete.confirm')"
-    destructive
+    v-bind="deleteDialog(barTitle, { entity: 'learningStep', irreversible: true })"
     @confirm="destroyStep"
   />
 </template>
@@ -188,6 +185,8 @@ import { Label } from '@/Components/ui/label';
 import { LearningAudienceType, LearningStage, LearningStepKind, ModelEnum } from '@/Types/enums';
 import type { LearningStepEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import LearningAudienceList from './LearningAudienceList.vue';
 import type { LearningAudienceDraft } from './types';
@@ -273,17 +272,17 @@ const systemTitle = computed(() => props.step?.key ? $t(`learning.system_steps.$
 
 const pageTitle = computed(() => {
   if (isSystem.value) {
-    return systemTitle.value || $t('learning.pages.edit');
+    return systemTitle.value || entityText('edit', 'learningStep');
   }
   const activeTitle = form.title[activeLocale.value].trim() || form.title.lt.trim() || form.title.en.trim();
-  return activeTitle || $t(isEdit.value ? 'learning.pages.edit' : 'learning.pages.create');
+  return activeTitle || entityText(isEdit.value ? 'edit' : 'new', 'learningStep');
 });
 
 const barTitle = computed(() => {
   if (isSystem.value) {
-    return systemTitle.value || $t('learning.pages.edit');
+    return systemTitle.value || entityText('edit', 'learningStep');
   }
-  return isEdit.value ? props.step?.title?.lt || props.step?.title?.en || $t('learning.pages.edit') : $t('learning.pages.create');
+  return isEdit.value ? props.step?.title?.lt || props.step?.title?.en || entityText('edit', 'learningStep') : entityText('new', 'learningStep');
 });
 
 const kindOptions = computed<FormSegmentOption<LearningStepKind>[]>(() => [

@@ -114,7 +114,7 @@ Formų sąraše (`/mano/forms`) pateikiamos visos pasiekiamos formos:
 - **Paieška**: galima ieškoti pagal formos pavadinimą arba viešą kelią.
 - **Rikiavimas**: formos iš pradžių rikiuojamos pagal paskutinio atnaujinimo datą (naujausios viršuje).
 - **Rodikliai**: prie kiekvienos formos rodomas bendras gautų registracijų skaičius.
-- **Šiukšlinė**: leidžia peržiūrėti ir atkurti pašalintas formas.
+- **Šiukšliadėžė**: leidžia peržiūrėti ir atkurti pašalintas formas.
 
 ### Naujos formos kūrimas {#kurimas}
 
@@ -158,10 +158,10 @@ Formos puslapio viršuje esantis mygtukas **Eksportuoti** sugeneruoja ir atsiun�
 - Failo pavadinime automatiškai nurodomas formos pavadinimas ir eksporto laiko žyma.
 - Eksporto teisę turi tik administratoriai, galintys redaguoti formą (paprastas koordinatorius, peržiūrintis atstovų registracijas tik per atsakomybę, eksportuoti negali).
 
-### Šiukšlinė ir trynimas {#trynimas}
+### Šiukšliadėžė ir trynimas {#trynimas}
 
-- Formą galima pašalinti per **⋯ → Ištrinti formą** (perkeliama į šiukšlinę).
-- Ištrintą formą galima bet kada **atkurti** iš šiukšlinės sąrašo.
+- Formą galima pašalinti per **⋯ → Ištrinti formą** (perkeliama į šiukšliadėžę).
+- Ištrintą formą galima bet kada **atkurti** iš šiukšliadėžės sąrašo.
 - **Trynimas visam laikui yra blokuojamas**, jei formoje yra bent viena registracija. Taip apsaugoma nuo netyčinio studentų pateiktų anketų ir asmens duomenų praradimo.
 
 ## Kas ką gali {#teises}
@@ -174,7 +174,7 @@ Formos puslapio viršuje esantis mygtukas **Eksportuoti** sugeneruoja ir atsiun�
 | Eksportuoti atsakymus į Excel | – | ✓, savo padalinio formų | – | ✓ |
 | Matyti studentų atstovų registracijas | – | ✓, savo padalinio (ir koordinuojamų organų) | ✓, visų padalinių | ✓ |
 | Matyti narių registracijas | ✓, savo padalinio | ✓, savo padalinio | ✓, visų padalinių | ✓ |
-| Ištrinti formą į šiukšlinę / atkurti | – | ✓, savo padalinio | – | ✓ |
+| Ištrinti formą į šiukšliadėžę / atkurti | – | ✓, savo padalinio | – | ✓ |
 | Ištrinti formą visam laikui (tik be atsakymų) | – | – | – | ✓ |
 
 ::: tip Prieiga be formų administravimo teisės

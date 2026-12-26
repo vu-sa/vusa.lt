@@ -59,9 +59,11 @@ import { StatusText } from '@/Components/Patterns';
 import { inactiveInstitutionStatus, institutionActivityStatuses } from '@/Constants/statusIcons';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { InstitutionActivityStatus } from '@/Types/enums';
-import { formatDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 
 import type { InstitutionActivityInsight } from './types';
+
+const { formatDate } = useDateFormatter();
 
 defineProps<{
   institutions: InstitutionActivityInsight[];

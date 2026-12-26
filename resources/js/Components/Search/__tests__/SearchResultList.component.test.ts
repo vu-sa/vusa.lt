@@ -25,9 +25,9 @@ describe('SearchResultList', () => {
 
   it('shows the empty message after searching with no results', () => {
     const wrapper = mount(SearchResultList, {
-      props: { hits: [], hasSearched: true, emptyMessage: 'Nieko nerasta' },
+      props: { hits: [], hasSearched: true, emptyMessage: 'common.nothing_found' },
     });
-    expect(wrapper.text()).toContain('Nieko nerasta');
+    expect(wrapper.text()).toContain('common.nothing_found');
   });
 
   it('renders hits and emits select on click', async () => {
@@ -45,7 +45,7 @@ describe('SearchResultList', () => {
   it('emits loadMore when the load-more button is clicked', async () => {
     const wrapper = mount(SearchResultList, { props: { hits, hasMore: true } });
 
-    const loadMore = wrapper.findAll('button').find(b => b.text().includes('Rodyti daugiau'));
+    const loadMore = wrapper.findAll('button').find(b => b.text().includes('common.show_more'));
     await loadMore!.trigger('click');
 
     expect(wrapper.emitted('loadMore')).toBeTruthy();

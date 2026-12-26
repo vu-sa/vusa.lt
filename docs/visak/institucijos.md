@@ -239,7 +239,7 @@ institucija turi kelis tipus su skirtingais žodžiais, imamas anksčiausiai suk
 Atskiram posėdžiui jį galima pakeisti [posėdžio redagavimo lange](/visak/posedziai#posedzio-tipas-ir-pavadinimas).
 
 Pakeitus žodį, priskyrus ar pašalinus tipą, taip pat ištrynus ar atkūrus tipą, pervadinami ir jau
-užfiksuoti institucijos posėdžiai, įskaitant esančius šiukšlinėje, jei jiems nenurodytas atskiras
+užfiksuoti institucijos posėdžiai, įskaitant esančius šiukšliadėžėje, jei jiems nenurodytas atskiras
 žodis. Tai tik pavadinimas: kokie
 balsavimo laukai rodomi ir kokios kuriamos užduotys, lemia institucijos [rūšis](#rusis-ir-tipai).
 Sprendimai el. paštu visada vadinami „sprendimas el. paštu“.
@@ -618,11 +618,11 @@ institucijas. Jei toks adresas jau užimtas, priekyje pridedamas padalinio trump
 - Senas adresas toliau nukreipia į instituciją. Ankstesni adresai rodomi po nuoroda, skiltyje
   **Ankstesni vieši adresai**; nebereikalingą galima ištrinti – tada jis nebeveiks.
 - Padalinio pagrindinės institucijos ir centrinio biuro adresas nekeičiamas.
-- **Ištrinta** institucija patenka į [šiukšlinę](/pagrindai/platforma#siuksline), o jos
+- **Ištrinta** institucija patenka į [šiukšliadėžę](/pagrindai/platforma#siuksline), o jos
   pareigybės ir posėdžiai lieka. Institucijos, kurioje einamos pareigos, ištrinti negalima.
-- Šiukšlinės veiksmas **Atkurti ir atidaryti** atkuria instituciją ir iškart atidaro jos įrašą. Įrašai be pavadinimo sąraše ir įrašo puslapyje rodomi kaip **Be pavadinimo · nuorodos kodas**, kad juos būtų galima atskirti ir rasti pagal kodą. **Galutinai ištrinti** negalima, kol ji turi
+- Šiukšliadėžės veiksmas **Atkurti ir atidaryti** atkuria instituciją ir iškart atidaro jos įrašą. Įrašai be pavadinimo sąraše ir įrašo puslapyje rodomi kaip **Be pavadinimo · nuorodos kodas**, kad juos būtų galima atskirti ir rasti pagal kodą. **Galutinai ištrinti** negalima, kol ji turi
   posėdžių, pareigybių ar pranešimų apie veiklą arba yra padalinio pagrindinė institucija.
-- Galutinai ištrynus instituciją, šiukšlinės sąrašas atsinaujina automatiškai.
+- Galutinai ištrynus instituciją, šiukšliadėžės sąrašas atsinaujina automatiškai.
 
 ## Kas ką gali {#teises}
 

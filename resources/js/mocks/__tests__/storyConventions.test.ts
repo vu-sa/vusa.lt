@@ -1,0 +1,118 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import { taxonomy } from '../../../../.storybook/taxonomy';
+
+/** The rules in `.storybook/CLAUDE.md` that a script can check. */
+const ROOT = path.resolve(__dirname, '../..');
+const MAX_ENTRIES = 12;
+const MAX_VISIBLE_STORIES = 12;
+
+/** Token sheets, Blade markup and grouped sheets have no single component. */
+const WITHOUT_COMPONENT = [
+  'Components/DutyUserWizard/DutyUserWizard.stories.ts',
+  'Components/Patterns/Surfaces.stories.ts',
+  'Features/Admin/Seasons/TurtleLoader.stories.ts',
+  'Pages/Admin/Representation/AgendaItemHandoff.stories.ts',
+];
+
+/** Each story there is a different component. */
+const LONG_FILES = ['Components/Public/Base/Primitives.stories.ts'];
+
+/** Shared parts seen only inside other stories, if at all. Only ever shorten this list. */
+const WITHOUT_STORY = [
+  'Components/Patterns/ChangeMark.vue',
+  'Components/Patterns/ContextFact.vue',
+  'Components/Patterns/ContextFacts.vue',
+  'Components/Patterns/DateBadge.vue',
+  'Components/Patterns/EntityLinkCard.vue',
+  'Components/Patterns/FieldHistoryDisclosure.vue',
+  'Components/Patterns/FillActionButton.vue',
+  'Components/Patterns/FormCallout.vue',
+  'Components/Patterns/FormDangerZone.vue',
+  'Components/Patterns/FormFillActions.vue',
+  'Components/Patterns/FormRequiredNote.vue',
+  'Components/Patterns/FormSection.vue',
+  'Components/Patterns/FormSegmentedControl.vue',
+  'Components/Patterns/InfoHint.vue',
+  'Components/Patterns/ModelTimestamps.vue',
+  'Components/Patterns/OverviewStatusList.vue',
+  'Components/Patterns/SectionCard.vue',
+  'Components/Patterns/SectionHeaderAction.vue',
+  'Components/Patterns/TurtleMascot.vue',
+  'Components/Shared/CopyToClipboardButton.vue',
+  'Components/Shared/FadeTransition.vue',
+  'Components/Shared/FilterToggle.vue',
+  'Components/Shared/StagingWatermark.vue',
+  'Components/Brand/EyebrowLabel.vue',
+  'Components/Brand/TagChip.vue',
+];
+
+const filesUnder = (directory: string, suffix: string) => readdirSync(path.join(ROOT, directory), { recursive: true, encoding: 'utf8' })
+  .filter(file => file.endsWith(suffix))
+  .map(file => path.posix.join(directory, file))
+  .sort();
+
+const files = filesUnder('.', '.stories.ts').map((file) => {
+  const source = readFileSync(path.join(ROOT, file), 'utf8');
+  const meta = source.slice(source.search(/^const meta = /m), source.search(/^export default meta/m));
+  const stories = source.split(/^(?=export const )/m).slice(1).map(block => ({
+    name: block.match(/^export const (\w+)/)![1]!,
+    hidden: /tags: \[[^\]]*'(variant|dark-check)'/.test(block),
+    darkCheck: /tags: \[[^\]]*'dark-check'/.test(block),
+  }));
+
+  return { file, source, meta, stories, title: meta.match(/^ {2}title: '([^']+)'/m)?.[1] };
+});
+
+const failing = (check: (story: typeof files[number]) => boolean) => files.filter(check).map(({ file }) => file);
+
+const entries = Object.entries(taxonomy).flatMap(([root, groups]) =>
+  Object.entries(groups).flatMap(([group, { entries }]) => entries.map(entry => `${root}/${group}/${entry}`)));
+
+describe('story conventions', () => {
+  it('files every story under an entry of .storybook/taxonomy.ts, one file each', () => {
+    expect(files.map(({ title, file }) => title ?? `no literal title: ${file}`).sort()).toEqual([...entries].sort());
+  });
+
+  it('keeps groups short enough to scan', () => {
+    const long = Object.values(taxonomy).flatMap(groups => Object.entries(groups)).filter(([, { entries }]) => entries.length > MAX_ENTRIES);
+
+    expect(long.map(([group]) => group)).toEqual([]);
+  });
+
+  it('writes entries in sentence case, not as component names', () => {
+    expect(entries.filter(entry => /\/[A-Z][a-z]+[A-Z][a-z]+[^/]*$/.test(entry))).toEqual([]);
+  });
+
+  it('shows at most twelve stories per file; the rest are tagged `variant`', () => {
+    expect(failing(({ file, stories }) => !LONG_FILES.includes(file) && stories.filter(({ hidden }) => !hidden).length > MAX_VISIBLE_STORIES)).toEqual([]);
+  });
+
+  it('describes every component above its meta', () => {
+    expect(failing(({ source }) => !/\*\/\nconst meta = /.test(source))).toEqual([]);
+  });
+
+  it('names the component the docs are generated from', () => {
+    expect(failing(({ meta }) => !/^ {2}(component\b|\.\.\.recordPageMeta\()/m.test(meta))).toEqual([...WITHOUT_COMPONENT].sort());
+  });
+
+  it('names dark checks `DarkCheck` or `<State>DarkCheck`', () => {
+    const misnamed = files.flatMap(({ file, stories }) => stories
+      .filter(({ name, darkCheck }) => darkCheck !== name.endsWith('DarkCheck'))
+      .map(({ name }) => `${file}: ${name}`));
+
+    expect(misnamed).toEqual([]);
+  });
+
+  it('has a story for every shared part', () => {
+    const imported = files.map(({ source }) => source).join('\n');
+    const missing = ['Components/Patterns', 'Components/Shared', 'Components/Brand', 'Components/Public/Base']
+      .flatMap(directory => filesUnder(directory, '.vue'))
+      .filter(file => !new RegExp(`/${path.basename(file, '.vue')}\\.vue'`).test(imported));
+
+    expect(missing.sort()).toEqual([...WITHOUT_STORY].sort());
+  });
+});

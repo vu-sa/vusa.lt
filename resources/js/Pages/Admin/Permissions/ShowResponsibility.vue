@@ -112,7 +112,7 @@
             {{ $t('responsibilities.matrix.discard') }}
           </Button>
           <Button variant="outline" voice="sentence" @click="saveDelegation">
-            {{ $t('Išsaugoti') }}
+            {{ $t('common.save') }}
           </Button>
         </div>
       </OverviewSection>
@@ -121,10 +121,7 @@
 
   <ConfirmDialog
     v-model:open="deleteOpen"
-    :title="$t('responsibilities.page.delete_title')"
-    :description="$t('responsibilities.page.delete_description')"
-    :confirm-label="$t('Šalinti')"
-    destructive
+    v-bind="deleteDialog(responsibility.display_title, { irreversible: true, note: $t('responsibilities.page.delete_description') })"
     @confirm="router.delete(route('responsibilities.destroy', responsibility.id))"
   />
 </template>
@@ -152,6 +149,7 @@ import type {
   ResponsibilityScopeValue,
 } from '@/Features/Admin/Responsibilities/types';
 import { ModelEnum } from '@/Types/enums';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 interface Translations { lt?: string | null; en?: string | null }
 
@@ -209,8 +207,8 @@ const sections = computed<RecordPageSection[]>(() => [
   { value: 'delegation', label: $t('responsibilities.tabs.delegation'), count: props.attachableTypes.length },
 ]);
 
-const primaryAction = computed<RecordAction | undefined>(() => (props.can.update ? { key: 'edit', label: $t('Redaguoti'), icon: Edit } : undefined));
-const overflowActions = computed<RecordAction[]>(() => (props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('Šalinti'), icon: Trash2, destructive: true }] : []));
+const primaryAction = computed<RecordAction | undefined>(() => (props.can.update ? { key: 'edit', label: $t('common.edit'), icon: Edit } : undefined));
+const overflowActions = computed<RecordAction[]>(() => (props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('common.delete'), icon: Trash2, destructive: true }] : []));
 
 const delegationDirty = computed(() => [...delegated.value].sort().join() !== [...props.attachableTypes].sort().join());
 

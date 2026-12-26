@@ -13,7 +13,7 @@ class Lent extends ReservationResourceState
 
     public function description(): string
     {
-        return __('state.description.reservation_resource.lent');
+        return __('reservations.status_description.lent');
     }
 
     public function handleApprove(): void

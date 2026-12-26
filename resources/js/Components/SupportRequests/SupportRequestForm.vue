@@ -99,7 +99,7 @@
                 variant="destructive"
                 size="icon"
                 class="absolute top-2 right-2 u-touch opacity-80 group-hover:opacity-100"
-                :aria-label="$t('Pašalinti failą')"
+                :aria-label="entityText('remove', 'file')"
                 @click="removeExistingMedia(m.id)"
               >
                 <X class="h-3.5 w-3.5" />
@@ -125,7 +125,7 @@
                 variant="destructive"
                 size="icon"
                 class="absolute top-2 right-2 u-touch opacity-80 group-hover:opacity-100"
-                :aria-label="$t('Pašalinti failą')"
+                :aria-label="entityText('remove', 'file')"
                 @click="removeNewFile(index)"
               >
                 <X class="h-3.5 w-3.5" />
@@ -146,7 +146,7 @@
             id="support_request_type_id"
             v-model="form.support_request_type_id"
             :options="typeOptions"
-            :placeholder="$t('Pasirinkti tipą')"
+            :placeholder="$t('common.choose_type')"
           />
         </FormFieldWrapper>
 
@@ -294,6 +294,7 @@ import type {
   SupportRequestTaxonomyItem,
   SupportRequestUser,
 } from '@/Types/supportRequests';
+import { entityText } from '@/Utils/entityText';
 
 const props = withDefaults(defineProps<{
   types: SupportRequestTaxonomyItem[];

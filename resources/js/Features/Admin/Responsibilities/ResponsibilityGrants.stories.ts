@@ -9,7 +9,7 @@ import ResponsibilityGrants from './ResponsibilityGrants.vue';
 /** Duties, types and institutions a responsibility is given to, and the form that adds one. */
 const meta = preview.meta({
   ...sheetForm(),
-  title: 'Admin/Forms/People/Responsibility holders',
+  title: 'Admin/Access/Responsibility holders',
   component: ResponsibilityGrants,
   globals: { surface: 'admin' },
   args: {

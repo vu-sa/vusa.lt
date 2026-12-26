@@ -5,7 +5,6 @@
     collection="news"
     :eyebrow
     :title="$t('Naujienos')"
-    :lead="isTrash ? $t('Ištrintos naujienos. Atkurk tai, ko dar reikia.') : undefined"
     default-view="table"
     :item-key="newsKey"
     :columns
@@ -13,14 +12,14 @@
     table-fixed
     :selectable="canBulkEdit"
     :trash="{ resource: 'news', count: deletedCount, active: isTrash }"
-    :search-placeholder="$t('Ieškoti naujienų')"
+    :search-placeholder="entityText('search', 'news')"
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
     <template #actions>
       <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('news.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja naujiena') }}
+          {{ entityText('new', 'news') }}
         </Link>
       </Button>
     </template>
@@ -106,9 +105,9 @@
       <EmptyState
         mode="empty"
         :icon="NewsIcon"
-        :title="isTrash ? $t('Ištrintų naujienų nėra') : $t('Naujienų dar nėra')"
+        :title="isTrash ? entityText('empty_trash', 'news') : entityText('empty', 'news')"
         :description="isTrash ? undefined : $t('Parašyk pirmą naujieną – ji atsiras padalinio puslapyje, kai ją paskelbsi.')"
-        :action-label="canCreate && !isTrash ? $t('Nauja naujiena') : undefined"
+        :action-label="canCreate && !isTrash ? entityText('new', 'news') : undefined"
         :action-href="canCreate && !isTrash ? route('news.create') : undefined"
       />
     </template>
@@ -152,6 +151,7 @@ import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { stripHtml } from '@/Search/admin/Utils/html';
 import type { NewsSearchResult } from '@/Search/core/types';
 import { formatDate, formatDateTime, formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 type NewsRow = NewsSearchResult & {
   tenant_shortname?: string;
@@ -218,7 +218,7 @@ const contentViews = useContentViews('news', () => !isTrash);
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('Naujiena'), class: 'w-72', sortField: 'title' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-32' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-32' },
   { key: 'lang', label: $t('Kalba'), class: 'w-28' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   ...(isTrash ? [] : [{ key: 'date', label: $t('Paskelbimo laikas'), class: 'w-32', sortField: 'publish_time' }]),

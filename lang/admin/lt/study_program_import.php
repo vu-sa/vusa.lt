@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'code_taken' => 'Šis valstybinis kodas jau priskirtas programai. Kodai saugomi ir šiukšlinėje.',
+    'code_taken' => 'Šis valstybinis kodas jau priskirtas programai. Kodai saugomi ir šiukšliadėžėje.',
     'merge_codes' => 'Programų su skirtingais valstybiniais kodais sujungti negalima.',
     'registry_headers' => 'CSV faile trūksta nacionalinio registro stulpelių.',
     'registry_empty' => 'CSV faile nerasta tinkamų Vilniaus universiteto programų.',

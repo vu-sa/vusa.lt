@@ -27,7 +27,7 @@ const editor = (state: Record<string, unknown>) => ({
 
 /** One box above the form for everything about unsaved changes; it shows nothing when all is well. */
 const meta = preview.type<{ args: { state: Record<string, unknown> } }>().meta({
-  title: 'Admin/Forms/Building blocks/Unsaved changes',
+  title: 'Admin UI/Page layouts/Unsaved changes',
   component: ContentRecoveryPanel as unknown as new () => { $props: { state?: Record<string, unknown> } },
   globals: { surface: 'admin' },
   decorators: [() => ({ template: '<div class="max-w-2xl p-4 sm:p-6"><story /></div>' }), formStage()],

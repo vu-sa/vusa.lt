@@ -59,7 +59,7 @@
       <EmptyState
         :mode="source.query.value.trim() || source.activeFilterCount.value ? 'no-results' : 'empty'"
         :icon="MailingListIcon"
-        :title="$t('mailing_lists.empty_title')"
+        :title="entityText('empty', 'mailingList')"
         :description="mailmanConfigured ? $t('mailing_lists.empty_description') : $t('mailing_lists.not_configured')"
       />
     </template>
@@ -85,7 +85,11 @@ import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import { mailingListModes, mailingListSyncStatuses } from '@/Constants/statusIcons';
 import MailingListSheetForm from '@/Features/Admin/MailingLists/MailingListSheetForm.vue';
 import type { MailingListSummary } from '@/Features/Admin/MailingLists/types';
-import { formatDate, formatNearDate, formatRecordDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+import { formatDate, formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
+
+const { formatNearDate } = useDateFormatter();
 
 type MailingListRow = MailingListSummary & { sources_count: number };
 
@@ -155,8 +159,8 @@ function importFromMailman(): void {
   });
 }
 const rowActions = (item: MailingListRow): AdminRecordAction[] => [
-  { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('mailingLists.show', item.id) },
-  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('mailingLists.show', { mailingList: item.id, action: 'edit' }) }] : []),
+  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('mailingLists.show', item.id) },
+  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('mailingLists.show', { mailingList: item.id, action: 'edit' }) }] : []),
   ...(item.address
     ? [{
         key: 'copy',

@@ -1,10 +1,16 @@
-import { ref } from 'vue';
+import type { Decorator } from '@storybook/vue3-vite';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { defineComponent, onUnmounted, ref } from 'vue';
 
 import preview from '#storybook/preview';
 import { TooltipProvider } from '@/Components/ui/tooltip';
 import { defaultPageProps } from '@/mocks/defaultPageProps';
+import { formStage } from '@/mocks/formStory';
+import { inDocsFrame } from '@/mocks/overlayStory';
 import { withPageProps } from '@/mocks/withPageProps';
 
+import type { GanttGroupBy } from './composables/useGanttSettings';
+import type { GanttAgendaLoader } from './types';
 import GanttLegendModal from './GanttLegendModal.vue';
 import MeetingsGantt from './MeetingsGantt.vue';
 
@@ -36,7 +42,7 @@ const member = (id: string, name: string, institution: string, activityCategory:
 
 /** Meetings of each institution over time: icons for meetings, striped bars for check-ins and gaps, faces for members. */
 const meta = preview.meta({
-  title: 'Admin/Statistics/Meetings timeline',
+  title: 'Admin UI/Charts/Meetings timeline',
   component: MeetingsGantt,
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },
@@ -79,4 +85,188 @@ export const Legend = meta.story({
     setup: () => ({ open: ref(true) }),
     template: '<GanttLegendModal :is-open="open" @update:is-open="open = $event" />',
   }),
+});
+
+const chartSettings = (groupBy: GanttGroupBy, zoom = 3): Decorator => () => ({
+  components: {
+    ChartSettings: defineComponent({
+      setup(_, { slots }) {
+        if (inDocsFrame()) return () => slots.default?.();
+
+        const previous = ['gantt-settings', 'gantt-zoom:v2'].map(key => [key, localStorage.getItem(key)] as const);
+        localStorage.setItem('gantt-settings', JSON.stringify({ groupBy }));
+        localStorage.setItem('gantt-zoom:v2', String(zoom));
+        onUnmounted(() => {
+          for (const [key, value] of previous) {
+            if (value === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, value);
+          }
+        });
+        return () => slots.default?.();
+      },
+    }),
+  },
+  template: '<ChartSettings><story /></ChartSettings>',
+});
+
+const chartParts = (canvas: HTMLElement) => {
+  const chart = canvas.querySelector<HTMLElement>('[data-slot="meetings-gantt"]')!;
+  return {
+    chart,
+    labels: chart.firstElementChild as HTMLElement,
+    scroller: chart.querySelector<HTMLElement>('.overflow-auto')!,
+    timeline: chart.querySelector<SVGSVGElement>('.overflow-auto > svg')!,
+  };
+};
+
+const browserCheck = {
+  decorators: [formStage()],
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  parameters: { docs: { story: { inline: false, height: '500px' } } },
+};
+
+export const MeetingTooltip = meta.story({
+  ...browserCheck,
+  decorators: [...browserCheck.decorators, chartSettings('none')],
+  tags: ['variant'],
+  args: {
+    institutions: [institutions[0]!],
+    meetings: [meeting(1, 'senatas', 0, { title: 'Senato posėdis', agenda_items_count: 2 })],
+    gaps: [],
+    dutyMembers: [],
+    inactivePeriods: [],
+    agendaLoader: undefined,
+  },
+  render: args => ({
+    components: { MeetingsGantt },
+    setup() {
+      const finish = ref<(items: Awaited<ReturnType<GanttAgendaLoader>>) => void>();
+      const agendaLoader: GanttAgendaLoader = () => new Promise((resolve) => {
+        finish.value = resolve;
+      });
+
+      return {
+        args,
+        agendaLoader,
+        finishAgenda: () => finish.value?.([{ id: 'a1', title: 'Studijų programos keitimas' }]),
+      };
+    },
+    template: `
+      <div>
+        <MeetingsGantt v-bind="args" :agenda-loader="agendaLoader" />
+        <button type="button" class="sr-only focus:not-sr-only" @click="finishAgenda">Įkelti darbotvarkę</button>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const tooltip = () => canvasElement.querySelector<HTMLElement>('.gantt-unified-tooltip')!;
+    const meeting = () => canvas.getByRole('link', { name: /Senato posėdis/ });
+    await canvas.findByRole('link', { name: /Senato posėdis/ });
+    const user = userEvent.setup();
+    // The first layout pass redraws the chart and replaces the node under the pointer.
+    await waitFor(async () => {
+      await user.unhover(meeting());
+      await user.hover(meeting());
+      expect(tooltip()).toBeVisible();
+      expect(tooltip()).toHaveTextContent(/Kraunama darbotvarkė/i);
+    });
+    // Complete the fixture response without moving the pointer off the meeting.
+    canvas.getByRole('button', { name: 'Įkelti darbotvarkę' }).click();
+    await waitFor(() => expect(tooltip()).toHaveTextContent('Studijų programos keitimas'));
+
+    await user.unhover(meeting());
+    await waitFor(() => expect(tooltip()).not.toBeVisible());
+    const meetingLink = await canvas.findByRole('link', { name: /Senato posėdis/ });
+    meetingLink.focus();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(meetingLink);
+      expect(tooltip()).toBeVisible();
+      expect(tooltip()).toHaveTextContent('Senato posėdis');
+    });
+  },
+});
+
+export const StickyTimelineLabels = meta.story({
+  ...browserCheck,
+  decorators: [...browserCheck.decorators, chartSettings('tenant')],
+  tags: ['variant'],
+  args: {
+    institutions: Array.from({ length: 16 }, (_, index) => ({ id: `row-${index}`, name: `Komitetas ${index + 1}`, tenant_id: 1 })),
+    meetings: [],
+    gaps: [],
+    dutyMembers: [],
+    inactivePeriods: [],
+    height: '180px',
+  },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const { labels, scroller } = chartParts(canvasElement);
+    const group = within(labels).getByText('VU SA', { exact: true });
+    const { top } = group.getBoundingClientRect();
+    scroller.scrollTop = 120;
+
+    await waitFor(() => {
+      expect(scroller.scrollTop).toBe(120);
+      expect(labels.scrollTop).toBe(scroller.scrollTop);
+      expect(group.getBoundingClientRect().top).toBeCloseTo(top, 0);
+    });
+  },
+});
+
+const year = new Date().getFullYear();
+const timelineBounds = { min: `${year - 1}-01-01`, max: `${year + 2}-01-01` };
+const boundedZoom = 9;
+const boundedWidth = (Date.parse(timelineBounds.max) - Date.parse(timelineBounds.min)) / DAY * boundedZoom;
+
+export const BoundedTimelineKeyboard = meta.story({
+  ...browserCheck,
+  decorators: [...browserCheck.decorators, chartSettings('none', boundedZoom)],
+  tags: ['variant'],
+  args: {
+    institutions: [institutions[0]!],
+    meetings: [],
+    gaps: [],
+    dutyMembers: [],
+    inactivePeriods: [],
+    timelineBounds,
+    height: '100%',
+  },
+  render: args => ({
+    components: { MeetingsGantt },
+    setup: () => ({ args }),
+    template: '<div class="h-96"><MeetingsGantt v-bind="args" /></div>',
+  }),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const { chart, labels, scroller, timeline } = chartParts(canvasElement);
+    await waitFor(() => expect(timeline.getBoundingClientRect().width).toBe(boundedWidth));
+    const slider = within(canvasElement).getByRole('slider', { name: 'Mastelis' });
+    slider.focus();
+    const before = scroller.scrollLeft;
+    await expect(before).toBeGreaterThan(0);
+    await expect(before).toBeLessThan(scroller.scrollWidth - scroller.clientWidth - 63);
+    // At maximum zoom the slider leaves the scale alone, so any movement came from the chart.
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(scroller.scrollLeft).toBe(before);
+
+    scroller.scrollLeft = 0;
+    await waitFor(() => expect(scroller.scrollLeft).toBe(0));
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+    await expect(timeline.getBoundingClientRect().width).toBe(boundedWidth);
+    await expect(timeline.getBoundingClientRect().height).toBe(28);
+    // Overlay browsers add a clearance strip. With classic scrollbars there is no strip.
+    const clearance = chart.querySelector<HTMLElement>('[data-slot="gantt-scrollbar-clearance"]');
+    const stripHeight = clearance?.getBoundingClientRect().height ?? 0;
+    await expect(getComputedStyle(labels.querySelector('.grid')!).paddingBottom).toBe(`${stripHeight}px`);
+    await expect(stripHeight === 0 || stripHeight === 14).toBe(true);
+    await expect(chart.getBoundingClientRect().height).toBeLessThan(chart.ownerDocument.documentElement.clientHeight);
+    await expect(scroller.scrollHeight).toBeLessThanOrEqual(scroller.clientHeight);
+  },
 });

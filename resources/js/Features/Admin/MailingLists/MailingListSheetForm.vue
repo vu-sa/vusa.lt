@@ -4,9 +4,9 @@
     required-note
     :created-at="mailingList?.created_at"
     :updated-at="mailingList?.updated_at"
-    :title="mailingList ? $t('mailing_lists.edit.title') : $t('mailing_lists.create.title')"
+    :title="mailingList ? entityText('edit', 'mailingList') : entityText('new', 'mailingList')"
     :description="mailingList ? undefined : $t('mailing_lists.create.description')"
-    :save-label="mailingList ? $t('mailing_lists.edit.submit') : $t('mailing_lists.create.submit')"
+    :save-label="mailingList ? $t('common.save') : $t('mailing_lists.create.submit')"
     :processing="form.processing"
     :dirty="form.isDirty"
     :initial-focus="mailingList ? 'mailing_list_display_name' : 'mailing_list_local_part'"
@@ -49,6 +49,7 @@ import TenantSelectField, { pickDefaultTenantId } from '@/Components/AdminForms/
 import { SheetForm } from '@/Components/Patterns';
 import { Input } from '@/Components/ui/input';
 import { Textarea } from '@/Components/ui/textarea';
+import { entityText } from '@/Utils/entityText';
 
 import type { MailingListSummary } from './types';
 

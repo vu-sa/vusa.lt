@@ -31,7 +31,7 @@ class SeasonTreeService
 
             if (($ornament === null || $ornament->kind !== $data['kind'])
                 && ! in_array($data['kind'], ResolveOrnamentKinds::execute($user, $year), true)) {
-                throw ValidationException::withMessages(['kind' => __('season-tree.kind_unavailable')]);
+                throw ValidationException::withMessages(['kind' => __('season.tree_errors.kind_unavailable')]);
             }
 
             $data += ($ornament?->only(array_keys(self::LOOKS)) ?? self::LOOKS) + ['second_color' => null];
@@ -47,7 +47,7 @@ class SeasonTreeService
             if ($ornament->exists && $ornament->isDirty(['kind', 'color', 'second_color', 'finish', 'cord', 'string_length', 'x', 'y'])
                 && now()->greaterThanOrEqualTo($ornament->hung_at->addMinutes($this->settings->ornament_adjust_minutes))) {
                 if (now()->lessThan($ornament->hung_at->addHours($this->settings->ornament_cooldown_hours))) {
-                    throw ValidationException::withMessages(['ornament' => __('season-tree.cooldown')]);
+                    throw ValidationException::withMessages(['ornament' => __('season.tree_errors.cooldown')]);
                 }
 
                 $ornament->hung_at = now()->toImmutable();
@@ -69,11 +69,11 @@ class SeasonTreeService
         return DB::transaction(function () use ($user, $year, $greeting, $border): TreeOrnament {
             $this->ensureOpen($year);
             $ornament = TreeOrnament::query()->where('year', $year)->where('user_id', $user->id)->lockForUpdate()->first();
-            abort_if($ornament === null, 403, __('season-tree.hang_first'));
+            abort_if($ornament === null, 403, __('season.tree_errors.hang_first'));
 
             if ($border !== null && $border !== $ornament->border
                 && ! in_array($border, OrnamentLooks::allowed($this->rewards->tiers($user, $year))['border'], true)) {
-                throw ValidationException::withMessages(['border' => __('season-tree.look_unavailable')]);
+                throw ValidationException::withMessages(['border' => __('season.tree_errors.look_unavailable')]);
             }
 
             $ornament->update([
@@ -131,7 +131,7 @@ class SeasonTreeService
         $current = $this->season->current();
 
         if ($current === null || $current->year !== $year || ! AdventCalendar::canOpen($current, $day, now())) {
-            throw ValidationException::withMessages(['day' => __('season-tree.door_shut')]);
+            throw ValidationException::withMessages(['day' => __('season.tree_errors.door_shut')]);
         }
 
         $door = AdventDoor::query()->createOrFirst(['year' => $year, 'user_id' => $user->id, 'day' => $day], ['opened_at' => now()]);
@@ -165,7 +165,7 @@ class SeasonTreeService
 
         foreach ($needsTier as $look) {
             if (! in_array($data[$look], $allowed[$look], true)) {
-                throw ValidationException::withMessages([$look => __('season-tree.look_unavailable')]);
+                throw ValidationException::withMessages([$look => __('season.tree_errors.look_unavailable')]);
             }
         }
     }
@@ -173,7 +173,7 @@ class SeasonTreeService
     private function ensureOpen(int $year): void
     {
         if (! $this->season->treeIsOpen($year)) {
-            throw ValidationException::withMessages(['year' => __('season-tree.closed')]);
+            throw ValidationException::withMessages(['year' => __('season.tree_errors.closed')]);
         }
     }
 }

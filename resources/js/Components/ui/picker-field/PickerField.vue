@@ -62,7 +62,7 @@
           v-if="clearable && text && !disabled && variant !== 'ghost'"
           type="button"
           class="absolute inset-y-0 right-0 z-1 flex w-9 items-center justify-center rounded-r-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:w-11"
-          :aria-label="$t('Išvalyti')"
+          :aria-label="$t('common.clear')"
           @click="emit('clear')"
         >
           <X class="size-4" aria-hidden="true" />

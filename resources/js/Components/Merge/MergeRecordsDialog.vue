@@ -81,10 +81,10 @@
 
       <DialogFooter>
         <Button variant="outline" @click="close">
-          {{ $t('Atšaukti') }}
+          {{ $t('common.cancel') }}
         </Button>
         <Button variant="brand" voice="sentence" data-slot="merge-submit" :disabled="!targetId || isSubmitting || submitDisabled" @click="submit">
-          {{ $t('Sujungti') }}
+          {{ $t('common.merge') }}
         </Button>
       </DialogFooter>
     </DialogContent>

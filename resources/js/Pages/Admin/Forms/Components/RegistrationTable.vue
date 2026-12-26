@@ -4,7 +4,7 @@
       <SearchField
         v-model="search"
         data-admin-collection-search
-        :placeholder="$t('tables.search_placeholder')"
+        :placeholder="$t('common.search_placeholder')"
         class="w-full max-w-sm"
       />
       <DataTableFilter
@@ -278,7 +278,7 @@ const formatFieldValue = (key: string, value: unknown): string => {
   if (key === 'created_at') return formatDateTime(value as string) || String(value);
 
   const field = formFields.value.find(({ id }) => String(id) === key);
-  if (field?.type === 'boolean') return value ? $t('Taip') : $t('Ne');
+  if (field?.type === 'boolean') return value ? $t('common.yes') : $t('common.no');
   if (!field || !['enum', 'select'].includes(field.type)) return String(value);
 
   const choice = choicesOf(field).find(option => String(option.value) === String(value));
@@ -293,7 +293,7 @@ const registrationColumns = computed<RegistrationColumn[]>(() => {
   const columns: RegistrationColumn[] = [
     {
       id: 'actions',
-      header: () => <span class="sr-only">{$t('Veiksmai')}</span>,
+      header: () => <span class="sr-only">{$t('common.actions')}</span>,
       cell: ({ row }) => (
         <div class="flex justify-center">
           <Button

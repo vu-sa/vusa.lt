@@ -116,7 +116,7 @@ describe('DutyForm.vue — reactive headline', () => {
     // instead of the live `form` state, so it silently rendered nothing forever.
     expect(wrapper.find('[data-testid="duty-ending-masculine"]').exists()).toBe(false);
     expect(wrapper.text()).not.toContain('jie (they)');
-    expect(wrapper.get('h1').text()).toBe('Nauja pareigybė');
+    expect(wrapper.get('h1').text()).toBe('entity_actions.new:duty');
   });
 
   it('updates the headline with live masculine/feminine inflection as the admin types', async () => {
@@ -127,7 +127,7 @@ describe('DutyForm.vue — reactive headline', () => {
     await nextTick();
 
     expect(wrapper.get('h1').text()).toContain('Komunikacijos koordinator');
-    expect(wrapper.get('[data-testid="form-page-bar-title"]').text()).toBe('Nauja pareigybė');
+    expect(wrapper.get('[data-testid="form-page-bar-title"]').text()).toBe('entity_actions.new:duty');
     const field = wrapper.get('input#duty-name').element.closest('[data-slot="form-field"]');
     expect(field?.querySelector('[data-testid="duty-ending-trigger"]')).toBeNull();
     expect(wrapper.text()).toContain('forms.helpers.duty_name_inflected_hint');

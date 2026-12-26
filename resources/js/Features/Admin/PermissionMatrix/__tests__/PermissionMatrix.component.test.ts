@@ -118,7 +118,7 @@ describe('PermissionMatrix', () => {
 
     expect(wrapper.find('[data-resource="meetings"] [data-testid="cell-permanent"]').exists()).toBe(false);
     expect(wrapper.find('[data-resource="mailingLists"] [data-testid="cell-permanent"]').exists()).toBe(true);
-    expect(wrapper.get('[data-cell="mailingLists.delete"]').attributes('aria-label')).toMatch(/negrįžtamai|permanently|delete_permanent/);
+    expect(wrapper.get('[data-cell="mailingLists.delete"]').attributes('aria-label')).toMatch(/visam laikui|permanently|delete_permanent/);
   });
 
   it('opens read-only on the granted resources, without anything to save', () => {

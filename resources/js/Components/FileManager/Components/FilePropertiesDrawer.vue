@@ -46,7 +46,7 @@
             @click="$emit('insert')"
           >
             <Link2 class="size-4" aria-hidden="true" />
-            {{ $t('files.ui.insert') }}
+            {{ $t('common.insert') }}
           </Button>
 
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-y border-border py-3 text-xs">
@@ -85,11 +85,11 @@
             </Button>
             <Button variant="outline" voice="sentence" @click="$emit('copyLink')">
               <Link2 class="size-4" aria-hidden="true" />
-              {{ $t('files.ui.copy_link') }}
+              {{ $t('common.copy_link') }}
             </Button>
             <Button variant="outline" voice="sentence" as="a" :href="originalUrl" :download="file.name">
               <Download class="size-4" aria-hidden="true" />
-              {{ $t('files.ui.download') }}
+              {{ $t('common.download') }}
             </Button>
             <template v-if="!selectionMode">
               <Button v-if="abilities.update" variant="outline" voice="sentence" @click="$emit('rename')">
@@ -130,7 +130,7 @@
             @click="$emit('delete')"
           >
             <Trash2 class="size-4" aria-hidden="true" />
-            {{ $t('files.ui.delete') }}
+            {{ $t('common.delete') }}
           </Button>
         </div>
       </template>

@@ -61,7 +61,7 @@
               <Button
                 size="icon-sm"
                 variant="ghost"
-                :aria-label="$t('Uždaryti')"
+                :aria-label="$t('common.close')"
                 @click="popoverOpen = false"
               >
                 <X class="size-4" />
@@ -82,7 +82,7 @@
               {{ $t('Ieškoma…') }}
             </div>
             <div v-else-if="searchResults.length === 0 && searchQuery.length >= 2" class="p-3 text-center text-sm text-muted-foreground">
-              {{ $t('Narių nerasta') }}
+              {{ entityText('not_found', 'user') }}
             </div>
             <div v-else-if="searchQuery.length < 2 && searchQuery.length > 0" class="p-3 text-center text-sm text-muted-foreground">
               {{ $t('Įvesk bent 2 simbolius') }}
@@ -120,7 +120,7 @@
         data-slot="impersonation-bar-close"
         size="icon-sm"
         variant="ghost"
-        :aria-label="$t('Uždaryti')"
+        :aria-label="$t('common.close')"
         @click="dismissed = true"
       >
         <X class="size-4" />
@@ -143,6 +143,7 @@ import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/Components/ui/popover';
 import { reloadDocument } from '@/Utils/reloadDocument';
+import { entityText } from '@/Utils/entityText';
 
 defineOptions({
   inheritAttrs: false,

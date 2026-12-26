@@ -89,7 +89,7 @@ describe('IndexDuty', () => {
       meta: { total: 1, per_page: 20, current_page: 1, last_page: 1 },
     } });
 
-    await wrapper.get('[data-testid="dropdown-menu-content"] [data-action="forceDelete"]').trigger('click');
+    await wrapper.get('[data-testid="dropdown-menu-content"] [data-action^="forceDelete"]').trigger('click');
     await wrapper.get('[data-testid="confirm-deletion"]').trigger('click');
     const options = vi.mocked(router.delete).mock.calls.at(-1)?.[1];
     expect(wrapper.findAll('[data-testid="row"]')).toHaveLength(1);

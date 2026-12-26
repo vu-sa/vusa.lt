@@ -20,7 +20,7 @@
     <div class="absolute right-3 top-3 flex flex-col gap-1">
       <button
         type="button"
-        :title="$t('Priartinti')"
+        :title="$t('common.zoom_in')"
         class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground backdrop-blur transition-colors hover:bg-accent"
         @click="zoomBy(1.3)"
       >
@@ -28,7 +28,7 @@
       </button>
       <button
         type="button"
-        :title="$t('Atitolinti')"
+        :title="$t('common.zoom_out')"
         class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground backdrop-blur transition-colors hover:bg-accent"
         @click="zoomBy(1 / 1.3)"
       >
@@ -36,7 +36,7 @@
       </button>
       <button
         type="button"
-        :title="$t('Atstatyti vaizdą')"
+        :title="$t('common.reset_view')"
         class="flex size-8 items-center justify-center rounded-md border bg-background/90 text-foreground backdrop-blur transition-colors hover:bg-accent"
         @click="resetZoom"
       >

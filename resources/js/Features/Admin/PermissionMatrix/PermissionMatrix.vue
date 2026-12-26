@@ -147,7 +147,7 @@
         {{ $t('responsibilities.matrix.discard') }}
       </Button>
       <Button variant="brand" :disabled="processing" data-testid="matrix-save" @click="emit('save', draft.names.value)">
-        {{ $t('Išsaugoti') }}
+        {{ $t('common.save') }}
       </Button>
     </div>
   </div>

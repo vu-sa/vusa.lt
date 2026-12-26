@@ -102,7 +102,7 @@
           {{ $t('Prisijungimai pagal įrenginį (30 d.)') }}
         </h2>
         <p class="text-sm text-muted-foreground">
-          {{ $t('Iš viso') }}: <span class="tabular-nums">{{ deviceMetrics.summary.total_logins }}</span>
+          {{ $t('common.total') }}: <span class="tabular-nums">{{ deviceMetrics.summary.total_logins }}</span>
         </p>
       </div>
       <dl class="grid grid-cols-2 gap-px border border-border bg-border lg:grid-cols-4">
@@ -162,7 +162,7 @@
           {{ $t('Sąrašų naudojimas (30 d.)') }}
         </h2>
         <p class="text-sm text-muted-foreground">
-          {{ $t('Iš viso') }}: <span class="tabular-nums">{{ listMetrics.total }}</span>
+          {{ $t('common.total') }}: <span class="tabular-nums">{{ listMetrics.total }}</span>
         </p>
       </div>
       <Table v-if="listMetrics.records.length">
@@ -182,7 +182,7 @@
               {{ $t('Kortelės') }}
             </TableHead>
             <TableHead class="text-right">
-              {{ $t('Iš viso') }}
+              {{ $t('common.total') }}
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -223,7 +223,9 @@ import { ConfirmDialog, StatusBadge } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table';
 import type { StatusPresentation } from '@/Constants/statusIcons';
-import { formatNearDate } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
+
+const { formatNearDate } = useDateFormatter();
 
 type ServiceStatus = Record<string, unknown> & { status?: string; error?: string; message?: string };
 interface DeviceMetricRow { date: string; phone_logins: number; tablet_logins: number; desktop_logins: number; pwa_launches: number }

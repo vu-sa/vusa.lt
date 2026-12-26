@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="form.title || (isCreate ? $t('Naujas baneris') : $t('Baneris'))"
+    :title="form.title || (isCreate ? entityText('new', 'banner') : $t('Baneris'))"
     :bar-title
     entity-type="banner"
     :required-note="true"
@@ -99,9 +99,8 @@
 
     <template v-if="enableDelete && !isCreate" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti banerį')"
-        :title="$t('Ištrinti banerį?')"
-        :description="$t('Ar tikrai nori perkelti šį banerį į šiukšliadėžę?')"
+        entity="banner"
+        :name="barTitle"
         @confirm="emit('delete')"
       />
     </template>
@@ -125,6 +124,7 @@ import ImageUpload from '@/Components/FileUpload/ImageUpload.vue';
 import { contentStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import type { ImageData } from '@/Types/media';
 import { safeHref } from '@/Utils/safeHref';
+import { entityText } from '@/Utils/entityText';
 
 const props = withDefaults(defineProps<{
   banner: Partial<App.Entities.Banner> & Record<string, unknown>;
@@ -170,7 +170,7 @@ const isMainTenant = computed(() =>
 const fieldIds = { title: 'title', link_url: 'link_url', tenant_id: 'tenant_id', is_active: 'is_active', image_media: 'image_media' };
 
 const barTitle = computed(() =>
-  isCreate.value ? $t('Naujas baneris') : (props.banner.title?.trim() || $t('Baneris')));
+  isCreate.value ? entityText('new', 'banner') : (props.banner.title?.trim() || $t('Baneris')));
 
 const currentStatusPresentation = computed<StatusPresentation>(() =>
   props.banner.is_active ? contentStatuses.published : contentStatuses.draft);

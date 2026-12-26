@@ -7,7 +7,7 @@ import EditAtstovavimasSettings from './EditAtstovavimasSettings.vue';
 /** Which institutions and terms representation statistics count. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Settings/Representation',
+  title: 'Admin/Settings/Representation',
   component: EditAtstovavimasSettings,
   globals: { surface: 'admin' },
   argTypes: {

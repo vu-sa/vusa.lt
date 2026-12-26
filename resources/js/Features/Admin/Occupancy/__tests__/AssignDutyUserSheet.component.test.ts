@@ -414,7 +414,7 @@ describe('AssignDutyUserSheet.vue', () => {
     it('asks for the duty and treats the member as fixed', () => {
       const wrapper = mountSheet({ duty: null, user: person });
 
-      expect(wrapper.text()).toContain('Pridėti pareigybę');
+      expect(wrapper.text()).toContain('entity_actions.add:duty');
       expect(wrapper.find('[data-testid="duty-search"]').exists()).toBe(true);
       expect(wrapper.find('[data-testid="member-search"]').exists()).toBe(false);
       expect(wrapper.text()).toContain('Ona');
@@ -529,7 +529,7 @@ describe('AssignDutyUserSheet.vue', () => {
     it('shows the member and no search, and reads the description as translations', () => {
       const wrapper = mountSheet({ dutiable, duty: null });
 
-      expect(wrapper.text()).toContain('Redaguoti pareigybės laikotarpį');
+      expect(wrapper.text()).toContain('entity_actions.edit:dutiable');
       expect(wrapper.text()).toContain('Jonas Jonaitis');
       expect(wrapper.text()).toContain('Sekretorius');
       expect(wrapper.find('[data-testid="member-search"]').exists()).toBe(false);
@@ -591,7 +591,7 @@ describe('AssignDutyUserSheet.vue', () => {
     it('asks before deleting the assignment', async () => {
       const wrapper = mountSheet({ dutiable, duty: null });
 
-      const deleteButton = wrapper.findAll('button').find(b => b.text() === 'Ištrinti');
+      const deleteButton = wrapper.findAll('button').find(b => b.text() === 'common.delete');
       await deleteButton!.trigger('click');
 
       expect(wrapper.find('[data-testid="confirm"]').exists()).toBe(true);
@@ -601,7 +601,7 @@ describe('AssignDutyUserSheet.vue', () => {
       const wrapper = mountSheet({ dutiable: { ...dutiable, start_date: '2027-01-01' }, duty: null });
 
       expect(wrapper.findAll('button').some(b => b.text().includes('Užbaigti pareigas'))).toBe(false);
-      expect(wrapper.findAll('button').some(b => b.text() === 'Ištrinti')).toBe(true);
+      expect(wrapper.findAll('button').some(b => b.text() === 'common.delete')).toBe(true);
     });
 
     it('locks dates and hides ending or deleting for an ex-officio term', () => {

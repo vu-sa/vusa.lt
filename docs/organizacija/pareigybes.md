@@ -462,10 +462,10 @@ ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), Superadminis
    - Tipai, atsakomybės, tiesiogiai suteiktos teisės, padalinių kvotos, ankstesni pavadinimai,
      pirmtakių ryšiai, tikslai, komentarai, failai ir užduotys perkeliami į pagrindinę pareigybę (be dubliavimo).
    - Pagrindinės pareigybės nariai iškart gauna perkeltų atsakomybių prieigą.
-   - Sujungtos pareigybės **ištrinamos visam laikui** – į šiukšlinę jos nepatenka, o sujungimas
+   - Sujungtos pareigybės **ištrinamos visam laikui** – į šiukšliadėžę jos nepatenka, o sujungimas
      įrašomas pagrindinės pareigybės pakeitimų istorijoje.
 
-### Šiukšlinė {#trynimas}
+### Šiukšliadėžė {#trynimas}
 
 - Pareigybės ištrynimas per **⋯ → Ištrinti pareigybę** perkelia ją į šiukšliadėžę.
 - Pareigybės su dabartiniais ar būsimais nariais ištrinti negalima: pirmiau užbaik jų pareigas.
@@ -488,7 +488,7 @@ ir „Atstovė taryboje“, arba dublikatas dėl rašybos klaidos), Superadminis
 | Pažymėti pareigybę nebeveikiančia, tvarkyti ankstesnius pavadinimus ir pirmtakes | – | ✓ | – | ✓, visų padalinių | ✓ |
 | Sujungti pareigybes | – | – | – | – | ✓ |
 | Pridėti pareigybės atsakomybes | – | ✓, tik savo turimas | – | ✓, tik savo turimas | ✓ |
-| Ištrinti pareigybę į šiukšlinę / atkurti | – | ✓ | – | ✓ | ✓ |
+| Ištrinti pareigybę į šiukšliadėžę / atkurti | – | ✓ | – | ✓ | ✓ |
 | Ištrinti pareigybę visam laikui (tik be istorijos) | – | – | – | ✓ | ✓ |
 
 **Revizuoti VU SA veiklą** mato visų padalinių pareigybes ir gali redaguoti tik savo pareigybes.

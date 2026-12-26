@@ -17,9 +17,12 @@ interface RecordHeaderArgs {
   pending: boolean;
 }
 
-/** Building blocks for `RecordPage` headers: contextual alerts, next actions, and status menus. */
+/**
+ * Use these record header parts for a contextual alert, a next action or an editable status.
+ * Use StatusBadge when the status is only for reading.
+ */
 const meta = preview.type<{ args: RecordHeaderArgs }>().meta({
-  title: 'Admin/Patterns/Record header',
+  title: 'Admin UI/Record parts/Record header',
   component: RecordAlert,
   subcomponents: { RecordNextActions, RecordStatusMenu },
   globals: { surface: 'admin' },

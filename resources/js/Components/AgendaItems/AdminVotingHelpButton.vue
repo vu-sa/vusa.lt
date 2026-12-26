@@ -93,7 +93,7 @@
 
         <DialogFooter>
           <Button variant="brand" @click="showModal = false">
-            {{ $t('Supratau') }}
+            {{ $t('common.got_it') }}
           </Button>
         </DialogFooter>
       </DialogContent>

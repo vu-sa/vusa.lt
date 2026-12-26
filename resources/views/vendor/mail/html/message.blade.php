@@ -3,7 +3,7 @@
 {{-- Header --}}
 <x-slot:header>
 <x-mail::header :url="config('app.url')">
-{{ $public ? 'VU SA' : 'Mano VU SA' }}
+{{ __($public ? 'VU SA' : 'Mano VU SA') }}
 </x-mail::header>
 </x-slot:header>
 

@@ -33,15 +33,15 @@ describe('RCBlockItemList', () => {
     const wrapper = mountList([{ title: 'Only' }]);
 
     expect(wrapper.find('button[title="Remove item"]').exists()).toBe(false);
-    expect(wrapper.get('button[title="rich-content.move_up"]').attributes('disabled')).toBeDefined();
-    expect(wrapper.get('button[title="rich-content.move_down"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('button[title="common.move_up"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('button[title="common.move_down"]').attributes('disabled')).toBeDefined();
   });
 
   it('disables move buttons at list boundaries and moves items within bounds', async () => {
     const wrapper = mountList([{ title: 'First' }, { title: 'Second' }]);
 
-    const upButtons = wrapper.findAll('button[title="rich-content.move_up"]');
-    const downButtons = wrapper.findAll('button[title="rich-content.move_down"]');
+    const upButtons = wrapper.findAll('button[title="common.move_up"]');
+    const downButtons = wrapper.findAll('button[title="common.move_down"]');
 
     expect(upButtons[0]!.attributes('disabled')).toBeDefined();
     expect(upButtons[1]!.attributes('disabled')).toBeUndefined();

@@ -29,7 +29,7 @@ const banners = [
 
 /** Partner row above the public footer: logos share a height limit, and a banner without one shows its title. */
 const meta = preview.meta({
-  title: 'Public/Partner banners',
+  title: 'Public/Blocks/Partner banners',
   component: PartnersBanner,
   globals: { surface: 'public' },
   args: { banners },

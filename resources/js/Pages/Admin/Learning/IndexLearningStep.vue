@@ -151,9 +151,9 @@ const columns = computed<CollectionColumn[]>(() => [
 ]);
 
 const rowActions = (step: LearningLibraryStep): CollectionRowAction[] => [
-  { key: 'open', role: 'open' as const, label: $t('Atidaryti'), icon: Eye, href: route('learningSteps.show', step.id) },
+  { key: 'open', role: 'open' as const, label: $t('common.open'), icon: Eye, href: route('learningSteps.show', step.id) },
   ...(step.canUpdate
-    ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil, href: route('learningSteps.edit', step.id) }]
+    ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('learningSteps.edit', step.id) }]
     : []),
 ];
 

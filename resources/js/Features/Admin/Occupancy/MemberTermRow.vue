@@ -35,7 +35,7 @@
       <div v-if="canManage" class="flex shrink-0 items-center gap-2">
         <Button variant="ghost" size="sm" class="u-touch" data-testid="member-term-edit" @click="emit('edit')">
           <Edit3 class="size-3.5" />
-          {{ $t('Redaguoti') }}
+          {{ $t('common.edit') }}
         </Button>
         <Button v-if="canEnd" variant="ghost" size="sm" class="u-touch" @click="emit('end')">
           <CalendarCheck class="size-3.5" />
@@ -56,9 +56,11 @@ import UserPopover from '@/Components/Avatars/UserPopover.vue';
 import { useUserLink } from '@/Components/Avatars/useUserLink';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import { Button } from '@/Components/ui/button';
-import { formatDateWith } from '@/Utils/dateTime';
+import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { termStatus } from '@/Utils/occupancy';
 import { studyScopeLabel } from '@/Utils/studyLevels';
+
+const { formatDateWith } = useDateFormatter();
 
 const props = defineProps<{
   user: {

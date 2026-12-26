@@ -2,9 +2,9 @@
   <SheetForm v-model:open="open" :title="$t(audience ? 'learning_library.audiences.edit' : 'learning_library.audiences.add')" :dirty="form.isDirty" :disabled="!complete || pickingInstitution" required-note @submit="save">
     <div v-if="pickingInstitution" class="space-y-3">
       <Button type="button" variant="ghost" voice="sentence" class="min-h-11" @click="pickingInstitution = false">
-        {{ $t('Atgal') }}
+        {{ $t('common.back') }}
       </Button>
-      <InlineCollectionSelect collection="institutions" :base-filter-by="canTargetEverywhere ? undefined : `tenant_id:=[${tenants.map(tenant => tenant.id).join(',') || '-1'}]`" :confirm-label="$t('Pasirinkti')" @confirm="pickInstitution" />
+      <InlineCollectionSelect collection="institutions" :base-filter-by="canTargetEverywhere ? undefined : `tenant_id:=[${tenants.map(tenant => tenant.id).join(',') || '-1'}]`" :confirm-label="$t('common.select')" @confirm="pickInstitution" />
     </div>
     <template v-else>
       <p v-if="fixedTarget" class="text-sm font-semibold">
@@ -16,11 +16,11 @@
         </FormFieldWrapper>
         <DutySearchField v-if="form.type === LearningAudienceType.Duty" v-model="selectedDuty" :tenant-ids="canTargetEverywhere ? undefined : tenants.map(tenant => tenant.id)" />
         <FormFieldWrapper v-else-if="form.type === LearningAudienceType.DutyType || form.type === LearningAudienceType.InstitutionType" id="audience-target" :label="$t('learning_library.audiences.target')" required>
-          <TypeTreeSelect id="audience-target" v-model="form.source_id" :types="targetTypes" as-string :placeholder="$t('Pasirinkti')" />
+          <TypeTreeSelect id="audience-target" v-model="form.source_id" :types="targetTypes" as-string :placeholder="$t('common.select')" />
         </FormFieldWrapper>
         <FormFieldWrapper v-else-if="form.type === LearningAudienceType.Responsibility" id="audience-responsibility" :label="$t('learning_library.audiences.target')" required>
           <SingleSelect v-if="responsibilities.length > 16" v-model="selectedResponsibility" :options="responsibilities" label-field="title" value-field="id" />
-          <NativeSelect v-else id="audience-responsibility" v-model="form.source_id" :placeholder-value="null" :options="responsibilities.map(item => ({ value: item.id, label: item.title }))" :placeholder="$t('Pasirinkti')" />
+          <NativeSelect v-else id="audience-responsibility" v-model="form.source_id" :placeholder-value="null" :options="responsibilities.map(item => ({ value: item.id, label: item.title }))" :placeholder="$t('common.select')" />
         </FormFieldWrapper>
         <FormFieldWrapper v-else-if="form.type === LearningAudienceType.Institution" id="audience-institution" :label="$t('learning_library.audiences.target')" required>
           <Button id="audience-institution" type="button" variant="outline" voice="sentence" class="min-h-11 w-full justify-start whitespace-normal text-left" @click="pickingInstitution = true">
@@ -29,7 +29,7 @@
         </FormFieldWrapper>
         <TenantSelectField v-if="!canTargetEverywhere" id="audience-tenant" v-model="form.tenant_id" :tenants />
         <FormFieldWrapper v-else id="audience-tenant" :label="$t('learning_library.fields.tenant')">
-          <NativeSelect id="audience-tenant" v-model="form.tenant_id" :placeholder-value="null" placeholder-selectable :options="tenants.map(tenant => ({ value: tenant.id, label: tenant.shortname }))" :placeholder="$t('learning_library.audiences.all_units')" />
+          <NativeSelect id="audience-tenant" v-model="form.tenant_id" :placeholder-value="null" placeholder-selectable :options="tenants.map(tenant => ({ value: tenant.id, label: tenant.shortname }))" :placeholder="entityText('all', 'tenant')" />
         </FormFieldWrapper>
       </template>
       <FormFieldWrapper v-if="!isSystem" id="audience-importance" :label="$t('learning_library.fields.importance')" :hint="$t('learning_library.fields.importance_hint')" required>
@@ -68,6 +68,7 @@ import InlineCollectionSelect from '@/Components/Pickers/InlineCollectionSelect.
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import DutySearchField, { type DutyHit } from '@/Features/Admin/Occupancy/DutySearchField.vue';
 import { LearningAudienceType, LearningImportance, LearningStage, LearningStepKind } from '@/Types/enums';
+import { entityText } from '@/Utils/entityText';
 
 import type { LearningAudienceDraft, LearningAudienceOptions } from './types';
 

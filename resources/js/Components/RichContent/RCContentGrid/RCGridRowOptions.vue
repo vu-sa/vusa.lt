@@ -25,17 +25,17 @@
         <div v-if="canMoveUp || canMoveDown" class="flex items-center gap-2">
           <Button type="button" variant="outline" size="sm" :disabled="!canMoveUp" @click="$emit('move-up')">
             <IFluentArrowUp24Regular class="mr-1 size-4" />
-            {{ $t('rich-content.move_up') }}
+            {{ $t('common.move_up') }}
           </Button>
           <Button type="button" variant="outline" size="sm" :disabled="!canMoveDown" @click="$emit('move-down')">
             <IFluentArrowDown24Regular class="mr-1 size-4" />
-            {{ $t('rich-content.move_down') }}
+            {{ $t('common.move_down') }}
           </Button>
         </div>
         <div :class="(canMoveUp || canMoveDown) && 'border-t border-border pt-3'">
           <Button type="button" variant="destructive" size="sm" :disabled="!canRemove" @click="$emit('remove')">
             <IFluentDelete24Regular class="mr-1 size-4" />
-            {{ $t('rich-content.grid_remove_row') }}
+            {{ $t('common.remove_row') }}
           </Button>
         </div>
       </div>

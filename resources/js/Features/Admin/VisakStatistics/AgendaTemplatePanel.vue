@@ -129,7 +129,7 @@ const groupsBy = (view: string) => split(view).map(({ key, label, items }) => ({
 }));
 
 const table = computed(() => [
-  ['', ...markStates.map(text), text('differs'), $t('visak.statistics.total')],
+  ['', ...markStates.map(text), text('differs'), $t('common.total')],
   ...views.value.flatMap(({ id }) => split(id)).map(({ label, items }) => [
     label,
     ...markStates.map(state => items.filter(item => stateOf(item) === state).length),

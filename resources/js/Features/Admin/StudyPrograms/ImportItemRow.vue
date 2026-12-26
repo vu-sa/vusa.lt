@@ -69,7 +69,7 @@ const facts = computed(() => [
   changes('tenant') ? null : props.item.tenant,
   changes('degree') ? null : degreeLabel(props.item.degree),
   props.item.languages && !changes('languages') ? studyLanguagesLabel(props.item.languages) : null,
-  props.item.restores ? $t('bus atkurta iš šiukšlinės') : null,
+  props.item.restores ? $t('bus atkurta iš šiukšliadėžės') : null,
   props.item.deregistered_on ? $t('išregistruota :date', { date: props.item.deregistered_on }) : null,
 ].filter(Boolean).join(' · '));
 
@@ -81,7 +81,7 @@ function fieldLabel(field: ImportChange['field']): string {
     case 'name_lt': return $t('Pavadinimas');
     case 'name_en': return $t('Pavadinimas anglų kalba');
     case 'degree': return $t('Laipsnis');
-    case 'tenant': return $t('Padalinys');
+    case 'tenant': return $t('forms.fields.tenant');
     case 'languages': return $t('Dėstymo kalba');
     case 'offered': return $t('Priskiriant narius');
   }

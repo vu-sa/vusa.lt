@@ -33,6 +33,10 @@ const states = {
 type State = keyof typeof states;
 const isManager = (state: State) => ['folders', 'folderLoading', 'removed', 'unavailable'].includes(state);
 
+/**
+ * Staff use the admin document archive to search indexed documents or browse SharePoint folders.
+ * Use the file manager for files uploaded directly to the site.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexDocument, {
     routeName: 'documents.index',
@@ -65,7 +69,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       ...documentFolderRoutes(state === 'folderLoading' ? 'pending' : state === 'removed' ? 'removed' : 'ready'),
     }),
   }),
-  title: 'Admin/Collections/Documents',
+  title: 'Admin/Files/Document list',
   component: IndexDocument as Component,
   globals: { surface: 'admin' },
 });

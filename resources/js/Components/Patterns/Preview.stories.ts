@@ -14,7 +14,7 @@ const agenda = ['Dėl studijų programų atnaujinimo', 'Dėl stipendijų fondo p
 
 /** Split-view record preview pane used beside collections, on the glass its frame there brings. */
 const meta = preview.type<{ args: { loading: boolean } }>().meta({
-  title: 'Admin/Patterns/Preview',
+  title: 'Admin UI/Overlays/Preview',
   component: PreviewPane,
   subcomponents: { PreviewFacts, PreviewFact, PreviewSection, PreviewChipList },
   globals: { surface: 'admin' },

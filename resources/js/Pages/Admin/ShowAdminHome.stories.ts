@@ -74,7 +74,7 @@ const busyMember = () => ({
 /** What a student representative sees after signing in; a new member has nothing waiting yet. */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...adminPage({ routeName: 'dashboard', apiRoutes: actionWindowRoutes, pageProps: { adminNavigation: { workspaces: representativeWorkspaces } } }),
-  title: 'Admin/Pages/Home/Page',
+  title: 'Admin/Home and account/Home page',
   component: ShowAdminHome as Component,
   globals: { surface: 'admin' },
   argTypes: { state: { control: 'inline-radio', options: ['busy', 'new'] } },
@@ -95,6 +95,6 @@ const highPhoto = { pageProps: { auth: { ...auth, user: { ...auth.user, ui_prefe
 
 export const HighPhoto = meta.story({ parameters: highPhoto });
 
-export const HighPhotoPhone = meta.story({ ...phoneStory, parameters: highPhoto });
+export const HighPhotoPhone = meta.story({ ...phoneStory, parameters: highPhoto, tags: ['variant'] });
 
 export const BusyPhone = meta.story({ ...phoneStory });

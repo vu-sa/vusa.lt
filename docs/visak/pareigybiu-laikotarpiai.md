@@ -180,7 +180,7 @@ Pažymėk juostą grafike arba varnelę prie vardo (su **Ctrl / ⌘** – kelias
   nei 45 dienas, laikoma sąmoninga ir nekeičiama;
 - **Užbaigti** – nustato pabaigos datą neterminuotam laikotarpiui (galima pasirinkti datą arba
   greitąją parinktį „Vakar“);
-- **↗** – atveria [vieno laikotarpio formą](#laikotarpis); **šiukšlinė** – pašalina laikotarpį
+- **↗** – atveria [vieno laikotarpio formą](#laikotarpis); **šiukšliadėžė** – pašalina laikotarpį
   (atkurti nebus galima);
 - pažymėjus kelis: **Taikyti datas** visiems iš karto, o to paties žmogaus tos pačios pareigybės
   laikotarpius – **Sujungti** į vieną (nuo ankstyviausios pradžios iki vėliausios pabaigos). Išsaugomas

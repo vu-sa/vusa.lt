@@ -5,7 +5,7 @@
     :current-count
     :total-count="total"
     :loading="isFetching"
-    :empty-text="$t('Narių nėra')"
+    :empty-text="entityText('none', 'user')"
     @open="load"
   />
   <span v-else class="text-muted-foreground">—</span>
@@ -16,6 +16,7 @@ import { computed, shallowRef } from 'vue';
 
 import { useApi } from '@/Composables/useApi';
 import MemberTermsSummary from '@/Components/Users/MemberTermsSummary.vue';
+import { entityText } from '@/Utils/entityText';
 
 interface MemberTerm {
   name: string;

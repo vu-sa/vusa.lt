@@ -219,7 +219,7 @@ const relatedPages = computed(() => Object.fromEntries(props.related.map(page =>
 const { checked, saving, failed } = useStepProgress(toRef(props, 'item'), readonly);
 const subjectsOpen = ref(false);
 const actions = computed<AdminRecordAction[]>(() => props.canUpdate
-  ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, href: route('knowledgeItems.edit', props.item.id) }]
+  ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, href: route('knowledgeItems.edit', props.item.id) }]
   : []);
 const { formatDate } = useDateFormatter();
 const viewerItem = computed(() => props.inPath ? props.item : { ...props.item, importance: null });

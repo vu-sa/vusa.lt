@@ -13,6 +13,10 @@ import ShowStudentReps from './ShowStudentReps.vue';
 type State = 'grouped' | 'allUnits' | 'oneType' | 'empty';
 const page = publicPage({ component: 'Public/Contacts/ShowStudentReps', pageProps: { tenantSwitchTarget: 'same-page' } });
 
+/**
+ * Students use this public Contacts page to find representatives by name or institution and narrow the list by unit.
+ * Use the institution directory to look up an organization's contacts.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Contacts/Student representatives',

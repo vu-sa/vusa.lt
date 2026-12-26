@@ -1,4 +1,5 @@
 import preview from '#storybook/preview';
+import { phoneStory } from '@/mocks/phoneStory';
 import { facultyConfirmation, handoffAtCentral, handoffCase, handoffFromFaculty } from '@/mocks/agendaHandoffFixtures';
 import { publicTemplate, staffEvaluationTemplate } from '@/mocks/agendaTemplates';
 import { people, problems } from '@/Pages/Admin/recordPageFixtures';
@@ -149,6 +150,10 @@ const scenarios = {
 
 const JOINT = 'joint';
 
+/**
+ * Representatives open this admin record to work on one agenda item, record its outcome or follow a handoff.
+ * Use the meeting record to review the agenda as a whole.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowAgendaItem, {
     states: { ...Object.fromEntries(Object.entries(scenarios).map(([key, { label }]) => [key, label])), [JOINT]: 'Joint meeting' },
@@ -225,14 +230,12 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       };
     },
   }),
-  title: 'Admin/Record pages/Agenda item',
+  title: 'Admin/Meetings/Agenda item',
   component: ShowAgendaItem,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);
 
 export default meta;
-
-const PHONE = { viewport: { value: 'phone', isRotated: false } };
 
 /** The type is missing: the button that sets it asks for attention. */
 export const WithoutType = meta.story();
@@ -242,102 +245,102 @@ export const Templated = meta.story({ args: { state: 'templated' } });
 
 export const ReadyToConfirm = meta.story({ args: { state: 'ready_to_confirm' } });
 
-export const ReadyWithoutPosition = meta.story({ args: { state: 'ready_without_position' } });
+export const ReadyWithoutPosition = meta.story({ tags: ['variant'], args: { state: 'ready_without_position' } });
 
-export const ReadyToConfirmPhone = meta.story({ args: { state: 'ready_to_confirm' }, globals: PHONE });
+export const ReadyToConfirmPhone = meta.story({ args: { state: 'ready_to_confirm' }, ...phoneStory, tags: ['variant'] });
 
 /** Nothing is passed on, but the recording still has to be confirmed. */
-export const RejectedReadyToConfirm = meta.story({ args: { state: 'ready_rejected' } });
+export const RejectedReadyToConfirm = meta.story({ tags: ['variant'], args: { state: 'ready_rejected' } });
 
 export const PassedOn = meta.story({ args: { state: 'passed_on' } });
 
-export const PassedOnDecided = meta.story({ args: { state: 'passed_on_decided' } });
+export const PassedOnDecided = meta.story({ tags: ['variant'], args: { state: 'passed_on_decided' } });
 
-export const ConsideredBefore = meta.story({ args: { state: 'considered_before' } });
+export const ConsideredBefore = meta.story({ tags: ['variant'], args: { state: 'considered_before' } });
 
-export const ConsideredBeforePhone = meta.story({ args: { state: 'considered_before' }, globals: PHONE });
+export const ConsideredBeforePhone = meta.story({ args: { state: 'considered_before' }, ...phoneStory, tags: ['variant'] });
 
-export const WithoutTypePhone = meta.story({ globals: PHONE });
+export const WithoutTypePhone = meta.story({ ...phoneStory, tags: ['variant'] });
 
-export const Informational = meta.story({ args: { state: 'informational' } });
+export const Informational = meta.story({ tags: ['variant'], args: { state: 'informational' } });
 
-export const Deferred = meta.story({ args: { state: 'deferred' } });
+export const Deferred = meta.story({ tags: ['variant'], args: { state: 'deferred' } });
 
 export const Break = meta.story({ args: { state: 'break' } });
 
-export const Withdrawn = meta.story({ args: { state: 'withdrawn' } });
+export const Withdrawn = meta.story({ tags: ['variant'], args: { state: 'withdrawn' } });
 
-export const NotVoted = meta.story({ args: { state: 'not_voted' } });
+export const NotVoted = meta.story({ tags: ['variant'], args: { state: 'not_voted' } });
 
-export const PartlyAnswered = meta.story({ args: { state: 'partly' } });
+export const PartlyAnswered = meta.story({ tags: ['variant'], args: { state: 'partly' } });
 
 export const Voting = meta.story({ args: { state: 'voting' } });
 
-export const AgainstTheStudents = meta.story({ args: { state: 'misaligned' } });
+export const AgainstTheStudents = meta.story({ tags: ['variant'], args: { state: 'misaligned' } });
 
-export const Rejected = meta.story({ args: { state: 'rejected' } });
+export const Rejected = meta.story({ tags: ['variant'], args: { state: 'rejected' } });
 
-export const Neutral = meta.story({ args: { state: 'neutral' } });
+export const Neutral = meta.story({ tags: ['variant'], args: { state: 'neutral' } });
 
-export const Consensus = meta.story({ args: { state: 'consensus' } });
+export const Consensus = meta.story({ tags: ['variant'], args: { state: 'consensus' } });
 
 export const SeveralVotes = meta.story({ args: { state: 'several' } });
 
-export const MixedOutcomes = meta.story({ args: { state: 'mixed' } });
+export const MixedOutcomes = meta.story({ tags: ['variant'], args: { state: 'mixed' } });
 
 /** VU SA's own bodies record the outcome only, without a student position. */
-export const InternalBody = meta.story({ args: { state: 'internal' } });
+export const InternalBody = meta.story({ tags: ['variant'], args: { state: 'internal' } });
 
-export const InternalBodyRejected = meta.story({ args: { state: 'internal_rejected' } });
+export const InternalBodyRejected = meta.story({ tags: ['variant'], args: { state: 'internal_rejected' } });
 
 /** Nothing left to add: only the type button stays in the row. */
 export const EverythingFilled = meta.story({ args: { state: 'filled' } });
 
-export const EverythingFilledPhone = meta.story({ args: { state: 'filled' }, globals: PHONE });
+export const EverythingFilledPhone = meta.story({ args: { state: 'filled' }, ...phoneStory });
 
-export const TimeSet = meta.story({ args: { state: 'time' } });
+export const TimeSet = meta.story({ tags: ['variant'], args: { state: 'time' } });
 
-export const TimeSpanHours = meta.story({ args: { state: 'time_long' } });
+export const TimeSpanHours = meta.story({ tags: ['variant'], args: { state: 'time_long' } });
 
-export const StartTimeOnly = meta.story({ args: { state: 'time_start_only' } });
+export const StartTimeOnly = meta.story({ tags: ['variant'], args: { state: 'time_start_only' } });
 
-export const RaisedByStudents = meta.story({ args: { state: 'raised' } });
+export const RaisedByStudents = meta.story({ tags: ['variant'], args: { state: 'raised' } });
 
-export const OneRepresentative = meta.story({ args: { state: 'one_person' } });
+export const OneRepresentative = meta.story({ tags: ['variant'], args: { state: 'one_person' } });
 
-export const NoRepresentatives = meta.story({ args: { state: 'nobody' } });
+export const NoRepresentatives = meta.story({ tags: ['variant'], args: { state: 'nobody' } });
 
-export const LinkedProblems = meta.story({ args: { state: 'problems' } });
+export const LinkedProblems = meta.story({ tags: ['variant'], args: { state: 'problems' } });
 
 /** The most buttons the row can hold. */
-export const GoalsPilotEmpty = meta.story({ args: { state: 'goals_empty' } });
+export const GoalsPilotEmpty = meta.story({ tags: ['variant'], args: { state: 'goals_empty' } });
 
 export const GoalsPilotLinked = meta.story({ args: { state: 'goals' } });
 
-export const Public = meta.story({ args: { state: 'public' } });
+export const Public = meta.story({ tags: ['variant'], args: { state: 'public' } });
 
-export const PublicThroughEvent = meta.story({ args: { state: 'calendar_event' } });
+export const PublicThroughEvent = meta.story({ tags: ['variant'], args: { state: 'calendar_event' } });
 
-export const InternalItem = meta.story({ args: { state: 'internal_item' } });
+export const InternalItem = meta.story({ tags: ['variant'], args: { state: 'internal_item' } });
 
 export const Redacted = meta.story({ args: { state: 'private', access: 'reader' } });
 
-export const JointMeeting = meta.story({ args: { state: JOINT } });
+export const JointMeeting = meta.story({ tags: ['variant'], args: { state: JOINT } });
 
-export const FirstItem = meta.story({ args: { state: 'first' } });
+export const FirstItem = meta.story({ tags: ['variant'], args: { state: 'first' } });
 
-export const LastItem = meta.story({ args: { state: 'last' } });
+export const LastItem = meta.story({ tags: ['variant'], args: { state: 'last' } });
 
-export const OnlyItem = meta.story({ args: { state: 'only' } });
+export const OnlyItem = meta.story({ tags: ['variant'], args: { state: 'only' } });
 
-export const ManyItems = meta.story({ args: { state: 'many' } });
+export const ManyItems = meta.story({ tags: ['variant'], args: { state: 'many' } });
 
-export const CannotDelete = meta.story({ args: { state: 'cannot_delete' } });
+export const CannotDelete = meta.story({ tags: ['variant'], args: { state: 'cannot_delete' } });
 
 export const Reader = meta.story({ args: { state: 'voting', access: 'reader' } });
 
-export const ReaderWithoutType = meta.story({ args: { access: 'reader' } });
+export const ReaderWithoutType = meta.story({ tags: ['variant'], args: { access: 'reader' } });
 
-export const LongTitle = meta.story({ args: { longTitle: true } });
+export const LongTitle = meta.story({ tags: ['variant'], args: { longTitle: true } });
 
-export const LongTitlePhone = meta.story({ args: { longTitle: true }, globals: PHONE });
+export const LongTitlePhone = meta.story({ args: { longTitle: true }, ...phoneStory, tags: ['variant'] });

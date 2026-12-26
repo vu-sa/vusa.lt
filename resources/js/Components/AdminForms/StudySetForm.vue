@@ -1,7 +1,7 @@
 <template>
   <FormPage
-    :title="getTranslatedValue(form.name) || (isCreate ? $t('Naujas individualių studijų komplektas') : $t('Komplektas'))"
-    :bar-title="isCreate ? $t('Naujas individualių studijų komplektas') : getTranslatedValue(studySet.name, undefined, $t('Komplektas'))"
+    :title="getTranslatedValue(form.name) || (isCreate ? entityText('new', 'studySet') : $t('Komplektas'))"
+    :bar-title="isCreate ? entityText('new', 'studySet') : getTranslatedValue(studySet.name, undefined, $t('Komplektas'))"
     :entity-type="ModelEnum.STUDY_SET"
     required-note
     :back-href="route('studySets.index')"
@@ -56,7 +56,7 @@
               size="icon"
               type="button"
               class="pointer-coarse:size-11"
-              :aria-label="$t('Pašalinti')"
+              :aria-label="$t('common.remove')"
               @click="removeCourse(index)"
             >
               <Trash2 class="size-4 text-destructive" />
@@ -101,7 +101,7 @@
 
       <Button variant="outline" type="button" class="pointer-coarse:min-h-11" @click="addCourse">
         <Plus class="size-4" />
-        {{ $t("Pridėti dalyką") }}
+        {{ entityText('add', 'studySetCourse') }}
       </Button>
     </FormSection>
 
@@ -118,7 +118,7 @@
               size="icon"
               type="button"
               class="pointer-coarse:size-11"
-              :aria-label="$t('Pašalinti')"
+              :aria-label="$t('common.remove')"
               @click="removeReview(index)"
             >
               <Trash2 class="size-4 text-destructive" />
@@ -130,7 +130,7 @@
               :id="`review-course-${index}`"
               v-model="review.study_set_course_id"
               :options="savedCourses.map(course => ({ value: course.id!, label: getCourseName(course) }))"
-              :placeholder="$t('Pasirink dalyką')"
+              :placeholder="entityText('choose', 'studySetCourse')"
             />
           </FormFieldWrapper>
 
@@ -191,9 +191,8 @@
 
     <template v-if="enableDelete && !isCreate" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti komplektą')"
-        :title="$t('Ištrinti komplektą?')"
-        :description="$t('Komplektas bus perkeltas į šiukšliadėžę.')"
+        entity="studySet"
+        :name="getTranslatedValue(form.name)"
         @confirm="$emit('delete')"
       />
     </template>
@@ -221,6 +220,7 @@ import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { bannerStatuses } from '@/Constants/statusIcons';
 import { ModelEnum } from '@/Types/enums';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 import TenantSelectField from './TenantSelectField.vue';
 import FormFieldWrapper from './FormFieldWrapper.vue';

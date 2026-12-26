@@ -20,7 +20,7 @@
         </p>
         <SectionHeaderAction
           v-if="canAddUsers"
-          :label="$t('Pridėti')"
+          :label="$t('common.add')"
           data-testid="aside-add-participant"
           @click="emit('add-user')"
         />

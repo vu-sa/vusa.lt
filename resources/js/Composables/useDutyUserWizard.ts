@@ -1,7 +1,7 @@
 import { ref, reactive, computed, readonly, toRaw, type DeepReadonly } from 'vue';
 import { router } from '@inertiajs/vue3';
 import type { Errors, Page } from '@inertiajs/core';
-import { trans as $t } from 'laravel-vue-i18n';
+import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 
 import type { ImageData } from '@/Types/media';
 import { addDaysIso, formatDate, todayIso } from '@/Utils/dateTime';
@@ -161,7 +161,7 @@ function peakSeats(seats: DutyQuotaSeat[], windows: QuotaPeriod[], today: string
  * Format date for display in localized format
  */
 export function formatDateForDisplay(dateString: string): string {
-  return formatDate(dateString, { format: 'full' });
+  return formatDate(dateString, { format: 'full', locale: getActiveLanguage() });
 }
 
 /** A holder as the wizard shows them: one per person, however many term rows they have. */

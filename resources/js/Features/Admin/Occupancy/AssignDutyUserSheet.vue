@@ -280,7 +280,7 @@
               @click="deleteOpen = true"
             >
               <Trash2 class="size-4" />
-              {{ $t('Ištrinti') }}
+              {{ $t('common.delete') }}
             </Button>
           </div>
         </div>
@@ -298,7 +298,7 @@
       v-model:open="deleteOpen"
       :title="$t('Ištrinti priskyrimą?')"
       :description="$t('Pareigybės laikotarpis bus pašalintas.')"
-      :confirm-label="$t('Ištrinti')"
+      :confirm-label="$t('common.delete')"
       destructive
       @confirm="deleteOccupancy"
     />
@@ -345,6 +345,7 @@ import type { AssignmentDuty, AssignmentTerm, AssignmentUser, ExistingTerm } fro
 import { isCuratorDuty, termStatus } from '@/Utils/occupancy';
 import { inheritedLanguages, MENTORING_LANGUAGES, offersMentoringLanguage, studyLanguagesLabel, type StudyLanguage } from '@/Utils/studyLanguages';
 import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
+import { entityText } from '@/Utils/entityText';
 
 import DutySearchField, { type DutyHit } from './DutySearchField.vue';
 
@@ -406,10 +407,10 @@ const canEndTerm = computed(() => !!props.dutiable && termStatus(props.dutiable 
 
 const sheetTitle = computed(() => {
   if (isEditing.value) {
-    return $t('Redaguoti pareigybės laikotarpį');
+    return entityText('edit', 'dutiable');
   }
 
-  return pickDuty.value ? $t('Pridėti pareigybę') : $t('Priskirti');
+  return pickDuty.value ? entityText('add', 'duty') : $t('Priskirti');
 });
 const sheetDescription = computed(() => {
   if (isEditing.value) {
@@ -453,7 +454,7 @@ const quotaTenantOptions = computed<NativeSelectOption[]>(() => props.quotaTenan
   label: tenant.quota === null ? tenant.shortname : `${tenant.shortname} · ${tenant.occupied}/${tenant.quota}`,
 })));
 
-const saveLabel = computed(() => (isEditing.value ? $t('Išsaugoti') : $t('Priskirti')));
+const saveLabel = computed(() => (isEditing.value ? $t('common.save') : $t('Priskirti')));
 
 // A programme only means something on a curator's term; one already set is never hidden.
 const mayBeCurator = computed(() => dutyTypeIds.value === null

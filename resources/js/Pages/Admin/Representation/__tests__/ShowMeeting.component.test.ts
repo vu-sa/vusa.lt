@@ -614,7 +614,7 @@ describe('ShowMeeting.vue', () => {
 
     await wrapper.get('[data-testid="meeting-edit"]').trigger('click');
     expect(wrapper.getComponent({ name: 'MeetingForm' }).props('open')).toBe(true);
-    expect(wrapper.get('[data-testid="dropdown-menu-content"]').text()).not.toContain('Redaguoti posėdį');
+    expect(wrapper.get('[data-testid="dropdown-menu-content"]').text()).not.toContain('entity_actions.edit:meeting');
 
     const abilities = { update: false, delete: false, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false, linkDocuments: false, pickDocuments: false };
     expect(createWrapper({ completion, abilities }).find('[data-testid="meeting-edit"]').exists()).toBe(false);
@@ -695,9 +695,9 @@ describe('ShowMeeting.vue', () => {
 
     const menu = wrapper.find('[data-testid="dropdown-menu-content"]');
 
-    expect(wrapper.text()).toContain('Redaguoti posėdį');
-    expect(menu.text()).toContain('Pridėti instituciją');
-    expect(menu.text()).not.toContain('Redaguoti posėdį');
+    expect(wrapper.text()).toContain('entity_actions.edit:meeting');
+    expect(menu.text()).toContain('entity_actions.add:institution');
+    expect(menu.text()).not.toContain('entity_actions.edit:meeting');
   });
 
   it('opens the tab named by the ?tab= URL parameter', () => {
@@ -794,7 +794,7 @@ it('ignores duplicate meeting delete confirms while a delete request is in fligh
     abilities: { update: true, delete: true, discard: false, createAgendaItems: false, reorderAgendaItems: false, attachInstitution: false, linkDocuments: false, pickDocuments: false },
   });
 
-  const dialog = wrapper.findAllComponents(ConfirmDialog).find(component => component.props('title') === 'Šalinti posėdį?');
+  const dialog = wrapper.findAllComponents(ConfirmDialog).find(component => String(component.props('description')).includes('meetings.delete_notes'));
   expect(dialog).toBeDefined();
 
   dialog!.vm.$emit('confirm');

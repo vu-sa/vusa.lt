@@ -8,7 +8,7 @@ import DutyPredecessorDialogs from './DutyPredecessorDialogs.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(DutyPredecessorDialogs, 'Susieti ankstesnę pareigybę'),
-  title: 'Admin/Forms/People/Link previous duty',
+  title: 'Admin/People/Link previous duty',
   component: DutyPredecessorDialogs,
   globals: { surface: 'admin' },
   args: { open: false, foldTarget: null, dutyId: 'duty-1', suggestedLinkDate: '2026-07-01' },

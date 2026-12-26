@@ -18,9 +18,12 @@ const metadataOnlyFacts: RecordFact[] = [
   { key: 'login', label: 'Paskutinis prisijungimas', value: 'Šią savaitę' },
 ];
 
-/** Key-fact mini-cards displayed in `RecordPage` headers. */
+/**
+ * Use this strip in a record header for facts worth seeing at a glance, such as a date, contact or related record.
+ * Use the record's status line for its main status.
+ */
 const meta = preview.meta({
-  title: 'Admin/Patterns/RecordFactStrip',
+  title: 'Admin UI/Record parts/Fact strip',
   component: RecordFactStrip,
   globals: { surface: 'admin' },
   decorators: [() => ({ template: '<div class="bg-background p-6"><story /></div>' })],

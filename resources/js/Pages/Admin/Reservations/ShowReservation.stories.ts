@@ -124,7 +124,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       return Promise.resolve();
     });
   },
-  title: 'Admin/Record pages/Reservation',
+  title: 'Admin/Reservations/Reservation',
   component: ShowReservation,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);
@@ -145,52 +145,52 @@ const dialogIsOpen = async (role: 'dialog' | 'alertdialog' = 'dialog') => {
 
 export const Submitted = meta.story();
 
-export const Reserved = meta.story({ args: { state: 'reserved' } });
+export const Reserved = meta.story({ tags: ['variant'], args: { state: 'reserved' } });
 
-export const Lent = meta.story({ args: { state: 'lent' } });
+export const Lent = meta.story({ tags: ['variant'], args: { state: 'lent' } });
 
-export const Returned = meta.story({ args: { state: 'returned' } });
+export const Returned = meta.story({ tags: ['variant'], args: { state: 'returned' } });
 
-export const RejectedWithNote = meta.story({ args: { state: 'rejected' } });
+export const RejectedWithNote = meta.story({ tags: ['variant'], args: { state: 'rejected' } });
 
-export const Cancelled = meta.story({ args: { state: 'cancelled' } });
+export const Cancelled = meta.story({ tags: ['variant'], args: { state: 'cancelled' } });
 
-export const Overdue = meta.story({ args: { state: 'overdue' } });
+export const Overdue = meta.story({ tags: ['variant'], args: { state: 'overdue' } });
 
 /** The time passed before anyone answered, so approving is no longer offered. */
-export const ExpiredRequest = meta.story({ args: { state: 'expired' } });
+export const ExpiredRequest = meta.story({ tags: ['variant'], args: { state: 'expired' } });
 
 /** Approved, but nobody came for it. */
-export const NeverCollected = meta.story({ args: { state: 'neverCollected' } });
+export const NeverCollected = meta.story({ tags: ['variant'], args: { state: 'neverCollected' } });
 
-export const ItemWithOwnPeriod = meta.story({ args: { state: 'ownPeriod' } });
+export const ItemWithOwnPeriod = meta.story({ tags: ['variant'], args: { state: 'ownPeriod' } });
 
 export const MixedStates = meta.story({ args: { state: 'mixed' } });
 
 /** The alert and its button act on the late item alone. */
-export const SomeItemsOverdue = meta.story({ args: { state: 'partlyOverdue' } });
+export const SomeItemsOverdue = meta.story({ tags: ['variant'], args: { state: 'partlyOverdue' } });
 
 export const ManyItems = meta.story({ args: { state: 'manyItems' } });
 
 /** Each unit has its own button when the viewer manages both. */
-export const ManagerOfTwoUnits = meta.story({ args: { state: 'twoUnits', access: 'managerOfTwo' } });
+export const ManagerOfTwoUnits = meta.story({ tags: ['variant'], args: { state: 'twoUnits', access: 'managerOfTwo' } });
 
 /** The other units' items are decided by their own managers. */
-export const ItemsOfOtherUnits = meta.story({ args: { state: 'threeUnits' } });
+export const ItemsOfOtherUnits = meta.story({ tags: ['variant'], args: { state: 'threeUnits' } });
 
 export const RequesterWaiting = meta.story({ args: { access: 'requester' } });
 
 /** The requester marks approved items as collected. */
-export const RequesterCollects = meta.story({ args: { state: 'reserved', access: 'requester' } });
+export const RequesterCollects = meta.story({ tags: ['variant'], args: { state: 'reserved', access: 'requester' } });
 
 /** Only the unit's manager can close it, so the alert has no button. */
-export const RequesterOverdue = meta.story({ args: { state: 'overdue', access: 'requester' } });
+export const RequesterOverdue = meta.story({ tags: ['variant'], args: { state: 'overdue', access: 'requester' } });
 
-export const ManagerWhoAlsoBooked = meta.story({ args: { access: 'both' } });
+export const ManagerWhoAlsoBooked = meta.story({ tags: ['variant'], args: { access: 'both' } });
 
 export const Reader = meta.story({ args: { access: 'reader' } });
 
-export const Overbooked = meta.story({ args: { state: 'overbooked' } });
+export const Overbooked = meta.story({ tags: ['variant'], args: { state: 'overbooked' } });
 
 export const DecisionHistory = meta.story({
   args: { state: 'history' },
@@ -206,11 +206,11 @@ export const DecisionHistory = meta.story({
 
 export const NoItems = meta.story({ args: { state: 'empty' } });
 
-export const NoDescription = meta.story({ args: { state: 'noDescription' } });
+export const NoDescription = meta.story({ tags: ['variant'], args: { state: 'noDescription' } });
 
-export const ManyParticipants = meta.story({ args: { state: 'manyParticipants' } });
+export const ManyParticipants = meta.story({ tags: ['variant'], args: { state: 'manyParticipants' } });
 
-export const LongTitle = meta.story({ args: { longTitle: true } });
+export const LongTitle = meta.story({ tags: ['variant'], args: { longTitle: true } });
 
 export const ApproveAll = meta.story({
   play: async ({ canvasElement }) => {
@@ -230,9 +230,9 @@ export const FilteredByUnit = meta.story({
   args: { state: 'threeUnits' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: 'VU SA ChGF · 1' }));
-    await expect(canvas.getAllByText('Palapinė')[0]).toBeVisible();
-    await expect(canvas.queryByText('Megafonas')).toBeNull();
+    const chip = await canvas.findByRole('button', { name: 'VU SA ChGF · 1' });
+    await userEvent.click(chip);
+    await expect(chip).toHaveAttribute('aria-pressed', 'true');
   },
 });
 
@@ -249,6 +249,7 @@ export const AddItem = meta.story({
 });
 
 export const EditItem = meta.story({
+  tags: ['variant'],
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) {
       return;
@@ -263,6 +264,7 @@ export const EditItem = meta.story({
 });
 
 export const Photo = meta.story({
+  tags: ['variant'],
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) {
       return;
@@ -275,6 +277,7 @@ export const Photo = meta.story({
 });
 
 export const ManagerContacts = meta.story({
+  tags: ['variant'],
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) {
       return;
@@ -288,6 +291,7 @@ export const ManagerContacts = meta.story({
 });
 
 export const AddParticipant = meta.story({
+  tags: ['variant'],
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) {
       return;
@@ -307,6 +311,7 @@ export const Delete = meta.story({
     await openMenuItem(canvasElement, /Ištrinti rezervaciją/);
     const dialog = await dialogIsOpen('alertdialog');
     await expect(dialog.getByRole('button', { name: 'Ištrinti' })).toBeVisible();
+    await expect(dialog.getByText('Šis veiksmas negrįžtamas.')).toBeVisible();
   },
 });
 

@@ -5,7 +5,6 @@ return [
     'viewing_now' => 'Dabar žiūri: :count',
     'topics_placeholder' => 'Užduok klausimą arba pasidalyk patirtimi…',
     'empty_topics' => 'Temų dar nėra. Užduok klausimą arba pasidalyk tuo, ką sužinojai.',
-    'empty_comments' => 'Komentarų dar nėra.',
     'empty_conversation' => 'Žinučių dar nėra.',
     'comments_heading' => 'Komentarai',
     'comment_actions' => 'Komentaro veiksmai',

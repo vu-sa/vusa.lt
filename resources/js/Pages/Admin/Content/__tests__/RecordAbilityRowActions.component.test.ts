@@ -84,7 +84,7 @@ describe.each(cases)('$name row abilities', (testCase) => {
     expect(actions.some(action => action.destructive)).toBe(allowed && !testCase.noDelete);
     expect(actions.some(action => action.disabled)).toBe(false);
     if (['forms', 'mailing lists', 'responsibilities'].includes(testCase.name)) {
-      expect(actions[0]).toMatchObject({ role: 'open', primary: true, label: 'Atidaryti' });
+      expect(actions[0]).toMatchObject({ role: 'open', primary: true, label: 'common.open' });
       if (allowed) expect(actions.find(action => action.role === 'edit')?.menuOnly).toBeUndefined();
     }
   });

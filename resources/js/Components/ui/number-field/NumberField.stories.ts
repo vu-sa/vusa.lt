@@ -7,9 +7,12 @@ import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 
 import NumberField from './NumberField.vue';
 
-/** Numeric stepper with min/max clamping and increment/decrement buttons. */
+/**
+ * Use this field for a quantity that people can type or step up and down within bounds.
+ * Use a text input for numeric identifiers such as phone numbers.
+ */
 const meta = preview.meta({
-  title: 'Admin/Forms/Building blocks/Number field',
+  title: 'Admin UI/Form fields/Number field',
   component: NumberField,
   globals: { surface: 'admin' },
   decorators: [() => ({ template: '<div class="max-w-xs p-6"><story /></div>' })],

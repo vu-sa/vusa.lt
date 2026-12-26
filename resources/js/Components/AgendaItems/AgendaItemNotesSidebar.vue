@@ -56,7 +56,7 @@
           {{ $t('Nepavyko įkelti pastabų.') }}
         </p>
         <Button variant="outline" size="sm" @click="notes.retryLoad()">
-          {{ $t('Bandyti dar kartą') }}
+          {{ $t('common.try_again') }}
         </Button>
       </div>
 

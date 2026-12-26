@@ -152,7 +152,7 @@ pavadinimą ar aprašymą. Susietą problemą atsieja mygtukas **Atsieti**.
 
 ### Ištrinti ir atkurti
 
-**Ištrinta** problema patenka į [šiukšlinę](/pagrindai/platforma#siuksline), iš kurios ją galima
+**Ištrinta** problema patenka į [šiukšliadėžę](/pagrindai/platforma#siuksline), iš kurios ją galima
 **atkurti**. Galutinai ištrinti problemą gali **Pilnai administruoti ir matyti vusa.lt** ir superadministratorius.
 
 ## Kas ką gali {#teises}

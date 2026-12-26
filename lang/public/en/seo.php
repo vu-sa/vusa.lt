@@ -3,7 +3,7 @@
 return [
     'page_description' => ':page – information from :tenant. Read this page for details and related information.',
     // <head> metadata built in PublicController::applyPageHead()
-    'default_description' => 'VU SA is a public, non-profit, non-political, expert educational organisation representing the interests of students at Vilnius University and beyond.',
+    'default_description' => 'VU SR is a public, non-profit, non-political, expert educational organisation representing the interests of students at Vilnius University and beyond.',
     'unit_default_description' => ':tenant – a unit of the Vilnius University Students\' Representation: news, events, student representatives and contacts.',
     'home_title_main' => 'Vilnius University Students\' Representation',
     'home_title_unit' => 'Students\' Representation',

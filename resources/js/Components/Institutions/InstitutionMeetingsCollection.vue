@@ -8,7 +8,7 @@
       :quick-filters
       :columns
       table-fixed
-      :search-placeholder="$t('Ieškoti posėdžių')"
+      :search-placeholder="entityText('search', 'meeting')"
       @row-action="(_item, key) => actions.select(key)"
       @quick-filter="toggleQuickFilter"
     >
@@ -50,6 +50,7 @@ import { meetingColumns, meetingKey, meetingValueLabel, useMeetingRowActions } f
 import { EmptyState } from '@/Components/Patterns';
 import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
 import type { MeetingSearchResult } from '@/Search/core/types';
+import { entityText } from '@/Utils/entityText';
 
 /**
  * The meetings index, narrowed to one institution. The scoped search key decides what the reader may

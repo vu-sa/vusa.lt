@@ -31,7 +31,7 @@ const page = {
 /** Public page: content on the left, structure and publishing in the aside. */
 const meta = preview.meta({
   ...pageForm({ apiRoutes: linkRoutes }),
-  title: 'Admin/Forms/Content/Page',
+  title: 'Admin/Content/Page form',
   component: PageForm,
   globals: { surface: 'admin' },
   args: {
@@ -59,9 +59,9 @@ export const Create = meta.story({
 export const Edit = meta.story();
 
 /** Only the author's colleagues see it. */
-export const Draft = meta.story({ args: { page: { ...page, is_active: false } as never } });
+export const Draft = meta.story({ tags: ['variant'], args: { page: { ...page, is_active: false } as never } });
 
-export const WithParent = meta.story({ args: { page: { ...page, parent_id: 1, parent: { id: 1, title: 'Stipendijos' } } as never } });
+export const WithParent = meta.story({ tags: ['variant'], args: { page: { ...page, parent_id: 1, parent: { id: 1, title: 'Stipendijos' } } as never } });
 
 export const WithTranslation = meta.story({ args: { page: { ...page, other_lang_id: 11 } as never } });
 

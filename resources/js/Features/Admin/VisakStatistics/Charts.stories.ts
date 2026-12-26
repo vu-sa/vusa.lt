@@ -18,7 +18,7 @@ type Units = keyof typeof selections;
 /** Every ViSAK statistics chart in its panel. Switch `units` to see it for all units, three or one. */
 const meta = preview.type<{ args: { units: Units } }>().meta({
   ...sheetForm(),
-  title: 'Admin/Statistics/Charts',
+  title: 'Admin UI/Charts/Charts',
   component: UnitProfilePanel as Component,
   subcomponents: { VotesPanel, MeetingRhythmPanel, SeatsPanel, InstitutionCoveragePanels, InstitutionStatusTrendPanel },
   globals: { surface: 'admin' },

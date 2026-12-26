@@ -43,7 +43,7 @@
     </ActionChoiceList>
 
     <Button v-if="filtered.length > shown.length" variant="ghost" voice="sentence" class="mt-2 w-full" @click="limit += PAGE">
-      {{ $t('Rodyti daugiau') }}
+      {{ $t('common.show_more') }}
     </Button>
     <template #footer>
       <ActionWindowPrimaryButton :disabled="selected.length === 0 || selectedInstitutionIds.size > 100" @click="advance('activity.review')">

@@ -233,7 +233,7 @@ class NavigationController extends AdminController
             DB::afterCommit(NavigationService::clearCache(...));
         });
 
-        return back()->with('success', __('messages.navigation.order_updated'));
+        return back()->with('success', __('messages.order_updated'));
     }
 
     /**

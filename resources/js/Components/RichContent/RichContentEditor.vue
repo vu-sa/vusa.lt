@@ -58,7 +58,7 @@
             class="shrink-0 pointer-coarse:h-11"
             @click="openEditor(block.key)"
           >
-            {{ $t('Redaguoti') }}
+            {{ $t('common.edit') }}
             <span class="sr-only">: {{ block.label }} {{ block.summary }}</span>
           </Button>
         </li>

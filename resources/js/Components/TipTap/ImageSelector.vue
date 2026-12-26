@@ -152,12 +152,12 @@
             :disabled="!selectedImageUrl"
             @click="goToDetails"
           >
-            {{ urlOnly ? $t('Pasirinkti') : $t('common.next') || 'Toliau' }}
+            {{ urlOnly ? $t('common.select') : $t('common.next') }}
           </Button>
         </template>
         <template v-else>
           <Button variant="secondary" @click="goBackToSelection">
-            {{ $t('common.back') || 'Atgal' }}
+            {{ $t('common.back') }}
           </Button>
           <Button
             type="submit"

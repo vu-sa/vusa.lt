@@ -5,9 +5,7 @@
     :collection="resource"
     :eyebrow="$t('shell.workspaces.sistema.title')"
     :title="$t(`types.${typeKind}.title`)"
-    :lead="isTrash
-      ? $t('Ištrinti tipai. Atkurk tai, ko dar reikia.')
-      : $t(`types.${typeKind}.lead`)"
+    :lead="isTrash ? undefined : $t(`types.${typeKind}.lead`)"
     default-view="table"
     :item-key="type => String(type.id)"
     :columns

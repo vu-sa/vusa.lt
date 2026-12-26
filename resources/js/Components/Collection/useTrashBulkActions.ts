@@ -84,10 +84,10 @@ export function useTrashBulkActions(options: TrashBulkOptions) {
     return {
       title: $t('Ištrinti pažymėtus įrašus visam laikui (:count)?', { count: String(pendingDelete.value.length) }),
       description: [
-        $t('Šis veiksmas negrįžtamas.'),
+        $t('trash.irreversible'),
         ...(kept > 0 ? [$t('Kitų pažymėtų įrašų (:count) ištrinti negalima, todėl jie liks.', { count: String(kept) })] : []),
       ].join(' '),
-      confirmLabel: $t('Ištrinti visam laikui'),
+      confirmLabel: $t('trash.delete_forever'),
       destructive: true,
     };
   });

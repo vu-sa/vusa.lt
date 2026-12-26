@@ -24,7 +24,7 @@
       variant="ghost"
       size="icon"
       class="u-touch lg:hidden"
-      :aria-label="$t('shell.chrome.search')"
+      :aria-label="$t('common.search')"
       @pointerenter="preload"
       @focus="preload"
       @click="toggle"

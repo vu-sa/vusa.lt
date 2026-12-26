@@ -31,8 +31,8 @@
               :collections
               :local-hits="topicHits"
               :title="$t('navigation.form.link_pick')"
-              :confirm-label="$t('Pasirinkti')"
-              :search-placeholder="$t('navigation.form.link_target_search')"
+              :confirm-label="$t('common.select')"
+              :search-placeholder="$t('common.search_placeholder')"
               @confirm="onHitConfirm"
             >
               <template #trigger>

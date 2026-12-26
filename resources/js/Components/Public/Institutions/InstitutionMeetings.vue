@@ -36,7 +36,7 @@
         :aria-expanded="expanded"
         @click="expanded = !expanded"
       >
-        {{ expanded ? $t('Rodyti mažiau') : $t('Rodyti visus (:count)', { count: String(meetings.length) }) }}
+        {{ expanded ? $t('common.show_less') : $t('Rodyti visus (:count)', { count: String(meetings.length) }) }}
       </Button>
     </div>
 

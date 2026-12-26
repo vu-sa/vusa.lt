@@ -173,7 +173,7 @@ class StudyProgramController extends AdminController
         });
 
         return redirect()->route('studyPrograms.index')
-            ->with('success', __('messages.study_program.merged'));
+            ->with('success', __('messages.merged'));
     }
 
     #[Authorize('restore', 'studyProgram')]

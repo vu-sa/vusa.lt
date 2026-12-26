@@ -13,7 +13,7 @@ class Reserved extends ReservationResourceState
 
     public function description(): string
     {
-        return __('state.description.reservation_resource.reserved');
+        return __('reservations.status_description.reserved');
     }
 
     public function handleApprove(): void

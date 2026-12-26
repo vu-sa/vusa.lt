@@ -30,10 +30,10 @@
 
       <DialogFooter>
         <Button type="button" variant="outline" @click="showModal = false">
-          {{ $t('Atšaukti') }}
+          {{ $t('common.cancel') }}
         </Button>
         <Button type="button" :disabled="!youtubeUrl.trim()" @click="addYoutubeVideo">
-          {{ $t('rich-content.insert') }}
+          {{ $t('common.insert') }}
         </Button>
       </DialogFooter>
     </DialogContent>

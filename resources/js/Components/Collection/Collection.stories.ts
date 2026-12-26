@@ -56,7 +56,7 @@ const meetings = [
  * rows, table sticky actions, loading, and empty states.
  */
 const meta = preview.meta({
-  title: 'Admin/Collections/Parts',
+  title: 'Admin UI/Lists and tables/Collection parts',
   component: CollectionTitleBand as Component,
   subcomponents: {
     CollectionQuickFilters,
@@ -127,6 +127,7 @@ export const FilterBarOpen = meta.story({
 });
 
 export const ActiveChips = meta.story({
+  tags: ['variant'],
   parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionActiveChips },

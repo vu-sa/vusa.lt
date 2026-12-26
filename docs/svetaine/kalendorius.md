@@ -103,9 +103,9 @@ Galima ir atvirkščiai: renginio formoje paspaudus **Sukurti posėdį iš rengi
 
 ### Šalinimas ir atkūrimas
 
-- **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Renginys pašalinamas iš viešo kalendoriaus ir perkeliamas į šiukšlinę.
-- **Atkūrimas:** šiukšlinės rodinyje pasirink **Atkurti**.
-- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Kartu pašalinami visi susiję nuotraukų failai ir nuorodos (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
+- **Perkėlimas į šiukšliadėžę:** veiksmų meniu pasirink **Ištrinti**. Renginys pašalinamas iš viešo kalendoriaus ir perkeliamas į šiukšliadėžę.
+- **Atkūrimas:** šiukšliadėžės rodinyje pasirink **Atkurti**.
+- **Galutinis ištrynimas:** šiukšliadėžėje pasirink **Ištrinti visam laikui**. Kartu pašalinami visi susiję nuotraukų failai ir nuorodos (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
@@ -115,7 +115,7 @@ Galima ir atvirkščiai: renginio formoje paspaudus **Sukurti posėdį iš rengi
 | Sukurti naują renginį | – | ✓ (savo padaliniui) | ✓ (visai organizacijai) |
 | Redaguoti ir dubliuoti renginį | – | ✓ (savo padalinio) | ✓ (visų) |
 | Kurti renginį iš posėdžio puslapio | – | ✓ (jei gali redaguoti posėdį) | ✓ |
-| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Trinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti visam laikui | – | – | ✓ |
 
 **Revizuoti VU SA veiklą** mato visų padalinių renginius, o kuria, redaguoja ir trina savo padalinio renginius.

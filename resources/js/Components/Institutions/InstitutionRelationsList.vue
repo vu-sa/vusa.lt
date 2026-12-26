@@ -2,7 +2,7 @@
   <div data-slot="institution-relations">
     <OverviewSection variant="home" :title="$t('Ryšiai')" :icon="Link2" :count="rows.length">
       <template v-if="canManage" #actions>
-        <SectionHeaderAction :icon="Plus" :label="$t('Pridėti ryšį')" data-testid="relationship-link-add" @click="openCreate" />
+        <SectionHeaderAction :icon="Plus" :label="entityText('add', 'relationship')" data-testid="relationship-link-add" @click="openCreate" />
       </template>
 
       <div v-if="rows.length" class="flex flex-col gap-6">
@@ -27,7 +27,7 @@
         </section>
       </div>
       <p v-else class="text-sm text-muted-foreground">
-        {{ $t('Ryšių nėra.') }}
+        {{ entityText('none', 'relationship') }}
       </p>
 
       <p class="mt-1 text-xs text-muted-foreground" data-slot="institution-relations-note">
@@ -49,9 +49,9 @@
 
     <ConfirmDialog
       :open="removeTarget !== null"
-      :title="$t('Pašalinti ryšį?')"
+      :title="`${entityText('remove', 'relationship')}?`"
       :description="$t('Susietų institucijų nariai gali nebematyti vieni kitų posėdžių.')"
-      :confirm-label="$t('Pašalinti')"
+      :confirm-label="$t('common.remove')"
       destructive
       @update:open="value => { if (!value) removeTarget = null; }"
       @confirm="remove"
@@ -75,6 +75,7 @@ import RelationshipLinkSheet from '@/Components/Relationships/RelationshipLinkSh
 import type { PassTemplateOption, RelationKindOption, RelationshipLinkRow } from '@/Components/Relationships/types';
 import { useDocsHref } from '@/Composables/useDocsHref';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { entityText } from '@/Utils/entityText';
 
 import InactiveInstitutionBadge from './InactiveInstitutionBadge.vue';
 
@@ -175,8 +176,8 @@ const linkLabel = (row: RelationRow, link: RelationshipLinkRow, label: string) =
 
 const rowActions = (row: RelationRow): AdminRecordAction[] => props.canManage
   ? row.links.flatMap(link => [
-      { key: `edit:${link.id}`, label: linkLabel(row, link, $t('Redaguoti ryšį')), icon: Pencil, role: 'edit' as const, menuOnly: true },
-      { key: `remove:${link.id}`, label: linkLabel(row, link, $t('Pašalinti ryšį')), icon: Trash2, destructive: true },
+      { key: `edit:${link.id}`, label: linkLabel(row, link, entityText('edit', 'relationship')), icon: Pencil, role: 'edit' as const, menuOnly: true },
+      { key: `remove:${link.id}`, label: linkLabel(row, link, entityText('remove', 'relationship')), icon: Trash2, destructive: true },
     ])
   : [];
 

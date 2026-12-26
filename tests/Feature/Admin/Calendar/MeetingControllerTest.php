@@ -88,7 +88,7 @@ describe('authorization tests', function (): void {
                 ]);
 
             $response->assertStatus(302);
-            $response->assertSessionHas('success', 'Posėdis sukurtas sėkmingai!');
+            $response->assertSessionHas('success', 'Posėdis sėkmingai sukurtas.');
 
             expect(Meeting::count())->toEqual($this->initialMeetingCount + 1);
 
@@ -1097,7 +1097,7 @@ describe('editing a meeting', function (): void {
 
         asUser($this->admin)->delete(route('meetings.destroy', $meeting))
             ->assertRedirect()
-            ->assertSessionHas('success', __('messages.meeting.deleted'));
+            ->assertSessionHas('success', 'Posėdis sėkmingai ištrintas.');
 
         expect($lockedMeetingId)->toBe($meeting->id)
             ->and(Meeting::withTrashed()->find($meeting->id)?->trashed())->toBeTrue()
@@ -1115,7 +1115,7 @@ describe('editing a meeting', function (): void {
         };
 
         asUser($this->admin)->delete(route('meetings.destroy', $meeting))
-            ->assertSessionHas('success', __('messages.meeting.deleted'));
+            ->assertSessionHas('success', 'Posėdis sėkmingai ištrintas.');
 
         expect(Meeting::withTrashed()->find($meeting->id)?->trashed())->toBeTrue();
     })->with(['agenda item', 'file', 'calendar entry', 'history']);

@@ -7,7 +7,7 @@
     :empty="meetings.length === 0"
     :empty-text="$t('artimiausiu metu nieko nesuplanuota')"
     :href="hasMore ? undefined : href"
-    :href-label="$t('Visi posėdžiai')"
+    :href-label="entityText('all', 'meeting')"
   >
     <!-- One header action: the dialog when the list is cut, which itself links to every meeting. -->
     <template v-if="hasMore" #actions>
@@ -49,7 +49,7 @@
           </div>
           <!-- The payload is capped; the rest live in the meetings collection. -->
           <Link v-if="href && allCount > meetings.length" :href class="text-sm underline underline-offset-4">
-            {{ $t('Visi posėdžiai') }}
+            {{ entityText('all', 'meeting') }}
           </Link>
         </DialogContent>
       </Dialog>
@@ -67,6 +67,7 @@ import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import OverviewSection from '@/Components/Patterns/OverviewSection.vue';
 import SectionHeaderAction from '@/Components/Patterns/SectionHeaderAction.vue';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
+import { entityText } from '@/Utils/entityText';
 
 import UpcomingMeetingRow from './UpcomingMeetingRow.vue';
 import type { HomeMeeting } from './types';

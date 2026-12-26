@@ -7,7 +7,6 @@ return [
     'fewer_by' => ':count mažiau',
     'points' => 'p. p.',
     'longest_gap' => 'Pertrauka',
-    'in_total' => 'Iš viso',
     'view_of' => 'Rodinys: :title',
     'download_of' => 'Atsisiųsti: :title',
     'picture' => 'Paveikslėlis (PNG)',

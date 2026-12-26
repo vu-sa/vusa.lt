@@ -7,7 +7,7 @@ import EditSystemPurposesSettings from './EditSystemPurposesSettings.vue';
 /** Which responsibility and duty type stands for each system role. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Settings/System purposes',
+  title: 'Admin/Settings/System purposes',
   component: EditSystemPurposesSettings,
   globals: { surface: 'admin' },
   argTypes: {

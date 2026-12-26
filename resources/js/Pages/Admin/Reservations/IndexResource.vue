@@ -14,7 +14,7 @@
       :columns
       record-dates
       table-fixed
-      :search-placeholder="$t('Ieškoti išteklių')"
+      :search-placeholder="entityText('search', 'resource')"
       @quick-filter="toggleQuickFilter"
       @row-action="(_item, key) => collectionActions.select(key)"
     >
@@ -29,12 +29,12 @@
           @click="openSheet"
         >
           <CalendarClock aria-hidden="true" />
-          {{ period ? formatReservationPeriod(period.start, period.end) : $t('reservations.cart.pick_period') }}
+          {{ period ? formatReservationPeriod(period.start, period.end) : $t('common.choose_time') }}
         </Button>
         <Button v-if="canCreate" as-child variant="brand">
           <Link :href="route('resources.create')">
             <Plus aria-hidden="true" />
-            {{ $t('Naujas išteklius') }}
+            {{ entityText('new', 'resource') }}
           </Link>
         </Button>
       </template>
@@ -194,9 +194,9 @@
         <EmptyState
           mode="empty"
           :icon="ResourceIcon"
-          :title="$t('Išteklių dar nėra')"
+          :title="entityText('empty', 'resource')"
           :description="$t('Čia atsiras rezervuojami ištekliai. Pridėk pirmąjį, kad kiti galėtų jį užsisakyti.')"
-          :action-label="canCreate ? $t('Naujas išteklius') : undefined"
+          :action-label="canCreate ? entityText('new', 'resource') : undefined"
           :action-href="canCreate ? route('resources.create') : undefined"
         />
       </template>
@@ -241,6 +241,7 @@ import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource'
 import { notReservableStatus } from '@/Constants/statusIcons';
 import { useResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import type { ResourceSearchResult } from '@/Search/core/types';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   reservationCart: ReservationCart | null;
@@ -293,7 +294,7 @@ const nameOf = (resource: ResourceSearchResult) => getSearchTranslation(resource
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: capitalize($tChoice('entities.resource.model', 1)), sortField: 'name_lt' },
   { key: 'category', label: $t('Kategorija'), class: 'w-44' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-32' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-32' },
   { key: 'availability', label: $t('reservations.cart.free_column'), class: 'w-32' },
   { key: 'status', label: '', class: 'w-48' },
 ]);
@@ -359,8 +360,8 @@ onMounted(() => {
 });
 const rowActions = (item: ResourceSearchResult): AdminRecordAction[] => [
   collectionCopyLinkAction(route('resources.show', item.id)),
-  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('resources.edit', item.id) }] : []),
-  ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${nameOf(item)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+  ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('resources.edit', item.id) }] : []),
+  ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${nameOf(item)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ];
 
 const rowAbilities = useRowAbilities('resources', () => source.items.value.map(item => item.id));

@@ -146,6 +146,7 @@ import DiscussionTopic from '@/Components/Discussions/DiscussionTopic.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { useDiscussionThread } from '@/Composables/useDiscussionThread';
 import type { CommentData, CommentDraft, ComposerMode } from '@/Types/discussions';
+import { entityText } from '@/Utils/entityText';
 
 const CommentComposer = defineAsyncComponent(() => import('@/Components/Discussions/CommentComposer.vue'));
 
@@ -205,7 +206,7 @@ const launcherText = computed(() => composerPlaceholder.value ?? $t('Parašyk ko
 const emptyText = computed(() => {
   if (layout.value === 'topics') return $t('discussions.empty_topics');
   if (layout.value === 'conversation') return $t('discussions.empty_conversation');
-  return $t('discussions.empty_comments');
+  return entityText('empty', 'comment');
 });
 
 const visibleRoots = computed(() => comments.value.filter(comment => !comment.is_erased || (comment.replies?.length ?? 0) > 0));

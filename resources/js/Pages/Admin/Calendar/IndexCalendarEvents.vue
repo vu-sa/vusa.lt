@@ -5,9 +5,7 @@
     collection="calendar"
     :eyebrow
     :title="$t('Renginiai')"
-    :lead="isTrash
-      ? $t('Ištrinti renginiai. Atkurk tai, ko dar reikia.')
-      : $t('Visi kalendoriaus renginiai. Juodraščiai matomi tik čia, kol jų nepaskelbsi.')"
+    :lead="isTrash ? undefined : $t('Visi kalendoriaus renginiai. Juodraščiai matomi tik čia, kol jų nepaskelbsi.')"
     default-view="table"
     :item-key="eventKey"
     :columns
@@ -15,7 +13,7 @@
     table-fixed
     :quick-filters
     :trash="{ resource: 'calendar', count: deletedCount, active: isTrash }"
-    :search-placeholder="$t('Ieškoti renginių')"
+    :search-placeholder="entityText('search', 'calendar')"
     @row-action="(item, key) => select(key, item)"
     @quick-filter="id => source.toggleFilter(id, 'true')"
   >
@@ -23,7 +21,7 @@
       <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('calendar.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Naujas renginys') }}
+          {{ entityText('new', 'calendar') }}
         </Link>
       </Button>
     </template>
@@ -93,9 +91,9 @@
       <EmptyState
         mode="empty"
         :icon="CalendarIcon"
-        :title="isTrash ? $t('Ištrintų renginių nėra') : $t('Renginių dar nėra')"
+        :title="isTrash ? entityText('empty_trash', 'calendar') : entityText('empty', 'calendar')"
         :description="isTrash ? undefined : $t('Renginys atsiras viešame kalendoriuje, kai jį paskelbsi.')"
-        :action-label="canCreate && !isTrash ? $t('Naujas renginys') : undefined"
+        :action-label="canCreate && !isTrash ? entityText('new', 'calendar') : undefined"
         :action-href="canCreate && !isTrash ? route('calendar.create') : undefined"
       />
     </template>
@@ -133,6 +131,7 @@ import { useCollectionRecordActions } from '@/Components/Collection/useCollectio
 import { isTrashView, useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatDateTime, formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 type EventRow = App.Entities.Calendar & { force_delete_blocked_reason?: string | null };
 
@@ -179,7 +178,7 @@ const facets: DatabaseFacetDefinition[] = [
       { value: '1', label: $t('Juodraštis') },
     ],
   },
-  { field: 'untyped', label: $t('Be tipo'), single: true, values: [{ value: 'true', label: $t('Taip') }] },
+  { field: 'untyped', label: $t('Be tipo'), single: true, values: [{ value: 'true', label: $t('common.yes') }] },
 ];
 
 const source = useDatabaseCollectionSource<EventRow>({

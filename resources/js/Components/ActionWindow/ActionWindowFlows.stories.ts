@@ -22,7 +22,7 @@ interface Args {
 /** The real flows with answered requests: choose a flow, open it and click through. */
 const meta = preview.type<{ args: Args }>().meta({
   ...sheetForm({ apiRoutes: actionWindowRoutes, pageProps: { adminNavigation: { workspaces: everyWorkspace } } }),
-  title: 'Admin/Action window/Flows',
+  title: 'Admin UI/Action window/Flows',
   component: ActionWindow,
   globals: { surface: 'admin' },
   parameters: { a11y: { test: 'error' }, docs: { story: { inline: false, height: '640px' } } },

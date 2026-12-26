@@ -20,9 +20,9 @@ export function notificationRowActions(notification: Notification): AdminRecordA
   };
   return [
     ...(primary ? [{ key: 'primary', label: primary.label, icon: getNotificationPrimaryActionIcon(notification), primary: true, href: primary.url, ...navigation(primary.url) }] : []),
-    ...(url && url !== primary?.url ? [{ key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, href: url, ...navigation(url) }] : []),
+    ...(url && url !== primary?.url ? [{ key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, href: url, ...navigation(url) }] : []),
     ...(secondary ? [{ key: 'secondary', label: secondary.label, href: secondary.url, ...navigation(secondary.url) }] : []),
     ...(!notification.read_at ? [{ key: 'read', label: $t('Pažymėti kaip skaitytą'), icon: Check }] : []),
-    { key: 'delete', label: $t('Ištrinti'), icon: Trash2, destructive: true },
+    { key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true },
   ];
 }

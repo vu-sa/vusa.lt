@@ -13,7 +13,7 @@
     record-dates
     table-fixed
     :row-muted="isInactive"
-    :search-placeholder="$t('Ieškoti institucijų')"
+    :search-placeholder="entityText('search', 'institution')"
     :trash="{ resource: 'institutions', count: deletedCount, active: isTrash }"
     :quick-filters
     :selectable="!isTrash"
@@ -24,7 +24,7 @@
       <Button v-if="canCreate && !isTrash" as-child variant="brand">
         <Link :href="route('institutions.create')">
           <Plus aria-hidden="true" />
-          {{ $t('Nauja institucija') }}
+          {{ entityText('new', 'institution') }}
         </Link>
       </Button>
     </template>
@@ -146,9 +146,9 @@
         v-else
         mode="empty"
         :icon="InstitutionIcon"
-        :title="isTrash ? $t('Ištrintų institucijų nėra') : $t('Institucijų dar nėra')"
+        :title="isTrash ? entityText('empty_trash', 'institution') : entityText('empty', 'institution')"
         :description="isTrash ? undefined : $t('Čia atsiras VU SA ir VU organai. Sukūrusi instituciją, jos puslapyje pridėsi pareigybes ir narius.')"
-        :action-label="canCreate && !isTrash ? $t('Nauja institucija') : undefined"
+        :action-label="canCreate && !isTrash ? entityText('new', 'institution') : undefined"
         :action-href="canCreate && !isTrash ? route('institutions.create') : undefined"
       />
     </template>
@@ -193,6 +193,7 @@ import {
 } from '@/Composables/useCollectionSource';
 import type { InstitutionSearchResult } from '@/Search/core/types';
 import { localizedRoute } from '@/Utils/LocalizedRoutes';
+import { entityText } from '@/Utils/entityText';
 
 type InstitutionRow = InstitutionSearchResult & { force_delete_blocked_reason?: string | null };
 
@@ -359,9 +360,9 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTra
       ? { ...action, label: $t('Atkurti ir atidaryti') }
       : action)
   : [
-      { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, href: route('institutions.show', institution.id), role: 'open' as const, primary: true },
-      ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: route('institutions.edit', institution.id) }] : []),
-      ...(rowAbilities.can(institution.id, 'delete') ? [{ key: `delete:${institution.id}:${nameOf(institution)}`, label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+      { key: 'open', label: $t('common.open'), icon: ArrowUpRight, href: route('institutions.show', institution.id), role: 'open' as const, primary: true },
+      ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('institutions.edit', institution.id) }] : []),
+      ...(rowAbilities.can(institution.id, 'delete') ? [{ key: `delete:${institution.id}:${nameOf(institution)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
       ...(canRecordActivity(institution)
         ? [{ key: 'activity', group: 'work' as const, label: $t('Fiksuoti veiklą'), icon: CalendarIcon }]
         : []),
@@ -424,7 +425,7 @@ const canUpdateStatus = (item: InstitutionRow) => !isTrash && Boolean(props.stat
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Institucija'), sortField: 'name_lt' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-28' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-28' },
   { key: 'activity', label: $t('Veiklos būklė'), class: 'w-40' },
   { key: 'types', label: $t('Tipas'), class: 'w-48', defaultHidden: true },
   { key: 'members', label: $t('Nariai'), class: 'w-40' },

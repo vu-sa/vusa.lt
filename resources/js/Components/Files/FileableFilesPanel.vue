@@ -15,7 +15,7 @@
       </div>
 
       <p v-else-if="isEmpty" class="text-sm text-muted-foreground" data-slot="fileable-files-empty">
-        {{ $t('Failų dar nėra') }}<template v-if="canUpload">
+        {{ entityText('empty', 'file') }}<template v-if="canUpload">
           — {{ $t('Nutempk failus čia arba spausk „Įkelti failus“.') }}
         </template>
       </p>
@@ -89,9 +89,9 @@
 
     <ConfirmDialog
       :open="fileToDelete !== null"
-      :title="$t('Ištrinti failą?')"
-      :description="$t('Failas bus perkeltas į SharePoint šiukšlinę, o jo vieša nuoroda nustos veikti.')"
-      :confirm-label="$t('Ištrinti')"
+      :title="$t('trash.delete_named', { name: fileToDelete?.name ?? '' })"
+      :description="$t('Failas bus perkeltas į SharePoint šiukšliadėžę, o jo vieša nuoroda nustos veikti.')"
+      :confirm-label="$t('common.delete')"
       destructive
       @update:open="(open) => { if (!open) fileToDelete = null; }"
       @confirm="deleteFile"
@@ -125,6 +125,7 @@ import { type FileableFileType, fileTypeLabel } from '@/Constants/fileTypes';
 import { useDocsHref } from '@/Composables/useDocsHref';
 import { useToasts } from '@/Composables/useToasts';
 import { safeHref } from '@/Utils/safeHref';
+import { entityText } from '@/Utils/entityText';
 
 import type { FileableFileItem } from './types';
 import FileableUploadSheet from './FileableUploadSheet.vue';

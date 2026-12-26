@@ -41,7 +41,7 @@ const menuItems = [
 /** Link, heading or card inside a public menu. */
 const meta = preview.meta({
   ...pageForm({ apiRoutes: { ...linkRoutes, ...iconRoutes, ...navigationHistory } }),
-  title: 'Admin/Forms/Content/Navigation item',
+  title: 'Admin/Navigation/Navigation item form',
   component: NavigationForm,
   globals: { surface: 'admin' },
   args: {

@@ -53,7 +53,7 @@
     />
     <DropdownMenu v-else-if="additions.length">
       <DropdownMenuTrigger as-child>
-        <FillActionButton :label="$t('Pridėti')" class="h-11 px-4 text-[13px]" data-testid="record-add-menu" />
+        <FillActionButton :label="$t('common.add')" class="h-11 px-4 text-[13px]" data-testid="record-add-menu" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuItem

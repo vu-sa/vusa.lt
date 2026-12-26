@@ -8,7 +8,7 @@ import ResponsibilityForm from './ResponsibilityForm.vue';
 /** Name and description; who holds it is managed on the record. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/People/Responsibility',
+  title: 'Admin/Access/Responsibility form',
   component: ResponsibilityForm,
   globals: { surface: 'admin' },
   args: {
@@ -24,6 +24,7 @@ export const Edit = meta.story();
 
 /** The system relies on this one, so the form says what for. */
 export const WithPurpose = meta.story({
+  tags: ['variant'],
   args: {
     responsibility: { id: 'role-2', title: text('Išteklių administravimas', 'Resource administration'), description: text('Prižiūri išteklius ir patvirtina jų rezervacijas.', 'Looks after resources and approves their reservations.'), purpose_label: 'Išteklių administravimas' },
   },

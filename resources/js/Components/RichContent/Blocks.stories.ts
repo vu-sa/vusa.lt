@@ -12,7 +12,7 @@ import { resolveBands } from './bandLayout';
 import { contentSamples } from './Types/samples';
 
 const pageProps = {
-  app: { locale: 'lt', subdomain: 'www', name: 'VU SA', url: 'http://www.vusa.test', path: 'lt' },
+  app: { subdomain: 'www', name: 'VU SA', url: 'http://www.vusa.test', path: 'lt' },
   auth: { user: null, can: {} },
   tenant: { alias: 'vusa', shortname: 'VU SA' },
   flash: {},

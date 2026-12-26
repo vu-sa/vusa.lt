@@ -1,6 +1,6 @@
 <template>
   <FormPage
-    :title="institutionTitle || (isEditing ? $t('Institucija') : $t('Nauja institucija'))"
+    :title="institutionTitle || (isEditing ? $t('Institucija') : entityText('new', 'institution'))"
     :bar-title
     :head-title="barTitle"
     :lead="isEditing ? undefined : $t('Sukurk institucijos įrašą; pareigybes, kadencijas ir sekretorius pridėsi jos puslapyje.')"
@@ -189,7 +189,7 @@
             :options="studyProgramOptions"
             value-field="value"
             :placeholder="$t('Pasirink studijų programas')"
-            :empty-text="form.tenant_id ? $t('Nieko nerasta') : $t('Pirmiausia pasirink padalinį')"
+            :empty-text="form.tenant_id ? $t('common.nothing_found') : $t('Pirmiausia pasirink padalinį')"
           >
             <template #selected-item="{ item }">
               <span class="max-w-52 truncate" :title="item.label">{{ item.label }}</span>
@@ -232,7 +232,7 @@
           </template>
         </CollectionRowList>
         <p v-else class="px-4 py-3 text-sm text-muted-foreground">
-          {{ $t('Nėra pareigybių') }}
+          {{ entityText('none', 'duty') }}
         </p>
         <a
           v-if="duties.length > DUTY_PREVIEW_LIMIT"
@@ -312,9 +312,9 @@
 
     <template v-if="isEditing && enableDelete" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti instituciją')"
-        :title="$t('Ištrinti instituciją?')"
-        :description="$t('Institucija bus perkelta į šiukšlinę; pareigybės ir posėdžiai liks.')"
+        entity="institution"
+        :name="institutionTitle"
+        :note="$t('forms.delete_notes.institution')"
         @confirm="emit('delete')"
       />
     </template>
@@ -357,6 +357,7 @@ import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { InstitutionScope, ModelEnum } from '@/Types/enums';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
 
 import ActivityStatusField from './ActivityStatusField.vue';
 
@@ -490,7 +491,7 @@ watch([savedAlias, savedName], ([alias]) => {
 });
 
 const institutionTitle = computed(() => form.name.lt || form.name.en || '');
-const barTitle = computed(() => (isEditing.value ? (getTranslatedValue(props.institution.name) || $t('Institucija')) : $t('Nauja institucija')));
+const barTitle = computed(() => (isEditing.value ? (getTranslatedValue(props.institution.name) || $t('Institucija')) : entityText('new', 'institution')));
 
 // Error keys that are not the id of the field they belong to.
 const fieldIds = {

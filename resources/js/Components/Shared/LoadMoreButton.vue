@@ -2,7 +2,7 @@
   <div v-if="hasMore" class="flex justify-center" data-slot="load-more">
     <Button variant="outline" size="lg" :voice :disabled="loading" @click="emit('load')">
       <slot v-if="loading" name="spinner" />
-      {{ label ?? $t('Rodyti daugiau') }}
+      {{ label ?? $t('common.show_more') }}
     </Button>
   </div>
 </template>

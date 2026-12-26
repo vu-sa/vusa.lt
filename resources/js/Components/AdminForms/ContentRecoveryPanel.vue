@@ -106,7 +106,7 @@ const fieldLabels = computed<Record<string, string>>(() => ({
   tags: $t('Temos'),
   lang: $t('Kalba'),
   other_lang_id: $t('Kalba'),
-  tenant_id: $t('Padalinys'),
+  tenant_id: $t('forms.fields.tenant'),
   parent_id: $t('Struktūra'),
   draft: $t('Paskelbimas'),
   is_active: $t('Paskelbimas'),

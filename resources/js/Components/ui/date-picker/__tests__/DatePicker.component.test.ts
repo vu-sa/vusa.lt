@@ -89,7 +89,7 @@ describe('admin date and time pickers', () => {
   it('clears immediately with the clear button', async () => {
     const wrapper = mount(DatePicker, { props: { modelValue: '2026-09-19', clearable: true } });
 
-    await wrapper.find('button[aria-label="Išvalyti"]').trigger('click');
+    await wrapper.find('button[aria-label="common.clear"]').trigger('click');
 
     expect(wrapper.find('input').element.value).toBe('');
     expect(wrapper.emitted('update:modelValue')).toEqual([[undefined]]);
@@ -235,7 +235,7 @@ describe('picking', () => {
   it('closes the calendar once a day is picked', async () => {
     const wrapper = mount(DatePicker, { props: { modelValue: '2026-09-14' }, attachTo: document.body });
 
-    await wrapper.find('button[aria-label="Pasirinkti datą"]').trigger('click');
+    await wrapper.find('button[aria-label="common.choose_date"]').trigger('click');
     await flushPromises();
     document.querySelector<HTMLElement>('[data-value="2026-09-17"]')!.click();
     await flushPromises();

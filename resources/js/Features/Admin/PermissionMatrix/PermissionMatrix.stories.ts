@@ -18,7 +18,7 @@ const sets = {
 /** What a responsibility lets its holders do, over the real permission catalog. A reader opens on the granted rows. */
 const meta = preview.meta({
   ...sheetForm(),
-  title: 'Admin/Features/Permission matrix',
+  title: 'Admin/Access/Permission matrix',
   component: PermissionMatrix,
   globals: { surface: 'admin' },
   parameters: {

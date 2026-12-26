@@ -147,7 +147,7 @@
       {{ $t('Įkeliama…') }}
     </p>
     <template v-else>
-      <SearchField v-model="modelSearch" :placeholder="$t('Ieškoti')" />
+      <SearchField v-model="modelSearch" :placeholder="$t('common.search')" />
       <div class="space-y-1">
         <label v-for="model in filteredModelOptions.filter(option => option.can_change !== false)" :key="model.id" class="flex min-h-11 items-center gap-3 border-b border-border py-2 text-sm">
           <Checkbox :model-value="modelIds.includes(model.id)" @update:model-value="checked => toggleModel(model.id, Boolean(checked))" />
@@ -159,7 +159,7 @@
       </div>
     </template>
   </SheetForm>
-  <ConfirmDialog v-model:open="deleteOpen" :title="$t('Šalinti tipą?')" :description="$t('Tipas bus perkeltas į šiukšlinę.')" :confirm-label="$t('Šalinti')" destructive @confirm="router.delete(route(`${resource}.destroy`, contentType.id))" />
+  <ConfirmDialog v-model:open="deleteOpen" v-bind="deleteDialog(title)" @confirm="router.delete(route(`${resource}.destroy`, contentType.id))" />
 </template>
 
 <script setup lang="ts">
@@ -176,6 +176,7 @@ import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { ModelEnum } from '@/Types/enums';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 type Translation = string | { lt?: string; en?: string } | null | undefined;
 const props = withDefaults(defineProps<{
@@ -251,8 +252,8 @@ const sections = computed<RecordPageSection[]>(() => [
     ? [{ value: 'relationships', label: $t('Ryšiai'), count: props.typeLinks?.length ?? 0 }]
     : []),
 ]);
-const primaryAction = computed<RecordAction | undefined>(() => props.can.update ? { key: 'edit', label: $t('Redaguoti'), icon: Edit } : undefined);
-const overflowActions = computed<RecordAction[]>(() => props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('Šalinti'), icon: Trash2, destructive: true }] : []);
+const primaryAction = computed<RecordAction | undefined>(() => props.can.update ? { key: 'edit', label: $t('common.edit'), icon: Edit } : undefined);
+const overflowActions = computed<RecordAction[]>(() => props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('common.delete'), icon: Trash2, destructive: true }] : []);
 function handleAction(action: string): void {
   if (action === 'edit') router.visit(route(`${resource}.edit`, props.contentType.id));
   if (action === 'delete') deleteOpen.value = true;

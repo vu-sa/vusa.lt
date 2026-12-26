@@ -58,28 +58,28 @@ class SaveTreeOrnamentRequest extends FormRequest
         $color = $this->input('color');
 
         if (! in_array($kind, ['bulb', 'bulb-vusa'], true) && $color !== null) {
-            $validator->errors()->add('color', __('season-tree.color_bulb_only'));
+            $validator->errors()->add('color', __('season.tree_errors.color_bulb_only'));
         }
 
         if ($kind === 'bulb-vusa' && ! $validator->errors()->has('color')
             && ! in_array($color, ResolveOrnamentKinds::VUSA_BAUBLE_COLORS, true)) {
-            $validator->errors()->add('color', __('season-tree.color_vusa_bauble'));
+            $validator->errors()->add('color', __('season.tree_errors.color_vusa_bauble'));
         }
 
         if (($kind !== 'bulb' || $color === 'rainbow') && $this->input('second_color') !== null) {
-            $validator->errors()->add('second_color', __('season-tree.color_bulb_only'));
+            $validator->errors()->add('second_color', __('season.tree_errors.color_bulb_only'));
         }
     }
 
     private function validateFinishAndPlacement(Validator $validator): void
     {
         if ($this->input('finish', 'plywood') !== 'plywood' && ! in_array($this->input('kind'), ResolveOrnamentKinds::LOGOS, true)) {
-            $validator->errors()->add('finish', __('season-tree.finish_logo_only'));
+            $validator->errors()->add('finish', __('season.tree_errors.finish_logo_only'));
         }
 
         if (! $validator->errors()->has('x') && ! $validator->errors()->has('y')
             && ! TreeOutline::contains(round((float) $this->input('x'), 5), round((float) $this->input('y'), 5))) {
-            $validator->errors()->add('x', __('season-tree.outside_outline'));
+            $validator->errors()->add('x', __('season.tree_errors.outside_outline'));
         }
     }
 }

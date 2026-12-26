@@ -122,13 +122,13 @@ Norėdamas sukurti panašią naujieną (pvz., kitos savaitės ataskaitą):
 Pažymėjęs kelias naujienas varnelėmis, viršutinėje juostoje gali atlikti grupinius veiksmus:
 
 - **Keisti būseną:** pakeisti pažymėtų naujienų būseną į „Paskelbta“ arba „Juodraštis“. Prieš skelbdamas nustatyk kiekvienos naujienos paskelbimo laiką. Ateities datos išsaugomos.
-- **Ištrinti:** perkelti pažymėtas naujienas į šiukšlinę.
+- **Ištrinti:** perkelti pažymėtas naujienas į šiukšliadėžę.
 
 ### Šalinimas ir atkūrimas
 
-- **Perkėlimas į šiukšlinę:** veiksmų meniu pasirink **Ištrinti**. Naujiena paslepiama iš viešos svetainės.
-- **Atkūrimas:** šiukšlinės rodinyje pasirink **Atkurti**.
-- **Ištrinti visam laikui:** pašalina įrašą ir jo turinio blokus negrįžtamai (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
+- **Perkėlimas į šiukšliadėžę:** veiksmų meniu pasirink **Ištrinti**. Naujiena paslepiama iš viešos svetainės.
+- **Atkūrimas:** šiukšliadėžės rodinyje pasirink **Atkurti**.
+- **Ištrinti visam laikui:** pašalina įrašą ir jo turinio blokus visam laikui (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
@@ -138,7 +138,7 @@ Pažymėjęs kelias naujienas varnelėmis, viršutinėje juostoje gali atlikti g
 | Kurti naujienas | – | ✓ (savo padaliniui) | ✓ (visiems) |
 | Redaguoti, dubliuoti, skelbti | – | ✓ (savo padalinio) | ✓ (visų) |
 | Susieti kalbų versijas | – | ✓ (jei gali redaguoti abu įrašus) | ✓ |
-| Trinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Trinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti visam laikui | – | – | ✓ |
 
 **Revizuoti VU SA veiklą** mato visų padalinių naujienas, o kuria, redaguoja ir trina savo padalinio naujienas.

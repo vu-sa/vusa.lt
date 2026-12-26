@@ -3,6 +3,7 @@ import { computed, shallowRef } from 'vue';
 
 import { createInertiaMock } from './createInertiaMock';
 import { defaultMockPage } from './defaultPageProps';
+import { otherStoryLocale, storyLocale } from './storyLocale';
 
 const mock = createInertiaMock(implementation => fn(implementation));
 
@@ -13,11 +14,11 @@ export const usePage = fn((): { props: Record<string, unknown>; url?: string; co
 
   return {
     ...page,
-    url: '/lt',
+    url: `/${storyLocale.value}`,
     props: {
       ...page.props,
-      app: { ...page.props.app, path: 'lt' },
-      otherLangURL: '/en',
+      app: { ...page.props.app, path: storyLocale.value },
+      otherLangURL: `/${otherStoryLocale()}`,
       typesenseConfig: {
         apiKey: 'storybook-api-key',
         nodes: [{ protocol: 'http', host: 'localhost', port: 8108 }],

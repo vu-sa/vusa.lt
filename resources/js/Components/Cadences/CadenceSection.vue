@@ -41,7 +41,7 @@
 
       <FillActionButton
         v-if="hasOwn && !crud.adding.value"
-        :label="$t('cadences.actions.add')"
+        :label="entityText('add', 'cadence')"
         :disabled="crud.processing.value"
         @click="startAdding"
       />
@@ -54,6 +54,7 @@ import { computed, ref } from 'vue';
 import { Pencil, Plus } from '@lucide/vue';
 
 import { FillActionButton, SectionHeaderAction } from '@/Components/Patterns';
+import { entityText } from '@/Utils/entityText';
 
 import CadenceList from './CadenceList.vue';
 import { prefillFrom, useCadenceCrud } from './useCadenceCrud';

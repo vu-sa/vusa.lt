@@ -28,6 +28,10 @@ const states = {
 
 type State = keyof typeof states;
 
+/**
+ * Borrowers and unit managers use this admin collection to find equipment requests they can access.
+ * Open a reservation record to review individual items or act on one request.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...collectionStory(IndexReservation, {
     routeName: 'reservations.index',
@@ -65,7 +69,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       };
     }),
   }),
-  title: 'Admin/Collections/Reservations/Reservations',
+  title: 'Admin/Reservations/Reservation list',
   component: IndexReservation as Component,
   globals: { surface: 'admin' },
 });
@@ -86,7 +90,7 @@ export const MergeSelection = meta.story({
     const rows = (await canvas.findAllByRole('checkbox')).filter(box => !box.closest('thead') && !box.hasAttribute('disabled'));
     await userEvent.click(rows[0]!);
     await userEvent.click(rows[1]!);
-    await expect(await canvas.findByRole('button', { name: trans('Sujungti') })).toBeVisible();
+    await expect(await canvas.findByRole('button', { name: trans('common.merge') })).toBeVisible();
   },
 });
 export const Phone = meta.story({ ...phoneStory });

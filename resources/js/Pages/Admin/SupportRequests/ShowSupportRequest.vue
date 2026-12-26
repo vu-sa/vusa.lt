@@ -73,7 +73,7 @@
   >
     <InvolvedUsersPicker v-model="selectedInvolvedUsers" />
   </SheetForm>
-  <ConfirmDialog v-model:open="deleteOpen" :title="$t('Šalinti pranešimą?')" :description="$t('Pranešimas bus perkeltas į šiukšlinę.')" :confirm-label="$t('Šalinti')" destructive @confirm="router.delete(route('supportRequests.destroy', supportRequest.id))" />
+  <ConfirmDialog v-model:open="deleteOpen" v-bind="deleteDialog(supportRequest.title, { irreversible: true })" @confirm="router.delete(route('supportRequests.destroy', supportRequest.id))" />
 </template>
 
 <script setup lang="ts">
@@ -94,6 +94,7 @@ import type { SupportRequestStatus } from '@/Types/enums';
 import type { SupportRequestItem, SupportRequestUser } from '@/Types/supportRequests';
 import { formatDate } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 const props = defineProps<{
   supportRequest: SupportRequestItem;
@@ -132,8 +133,8 @@ const sections = computed<RecordPageSection[]>(() => [
   { value: 'evidence', label: $t('Failai'), count: props.supportRequest.media?.length },
   { value: 'discussion', label: $t('Diskusija') },
 ]);
-const primaryAction = computed<RecordAction | undefined>(() => props.permissions.can_update ? { key: 'edit', label: $t('Redaguoti'), icon: Edit } : undefined);
-const overflowActions = computed<RecordAction[]>(() => props.permissions.can_delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('Šalinti'), icon: Trash2, destructive: true }] : []);
+const primaryAction = computed<RecordAction | undefined>(() => props.permissions.can_update ? { key: 'edit', label: $t('common.edit'), icon: Edit } : undefined);
+const overflowActions = computed<RecordAction[]>(() => props.permissions.can_delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('common.delete'), icon: Trash2, destructive: true }] : []);
 function changeStatus(value: string): void {
   if (value !== statusValue.value) {
     statusChanging.value = true;

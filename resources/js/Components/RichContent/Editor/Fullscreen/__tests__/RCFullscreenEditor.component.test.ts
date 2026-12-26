@@ -51,7 +51,7 @@ describe('RCFullscreenEditor', () => {
       global: { stubs },
     });
 
-    await wrapper.findAll('button').find(button => button.text().includes('Išsaugoti'))!.trigger('click');
+    await wrapper.findAll('button').find(button => button.text().includes('common.save'))!.trigger('click');
 
     expect(wrapper.emitted('save')).toHaveLength(1);
   });

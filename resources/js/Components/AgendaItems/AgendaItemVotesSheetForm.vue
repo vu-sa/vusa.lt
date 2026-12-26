@@ -46,7 +46,7 @@
             size="icon"
             class="u-touch"
             :disabled="index === 0"
-            :aria-label="$t('Perkelti aukštyn')"
+            :aria-label="$t('common.move_up')"
             @click="move(index, -1)"
           >
             <ChevronUp class="size-4" />
@@ -56,7 +56,7 @@
             size="icon"
             class="u-touch"
             :disabled="index === draft.length - 1"
-            :aria-label="$t('Perkelti žemyn')"
+            :aria-label="$t('common.move_down')"
             @click="move(index, 1)"
           >
             <ChevronDown class="size-4" />

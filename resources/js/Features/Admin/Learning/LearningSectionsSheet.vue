@@ -14,7 +14,7 @@
   >
     <template v-if="view === 'list'" #footer>
       <Button type="button" variant="outline" voice="sentence" class="min-h-11" @click="open = false">
-        {{ $t('Uždaryti') }}
+        {{ $t('common.close') }}
       </Button>
     </template>
 
@@ -53,10 +53,10 @@
                   <span v-if="!section.title.en" class="text-status-attention">· {{ $t('learning_library.section_manager.no_english') }}</span>
                 </p>
               </div>
-              <Button v-if="section.canUpdate" type="button" variant="ghost" size="icon" :aria-label="`${$t('Redaguoti')}: ${titleOf(section)}`" @click="edit(section)">
+              <Button v-if="section.canUpdate" type="button" variant="ghost" size="icon" :aria-label="`${$t('common.edit')}: ${titleOf(section)}`" @click="edit(section)">
                 <Pencil class="size-4" aria-hidden="true" />
               </Button>
-              <Button v-if="section.canDelete" type="button" variant="ghost" size="icon" :aria-label="`${$t('Ištrinti')}: ${titleOf(section)}`" @click="deleting = section; confirmOpen = true">
+              <Button v-if="section.canDelete" type="button" variant="ghost" size="icon" :aria-label="`${$t('common.delete')}: ${titleOf(section)}`" @click="deleting = section; confirmOpen = true">
                 <Trash2 class="size-4" aria-hidden="true" />
               </Button>
             </div>
@@ -64,7 +64,7 @@
         </CollectionRowList>
       </section>
       <p v-if="!sections.length" class="text-sm text-muted-foreground">
-        {{ $t('learning_library.section_manager.empty') }}
+        {{ entityText('empty', 'knowledgeSection') }}
       </p>
     </template>
 
@@ -106,7 +106,7 @@
       </Button>
     </div>
   </SheetForm>
-  <ConfirmDialog v-model:open="confirmOpen" :title="$t('learning_library.section_manager.delete_title')" :description="$t('learning_library.section_manager.delete_description')" :confirm-label="$t('Ištrinti')" destructive @confirm="destroy" />
+  <ConfirmDialog v-model:open="confirmOpen" v-bind="deleteDialog(deleting ? titleOf(deleting) : '', { entity: 'knowledgeSection', irreversible: true, note: $t('learning_library.section_manager.delete_description') })" @confirm="destroy" />
 </template>
 
 <script setup lang="ts">
@@ -126,6 +126,8 @@ import { Textarea } from '@/Components/ui/textarea';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { KnowledgeSectionKind } from '@/Types/enums';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import type { LearningSectionOption, LearningSectionScopes } from './types';
 

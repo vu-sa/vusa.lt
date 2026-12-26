@@ -13,11 +13,11 @@
           type="button"
           variant="outline"
           voice="sentence"
-          :aria-label="$t('files.ui.add_folder')"
+          :aria-label="entityText('add', 'folder')"
           @click="openCreateFolder"
         >
           <FolderPlus class="size-4" aria-hidden="true" />
-          <span class="hidden sm:inline">{{ $t('files.ui.add_folder') }}</span>
+          <span class="hidden sm:inline">{{ entityText('add', 'folder') }}</span>
         </Button>
         <Button
           v-if="props.abilities.upload"
@@ -73,6 +73,7 @@ import { useFileSearch } from '@/Components/FileManager/useFileSearch';
 import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
 import StagingNote from '@/Components/StagingNote.vue';
 import { Button } from '@/Components/ui/button';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   directories: DirectoryEntry[];

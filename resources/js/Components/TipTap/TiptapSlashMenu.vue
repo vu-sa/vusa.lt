@@ -22,7 +22,7 @@
       </button>
     </template>
     <p v-else class="px-2 py-1.5 text-xs text-muted-foreground">
-      {{ $t('Nieko nerasta') }}
+      {{ $t('common.nothing_found') }}
     </p>
   </div>
 </template>

@@ -73,7 +73,7 @@ describe('ShowStudentReps', () => {
 
     expect(names(wrapper)).toEqual([]);
     expect(wrapper.text()).toContain('Rezultatų nerasta');
-    expect(wrapper.text()).toContain('Išvalyti paiešką');
+    expect(wrapper.text()).toContain('common.clear_search');
   });
 
   it('asks for every unit in place when the filter is cleared', async () => {

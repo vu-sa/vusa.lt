@@ -33,7 +33,7 @@ const event = {
 /** Calendar event: rarely changed settings are collapsed panels in the aside. */
 const meta = preview.meta({
   ...pageForm({ apiRoutes: { ...meetingRoutes, ...eventHistory } }),
-  title: 'Admin/Forms/Content/Calendar event',
+  title: 'Admin/Content/Calendar event form',
   component: CalendarForm,
   globals: { surface: 'admin' },
   args: {

@@ -8,7 +8,7 @@ import DisplayHeading from './DisplayHeading.vue';
  * VU SA red (light) and amber (dark), and Surface to see it adapt to admin vs public.
  */
 const meta = preview.meta({
-  title: 'Shared/Brand/DisplayHeading',
+  title: 'Shared/Brand/Display heading',
   component: DisplayHeading,
   argTypes: {
     size: { control: 'select', options: ['sm', 'md', 'lg', 'xl'] },
@@ -56,6 +56,7 @@ export const WithoutRule = meta.story({
 
 /** Long Lithuanian headlines are the real stress case: they must balance, not orphan a word. */
 export const LongTitle = meta.story({
+  tags: ['variant'],
   args: {
     eyebrow: 'Atstovavimas',
     title: 'Pradedama kandidatų (-čių) į VU Senato studentų atstovus (-es) registracija',

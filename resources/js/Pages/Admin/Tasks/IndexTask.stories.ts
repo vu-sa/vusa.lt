@@ -41,7 +41,7 @@ const listing = (state: Args['state']) => (_request: unknown, url: URL) => {
 /** One page for a person's own tasks and for every task of the units they look after. */
 const meta = preview.type<{ args: Args }>().meta({
   ...adminPage({ routeName: 'tasks.index' }),
-  title: 'Admin/Collections/Tasks',
+  title: 'Admin/Home and account/Task list',
   component: IndexTask as Component,
   globals: { surface: 'admin' },
   argTypes: {

@@ -63,7 +63,7 @@
     :open="toDelete !== null"
     :title="$t('Ištrinti kategoriją?')"
     :description="$t('Ištekliai šioje kategorijoje liks be kategorijos.')"
-    :confirm-label="$t('Ištrinti')"
+    :confirm-label="$t('common.delete')"
     destructive
     @update:open="!$event && (toDelete = null)"
     @confirm="remove"
@@ -101,8 +101,8 @@ const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.reso
 const canUpdate = computed(() => props.abilities.update);
 const canDelete = computed(() => props.abilities.delete);
 const rowActions = computed<CollectionRowAction[]>(() => [
-  ...(canUpdate.value ? [{ key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil }] : []),
-  ...(canDelete.value ? [{ key: 'delete', label: $t('Ištrinti'), icon: Trash2, destructive: true }] : []),
+  ...(canUpdate.value ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil }] : []),
+  ...(canDelete.value ? [{ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ]);
 
 function selectRowAction(key: string, item: Category): void {

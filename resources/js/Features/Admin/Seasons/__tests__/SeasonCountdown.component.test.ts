@@ -17,9 +17,9 @@ describe('SeasonCountdown', () => {
   });
 
   it.each([
-    ['2026-11-26T10:40:00+02:00', 'season_countdown.days_hours_minutes'],
-    ['2026-11-30T18:00:00+02:00', 'season_countdown.hours_minutes'],
-    ['2026-11-30T23:20:00+02:00', 'season_countdown.minutes'],
+    ['2026-11-26T10:40:00+02:00', 'season.countdown.days_hours_minutes'],
+    ['2026-11-30T18:00:00+02:00', 'season.countdown.hours_minutes'],
+    ['2026-11-30T23:20:00+02:00', 'season.countdown.minutes'],
   ])('counts down from %s in the right units', (now, key) => {
     vi.setSystemTime(new Date(now));
 
@@ -41,11 +41,11 @@ describe('SeasonCountdown', () => {
     await fir.trigger('click');
     expect(useSeasonSnow().gusting.value).toBe(true);
     expect(firIsGreen()).toBe(true);
-    expect(fir.attributes('aria-label')).toBe('season_countdown.snow_stop');
+    expect(fir.attributes('aria-label')).toBe('season.countdown.snow_stop');
 
     await fir.trigger('click');
     expect(useSeasonSnow().gusting.value).toBe(false);
     expect(firIsGreen()).toBe(false);
-    expect(fir.attributes('aria-label')).toBe('season_countdown.snow');
+    expect(fir.attributes('aria-label')).toBe('season.countdown.snow');
   });
 });

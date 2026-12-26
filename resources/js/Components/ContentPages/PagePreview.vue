@@ -15,7 +15,7 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="editHref">
-            {{ $t('Redaguoti puslapį') }}
+            {{ entityText('edit', 'page') }}
           </Link>
         </Button>
         <Button v-if="publicUrl" as-child variant="outline" size="sm">
@@ -32,7 +32,7 @@
     </p>
 
     <PreviewFacts>
-      <PreviewFact :label="$t('Padalinys')" :value="page.tenant_shortname ?? page.tenant_name" />
+      <PreviewFact :label="$t('forms.fields.tenant')" :value="page.tenant_shortname ?? page.tenant_name" />
       <PreviewFact :label="$t('Kalba')" :value="page.lang === 'en' ? 'English' : 'Lietuvių'" />
       <PreviewFact v-if="page.permalink" :label="$t('Nuoroda')" :value="page.permalink" />
       <PreviewFact v-if="date" :label="dateLabel ?? $t('Sukurta')" :value="date" tabular />
@@ -51,6 +51,7 @@ import { Button } from '@/Components/ui/button';
 import { resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { stripHtml } from '@/Search/admin/Utils/html';
 import type { PageSearchResult } from '@/Search/core/types';
+import { entityText } from '@/Utils/entityText';
 
 import { pageStatus } from './pageStatus';
 

@@ -193,24 +193,24 @@ describe('CollectionPage', () => {
     const second = mountPage(filtered.source, {}, { empty: '<template #empty><p class="custom-empty" /></template>' });
     expect(second.find('.custom-empty').exists()).toBe(false);
 
-    const clear = second.findAll('button').find(button => button.text().includes('tables.clear_filters'));
+    const clear = second.findAll('button').find(button => button.text().includes('common.clear_filters'));
     await clear?.trigger('click');
     expect(filtered.spies.clearFilters).toHaveBeenCalled();
     expect(filtered.spies.search).toHaveBeenCalledWith('', true);
   });
 
-  it('offers "Rodyti daugiau" only while there is more, and asks the source for it', async () => {
+  it('offers "common.show_more" only while there is more, and asks the source for it', async () => {
     const { source, spies } = makeSource({ hasMore: ref(true) });
     const wrapper = mountPage(source);
 
-    const more = wrapper.findAll('button').find(button => button.text().includes('Rodyti daugiau'));
+    const more = wrapper.findAll('button').find(button => button.text().includes('common.show_more'));
     expect(more).toBeDefined();
 
     await more!.trigger('click');
     expect(spies.loadMore).toHaveBeenCalledTimes(1);
 
     const done = mountPage(makeSource({ hasMore: ref(false) }).source);
-    expect(done.findAll('button').some(button => button.text().includes('Rodyti daugiau'))).toBe(false);
+    expect(done.findAll('button').some(button => button.text().includes('common.show_more'))).toBe(false);
   });
 
   it('lists active filters as chips that can be removed one by one or all at once', async () => {
@@ -462,7 +462,7 @@ describe('CollectionPage', () => {
 
     await wrapper.get('[data-slot="collection-filters-toggle"]').trigger('click');
 
-    const control = wrapper.findAll('[data-slot="collection-filter-bar"] button').find(button => button.text().includes('Ištrinti'));
+    const control = wrapper.findAll('[data-slot="collection-filter-bar"] button').find(button => button.text().includes('trash.title'));
     expect(control?.text()).toContain('3');
 
     await control?.trigger('click');
@@ -493,7 +493,7 @@ describe('CollectionPage', () => {
     for (const box of boxes) await box.trigger('click');
 
     expect(wrapper.find('.merge').exists()).toBe(false);
-    expect(wrapper.get('[data-slot="collection-trash-restore"]').text()).toBe('Atkurti');
+    expect(wrapper.get('[data-slot="collection-trash-restore"]').text()).toBe('common.restore');
     expect(wrapper.get('[data-slot="collection-trash-delete"]').text()).toContain('(1)');
 
     vi.mocked(router.delete).mockClear();
@@ -529,7 +529,7 @@ describe('CollectionPage', () => {
     const { source } = makeSource();
     const wrapper = mountPage(source, { trash: { resource: 'news', count: 0, active: false } });
 
-    expect(wrapper.find('[data-slot="collection-control-row"]').text()).not.toContain('Ištrinti');
+    expect(wrapper.find('[data-slot="collection-control-row"]').text()).not.toContain('trash.title');
   });
 
   it('hands the selected rows to the bulk actions and clears them when the result set changes', async () => {

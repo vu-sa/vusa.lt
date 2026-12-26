@@ -4,10 +4,8 @@
     :source
     collection="quickLinks"
     :eyebrow="$t('shell.workspaces.svetaine.title')"
-    :title="isTrash ? $t('Ištrintos greitosios nuorodos') : $t('Greitosios nuorodos')"
-    :lead="isTrash
-      ? $t('Peržiūrėk ištrintas greitąsias nuorodas arba atkurk jas.')
-      : $t('Nuorodos ir mygtukai, rodomi pradiniame svetainės puslapyje.')"
+    :title="$t('Greitosios nuorodos')"
+    :lead="isTrash ? undefined : $t('Nuorodos ir mygtukai, rodomi pradiniame svetainės puslapyje.')"
     default-view="table"
     :available-views="['table', 'rows']"
     :item-key="link => String(link.id)"
@@ -91,7 +89,7 @@
     @submit="saveOrder"
   >
     <div class="grid gap-4 sm:grid-cols-2">
-      <FormFieldWrapper id="reorder-tenant" :label="$t('Padalinys')">
+      <FormFieldWrapper id="reorder-tenant" :label="$t('forms.fields.tenant')">
         <NativeSelect id="reorder-tenant" v-model="reorderTenantId" :options="reorderTenantOptions" :disabled="savingOrder" />
       </FormFieldWrapper>
       <FormFieldWrapper id="reorder-language" :label="$t('Kalba')">
@@ -212,7 +210,7 @@ const source = useLocalCollectionSource<QuickLinkRow>({
   searchText: link => [link.text, link.link],
   defaultSort: 'order:asc',
   facets: [
-    { field: 'tenant_id', label: $t('Padalinys'), get: link => String(link.tenant_id), valueLabel: id => tenantLabel(Number(id)) },
+    { field: 'tenant_id', label: $t('forms.fields.tenant'), get: link => String(link.tenant_id), valueLabel: id => tenantLabel(Number(id)) },
     { field: 'language', label: $t('Kalba'), get: link => link.lang, valueLabel: lang => lang.toUpperCase() },
   ],
   sortOptions: () => [
@@ -254,7 +252,7 @@ function selectAction(link: QuickLinkRow, key: string): void {
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'text', label: $t('Nuoroda'), sortField: 'text' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-36' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-36' },
   { key: 'lang', label: $t('Kalba'), class: 'w-20' },
   { key: 'link', label: $t('Adresas'), class: 'w-64' },
   { key: 'important', label: $t('Svarbi'), class: 'w-28' },

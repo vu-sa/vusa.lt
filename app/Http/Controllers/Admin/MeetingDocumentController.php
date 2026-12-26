@@ -24,7 +24,7 @@ class MeetingDocumentController extends AdminController
     {
         UpdateDocumentStatus::linkToMeeting($request->resolveDocument(), $meeting, $request->user());
 
-        return back()->with('success', __('messages.meeting.document_linked'));
+        return back()->with('success', __('messages.linked'));
     }
 
     /**
@@ -46,7 +46,7 @@ class MeetingDocumentController extends AdminController
         // One refused file must not leave the others linked and published.
         DB::transaction(fn () => $documents->sortBy('id')->each(fn (Document $document) => UpdateDocumentStatus::linkToMeeting($document, $meeting, $request->user())));
 
-        return back()->with('success', __('messages.meeting.document_linked'));
+        return back()->with('success', __('messages.linked'));
     }
 
     #[Authorize('update', 'meeting')]
@@ -56,6 +56,6 @@ class MeetingDocumentController extends AdminController
         $document->meeting_id = null;
         $document->save();
 
-        return back()->with('success', __('messages.meeting.document_unlinked'));
+        return back()->with('success', __('messages.unlinked'));
     }
 }

@@ -49,7 +49,6 @@ import { createShellFocusProvider } from '@/Composables/useShellFocus';
 import { createCommandPaletteProvider } from '@/Composables/useCommandPalette';
 import { createUIPreferencesProvider } from '@/Composables/useUIPreferences';
 import { createStartFmProvider } from '@/Composables/useStartFm';
-
 import AdminCommandPalette from '@/Components/CommandPalette/AdminCommandPalette.vue';
 import { loadPaletteResults } from '@/Components/CommandPalette/loadPaletteResults';
 import ActionWindow from '@/Components/ActionWindow/ActionWindow.vue';
@@ -202,10 +201,10 @@ const toasts = useToasts();
 // Handle online/offline status with Sonner
 const handleOnlineStatus = (isOnline: boolean) => {
   if (!isOnline) {
-    toasts.error($t('Your internet connection was lost.'));
+    toasts.error($t('shell.connection.lost'));
   }
   else if (mounted.value) {
-    toasts.success($t('Your internet connection was restored.'));
+    toasts.success($t('shell.connection.restored'));
   }
 };
 

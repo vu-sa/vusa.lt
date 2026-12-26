@@ -99,7 +99,7 @@
                   :data-testid="`vote-${row.key}-clear`"
                   @click="answer(vote, row.key, null)"
                 >
-                  {{ $t('meetings.item.clear_answer') }}
+                  {{ $t('common.clear') }}
                 </button>
               </div>
             </template>
@@ -116,7 +116,7 @@
     <div v-if="editable" class="flex flex-wrap items-center gap-2">
       <Button variant="outline" size="sm" voice="sentence" class="pointer-coarse:h-11" @click="addVote">
         <Plus class="size-4" />
-        {{ $t('meetings.item.add_vote') }}
+        {{ entityText('add', 'vote') }}
       </Button>
       <Button
         v-if="form.votes.length"
@@ -156,6 +156,7 @@ import { Button } from '@/Components/ui/button';
 import { Switch } from '@/Components/ui/switch';
 import { statusRoleClasses, type StatusPresentation, type StatusRole } from '@/Constants/statusIcons';
 import { createVote, type AgendaItemFormData, type EditableVote, type VoteValue } from '@/Composables/useAgendaItemAutosave';
+import { entityText } from '@/Utils/entityText';
 
 const props = withDefaults(defineProps<{
   form: InertiaForm<AgendaItemFormData>;

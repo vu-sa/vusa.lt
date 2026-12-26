@@ -12,14 +12,14 @@
     record-dates
     table-fixed
     :quick-filters
-    :search-placeholder="$t('tasks.collection.search')"
+    :search-placeholder="entityText('search', 'task')"
     @row-action="(item, key) => runAction(item, key as TaskActionKey)"
     @quick-filter="toggleQuickFilter"
   >
     <template v-if="scope === 'mine' && canViewAllTasks" #actions>
       <Button as-child variant="outline" size="lg">
         <Link :href="route('tasks.summary')">
-          {{ $t('tasks.collection.all_tasks') }}
+          {{ entityText('all', 'task') }}
           <ArrowRight aria-hidden="true" />
         </Link>
       </Button>
@@ -89,7 +89,7 @@
     :open="taskPendingDeletion !== null"
     :title="$t('tasks.delete_confirm_title')"
     :description="$t('tasks.delete_confirm_description', { name: taskPendingDeletion?.name ?? '' })"
-    :confirm-label="$t('forms.delete')"
+    :confirm-label="$t('common.delete')"
     destructive
     @update:open="!$event && (taskPendingDeletion = null)"
     @confirm="deleteTask"
@@ -138,6 +138,7 @@ import TaskCompletionControl from '@/Features/Admin/TaskManager/TaskCompletionCo
 import TaskPreview from '@/Features/Admin/TaskManager/TaskPreview.vue';
 import TaskRow from '@/Features/Admin/TaskManager/TaskRow.vue';
 import { TaskActionType } from '@/Types/TaskTypes';
+import { entityText } from '@/Utils/entityText';
 
 const TaskDetailDialog = defineAsyncComponent(() => import('@/Features/Admin/TaskManager/TaskDetailDialog.vue'));
 
@@ -212,7 +213,7 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
   ...(props.scope === 'tenant' && props.tenants.length > 1
     ? [{
         field: 'tenant',
-        label: $t('Padalinys'),
+        label: $t('forms.fields.tenant'),
         values: props.tenants.map(tenant => ({ value: String(tenant.id), label: tenant.shortname })),
       }]
     : []),

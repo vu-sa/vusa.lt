@@ -10,7 +10,7 @@ import * as Menu from '.';
 
 /** One panel, row and label for every admin menu; `ui/menu` holds the classes, and selects and searchable selects share them. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/Menu',
+  title: 'Admin UI/Overlays/Menu rows',
   component: Menu.DropdownMenu,
   globals: { surface: 'admin', viewport: { value: 'desktop', isRotated: false } },
   parameters: {
@@ -69,7 +69,7 @@ export const AllRows = meta.story({
 });
 
 /** The same menu in the dark theme, for the contrast check. */
-export const AllRowsDark = meta.story({
+export const AllRowsDarkCheck = meta.story({
   ...AllRows.input,
   tags: ['dark-check'],
   globals: { theme: 'dark' },

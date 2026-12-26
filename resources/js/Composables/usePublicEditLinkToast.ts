@@ -47,7 +47,7 @@ export function usePublicEditLinkToast(linkGetter: () => PublicEditLink | null |
         duration: Infinity,
         closeButton: true,
         action: {
-          label: $t('edit-link.edit'),
+          label: $t('common.edit'),
           onClick: () => {
             window.open(link.url, '_blank', 'noopener');
           },

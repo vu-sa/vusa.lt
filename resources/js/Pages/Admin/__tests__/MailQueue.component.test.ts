@@ -61,7 +61,7 @@ describe('MailQueue', () => {
 
   it('requires confirmation before discarding one notification', async () => {
     const wrapper = factory();
-    await wrapper.find('button[aria-label="Pašalinti eilutę"]').trigger('click');
+    await wrapper.find('button[aria-label="common.remove_row"]').trigger('click');
 
     expect(wrapper.find('[data-testid="discard-confirmation"]').exists()).toBe(true);
     expect(router.delete).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe('MailQueue', () => {
 
   it('hides destructive actions from read-only viewers', () => {
     const wrapper = factory(false);
-    expect(wrapper.find('button[aria-label="Pašalinti eilutę"]').exists()).toBe(false);
+    expect(wrapper.find('button[aria-label="common.remove_row"]').exists()).toBe(false);
     expect(wrapper.text()).not.toContain('Nesiųsti');
   });
 });

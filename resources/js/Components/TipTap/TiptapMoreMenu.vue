@@ -16,11 +16,11 @@
       <template v-if="showHistory">
         <DropdownMenuItem class="sm:hidden" :disabled="!editor.can().undo()" @select="editor.chain().focus().undo().run()">
           <IFluentArrowUndo20Regular />
-          {{ $t('rich-content.undo') }}
+          {{ $t('common.undo') }}
         </DropdownMenuItem>
         <DropdownMenuItem class="sm:hidden" :disabled="!editor.can().redo()" @select="editor.chain().focus().redo().run()">
           <IFluentArrowRedo20Regular />
-          {{ $t('rich-content.redo') }}
+          {{ $t('common.redo') }}
         </DropdownMenuItem>
         <DropdownMenuSeparator class="sm:hidden" />
       </template>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use Illuminate\Translation\MessageSelector;
 
 /**
  * Admin index pages resolve model names through `entities.{entityName}.model`, so a
@@ -37,13 +38,24 @@ test('every admin index entity name has an English model translation', function 
         ->and($translations[$entityName]['model'])->not->toBe('');
 })->with('admin index entity names');
 
-test('Lithuanian model translations declare the genitive plural form used by empty states', function (string $entityName): void {
-    $translations = require base_path('lang/admin/lt/entities.php');
+test('every entity has the noun forms its shared texts need', function (string $locale, int $forms): void {
+    $entities = array_diff_key(require base_path("lang/admin/{$locale}/entities.php"), array_flip(GENDERLESS_ENTITY_KEYS));
 
-    // "Nėra :models" needs the [10,*] form; a range capped below the wildcard leaves
-    // larger counts unmatched and renders the raw pluralization string.
-    expect($translations[$entityName]['model'])->toContain('[10,*]');
-})->with('admin index entity names');
+    foreach ($entities as $name => $entity) {
+        expect(explode('|', $entity['model'] ?? ''))->toHaveCount($forms, "{$locale} entities.{$name}.model")
+            ->and($entity['model'])->not->toContain('{', '[');
+
+        if ($locale === 'lt') {
+            expect($entity['accusative'] ?? '')->not->toBe('', "entities.{$name}.accusative");
+        }
+    }
+})->with([['lt', 3], ['en', 2]]);
+
+test('counted Lithuanian nouns follow the number', function (int $count, string $noun): void {
+    $forms = (require base_path('lang/admin/lt/entities.php'))['tag']['model'];
+
+    expect((new MessageSelector)->choose($forms, $count, 'lt'))->toBe($noun);
+})->with([[0, 'žymų'], [1, 'žyma'], [2, 'žymos'], [9, 'žymos'], [10, 'žymų'], [11, 'žymų'], [21, 'žyma'], [22, 'žymos'], [111, 'žymų']]);
 
 $appFiles = new RecursiveIteratorIterator(
     new RecursiveDirectoryIterator($projectRoot.'/app', FilesystemIterator::SKIP_DOTS),
@@ -91,7 +103,6 @@ const GENDERLESS_ENTITY_KEYS = ['meta', 'common', 'contentPart'];
 test('every entity declares a gender the message files can resolve', function (string $locale): void {
     $entities = require base_path("lang/admin/{$locale}/entities.php");
     $messages = require base_path("lang/admin/{$locale}/messages.php");
-    $forms = require base_path("lang/admin/{$locale}/forms.php");
 
     $problems = [];
 
@@ -108,17 +119,10 @@ test('every entity declares a gender the message files can resolve', function (s
             continue;
         }
 
-        // entityMessage() / newEntityTitle() build the key from the gender, so a variant
-        // missing for one gender only surfaces on the entity that happens to use it.
+        // A missing participle only surfaces when an entity uses that gender.
         foreach (['created', 'updated', 'deleted', 'restored'] as $action) {
             if (! isset($messages[$action][$gender])) {
                 $problems[] = "{$entity}: messages.{$action}.{$gender} is missing";
-            }
-        }
-
-        foreach (['new_model', 'edit_model'] as $key) {
-            if (! isset($forms[$key][$gender])) {
-                $problems[] = "{$entity}: forms.{$key}.{$gender} is missing";
             }
         }
     }

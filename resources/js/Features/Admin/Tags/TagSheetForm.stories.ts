@@ -11,7 +11,7 @@ import { tagUsage } from './tagUsageFixture';
 const meta = preview.meta({
   ...sheetForm({ apiData: tagUsage }),
   ...overlayStory(TagSheetForm, 'Atidaryti formą'),
-  title: 'Admin/Forms/Types and categories/Tag',
+  title: 'Admin/Types and categories/Tag form',
   component: TagSheetForm,
   globals: { surface: 'admin' },
   args: {

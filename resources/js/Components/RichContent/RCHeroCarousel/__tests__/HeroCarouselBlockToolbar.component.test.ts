@@ -115,7 +115,7 @@ describe('HeroCarouselBlockToolbar', () => {
 
   it('moves a slide with its ordering controls', async () => {
     const wrapper = mountToolbar(makeContent(2));
-    const moveDown = wrapper.findAll('button[title="rich-content.move_down"]')[0]!;
+    const moveDown = wrapper.findAll('button[title="common.move_down"]')[0]!;
 
     await moveDown.trigger('click');
 

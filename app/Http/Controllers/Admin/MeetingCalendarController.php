@@ -48,7 +48,7 @@ class MeetingCalendarController extends AdminController
             $event->save();
         });
 
-        return back()->with('success', __($calendarId === null ? 'messages.meeting.calendar_event_created' : 'messages.meeting.calendar_event_linked'));
+        return back()->with('success', __($calendarId === null ? 'messages.meeting.calendar_event_created' : 'messages.linked'));
     }
 
     public function destroy(DestroyMeetingCalendarEventRequest $request, Meeting $meeting): RedirectResponse

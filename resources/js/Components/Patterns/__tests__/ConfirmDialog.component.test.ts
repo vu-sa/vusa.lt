@@ -16,7 +16,7 @@ const stubs = {
 
 const mountDialog = (props: Record<string, unknown> = {}) =>
   mount(ConfirmDialog, {
-    props: { open: true, title: 'Ištrinti pareigybę?', confirmLabel: 'Ištrinti', ...props },
+    props: { open: true, title: 'Ištrinti pareigybę?', confirmLabel: 'common.delete', ...props },
     global: { stubs },
   });
 
@@ -28,8 +28,8 @@ describe('ConfirmDialog.vue', () => {
 
     expect(wrapper.text()).toContain('Ištrinti pareigybę?');
     expect(wrapper.text()).toContain('Pareigybė bus pašalinta.');
-    expect(confirmButton(wrapper).text()).toBe('Ištrinti');
-    expect(wrapper.find('[data-testid="cancel"]').text()).toBe('Atšaukti');
+    expect(confirmButton(wrapper).text()).toBe('common.delete');
+    expect(wrapper.find('[data-testid="cancel"]').text()).toBe('common.cancel');
   });
 
   it('emits confirm when the action is chosen', async () => {

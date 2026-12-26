@@ -57,11 +57,11 @@ class UpdateSeasonSettingsRequest extends FormRequest
             $lock = $since($this->input('tree_locks_on'));
 
             if ($lock === 0) {
-                $validator->errors()->add('tree_locks_on', __('season-tree.dates_out_of_order'));
+                $validator->errors()->add('tree_locks_on', __('season.tree_errors.dates_out_of_order'));
             } elseif ($since($this->input('ends_on')) < $lock) {
                 // Either could be the wrong one, so both fields say so.
-                $validator->errors()->add('tree_locks_on', __('season-tree.dates_out_of_order'));
-                $validator->errors()->add('ends_on', __('season-tree.dates_out_of_order'));
+                $validator->errors()->add('tree_locks_on', __('season.tree_errors.dates_out_of_order'));
+                $validator->errors()->add('ends_on', __('season.tree_errors.dates_out_of_order'));
             }
         });
     }

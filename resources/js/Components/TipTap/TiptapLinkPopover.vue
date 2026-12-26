@@ -12,7 +12,7 @@
           {{ $t('rich-content.remove_link') }}
         </Button>
         <Button type="button" size="sm" variant="outline" @click="close">
-          {{ $t('Atšaukti') }}
+          {{ $t('common.cancel') }}
         </Button>
         <Button type="button" size="sm" :disabled="!isValidTiptapLink(url)" @click="apply">
           {{ $t('rich-content.link_apply') }}

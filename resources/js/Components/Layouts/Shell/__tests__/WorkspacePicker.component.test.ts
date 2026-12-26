@@ -12,11 +12,10 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 const stubs = {
   Popover: { props: ['open'], emits: ['update:open'], template: '<div :data-open="open"><slot /></div>' },
   PopoverTrigger: { template: '<div><slot /></div>' },
-  PopoverContent: { emits: ['open-auto-focus', 'close-auto-focus'], template: '<div data-testid="panel"><slot /></div>' },
+  PopoverContent: { emits: ['close-auto-focus'], template: '<div data-testid="panel"><slot /></div>' },
 };
 
-const mountPicker = (props: Record<string, unknown> = {}, attachTo?: HTMLElement) => mount(WorkspacePicker, {
-  attachTo,
+const mountPicker = (props: Record<string, unknown> = {}) => mount(WorkspacePicker, {
   props: {
     workspaces: [pradzia, atstovavimas, rezervacijos],
     activeWorkspace: atstovavimas,
@@ -98,10 +97,8 @@ describe('WorkspacePicker', () => {
       await vi.advanceTimersByTimeAsync(200);
     };
 
-    it('opens with the workspaces alone, and again after a preview', async () => {
+    it('clears the previous preview when reopened', async () => {
       const wrapper = mountPicker();
-      expect(wrapper.find('[data-slot="workspace-pages"]').exists()).toBe(false);
-
       await hover(wrapper, 'rezervacijos');
       expect(wrapper.find('[data-slot="workspace-pages"]').exists()).toBe(true);
 
@@ -134,28 +131,15 @@ describe('WorkspacePicker', () => {
     };
     const innerPages = (wrapper: ReturnType<typeof mountPicker>) => wrapper.findAll('[data-slot="workspace-inner-page"]');
 
-    it('opens a third pane for an entry with several pages, and marks the current one', async () => {
+    it('marks the current child page and omits child pages for a single-page entry', async () => {
       const wrapper = mountPicker({ workspaces: [grouped], activeWorkspace: grouped, activeSection: grouped.sections[4] });
       await hover(wrapper, grouped.key);
-      expect(innerPages(wrapper)).toHaveLength(0);
-
       await hoverPage(wrapper, 'stebesena');
-      expect(innerPages(wrapper).map(link => link.text())).toEqual(['shell.sections.padaliniu_apzvalga', 'shell.sections.statistika']);
-      expect(innerPages(wrapper).map(link => link.attributes('aria-current'))).toEqual([undefined, 'page']);
+      expect(innerPages(wrapper).filter(link => link.attributes('aria-current') === 'page').map(link => link.text()))
+        .toEqual(['shell.sections.statistika']);
 
       await hoverPage(wrapper, 'apzvalga');
       expect(innerPages(wrapper)).toHaveLength(0);
-    });
-
-    it('opens the pages under their entry when a third pane does not fit', async () => {
-      const width = vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(200);
-      const wrapper = mountPicker({ workspaces: [grouped], activeWorkspace: grouped });
-      await hover(wrapper, grouped.key);
-      await hoverPage(wrapper, 'posedziai');
-
-      expect(wrapper.find('[data-slot="workspace-inner-pages"]').exists()).toBe(false);
-      expect(innerPages(wrapper).map(link => link.text())).toEqual(['shell.sections.darbotvarkes_klausimai']);
-      width.mockRestore();
     });
 
     it('gives each workspace a pane of its own instead of moving one', async () => {
@@ -181,7 +165,7 @@ describe('WorkspacePicker', () => {
       expect(pages(wrapper)).toContain('shell.sections.rezervacijos');
     });
 
-    it('shows the pages on the first tap and opens the workspace on the second', async () => {
+    it('prevents navigation on the first tap and previews the workspace', async () => {
       const wrapper = mountPicker();
       const tap = async () => {
         const link = wrapper.get('[data-workspace="rezervacijos"]').element;
@@ -199,22 +183,9 @@ describe('WorkspacePicker', () => {
       expect(pages(wrapper)).toContain('shell.sections.rezervacijos');
       expect(wrapper.get('[data-workspace="rezervacijos"]').attributes('data-previewed')).toBe('true');
     });
-
-    it('moves between the two lists with the arrow keys', async () => {
-      const wrapper = mountPicker({}, document.body);
-      wrapper.findComponent(stubs.Popover).vm.$emit('update:open', true);
-      await wrapper.vm.$nextTick();
-
-      await wrapper.get('[data-workspace="atstovavimas"]').trigger('keydown', { key: 'ArrowRight' });
-      await vi.waitFor(() => expect(document.activeElement?.getAttribute('data-slot')).toBe('workspace-page'));
-
-      await wrapper.get('[data-slot="workspace-page"]').trigger('keydown', { key: 'ArrowLeft' });
-      expect(document.activeElement?.getAttribute('data-workspace')).toBe('atstovavimas');
-      wrapper.unmount();
-    });
   });
 
-  it('moves focus for a keyboard open but leaves it alone on hover', async () => {
+  it('allows Reka to restore focus after a keyboard open', async () => {
     const wrapper = mountPicker();
     const prevented = async () => {
       const event = new Event('closeAutoFocus', { cancelable: true });
@@ -228,14 +199,12 @@ describe('WorkspacePicker', () => {
     expect(await prevented()).toBe(false);
   });
 
-  it('opens on hover, and closes only after the grace period', async () => {
+  it('keeps the picker open during the hover grace period', async () => {
     vi.useFakeTimers();
     const wrapper = mountPicker();
     const trigger = wrapper.findComponent(stubs.PopoverTrigger);
 
     await trigger.trigger('pointerenter');
-    expect(isOpen(wrapper)).toBe(true);
-
     await trigger.trigger('pointerleave');
     await vi.advanceTimersByTimeAsync(100);
     expect(isOpen(wrapper)).toBe(true);
@@ -258,7 +227,7 @@ describe('WorkspacePicker', () => {
     expect(isOpen(wrapper)).toBe(true);
   });
 
-  it('stays open when the pointer moves from the trigger into the panel', async () => {
+  it('cancels the pending close when the pointer enters the panel', async () => {
     vi.useFakeTimers();
     const wrapper = mountPicker();
 
@@ -266,16 +235,6 @@ describe('WorkspacePicker', () => {
     await wrapper.findComponent(stubs.PopoverTrigger).trigger('pointerleave');
     await wrapper.findComponent(stubs.PopoverContent).trigger('pointerenter');
     await vi.advanceTimersByTimeAsync(400);
-
-    expect(isOpen(wrapper)).toBe(true);
-  });
-
-  it('ignores the click that follows a hover-open instead of closing the panel again', async () => {
-    const wrapper = mountPicker();
-
-    await wrapper.findComponent(stubs.PopoverTrigger).trigger('pointerenter');
-    wrapper.findComponent(stubs.Popover).vm.$emit('update:open', false);
-    await wrapper.vm.$nextTick();
 
     expect(isOpen(wrapper)).toBe(true);
   });

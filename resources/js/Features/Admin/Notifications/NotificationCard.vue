@@ -27,7 +27,7 @@
           :alt="notification.data.subject.name"
           class="size-5 shrink-0 object-cover"
         >
-        <h4
+        <h2
           class="line-clamp-2 text-sm leading-snug text-pretty"
           :class="notification.read_at ? 'font-medium text-muted-foreground' : 'font-semibold text-foreground'"
         >
@@ -35,7 +35,7 @@
             {{ title }}
           </NotificationLink>
           <span v-else>{{ title }}</span>
-        </h4>
+        </h2>
       </div>
 
       <p v-if="message" class="line-clamp-2 text-sm text-muted-foreground">

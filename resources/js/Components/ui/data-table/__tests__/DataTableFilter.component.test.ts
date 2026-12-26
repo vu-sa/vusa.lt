@@ -35,7 +35,7 @@ describe('DataTableFilter', () => {
   it('clears the applied values at once', async () => {
     const wrapper = mountFilter([1]);
 
-    await buttonNamed(wrapper, 'tables.clear').trigger('click');
+    await buttonNamed(wrapper, 'common.clear').trigger('click');
     expect(wrapper.emitted('update:value')).toEqual([[[]]]);
   });
 
@@ -43,6 +43,6 @@ describe('DataTableFilter', () => {
     const wrapper = mountFilter();
 
     expect(buttonNamed(wrapper, 'tables.apply').attributes('disabled')).toBeDefined();
-    expect(buttonNamed(wrapper, 'tables.clear').attributes('disabled')).toBeDefined();
+    expect(buttonNamed(wrapper, 'common.clear').attributes('disabled')).toBeDefined();
   });
 });

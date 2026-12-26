@@ -26,7 +26,7 @@
       </div>
 
       <Button v-if="hasMore" variant="outline" size="sm" class="w-full" :disabled="loadingMore" @click="$emit('load-more')">
-        {{ loadingMore ? $t('activity.loading') : $t('activity.load_more') }}
+        {{ loadingMore ? $t('common.loading') : $t('common.show_more') }}
       </Button>
     </div>
   </div>

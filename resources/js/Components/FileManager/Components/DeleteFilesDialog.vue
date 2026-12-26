@@ -5,7 +5,7 @@
         <DialogTitle>
           {{ paths.length > 1
             ? $t('files.ui.confirm_delete_files_title', { count: String(paths.length) })
-            : $t('files.ui.confirm_delete_file_title') }}
+            : $t('trash.delete_named', { name: nameOf(paths[0] ?? '') }) }}
         </DialogTitle>
         <DialogDescription class="break-words">
           {{ description }}
@@ -47,7 +47,7 @@
 
       <DialogFooter>
         <Button type="button" variant="outline" voice="sentence" @click="$emit('close')">
-          {{ $t('files.ui.cancel') }}
+          {{ $t('common.cancel') }}
         </Button>
         <Button
           type="button"
@@ -57,7 +57,7 @@
           data-testid="delete-files-confirm"
           @click="$emit('confirm')"
         >
-          {{ $t('files.ui.delete') }}
+          {{ $t('common.delete') }}
         </Button>
       </DialogFooter>
     </DialogContent>
@@ -103,9 +103,9 @@ const used = computed(() => (usage.results.value ?? []).filter(file => !file.is_
 const description = computed(() => {
   const names = props.paths.map(nameOf);
   if (names.length === 1) {
-    return $t('files.ui.confirm_delete_file_body', { name: names[0] });
+    return $t('trash.irreversible');
   }
   const listed = names.slice(0, 5).join(', ') + (names.length > 5 ? '…' : '');
-  return `${$t('files.ui.confirm_delete_files_body', { count: String(names.length) })} ${listed}`;
+  return `${listed}. ${$t('trash.irreversible')}`;
 });
 </script>

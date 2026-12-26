@@ -6,7 +6,7 @@
       :variant="bordered ? 'outline' : 'ghost'"
       class="pointer-coarse:size-11"
       :disabled="position <= range.min"
-      :aria-label="$t('Atitolinti')"
+      :aria-label="$t('common.zoom_out')"
       @click="stepBy(-range.step)"
     >
       <ZoomOut class="size-3.5" />
@@ -26,7 +26,7 @@
       :variant="bordered ? 'outline' : 'ghost'"
       class="pointer-coarse:size-11"
       :disabled="position >= range.max"
-      :aria-label="$t('Priartinti')"
+      :aria-label="$t('common.zoom_in')"
       @click="stepBy(range.step)"
     >
       <ZoomIn class="size-3.5" />

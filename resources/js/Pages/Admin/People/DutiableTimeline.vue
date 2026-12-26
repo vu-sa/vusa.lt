@@ -63,8 +63,8 @@
             as-child
             size="icon-sm"
             variant="ghost"
-            :aria-label="$t('dutiables.timeline.page.open_institution')"
-            :title="$t('dutiables.timeline.page.open_institution')"
+            :aria-label="entityText('open', 'institution')"
+            :title="entityText('open', 'institution')"
           >
             <Link :href="route('institutions.show', institution.id)">
               <ArrowUpRight class="size-4" />
@@ -80,7 +80,7 @@
         v-model:open="pickerOpen"
         collection="institutions"
         :title="$t('dutiables.timeline.page.pick_institution')"
-        :confirm-label="$t('Pasirinkti')"
+        :confirm-label="$t('common.select')"
         @confirm="onInstitutionSelected"
       />
     </header>
@@ -150,6 +150,7 @@ import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollect
 import { DutiableTimelineEditor } from '@/Features/Admin/DutiableTimeline';
 import { useProductTour } from '@/Composables/useProductTour';
 import { provideTour } from '@/Composables/useTourProvider';
+import { entityText } from '@/Utils/entityText';
 
 interface ScopeInstitution {
   id: string;

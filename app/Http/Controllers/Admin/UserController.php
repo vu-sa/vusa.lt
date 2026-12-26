@@ -325,7 +325,7 @@ class UserController extends AdminController
             ? to_route('users.edit', $keptUser)
             : back();
 
-        return $redirect->with('success', __('messages.user.merged'));
+        return $redirect->with('success', __('messages.merged'));
     }
 
     /**

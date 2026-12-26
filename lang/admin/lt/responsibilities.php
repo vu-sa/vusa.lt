@@ -34,16 +34,8 @@ return [
         'institution' => 'Institucija',
     ],
 
-    'sources' => [
-        'tenant' => 'Priskirta visam padaliniui',
-        'institution_type' => 'Priskirta institucijos tipui',
-        'institution' => 'Priskirta šiai institucijai',
-    ],
-
     'index' => [
         'lead' => 'Atsakomybė nusako, ką pareigybė daro, ir suteikia tam reikalingas teises. Ją suteiki pareigybei, pareigybės tipui ar visai institucijai.',
-        'search' => 'Ieškoti atsakomybių',
-        'create' => 'Nauja atsakomybė',
         'purpose' => 'Sistemos paskirtis',
         'access_only' => 'Prieiga',
         'sort_purpose' => 'Su paskirtimi pirmiau',
@@ -54,9 +46,6 @@ return [
     ],
 
     'form' => [
-        'create' => 'Nauja atsakomybė',
-        'what' => 'Kas tai?',
-        'what_description' => 'Pavadink darbą, o ne žmogų: pvz., „Komunikacija“, „Organizacijos valdymas“.',
         'title_hint' => 'Rodomas sąrašuose ir pareigybės puslapyje.',
         'title_example' => 'pvz. Komunikacija',
         'description_hint' => 'Šis tekstas rodomas žmonėms, turintiems šią atsakomybę.',
@@ -64,11 +53,9 @@ return [
     ],
 
     'page' => [
-        'purpose' => 'Sistemos paskirtis: :purpose',
         'purpose_settings' => 'Keisti nustatymuose',
         'gaps' => ':count pareigybei trūksta teisių, kurių reikia šiam darbui.|:count pareigybėms trūksta teisių, kurių reikia šiam darbui.|:count pareigybių trūksta teisių, kurių reikia šiam darbui.',
         'super_admin' => 'Super administratorius gali viską; jo teisių keisti nereikia.',
-        'delete_title' => 'Šalinti atsakomybę?',
         'delete_description' => 'Atsakomybė bus atimta iš visų pareigybių, kurioms ji suteikta, o jų nariai neteks jos teisių.',
     ],
 
@@ -83,9 +70,6 @@ return [
         'permissions' => 'Teisės',
         'duties' => 'Pareigybės',
         'people' => 'Žmonės dabar',
-        'direct' => ':count tiesiogiai|:count tiesiogiai|:count tiesiogiai',
-        'via_types' => ':count per tipą|:count per tipus|:count per tipų',
-        'via_institutions' => ':count per instituciją|:count per institucijas|:count per institucijų',
     ],
 
     'matrix' => [
@@ -105,10 +89,10 @@ return [
             'read' => 'Matyti',
             'create' => 'Kurti',
             'update' => 'Redaguoti',
-            'delete' => 'Perkelti į šiukšlinę',
-            'forceDelete' => 'Trinti negrįžtamai',
-            'delete_permanent' => 'Trinti negrįžtamai',
-            'delete_permanent_hint' => 'be šiukšlinės – iškart negrįžtamai',
+            'delete' => 'Perkelti į šiukšliadėžę',
+            'forceDelete' => 'Ištrinti visam laikui',
+            'delete_permanent' => 'Ištrinti visam laikui',
+            'delete_permanent_hint' => 'be šiukšliadėžės – iškart visam laikui',
         ],
         'scopes' => [
             'own' => 'Savo',
@@ -159,10 +143,6 @@ return [
         'submit' => 'Suteikti',
     ],
 
-    'type_page' => [
-        'manage' => 'Tvarkyti atsakomybes',
-    ],
-
     'people' => [
         'title' => 'Žmonės dabar',
         'description' => 'Visi, kurie šiuo metu eina pareigybes su šia atsakomybe.',
@@ -177,16 +157,12 @@ return [
     'duty' => [
         'title' => 'Atsakomybės',
         'description' => 'Ką ši pareigybė daro. Atsakomybės suteikia ir tam reikalingas teises.',
-        'empty' => 'Atsakomybių nėra',
-        'add' => 'Pridėti atsakomybę',
-        'remove' => 'Pašalinti',
         'remove_confirm' => 'Pašalinti atsakomybę „:name“?',
         'via_duty_type' => 'Per tipą „:name“',
         'via_institution' => 'Per instituciją „:name“',
     ],
 
     'sheet' => [
-        'title' => 'Nauja atsakomybė',
         'description' => 'Pareigybės nariai gaus atsakomybę ir jos teises. Kai atsakomybė turi sistemos paskirtį, nurodyk, už ką jie atsakingi.',
         'responsibility' => 'Atsakomybė',
         'only_yours' => 'Gali suteikti tik tas atsakomybes, kurias turi pats.',
@@ -194,11 +170,9 @@ return [
         'tenant' => 'Padalinys',
         'institution_type' => 'Institucijų tipas',
         'type' => 'Institucijų tipas',
-        'type_placeholder' => 'Pasirinkti tipą',
         'institution' => 'Institucija',
         'institution_pick' => 'Pasirinkti instituciją',
         'institution_change' => 'Keisti',
-        'submit' => 'Pridėti',
     ],
 
     'attention' => [
@@ -225,8 +199,8 @@ return [
         'not_grantable' => 'Šios atsakomybės suteikti negali: ją gali suteikti tik ją turintys arba atsakomybes valdantys nariai.',
         'scope_not_allowed' => 'Šiai atsakomybei toks priskyrimas negalimas.',
         'target_out_of_reach' => 'Šio padalinio, institucijos ar tipo tvarkyti negali.',
-        'not_type_grantable' => 'Šios atsakomybės pareigybių tipui suteikti negali: tipui suteikiamos atsakomybės negali turėti leidimų „Visur“ ar „Trinti negrįžtamai“ (:permissions). Suteik ją pareigybėms atskirai.',
-        'type_granted_role' => 'Šią atsakomybę gauna pareigybių tipai, todėl ji negali turėti leidimų „Visur“ ar „Trinti negrįžtamai“ (:permissions). Pirma pašalink tipų suteikimus arba atsisakyk šių leidimų.',
+        'not_type_grantable' => 'Šios atsakomybės pareigybių tipui suteikti negali: tipui suteikiamos atsakomybės negali turėti leidimų „Visur“ ar „Ištrinti visam laikui“ (:permissions). Suteik ją pareigybėms atskirai.',
+        'type_granted_role' => 'Šią atsakomybę gauna pareigybių tipai, todėl ji negali turėti leidimų „Visur“ ar „Ištrinti visam laikui“ (:permissions). Pirma pašalink tipų suteikimus arba atsisakyk šių leidimų.',
         'self_lockout' => 'Taip atimtum iš savęs galimybę tvarkyti atsakomybes. Paprašyk kito administratoriaus.',
     ],
 ];

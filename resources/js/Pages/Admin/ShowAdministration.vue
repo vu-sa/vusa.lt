@@ -26,6 +26,7 @@
 
     <EmptyState
       v-if="!hasVisibleItems"
+      heading-tag="h2"
       mode="no-results"
       :title="$t('shell.chrome.no_sections')"
       :description="$t('Bandyk pakeisti paieškos kriterijus arba filtrus.')"

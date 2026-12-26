@@ -5,11 +5,11 @@
     :multiple="false"
     :title="$t('Pasirinkti instituciją')"
     :description="$t('Ieškok ir filtruok institucijas pagal padalinį.')"
-    :confirm-label="$t('Pasirinkti')"
+    :confirm-label="$t('common.select')"
     :base-filter-by
     :initial-hits
     :allow-empty
-    :empty-message="$t('Institucijų nerasta')"
+    :empty-message="entityText('not_found', 'institution')"
     :search-placeholder="$t('Ieškoti institucijos pagal pavadinimą...')"
     @update:open="$emit('update:open', $event)"
     @confirm="$emit('confirm', $event)"
@@ -25,6 +25,7 @@ import { computed } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
+import { entityText } from '@/Utils/entityText';
 
 import CollectionSelectDialog from './CollectionSelectDialog.vue';
 import type { InstitutionOption } from './institutionOption';

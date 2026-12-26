@@ -14,6 +14,10 @@ import CalendarEventList from './CalendarEventList.vue';
 type State = 'upcoming' | 'past' | 'remote' | 'loading' | 'empty';
 const page = publicPage({ component: 'Public/CalendarEventList', path: 'lt/kalendorius', pageProps: { tenantSwitchTarget: 'same-page' } });
 
+/**
+ * Visitors use the public calendar to find upcoming or past events and subscribe to the calendar.
+ * Open an event to see its details and registration options.
+ */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...page,
   title: 'Public/Calendar/Event list',

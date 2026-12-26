@@ -62,7 +62,7 @@ describe('TimetableBlockToolbar', () => {
       },
     });
 
-    const addBtn = wrapper.findAll('button').find(b => b.text().includes('rich-content.add_timetable_row'));
+    const addBtn = wrapper.findAll('button').find(b => b.text().includes('common.add_row'));
     expect(addBtn).toBeDefined();
     await addBtn!.trigger('click');
 

@@ -13,17 +13,17 @@
         allow-empty
         :clear-label="$t('Nesieti su posėdžiu')"
         :initial-hits="selected ? [selected] : []"
-        :title="$t('Pasirink posėdį')"
+        :title="entityText('choose', 'meeting')"
         :description="$t('meetings.announce.external_not_allowed')"
-        :confirm-label="$t('Pasirinkti')"
+        :confirm-label="$t('common.select')"
         :search-placeholder="$t('Ieškoti posėdžio...')"
-        :empty-message="$t('Posėdžių nerasta')"
+        :empty-message="entityText('not_found', 'meeting')"
         @confirm="selected = $event[0] ?? null"
       >
         <template #trigger>
           <Button id="meeting_id" type="button" variant="field" class="w-full">
             <span class="truncate" :title="title ?? undefined" :class="{ 'text-muted-foreground': !selected }">
-              {{ selected ? title : $t('Pasirink posėdį') }}
+              {{ selected ? title : entityText('choose', 'meeting') }}
             </span>
             <ChevronsUpDown class="size-4 opacity-50" aria-hidden="true" />
           </Button>
@@ -48,6 +48,7 @@ import { FormCallout, FormPanel } from '@/Components/Patterns';
 import { CollectionSelectDialog } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { Button } from '@/Components/ui/button';
+import { entityText } from '@/Utils/entityText';
 
 import FormFieldWrapper from '../FormFieldWrapper.vue';
 

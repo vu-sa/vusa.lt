@@ -79,7 +79,7 @@ const readonly = computed(() => !props.inPath);
 const { checked, saving, failed } = useStepProgress(toRef(props, 'step'), readonly);
 const actions = computed<AdminRecordAction[]>(() => props.canUpdate
   ? [
-      { key: 'edit', label: $t('Redaguoti'), icon: Pencil, href: route('learningSteps.edit', props.step.id) },
+      { key: 'edit', label: $t('common.edit'), icon: Pencil, href: route('learningSteps.edit', props.step.id) },
     ]
   : []);
 const { formatDate } = useDateFormatter();

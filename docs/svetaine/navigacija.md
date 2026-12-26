@@ -61,7 +61,7 @@ Navigacijos valdymo lange (`/mano/navigation`) viršuje rasi du skirtukus: **Ant
 3. **Meniu pertvarkymas:**
    - Nutempk meniu punktą aukštyn arba žemyn, kad pakeistum jo rodymo eilę.
    - Pakeitęs išdėstymą spausk **Išsaugoti tvarką**.
-4. **Meniu punkto šalinimas:** punkto meniu pasirink **Ištrinti**. Ištrynus šakninę kategoriją, į šiukšlinę perkeliami ir visi po ja buvę punktai.
+4. **Meniu punkto šalinimas:** punkto meniu pasirink **Ištrinti**. Ištrynus šakninę kategoriją, į šiukšliadėžę perkeliami ir visi po ja buvę punktai.
 
 ### Nuorodos forma {#nuorodos-forma}
 
@@ -94,8 +94,8 @@ Po adresu matyti, kokį įrašą jis atveria, o peržiūra rodo nuorodą tarp ki
 
 ### Šalinimas ir atkūrimas
 
-- Pašalinti navigacijos elementai perkeliami į šiukšlinę.
-- Šiukšlinėje galima atkurti netyčia ištrintą punktą arba ištrinti jį negrįžtamai (**Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
+- Pašalinti navigacijos elementai perkeliami į šiukšliadėžę.
+- Šiukšliadėžėje galima atkurti netyčia ištrintą punktą arba ištrinti jį visam laikui (**Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
@@ -117,4 +117,4 @@ Padalinio atsakomybės (**Vadovauti padaliniui**, **Redaguoti vusa.lt padalinio 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 - **Atnaujinimas iškart:** pakeitus navigaciją ar poraštę, atnaujintas meniu viešoje svetainėje pasirodo iš karto.
-- **Kaskadinis trynimas:** pašalinus tėvinį meniu elementą, visi po juo esantys elementai automatiškai perkeliami į šiukšlinę kartu su tėviniu įrašu.
+- **Kaskadinis trynimas:** pašalinus tėvinį meniu elementą, visi po juo esantys elementai automatiškai perkeliami į šiukšliadėžę kartu su tėviniu įrašu.

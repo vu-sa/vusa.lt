@@ -1,11 +1,11 @@
 <template>
   <FormPage
-    :title="form.fullname || $t('Naujas padalinys')"
-    :bar-title="tenant?.fullname ?? $t('Naujas padalinys')"
+    :title="form.fullname || entityText('new', 'tenant')"
+    :bar-title="tenant?.fullname ?? entityText('new', 'tenant')"
     :entity-type="ModelEnum.TENANT"
     required-note
     :back-href="route('tenants.index')"
-    :back-label="$t('Padaliniai')"
+    :back-label="$t('forms.fields.tenants')"
     :processing="form.processing"
     :dirty="form.isDirty"
     :errors="form.errors"
@@ -58,8 +58,8 @@
           allow-empty
           :title="$t('forms.tenants.pick_institution')"
           :description="$t('forms.tenants.picker_description')"
-          :confirm-label="$t('Pasirinkti')"
-          :clear-label="$t('Išvalyti')"
+          :confirm-label="$t('common.select')"
+          :clear-label="$t('common.clear')"
           :base-filter-by="`tenant_ids:[${tenant.id}]`"
           :initial-hits
           :empty-message="$t('forms.tenants.no_institutions')"
@@ -133,9 +133,9 @@
 
     <template v-if="canDelete" #danger-zone>
       <FormDangerZone
-        :label="$t('Ištrinti padalinį')"
-        :title="$t('Ištrinti padalinį?')"
-        :description="$t('Padalinys bus pašalintas iš sistemos.')"
+        entity="tenant"
+        :name="form.fullname"
+        irreversible
         @confirm="emit('delete')"
       />
     </template>
@@ -157,6 +157,7 @@ import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { ModelEnum, TenantType } from '@/Types/enums';
+import { entityText } from '@/Utils/entityText';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 

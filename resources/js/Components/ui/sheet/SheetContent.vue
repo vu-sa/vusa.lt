@@ -21,7 +21,7 @@
         ]"
       >
         <X class="size-4" />
-        <span class="sr-only">{{ $t('Uždaryti') }}</span>
+        <span class="sr-only">{{ $t('common.close') }}</span>
       </DialogClose>
     </DialogContent>
   </DialogPortal>

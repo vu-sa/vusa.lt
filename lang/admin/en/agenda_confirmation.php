@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'confirm' => 'Confirm',
     'confirm_and_pass' => 'Confirm and pass on',
     'confirm_all' => 'Confirm all (:count)',
     'undo' => 'Undo confirmation',
@@ -15,7 +14,7 @@ return [
     'check_votes' => 'Voting result',
     'check_type' => 'Item type',
     'check_missing' => 'missing',
-    'check_empty' => 'not filled in',
+    'check_empty' => 'incomplete',
     'fill' => 'Fill in',
     'alert_title' => 'Review and confirm the filled-in items',
     'alert_body' => 'Until they are confirmed, the meeting stays unfinished and accepted items are not passed on.',

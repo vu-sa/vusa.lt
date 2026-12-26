@@ -72,7 +72,7 @@ class TagController extends AdminController
     {
         Tag::create($request->validated());
 
-        return to_route('tags.index')->with('success', __('Tag created successfully'));
+        return to_route('tags.index')->with('success', $this->entityMessage('created', 'tag'));
     }
 
     /** Tags are edited in the sheet over their list; old links (file usages, bookmarks) open it there. */
@@ -90,7 +90,7 @@ class TagController extends AdminController
     {
         $tag->update($request->validated());
 
-        return back()->with('success', __('Tag updated successfully'));
+        return back()->with('success', $this->entityMessage('updated', 'tag'));
     }
 
     /**
@@ -103,7 +103,7 @@ class TagController extends AdminController
         $sourceTagIds = $request->validated('source_tag_ids');
 
         if (in_array($targetTagId, $sourceTagIds)) {
-            return back()->withErrors(['source_tag_ids' => 'Target tag cannot be in the list of tags to merge.']);
+            return back()->withErrors(['source_tag_ids' => __('forms.validation.merge.source_is_target')]);
         }
 
         $targetTag = Tag::findOrFail($targetTagId);
@@ -126,7 +126,7 @@ class TagController extends AdminController
         });
 
         return to_route('tags.index')
-            ->with('success', __('Tags merged successfully. :count tags merged into :target.', [
+            ->with('success', __('messages.tag.merge_summary', [
                 'count' => count($sourceTagIds),
                 'target' => is_array($targetTag->name) ? ($targetTag->name['lt'] ?? $targetTag->name['en'] ?? 'Unknown') : $targetTag->name,
             ]));
@@ -140,8 +140,8 @@ class TagController extends AdminController
     {
         $tag->delete();
 
-        return to_route('tags.index')
-            ->with('success', __('Tag deleted successfully'));
+        // The list shows its own message, with the way to undo.
+        return to_route('tags.index');
     }
 
     #[Authorize('restore', 'tag')]

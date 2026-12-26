@@ -38,24 +38,24 @@ const createActionsForPermissions = (can: Record<string, unknown>) => {
 
   if (create.meeting) {
     actions.push(
-      { key: 'new_meeting', label: 'action_window.actions.new_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.institution' } },
-      { key: 'no_meeting', label: 'action_window.actions.no_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'checkin.institution' } },
-      { key: 'complete_meeting', label: 'action_window.actions.complete_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.pick' } },
+      { key: 'new_meeting', label: 'shell.actions.new_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.institution' } },
+      { key: 'no_meeting', label: 'shell.actions.no_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'checkin.institution' } },
+      { key: 'complete_meeting', label: 'shell.actions.complete_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.pick' } },
     );
   }
 
   if (create.problem) {
-    actions.push({ key: 'new_problem', label: 'action_window.actions.new_problem.title', description: null, entityType: null, target: { kind: 'route', routeName: 'problems.create' } });
+    actions.push({ key: 'new_problem', label: 'shell.actions.new_problem.title', description: null, entityType: null, target: { kind: 'route', routeName: 'problems.create' } });
   }
 
   if (create.reservation) {
-    actions.push({ key: 'new_reservation', label: 'action_window.actions.new_reservation.title', description: null, entityType: null, target: { kind: 'route', routeName: 'reservations.create' } });
+    actions.push({ key: 'new_reservation', label: 'shell.actions.new_reservation.title', description: null, entityType: null, target: { kind: 'route', routeName: 'reservations.create' } });
   }
 
   if (create.duty) {
     actions.push(
-      { key: 'duty_update', label: 'action_window.actions.duty_update.title', description: null, entityType: null, target: { kind: 'route', routeName: 'duties.updateUsersWizard' } },
-      { key: 'duty_periods', label: 'action_window.actions.cadences.title', description: null, entityType: null, target: { kind: 'route', routeName: 'dutiables.timeline' } },
+      { key: 'duty_update', label: 'shell.actions.duty_update.title', description: null, entityType: null, target: { kind: 'route', routeName: 'duties.updateUsersWizard' } },
+      { key: 'duty_periods', label: 'shell.actions.duty_periods.title', description: null, entityType: null, target: { kind: 'route', routeName: 'dutiables.timeline' } },
     );
   }
 
@@ -160,9 +160,9 @@ describe('ActionWindow.vue', () => {
     await settle(wrapper);
 
     expect(window.current.value.id).toBe('persona.actions');
-    expect(wrapper.text()).toContain('action_window.actions.new_meeting.title');
+    expect(wrapper.text()).toContain('shell.actions.new_meeting.title');
 
-    await wrapper.find('button[aria-label="action_window.common.back"]').trigger('click');
+    await wrapper.find('button[aria-label="common.back"]').trigger('click');
     await settle(wrapper);
 
     expect(window.current.value.id).toBe('persona');
@@ -177,8 +177,8 @@ describe('ActionWindow.vue', () => {
 
     expect(window.current.value.id).toBe('persona.actions');
     // Replaced rather than pushed, so there is nothing to go back to.
-    expect(wrapper.find('button[aria-label="action_window.common.back"]').exists()).toBe(false);
-    expect(wrapper.text()).toContain('action_window.actions.no_meeting.title');
+    expect(wrapper.find('button[aria-label="common.back"]').exists()).toBe(false);
+    expect(wrapper.text()).toContain('shell.actions.no_meeting.title');
   });
 
   it('the close button shuts the window', async () => {
@@ -186,7 +186,7 @@ describe('ActionWindow.vue', () => {
     window.open();
     await settle(wrapper);
 
-    await wrapper.find('button[aria-label="action_window.common.close"]').trigger('click');
+    await wrapper.find('button[aria-label="common.close"]').trigger('click');
 
     expect(window.isOpen.value).toBe(false);
   });

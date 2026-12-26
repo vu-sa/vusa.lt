@@ -94,8 +94,8 @@ it('keeps collection actions reachable across widths and themes', function (): v
         waitForInertiaRender($page, $row);
         $page->page()->locator($row.':has-text("'.$tagName.'") button[aria-label="Daugiau veiksmų"]:visible')->click();
         $item = $width < 768
-            ? '[data-slot=sheet-content] [data-action=delete]'
-            : '[data-slot=dropdown-menu-content] [data-action=delete]';
+            ? '[data-slot=sheet-content] [data-action^=delete]'
+            : '[data-slot=dropdown-menu-content] [data-action^=delete]';
         $page->click($item)
             ->assertDontSeeIn('[data-slot=collection-results]', $tagName)
             ->assertSeeIn('[data-slot=collection-results-toolbar]', 'Rasta '.($tagCount - 1));
@@ -244,7 +244,7 @@ describe('Puslapiai', function (): void {
         $page->assertPresent('[data-slot=collection-results-toolbar] select[aria-label="Rikiuoti"]')
             ->assertPresent('[data-slot=collection-results-toolbar] button:has-text("Stulpeliai")');
 
-        expect($page->script('document.querySelector("[data-slot=collection-control-row]").textContent.includes("Ištrinti")'))->toBeFalse();
+        expect($page->script('document.querySelector("[data-slot=collection-control-row]").textContent.includes("Šiukšliadėžė")'))->toBeFalse();
 
         $page->click('[data-slot=collection-control-row] button:has-text("Filtrai")')
             ->assertPresent('[data-slot=collection-filter-bar] button[aria-pressed="false"]')

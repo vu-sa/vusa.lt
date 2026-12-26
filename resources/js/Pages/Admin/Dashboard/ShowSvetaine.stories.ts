@@ -10,7 +10,7 @@ const mif = tenantOptions.find(tenant => tenant.shortname === 'VU SA MIF');
 /** Svetainė overview: what waits for the editor, then the site's traffic. */
 const meta = preview.meta({
   ...pageForm({ apiRoutes: { 'analytics.overview': { data: siteAnalytics } } }),
-  title: 'Admin/Statistics/Pages/Svetainė',
+  title: 'Admin/Statistics/Website',
   component: ShowSvetaine,
   globals: { surface: 'admin' },
   args: {

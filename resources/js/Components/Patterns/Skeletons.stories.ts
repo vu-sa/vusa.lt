@@ -7,7 +7,7 @@ import SectionCardSkeleton from './Skeletons/SectionCardSkeleton.vue';
 
 /** Content-shaped loading skeletons for collections, record pages, forms, and section panels. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/Skeletons',
+  title: 'Admin UI/Foundations/Skeletons',
   component: CollectionSkeleton,
   subcomponents: { RecordSkeleton, FormSkeleton, SectionCardSkeleton },
   globals: { surface: 'admin' },

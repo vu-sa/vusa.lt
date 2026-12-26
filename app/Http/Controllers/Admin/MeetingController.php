@@ -158,7 +158,7 @@ class MeetingController extends AdminController
                 $parameters['action'] = 'add-bulk';
             }
 
-            return redirect()->route('meetings.show', $parameters)->with(['success' => __('messages.meeting.created')]);
+            return redirect()->route('meetings.show', $parameters)->with(['success' => $this->entityMessage('created', 'meeting')]);
 
         } catch (ValidationException $e) {
             DB::rollBack();
@@ -392,7 +392,7 @@ class MeetingController extends AdminController
 
         DB::transaction(fn () => $meeting->update($validated));
 
-        return back()->with('success', __('messages.meeting.updated'));
+        return back()->with('success', $this->entityMessage('updated', 'meeting'));
     }
 
     /**
@@ -422,13 +422,13 @@ class MeetingController extends AdminController
             return false;
         }));
 
-        return redirect($redirect_url)->with('success', $discarded ? __('messages.meeting.discarded') : __('messages.meeting.deleted'));
+        return redirect($redirect_url)->with('success', $discarded ? __('messages.meeting.discarded') : $this->entityMessage('deleted', 'meeting'));
     }
 
     #[Authorize('restore', 'meeting')]
     public function restore(Meeting $meeting): RedirectResponse
     {
-        return $this->restoreModel($meeting, __('messages.meeting.restored'));
+        return $this->restoreModel($meeting, $this->entityMessage('restored', 'meeting'));
     }
 
     /**
@@ -446,7 +446,7 @@ class MeetingController extends AdminController
             SeasonRewards::forgetTenant($institution->tenant_id);
         }
 
-        return back()->with('success', __('messages.meeting.institution_attached'));
+        return back()->with('success', __('messages.linked'));
     }
 
     /**
@@ -463,7 +463,7 @@ class MeetingController extends AdminController
         DB::transaction(fn () => $meeting->detachAudited('institutions', $institution->id));
         SeasonRewards::forgetTenant($institution->tenant_id);
 
-        return back()->with('success', __('messages.meeting.institution_detached'));
+        return back()->with('success', __('messages.unlinked'));
     }
 
     #[Authorize('forceDelete', 'meeting')]

@@ -4,7 +4,7 @@
     :created-at="meeting.created_at"
     :updated-at="meeting.updated_at"
     :open
-    :title="$t('Redaguoti posėdį')"
+    :title="entityText('edit', 'meeting')"
     :processing="form.processing"
     :dirty="form.isDirty"
     initial-focus="meeting-start-time"
@@ -92,6 +92,7 @@ import { meetingKindLabel, meetingKindOptions } from '@/Constants/meetingKinds';
 import { MeetingKind } from '@/Types/enums';
 import { MeetingType, type MeetingTypeValue } from '@/Types/MeetingType';
 import { missingTranslationCounts } from '@/Utils/formLocale';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   open: boolean;

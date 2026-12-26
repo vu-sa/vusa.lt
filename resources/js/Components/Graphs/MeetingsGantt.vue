@@ -43,7 +43,7 @@
                   </span>
                   <button type="button" :data-tour="idx === 1 ? 'gantt-institution-row' : undefined"
                     class="cursor-pointer truncate text-left hover:underline focus-visible:underline focus-visible:outline-none"
-                    :aria-label="$t('Atidaryti instituciją') + ': ' + labelFor(row.institutionId!)"
+                    :aria-label="entityText('open', 'institution') + ': ' + labelFor(row.institutionId!)"
                     @click="visitInstitution(row.institutionId!, $event)"
                     @auxclick.middle.prevent="visitInstitution(row.institutionId!, $event)"
                     @keydown.enter.prevent="visitInstitution(row.institutionId!, $event)">
@@ -75,7 +75,7 @@
       </div>
 
       <!-- Right: scrollable timeline with sticky header -->
-      <div ref="rightScroll" class="h-full w-0 min-w-0 flex-1 overflow-auto bg-background [scrollbar-width:thin]">
+      <div ref="rightScroll" tabindex="0" class="h-full w-0 min-w-0 flex-1 overflow-auto bg-background [scrollbar-width:thin] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
         <div class="sticky top-0 isolate z-30 border-b border-border bg-background">
           <svg ref="axisEl" role="group" :aria-label="$t('Laiko ašis')" class="block" :style="{ height: `${GANTT_AXIS_HEIGHT}px` }" />
         </div>
@@ -95,6 +95,7 @@ import { Globe, Link2, Lock, MailQuestion } from '@lucide/vue';
 
 import { useVacationPeriods } from '@/Composables/useVacationPeriods';
 import { useGanttSettings } from '@/Components/Graphs/composables/useGanttSettings';
+import { entityText } from '@/Utils/entityText';
 
 import type { GanttAgendaLoader, GanttLoadingSegment, GanttTimelineBounds } from './types';
 import { ganttColors } from './ganttColors';

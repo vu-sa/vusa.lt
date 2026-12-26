@@ -6,7 +6,7 @@ import CadenceRowForm from './CadenceRowForm.vue';
 /** Start and end of a term, edited in place in a list. */
 const meta = preview.meta({
   ...sheetForm(),
-  title: 'Admin/Forms/People/Cadence',
+  title: 'Admin/Institutions/Cadence form',
   component: CadenceRowForm,
   globals: { surface: 'admin' },
 });

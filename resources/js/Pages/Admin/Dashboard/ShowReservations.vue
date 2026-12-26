@@ -21,7 +21,7 @@
         <Link :href="route('reservations.create')">
           <ArrowRight v-if="startedDraft" aria-hidden="true" />
           <Plus v-else aria-hidden="true" />
-          {{ startedDraft ? $t('reservations.cart.continue') : $t('Nauja rezervacija') }}
+          {{ startedDraft ? $t('reservations.cart.continue') : entityText('new', 'reservation') }}
         </Link>
       </Button>
     </template>
@@ -195,6 +195,7 @@ import type {
 import { Button } from '@/Components/ui/button';
 import { useDocsHref } from '@/Composables/useDocsHref';
 import type { DashboardReservation, ReservationStepKind } from '@/Utils/ReservationStatus';
+import { entityText } from '@/Utils/entityText';
 
 const props = withDefaults(defineProps<{
   managesResources: boolean;

@@ -7,7 +7,7 @@ import CommentComposer from './CommentComposer.vue';
 
 /** Comments on records: @ mentions a person, and the text tools appear above the text once it is focused. */
 const meta = preview.meta({
-  title: 'Admin/Text editors/Comment',
+  title: 'Admin UI/Text editors/Comment',
   component: CommentComposer,
   globals: { surface: 'admin' },
   decorators: [formStage(), () => ({ template: '<div class="max-w-2xl p-6"><story /></div>' })],

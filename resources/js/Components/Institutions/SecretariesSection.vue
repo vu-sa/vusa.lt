@@ -50,7 +50,7 @@
             allow-empty
             :collections="['users']"
             :title="$t('secretaries.picker.title', { term: roster.label })"
-            :confirm-label="$t('secretaries.picker.confirm')"
+            :confirm-label="$t('common.save')"
             :search-placeholder="$t('secretaries.picker.search')"
             :initial-hits="hitsFor(roster)"
             @update:open="open => { pickerCadenceId = open ? roster.cadence_id : null }"
@@ -59,7 +59,7 @@
             <template #trigger>
               <SectionHeaderAction
                 :icon="UserPlus"
-                :label="roster.secretaries.length ? $t('secretaries.actions.manage') : $t('secretaries.actions.add')"
+                :label="roster.secretaries.length ? $t('common.change') : $t('secretaries.actions.add')"
                 :disabled="processingCadenceId !== null"
                 class="ml-1"
               />

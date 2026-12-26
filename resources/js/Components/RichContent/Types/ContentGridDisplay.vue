@@ -157,20 +157,20 @@
 
             <RCAddPlaceholder
               v-if="editable && !isMaxColumnsReached(row)"
-              :label="$t('rich-content.grid_add_column')"
+              :label="$t('common.add_column')"
               class="right-0 top-1/2 -translate-y-1/2 translate-x-full"
               data-rc-grid-add-column
               @click="addColumn(rowIndex)"
             />
           </div>
 
-          <RCAddPlaceholder v-if="editable && !rows.length" :label="$t('rich-content.grid_add_row')" @click="addRow" />
+          <RCAddPlaceholder v-if="editable && !rows.length" :label="$t('common.add_row')" @click="addRow" />
         </div>
       </div>
 
       <RCAddPlaceholder
         v-if="editable && rows.length"
-        :label="$t('rich-content.grid_add_row')"
+        :label="$t('common.add_row')"
         class="left-1/2 -bottom-2 -translate-x-1/2 translate-y-full"
         data-rc-grid-add-row
         @click="addRow"

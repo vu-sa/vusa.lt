@@ -37,7 +37,7 @@ describe('EventTypeSheetForm.vue', () => {
   it('posts a new event type from the collection sheet', async () => {
     const wrapper = mountForm();
 
-    expect(wrapper.text()).toContain('Naujas renginio tipas');
+    expect(wrapper.text()).toContain('entity_actions.new:eventType');
     expect(wrapper.find('#event-type-sort-order').exists()).toBe(false);
 
     await wrapper.find('[data-testid="submit"]').trigger('click');
@@ -67,7 +67,7 @@ describe('EventTypeSheetForm.vue', () => {
       is_active: 1,
     });
 
-    expect(wrapper.text()).toContain('Redaguoti renginio tipą');
+    expect(wrapper.text()).toContain('entity_actions.edit:eventType');
 
     await wrapper.find('[data-testid="submit"]').trigger('click');
 

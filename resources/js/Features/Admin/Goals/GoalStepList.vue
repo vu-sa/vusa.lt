@@ -39,8 +39,8 @@
       <CollectionRowActions
         v-if="canUpdate"
         :actions="[
-          { key: 'edit', role: 'edit', label: $t('Redaguoti'), icon: Pencil },
-          { key: 'delete', label: $t('goals.steps.delete'), icon: Trash2, destructive: true },
+          { key: 'edit', role: 'edit', label: $t('common.edit'), icon: Pencil },
+          { key: 'delete', label: entityText('delete', 'step'), icon: Trash2, destructive: true },
         ]"
         @select="key => key === 'edit' ? emit('edit', step) : emit('delete', step)"
       />
@@ -58,6 +58,7 @@ import CollectionRowActions from '@/Components/Collection/CollectionRowActions.v
 import { AgendaItemIcon, DocumentIcon, GoalIcon, ProblemIcon } from '@/Components/icons';
 import { formatDate } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
+import { entityText } from '@/Utils/entityText';
 
 import { translatedText, type GoalStep } from './types';
 

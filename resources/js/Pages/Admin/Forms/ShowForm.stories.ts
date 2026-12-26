@@ -31,6 +31,10 @@ const registration = {
   field_responses: [{ id: 1, registration_id: 1, form_field_id: field.id, response: { value: 'Ona Onaitė' }, ...timestamps }],
 };
 
+/**
+ * Form managers open this admin record to review registrations, fields and activity.
+ * Use the form editor to change what applicants are asked.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowForm, {
     states: { empty: 'Awaiting registrations', populated: 'With registrations' },
@@ -42,7 +46,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       can: { update: isEditor(args), export: isEditor(args), delete: isEditor(args) },
     }),
   }),
-  title: 'Admin/Record pages/Form',
+  title: 'Admin/Registrations/Registration form',
   component: ShowForm,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

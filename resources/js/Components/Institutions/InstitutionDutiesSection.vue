@@ -7,20 +7,20 @@
     data-slot="institution-duties-section"
   >
     <template v-if="canManage || canCreate || preview" #actions>
-      <SectionHeaderAction v-if="preview" :label="remainingCount ? `${$t('Visos pareigybės')} · +${remainingCount}` : $t('Visos pareigybės')" trailing-chevron @click="$emit('view-all')" />
+      <SectionHeaderAction v-if="preview" :label="remainingCount ? `${entityText('all', 'duty')} · +${remainingCount}` : entityText('all', 'duty')" trailing-chevron @click="$emit('view-all')" />
       <template v-if="reordering">
-        <SectionHeaderAction tone="muted" :label="$t('Atšaukti')" :disabled="saving" @click="cancelReorder" />
+        <SectionHeaderAction tone="muted" :label="$t('common.cancel')" :disabled="saving" @click="cancelReorder" />
         <SectionHeaderAction :icon="Save" :label="$t('Išsaugoti tvarką')" :disabled="saving || !changed" @click="saveOrder" />
       </template>
       <template v-else-if="!preview">
         <SectionHeaderAction v-if="canManage && duties.length > 1" ref="reorderAction" tone="muted" :icon="ArrowDownUp" :label="$t('Keisti tvarką')" :attention="pointToReorder" @click="startReorder" />
-        <SectionHeaderAction v-if="canCreate" :icon="Plus" :label="$t('Nauja pareigybė')" :href="route('duties.create', { institution_id: institutionId })" />
+        <SectionHeaderAction v-if="canCreate" :icon="Plus" :label="entityText('new', 'duty')" :href="route('duties.create', { institution_id: institutionId })" />
       </template>
     </template>
 
     <EmptyState
       v-if="duties.length === 0"
-      :title="$t('Nėra pareigybių')"
+      :title="entityText('none', 'duty')"
       :description="$t('Šiai institucijai dar nėra priskirta pareigybių.')"
       :icon="Briefcase"
       :action-label="canCreate ? $t('Sukurti pirmą pareigybę') : undefined"
@@ -100,6 +100,7 @@ import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import type { DutyWithUsers, UserWithPivot } from '@/Types/DutyAssignment';
 import { changeDutyNameEndings, getDutyNameGenderVariants, resolveDutyNameGender } from '@/Utils/String';
 import { EmptyState, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   duties: DutyWithUsers[];
@@ -167,7 +168,7 @@ const rowFacts = (duty: DutyWithUsers) => {
 const rowActions = (duty: DutyWithUsers): AdminRecordAction[] => props.canManage
   ? [
       { key: 'assign', label: $t('Pridėti asmenį'), icon: UserPlus, primary: true },
-      { key: 'edit', label: $t('Redaguoti'), icon: Pencil, role: 'edit', menuOnly: true, href: route('duties.edit', duty.id) },
+      { key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit', menuOnly: true, href: route('duties.edit', duty.id) },
     ]
   : [];
 

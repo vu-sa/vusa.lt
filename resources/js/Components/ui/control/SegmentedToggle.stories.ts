@@ -7,9 +7,9 @@ import preview from '#storybook/preview';
 
 import SegmentedToggle from './SegmentedToggle.vue';
 
-/** Switches how the same content is shown; the fill slides to the chosen segment. */
+/** Use this toggle to switch between views of the same content. Use LinkTabs for navigation between pages. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/SegmentedToggle',
+  title: 'Admin UI/Actions and status/Segmented toggle',
   component: SegmentedToggle as unknown as ConcreteComponent,
   globals: { surface: 'admin' },
   argTypes: {
@@ -55,8 +55,14 @@ export default meta;
 export const Icons = meta.story({
   play: async ({ canvasElement }) => {
     const table = within(canvasElement).getByRole('radio', { name: 'Lentelė' });
+    const thumb = canvasElement.querySelector<HTMLElement>('[data-slot="segmented-toggle-thumb"]')!;
+    const center = (element: HTMLElement) => {
+      const { left, width } = element.getBoundingClientRect();
+      return left + width / 2;
+    };
+
     await userEvent.click(table);
-    await waitFor(() => expect(table).toHaveAttribute('aria-checked', 'true'));
+    await waitFor(() => expect(Math.abs(center(thumb) - center(table))).toBeLessThanOrEqual(2));
   },
 });
 

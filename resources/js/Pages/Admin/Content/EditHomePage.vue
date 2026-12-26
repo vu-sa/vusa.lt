@@ -30,7 +30,7 @@
     </FormSection>
 
     <template #aside>
-      <FormPanel :title="$t('Padalinys')" :icon="Building2">
+      <FormPanel :title="$t('forms.fields.tenant')" :icon="Building2">
         <div class="space-y-3 text-sm">
           <div class="flex items-center justify-between border-b border-border/60 pb-2">
             <span class="text-muted-foreground">{{ $t('Pavadinimas') }}</span>
@@ -51,8 +51,8 @@
     <ConfirmDialog
       :open="pendingLocale !== null"
       :title="$t('Palikti neišsaugojus?')"
-      :description="$t('Tai, ką įvedei formoje, nebus išsaugota.')"
-      :cancel-label="$t('Likti puslapyje')"
+      :description="$t('common.form_input_lost')"
+      :cancel-label="$t('common.stay_on_page')"
       :confirm-label="$t('Palikti neišsaugojus')"
       destructive
       @update:open="!$event && (pendingLocale = null)"

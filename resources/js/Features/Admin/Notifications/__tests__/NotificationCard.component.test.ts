@@ -117,7 +117,7 @@ describe('NotificationCard', () => {
   it('still reaches the record through the title when the primary action leads elsewhere', () => {
     const wrapper = mountCard(make({ primaryAction: { label: 'Registruoti', url: '/register' } }));
 
-    expect(wrapper.get('h4 a').attributes('href')).toBe('/mano/meetings/1');
+    expect(wrapper.get('h2 a').attributes('href')).toBe('/mano/meetings/1');
   });
 
   it('does not re-mark an already read card when its action is used', async () => {
@@ -144,7 +144,7 @@ describe('NotificationCard', () => {
     }));
 
     expect(wrapper.findComponent(Link).exists()).toBe(false);
-    expect(wrapper.get('h4 a').attributes('href')).toBe(url);
+    expect(wrapper.get('h2 a').attributes('href')).toBe(url);
     expect(wrapper.get('[data-action="primary"] a').attributes('href')).toBe(`${url}&answer=met`);
     expect(wrapper.get('[data-action="primary"] a').attributes('target')).toBe(new URL(url, window.location.href).origin === window.location.origin ? undefined : '_blank');
     expect(wrapper.get('[data-testid="dropdown-menu-content"] [data-action="secondary"] a').attributes('target')).toBe(new URL(url, window.location.href).origin === window.location.origin ? undefined : '_blank');

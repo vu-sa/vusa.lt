@@ -8,7 +8,7 @@ import LearningStepForm from './LearningStepForm.vue';
 /** One step of a representative’s learning path. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Learning/Learning step',
+  title: 'Admin/Learning and wiki/Learning step form',
   component: LearningStepForm,
   globals: { surface: 'admin' },
   argTypes: {

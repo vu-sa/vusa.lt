@@ -47,7 +47,7 @@
         </span>
         <div class="flex gap-2">
           <Button type="button" variant="outline" voice="sentence" @click="$emit('close')">
-            {{ $t('files.ui.cancel') }}
+            {{ $t('common.cancel') }}
           </Button>
           <Button variant="brand" :disabled="processing || loading || isSourceFolder" @click="submit">
             <Spinner v-if="processing" class="size-4" />

@@ -118,7 +118,7 @@ const StubApiStage = defineComponent({
 
 /** The whole index page: title and actions, quick filters, one row of controls, then the results. */
 const meta = preview.meta({
-  title: 'Admin/Collections/Page layout',
+  title: 'Admin UI/Page layouts/Collection page',
   component: CollectionPage as unknown as ConcreteComponent,
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },
@@ -142,10 +142,10 @@ export const Table = meta.story({ render: inView('table') });
 /** More columns than fit: the table scrolls sideways and the actions stay pinned. */
 export const WideTable = meta.story({ render: inView('table', wideColumns) });
 export const Preview = meta.story({ render: inView('preview') });
-export const TableDark = meta.story({ tags: ['dark-check'], render: inView('table'), globals: { theme: 'dark' } });
+export const TableDarkCheck = meta.story({ tags: ['dark-check'], render: inView('table'), globals: { theme: 'dark' } });
 export const Phone = meta.story({ ...phoneStory });
 
-export const KeyboardFilters = Phone.extend({
+export const KeyboardFiltersPhone = Phone.extend({
   play: async ({ canvasElement }) => {
     if (inDocsFrame()) {
       return;

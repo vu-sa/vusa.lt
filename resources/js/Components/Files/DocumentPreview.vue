@@ -14,13 +14,13 @@
       <slot name="actions">
         <Button as-child variant="outline" voice="sentence" size="sm">
           <Link :href="showHref">
-            {{ $t('Atidaryti dokumentą') }}
+            {{ entityText('open', 'document') }}
           </Link>
         </Button>
         <Button v-if="document.anonymous_url" as-child variant="outline" size="sm" voice="sentence">
           <a :href="safeHref(document.anonymous_url)" target="_blank" rel="noopener noreferrer">
             <ExternalLink aria-hidden="true" />
-            {{ $t('Atidaryti failą') }}
+            {{ entityText('open', 'file') }}
           </a>
         </Button>
       </slot>
@@ -28,7 +28,7 @@
 
     <PreviewFacts>
       <PreviewFact v-if="institutionName" :label="$t('Institucija')" :value="institutionName" />
-      <PreviewFact :label="$t('Padalinys')" :value="document.tenant_shortname" />
+      <PreviewFact :label="$t('forms.fields.tenant')" :value="document.tenant_shortname" />
       <PreviewFact v-if="document.language" :label="$t('Kalba')" :value="document.language" />
       <PreviewFact :label="$t('Data')" :value="documentDate" tabular />
     </PreviewFacts>
@@ -54,6 +54,7 @@ import type { StatusPresentation } from '@/Constants/statusIcons';
 import type { DocumentSearchResult } from '@/Search/core/types';
 import { formatDate } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
+import { entityText } from '@/Utils/entityText';
 
 // An active document is the healthy default and gets no badge.
 const INACTIVE: StatusPresentation = { label: 'Neaktyvus', role: 'neutral', icon: CircleSlash };

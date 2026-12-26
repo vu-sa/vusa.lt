@@ -24,7 +24,7 @@
       </div>
       <Button v-if="canChangeDuty" type="button" variant="outline" size="sm" voice="sentence" class="u-touch" @click="goBack">
         <PenLine class="size-4" />
-        {{ $t('Keisti') }}
+        {{ $t('common.change') }}
       </Button>
     </div>
 
@@ -99,7 +99,7 @@
         </template>
       </CollectionRowList>
       <p v-else class="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">
-        {{ currentUsers.length ? $t('Nieko nerasta') : $t('Ši pareigybė neturi narių') }}
+        {{ currentUsers.length ? $t('common.nothing_found') : $t('Ši pareigybė neturi narių') }}
       </p>
     </section>
 
@@ -140,9 +140,9 @@
 
       <template v-if="!quotaReached">
         <div v-if="adding || !currentUsers.length" class="border border-border u-inset p-3" data-testid="wizard-add-person">
-          <PersonPicker :label="$t('Pridėti narį')" :taken-ids @pick="addPerson" />
+          <PersonPicker :label="entityText('add', 'user')" :taken-ids @pick="addPerson" />
         </div>
-        <FillActionButton v-else :icon="UserPlus" :label="$t('Pridėti narį')" @click="adding = true" />
+        <FillActionButton v-else :icon="UserPlus" :label="entityText('add', 'user')" @click="adding = true" />
       </template>
     </section>
 
@@ -170,6 +170,7 @@ import { Label } from '@/Components/ui/label';
 import { useDutyCadences } from '@/Composables/useDutyCadences';
 import { emptyStudyDetails, type useDutyUserWizard, type UserChange } from '@/Composables/useDutyUserWizard';
 import { formatDate, todayIso, toIsoDay } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import AddedPersonCard from './AddedPersonCard.vue';
 import CurrentHolderRow from './CurrentHolderRow.vue';

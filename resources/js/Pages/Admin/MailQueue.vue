@@ -85,7 +85,7 @@
                 size="icon"
                 class="size-11 shrink-0 text-destructive hover:text-destructive"
                 :disabled="busyKey !== null"
-                :aria-label="$t('Pašalinti eilutę')"
+                :aria-label="$t('common.remove_row')"
                 @click="requestDeleteItem(item)"
               >
                 <Trash2Icon class="h-4 w-4" />

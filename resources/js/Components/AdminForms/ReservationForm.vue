@@ -1,13 +1,13 @@
 <template>
   <FormPage
-    :title="form.name || $t('Nauja rezervacija')"
-    :bar-title="$t('Nauja rezervacija')"
-    :head-title="$t('Nauja rezervacija')"
+    :title="form.name || entityText('new', 'reservation')"
+    :bar-title="entityText('new', 'reservation')"
+    :head-title="entityText('new', 'reservation')"
     :lead="$t('reservations.cart.checkout_lead')"
     :entity-type="ModelEnum.RESERVATION"
     :back-href="route('reservations.index')"
     :back-label="capitalize($tChoice('entities.reservation.model', 2))"
-    :save-label="$t('Pateikti')"
+    :save-label="$t('common.submit')"
     :processing="form.processing"
     :dirty="form.isDirty"
     :errors="form.errors"
@@ -170,10 +170,11 @@
     <template v-if="cart" #danger-zone>
       <FormDangerZone
         data-testid="reservation-draft-delete"
+        entity="reservation"
         :label="$t('reservations.cart.delete_draft')"
         :title="$t('reservations.cart.delete_draft_title')"
-        :description="$t('reservations.cart.clear_description')"
-        :confirm-label="$t('reservations.cart.delete_draft')"
+        irreversible
+        :note="$t('reservations.cart.clear_description')"
         @confirm="deleteDraft"
       />
     </template>
@@ -204,6 +205,7 @@ import type { StatusPresentation } from '@/Constants/statusIcons';
 import { ResourceSelectDialog } from '@/Components/Pickers';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import { ModelEnum } from '@/Types/enums';
+import { entityText } from '@/Utils/entityText';
 
 import FormFieldWrapper from './FormFieldWrapper.vue';
 
@@ -274,7 +276,7 @@ const browseResources = () => {
 
 const draftStatus = computed<StatusPresentation | null>(() => {
   if (isSaving.value) {
-    return { label: $t('reservations.cart.saving'), role: 'neutral', icon: Loader2 };
+    return { label: $t('common.saving'), role: 'neutral', icon: Loader2 };
   }
 
   return props.cart ? { label: $t('reservations.cart.draft_saved'), role: 'neutral', icon: CloudCheck } : null;

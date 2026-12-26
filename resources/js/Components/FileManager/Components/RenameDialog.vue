@@ -37,7 +37,7 @@
 
         <DialogFooter>
           <Button type="button" variant="outline" voice="sentence" @click="$emit('close')">
-            {{ $t('files.ui.cancel') }}
+            {{ $t('common.cancel') }}
           </Button>
           <Button type="submit" variant="brand" :disabled="processing || !baseName.trim() || unchanged">
             <Spinner v-if="processing" class="size-4" />

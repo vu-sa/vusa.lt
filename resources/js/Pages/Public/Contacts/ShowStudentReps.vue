@@ -55,7 +55,7 @@
         </template>
         <template v-if="search || unit" #default>
           <Button v-if="search" voice="brand" variant="outline" size="sm" @click="search = ''">
-            {{ $t('Išvalyti paiešką') }}
+            {{ $t('common.clear_search') }}
           </Button>
           <Button v-else voice="brand" variant="outline" size="sm" @click="chooseUnit(ALL_UNITS)">
             {{ $t('Visi padaliniai') }}

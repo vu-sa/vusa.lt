@@ -143,7 +143,7 @@ return [
     'string' => 'The :attribute must be a string.',
     'timezone' => 'The :attribute must be a valid timezone.',
     'unique' => 'The :attribute has already been taken.',
-    'unique_trashed' => 'The :attribute is used by a deleted record. Find it in the deleted-records view and either restore it or delete it permanently — only then does this value become free.',
+    'unique_trashed' => 'The :attribute is used by a deleted record. Find it in the trash and either restore it or delete it permanently — only then does this value become free.',
     'uploaded' => 'The :attribute failed to upload.',
     'uppercase' => 'The :attribute must be uppercase.',
     'url' => 'The :attribute must be a valid URL.',
@@ -174,7 +174,7 @@ return [
 
     'page_parent_self' => 'A page cannot be its own parent.',
     'page_parent_lang_mismatch' => 'The parent page must be in the same language.',
-    'page_parent_tenant_mismatch' => 'The parent page must belong to the same padalinys.',
+    'page_parent_tenant_mismatch' => 'The parent page must belong to the same tenant.',
     'page_parent_cycle' => 'That page is a descendant of this one and cannot become its parent.',
     'page_parent_too_deep' => 'Pages can only be nested up to 3 levels deep.',
     'page_permalink_reserved' => 'This URL segment is reserved by a system route. Choose a different permalink.',
@@ -197,7 +197,7 @@ return [
     */
 
     'attributes' => [
-        'email' => 'Email address',
+        'email' => 'Email',
         'first_name' => 'First name',
         'last_name' => 'Last name',
         'name' => 'Name',

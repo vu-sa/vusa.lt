@@ -22,7 +22,7 @@
         </CheckboxGroupRoot>
         <div class="absolute bottom-0 left-0 right-0 flex justify-between border-t border-border bg-background p-2">
           <Button variant="ghost" size="sm" :disabled="selectedValues.length === 0" @click="clearSelection">
-            {{ $t('tables.clear') }}
+            {{ $t('common.clear') }}
           </Button>
           <Button variant="default" size="sm" :disabled="!hasChanges" @click="emit('update:value', [...selectedValues])">
             {{ $t('tables.apply') }}

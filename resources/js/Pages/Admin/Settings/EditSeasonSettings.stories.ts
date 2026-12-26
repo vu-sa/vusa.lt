@@ -6,7 +6,7 @@ import EditSeasonSettings from './EditSeasonSettings.vue';
 /** Dates and limits of the Advent season. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Settings/Season',
+  title: 'Admin/Settings/Season',
   component: EditSeasonSettings,
   globals: { surface: 'admin' },
   argTypes: {

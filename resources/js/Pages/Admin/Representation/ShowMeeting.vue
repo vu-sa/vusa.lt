@@ -44,8 +44,8 @@
         variant="outline"
         size="icon-lg"
         voice="sentence"
-        :aria-label="$t('Redaguoti posėdį')"
-        :title="$t('Redaguoti posėdį')"
+        :aria-label="entityText('edit', 'meeting')"
+        :title="entityText('edit', 'meeting')"
         data-testid="meeting-edit"
         @click="showMeetingModal = true"
       >
@@ -219,7 +219,7 @@
       v-model:open="showConfirmItems"
       :title="$tChoice('agenda_confirmation.all_title', unconfirmedCount, { count: String(unconfirmedCount) })"
       :description="$t('agenda_confirmation.all_body')"
-      :confirm-label="$t('agenda_confirmation.confirm')"
+      :confirm-label="$t('common.confirm')"
       @confirm="confirmItems"
     >
       <ul class="max-h-60 divide-y divide-border overflow-y-auto border-y border-border text-sm">
@@ -231,12 +231,7 @@
 
     <ConfirmDialog
       v-model:open="showDeleteDialog"
-      :title="$t('Šalinti posėdį?')"
-      :description="abilities?.discard
-        ? $t('Posėdis tuščias ir ką tik sukurtas, todėl bus ištrintas visam laikui.')
-        : $t('Posėdis bus perkeltas į šiukšlinę, o jo neužbaigtos užduotys pašalintos. Atkūrus posėdį, neužbaigta darbotvarkės užduotis grįš.')"
-      :confirm-label="$t('Šalinti posėdį')"
-      destructive
+      v-bind="deleteDialog(meetingTitle, abilities?.discard ? { irreversible: true, note: $t('meetings.delete_notes.discard') } : { note: $t('meetings.delete_notes.tasks') })"
       @confirm="handleMeetingDelete"
     />
     <AnnounceMeetingDialog
@@ -302,6 +297,8 @@ import { enterMeeting } from '@/Composables/useRecordTrail';
 import { useLiveChanges } from '@/Composables/useLiveChanges';
 import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';
 import { countIncompleteTasks } from '@/Composables/useTaskUrgency';
+import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 const props = withDefaults(defineProps<{
   meeting: MeetingRecord;
@@ -536,7 +533,7 @@ const showConfirmItems = ref(false);
 const onlyConfirmationsLeft = computed(() => unconfirmedCount.value > 0 && unconfirmedCount.value === props.completion.missingActions.length);
 const confirmLabel = computed(() => {
   return unconfirmedCount.value === 1
-    ? $t('agenda_confirmation.confirm')
+    ? $t('common.confirm')
     : $t('agenda_confirmation.confirm_all', { count: String(unconfirmedCount.value) });
 });
 
@@ -563,7 +560,7 @@ const primaryAction = computed<RecordAction | undefined>(() => {
   }
 
   if (props.abilities.update) {
-    return { key: 'edit', label: $t('Redaguoti posėdį'), icon: Edit };
+    return { key: 'edit', label: entityText('edit', 'meeting'), icon: Edit };
   }
 
   return undefined;
@@ -598,7 +595,7 @@ const fillActions = computed<RecordNextAction[]>(() => [
   ...(!props.readOnly && !showActivity.value
     ? [{
         key: 'comment',
-        label: $t('Pridėti komentarą'),
+        label: entityText('add', 'comment'),
         icon: getEntityTypeDefinition(ModelEnum.COMMENT)?.icon ?? MessageSquare,
         run: revealComments,
       }]
@@ -609,7 +606,7 @@ const overflowActions = computed<RecordAction[]>(() => {
   const actions: RecordAction[] = [];
 
   if (props.abilities.attachInstitution) {
-    actions.push({ key: 'attach-institution', group: 'work', label: $t('Pridėti instituciją'), icon: Link2 });
+    actions.push({ key: 'attach-institution', group: 'work', label: entityText('add', 'institution'), icon: Link2 });
   }
 
   if (props.abilities.update && (props.meeting.institutions?.length ?? 0) > 1) {
@@ -617,7 +614,7 @@ const overflowActions = computed<RecordAction[]>(() => {
       actions.push({
         key: `detach-institution:${institution.id}`,
         group: 'change',
-        label: `${$t('Pašalinti instituciją')}: ${institution.name}`,
+        label: `${entityText('remove', 'institution')}: ${institution.name}`,
         icon: Link2,
         destructive: true,
       });
@@ -631,10 +628,10 @@ const overflowActions = computed<RecordAction[]>(() => {
     actions.push({ key: 'unlink-calendar', group: 'change', label: $t('Atsieti nuo kalendoriaus'), icon: CalendarX });
   }
 
-  actions.push({ key: 'copy-link', group: 'view', label: $t('Kopijuoti nuorodą'), icon: Copy });
+  actions.push({ key: 'copy-link', group: 'view', label: $t('common.copy_link'), icon: Copy });
 
   if (props.abilities.delete) {
-    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('Šalinti posėdį'), icon: Trash2, destructive: true });
+    actions.push({ key: 'delete', group: 'delete', role: 'delete', label: entityText('delete', 'meeting'), icon: Trash2, destructive: true });
   }
 
   return actions;

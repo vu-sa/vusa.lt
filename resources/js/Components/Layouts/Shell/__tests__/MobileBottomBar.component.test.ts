@@ -36,8 +36,8 @@ describe('MobileBottomBar', () => {
       'shell.sections.pranesimai',
       'shell.chrome.menu',
     ]);
-    expect(wrapper.find('[aria-label="shell.chrome.actions"]').attributes('aria-haspopup')).toBe('dialog');
-    expect(wrapper.find('[aria-label="shell.chrome.actions"] svg.lucide-mouse-pointer-click').exists()).toBe(true);
+    expect(wrapper.find('[aria-label="common.actions"]').attributes('aria-haspopup')).toBe('dialog');
+    expect(wrapper.find('[aria-label="common.actions"] svg.lucide-mouse-pointer-click').exists()).toBe(true);
   });
 
   it('stays out of the page cross-fade so a tapped tab animates once', () => {
@@ -45,7 +45,7 @@ describe('MobileBottomBar', () => {
   });
 
   it('hides the create button when the user has nothing to create', () => {
-    expect(mountBar({ canCreate: false }).find('[aria-label="shell.chrome.actions"]').exists()).toBe(false);
+    expect(mountBar({ canCreate: false }).find('[aria-label="common.actions"]').exists()).toBe(false);
   });
 
   it('lights exactly the Pradžia tab the user is on', () => {
@@ -126,7 +126,7 @@ describe('MobileBottomBar', () => {
   it('emits create and menu', async () => {
     const wrapper = mountBar();
 
-    await wrapper.find('[aria-label="shell.chrome.actions"]').trigger('click');
+    await wrapper.find('[aria-label="common.actions"]').trigger('click');
     await wrapper.findAll('button').at(-1)?.trigger('click');
 
     expect(wrapper.emitted('create')).toHaveLength(1);

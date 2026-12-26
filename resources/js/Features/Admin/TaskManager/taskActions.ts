@@ -13,6 +13,7 @@ import {
   isPeriodicityGapTask,
   type TaskDisplayData,
 } from '@/Composables/useTaskPresentation';
+import { entityText } from '@/Utils/entityText';
 
 export type TaskActionKey = 'open' | 'report' | 'agenda' | 'complete' | 'delete';
 
@@ -44,7 +45,7 @@ export function getTaskActions(task: TaskDisplayData): TaskAction[] {
     const isCreation = isAgendaCreationTask(task);
     actions.push({
       key: 'agenda',
-      label: isCreation ? $t('tasks.agenda.action_add_items') : $t('tasks.agenda.action_view_agenda'),
+      label: isCreation ? entityText('add', 'agendaItem') : $t('tasks.agenda.action_view_agenda'),
       shortLabel: isCreation ? $t('tasks.short_actions.agenda_add') : $t('tasks.short_actions.agenda_view'),
       icon: isCreation ? FilePlus2 : FileCheck,
       href: agendaUrl,
@@ -61,8 +62,8 @@ export function getTaskActions(task: TaskDisplayData): TaskAction[] {
   if (task.can_delete) {
     actions.push({
       key: 'delete',
-      label: $t('forms.delete'),
-      shortLabel: $t('tasks.short_actions.delete'),
+      label: $t('common.delete'),
+      shortLabel: $t('common.delete'),
       icon: Trash2,
       destructive: true,
     });
@@ -77,7 +78,7 @@ export function getTaskRowActions(task: TaskDisplayData): TaskAction[] {
   const stepDue = actions.some(action => action.primary);
 
   return [
-    { key: 'open', label: $t('Atidaryti'), shortLabel: $t('Atidaryti'), role: 'open', icon: ArrowUpRight, primary: !stepDue, menuOnly: stepDue },
+    { key: 'open', label: $t('common.open'), shortLabel: $t('common.open'), role: 'open', icon: ArrowUpRight, primary: !stepDue, menuOnly: stepDue },
     ...actions,
   ];
 }

@@ -80,7 +80,7 @@ describe('ProcessStepsBlockToolbar', () => {
 
   it('reorders steps when move up or down is clicked', async () => {
     const wrapper = mountToolbar(makeContent(3));
-    const moveDownButtons = wrapper.findAll('button[title="rich-content.move_down"]');
+    const moveDownButtons = wrapper.findAll('button[title="common.move_down"]');
     await moveDownButtons[0]?.trigger('click');
 
     const emitted = wrapper.emitted('update:content');

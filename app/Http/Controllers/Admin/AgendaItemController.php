@@ -377,6 +377,6 @@ class AgendaItemController extends AdminController
             }
         });
 
-        return back()->with(['success' => __('messages.agenda_item.reordered')]);
+        return back()->with(['success' => __('messages.order_updated')]);
     }
 }

@@ -59,7 +59,7 @@ describe('page facets', () => {
     const config = getCollectionFacetConfig('pages');
 
     expect(config?.facetBy).toContain('tenant_shortname');
-    expect(config?.fields.find(field => field.label === 'Padalinys')?.field).toBe('tenant_shortname');
+    expect(config?.fields.find(field => field.label === 'forms.fields.tenant')?.field).toBe('tenant_shortname');
   });
 });
 
@@ -68,7 +68,7 @@ describe('news facets', () => {
     const config = getCollectionFacetConfig('news');
 
     expect(config?.facetBy).toContain('tenant_shortname');
-    expect(config?.fields.find(field => field.label === 'Padalinys')?.field).toBe('tenant_shortname');
+    expect(config?.fields.find(field => field.label === 'forms.fields.tenant')?.field).toBe('tenant_shortname');
   });
 });
 

@@ -40,7 +40,7 @@
   </ChartPanel>
   <StatisticsPanel v-else :title="$t('visak.statistics.panels.votes.title')" :icon="Scale">
     <p class="py-4 text-sm text-muted-foreground">
-      {{ $t('visak.statistics.outcomes.empty') }}
+      {{ entityText('none', 'vote') }}
     </p>
   </StatisticsPanel>
 </template>
@@ -59,6 +59,7 @@ import UnitLine from '@/Components/Statistics/charts/UnitLine.vue';
 import ChartPanel from '@/Components/Statistics/ChartPanel.vue';
 import StatisticsPanel from '@/Components/Statistics/StatisticsPanel.vue';
 import { formatRecordDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 import ShowAllRows from './ShowAllRows.vue';
 import { markStates, MIN_VOTES, unitChanges, unitRates, voteCounts, voteRate, votesTotal, type StatisticsRow } from './statisticsViews';
@@ -113,7 +114,7 @@ const groups = computed(() => shown.value.map((row) => {
 }));
 
 const table = computed(() => [
-  ['', ...markStates.map(state => $t(`visak.statistics.panels.votes.${state}`)), $t('visak.statistics.total')],
+  ['', ...markStates.map(state => $t(`visak.statistics.panels.votes.${state}`)), $t('common.total')],
   ...voting.value.map((row) => {
     const own = voteCounts(row.meetings);
 

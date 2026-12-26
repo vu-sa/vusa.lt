@@ -19,7 +19,7 @@
       </template>
     </CollectionRowList>
     <Button v-if="history.next_page" variant="outline" voice="sentence" class="mt-4 min-h-11" :disabled="loading" @click="loadMore">
-      {{ $t('Rodyti daugiau') }}
+      {{ $t('common.show_more') }}
     </Button>
   </div>
 </template>

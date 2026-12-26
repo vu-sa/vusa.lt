@@ -6,7 +6,7 @@
         size="sm"
         :loading
         :aria-label="$t('search.facet_search')"
-        :placeholder="searchPlaceholder || `${$t('Ieškoti')}...`"
+        :placeholder="searchPlaceholder || `${$t('common.search')}...`"
       />
     </div>
     <p v-if="failed" role="status" class="px-3 pt-2 text-xs text-muted-foreground">

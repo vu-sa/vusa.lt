@@ -40,6 +40,10 @@ const path: LearningPathData = {
   totals: { essentialDone: 0, essentialTotal: 1, allDone: 0, allTotal: 1 },
 };
 
+/**
+ * Coordinators open this admin record to review a student representative's institutions and learning progress.
+ * Use the member record to administer their profile and duty assignments.
+ */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowRepresentative, {
     states: { attention: 'Needs attention', learning: 'Essential steps pending', fine: 'All good' },
@@ -65,7 +69,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       canViewMember: isEditor(args),
     }),
   }),
-  title: 'Admin/Record pages/Representative',
+  title: 'Admin/People/Representative',
   component: ShowRepresentative,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

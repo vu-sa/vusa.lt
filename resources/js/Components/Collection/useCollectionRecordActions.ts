@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 interface RecordActionOptions<T extends { id: string | number } = { id: string | number }> {
   /** Route name prefix: `pages` → `pages.edit`, `pages.destroy`, `pages.restore`, `pages.forceDelete`. */
@@ -18,10 +19,15 @@ interface RecordActionOptions<T extends { id: string | number } = { id: string |
   restoreOpensRecord?: boolean;
   canForceDelete?: (item: T) => boolean;
   onMutated?: (id: string) => void;
+  /** The model has no trash that people can open. */
   deletePermanently?: boolean;
+  /** What else goes with a record deleted for good, beyond the record itself. */
+  forceDeleteNote?: () => string;
   /** Set when the record has its own page: Atidaryti then leads. */
   openHref?: (id: string) => string;
   editHref?: (id: string) => string;
+  /** The record is edited in a sheet over the list, so the page handles the `edit:` key itself. */
+  editInPlace?: boolean;
 }
 
 export interface PendingRecordAction {
@@ -42,18 +48,18 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
 
     if (isTrash) {
       return [
-        ...(allowed(options.canRestore, item) ? [{ key: `restore:${id}`, label: $t('Atkurti'), icon: RotateCcw, primary: !allowed(options.canForceDelete, item) }] : []),
-        ...(allowed(options.canForceDelete, item) ? [{ key: `forceDelete:${id}:${name}`, label: $t('Ištrinti visam laikui'), icon: Trash2, role: 'delete' as const, destructive: true }] : []),
+        ...(allowed(options.canRestore, item) ? [{ key: `restore:${id}`, label: $t('common.restore'), icon: RotateCcw, primary: !allowed(options.canForceDelete, item) }] : []),
+        ...(allowed(options.canForceDelete, item) ? [{ key: `forceDelete:${id}:${name}`, label: $t('trash.delete_forever'), icon: Trash2, role: 'delete' as const, destructive: true }] : []),
       ];
     }
 
     return [
-      ...(options.openHref ? [{ key: `open:${id}`, label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: options.openHref(id) }] : []),
+      ...(options.openHref ? [{ key: `open:${id}`, label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: options.openHref(id) }] : []),
       ...(allowed(options.canEdit, item)
-        ? [{ key: `edit:${id}`, label: $t('Redaguoti'), icon: Pencil, role: 'edit' as const, href: options.editHref?.(id) ?? route(`${options.routePrefix}.edit`, id) }]
+        ? [{ key: `edit:${id}`, label: $t('common.edit'), icon: Pencil, role: 'edit' as const, ...(options.editInPlace ? {} : { href: options.editHref?.(id) ?? route(`${options.routePrefix}.edit`, id) }) }]
         : []),
       ...(options.canDuplicate?.(item) ? [{ key: `duplicate:${id}`, label: $t('Dubliuoti'), icon: Copy }] : []),
-      ...(allowed(options.canDelete, item) ? [{ key: `delete:${id}:${name}`, label: $t('Ištrinti'), icon: Trash2, role: 'delete' as const, destructive: true }] : []),
+      ...(allowed(options.canDelete, item) ? [{ key: `delete:${id}:${name}`, label: $t('common.delete'), icon: Trash2, role: 'delete' as const, destructive: true }] : []),
     ];
   }
 
@@ -101,23 +107,12 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
       return null;
     }
     if (action.kind === 'forceDelete' && action.blockedReason) {
-      return { title: $t('Negalima ištrinti visam laikui'), description: action.blockedReason, confirmLabel: $t('Supratau'), destructive: false };
-    }
-    if (action.kind === 'forceDelete') {
-      return {
-        title: $t('Ištrinti „:name“ visam laikui?', { name: action.name }),
-        description: $t('Šis veiksmas negrįžtamas.'),
-        confirmLabel: $t('Ištrinti visam laikui'),
-        destructive: true,
-      };
+      return { title: $t('trash.delete_forever_blocked'), description: action.blockedReason, confirmLabel: $t('common.got_it'), destructive: false };
     }
 
-    return {
-      title: $t('Ištrinti „:name“?', { name: action.name }),
-      description: options.deletePermanently ? $t('Šis veiksmas negrįžtamas.') : $t('Įrašas bus perkeltas į ištrintus — iš ten jį galėsi atkurti.'),
-      confirmLabel: $t('Ištrinti'),
-      destructive: true,
-    };
+    return action.kind === 'forceDelete'
+      ? deleteDialog(action.name, { forever: true, note: options.forceDeleteNote?.() })
+      : deleteDialog(action.name, { irreversible: options.deletePermanently });
   });
 
   return { pending, rowActions, select, confirm, dialog };

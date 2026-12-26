@@ -91,7 +91,7 @@ describe('AgendaItemVotes', () => {
 
     expect(wrapper.find('[data-testid="vote-decision-positive"]').exists()).toBe(false);
     expect(wrapper.findAll('[data-slot="status-badge"]').map(badge => badge.text())).toEqual(['Priimtas', 'Nebalsuota', 'Nežinoma']);
-    expect(buttonWithText(wrapper, 'meetings.item.add_vote')).toBeUndefined();
+    expect(buttonWithText(wrapper, 'entity_actions.add:vote')).toBeUndefined();
   });
 
   describe('several votes', () => {
@@ -114,7 +114,7 @@ describe('AgendaItemVotes', () => {
     it('adds a vote that is not the main one', async () => {
       const { wrapper, form } = factory();
 
-      await buttonWithText(wrapper, 'meetings.item.add_vote')!.trigger('click');
+      await buttonWithText(wrapper, 'entity_actions.add:vote')!.trigger('click');
 
       expect(form.votes).toHaveLength(2);
       expect(form.votes[1]?.is_main).toBe(false);

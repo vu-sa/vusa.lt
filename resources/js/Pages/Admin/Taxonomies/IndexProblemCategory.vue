@@ -80,7 +80,7 @@
     :open="toDelete !== null"
     :title="$t('Ištrinti kategoriją?')"
     :description="$t('Kategorija nepriskirta nė vienai problemai.')"
-    :confirm-label="$t('Ištrinti')"
+    :confirm-label="$t('common.delete')"
     destructive
     @update:open="!$event && (toDelete = null)"
     @confirm="remove"
@@ -138,9 +138,9 @@ const source = useLocalCollectionSource<Category>({
 
 // A category in use (including trashed problems) cannot be deleted (`ProblemCategoryController::destroy`).
 const rowActions = (category: Category): CollectionRowAction[] => [
-  { key: 'edit', role: 'edit' as const, label: $t('Redaguoti'), icon: Pencil },
+  { key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil },
   ...(props.abilities.delete && category.problems_count === 0
-    ? [{ key: 'delete', label: $t('Ištrinti'), icon: Trash2, destructive: true }]
+    ? [{ key: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true }]
     : []),
 ];
 

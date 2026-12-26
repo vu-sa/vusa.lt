@@ -11,7 +11,7 @@
     :columns
     table-fixed
     :pinned-items="pinnedMeetings"
-    :search-placeholder="$t('Ieškoti posėdžių')"
+    :search-placeholder="entityText('search', 'meeting')"
     :trash="{ resource: 'meetings', count: deletedCount, active: isTrash }"
     @row-action="(item, key) => actions.select(key)"
     @quick-filter="toggleQuickFilter"
@@ -50,7 +50,7 @@
       <EmptyState
         mode="empty"
         :icon="MeetingIcon"
-        :title="isTrash ? $t('Ištrintų posėdžių nėra') : $t('Posėdžių dar nėra')"
+        :title="isTrash ? entityText('empty_trash', 'meeting') : entityText('empty', 'meeting')"
         :description="isTrash ? undefined : $t('Čia atsiras institucijų posėdžiai. Užfiksuok pirmąjį — užtenka institucijos ir datos, likusį gali papildyti vėliau.')"
         :action-label="canCreate && !isTrash ? $t('Fiksuoti posėdį') : undefined"
         @action="actionWindow.open({ flow: 'meeting.create' })"
@@ -91,6 +91,7 @@ import {
 } from '@/Composables/useCollectionSource';
 import type { MeetingSearchResult } from '@/Search/core/types';
 import { formatDate } from '@/Utils/dateTime';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   /** Soft-deleted meetings the viewer could restore. */
@@ -129,8 +130,8 @@ type MeetingRow = MeetingSearchResult & { abilities?: { restore: boolean; forceD
 
 const actionsFor = (meeting: MeetingRow) => isTrash
   ? [
-      ...(meeting.abilities?.restore ? [{ key: `restore:${meeting.id}`, label: $t('Atkurti'), icon: RotateCcw, primary: !meeting.abilities?.forceDelete }] : []),
-      ...(meeting.abilities?.forceDelete ? [{ key: `forceDelete:${meeting.id}:${meeting.title}`, label: $t('Ištrinti visam laikui'), icon: Trash2, destructive: true }] : []),
+      ...(meeting.abilities?.restore ? [{ key: `restore:${meeting.id}`, label: $t('common.restore'), icon: RotateCcw, primary: !meeting.abilities?.forceDelete }] : []),
+      ...(meeting.abilities?.forceDelete ? [{ key: `forceDelete:${meeting.id}:${meeting.title}`, label: $t('trash.delete_forever'), icon: Trash2, destructive: true }] : []),
     ]
   : [...liveActionsFor(meeting), collectionCopyLinkAction(route('meetings.show', meeting.id))];
 
