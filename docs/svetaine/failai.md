@@ -16,7 +16,6 @@ tests:
   - tests/Unit/Services/FileReferenceMatcherTest.php
   - tests/Feature/Api/Admin/PendingUploadApiControllerTest.php
   - tests/Feature/Actions/Media/SyncImageMediaTest.php
-  - tests/Feature/Console/MediaLegacyFilesCommandTest.php
   - resources/js/Components/FileManager/Components/__tests__/FilePropertiesDrawer.component.test.ts
   - resources/js/Components/FileManager/__tests__/FileManagerUpload.component.test.ts
   - resources/js/Components/FileManager/__tests__/FileManagerView.component.test.ts

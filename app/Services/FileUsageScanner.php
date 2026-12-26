@@ -133,23 +133,6 @@ class FileUsageScanner
         ];
     }
 
-    /**
-     * Whether anything references a file elsewhere under `public/uploads/`, e.g. `news/foto.webp`
-     * from a former shared form folder. Stops at the first referencing column.
-     */
-    public function isReferencedBelowUploads(string $pathBelowUploads): bool
-    {
-        $matcher = new FileReferenceMatcher($pathBelowUploads, true);
-
-        foreach (self::targets() as [$modelClass, $columns]) {
-            if ($this->matchingIds($modelClass, $columns, $matcher) !== []) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private function relativePath(string $filePath): string
     {
         $path = ltrim($filePath, '/');
