@@ -128,7 +128,7 @@ return [
             'textarea' => 'Long text field',
         ],
         'option_source_options' => [
-            'tenant' => 'Unit',
+            'tenant' => 'Tenant',
             'institution' => 'Institution',
         ],
     ],
@@ -235,7 +235,7 @@ return [
         'is_consensus' => 'by consensus?',
         'student_vote' => 'how students voted',
         'decision' => 'decision',
-        'student_benefit' => 'is the decision favorable to students',
+        'student_benefit' => 'is the decision favourable to students',
         'student_vote_options' => [
             'positive' => 'Approved',
             'negative' => 'Rejected',
@@ -247,13 +247,13 @@ return [
             'neutral' => 'Abstained',
         ],
         'student_benefit_options' => [
-            'positive' => 'Favorable',
-            'negative' => 'Unfavorable',
+            'positive' => 'Favourable',
+            'negative' => 'Unfavourable',
             'neutral' => 'Neutral',
         ],
     ],
     'tenant' => [
-        'model' => '{1} unit|[2,*] units',
+        'model' => '{1} tenant|[2,*] tenants',
         'gender' => 'm',
     ],
     'reservation' => [
@@ -263,7 +263,7 @@ return [
         'start_time' => 'start time',
         'end_time' => 'end time',
         'resources' => 'reserved resources',
-        'is_reservable' => 'is reservable?',
+        'is_reservable' => 'reservable?',
         'period' => 'reservation period',
     ],
     'resource' => [
@@ -359,7 +359,7 @@ return [
         'evaluation' => 'year-end evaluation',
         'status' => 'status',
         'is_public' => 'shown on vusa.lt',
-        'cadence' => 'term',
+        'cadence' => 'cadence',
         'responsible_duty' => 'responsible duty',
     ],
 
@@ -402,11 +402,11 @@ return [
         'publish_time' => 'publish time',
         'main_image' => 'main image',
         'location' => 'location',
-        'organizer' => 'organizer',
+        'organizer' => 'organiser',
         'video_url' => 'video URL',
         'facebook_url' => 'Facebook URL',
         'max_participants' => 'participant limit',
-        'tenant' => 'unit',
+        'tenant' => 'tenant',
         'institution' => 'institution',
         'event_type' => 'event type',
         'meeting' => 'meeting',

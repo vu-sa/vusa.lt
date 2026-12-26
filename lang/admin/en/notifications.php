@@ -30,7 +30,7 @@ return [
 
     'digest_footer' => 'You can change notification settings in your profile.',
     'digest_more_items' => '{1} :count more item|[2,*] :count more items',
-    'digest_open_system' => 'Open Mano VU SA',
+    'digest_open_system' => 'Open My VU SR',
     'view_all' => 'View All Notifications',
     'toast_fallback_title' => 'New Notification',
 
@@ -122,13 +122,13 @@ return [
     'meeting_agenda_additional_votes_note' => 'If there were additional votes, don\'t forget to add them.',
 
     // Duty notifications
-    'duty_expiring_title' => 'Term ending: :duty',
+    'duty_expiring_title' => 'Duty period ending: :duty',
     'access_changed_title' => 'Your access changed',
     'access_changed_body' => 'Your duties changed. Check what you can do now.',
     'duty_expiring_body' => 'Your last day in office is :date. Prepare to hand over your experience.',
 
     // System notifications
-    'welcome_title' => 'Welcome to VU SA Mano! 🎉',
+    'welcome_title' => 'Welcome to My VU SR! 🎉',
     'welcome_body' => 'Great job, :name! You\'ve completed your first intro to the platform. Enjoy exploring!',
     'test_notification_title' => 'Test notification',
     'test_notification_body' => 'Push notifications are working.',
@@ -173,7 +173,7 @@ return [
         'deadline' => 'Deadline',
         'days_overdue' => 'Overdue by',
         'days_since_activity' => 'No activity for',
-        'days_value' => ':count d',
+        'days_value' => ':count d.',
         'date' => 'Time',
         'format' => 'Format',
         'step' => 'Step',
@@ -233,7 +233,7 @@ return [
         ],
         'approval_requested' => [
             'label' => 'Reservation needs approval',
-            'description' => 'When your duty handles reservations for a padalinys and a new or handed-over request needs review.',
+            'description' => 'When your duty handles reservations for a tenant and a new or handed-over request needs review.',
         ],
         'reservation_status_changed' => [
             'label' => 'Reservation status changed',
@@ -256,7 +256,7 @@ return [
             'description' => 'When someone comments on your meeting, task or other record, or replies to your comment.',
         ],
         'duty_expiring' => [
-            'label' => 'Your term is ending',
+            'label' => 'Your duty period is ending',
             'description' => 'About 30 days before your duty ends.',
         ],
         'access_changed' => [
@@ -265,11 +265,11 @@ return [
         ],
         'member_registration' => [
             'label' => 'New member registration',
-            'description' => 'When someone registers to become a VU SR member in your unit.',
+            'description' => 'When someone registers to become a VU SR member in your tenant.',
         ],
         'student_rep_registration' => [
             'label' => 'Student representative registration',
-            'description' => 'When someone registers to become a student representative in your unit.',
+            'description' => 'When someone registers to become a student representative in your tenant.',
         ],
         'support_request_created' => [
             'label' => 'New support request',
@@ -338,8 +338,8 @@ return [
         'how_email' => '“Email at once” sends its own email right away; “In digest” bundles it with others at your chosen frequency. The daily digest arrives at your chosen time (15:00 by default), in Lithuania time.',
         'how_quiet' => 'From 22:00 to 07:00, push notifications and digests wait until morning; urgent emails still go at once.',
         'how_mute' => 'While muted, no emails, push or digests are sent, except registration emails to a duty inbox.',
-        'how_tasks' => 'Task notifications go to the people the task is assigned to who still hold a duty in that institution. When secretaries are appointed for the term, meeting tasks go to them rather than to every representative. Automatic tasks are created without a separate notice; reminders follow as the deadline approaches.',
-        'how_meetings' => 'Meeting reminders go to everyone holding a duty in the institution on the meeting day, and to that term\'s secretaries. Coordinators and whoever carries the agenda task hear about a new meeting (except the person who created it); only coordinators hear about a filled-in agenda. Items passed on by another institution go to current secretaries, or to student representatives if no secretary is appointed.',
+        'how_tasks' => 'Task notifications go to the people the task is assigned to who still hold a duty in that institution. When secretaries are appointed for the cadence, meeting tasks go to them rather than to every representative. Automatic tasks are created without a separate notice; reminders follow as the deadline approaches.',
+        'how_meetings' => 'Meeting reminders go to everyone holding a duty in the institution on the meeting day, and to that cadence\'s secretaries. Coordinators and whoever carries the agenda task hear about a new meeting (except the person who created it); only coordinators hear about a filled-in agenda. Items passed on by another institution go to current secretaries, or to student representatives if no secretary is appointed.',
         'how_followed' => 'Followed-institution notices reach you only when your duties do not already bring you the same news. Unfollow the institution to stop receiving these notices.',
         'how_reservations' => 'Review requests go to people holding the reservation-handling purpose. Outstanding reviews and their reminders follow current holders after a handover. Reservation participants hear about status changes.',
         'how_self' => 'You are never notified about your own action (an approval, closing a task, a status change).',

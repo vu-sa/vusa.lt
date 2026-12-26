@@ -40,7 +40,7 @@
           {{ institutionName }}
         </template>
       </PreviewFact>
-      <PreviewFact v-if="item.tenant_shortnames?.length" :label="$t('Padalinys')" :value="item.tenant_shortnames[0]" />
+      <PreviewFact v-if="item.tenant_shortnames?.length" :label="$t('forms.fields.tenant')" :value="item.tenant_shortnames[0]" />
       <PreviewFact :label="$t('Data')" :value="meetingDate" tabular />
       <PreviewFact v-if="studentVote" :label="$t('Kaip balsavo studentai')">
         <StatusBadge :status="studentVote" />

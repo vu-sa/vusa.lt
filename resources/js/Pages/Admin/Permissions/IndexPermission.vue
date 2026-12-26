@@ -42,7 +42,7 @@ const props = defineProps<{
 /** `news.update.padalinys` → ['news', 'update', 'padalinys']. */
 const part = (permission: PermissionRow, index: number) => permission.name.split('.')[index] ?? '—';
 
-const SCOPES: Record<string, string> = { '*': 'Visi', 'padalinys': 'Padalinys', 'own': 'Savi' };
+const SCOPES: Record<string, string> = { '*': 'Visi', 'padalinys': 'forms.fields.tenant', 'own': 'Savi' };
 const scopeLabel = (permission: PermissionRow) => $t(SCOPES[part(permission, 2)] ?? part(permission, 2));
 
 const source = useLocalCollectionSource<PermissionRow>({

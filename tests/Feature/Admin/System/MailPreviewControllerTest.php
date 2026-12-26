@@ -192,7 +192,7 @@ test('registration previews use the standard footer in both parts and locales', 
         expect(html_entity_decode($rendered[$part]))->toContain(
             trans('notifications.mail.settings_link', [], $locale),
             route('profile.notifications'),
-            'Mano VU SA',
+            trans('Mano VU SA', [], $locale),
         );
     }
 })->with(['member_registration', 'student_rep_registration'])->with(['lt', 'en']);

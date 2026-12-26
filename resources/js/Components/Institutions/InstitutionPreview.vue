@@ -24,7 +24,7 @@
       <ContextFact v-if="$slots.status" :label="$t('Būsena')">
         <slot name="status" />
       </ContextFact>
-      <ContextFact v-if="institution.tenant_shortname" :label="$t('Padalinys')" :value="institution.tenant_shortname" />
+      <ContextFact v-if="institution.tenant_shortname" :label="$t('forms.fields.tenant')" :value="institution.tenant_shortname" />
       <ContextFact v-if="types.length" :label="$t('Tipai')" :value="types.join(', ')" />
       <ContextFact v-if="institution.email" :label="$t('El. paštas')" :value="institution.email" />
     </ContextFacts>

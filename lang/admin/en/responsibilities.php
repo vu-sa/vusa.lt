@@ -23,13 +23,13 @@ return [
         ],
         'member_registration' => [
             'label' => 'Member registration',
-            'drives' => 'Its holders receive new member registrations in their padalinys and may read them.',
+            'drives' => 'Its holders receive new member registrations in their tenant and may read them.',
         ],
     ],
 
     'scopes' => [
-        'tenant' => 'Whole padalinys',
-        'own_tenant' => 'Own padalinys',
+        'tenant' => 'Whole tenant',
+        'own_tenant' => 'Own tenant',
         'institution_type' => 'Institution type',
         'institution' => 'Institution',
     ],
@@ -65,7 +65,7 @@ return [
 
     'tabs' => [
         'permissions' => 'Permissions',
-        'grants' => 'Given to',
+        'grants' => 'Granted to',
         'people' => 'People',
         'delegation' => 'Delegation',
     ],
@@ -77,7 +77,7 @@ return [
     ],
 
     'matrix' => [
-        'intro' => 'For each action, choose where it applies: own records, the whole padalinys or everywhere. Locked actions are available without a responsibility. The matrix shows who can use them.',
+        'intro' => 'For each action, choose where it applies: own records, the whole tenant or everywhere. Locked actions are available without a responsibility. The matrix shows who can use them.',
         'search' => 'Search areas',
         'only_granted' => 'Granted only',
         'nothing_found' => 'No such areas.',
@@ -100,7 +100,7 @@ return [
         ],
         'scopes' => [
             'own' => 'Own',
-            'padalinys' => 'In padalinys',
+            'padalinys' => 'In tenant',
             'all' => 'Everywhere',
         ],
         'resources' => [
@@ -119,7 +119,7 @@ return [
         'duty_types_empty' => 'Not given to any type.',
         'institutions' => 'Institutions',
         'institutions_hint' => 'Rare: every duty in the institution receives the responsibility, e.g. everyone in the Central office.',
-        'add' => 'Give',
+        'add' => 'Grant',
         'add_type' => 'Give to a type',
         'add_institution' => 'Give to an institution',
         'remove' => 'Take away',
@@ -137,14 +137,14 @@ return [
         'duty_type' => 'Duty type',
         'institution' => 'Institution',
         'scope_hint' => 'What the duty is responsible for: a more specific grant overrides a broader one.',
-        'own_tenant_hint' => "Each duty is responsible for its own institution's padalinys.",
-        'institution_tenant_hint' => "The institution's duties are responsible for its padalinys.",
+        'own_tenant_hint' => "Each duty is responsible for its own institution's tenant.",
+        'institution_tenant_hint' => "The institution's duties are responsible for its tenant.",
         'users' => 'Users',
-        'users_hint' => 'The old way: the responsibility is given to the user themselves, not to a duty. It applies in every padalinys they hold a duty in, so give it to a duty instead and take it away here.',
+        'users_hint' => 'The old way: the responsibility is given to the user themselves, not to a duty. It applies in every tenant they hold a duty in, so give it to a duty instead and take it away here.',
         'users_super_admin_hint' => 'A member is made a super admin in the “Access” section of their page.',
         'applies_in' => 'Applies in:',
         'no_current_duties' => 'No current duties',
-        'submit' => 'Give',
+        'submit' => 'Grant',
     ],
 
     'people' => [
@@ -174,7 +174,7 @@ return [
         'responsibility' => 'Responsibility',
         'only_yours' => 'You can only give responsibilities you hold yourself.',
         'scope' => 'For',
-        'tenant' => 'Padalinys',
+        'tenant' => 'Tenant',
         'institution_type' => 'Institution type',
         'type' => 'Institution type',
         'institution' => 'Institution',
@@ -183,8 +183,8 @@ return [
     ],
 
     'attention' => [
-        'no_coordinator' => 'Padaliniai without a student representative coordinator',
-        'no_coordinator_empty' => 'Every padalinys has a student representative coordinator',
+        'no_coordinator' => 'Tenants without a student representative coordinator',
+        'no_coordinator_empty' => 'Every tenant has a student representative coordinator',
         'no_coordinator_hint' => 'Representatives here have nobody to turn to, and registration notifications reach no one. Give the coordination responsibility to the coordinator\'s duty.',
     ],
 
@@ -205,7 +205,7 @@ return [
     'validation' => [
         'not_grantable' => 'You cannot grant this responsibility: only its holders or members who manage responsibilities can.',
         'scope_not_allowed' => 'This responsibility cannot be assigned that way.',
-        'target_out_of_reach' => 'You cannot manage this padalinys, institution or type.',
+        'target_out_of_reach' => 'You cannot manage this tenant, institution or type.',
         'not_type_grantable' => 'This responsibility can’t be given to a duty type: a responsibility given to a type can’t hold “Everywhere” or “Delete permanently” permissions (:permissions). Give it to the duties one by one instead.',
         'type_granted_role' => 'Duty types receive this responsibility, so it can’t hold “Everywhere” or “Delete permanently” permissions (:permissions). Remove the type grants first, or leave these permissions out.',
         'self_lockout' => 'This would take away your own ability to manage responsibilities. Ask another administrator.',

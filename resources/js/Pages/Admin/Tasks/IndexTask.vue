@@ -214,7 +214,7 @@ const facets = computed<DatabaseFacetDefinition[]>(() => [
   ...(props.scope === 'tenant' && props.tenants.length > 1
     ? [{
         field: 'tenant',
-        label: $t('Padalinys'),
+        label: $t('forms.fields.tenant'),
         values: props.tenants.map(tenant => ({ value: String(tenant.id), label: tenant.shortname })),
       }]
     : []),

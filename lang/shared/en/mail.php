@@ -15,7 +15,7 @@ return [
     'confirm' => [
         'title' => 'We received your registration: :institution',
         'heading' => 'Thank you for registering!',
-        'intro' => 'We are glad you want to get involved with VU SA! We have received your registration. Here is what happens next.',
+        'intro' => 'We are glad you want to get involved with VU SR! We have received your registration. Here is what happens next.',
         'subheading' => 'Information filled out',
         'institution' => 'Institution',
         'more_info1' => 'You will hear from',
@@ -28,7 +28,7 @@ return [
             'title' => 'We received your registration: :institution',
             'heading' => 'Thank you for wanting to represent students!',
             'intro' => 'We are glad you want to represent students! We have received your registration and will be in touch about the next steps.',
-            'subheading' => 'Registration information',
+            'subheading' => 'Registration details',
             'institution' => 'Institution',
             'more_info1' => 'You will hear from',
             'more_info2' => 'and if you have questions, please reply to this email.',

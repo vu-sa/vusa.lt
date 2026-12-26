@@ -71,7 +71,7 @@ return [
         'icon' => 'Icon',
         'description' => 'Description',
         'small_text' => 'Badge text',
-        'badge_variant' => 'Badge color',
+        'badge_variant' => 'Badge colour',
         'order_hint' => 'Change the order in the preview.',
         'column' => 'Column',
         'featured' => 'Featured item',

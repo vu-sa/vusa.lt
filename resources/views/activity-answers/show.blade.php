@@ -54,7 +54,7 @@
     </head>
     <body data-surface="public" class="min-h-screen bg-background text-foreground antialiased">
         <main class="mx-auto max-w-xl px-5 py-10 sm:py-16">
-            <p class="text-xs font-bold uppercase tracking-wide text-muted-foreground">Mano VU SA</p>
+            <p class="text-xs font-bold uppercase tracking-wide text-muted-foreground">{{ __('Mano VU SA') }}</p>
             <h1 class="mt-2 text-2xl font-bold">{{ __('activity_requests.campaigns.'.$activityRequest->campaign_type->value) }}</h1>
             <p class="mt-2 font-medium">{{ $institution->name }}</p>
 

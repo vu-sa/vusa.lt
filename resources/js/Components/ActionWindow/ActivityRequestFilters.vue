@@ -1,7 +1,7 @@
 <template>
   <div class="grid gap-2 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-slot="activity-request-filters">
     <MultiSelect
-      :aria-label="$t('Padaliniai')"
+      :aria-label="$t('forms.fields.tenants')"
       :model-value="selectedTenants"
       :options="tenants"
       :placeholder="$t('activity_requests.all_tenants')"

@@ -46,8 +46,8 @@ return [
     'stages' => [
         'before_start' => 'Before the start',
         'first_months' => 'First months',
-        'whole_term' => 'Throughout the term',
-        'term_end' => 'End of term',
+        'whole_term' => 'Throughout the cadence',
+        'term_end' => 'End of cadence',
     ],
     'importance' => [
         'essential' => 'Essential',
@@ -71,8 +71,8 @@ return [
     ],
     'system_steps' => [
         'install_app' => [
-            'title' => 'Install Mano VU SA',
-            'description' => 'Add Mano VU SA to your phone’s home screen or computer’s applications for quick access. Installation is optional; you can continue using your browser.',
+            'title' => 'Install My VU SR',
+            'description' => 'Add My VU SR to your phone’s home screen or computer’s applications for quick access. Installation is optional; you can continue using your browser.',
             'action' => 'Install',
         ],
         'browser_push' => [
@@ -157,7 +157,7 @@ return [
     ],
     'documents' => [
         'lead' => 'Essential read: :essentialDone of :essentialTotal · :done of :total overall.',
-        'open' => 'VU SA Wiki',
+        'open' => 'VU SR Wiki',
         'progress' => 'My Wiki',
         'next' => 'Read next',
         'essential_read' => 'essential read',
@@ -185,7 +185,7 @@ return [
         'stage_hints' => [
             'before_start' => 'Get to know the role and set up your account before your first meeting.',
             'first_months' => 'The first two months: dig into your institution and its documents.',
-            'whole_term' => 'What you will need all term – come back when you need it.',
+            'whole_term' => 'What you will need throughout the cadence – come back when you need it.',
             'term_end' => 'The last weeks: pass your experience on to your successor.',
         ],
         'actions' => 'Step actions',
@@ -195,7 +195,7 @@ return [
         'auto_pending' => 'Completion is checked automatically from your activity.',
         'auto_help' => 'This step is marked automatically based on your activity.',
         'document_private' => 'not public',
-        'document_platform_only' => 'Only visible in Mano VU SA',
+        'document_platform_only' => 'Only visible in My VU SR',
         'document_open_failed' => 'Could not open the document. Try again later.',
         'insights' => 'Insights',
         'about_item' => 'About this entry',
@@ -213,8 +213,8 @@ return [
         'stages' => [
             'before_start' => 'Before you start',
             'first_months' => 'First months',
-            'whole_term' => 'Throughout the term',
-            'term_end' => 'End of term',
+            'whole_term' => 'Throughout the cadence',
+            'term_end' => 'End of cadence',
         ],
         'installation' => [
             'device' => 'Which device will you install it on?',
@@ -223,23 +223,23 @@ return [
             'installed_here' => 'The app is installed on this device.',
             'ios' => [
                 'label' => 'iPhone or iPad',
-                'step_1' => 'Open Mano VU SA in Safari. If the link opened inside another app, copy it into Safari.',
+                'step_1' => 'Open My VU SR in Safari. If the link opened inside another app, copy it into Safari.',
                 'step_2' => 'Choose Share in the browser menu, then Add to Home Screen. If Open as Web App is shown, leave it enabled and confirm.',
-                'step_3' => 'Tap the Mano VU SA icon on your home screen. Sign in if needed, then return to this checklist to enable notifications.',
+                'step_3' => 'Tap the My VU SR icon on your home screen. Sign in if needed, then return to this checklist to enable notifications.',
                 'note' => 'On iPhone and iPad, enable notifications from the app opened through its home screen icon. This requires iOS or iPadOS 16.4 or later. Menu names vary with your device language.',
             ],
             'android' => [
                 'label' => 'Android',
-                'step_1' => 'Open Mano VU SA in Chrome. If the link opened inside another app, choose to open it in your browser.',
+                'step_1' => 'Open My VU SR in Chrome. If the link opened inside another app, choose to open it in your browser.',
                 'step_2' => 'Press Install on this device if the button is available. Otherwise, choose Add to Home screen or Install app from the Chrome menu.',
-                'step_3' => 'Confirm installation and open Mano VU SA from your apps or home screen.',
+                'step_3' => 'Confirm installation and open My VU SR from your apps or home screen.',
                 'note' => 'If installation is not offered, you can continue in your browser. Other browsers may use different menus.',
             ],
             'desktop' => [
                 'label' => 'Computer',
-                'step_1' => 'Open Mano VU SA in Chrome or Edge. On a Mac, Safari is also an option.',
+                'step_1' => 'Open My VU SR in Chrome or Edge. On a Mac, Safari is also an option.',
                 'step_2' => 'In Chrome or Edge, choose app installation from the address bar or browser menu. In Safari, choose File → Add to Dock if available.',
-                'step_3' => 'Confirm. Next time, open Mano VU SA from your applications or Dock.',
+                'step_3' => 'Confirm. Next time, open My VU SR from your applications or Dock.',
                 'note' => 'If your browser does not offer installation, continue using it or try Chrome or Edge. Your account and access remain the same.',
             ],
         ],
@@ -247,7 +247,7 @@ return [
             'enabled_here' => 'Notifications are enabled on this device.',
             'not_enabled_here' => 'Notifications are not enabled on this device yet.',
             'install_required' => 'Open the installed app first.',
-            'install_first' => 'On iPhone or iPad, install Mano VU SA and open it from your home screen. Installation instructions are in the previous step.',
+            'install_first' => 'On iPhone or iPad, install My VU SR and open it from your home screen. Installation instructions are in the previous step.',
             'unsupported' => 'This browser does not support notifications.',
             'unsupported_help' => 'Use another supported browser or decline this step. Notifications remain available in the platform’s notification bell.',
             'blocked' => 'Browser permission is blocked.',

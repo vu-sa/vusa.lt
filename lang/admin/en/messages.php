@@ -35,11 +35,11 @@ return [
     ],
 
     'auth' => [
-        'logout_success' => 'You have been logged out.',
+        'logout_success' => 'You have been signed out.',
         'password_changed' => 'Password changed successfully.',
-        'login_cancelled' => 'Login was cancelled. Please try again if you wish to sign in.',
-        'login_error' => 'An error occurred during login. Please try again.',
-        'login_failed' => 'Login failed. Please try again.',
+        'login_cancelled' => 'Sign-in was cancelled. Try again if you wish to sign in.',
+        'login_error' => 'An error occurred during sign-in. Please try again.',
+        'login_failed' => 'Sign-in failed. Please try again.',
         'login_unexpected_error' => 'An unexpected error occurred. Please try again.',
         'duty_email_many_users' => 'Could not sign in with a duty email address, because it has more than one active user. Please contact an administrator.',
         'duty_email_no_user' => 'Could not sign in with a duty email address, because it has no active user. Try clearing your cookies or using a private browser window.',
@@ -58,7 +58,7 @@ return [
         'calendar_event_linked' => 'Meeting linked to the calendar event.',
         'calendar_event_unlinked' => 'Meeting unlinked from the calendar event. The event itself was kept.',
         'document_linked' => 'Document linked to the meeting.',
-        'picked_document_elsewhere' => 'These files belong to another padalinys or have none set in SharePoint: :titles.',
+        'picked_document_elsewhere' => 'These files belong to another tenant or have none set in SharePoint: :titles.',
         'document_unlinked' => 'Document unlinked from the meeting.',
         'document_linked_elsewhere' => 'This document is already linked to another meeting. Unlink it there first.',
         'institution_detached' => 'Institution detached from the meeting.',
@@ -101,7 +101,7 @@ return [
     ],
 
     'tenant' => [
-        'has_records' => 'This unit cannot be deleted: it still has institutions, news or other records.',
+        'has_records' => 'This tenant cannot be deleted: it still has institutions, news or other records.',
     ],
 
     'institution' => [
@@ -114,11 +114,11 @@ return [
 
     'news' => [
         'duplicated' => 'News item duplicated successfully!',
-        'no_available_tenant' => 'There is no unit available for you to create news for.',
+        'no_available_tenant' => 'There is no tenant available for you to create news for.',
     ],
 
     'pages' => [
-        'no_available_tenant' => 'There is no unit available for you to create a page for.',
+        'no_available_tenant' => 'There is no tenant available for you to create a page for.',
     ],
 
     'quick_link' => [

@@ -30,7 +30,7 @@ return [
         'resolved_at_after' => 'The resolved date must be after or equal to the occurred date.',
         'status_in' => 'The selected status is invalid.',
         'categories_exist' => 'One or more selected categories are invalid.',
-        'institutions_in_tenant' => 'Only institutions of this unit can be linked.',
+        'institutions_in_tenant' => 'Only institutions of this tenant can be linked.',
     ],
     'show' => [
         'status' => 'Status',

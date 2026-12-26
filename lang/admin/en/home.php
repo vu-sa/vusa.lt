@@ -13,9 +13,9 @@ return [
     'create_title' => 'Quick actions',
     'shortcuts' => [
         'new_meeting' => 'Report a meeting',
-        'no_meeting' => 'No meeting held',
+        'no_meeting' => 'No meeting took place',
         'new_problem' => 'Report a student issue',
-        'new_reservation' => 'Reserve VU SA equipment',
+        'new_reservation' => 'Reserve VU SR equipment',
         'new_support_request' => 'Contact vusa.lt support',
     ],
     'overdue_by' => ':daysd late',

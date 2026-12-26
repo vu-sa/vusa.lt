@@ -24,7 +24,7 @@ return [
     'blocked' => [
         'generic' => 'This record cannot be deleted permanently — it is referenced by: :blockers. That data has to be preserved, so the record stays deleted.',
         'has_related_records' => 'This record cannot be deleted permanently because other records reference it.',
-        'duty_has_members' => 'A duty with current or upcoming members cannot be deleted. End their terms first, then delete the duty.',
+        'duty_has_members' => 'A duty with current or upcoming members cannot be deleted. End their duty periods first, then delete the duty.',
         'duty_has_membership_history' => 'This duty cannot be deleted permanently — :count membership records reference it and must be preserved. The duty stays deleted.',
     ],
 
@@ -36,7 +36,7 @@ return [
         'comments' => '{1} comment|[2,*] comments',
         'membership_history' => '{1} membership record|[2,*] membership records',
         'type_assignments' => '{1} type assignment|[2,*] type assignments',
-        'primary_institution_of_tenant' => '{1} unit it is the primary institution for|[2,*] units it is the primary institution for',
+        'primary_institution_of_tenant' => '{1} tenant it is the primary institution for|[2,*] tenants it is the primary institution for',
         'reported_problems' => '{1} reported problem|[2,*] reported problems',
     ],
 

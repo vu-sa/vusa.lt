@@ -16,7 +16,7 @@ return [
         'public_title' => 'Public title',
         'public_title_hint' => 'This title will appear publicly instead of the original. Leave it blank to show “Not displayed”.',
         'public_preview' => 'On the public agenda',
-        'audience' => 'The full item is visible to people with internal access: institution members at the meeting date, authorized representatives and coordinators, members with access through institution relationships, and super administrators. Signing in alone does not grant access.',
+        'audience' => 'The full item is visible to people with internal access: institution members at the meeting date, authorised representatives and coordinators, members with access through institution relationships, and super administrators. Signing in alone does not grant access.',
         'no_personal_data' => 'Do not upload or store unnecessary personal information or personal files.',
         'publish_hint' => 'After saving, the original title and item content will appear wherever this meeting’s agenda is published.',
         'placeholder' => 'This agenda item’s content is intended for internal work.',

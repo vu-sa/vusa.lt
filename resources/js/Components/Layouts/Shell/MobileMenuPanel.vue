@@ -23,8 +23,8 @@
       >
         <div class="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
           <span class="flex items-baseline gap-1 text-sm font-semibold uppercase tracking-wide">
-            <span>Mano</span>
-            <span class="text-brand">VU SA</span>
+            <span>{{ $t('shell.chrome.product').split(' ')[0] }}</span>
+            <span class="text-brand">{{ $t('shell.chrome.product').split(' ').slice(1).join(' ') }}</span>
           </span>
           <Button ref="closeRef" variant="ghost" size="icon" class="u-touch" :aria-label="$t('shell.chrome.close_menu')" @click="close">
             <X class="size-5" />

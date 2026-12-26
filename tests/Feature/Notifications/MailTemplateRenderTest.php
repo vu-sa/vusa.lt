@@ -519,7 +519,7 @@ test('registration notifications render the standard footer and details in HTML 
 
     foreach (['html', 'text'] as $part) {
         $content = html_entity_decode($rendered[$part]);
-        expect($content)->toContain('Jonas Jonaitis', $institution->name, 'Mano VU SA – ', __('notifications.mail.settings_link'), route('profile.notifications'), $notification->url())
+        expect($content)->toContain('Jonas Jonaitis', $institution->name, __('Mano VU SA').' – ', __('notifications.mail.settings_link'), route('profile.notifications'), $notification->url())
             ->and(substr_count($content, 'Jonas Jonaitis'))->toBe(1);
     }
 })->with(['lt', 'en'])->with(['member', 'student-rep']);

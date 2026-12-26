@@ -4,7 +4,7 @@
     :source
     collection="tenants"
     :eyebrow="$t('shell.workspaces.organizacija.title')"
-    :title="$t('Padaliniai')"
+    :title="$t('forms.fields.tenants')"
     :lead="$t('VU SA padaliniai: kiekvienas turi savo svetainės dalį, narius ir pareigybes.')"
     default-view="table"
     :item-key="tenant => String(tenant.id)"
@@ -126,7 +126,7 @@ const source = useLocalCollectionSource<TenantRow>({
 });
 
 const columns = computed<CollectionColumn[]>(() => [
-  { key: 'fullname', label: $t('Padalinys'), sortField: 'fullname' },
+  { key: 'fullname', label: $t('forms.fields.tenant'), sortField: 'fullname' },
   { key: 'shortname', label: $t('Trumpinys'), class: 'w-40', sortField: 'shortname' },
   { key: 'type', label: $t('Tipas'), class: 'w-40', sortField: 'type' },
   { key: 'primary_institution', label: $t('forms.tenants.primary_institution'), class: 'w-64' },

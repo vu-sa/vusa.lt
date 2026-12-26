@@ -21,7 +21,7 @@ return [
         'description' => 'An institution with at least one cadence of its own stops using the shared ones. Exceptions are managed on the institution itself.',
         'empty' => 'No exceptions.',
         'count' => ':count cadences',
-        'open' => 'Open the institution',
+        'open' => 'Open institution',
     ],
 
     'institution' => [

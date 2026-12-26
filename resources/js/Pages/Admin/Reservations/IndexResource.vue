@@ -299,7 +299,7 @@ const nameOf = (resource: ResourceSearchResult) => getSearchTranslation(resource
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: capitalize($tChoice('entities.resource.model', 1)), sortField: 'name_lt' },
   { key: 'category', label: $t('Kategorija'), class: 'w-44' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-32' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-32' },
   { key: 'availability', label: $t('reservations.cart.free_column'), class: 'w-32' },
   { key: 'status', label: '', class: 'w-48' },
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },

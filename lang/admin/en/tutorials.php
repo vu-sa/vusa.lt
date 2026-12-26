@@ -35,14 +35,14 @@ return [
         ],
         'complete' => [
             'title' => 'All set!',
-            'description' => 'Questions? Reach out to your unit coordinator. You can replay this tour any time from <strong>Help</strong>.',
+            'description' => 'Questions? Reach out to your tenant coordinator. You can replay this tour any time from <strong>Help</strong>.',
         ],
     ],
 
     // Admin Home / Welcome Tour (≤ 5 steps)
     'admin_home' => [
         'welcome' => [
-            'title' => 'Welcome to Mano VU SA!',
+            'title' => 'Welcome to My VU SR!',
             'description' => 'A quick look at where things are: moving between workspaces, finding and creating what you need, and where your tasks wait for you. It takes less than a minute.',
         ],
         'all_sections' => [
@@ -67,7 +67,7 @@ return [
         ],
         'workspaces' => [
             'title' => 'Workspaces',
-            'description' => 'Mano VU SA is organized into workspaces based on your duties and permissions (Home, ViSAK, Reservations, etc.). Switch between them here.',
+            'description' => 'My VU SR is organised into workspaces based on your duties and permissions (Home, ViSAK, Reservations, etc.). Switch between them here.',
         ],
         'command_palette' => [
             'title' => 'Quick search',
@@ -98,7 +98,7 @@ return [
             'description' => 'The institution on screen. Click to switch — the ones you hold duties in are offered first.',
         ],
         'chart' => [
-            'title' => 'The timeline',
+            'title' => 'Timeline',
             'description' => 'Each bar is one duty period: dark is current, grey has ended, amber is an unsaved change. The bands behind them are <strong>cadences</strong>. Bars can be dragged; the "i" button says how.',
         ],
         'controls' => [
@@ -107,7 +107,7 @@ return [
         ],
         'filters' => [
             'title' => 'Filters',
-            'description' => 'Filter by cadence or unit. The same menu is where you choose whether <strong>ended</strong> periods are listed at all.',
+            'description' => 'Filter by cadence or tenant. The same menu is where you choose whether <strong>ended</strong> periods are listed at all.',
         ],
         'fullscreen' => [
             'title' => 'Full screen',

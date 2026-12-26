@@ -3,13 +3,13 @@
 return [
     'sync' => [
         'button' => 'Sync calendar',
-        'eyebrow' => 'Synchronization',
-        'title' => 'Calendar Synchronization Instructions',
-        'description' => 'Sync the VU SA event calendar with your personal calendar',
+        'eyebrow' => 'Synchronisation',
+        'title' => 'Calendar synchronisation instructions',
+        'description' => 'Sync the VU SR event calendar with your personal calendar',
         'step_copy' => 'Copy the link',
         'all_events' => 'All events',
         'only_english' => 'English events only',
-        'copy_failed' => "Couldn't copy the link...",
+        'copy_failed' => 'Could not copy the link',
         'copied' => 'Link copied!',
         'step_add' => 'Add to your calendar',
         'go_to' => 'Go to your',

@@ -254,7 +254,7 @@ const contentViews = useContentViews('page', () => !isTrash);
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('Puslapis'), class: 'w-72', sortField: 'title' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-28' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-28' },
   { key: 'lang', label: $t('Kalba'), class: 'w-24' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   ...(isTrash ? [] : [{ key: 'views', label: $t('analytics.views_column'), class: 'w-24 text-right', defaultHidden: true }]),

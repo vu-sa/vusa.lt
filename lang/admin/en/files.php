@@ -3,7 +3,7 @@
 return [
     'record' => [
         'privacy_note' => 'Files are never shown on vusa.lt. Opening a file creates a link that anyone holding it can use – you can revoke it.',
-        'open_in_sharepoint' => 'Open the folder in SharePoint (needs a VU SA Microsoft account)',
+        'open_in_sharepoint' => 'Open the folder in SharePoint (needs a VU SR Microsoft account)',
         'revoke_title' => 'Revoke the link?',
         'revoke_description' => 'Anyone you sent this link to will no longer be able to open the file. Opening the file next time creates a new link.',
     ],
@@ -118,7 +118,7 @@ return [
         'renamed' => 'Renamed to “:name”.',
         'moved_count' => '{1} Moved :count file.|[2,*] Moved :count files.',
         'move_skipped' => 'Skipped (already there or not found): :files',
-        'redirected_to_tenant_folder' => 'Redirected to your unit\'s file folder.',
+        'redirected_to_tenant_folder' => 'Redirected to your tenant\'s file folder.',
         'uploaded_count' => '{1} :count file uploaded|[2,*] :count files uploaded',
         'renamed_count' => '{1} :count file renamed (a file with the same name existed)|[2,*] :count files renamed (files with the same names existed)',
         'upload_failed_list' => 'Failed to upload: :files',
@@ -141,7 +141,7 @@ return [
             'page' => 'Page',
             'pages' => 'Page',
             'news' => 'News article',
-            'tenant' => 'Unit homepage',
+            'tenant' => 'Tenant homepage',
             'content' => 'Content block',
             'banners' => 'Banner',
             'institutions' => 'Institution',
@@ -207,10 +207,10 @@ return [
     ],
 
     'optimize' => [
-        'dialog_title' => 'Optimize this image?',
+        'dialog_title' => 'Optimise this image?',
         'dialog_description' => 'The image will be overwritten.',
-        'action' => 'Optimize image',
-        'progress' => 'Optimizing image...',
+        'action' => 'Optimise image',
+        'progress' => 'Optimising image...',
     ],
     'pending_upload_limit' => 'You have uploaded too many photos in the last hour. Wait a while and try again.',
 

@@ -26,7 +26,7 @@
       <PreviewFact :label="$t('Pradžia')" :value="event.startsAt" tabular />
       <PreviewFact v-if="event.endsAt" :label="$t('Pabaiga')" :value="event.endsAt" tabular />
       <PreviewFact v-if="event.location" :label="$t('Vieta')" :value="event.location" />
-      <PreviewFact :label="$t('Padalinys')" :value="event.tenantShortname" />
+      <PreviewFact :label="$t('forms.fields.tenant')" :value="event.tenantShortname" />
     </PreviewFacts>
   </PreviewPane>
 </template>

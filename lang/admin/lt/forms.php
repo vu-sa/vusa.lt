@@ -68,6 +68,8 @@ return [
         'pronouns' => 'Įvardžiai',
         'show_pronouns' => 'Rodyti įvardžius',
         'tenant' => 'Padalinys',
+        'tenants' => 'Padaliniai',
+        'all_tenants' => 'Visi padaliniai',
         'is_active' => 'Ar aktyvus?',
         'banner_logo' => 'Logotipas',
         'banner_logo_help' => 'Čia logotipas rodomas tokio dydžio, kokį matys lankytojai. Jo neįkėlus, svetainėje rodomas banerio pavadinimas.',

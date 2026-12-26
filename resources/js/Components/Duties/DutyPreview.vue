@@ -45,7 +45,7 @@
           {{ duty.institution.name }}
         </template>
       </PreviewFact>
-      <PreviewFact v-if="duty.tenantShortname" :label="$t('Padalinys')" :value="duty.tenantShortname" />
+      <PreviewFact v-if="duty.tenantShortname" :label="$t('forms.fields.tenant')" :value="duty.tenantShortname" />
       <PreviewFact :label="$t('El. paštas')" :value="duty.email" />
       <PreviewFact v-if="duty.types.length" :label="$t('Tipai')" :value="duty.types.join(', ')" />
       <PreviewFact

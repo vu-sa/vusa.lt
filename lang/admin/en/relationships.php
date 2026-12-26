@@ -8,7 +8,7 @@ return [
     'group_other' => 'Related',
 
     // Authorization
-    'not_authorized' => 'Not authorized',
+    'not_authorized' => 'Not authorised',
 
     // Tooltip
     'tooltip_via' => 'Via relationship with',
@@ -23,8 +23,8 @@ return [
         'bidirectional' => 'Bidirectional',
         'type_direct' => 'Direct',
         'type_type_based' => 'By type',
-        'type_cross_tenant' => 'Cross-unit',
-        'scope_within_tenant' => 'Within the same unit',
-        'scope_cross_tenant' => 'Across units',
+        'type_cross_tenant' => 'Across tenants',
+        'scope_within_tenant' => 'Within the same tenant',
+        'scope_cross_tenant' => 'Across tenants',
     ],
 ];

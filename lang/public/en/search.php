@@ -23,7 +23,7 @@ return [
 
     // Document search specific
     'document_page_title' => 'Documents',
-    'document_page_description' => 'The VU SA document archive – statutes, procedures, minutes and other documents. Search by title, type or unit.',
+    'document_page_description' => 'The VU SR document archive – statutes, procedures, minutes and other documents. Search by title, type or unit.',
     'no_documents_found' => 'No documents found',
     'show_expired_documents' => 'Also show no longer valid (:count)',
     'enter_search_or_browse' => 'Enter search terms or browse all documents',
@@ -56,7 +56,7 @@ return [
     'no_meetings_found' => 'No meetings found',
 
     // Institution/contacts search specific
-    'institution_page_description' => 'Search VU SA institutions and contacts – student representatives, coordinators, mentors and units in one place.',
+    'institution_page_description' => 'Search VU SR institutions and contacts – student representatives, coordinators, mentors and units in one place.',
     'search_institutions_placeholder' => 'Search institutions by name...',
     'institution_type' => 'Institution type',
     'more_representatives' => '+ :count more representative|+ :count more representatives',
@@ -64,9 +64,9 @@ return [
 
     // Unified search page
     'all_page_title' => 'Search',
-    'all_page_description' => 'Search VU SA news, pages, documents, events, institutions and meetings in one place.',
+    'all_page_description' => 'Search VU SR news, pages, documents, events, institutions and meetings in one place.',
     'all_search_title' => 'Search',
-    'all_search_description' => 'Search across all VU SA content – news, pages, documents, events, institutions and meetings.',
+    'all_search_description' => 'Search across all VU SR content – news, pages, documents, events, institutions and meetings.',
     'all_search_placeholder' => 'Search news, documents, institutions...',
     'results_count' => ':count result|:count results',
     'questions_count' => ':count question|:count questions',

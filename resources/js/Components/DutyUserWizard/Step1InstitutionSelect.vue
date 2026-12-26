@@ -37,7 +37,7 @@
           <!-- Tenant (required) -->
           <div class="space-y-1.5">
             <Label :class="{ 'text-destructive': createErrors['tenant_id'] }">
-              {{ $t('Padalinys') }} *
+              {{ $t('forms.fields.tenant') }} *
             </Label>
             <Select v-model="http.tenant_id">
               <SelectTrigger :class="{ 'border-destructive focus-visible:ring-destructive': createErrors['tenant_id'] }">

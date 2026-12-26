@@ -40,7 +40,7 @@
         </div>
       </PreviewFact>
       <PreviewFact v-if="date ?? publishedAt" :label="publicationLabel" :value="date ?? publishedAt" tabular />
-      <PreviewFact :label="$t('Padalinys')" :value="news.tenant_shortname ?? news.tenant_name" />
+      <PreviewFact :label="$t('forms.fields.tenant')" :value="news.tenant_shortname ?? news.tenant_name" />
       <PreviewFact :label="$t('Kalba')" :value="news.lang === 'en' ? 'English' : 'Lietuvių'" />
     </PreviewFacts>
   </PreviewPane>

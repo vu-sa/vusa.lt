@@ -724,7 +724,7 @@ const recordFacts = computed<RecordFact[]>(() => {
   }
 
   if (props.duty.institution?.tenant?.shortname) {
-    facts.push({ key: 'tenant', icon: Briefcase, size: 'short', label: $t('Padalinys'), value: props.duty.institution.tenant.shortname });
+    facts.push({ key: 'tenant', icon: Briefcase, size: 'short', label: $t('forms.fields.tenant'), value: props.duty.institution.tenant.shortname });
   }
 
   facts.push({ key: 'email', label: $t('El. paštas'), value: props.duty.email ?? '—' });

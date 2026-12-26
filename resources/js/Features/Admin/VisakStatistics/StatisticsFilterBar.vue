@@ -37,7 +37,7 @@
 
     <FacetPopover
       v-if="tenants.length > 1"
-      :label="$t('Padaliniai')"
+      :label="$t('forms.fields.tenants')"
       :options="tenantOptions"
       :selected="shownTenantIds"
       :count="filteredTenantIds.length"

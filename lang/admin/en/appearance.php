@@ -30,10 +30,10 @@ return [
     ],
     'hero_photo' => [
         'title' => 'Home photo',
-        'own' => 'My unit',
+        'own' => 'My tenant',
         'daily' => 'New every day',
-        'tenants' => 'Units',
-        'community' => 'VU SA moments',
+        'tenants' => 'Tenants',
+        'community' => 'VU SR moments',
     ],
     'hero_height' => [
         'title' => 'Photo height',
@@ -43,7 +43,7 @@ return [
     ],
     'photos' => [
         'turtle' => 'Turtle',
-        'members' => 'VU SA members',
+        'members' => 'VU SR members',
         'jump' => 'Jump',
         'training' => 'Training',
         'procession' => 'Procession',

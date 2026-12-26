@@ -218,7 +218,7 @@ const contentViews = useContentViews('news', () => !isTrash);
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('Naujiena'), class: 'w-72', sortField: 'title' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-32' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-32' },
   { key: 'lang', label: $t('Kalba'), class: 'w-28' },
   { key: 'status', label: $t('Būsena'), class: 'w-36' },
   ...(isTrash ? [] : [{ key: 'date', label: $t('Paskelbimo laikas'), class: 'w-32', sortField: 'publish_time' }]),

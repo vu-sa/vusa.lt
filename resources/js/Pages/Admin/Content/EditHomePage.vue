@@ -30,7 +30,7 @@
     </FormSection>
 
     <template #aside>
-      <FormPanel :title="$t('Padalinys')" :icon="Building2">
+      <FormPanel :title="$t('forms.fields.tenant')" :icon="Building2">
         <div class="space-y-3 text-sm">
           <div class="flex items-center justify-between border-b border-border/60 pb-2">
             <span class="text-muted-foreground">{{ $t('Pavadinimas') }}</span>

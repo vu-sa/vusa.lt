@@ -106,7 +106,7 @@ return [
             'agenda' => 'Agenda',
             'agenda_count' => '{0} No questions|{1} :count question|[2,*] :count questions',
             'agenda_bulk' => 'Adding them right after creating',
-            'submit' => 'Record meeting',
+            'submit' => 'Record a meeting',
             'submitting' => 'Recording…',
         ],
     ],
@@ -144,13 +144,13 @@ return [
     ],
     'check_in' => [
         'explainer_title' => 'What does this mean?',
-        'explainer' => 'Mark that the institution did not meet — from its last meeting or the start of your term until today. If you know there will be no meetings ahead either (exam session, holidays), extend the period forward. That way you get no unnecessary reminders or questions.',
+        'explainer' => 'Mark that the institution did not meet — from its last meeting or the start of your duty period until today. If you know there will be no meetings ahead either (exam session, holidays), extend the period forward. That way you get no unnecessary reminders or questions.',
         'meeting_in_range' => 'A meeting is already recorded in this period (:date). Pick a period without meetings.',
         'until' => [
             'title' => 'Until when are there no meetings?',
             'subtitle' => 'From :date (:reason).',
             'reasons' => [
-                'tenure_start' => 'the start of your term',
+                'tenure_start' => 'the start of your duty period',
                 'last_meeting' => 'the day after the last meeting',
                 'last_check_in' => 'the day after your previous report',
                 'today' => 'today',

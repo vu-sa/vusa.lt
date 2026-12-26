@@ -288,7 +288,7 @@ const quickFilters = computed<CollectionQuickFilter[]>(() => {
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'title', label: $t('Pavadinimas'), class: 'w-56', sortField: 'title' },
   { key: 'link_url', label: $t('Nuoroda'), class: 'w-64' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-32' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-32' },
   { key: 'is_active', label: $t('Būsena'), class: 'w-28', sortField: 'is_active' },
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
   { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },

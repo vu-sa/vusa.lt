@@ -102,7 +102,7 @@ export const entityTypeRegistry: Record<ModelEnum, EntityTypeDefinition> = {
   [ModelEnum.STUDY_SET]: entry(ModelEnum.STUDY_SET, 'Studijų komplektas', 'Studijų komplektai', NotebookPen, FAMILY.structure),
   [ModelEnum.TAG]: entry(ModelEnum.TAG, 'Žyma', 'Žymos', Tag, FAMILY.website),
   [ModelEnum.TASK]: entry(ModelEnum.TASK, 'Užduotis', 'Užduotys', ListChecks, FAMILY.tasks),
-  [ModelEnum.TENANT]: entry(ModelEnum.TENANT, 'Padalinys', 'Padaliniai', UserSearch, FAMILY.structure),
+  [ModelEnum.TENANT]: entry(ModelEnum.TENANT, 'forms.fields.tenant', 'forms.fields.tenants', UserSearch, FAMILY.structure),
   [ModelEnum.INSTITUTION_TYPE]: entry(ModelEnum.INSTITUTION_TYPE, 'types.institutionType.singular', 'types.institutionType.title', Building2, FAMILY.structure),
   [ModelEnum.DUTY_TYPE]: entry(ModelEnum.DUTY_TYPE, 'types.dutyType.singular', 'types.dutyType.title', Tags, FAMILY.people),
   [ModelEnum.USER]: entry(ModelEnum.USER, 'Narys', 'Nariai', User, FAMILY.people),

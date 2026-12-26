@@ -32,7 +32,7 @@
         </template>
       </PreviewFact>
       <PreviewFact v-if="user.phone" :label="$t('Telefonas')" :value="user.phone" />
-      <PreviewFact v-if="user.tenantShortname" :label="$t('Padalinys')" :value="user.tenantShortname" />
+      <PreviewFact v-if="user.tenantShortname" :label="$t('forms.fields.tenant')" :value="user.tenantShortname" />
     </PreviewFacts>
 
     <PreviewSection v-if="user.currentDuties?.length" :title="$t('Pareigos')">

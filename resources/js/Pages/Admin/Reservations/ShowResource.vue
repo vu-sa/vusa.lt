@@ -273,7 +273,7 @@ const status = computed<StatusPresentation | undefined>(() => {
 
 const details = computed(() => [
   { label: $t('reservations.resource.available_now'), value: `${props.availableNow} / ${props.resource.capacity}` },
-  { label: $t('Padalinys'), value: props.resource.tenant?.shortname },
+  { label: $t('forms.fields.tenant'), value: props.resource.tenant?.shortname },
   { label: $t('reservations.resource.category'), value: props.resource.category },
   { label: $t('reservations.resource.location'), value: props.resource.location },
   { label: $t('reservations.resource.identifier'), value: props.resource.identifier },

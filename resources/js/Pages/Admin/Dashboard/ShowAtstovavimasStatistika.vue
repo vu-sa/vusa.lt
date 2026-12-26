@@ -367,7 +367,7 @@ const filterSummary = computed(() => {
   return [
     selectedCadence.value?.label ?? $t('visak.statistics.last_12_months'),
     selectedCadence.value ? $t(`visak.statistics.part.${periodPart.value}`) : null,
-    filteredTenantIds.value.length > 0 ? count($t('Padaliniai'), filteredTenantIds.value.length) : null,
+    filteredTenantIds.value.length > 0 ? count($t('forms.fields.tenants'), filteredTenantIds.value.length) : null,
     props.selectedTypeIds.length > 0 ? count($t('visak.statistics.types_filter'), props.selectedTypeIds.length) : null,
   ].filter(Boolean).join(' · ');
 });

@@ -48,7 +48,7 @@ return [
         ],
     ],
     'groups' => [
-        'student_position' => 'Students’ position',
+        'student_position' => 'Student position',
     ],
     'ui' => [
         'former_description' => 'Previous description',

@@ -5,7 +5,7 @@
     :entity-type="ModelEnum.TENANT"
     required-note
     :back-href="route('tenants.index')"
-    :back-label="$t('Padaliniai')"
+    :back-label="$t('forms.fields.tenants')"
     :processing="form.processing"
     :dirty="form.isDirty"
     :errors="form.errors"

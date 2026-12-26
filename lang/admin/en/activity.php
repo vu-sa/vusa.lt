@@ -67,6 +67,6 @@ return [
         'week' => 'Active within 7 days',
         'month' => 'Active within 30 days',
         'stale' => 'Inactive > 30 days',
-        'never' => 'Never logged in',
+        'never' => 'Never signed in',
     ],
 ];

@@ -481,7 +481,7 @@ const countOf = (action: 'add' | 'remove') => wizard.state.userChanges.filter(ch
 const steps = computed(() => [
   {
     id: 1,
-    title: isCuratorMode.value ? $t('Padalinys') : $t('Institucija'),
+    title: isCuratorMode.value ? $t('forms.fields.tenant') : $t('Institucija'),
     description: isCuratorMode.value ? $t('Pasirink, kurio padalinio kuratorius atnaujini') : $t('Pasirink instituciją, kuriai nori atnaujinti pareigybes'),
     icon: Building2,
     hint: isCuratorMode.value ? curatorGroup.value?.name : wizard.state.institution?.name,

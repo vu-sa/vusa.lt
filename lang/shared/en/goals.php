@@ -3,15 +3,15 @@
 // Goals pilot (App\Support\Experiments\GoalsExperiment): shared by the admin and public pages.
 return [
     'experimental' => 'Pilot feature',
-    'experimental_note' => 'Only a few units are trying goals for now. It will change – send feedback to IT.',
-    'lead' => 'What the unit aims for this term and what has been done so far.',
+    'experimental_note' => 'Only a few tenants are trying goals for now. It will change – send feedback to IT.',
+    'lead' => 'What the tenant aims for this cadence and what has been done so far.',
     'new' => 'New goal',
     'empty_title' => 'No goals yet',
-    'empty_description' => 'Write down what the unit aims for this year – steps and problems will attach to it.',
+    'empty_description' => 'Write down what the tenant aims for this year – steps and problems will attach to it.',
     'search' => 'Search goals',
     'filters' => [
         'status' => 'Status',
-        'cadence' => 'Term',
+        'cadence' => 'Cadence',
         'visibility' => 'Visibility',
         'public' => 'Shown on vusa.lt',
         'internal' => 'Internal only',
@@ -22,13 +22,13 @@ return [
         'problems' => 'Problems',
     ],
     'form' => [
-        'about_intro' => 'A goal is what the unit wants to achieve during the term.',
+        'about_intro' => 'A goal is what the tenant wants to achieve during the cadence.',
         'where' => 'Who is responsible and where is it shown?',
         'evaluation_intro' => 'Fill in at the end of the year: what worked, what did not, and why.',
         'expected_result_hint' => 'How will you know the goal is achieved? One or two sentences.',
-        'is_public_hint' => 'The goal, its steps and evaluation will be visible on the unit\'s site.',
-        'no_cadence' => 'No term',
-        'no_duty' => 'Not assigned',
+        'is_public_hint' => 'The goal, its steps and evaluation will be visible on the tenant\'s site.',
+        'no_cadence' => 'No cadence',
+        'no_duty' => 'Unassigned',
     ],
     'steps' => [
         'done_by' => 'Done by',
@@ -77,7 +77,7 @@ return [
     'validation' => [
         'reference_hidden' => 'You cannot open this record, so you cannot link to it.',
         'title_required' => 'The title must be given in at least one language.',
-        'duty_in_tenant' => 'The responsible duty must belong to the same unit.',
+        'duty_in_tenant' => 'The responsible duty must belong to the same tenant.',
         'link_first' => 'Link the goal and this problem first.',
     ],
     'messages' => [
@@ -95,10 +95,10 @@ return [
         'index_description' => 'What student representatives aim for and what has been done so far.',
         'empty' => 'No public goals yet.',
         'evaluation' => 'Evaluation',
-        'steps' => 'What has been done',
+        'steps' => 'What was done',
         'no_steps' => 'No steps recorded yet.',
         'responsible' => 'Responsible duty',
-        'term' => 'Term',
+        'term' => 'Cadence',
         'all_goals' => 'All goals',
     ],
 ];

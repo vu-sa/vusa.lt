@@ -426,7 +426,7 @@ const canUpdateStatus = (item: InstitutionRow) => !isTrash && Boolean(props.stat
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Institucija'), sortField: 'name_lt' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-28' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-28' },
   { key: 'activity', label: $t('Veiklos būklė'), class: 'w-40' },
   { key: 'types', label: $t('Tipas'), class: 'w-48', defaultHidden: true },
   { key: 'members', label: $t('Nariai'), class: 'w-40' },

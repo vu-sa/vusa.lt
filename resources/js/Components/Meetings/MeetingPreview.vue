@@ -36,7 +36,7 @@
         <MeetingOutcome :outcome show="votes" />
       </ContextFact>
       <ContextFact :label="titleOmitsDate(meeting.title) ? $t('Data') : $t('Laikas')" :value="titleOmitsDate(meeting.title) ? startsAt : startsAtTime" />
-      <ContextFact v-if="meeting.tenant_shortname" :label="$t('Padalinys')" :value="meeting.tenant_shortname" />
+      <ContextFact v-if="meeting.tenant_shortname" :label="$t('forms.fields.tenant')" :value="meeting.tenant_shortname" />
       <ContextFact v-if="meeting.inactive_institution_ids?.length" :label="$t('Institucija')" :value="$t(inactiveInstitutionStatus.label)" />
     </ContextFacts>
 

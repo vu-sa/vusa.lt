@@ -81,7 +81,7 @@ function fieldLabel(field: ImportChange['field']): string {
     case 'name_lt': return $t('Pavadinimas');
     case 'name_en': return $t('Pavadinimas anglų kalba');
     case 'degree': return $t('Laipsnis');
-    case 'tenant': return $t('Padalinys');
+    case 'tenant': return $t('forms.fields.tenant');
     case 'languages': return $t('Dėstymo kalba');
     case 'offered': return $t('Priskiriant narius');
   }

@@ -32,7 +32,7 @@ return [
             'basics' => 'Meeting date, institution and status',
             'agenda' => 'Agenda items and voting results. For internal-only items: only their agenda position and public title, if provided.',
             'representatives' => 'Student representatives in office at the time',
-            'documents' => 'Documents in the “Documents” tab that have a public link (resolutions and protocols of VU SA bodies)',
+            'documents' => 'Documents in the “Documents” tab that have a public link (resolutions and protocols of VU SR bodies)',
         ],
         'never' => [
             'files' => 'Files in the “Files” tab (protocols, reports, etc.)',
@@ -133,7 +133,7 @@ return [
         'field_student_benefit' => 'benefit to students',
         'items_missing' => ':count incomplete item|:count incomplete items',
         'agenda_complete' => 'Agenda complete',
-        'agenda_incomplete' => 'Agenda incomplete',
+        'agenda_incomplete' => 'Incomplete agenda',
     ],
     'record' => [
         'visible_public' => 'Visible on vusa.lt',

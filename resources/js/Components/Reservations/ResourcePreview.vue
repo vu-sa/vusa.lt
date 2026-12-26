@@ -75,7 +75,7 @@
     <PreviewFacts>
       <PreviewFact v-if="resource.location" :label="$t('Vieta')" :value="resource.location" />
       <PreviewFact v-if="resource.capacity != null" :label="$t('Kiekis')" :value="resource.capacity" tabular />
-      <PreviewFact :label="$t('Padalinys')" :value="resource.tenant_shortname" />
+      <PreviewFact :label="$t('forms.fields.tenant')" :value="resource.tenant_shortname" />
     </PreviewFacts>
 
     <PreviewSection

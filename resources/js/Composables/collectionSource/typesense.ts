@@ -1,4 +1,5 @@
 import { computed, ref, watch, type MaybeRefOrGetter, type Ref } from 'vue';
+import { trans } from 'laravel-vue-i18n';
 
 import { useAdminCollectionSearch } from '@/Search/admin/Composables/useAdminCollectionSearch';
 import { getFacetValueLabel } from '@/Search/admin/Config/collectionFacetConfig';
@@ -68,7 +69,7 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
       .map(facet => ({
         field: facet.field,
         remote: true,
-        label: facet.label,
+        label: trans(facet.label),
         type: facet.type as CollectionFacet['type'],
         values: facet.values.map(value => ({
           value: value.value,
@@ -98,7 +99,7 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
       for (const value of values) {
         result.push({
           id: `${fieldConfig.field}:${value}`,
-          label: `${fieldConfig.label}: ${labelOf(fieldConfig.field, value)}`,
+          label: `${trans(fieldConfig.label)}: ${labelOf(fieldConfig.field, value)}`,
         });
       }
     }

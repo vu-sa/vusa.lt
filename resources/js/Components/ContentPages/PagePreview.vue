@@ -32,7 +32,7 @@
     </p>
 
     <PreviewFacts>
-      <PreviewFact :label="$t('Padalinys')" :value="page.tenant_shortname ?? page.tenant_name" />
+      <PreviewFact :label="$t('forms.fields.tenant')" :value="page.tenant_shortname ?? page.tenant_name" />
       <PreviewFact :label="$t('Kalba')" :value="page.lang === 'en' ? 'English' : 'Lietuvių'" />
       <PreviewFact v-if="page.permalink" :label="$t('Nuoroda')" :value="page.permalink" />
       <PreviewFact v-if="date" :label="dateLabel ?? $t('Sukurta')" :value="date" tabular />

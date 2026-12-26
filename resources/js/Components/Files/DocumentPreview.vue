@@ -28,7 +28,7 @@
 
     <PreviewFacts>
       <PreviewFact v-if="institutionName" :label="$t('Institucija')" :value="institutionName" />
-      <PreviewFact :label="$t('Padalinys')" :value="document.tenant_shortname" />
+      <PreviewFact :label="$t('forms.fields.tenant')" :value="document.tenant_shortname" />
       <PreviewFact v-if="document.language" :label="$t('Kalba')" :value="document.language" />
       <PreviewFact :label="$t('Data')" :value="documentDate" tabular />
     </PreviewFacts>

@@ -181,7 +181,7 @@ const source = useLocalCollectionSource<StudyProgramRow>({
       get: program => (linksOf(program).curators.length ? 'yes' : 'no'),
       valueLabel: value => (value === 'no' ? $t('Be kuratoriaus') : $t('Su kuratoriumi')),
     },
-    { field: 'tenant', label: $t('Padalinys'), get: program => program.tenant?.shortname },
+    { field: 'tenant', label: $t('forms.fields.tenant'), get: program => program.tenant?.shortname },
   ],
 });
 
@@ -211,7 +211,7 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'state_code', label: $t('Valstybinis kodas'), class: 'w-36' },
   { key: 'degree', label: $t('Laipsnis'), class: 'w-40', sortField: 'degree' },
   { key: 'languages', label: $t('Dėstymo kalba'), class: 'w-40' },
-  { key: 'tenant', label: $t('Padalinys'), class: 'w-32', sortField: 'tenant' },
+  { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-32', sortField: 'tenant' },
   { key: 'committees', label: $t('Komitetas'), class: 'w-64', defaultHidden: true },
   { key: 'curators', label: $t('Kuratorius'), class: 'w-52', defaultHidden: true },
   { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
