@@ -22,6 +22,8 @@ export interface GanttInteractionOptions {
   /** Fixed timeline edges; when both are present the chart stops at them instead of extending forever. */
   minBound?: ComputedRef<Date | null>;
   maxBound?: ComputedRef<Date | null>;
+  /** Left translation of the chart's drawing group inside the SVG */
+  marginLeft?: number;
 }
 
 export interface GanttInteractionRefs {
@@ -52,6 +54,7 @@ export function useGanttInteractions(
   callbacks: GanttInteractionCallbacks,
 ) {
   const { dayWidthPx } = refs;
+  const defaultMarginLeft = options.marginLeft ?? 0;
   const extraBefore = ref(0);
   const extraAfter = ref(0);
   let extending = false;
@@ -94,7 +97,7 @@ export function useGanttInteractions(
   }
 
   /** Center the stored date (or today) once, after the first render with a measurable viewport. */
-  function applyInitialScrollPosition(x: d3.ScaleTime<number, number>, marginLeft = 0): void {
+  function applyInitialScrollPosition(x: d3.ScaleTime<number, number>, marginLeft = defaultMarginLeft): void {
     const el = refs.rightScroll.value;
     if (!el || didInitialScroll || el.clientWidth <= 0) return;
 
@@ -107,14 +110,14 @@ export function useGanttInteractions(
   function centerDate(): Date | null {
     const el = refs.rightScroll.value;
     const x = refs.curX.value;
-    return el && x ? x.invert(el.scrollLeft + el.clientWidth / 2) : null;
+    return el && x ? x.invert(el.scrollLeft + el.clientWidth / 2 - defaultMarginLeft) : null;
   }
 
   function scrollDateToCenter(date: Date): void {
     const el = refs.rightScroll.value;
     const x = refs.curX.value;
     if (el && x) {
-      el.scrollLeft = Math.max(0, x(date) - el.clientWidth / 2);
+      el.scrollLeft = Math.max(0, x(date) + defaultMarginLeft - el.clientWidth / 2);
     }
   }
 
@@ -182,7 +185,7 @@ export function useGanttInteractions(
    * The labels column follows the timeline's vertical scroll; in focus mode it scrolls itself too,
    * and the timeline follows it back.
    */
-  function setupVerticalScrollSync(isFullscreen: boolean): (() => void) | undefined {
+  function setupVerticalScrollSync(isFullscreen: () => boolean): (() => void) | undefined {
     const timelineScroll = refs.rightScroll.value;
     const labelsContainer = refs.leftLabels.value;
     if (!timelineScroll || !labelsContainer) return undefined;
@@ -201,7 +204,7 @@ export function useGanttInteractions(
     };
 
     const syncFromLabels = () => {
-      if (isSyncing || !isFullscreen) return;
+      if (isSyncing || !isFullscreen()) return;
       isSyncing = true;
       timelineScroll.scrollTop = labelsContainer.scrollTop;
       release();

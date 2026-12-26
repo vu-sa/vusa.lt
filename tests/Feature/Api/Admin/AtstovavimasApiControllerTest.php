@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\ForgetUserAccess;
 use App\Enums\InstitutionActivityCampaign;
 use App\Enums\InstitutionActivityStatus;
 use App\Enums\ResponsibilityPurpose;
@@ -888,6 +889,11 @@ test('meetings validates the date window', function (): void {
             'until' => now()->toDateString(),
         ]))
         ->assertUnprocessable();
+
+    asUser($this->admin)
+        ->getJson(route('api.v1.admin.visak.meetings', ['tenant_ids' => [$this->tenant->id], 'from' => 'not-a-date', 'until' => now()->toDateString()]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrorFor('from');
 });
 
 test('the Gantt returns in-scope meeting markers and the first four tooltip items by agenda order', function (): void {
@@ -1138,7 +1144,7 @@ describe('padaliniai gantt', function (): void {
             ->assertJsonMissingPath('data.institutions.'.$this->institution->id)
             ->assertJsonMissingPath('data.institutions.'.$missingId)
             ->assertJsonMissingPath('data.institutions.'.$this->publicInstitution->id.'.activity')
-            ->assertJsonPath('data.institutions.'.$this->ownInstitution->id.'.activity.'.$former->id, 'stale')
+            ->assertJsonMissingPath('data.institutions.'.$this->ownInstitution->id.'.activity')
             ->json('data');
 
         asUser($this->rep)->getJson(route('api.v1.admin.visak.gantt.members', [
@@ -1149,7 +1155,7 @@ describe('padaliniai gantt', function (): void {
             ->assertJsonPath('data.institutions.'.$unrequested->id.'.periods', [])
             ->assertJsonMissingPath('data.institutions.'.$this->institution->id)
             ->assertJsonMissingPath('data.institutions.'.$this->publicInstitution->id.'.activity')
-            ->assertJsonPath('data.institutions.'.$this->ownInstitution->id.'.activity.'.$former->id, 'stale');
+            ->assertJsonMissingPath('data.institutions.'.$this->ownInstitution->id.'.activity');
 
         $periods = collect($data['institutions'][$this->ownInstitution->id]['periods'])->keyBy('user_id');
         $publicPeriods = collect($data['institutions'][$this->publicInstitution->id]['periods'])->keyBy('user_id');
@@ -1170,6 +1176,39 @@ describe('padaliniai gantt', function (): void {
                 'duty_id' => $publicDuty->id,
                 ...$term,
             ]);
+    });
+
+    test('last activity of members goes only to someone who reads the whole unit, never from their cache', function (): void {
+        $member = User::factory()->create(['last_action' => now()->subYear()]);
+        $this->rep->current_duties()->first()->users()->attach($member, ['start_date' => '2020-07-01', 'end_date' => null]);
+        $url = route('api.v1.admin.visak.gantt.members', ['tenant_ids' => [$this->ownInstitution->tenant_id]]);
+        $activityPath = 'data.institutions.'.$this->ownInstitution->id.'.activity';
+
+        asUser($this->admin)->getJson($url)->assertOk()->assertJsonPath($activityPath.'.'.$member->id, 'stale');
+        asUser($this->rep)->getJson($url)->assertOk()
+            ->assertJsonMissingPath($activityPath)
+            ->assertJsonPath('data.users.'.$member->id.'.name', $member->name);
+    });
+
+    test('forgetting a user\'s access drops their cached Gantt access at once', function (): void {
+        $service = app(AtstovavimasDashboardService::class);
+        $tenantIds = [$this->ownInstitution->tenant_id];
+        expect($service->cachedGanttInstitutionAccess($this->rep, $tenantIds))->toHaveKey($this->ownInstitution->id);
+
+        DB::table('dutiables')->where('dutiable_id', $this->rep->id)->update(['end_date' => today()->subDay()]);
+        ForgetUserAccess::execute([$this->rep->id]);
+
+        expect($service->cachedGanttInstitutionAccess($this->rep->fresh(), $tenantIds))->not->toHaveKey($this->ownInstitution->id);
+    });
+
+    test('a check-in is active through its whole last day', function (): void {
+        $this->travelTo(today()->setTime(15, 0));
+        InstitutionCheckIn::factory()->for($this->ownInstitution)->create(['start_date' => today()->subWeek(), 'end_date' => today()]);
+
+        $row = collect(asUser($this->rep)->getJson(route('api.v1.admin.visak.gantt', ['tenant_ids' => [$this->ownInstitution->tenant_id]]))->json('data'))
+            ->firstWhere('id', (string) $this->ownInstitution->id);
+
+        expect($row['active_check_in'])->not->toBeNull();
     });
 
     test('a Gantt subset returns requested accessible institutions and drops stale or forbidden IDs', function (string $routeName, string $institutionKey): void {

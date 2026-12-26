@@ -176,7 +176,8 @@ class GetRepOutcomeMetrics
     private static function taskContributions(?array $tenantIds, CarbonInterface $from, CarbonInterface $to, ?CarbonInterface $observedAt = null, array $typeIds = []): array
     {
         $contributors = [];
-        $tasks = RepStatisticsScope::tasks($tenantIds, $typeIds)->where('created_at', '>=', $from)->where('created_at', '<', $to)
+        $tasks = RepStatisticsScope::tasks($tenantIds, $typeIds, at: $observedAt === null ? $to : null)
+            ->where('created_at', '>=', $from)->where('created_at', '<', $to)
             ->get(['id', 'action_type', 'completed_at']);
         foreach ($tasks as $task) {
             $complete = $task->completed_at !== null && $task->completed_at->lte($observedAt ?? $to);
@@ -337,7 +338,7 @@ class GetRepOutcomeMetrics
                     ->whereIn('meeting_id', $chunk->all())
                     ->when($to !== null, fn ($query) => $query->where('created_at', '<=', $to))
                     ->withCount(['votes as votes_with_information_count' => fn ($votes) => $votes
-                        ->when($to !== null, fn ($query) => $query->where('created_at', '<=', $to)->where('updated_at', '<=', $to))
+                        ->when($to !== null, fn ($query) => $query->where('created_at', '<=', $to))
                         ->where(fn ($vote) => $vote
                             ->where(fn ($decision) => $decision->whereNotNull('decision')->where('decision', '!=', ''))
                             ->orWhere(fn ($studentVote) => $studentVote->whereNotNull('student_vote')->where('student_vote', '!=', '')))])

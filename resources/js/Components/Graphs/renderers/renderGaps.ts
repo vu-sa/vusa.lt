@@ -45,6 +45,13 @@ const CALENDAR_OFF_PATH = 'M4.18 4.18A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 
 // Icon size for the CalendarOff markers
 const ICON_SIZE = 12;
 
+/** Inclusive end dates cover their whole final day on the time scale. */
+function dayAfter(date: Date): Date {
+  const next = new Date(date);
+  next.setDate(next.getDate() + 1);
+  return next;
+}
+
 /**
  * Render check-in/gap periods with striped rectangles and CalendarOff icons
  */
@@ -66,7 +73,7 @@ export function renderGaps(ctx: GapRenderContext): void {
     .attr('class', 'check-in-bar')
     .attr('x', d => x(d.fromDate))
     .attr('y', d => getRectY(d.rowKey))
-    .attr('width', d => Math.max(0, x(d.untilDate) - x(d.fromDate)))
+    .attr('width', d => Math.max(0, x(dayAfter(d.untilDate)) - x(d.fromDate)))
     .attr('height', d => getRectHeight(d.rowKey))
     .attr('fill', 'url(#checkInStripes)')
     .attr('stroke', colors.checkInStroke)
@@ -120,7 +127,7 @@ export function renderGaps(ctx: GapRenderContext): void {
     .append('g')
     .attr('class', 'check-in-end-icon')
     .attr('transform', (d) => {
-      const xPos = x(d.untilDate) - ICON_SIZE / 2;
+      const xPos = x(dayAfter(d.untilDate)) - ICON_SIZE / 2;
       const yPos = rowCenter(d.rowKey) - ICON_SIZE / 2;
       return `translate(${xPos}, ${yPos})`;
     })

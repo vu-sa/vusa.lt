@@ -36,6 +36,8 @@ export interface LayoutRow {
 export interface DragSelectionOptions {
   /** Minimum drag distance in pixels before selection starts */
   minDragDistance?: number;
+  /** Left translation of the chart's drawing group inside the SVG */
+  marginLeft?: number;
 }
 
 export interface DragSelectionCallbacks {
@@ -60,7 +62,7 @@ export function useDragSelection(
   /** Options */
   options: DragSelectionOptions = {},
 ) {
-  const { minDragDistance = 10 } = options;
+  const { minDragDistance = 10, marginLeft = 0 } = options;
 
   // Drag state
   const state = ref<DragSelectionState>({
@@ -101,7 +103,8 @@ export function useDragSelection(
 
     const svg = svgRef.value;
 
-    const [mx, my] = d3.pointer(event, svg);
+    const [rawX, my] = d3.pointer(event, svg);
+    const mx = rawX - marginLeft;
     const row = findRowByY(my);
 
     // Only start drag on institution rows
@@ -148,7 +151,8 @@ export function useDragSelection(
 
     const svg = svgRef.value;
 
-    const [mx] = d3.pointer(event, svg);
+    const [rawX] = d3.pointer(event, svg);
+    const mx = rawX - marginLeft;
 
     // Check if we've met the minimum drag distance
     if (!dragThresholdMet) {

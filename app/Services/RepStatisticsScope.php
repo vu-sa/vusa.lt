@@ -94,16 +94,22 @@ class RepStatisticsScope
      *
      * @return Builder<Task>
      */
-    public static function tasks(?array $tenantIds = null, array $typeIds = []): Builder
+    public static function tasks(?array $tenantIds = null, array $typeIds = [], ?CarbonInterface $at = null): Builder
     {
         $ids = self::institutions($tenantIds, $typeIds)->select('institutions.id');
 
-        return Task::query()->whereNull('tasks.cancelled_at')->whereHasMorph('taskable', [Institution::class, Meeting::class], function ($query, string $type) use ($ids): void {
-            if ($type === Institution::class) {
-                $query->whereIn('institutions.id', $ids);
-            } else {
-                $query->whereHas('institutions', fn ($institutions) => $institutions->whereIn('institutions.id', $ids));
-            }
-        });
+        return Task::query()
+            ->when(
+                $at === null,
+                fn (Builder $query) => $query->whereNull('tasks.cancelled_at'),
+                fn (Builder $query) => $query->where(fn (Builder $q) => $q->whereNull('tasks.cancelled_at')->orWhere('tasks.cancelled_at', '>', $at)),
+            )
+            ->whereHasMorph('taskable', [Institution::class, Meeting::class], function ($query, string $type) use ($ids): void {
+                if ($type === Institution::class) {
+                    $query->whereIn('institutions.id', $ids);
+                } else {
+                    $query->whereHas('institutions', fn ($institutions) => $institutions->whereIn('institutions.id', $ids));
+                }
+            });
     }
 }

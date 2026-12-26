@@ -36,6 +36,18 @@ describe('extractDutyMembers', () => {
     expect(periods).toEqual([{ institution_id: 'inst-1', from: new Date(2026, 1, 1), until: new Date(2026, 2, 1) }]);
   });
 
+  it('finds no gap after an open-ended term, even before a future one', () => {
+    const row = {
+      ...overviewRow,
+      membership_periods: [
+        { user: { id: 'u1', name: 'Lina', profile_photo_path: null }, duty_id: 'd1', start_date: '2025-09-01', end_date: null },
+        { user: { id: 'u2', name: 'Tomas', profile_photo_path: null }, duty_id: 'd1', start_date: '2099-02-01', end_date: null },
+      ],
+    } as unknown as AtstovavimasInstitution;
+
+    expect(calculateInactivePeriods([row], extractDutyMembers([row]))).toEqual([]);
+  });
+
   it('finds no gap between back-to-back terms', () => {
     const row = {
       ...overviewRow,

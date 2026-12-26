@@ -89,30 +89,27 @@ export function calculateInactivePeriods(
     const sortedMembers = [...instMembers].sort((a, b) =>
       a.start_date.getTime() - b.start_date.getTime());
 
-    const activePeriods: Array<{ from: Date; until: Date }> = [];
+    let coveredUntil: Date | null = null;
 
     for (const member of sortedMembers) {
       const from = member.start_date;
-      const until = member.end_date ? dayAfter(member.end_date) : new Date();
+      const until = member.end_date ? dayAfter(member.end_date) : null;
 
-      if (activePeriods.length === 0) {
-        activePeriods.push({ from, until });
+      if (coveredUntil !== null && from > coveredUntil) {
+        periods.push({
+          institution_id: instId,
+          from: coveredUntil,
+          until: from,
+        });
       }
-      else {
-        const last = activePeriods[activePeriods.length - 1]!;
-        if (from <= last.until) {
-          if (until > last.until) {
-            last.until = until;
-          }
-        }
-        else {
-          periods.push({
-            institution_id: instId,
-            from: last.until,
-            until: from,
-          });
-          activePeriods.push({ from, until });
-        }
+
+      if (until === null) {
+        // An open-ended term covers every future date, so no later gap can follow it.
+        break;
+      }
+
+      if (coveredUntil === null || until > coveredUntil) {
+        coveredUntil = until;
       }
     }
   }

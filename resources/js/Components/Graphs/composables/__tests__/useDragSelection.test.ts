@@ -51,3 +51,25 @@ describe('useDragSelection cleanup', () => {
     scope.stop();
   });
 });
+
+it('reads dates from inside the chart margin', () => {
+  const container = document.createElement('div');
+  const complete = vi.fn();
+  const x = d3.scaleTime().domain([new Date(2026, 0, 1), new Date(2026, 0, 11)]).range([0, 1000]);
+  const selection = useDragSelection(
+    ref<HTMLElement | null>(container),
+    ref(document.createElementNS('http://www.w3.org/2000/svg', 'svg')),
+    ref(x),
+    computed(() => [{ key: 1, type: 'institution' as const, institutionId: 1, top: 0, height: 50 }]),
+    { onDragComplete: complete },
+    { marginLeft: 40 },
+  );
+  const detach = selection.attachDragHandler();
+
+  container.dispatchEvent(new MouseEvent('mousedown', { shiftKey: true, clientX: 240, clientY: 20 }));
+  document.dispatchEvent(new MouseEvent('mousemove', { shiftKey: true, clientX: 440, clientY: 20 }));
+
+  expect(selection.state.value.startX).toBe(200);
+  detach();
+  selection.cleanup();
+});

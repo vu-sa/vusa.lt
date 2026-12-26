@@ -118,6 +118,20 @@ describe('database collection API', function (): void {
             ->assertJsonPath('data.total', 0);
     });
 
+    test('shows a resource manager without the list permission the reservations of their units only', function (): void {
+        $manager = makeUser($this->tenant);
+        $manager->current_duties->first()->givePermissionTo('resources.update.padalinys');
+        $foreign = Resource::factory()->for(Tenant::query()->whereKeyNot($this->tenant->id)->first())->create(['is_reservable' => true]);
+        Reservation::factory()->hasAttached($foreign)->create();
+
+        $this->actingAs($manager)
+            ->getJson(route('api.v1.admin.reservations.index', ['scope' => 'administered']))
+            ->assertOk()
+            ->assertJsonPath('data.total', 1)
+            ->assertJsonPath('data.items.0.id', $this->reservation->id);
+        $this->actingAs($manager)->getJson(route('api.v1.admin.reservations.index'))->assertOk()->assertJsonPath('data.total', 0);
+    });
+
     test("a reservation belongs to the units of its resources and of its reservers' current or upcoming terms", function (string $readerUnit, bool $visible): void {
         [$formerTenant, $currentTenant, $incomingTenant] = Tenant::query()->whereKeyNot($this->tenant->id)->limit(3)->get()->all();
         foreach ([
