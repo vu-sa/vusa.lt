@@ -84,4 +84,28 @@ describe('useGanttInteractions', () => {
     expect(interactions.extraBefore.value).toBe(0);
     expect(interactions.extraAfter.value).toBe(0);
   });
+
+  it('centres today inside the chart margin and follows labels only while in focus mode', () => {
+    const el = document.createElement('div');
+    const labels = document.createElement('div');
+    Object.defineProperty(el, 'clientWidth', { value: 200 });
+    const x = d3.scaleTime().domain([new Date(2026, 9, 8), new Date(2026, 9, 28)]).range([0, 2000]);
+    let focused = false;
+    const interactions = useGanttInteractions(
+      { daysBefore: 60, daysAfter: 60, infiniteScroll: false, extendThresholdPx: 200, extendStepDays: 30, marginLeft: 40 },
+      { rightScroll: ref<HTMLElement | null>(el), leftLabels: ref<HTMLElement | null>(labels), curX: ref(x), dayWidthPx: ref(100) },
+      { afterRender: callback => callback() },
+    );
+
+    interactions.applyInitialScrollPosition(x);
+    expect(el.scrollLeft).toBe(x(new Date()) + 40 - 100);
+
+    interactions.setupVerticalScrollSync(() => focused);
+    labels.scrollTop = 30;
+    labels.dispatchEvent(new Event('scroll'));
+    expect(el.scrollTop).toBe(0);
+    focused = true;
+    labels.dispatchEvent(new Event('scroll'));
+    expect(el.scrollTop).toBe(30);
+  });
 });
