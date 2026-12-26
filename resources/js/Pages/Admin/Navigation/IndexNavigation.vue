@@ -167,7 +167,7 @@ import { useTrashBulkActions } from '@/Components/Collection/useTrashBulkActions
 import { NavigationIcon } from '@/Components/icons';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
-import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert';
+import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/Components/ui/tabs';
 import TrashViewToggle from '@/Components/Tables/TrashViewToggle.vue';

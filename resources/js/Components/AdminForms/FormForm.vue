@@ -270,7 +270,6 @@ import { ModelEnum } from '@/Types/enums';
 import { localizedSlug } from '@/Utils/LocalizedRoutes';
 import { generateSlug } from '@/Utils/String';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
-import { entityText } from '@/Utils/entityText';
 
 import TenantSelectField from './TenantSelectField.vue';
 import PermalinkField from './PermalinkField.vue';

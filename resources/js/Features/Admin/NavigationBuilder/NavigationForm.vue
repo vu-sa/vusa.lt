@@ -189,7 +189,6 @@ import { Textarea } from '@/Components/ui/textarea';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { useTitleFromLink } from '@/Composables/useTitleFromLink';
 import { bannerStatuses } from '@/Constants/statusIcons';
-import { entityText } from '@/Utils/entityText';
 
 import { typeShows, type NavigationItemType } from './itemTypes';
 import NavigationImageStyle from './NavigationImageStyle.vue';
