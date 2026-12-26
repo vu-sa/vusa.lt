@@ -31,13 +31,13 @@ return [
     // Referenced-record labels used by trash.blocked.generic. Models that already have
     // an entities.*.model pluralisation reuse that instead of appearing here.
     'blockers' => [
-        'check_ins' => '{1} activity check-in|[2,*] activity check-ins',
-        'registrations' => '{1} registration|[2,*] registrations',
-        'comments' => '{1} comment|[2,*] comments',
-        'membership_history' => '{1} membership record|[2,*] membership records',
-        'type_assignments' => '{1} type assignment|[2,*] type assignments',
-        'primary_institution_of_tenant' => '{1} tenant it is the primary institution for|[2,*] tenants it is the primary institution for',
-        'reported_problems' => '{1} reported problem|[2,*] reported problems',
+        'check_ins' => 'activity check-in|activity check-ins',
+        'registrations' => 'registration|registrations',
+        'comments' => 'comment|comments',
+        'membership_history' => 'membership record|membership records',
+        'type_assignments' => 'type assignment|type assignments',
+        'primary_institution_of_tenant' => 'tenant it is the primary institution for|tenants it is the primary institution for',
+        'reported_problems' => 'reported problem|reported problems',
     ],
 
     'type_to_confirm' => 'Type this text to confirm:',

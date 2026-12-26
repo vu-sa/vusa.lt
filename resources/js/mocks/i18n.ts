@@ -22,21 +22,23 @@ const catalogues: Record<StoryLocale, Record<string, string>> = {
 /** A missing key shows as itself, as on the site, so EN gaps are visible. */
 const translate = (key: string): string => catalogues[storyLocale.value][key] ?? key;
 
+const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** As the real package does: longest name first, and `:Name` capitalises the value. */
+function replaceParameters(message: string, replace: Record<string, string | number>): string {
+  return Object.entries(replace ?? {})
+    .sort(([a], [b]) => b.length - a.length)
+    .reduce((text, [name, value]) => text
+      .replaceAll(`:${name}`, String(value))
+      .replaceAll(`:${capitalize(name)}`, capitalize(String(value))), message);
+}
+
 /**
  * Get a translation by key with optional parameter replacement.
  * Falls back to the key itself if translation is not found.
  */
 export function trans(key: string, replace: Record<string, string | number> = {}): string {
-  let translation = translate(key);
-
-  // Handle Laravel-style :parameter replacements
-  if (replace && typeof replace === 'object') {
-    Object.entries(replace).forEach(([replaceKey, value]) => {
-      translation = translation.replace(`:${replaceKey}`, String(value));
-    });
-  }
-
-  return translation;
+  return replaceParameters(translate(key), replace);
 }
 
 /**
@@ -113,11 +115,7 @@ export function transChoice(key: string, count: number, replace: Record<string, 
   // Always include count in replacements
   const allReplacements = { count, ...replace };
 
-  Object.entries(allReplacements).forEach(([replaceKey, value]) => {
-    translation = translation.replace(`:${replaceKey}`, String(value));
-  });
-
-  return translation;
+  return replaceParameters(translation, allReplacements);
 }
 
 /**

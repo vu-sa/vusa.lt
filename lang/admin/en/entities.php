@@ -9,23 +9,23 @@
  */
 
 return [
-    'knowledgeItem' => ['model' => '{1} entry|[2,*] entries', 'gender' => 'm'],
-    'learningStep' => ['model' => '{1} learning step|[2,*] learning steps', 'gender' => 'm'],
+    'knowledgeItem' => ['model' => 'entry|entries', 'gender' => 'm'],
+    'learningStep' => ['model' => 'learning step|learning steps', 'gender' => 'm'],
 
     'duty' => [
-        'model' => '{1} duty|[2,*] duties',
+        'model' => 'duty|duties',
         'gender' => 'f',
     ],
     'dutiable' => [
-        'model' => '{1} duty period|[2,*] duty periods',
+        'model' => 'duty period|duty periods',
         'gender' => 'm',
     ],
     'cadence' => [
-        'model' => '{1} cadence|[2,*] cadences',
+        'model' => 'cadence|cadences',
         'gender' => 'f',
     ],
     'document' => [
-        'model' => '{1} document|[2,*] documents',
+        'model' => 'document|documents',
         'gender' => 'm',
         'title' => 'title',
         'sharepoint_id' => 'SharePoint ID',
@@ -42,41 +42,41 @@ return [
         'sharepoint_list_id' => 'SharePoint list ID',
     ],
     'user' => [
-        'model' => '{1} member|[2,*] members',
+        'model' => 'member|members',
         'gender' => 'm',
     ],
     'news' => [
-        'model' => '{1} news item|[2,*] news items',
+        'model' => 'news article|news articles',
         'gender' => 'f',
     ],
     'page' => [
-        'model' => '{1} page|[2,*] pages',
+        'model' => 'page|pages',
         'gender' => 'm',
     ],
     'publicUrl' => [
-        'model' => '{1} public URL|[2,*] public URLs',
+        'model' => 'public URL|public URLs',
         'gender' => 'm',
     ],
     'banner' => [
-        'model' => '{1} banner|[2,*] banners',
+        'model' => 'banner|banners',
         'gender' => 'm',
     ],
     'tag' => [
-        'model' => '{1} tag|[2,*] tags',
+        'model' => 'tag|tags',
         'gender' => 'f',
     ],
-    'institutionType' => ['gender' => 'm', 'model' => '{1} institution type|[2,*] institution types', 'genitive' => 'institution type', 'accusative' => 'institution type'],
-    'dutyType' => ['gender' => 'm', 'model' => '{1} duty type|[2,*] duty types', 'genitive' => 'duty type', 'accusative' => 'duty type'],
+    'institutionType' => ['gender' => 'm', 'model' => 'institution type|institution types'],
+    'dutyType' => ['gender' => 'm', 'model' => 'duty type|duty types'],
     'type' => [
-        'model' => '{1} content type|[2,*] content types',
+        'model' => 'content type|content types',
         'gender' => 'm',
     ],
     'relationship' => [
-        'model' => '{1} relationship|[2,*] relationships',
+        'model' => 'link|links',
         'gender' => 'm',
     ],
     'calendar' => [
-        'model' => '{1} event|[2,*] events',
+        'model' => 'event|events',
         'gender' => 'm',
         'is_draft' => 'draft?',
         'is_international' => 'for all students?',
@@ -95,16 +95,16 @@ return [
         ],
     ],
     'eventType' => [
-        'model' => '{1} event type|[2,*] event types',
+        'model' => 'event type|event types',
         'gender' => 'm',
     ],
     'form' => [
-        'model' => '{1} form|[2,*] forms',
+        'model' => 'form|forms',
         'gender' => 'f',
         'path' => 'link',
     ],
     'formField' => [
-        'model' => '{1} form field|[2,*] form fields',
+        'model' => 'form field|form fields',
         'gender' => 'm',
         'label' => 'name',
         'type' => 'type',
@@ -133,7 +133,7 @@ return [
         ],
     ],
     'role' => [
-        'model' => '{1} responsibility|[2,*] responsibilities',
+        'model' => 'responsibility|responsibilities',
         'gender' => 'f',
         'title' => 'title',
         'description' => 'description',
@@ -143,11 +143,11 @@ return [
         'attachable_types' => 'assignable duty types',
     ],
     'permission' => [
-        'model' => '{1} permission|[2,*] permissions',
+        'model' => 'permission|permissions',
         'gender' => 'f',
     ],
     'studyProgram' => [
-        'model' => '{1} study programme|[2,*] study programmes',
+        'model' => 'study programme|study programmes',
         'gender' => 'f',
         'institutions' => 'study programme committees',
         'degree' => 'degree',
@@ -169,12 +169,12 @@ return [
         ],
     ],
     'studySet' => [
-        'model' => '{1} individual study set|[2,*] individual study sets',
+        'model' => 'individual study set|individual study sets',
         'gender' => 'm',
         'is_visible' => 'visible?',
     ],
     'lecturerReview' => [
-        'model' => '{1} lecturer review|[2,*] lecturer reviews',
+        'model' => 'lecturer review|lecturer reviews',
         'gender' => 'm',
         'lecturer' => 'lecturer',
         'comment' => 'comment',
@@ -182,7 +182,7 @@ return [
         'is_visible' => 'visible?',
     ],
     'studySetCourse' => [
-        'model' => '{1} course|[2,*] courses',
+        'model' => 'course|courses',
         'gender' => 'm',
         'semester' => 'semester',
         'credits' => 'credits',
@@ -193,7 +193,7 @@ return [
         ],
     ],
     'institution' => [
-        'model' => '{1} institution|[2,*] institutions',
+        'model' => 'institution|institutions',
         'gender' => 'f',
         'name' => 'name',
         'description' => 'description',
@@ -204,12 +204,12 @@ return [
         'studyPrograms' => 'study programmes',
     ],
     'meeting' => [
-        'model' => '{1} meeting|[2,*] meetings',
+        'model' => 'meeting|meetings',
         'gender' => 'm',
         'calendar_event' => 'calendar event',
     ],
     'agendaItem' => [
-        'model' => '{1} agenda item|[2,*] agenda items',
+        'model' => 'agenda item|agenda items',
         'gender' => 'm',
         'type' => 'type',
         'student_position' => 'student position',
@@ -225,11 +225,11 @@ return [
         ],
     ],
     'agendaItemNote' => [
-        'model' => '{1} item notes|[2,*] item notes',
+        'model' => 'item notes|item notes',
         'gender' => 'f',
     ],
     'vote' => [
-        'model' => '{1} vote|[2,*] votes',
+        'model' => 'vote|votes',
         'gender' => 'm',
         'is_main' => 'main?',
         'is_consensus' => 'by consensus?',
@@ -253,13 +253,13 @@ return [
         ],
     ],
     'tenant' => [
-        'model' => '{1} tenant|[2,*] tenants',
+        'model' => 'tenant|tenants',
         'gender' => 'm',
     ],
     'reservation' => [
-        'model' => '{1} reservation|[2,*] reservations',
+        'model' => 'reservation|reservations',
         'gender' => 'f',
-        'managers' => '{1} reservation manager|[2,*] reservation managers',
+        'managers' => 'reservation manager|reservation managers',
         'start_time' => 'start time',
         'end_time' => 'end time',
         'resources' => 'reserved resources',
@@ -267,7 +267,7 @@ return [
         'period' => 'reservation period',
     ],
     'resource' => [
-        'model' => '{1} resource|[2,*] resources',
+        'model' => 'resource|resources',
         'gender' => 'm',
         'identifier' => 'identifier',
         'capacity' => 'quantity',
@@ -275,27 +275,27 @@ return [
         'resource_category' => 'category',
     ],
     'problemCategory' => [
-        'model' => '{1} problem category|[2,*] problem categories',
+        'model' => 'problem category|problem categories',
         'gender' => 'f',
     ],
     'resourceCategory' => [
-        'model' => '{1} resource category|[2,*] resource categories',
+        'model' => 'resource category|resource categories',
         'gender' => 'f',
     ],
     'reservationResource' => [
-        'model' => '{1} reservation resource|[2,*] reservation resources',
+        'model' => 'reservation resource|reservation resources',
         'gender' => 'm',
     ],
     'comment' => [
-        'model' => '{1} comment|[2,*] comments',
+        'model' => 'comment|comments',
         'gender' => 'm',
     ],
     'task' => [
-        'model' => '{1} task|[2,*] tasks',
+        'model' => 'task|tasks',
         'gender' => 'f',
     ],
     'quickLink' => [
-        'model' => '{1} quick link|[2,*] quick links',
+        'model' => 'quick link|quick links',
         'gender' => 'f',
         'link' => 'link',
         'text' => 'button text',
@@ -304,19 +304,19 @@ return [
         'is_active' => 'active?',
     ],
     'navigation' => [
-        'model' => '{1} navigation item|[2,*] navigation items',
+        'model' => 'navigation item|navigation items',
         'gender' => 'm',
     ],
     'supportRequest' => [
-        'model' => '{1} support request|[2,*] support requests',
+        'model' => 'support request|support requests',
         'gender' => 'f',
     ],
     'file' => [
-        'model' => '{1} file|[2,*] files',
+        'model' => 'file|files',
         'gender' => 'm',
     ],
     'folder' => [
-        'model' => '{1} folder|[2,*] folders',
+        'model' => 'folder|folders',
         'gender' => 'm',
     ],
     'meta' => [
@@ -324,7 +324,7 @@ return [
         'help' => 'How :model work?',
     ],
     'problem' => [
-        'model' => '{1} problem|[2,*] problems',
+        'model' => 'problem|problems',
         'gender' => 'f',
         'title' => 'problem title',
         'description' => 'problem description',
@@ -343,7 +343,7 @@ return [
     ],
 
     'mailingList' => [
-        'model' => '{1} mailing list|[2,*] mailing lists',
+        'model' => 'mailing list|mailing lists',
         'gender' => 'f',
         'address' => 'address',
         'display_name' => 'name',
@@ -351,7 +351,7 @@ return [
     ],
 
     'goal' => [
-        'model' => '{1} goal|[2,*] goals',
+        'model' => 'goal|goals',
         'gender' => 'm',
         'title' => 'goal title',
         'description' => 'description',
@@ -364,7 +364,7 @@ return [
     ],
 
     'step' => [
-        'model' => '{1} step|[2,*] steps',
+        'model' => 'step|steps',
         'gender' => 'm',
         'title' => 'what was done',
         'description' => 'details',

@@ -31,13 +31,13 @@ return [
     // Referenced-record labels used by trash.blocked.generic. Models that already have
     // an entities.*.model pluralisation reuse that instead of appearing here.
     'blockers' => [
-        'check_ins' => '{1} veiklos žyma|[2,9] veiklos žymos|[10,*] veiklos žymų',
-        'registrations' => '{1} registracija|[2,9] registracijos|[10,*] registracijų',
-        'comments' => '{1} komentaras|[2,9] komentarai|[10,*] komentarų',
-        'membership_history' => '{1} narystės įrašas|[2,9] narystės įrašai|[10,*] narystės įrašų',
-        'type_assignments' => '{1} tipo priskyrimas|[2,9] tipo priskyrimai|[10,*] tipo priskyrimų',
-        'primary_institution_of_tenant' => '{1} padalinys, kuriam ji yra pagrindinė institucija|[2,*] padaliniai, kuriems ji yra pagrindinė institucija',
-        'reported_problems' => '{1} užregistruota problema|[2,9] užregistruotos problemos|[10,*] užregistruotų problemų',
+        'check_ins' => 'veiklos žyma|veiklos žymos|veiklos žymų',
+        'registrations' => 'registracija|registracijos|registracijų',
+        'comments' => 'komentaras|komentarai|komentarų',
+        'membership_history' => 'narystės įrašas|narystės įrašai|narystės įrašų',
+        'type_assignments' => 'tipo priskyrimas|tipo priskyrimai|tipo priskyrimų',
+        'primary_institution_of_tenant' => 'padalinys, kuriam ji yra pagrindinė institucija|padaliniai, kuriems ji yra pagrindinė institucija|padalinių, kuriems ji yra pagrindinė institucija',
+        'reported_problems' => 'užregistruota problema|užregistruotos problemos|užregistruotų problemų',
     ],
 
     'type_to_confirm' => 'Patvirtinimui įvesk šį tekstą:',

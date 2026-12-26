@@ -163,6 +163,11 @@ test('lt and en short-key files hold the same keys', function (): void {
             $enKeys = flattenLangKeys($enLines);
 
             foreach (array_diff($ltKeys, $enKeys) as $key) {
+                // A Lithuanian case form; the English noun has none.
+                if (preg_match('/^\w+\.accusative$/', $key) && $name === 'admin/entities.php') {
+                    continue;
+                }
+
                 $drift[] = "{$name}: '{$key}' missing in en";
             }
 
