@@ -7,6 +7,7 @@
     default-view="table"
     :item-key="categoryKey"
     :columns
+    compact
     table-fixed
     :search-placeholder="$t('Ieškoti kategorijų')"
     @row-action="(item, key) => selectRowAction(key, item)"
@@ -18,8 +19,8 @@
       </Button>
     </template>
 
-    <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :spotlight="item === source?.items.value[0]" :actions="view === 'preview' ? [] : recordActions" class="px-3 py-3 sm:px-4" @select="key => selectRowAction(key, item)">
+    <template #row="{ item, actions: recordActions }">
+      <CollectionRow :spotlight="item === source?.items.value[0]" :actions="recordActions" class="px-3 py-3 sm:px-4" @select="key => selectRowAction(key, item)">
         <template v-if="item.icon" #lead>
           <Icon :icon="`fluent:${item.icon}`" class="size-5 text-muted-foreground" aria-hidden="true" />
         </template>
@@ -42,7 +43,6 @@
       </button>
       <span v-else-if="column.key === 'name'" class="font-medium">{{ title(item) }}</span>
       <span v-else-if="column.key === 'description'" class="text-muted-foreground">{{ description(item) || '—' }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #empty>
@@ -87,7 +87,6 @@ import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 import ResourceCategorySheetForm from '@/Features/Admin/ResourceCategories/ResourceCategorySheetForm.vue';
-import { formatRecordDate } from '@/Utils/dateTime';
 
 interface Translation { lt?: string; en?: string }
 type Category = App.Entities.ResourceCategory & { name: Translation; description?: Translation | null; icon?: string | null };
@@ -127,18 +126,12 @@ const source = useDatabaseCollectionSource<Category>({
   sortOptions: () => [
     { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)') },
     { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)') },
-    { value: 'created_at:desc', label: $t('Naujausios pirmiausia') },
-    { value: 'created_at:asc', label: $t('Seniausios pirmiausia') },
-    { value: 'updated_at:desc', label: $t('Paskutiniai atnaujinti') },
-    { value: 'updated_at:asc', label: $t('Seniausios atnaujintos') },
   ],
 });
 
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Kategorija'), sortField: 'name' },
   { key: 'description', label: $t('Aprašymas'), class: 'w-64' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 
 const categoryKey = (category: Category) => String(category.id);

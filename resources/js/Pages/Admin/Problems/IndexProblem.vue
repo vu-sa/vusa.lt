@@ -10,6 +10,7 @@
     :item-key="problemKey"
     :trash="{ resource: 'problems', count: deletedCount ?? 0, active: isDeleted }"
     :columns
+    record-dates
     table-fixed
     :quick-filters
     :search-placeholder="$t('Ieškoti problemų…')"
@@ -94,7 +95,6 @@
       <span v-else-if="column.key === 'tenant'" class="truncate text-xs">
         {{ item.tenant?.shortname ?? '—' }}
       </span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -278,8 +278,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'resolved_at', label: $t('entities.problem.resolved_at'), class: 'w-32', defaultHidden: true, sortField: 'resolved_at' },
   { key: 'responsible_user', label: $t('entities.problem.responsible_user'), class: 'w-44' },
   { key: 'categories', label: $t('entities.problem.categories'), class: 'w-40' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 
 const asList = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : value ? [String(value)] : []);

@@ -36,6 +36,10 @@ both directions; `pinned` keeps a column out of the "Stulpeliai" menu; `defaultH
 Shift-click on a row checkbox selects the range since the last toggled row (`toggleRow` in
 `useCollectionTable`).
 
+**`record-dates`** adds the hidden Sukurta / Atnaujinta columns with their cells; the page only offers the four
+`created_at` / `updated_at` sort options. **`compact`** is for a configuration list of a few dozen rows at most:
+one view per screen size, every column always shown, no dates, `?view=` ignored.
+
 **Optimistic changes**: Scout syncs through the queue, so Typesense lags a save. Change rows with
 `source.patchItems(ids, patch)` / `source.hideItems(ids)` before the request and call the
 returned undo in `onError`; the overlay outlives later searches. Draft ⇄ published content

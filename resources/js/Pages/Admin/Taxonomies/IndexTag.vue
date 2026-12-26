@@ -10,6 +10,7 @@
     :item-key="tagKey"
     :trash="{ resource: 'tags', count: deletedCount ?? 0, active: isDeleted }"
     :columns
+    record-dates
     table-fixed
     :selectable="mergeMode"
     :search-placeholder="$t('Ieškoti žymų')"
@@ -26,10 +27,10 @@
       </Button>
     </template>
 
-    <template #row="{ item, actions: recordActions, view }">
-      <CollectionRow :actions="view === 'preview' ? [] : recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
+    <template #row="{ item, actions: recordActions }">
+      <CollectionRow :actions="recordActions" :spotlight="item === source?.items.value[0]" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
         <CollectionPrimaryCell class="flex-1" :title="title(item)" :clickable="!isDeleted && canUpdate" :sub="item.alias" mono @open="openSheet(item)" />
-        <span v-if="item.is_topic && view !== 'preview'" class="text-xs text-muted-foreground">{{ $t('Teminė') }}</span>
+        <span v-if="item.is_topic" class="text-xs text-muted-foreground">{{ $t('Teminė') }}</span>
       </CollectionRow>
     </template>
 
@@ -37,15 +38,6 @@
       <CollectionPrimaryCell v-if="column.key === 'name'" :title="title(item)" :clickable="!isDeleted && canUpdate" @open="openSheet(item)" />
       <span v-else-if="column.key === 'alias'">{{ item.alias || '—' }}</span>
       <span v-else-if="column.key === 'topic'">{{ item.is_topic ? $t('Taip') : '—' }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
-    </template>
-
-    <template #preview="{ item, actions: recordActions }">
-      <TagPreview :key="item.id" :tag="item">
-        <template #actions>
-          <CollectionRowActions :actions="actionsFor(item, recordActions)" layout="preview" full-labels @select="key => selectRowAction(key, item)" />
-        </template>
-      </TagPreview>
     </template>
 
     <template #bulk-actions="{ selected }">
@@ -102,17 +94,14 @@ import type { CollectionColumn } from '@/Components/Collection/types';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import MergeRecordsDialog, { type MergeRecord } from '@/Components/Merge/MergeRecordsDialog.vue';
-import TagPreview from '@/Features/Admin/Tags/TagPreview.vue';
 import TagSheetForm from '@/Features/Admin/Tags/TagSheetForm.vue';
 import { TagIcon } from '@/Components/icons';
 import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
-import { formatRecordDate } from '@/Utils/dateTime';
 
 interface Translation { lt?: string; en?: string }
 type Tag = App.Entities.Tag & { name: Translation; description?: Translation | null };
@@ -195,8 +184,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Žyma'), sortField: 'name' },
   { key: 'alias', label: $t('Alias'), class: 'w-48', sortField: 'alias' },
   { key: 'topic', label: $t('Tema'), class: 'w-28' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 const tagKey = (tag: Tag) => String(tag.id);

@@ -9,6 +9,7 @@
     default-view="table"
     :item-key="categoryKey"
     :columns
+    compact
     table-fixed
     :search-placeholder="$t('Ieškoti kategorijų')"
     @row-action="(item, key) => selectRowAction(key, item)"
@@ -20,17 +21,17 @@
       </Button>
     </template>
 
-    <template #row="{ item, actions: recordActions, view }">
+    <template #row="{ item, actions: recordActions }">
       <CollectionRow
         :spotlight="item === source?.items.value[0]"
-        :actions="view === 'preview' ? [] : recordActions"
+        :actions="recordActions"
         :class="ROW_PADDING_CLASS"
         @select="key => selectRowAction(key, item)"
       >
         <CollectionPrimaryCell class="flex-1" :title="title(item)" clickable @open="openSheet(item)">
           <template #sub>
             <Link
-              v-if="view !== 'preview' && item.visible_problems_count > 0"
+              v-if="item.visible_problems_count > 0"
               :href="route('problems.index', { category: item.id })"
               class="tabular-nums underline-offset-4 hover:text-brand hover:underline"
               data-testid="category-row-problems-link"
@@ -60,20 +61,6 @@
         </Link>
         <span v-else class="tabular-nums text-muted-foreground" data-testid="category-problems-zero">0</span>
       </template>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
-    </template>
-
-    <template #preview="{ item, actions: recordActions }">
-      <ProblemCategoryPreview :key="item.id" :category="item">
-        <template #actions>
-          <CollectionRowActions
-            :actions="recordActions"
-            layout="preview"
-            full-labels
-            @select="key => selectRowAction(key, item)"
-          />
-        </template>
-      </ProblemCategoryPreview>
     </template>
 
     <template #empty>
@@ -109,7 +96,6 @@ import { computed, ref, toRef } from 'vue';
 
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import type { CollectionColumn } from '@/Components/Collection/types';
@@ -120,10 +106,8 @@ import { Button } from '@/Components/ui/button';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import { useCreateSheetLink } from '@/Composables/useCreateSheetLink';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
-import ProblemCategoryPreview from '@/Features/Admin/ProblemCategories/ProblemCategoryPreview.vue';
 import ProblemCategorySheetForm from '@/Features/Admin/ProblemCategories/ProblemCategorySheetForm.vue';
 import type { ProblemCategoryInput } from '@/Features/Admin/ProblemCategories/ProblemCategorySheetForm.vue';
-import { formatRecordDate } from '@/Utils/dateTime';
 
 interface Category extends ProblemCategoryInput {
   id: number;
@@ -150,10 +134,6 @@ const source = useLocalCollectionSource<Category>({
     { value: 'name:desc', label: $t('Pagal pavadinimą (Z–A)'), by: category => title(category) },
     { value: 'visible_problems_count:desc', label: $t('Dažniausiai naudojamos'), by: category => category.visible_problems_count },
     { value: 'visible_problems_count:asc', label: $t('Rečiausiai naudojamos'), by: category => category.visible_problems_count },
-    { value: 'created_at:desc', label: $t('Naujausios pirmiausia'), by: item => item.created_at ?? '' },
-    { value: 'created_at:asc', label: $t('Seniausios pirmiausia'), by: item => item.created_at ?? '' },
-    { value: 'updated_at:desc', label: $t('Paskutiniai atnaujinti'), by: item => item.updated_at ?? '' },
-    { value: 'updated_at:asc', label: $t('Seniausios atnaujintos'), by: item => item.updated_at ?? '' },
   ],
 });
 
@@ -174,8 +154,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('Kategorija'), sortField: 'name' },
   { key: 'description', label: $t('Aprašymas'), class: 'w-64' },
   { key: 'visible_problems_count', label: $tChoice('entities.problem.model', 2), class: 'w-28', sortField: 'visible_problems_count' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 
 const sheetOpen = useCreateSheetLink(true);

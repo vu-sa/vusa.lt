@@ -10,6 +10,7 @@
     default-view="rows"
     :item-key="institutionKey"
     :columns
+    record-dates
     table-fixed
     :row-muted="isInactive"
     :search-placeholder="$t('Ieškoti institucijų')"
@@ -74,7 +75,6 @@
       <template v-else-if="column.key === 'types'">
         <span class="line-clamp-2">{{ getSearchTranslations(item, 'type_titles').join(', ') || '—' }}</span>
       </template>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
       <InstitutionMembersSummary
         v-else-if="column.key === 'members'"
         :institution-id="item.id"
@@ -193,7 +193,6 @@ import {
   type CollectionSource,
 } from '@/Composables/useCollectionSource';
 import type { InstitutionSearchResult } from '@/Search/core/types';
-import { formatRecordDate } from '@/Utils/dateTime';
 import { localizedRoute } from '@/Utils/LocalizedRoutes';
 
 type InstitutionRow = InstitutionSearchResult & { force_delete_blocked_reason?: string | null };
@@ -430,7 +429,5 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'activity', label: $t('Veiklos būklė'), class: 'w-40' },
   { key: 'types', label: $t('Tipas'), class: 'w-48', defaultHidden: true },
   { key: 'members', label: $t('Nariai'), class: 'w-40' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 </script>

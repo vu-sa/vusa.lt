@@ -11,6 +11,7 @@
     :item-key="bannerKey"
     :trash="{ resource: 'banners', count: deletedCount ?? 0, active: isDeleted }"
     :columns
+    record-dates
     table-fixed
     :quick-filters
     :search-placeholder="$t('Ieškoti banerių…')"
@@ -136,7 +137,6 @@
         :editable="rowAbilities.can(item.id, 'update') && !isDeleted"
         @update:model-value="value => updateStatus(item, value === 'active')"
       />
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #empty>
@@ -183,7 +183,6 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/Components/ui/h
 import { bannerStatuses } from '@/Constants/statusIcons';
 import { BannerIcon } from '@/Components/icons';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
-import { formatRecordDate } from '@/Utils/dateTime';
 import { safeHref } from '@/Utils/safeHref';
 
 type BannerRow = App.Entities.Banner;
@@ -290,8 +289,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'link_url', label: $t('Nuoroda'), class: 'w-64' },
   { key: 'tenant', label: $t('Padalinys'), class: 'w-32' },
   { key: 'is_active', label: $t('Būsena'), class: 'w-28', sortField: 'is_active' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 const isFiltered = computed(() => source.query.value.trim() !== '' || source.activeFilterCount.value > 0);

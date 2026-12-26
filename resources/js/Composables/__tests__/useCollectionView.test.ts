@@ -109,4 +109,16 @@ describe('useCollectionView', () => {
     media.md = false;
     expect(useCollectionView({ ...browsing, views: [...browsing.views] }).availableViews.value).toEqual(['cards', 'rows']);
   });
+
+  it('gives a compact list one view per screen, whatever the URL or an earlier choice says', () => {
+    window.history.replaceState({}, '', '/mano/eventTypes?view=preview');
+    localStorage.setItem('admin-collection-view:1:meetings', 'rows');
+
+    const wide = useCollectionView({ ...options, compact: true });
+    expect(wide.view.value).toBe('table');
+    expect(wide.availableViews.value).toEqual(['table']);
+
+    media.md = false;
+    expect(useCollectionView({ ...options, compact: true }).view.value).toBe('rows');
+  });
 });

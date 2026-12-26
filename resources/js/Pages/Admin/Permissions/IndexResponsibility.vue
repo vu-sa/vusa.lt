@@ -9,6 +9,7 @@
     default-view="table"
     :item-key="responsibility => responsibility.id"
     :columns
+    compact
     table-fixed
     :search-placeholder="$t('responsibilities.index.search')"
     @row-action="(_item, key) => collectionActions.select(key)"
@@ -41,7 +42,6 @@
       <span v-else-if="column.key === 'permissions'" class="tabular-nums text-muted-foreground">{{ item.permissions_count }}</span>
       <span v-else-if="column.key === 'duties'" class="tabular-nums text-muted-foreground">{{ item.duties_count }}</span>
       <span v-else-if="column.key === 'people'" class="tabular-nums text-muted-foreground">{{ item.people_count }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums text-muted-foreground">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
   </CollectionPage>
   <CollectionConfirmAction :dialog="collectionActions.dialog.value" @confirm="collectionActions.confirm" @cancel="collectionActions.pending.value = null" />
@@ -64,7 +64,6 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { Button } from '@/Components/ui/button';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import PurposeChip from '@/Features/Admin/Responsibilities/PurposeChip.vue';
-import { formatRecordDate } from '@/Utils/dateTime';
 
 interface ResponsibilityRow {
   is_super_admin: boolean;
@@ -92,15 +91,11 @@ const source = useLocalCollectionSource<ResponsibilityRow>({
   searchText: row => [row.title, row.description ?? '', row.purpose_label ?? ''],
   defaultSort: 'purpose:asc',
   sortOptions: () => [
-    { value: 'created_at:asc', label: $t('Seniausiai sukurti'), by: row => row.created_at ?? '' },
-    { value: 'created_at:desc', label: $t('Naujausiai sukurti'), by: row => row.created_at ?? '' },
     { value: 'purpose:asc', label: $t('responsibilities.index.sort_purpose'), by: row => `${row.purpose ? 0 : 1}${row.title}` },
     { value: 'title:asc', label: $t('Pagal pavadinimą (A–Z)'), by: row => row.title },
     { value: 'title:desc', label: $t('Pagal pavadinimą (Z–A)'), by: row => row.title },
     { value: 'people:desc', label: $t('responsibilities.index.sort_people'), by: row => row.people_count },
     { value: 'people:asc', label: $t('Mažiausiai žmonių'), by: row => row.people_count },
-    { value: 'updated_at:desc', label: $t('Neseniai atnaujintos'), by: row => row.updated_at ?? '' },
-    { value: 'updated_at:asc', label: $t('Seniausiai atnaujintos'), by: row => row.updated_at ?? '' },
   ],
 });
 
@@ -116,8 +111,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'permissions', label: $t('responsibilities.facts.permissions'), class: 'w-24' },
   { key: 'duties', label: $t('responsibilities.facts.duties'), class: 'w-28' },
   { key: 'people', label: $t('responsibilities.facts.people'), class: 'w-24', sortField: 'people' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 const rowActions = (item: ResponsibilityRow): AdminRecordAction[] => [
   { key: 'open', label: $t('Atidaryti'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('responsibilities.show', item.id) },

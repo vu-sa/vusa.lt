@@ -11,6 +11,7 @@
     :trash="{ resource: 'duties', count: deletedCount ?? 0, active: isDeleted }"
     :row-muted="isInactive"
     :columns
+    record-dates
     table-fixed
     :selectable="mergeMode"
     :quick-filters
@@ -84,7 +85,6 @@
         :class="!isInactive(item) && currentUsersCount(item) === 0 ? 'text-status-attention' : 'text-muted-foreground'"
         data-slot="duty-occupancy-cell"
       >{{ occupancyLabel(item) }}</span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -133,7 +133,6 @@ import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAc
 import CollectionActivityStatus from '@/Components/Collection/CollectionActivityStatus.vue';
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import { formatRecordDate } from '@/Utils/dateTime';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRowActions, { type CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
@@ -242,8 +241,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'institution', label: $t('Institucija'), class: 'w-52' },
   { key: 'email', label: $t('El. paštas'), class: 'w-52', sortField: 'email' },
   { key: 'occupancy', label: $t('Nariai'), class: 'w-32', sortField: 'current_users_count' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 const isInactive = (item: Duty) => item.is_active === false;
 const currentUsersCount = (item: Duty) => item.current_users_count ?? 0;

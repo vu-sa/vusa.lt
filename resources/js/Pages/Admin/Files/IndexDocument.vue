@@ -39,6 +39,7 @@
     :item-key="documentKey"
     :quick-filters
     :columns
+    record-dates
     table-fixed
     :search-placeholder="$t('Ieškoti dokumentų...')"
     @row-action="(item, key) => selectRowAction(key, item)"
@@ -122,7 +123,6 @@
         </span>
         <span v-else class="text-muted-foreground">—</span>
       </span>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -254,8 +254,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'content_type', label: $t('Rūšis'), class: 'w-44' },
   { key: 'institution', label: $t('Institucija'), class: 'w-44' },
   { key: 'language', label: $t('Kalba'), class: 'w-20' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', defaultHidden: true, sortField: 'created_at' },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', defaultHidden: true, sortField: 'updated_at' },
 ]);
 
 function institutionMatch(item: DocumentSearchResult) {

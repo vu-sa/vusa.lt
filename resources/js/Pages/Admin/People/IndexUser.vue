@@ -9,6 +9,7 @@
     default-view="table"
     :item-key="userKey"
     :columns
+    record-dates
     table-fixed
     :selectable="mergeMode"
     :trash="{ resource: 'users', count: deletedCount, active: isTrash }"
@@ -63,7 +64,6 @@
         />
         <span v-else class="text-muted-foreground">—</span>
       </template>
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #preview="{ item, actions: recordActions }">
@@ -139,7 +139,6 @@ import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
-import { formatRecordDate } from '@/Utils/dateTime';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionRowActions, { type CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
@@ -296,8 +295,6 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'email', label: $t('El. paštas'), class: 'w-56', sortField: 'email' },
   { key: 'years', label: $t('Metai'), class: 'w-40' },
   { key: 'duties', label: $t('Pareigos'), class: 'w-44' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 const userKey = (user: UserRow) => String(user.id);

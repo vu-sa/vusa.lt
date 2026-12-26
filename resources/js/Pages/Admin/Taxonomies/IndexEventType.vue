@@ -10,6 +10,7 @@
     :item-key="eventTypeKey"
     :trash="{ resource: 'eventTypes', count: deletedCount ?? 0, active: isDeleted }"
     :columns
+    compact
     :row-muted="item => !item.is_active"
     table-fixed
     :search-placeholder="$t('Ieškoti renginių tipų…')"
@@ -77,8 +78,6 @@
       <span v-else-if="column.key === 'slug'" class="text-sm font-mono text-muted-foreground">
         {{ item.slug }}
       </span>
-
-      <span v-else-if="column.key === 'created_at' || column.key === 'updated_at'" class="tabular-nums">{{ formatRecordDate(item[column.key]) }}</span>
     </template>
 
     <template #empty>
@@ -145,7 +144,6 @@ import { operatingStatuses } from '@/Constants/statusIcons';
 import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 import EventTypeReorderSheet, { type ReorderableEventType } from '@/Features/Admin/EventTypes/EventTypeReorderSheet.vue';
 import EventTypeSheetForm from '@/Features/Admin/EventTypes/EventTypeSheetForm.vue';
-import { formatRecordDate } from '@/Utils/dateTime';
 
 type EventTypeRow = App.Entities.EventType & {
   name: { lt: string; en: string };
@@ -227,10 +225,6 @@ const source = useDatabaseCollectionSource<EventTypeRow>({
   },
   defaultSort: 'sort_order:asc',
   sortOptions: () => [
-    { value: 'updated_at:desc', label: `${$t('Atnaujinta')} ↓` },
-    { value: 'updated_at:asc', label: `${$t('Atnaujinta')} ↑` },
-    { value: 'created_at:desc', label: `${$t('Sukurta')} ↓` },
-    { value: 'created_at:asc', label: `${$t('Sukurta')} ↑` },
     { value: 'sort_order:asc', label: $t('Pagal rikiavimo tvarką') },
     { value: 'sort_order:desc', label: $t('Pagal rikiavimo tvarką (atvirkščiai)') },
     { value: 'name:asc', label: $t('Pagal pavadinimą (A–Z)') },
@@ -246,8 +240,6 @@ const source = useDatabaseCollectionSource<EventTypeRow>({
 const columns = computed<CollectionColumn[]>(() => [
   { key: 'name', label: $t('forms.fields.title'), sortField: 'name' },
   { key: 'slug', label: 'Slug', class: 'w-48' },
-  { key: 'created_at', label: $t('Sukurta'), class: 'w-36', sortField: 'created_at', defaultHidden: true },
-  { key: 'updated_at', label: $t('Atnaujinta'), class: 'w-36', sortField: 'updated_at', defaultHidden: true },
 ]);
 
 function openSheet(item: EventTypeRow | null = null): void {
