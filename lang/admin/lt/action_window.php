@@ -17,18 +17,6 @@ return [
         ],
     ],
     'actions' => [
-        'new_meeting' => [
-            'title' => 'Pranešti apie posėdį',
-        ],
-        'no_meeting' => [
-            'title' => 'Posėdžių nebuvo ar nebus',
-        ],
-        'new_problem' => [
-            'title' => 'Pranešti apie problemą',
-        ],
-        'new_reservation' => [
-            'title' => 'Rezervuoti inventorių',
-        ],
         'manage_info' => [
             'title' => 'Tvarkyti informaciją',
             'description' => 'Visi tau prieinami skyriai: puslapiai, naujienos, institucijos ir kita.',

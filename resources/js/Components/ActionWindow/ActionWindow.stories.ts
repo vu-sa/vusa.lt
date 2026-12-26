@@ -97,10 +97,10 @@ export const Review = meta.story({
 });
 
 const createActions = [
-  { key: 'new_meeting', label: 'action_window.actions.new_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.institution' } },
-  { key: 'no_meeting', label: 'action_window.actions.no_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'checkin.institution' } },
-  { key: 'new_problem', label: 'action_window.actions.new_problem.title', description: null, entityType: null, target: { kind: 'route', routeName: 'problems.create' } },
-  { key: 'new_reservation', label: 'action_window.actions.new_reservation.title', description: null, entityType: null, target: { kind: 'route', routeName: 'reservations.create' } },
+  { key: 'new_meeting', label: 'shell.actions.new_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'meeting.institution' } },
+  { key: 'no_meeting', label: 'shell.actions.no_meeting.title', description: null, entityType: null, target: { kind: 'screen', screen: 'checkin.institution' } },
+  { key: 'new_problem', label: 'shell.actions.new_problem.title', description: null, entityType: null, target: { kind: 'route', routeName: 'problems.create' } },
+  { key: 'new_reservation', label: 'shell.actions.new_reservation.title', description: null, entityType: null, target: { kind: 'route', routeName: 'reservations.create' } },
 ];
 
 /** The real window: a dialog on desktop, a bottom sheet on a phone. */

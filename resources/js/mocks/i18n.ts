@@ -6,13 +6,11 @@
  */
 
 // Import actual generated translations using relative paths from this file
-import ltJson from '../../../lang/lt.json';
 import phpAdminLt from '../../../lang/php_admin_lt.json';
 import phpPublicLt from '../../../lang/php_public_lt.json';
 
 // Merge translations - admin overrides base
 const translations: Record<string, string> = {
-  ...(ltJson as Record<string, string>),
   ...(phpPublicLt as Record<string, string>),
   ...(phpAdminLt as Record<string, string>),
 };

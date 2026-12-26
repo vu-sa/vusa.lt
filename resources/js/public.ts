@@ -55,11 +55,7 @@ createInertiaApp({
         lang: locale,
         fallbackLang: 'en',
         resolve: createTranslationResolver(
-          import.meta.glob<TranslationModule>([
-            '../../lang/lt.json',
-            '../../lang/en.json',
-            '../../lang/php_public_*.json',
-          ]),
+          import.meta.glob<TranslationModule>('../../lang/php_public_*.json'),
           'public',
         ),
       })

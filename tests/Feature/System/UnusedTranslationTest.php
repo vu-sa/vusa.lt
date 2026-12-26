@@ -11,6 +11,7 @@ const RUNTIME_TRANSLATION_KEYS = [
     'Matematikos ir informatikos fakultete' => 'resources/js/Composables/useTenantOptions.ts',
     'Tarptautinių santykių ir politikos mokslų institute' => 'resources/js/Composables/useTenantOptions.ts',
     '(?:Verslo mokykloje|Šiaulių akademijoje|VU SA PKP|Programos, klubai ir projektai)' => 'resources/js/Composables/useTenantOptions.ts',
+    'IF' => 'resources/js/Composables/useTenantOptions.ts',
     '(?:Vadovai|kuratoriai \(-ės\))' => 'resources/js/Pages/Admin/ShowMyRoles.vue',
     '(?:Vilniaus universiteto Studentų atstovybė \(VU SA\)|Studentų atstovų registracija|VU SA studentų atstovai)' => 'resources/js/Components/Public/Nav/Mobile/MobileTenantPanel.vue',
     'Invalid signature\.' => 'resources/views/errors/403.blade.php',
@@ -150,13 +151,12 @@ function auditedTranslationKeys(): array
     $keys = [];
 
     foreach (['lt', 'en'] as $locale) {
-        $path = "lang/{$locale}.json";
-        $lines = json_decode(file_get_contents(base_path($path)), true, flags: JSON_THROW_ON_ERROR);
-        foreach (array_keys($lines) as $key) {
-            $keys[$key][] = $path;
-        }
-
         foreach (['admin', 'public', 'shared'] as $area) {
+            $path = "lang/{$area}/{$locale}.json";
+            foreach (array_keys(json_decode(file_get_contents(base_path($path)), true, flags: JSON_THROW_ON_ERROR)) as $key) {
+                $keys[$key][] = $path;
+            }
+
             foreach (glob(base_path("lang/{$area}/{$locale}/*.php")) ?: [] as $file) {
                 $group = pathinfo($file, PATHINFO_FILENAME);
                 if (isset($excluded[$group])) {
@@ -177,7 +177,7 @@ function auditedTranslationKeys(): array
 function translationAuditSources(): iterable
 {
     $roots = ['resources/js', 'app', 'resources/views', 'config', 'database', 'routes', 'bootstrap', '.storybook', 'vite-plugins', 'docs'];
-    $ignored = ['bootstrap/cache', 'bootstrap/icons', 'bootstrap/ssr', 'docs/.vitepress/cache', 'docs/.vitepress/dist', '.storybook/vitest.setup.ts'];
+    $ignored = ['bootstrap/cache', 'bootstrap/icons', 'bootstrap/ssr', 'docs/.vitepress/cache', 'docs/.vitepress/dist', '.storybook/vitest.setup.ts', 'database/seeders/RichContentDemoPagesSeeder.php', 'app/Services/Typesense/TypesenseStopWords.php'];
     $extensions = ['php', 'vue', 'ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'json', 'md', 'html', 'yaml', 'yml', 'sql', 'css', 'typ'];
     $rootLength = strlen(base_path()) + 1;
 
@@ -247,8 +247,9 @@ test('every translation key is used by a source file or a runtime lookup', funct
         REGEX;
 
     foreach (translationAuditSources() as $path => $source) {
-        $isProse = in_array(pathinfo($path, PATHINFO_EXTENSION), ['md', 'typ'], true);
-        $pattern = $isProse ? '~'.$translationCall.$quotedLiteral.'~' : '~(?='.$quotedLiteral.')~';
+        // Sample labels in stories and docs are plain text; only a translation call there is a use.
+        $isSample = preg_match('~^docs/|\.stories\.ts$~', $path) === 1;
+        $pattern = $isSample ? '~'.$translationCall.$quotedLiteral.'~' : '~(?='.$quotedLiteral.')~';
 
         preg_match_all($pattern, $source, $literals);
         foreach ($literals[2] as $literal) {
@@ -260,7 +261,7 @@ test('every translation key is used by a source file or a runtime lookup', funct
 
         foreach ($multilineKeys as $key) {
             $quoted = preg_quote($key, '~');
-            $prefix = $isProse ? $translationCall : '';
+            $prefix = $isSample ? $translationCall : '';
             if (preg_match('~'.$prefix.'([\'\"`])'.$quoted.'\1~', $source)) {
                 unset($unused[$key]);
             }

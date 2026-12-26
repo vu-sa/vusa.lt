@@ -78,11 +78,7 @@ createInertiaApp({
       .use(i18nVue, {
         fallbackLang: 'en',
         resolve: createTranslationResolver(
-          import.meta.glob<TranslationModule>([
-            '../../lang/lt.json',
-            '../../lang/en.json',
-            '../../lang/php_admin_*.json',
-          ]),
+          import.meta.glob<TranslationModule>('../../lang/php_admin_*.json'),
           'admin',
         ),
       })

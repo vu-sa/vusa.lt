@@ -4,25 +4,14 @@ export interface TranslationModule {
 
 export type TranslationLoaders = Record<string, () => Promise<TranslationModule>>;
 
-/** Merges shared JSON and scope-specific compiled PHP catalogues passed in via literal entry globs. */
+/** Loads the catalogue `vite-plugins/i18n-split.ts` generates for one scope, passed in via a literal entry glob. */
 export function createTranslationResolver(
   loaders: TranslationLoaders,
   scope: string,
 ): (lang: string) => Promise<TranslationModule> {
   return async (lang: string) => {
-    const jsonLoader = loaders[`../../lang/${lang}.json`];
-    const phpLoader = loaders[`../../lang/php_${scope}_${lang}.json`];
+    const load = loaders[`../../lang/php_${scope}_${lang}.json`];
 
-    const [jsonModule, phpModule] = await Promise.all([
-      jsonLoader ? jsonLoader() : { default: {} },
-      phpLoader ? phpLoader() : { default: {} },
-    ]);
-
-    return {
-      default: {
-        ...jsonModule.default,
-        ...phpModule.default,
-      },
-    };
+    return load ? load() : { default: {} };
   };
 }

@@ -64,8 +64,6 @@ return [
     'institution_page_description' => 'Search VU SA institutions and contacts – student representatives, coordinators, mentors and units in one place.',
     'search_institutions_placeholder' => 'Search institutions by name...',
     'institution_type' => 'Institution type',
-    'no_institutions_found' => 'No institutions found',
-    'no_institutions_criteria' => 'No institutions found matching your search criteria.',
     'more_representatives' => '+ :count more representative|+ :count more representatives',
     'more_members' => '+ :count more member|+ :count more members',
 

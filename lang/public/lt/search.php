@@ -64,8 +64,6 @@ return [
     'institution_page_description' => 'Ieškok VU SA institucijų ir kontaktų – studentų atstovai, koordinatoriai, kuratoriai ir padaliniai vienoje vietoje.',
     'search_institutions_placeholder' => 'Ieškoti institucijų pagal pavadinimą...',
     'institution_type' => 'Institucijos tipas',
-    'no_institutions_found' => 'Institucijų nerasta',
-    'no_institutions_criteria' => 'Pagal jūsų paieškos kriterijus institucijų nerasta.',
     'more_representatives' => '+ dar :count atstovas|+ dar :count atstovai|+ dar :count atstovų',
     'more_members' => '+ dar :count narys|+ dar :count nariai|+ dar :count narių',
 

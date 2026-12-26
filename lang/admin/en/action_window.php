@@ -17,18 +17,6 @@ return [
         ],
     ],
     'actions' => [
-        'new_meeting' => [
-            'title' => 'Report a meeting',
-        ],
-        'no_meeting' => [
-            'title' => 'There were or will be no meetings',
-        ],
-        'new_problem' => [
-            'title' => 'Report a problem',
-        ],
-        'new_reservation' => [
-            'title' => 'Reserve equipment',
-        ],
         'manage_info' => [
             'title' => 'Manage information',
             'description' => 'Every section you can open: pages, news, institutions and more.',

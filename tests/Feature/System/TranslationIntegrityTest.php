@@ -240,7 +240,7 @@ test('every rich-content translation key referenced in resources/js/ exists in t
         array_push($keys, ...$matches[1]);
     }
 
-    $lines = require lang_path("admin/{$locale}/rich-content.php");
+    $lines = [...require lang_path("admin/{$locale}/rich-content.php"), ...require lang_path("shared/{$locale}/rich-content.php")];
 
     expect($keys)->not->toBeEmpty()
         ->and(array_values(array_diff(array_unique($keys), array_keys($lines))))->toBeEmpty();
@@ -249,8 +249,12 @@ test('every rich-content translation key referenced in resources/js/ exists in t
 // A text key shows as itself when untranslated: Lithuanian text needs an English entry, English text a Lithuanian one.
 test('every text key used in resources/js/ has a translation', function (): void {
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('js')));
-    $translated = json_decode((string) file_get_contents(lang_path('en.json')), true, flags: JSON_THROW_ON_ERROR)
-        + json_decode((string) file_get_contents(lang_path('lt.json')), true, flags: JSON_THROW_ON_ERROR);
+    $translated = [];
+    foreach (LANG_AREAS as $area) {
+        foreach (['lt', 'en'] as $locale) {
+            $translated += json_decode((string) file_get_contents(lang_path("{$area}/{$locale}.json")), true, flags: JSON_THROW_ON_ERROR);
+        }
+    }
     $missing = [];
 
     foreach ($files as $file) {

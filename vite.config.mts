@@ -220,9 +220,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
         'assets/AdminLayout*.js',
         'assets/Separator*.js',
         'assets/format-*.js',
-        // Translation bundles: lang/{lt,en}.json and the admin PHP namespaces
-        'assets/lt-*.js',
-        'assets/en-*.js',
+        // Translation bundles
         'assets/php_admin_lt-*.js',
         'assets/php_admin_en-*.js',
       ],

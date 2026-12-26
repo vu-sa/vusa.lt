@@ -142,12 +142,15 @@ describe('Split Translation Loading', function (): void {
     });
 
     describe('JSON translation files', function (): void {
-        it('has base JSON translation files', function (): void {
-            $langPath = lang_path();
+        it('keeps every sentence key in exactly one area per locale', function (string $locale): void {
+            $keys = collect(['admin', 'public', 'shared'])->flatMap(fn (string $area) => array_keys(
+                json_decode((string) file_get_contents(lang_path("{$area}/{$locale}.json")), true, flags: JSON_THROW_ON_ERROR)
+            ));
 
-            expect(file_exists($langPath.'/lt.json'))->toBeTrue()
-                ->and(file_exists($langPath.'/en.json'))->toBeTrue();
-        });
+            expect($keys)->not->toBeEmpty()
+                ->and($keys->duplicates()->values()->all())->toBeEmpty()
+                ->and(file_exists(lang_path("{$locale}.json")))->toBeFalse();
+        })->with(['lt', 'en']);
 
         it('loads JSON translations correctly', function (): void {
             // JSON translations are used for simple key-value pairs
