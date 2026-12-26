@@ -104,6 +104,10 @@
   --inset: color-mix(in oklab, var(--foreground) 4%, transparent);
   --surface-blur: none;
   --tag-fill: var(--secondary);
+  /* Menus, selects and popovers (`ui/menu`): the panel's shadow, the pointed-at row, the row height on touch. */
+  --overlay-shadow: 0 4px 6px -1px oklch(0 0 0 / 10%), 0 2px 4px -2px oklch(0 0 0 / 10%);
+  --menu-highlight: var(--accent);
+  --menu-row-touch: 0px;
 }
 
 html.a11y-contrast {

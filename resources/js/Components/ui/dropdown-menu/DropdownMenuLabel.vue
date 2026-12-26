@@ -3,7 +3,7 @@
     data-slot="dropdown-menu-label"
     :data-inset="inset ? '' : undefined"
     v-bind="forwardedProps"
-    :class="cn('px-2 py-1.5 text-sm font-medium data-[inset]:pl-8', props.class)"
+    :class="cn(menuLabelClass, 'data-[inset]:pl-8', props.class)"
   >
     <slot />
   </DropdownMenuLabel>
@@ -14,6 +14,7 @@ import type { HTMLAttributes } from 'vue';
 import { reactiveOmit } from '@vueuse/core';
 import { DropdownMenuLabel, type DropdownMenuLabelProps, useForwardProps } from 'reka-ui';
 
+import { menuLabelClass } from '@/Components/ui/menu';
 import { cn } from '@/Utils/Shadcn/utils';
 
 const props = defineProps<DropdownMenuLabelProps & { class?: HTMLAttributes['class']; inset?: boolean }>();
