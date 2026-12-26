@@ -62,10 +62,7 @@
 
     <ConfirmDialog
       :open="toDelete !== null"
-      :title="$t('cadences.delete.title')"
-      :description="$t('cadences.delete.description', { label: toDelete?.label ?? '' })"
-      :confirm-label="$t('common.delete')"
-      destructive
+      v-bind="deleteDialog(toDelete?.label, { entity: 'cadence', irreversible: true, note: $t('cadences.delete_note') })"
       @update:open="open => { if (!open) toDelete = null; }"
       @confirm="confirmDelete"
     />
@@ -92,6 +89,7 @@ import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { ROW_ITEM_CLASS, ROW_LIST_BOX_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import { ConfirmDialog, DateBadge } from '@/Components/Patterns';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import CadenceRowForm, { type CadenceAnchor, type CadenceDraft } from './CadenceRowForm.vue';
 

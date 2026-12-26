@@ -3,6 +3,10 @@ paths:
   - 'lang/**'
   - 'resources/js/**'
   - 'app/Http/Controllers/**'
+  - 'app/Http/Requests/**'
+  - 'app/Notifications/**'
+  - 'app/Mail/**'
+  - 'resources/views/**'
 ---
 
 # Lang
@@ -14,6 +18,24 @@ Add it to the matching file in `lang/{admin,public,shared}/{lt,en}/` and use `$t
 - A field name comes from `entities.<entity>.<field>`.
 - Sentence keys (the Lithuanian text as the key, in `lang/{admin,public,shared}/{lt,en}.json`) are legacy: correcting the Lithuanian silently loses the English. Give the text a short key when you edit it. `TranslationIntegrityTest` holds a ceiling per area; lower it as they go.
 - `UnusedTranslationTest` fails on a key nothing uses. A key built at runtime is listed there beside the file that builds it.
+
+## One text per action, not one per model
+Name the entity; the helper picks the case and gender from `entities.php`.
+
+| Need | Use | Result |
+|---|---|---|
+| Heading, button, placeholder, empty list | `entityText('search', 'news')` | Ieškoti naujienų |
+| Delete confirmation | `v-bind="deleteDialog(record.name, { … })"` on `ConfirmDialog` | Ištrinti „Stovykla“? |
+| Edit, delete, restore in a list | `useCollectionRecordActions()` | row actions, dialog and errors |
+| Flash message | `$this->entityMessage('created', 'news')` | Naujiena sėkmingai sukurta. |
+| Reordered, merged, linked | `messages.order_updated`, `messages.merged`, `messages.linked` | Tvarka atnaujinta. |
+
+- The actions are in `lang/admin/{lt,en}/entity_actions.php`. Add one there when several models need it, not when one does. All of this is admin only.
+- A new entity gets `model` as `naujiena|naujienos|naujienų` (one, few, many; the last form also serves "Ieškoti ko?"), `accusative` (`naujieną`, Lithuanian only) and `gender`. Never write count ranges such as `[2,9]`: 21 and 22 come out wrong.
+- A separate text has to add a fact. ✅ `note: $t('forms.delete_notes.form')`, that a form's answers go too. ❌ "Žyma bus visiškai pašalinta", which only names the model again.
+- `deleteDialog()` promises a trash unless told `irreversible: true`. Pass it when the model has no trash people can open.
+- The server announces success. A page adds its own message only when it carries an action, as the tag list's undo does, and then the controller stays silent.
+- Specs see `entity_actions.edit:duty` instead of the text (`tests/setup.ts`); stories render the real one.
 
 ## Flash messages go through entityMessage(); Lithuanian gender lives in entities.php
 Controllers never hold user-facing sentences. CRUD flashes come from `$this->entityMessage('created', 'news')` (trait `App\Http\Traits\TranslatesEntityMessages`, on AdminController and ApiController); anything else is a key in `lang/admin/{lt,en}/`.
@@ -30,6 +52,9 @@ Controllers never hold user-facing sentences. CRUD flashes come from `$this->ent
 - Email-type meetings read "sprendimas el. paštu", not posėdis.
 - A meeting's own title ends with the `MeetingKind` from its institution type or the meeting's own override (posėdis, susirinkimas, susitikimas, konferencija; `App\Support\MeetingTitle`). Generic UI copy ("Posėdžiai", "Fiksuoti posėdį", "Ar vyko posėdis?") keeps posėdis as the umbrella term; susitikimas stays retired as its synonym and appears only as that kind.
 - Atsakomybė (responsibility) is what the UI calls a Spatie role; "rolė" is retired in the interface. A responsibility's `name` is its stable key, referenced by string in seeders and tests; people see its translatable `title`, which can be renamed freely (`Role::displayTitle()`).
+
+- **Šiukšliadėžė** [šiukšlinė], in English "trash", is where deleted records wait, and the name of the filter that shows them. **Visam laikui** [negrįžtamai] is deleting for good.
+- *Ištrinti* deletes the record; *pašalinti* takes it out of something and the record stays.
 
 ## English glossary
 One English word per term, matching the database names. `TranslationIntegrityTest` rejects the retired words in brackets where it can.

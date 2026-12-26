@@ -337,6 +337,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from '@/Components/ui/button';
 import { InstitutionIcon, MeetingIcon } from '@/Components/icons';
 import { meetingAlignmentStatuses, meetingCompletionStatuses } from '@/Constants/statuses';
+import { entityText } from '@/Utils/entityText';
 
 import { ganttColors as colors } from './ganttColors';
 import { MEETING_ICON_PATHS } from './renderers/renderMeetings';
@@ -354,7 +355,7 @@ const meetingStatusEntries = computed(() => [
   { key: 'misaligned', path: icons.filled, color: colors.meetingMisaligned, label: $t(meetingAlignmentStatuses.all_mismatch.label), hint: $t('visak.gantt.legend.misaligned_hint') },
   { key: 'complete', path: icons.filled, color: colors.meetingComplete, label: $t(meetingCompletionStatuses.complete.label), hint: $t('visak.gantt.legend.complete_hint') },
   { key: 'incomplete', path: icons.filled, color: colors.meetingIncomplete, label: $t(meetingCompletionStatuses.incomplete.label), hint: $t('visak.gantt.legend.incomplete_hint') },
-  { key: 'no-items', path: icons.regular, color: colors.meetingNoItems, label: $t(meetingCompletionStatuses.no_items.label), hint: $t('visak.gantt.legend.no_items_hint') },
+  { key: 'no-items', path: icons.regular, color: colors.meetingNoItems, label: $t(meetingCompletionStatuses.no_items.label), hint: entityText('empty', 'agendaItem') },
   { key: 'no-access', path: icons.filled, color: colors.meetingUnauthorized, label: $t('Nėra prieigos'), hint: $t('visak.gantt.legend.no_access_hint') },
 ]);
 

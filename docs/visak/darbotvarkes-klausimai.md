@@ -328,8 +328,8 @@ tvirtinimą). Tvarką keisk posėdžio darbotvarkėje (**Keisti tvarką**).
 
 ### Ištrynimas {#istrynimas}
 
-Klausimas ištrinamas **negrįžtamai** – jis nepatenka į šiukšlinę. Ištrynus posėdį, jo klausimai
-išsaugomi kartu su juo šiukšlinėje: kol posėdis ten, jie nerodomi paieškoje, o jų puslapiai
+Klausimas ištrinamas **visam laikui** – jis nepatenka į šiukšliadėžę. Ištrynus posėdį, jo klausimai
+išsaugomi kartu su juo šiukšliadėžėje: kol posėdis ten, jie nerodomi paieškoje, o jų puslapiai
 neatsidaro. Atkūrus posėdį, klausimai vėl pasiekiami.
 
 ### Susijusios problemos {#problemos}

@@ -49,7 +49,7 @@ Jei sistemoje atsirado kelios panašios ar besidubliuojančios žymos (pvz., „
 1. Pasirenkama tikslinė žyma, kuri išliks.
 2. Pasirenkamos pasikartojančios žymos, kurias norima prijungti.
 3. Sistema automatiškai perkelia visus susietus straipsnius, puslapius ir renginius prie tikslinės žymos.
-4. Pasikartojančios žymos automatiškai perkeliamos į šiukšlinę, kad nebeklaidintų redaktorių.
+4. Pasikartojančios žymos automatiškai perkeliamos į šiukšliadėžę, kad nebeklaidintų redaktorių.
 
 ## Veiksmai
 
@@ -84,13 +84,13 @@ Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujien
 1. Žymų sąrašo veiksmų juostoje pasirink **Sujungti žymas**.
 2. Pasirink pagrindinę žymą, kurią nori išlaikyti.
 3. Pažymėk vieną ar kelias besidubliuojančias žymas, kurias nori įlieti.
-4. Patvirtink veiksmą. Visi ryšiai bus atnaujinti, o įlietos žymos – perkeltos į šiukšlinę.
+4. Patvirtink veiksmą. Visi ryšiai bus atnaujinti, o įlietos žymos – perkeltos į šiukšliadėžę.
 
 ### Redagavimas ir šalinimas
 
 - Norėdamas pakeisti žymos pavadinimą ar įjungti temos puslapį, sąraše paspausk žymos pavadinimą arba pasirink **Redaguoti** – žyma atsiveria tame pačiame šoniniame lange. Senos nuorodos į žymos redagavimo puslapį (pvz., iš failo naudojimo sąrašo) atveria tą patį langą.
-- Meniu **⋯ → Ištrinti** žyma iškart perkeliama į šiukšlinę, be papildomo patvirtinimo. Pranešime paspaudęs **Atšaukti**, ją atkuri. Sėkmingai ištrynus, sąrašas ir rastų žymų skaičius atnaujinami.
-- Šiukšlinėje žymas galima atkurti arba ištrinti visam laikui.
+- Meniu **⋯ → Ištrinti** žyma iškart perkeliama į šiukšliadėžę, be papildomo patvirtinimo. Pranešime paspaudęs **Atšaukti**, ją atkuri. Sėkmingai ištrynus, sąrašas ir rastų žymų skaičius atnaujinami.
+- Šiukšliadėžėje žymas galima atkurti arba ištrinti visam laikui.
 
 ## Kas ką gali {#teises}
 
@@ -101,7 +101,7 @@ Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujien
 | Kurti naujas žymas ir temos puslapius | – | ✓ |
 | Redaguoti žymas | – | ✓ |
 | Sujungti besidubliuojančias žymas | – | ✓ |
-| Trinti į šiukšlinę / atkurti | – | ✓ |
+| Trinti į šiukšliadėžę / atkurti | – | ✓ |
 | Ištrinti visam laikui | – | ✓ |
 
 ::: info Centralizuotas žymynas
@@ -110,5 +110,5 @@ Atvėrus esamą žymą, lango apačioje skiltyje **Kur naudojama** matai naujien
 
 ## Pranešimai ir automatizavimas {#pranesimai}
 
-- **Automatinis ryšių perkėlimas:** sujungus žymas, visi turinio elementai, ir esantys šiukšlinėje, persiejami automatiškai, o jų vieši puslapiai iškart pradeda rodyti atnaujintą informaciją.
+- **Automatinis ryšių perkėlimas:** sujungus žymas, visi turinio elementai, ir esantys šiukšliadėžėje, persiejami automatiškai, o jų vieši puslapiai iškart pradeda rodyti atnaujintą informaciją.
 - **Temos puslapio atsinaujinimas:** kai paskelbta naujiena ar kalendoriaus renginys pažymimas žyma, jis iškart atsiranda atitinkamos temos puslapyje `/tema/{alias}`.

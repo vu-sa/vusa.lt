@@ -96,7 +96,7 @@ administratoriai ir mygtukas įdėti į krepšelį.
 - **Redaguoti** – išteklio puslapyje „Redaguoti“. Sumažinus kiekį, jau pateiktos rezervacijos
   nepakeičiamos, todėl patikrink artimiausias rezervacijas.
 - **Pridėti į krepšelį** – bet kuris naudotojas, jei išteklį galima rezervuoti.
-- **Ištrinti / atkurti** – ištrintas išteklius patenka į sąrašo šiukšlinę ir gali
+- **Ištrinti / atkurti** – ištrintas išteklius patenka į sąrašo šiukšliadėžę ir gali
   būti atkurtas.
 
 ## Kas ką gali {#teises}

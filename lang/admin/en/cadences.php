@@ -50,8 +50,5 @@ return [
         'anchor_not_allowed' => 'That meeting cannot be used as a boundary.',
     ],
 
-    'delete' => [
-        'title' => 'Delete this cadence?',
-        'description' => 'The :label cadence will be removed. Duty periods stay as they are, but will have nothing to align against.',
-    ],
+    'delete_note' => 'Duty periods stay as they are, but will have nothing to align against.',
 ];

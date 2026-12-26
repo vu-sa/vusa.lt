@@ -56,7 +56,7 @@
 
     <ConfirmDialog
       :open="removeTarget !== null"
-      :title="$t('Pašalinti ryšį?')"
+      :title="`${entityText('remove', 'relationship')}?`"
       :description="$t('Susietų institucijų nariai gali nebematyti vieni kitų posėdžių.')"
       :confirm-label="$t('common.remove')"
       destructive

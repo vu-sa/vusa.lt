@@ -333,3 +333,137 @@ test('english texts avoid retired words', function (string $area): void {
 
     expect($retired)->toBeEmpty(implode("\n", $retired));
 })->with(LANG_AREAS);
+
+/**
+ * Every text of a locale as area.key => text. A sentence key without an entry is its own text.
+ *
+ * @return array<string, string>
+ */
+function allTexts(string $locale): array
+{
+    $texts = [];
+
+    foreach (LANG_AREAS as $area) {
+        $sentences = [];
+
+        foreach (['lt', 'en'] as $source) {
+            foreach (json_decode((string) file_get_contents(lang_path("{$area}/{$source}.json")), true, flags: JSON_THROW_ON_ERROR) as $key => $text) {
+                $sentences[$key] = $source === $locale ? $text : ($sentences[$key] ?? $key);
+            }
+        }
+
+        foreach ($sentences as $key => $text) {
+            $texts["{$area} \"{$key}\""] = $text;
+        }
+
+        foreach (glob(lang_path("{$area}/{$locale}/*.php")) ?: [] as $file) {
+            foreach (Arr::dot([basename($file, '.php') => require $file]) as $key => $text) {
+                if (is_string($text)) {
+                    $texts["{$area} {$key}"] = $text;
+                }
+            }
+        }
+    }
+
+    return $texts;
+}
+
+/** Keys whose text a template could produce, kept apart for the reason beside them. */
+const TEMPLATE_TEXT_EXCEPTIONS = [
+    // Menus translate the key the navigation catalog sends with each action.
+    '/^admin shell\\.actions\\.new_\\w+\\.title$/',
+    '/^admin action_window\\.flows\\.new_meeting$/',
+    // "Everyone", said of access; not a list of member records.
+    '/^admin (access\\.baseline\\.locked|responsibilities\\.matrix\\.everyone)$/',
+    // The name of a notification type and of a tour step.
+    '/^admin notifications\\.types\\.support_request_created\\.label$/',
+    '/^admin tutorials\\.(atstovavimas_overview\\.create_meeting|admin_home\\.all_sections)\\.title$/',
+    // "Skyriai" of the menu, not of the wiki.
+    '/^admin shell\\.chrome\\.(all|no)_sections$/',
+];
+
+test('no text repeats what entityText() or deleteDialog() already says', function (): void {
+    $templates = require lang_path('admin/lt/entity_actions.php');
+    $plain = fn (string $text): string => mb_strtolower(rtrim(trim($text), '.…?'));
+    $shared = [];
+
+    foreach (require lang_path('admin/lt/entities.php') as $entity => $forms) {
+        if (! is_array($forms) || ! isset($forms['accusative'])) {
+            continue;
+        }
+
+        [$one, $plural, $many] = explode('|', $forms['model']);
+        $replace = [':one' => $one, ':plural' => $plural, ':many' => $many, ':Many' => $many, ':object' => $forms['accusative']];
+
+        foreach ($templates as $action => $template) {
+            $text = is_array($template) ? $template[$forms['gender']] : $template;
+            $shared[$plain(strtr($text, $replace))] = "entityText('{$action}', '{$entity}')";
+        }
+
+        $shared[$plain("Ištrinti {$forms['accusative']} visam laikui")] = "deleteDialog(name, { entity: '{$entity}', forever: true })";
+    }
+
+    $repeated = [];
+
+    foreach (allTexts('lt') as $key => $text) {
+        // entityText() exists only in the admin.
+        if (! str_starts_with($key, 'admin ') || Arr::first(TEMPLATE_TEXT_EXCEPTIONS, fn (string $pattern): bool => (bool) preg_match($pattern, $key))) {
+            continue;
+        }
+
+        if (isset($shared[$plain($text)])) {
+            $repeated[] = "{$key} says \"{$text}\": use {$shared[$plain($text)]}";
+        }
+    }
+
+    expect($repeated)->toBeEmpty(implode("\n", $repeated));
+});
+
+test('entityText() and deleteDialog() name entities that have every noun form', function (): void {
+    $entities = require lang_path('admin/lt/entities.php');
+    $unknown = [];
+
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('js'))) as $file) {
+        if (! in_array($file->getExtension(), ['vue', 'ts'], true) || str_contains($file->getPathname(), '/__tests__/')) {
+            continue;
+        }
+
+        $source = (string) file_get_contents($file->getPathname());
+        preg_match_all("/entityText\([^()]*?,\s*'(\w+)'\)/", $source, $texts);
+        preg_match_all("/deleteDialog\([^{}]*\{[^{}]*?entity: '(\w+)'/", $source, $dialogs);
+
+        foreach ([...$texts[1], ...$dialogs[1]] as $entity) {
+            if (! isset($entities[$entity]['model'], $entities[$entity]['accusative'], $entities[$entity]['gender'])) {
+                $unknown[] = "{$file->getFilename()}: {$entity}";
+            }
+        }
+    }
+
+    expect($unknown)->toBeEmpty(implode("\n", $unknown));
+});
+
+/** Short keys that repeat both texts of another key. Lower it when they merge; never raise it. */
+const DUPLICATE_TEXT_CEILING = 653;
+
+test('texts repeated under two short keys only decrease', function (): void {
+    $english = allTexts('en');
+    $keys = [];
+
+    foreach (allTexts('lt') as $key => $text) {
+        if (! str_contains($key, '"') && isset($english[$key]) && trim($text) !== '') {
+            $keys["{$text} | {$english[$key]}"][] = $key;
+        }
+    }
+
+    $count = array_sum(array_map(fn (array $same): int => count($same) - 1, $keys));
+
+    expect($count)->toBeLessThanOrEqual(DUPLICATE_TEXT_CEILING, 'A new key repeats an existing text: search lang/ for it and reuse that key (.ai/rules/lang.md).')
+        ->toBeGreaterThan(DUPLICATE_TEXT_CEILING - 25, "Lower the ceiling to {$count}.");
+});
+
+/** Retired Lithuanian words: šiukšlinė is šiukšliadėžė, negrįžtamai is visam laikui. */
+test('lithuanian texts avoid retired words', function (): void {
+    $retired = array_filter(allTexts('lt'), fn (string $text): bool => (bool) preg_match('/šiukšlin|negrįžtamai/iu', $text));
+
+    expect($retired)->toBeEmpty(implode("\n", array_keys($retired)));
+});

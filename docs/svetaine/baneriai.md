@@ -75,10 +75,10 @@ Norėdamas pakeisti banerio nuorodą, pavadinimą ar paveikslėlį, sąraše pas
 
 ### Šalinimas ir atkūrimas
 
-- **Perkėlimas į šiukšlinę:** veiksmų meniu **⋯** pasirink **Ištrinti**. Baneris perkeliamas į šiukšlinę ir nustoja būti rodomas svetainėje.
-- **Šiukšlinės peržiūra:** sąrašo viršuje spausk mygtuką **Šiukšlinė**. Čia pateikiami pašalinti baneriai.
-- **Atkūrimas:** šiukšlinėje prie pašalinto banerio pasirink **Atkurti**. Baneris grąžinamas į sąrašą.
-- **Galutinis ištrynimas:** šiukšlinėje pasirink **Ištrinti visam laikui**. Šis veiksmas negrįžtamas (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
+- **Perkėlimas į šiukšliadėžę:** veiksmų meniu **⋯** pasirink **Ištrinti**. Baneris perkeliamas į šiukšliadėžę ir nustoja būti rodomas svetainėje.
+- **Šiukšliadėžės peržiūra:** sąrašo viršuje spausk mygtuką **Šiukšliadėžė**. Čia pateikiami pašalinti baneriai.
+- **Atkūrimas:** šiukšliadėžėje prie pašalinto banerio pasirink **Atkurti**. Baneris grąžinamas į sąrašą.
+- **Galutinis ištrynimas:** šiukšliadėžėje pasirink **Ištrinti visam laikui**. Šis veiksmas negrįžtamas (veiksmas prieinamas su atsakomybe **Pilnai administruoti ir matyti vusa.lt** ir superadministratoriui).
 
 ## Kas ką gali {#teises}
 
@@ -88,7 +88,7 @@ Norėdamas pakeisti banerio nuorodą, pavadinimą ar paveikslėlį, sąraše pas
 | Sukurti banerį | – | ✓ (savo padaliniui) | ✓ (visai organizacijai ir padaliniams) |
 | Keisti būseną (aktyvus / neaktyvus) | – | ✓ (savo padalinio) | ✓ (visų) |
 | Redaguoti banerį | – | ✓ (savo padalinio) | ✓ (visų) |
-| Ištrinti į šiukšlinę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
+| Ištrinti į šiukšliadėžę / atkurti | – | ✓ (savo padalinio) | ✓ (visų) |
 | Ištrinti visam laikui | – | – | ✓ |
 
 ::: info Padalinio ir centrinio biuro atskyrimas

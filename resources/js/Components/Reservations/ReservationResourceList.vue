@@ -88,7 +88,7 @@
 
     <ConfirmDialog
       v-model:open="removeOpen"
-      :title="$t('Pašalinti išteklių?')"
+      :title="`${entityText('remove', 'resource')}?`"
       :description="$t('Išteklius bus pašalintas iš šios rezervacijos.')"
       :confirm-label="$t('common.remove')"
       destructive

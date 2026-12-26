@@ -64,7 +64,7 @@
         </CollectionRowList>
       </section>
       <p v-if="!sections.length" class="text-sm text-muted-foreground">
-        {{ $t('learning_library.section_manager.empty') }}
+        {{ entityText('empty', 'knowledgeSection') }}
       </p>
     </template>
 
@@ -106,7 +106,7 @@
       </Button>
     </div>
   </SheetForm>
-  <ConfirmDialog v-model:open="confirmOpen" :title="$t('learning_library.section_manager.delete_title')" :description="$t('learning_library.section_manager.delete_description')" :confirm-label="$t('common.delete')" destructive @confirm="destroy" />
+  <ConfirmDialog v-model:open="confirmOpen" v-bind="deleteDialog(deleting ? titleOf(deleting) : '', { entity: 'knowledgeSection', irreversible: true, note: $t('learning_library.section_manager.delete_description') })" @confirm="destroy" />
 </template>
 
 <script setup lang="ts">
@@ -126,6 +126,8 @@ import { Textarea } from '@/Components/ui/textarea';
 import { DatePicker } from '@/Components/ui/date-picker';
 import { KnowledgeSectionKind } from '@/Types/enums';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
+import { entityText } from '@/Utils/entityText';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import type { LearningSectionOption, LearningSectionScopes } from './types';
 

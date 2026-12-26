@@ -125,7 +125,7 @@ neįtraukiamas, nebent jis jau buvo dokumentas anksčiau.
 Padalinys lemia, kas failą mato ir tvarko: padalinio dokumentus tvarkantis narys mato tik savo padalinio
 failus. Failas be padalinio rodomas tik visų padalinių dokumentus tvarkantiems.
 
-Failui grįžus į SharePoint (pvz., atkūrus iš šiukšlinės), jis vėl įgauna ankstesnę būseną.
+Failui grįžus į SharePoint (pvz., atkūrus iš šiukšliadėžės), jis vėl įgauna ankstesnę būseną.
 Trumpoji nuoroda `vusa.lt/d/…` veikia tik paskelbtam dokumentui; vėl paskelbus, ta pati nuoroda
 vėl veikia.
 

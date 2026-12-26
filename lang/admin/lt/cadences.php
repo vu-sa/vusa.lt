@@ -50,8 +50,5 @@ return [
         'anchor_not_allowed' => 'Šio posėdžio negalima naudoti kaip kadencijos ribos.',
     ],
 
-    'delete' => [
-        'title' => 'Ištrinti kadenciją?',
-        'description' => 'Kadencija :label bus pašalinta. Pareigybių laikotarpiai nesikeis, bet nebeturės pagal ką lygiuotis.',
-    ],
+    'delete_note' => 'Pareigybių laikotarpiai nesikeis, bet nebeturės pagal ką lygiuotis.',
 ];

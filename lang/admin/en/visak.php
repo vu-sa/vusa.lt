@@ -71,7 +71,6 @@ return [
             'misaligned_hint' => 'Complete; no decision matches the student position',
             'complete_hint' => 'Complete, with no votes or nothing to compare',
             'incomplete_hint' => 'Votes or decisions are missing',
-            'no_items_hint' => 'No agenda items yet',
             'no_access_hint' => 'A related institution\'s meeting you cannot see into',
             'types' => 'Meeting format',
             'in_person' => 'In-person meeting',

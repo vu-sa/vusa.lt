@@ -160,10 +160,7 @@
 
     <ConfirmDialog
       :open="pendingDelete?.kind === 'folder'"
-      :title="$t('files.ui.confirm_delete_folder_title')"
-      :description="$t('files.ui.confirm_delete_folder_body', { name: deleteFolderName })"
-      :confirm-label="$t('common.delete')"
-      destructive
+      v-bind="deleteDialog(deleteFolderName, { entity: 'folder', irreversible: true })"
       @update:open="(open) => !open && (pendingDelete = null)"
       @confirm="confirmDelete"
     />
@@ -210,6 +207,7 @@ import { SessionExpiredError } from '@/Composables/apiRequest';
 import { uploadFiles, type UploadedFileResult } from '@/Composables/useFileUpload';
 import { useToasts } from '@/Composables/useToasts';
 import { getFileExtension } from '@/Utils/fileIcons';
+import { deleteDialog } from '@/Utils/deleteDialog';
 
 import CreateFolderDialog from './Components/CreateFolderDialog.vue';
 import DeleteFilesDialog from './Components/DeleteFilesDialog.vue';

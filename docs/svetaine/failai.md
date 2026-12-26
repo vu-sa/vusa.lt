@@ -140,7 +140,7 @@ Failus ir aplankus galima pervadinti, failus – perkelti į kitą aplanką, o t
 Prieš trinant failą, sistema leidžia apsisaugoti nuo puslapių sugadinimo:
 
 - **Naudojimo patikra:** failo informacijos skydelyje spausk **Tikrinti naudojimą**. Rastas vietas
-  galima atidaryti iš rezultatų. Patikra apima ir juodraščius bei įrašus šiukšlinėje.
+  galima atidaryti iš rezultatų. Patikra apima ir juodraščius bei įrašus šiukšliadėžėje.
 - **Trynimas:** pasirink **Ištrinti**. Trynimo lange pirmiausia spausk **Tikrinti naudojimą** – mygtukas **Ištrinti** įsijungia tik po patikros. Jei failas kur nors naudojamas, matysi, kur – ištrinti vis tiek galima, bet tos nuorodos nustos veikti.
 - **Kelių failų trynimas:** pažymėk kelis failus ir apačios juostoje spausk **Ištrinti**. Patikra vyksta iš karto visiems pažymėtiems failams; naudojami failai išvardijami su vietomis, kur jie naudojami.
 - **Aplanko trynimas:** aplanko meniu **⋯** pasirink **Ištrinti aplanką**. Ištrinti galima tik tuščią aplanką – jei jame dar yra failų ar poaplankių, meniu parodo, kiek jų liko.

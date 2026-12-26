@@ -71,7 +71,6 @@ return [
             'misaligned_hint' => 'Užpildyta; nė vienas sprendimas nesutampa su studentų pozicija',
             'complete_hint' => 'Užpildyta, bet balsavimų nėra arba nėra su kuo palyginti',
             'incomplete_hint' => 'Trūksta balsavimų ar sprendimų',
-            'no_items_hint' => 'Darbotvarkės klausimų dar nėra',
             'no_access_hint' => 'Susijusios institucijos posėdis, kurio duomenų nematai',
             'types' => 'Posėdžio forma',
             'in_person' => 'Gyvas posėdis',

@@ -328,8 +328,8 @@ return [
     'no_icon' => 'Be ikonos',
     // Collapsed block summaries
     'summary_no_title' => '(be pavadinimo)',
-    'summary_images' => '{0} :count nuotraukų|{1} :count nuotrauka|[2,9] :count nuotraukos|[10,20] :count nuotraukų|{21} :count nuotrauka|[22,29] :count nuotraukos|[30,30] :count nuotraukų|{31} :count nuotrauka|[32,39] :count nuotraukos|[40,*] :count nuotraukų',
-    'summary_rows' => '{0} :count eilučių|{1} :count eilutė|[2,9] :count eilutės|[10,20] :count eilučių|{21} :count eilutė|[22,29] :count eilutės|[30,30] :count eilučių|{31} :count eilutė|[32,39] :count eilutės|[40,*] :count eilučių',
+    'summary_images' => ':count nuotrauka|:count nuotraukos|:count nuotraukų',
+    'summary_rows' => ':count eilutė|:count eilutės|:count eilučių',
     // Editor chrome
     'delete_block' => 'Ištrinti bloką',
     'width' => 'Plotis',
@@ -530,7 +530,6 @@ return [
     'link_tab_wiki' => 'Wiki įrašas',
     'link_wiki_target' => 'Įrašas',
     'link_wiki_search' => 'Ieškoti įrašo…',
-    'link_wiki_empty' => 'Įrašų nerasta',
     'link_wiki_text_hint' => 'Palikus tuščią, bus rodomas įrašo pavadinimas.',
 
     // Timetable

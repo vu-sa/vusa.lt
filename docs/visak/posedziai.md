@@ -228,7 +228,7 @@ Jei kita institucija perdavė klausimų, jie siūlomi pirmiausia: [Klausimai iš
   atveria SharePoint langą: pasirinkti archyvo failai susiejami su posėdžiu, o dar neperžiūrėti
   ir paskelbiami. Failas turi priklausyti posėdžio institucijos padaliniui (padalinys nurodomas
   SharePoint).
-- **Ištrinti** – posėdis patenka į [šiukšlinę](/pagrindai/platforma#siuksline) kartu su
+- **Ištrinti** – posėdis patenka į [šiukšliadėžę](/pagrindai/platforma#siuksline) kartu su
   darbotvarke, balsavimais ir pastabomis, o jo užduotys pašalinamos. Atkūrus grįžta viskas, o
   neužbaigta darbotvarkės užduotis sukuriama iš naujo. Posėdis, sukurtas mažiau nei prieš parą ir
   dar tuščias (be darbotvarkės, failų, dokumentų, komentarų ir kalendoriaus įrašo), ištrinamas visam
@@ -281,13 +281,13 @@ pakeitimai matomi posėdžio istorijoje.
 Einamų pareigybių institucijų posėdžius galima matyti ir iš kitų laikotarpių, tačiau tai savaime
 neleidžia jų redaguoti. Atsakomybės redagavimo apimtis **Savo institucijų, visų kadencijų** leidžia keisti visus
 teisę suteikiančių pareigybių institucijų posėdžius, nepriklausomai nuo posėdžio datos.
-Posėdžių kūrimas ir perkėlimas į šiukšlinę reikalauja atskirų teisių.
+Posėdžių kūrimas ir perkėlimas į šiukšliadėžę reikalauja atskirų teisių.
 
 <ChangelogNote date="2026-10-21" title="Paieška rodo ir pareigų laikotarpio posėdžius">
 
 Automatiškai prieinami posėdžiai randami sąraše ir paieškoje be papildomos atsakomybės, taip pat
 ir pasibaigus pareigoms. Kiti institucijos posėdžiai ir ankstesnės darbotvarkės siūlomi tik tada,
-kai narys gali juos matyti. Turintiems teisę atkurti posėdį jis rodomas šiukšlinėje; kūrimo teisės tam nereikia.
+kai narys gali juos matyti. Turintiems teisę atkurti posėdį jis rodomas šiukšliadėžėje; kūrimo teisės tam nereikia.
 
 </ChangelogNote>
 
@@ -305,7 +305,7 @@ Institucija, susieta su tavo institucija [ryšiu](/sistema/rysiai), leidžia mat
 posėdžius (vienpusis ryšys – tik kryptimi nuo tavo institucijos). Paskirtas sekretorius taip pat
 mato prižiūrimos institucijos posėdžius; tai savaime nesuteikia redagavimo teisės. **Revizuoti VU SA
 veiklą** leidžia matyti visų padalinių posėdžius ir fiksuoti, keisti bei trinti savo institucijų
-posėdžius. Negrįžtamai ištrinti gali **Pilnai administruoti ir matyti vusa.lt** ir
+posėdžius. Visam laikui ištrinti gali **Pilnai administruoti ir matyti vusa.lt** ir
 superadministratorius; kitos atsakomybės šios teisės neturi.
 
 <ChangelogNote date="2026-10-20" title="Darbotvarkę pildo ir buvę nariai">
@@ -322,7 +322,7 @@ dieną. Dabar juos pildo ir posėdžio metu buvę institucijos nariai.
 | Užregistruojamas posėdis be darbotvarkės | Atstovai (arba kadencijos sekretoriai) | Užduotį **„Sukurti posėdžio darbotvarkės klausimus“**, terminas – 3 dienos po posėdžio |
 | Posėdis įgyja darbotvarkę | Tie patys | Užduotį **„Užpildyti darbotvarkės klausimų informaciją“**, terminas – 7 dienos po posėdžio; darbotvarkės kūrimo užduotis užbaigiama |
 | Pildomi punktai | – | Užduoties eiga (pvz., „1 iš 2“) atnaujinama; užpildžius visus, užduotis užbaigiama. Jei punktas vėl tampa nepilnas – užduotis atveriama |
-| Posėdis perkeliamas į šiukšlinę / atkuriamas | Tie patys | Neužbaigtos užduotys pašalinamos, užbaigtos ir atšauktos lieka; atkūrus vėl atsiranda darbotvarkės kūrimo arba pildymo užduotis (jei darbotvarkė jau užpildyta arba užduotis buvo atšaukta – ne) |
+| Posėdis perkeliamas į šiukšliadėžę / atkuriamas | Tie patys | Neužbaigtos užduotys pašalinamos, užbaigtos ir atšauktos lieka; atkūrus vėl atsiranda darbotvarkės kūrimo arba pildymo užduotis (jei darbotvarkė jau užpildyta arba užduotis buvo atšaukta – ne) |
 | Užregistruojamas posėdis | Koordinatoriai, institucijos sekretoriai ir sekėjai, taip pat gavusieji darbotvarkės užduotį | Pranešimą apie naują posėdį |
 | Užpildoma visa darbotvarkė | Koordinatoriai ir sekėjai; turėjusieji užduotį gauna pranešimą, kad ji užbaigta | Pranešimą, kad darbotvarkė užpildyta |
 | Prieš posėdį | Posėdžio dieną pareigas einantys nariai ir sekretoriai | Priminimą (numatytai **prieš 24 valandas**) |

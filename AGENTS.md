@@ -112,6 +112,18 @@ Container Git metadata is inaccessible. Give Pint explicit paths and run Pest fi
 | `lang/{admin,public,shared}/{lt,en}/` PHP files for nested translations | New sentence keys in `lang/{admin,public,shared}/*.json` |
 | `vendor/bin/sail` for every CLI command | Run PHP/Node/Composer outside Sail |
 
+## Strings
+
+Most texts you need already exist. Before adding one, search `lang/` for the Lithuanian **and** the English wording.
+
+1. Take the first that fits: `common.*` → `entityText()`, `deleteDialog()` or PHP `entityMessage()` → a key in the feature's own file → a new short key.
+2. Never write a sentence per model ("Ieškoti naujienų", "Žyma ištrinta"). Give a new model its noun forms in `entities.php` and the shared texts follow.
+3. Ask whether the text is needed at all. A lead or description that repeats the title goes.
+4. Write `lt` and `en` in the same change, with the glossary's words, in the narrowest of `admin`, `public` and `shared`.
+5. Remove a key with its last use.
+
+`TranslationIntegrityTest` and `UnusedTranslationTest` enforce this. Templates, noun forms and glossary: `.ai/rules/lang.md`.
+
 ## Comments
 
 Default to none. A comment earns its place by saying something the code cannot.

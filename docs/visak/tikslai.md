@@ -172,7 +172,7 @@ pavyko, kas ne ir kodėl. Tai padeda kitai kadencijai perimti darbą.
 ### Ištrinti tikslą
 
 Tikslo puslapyje **⋯ → Ištrinti tikslą** arba formos apačioje. Tikslas ištrinamas **visam
-laikui** kartu su jo veiksmais – šiukšlinės tikslai neturi. Susietos problemos lieka, bet
+laikui** kartu su jo veiksmais – šiukšliadėžės tikslai neturi. Susietos problemos lieka, bet
 veiksmai, kurie buvo skaičiuojami ir tikslui, ištrinami.
 
 ### Filtruoti ir ieškoti

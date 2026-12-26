@@ -63,7 +63,7 @@
                 </button>
               </li>
               <li v-if="!wikiOptions.length" class="px-3 py-2 text-sm text-muted-foreground">
-                {{ $t('rich-content.link_wiki_empty') }}
+                {{ entityText('not_found', 'knowledgeItem') }}
               </li>
             </ul>
           </div>

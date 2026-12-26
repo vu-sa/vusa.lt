@@ -9,7 +9,7 @@
         <span class="tabular-nums">{{ transChoice('learning.wiki.alphabet_lead', pages.length, { count: String(pages.length) }) }}</span>
       </p>
       <Button v-if="editing" type="button" variant="outline" voice="sentence" size="sm" data-testid="edit-section" @click="editOpen = true">
-        <Pencil class="size-4" aria-hidden="true" />{{ $t('learning_library.section_manager.edit_action') }}
+        <Pencil class="size-4" aria-hidden="true" />{{ entityText('edit', 'knowledgeSection') }}
       </Button>
       <Button v-if="canReorder && pages.length > 1 && !reordering" type="button" variant="outline" voice="sentence" size="sm" data-testid="reorder-section-items" @click="startReorder">
         <ArrowDownUp class="size-4" aria-hidden="true" />{{ $t('Keisti tvarką') }}
@@ -83,6 +83,7 @@ import WikiPageList from '@/Features/Admin/Knowledge/WikiPageList.vue';
 import LearningSectionsSheet from '@/Features/Admin/Learning/LearningSectionsSheet.vue';
 import type { LearningSectionOption, LearningSectionScopes } from '@/Features/Admin/Learning/types';
 import type { WikiPageSummary, WikiSection } from '@/Types/learning';
+import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
   section: WikiSection;

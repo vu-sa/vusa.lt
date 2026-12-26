@@ -56,7 +56,7 @@ return [
         'collapse_group' => 'Suskleisti pareigybę',
         'expand_group' => 'Išskleisti pareigybę',
         'truncated' => 'Rodomi tik pirmi :max įrašai. Pasirink konkrečias pareigybes.',
-        'blocked_summary' => '{1} :count įrašas praleistas|[2,9] :count įrašai praleisti|[10,*] :count įrašų praleista',
+        'blocked_summary' => ':count įrašas praleistas|:count įrašai praleisti|:count įrašų praleista',
         'select_group' => 'Pažymėti visus grupėje',
 
         'empty' => [
@@ -156,7 +156,7 @@ return [
         ],
 
         'staging' => [
-            'dirty_count' => '{1} :count nesaugotas pakeitimas|[2,9] :count nesaugoti pakeitimai|[10,*] :count nesaugotų pakeitimų',
+            'dirty_count' => ':count nesaugotas pakeitimas|:count nesaugoti pakeitimai|:count nesaugotų pakeitimų',
             'clean' => 'Viskas išsaugota.',
             'preview' => 'Peržiūrėti',
             'discard' => 'Atšaukti',

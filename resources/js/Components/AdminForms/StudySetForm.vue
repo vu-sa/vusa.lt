@@ -101,7 +101,7 @@
 
       <Button variant="outline" type="button" class="pointer-coarse:min-h-11" @click="addCourse">
         <Plus class="size-4" />
-        {{ $t("Pridėti dalyką") }}
+        {{ entityText('add', 'studySetCourse') }}
       </Button>
     </FormSection>
 

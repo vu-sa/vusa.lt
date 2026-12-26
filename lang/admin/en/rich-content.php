@@ -530,7 +530,6 @@ return [
     'link_tab_wiki' => 'Wiki entry',
     'link_wiki_target' => 'Entry',
     'link_wiki_search' => 'Search entries…',
-    'link_wiki_empty' => 'No entries found',
     'link_wiki_text_hint' => 'If left empty, the entry title is shown.',
 
     // Timetable
