@@ -159,7 +159,10 @@ function isComfortablyInView(entry: IntersectionObserverEntry): boolean {
 
 useIntersectionObserver(
   anchorRef,
-  ([entry]) => {
+  (entries) => {
+    // A busy page delivers several scroll steps at once; only the last one is still true.
+    const entry = entries.at(-1);
+
     if (!entry || canHover.value || props.isDismissed) return;
 
     if (isComfortablyInView(entry)) {

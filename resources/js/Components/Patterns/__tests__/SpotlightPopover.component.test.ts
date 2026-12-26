@@ -126,6 +126,17 @@ describe('Onboarding/SpotlightPopover.vue', () => {
       expect(panel()).toBeNull();
     });
 
+    it('stays closed when one batch reports the trigger entering and leaving view', async () => {
+      vi.useFakeTimers();
+      stubTouchDevice();
+      mountPopover();
+      await nextTick();
+
+      observerCallback!([{ isIntersecting: true, intersectionRatio: 1 }, { isIntersecting: false, intersectionRatio: 0 }]);
+      await vi.advanceTimersByTimeAsync(700);
+      expect(panel()).toBeNull();
+    });
+
     it('stays closed once dismissed', async () => {
       vi.useFakeTimers();
       stubTouchDevice();
