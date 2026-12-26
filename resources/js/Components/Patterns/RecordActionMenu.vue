@@ -22,7 +22,8 @@
             :disabled="action.disabled || action.loading"
             :aria-busy="action.loading || undefined"
             :aria-disabled="action.disabled || action.loading || undefined"
-            :class="['pointer-coarse:min-h-11', action.destructive && 'text-destructive focus:text-destructive', (action.disabled || action.loading) && 'pointer-events-none opacity-50']"
+            :variant="action.destructive ? 'destructive' : 'default'"
+            :class="(action.disabled || action.loading) && 'pointer-events-none opacity-50'"
             :as-child="Boolean(action.href)"
             @select="!action.href && select(action)"
           >

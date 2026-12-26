@@ -36,7 +36,7 @@
         </span>
       </button>
     </PopoverTrigger>
-    <PopoverContent class="w-[min(24rem,calc(100vw-2rem))] p-0" align="end" :data-slot="popoverSlot" v-on="contentListeners">
+    <PopoverContent class="w-[min(24rem,calc(100vw-2rem))] overflow-hidden p-0" align="end" :data-slot="popoverSlot" v-on="contentListeners">
       <p class="border-b border-border px-3 py-2 text-2xs u-caps text-muted-foreground">
         <slot name="popover-title" :count="users.length">
           {{ popoverTitle ?? $t('Naudotojai') }} · {{ users.length }}
@@ -101,7 +101,7 @@
             </Avatar>
           </button>
         </PopoverTrigger>
-        <PopoverContent class="w-[min(24rem,calc(100vw-2rem))] p-0" align="end" :data-slot="popoverSlot" v-on="contentListeners">
+        <PopoverContent class="w-[min(24rem,calc(100vw-2rem))] overflow-hidden p-0" align="end" :data-slot="popoverSlot" v-on="contentListeners">
           <p class="border-b border-border px-3 py-2 text-2xs u-caps text-muted-foreground">
             <slot name="popover-title" :count="hiddenUsers.length">
               {{ popoverTitle ?? $t('Other users') }} · {{ hiddenUsers.length }}

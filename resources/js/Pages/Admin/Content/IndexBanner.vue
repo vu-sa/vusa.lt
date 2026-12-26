@@ -40,7 +40,7 @@
                 <img :src="item.image_url" :alt="item.title" class="size-full object-cover">
               </button>
             </HoverCardTrigger>
-            <HoverCardContent class="w-80 overflow-hidden rounded-none p-2 shadow-none sm:w-96">
+            <HoverCardContent class="w-80 overflow-hidden p-2 sm:w-96">
               <img :src="item.image_url" :alt="item.title" class="max-h-72 w-full object-contain">
             </HoverCardContent>
           </HoverCard>
@@ -93,7 +93,7 @@
               <img :src="item.image_url" :alt="item.title" class="size-full object-cover">
             </button>
           </HoverCardTrigger>
-          <HoverCardContent class="w-80 overflow-hidden rounded-none p-2 shadow-none sm:w-96">
+          <HoverCardContent class="w-80 overflow-hidden p-2 sm:w-96">
             <img :src="item.image_url" :alt="item.title" class="max-h-72 w-full object-contain">
           </HoverCardContent>
         </HoverCard>
