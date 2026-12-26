@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { jsonHeaders } from '@/Composables/apiRequest';
+
 import { createLiveTransport, liveUpdatesHeld, onLiveUpdate } from '../inertiaLive';
 
 function fakeEcho(status = 'connecting') {
@@ -158,6 +160,14 @@ describe('live transport', () => {
     fake.deliver(payload);
     expect(refresh).toHaveBeenCalledOnce();
     leave();
+  });
+
+  it('sends the socket id with API requests, so the tab does not hear its own save', async () => {
+    const leave = createLiveTransport(fakeEcho().load).subscribe(meeting, 'record.updated', vi.fn());
+    await vi.advanceTimersByTimeAsync(0);
+    expect(jsonHeaders(false)).toMatchObject({ 'X-Socket-ID': '1.2' });
+    leave();
+    expect(jsonHeaders(false)).not.toHaveProperty('X-Socket-ID');
   });
 
   it('never subscribes when the page was left before Echo loaded', async () => {

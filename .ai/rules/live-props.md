@@ -25,4 +25,4 @@ paths:
 - A deleted record is announced, never reloaded: its 404 would open over the reader's work.
 - `inertiaLive.ts` holds every refresh while a dialog is open or a text field has focus. Do not add live props to a page that autosaves its own form.
 - Show another person's change with `useLiveChanges`: `LiveUpdateMark` in the record's `eyebrow-action` slot and `LIVE_WASH_CLASS` on changed rows. No toasts; those answer the reader's own actions.
-- `apiRequest` sends `X-Socket-ID`, so a tab never hears its own save. Other request helpers must send it too.
+- `apiRequest` sends `X-Socket-ID` (the transport registers it), so a tab never hears its own save. Other request helpers must send it too.

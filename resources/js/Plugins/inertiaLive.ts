@@ -2,6 +2,8 @@ import type { LiveTransport } from '@inertiajs/core';
 import { createEchoTransport } from '@inertiajs/core/echo';
 import { ref } from 'vue';
 
+import { sendSocketIdFrom } from '@/Composables/apiRequest';
+
 export interface LiveActor {
   id: string;
   name: string;
@@ -88,6 +90,9 @@ export function createLiveTransport(loadEcho = () => import('@/echo')): LiveTran
   const deletedChannels = new Set<string>();
   const inner = createEchoTransport({ echo: () => echoModule!.initEcho(), echoIsConfigured: () => echoModule !== null });
 
+  const socketId = () => inner.socketId?.() ?? null;
+  sendSocketIdFrom(socketId);
+
   function reportStatus(connected: boolean): void {
     if (!connected) {
       dropped ||= connectedBefore;
@@ -143,7 +148,7 @@ export function createLiveTransport(loadEcho = () => import('@/echo')): LiveTran
         unsubscribe?.();
       };
     },
-    socketId: () => inner.socketId?.() ?? null,
+    socketId,
     onStatusChange(callback) {
       onStatus = callback;
 

@@ -1,4 +1,3 @@
-import { socketId } from '@inertiajs/core';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { toast } from 'vue-sonner';
@@ -70,8 +69,15 @@ export function csrfHeaders(): Record<string, string> {
   return typeof propToken === 'string' && propToken !== '' ? { 'X-CSRF-TOKEN': propToken } : {};
 }
 
+let socketId: () => string | null = () => null;
+
+/** Set by the live transport. Importing Inertia's own resolver would load all of its core into every spec. */
+export function sendSocketIdFrom(resolve: () => string | null): void {
+  socketId = resolve;
+}
+
 export function jsonHeaders(withBody: boolean): Record<string, string> {
-  const socket = socketId.resolve();
+  const socket = socketId();
 
   return {
     'Accept': 'application/json',
