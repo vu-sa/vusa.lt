@@ -123,9 +123,7 @@ class RichContentDemoPagesSeeder extends Seeder
             'content_id' => $content->id,
             'tenant_id' => $tenant->id,
             'is_active' => true,
-            // Both source pages are full-width, section-driven layouts with no ToC-worthy
-            // long-form text — 'wide' + no sidebar matches them far better than 'default'.
-            'layout' => 'wide',
+            // Both source pages are built from sections, with no long text to list.
             'show_table_of_contents' => false,
             // Each page opens with its own hero, which already carries a title —
             // the plain page <h1> above it would just be a duplicate.

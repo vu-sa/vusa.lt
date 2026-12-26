@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Actions\PairTranslatedRecord;
 use App\Contracts\ImageMediaOwner;
-use App\Enums\PageLayoutEnum;
 use App\Models\Traits\HasHighlights;
 use App\Models\Traits\HasImageMedia;
 use App\Models\Traits\HasPublicSearchMirror;
@@ -101,10 +100,6 @@ class Page extends Model implements ImageMediaOwner, Sitemapable
     #[\Override]
     protected static function booted()
     {
-        static::saving(function ($page): void {
-            $page->layout = (PageLayoutEnum::tryFrom((string) $page->layout) ?? PageLayoutEnum::default())->value;
-        });
-
         static::saved(function (Page $page): void {
             $page->flushPublicCaches();
 

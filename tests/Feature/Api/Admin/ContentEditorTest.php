@@ -134,35 +134,35 @@ test('manual saves persist page metadata and refuse stale record versions', func
     expect($this->page->fresh()->title)->not->toBe('Stale title');
 });
 
-test('page creation accepts the retired focused layout from the editor', function (): void {
+test('page creation accepts a retired layout from an old recovery copy', function (string $layout): void {
     $snapshot = [
         'title' => 'Recovered page',
         'lang' => 'lt',
         'is_active' => true,
         'tenant_id' => $this->tenant->id,
-        'layout' => 'focused',
+        'layout' => $layout,
         'show_table_of_contents' => true,
         'content' => ['parts' => [['type' => 'tiptap', 'json_content' => ['type' => 'doc'], 'order' => 0]]],
     ];
 
     $response = $this->actingAs($this->admin)->postJson(route('api.v1.admin.contentEditor.pages.store'), $snapshot)
-        ->assertOk()->assertJsonPath('data.layout', 'default');
+        ->assertOk()->assertJsonMissingPath('data.layout');
 
     $page = Page::findOrFail($response->json('data.id'));
-    expect($page->layout)->toBe('default')->and($page->show_table_of_contents)->toBeFalse();
-});
+    expect($page->show_table_of_contents)->toBeFalse();
+})->with(['focused', 'wide']);
 
-test('a page update accepts the retired focused layout from the editor', function (): void {
+test('a page update accepts a retired layout from an old recovery copy', function (string $layout): void {
     $snapshot = app(ContentEditorService::class)->snapshot($this->page);
-    $snapshot['layout'] = 'focused';
+    $snapshot['layout'] = $layout;
     $snapshot['show_table_of_contents'] = true;
 
     $this->actingAs($this->admin)->patchJson(route('api.v1.admin.contentEditor.pages.update', $this->page), $snapshot)
-        ->assertOk()->assertJsonPath('data.layout', 'default');
+        ->assertOk()->assertJsonMissingPath('data.layout');
 
     $page = $this->page->fresh();
-    expect($page->layout)->toBe('default')->and($page->show_table_of_contents)->toBeFalse();
-});
+    expect($page->show_table_of_contents)->toBeFalse();
+})->with(['focused', 'wide']);
 
 test('resubmitting unchanged highlights preserves the editor version', function (?string $stored): void {
     DB::table('pages')->where('id', $this->page->id)->update([
