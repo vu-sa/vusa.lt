@@ -166,16 +166,16 @@ export const MeetingTooltip = meta.story({
     const meeting = () => canvas.getByRole('link', { name: /Senato posėdis/ });
     await canvas.findByRole('link', { name: /Senato posėdis/ });
     const user = userEvent.setup();
-    // The first layout pass redraws the chart and replaces the node under the pointer.
+    // A layout pass at any point redraws the chart and drops the hovered node's agenda, so the whole hover is retried.
     await waitFor(async () => {
       await user.unhover(meeting());
       await user.hover(meeting());
       expect(tooltip()).toBeVisible();
       expect(tooltip()).toHaveTextContent(/Kraunama darbotvarkė/i);
-    });
-    // Complete the fixture response without moving the pointer off the meeting.
-    canvas.getByRole('button', { name: 'Įkelti darbotvarkę' }).click();
-    await waitFor(() => expect(tooltip()).toHaveTextContent('Studijų programos keitimas'));
+      // Complete the fixture response without moving the pointer off the meeting.
+      canvas.getByRole('button', { name: 'Įkelti darbotvarkę' }).click();
+      await waitFor(() => expect(tooltip()).toHaveTextContent('Studijų programos keitimas'), { timeout: 300 });
+    }, { timeout: 5000 });
 
     await user.unhover(meeting());
     await waitFor(() => expect(tooltip()).not.toBeVisible());
