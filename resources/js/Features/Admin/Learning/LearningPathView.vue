@@ -73,7 +73,7 @@
         </section>
       </li>
     </ol>
-    <EmptyState v-else :title="$t('learning.path.empty_title')" :description="$t('learning.path.empty_description')" />
+    <EmptyState v-else heading-tag="h2" :title="$t('learning.path.empty_title')" :description="$t('learning.path.empty_description')" />
 
     <section v-if="path.meetingPrep.length" data-slot="meeting-prep" aria-labelledby="meeting-prep-title">
       <header class="flex flex-wrap items-center gap-x-3 gap-y-2">

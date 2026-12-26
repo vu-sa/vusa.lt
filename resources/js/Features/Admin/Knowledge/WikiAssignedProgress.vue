@@ -7,23 +7,25 @@
       <dd class="u-display order-1 text-4xl leading-none tabular-nums">
         {{ done }}<span class="text-muted-foreground">/{{ total }}</span>
       </dd>
-      <dd class="order-3 mt-2 flex h-2.5 gap-1" :aria-label="$t('learning.wiki.progress_assigned')" role="group">
-        <template v-for="priority in priorities" :key="priority.importance">
-          <div
-            v-if="priority.total"
-            :class="['min-w-0 border', priority.border]"
-            :style="{ flexGrow: priority.total, flexBasis: '0%' }"
-            role="progressbar"
-            :aria-label="$t(`learning.documents.${priority.importance}`)"
-            :aria-valuenow="priority.done"
-            :aria-valuemin="0"
-            :aria-valuemax="priority.total"
-            :data-priority="priority.importance"
-          >
-            <div :class="['h-full transition-[width]', priority.fill]" :style="{ width: `${percent(priority.done, priority.total)}%` }" />
-          </div>
-        </template>
-        <div v-if="!total" class="w-full border border-border" />
+      <dd class="order-3 mt-2">
+        <div class="flex h-2.5 gap-1" :aria-label="$t('learning.wiki.progress_assigned')" role="group">
+          <template v-for="priority in priorities" :key="priority.importance">
+            <div
+              v-if="priority.total"
+              :class="['min-w-0 border', priority.border]"
+              :style="{ flexGrow: priority.total, flexBasis: '0%' }"
+              role="progressbar"
+              :aria-label="$t(`learning.documents.${priority.importance}`)"
+              :aria-valuenow="priority.done"
+              :aria-valuemin="0"
+              :aria-valuemax="priority.total"
+              :data-priority="priority.importance"
+            >
+              <div :class="['h-full transition-[width]', priority.fill]" :style="{ width: `${percent(priority.done, priority.total)}%` }" />
+            </div>
+          </template>
+          <div v-if="!total" class="w-full border border-border" />
+        </div>
       </dd>
       <dd v-if="showLegend" class="order-4 mt-2 flex flex-wrap gap-x-3 gap-y-1 text-2xs leading-snug" data-slot="wiki-progress-legend">
         <span v-for="priority in priorities" :key="priority.importance" :class="priority.text">

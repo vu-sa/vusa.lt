@@ -61,7 +61,6 @@
     <section
       v-if="isAtLeastMd"
       data-tour="visak-timeline"
-      :aria-label="$t('visak.overview.timeline.title')"
     >
       <div ref="timelineAnchor">
         <TimelineGanttSkeleton v-if="!timelineVisible" :rows="userScopedInstitutions.length" />

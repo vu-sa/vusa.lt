@@ -60,7 +60,7 @@
     </div>
 
     <!-- The timeline is a workbench: it renders only once it is near the viewport, and never on a phone. -->
-    <section v-if="isAtLeastMd" :aria-label="$t('visak.overview.timeline.title')">
+    <section v-if="isAtLeastMd">
       <div ref="timelineAnchor">
         <TimelineGanttSkeleton v-if="!timelineVisible || !hasCurrentGanttRows" />
         <TenantTimelineSection
