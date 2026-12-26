@@ -227,9 +227,7 @@ describe('the deployment pipeline order', function (): void {
     $keys = array_keys(DeploymentRun::STEPS);
     $indexOf = fn (string $step): int|false => array_search($step, $keys, strict: true);
 
-    // search:reindex drops and recreates all 14 Typesense collections and was measured at 53-63s on
-    // every deploy — the largest avoidable slice of downtime, paid even for a CSS-only change. It is
-    // non-critical, so running it with the site up degrades search instead of extending the outage.
+    // Search maintenance can take time even when existing collections stay online.
     it('reindexes search only after the site is back online', function () use ($indexOf): void {
         expect($indexOf('search'))->toBeGreaterThan($indexOf('online'));
     });
