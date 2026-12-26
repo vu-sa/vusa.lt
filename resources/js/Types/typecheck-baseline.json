@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1560,
+  "total": 1559,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -190,7 +190,6 @@
     "resources/js/Components/Collection/__tests__/useCollectionRecordActions.test.ts | TS2722 | Cannot invoke an object which is possibly 'undefined'.": 2,
     "resources/js/Components/Collection/__tests__/useCollectionTable.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/Collection/useCollectionRecordActions.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
-    "resources/js/Components/Collection/useCollectionTable.ts | TS2305 | Module '\"@tanstack/vue-table\"' has no exported member 'VisibilityState'.": 1,
     "resources/js/Components/Collection/useCollectionTable.ts | TS2344 | Type 'T' does not satisfy the constraint 'RowData'.": 4,
     "resources/js/Components/Collection/useCollectionTable.ts | TS7006 | Parameter 'row' implicitly has an 'any' type.": 1,
     "resources/js/Components/CommandPalette/__tests__/AdminCommandPalette.component.test.ts | TS2352 | Conversion of type '{ isOpen: Ref<boolean, boolean>; query: Ref<string, string>; recentItems: Ref<never[], never[]>; close: Mock<Procedure>; }' to type 'CommandPaletteContext' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.": 1,

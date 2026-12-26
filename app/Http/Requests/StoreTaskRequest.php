@@ -23,7 +23,7 @@ class StoreTaskRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        if (! $this->user()->can('create', Task::class)) {
+        if (! $this->user()->can('create', Task::class) || is_array($this->input('taskable_id'))) {
             return false;
         }
 
@@ -38,13 +38,15 @@ class StoreTaskRequest extends FormRequest
             return (string) $this->input('taskable_id') === (string) $this->user()->id;
         }
 
-        $taskable = MorphMap::classFor($taskableType)::query()->find($this->input('taskable_id'));
+        $taskableClass = MorphMap::classFor($taskableType);
 
-        if ($taskable === null) {
-            return true;
+        if ($taskableClass === null) {
+            return false;
         }
 
-        return $this->user()->can('view', $taskable);
+        $taskable = $this->model('taskable_id', $taskableClass);
+
+        return $taskable !== null && $this->user()->can('view', $taskable);
     }
 
     #[\Override]

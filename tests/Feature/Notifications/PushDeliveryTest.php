@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Minishlink\WebPush\MessageSentReport;
 use NotificationChannels\WebPush\Events\NotificationFailed;
+use NotificationChannels\WebPush\PushSubscription;
 use NotificationChannels\WebPush\WebPushChannel;
 use NotificationChannels\WebPush\WebPushMessage;
 
@@ -37,6 +38,16 @@ test('the device list returns the user\'s subscriptions under data', function ()
         ->getJson(route('api.v1.admin.pushSubscriptions.index'))
         ->assertOk()
         ->assertJsonPath('data.0.endpoint', 'https://fcm.googleapis.com/fcm/send/abc');
+});
+
+test('rejects a push subscription endpoint longer than its storage limit', function (): void {
+    $prefix = 'https://fcm.googleapis.com/fcm/send/';
+    $endpoint = str_pad($prefix, PushSubscription::ENDPOINT_MAX_LENGTH + 1, 'a');
+
+    asUser($this->user)->postJson(route('api.v1.admin.pushSubscriptions.store'), [
+        'endpoint' => $endpoint,
+        'keys' => ['auth' => 'token', 'p256dh' => 'key'],
+    ])->assertUnprocessable()->assertJsonValidationErrors('endpoint');
 });
 
 test('a subscription made under another VAPID key is removed', function (int $status, string $body): void {

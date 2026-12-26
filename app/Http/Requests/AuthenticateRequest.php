@@ -53,8 +53,8 @@ class AuthenticateRequest extends FormRequest
 
     public function recordFailedAttempt(): void
     {
-        RateLimiter::hit($this->accountThrottleKey());
-        RateLimiter::hit($this->ipThrottleKey());
+        RateLimiter::increment($this->accountThrottleKey());
+        RateLimiter::increment($this->ipThrottleKey());
     }
 
     public function clearAttempts(): void

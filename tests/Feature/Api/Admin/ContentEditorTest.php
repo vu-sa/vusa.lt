@@ -167,6 +167,13 @@ test('foreign block ids roll back metadata changes', function (): void {
     expect($this->page->fresh()->title)->not->toBe('Should roll back');
 });
 
+test('rejects an array as the language pairing record id', function (): void {
+    asUser($this->admin)->postJson(route('api.v1.admin.contentEditor.pairing', ['kind' => 'pages']), [
+        'record_id' => [$this->page->id],
+        'lang' => 'lt',
+    ])->assertForbidden();
+});
+
 test('language pairing checks language and counterpart authorization', function (): void {
     $target = Page::factory()->create(['lang' => 'en']);
     $snapshot = app(ContentEditorService::class)->snapshot($this->page);

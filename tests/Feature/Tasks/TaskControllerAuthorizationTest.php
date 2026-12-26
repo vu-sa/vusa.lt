@@ -36,6 +36,29 @@ test('rejects a nonexistent responsible person when creating a task', function (
  * never authorized either.
  */
 describe('tasks.store taskable handling', function (): void {
+    test('rejects an array as the taskable id', function (bool $personal): void {
+        $taskable = $personal ? $this->admin : $this->institution;
+
+        asUser($this->admin)->postJson(route('tasks.store'), [
+            'name' => 'Sutvarkyti dokumentus',
+            'taskable_type' => $taskable->getMorphClass(),
+            'taskable_id' => [$taskable->id],
+            'due_date' => now()->addWeek()->getTimestampMs(),
+        ])->assertForbidden();
+    })->with(['institution' => [false], 'personal' => [true]]);
+
+    test('refuses a deleted institution', function (): void {
+        $deleted = Institution::factory()->for($this->tenant)->create();
+        $deleted->delete();
+
+        asUser($this->admin)->postJson(route('tasks.store'), [
+            'name' => 'Sutvarkyti dokumentus',
+            'taskable_type' => MorphMap::alias(Institution::class),
+            'taskable_id' => $deleted->id,
+            'due_date' => now()->addWeek()->getTimestampMs(),
+        ])->assertForbidden();
+    });
+
     test('can file a task against an institution in the user\'s own tenant', function (): void {
         asUser($this->admin)->post(route('tasks.store'), [
             'name' => 'Sutvarkyti dokumentus',

@@ -23,7 +23,7 @@ class StoreVoteRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $agendaItem = AgendaItem::find($this->agenda_item_id);
+        $agendaItem = $this->model('agenda_item_id', AgendaItem::class);
 
         return $agendaItem && $this->user()->can('update', $agendaItem);
     }

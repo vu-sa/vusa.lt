@@ -32,6 +32,16 @@ test('unauthenticated request is rejected', function (): void {
         ->assertStatus(401);
 });
 
+test('rejects an array as the preview record id', function (): void {
+    $news = News::factory()->for($this->tenant)->create();
+
+    asUser(makeAdminUser($this->tenant))->postJson(route('api.v1.admin.contentParts.preview'), previewPayload([
+        'kind' => 'news',
+        'record_id' => [$news->id],
+        'tenant_id' => $this->tenant->id,
+    ]))->assertForbidden();
+});
+
 test('rejects a tenant_id the user cannot act for', function (): void {
     $otherTenant = Tenant::factory()->create();
 

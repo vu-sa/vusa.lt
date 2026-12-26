@@ -47,9 +47,12 @@ class PreviewContentPartsRequest extends FormRequest
     {
         $kind = $this->input('kind', 'pages');
         abort_unless(in_array($kind, ['pages', 'news'], true), 403);
+
+        abort_if(is_array($this->input('record_id')), 403);
+
         if ($this->filled('record_id')) {
             $model = $kind === 'pages' ? Page::class : News::class;
-            $record = $model::findOrFail($this->input('record_id'));
+            $record = $this->modelOrFail('record_id', $model);
             abort_unless($this->user()->can('update', $record), 403);
 
             return [$record->tenant_id];
