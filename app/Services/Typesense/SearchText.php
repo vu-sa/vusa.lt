@@ -4,6 +4,8 @@ namespace App\Services\Typesense;
 
 use App\Models\Calendar;
 use App\Models\Content;
+use App\Models\Document;
+use App\Models\DocumentContent;
 use App\Models\Duty;
 use App\Models\Meeting;
 use App\Models\News;
@@ -28,6 +30,12 @@ class SearchText
             $model->loadMissing('content.parts', 'tags');
             $content = $model->getRelation('content');
             $result['body'] = self::plain($content instanceof Content ? app(ContentService::class)->generateSearchableContent($content) : '');
+        } elseif ($model instanceof Document) {
+            $model->loadMissing('content');
+            $content = $model->getRelation('content');
+            $result['body'] = $content instanceof DocumentContent && is_string($content->text)
+                ? Str::squish($content->text)
+                : '';
         }
 
         $fields = self::fieldsFor($model);
@@ -103,6 +111,9 @@ class SearchText
         if ($model instanceof News || $model instanceof Page) {
             return $model->lang === $locale ? [$body, ...self::tagNamesForLocale($model, $locale)] : [];
         }
+        if ($model instanceof Document) {
+            return (self::documentLocale($model) ?? 'lt') === $locale && $body !== '' ? [$body] : [];
+        }
         if ($model instanceof Calendar) {
             $model->loadMissing('tags');
 
@@ -142,7 +153,7 @@ class SearchText
 
     private static function documentLocale(Model $model): ?string
     {
-        return match (strtolower((string) ($model->getAttributes()['language'] ?? ''))) {
+        return match (mb_strtolower((string) ($model->getAttributes()['language'] ?? ''))) {
             'lt', 'lit', 'lithuanian', 'lietuvių', 'lietuvių kalba' => 'lt',
             'en', 'eng', 'english', 'anglų', 'anglų kalba' => 'en',
             default => null,
