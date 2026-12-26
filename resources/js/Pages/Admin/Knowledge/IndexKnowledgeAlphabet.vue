@@ -5,7 +5,7 @@
     :lead="transChoice('learning.wiki.alphabet_lead', index.length, { count: String(index.length) })"
     :style="{ '--alphabet-bar-height': `${alphabetBarHeight}px` }"
   >
-    <div ref="alphabetBar" class="sticky top-[var(--shell-chrome-height,0px)] z-10 -mx-4 space-y-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0" data-slot="alphabet-bar">
+    <div ref="alphabetBar" class="sticky top-[var(--shell-chrome-height,0px)] z-10 -mx-5 space-y-3 border-b border-border bg-background/95 px-5 py-3 backdrop-blur sm:mx-0 sm:px-0" data-slot="alphabet-bar">
       <WikiSearchField v-model="query" class="max-w-3xl" :label="$t('learning.wiki.search_label')" :placeholder="$t('learning.wiki.search_placeholder')" />
       <nav :aria-label="$t('learning.wiki.jump_to_letter')">
         <ul class="flex gap-1 overflow-x-auto pb-1">

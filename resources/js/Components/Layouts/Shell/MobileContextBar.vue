@@ -13,7 +13,7 @@
         type="button"
         aria-haspopup="dialog"
         :aria-expanded="switcherOpen"
-        :class="[barButtonClass, 'min-w-0 flex-1 gap-2 px-4 text-left text-sm']"
+        :class="[barButtonClass, 'min-w-0 flex-1 gap-2 px-5 text-left text-sm']"
         @click="openSwitcher"
       >
         <component :is="activeWorkspace ? workspaceIcon(activeWorkspace.key) : LayoutGrid" class="size-4 shrink-0 text-brand" aria-hidden="true" />
@@ -63,7 +63,7 @@
               :cache-for="SHELL_PREFETCH_CACHE_FOR"
               v-bind="ariaCurrent(item.pages[0]?.key === activeSection?.key)"
               :class="[
-                'u-touch flex items-center gap-3 border-l-2 px-4 py-3 text-sm transition-colors hover:text-brand',
+                'u-touch flex items-center gap-3 border-l-2 px-5 py-3 text-sm transition-colors hover:text-brand',
                 'focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring',
                 holdsSection(item, activeSection) ? 'border-l-brand-fill font-semibold text-foreground' : 'border-l-transparent font-medium text-foreground',
               ]"

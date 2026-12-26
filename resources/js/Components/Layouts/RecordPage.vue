@@ -6,7 +6,7 @@
 
     <div class="mx-auto w-full max-w-[90rem]">
       <!-- Identity beside everything there is to do; the status card leads the facts right under them. -->
-      <header class="pt-6 sm:pt-8">
+      <header class="pt-8 sm:pt-12">
         <div
           ref="headerGrid"
           :class="[
