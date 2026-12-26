@@ -215,8 +215,9 @@ Jei kita institucija perdavė klausimų, jie siūlomi pirmiausia: [Klausimai iš
   ar kito tos pačios institucijos posėdžio.
 - **Pridėti komentarą** – atveria komentarų skiltį.
 - **Paskelbti kalendoriuje** (tik VU SA dariniams) – sukuriamas kalendoriaus įrašo juodraštis su
-  posėdžio data ir padaliniu arba susiejamas jau esamas įrašas. Posėdį kalendoriuje galima
-  paskelbti tik kartą. Pakeitus posėdžio laiką, įrašas pasislenka kartu; atsiejus – įrašas lieka.
+  posėdžio data ir padaliniu arba susiejamas jau esamas įrašas, kuris perima posėdžio laiką
+  (sprendimo el. paštu įrašas pasilieka savąjį). Jungtinis posėdis skelbiamas VU SA darinio
+  padalinio vardu; tam reikia teisės kurti jo renginius. Posėdį kalendoriuje galima paskelbti tik kartą. Pakeitus posėdžio laiką, įrašas pasislenka kartu; atsiejus – įrašas lieka.
   Paskelbtas renginys rodo posėdžio darbotvarkę, bet pats posėdis viešu netampa (žr.
   [Matomumas](#matomumas)).
 - **Dokumentai** – susieti institucijos (ar kitos to paties padalinio institucijos) dokumentus.

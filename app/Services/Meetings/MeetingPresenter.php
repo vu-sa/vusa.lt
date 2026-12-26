@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Meetings;
 
 use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
@@ -11,6 +11,7 @@ use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\AgendaItemPresenter;
 use App\Services\Sharepoint\SharepointFileService;
 use App\Support\AgendaTemplates\AgendaTemplateDefinition;
 use App\Support\MeetingTitle;
@@ -93,8 +94,8 @@ class MeetingPresenter
         ];
     }
 
-    /** @return array{update: bool, delete: bool, discard: bool, createAgendaItems: bool, reorderAgendaItems: bool, attachInstitution: bool} */
-    public static function abilities(bool $update, bool $delete, bool $discard, bool $createAgendaItems): array
+    /** @return array{update: bool, delete: bool, discard: bool, createAgendaItems: bool, reorderAgendaItems: bool, attachInstitution: bool, linkDocuments: bool, pickDocuments: bool} */
+    public static function abilities(bool $update, bool $delete, bool $discard, bool $createAgendaItems, bool $linkDocuments, bool $pickDocuments): array
     {
         return [
             'update' => $update,
@@ -103,6 +104,8 @@ class MeetingPresenter
             'createAgendaItems' => $createAgendaItems,
             'reorderAgendaItems' => $update,
             'attachInstitution' => $update,
+            'linkDocuments' => $linkDocuments,
+            'pickDocuments' => $pickDocuments,
         ];
     }
 

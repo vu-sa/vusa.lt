@@ -279,8 +279,8 @@ describe('Files Controller - Directory Creation', function (): void {
         $response->assertSessionHas('success');
 
         // Check directory exists by looking for it in directories list
-        $directories = Storage::disk('public')->directories('files/padaliniai/vusa'.$this->tenant->alias);
-        $testDirectoryPath = 'files/padaliniai/vusa'.$this->tenant->alias.'/test-directory';
+        $directories = Storage::directories($this->allowedPath);
+        $testDirectoryPath = $this->allowedPath.'/test-directory';
         expect($directories)->toContain($testDirectoryPath);
     });
 
@@ -556,16 +556,14 @@ describe('Files Controller - Security Tests', function (): void {
 
 describe('Files Controller - Error Handling', function (): void {
     test('handles storage errors gracefully', function (): void {
-        $publicPath = str($this->allowedPath)->after('public/').'/new-folder';
-        $public = Storage::disk('public');
-        $public->put($publicPath, 'a file occupies the destination');
+        Storage::put($this->allowedPath.'/plain-file', 'a folder cannot be created inside a file');
 
         asUser($this->fileManager)->post(route('files.createDirectory'), [
-            'path' => $this->allowedPath,
+            'path' => $this->allowedPath.'/plain-file',
             'name' => 'new-folder',
         ])->assertRedirect()->assertSessionHasErrors('error');
 
-        expect($public->get($publicPath))->toBe('a file occupies the destination');
+        expect(Storage::get($this->allowedPath.'/plain-file'))->toBe('a folder cannot be created inside a file');
     });
 
     test('validates all required parameters', function (): void {
@@ -973,7 +971,56 @@ describe('Files Controller - Listing details', function (): void {
     });
 });
 
+describe('Files Controller - folders named like a path prefix', function (): void {
+    test('deleting an empty folder inside "public" leaves the same-named sibling alone', function (): void {
+        Storage::put($this->allowedPath.'/reports/keep.pdf', 'pdf');
+        Storage::makeDirectory($this->allowedPath.'/public/reports');
+
+        asUser($this->fileManager)->delete(route('files.deleteDirectory'), ['path' => $this->allowedPath.'/public/reports'])
+            ->assertSessionHas('success');
+
+        expect(Storage::exists($this->allowedPath.'/reports/keep.pdf'))->toBeTrue()
+            ->and(Storage::directoryExists($this->allowedPath.'/public/reports'))->toBeFalse();
+    });
+
+    test('a folder is created inside a folder called "public"', function (): void {
+        Storage::makeDirectory($this->allowedPath.'/public');
+
+        asUser($this->fileManager)->post(route('files.createDirectory'), ['path' => $this->allowedPath.'/public', 'name' => 'docs'])
+            ->assertSessionHas('success');
+
+        expect(Storage::directoryExists($this->allowedPath.'/public/docs'))->toBeTrue()
+            ->and(Storage::directoryExists($this->allowedPath.'/docs'))->toBeFalse();
+    });
+
+    test('a unit folder name deeper in the tree grants nothing', function (): void {
+        $lookalike = 'public/files/content/padaliniai/vusa'.$this->tenant->alias;
+
+        expect($this->fileManager->can('createInDirectory', [File::class, $lookalike]))->toBeFalse()
+            ->and($this->fileManager->can('deleteInDirectory', [File::class, $lookalike]))->toBeFalse()
+            ->and($this->fileManager->can('createInDirectory', [File::class, $this->allowedPath.'/2026']))->toBeTrue();
+    });
+
+    test('a padded traversal name is a validation error', function (string $name): void {
+        asUser($this->fileManager)->post(route('files.createDirectory'), ['path' => $this->allowedPath, 'name' => $name])
+            ->assertSessionHasErrors('name');
+        asUser($this->fileManager)->post(route('files.rename'), ['path' => $this->allowedPath.'/test.pdf', 'name' => $name])
+            ->assertSessionHasErrors('name');
+    })->with([' .. ', ' . ']);
+});
+
 describe('Files Controller - Rename', function (): void {
+    test('a name differing only by case does not overwrite another file', function (): void {
+        Storage::put($this->allowedPath.'/report.pdf', 'first');
+        Storage::put($this->allowedPath.'/Report.pdf', 'second');
+
+        asUser($this->fileManager)->post(route('files.rename'), ['path' => $this->allowedPath.'/Report.pdf', 'name' => 'report.pdf'])
+            ->assertSessionHasErrors('name');
+
+        expect(Storage::get($this->allowedPath.'/report.pdf'))->toBe('first')
+            ->and(Storage::get($this->allowedPath.'/Report.pdf'))->toBe('second');
+    });
+
     test('renames a file and keeps its extension', function (): void {
         Storage::put($this->allowedPath.'/old.pdf', 'pdf');
 

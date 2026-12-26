@@ -10,7 +10,7 @@ use App\Http\Requests\Files\SearchFilesRequest;
 use App\Http\Requests\Files\ThumbnailFileRequest;
 use App\Http\Requests\StoreFilesRequest;
 use App\Models\File;
-use App\Services\FileStorageService;
+use App\Services\Files\FileStorageService;
 use App\Services\Media\ResizedImageCache;
 use App\Services\ModelAuthorizer as Authorizer;
 use Illuminate\Auth\Access\AuthorizationException;

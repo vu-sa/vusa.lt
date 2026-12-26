@@ -1,9 +1,11 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Files;
 
 use App\Models\File;
 use App\Models\User;
+use App\Services\FileUploadWriter;
+use App\Services\ImageUploadService;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Support\StagingProtection;
 use App\Support\StoragePath;
@@ -91,12 +93,18 @@ class FileStorageService
             ! $isDirectory && ! Storage::fileExists($path) => 'missing',
             $target === $path => 'unchanged',
             // Case-only renames are allowed on case-insensitive disks, which report the target as existing.
-            Storage::exists($target) && strcasecmp($target, $path) !== 0 => 'taken',
+            Storage::exists($target) && ! $this->isSameEntry($path, $target) => 'taken',
             ! Storage::move($path, $target) => 'failed',
             default => 'renamed',
         };
 
         return ['status' => $status, 'name' => $name, 'path' => $target];
+    }
+
+    private function isSameEntry(string $path, string $target): bool
+    {
+        return strcasecmp($target, $path) === 0
+            && fileinode(Storage::path($path)) === fileinode(Storage::path($target));
     }
 
     /**

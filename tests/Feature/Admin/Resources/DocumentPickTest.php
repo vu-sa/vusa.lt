@@ -146,6 +146,18 @@ describe('meeting page', function (): void {
         expect(Document::query()->where('sharepoint_id', 'new-1')->value('meeting_id'))->toBeNull();
     });
 
+    test('one file linked elsewhere leaves the whole pick unlinked and unpublished', function (): void {
+        $free = Document::factory()->pending()->create(['institution_id' => $this->institution->id, 'sharepoint_id' => 'free-1']);
+        Document::factory()->pending()->create([
+            'institution_id' => $this->institution->id, 'sharepoint_id' => 'taken-1', 'meeting_id' => Meeting::factory()->create()->id,
+        ]);
+
+        asUser($this->admin)->post(route('meetings.documents.storeFromSharepoint', $this->meeting), ['documents' => [pickedFile('free-1'), pickedFile('taken-1')]])
+            ->assertSessionHasErrors('document_id');
+
+        expect($free->fresh())->meeting_id->toBeNull()->status->toBe(DocumentStatus::Pending);
+    });
+
     test('someone who may not edit the meeting cannot link through the picker', function (): void {
         asUser($this->manager)->post(route('meetings.documents.storeFromSharepoint', $this->meeting), ['documents' => [pickedFile('new-1')]])
             ->assertForbidden();

@@ -20,6 +20,7 @@ use App\Http\Requests\UpdateMeetingRequest;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Calendar;
+use App\Models\Document;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
@@ -28,9 +29,9 @@ use App\Services\CheckInService;
 use App\Services\InstitutionScopeResolver;
 use App\Services\MeetingAccessService;
 use App\Services\MeetingCompletionService;
-use App\Services\MeetingPanelPresenter;
-use App\Services\MeetingPresenter;
 use App\Services\MeetingRepresentativeResolver;
+use App\Services\Meetings\MeetingPanelPresenter;
+use App\Services\Meetings\MeetingPresenter;
 use App\Services\Meetings\PendingAgendaItems;
 use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
@@ -249,6 +250,8 @@ class MeetingController extends AdminController
                 $canDelete(),
                 $canDelete() && $meeting->isDiscardable(),
                 $canCreateAgendaItems(),
+                $canUpdate() && Document::query()->linkableTo($meeting)->manageableBy(request()->user())->exists(),
+                $canUpdate() && Gate::allows('create', Document::class),
             )),
             'completion' => $live(fn () => MeetingPresenter::completion(
                 $this->completionStatus($loadMeeting(), $readOnly()),

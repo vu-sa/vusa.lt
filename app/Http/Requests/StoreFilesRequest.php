@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\File;
 use App\Models\User;
-use App\Services\FileStorageService;
+use App\Services\Files\FileStorageService;
 use App\Services\ModelAuthorizer;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Validation\ValidationRule;

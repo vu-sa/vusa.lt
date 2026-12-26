@@ -60,8 +60,8 @@ const representatives = (count: number): MeetingRepresentative[] => people(count
 }));
 
 const documents: LinkedMeetingDocument[] = [
-  { id: 1, title: 'Nutarimas dėl studijų programos', name: 'nutarimas.pdf', content_type: 'Nutarimai', document_date: dayAt(-4), language_code: 'lt', anonymous_url: 'https://example.com/nutarimas' },
-  { id: 2, title: 'Posėdžio protokolas Nr. 4', name: 'protokolas.pdf', content_type: 'Protokolai', document_date: dayAt(-2), language_code: 'lt', anonymous_url: null },
+  { id: 1, title: 'Nutarimas dėl studijų programos', name: 'nutarimas.pdf', content_type: 'Nutarimai', document_date: dayAt(-4), language_code: 'lt', anonymous_url: 'https://example.com/nutarimas', can_update: true },
+  { id: 2, title: 'Posėdžio protokolas Nr. 4', name: 'protokolas.pdf', content_type: 'Protokolai', document_date: dayAt(-2), language_code: 'lt', anonymous_url: null, can_update: true },
 ];
 
 const done: MeetingCompletion = { status: 'complete', missingActions: [] };
@@ -204,7 +204,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       return {
         meeting,
         representatives: representatives(scenario.representatives ?? 3),
-        abilities: { update: editor, delete: editor, discard: editor && discard, createAgendaItems: editor, reorderAgendaItems: editor, attachInstitution: editor },
+        abilities: { update: editor, delete: editor, discard: editor && discard, createAgendaItems: editor, reorderAgendaItems: editor, attachInstitution: editor, linkDocuments: editor, pickDocuments: editor },
         // The server lists only what this viewer may fill in.
         completion: editor ? completion : { ...completion, missingActions: [] },
         publicVisibility: editor ? { mode: 'internal', url: null } : PUBLIC,

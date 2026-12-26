@@ -5,10 +5,12 @@ namespace App\Actions;
 use App\Models\MailingList;
 use App\Services\Mailman\HyperkittyClient;
 use App\Services\Mailman\MailmanException;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 
 class FetchMailingListArchive
@@ -33,6 +35,10 @@ class FetchMailingListArchive
             $this->runFailures = 0;
             $mailingList->refresh();
             if (! $this->hyperkitty->hasArchive($mailingList->address)) {
+                if ($mailingList->archive_head_hash !== null) {
+                    throw new MailmanException("HyperKitty no longer knows {$mailingList->address}, which already has an archive", 404);
+                }
+
                 $this->markSuccessfulFetch($mailingList);
 
                 return 0;
@@ -161,11 +167,11 @@ class FetchMailingListArchive
         }
 
         $list->messages()->firstOrCreate(['message_id_hash' => $hash], [
-            'thread_id' => HyperkittyClient::threadId($email['thread'] ?? null),
+            'thread_id' => Str::limit(HyperkittyClient::threadId($email['thread'] ?? null) ?? '', 125, '') ?: null,
             'subject' => isset($email['subject']) ? mb_substr((string) $email['subject'], 0, 255) : null,
             'sender_name' => isset($email['sender_name']) ? mb_substr((string) $email['sender_name'], 0, 255) : null,
-            'sender_email' => HyperkittyClient::senderEmail($email['sender']['address'] ?? null),
-            'sent_at' => isset($email['date']) ? Carbon::parse($email['date'])->setTimezone(config('app.timezone')) : null,
+            'sender_email' => Str::limit(HyperkittyClient::senderEmail($email['sender']['address'] ?? null) ?? '', 255, '') ?: null,
+            'sent_at' => self::sentAt($email['date'] ?? null),
             'body_text' => $detail['body_text'],
             'attachments' => $detail['attachments'],
             'url' => $this->hyperkitty->messageUrl($list->address, $hash),
@@ -176,6 +182,14 @@ class FetchMailingListArchive
         }
 
         return 1;
+    }
+
+    /** The sender's clock sets the date, so an unreadable one, or one a TIMESTAMP cannot hold, must not stop the whole list. */
+    private static function sentAt(?string $date): ?CarbonInterface
+    {
+        $sentAt = $date === null ? null : rescue(fn () => Carbon::parse($date), report: false);
+
+        return $sentAt?->year >= 1971 && $sentAt->year <= 2037 ? $sentAt->setTimezone(config('app.timezone')) : null;
     }
 
     /**

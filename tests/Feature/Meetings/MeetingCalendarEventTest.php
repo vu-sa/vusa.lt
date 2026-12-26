@@ -7,6 +7,7 @@ use App\Enums\MeetingType;
 use App\Models\Activity;
 use App\Models\Calendar;
 use App\Models\Document;
+use App\Models\Duty;
 use App\Models\EventType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
@@ -159,6 +160,50 @@ test('an existing event can be adopted as the announcement', function (): void {
         ->assertRedirect();
 
     expect($event->fresh()->meeting_id)->toBe($this->meeting->id);
+});
+
+test('an adopted event takes the time of the meeting, except a decision by email', function (MeetingType $type, bool $keepsOwnTime): void {
+    $start = now()->addWeek()->setTime(15, 0);
+    $this->meeting->update(['type' => $type, 'start_time' => $start, 'end_time' => $start->copy()->addHours(2)]);
+    $event = Calendar::factory()->for($this->tenant)->create(['date' => $start->copy()->subDay(), 'end_date' => null]);
+
+    asUser($this->admin)
+        ->post(route('meetings.calendarEvent.store', $this->meeting), ['calendar_id' => $event->id])
+        ->assertRedirect();
+
+    $expected = $keepsOwnTime ? $start->copy()->subDay() : $start;
+    expect($event->fresh()->date->toDateTimeString())->toBe($expected->toDateTimeString());
+})->with([
+    'in person' => [MeetingType::InPerson, false],
+    'email' => [MeetingType::Email, true],
+]);
+
+test('calendar rights in another unit do not allow announcing this one', function (): void {
+    $other = Tenant::query()->whereKeyNot($this->tenant->id)->first();
+    $user = makeUser($other);
+    $user->duties->first()->givePermissionTo('calendars.create.padalinys');
+    $member = Duty::factory()->for($this->institution)->create();
+    $user->duties()->attach($member, ['start_date' => now()->subMonth()]);
+    $user = $user->fresh();
+
+    expect($user->can('update', $this->meeting))->toBeTrue()
+        ->and($user->can('create', Calendar::class))->toBeTrue();
+
+    asUser($user)->post(route('meetings.calendarEvent.store', $this->meeting))->assertForbidden();
+
+    expect(Calendar::query()->where('meeting_id', $this->meeting->id)->exists())->toBeFalse();
+});
+
+test('a joint meeting is announced under its VU SA body, whichever was added first', function (): void {
+    $meeting = externalMeeting(Tenant::query()->whereKeyNot($this->tenant->id)->first());
+    $external = $meeting->institutions()->sole();
+    $meeting->institutions()->updateExistingPivot($external->id, ['created_at' => now()->subDay()]);
+    $meeting->institutions()->attach($this->institution, ['created_at' => now()]);
+    expect($meeting->fresh()->institutions->first()->is($external))->toBeTrue();
+
+    asUser($this->admin)->post(route('meetings.calendarEvent.store', $meeting))->assertRedirect();
+
+    expect($meeting->fresh()->calendarEvent->tenant_id)->toBe($this->tenant->id);
 });
 
 test('an event already spoken for cannot be adopted', function (): void {
