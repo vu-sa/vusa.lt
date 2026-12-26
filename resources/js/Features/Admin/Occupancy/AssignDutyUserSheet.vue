@@ -338,7 +338,7 @@ import StudyLanguageTags from '@/Components/AdminForms/StudyLanguageTags.vue';
 import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import { NativeSelect, type NativeSelectOption } from '@/Components/ui/native-select';
 import { useAccessChangeGuard } from '@/Composables/useAccessChangeGuard';
-import { useApi } from '@/Composables/useApi';
+import { useDutyCadences, type DutyCadence } from '@/Composables/useDutyCadences';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { formatDate, todayIso } from '@/Utils/dateTime';
 import type { AssignmentDuty, AssignmentTerm, AssignmentUser, ExistingTerm } from '@/Types/DutyAssignment';
@@ -347,14 +347,6 @@ import { inheritedLanguages, MENTORING_LANGUAGES, offersMentoringLanguage, study
 import UserSearchField, { type MemberHit } from '@/Components/Pickers/UserSearchField.vue';
 
 import DutySearchField, { type DutyHit } from './DutySearchField.vue';
-
-interface CadenceOption {
-  id: string;
-  label: string;
-  start_date: string;
-  end_date: string;
-  is_current: boolean;
-}
 
 /** A padalinys the duty offers seats to, with its current count. */
 export interface QuotaTenant {
@@ -546,38 +538,50 @@ watch(chosenDuty, (hit) => {
   form.study_degrees = [];
 });
 
-const cadenceDutyId = computed(() => (pickDuty.value ? chosenDuty.value?.id : dutyContext.value?.id) ?? null);
-const cadencesUrl = ref('');
-const { data: cadencesData, execute: fetchCadences } = useApi<CadenceOption[]>(cadencesUrl, {
-  immediate: false,
-  showErrorToast: false,
-});
-const cadences = computed(() => (cadencesUrl.value ? cadencesData.value ?? [] : []));
 const selectedCadence = ref<string>(CUSTOM_DATES);
 // A new term defaults to the current cadence once the list arrives.
 const awaitingDefaultCadence = ref(false);
 
-function loadCadences() {
-  const dutyId = cadenceDutyId.value;
+// Reset chosenDuty before cadenceDutyId evaluates on reopen so a prior selection never refetches.
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (!isOpen) {
+      return;
+    }
 
-  if (!props.open || !dutyId || isExOfficio.value) {
-    cadencesUrl.value = '';
-    return;
+    form.defaults(initialValues());
+    form.reset();
+    form.clearErrors();
+    member.value = initialMember();
+    chosenDuty.value = null;
+    extrasOpen.value = hasExtras();
+    descriptionLocale.value = 'lt';
+    selectedCadence.value = CUSTOM_DATES;
+    awaitingDefaultCadence.value = !isEditing.value;
+  },
+  { immediate: true },
+);
+
+const cadenceDutyId = computed(() => {
+  if (!props.open || isExOfficio.value) {
+    return null;
   }
 
-  cadencesUrl.value = route('api.v1.admin.duties.cadences', dutyId);
-  fetchCadences();
-}
+  return (pickDuty.value ? chosenDuty.value?.id : dutyContext.value?.id) ?? null;
+});
 
-watch(cadenceDutyId, () => {
-  if (props.open) {
+const { cadences } = useDutyCadences(cadenceDutyId);
+
+watch(cadenceDutyId, (dutyId) => {
+  if (dutyId) {
+    selectedCadence.value = CUSTOM_DATES;
     awaitingDefaultCadence.value = !isEditing.value;
-    loadCadences();
   }
 });
 
 /** Joining mid-term starts today; a past or future term is recorded in full. */
-const presetFor = (cadence: CadenceOption) => {
+const presetFor = (cadence: DutyCadence) => {
   const today = todayIso();
 
   return {
@@ -611,7 +615,7 @@ watch(cadences, (list) => {
   selectedCadence.value = matchingCadence()?.id ?? CUSTOM_DATES;
 });
 
-function applyCadence(cadence: CadenceOption) {
+function applyCadence(cadence: DutyCadence) {
   const preset = presetFor(cadence);
   selectedCadence.value = cadence.id;
   form.start_date = preset.start;
@@ -669,27 +673,6 @@ const takenInRange = computed(() => {
     })
     .map(term => term.user_id);
 });
-
-watch(
-  () => props.open,
-  (isOpen) => {
-    if (!isOpen) {
-      return;
-    }
-
-    form.defaults(initialValues());
-    form.reset();
-    form.clearErrors();
-    member.value = initialMember();
-    chosenDuty.value = null;
-    extrasOpen.value = hasExtras();
-    descriptionLocale.value = 'lt';
-    selectedCadence.value = CUSTOM_DATES;
-    awaitingDefaultCadence.value = !isEditing.value;
-    loadCadences();
-  },
-  { immediate: true },
-);
 
 // The picker speaks UTC-noon Dates; the API and the form speak YYYY-MM-DD.
 const syncCadenceToDates = () => {
