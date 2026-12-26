@@ -49,7 +49,11 @@ class Banner extends Model implements ImageMediaOwner
     #[\Override]
     protected static function booted()
     {
-        static::creating(function (self $banner): void {
+        static::saving(function (self $banner): void {
+            if ($banner->exists && ! $banner->isDirty('tenant_id')) {
+                return;
+            }
+
             $tenantId = data_get($banner, 'tenant_id');
 
             if ($tenantId === null) {

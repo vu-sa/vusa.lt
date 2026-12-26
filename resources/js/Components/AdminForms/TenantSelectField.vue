@@ -2,6 +2,7 @@
   <FormFieldWrapper
     :id
     :label="$t('forms.fields.tenant')"
+    :hint
     required
     :error
     :valid
@@ -36,11 +37,13 @@ const props = withDefaults(defineProps<{
   tenants: (Pick<App.Entities.Tenant, 'id' | 'shortname'> & Partial<Pick<App.Entities.Tenant, 'fullname'>>)[];
   id?: string;
   disabled?: boolean;
+  hint?: string;
   error?: string;
   valid?: boolean;
   invalid?: boolean;
 }>(), {
   id: 'tenant',
+  hint: undefined,
   error: undefined,
 });
 
