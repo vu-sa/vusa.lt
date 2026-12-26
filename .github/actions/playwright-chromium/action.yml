@@ -1,0 +1,30 @@
+name: Install Playwright Chromium
+description: Installs the Chromium build of the installed playwright package. Needs npm ci first.
+
+runs:
+  using: composite
+  steps:
+    - name: Read the Playwright version
+      id: playwright
+      shell: bash
+      run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+    - name: Restore browsers
+      id: browsers
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright.outputs.version }}
+
+    - name: Install Chromium
+      shell: bash
+      run: npx playwright install --with-deps chromium
+
+    # Each pull request would otherwise save its own ~290 MB copy and push the repository past its
+    # 10 GB cache limit; pull requests restore the copies of their base branch and main.
+    - name: Save browsers
+      if: ${{ steps.browsers.outputs.cache-hit != 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') }}
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ steps.browsers.outputs.cache-primary-key }}

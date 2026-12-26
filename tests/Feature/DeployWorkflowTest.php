@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\DeploymentRun;
+use Illuminate\Support\Facades\Process;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -221,6 +222,39 @@ describe('the deploy workflows', function () use ($shared, $source): void {
                 ->toContain("github.event.workflow_run.conclusion == 'success'");
         }
     });
+
+    // GitHub keeps one waiting run per group. At workflow level, a run whose jobs are all skipped
+    // still takes that place and cancels the deploy that was waiting in it.
+    it('queues only runs that really deploy', function (string $workflow, string $group) use ($source): void {
+        $deploy = Yaml::parse($source($workflow));
+
+        expect($deploy)->not->toHaveKey('concurrency')
+            ->and($deploy['jobs']['deploy']['concurrency'])->toBe($group);
+    })->with([
+        'staging' => ['.github/workflows/deploy-staging.yml', 'staging'],
+        'production' => ['.github/workflows/deploy.yml', 'production'],
+    ]);
+
+    it('reports the CI status from the results of the other jobs', function (array $results, bool $passes) use ($source): void {
+        $status = Yaml::parse($source('.github/workflows/ci.yml'))['jobs']['status-check'];
+        $script = collect($status['steps'])->firstWhere('name', 'Set status')['run'];
+
+        // Stands in for GitHub's expression rendering: every unnamed job was skipped, nothing was required.
+        $script = (string) preg_replace_callback(
+            '/\$\{\{ (?:needs\.([\w-]+)\.result|.*?) \}\}/',
+            fn (array $match): string => isset($match[1]) ? ($results[$match[1]] ?? 'skipped') : 'false',
+            $script,
+        );
+
+        expect(Process::run(['bash', '-c', $script])->successful())->toBe($passes);
+    })->with([
+        'only skipped jobs' => [['changes' => 'success'], true],
+        'a failed advisory job' => [['changes' => 'success', 'js-quality' => 'failure'], true],
+        'failed change detection' => [['changes' => 'failure'], false],
+        'a failed setup' => [['changes' => 'success', 'setup' => 'failure'], false],
+        'a timed-out test job' => [['changes' => 'success', 'php-tests' => 'cancelled'], false],
+        'a broken docs build' => [['changes' => 'success', 'docs-build' => 'failure'], false],
+    ]);
 });
 
 describe('the deployment pipeline order', function (): void {
