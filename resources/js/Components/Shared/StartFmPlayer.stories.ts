@@ -21,7 +21,7 @@ interface PlayerArgs {
  * The Surface toolbar switches the chrome; Controls switch playback status and the mobile save bar.
  */
 const meta = preview.type<{ args: PlayerArgs }>().meta({
-  title: 'Shared/StartFmPlayer',
+  title: 'Shared/Controls/StartFM player',
   component: StartFmPlayer,
   parameters: { layout: 'fullscreen' },
   argTypes: {

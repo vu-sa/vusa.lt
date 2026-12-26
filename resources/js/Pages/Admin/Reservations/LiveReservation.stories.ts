@@ -32,7 +32,7 @@ const EDITS = [approve, quantity, add, reject];
  * of their changes: an approved item slides over to its next step, a new one opens, a new quantity rises into place.
  */
 const meta = preview.meta({
-  title: 'Admin/Record pages/Reservation, live changes',
+  title: 'Admin/Reservations/Reservation live changes',
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen', controls: { disable: true } },
   tags: ['record-page', '!autodocs'],

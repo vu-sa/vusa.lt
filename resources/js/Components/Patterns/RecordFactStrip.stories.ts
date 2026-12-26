@@ -20,7 +20,7 @@ const metadataOnlyFacts: RecordFact[] = [
 
 /** Key-fact mini-cards displayed in `RecordPage` headers. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/RecordFactStrip',
+  title: 'Admin UI/Record parts/Fact strip',
   component: RecordFactStrip,
   globals: { surface: 'admin' },
   decorators: [() => ({ template: '<div class="bg-background p-6"><story /></div>' })],

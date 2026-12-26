@@ -35,7 +35,7 @@ interface StatusBadgeArgs {
  * Sentence case by default; content publishing and operating statuses auto-uppercase.
  */
 const meta = preview.type<{ args: StatusBadgeArgs }>().meta({
-  title: 'Admin/Patterns/StatusBadge',
+  title: 'Admin UI/Actions and status/Status badge',
   component: StatusBadge,
   globals: { surface: 'admin' },
   argTypes: {

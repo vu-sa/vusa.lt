@@ -33,7 +33,7 @@ interface FieldStoryArgs {
  * horizontal and container-responsive orientations.
  */
 const meta = preview.type<{ args: FieldStoryArgs }>().meta({
-  title: 'Admin/Forms/Building blocks/Field layout',
+  title: 'Admin UI/Form fields/Field layout',
   component: Field,
   subcomponents: {
     FieldContent,

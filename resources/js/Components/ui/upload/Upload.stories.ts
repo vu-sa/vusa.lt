@@ -18,7 +18,7 @@ import type { UploadVariants } from './variants';
  * File upload primitives: dropzone, focal point picker and image cropper dialog.
  */
 const meta = preview.meta({
-  title: 'Admin/Forms/Building blocks/Upload',
+  title: 'Admin UI/Form fields/Upload',
   component: Upload,
   subcomponents: {
     UploadDropzone,

@@ -9,7 +9,7 @@ import StepSheetForm from './StepSheetForm.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(StepSheetForm, 'Atidaryti formą'),
-  title: 'Admin/Forms/Representation/Step',
+  title: 'Admin/Goals and problems/Goal step form',
   component: StepSheetForm,
   globals: { surface: 'admin' },
   args: {

@@ -28,7 +28,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       can: { update: isEditor(args), delete: isEditor(args) },
     }),
   }),
-  title: 'Admin/Record pages/Goal',
+  title: 'Admin/Goals and problems/Goal',
   component: ShowGoal,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

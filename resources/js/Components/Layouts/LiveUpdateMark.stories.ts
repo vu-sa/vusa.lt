@@ -10,7 +10,7 @@ const at = () => new Date().toISOString();
 
 /** The mark in each of its states. To watch it on a page that someone else edits, open Record pages → Meeting, live changes. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/LiveUpdateMark',
+  title: 'Admin UI/Shell/Live update mark',
   component: LiveUpdateMark,
   globals: { surface: 'admin' },
   args: { change: { actors: [ona], at: at(), tally: { added: 0, changed: 1, moved: 0, removed: 0 } } },

@@ -16,7 +16,7 @@ const tasks = () => [
 
 /** Pradžia (admin home) blocks: attention queue, coordinator contact card, and recently edited list. */
 const meta = preview.meta({
-  title: 'Admin/Pages/Home/Parts',
+  title: 'Admin/Home and account/Home parts',
   component: AttentionQueue,
   subcomponents: { CoordinatorCard, RecentlyEditedList, OverviewSection },
   globals: { surface: 'admin' },

@@ -6,21 +6,28 @@
  */
 
 // Import actual generated translations using relative paths from this file
+import phpAdminEn from '../../../lang/php_admin_en.json';
 import phpAdminLt from '../../../lang/php_admin_lt.json';
+import phpPublicEn from '../../../lang/php_public_en.json';
 import phpPublicLt from '../../../lang/php_public_lt.json';
 
+import { type StoryLocale, storyLocale } from './storyLocale';
+
 // Merge translations - admin overrides base
-const translations: Record<string, string> = {
-  ...(phpPublicLt as Record<string, string>),
-  ...(phpAdminLt as Record<string, string>),
+const catalogues: Record<StoryLocale, Record<string, string>> = {
+  lt: { ...phpPublicLt, ...phpAdminLt } as Record<string, string>,
+  en: { ...phpPublicEn, ...phpAdminEn } as Record<string, string>,
 };
+
+/** A missing key shows as itself, as on the site, so EN gaps are visible. */
+const translate = (key: string): string => catalogues[storyLocale.value][key] ?? key;
 
 /**
  * Get a translation by key with optional parameter replacement.
  * Falls back to the key itself if translation is not found.
  */
 export function trans(key: string, replace: Record<string, string | number> = {}): string {
-  let translation = translations[key] ?? key;
+  let translation = translate(key);
 
   // Handle Laravel-style :parameter replacements
   if (replace && typeof replace === 'object') {
@@ -83,7 +90,7 @@ function resolveChoice(message: string, count: number): string {
   }
 
   if (plainSegments.length === 3) {
-    const form = { one: 0, few: 1 }[new Intl.PluralRules('lt').select(count) as string] ?? 2;
+    const form = { one: 0, few: 1 }[new Intl.PluralRules(storyLocale.value).select(count) as string] ?? 2;
 
     return plainSegments[form]!.trim();
   }
@@ -96,7 +103,7 @@ function resolveChoice(message: string, count: number): string {
  * Supports Laravel's pipe-separated plural syntax: "one item|:count items"
  */
 export function transChoice(key: string, count: number, replace: Record<string, string | number> = {}): string {
-  let translation: string = translations[key] ?? key;
+  let translation = translate(key);
 
   // Handle pipe-separated plurals (Laravel style)
   if (translation.includes('|')) {
@@ -134,15 +141,11 @@ export const $tChoice = transChoice;
 // untranslated key is a long unbreakable string.
 // ============================================================================
 
-/**
- * The mock only bundles the Lithuanian catalogue (see the imports at the top), so this
- * is the language every story renders in.
- */
 export function getActiveLanguage(): string {
-  return 'lt';
+  return storyLocale.value;
 }
 
-/** No-op: there is nothing to fetch, the catalogue is bundled at build time. */
+/** No-op: both catalogues are bundled, and the Language toolbar picks one. */
 export function loadLanguageAsync(_lang?: string): Promise<void> {
   return Promise.resolve();
 }
@@ -183,5 +186,5 @@ export default {
   isLoaded,
   i18nVue,
   // Export raw translations for debugging/inspection
-  translations,
+  catalogues,
 };

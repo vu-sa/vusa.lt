@@ -38,7 +38,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     props: state => ({ banners: paginated(state === 'noMatch' ? [] : rows(state)), showDeleted: state === 'trash', deletedCount: bannerTrash.length }),
     routes: state => databaseCollection('banners', state === 'loading' ? 'pending' : rows(state), row => ({ is_active: String(row.is_active) })),
   }),
-  title: 'Admin/Collections/Content/Banners',
+  title: 'Admin/Content/Banner list',
   component: IndexBanner as Component,
   globals: { surface: 'admin' },
 });

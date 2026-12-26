@@ -221,7 +221,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       };
     },
   }),
-  title: 'Admin/Record pages/Meeting',
+  title: 'Admin/Meetings/Meeting',
   component: ShowMeeting,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

@@ -27,7 +27,7 @@ const CartOverlay = defineComponent({
 
 const meta = preview.meta({
   ...overlayStory(CartOverlay, 'Atidaryti rezervacijos krepšelį'),
-  title: 'Admin/Features/Reservations/Cart',
+  title: 'Admin/Reservations/Cart',
   component: ReservationCartSheet as Component,
   globals: { surface: 'admin' },
   decorators: [formStage({ pageProps: { reservationCart: cartFixture } })],

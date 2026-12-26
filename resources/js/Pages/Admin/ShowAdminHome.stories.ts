@@ -74,7 +74,7 @@ const busyMember = () => ({
 /** What a student representative sees after signing in; a new member has nothing waiting yet. */
 const meta = preview.type<{ args: { state: State } }>().meta({
   ...adminPage({ routeName: 'dashboard', apiRoutes: actionWindowRoutes, pageProps: { adminNavigation: { workspaces: representativeWorkspaces } } }),
-  title: 'Admin/Pages/Home/Page',
+  title: 'Admin/Home and account/Home page',
   component: ShowAdminHome as Component,
   globals: { surface: 'admin' },
   argTypes: { state: { control: 'inline-radio', options: ['busy', 'new'] } },

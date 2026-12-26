@@ -7,7 +7,7 @@ import SupportRequestForm from './SupportRequestForm.vue';
 /** Reports a problem or an idea about the platform. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Other/Support request',
+  title: 'Admin/System/Support request form',
   component: SupportRequestForm,
   globals: { surface: 'admin' },
   args: {

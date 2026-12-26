@@ -35,7 +35,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     props: state => ({ deletedCount: pageTrash.length, homepageTenants: state === 'reader' ? [] : [tenant] }),
     routes: state => searchCollection('pages', pageRows, state, pageTrash),
   }),
-  title: 'Admin/Collections/Content/Pages',
+  title: 'Admin/Content/Page list',
   component: IndexPages as Component,
   globals: { surface: 'admin' },
 });

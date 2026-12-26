@@ -20,7 +20,7 @@ const meeting: InstanceType<typeof MeetingForm>['$props']['meeting'] = {
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(MeetingForm, 'Redaguoti posėdį'),
-  title: 'Admin/Forms/Representation/Meeting',
+  title: 'Admin/Meetings/Meeting form',
   component: MeetingForm,
   globals: { surface: 'admin' },
   args: { open: false, meeting },

@@ -15,7 +15,7 @@ import type { MemberHit } from './UserSearchField.vue';
 /** Pickers that search the index instead of loading every record with the page. */
 const meta = preview.meta({
   ...sheetForm(),
-  title: 'Admin/Forms/Building blocks/Search pickers',
+  title: 'Admin UI/Form fields/Search pickers',
   component: CollectionSelectDialog,
   subcomponents: { MultiCollectionSelectDialog, InlineCollectionSelect, PeopleSearchField },
   globals: { surface: 'admin' },

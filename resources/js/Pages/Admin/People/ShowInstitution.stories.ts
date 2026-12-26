@@ -289,7 +289,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       };
     },
   }),
-  title: 'Admin/Record pages/Institution',
+  title: 'Admin/Institutions/Institution',
   component: ShowInstitution,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

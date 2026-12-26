@@ -20,7 +20,7 @@ const states = {
 /** A task in every list that shows one. An automatic task shows how far it has got instead of a checkbox. */
 const meta = preview.meta({
   ...sheetForm(),
-  title: 'Admin/Features/Tasks',
+  title: 'Admin/Home and account/Task row',
   component: TaskRow,
   subcomponents: { TaskCompletionControl, TaskDetailDialog },
   globals: { surface: 'admin' },

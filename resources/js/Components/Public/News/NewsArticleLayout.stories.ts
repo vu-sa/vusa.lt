@@ -8,7 +8,7 @@ import NewsArticleLayout from './NewsArticleLayout.vue';
 import NewsCard from './NewsCard.vue';
 
 const pageProps = {
-  app: { locale: 'lt', subdomain: 'www', name: 'VU SA', url: 'http://www.vusa.test', path: 'lt' },
+  app: { subdomain: 'www', name: 'VU SA', url: 'http://www.vusa.test', path: 'lt' },
   auth: { user: null, can: {} },
   tenant: { alias: 'vusa', shortname: 'VU SA', subdomain: 'www' },
   flash: {},

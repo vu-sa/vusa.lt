@@ -9,7 +9,7 @@ import DutyResponsibilitiesSection from './DutyResponsibilitiesSection.vue';
 /** List on the duty record; its button opens the form that gives one more. */
 const meta = preview.meta({
   ...sheetForm(),
-  title: 'Admin/Forms/People/Duty responsibilities',
+  title: 'Admin/Access/Duty responsibilities',
   component: DutyResponsibilitiesSection,
   globals: { surface: 'admin' },
   args: {

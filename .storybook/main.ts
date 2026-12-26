@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 import { defineMain } from '@storybook/vue3-vite/node';
 
+import { storyOrder } from './taxonomy';
+
 /**
  * Absolute path to the project root. Aliases must be real filesystem paths:
  * Vite's dependency optimizer reads aliased bare-import targets (e.g. the
@@ -40,6 +42,10 @@ export default defineMain({
     'seasonal': {
       defaultFilterSelection: 'exclude',
     },
+    // States that differ by a badge or a line, and phone copies: tested, one click away in the filter menu.
+    'variant': {
+      defaultFilterSelection: 'exclude',
+    },
     // Dark-mode axe/contrast checks run in `npm run test:storybook`; humans use the Theme toolbar.
     'dark-check': {
       hideFromSidebar: true,
@@ -48,16 +54,7 @@ export default defineMain({
     },
   },
   // Storybook 11 reads the sidebar order here; `options.storySort` in preview.ts is ignored.
-  storySorts: [{
-    order: [
-      'Shared',
-      ['Brand', '*'],
-      'Public',
-      ['Design tokens', 'Base', 'Chrome', 'Pages', 'News', 'Calendar', 'Contacts', 'Meetings', 'Goals', 'Registrations', 'Search', 'Blocks', '*'],
-      'Admin',
-      ['Design tokens', 'Surface', 'Shell', 'Appearance', 'Pages', 'Collections', 'Action window', 'Patterns', 'Forms', ['Building blocks', 'Types and categories', 'Content', 'People', 'Representation', 'Reservations', 'Learning', 'Other', 'Settings'], 'Text editors', 'Statistics', ['Pages', 'Embedded', 'Representation metrics', 'Charts', 'Building blocks', 'Style options'], 'Features', 'Record pages', 'Processes', 'Seasons', '*'],
-    ],
-  }],
+  storySorts: [{ order: storyOrder }],
   typescript: {
     check: false,
   },

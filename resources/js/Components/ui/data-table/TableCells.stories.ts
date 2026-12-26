@@ -48,7 +48,7 @@ interface TableCellsArgs {
  * text is actually clipped or relative.
  */
 const meta = preview.type<{ args: TableCellsArgs }>().meta({
-  title: 'Admin/Patterns/Table cells',
+  title: 'Admin UI/Lists and tables/Table cells',
   component: TruncatedText,
   subcomponents: { TruncatedLink, TruncatedBadge, DateCell, TagList, CellTooltip },
   globals: { surface: 'admin' },

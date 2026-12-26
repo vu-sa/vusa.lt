@@ -7,7 +7,7 @@ import EditHomePage from './EditHomePage.vue';
 /** Content blocks of a unit’s home page. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Content/Home page',
+  title: 'Admin/Content/Home page form',
   component: EditHomePage,
   globals: { surface: 'admin' },
   argTypes: {

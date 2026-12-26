@@ -21,7 +21,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       can: { update: isEditor(args), delete: isEditor(args), manageLinks: isEditor(args), manageAssignments: false, manageResponsibilities: false },
     }),
   }),
-  title: 'Admin/Record pages/Type',
+  title: 'Admin/Types and categories/Type',
   component: ShowType,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

@@ -45,7 +45,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       files: [],
     }),
   }),
-  title: 'Admin/Record pages/Duty',
+  title: 'Admin/People/Duty',
   component: ShowDuty,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

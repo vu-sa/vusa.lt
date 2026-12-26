@@ -2,6 +2,7 @@ import type { NavItem, NavLink } from '@/Components/Public/Nav/types';
 
 import { defaultPageProps } from './defaultPageProps';
 import { publicTypesenseConfig } from './publicSearch';
+import { otherStoryLocale, storyLocale } from './storyLocale';
 
 /** `NavItem.links` is an array of columns, each an array of links — not a flat list. */
 export const navItem = (name: string, columns: NavLink[][]): NavItem => ({ id: name, name, cols: columns.length, links: columns });
@@ -26,17 +27,17 @@ export const publicTenants = {
   unit: { id: 3, alias: 'mif', shortname: 'VU SA MIF', type: 'padalinys', subdomain: 'mif', homeUrl: '/lt', links: quickLinks.slice(0, 2), banners: [] },
 };
 
-/** What every public page receives, for a guest reading in Lithuanian. */
+/** What every public page receives, for a guest. */
 export function publicPageProps(tenant: keyof typeof publicTenants = 'central') {
   const defaults = defaultPageProps();
 
   return {
     ...defaults,
-    app: { ...defaults.app, path: 'lt', subdomain: publicTenants[tenant].subdomain, name: 'VU SA' },
+    app: { ...defaults.app, path: storyLocale.value, subdomain: publicTenants[tenant].subdomain, name: 'VU SA' },
     auth: null,
     adminNavigation: null,
     typesenseConfig: publicTypesenseConfig,
-    otherLangURL: '/en',
+    otherLangURL: `/${otherStoryLocale()}`,
     tenantSwitchTarget: 'home',
     publicEditLink: null,
     tenant: publicTenants[tenant],

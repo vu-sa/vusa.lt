@@ -23,7 +23,7 @@ interface SonnerStoryArgs {
  * persistent guidance belongs in an inline band.
  */
 const meta = preview.type<{ args: SonnerStoryArgs }>().meta({
-  title: 'Admin/Patterns/Toasts',
+  title: 'Admin UI/Shell/Toasts',
   component: Toaster,
   globals: { surface: 'admin' },
   argTypes: {

@@ -11,7 +11,7 @@ import MailingListSourceSheet from './MailingListSourceSheet.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(MailingListSourceSheet, 'Pridėti šaltinį'),
-  title: 'Admin/Forms/People/Mailing list source',
+  title: 'Admin/Institutions/Mailing list source',
   component: MailingListSourceSheet,
   globals: { surface: 'admin' },
   args: {

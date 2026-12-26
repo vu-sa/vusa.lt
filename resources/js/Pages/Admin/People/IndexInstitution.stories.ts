@@ -56,7 +56,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     }),
     routes: state => searchCollection('institutions', institutionRows, state, institutionTrash),
   }),
-  title: 'Admin/Collections/Representation/Institutions',
+  title: 'Admin/Institutions/Institution list',
   component: IndexInstitution as Component,
   globals: { surface: 'admin' },
 });

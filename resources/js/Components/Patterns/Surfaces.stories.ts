@@ -15,7 +15,7 @@ import { Input } from '@/Components/ui/input';
  * notice tone for a message, `bg-popover` for what floats. Values live in `admin/surface.css`.
  */
 const meta = preview.meta({
-  title: 'Admin/Surface',
+  title: 'Admin UI/Foundations/Surfaces',
   // Pinned, so the toolbar's sky does not decide what a plain or a winter ground shows.
   globals: { surface: 'admin', background: 'plain' },
   parameters: { controls: { disable: true } },

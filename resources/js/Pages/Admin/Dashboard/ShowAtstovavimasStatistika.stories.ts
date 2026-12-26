@@ -27,7 +27,7 @@ const pagePath = '/mano/dashboard/atstovavimas/statistika';
 /** ViSAK → Statistika, as seen by a central coordinator and by the coordinator of one unit. */
 const meta = preview.meta({
   ...stage,
-  title: 'Admin/Statistics/Pages/ViSAK',
+  title: 'Admin/Statistics/ViSAK',
   component: ShowAtstovavimasStatistika,
   globals: { surface: 'admin' },
   args: statisticsPageProps(),

@@ -27,7 +27,7 @@ const duty = {
 /** A duty’s own attributes; its members are managed on the record. Rare fields start as dashed buttons. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/People/Duty',
+  title: 'Admin/People/Duty form',
   component: DutyForm,
   globals: { surface: 'admin' },
   args: {

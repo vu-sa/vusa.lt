@@ -13,7 +13,7 @@ import FormPage from './FormPage.vue';
 /** A record's full-page form. Fields follow the heading directly, and what a reader should know about one is in its hint. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Building blocks/Page form',
+  title: 'Admin UI/Page layouts/Page form',
   component: FormPage,
   globals: { surface: 'admin' },
 });

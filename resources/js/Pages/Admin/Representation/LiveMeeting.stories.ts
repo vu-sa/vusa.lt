@@ -57,7 +57,7 @@ const EDITS = [vote, rename, add, move, remove, deleteMeeting];
  * for you, press "Play all", then open "Pridėti punktų" and start typing. The page stays still until you close it.
  */
 const meta = preview.meta({
-  title: 'Admin/Record pages/Meeting, live changes',
+  title: 'Admin/Meetings/Meeting live changes',
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen', controls: { disable: true } },
   tags: ['record-page', '!autodocs'],

@@ -9,7 +9,7 @@ import AgendaItemGoalsPanel from './AgendaItemGoalsPanel.vue';
 /** Goals an agenda item counts towards, and the form that links one more. */
 const meta = preview.meta({
   ...sheetForm(),
-  title: 'Admin/Forms/Representation/Link goal',
+  title: 'Admin/Goals and problems/Link goal',
   component: AgendaItemGoalsPanel,
   globals: { surface: 'admin' },
   args: {

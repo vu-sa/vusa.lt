@@ -8,7 +8,7 @@ import LinkProblemSheet from './LinkProblemSheet.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(LinkProblemSheet, 'Susieti problemą'),
-  title: 'Admin/Forms/Representation/Link problem',
+  title: 'Admin/Goals and problems/Link problem',
   component: LinkProblemSheet,
   globals: { surface: 'admin' },
   args: {

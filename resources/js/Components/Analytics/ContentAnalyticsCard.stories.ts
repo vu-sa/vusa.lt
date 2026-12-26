@@ -14,7 +14,7 @@ const meta = preview.meta({
   ...sheetForm(),
   // Each story answers `fetch` its own way, and a Docs page has one `fetch`: framed, or the last story answers for all.
   parameters: { ...sheetForm().parameters, docs: { story: { inline: false, height: '320px' } } },
-  title: 'Admin/Statistics/Embedded/Content statistics',
+  title: 'Admin UI/Charts/Content statistics',
   component: ContentAnalyticsCard,
   globals: { surface: 'admin' },
   args: { type: 'calendar', id: 1 },

@@ -65,7 +65,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       ...documentFolderRoutes(state === 'folderLoading' ? 'pending' : state === 'removed' ? 'removed' : 'ready'),
     }),
   }),
-  title: 'Admin/Collections/Documents',
+  title: 'Admin/Files/Document list',
   component: IndexDocument as Component,
   globals: { surface: 'admin' },
 });

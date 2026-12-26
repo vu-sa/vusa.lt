@@ -27,7 +27,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       canDelete: isEditor(args),
     }),
   }),
-  title: 'Admin/Record pages/Problem',
+  title: 'Admin/Goals and problems/Problem',
   component: ShowProblem,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

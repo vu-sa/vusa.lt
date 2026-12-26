@@ -59,7 +59,7 @@ const apieRoot: AdminNavigationRoot = {
 
 /** Interactive visual mega-menu navigation editor for public site roots and columns. */
 const meta = preview.meta({
-  title: 'Admin/Features/NavigationBuilder',
+  title: 'Admin/Navigation/Navigation builder',
   component: NavigationBuilder,
   globals: { surface: 'admin' },
   decorators: [() => ({ components: { TooltipProvider }, template: '<TooltipProvider><story /></TooltipProvider>' })],

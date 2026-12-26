@@ -29,7 +29,7 @@ const news = {
 /** News article: text and content on the left, publishing, image and SEO in the aside. */
 const meta = preview.meta({
   ...pageForm({ apiRoutes: linkRoutes }),
-  title: 'Admin/Forms/Content/News',
+  title: 'Admin/Content/News form',
   component: NewsForm,
   globals: { surface: 'admin' },
   args: {

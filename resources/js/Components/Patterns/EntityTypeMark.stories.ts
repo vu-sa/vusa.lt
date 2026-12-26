@@ -10,7 +10,7 @@ const entityTypes = Object.keys(entityTypeRegistry);
  * Use Controls on `Default` to inspect sizes and `iconOnly` mode, or browse the full `Registry`.
  */
 const meta = preview.meta({
-  title: 'Admin/Patterns/EntityTypeMark',
+  title: 'Admin UI/Foundations/Entity type mark',
   component: EntityTypeMark,
   globals: { surface: 'admin' },
   argTypes: {

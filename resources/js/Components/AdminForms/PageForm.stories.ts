@@ -31,7 +31,7 @@ const page = {
 /** Public page: content on the left, structure and publishing in the aside. */
 const meta = preview.meta({
   ...pageForm({ apiRoutes: linkRoutes }),
-  title: 'Admin/Forms/Content/Page',
+  title: 'Admin/Content/Page form',
   component: PageForm,
   globals: { surface: 'admin' },
   args: {

@@ -80,7 +80,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     }),
     routes: () => fileRoutes,
   }),
-  title: 'Admin/Features/Files/File manager',
+  title: 'Admin/Files/File manager',
   component: FilesIndex as Component,
   globals: { surface: 'admin' },
 });

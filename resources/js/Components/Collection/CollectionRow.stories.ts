@@ -14,7 +14,7 @@ const actions: AdminRecordAction[] = [
 
 /** The same institution row shows labelled actions or a folded menu according to its width. */
 const meta = preview.meta({
-  title: 'Admin/Collections/Collection row',
+  title: 'Admin UI/Lists and tables/Collection row',
   component: CollectionRow,
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },

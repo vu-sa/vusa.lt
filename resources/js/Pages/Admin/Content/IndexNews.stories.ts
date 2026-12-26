@@ -34,7 +34,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     props: () => ({ deletedCount: newsTrash.length }),
     routes: state => searchCollection('news', newsRows, state, newsTrash),
   }),
-  title: 'Admin/Collections/Content/News',
+  title: 'Admin/Content/News list',
   component: IndexNews as Component,
   globals: { surface: 'admin' },
 });

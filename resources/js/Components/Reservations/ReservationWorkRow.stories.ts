@@ -7,7 +7,7 @@ import ReservationWorkRow from './ReservationWorkRow.vue';
 
 /** A reservation in a queue: the one date that matters for its next step, what to hand over, and to whom. */
 const meta = preview.meta({
-  title: 'Admin/Features/Reservations/ReservationWorkRow',
+  title: 'Admin/Reservations/Reservation item row',
   component: ReservationWorkRow,
   globals: { surface: 'admin' },
   args: { reservation: reservations.needsApproval },

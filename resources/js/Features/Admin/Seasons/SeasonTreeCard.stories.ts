@@ -7,7 +7,7 @@ import SeasonTreeCard from './SeasonTreeCard.vue';
 /** Phone-sized Advent tree entry card displayed on Pradžia. */
 const meta = preview.meta({
   ...phoneStory,
-  title: 'Admin/Seasons/Pradžia card (phones)',
+  title: 'Admin/Seasons/Phone home card',
   component: SeasonTreeCard,
   tags: ['seasonal'],
   globals: { ...phoneStory.globals, surface: 'admin' },

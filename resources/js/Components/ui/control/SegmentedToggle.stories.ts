@@ -9,7 +9,7 @@ import SegmentedToggle from './SegmentedToggle.vue';
 
 /** Switches how the same content is shown; the fill slides to the chosen segment. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/SegmentedToggle',
+  title: 'Admin UI/Actions and status/Segmented toggle',
   component: SegmentedToggle as unknown as ConcreteComponent,
   globals: { surface: 'admin' },
   argTypes: {

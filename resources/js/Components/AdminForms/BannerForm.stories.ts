@@ -10,7 +10,7 @@ import BannerForm from './BannerForm.vue';
 /** Banner shown on public pages. */
 const meta = preview.meta({
   ...pageForm({ apiRoutes: bannerHistory }),
-  title: 'Admin/Forms/Content/Banner',
+  title: 'Admin/Content/Banner form',
   component: BannerForm,
   globals: { surface: 'admin' },
   args: {

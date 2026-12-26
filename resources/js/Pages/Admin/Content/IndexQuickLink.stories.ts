@@ -44,7 +44,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       deletedCount: quickLinkTrash.length,
     }),
   }),
-  title: 'Admin/Collections/Content/Quick links',
+  title: 'Admin/Content/Quick link list',
   component: IndexQuickLink as Component,
   globals: { surface: 'admin' },
 });

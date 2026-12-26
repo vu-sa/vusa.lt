@@ -11,7 +11,7 @@ import FeedbackPopover from './FeedbackPopover.vue';
  * to the exact passage it's about. Select any part of the sample paragraph below to see it appear.
  */
 const meta = preview.meta({
-  title: 'Public/FeedbackPopover',
+  title: 'Public/Chrome/Feedback popover',
   component: FeedbackPopover,
   globals: { surface: 'public' },
   parameters: { docs: { story: { inline: false, height: '360px' } } },

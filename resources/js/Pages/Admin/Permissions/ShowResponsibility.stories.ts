@@ -36,7 +36,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       };
     },
   }),
-  title: 'Admin/Record pages/Responsibility',
+  title: 'Admin/Access/Responsibility',
   component: ShowResponsibility,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

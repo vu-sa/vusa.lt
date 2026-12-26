@@ -8,7 +8,7 @@ import HighlightsInput from './HighlightsInput.vue';
 
 /** Up to three short points; select text for bold, italic, underline and a link. */
 const meta = preview.type<{ args: { points: string[] } }>().meta({
-  title: 'Admin/Forms/Building blocks/Highlights',
+  title: 'Admin UI/Form fields/Highlights',
   component: HighlightsInput as new () => { $props: { points?: string[] } },
   globals: { surface: 'admin' },
   decorators: [formStage()],

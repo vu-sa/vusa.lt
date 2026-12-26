@@ -44,7 +44,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       untyped: row.event_type_id === null ? 'true' : 'false',
     })),
   }),
-  title: 'Admin/Collections/Content/Calendar events',
+  title: 'Admin/Content/Calendar event list',
   component: IndexCalendarEvents as Component,
   globals: { surface: 'admin' },
 });

@@ -10,7 +10,7 @@ const overlay = overlayStory(ConfirmDialog, 'Ištrinti');
 /** Asks before something that is hard to undo. */
 const meta = preview.meta({
   ...overlay,
-  title: 'Admin/Patterns/Confirm dialog',
+  title: 'Admin UI/Overlays/Confirm dialog',
   component: ConfirmDialog,
   globals: { surface: 'admin' },
   argTypes: {

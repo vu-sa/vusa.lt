@@ -65,7 +65,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       };
     }),
   }),
-  title: 'Admin/Collections/Reservations/Reservations',
+  title: 'Admin/Reservations/Reservation list',
   component: IndexReservation as Component,
   globals: { surface: 'admin' },
 });

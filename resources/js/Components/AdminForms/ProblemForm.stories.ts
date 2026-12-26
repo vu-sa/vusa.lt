@@ -7,7 +7,7 @@ import ProblemForm from './ProblemForm.vue';
 /** A problem students raised, and how it was solved. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Representation/Problem',
+  title: 'Admin/Goals and problems/Problem form',
   component: ProblemForm,
   globals: { surface: 'admin' },
   args: {

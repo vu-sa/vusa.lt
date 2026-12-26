@@ -13,7 +13,7 @@ import { ROW_LINK_CLASS, ROW_PADDING_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } fro
 
 /** Links whose page is still loading: the row stays tinted and a ring stands at its end. The pending states are preset. */
 const meta = preview.meta({
-  title: 'Admin/Collections/Pending links',
+  title: 'Admin UI/Lists and tables/Pending links',
   component: CollectionRowList as unknown as ConcreteComponent,
   subcomponents: { CollectionPrimaryCell, NavigationTiles, EntityLinkCard, SectionHeaderAction },
   globals: { surface: 'admin' },

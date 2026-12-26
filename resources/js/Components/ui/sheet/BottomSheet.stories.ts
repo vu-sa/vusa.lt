@@ -13,7 +13,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 
 /** Bottom sheets share one handle. Pull it down to close; the content scrolls without moving the sheet. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/Bottom sheet',
+  title: 'Admin UI/Overlays/Bottom sheet',
   component: SheetContent,
   subcomponents: { SheetForm, RecordActionMenu },
   globals: { surface: 'admin', ...phoneStory.globals },

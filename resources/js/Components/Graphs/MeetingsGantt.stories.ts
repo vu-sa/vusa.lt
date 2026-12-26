@@ -36,7 +36,7 @@ const member = (id: string, name: string, institution: string, activityCategory:
 
 /** Meetings of each institution over time: icons for meetings, striped bars for check-ins and gaps, faces for members. */
 const meta = preview.meta({
-  title: 'Admin/Statistics/Meetings timeline',
+  title: 'Admin UI/Charts/Meetings timeline',
   component: MeetingsGantt,
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },

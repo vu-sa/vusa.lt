@@ -41,7 +41,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     }),
     routes: state => searchCollection('meetings', meetingRows, state, meetingTrash),
   }),
-  title: 'Admin/Collections/Representation/Meetings',
+  title: 'Admin/Meetings/Meeting list',
   component: IndexMeeting as Component,
   globals: { surface: 'admin' },
 });

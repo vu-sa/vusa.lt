@@ -121,7 +121,7 @@ function withPreviewMock(selectedId: number): Decorator {
 
 /** Problem categories collection page with the on-demand preview pane active. */
 const meta = preview.meta({
-  title: 'Admin/Collections/Types and categories/Problem categories',
+  title: 'Admin/Types and categories/Problem category list',
   component: IndexProblemCategory,
   tags: ['!autodocs'],
   globals: {
@@ -130,7 +130,7 @@ const meta = preview.meta({
   },
   decorators: [
     withPageProps({
-      app: { locale: 'lt', env: 'local', path: 'mano/problemCategories', url: 'https://www.vusa.test' },
+      app: { env: 'local', path: 'mano/problemCategories', url: 'https://www.vusa.test' },
       auth: {
         user: { id: 'u1', name: 'Ona Onaitė', pronouns: { lt: 'ji/jos', en: 'she/her' } },
         can: { index: { problem: true }, create: { problem: true }, forceDelete: {} },

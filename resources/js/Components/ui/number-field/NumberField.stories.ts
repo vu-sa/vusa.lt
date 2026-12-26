@@ -9,7 +9,7 @@ import NumberField from './NumberField.vue';
 
 /** Numeric stepper with min/max clamping and increment/decrement buttons. */
 const meta = preview.meta({
-  title: 'Admin/Forms/Building blocks/Number field',
+  title: 'Admin UI/Form fields/Number field',
   component: NumberField,
   globals: { surface: 'admin' },
   decorators: [() => ({ template: '<div class="max-w-xs p-6"><story /></div>' })],

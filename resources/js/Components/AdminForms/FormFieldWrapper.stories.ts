@@ -5,7 +5,7 @@ import FormFieldWrapper from './FormFieldWrapper.vue';
 
 /** Label, control, hint and error of one field; every form field uses it. */
 const meta = preview.meta({
-  title: 'Admin/Forms/Building blocks/Field',
+  title: 'Admin UI/Form fields/Field',
   component: FormFieldWrapper,
   globals: { surface: 'admin' },
   decorators: [() => ({ template: '<div class="max-w-md p-6"><story /></div>' })],

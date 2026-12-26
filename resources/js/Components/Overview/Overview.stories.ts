@@ -14,7 +14,7 @@ const numbers = [
 
 /** Workspace overview layout (`OverviewPage`), KPI strip (`OverviewNumbers`), and section charts. */
 const meta = preview.meta({
-  title: 'Admin/Pages/Overview',
+  title: 'Admin UI/Page layouts/Overview page',
   component: OverviewPage,
   subcomponents: { OverviewNumbers, OverviewChart, OverviewSection },
   globals: { surface: 'admin' },

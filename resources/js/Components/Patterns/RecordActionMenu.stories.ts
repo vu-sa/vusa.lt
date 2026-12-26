@@ -18,7 +18,7 @@ const actions: AdminRecordAction[] = [
 
 /** Record and collection overflow actions share their order in both menu surfaces; one line sets the dangerous ones apart. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/RecordActionMenu',
+  title: 'Admin UI/Record parts/Action menu',
   component: RecordActionMenu,
   globals: { surface: 'admin' },
   args: { actions, label: 'Daugiau veiksmų' },

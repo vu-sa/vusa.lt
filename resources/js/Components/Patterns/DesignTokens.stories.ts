@@ -19,7 +19,7 @@ import StatusText from './StatusText.vue';
  * page's own variables, so switch Theme in the toolbar to see the dark values.
  */
 const meta = preview.meta({
-  title: 'Admin/Design tokens',
+  title: 'Admin UI/Foundations/Design tokens',
   component: DesignTokens,
   globals: { surface: 'admin' },
   parameters: { controls: { disable: true } },

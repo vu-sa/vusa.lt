@@ -14,7 +14,7 @@ const targets = reservationRows(true).slice(0, 3);
 
 const meta = preview.meta({
   ...overlayStory(ReservationDecisionDialog, 'Peržiūrėti sprendimą'),
-  title: 'Admin/Features/Reservations/Decision',
+  title: 'Admin/Reservations/Decision',
   component: ReservationDecisionDialog as Component,
   globals: { surface: 'admin' },
   decorators: [formStage()],

@@ -7,7 +7,7 @@ import EditCadenceSettings from './EditCadenceSettings.vue';
 /** Default terms, and institutions that keep their own. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Settings/Cadences',
+  title: 'Admin/Settings/Cadences',
   component: EditCadenceSettings,
   globals: { surface: 'admin' },
   argTypes: {

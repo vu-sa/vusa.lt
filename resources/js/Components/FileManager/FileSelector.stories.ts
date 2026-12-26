@@ -47,7 +47,7 @@ const SelectorOverlay = defineComponent({
 
 const meta = preview.meta({
   ...overlayStory(SelectorOverlay, 'Rinktis failą'),
-  title: 'Admin/Features/Files/File selector',
+  title: 'Admin/Files/File selector',
   component: FileSelector as Component,
   globals: { surface: 'admin' },
   decorators: [formStage({ apiRoutes: fileRoutes })],

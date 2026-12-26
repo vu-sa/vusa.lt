@@ -7,7 +7,7 @@ import ResourceForm from './ResourceForm.vue';
 /** Something that can be reserved: description, amount and photos. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Reservations/Resource',
+  title: 'Admin/Resources/Resource form',
   component: ResourceForm,
   globals: { surface: 'admin' },
   args: {

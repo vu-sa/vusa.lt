@@ -7,7 +7,7 @@ import ShowProfile from './ShowProfile.vue';
 /** A person’s own profile, password and accessibility. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/Settings/Profile',
+  title: 'Admin/Home and account/Profile',
   component: ShowProfile,
   globals: { surface: 'admin' },
   argTypes: {

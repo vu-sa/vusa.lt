@@ -65,7 +65,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       canViewMember: isEditor(args),
     }),
   }),
-  title: 'Admin/Record pages/Representative',
+  title: 'Admin/People/Representative',
   component: ShowRepresentative,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

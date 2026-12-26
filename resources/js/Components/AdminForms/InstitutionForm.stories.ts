@@ -16,7 +16,7 @@ const duties = ['Pirmininkas', 'Pirmininko pavaduotojas', 'Sekretorius', 'Narys'
 /** Edits an institution's own attributes. Duties are listed here and reordered on the record. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/People/Institution',
+  title: 'Admin/Institutions/Institution form',
   component: InstitutionForm,
   globals: { surface: 'admin' },
   args: {

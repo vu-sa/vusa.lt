@@ -7,7 +7,7 @@ import UserForm from './UserForm.vue';
 /** A person’s own details; duties are managed on the record. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/People/User',
+  title: 'Admin/People/Member form',
   component: UserForm,
   globals: { surface: 'admin' },
   args: {

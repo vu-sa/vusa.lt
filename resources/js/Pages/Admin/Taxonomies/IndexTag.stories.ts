@@ -26,7 +26,7 @@ const apiData: Record<string, unknown> = {
 /** Tags and topics for news and events. */
 const meta = preview.meta({
   ...pageForm({ pageProps: { auth: { ...defaultPageProps().auth, can: { index: {}, create: { tag: true }, forceDelete: {} } } } }),
-  title: 'Admin/Collections/Types and categories/Tags',
+  title: 'Admin/Types and categories/Tag list',
   component: IndexTag,
   globals: { surface: 'admin' },
   argTypes: {

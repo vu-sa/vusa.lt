@@ -12,7 +12,7 @@ import TiptapEditor from './TiptapEditor.vue';
 
 /** Each block and mark on its own: how it looks while writing, and how the public site shows it. */
 const meta = preview.type<{ args: { element: keyof typeof elements } }>().meta({
-  title: 'Admin/Text editors/Elements',
+  title: 'Admin UI/Text editors/Elements',
   component: TiptapEditor as new () => { $props: { element?: keyof typeof elements } },
   globals: { surface: 'admin' },
   decorators: [formStage()],

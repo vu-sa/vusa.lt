@@ -42,7 +42,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       };
     },
   }),
-  title: 'Admin/Record pages/Mailing list',
+  title: 'Admin/Institutions/Mailing list',
   component: ShowMailingList,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

@@ -18,7 +18,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 
 /** A dialog confirms or shows one thing; small forms use a sheet. A confirmation has no close button, only its two answers. */
 const meta = preview.meta({
-  title: 'Admin/Patterns/Dialog',
+  title: 'Admin UI/Overlays/Dialog',
   component: DialogContent,
   subcomponents: { AlertDialogContent },
   globals: { surface: 'admin' },

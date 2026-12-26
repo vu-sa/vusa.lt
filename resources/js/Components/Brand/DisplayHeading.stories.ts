@@ -8,7 +8,7 @@ import DisplayHeading from './DisplayHeading.vue';
  * VU SA red (light) and amber (dark), and Surface to see it adapt to admin vs public.
  */
 const meta = preview.meta({
-  title: 'Shared/Brand/DisplayHeading',
+  title: 'Shared/Brand/Display heading',
   component: DisplayHeading,
   argTypes: {
     size: { control: 'select', options: ['sm', 'md', 'lg', 'xl'] },

@@ -11,7 +11,7 @@ import BlockPickerDialog from './BlockPickerDialog.vue';
 const meta = preview.meta({
   ...sheetForm(),
   ...overlayStory(BlockPickerDialog, 'Pridėti bloką'),
-  title: 'Admin/Text editors/Block picker',
+  title: 'Admin UI/Text editors/Block picker',
   component: BlockPickerDialog,
   tags: ['play-fn'],
   globals: { surface: 'admin' },

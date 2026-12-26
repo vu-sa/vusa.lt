@@ -32,7 +32,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       can: { update: isEditor(args), delete: isEditor(args), reserve: args.state !== 'not_reservable' },
     }),
   }),
-  title: 'Admin/Record pages/Resource',
+  title: 'Admin/Resources/Resource',
   component: ShowResource,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

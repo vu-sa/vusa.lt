@@ -6,7 +6,7 @@ import LoginForm from './LoginForm.vue';
 
 /** Mano VU SA sign-in screen (Microsoft SSO + local credentials, status banner, validation errors). */
 const meta = preview.meta({
-  title: 'Admin/Pages/Login',
+  title: 'Admin/Home and account/Login',
   component: LoginForm,
   globals: { surface: 'admin' },
   parameters: { layout: 'fullscreen' },

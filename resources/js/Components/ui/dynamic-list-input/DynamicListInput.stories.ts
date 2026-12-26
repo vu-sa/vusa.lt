@@ -30,7 +30,7 @@ const seedItems = (count: number): AgendaPoint[] => [
 
 /** Repeatable input list with add, remove and drag reordering. */
 const meta = preview.type<{ args: DynamicListStoryArgs }>().meta({
-  title: 'Admin/Forms/Building blocks/Repeatable inputs',
+  title: 'Admin UI/Form fields/Repeatable inputs',
   component: DynamicListInput as unknown as ConcreteComponent,
   globals: { surface: 'admin' },
   decorators: [() => ({ template: '<div class="max-w-lg p-6"><story /></div>' })],

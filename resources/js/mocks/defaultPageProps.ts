@@ -2,6 +2,8 @@ import { LocaleEnum, TenantType } from '@/Types/enums';
 
 import type { PageProps } from '@/Types/index';
 
+import { storyLocale } from './storyLocale';
+
 export function defaultPageProps(): PageProps {
   const mainTenant = { id: 1, alias: 'vusa', shortname: 'VU SA' };
 
@@ -17,7 +19,15 @@ export function defaultPageProps(): PageProps {
   };
 
   return {
-    app: { env: 'testing', locale: LocaleEnum.LT, path: 'mano', url: 'https://www.vusa.test' },
+    app: {
+      env: 'testing',
+      // A getter: helpers copy these props once at import, before the toolbar picks a language.
+      get locale() {
+        return storyLocale.value === 'en' ? LocaleEnum.EN : LocaleEnum.LT;
+      },
+      path: 'mano',
+      url: 'https://www.vusa.test',
+    },
     ziggyContext: { url: 'https://www.vusa.test', port: null, defaults: {} },
     errors: {},
     head: [],

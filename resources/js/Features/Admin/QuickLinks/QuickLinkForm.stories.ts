@@ -10,7 +10,7 @@ import QuickLinkForm from './QuickLinkForm.vue';
 /** Shortcut button on a unit’s home page. */
 const meta = preview.meta({
   ...pageForm({ apiRoutes: { ...linkRoutes, ...iconRoutes, ...quickLinkHistory } }),
-  title: 'Admin/Forms/Content/Quick link',
+  title: 'Admin/Content/Quick link form',
   component: QuickLinkForm,
   globals: { surface: 'admin' },
   args: {

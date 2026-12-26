@@ -8,7 +8,7 @@ import ResponsibilityForm from './ResponsibilityForm.vue';
 /** Name and description; who holds it is managed on the record. */
 const meta = preview.meta({
   ...pageForm(),
-  title: 'Admin/Forms/People/Responsibility',
+  title: 'Admin/Access/Responsibility form',
   component: ResponsibilityForm,
   globals: { surface: 'admin' },
   args: {

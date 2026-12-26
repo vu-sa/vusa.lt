@@ -51,7 +51,7 @@ const BADGE_VARIANTS: NonNullable<BadgeVariants['variant']>[] = [
  * `brand` buttons default to uppercase; other variants stay sentence case unless `voice="brand"` is set.
  */
 const meta = preview.meta({
-  title: 'Admin/Forms/Building blocks/Buttons and badges',
+  title: 'Admin UI/Actions and status/Buttons and badges',
   component: Button,
   subcomponents: { Badge },
   globals: { surface: 'admin' },

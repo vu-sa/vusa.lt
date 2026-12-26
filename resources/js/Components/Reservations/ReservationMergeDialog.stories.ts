@@ -11,7 +11,7 @@ import { phoneStory } from '@/mocks/phoneStory';
 import ReservationMergeDialog from './ReservationMergeDialog.vue';
 
 const meta = preview.meta({
-  title: 'Admin/Features/Reservations/Merge',
+  title: 'Admin/Reservations/Merge',
   component: ReservationMergeDialog as Component,
   globals: { surface: 'admin' },
   decorators: [formStage({ apiRoutes: mergePreviewRoutes })],

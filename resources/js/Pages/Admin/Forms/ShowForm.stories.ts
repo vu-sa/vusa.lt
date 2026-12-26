@@ -42,7 +42,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       can: { update: isEditor(args), export: isEditor(args), delete: isEditor(args) },
     }),
   }),
-  title: 'Admin/Record pages/Form',
+  title: 'Admin/Registrations/Registration form',
   component: ShowForm,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

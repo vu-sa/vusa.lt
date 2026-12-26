@@ -9,7 +9,7 @@ import TiptapEditor from './TiptapEditor.vue';
 
 /** The shared editor in each setup the app uses; the note on each story says where. */
 const meta = preview.meta({
-  title: 'Admin/Text editors/Fields and blocks',
+  title: 'Admin UI/Text editors/Fields and blocks',
   component: TiptapEditor,
   globals: { surface: 'admin' },
   decorators: [

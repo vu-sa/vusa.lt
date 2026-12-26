@@ -124,7 +124,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       return Promise.resolve();
     });
   },
-  title: 'Admin/Record pages/Reservation',
+  title: 'Admin/Reservations/Reservation',
   component: ShowReservation,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);

@@ -31,7 +31,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       can: { update: isEditor(args), delete: isEditor(args), managePasswords: isEditor(args), updateSuperAdmin: false, viewActivityRequests: false },
     }),
   }),
-  title: 'Admin/Record pages/Member',
+  title: 'Admin/People/Member',
   component: ShowUser,
   tags: ['record-page', '!autodocs'],
 } as RecordPageStoryMeta);
