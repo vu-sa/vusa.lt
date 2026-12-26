@@ -43,7 +43,7 @@ export const ThreeUnits = meta.story(forUnits([5, 6, 12]));
 /** Most coordinators: one unit is all they may see. */
 export const OneUnit = meta.story(forUnits([oneUnitId], [oneUnitId]));
 
-/** Picking a type that offers an agenda template adds that template's own chart under the main numbers. */
+/** Picking a type that offers an agenda template adds that template's own chart to the overview. */
 export const TemplatedType = meta.story({
   args: { ...statisticsPageProps(), selectedTypeIds: [templatedTypeId] },
   parameters: { apiRoutes: statisticsRoutes(undefined, [templatedTypeId]) },
@@ -61,7 +61,7 @@ export const EmptyPeriod = meta.story({ parameters: { apiRoutes: statisticsRoute
 export const NoAccess = meta.story({ args: { ...statisticsPageProps([], []), canViewStatistics: false } });
 
 export const FailedToLoad = meta.story({
-  parameters: { apiRoutes: { 'visak.statistics?group=overview': 'failed', 'visak.statistics?group=coverage': 'failed', 'visak.statistics?group=meetings': 'failed' } },
+  parameters: { apiRoutes: { 'visak.statistics?group=coverage': 'failed', 'visak.statistics?group=meetings': 'failed' } },
 });
 
 export const OneUnitPhone = meta.story({

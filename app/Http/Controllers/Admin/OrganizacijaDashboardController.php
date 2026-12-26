@@ -38,16 +38,13 @@ class OrganizacijaDashboardController extends AdminController
         $tenantIds = $this->authorizer->tenants($user, 'duties.read.padalinys')->pluck('id');
 
         $canSeeDuties = $user->can('viewAny', Duty::class);
-        $canSeeUsers = $user->can('viewAny', User::class);
 
         $ending = $this->endingTerms($tenantIds);
 
         return Inertia::render('Admin/Dashboard/ShowOrganizacija', [
+            'canSeeDuties' => $canSeeDuties,
             'counts' => [
-                'endingSoon' => $canSeeDuties ? (clone $ending)->count() : null,
                 'emptyDuties' => $canSeeDuties ? $this->duties($tenantIds)->whereDoesntHave('current_users')->count() : null,
-                'duties' => $canSeeDuties ? $this->duties($tenantIds)->count() : null,
-                'members' => $canSeeUsers ? $this->members($tenantIds)->count() : null,
             ],
             'endingTerms' => $canSeeDuties ? $this->serializeEnding($ending) : [],
             // A padalinys nobody coordinates silently drops its reps' notifications; name it.
@@ -72,15 +69,6 @@ class OrganizacijaDashboardController extends AdminController
     private function duties(Collection $tenantIds): Builder
     {
         return Duty::query()->whereHas('institution', fn ($institution) => $institution->whereIn('tenant_id', $tenantIds));
-    }
-
-    /**
-     * @param  Collection<int, int|string>  $tenantIds
-     * @return Builder<User>
-     */
-    private function members(Collection $tenantIds): Builder
-    {
-        return User::query()->whereHas('current_duties.institution', fn ($institution) => $institution->whereIn('tenant_id', $tenantIds));
     }
 
     /**

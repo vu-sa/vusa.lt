@@ -17,6 +17,7 @@ return [
         'agenda_completion' => 'Completed agenda items',
         'recorded_within_week' => 'Meeting recorded within 7 days',
         'vote_information' => 'Agenda items with vote information',
+        'task_completion' => 'Tasks completed',
         'active_reps' => 'Representatives active in the last 30 days',
     ],
     'trend' => [

@@ -4,6 +4,6 @@ export const rowActionIconClass = [
 ].join(' ');
 
 export const rowActionLabelledClass = [
-  'inline-flex min-h-8 items-center gap-1.5 rounded-md border u-control pr-3 pl-2.5 text-xs font-semibold text-foreground normal-case tracking-normal transition-colors',
+  'inline-flex min-h-8 items-center gap-1.5 rounded-md border u-control pr-3 pl-2.5 text-[13px] font-semibold text-foreground normal-case tracking-normal transition-colors',
   'pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
 ].join(' ');

@@ -44,11 +44,10 @@ class SistemaDashboardController extends AdminController
         $canSeeUsers = $user->can('viewAny', User::class);
 
         return Inertia::render('Admin/Dashboard/ShowSistema', [
+            'canSeeRequests' => $canSeeRequests,
+            'canSeeRoles' => $canSeeRoles,
             'counts' => [
-                'openRequests' => $canSeeRequests ? SupportRequest::query()->open()->count() : null,
                 'queuedMail' => $canSeeRoles ? NotificationDigestQueue::query()->count() : null,
-                'roles' => $canSeeRoles ? Role::query()->count() : null,
-                'users' => $canSeeUsers ? User::query()->count() : null,
                 'futureDutyHolders' => $canSeeUsers ? $this->tableService->applyPermissionFiltering(
                     BuildUserIndexQuery::scheduledFor($user, $this->authorizer),
                     'tenants',

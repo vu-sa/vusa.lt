@@ -175,3 +175,9 @@ test('reports the current term as it stood 14 days ago, and nothing while the te
     $young = $this->reports->report([$this->tenant->id]);
     expect($young['trendSince'])->toBeNull()->and($young['metrics'][0]['previous'])->toBeNull();
 });
+
+test('every reported metric has a label in both languages', function (string $locale): void {
+    foreach (RepMetricReportService::METRICS as $metric) {
+        expect(require lang_path("admin/{$locale}/metrics.php"))->toHaveKey("metrics.{$metric}");
+    }
+})->with(['lt', 'en']);

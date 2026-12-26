@@ -71,7 +71,7 @@ describe('svetaine dashboard', function (): void {
 });
 
 describe('svetaine counts', function (): void {
-    test('counts the selected tenant\'s content, drafts apart from the total', function (): void {
+    test('counts the selected tenant\'s drafts', function (): void {
         News::factory()->for($this->tenant)->count(2)->create(['draft' => true]);
         News::factory()->for($this->tenant)->create(['draft' => false]);
         Calendar::factory()->for($this->tenant)->create(['is_draft' => true]);
@@ -81,9 +81,9 @@ describe('svetaine counts', function (): void {
             ->get(route('dashboard.svetaine', ['tenant_id' => $this->tenant->id]))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('counts.newsDrafts', 2)
-                ->where('counts.news', 4)
                 ->where('counts.calendarDrafts', 1)
-                ->where('counts.pages', fn ($pages) => $pages >= 1)
+                ->missing('counts.news')
+                ->missing('counts.pages')
             );
     });
 });
@@ -91,7 +91,7 @@ describe('svetaine counts', function (): void {
 describe('svetaine tenant isolation', function (): void {
     beforeEach(function (): void {
         $this->otherTenant = Tenant::factory()->create(['type' => 'padalinys']);
-        News::factory()->for($this->otherTenant)->count(2)->create();
+        News::factory()->for($this->otherTenant)->count(2)->create(['draft' => true]);
     });
 
     test('user cannot access other tenant svetaine data directly', function (): void {
@@ -101,7 +101,7 @@ describe('svetaine tenant isolation', function (): void {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/Dashboard/ShowSvetaine')
                 ->where('providedTenant.id', $this->tenant->id)
-                ->where('counts.news', 1)
+                ->where('counts.newsDrafts', 0)
                 ->where('tenants',
                     // Should not contain unauthorized tenants
                     fn ($tenants) => collect($tenants)->every(fn ($tenant) => $tenant['id'] === $this->tenant->id || $tenant['type'] === 'pagrindinis'))

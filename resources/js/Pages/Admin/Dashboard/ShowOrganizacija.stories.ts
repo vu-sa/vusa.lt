@@ -24,13 +24,15 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   render: renderPage<{ state: State }>(ShowOrganizacija, {
     props: ({ state }) => state === 'empty'
       ? {
-          counts: { endingSoon: 0, emptyDuties: 0, duties: 42, members: 118 },
+          canSeeDuties: true,
+          counts: { emptyDuties: 0 },
           endingTerms: [],
           coordinatorGaps: [],
           recentlyEdited: [],
         }
       : {
-          counts: { endingSoon: 3, emptyDuties: 7, duties: 86, members: 214 },
+          canSeeDuties: true,
+          counts: { emptyDuties: 7 },
           endingTerms: [
             { id: 'term-1', duty_id: 'duty-1', duty: 'Studentų atstovas MIF taryboje', user: 'Ieva Petrauskaitė', pronouns: { lt: 'ji/jos' }, use_original_duty_name: false, ends_on: dayAt(5) },
             { id: 'term-2', duty_id: 'duty-2', duty: 'Akademinio proceso koordinatorius', user: 'Jonas Kazlauskas', pronouns: { lt: 'jis/jo' }, use_original_duty_name: false, ends_on: dayAt(14) },

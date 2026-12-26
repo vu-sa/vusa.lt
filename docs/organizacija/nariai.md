@@ -136,6 +136,10 @@ Narių sąraše (`/mano/users`) pateikiama visų pasiekiamų narių suvestinė:
 Kai renkantis narį ieškoma pagal vardą (pvz., [priskiriant pareigybę](/organizacija/pareigybes#priskirti-nari)),
 pirmiausia rodomi dabartiniai nariai, o buvę pažymimi metais, todėl ilgėjantis buvusių narių sąrašas paieškos neužgožia.
 
+Užvedus ar paspaudus nario nuotrauką sąrašuose ir įrašuose, atsiveria jo kortelė su kontaktais. Turint teisę
+peržiūrėti narį, joje matyti ir vienos dabartinės jo pareigos, kiek dar pareigų jis eina (pvz., „+2“), ir
+nuoroda į nario puslapį.
+
 <ChangelogNote date="2026-10-02" title="Dabartiniai ir buvę nariai">
 
 Narių sąraše atsirado filtrai „Dabartiniai“ ir „Buvę“, o buvę nariai pažymimi pareigų pabaigos metais.

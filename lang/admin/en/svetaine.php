@@ -5,12 +5,8 @@ return [
         'title' => 'Overview',
         'tenant' => 'Tenant',
         'period' => 'Period',
-        'numbers' => [
-            'news_drafts' => 'News drafts',
-            'calendar_drafts' => 'Event drafts',
-            'news' => 'News',
-            'pages' => 'Pages',
-        ],
+        'news_drafts' => 'News drafts',
+        'calendar_drafts' => 'Event drafts',
         'traffic' => [
             'title' => 'Traffic',
             'summary' => ':views views from :visitors visitors. Busiest day — :date (:peak).',

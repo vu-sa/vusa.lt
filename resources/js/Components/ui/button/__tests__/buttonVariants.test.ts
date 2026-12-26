@@ -43,6 +43,11 @@ describe('buttonVariants', () => {
     expect(classes).toEqual(expect.arrayContaining(['bg-field', 'h-10', 'justify-between', 'font-normal', 'normal-case']));
   });
 
+  it('steps the text down with the size, except for uppercase brand labels', () => {
+    expect(cn(buttonVariants({ size: 'sm' })).split(' ')).toContain('text-[13px]');
+    expect(cn(buttonVariants({ variant: 'brand', size: 'sm' })).split(' ')).toContain('text-xs');
+  });
+
   it('leaves an explicit size alone', () => {
     expect(buttonVariants({ voice: 'sentence', size: 'sm' })).not.toContain('min-h-10');
     expect(buttonVariants({ variant: 'brand' })).not.toContain('min-h-10');

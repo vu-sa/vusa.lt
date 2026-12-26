@@ -172,12 +172,6 @@ export interface StatisticsCoverage {
   totals: StatisticsTotals;
 }
 
-export interface StatisticsOverview {
-  period: StatisticsPeriod;
-  totals: StatisticsTotals;
-  tenants: (Pick<StatisticsTenant, 'id' | 'shortname' | 'duties_total' | 'duties_vacant' | 'representatives'> & { institutions_total: number })[];
-}
-
 export interface StatisticsMeetings {
   period: StatisticsPeriod;
   total_meetings: number;

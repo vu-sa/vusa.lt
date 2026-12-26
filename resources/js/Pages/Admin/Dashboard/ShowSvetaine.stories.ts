@@ -16,7 +16,7 @@ const meta = preview.meta({
   args: {
     tenants: tenantOptions as never,
     providedTenant: mif as never,
-    counts: { newsDrafts: 3, calendarDrafts: 1, news: 128, pages: 42 },
+    counts: { newsDrafts: 3, calendarDrafts: 1 },
   },
 });
 

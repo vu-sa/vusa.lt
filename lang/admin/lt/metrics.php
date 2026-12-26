@@ -17,6 +17,7 @@ return [
         'agenda_completion' => 'Užpildyti darbotvarkės klausimai',
         'recorded_within_week' => 'Posėdis užfiksuotas per 7 d.',
         'vote_information' => 'Darbotvarkės klausimai su balsavimo informacija',
+        'task_completion' => 'Įvykdytos užduotys',
         'active_reps' => 'Atstovai, aktyvūs per pastarąsias 30 d.',
     ],
     'trend' => [

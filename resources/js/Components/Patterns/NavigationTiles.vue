@@ -14,7 +14,7 @@
           :data-tile="item.key"
           @click="emit('navigate', item.key)"
         >
-          <component :is="item.icon" class="size-5 shrink-0 text-brand" aria-hidden="true" />
+          <component :is="item.icon" class="size-5 shrink-0 text-brand group-data-loading:text-foreground group-data-loading:u-pending-icon" aria-hidden="true" />
           <span class="min-w-0 flex-1">
             <span class="block text-sm font-semibold text-foreground" data-tile-label>{{ item.label }}</span>
             <span v-if="item.description" class="mt-1 block text-xs text-pretty text-muted-foreground" data-tile-description>
@@ -24,9 +24,9 @@
           <component
             :is="arrowIcon ?? ArrowRight"
             :class="[
-              'mt-0.5 size-4 shrink-0 -translate-x-1 text-muted-foreground opacity-0 transition-all',
+              'mt-0.5 size-4 shrink-0 max-sm:hidden -translate-x-1 text-muted-foreground opacity-0 transition-all',
               'group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100',
-              'group-data-loading:translate-x-0 group-data-loading:opacity-100 group-data-loading:u-pending-icon',
+              'group-data-loading:invisible',
             ]"
             aria-hidden="true"
           />

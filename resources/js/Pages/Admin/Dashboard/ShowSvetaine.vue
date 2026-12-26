@@ -15,7 +15,9 @@
       />
     </template>
 
-    <OverviewNumbers v-if="numbers.length > 0" :numbers />
+    <template v-if="alerts.length > 0" #attention>
+      <OverviewAlerts :alerts />
+    </template>
 
     <WorkspaceSectionTiles workspace-key="svetaine" />
 
@@ -80,7 +82,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
 import TrafficFigures, { type TrafficFigure } from '@/Components/Analytics/TrafficFigures.vue';
 import { averageVisitSeconds, formatDuration, oneTimeVisitShare } from '@/Components/Analytics/trafficSources';
-import OverviewNumbers, { type OverviewNumberItem } from '@/Components/Overview/OverviewNumbers.vue';
+import OverviewAlerts, { type OverviewAlert } from '@/Components/Overview/OverviewAlerts.vue';
 import WorkspaceSectionTiles from '@/Components/Overview/WorkspaceSectionTiles.vue';
 import { EmptyState } from '@/Components/Patterns';
 import InfoHint from '@/Components/Patterns/InfoHint.vue';
@@ -96,7 +98,7 @@ import { summarizeTrafficTrend } from './Composables/trafficTrend';
 const props = defineProps<{
   tenants: App.Entities.Tenant[];
   providedTenant: App.Entities.Tenant | null;
-  counts: { newsDrafts: number | null; calendarDrafts: number | null; news: number | null; pages: number | null };
+  counts: { newsDrafts: number | null; calendarDrafts: number | null };
 }>();
 
 const tenantOptions = computed(() =>
@@ -113,46 +115,33 @@ const handleTenantUpdateValue = (value: number | string | null) => {
   }
 };
 
-// Each number opens the list it counts, narrowed to the same unit (O17).
-const numbers = computed<OverviewNumberItem[]>(() => {
+// Each alert opens the filtered list it counts, narrowed to the selected unit (O17).
+const alerts = computed(() => {
   const tenantId = props.providedTenant?.id;
-  const listing = (routeName: string, filter: Record<string, unknown> = {}) =>
+  const listing = (routeName: string, filter: Record<string, unknown>) =>
     route(routeName, { filters: JSON.stringify({ ...filter, tenant_id: tenantId }) });
 
-  const candidates: (OverviewNumberItem & { hidden: boolean })[] = [
-    {
-      key: 'news_drafts',
-      label: $t('svetaine.overview.numbers.news_drafts'),
-      value: props.counts.newsDrafts ?? 0,
-      href: listing('news.index', { draft: true }),
-      tone: 'attention',
-      hidden: props.counts.newsDrafts === null,
-    },
-    {
-      key: 'calendar_drafts',
-      label: $t('svetaine.overview.numbers.calendar_drafts'),
-      value: props.counts.calendarDrafts ?? 0,
-      href: listing('calendar.index', { is_draft: true }),
-      tone: 'attention',
-      hidden: props.counts.calendarDrafts === null,
-    },
-    {
-      key: 'news',
-      label: $t('svetaine.overview.numbers.news'),
-      value: props.counts.news ?? 0,
-      href: listing('news.index'),
-      hidden: props.counts.news === null,
-    },
-    {
-      key: 'pages',
-      label: $t('svetaine.overview.numbers.pages'),
-      value: props.counts.pages ?? 0,
-      href: listing('pages.index'),
-      hidden: props.counts.pages === null,
-    },
-  ];
+  const items: OverviewAlert[] = [];
 
-  return candidates.filter(candidate => !candidate.hidden).map(({ hidden: _hidden, ...number }) => number);
+  if ((props.counts.newsDrafts ?? 0) > 0) {
+    items.push({
+      key: 'news_drafts',
+      label: $t('svetaine.overview.news_drafts'),
+      count: props.counts.newsDrafts!,
+      href: listing('news.index', { draft: true }),
+    });
+  }
+
+  if ((props.counts.calendarDrafts ?? 0) > 0) {
+    items.push({
+      key: 'calendar_drafts',
+      label: $t('svetaine.overview.calendar_drafts'),
+      count: props.counts.calendarDrafts!,
+      href: listing('calendar.index', { is_draft: true }),
+    });
+  }
+
+  return items;
 });
 
 /**

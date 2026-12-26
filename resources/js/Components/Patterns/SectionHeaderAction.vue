@@ -11,6 +11,8 @@
       'relative inline-flex shrink-0 items-center gap-1 text-sm leading-5 font-semibold transition-colors',
       tone === 'brand' ? 'text-brand hover:text-foreground' : 'text-muted-foreground hover:text-foreground',
       'active:text-foreground data-loading:text-foreground data-loading:[&>svg:last-child]:u-pending-icon',
+      // Unlike the chevron, the ring fills its box, so it shrinks and steps away from the text.
+      trailingChevron && 'data-loading:[&>svg:last-child]:translate-x-0.5 data-loading:[&>svg:last-child]:scale-75',
       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
       'disabled:pointer-events-none disabled:opacity-50',
       'pointer-coarse:min-h-11 pointer-coarse:min-w-11',

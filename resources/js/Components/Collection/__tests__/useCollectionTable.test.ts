@@ -13,7 +13,7 @@ interface Row {
 
 const columns: CollectionColumn[] = [
   { key: 'title', label: 'Pavadinimas', sortField: 'title' },
-  { key: 'date', label: 'Data', sortField: 'created_at' },
+  { key: 'date', label: 'data', sortField: 'created_at' },
   { key: 'status', label: 'Būsena', pinned: true },
 ];
 
@@ -56,6 +56,10 @@ describe('useCollectionTable', () => {
   });
 
   beforeEach(() => localStorage.clear());
+
+  it('starts every header with a capital, however its label is written', () => {
+    expect(makeTable().table.getColumn('date')?.columnDef.header).toBe('Data');
+  });
 
   it('makes a header sortable only when the source offers both directions', () => {
     const { table } = makeTable();

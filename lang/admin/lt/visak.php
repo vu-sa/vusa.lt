@@ -359,13 +359,6 @@ return [
         ],
         'meetings_short' => ':count pos.',
         'show_institutions' => 'Rodyti institucijas',
-        'numbers' => [
-            'meetings' => 'Posėdžiai',
-            'institutions' => 'Posėdžiavo institucijų',
-            'aligned' => 'Balsavimai pagal studentų poziciją',
-            'coverage' => 'Užimtos pareigybės',
-            'compared' => 'Rodyklė rodo pokytį nuo tos pačios :term kadencijos dienos.',
-        ],
         'vacancy' => [
             'unstaffed' => 'Be atstovų',
             'some_vacant' => 'Trūksta atstovų',

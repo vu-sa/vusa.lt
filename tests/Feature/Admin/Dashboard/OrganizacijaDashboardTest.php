@@ -41,7 +41,11 @@ describe('access', function (): void {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/Dashboard/ShowOrganizacija')
-                ->has('counts')
+                ->where('canSeeDuties', true)
+                ->has('counts.emptyDuties')
+                ->missing('counts.duties')
+                ->missing('counts.members')
+                ->missing('counts.endingSoon')
                 ->has('endingTerms')
                 ->has('coordinatorGaps')
                 ->missing('recentlyEdited')
@@ -73,20 +77,11 @@ describe('access', function (): void {
 });
 
 describe('what it counts', function (): void {
-    test('only the seats of tenants the user may read', function (): void {
-        $before = asUser($this->coordinator)->get(route('dashboard.organizacija'))->viewData('page')['props']['counts']['duties'];
-
-        seatIn($this->tenant);
-        seatIn($this->otherTenant);
-
-        asUserWithInertia($this->coordinator)->get(route('dashboard.organizacija'))
-            ->assertInertia(fn (Assert $page) => $page->where('counts.duties', $before + 1));
-    });
-
-    test('seats with nobody in them are counted apart', function (): void {
+    test('empty seats are counted only in tenants the user may read', function (): void {
         $empty = asUser($this->coordinator)->get(route('dashboard.organizacija'))->viewData('page')['props']['counts']['emptyDuties'];
 
         seatIn($this->tenant);
+        seatIn($this->otherTenant);
 
         asUserWithInertia($this->coordinator)->get(route('dashboard.organizacija'))
             ->assertInertia(fn (Assert $page) => $page->where('counts.emptyDuties', $empty + 1));
@@ -100,7 +95,6 @@ describe('what it counts', function (): void {
 
         asUserWithInertia($this->coordinator)->get(route('dashboard.organizacija'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('counts.endingSoon', 2)
                 ->has('endingTerms', 2)
                 ->where('endingTerms.0.duty_id', (string) $soon->id)
             );

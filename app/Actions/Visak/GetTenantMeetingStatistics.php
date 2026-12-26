@@ -83,7 +83,7 @@ class GetTenantMeetingStatistics
 
         return RepStatisticsCache::remember(
             $key.':'.$group,
-            fn () => self::calculate($tenantIds, $from, $to, $isCurrentPeriod, $columns, $typeIds, $group, $key),
+            fn () => self::calculate($tenantIds, $from, $to, $isCurrentPeriod, $columns, $typeIds, $group),
             tenantIds: $tenantIds,
         );
     }
@@ -190,7 +190,6 @@ class GetTenantMeetingStatistics
         array $columns,
         array $typeIds,
         string $group,
-        string $cacheKey = '',
     ): array {
         [$institutions, $institutionColumnIds] = self::selectedInstitutions($tenantIds, $columns, $typeIds);
         $columns = $typeIds === [] ? $columns : array_intersect_key($columns, array_fill_keys($typeIds, true));
@@ -215,7 +214,7 @@ class GetTenantMeetingStatistics
             includeActivityRequests: $group !== 'comparison',
         );
         $analytics = match ($group) {
-            'overview', 'coverage' => RepStatisticsCache::remember($cacheKey.':counts', fn () => $buildAnalytics(false), tenantIds: $tenantIds),
+            'coverage' => $buildAnalytics(false),
             default => $buildAnalytics(true),
         };
 
@@ -244,7 +243,7 @@ class GetTenantMeetingStatistics
             $to,
             $asOf,
             $memberships,
-            includeDetails: ! in_array($group, ['overview', 'comparison'], true),
+            includeDetails: $group !== 'comparison',
         );
 
         $rows = self::tenantRows($tenantShortnames, $institutionRows, $columns, $analytics, $repsByTenant);
