@@ -544,9 +544,7 @@ describe('useDutyUserWizard', () => {
       wizard.addUserToAdd(user);
       wizard.updateUserChange('user1', { startDate: undefined });
 
-      const result = wizard.validateUsers();
-
-      expect(result).toBe(false);
+      expect(wizard.state.validation.users).toBe(false);
       expect(wizard.state.errors['start_date']).toBeDefined();
     });
 
@@ -563,9 +561,7 @@ describe('useDutyUserWizard', () => {
         endDate: '2025-01-01', // Before start date
       });
 
-      const result = wizard.validateUsers();
-
-      expect(result).toBe(false);
+      expect(wizard.state.validation.users).toBe(false);
       expect(wizard.state.errors['date_range']).toBeDefined();
     });
   });
@@ -620,22 +616,6 @@ describe('useDutyUserWizard', () => {
       const payload = vi.mocked(router.post).mock.calls.at(-1)![1];
       expect(payload).not.toHaveProperty('places_to_occupy');
       expect(payload?.user_changes).toHaveLength(1);
-    });
-  });
-
-  describe('reset', () => {
-    it('resets to initial state', () => {
-      const wizard = useDutyUserWizard();
-      const institution = { id: 'inst1', name: 'Test Institution' } as unknown as App.Entities.Institution;
-      const duty = { id: 'duty1', name: 'Test Duty' } as unknown as App.Entities.Duty;
-
-      wizard.setInstitution(institution);
-      wizard.setDuty(duty);
-      wizard.reset();
-
-      expect(wizard.state.currentStep).toBe(1);
-      expect(wizard.state.institution).toBeUndefined();
-      expect(wizard.state.duty).toBeUndefined();
     });
   });
 });

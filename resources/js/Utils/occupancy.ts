@@ -71,3 +71,38 @@ export function termYearSpan(terms: TermDates[], presentLabel: string, today: st
 
   return first === last ? first : `${first}–${last}`;
 }
+
+interface WithTerm { pivot?: (TermDates & { id?: string; via_dutiable_id?: string | null }) | null }
+
+/** Holders or duties by where their term sits today; ended ones newest first, the rest in the given order. */
+export function groupByTerm<T extends WithTerm>(items: readonly T[], today: string = todayIso()): Record<TermStatus, T[]> {
+  const groups: Record<TermStatus, T[]> = { current: [], upcoming: [], ended: [] };
+
+  items.forEach(item => groups[termStatus(item.pivot ?? {}, today)].push(item));
+
+  const byDay = (a?: string | null, b?: string | null) => (day(a) ?? '').localeCompare(day(b) ?? '');
+  groups.ended.sort((a, b) => byDay(b.pivot?.end_date, a.pivot?.end_date) || byDay(b.pivot?.start_date, a.pivot?.start_date));
+
+  return groups;
+}
+
+export interface TermRow<T> { item: T; nested: boolean; sourceId: string | null }
+
+/**
+ * Orders terms by start date with each ex officio seat right under the term that grants it.
+ * A seat whose granting term is not in the list stands alone and names it in `sourceId`.
+ */
+export function nestSeats<T extends WithTerm>(items: readonly T[], newestFirst = false): TermRow<T>[] {
+  const ids = new Set(items.map(item => item.pivot?.id).filter(Boolean));
+  const byStart = (a: T, b: T) => (newestFirst ? -1 : 1) * (a.pivot?.start_date ?? '').localeCompare(b.pivot?.start_date ?? '');
+  const parentOf = (item: T) => item.pivot?.via_dutiable_id ?? null;
+  const isNested = (item: T) => ids.has(parentOf(item) ?? undefined);
+
+  return items.filter(item => !isNested(item)).sort(byStart).flatMap(item => [
+    { item, nested: false, sourceId: parentOf(item) },
+    ...items
+      .filter(child => isNested(child) && parentOf(child) === item.pivot?.id)
+      .sort(byStart)
+      .map(child => ({ item: child, nested: true, sourceId: null })),
+  ]);
+}

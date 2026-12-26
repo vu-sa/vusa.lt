@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1542,
+  "total": 1541,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -15,7 +15,6 @@
     "resources/js/Components/ActionWindow/screens/ActivityRequestInstitutionsScreen.vue | TS18046 | 'item' is of type 'unknown'.": 2,
     "resources/js/Components/ActivityLog/__tests__/ActivityLogSheet.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/AdminForms/CalendarForm.vue | TS2322 | Type 'PublicUrl[]' is not assignable to type 'PublicUrlRow[]'.": 1,
-    "resources/js/Components/AdminForms/CalendarForm.vue | TS2322 | Type 'string | null' is not assignable to type 'string | number | undefined'.": 1,
     "resources/js/Components/AdminForms/CalendarForm.vue | TS2322 | Type '{ value: number; label: unknown[]; }[]' is not assignable to type 'NativeSelectOption[]'.": 1,
     "resources/js/Components/AdminForms/CalendarForm.vue | TS2339 | Property 'created_at' does not exist on type 'CalendarEventForm'.": 1,
     "resources/js/Components/AdminForms/CalendarForm.vue | TS2339 | Property 'en' does not exist on type 'unknown[]'.": 7,

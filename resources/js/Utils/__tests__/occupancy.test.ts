@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isCuratorDuty, termStatus, termYearSpan } from '../occupancy';
+import { groupByTerm, isCuratorDuty, nestSeats, termStatus, termYearSpan } from '../occupancy';
 
 describe('termStatus', () => {
   const today = '2026-09-20';
@@ -72,5 +72,41 @@ describe('isCuratorDuty', () => {
     expect(isCuratorDuty([], [8, 9])).toBe(false);
     expect(isCuratorDuty(null, [8, 9])).toBe(false);
     expect(isCuratorDuty([undefined, null], [8, 9])).toBe(false);
+  });
+});
+
+describe('groupByTerm', () => {
+  const item = (name: string, start_date: string, end_date: string | null) => ({ name, pivot: { start_date, end_date } });
+
+  it('keeps the given order now and next, and lists ended terms newest first', () => {
+    const groups = groupByTerm([
+      item('old', '2018-07-01', '2019-06-30'),
+      item('b', '2026-02-01', null),
+      item('same end, later start', '2024-09-01', '2025-06-30'),
+      item('a', '2026-01-01', '2026-09-20'),
+      item('same end, earlier start', '2024-07-01', '2025-06-30T00:00:00.000000Z'),
+      item('next', '2026-10-01', null),
+    ], '2026-09-20');
+
+    expect(groups.current.map(({ name }) => name)).toEqual(['b', 'a']);
+    expect(groups.upcoming.map(({ name }) => name)).toEqual(['next']);
+    expect(groups.ended.map(({ name }) => name)).toEqual(['same end, later start', 'same end, earlier start', 'old']);
+  });
+});
+
+describe('nestSeats', () => {
+  const term = (id: string, start_date: string, via_dutiable_id: string | null = null) => ({ pivot: { id, start_date, via_dutiable_id } });
+  const rows = (terms: ReturnType<typeof term>[], newestFirst = false) =>
+    nestSeats(terms, newestFirst).map(({ item, nested, sourceId }) => [item.pivot.id, nested, sourceId]);
+
+  it('puts each seat under the term granting it, both ways round', () => {
+    const terms = [term('seat', '2025-01-01', 'late'), term('late', '2025-01-01'), term('early', '2024-01-01')];
+
+    expect(rows(terms)).toEqual([['early', false, null], ['late', false, null], ['seat', true, null]]);
+    expect(rows(terms, true)).toEqual([['late', false, null], ['seat', true, null], ['early', false, null]]);
+  });
+
+  it('leaves a seat alone when its granting term is elsewhere, naming that term', () => {
+    expect(rows([term('seat', '2025-01-01', 'elsewhere')])).toEqual([['seat', false, 'elsewhere']]);
   });
 });
