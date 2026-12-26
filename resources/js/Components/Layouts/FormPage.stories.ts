@@ -129,6 +129,7 @@ export const ValidationFocus = meta.story({
       return { errors, submit };
     },
     template: `
+      <div style="--shell-chrome-height: 4rem">
       <FormPage title="Nauja institucija" mode="create" :errors :field-ids="{ 'name.lt': 'validation-name' }" @submit="submit">
         ${fields('validation', '')}
         <div class="h-screen" aria-hidden="true" />
@@ -138,6 +139,7 @@ export const ValidationFocus = meta.story({
           <Input aria-label="Paskelbimo laikas" />
         </div>
       </FormPage>
+      </div>
     `,
   }),
   play: async ({ canvasElement }) => {
@@ -155,7 +157,8 @@ export const ValidationFocus = meta.story({
       expect(document.activeElement).toBe(summary);
       expect(window.scrollY).toBeLessThan(before);
       const rect = summary.getBoundingClientRect();
-      expect(rect.bottom).toBeGreaterThan(0);
+      // Below the shell's bar, which covers the top 4rem of the page.
+      expect(rect.top).toBeGreaterThanOrEqual(64);
       expect(rect.top).toBeLessThan(window.innerHeight);
     });
 

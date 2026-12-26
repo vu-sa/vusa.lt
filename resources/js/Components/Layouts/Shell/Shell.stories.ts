@@ -198,6 +198,22 @@ export const WorkspacePickerHover = meta.story({
   },
 });
 
+/** Escape works at once, though a click this soon after a hover open is ignored as part of the same gesture. */
+export const WorkspacePickerEscape = meta.story({
+  ...WorkspacePickerOpen.input,
+  tags: ['variant'],
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const trigger = within(canvasElement).getByRole('button');
+    await userEvent.hover(trigger);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await screen.findByRole('link', { name: /^Mano/ });
+    await userEvent.keyboard('{Escape}');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  },
+});
+
 const groupedPicker = (inline: boolean) => () => ({
   components: { WorkspacePicker },
   setup: () => ({ grouped, inset: inline ? 'max(1.5rem, calc(100vw - 37.5rem))' : '1.5rem' }),

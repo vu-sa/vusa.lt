@@ -31,6 +31,7 @@
         @focusout="scheduleClose"
         @open-auto-focus="skipForHover"
         @close-auto-focus="skipForHover"
+        @escape-key-down="close"
       >
         <ul class="py-1">
           <li v-for="workspace in workspaces" :key="workspace.key">

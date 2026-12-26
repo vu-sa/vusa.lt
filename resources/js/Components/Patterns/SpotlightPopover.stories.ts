@@ -43,7 +43,7 @@ export const HoverAndNotch = meta.story({
     other.focus();
 
     await user.hover(trigger);
-    const panel = await screen.findByRole('dialog');
+    const panel = await screen.findByRole('dialog', { name: 'Greitieji filtrai' });
     await expect(panel).toBeVisible();
     await expect(within(panel).getByText('Rodyk tik savo padalinio įrašus.')).toBeVisible();
     await expect(document.activeElement).toBe(other);

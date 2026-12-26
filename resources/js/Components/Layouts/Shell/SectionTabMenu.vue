@@ -16,6 +16,7 @@
         @click="close"
         @open-auto-focus="skipForHover"
         @close-auto-focus="skipForHover"
+        @escape-key-down="close"
       >
         <slot />
       </DropdownMenuContent>
