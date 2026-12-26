@@ -26,6 +26,10 @@
               <div v-for="entry in meetingStatusEntries" :key="entry.key" class="flex items-center gap-3">
                 <svg viewBox="0 0 20 20" class="size-4 shrink-0" aria-hidden="true">
                   <path :d="entry.path" :fill="entry.color" />
+                  <g v-if="entry.mark" transform="translate(9 9)">
+                    <circle cx="5.5" cy="5.5" r="5.5" :fill="entry.color" :stroke="colors.meetingMarkInk" />
+                    <path :d="entry.mark" fill="none" :stroke="colors.meetingMarkInk" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="scale(0.4583)" />
+                  </g>
                 </svg>
                 <div>
                   <span class="text-sm font-medium">{{ entry.label }}</span>
@@ -81,7 +85,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-3">
-                <div class="w-6 h-3 shrink-0 bg-plot-good/15 border border-plot-good/35" />
+                <div class="w-6 h-3 shrink-0 border" :style="{ background: colors.safetyBandFlat, borderColor: colors.safetyBandStroke }" />
                 <div>
                   <span class="text-sm font-medium">{{ $t('Saugumo zona') }}</span>
                   <p class="text-xs text-muted-foreground">
@@ -235,19 +239,19 @@
             </h3>
             <div class="grid gap-2 pl-6 sm:grid-cols-3">
               <div class="flex items-center gap-3">
-                <span class="inline-block w-6 h-4 bg-cat-3/20 border border-cat-3/25 shrink-0" />
+                <span class="inline-block w-6 h-4 border shrink-0" :style="{ background: colors.vacationSummer, borderColor: colors.vacationSummerStroke }" />
                 <div>
                   <span class="text-sm font-medium">{{ $t('Vasara') }}</span>
                 </div>
               </div>
               <div class="flex items-center gap-3">
-                <span class="inline-block w-6 h-4 bg-cat-1/20 border border-cat-1/25 shrink-0" />
+                <span class="inline-block w-6 h-4 border shrink-0" :style="{ background: colors.vacationWinter, borderColor: colors.vacationWinterStroke }" />
                 <div>
                   <span class="text-sm font-medium">{{ $t('Žiema') }}</span>
                 </div>
               </div>
               <div class="flex items-center gap-3">
-                <span class="inline-block w-6 h-4 bg-cat-4/20 border border-cat-4/25 shrink-0" />
+                <span class="inline-block w-6 h-4 border shrink-0" :style="{ background: colors.vacationEaster, borderColor: colors.vacationEasterStroke }" />
                 <div>
                   <span class="text-sm font-medium">{{ $t('Velykos') }}</span>
                 </div>
@@ -340,7 +344,7 @@ import { meetingAlignmentStatuses, meetingCompletionStatuses } from '@/Constants
 import { entityText } from '@/Utils/entityText';
 
 import { ganttColors as colors } from './ganttColors';
-import { MEETING_ICON_PATHS } from './renderers/renderMeetings';
+import { MEETING_ICON_PATHS, VOTE_MARK_PATHS } from './renderers/renderMeetings';
 
 defineProps<{
   isOpen: boolean;
@@ -349,10 +353,10 @@ defineProps<{
 const icons = MEETING_ICON_PATHS['in-person'];
 
 /** In the order the chart decides a meeting's colour (renderMeetings), with the tooltip's status words. */
-const meetingStatusEntries = computed(() => [
-  { key: 'aligned', path: icons.filled, color: colors.meetingAligned, label: $t(meetingAlignmentStatuses.all_match.label), hint: $t('visak.gantt.legend.aligned_hint') },
-  { key: 'mixed', path: icons.filled, color: colors.meetingMixed, label: $t(meetingAlignmentStatuses.mixed.label), hint: $t('visak.gantt.legend.mixed_hint') },
-  { key: 'misaligned', path: icons.filled, color: colors.meetingMisaligned, label: $t(meetingAlignmentStatuses.all_mismatch.label), hint: $t('visak.gantt.legend.misaligned_hint') },
+const meetingStatusEntries = computed((): { key: string; path: string; color: string; mark?: string; label: string; hint: string }[] => [
+  { key: 'aligned', path: icons.filled, color: colors.meetingAligned, mark: VOTE_MARK_PATHS.all_match, label: $t(meetingAlignmentStatuses.all_match.label), hint: $t('visak.gantt.legend.aligned_hint') },
+  { key: 'mixed', path: icons.filled, color: colors.meetingMixed, mark: VOTE_MARK_PATHS.mixed, label: $t(meetingAlignmentStatuses.mixed.label), hint: $t('visak.gantt.legend.mixed_hint') },
+  { key: 'misaligned', path: icons.filled, color: colors.meetingMisaligned, mark: VOTE_MARK_PATHS.all_mismatch, label: $t(meetingAlignmentStatuses.all_mismatch.label), hint: $t('visak.gantt.legend.misaligned_hint') },
   { key: 'complete', path: icons.filled, color: colors.meetingComplete, label: $t(meetingCompletionStatuses.complete.label), hint: $t('visak.gantt.legend.complete_hint') },
   { key: 'incomplete', path: icons.filled, color: colors.meetingIncomplete, label: $t(meetingCompletionStatuses.incomplete.label), hint: $t('visak.gantt.legend.incomplete_hint') },
   { key: 'no-items', path: icons.regular, color: colors.meetingNoItems, label: $t(meetingCompletionStatuses.no_items.label), hint: entityText('empty', 'agendaItem') },
