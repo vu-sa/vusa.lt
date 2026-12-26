@@ -1,4 +1,4 @@
-import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { inDocsFrame } from '@/mocks/overlayStory';
@@ -10,8 +10,8 @@ interface InfoPopoverArgs {
 }
 
 /**
- * Info-icon tooltip trigger for brief inline explanations on both surfaces.
- * Use Patterns/InfoHint for admin chart or metric disclosures that need richer formatting on touch screens.
+ * Info icon that opens a short inline explanation on both surfaces, by click, tap or keyboard.
+ * Use Patterns/InfoHint to explain an admin chart or number, which it names for screen readers.
  */
 const meta = preview.type<{ args: InfoPopoverArgs }>().meta({
   title: 'Shared/Controls/Info popover',
@@ -40,16 +40,28 @@ const meta = preview.type<{ args: InfoPopoverArgs }>().meta({
 export default meta;
 
 export const Default = meta.story({
-  play: async () => {
+  play: async ({ canvasElement }) => {
     if (inDocsFrame()) {
       return;
     }
 
-    await userEvent.tab();
-    await waitFor(() => expect(screen.getAllByText(/Sprendimas galioja/)[0]).toBeVisible());
+    const trigger = within(canvasElement).getByRole('button', { name: 'Plačiau' });
+    await userEvent.click(trigger);
+    const text = await screen.findByText(/Sprendimas galioja/);
+    await waitFor(() => expect(text).toBeVisible());
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(text).not.toBeInTheDocument());
+    await expect(trigger).toHaveFocus();
   },
 });
 
 export const Compact = meta.story({
   args: { compact: true },
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', { name: 'Plačiau' });
+    const touchArea = getComputedStyle(trigger, '::after');
+    await expect(parseFloat(touchArea.width)).toBeGreaterThanOrEqual(44);
+    await expect(parseFloat(touchArea.height)).toBeGreaterThanOrEqual(44);
+  },
 });

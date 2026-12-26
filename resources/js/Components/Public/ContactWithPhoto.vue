@@ -54,7 +54,7 @@
                 <span class="sr-only">{{ $t('Kuravimo kalba') }}: {{ studyLanguagesLabel(duty.languages) }}</span>
               </span>
             </span>
-            <InfoPopover v-if="hasDutyDescription(duty)" compact style="max-width: 400px" trigger="hover" color="gray">
+            <InfoPopover v-if="hasDutyDescription(duty)" compact>
               <!-- v-html: sanitized on write (Duty / Dutiable::sanitizedHtmlTranslations) -->
               <span v-html="dutyDescription(duty)" />
             </InfoPopover>

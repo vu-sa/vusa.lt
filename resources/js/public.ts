@@ -24,10 +24,6 @@ createInertiaApp({
     ) as Promise<DefineComponent>;
 
     page.then((module) => {
-      if (!module) {
-        return import('./Pages/NotFound.vue');
-      }
-
       if (name.startsWith('Public/')) {
         module.default.layout = PublicLayout;
       }

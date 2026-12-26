@@ -55,7 +55,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     Base: { icon: 'ComponentIcon', entries: ['Primitives', 'Page title band', 'Filter popover'] },
     Chrome: { icon: 'BrowserIcon', entries: ['Header and footer', 'Mobile navigation', 'Unit selector', 'Consent', 'Feedback popover'] },
     Blocks: { icon: 'GridIcon', entries: ['Catalog', 'Published composition', 'News', 'Calendar', 'Partner banners'] },
-    Pages: { icon: 'DocumentIcon', entries: ['Home', 'Content page', 'Topic', 'Study sets', 'Not found'] },
+    Pages: { icon: 'DocumentIcon', entries: ['Home', 'Content page', 'Topic', 'Study sets'] },
     News: { icon: 'BookIcon', entries: ['Archive', 'Article page', 'Article layout'] },
     Calendar: { icon: 'CalendarIcon', entries: ['Event list', 'Event details', 'Event row', 'Sync'] },
     Contacts: { icon: 'UsersIcon', entries: ['Directory', 'Category', 'Institution', 'Student representatives', 'Institution cards', 'Contact'] },
