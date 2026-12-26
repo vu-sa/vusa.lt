@@ -106,7 +106,7 @@ function selectRowAction(key: string, item: TenantRow): void {
 
 const targetToDelete = ref<TenantRow | null>(null);
 
-const typeLabel = (type: string | null) => (type ? $t(`forms.options.tenant_type_${type}`) : '—');
+const typeLabel = (type: string | null | undefined) => (type ? $t(`forms.options.tenant_type_${type}`) : '—');
 
 const source = useLocalCollectionSource<TenantRow>({
   items: toRef(props, 'tenants'),

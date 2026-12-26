@@ -445,7 +445,7 @@
     "resources/js/Components/RichContent/Types/PhotoGalleryTileSettingsFields.vue | TS2322 | Type 'AcceptableValue' is not assignable to type '\"circle\" | \"line\" | \"square\"'.": 1,
     "resources/js/Components/RichContent/Types/PhotoGalleryTileSettingsFields.vue | TS2322 | Type 'AcceptableValue' is not assignable to type '\"sm\" | \"lg\" | \"md\"'.": 1,
     "resources/js/Components/RichContent/Types/PhotoGalleryTileSettingsFields.vue | TS2322 | Type 'AcceptableValue' is not assignable to type '\"top-left\" | \"top-right\" | \"bottom-left\" | \"bottom-right\"'.": 1,
-    "resources/js/Components/RichContent/Types/ProcessStepsEditor.vue | TS2322 | Type '(SectionOptions & { columns?: 2 | 4 | 3 | undefined; }) | undefined' is not assignable to type 'SectionOptions'.": 1,
+    "resources/js/Components/RichContent/Types/ProcessStepsEditor.vue | TS2322 | Type '(SectionOptions & { columns?: 2 | 3 | 4 | undefined; }) | undefined' is not assignable to type 'SectionOptions'.": 1,
     "resources/js/Components/RichContent/Types/SectionEditor.vue | TS2322 | Type 'AcceptableValue' is not assignable to type '\"none\" | \"following\" | undefined'.": 1,
     "resources/js/Components/RichContent/Types/SectionEditor.vue | TS2322 | Type 'AcceptableValue' is not assignable to type '\"wide\" | \"full\" | \"content\" | \"prose\" | undefined'.": 1,
     "resources/js/Components/RichContent/Types/SpotifyEmbedEditor.vue | TS18048 | 'modelValue.value' is possibly 'undefined'.": 7,
