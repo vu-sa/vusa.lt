@@ -281,6 +281,8 @@ describe('Puslapiai', function (): void {
 
 describe('Žymos', function (): void {
     it('opens the tag editor as a phone-sized sheet without JavaScript errors', function (): void {
+        // An empty list repeats the create button.
+        Tag::factory()->create();
         $page = openAdminPage('/mano/tags', 390, 844);
 
         $page->click('button:has-text("Nauja žyma")')
