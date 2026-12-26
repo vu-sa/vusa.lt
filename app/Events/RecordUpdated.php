@@ -17,7 +17,7 @@ final class RecordUpdated implements ShouldBroadcastNow
 
     private readonly string $at;
 
-    public function __construct(private readonly string $channel, ?User $actor = null)
+    public function __construct(private readonly string $channel, ?User $actor = null, private readonly bool $deleted = false)
     {
         $this->actor = $actor === null ? null : [
             'id' => $actor->id,
@@ -37,10 +37,10 @@ final class RecordUpdated implements ShouldBroadcastNow
         return 'record.updated';
     }
 
-    /** @return array{actor: array{id: string, name: string, profile_photo_path: string|null}|null, at: string} */
+    /** @return array{actor: array{id: string, name: string, profile_photo_path: string|null}|null, at: string, deleted: bool} */
     public function broadcastWith(): array
     {
-        return ['actor' => $this->actor, 'at' => $this->at];
+        return ['actor' => $this->actor, 'at' => $this->at, 'deleted' => $this->deleted];
     }
 
     public function send(bool $toOthers = false): void

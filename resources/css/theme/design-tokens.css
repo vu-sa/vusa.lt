@@ -86,6 +86,7 @@
   --animate-badge-pop: badge-pop 0.25s ease-out;
   --animate-autofill-flash: autofill-flash 0.9s ease-out;
   --animate-attention-wash: attention-wash 1.8s ease-in-out 4;
+  --animate-live-wash: live-wash 2.4s ease-out;
 
   @keyframes accordion-down {
     from {
@@ -138,6 +139,14 @@
     30%,
     60% {
       background-color: color-mix(in oklab, var(--brand) 14%, transparent);
+    }
+  }
+
+  /* A row someone else just changed. Neutral: it is neither a status nor an action. */
+  @keyframes live-wash {
+    from,
+    25% {
+      background-color: color-mix(in oklab, var(--foreground) 12%, transparent);
     }
   }
 

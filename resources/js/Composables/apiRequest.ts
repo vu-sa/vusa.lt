@@ -1,3 +1,4 @@
+import { socketId } from '@inertiajs/core';
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import { toast } from 'vue-sonner';
@@ -70,11 +71,15 @@ export function csrfHeaders(): Record<string, string> {
 }
 
 export function jsonHeaders(withBody: boolean): Record<string, string> {
+  const socket = socketId.resolve();
+
   return {
     'Accept': 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
     ...(withBody ? { 'Content-Type': 'application/json' } : {}),
     ...csrfHeaders(),
+    // Keeps this tab's own save from coming back as someone else's live update.
+    ...(socket ? { 'X-Socket-ID': socket } : {}),
   };
 }
 

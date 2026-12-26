@@ -16,6 +16,10 @@
     :overflow-actions
     @action="handleRecordAction"
   >
+    <template #eyebrow-action>
+      <LiveUpdateMark :change :waiting />
+    </template>
+
     <template #identity>
       <MeetingDatePlate :value="meeting.start_time" :time="meetingTime" :end-time="meetingEndTime" :navigation="recordNavigation" />
     </template>
@@ -122,6 +126,7 @@
         :requires-student-perspective="!isInternalBody"
         :is-public="shownPublicly"
         :missing-actions="completion.missingActions"
+        :changed-ids
         @add="openAgendaSheet"
       />
       <div v-if="fillActions.length" class="mt-6">
@@ -266,6 +271,7 @@ import { meetingRecordTitleParts } from '@/Components/Meetings/meetingRecordTitl
 import { formatMeetingTimeOnly } from '@/Utils/MeetingDisplay';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { meetingCompletionStatuses } from '@/Constants/statusIcons';
+import LiveUpdateMark from '@/Components/Layouts/LiveUpdateMark.vue';
 import RecordPage, { type RecordAction, type RecordFact } from '@/Components/Layouts/RecordPage.vue';
 import { RecordAlert, RecordNextActions, type RecordNextAction } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
@@ -291,6 +297,7 @@ import { MEETING_PRIMARY_FILE_TYPES } from '@/Constants/fileTypes';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import TaskManager from '@/Features/Admin/TaskManager/TaskManager.vue';
 import { enterMeeting } from '@/Composables/useRecordTrail';
+import { useLiveChanges } from '@/Composables/useLiveChanges';
 import { useTaskActionDialogs } from '@/Composables/useTaskActionDialogs';
 import { countIncompleteTasks } from '@/Composables/useTaskUrgency';
 
@@ -337,6 +344,8 @@ const props = withDefaults(defineProps<{
   files: undefined,
   commentsCount: 0,
 });
+
+const { change, changedIds, waiting } = useLiveChanges(() => `records.meeting.${props.meeting.id}`, () => props.meeting.agenda_items);
 
 const institutionIds = computed(() => props.meeting.institutions?.map(institution => institution.id) ?? []);
 const tenantIds = computed(() =>

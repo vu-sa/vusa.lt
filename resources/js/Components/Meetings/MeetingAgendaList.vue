@@ -47,7 +47,7 @@
       @update:items="draft = $event"
     >
       <template #default="{ item, index }">
-        <CollectionRow :actions="ordering ? [] : rowActions(item)" :class="ROW_PADDING_CLASS" data-slot="agenda-item-row" @select="$emit('edit', item)">
+        <CollectionRow :actions="ordering ? [] : rowActions(item)" :class="[ROW_PADDING_CLASS, changedIds?.has((item as AgendaListItem).id) && LIVE_WASH_CLASS]" data-slot="agenda-item-row" @select="$emit('edit', item)">
           <component
             :is="ordering ? 'div' : Link"
             :href="ordering ? undefined : route('agendaItems.show', item.id)"
@@ -112,7 +112,7 @@ import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import SortableRowList from '@/Components/Collection/SortableRowList.vue';
 import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import { missingFieldsLabel, type MeetingMissingAction } from '@/Components/Meetings/meetingCompletion';
-import { EmptyState, OverviewSection, SectionHeaderAction, StatusText } from '@/Components/Patterns';
+import { EmptyState, LIVE_WASH_CLASS, OverviewSection, SectionHeaderAction, StatusText } from '@/Components/Patterns';
 import { ATTACH_TO_RECORD_TABS_CLASS } from '@/Components/Patterns/sectionSpacing';
 import { Button } from '@/Components/ui/button';
 import { agendaItemStatuses } from '@/Constants/statusIcons';
@@ -165,6 +165,8 @@ const props = withDefaults(defineProps<{
   loadingItemId?: string | null;
   /** An empty agenda hangs from the record's tabs; without tabs it is a box of its own. */
   tabbed?: boolean;
+  /** Rows a colleague just changed. */
+  changedIds?: ReadonlySet<string>;
 }>(), {
   canAdd: false,
   canReorder: false,
@@ -172,6 +174,7 @@ const props = withDefaults(defineProps<{
   missingActions: () => [],
   loadingItemId: null,
   tabbed: false,
+  changedIds: undefined,
 });
 
 defineEmits<{

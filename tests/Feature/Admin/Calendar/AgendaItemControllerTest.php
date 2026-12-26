@@ -151,6 +151,7 @@ describe('agenda items controller', function (): void {
             && $event->broadcastWith() === [
                 'actor' => ['id' => $this->admin->id, 'name' => $this->admin->name, 'profile_photo_path' => $this->admin->profile_photo_path],
                 'at' => now()->toIso8601String(),
+                'deleted' => false,
             ]);
 
         $agendaItem->refresh();

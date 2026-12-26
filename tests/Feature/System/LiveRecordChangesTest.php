@@ -1,6 +1,7 @@
 <?php
 
 use App\Events\RecordUpdated;
+use App\Models\Calendar;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Reservation;
@@ -60,6 +61,43 @@ test('a sync job between writes preserves the request actor and socket until the
     Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event) => $event->broadcastOn()->name === "private-records.reservation.{$reservation->id}"
         && $event->broadcastWith()['actor']['id'] === $actor->id
         && $event->socket === '123.456');
+});
+
+test('linking and unlinking a calendar event refreshes the meeting', function (): void {
+    $meeting = Meeting::factory()->create();
+    $event = Calendar::factory()->create();
+    Event::fake([RecordUpdated::class]);
+
+    Route::post('/testing/live-record-calendar/{linked}', function (int $linked) use ($meeting, $event) {
+        $event->forceFill(['meeting_id' => $linked === 1 ? $meeting->id : null])->save();
+
+        return response()->noContent();
+    });
+
+    $this->post('/testing/live-record-calendar/1')->assertNoContent();
+    $this->post('/testing/live-record-calendar/0')->assertNoContent();
+
+    Event::assertDispatchedTimes(RecordUpdated::class, 2);
+});
+
+test('the update says when the record itself was deleted', function (): void {
+    $kept = Reservation::factory()->create();
+    $deleted = Reservation::factory()->create();
+    Event::fake([RecordUpdated::class]);
+
+    Route::post('/testing/live-record-delete', function () use ($kept, $deleted) {
+        $kept->update(['name' => 'Kept']);
+        $deleted->delete();
+
+        return response()->noContent();
+    });
+
+    $this->post('/testing/live-record-delete')->assertNoContent();
+
+    foreach ([[$kept, false], [$deleted, true]] as [$reservation, $isDeleted]) {
+        Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event) => $event->broadcastOn()->name === "private-records.reservation.{$reservation->id}"
+            && $event->broadcastWith()['deleted'] === $isDeleted);
+    }
 });
 
 test('a rolled-back write and an unchanged save send no refresh', function (): void {

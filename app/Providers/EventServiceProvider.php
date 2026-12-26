@@ -177,7 +177,7 @@ class EventServiceProvider extends ServiceProvider
     #[\Override]
     public function boot()
     {
-        foreach ([Meeting::class, AgendaItem::class, Vote::class, InstitutionMeeting::class, Task::class, Reservation::class, ReservationResource::class, ReservationUser::class] as $model) {
+        foreach ([Meeting::class, AgendaItem::class, Vote::class, InstitutionMeeting::class, Calendar::class, Task::class, Reservation::class, ReservationResource::class, ReservationUser::class] as $model) {
             $model::observe(LiveRecordObserver::class);
         }
 

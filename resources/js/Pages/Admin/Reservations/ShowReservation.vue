@@ -9,6 +9,10 @@
       :overflow-actions
       @action="handleRecordAction"
     >
+      <template #eyebrow-action>
+        <LiveUpdateMark :change :waiting />
+      </template>
+
       <template #subtitle>
         <span class="inline-flex items-center gap-1.5">
           <Calendar class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -95,6 +99,7 @@
               :reservation-end-time="reservation.end_time"
               :can-edit="can.update"
               :covered-pivot-ids
+              :changed-ids
               @add-resource="handleAddResource"
               @edit="editReservationResource"
             />
@@ -199,6 +204,7 @@ import { toast } from 'vue-sonner';
 
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import ReservationResourceForm from '@/Components/AdminForms/ReservationResourceForm.vue';
+import LiveUpdateMark from '@/Components/Layouts/LiveUpdateMark.vue';
 import RecordPage, { type RecordPageSection } from '@/Components/Layouts/RecordPage.vue';
 import { ConfirmDialog, RecordAlert, SheetForm } from '@/Components/Patterns';
 import PeopleSearchField from '@/Components/Pickers/PeopleSearchField.vue';
@@ -212,6 +218,7 @@ import { Button } from '@/Components/ui/button';
 import { controlVariants } from '@/Components/ui/control';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/Components/ui/sheet';
+import { useLiveChanges } from '@/Composables/useLiveChanges';
 import { useSheetSide } from '@/Composables/useSheetSide';
 import { RESERVATION_CARD_MODAL_TITLES } from '@/Constants/I18n/CardModalTitles';
 import type { AdminRecordAction as ActionDescriptor } from '@/Types/AdminRecordAction';
@@ -236,6 +243,11 @@ const props = defineProps<{
   can: { update: boolean; delete: boolean; addUsers?: boolean };
   allResources?: App.Entities.Resource[];
 }>();
+
+const { change, changedIds, waiting } = useLiveChanges(
+  () => `records.reservation.${props.reservation.id}`,
+  () => props.reservation.resources.map(resource => ({ ...resource, id: String(resource.pivot.id) })),
+);
 
 const { side, sizeClasses } = useSheetSide();
 const { copy: copyUrl } = useClipboard({ legacy: true });

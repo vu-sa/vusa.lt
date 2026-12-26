@@ -380,6 +380,8 @@ const props = defineProps<{
   removedCount: number;
   /** Changes when a SharePoint check finishes, so newly found files show up. */
   refreshKey?: string | null;
+  /** Counts (`pending`, `removed`) a finished check just changed. */
+  changedCounts?: ReadonlySet<string>;
 }>();
 
 defineSlots<{
@@ -543,12 +545,12 @@ function setContentType(next: unknown): void {
 }
 
 const statusFilters = computed<CollectionQuickFilter[]>(() => [
-  { id: 'pending', label: quickFilterLabel($t('Laukia'), props.pendingCount), active: status.value === 'pending' },
+  { id: 'pending', label: quickFilterLabel($t('Laukia'), props.pendingCount), active: status.value === 'pending', changed: props.changedCounts?.has('pending') },
   { id: 'published', label: $t('Paskelbti'), active: status.value === 'published' },
   { id: 'hidden', label: $t('Paslėpti'), active: status.value === 'hidden' },
   // Offered only while there is something to clear up.
   ...(props.removedCount > 0 || status.value === 'removed'
-    ? [{ id: 'removed', label: quickFilterLabel($t('Pašalinti iš SharePoint'), props.removedCount), active: status.value === 'removed' }]
+    ? [{ id: 'removed', label: quickFilterLabel($t('Pašalinti iš SharePoint'), props.removedCount), active: status.value === 'removed', changed: props.changedCounts?.has('removed') }]
     : []),
 ]);
 

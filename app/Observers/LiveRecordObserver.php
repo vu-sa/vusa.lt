@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Models\Calendar;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\InstitutionMeeting;
@@ -35,6 +36,10 @@ final class LiveRecordObserver
             }
         }
 
+        if ($model instanceof Calendar && $model->wasChanged('meeting_id') && $model->getOriginal('meeting_id') !== null) {
+            $this->changes->record('meeting', $model->getOriginal('meeting_id'), $model->getConnection());
+        }
+
         if (array_diff(array_keys($model->getChanges()), [$model->getUpdatedAtColumn()]) !== []) {
             $this->record($model);
         }
@@ -61,7 +66,7 @@ final class LiveRecordObserver
 
         [$type, $id] = match (true) {
             $model instanceof Meeting => ['meeting', $model->id],
-            $model instanceof AgendaItem, $model instanceof InstitutionMeeting => ['meeting', $model->meeting_id],
+            $model instanceof AgendaItem, $model instanceof InstitutionMeeting, $model instanceof Calendar => ['meeting', $model->meeting_id],
             $model instanceof Vote => ['meeting', AgendaItem::query()->whereKey($model->agenda_item_id)->value('meeting_id')],
             $model instanceof Reservation => ['reservation', $model->id],
             $model instanceof ReservationResource, $model instanceof ReservationUser => ['reservation', $model->reservation_id],

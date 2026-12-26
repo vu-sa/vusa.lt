@@ -12,13 +12,13 @@ final class LiveRecordChanges
 {
     private ?stdClass $scope = null;
 
-    /** @var array<string, true> */
-    private array $committedChannels = [];
+    /** @var array<string, array{string, string}> */
+    private array $committedRecords = [];
 
     public function start(): void
     {
         $this->scope = new stdClass;
-        $this->committedChannels = [];
+        $this->committedRecords = [];
     }
 
     public function isCollecting(): bool
@@ -35,21 +35,21 @@ final class LiveRecordChanges
         }
 
         $channel = LiveRecords::channel($type, $id);
-        $connection->afterCommit(function () use ($scope, $channel): void {
+        $connection->afterCommit(function () use ($scope, $channel, $type, $id): void {
             if ($this->scope === $scope) {
-                $this->committedChannels[$channel] = true;
+                $this->committedRecords[$channel] = [$type, $id];
             }
         });
     }
 
     public function finish(?User $actor = null, bool $toOthers = false): void
     {
-        $channels = array_keys($this->committedChannels);
+        $records = $this->committedRecords;
         $this->scope = null;
-        $this->committedChannels = [];
+        $this->committedRecords = [];
 
-        foreach ($channels as $channel) {
-            (new RecordUpdated($channel, $actor))->send($toOthers);
+        foreach ($records as $channel => [$type, $id]) {
+            (new RecordUpdated($channel, $actor, deleted: LiveRecords::resolve($type, $id) === null))->send($toOthers);
         }
     }
 }
