@@ -13,6 +13,8 @@ class ContentEditorDraftRequest extends FormRequest
     use ValidatesContentParts;
     use ValidatesTenantScope;
 
+    private ?int $draftContentId = null;
+
     public function authorize(): bool
     {
         $kind = $this->route('kind');
@@ -22,10 +24,23 @@ class ContentEditorDraftRequest extends FormRequest
         $model = $kind === 'pages' ? Page::class : News::class;
 
         if (str_starts_with($identity, 'record-')) {
-            return $this->user()->can('update', $model::findOrFail(substr($identity, 7)));
+            $record = $model::findOrFail(substr($identity, 7));
+            $this->draftContentId = $record->content_id;
+
+            return $this->user()->can('update', $record);
         }
 
         return $this->user()->can('create', $model);
+    }
+
+    protected function formBlockPartsPath(): string
+    {
+        return 'snapshot.content.parts';
+    }
+
+    protected function formBlockContentId(): ?int
+    {
+        return $this->draftContentId;
     }
 
     public function rules(): array

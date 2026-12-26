@@ -70,8 +70,10 @@ class SendStudentRepRegistrationNotification implements ShouldQueue
                 'institution_id' => $institution->id,
                 'institution_name' => $institution->name,
                 'registration_id' => $event->registration->id,
-                'registration_email' => $emailResponse->getValue(),
-                'registration_name' => $nameResponse->getValue(),
+                ...($form->is_anonymous ? [] : [
+                    'registration_email' => $emailResponse->getValue(),
+                    'registration_name' => $nameResponse->getValue(),
+                ]),
             ]);
         }
 

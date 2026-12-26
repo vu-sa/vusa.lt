@@ -120,7 +120,7 @@ class ContentEditorService
                 }
                 $record->fill($attributes)->save();
             }
-            app(ContentService::class)->updateContentParts($record->content, app(ContentHeadingAnchors::class)->normalize($data['content']['parts']));
+            app(ContentService::class)->updateContentParts($record->content, app(ContentHeadingAnchors::class)->normalize($data['content']['parts']), $user);
             if (array_key_exists('tags', $data)) {
                 $record->tags()->sync($data['tags'] ?? []);
             }

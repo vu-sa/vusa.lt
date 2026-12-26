@@ -295,6 +295,8 @@ Route::post('tenants/{tenant}/main-page', [TenantController::class, 'updateMainP
 Route::resource('tenants', TenantController::class)->except(['show']);
 
 Route::get('forms/{form}/export', [FormController::class, 'export'])->name('forms.export');
+Route::delete('forms/{form}/registrations/{registration}', [FormController::class, 'destroyRegistration'])
+    ->scopeBindings()->name('forms.registrations.destroy');
 Route::resource('forms', FormController::class);
 
 Route::patch('problems/{problem}/status', [ProblemController::class, 'updateStatus'])->name('problems.updateStatus');

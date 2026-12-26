@@ -45,6 +45,7 @@ const PLAIN_TEXT_COLUMNS = [
     'emblems.name' => 'plain ornament label',
     'event_types.description' => 'MultiLocaleInput textarea',
     'fileable_files.description' => 'plain input',
+    'forms.closed_message' => 'plain input in FormForm',
     'goals.expected_result' => 'plain input; description and evaluation are the Tiptap fields',
     'institution_activity_requests.answer' => 'InstitutionActivityAnswer value',
     'institution_activity_requests.note' => 'plain input',

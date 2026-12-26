@@ -16,6 +16,7 @@ use App\Models\News;
 use App\Models\PublicUrl;
 use App\Models\Tag;
 use App\Services\ContentEditorService;
+use App\Services\Forms\FormPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\PostCreateRedirect;
 use Illuminate\Http\RedirectResponse;
@@ -54,17 +55,19 @@ class NewsController extends AdminController
 
         return Inertia::render('Admin/Content/CreateNews', [
             'availableTags' => $tags->map->toFullArray(),
+            'formBlock' => FormPresenter::blockCreatePermissions($request->user(), $this->authorizer),
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'news.create.padalinys', $this->authorizer),
         ]);
     }
 
     #[Authorize('create', News::class)]
     #[Authorize('view', 'news')]
-    public function duplicate(News $news)
+    public function duplicate(Request $request, News $news)
     {
-        abort_unless($this->authorizer->scope(auth()->user(), 'news.create.padalinys')->allowsTenant($news->tenant), 403);
+        $user = $request->user();
+        abort_unless($this->authorizer->scope($user, 'news.create.padalinys')->allowsTenant($news->tenant), 403);
 
-        $newNews = DuplicateNewsAction::execute($news);
+        $newNews = DuplicateNewsAction::execute($news, $user);
 
         return $this->redirectWithSuccess('news.edit', __('messages.news.duplicated'), $newNews);
     }
@@ -85,11 +88,12 @@ class NewsController extends AdminController
      * Show the form for editing the specified resource.
      */
     #[Authorize('update', 'news')]
-    public function edit(News $news)
+    public function edit(Request $request, News $news)
     {
         $tags = Tag::orderBy('alias')->get();
 
         return Inertia::render('Admin/Content/EditNews', [
+            'formBlock' => FormPresenter::blockPermissions($request->user(), $this->authorizer, $news->tenant),
             'news' => [
                 ...app(ContentEditorService::class)->snapshot($news),
                 'public_urls' => $news->publicUrls()->get(['id', 'url', 'locale', 'created_at']),

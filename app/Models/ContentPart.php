@@ -130,6 +130,18 @@ class ContentPart extends Model
     protected static function booted(): void
     {
         static::saving(function (self $part): void {
+            if ($part->type === ContentPartEnum::FORM->value) {
+                $options = array_intersect_key((array) $part->options, array_flip(['formId', 'width']));
+                if (is_string($options['formId'] ?? null)) {
+                    $options['formId'] = strtolower($options['formId']);
+                }
+
+                $part->options = new ArrayObject($options);
+                $part->json_content = new ArrayObject;
+
+                return;
+            }
+
             // Read through getAttribute(): a part being saved without content at
             // all is a NOT NULL violation the database should report, not a fatal
             // in this listener.

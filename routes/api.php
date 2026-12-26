@@ -157,6 +157,7 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::post('institutions', [InstitutionApiController::class, 'store'])->name('institutions.store');
         Route::get('problems', [ProblemApiController::class, 'index'])->name('problems.index');
         Route::get('forms', [FormApiController::class, 'index'])->name('forms.index');
+        Route::post('forms', [FormApiController::class, 'store'])->name('forms.store');
         Route::get('banners', [BannerApiController::class, 'index'])->name('banners.index');
         Route::get('calendar', [CalendarApiController::class, 'index'])->name('calendar.index');
         // Unpublished SharePoint files: the documents search index only holds published ones.

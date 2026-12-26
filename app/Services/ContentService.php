@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Actions\ValidateFormBlocks;
 use App\Enums\ContentPartEnum;
 use App\Models\Content;
 use App\Models\ContentPart;
+use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 
@@ -24,8 +26,12 @@ class ContentService
      *                               - options: ?array Optional configuration settings
      * @return Content The updated content model with fresh parts relation
      */
-    public function updateContentParts(Content $content, array $contentParts): Content
+    public function updateContentParts(Content $content, array $contentParts, ?User $user = null, string $prefix = 'content.parts'): Content
     {
+        if ($user !== null) {
+            ValidateFormBlocks::ensureValid($contentParts, $prefix, $content->id, $user);
+        }
+
         /** @var Collection<int, ContentPart> $existingPartsById */
         $existingPartsById = $content->parts()->get()->keyBy('id');
 

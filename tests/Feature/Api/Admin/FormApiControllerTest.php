@@ -2,6 +2,7 @@
 
 use App\Models\Form;
 use App\Models\Tenant;
+use App\Settings\FormSettings;
 use App\Support\LocalizedRouteSlugs;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -49,4 +50,72 @@ test('filters forms by search query', function (): void {
         ->assertOk()
         ->assertJsonCount(1, 'data.items')
         ->assertJsonPath('data.items.0.name.lt', 'Ypatinga apklausa');
+});
+
+test('marks only live, ordinary forms as embeddable', function (): void {
+    app(FormSettings::class)->fill(['member_registration_form_id' => $this->form->id])->save();
+    $ordinary = Form::factory()->for($this->tenant)->create();
+    $rows = asUser(makeAdminUser())->getJson(route('api.v1.admin.forms.index', ['per_page' => 100]))->assertOk()->json('data.items');
+
+    expect(collect($rows)->pluck('can.embed', 'id')->only([$this->form->id, $ordinary->id])->all())
+        ->toEqual([$this->form->id => false, $ordinary->id => true]);
+});
+
+test('a form creator can create an embeddable form and receives the collection row', function (): void {
+    $creator = makeTenantUserWithPermissions(['forms.create.padalinys'], $this->tenant);
+    $closeTime = now()->addDay()->startOfSecond();
+
+    $response = asUser($creator)->postJson(route('api.v1.admin.forms.store'), [
+        'name' => ['lt' => 'Nauja apklausa', 'en' => 'New survey'],
+        'path' => ['lt' => '', 'en' => null],
+        'tenant_id' => $this->tenant->id,
+        'close_time' => $closeTime->timestamp * 1000,
+        'closed_message' => ['lt' => 'Ačiū', 'en' => 'Thank you'],
+        'is_anonymous' => true,
+        'form_fields' => [['type' => 'text', 'label' => ['lt' => 'Atsakymas', 'en' => 'Answer']]],
+    ])->assertCreated()
+        ->assertJsonPath('success', true)
+        ->assertJsonPath('data.public_url', null)
+        ->assertJsonPath('data.usages', [])
+        ->assertJsonPath('data.can.view', false)
+        ->assertJsonPath('data.is_anonymous', true);
+
+    $form = Form::findOrFail($response->json('data.id'));
+    expect($form->close_time->timestamp)->toBe($closeTime->timestamp)
+        ->and($form->getTranslation('closed_message', 'en'))->toBe('Thank you')
+        ->and($form->formFields()->sole()->type)->toBe('text');
+});
+
+test('quick create enforces the owning tenant', function (): void {
+    $creator = makeTenantUserWithPermissions(['forms.create.padalinys'], $this->tenant);
+
+    asUser($creator)->postJson(route('api.v1.admin.forms.store'), [
+        'name' => ['lt' => 'Svetima apklausa'],
+        'path' => [],
+        'tenant_id' => $this->otherTenant->id,
+    ])->assertUnprocessable()->assertJsonValidationErrors('tenant_id');
+});
+
+test('quick create rejects users without create permission', function (array $permissions): void {
+    $actor = $permissions === [] ? $this->plainUser : makeTenantUserWithPermissions($permissions, $this->tenant);
+
+    asUser($actor)->postJson(route('api.v1.admin.forms.store'), [
+        'name' => ['lt' => 'Apklausa'],
+        'path' => [],
+        'tenant_id' => $this->tenant->id,
+    ])->assertForbidden();
+})->with([
+    'read only' => [['forms.read.padalinys']],
+    'no form permissions' => [[]],
+]);
+
+test('quick create validates both closed-message translations', function (): void {
+    $creator = makeTenantUserWithPermissions(['forms.create.padalinys'], $this->tenant);
+
+    asUser($creator)->postJson(route('api.v1.admin.forms.store'), [
+        'name' => ['lt' => 'Apklausa'],
+        'path' => [],
+        'tenant_id' => $this->tenant->id,
+        'closed_message' => ['lt' => str_repeat('ž', 1001), 'en' => str_repeat('a', 1001)],
+    ])->assertUnprocessable()->assertJsonValidationErrors(['closed_message.lt', 'closed_message.en']);
 });

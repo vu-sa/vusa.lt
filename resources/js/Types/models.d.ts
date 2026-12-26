@@ -849,6 +849,9 @@ declare global {
       tenant_id: number
       path?: Array<unknown> | null
       publish_time?: string | null
+      close_time?: string | null
+      closed_message?: Array<unknown> | null
+      is_anonymous: boolean
       created_at: string
       updated_at: string
       deleted_at?: string | null

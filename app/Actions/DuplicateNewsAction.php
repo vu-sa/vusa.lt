@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Actions\Media\RefreshImageMedia;
 use App\Models\Content;
 use App\Models\News;
+use App\Models\User;
 use App\Support\Media\ImageConversions;
 use App\Support\StagingProtection;
 use Illuminate\Support\Facades\DB;
@@ -12,9 +13,9 @@ use Illuminate\Support\Str;
 
 class DuplicateNewsAction
 {
-    public static function execute(News $news): News
+    public static function execute(News $news, ?User $user = null): News
     {
-        return DB::transaction(function () use ($news) {
+        return DB::transaction(function () use ($news, $user) {
             // Eager load relationships to avoid N+1 queries
             $news->load(['content.parts', 'tags']);
 
@@ -41,9 +42,13 @@ class DuplicateNewsAction
             $contentParts = $news->content->parts->map(fn ($part) => [
                 'type' => $part->type,
                 'json_content' => $part->json_content,
-                'options' => $part->options,
+                'options' => $part->options?->toArray(),
                 'order' => $part->order,
             ])->toArray();
+
+            if ($user !== null) {
+                ValidateFormBlocks::ensureValid($contentParts, 'content.parts', null, $user);
+            }
 
             if (! empty($contentParts)) {
                 $newNews->content->parts()->createMany($contentParts);

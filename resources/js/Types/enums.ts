@@ -105,6 +105,7 @@ export enum ContentPartEnum {
     PROCESS_STEPS = 'PROCESS_STEPS',
     TIMETABLE = 'TIMETABLE',
     INSTITUTION_LIST = 'INSTITUTION_LIST',
+    FORM = 'form',
 }
 export enum DegreeEnum {
     BA = 'BA',

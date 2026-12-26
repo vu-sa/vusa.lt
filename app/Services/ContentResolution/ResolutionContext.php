@@ -3,6 +3,7 @@
 namespace App\Services\ContentResolution;
 
 use App\Models\Tenant;
+use App\Models\User;
 
 /**
  * Everything a resolver needs about *where* it's rendering that isn't in the
@@ -15,7 +16,7 @@ final readonly class ResolutionContext
         public Tenant $tenant,
         public string $locale,
         public string $subdomain,
-        /** True for the admin preview endpoint — resolvers don't currently branch on this, but it's here for a future need (e.g. relaxed limits) rather than adding it as a breaking change later. */
         public bool $isPreview = false,
+        public ?User $previewUser = null,
     ) {}
 }

@@ -9,6 +9,7 @@ use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
+use App\Services\ContentResolution\ContentPartResolver;
 use Database\Factories\FormFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -27,6 +28,9 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $tenant_id
  * @property array|string|null $path URL path for visible forms
  * @property Carbon|null $publish_time
+ * @property Carbon|null $close_time
+ * @property array|string|null $closed_message
+ * @property bool $is_anonymous
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
@@ -60,17 +64,40 @@ use Spatie\Activitylog\Support\LogOptions;
     'description',
     'path',
     'publish_time',
+    'close_time',
+    'closed_message',
+    'is_anonymous',
 ])]
 class Form extends Model implements Commentable, GuardsForceDelete
 {
     /** @use HasFactory<FormFactory> */
     use GuardsForceDeleteWhenReferenced, HasComments, HasFactory, HasTranslations, HasUlids, LogsModelActivity, SoftDeletes;
 
+    protected $attributes = ['is_anonymous' => false];
+
     public $translatable = [
         'name',
         'description',
         'path',
+        'closed_message',
     ];
+
+    #[\Override]
+    protected static function booted(): void
+    {
+        static::saved(ContentPartResolver::flushAfterCommit(...));
+        static::deleted(ContentPartResolver::flushAfterCommit(...));
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->close_time?->lte(now()) ?? false;
+    }
+
+    public function isPublished(): bool
+    {
+        return ! $this->trashed() && ! $this->publish_time?->isFuture();
+    }
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -95,6 +122,8 @@ class Form extends Model implements Commentable, GuardsForceDelete
     {
         return [
             'publish_time' => 'datetime',
+            'close_time' => 'datetime',
+            'is_anonymous' => 'boolean',
         ];
     }
 

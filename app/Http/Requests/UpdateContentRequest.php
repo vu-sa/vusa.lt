@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\LocaleEnum;
 use App\Http\Requests\Concerns\ValidatesContentParts;
+use App\Models\Tenant;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
@@ -11,6 +12,20 @@ use Illuminate\Validation\Rules\Enum;
 class UpdateContentRequest extends FormRequest
 {
     use ValidatesContentParts;
+
+    protected function formBlockPartsPath(): string
+    {
+        return 'parts';
+    }
+
+    protected function formBlockContentId(): ?int
+    {
+        $tenant = $this->route('tenant');
+
+        return $tenant instanceof Tenant
+            ? $tenant->homepageContents()->where('locale', $this->input('locale'))->value('content_id')
+            : null;
+    }
 
     /**
      * Get the validation rules that apply to the request.

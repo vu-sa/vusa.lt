@@ -2,13 +2,17 @@
 
 namespace App\Services\ContentResolution;
 
+use App\Enums\ContentPartEnum;
 use App\Models\ContentPart;
 use App\Services\ContentResolution\Resolvers\CalendarBlockResolver;
 use App\Services\ContentResolution\Resolvers\EventListResolver;
+use App\Services\ContentResolution\Resolvers\FormBlockResolver;
 use App\Services\ContentResolution\Resolvers\InstitutionListResolver;
 use App\Services\ContentResolution\Resolvers\LinkListResolver;
 use App\Services\ContentResolution\Resolvers\NewsBlockResolver;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Orchestrates server-side resolution of "dynamic" rich-content blocks — the ones
@@ -24,17 +28,22 @@ use Illuminate\Support\Collection;
  */
 final class ContentPartResolver
 {
-    /** @var array<string, class-string<ResolvesContentPart>> */
-    /** Flushed by the models resolved blocks read from (news, calendar, pages, institutions). */
     public const string CACHE_TAG = 'resolved_content';
 
+    /** @var array<string, class-string<ResolvesContentPart>> */
     private const array RESOLVERS = [
         'link-list' => LinkListResolver::class,
         'event-list' => EventListResolver::class,
         'news' => NewsBlockResolver::class,
         'calendar' => CalendarBlockResolver::class,
         'institution-list' => InstitutionListResolver::class,
+        ContentPartEnum::FORM->value => FormBlockResolver::class,
     ];
+
+    public static function flushAfterCommit(): void
+    {
+        DB::afterCommit(static fn () => Cache::tags([self::CACHE_TAG])->flush());
+    }
 
     /** @return list<string> */
     public static function resolvableTypes(): array

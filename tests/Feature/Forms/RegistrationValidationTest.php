@@ -16,6 +16,7 @@ use App\Services\FormOptionResolver;
 use App\Settings\FormSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
@@ -44,6 +45,10 @@ test('registration values are validated by their field definition', function (st
     }
 })->with([
     'string' => ['string', 'Jonas', true],
+    'string at the limit' => ['string', str_repeat('a', 5000), true],
+    'string over the limit' => ['string', str_repeat('a', 5001), false],
+    'text at the limit' => ['text', str_repeat('a', 5000), true],
+    'text over the limit' => ['text', str_repeat('a', 5001), false],
     'legacy text' => ['text', 'Long answer', true],
     'required whitespace' => ['string', '  ', false],
     'text object' => ['string', ['nested'], false],
@@ -245,4 +250,70 @@ test('accepts valid data for all field types', function (): void {
             $numberField->id => '123',
             $selectField->id => 'option1',
         ]);
+});
+
+test('refuses submissions at the closing time', function (): void {
+    $this->freezeSecond();
+    $this->form->update(['close_time' => now()]);
+
+    $this->postJson(route('registrations.store', $this->form), [
+        'data' => [$this->field->id => ['value' => 'Answer']],
+    ])->assertForbidden();
+
+    $this->assertDatabaseMissing('registrations', ['form_id' => $this->form->id]);
+});
+
+test('accepts a honeypot submission with invalid data and dispatches no registration event', function (): void {
+    $settings = app(FormSettings::class);
+    $settings->member_registration_form_id = $this->form->id;
+    $settings->save();
+    Event::fake([MemberRegistrationCreated::class, StudentRepRegistrationCreated::class]);
+
+    $this->post(route('registrations.store', $this->form), [
+        'website' => 'https://example.com',
+        'data' => 'invalid',
+    ])->assertRedirect()
+        ->assertSessionHas('success', __('registrations.registration_success'))
+        ->assertSessionHas('toast_description', __('registrations.check_email'));
+
+    $this->assertDatabaseMissing('registrations', ['form_id' => $this->form->id]);
+    $this->assertDatabaseMissing('field_responses', ['form_field_id' => $this->field->id]);
+    Event::assertNotDispatched(MemberRegistrationCreated::class);
+    Event::assertNotDispatched(StudentRepRegistrationCreated::class);
+});
+
+test('precognition still checks a field when the honeypot is filled', function (): void {
+    $path = "data.{$this->field->id}.value";
+
+    $this->withHeaders(['Precognition' => 'true', 'Precognition-Validate-Only' => $path])
+        ->postJson(route('registrations.store', $this->form), [
+            'website' => 'https://example.com',
+            'data' => [$this->field->id => ['value' => ['invalid']]],
+        ])->assertUnprocessable()->assertJsonValidationErrors($path);
+
+    $this->assertDatabaseMissing('registrations', ['form_id' => $this->form->id]);
+});
+
+test('stores an anonymous response without linking the signed-in user', function (): void {
+    $this->form->update(['is_anonymous' => true]);
+    $user = makeUser($this->form->tenant);
+    Log::spy();
+
+    asUser($user)->post(route('registrations.store', $this->form), [
+        'data' => [$this->field->id => ['value' => 'Answer']],
+    ])->assertRedirect()
+        ->assertSessionHas('success', __('registrations.success'))
+        ->assertSessionMissing('toast_description');
+
+    $answer = $this->form->registrations()->sole();
+    expect($answer->user_id)->toBeNull();
+    Log::shouldHaveReceived('info')->once()->with('Registration saved successfully', [
+        'registration_id' => $answer->id,
+        'form_id' => $this->form->id,
+        'field_responses_count' => 1,
+    ]);
+    $this->assertDatabaseHas('field_responses', [
+        'registration_id' => $answer->id,
+        'form_field_id' => $this->field->id,
+    ]);
 });
