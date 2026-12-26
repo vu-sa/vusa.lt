@@ -15,6 +15,7 @@ use App\Events\FileableNameUpdated;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\InstitutionInstitutionType;
+use App\Models\Pivots\InstitutionMeeting;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasImageMedia;
@@ -280,11 +281,11 @@ class Institution extends Model implements Commentable, GuardsForceDelete, Image
     }
 
     /**
-     * @return BelongsToMany<Meeting, $this>
+     * @return BelongsToMany<Meeting, $this, InstitutionMeeting>
      */
     public function meetings(): BelongsToMany
     {
-        return $this->belongsToMany(Meeting::class);
+        return $this->belongsToMany(Meeting::class)->using(InstitutionMeeting::class);
     }
 
     /** @return BelongsToMany<Problem, $this> */

@@ -2,6 +2,7 @@
 
 use App\Actions\Trash\ForceDeleteRecord;
 use App\Enums\ApprovalDecision;
+use App\Events\RecordUpdated;
 use App\Models\Approval;
 use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
@@ -13,6 +14,7 @@ use App\Services\ApprovalService;
 use App\Support\MorphMap;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 
 pest()->use(RefreshDatabase::class);
@@ -435,6 +437,8 @@ describe('ApprovalController@backtrack', function (): void {
     });
 
     test('resource manager can undo each approved lifecycle step and keeps the audit trail', function (): void {
+        Event::fake([RecordUpdated::class]);
+
         for ($step = 0; $step < 3; $step++) {
             asUser($this->resourceManager)
                 ->post(route('approvals.store'), [
@@ -469,6 +473,9 @@ describe('ApprovalController@backtrack', function (): void {
         expect($this->reservationResource->returned_at)->toBeNull()
             ->and($this->reservationResource->approvals()->whereNotNull('reverted_at')->count())->toBe(3)
             ->and($this->reservationResource->approvals()->where('reversion_notes', 'Returned by mistake')->exists())->toBeTrue();
+        Event::assertDispatchedTimes(RecordUpdated::class, 6);
+        expect(Event::dispatched(RecordUpdated::class)->map(fn (array $arguments) => $arguments[0]->broadcastOn()->name)->unique()->values()->all())
+            ->toBe(["private-records.reservation.{$this->reservation->id}"]);
     });
 
     test('restoring an early return reports lost capacity and still backtracks other items', function (bool $bulk): void {

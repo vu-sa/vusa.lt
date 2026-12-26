@@ -447,6 +447,7 @@ describe('read-only public meeting record', function (): void {
     test('a member without meeting access reads the agenda of a public meeting only', function (): void {
         asUserWithInertia($this->user)->get(route('meetings.show', $this->publicMeeting))
             ->assertOk()
+            ->assertJsonMissingPath('liveProps')
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/Representation/ShowMeeting')
                 ->where('readOnly', true)
@@ -471,8 +472,15 @@ describe('read-only public meeting record', function (): void {
     });
 
     test('a member with meeting access gets the full record', function (): void {
-        asUserWithInertia(makeAdminUser($this->tenant))->get(route('meetings.show', $this->publicMeeting))
+        $response = asUserWithInertia(makeAdminUser($this->tenant))->get(route('meetings.show', $this->publicMeeting))
             ->assertInertia(fn ($page) => $page->where('readOnly', false));
+
+        $props = ['meeting', 'representatives', 'abilities', 'completion', 'publicVisibility', 'incompleteTasksCount'];
+        $metadata = [
+            'listeners' => [['channel' => ['name' => "records.meeting.{$this->publicMeeting->id}", 'type' => 'private'], 'events' => ['record.updated']]],
+            'throttle' => 500,
+        ];
+        $response->assertJsonPath('liveProps', array_fill_keys($props, $metadata));
     });
 
     test('a public agenda item opens read-only, without its notes', function (): void {

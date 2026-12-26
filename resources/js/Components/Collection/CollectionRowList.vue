@@ -3,6 +3,7 @@
     <li
       v-for="(item, index) in items"
       :key="keyOf(item, index)"
+      :data-row-key="keyOf(item, index)"
       :class="[rowHover?.(item) === false ? ROW_ITEM_BASE_CLASS : ROW_ITEM_CLASS, rowMuted?.(item) && ROW_MUTED_CLASS]"
     >
       <div class="min-w-0 flex-1">

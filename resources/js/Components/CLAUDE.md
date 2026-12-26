@@ -124,6 +124,7 @@ Rules for anything added there:
 | How much a figure changed (↑7) | `ChangeMark` | `@/Components/Patterns` |
 | An admin **collection** (rows / table / preview) | `CollectionPage` + a Typesense, database or local source | `@/Components/Layouts/CollectionPage.vue`, `@/Composables/useCollectionSource` ([Tables/CLAUDE.md](Tables/CLAUDE.md)) |
 | An admin **record** page | `RecordPage` | `@/Components/Layouts/RecordPage.vue` |
+| Who just changed the open record (`useLiveChanges`) | `LiveUpdateMark`; rows take `LIVE_WASH_CLASS` from Patterns | `@/Components/Layouts/LiveUpdateMark.vue` |
 | A message on a record | `RecordAlert` | `@/Components/Patterns` |
 | A record status its viewer may change | `RecordStatusMenu` | `@/Components/Patterns` |
 | A **create/edit** form page | `FormPage` | `@/Components/Layouts/FormPage.vue` |

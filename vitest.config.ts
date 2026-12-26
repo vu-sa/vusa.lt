@@ -84,6 +84,9 @@ export default defineConfig({
   test: {
     globals: true,
     clearMocks: false,
+    // vmThreads workers keep growing. The default share of a CI runner's memory lies above Node's own
+    // heap limit, so a full run died there ("Worker exited unexpectedly") instead of recycling the worker.
+    vmMemoryLimit: '2GB',
     // Beyond the defaults (vitest config, package.json): files every spec depends on implicitly
     // through setupFiles, which the import graph therefore cannot attribute to any one test.
     forceRerunTriggers: [

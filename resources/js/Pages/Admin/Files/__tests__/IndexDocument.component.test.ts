@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
@@ -10,6 +10,20 @@ import IndexDocument from '../IndexDocument.vue';
 const abilityState = vi.hoisted(() => ({ allowed: true }));
 const toggleFilter = vi.hoisted(() => vi.fn());
 vi.mock('@/Composables/useRowAbilities', () => ({ useRowAbilities: () => ({ can: () => abilityState.allowed, invalidate: vi.fn() }) }));
+
+const live = vi.hoisted(() => ({ send: [] as Array<(update: unknown) => void> }));
+vi.mock('@/Plugins/inertiaLive', async () => {
+  const { ref: vueRef } = await import('vue');
+
+  return {
+    liveUpdatesHeld: vueRef(false),
+    onLiveUpdate: (listener: (update: unknown) => void) => {
+      live.send.push(listener);
+
+      return () => {};
+    },
+  };
+});
 
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/useAdminNavigation', () => ({ useAdminNavigation: () => ({ activeWorkspace: ref(null) }) }));
@@ -76,5 +90,27 @@ describe('document collection actions', () => {
       expect.objectContaining({ key: 'open', role: 'open', primary: true, external: true }),
     ]);
     expect(actionsFor(null, false)).toEqual([]);
+  });
+});
+
+describe('SharePoint check', () => {
+  it('spins until the check reports back, even when it failed and the last run did not change', async () => {
+    const wrapper = mount(IndexDocument, {
+      props: {
+        importantContentTypes: [],
+        defaultTenantShortnames: [],
+        discovery: { lastRunAt: null, counts: { pending: 1, removed: 0 } },
+        abilities: { create: true, update: true, updateTenantShortnames: [], updateInstitutionIds: [] },
+      },
+      global: { stubs: { DocumentFolderBrowser: { template: '<div><slot name="actions" /></div>' }, FilePicker: true, ConfirmDialog: true } },
+    });
+    const button = wrapper.get('button');
+    await button.trigger('click');
+    expect(button.attributes('disabled')).toBeDefined();
+
+    live.send.forEach(send => send({ channel: 'document-discovery', actor: null, at: '2026-12-26T10:00:00+02:00' }));
+    await nextTick();
+    expect(button.attributes('disabled')).toBeUndefined();
+    wrapper.unmount();
   });
 });

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\MeetingType;
+use App\Events\RecordUpdated;
 use App\Models\Institution;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
@@ -12,6 +13,7 @@ use App\Support\MorphMap;
 use Carbon\Carbon;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Spatie\Activitylog\Models\Activity;
 
 pest()->use(RefreshDatabase::class);
@@ -120,8 +122,11 @@ describe('agenda items controller', function (): void {
             ]);
 
         $agendaItem = $this->meeting->agendaItems()->first();
+        Event::fake([RecordUpdated::class]);
+        $this->freezeSecond();
 
         $response = asUser($this->admin)
+            ->withHeader('X-Socket-ID', '123.456')
             ->patch(route('agendaItems.update', $agendaItem->id), [
                 'title' => 'Updated Title',
                 'description' => 'New Description',
@@ -138,6 +143,16 @@ describe('agenda items controller', function (): void {
 
         $response->assertStatus(302);
         $response->assertSessionHas('success');
+
+        Event::assertDispatchedOnce(RecordUpdated::class);
+        Event::assertDispatched(RecordUpdated::class, fn (RecordUpdated $event) => $event->broadcastOn()->name === "private-records.meeting.{$this->meeting->id}"
+            && $event->broadcastAs() === 'record.updated'
+            && $event->socket === '123.456'
+            && $event->broadcastWith() === [
+                'actor' => ['id' => $this->admin->id, 'name' => $this->admin->name, 'profile_photo_path' => $this->admin->profile_photo_path],
+                'at' => now()->toIso8601String(),
+                'deleted' => false,
+            ]);
 
         $agendaItem->refresh();
         expect($agendaItem->title)->toEqual('Updated Title')
@@ -415,20 +430,24 @@ describe('reorder', function (): void {
     test('admin can reorder agenda items of their own meeting', function (): void {
         $first = AgendaItem::factory()->create(['meeting_id' => $this->meeting->id, 'order' => 1]);
         $second = AgendaItem::factory()->create(['meeting_id' => $this->meeting->id, 'order' => 2]);
+        Event::fake([RecordUpdated::class]);
+        $payload = [
+            'meeting_id' => $this->meeting->id,
+            'agenda_items' => [
+                ['id' => $first->id, 'order' => 2],
+                ['id' => $second->id, 'order' => 1],
+            ],
+        ];
 
-        asUser($this->admin)
-            ->post(route('agendaItems.reorder'), [
-                'meeting_id' => $this->meeting->id,
-                'agenda_items' => [
-                    ['id' => $first->id, 'order' => 2],
-                    ['id' => $second->id, 'order' => 1],
-                ],
-            ])
+        $client = asUser($this->admin);
+        $client->post(route('agendaItems.reorder'), $payload)
             ->assertStatus(302)
             ->assertSessionHas('success');
+        $client->post(route('agendaItems.reorder'), $payload)->assertSessionHas('success');
 
         expect($first->refresh()->order)->toEqual(2)
             ->and($second->refresh()->order)->toEqual(1);
+        Event::assertDispatchedOnce(RecordUpdated::class);
     });
 
     test('unauthorized user cannot reorder another meeting\'s agenda items', function (): void {

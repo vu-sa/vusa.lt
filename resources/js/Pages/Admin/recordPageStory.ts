@@ -1,4 +1,4 @@
-import { computed, defineComponent, h, onBeforeUnmount, type Component } from 'vue';
+import { computed, defineComponent, h, inject, onBeforeUnmount, type Component, type InjectionKey } from 'vue';
 
 import { createActionWindowProvider } from '@/Composables/useActionWindow';
 import { globalProgress } from '@/Composables/useTutorialProgress';
@@ -23,6 +23,9 @@ const LONG_TITLE = 'Vilniaus universiteto Matematikos ir informatikos fakulteto 
 
 /** The id every meeting story uses. */
 export const STORY_MEETING_ID = 'meeting-1';
+
+/** Lets a story change the props of a page that is already open, as a partial reload does. */
+export const RECORD_PROPS_PATCH: InjectionKey<(props: Record<string, unknown>) => Record<string, unknown>> = Symbol('record props patch');
 
 const defaults = usePage();
 
@@ -110,10 +113,11 @@ export function recordPageMeta(page: Component, { states, viewers = { editor: 'E
       setup() {
         // Remounted per change: pages read several props once, at setup.
         const key = computed(() => JSON.stringify(args));
+        const patch = inject(RECORD_PROPS_PATCH, pageProps => pageProps, false);
         const title = (short: string) => (args.longTitle ? LONG_TITLE : short);
 
         return () => h(Stage, { key: key.value, highContrast: args.highContrast, tab: args.tab, spotlights: args.spotlights }, {
-          default: () => h(page, props(args, title)),
+          default: () => h(page, patch(props(args, title))),
         });
       },
     }),

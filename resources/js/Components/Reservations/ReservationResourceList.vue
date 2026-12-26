@@ -64,9 +64,11 @@
               v-for="resource in step.resources"
               :key="resource.pivot.id"
               :resource
+              :data-row-key="resource.pivot.id"
               :actions="resourceActions(resource, step.isRepeated)"
               :custom-period="hasCustomPeriod(resource) ? formatCustomPeriod(resource.pivot.start_time!, resource.pivot.end_time!) : null"
               :overbooked="isOverbooked(resource)"
+              :class="changedIds?.has(String(resource.pivot.id)) && LIVE_WASH_CLASS"
               @select="key => selectResourceAction(resource, key)"
               @open-photo="event => lightbox?.open(photos.findIndex(photo => photo.id === resource.pivot.id), event)"
             />
@@ -102,9 +104,10 @@ import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { Pencil, Trash2 } from '@lucide/vue';
 
 import UserPopover from '@/Components/Avatars/UserPopover.vue';
+import { useLiveRowMotion } from '@/Composables/useLiveRowMotion';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { ResourceIcon } from '@/Components/icons';
-import { ConfirmDialog, EmptyState } from '@/Components/Patterns';
+import { ConfirmDialog, EmptyState, LIVE_WASH_CLASS } from '@/Components/Patterns';
 import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import PhotoLightbox from '@/Components/Shared/PhotoLightbox.vue';
 import {
@@ -150,6 +153,8 @@ const props = defineProps<{
   canEdit?: boolean;
   /** Items the page already offers an action for, in its header or alert, so no group repeats it. */
   coveredPivotIds?: string[][];
+  /** Items a colleague just changed. */
+  changedIds?: ReadonlySet<string>;
 }>();
 
 const emit = defineEmits<{
@@ -158,6 +163,8 @@ const emit = defineEmits<{
   /** A decision or removal went through; the page refreshes its props. */
   'changed': [];
 }>();
+
+useLiveRowMotion(() => props.changedIds);
 
 const page = usePage();
 const locale = computed(() => (page.props as { app?: { locale?: string } }).app?.locale ?? 'lt');

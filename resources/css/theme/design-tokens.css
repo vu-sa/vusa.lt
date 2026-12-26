@@ -86,6 +86,8 @@
   --animate-badge-pop: badge-pop 0.25s ease-out;
   --animate-autofill-flash: autofill-flash 0.9s ease-out;
   --animate-attention-wash: attention-wash 1.8s ease-in-out 4;
+  --animate-live-wash: live-wash 2.4s ease-out;
+  --animate-live-ping: live-ping 0.9s ease-out 2;
 
   @keyframes accordion-down {
     from {
@@ -138,6 +140,34 @@
     30%,
     60% {
       background-color: color-mix(in oklab, var(--brand) 14%, transparent);
+    }
+  }
+
+  /* What someone else just changed, held by an ink edge. Neutral: it is neither a status nor an action. */
+  @keyframes live-wash {
+    from {
+      box-shadow: inset 0 0 0 var(--foreground);
+    }
+
+    12%,
+    55% {
+      background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+      box-shadow: inset 3px 0 0 var(--foreground);
+    }
+
+    to {
+      box-shadow: inset 0 0 0 var(--foreground);
+    }
+  }
+
+  /* The moment a change lands: a ring leaves the mark. */
+  @keyframes live-ping {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--foreground) 55%, transparent);
+    }
+
+    to {
+      box-shadow: 0 0 0 0.5rem transparent;
     }
   }
 

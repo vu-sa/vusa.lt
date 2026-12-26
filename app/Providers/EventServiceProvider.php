@@ -48,6 +48,10 @@ use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\DutyDutyType;
+use App\Models\Pivots\InstitutionMeeting;
+use App\Models\Pivots\ReservationResource;
+use App\Models\Pivots\ReservationUser;
+use App\Models\Reservation;
 use App\Models\Resource;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
@@ -57,9 +61,11 @@ use App\Models\User;
 use App\Models\Vote;
 use App\Notifications\Subscribers\ApprovalNotificationSubscriber;
 use App\Observers\DocumentObserver;
+use App\Observers\LiveRecordObserver;
 use App\Observers\RepStatisticsObserver;
 use App\Observers\RoleTypeObserver;
 use App\Observers\UserPermissionObserver;
+use App\Services\LiveRecordChanges;
 use App\Tasks\Subscribers\ApprovalTaskSubscriber;
 use App\Tasks\Subscribers\InstitutionCheckInTaskSubscriber;
 use App\Tasks\Subscribers\MeetingTaskSubscriber;
@@ -68,6 +74,10 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 use Illuminate\Notifications\Events\NotificationSending;
+use Illuminate\Queue\Events\JobAttempted;
+use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Queue\Jobs\SyncJob;
+use Illuminate\Support\Facades\Event;
 use NotificationChannels\WebPush\Events\NotificationFailed;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 use SocialiteProviders\Microsoft\MicrosoftExtendSocialite;
@@ -167,6 +177,21 @@ class EventServiceProvider extends ServiceProvider
     #[\Override]
     public function boot()
     {
+        foreach ([Meeting::class, AgendaItem::class, Vote::class, InstitutionMeeting::class, Calendar::class, Task::class, Reservation::class, ReservationResource::class, ReservationUser::class] as $model) {
+            $model::observe(LiveRecordObserver::class);
+        }
+
+        Event::listen(JobProcessing::class, static function (JobProcessing $event): void {
+            if (! ($event->job instanceof SyncJob)) {
+                app(LiveRecordChanges::class)->start();
+            }
+        });
+        Event::listen(JobAttempted::class, static function (JobAttempted $event): void {
+            if (! ($event->job instanceof SyncJob)) {
+                app(LiveRecordChanges::class)->finish();
+            }
+        });
+
         foreach ([Cadence::class, Institution::class, InstitutionType::class, Duty::class, Role::class, ResponsibilityGrant::class, Meeting::class, InstitutionCheckIn::class, InstitutionActivityRequest::class, Task::class, AgendaItem::class, Vote::class, Dutiable::class, InstitutionSecretary::class, Calendar::class, FileableFile::class] as $model) {
             $model::observe(RepStatisticsObserver::class);
         }

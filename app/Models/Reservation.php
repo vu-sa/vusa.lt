@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Contracts\Commentable;
 use App\Models\Pivots\ReservationResource;
+use App\Models\Pivots\ReservationUser;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasTasks;
 use App\Models\Traits\LogsModelActivity;
@@ -94,10 +95,11 @@ class Reservation extends Model implements Commentable
     }
 
     // TODO: maybe users can have roles inside the reservation (they already have a pivot table)
-    /** @return BelongsToMany<User, $this> */
+    /** @return BelongsToMany<User, $this, ReservationUser> */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)
+            ->using(ReservationUser::class)
             ->withTimestamps();
     }
 

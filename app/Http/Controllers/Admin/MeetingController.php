@@ -9,6 +9,7 @@ use App\Actions\Meetings\CreateAgendaItems;
 use App\Enums\InstitutionScope;
 use App\Enums\MeetingType;
 use App\Events\MeetingFullyCreated;
+use App\Events\RecordUpdated;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\AttachMeetingInstitutionRequest;
 use App\Http\Requests\IndexMeetingRequest;
@@ -35,6 +36,9 @@ use App\Services\Meetings\PendingAgendaItemsPresenter;
 use App\Services\ModelAuthorizer as Authorizer;
 use App\Services\SeasonRewards;
 use App\Services\Typesense\MeetingSearchLock;
+use App\Support\LiveRecords;
+use Closure;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Carbon;
@@ -42,6 +46,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Inertia\LiveProp;
 
 class MeetingController extends AdminController
 {
@@ -228,31 +233,35 @@ class MeetingController extends AdminController
 
         $receiverIds = $canCreateAgendaItems() ? $meeting->institutions->modelKeys() : [];
         $hasPassRules = $receiverIds !== [] && app(PendingAgendaItems::class)->hasRules($receiverIds);
+        $channel = $readOnly() ? null : new PrivateChannel(LiveRecords::channel('meeting', $meeting->id));
+        $live = fn (Closure $prop): Closure|LiveProp => $channel === null
+            ? $prop
+            : Inertia::live($prop, on: RecordUpdated::class, channel: $channel, throttle: LiveRecords::THROTTLE);
 
         return Inertia::render('Admin/Representation/ShowMeeting', [
             ...($hasPassRules ? ['pendingAgendaItems' => Inertia::defer(fn () => PendingAgendaItemsPresenter::forMeeting($receiverIds, request()->user()))] : []),
-            'meeting' => fn () => MeetingPresenter::forShow($loadMeeting(), request()->user(), $readOnly(), $agendaItemAbilities),
+            'meeting' => $live(fn () => MeetingPresenter::forShow($loadMeeting(), request()->user(), $readOnly(), $agendaItemAbilities)),
             'readOnly' => fn (): bool => $readOnly(),
             'files' => Inertia::optional(fn () => MeetingPanelPresenter::files($meeting, $readOnly())),
-            'representatives' => fn () => MeetingPanelPresenter::representatives($representatives()),
-            'abilities' => fn () => MeetingPresenter::abilities(
+            'representatives' => $live(fn () => MeetingPanelPresenter::representatives($representatives())),
+            'abilities' => $live(fn () => MeetingPresenter::abilities(
                 $canUpdate(),
                 $canDelete(),
                 $canDelete() && $meeting->isDiscardable(),
                 $canCreateAgendaItems(),
-            ),
-            'completion' => fn () => MeetingPresenter::completion(
+            )),
+            'completion' => $live(fn () => MeetingPresenter::completion(
                 $this->completionStatus($loadMeeting(), $readOnly()),
                 $missingActions(),
-            ),
-            'publicVisibility' => fn () => MeetingPresenter::publicVisibility($loadMeeting(), app()->getLocale()),
+            )),
+            'publicVisibility' => $live(fn () => MeetingPresenter::publicVisibility($loadMeeting(), app()->getLocale())),
             'availableInstitutionsForAttach' => Inertia::optional(fn () => $canUpdate()
                 ? MeetingPanelPresenter::availableInstitutionsForAttach($meeting, request()->user())
                 : []),
             'governanceScope' => fn () => $this->governanceScopeFor($loadMeeting()),
             'recordNavigation' => fn () => $readOnly() || $primaryInstitution() === null ? null : $this->institutionMeetingNavigation($loadMeeting(), $primaryInstitution()),
             'tasks' => Inertia::optional(fn () => $readOnly() ? [] : MeetingPanelPresenter::tasks($meeting)),
-            'incompleteTasksCount' => fn () => $readOnly() ? 0 : $meeting->tasks()->whereNull('completed_at')->count(),
+            'incompleteTasksCount' => $live(fn () => $readOnly() ? 0 : $meeting->tasks()->whereNull('completed_at')->count()),
             // Without comments the thread waits behind „Pridėti komentarą“.
             'commentsCount' => fn (): int => $readOnly() ? 0 : $meeting->comments()->notErased()->count(),
             // A linked document that is not published reaches only those who may decide on it.

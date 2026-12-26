@@ -306,6 +306,18 @@ Būsenos ženkliukas visada turi tekstą; spalva padeda greitai atskirti skubum�
 
 </ChangelogNote>
 
+### Kitų žmonių pakeitimai {#gyvi-pakeitimai}
+
+Posėdžio ir rezervacijos puslapiai atsinaujina patys, kai įrašą pakeičia kas nors kitas. Virš pavadinimo trumpam parodoma, kas jį pakeitė ir kiek eilučių pridėjo, pataisė, perkėlė ar pašalino, o pasikeitusios eilutės pažymimos. Įrašą ištrynus, ten lieka užrašas „ištrinta“.
+
+Kol rašai arba turi atidarytą langą, puslapis nesikeičia: rodoma „yra pakeitimų“, ir jie pritaikomi baigus. Nutrūkus ryšiui, pakeitimai pasirodo jam atsistačius arba atnaujinus puslapį.
+
+<ChangelogNote date="2026-12-26" title="Kitų žmonių pakeitimai matomi iš karto">
+
+Iki 2026-12-26 kitų žmonių pakeitimai pasirodydavo tik iš naujo atvėrus puslapį.
+
+</ChangelogNote>
+
 ### Laiko juostų žymėjimas {#didžiosios-raidės-ir-kampai}
 
 Posėdžių ir pareigybių laiko juostose gintarinė spalva žymi neišsaugotus pakeitimus arba vietas,

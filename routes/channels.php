@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\Document;
 use App\Models\Pivots\AgendaItem;
 use App\Models\User;
 use App\Support\Commentables;
+use App\Support\LiveRecords;
 use App\Support\Season;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Gate;
@@ -19,6 +21,14 @@ use Illuminate\Support\Facades\Gate;
 */
 
 Broadcast::channel('App.Models.User.{id}', fn ($user, $id) => (int) $user->id === (int) $id);
+
+Broadcast::channel('records.{type}.{id}', function (User $user, string $type, string $id): bool {
+    $record = LiveRecords::resolve($type, $id);
+
+    return $record !== null && Gate::forUser($user)->allows('view', $record);
+});
+
+Broadcast::channel(LiveRecords::DOCUMENT_DISCOVERY, fn (User $user): bool => $user->can('create', Document::class));
 
 Broadcast::channel('season-tree.{year}', function (User $user, string $year): array|false {
     $now = now();

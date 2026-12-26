@@ -2,6 +2,7 @@
 
 use App\Enums\MeetingType;
 use App\Enums\ResponsibilityPurpose;
+use App\Events\RecordUpdated;
 use App\Models\AgendaItemNote;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -12,6 +13,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 
 pest()->use(RefreshDatabase::class);
@@ -50,6 +52,8 @@ describe('agenda item notes API', function (): void {
     });
 
     test('authorized user can persist the Y.js snapshot and HTML', function (): void {
+        Event::fake([RecordUpdated::class]);
+
         $response = asUser($this->admin)
             ->putJson(route('api.v1.admin.agendaItems.note.update', $this->agendaItem->id), [
                 'yjs_state' => base64_encode('binary-yjs-update'),
@@ -58,6 +62,8 @@ describe('agenda item notes API', function (): void {
             ]);
 
         $response->assertOk()->assertJsonPath('success', true);
+
+        Event::assertNotDispatched(RecordUpdated::class);
 
         $note = $this->agendaItem->note()->first();
         expect($note->yjs_state)->toBe(base64_encode('binary-yjs-update'))

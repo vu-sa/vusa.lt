@@ -21,7 +21,7 @@
         type="button"
         :data-filter-id="filter.id"
         :aria-pressed="filter.active"
-        :class="controlVariants({ size: 'sm', active: filter.active, voice: 'sentence' })"
+        :class="[controlVariants({ size: 'sm', active: filter.active, voice: 'sentence' }), filter.changed && LIVE_WASH_CLASS]"
         @click="emit('toggle', filter.id)"
       >
         <span>{{ filter.label }}</span>
@@ -33,6 +33,7 @@
 <script setup lang="ts">
 import { trans as $t } from 'laravel-vue-i18n';
 
+import { LIVE_WASH_CLASS } from '@/Components/Patterns/liveWash';
 import { controlVariants } from '@/Components/ui/control';
 
 import type { CollectionQuickFilter } from './types';

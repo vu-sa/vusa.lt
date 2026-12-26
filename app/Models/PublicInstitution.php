@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Pivots\InstitutionInstitutionType;
+use App\Models\Pivots\InstitutionMeeting;
 use App\Services\PublicInstitutionSearchIndexBuilder;
 use App\Services\Typesense\SearchText;
 use App\Support\MorphMap;
@@ -141,7 +142,8 @@ class PublicInstitution extends Institution
     #[\Override]
     public function meetings(): BelongsToMany
     {
-        return $this->belongsToMany(Meeting::class, 'institution_meeting', 'institution_id', 'meeting_id');
+        return $this->belongsToMany(Meeting::class, 'institution_meeting', 'institution_id', 'meeting_id')
+            ->using(InstitutionMeeting::class);
     }
 
     /**
