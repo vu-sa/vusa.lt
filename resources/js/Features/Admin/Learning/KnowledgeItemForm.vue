@@ -13,6 +13,7 @@
     :locale="activeLocale"
     :available-locales="['lt', 'en']"
     :missing-locale-counts
+    :activity-subject="item ? { type: 'knowledgeItem', id: item.id } : undefined"
     @update:locale="activeLocale = $event"
     @submit="submit"
   >

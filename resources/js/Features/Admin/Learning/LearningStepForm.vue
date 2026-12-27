@@ -14,6 +14,7 @@
     :locale="activeLocale"
     :available-locales="['lt', 'en']"
     :missing-locale-counts
+    :activity-subject="step ? { type: 'learningStep', id: step.id } : undefined"
     @update:locale="activeLocale = $event"
     @submit="submit"
   >

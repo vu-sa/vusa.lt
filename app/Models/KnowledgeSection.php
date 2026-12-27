@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property string $id
@@ -46,6 +47,12 @@ class KnowledgeSection extends Model
     use HasFactory, HasTranslations, HasUlids, LogsModelActivity;
 
     public $translatable = ['title', 'description'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        // Raw values keep both languages, so an English-only edit is logged too.
+        return $this->defaultActivitylogOptions()->useAttributeRawValues($this->translatable)->logExcept(['order', 'reviewed_at']);
+    }
 
     /** @return HasMany<KnowledgeItem, $this> */
     public function items(): HasMany

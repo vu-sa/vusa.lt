@@ -6,9 +6,7 @@ use App\Enums\LearningAudienceType;
 use App\Enums\LearningImportance;
 use App\Enums\LearningStage;
 use App\Enums\ResponsibilityPurpose;
-use App\Models\Traits\LogsModelActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,7 +25,6 @@ use Illuminate\Support\Carbon;
  * @property int $order
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read \Illuminate\Database\Eloquent\Model|null $audienceable
  * @property-read Duty|null $duty
  * @property-read DutyType|null $dutyType
@@ -47,7 +44,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['audienceable_type', 'audienceable_id', 'type', 'source_id', 'tenant_id', 'importance', 'stage', 'order'])]
 class LearningAudience extends Model
 {
-    use HasFactory, HasUlids, LogsModelActivity;
+    use HasFactory, HasUlids;
 
     public const LABEL_RELATIONS = ['tenant', 'dutyType', 'institutionType', 'responsibility', 'duty', 'institution', 'purposeRole'];
 

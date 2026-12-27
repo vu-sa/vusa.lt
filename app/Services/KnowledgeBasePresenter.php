@@ -10,6 +10,7 @@ use App\Enums\LearningAudienceType;
 use App\Enums\LearningImportance;
 use App\Enums\LearningProgressStatus;
 use App\Enums\LearningStage;
+use App\Models\Activity;
 use App\Models\Institution;
 use App\Models\InstitutionType;
 use App\Models\KnowledgeItem;
@@ -287,6 +288,19 @@ class KnowledgeBasePresenter
         usort($entries, fn (array $a, array $b): int => (int) $collator->compare($a['title'], $b['title']));
 
         return $entries;
+    }
+
+    /**
+     * Who last changed the article; the review date alone for articles from before the log.
+     *
+     * @return array{name: string|null, date: string}|null
+     */
+    public static function lastChange(KnowledgeItem $item): ?array
+    {
+        $activity = Activity::forSubject($item)->with('causer')->latest('id')->first();
+        $date = $activity->created_at ?? $item->reviewed_at;
+
+        return $date === null ? null : ['name' => $activity?->causer instanceof User ? $activity->causer->name : null, 'date' => $date->toISOString()];
     }
 
     /** @return list<array{id: string, type: string, title: string, url: string|null}> */

@@ -76,6 +76,8 @@ return [
         ],
     ],
     'wiki' => [
+        'changed_by' => 'Atnaujino :name · :date',
+        'changed_on' => 'Atnaujinta :date',
         'progress_assigned' => 'Tau skirti įrašai',
         'learned' => 'Išmokta',
         'self_learned' => 'Savarankiškai',

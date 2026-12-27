@@ -36,6 +36,7 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       inPath: state === 'editor',
       canTrack: true,
       canUpdate: state === 'editor',
+      lastChange: { name: 'Minerva Makgonagal', date: '2026-10-12T09:00:00.000Z' },
       linkedPages: {
         'item-kvorumas': wikiSummaries['item-kvorumas']!,
         'item-darbotvarke': wikiSummaries['item-darbotvarke']!,
