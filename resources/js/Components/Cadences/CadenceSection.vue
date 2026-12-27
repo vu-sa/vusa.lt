@@ -30,9 +30,10 @@
         :editing-id="crud.editingId.value"
         :adding="crud.adding.value"
         :processing="crud.processing.value"
+        :errors="crud.errors.value"
         :prefill
-        @edit="crud.editingId.value = $event"
-        @cancel-edit="crud.editingId.value = null"
+        @edit="crud.startEditing"
+        @cancel-edit="crud.reset"
         @cancel-add="onCancelAdd"
         @create="value => crud.create(value)"
         @update="crud.update"
@@ -90,7 +91,7 @@ const current = computed(() => {
 function startAdding(): void {
   // A first override extrapolates from the shared ladder, so the dates start plausible.
   prefill.value = prefillFrom(applicable.value, props.defaults);
-  crud.adding.value = true;
+  crud.startAdding();
 }
 
 function startEditing(): void {
@@ -108,7 +109,7 @@ function stopEditing(): void {
 }
 
 function onCancelAdd(): void {
-  crud.adding.value = false;
+  crud.reset();
 
   if (!hasOwn.value) {
     editing.value = false;

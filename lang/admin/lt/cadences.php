@@ -48,6 +48,7 @@ return [
 
     'validation' => [
         'anchor_not_allowed' => 'Šio posėdžio negalima naudoti kaip kadencijos ribos.',
+        'overlaps' => 'Persidengia su kadencija :start – :end.',
     ],
 
     'delete_note' => 'Pareigybių laikotarpiai nesikeis, bet nebeturės pagal ką lygiuotis.',

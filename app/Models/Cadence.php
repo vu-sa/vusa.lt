@@ -82,13 +82,6 @@ class Cadence extends Model
             GanttTimelineBounds::forget();
 
             if ($cadence->institution === null) {
-                ResyncTaskAssigneesForCadence::forTerm(
-                    $cadence,
-                    ResyncTaskAssigneesForCadence::institutionsAffectedBy($cadence),
-                    $cadence->start_date,
-                    $cadence->end_date,
-                );
-
                 return;
             }
 
@@ -217,6 +210,17 @@ class Cadence extends Model
     public function scopeContaining(Builder $query, string $date): void
     {
         $query->whereDate('start_date', '<=', $date)->whereDate('end_date', '>=', $date);
+    }
+
+    /** Older cadences end on the day of the meeting that opens the next one; sharing that day is not an overlap. */
+    public function overlaps(Cadence $other): bool
+    {
+        [$earlier, $later] = $this->start_date->lte($other->start_date) ? [$this, $other] : [$other, $this];
+        $meetAtOneMeeting = $earlier->end_date->isSameDay($later->start_date)
+            && $later->start_meeting_id !== null
+            && $later->start_meeting_id === $earlier->end_meeting_id;
+
+        return $later->start_date->lte($earlier->end_date) && ! $meetAtOneMeeting;
     }
 
     public function contains(Carbon $date): bool
