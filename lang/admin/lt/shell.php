@@ -72,7 +72,7 @@ return [
     ],
 
     'account' => [
-        'appearance' => 'Išvaizda', 'light' => 'Šviesi tema', 'dark' => 'Tamsi tema', 'language' => 'Kalba: :language',
+        'appearance' => 'Išvaizda', 'light' => 'Šviesi tema', 'dark' => 'Tamsi tema', 'language' => 'Switch to English',
         'help' => 'Pagalba', 'docs' => 'Dokumentacija', 'tour' => 'Parodyk, kaip veikia', 'report_problem' => 'Pranešti apie vusa.lt problemą',
         'roles' => 'Mano atsakomybės ir pareigybės', 'notifications' => 'Pranešimų nustatymai', 'whats_new' => 'Atnaujinimai', 'start_fm' => 'Klausyti START FM', 'about' => 'Apie',
     ],

@@ -13,6 +13,9 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 const advent = { key: 'advent', year: 2026, treeLocked: false };
 
+/** The button sits inside the dialog root, which `commonStubs` hides until it opens. */
+const passThrough = { template: '<div><slot /></div>' };
+
 const mountButton = async (season: typeof advent | null) => {
   vi.mocked(usePage).mockReturnValue(createMockPage({ season, auth: { user: { ui_preferences: {} } } }));
   const Host = defineComponent({
@@ -21,7 +24,7 @@ const mountButton = async (season: typeof advent | null) => {
       return () => h(SeasonSettingsButton);
     },
   });
-  const wrapper = mount(Host, { global: { stubs: commonStubs } });
+  const wrapper = mount(Host, { global: { stubs: { ...commonStubs, Dialog: passThrough, DialogTrigger: passThrough } } });
   await flushPromises();
   return wrapper;
 };
@@ -44,7 +47,7 @@ describe('SeasonSettingsButton', () => {
     vi.stubGlobal('route', (name: string) => `/mocked/${name}`);
     const wrapper = await mountButton(advent);
 
-    await wrapper.get('[data-slot="season-settings-open"]').trigger('click');
+    expect(wrapper.find('[data-slot="season-settings-open"]').exists()).toBe(true);
     expect(wrapper.findAll('[data-preference]')).toHaveLength(1);
     expect(wrapper.get('[data-slot="season-settings-appearance-link"]').attributes('href')).toContain('profile.appearance');
     await wrapper.get('[data-preference="seasonal-decorations"]').trigger('click');

@@ -145,6 +145,10 @@ describe('MobileMenuPanel', () => {
     expect(wrapper.text()).toContain('auth.logout_microsoft');
   });
 
+  it.each(['mobile-menu-logout', 'mobile-menu-logout-microsoft'])('marks %s as leaving', (slot) => {
+    expect(mountPanel().get(`[data-slot="${slot}"]`).classes()).toContain('text-destructive');
+  });
+
   it('links to Visi skyriai, as the desktop chrome does', () => {
     expect(mountPanel().get('[data-slot="mobile-menu-all-sections"]').attributes('href')).toBe('/mocked-route/administration');
   });

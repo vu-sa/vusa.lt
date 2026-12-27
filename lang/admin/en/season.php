@@ -3,7 +3,7 @@
 return [
     'decorations' => 'Holiday decorations',
     'decorations_description' => 'The garland over the tabs, the ornaments, the tree on Home and the turtle’s hat.',
-    'settings_title' => 'Winter holidays',
+    'settings_title' => 'Season settings',
     'settings_description' => 'Turn the holiday decorations on or off.',
     'snow_easter_egg' => 'Let it snow…',
     'snow_easter_egg_stop' => 'Stop the snow',

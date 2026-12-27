@@ -183,7 +183,7 @@
                 <button type="button" :class="ROW_CLASS" @click="changeLocale">
                   <span class="flex items-center gap-3">
                     <Languages class="size-5 text-muted-foreground" />
-                    {{ $t('shell.account.language', { language: otherLanguage }) }}
+                    <span :lang="otherLocale">{{ $t('shell.account.language') }}</span>
                   </span>
                 </button>
               </li>
@@ -237,6 +237,17 @@
             </ul>
           </div>
 
+          <div class="border-b border-border py-2">
+            <ul>
+              <li>
+                <button type="button" :class="ROW_CLASS" @click="startFm.open(); close();">
+                  <Radio class="size-5 text-muted-foreground" />
+                  {{ $t('shell.account.start_fm') }}
+                </button>
+              </li>
+            </ul>
+          </div>
+
           <div class="py-2">
             <ul>
               <li v-if="canImpersonate">
@@ -252,20 +263,14 @@
                 </button>
               </li>
               <li>
-                <button type="button" :class="ROW_CLASS" @click="startFm.open(); close();">
-                  <Radio class="size-5 text-muted-foreground" />
-                  {{ $t('shell.account.start_fm') }}
-                </button>
-              </li>
-              <li>
-                <button type="button" :class="ROW_CLASS" @click="logout">
-                  <LogOut class="size-5 text-muted-foreground" />
+                <button type="button" :class="cn(ROW_CLASS, 'text-destructive')" data-slot="mobile-menu-logout" @click="logout">
+                  <LogOut class="size-5" />
                   {{ $t('auth.logout') }}
                 </button>
               </li>
               <li>
-                <button type="button" :class="ROW_CLASS" @click="logoutMicrosoft">
-                  <ISimpleIconsMicrosoft class="size-5 text-muted-foreground" />
+                <button type="button" :class="cn(ROW_CLASS, 'text-destructive')" data-slot="mobile-menu-logout-microsoft" @click="logoutMicrosoft">
+                  <ISimpleIconsMicrosoft class="size-5" />
                   {{ $t('auth.logout_microsoft') }}
                 </button>
               </li>
@@ -336,6 +341,7 @@ import { useStartFm } from '@/Composables/useStartFm';
 import { useTour } from '@/Composables/useTourProvider';
 import { SeasonSettingsButton, useSeason } from '@/Features/Admin/Seasons';
 import { ariaCurrent } from '@/Utils/ariaCurrent';
+import { cn } from '@/Utils/Shadcn/utils';
 
 import TaskCountBadge from './TaskCountBadge.vue';
 
@@ -377,7 +383,7 @@ const { logout, logoutMicrosoft } = useLogout();
 const startFm = useStartFm();
 const {
   isDark,
-  otherLanguage,
+  otherLocale,
   reportProblemHref,
   toggleDarkMode,
   changeLocale,
