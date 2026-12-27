@@ -7,6 +7,7 @@ use App\Enums\Concerns\HasEnumHelpers;
 use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\Meeting;
+use App\Models\Training;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -20,6 +21,7 @@ enum AllowedFileablesEnum: string
     case DUTY = 'Duty';
     case INSTITUTION = 'Institution';
     case MEETING = 'Meeting';
+    case TRAINING = 'Training';
 
     /**
      * @return class-string<Model&SharepointFileableContract>
@@ -30,6 +32,7 @@ enum AllowedFileablesEnum: string
             self::DUTY => Duty::class,
             self::INSTITUTION => Institution::class,
             self::MEETING => Meeting::class,
+            self::TRAINING => Training::class,
         };
     }
 

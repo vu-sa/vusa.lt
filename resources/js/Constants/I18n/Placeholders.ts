@@ -69,6 +69,7 @@ export const FIELD_EXAMPLES = {
   knowledgeItem: { lt: 'pvz. Studijų programos komitetas', en: 'e.g. Study programme committee' },
   abbreviation: { lt: 'pvz. SPK', en: 'e.g. SPC' },
   learningStep: { lt: 'pvz. Susipažink su savo institucija', en: 'e.g. Get to know your institution' },
+  training: { lt: 'pvz. Rudens atstovų mokymai', en: 'e.g. Autumn training' },
   learningSection: { lt: 'pvz. Studijų kokybė', en: 'e.g. Study quality' },
   tag: { lt: 'pvz. Stipendijos', en: 'e.g. Scholarships' },
   action: { lt: 'pvz. Atidaryti posėdžius', en: 'e.g. Open meetings' },

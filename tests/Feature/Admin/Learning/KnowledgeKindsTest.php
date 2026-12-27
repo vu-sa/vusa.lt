@@ -33,22 +33,18 @@ function articlePayload(array $overrides = []): array
     ];
 }
 
-test('a dated section can hold terms and material in section order', function (): void {
+test('a section can hold terms and material in section order', function (): void {
     $user = wikiEditor();
     $payload = ['title' => ['lt' => 'Tema', 'en' => 'Topic']];
 
-    asUser($user)->post(route('knowledgeSections.store'), [...$payload, 'date' => '2026-09-20'])->assertRedirect();
+    asUser($user)->post(route('knowledgeSections.store'), $payload)->assertRedirect();
     $section = KnowledgeSection::query()->sole();
-    expect($section->date->toDateString())->toBe('2026-09-20');
 
     foreach (KnowledgeItemKind::cases() as $kind) {
         asUser($user)->post(route('knowledgeItems.store'), articlePayload(['kind' => $kind->value, 'knowledge_section_id' => $section->id]))->assertRedirect();
     }
     asUser($user)->get(route('knowledgeSections.show', $section))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->has('pages', 2)->where('pages.0.kind', 'term')->where('pages.1.kind', 'material'));
-
-    asUser($user)->patch(route('knowledgeSections.update', $section), [...$payload, 'date' => null])->assertRedirect();
-    expect($section->fresh()->date)->toBeNull();
 });
 
 test('the summary keeps inline marks and wiki links, other links keep only their text', function (): void {

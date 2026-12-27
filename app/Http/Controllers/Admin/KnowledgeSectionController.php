@@ -50,7 +50,7 @@ class KnowledgeSectionController extends AdminController
     {
         KnowledgeSection::create([
             'order' => (int) KnowledgeSection::query()->max('order') + 1,
-            ...$request->safe()->only(['title', 'description', 'date', 'order', 'tenant_id']),
+            ...$request->safe()->only(['title', 'description', 'order', 'tenant_id']),
             'created_by' => $request->user()->id,
         ]);
 
@@ -60,7 +60,7 @@ class KnowledgeSectionController extends AdminController
     #[Authorize('update', 'knowledgeSection')]
     public function update(KnowledgeSectionRequest $request, KnowledgeSection $knowledgeSection): RedirectResponse
     {
-        $knowledgeSection->update([...$request->safe()->only(['title', 'description', 'order', 'tenant_id']), 'date' => $request->validated('date')]);
+        $knowledgeSection->update($request->safe()->only(['title', 'description', 'order', 'tenant_id']));
 
         return back()->with('success', $this->entityMessage('updated', 'knowledgeSection'));
     }

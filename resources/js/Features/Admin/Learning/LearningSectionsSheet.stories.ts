@@ -5,12 +5,12 @@ import { overlayStory } from '@/mocks/overlayStory';
 
 import LearningSectionsSheet from './LearningSectionsSheet.vue';
 
-const shared = { date: null, tenant_id: null, tenant: null, canUpdate: true, canDelete: true };
+const shared = { tenant_id: null, tenant: null, canUpdate: true, canDelete: true };
 
 const sections = [
   { ...shared, id: 'section-1', title: text('Savivalda', 'Governance'), description: text('Kaip veikia universitetas.'), order: 0, itemsCount: 6 },
   { ...shared, id: 'section-2', title: text('Studijos', 'Studies'), description: text(), order: 1, itemsCount: 3 },
-  { ...shared, id: 'section-3', date: '2026-09-20', title: text('Rudens mokymai', 'Autumn training'), description: text(), order: 2, itemsCount: 4 },
+  { ...shared, id: 'section-3', title: text('Rudens mokymai', 'Autumn training'), description: text(), order: 2, itemsCount: 4 },
 ];
 
 /** Topics and collections: list, order and editing in one sheet. */

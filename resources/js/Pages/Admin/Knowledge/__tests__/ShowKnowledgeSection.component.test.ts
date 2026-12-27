@@ -19,7 +19,7 @@ const page = (id: string, title: string): WikiPageSummary => ({
   url: `/mano/knowledge/items/${id}`,
   thumbnailUrl: null,
 });
-const section = { id: 'training', title: 'Įvadiniai mokymai', description: '', date: '2026-09-20', order: 0 };
+const section = { id: 'training', title: 'Įvadiniai mokymai', description: '', order: 0 };
 
 const editing = { options: [], scopes: { create: { canTargetEverywhere: true, tenants: [] }, update: { canTargetEverywhere: true, tenants: [] } } };
 
@@ -40,7 +40,6 @@ beforeEach(() => vi.clearAllMocks());
 
 it('reorders the articles in a mode and saves their ids in the new order', async () => {
   const wrapper = render(true);
-  expect(wrapper.get('[data-slot="section-meta"] time').attributes('datetime')).toBe('2026-09-20');
   await wrapper.get('[data-testid="reorder-section-items"]').trigger('click');
   expect(wrapper.get('[data-testid="save-section-order"]').attributes('disabled')).toBeDefined();
 

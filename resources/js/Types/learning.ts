@@ -1,3 +1,4 @@
+import type { FileableFileItem } from '@/Components/Files/types';
 import type { DocumentStatus, KnowledgeItemKind, LearningImportance, LearningAudienceType, LearningStage, LearningStepArea, LearningStepKind } from './enums';
 
 export interface LearningSource {
@@ -117,7 +118,6 @@ export interface WikiSection {
   id: string;
   title: string;
   description: string;
-  date: string | null;
   order: number;
 }
 
@@ -214,4 +214,44 @@ export interface WikiSubject {
   type: WikiSubjectType;
   title: string;
   url: string | null;
+}
+
+export interface TrainingRow {
+  id: string;
+  title: string;
+  date: string;
+  tenant: string | null;
+  filesCount: number;
+  linksCount: number;
+}
+
+export interface TrainingLink {
+  label: string;
+  url: string;
+}
+
+export interface TrainingPage {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  tenant: string | null;
+  links: TrainingLink[];
+  files: FileableFileItem[];
+}
+
+export interface TrainingEditData {
+  id: string;
+  title: { lt?: string; en?: string };
+  description: { lt?: string; en?: string };
+  date: string;
+  links: TrainingLink[];
+  tenant_id: number | null;
+  folderUrl: string | null;
+}
+
+/** Where the user may place a training. */
+export interface TrainingScope {
+  canTargetEverywhere: boolean;
+  tenants: LearningTenantOption[];
 }

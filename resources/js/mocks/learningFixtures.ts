@@ -13,6 +13,9 @@ import type {
   LearningReadingData,
   LearningPathData,
   LearningStepData,
+  TrainingEditData,
+  TrainingPage,
+  TrainingRow,
   WikiIndexEntry,
   WikiMaterial,
   WikiPageSummary,
@@ -29,21 +32,18 @@ export const wikiSections: WikiSection[] = [
     id: 'section-governance',
     title: 'Savivalda ir valdymas',
     description: 'Kaip priimami sprendimai universitete ir VU SA.',
-    date: null,
     order: 0,
   },
   {
     id: 'section-studies',
     title: 'Studijų procesas',
     description: 'Pagrindinės taisyklės, tvarkos ir sąvokos apie studijas.',
-    date: null,
     order: 1,
   },
   {
     id: 'section-autumn',
     title: 'Rudens atstovų mokymai',
     description: 'Skaidrės ir atmintinės naujai išrinktiems studentų atstovams.',
-    date: dayAt(-45),
     order: 2,
   },
 ];
@@ -281,9 +281,9 @@ export const knowledgeLibraryItems = (editable = true): KnowledgeLibraryItem[] =
 ];
 
 export const learningSectionOptions: LearningSectionOption[] = [
-  { id: 'section-governance', title: text('Savivalda ir valdymas', 'Governance'), description: text('Kaip priimami sprendimai universitete.'), date: null, tenant_id: null, tenant: null, order: 0, itemsCount: 2, canUpdate: true, canDelete: true },
-  { id: 'section-studies', title: text('Studijų procesas', 'Studies'), description: text('Pagrindinės taisyklės apie studijas.'), date: null, tenant_id: null, tenant: null, order: 1, itemsCount: 2, canUpdate: true, canDelete: true },
-  { id: 'section-autumn', title: text('Rudens atstovų mokymai', 'Autumn training'), description: text('Skaidrės naujiems atstovams.'), date: dayAt(-45), tenant_id: null, tenant: null, order: 2, itemsCount: 1, canUpdate: true, canDelete: true },
+  { id: 'section-governance', title: text('Savivalda ir valdymas', 'Governance'), description: text('Kaip priimami sprendimai universitete.'), tenant_id: null, tenant: null, order: 0, itemsCount: 2, canUpdate: true, canDelete: true },
+  { id: 'section-studies', title: text('Studijų procesas', 'Studies'), description: text('Pagrindinės taisyklės apie studijas.'), tenant_id: null, tenant: null, order: 1, itemsCount: 2, canUpdate: true, canDelete: true },
+  { id: 'section-autumn', title: text('Rudens atstovų mokymai', 'Autumn training'), description: text('Skaidrės naujiems atstovams.'), tenant_id: null, tenant: null, order: 2, itemsCount: 1, canUpdate: true, canDelete: true },
 ];
 
 export const learningSectionScopes = (editable = true): LearningSectionScopes => ({
@@ -460,4 +460,36 @@ export const emptyLearningPathData: LearningPathData = {
   setup: [],
   stages: [],
   meetingPrep: [],
+};
+
+export const trainings: TrainingRow[] = [
+  { id: 'training-autumn', title: 'Rudens atstovų mokymai', date: '2026-09-26', tenant: null, filesCount: 3, linksCount: 2 },
+  { id: 'training-mif', title: 'MIF studentų atstovų įvadas', date: '2026-09-12', tenant: 'MIF', filesCount: 1, linksCount: 0 },
+  { id: 'training-spring', title: 'Derybų dirbtuvės', date: '2025-03-14', tenant: null, filesCount: 2, linksCount: 1 },
+];
+
+export const trainingPage: TrainingPage = {
+  id: 'training-autumn',
+  title: 'Rudens atstovų mokymai',
+  description: '<p>Kaip veikia universitetas, ko tikimasi iš atstovo ir kaip pasiruošti pirmajam posėdžiui.</p>',
+  date: '2026-09-26',
+  tenant: null,
+  links: [
+    { label: 'Įrašas', url: 'https://example.com/irasas' },
+    { label: 'Miro lenta', url: 'https://example.com/miro' },
+  ],
+  files: [
+    { id: 'file-1', name: 'Kaip veikia VU.pptx', file_type: 'Pristatymai', file_date: '2026-09-26', formatted_size: '4,2 MB', public_link: null },
+    { id: 'file-2', name: 'Atstovo atmintinė.pdf', file_type: 'Metodinė medžiaga', file_date: '2026-09-26', formatted_size: '310 KB', public_link: null },
+  ],
+};
+
+export const trainingEditData: TrainingEditData = {
+  id: trainingPage.id,
+  title: { lt: trainingPage.title, en: '' },
+  description: { lt: trainingPage.description, en: '' },
+  date: trainingPage.date,
+  links: trainingPage.links,
+  tenant_id: null,
+  folderUrl: null,
 };

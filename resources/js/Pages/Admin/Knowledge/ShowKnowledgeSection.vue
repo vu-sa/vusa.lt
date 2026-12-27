@@ -2,10 +2,6 @@
   <OverviewPage :title="section.title" :lead="section.description || undefined">
     <template #actions>
       <p class="text-sm text-muted-foreground" data-slot="section-meta">
-        <template v-if="section.date">
-          <time :datetime="section.date" class="font-semibold text-foreground">{{ formatDate(section.date) }}</time>
-          <span aria-hidden="true"> · </span>
-        </template>
         <span class="tabular-nums">{{ transChoice('learning.wiki.alphabet_lead', pages.length, { count: String(pages.length) }) }}</span>
       </p>
       <Button v-if="editing" type="button" variant="outline" voice="sentence" size="sm" data-testid="edit-section" @click="editOpen = true">

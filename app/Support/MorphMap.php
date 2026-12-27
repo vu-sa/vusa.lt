@@ -56,6 +56,7 @@ final class MorphMap
         'learning_audience' => Models\LearningAudience::class,
         'knowledge_section' => Models\KnowledgeSection::class,
         'learning_step' => Models\LearningStep::class,
+        'training' => Models\Training::class,
         'knowledge_item_source' => Models\KnowledgeItemSource::class,
         'knowledge_item_structure_node' => Models\KnowledgeItemStructureNode::class,
         'learning_progress' => Models\LearningProgress::class,

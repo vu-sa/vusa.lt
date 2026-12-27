@@ -33,6 +33,13 @@ return [
         'structure' => 'vieta struktūroje',
     ],
     'knowledgeSection' => ['model' => 'skyrius|skyriai|skyrių', 'accusative' => 'skyrių', 'gender' => 'm'],
+    'training' => [
+        'model' => 'mokymai|mokymai|mokymų',
+        'accusative' => 'mokymus',
+        'gender' => 'm',
+        'date' => 'data',
+        'links' => 'nuorodos',
+    ],
     'learningStep' => [
         'model' => 'mokymosi žingsnis|mokymosi žingsniai|mokymosi žingsnių',
         'accusative' => 'mokymosi žingsnį',

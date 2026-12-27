@@ -5,7 +5,6 @@ export type LearningAudienceDraft = Omit<LearningAudienceEditData, 'id'> & { id?
 
 export interface LearningSectionOption {
   id: string;
-  date: string | null;
   title: { lt?: string; en?: string };
   description: { lt?: string; en?: string };
   order: number;

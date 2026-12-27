@@ -36,6 +36,7 @@ use App\Models\StudyProgram;
 use App\Models\StudySet;
 use App\Models\StudySetCourse;
 use App\Models\Tenant;
+use App\Models\Training;
 use App\Models\User;
 use App\Models\Vote;
 use Illuminate\Database\Eloquent\Model;
@@ -84,6 +85,7 @@ class Auditables
         'knowledgeItem' => KnowledgeItem::class,
         'knowledgeSection' => KnowledgeSection::class,
         'learningStep' => LearningStep::class,
+        'training' => Training::class,
     ];
 
     /**

@@ -39,8 +39,8 @@ const meta = preview.meta({
     dutyTypes,
     responsibilities,
     sections: [
-      { id: 'section-1', date: null, title: text('Savivalda', 'Governance'), description: text(), order: 0, tenant_id: null, tenant: null },
-      { id: 'section-2', date: null, title: text('Atstovų mokymai', 'Representative training'), description: text(), order: 1, tenant_id: null, tenant: null },
+      { id: 'section-1', title: text('Savivalda', 'Governance'), description: text(), order: 0, tenant_id: null, tenant: null },
+      { id: 'section-2', title: text('Atstovų mokymai', 'Representative training'), description: text(), order: 1, tenant_id: null, tenant: null },
     ],
     canManageAudiences: true,
     pageTenants: tenants,

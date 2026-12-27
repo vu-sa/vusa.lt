@@ -24,7 +24,6 @@ class KnowledgeSectionRequest extends FormRequest
             'title.en' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'array:lt,en'],
             'description.*' => ['nullable', 'string', 'max:20000'],
-            'date' => ['nullable', 'date'],
             'order' => ['sometimes', 'integer', 'min:0'],
             'tenant_id' => ['nullable', 'integer', 'exists:tenants,id'],
         ];
