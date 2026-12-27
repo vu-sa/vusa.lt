@@ -16,7 +16,13 @@ import { renderPage } from '@/mocks/renderPage';
 
 import ShowKnowledgeItem from './ShowKnowledgeItem.vue';
 
-type State = 'editor' | 'reader' | 'noComments';
+type State = 'editor' | 'reader' | 'noComments' | 'long';
+
+const paragraph = '<p>Komitetas renkasi ne rečiau kaip kartą per semestrą ir svarsto studijų programos pakeitimus, studentų grįžtamąjį ryšį bei kokybės klausimus.</p>'.repeat(3);
+const longItem = {
+  ...primaryKnowledgeItem,
+  description: `<h2>Sudėtis</h2>${paragraph}<h3>Studentų atstovai</h3>${paragraph}<h2>Posėdžiai</h2>${paragraph}<h2>Sprendimai</h2>${paragraph}`,
+};
 
 /**
  * Representatives read a single Wiki term or material page, tick it as learned, open its source document and share insights.
@@ -27,11 +33,11 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   title: 'Admin/Learning and wiki/Knowledge item',
   component: ShowKnowledgeItem as Component,
   globals: { surface: 'admin' },
-  argTypes: { state: { control: 'inline-radio', options: ['editor', 'reader', 'noComments'] } },
+  argTypes: { state: { control: 'inline-radio', options: ['editor', 'reader', 'noComments', 'long'] } },
   args: { state: 'editor' },
   render: renderPage<{ state: State }>(ShowKnowledgeItem, {
     props: ({ state }) => ({
-      item: primaryKnowledgeItem,
+      item: state === 'long' ? longItem : primaryKnowledgeItem,
       commentsCount: state === 'noComments' ? 0 : primaryKnowledgeItem.insightsCount,
       inPath: state === 'editor',
       canTrack: true,
@@ -56,6 +62,17 @@ export default meta;
 export const Default = meta.story();
 export const Reader = meta.story({ args: { state: 'reader' } });
 export const Phone = meta.story({ ...phoneStory });
+
+/** From three headings on, the article gets a contents list beside the text. */
+export const LongArticle = meta.story({
+  args: { state: 'long' },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll('nav[data-slot="wiki-contents"] a')).toHaveLength(4));
+    const link = canvasElement.querySelector<HTMLAnchorElement>('nav[data-slot="wiki-contents"] li:last-child a')!;
+    await expect(canvasElement.querySelector(link.hash)).toHaveTextContent('Sprendimai');
+  },
+});
+export const LongArticleOnPhone = meta.story({ args: { state: 'long' }, ...phoneStory });
 
 export const FirstComment = meta.story({
   args: { state: 'noComments' },

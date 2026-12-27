@@ -311,7 +311,7 @@ test('the wiki home and A–Ž index list every active article alphabetically', 
         ->component('Admin/Knowledge/IndexKnowledgeAlphabet')->has('index', 3)
         ->where('index.0.title', 'Akademija')->where('index.1.title', 'Čempionas')->where('index.2.title', 'Žodis'));
     asUser($user)->get(route('knowledgeBase.show'))->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->component('Admin/Knowledge/ShowKnowledgeBase')->has('index', 3)->has('sections')->has('knowledge.items'));
+        ->component('Admin/Knowledge/ShowKnowledgeBase')->has('index', 3)->has('sections')->has('reading'));
 });
 
 test('knowledge libraries and forms expose their dedicated payloads to curators', function (): void {

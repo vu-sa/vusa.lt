@@ -1,5 +1,5 @@
 <template>
-  <OverviewPage :title="$t('learning.pages.knowledge')" :lead="`${$t('learning.wiki.lead')} ${$t('learning.wiki.experimental_note')}`">
+  <OverviewPage :title="$t('learning.pages.knowledge')" :lead="$t('learning.wiki.lead')">
     <div class="max-w-3xl space-y-3">
       <WikiSearchField v-model="query" :label="$t('learning.wiki.search_label')" :placeholder="$t('learning.wiki.search_placeholder')" />
       <p v-if="query.trim()" class="text-sm text-muted-foreground" aria-live="polite">
@@ -12,26 +12,12 @@
     </section>
 
     <template v-else>
-      <section v-if="knowledge.items.length" aria-labelledby="wiki-for-you" class="space-y-3" data-slot="wiki-for-you">
-        <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <div>
-            <h2 id="wiki-for-you" class="text-xl font-semibold leading-tight text-foreground sm:text-2xl">
-              {{ $t('learning.wiki.for_you') }}
-            </h2>
-          </div>
-          <Button variant="outline" voice="sentence" size="sm" data-testid="wiki-for-you-all" as-child>
-            <Link :href="route('knowledgeBase.mine')">
-              {{ $t('learning.wiki.for_you_all') }}<ArrowRight class="size-4" aria-hidden="true" />
-            </Link>
-          </Button>
-        </div>
-        <ul v-if="forYou.length" class="divide-y divide-border border border-border">
-          <LearningStepRow v-for="item in forYou" :key="item.id" :step="item" />
-        </ul>
-        <p v-else class="flex items-center gap-2 border-y border-border py-3 text-sm text-muted-foreground">
-          <CheckCheck class="size-4 shrink-0 text-foreground" aria-hidden="true" />{{ $t('learning.wiki.for_you_done') }}
-        </p>
-      </section>
+      <Link v-if="reading.total" :href="`${route('learningPath.show')}#reading`" :class="[PANEL_CLASS, ROW_LINK_CLASS, 'max-w-3xl items-center! hover:bg-foreground/[0.05]']" data-slot="wiki-reading">
+        <component :is="reading.done === reading.total ? CheckCheck : BookOpenCheck" class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span class="font-semibold text-foreground">{{ $t('learning.path.reading') }}</span>
+        <span class="ml-auto text-sm tabular-nums text-muted-foreground">{{ reading.done }}/{{ reading.total }}</span>
+        <ArrowRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </Link>
 
       <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-14">
         <section aria-labelledby="wiki-sections" class="min-w-0 space-y-6" data-slot="wiki-sections">
@@ -81,7 +67,7 @@
             </h2>
             <ul class="flex flex-wrap gap-1">
               <li v-for="letter in letters" :key="letter">
-                <Link :href="`${route('knowledgeItems.alphabet')}#${letterAnchor(letter)}`" class="flex size-11 items-center justify-center border border-border text-sm font-semibold text-foreground transition-colors hover:border-foreground sm:size-9">
+                <Link :href="`${route('knowledgeItems.alphabet')}#${letterAnchor(letter)}`" :class="letterChipClass">
                   {{ letter }}
                 </Link>
               </li>
@@ -97,22 +83,24 @@
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { trans as $t, transChoice } from 'laravel-vue-i18n';
-import { ArrowRight, CheckCheck } from '@lucide/vue';
+import { ArrowRight, BookOpenCheck, CheckCheck } from '@lucide/vue';
 
 import OverviewPage from '@/Components/Layouts/OverviewPage.vue';
+import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
 import { EmptyState } from '@/Components/Patterns';
+import { PANEL_CLASS } from '@/Components/Patterns/panel';
 import { Button } from '@/Components/ui/button';
 import WikiPageList from '@/Features/Admin/Knowledge/WikiPageList.vue';
 import WikiSearchField from '@/Features/Admin/Knowledge/WikiSearchField.vue';
-import { groupByLetter, letterAnchor } from '@/Features/Admin/Knowledge/wikiAlphabet';
+import { groupByLetter, letterAnchor, letterChipClass } from '@/Features/Admin/Knowledge/wikiAlphabet';
 import { searchWiki } from '@/Search/admin/wikiSearch';
-import LearningStepRow from '@/Features/Admin/Learning/LearningStepRow.vue';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
-import { KnowledgeItemKind, LearningImportance } from '@/Types/enums';
-import type { KnowledgeItemData, LearningDocumentsData, WikiIndexEntry, WikiPageSummary, WikiSection } from '@/Types/learning';
+import { KnowledgeItemKind } from '@/Types/enums';
+import type { WikiIndexEntry, WikiPageSummary, WikiSection } from '@/Types/learning';
 
 const props = defineProps<{
-  knowledge: LearningDocumentsData;
+  /** How much of the assigned reading is done; the list itself is on Mokymosi kelias. */
+  reading: { done: number; total: number };
   index: WikiIndexEntry[];
   sections: WikiSection[];
   doneIds?: string[];
@@ -120,7 +108,6 @@ const props = defineProps<{
 const done = computed(() => new Set(props.doneIds ?? []));
 
 const SECTION_PREVIEW = 5;
-const FOR_YOU_LIMIT = 5;
 
 const query = ref('');
 const results = computed(() => searchWiki(props.index, query.value));
@@ -132,12 +119,6 @@ const sectionOf = (summary: WikiPageSummary) => {
 };
 const { formatDate } = useDateFormatter();
 const terms = computed(() => props.index.filter(entry => entry.kind === KnowledgeItemKind.Term));
-
-const resolved = (item: KnowledgeItemData) => item.state === 'done' || item.state === 'skipped';
-const forYou = computed(() => props.knowledge.items
-  .filter(item => !resolved(item) && item.importance !== LearningImportance.Optional)
-  .sort((a, b) => Number(b.importance === LearningImportance.Essential) - Number(a.importance === LearningImportance.Essential))
-  .slice(0, FOR_YOU_LIMIT));
 
 const expanded = ref<Set<string>>(new Set());
 const portals = computed(() => [

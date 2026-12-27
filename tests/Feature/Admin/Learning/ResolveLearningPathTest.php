@@ -104,7 +104,7 @@ test('completion and skips persist across term changes', function (): void {
     expect($states[$term->id]->state)->toBe('done')
         ->and($states[$done->id]->state)->toBe('done')
         ->and($states[$skip->id]->state)->toBe('skipped')
-        ->and($path->totals()['allDone'])->toBe(3);
+        ->and($path->steps->whereIn('state', ['done', 'skipped']))->toHaveCount(3);
 });
 
 test('an incoming rep keeps completion made before the term starts', function (): void {
@@ -275,7 +275,5 @@ test('record_first_meeting persists to learning_progress with the first meeting 
     $itemAfter = $afterRemoval->steps->firstWhere('item.id', $step->id);
 
     expect($itemAfter->state)->toBe('done')
-        ->and($itemAfter->autoCompleted)->toBeTrue()
-        ->and($afterRemoval->totals()['essentialDone'])->toBe($beforeRemoval->totals()['essentialDone'])
-        ->and($afterRemoval->totals()['allDone'])->toBe($beforeRemoval->totals()['allDone']);
+        ->and($itemAfter->autoCompleted)->toBeTrue();
 });

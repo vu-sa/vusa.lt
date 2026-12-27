@@ -11,7 +11,7 @@
             <span :class="step.importance === 'essential' ? 'font-semibold text-brand' : 'font-semibold text-foreground'">{{ $t(`learning.importance.${step.importance}`) }}</span>
             <template v-if="step.stage">
               <span aria-hidden="true">·</span>
-              <span>{{ $t(`learning.path.stages.${step.stage}`) }}</span>
+              <span>{{ $t(`learning.stages.${step.stage}`) }}</span>
             </template>
             <span aria-hidden="true">·</span>
             <span>{{ $t(`learning.kinds.${step.kind}`) }}</span>
@@ -24,7 +24,7 @@
     </template>
     <template v-if="hasAction || actions.length" #actions>
       <div class="flex flex-wrap items-center gap-2" data-slot="step-actions">
-        <LearningStepAction :step />
+        <LearningStepAction :step on-step-page />
         <RecordActionMenu :actions trigger-size="compact" />
       </div>
     </template>
@@ -82,7 +82,7 @@ const actions = computed<AdminRecordAction[]>(() => props.canUpdate
     ]
   : []);
 const { formatDate } = useDateFormatter();
-const hasAction = computed(() => Boolean(safeHref(props.step.actionUrl)));
+const hasAction = computed(() => Boolean(props.step.recordsMeeting || safeHref(props.step.actionUrl)));
 onMounted(() => enterLearningStep({ id: props.step.id, title: props.step.title }));
 watch(() => props.step.id, () => {
   enterLearningStep({ id: props.step.id, title: props.step.title });

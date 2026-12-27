@@ -43,3 +43,11 @@ test('steps reps tick themselves are seeded as regular tasks, some with a button
         ->and($handover->audiences->pluck('stage')->unique()->all())->toBe([LearningStage::TermEnd])
         ->and(LearningStep::query()->whereIn('key', ['follow_institution', 'read_handover'])->exists())->toBeFalse();
 });
+
+test('platform steps are told apart from representation steps', function (): void {
+    $areas = LearningStep::query()->whereNotNull('key')->get()->groupBy(fn (LearningStep $step): string => $step->area->value)
+        ->map(fn ($steps) => $steps->pluck('key')->sort()->values()->all());
+
+    expect($areas['platform'])->toBe(['browser_push', 'check_access', 'install_app', 'notification_settings', 'orientation', 'review_contacts'])
+        ->and($areas['representation'])->toBe(['meet_coordinator', 'record_first_meeting', 'write_handover']);
+});

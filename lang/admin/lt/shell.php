@@ -115,7 +115,6 @@ return [
     'sections' => [
         'kelias' => 'Mokymosi kelias',
         'wiki' => 'Wiki',
-        'wiki_mine' => 'Tau skirti įrašai',
         'rodykle' => 'Rodyklė A–Ž',
         'wiki_biblioteka' => 'Biblioteka',
         'apzvalga' => 'Apžvalga',
@@ -172,9 +171,8 @@ return [
     ],
 
     'section_descriptions' => [
-        'kelias' => 'Tavo kadencijos žingsniai ir pasiruošimas posėdžiams.',
+        'kelias' => 'Kadencijos žingsniai ir ką perskaityti',
         'wiki' => 'Kas yra kas VU SA ir universitete – ir kaip viskas susiję',
-        'wiki_mine' => 'Tavo pareigoms skirti įrašai ir mokymosi pažanga',
         'rodykle' => 'Visi įrašai pagal abėcėlę',
         'wiki_biblioteka' => 'Visi įrašai, jų auditorijos ir būsena',
         'uzduotys' => 'Tau priskirti darbai ir terminai',

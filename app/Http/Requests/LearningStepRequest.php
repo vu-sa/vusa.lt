@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\LearningAudienceType;
 use App\Enums\LearningImportance;
 use App\Enums\LearningStage;
+use App\Enums\LearningStepArea;
 use App\Enums\LearningStepKind;
 use App\Http\Requests\Concerns\ValidatesLearningAudiences;
 use App\Models\LearningStep;
@@ -40,6 +41,7 @@ class LearningStepRequest extends FormRequest
 
         return [
             'kind' => ['required', Rule::enum(LearningStepKind::class)],
+            'area' => ['sometimes', 'exclude_unless:kind,action', Rule::enum(LearningStepArea::class)],
             'learning_section_id' => ['prohibited'],
             'knowledge_section_id' => ['prohibited'],
             'sources' => ['prohibited'],

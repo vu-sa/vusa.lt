@@ -1,4 +1,4 @@
-import { KnowledgeItemKind, LearningAudienceType, LearningImportance, LearningStage, LearningStepKind } from '@/Types/enums';
+import { KnowledgeItemKind, LearningAudienceType, LearningImportance, LearningStage, LearningStepArea, LearningStepKind } from '@/Types/enums';
 import type { LearningAudienceEditData, LearningPathData, LearningStepData, LearningStepEditData, KnowledgeItemData, KnowledgeItemEditData } from '@/Types/learning';
 
 export function step(overrides: Partial<LearningStepData> = {}): LearningStepData {
@@ -27,7 +27,7 @@ export function step(overrides: Partial<LearningStepData> = {}): LearningStepDat
 export function path(): LearningPathData {
   return {
     currentStage: LearningStage.FirstMonths,
-    termStart: '2026-10-01',
+    setup: [step({ id: 'setup-done', key: 'install_app', state: 'done' }), step({ id: 'setup-open', key: 'browser_push' })],
     stages: [
       { stage: LearningStage.BeforeStart, steps: [step({ id: 'before', kind: LearningStepKind.Action, state: 'done' })] },
       { stage: LearningStage.FirstMonths, steps: [step({ kind: LearningStepKind.Action })] },
@@ -35,12 +35,6 @@ export function path(): LearningPathData {
       { stage: LearningStage.TermEnd, steps: [step({ id: 'end', kind: LearningStepKind.Action })] },
     ],
     meetingPrep: [{ audience: { id: 'audience-spk', label: 'SPK' }, steps: [step({ id: 'prep', kind: LearningStepKind.MeetingPrep, stage: null, title: 'Read the agenda' })] }],
-    knowledge: { essentialDone: 1, essentialTotal: 2, done: 2, total: 4, nextItem: knowledge({ id: 'document-next' }), priorityProgress: [
-      { importance: LearningImportance.Essential, done: 1, total: 2 },
-      { importance: LearningImportance.Recommended, done: 1, total: 1 },
-      { importance: LearningImportance.Optional, done: 0, total: 1 },
-    ] },
-    totals: { essentialDone: 0, essentialTotal: 0, allDone: 1, allTotal: 3 },
   };
 }
 
@@ -64,6 +58,7 @@ export function editStep(overrides: Partial<LearningStepEditData> = {}): Learnin
     title: { lt: 'LT pavadinimas', en: 'EN title' },
     description: { lt: 'LT paaiškinimas', en: 'EN explanation' },
     kind: LearningStepKind.Action,
+    area: LearningStepArea.Representation,
     audiences: [audience()],
     order: 1,
     is_active: true,

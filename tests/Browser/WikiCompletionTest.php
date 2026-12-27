@@ -77,23 +77,13 @@ it('opens articles for you from the Wiki menu and switches grouping on its own p
     $page = loginAsAdmin($user, route('knowledgeBase.show', absolute: false), 1440, 900);
     $page->assertVisible('[data-slot=wiki-search] input')
         ->assertNotPresent('[data-slot=wiki-progress-assigned]');
-    $page->click('[data-slot=section-tabs] a[href$="/knowledge/for-you"]')
-        ->assertPathIs('/mano/knowledge/for-you')
-        ->assertVisible('[data-slot=wiki-progress-assigned]')
-        ->assertVisible('[data-testid=documents-view-importance]');
-    // The incoming page is visible before the view transition releases pointer input.
-    $page->page()->locator('html:not(:active-view-transition) [data-testid=documents-view-sections]')->click();
-    $page->assertQueryStringHas('view', 'sections')
-        ->assertVisible('#documents-'.$section->id)
-        ->assertAttribute('[data-testid=documents-view-sections]', 'aria-pressed', 'true');
+    $page->click('[data-slot=section-tabs] a[href$="/mano/learning"]')
+        ->assertCount('[data-slot=learning-reading] [data-step]', 6);
     $page->resize(390, 844)->assertNoJavaScriptErrors();
-    $page->navigate(route('knowledgeBase.mine', ['view' => 'sections'], absolute: false));
-    $page->assertAttribute('[data-testid=documents-view-sections]', 'aria-pressed', 'true');
     $page->navigate(route('knowledgeBase.show', absolute: false));
     $page->assertVisible('[data-slot=wiki-search] input');
     $page->navigate(route('learningPath.show', absolute: false));
-    $page->assertVisible('[data-slot=documents-entry] [data-slot=wiki-progress-assigned]')
-        ->assertNotPresent('[data-slot=learning-summary]')->assertNotPresent('[data-slot=wiki-progress-legend]')
+    $page->assertVisible('[data-slot=learning-setup]')
         ->assertVisible('[data-slot=learning-coordinators]')
         ->assertNoJavaScriptErrors();
 });

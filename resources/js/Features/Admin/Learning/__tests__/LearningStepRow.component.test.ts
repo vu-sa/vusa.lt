@@ -130,14 +130,14 @@ describe('LearningStepRow', () => {
   });
 
   it.each([
-    [LearningImportance.Essential, 'bg-brand-fill', 'uppercase'],
-    [LearningImportance.Recommended, 'u-control', 'uppercase'],
-    [LearningImportance.Optional, 'hover:bg-foreground/[0.07]', 'normal-case'],
-  ])('weighs the %s action button by importance', (importance, look, voice) => {
+    [LearningImportance.Essential, 'bg-brand-fill'],
+    [LearningImportance.Recommended, 'u-control'],
+    [LearningImportance.Optional, 'hover:bg-foreground/[0.07]'],
+  ])('weighs the %s action button by importance', (importance, look) => {
     const wrapper = render(step({ kind: LearningStepKind.Action, actionUrl: '/mano/profile', importance }));
     const classes = wrapper.get('[data-slot="learning-step-action"]').classes();
     expect(classes).toContain(look);
-    expect(classes).toContain(voice);
+    expect(classes).toContain('normal-case');
     wrapper.unmount();
   });
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\LearningStepArea;
 use App\Models\KnowledgeItem;
 use App\Models\LearningStep;
 use App\Models\Tenant;
@@ -14,8 +15,7 @@ test('members can open learning pages with their typed payloads', function (stri
         ->component($component)->has($prop)->missing('canSeeReps')->missing('learningNavigation'));
 })->with([
     'path' => ['learningPath.show', 'Admin/Learning/ShowLearningPath', 'path.stages'],
-    'documents' => ['knowledgeBase.show', 'Admin/Knowledge/ShowKnowledgeBase', 'knowledge'],
-    'articles for you' => ['knowledgeBase.mine', 'Admin/Knowledge/ShowKnowledgeForYou', 'knowledge'],
+    'documents' => ['knowledgeBase.show', 'Admin/Knowledge/ShowKnowledgeBase', 'reading'],
     'alphabet' => ['knowledgeItems.alphabet', 'Admin/Knowledge/IndexKnowledgeAlphabet', 'index'],
 ]);
 
@@ -67,4 +67,25 @@ test('library records outside a members path do not offer personal progress', fu
 test('the former Wiki map redirects permanently to the alphabetical index', function (): void {
     asUser(makeUser(Tenant::query()->firstOrFail()))->get(route('knowledgeBase.graph'))
         ->assertStatus(301)->assertRedirect(route('knowledgeItems.alphabet'));
+});
+
+test('platform steps form their own setup list and never enter the term timeline', function (): void {
+    $user = makeUser(Tenant::query()->firstOrFail());
+    LearningStep::query()->update(['is_active' => false]);
+    $platform = LearningStep::factory()->create(['area' => LearningStepArea::Platform]);
+    $representation = LearningStep::factory()->create();
+
+    asUser($user)->get(route('learningPath.show'))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->has('path.setup', 1)->where('path.setup.0.id', $platform->id)
+        ->has('path.stages.0.steps', 1)->where('path.stages.0.steps.0.id', $representation->id));
+});
+
+test('the first meeting step offers recording only to those who may record', function (): void {
+    $step = LearningStep::query()->where('key', 'record_first_meeting')->sole();
+    $member = makeUser(Tenant::query()->firstOrFail());
+
+    asUser($member)->get(route('learningSteps.show', $step))->assertInertia(fn (Assert $page) => $page
+        ->where('step.recordsMeeting', false)->where('step.actionUrl', null));
+    asUser(makeTenantUserWithPermissions(['meetings.create.padalinys']))
+        ->get(route('learningSteps.show', $step))->assertInertia(fn (Assert $page) => $page->where('step.recordsMeeting', true));
 });

@@ -34,31 +34,16 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  */
 class KnowledgeBasePresenter
 {
-    /** @return list<array{importance: LearningImportance, done: int, total: int}> */
-    public static function assignedProgress(LearningPath $path): array
+    /** @return array{done: int, total: int} how much of the assigned reading is behind the reader */
+    public static function readingTotals(LearningPath $path): array
     {
-        return array_map(function (LearningImportance $importance) use ($path): array {
-            $items = $path->knowledge->filter(fn (ResolvedLearningItem $item): bool => $item->importance === $importance);
-
-            return ['importance' => $importance, 'done' => $items->whereIn('state', ['done', 'skipped'])->count(), 'total' => $items->count()];
-        }, LearningImportance::cases());
+        return ['done' => $path->knowledge->whereIn('state', ['done', 'skipped'])->count(), 'total' => $path->knowledge->count()];
     }
 
-    /** @return array{sections: list<SectionPayload>, items: list<KnowledgePayload>, selfLearned: list<SelfLearnedPayload>, stats: array{pathDone: int, pathTotal: int, selfLearned: int}} */
-    public static function overview(LearningPath $path, string $locale): array
+    /** @return array{items: list<KnowledgePayload>, selfLearned: list<SelfLearnedPayload>} assigned articles, then those ticked off the path */
+    public static function reading(LearningPath $path, string $locale): array
     {
-        $payloads = [];
-        $sections = [];
-        foreach ($path->knowledge as $resolved) {
-            /** @var KnowledgeItem $item */
-            $item = $resolved->item;
-            $payloads[] = self::item($resolved, $locale);
-            if ($item->section !== null) {
-                $section = $item->section;
-                $sections[$section->id] = self::section($section, $locale);
-            }
-        }
-        $sections = self::sortSections(array_values($sections));
+        $payloads = $path->knowledge->map(fn (ResolvedLearningItem $resolved): array => self::item($resolved, $locale))->values()->all();
 
         $selfLearned = [];
         $progress = LearningProgress::query()
@@ -83,14 +68,7 @@ class KnowledgeBasePresenter
             ];
         }
 
-        return [
-            'sections' => $sections, 'items' => $payloads, 'selfLearned' => $selfLearned,
-            'stats' => [
-                'pathDone' => $path->knowledge->whereIn('state', ['done', 'skipped'])->count(),
-                'pathTotal' => $path->knowledge->count(),
-                'selfLearned' => count($selfLearned),
-            ],
-        ];
+        return ['items' => $payloads, 'selfLearned' => $selfLearned];
     }
 
     /** @return list<string> */

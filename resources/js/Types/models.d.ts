@@ -1503,6 +1503,7 @@ declare global {
       key?: string | null
       is_system: boolean
       kind: LearningStepKind
+      area: LearningStepArea
       title?: Array<unknown> | null
       description?: Array<unknown> | null
       action_label?: Array<unknown> | null
@@ -3321,6 +3322,13 @@ declare global {
     } as const;
 
     export type LearningProgressStatus = typeof LearningProgressStatus[keyof typeof LearningProgressStatus]
+
+    const LearningStepArea = {
+      Platform: 'platform',
+      Representation: 'representation',
+    } as const;
+
+    export type LearningStepArea = typeof LearningStepArea[keyof typeof LearningStepArea]
 
     const LearningStepKind = {
       Action: 'action',

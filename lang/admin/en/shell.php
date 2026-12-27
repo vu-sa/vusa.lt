@@ -115,7 +115,6 @@ return [
     'sections' => [
         'kelias' => 'Learning path',
         'wiki' => 'Wiki',
-        'wiki_mine' => 'Entries for you',
         'rodykle' => 'A–Z index',
         'wiki_biblioteka' => 'Library',
         'apzvalga' => 'Overview',
@@ -172,9 +171,8 @@ return [
     ],
 
     'section_descriptions' => [
-        'kelias' => 'Your steps for the cadence and meeting preparation.',
+        'kelias' => 'Steps for your cadence and what to read',
         'wiki' => 'Who is who at VU SR and the university – and how it all connects',
-        'wiki_mine' => 'Entries for your duties and your learning progress',
         'rodykle' => 'Every entry from A to Z',
         'wiki_biblioteka' => 'Every entry, its audiences and status',
         'uzduotys' => 'Work assigned to you and its deadlines',

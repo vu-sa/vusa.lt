@@ -38,6 +38,7 @@
          shared between them, so opening a thread shrank the first row and lifted Įžvalgos. -->
     <div :class="['grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:grid-rows-[auto_1fr] lg:gap-x-14', canTrack && 'sm:pl-14']" data-slot="step-body">
       <article class="min-w-0 max-w-prose space-y-8 lg:col-start-1 lg:row-start-1">
+        <WikiContents v-if="hasContents" :headings disclosure class="lg:hidden" />
         <WikiProse v-if="articleHtml" :html="articleHtml" :pages="linkedPages" />
         <section v-if="placements.length" aria-labelledby="article-structure" class="space-y-6" data-slot="article-structure">
           <h2 id="article-structure" class="text-xl font-semibold leading-tight text-foreground">
@@ -66,6 +67,7 @@
         <h2 id="step-about-title" class="sr-only">
           {{ $t('learning.path.about_item') }}
         </h2>
+        <WikiContents v-if="hasContents" :key="item.id" :headings class="hidden lg:block" />
         <div v-if="sourceLabel && thumbnailUrl" class="space-y-2" data-slot="source-preview">
           <p class="text-2xs font-semibold uppercase tracking-widest text-muted-foreground">
             {{ $t('learning.path.source') }}
@@ -178,6 +180,8 @@ import { RecordActionMenu } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { useDateFormatter } from '@/Composables/useDateFormatter';
 import { enterKnowledgeRecord } from '@/Composables/useRecordTrail';
+import WikiContents from '@/Features/Admin/Knowledge/WikiContents.vue';
+import { articleHeadings } from '@/Features/Admin/Knowledge/articleHeadings';
 import WikiProse from '@/Features/Admin/Knowledge/WikiProse.vue';
 import WikiPageList from '@/Features/Admin/Knowledge/WikiPageList.vue';
 import WikiLinkPreview from '@/Features/Admin/Knowledge/WikiLinkPreview.vue';
@@ -228,8 +232,10 @@ const { checked, saving, failed } = useStepProgress(toRef(props, 'item'), readon
 const subjectsOpen = ref(false);
 const historyOpen = ref(false);
 const actions = computed<AdminRecordAction[]>(() => props.canUpdate
-  ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, href: route('knowledgeItems.edit', props.item.id) },
-      { key: 'history', group: 'view', label: $t('activity.title'), icon: History }]
+  ? [
+      { key: 'edit', label: $t('common.edit'), icon: Pencil, href: route('knowledgeItems.edit', props.item.id) },
+      { key: 'history', group: 'view', label: $t('activity.title'), icon: History },
+    ]
   : []);
 function onAction(key: string): void {
   if (key === 'history') historyOpen.value = true;
@@ -253,6 +259,9 @@ const thumbnailUrl = computed(() => thumbnailFailed.value ? null : props.item.so
 const hasBody = computed(() => stripHtmlTags(props.item.description).trim() !== '');
 // The summary opens the article in the same voice as the rest, its bold title included, not as a separate lead.
 const articleHtml = computed(() => (props.item.summaryHtml ? `<p data-slot="article-summary">${props.item.summaryHtml}</p>` : '') + (hasBody.value ? props.item.description : ''));
+// Fewer than three headings are in view anyway.
+const headings = computed(() => articleHeadings(articleHtml.value));
+const hasContents = computed(() => headings.value.length >= 3);
 const enterTrail = () => enterKnowledgeRecord({ id: props.item.id, title: props.item.title, href: route('knowledgeItems.show', props.item.id) });
 onMounted(enterTrail);
 watch(() => props.item.id, () => {
