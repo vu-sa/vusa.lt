@@ -25,6 +25,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\Problem;
 use App\Models\StudyProgram;
 use App\Models\Task;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Duties\DutyPresenter;
 use App\Services\DutyPanelPresenter;
@@ -47,6 +48,20 @@ class InstitutionPresenter
     public const int OVERVIEW_DUTY_LIMIT = 3;
 
     public const string DUTY_HOLDERS = 'current_users:id,name,profile_photo_path,profile_photo_focal_point,pronouns';
+
+    /**
+     * @param  Collection<int, Tenant>  $tenants
+     * @return array<int, string> the public address an institution's alias is appended to, by tenant id
+     */
+    public static function aliasBaseUrls(Collection $tenants): array
+    {
+        $urls = [];
+        foreach ($tenants as $tenant) {
+            $urls[$tenant->id] = Institution::publicBaseUrl($tenant);
+        }
+
+        return $urls;
+    }
 
     /** @return array{id: string, name: string, is_active: bool, description: string|null, tenant: array{id: int, shortname: string}|null, types: list<array{id: int, parent_id: int|null, title: string|null, description: string|null, slug: string|null, extra_attributes: array<array-key, mixed>|null, created_at: string|null, updated_at: string|null, deleted_at: string|null, pivot: array{institution_id: string, institution_type_id: int}}>, has_public_meetings: bool, governance_scope: InstitutionScope, duties_count: int, meetings_count: int, problems_count: int, related_institutions_count: int, has_files: bool, files_count: int, managers: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null}}>, secretaries: list<array{id: string, name: string, email: string|null, profile_photo_path: string|null}>, sharepointPath: string|null, sharepointFolderUrl: string|null} */
     public static function forShow(Institution $institution, bool $readOnly): array

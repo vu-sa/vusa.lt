@@ -25,7 +25,6 @@ use App\Models\InstitutionType;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
 use App\Models\PublicUrl;
-use App\Models\Tenant;
 use App\Services\AtstovavimasDashboardService;
 use App\Services\InstitutionActivityStatusService;
 use App\Services\Institutions\InstitutionDeactivationService;
@@ -109,9 +108,7 @@ class InstitutionController extends AdminController
 
         return Inertia::render('Admin/People/CreateInstitution', [
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'institutions.create.padalinys', $this->authorizer),
-            'aliasBaseUrls' => $this->authorizer->tenants($request->user(), 'institutions.create.padalinys')
-                ->mapWithKeys(fn (Tenant $tenant): array => [(string) $tenant->id => Institution::publicBaseUrl($tenant)])
-                ->all(),
+            'aliasBaseUrls' => InstitutionPresenter::aliasBaseUrls($this->authorizer->tenants($request->user(), 'institutions.create.padalinys')),
             'institutionTypes' => InstitutionType::query()->get(),
             'committeeTypeIds' => app(AtstovavimasSettings::class)->studyProgramCommitteeTypeIds(),
             'studyPrograms' => ProgramCommitteePresenter::programOptions($request->user()),
