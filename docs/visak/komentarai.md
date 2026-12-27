@@ -43,7 +43,7 @@ atsakyti į kitų komentarus, paminėti kolegas, pridėti nuotraukų, pradėti a
 - **Pareigos prie vardo**: prie kiekvieno komentaro rodomos autoriaus pareigos ir padalinys (visas institucijos pavadinimas matomas pareigų sąraše), kad būtų aišku,
   kas kalba (pvz., koordinatorius ar atstovas). Pareigos išsaugomos su komentaru, todėl seni komentarai rodo
   tas pareigas, kurias autorius ėjo rašydamas. Jei komentaras parašytas iš jau pasibaigusių pareigų, prie jų rodomas laikotarpis.
-- **Nuotraukos**: prie komentaro galima pridėti iki keturių nuotraukų; paspaudus jos atveriamos visu dydžiu.
+- **Nuotraukos**: prie komentaro galima pridėti iki keturių nuotraukų; paspaudus jos atveriamos visu dydžiu. Jas mato tik tie, kas mato patį įrašą.
 - **Paminėjimai (`@vardas`)**: komentare įvedus `@`, sistema pasiūlo su šiuo įrašu susijusius asmenis
   (pvz., institucijos narius, posėdžio dalyvius). Paminėtas narys gauna pranešimą pagal savo pranešimų nustatymus.
 - **Reakcijos**: prie komentaro gali paspausti **Patinka** arba per **Pridėti reakciją** pasirinkti
@@ -140,6 +140,8 @@ Laiško antraštė nurodo aptariamą įrašą (apklausai – „Nauja apklausa: 
 Po ja rodoma trumpa komentaro citata be formatavimo; temos ir atsakymo į temą citata prasideda temos pavadinimu. Citata pateikiama ir el. pašto suvestinėje bei
 pranešimų varpelyje, o pranešime į įrenginį rodoma trumpesnė ištrauka. Ilgą komentarą galima perskaityti atvėrus įrašą.
 
+- **Kas gauna**: pranešimai siunčiami tik tiems, kas gali matyti įrašą. Ištrinto komentaro ištrauka pašalinama iš
+  varpelio ir dar neišsiųstos suvestinės.
 - **Paminėjimai**: paminėtas narys numatytai gauna laišką iškart ir pranešimą į įrenginį, jei jame suteikė leidimą.
   Šias parinktis galima pakeisti [pranešimų nustatymuose](/pagrindai/pranesimai).
 - **Veikla temoje**: parašius komentarą ar atsakymą gijoje, apie kitų narių atsakymus toje pačioje temoje

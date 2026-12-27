@@ -2,6 +2,7 @@
 
 use App\Enums\NotificationCategory;
 use App\Models\NotificationDigestQueue;
+use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\KeyExpiringNotification;
@@ -69,6 +70,33 @@ describe('mail queue page', function (): void {
         asUser($reader)->get(route('mailQueue.previewForUser', $admin))->assertNotFound();
 
         asUser($admin)->get(route('mailQueue.previewForUser', $admin))->assertOk()->assertSee('Private key label');
+    });
+
+    test('a reader sees neither signed links nor text of records they cannot open', function (): void {
+        $reader = makeUser($this->tenant)->givePermissionTo('roles.read.*');
+        $recipient = makeUser($this->tenant);
+        $task = Task::factory()->create();
+        $task->users()->attach($recipient);
+        $signed = 'https://www.vusa.test/mano/answer?answer=yes&signature=abc123';
+        NotificationDigestQueue::create([
+            'user_id' => $recipient->id,
+            'notification_class' => TaskAssignedNotification::class,
+            'category' => NotificationCategory::Task->value,
+            'data' => [
+                'type' => 'task_assigned', 'title' => 'Hidden title', 'body' => 'Hidden body', 'url' => $signed,
+                'primaryAction' => ['label' => 'Answer', 'url' => $signed], 'object' => ['modelClass' => 'Task', 'id' => $task->id],
+            ],
+        ]);
+        $label = __('notifications.types.task_assigned.label');
+
+        asUser($reader)->get(route('mailQueue'))->assertOk()->assertDontSee('Hidden')->assertDontSee('signature=')
+            ->assertInertia(fn (Assert $page) => $page->where('recipients.data.0.items.0.title', $label));
+        asUser($reader)->get(route('mailQueue.previewForUser', $recipient))->assertOk()
+            ->assertDontSee('Hidden')->assertDontSee('signature=')->assertSee($label);
+
+        $task->users()->attach($reader);
+        asUser($reader)->get(route('mailQueue.previewForUser', $recipient))->assertOk()
+            ->assertSee('Hidden title')->assertDontSee('signature=');
     });
 
     test('collection API searches recipients and enforces the same permission', function (): void {

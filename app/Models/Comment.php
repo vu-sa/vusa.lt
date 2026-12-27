@@ -6,6 +6,7 @@ use App\Contracts\ImageMediaOwner;
 use App\Enums\CommentKind;
 use App\Models\Pivots\Dutiable;
 use App\Models\Traits\HasImageMedia;
+use App\Notifications\CommentPostedNotification;
 use App\Services\HtmlSanitizerService;
 use Illuminate\Database\Eloquent\Attributes\Touches;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -198,6 +199,8 @@ class Comment extends Model implements ImageMediaOwner
             $this->reactions()->delete();
             $this->pollVotes()->delete();
             $this->clearMediaCollection(self::IMAGES);
+            DB::table('notifications')->where('type', CommentPostedNotification::class)->where('data->comment_id', $this->id)->delete();
+            NotificationDigestQueue::query()->where('data->comment_id', $this->id)->delete();
 
             $this->forceFill([
                 'kind' => CommentKind::Comment,

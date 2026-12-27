@@ -372,6 +372,7 @@ abstract class BaseNotification extends Notification implements ShouldQueue
             'icon' => $this->icon(),
             'context' => $this->context($notifiable),
             'primaryAction' => $this->primaryAction(),
+            'object' => $this->object(),
         ];
     }
 }

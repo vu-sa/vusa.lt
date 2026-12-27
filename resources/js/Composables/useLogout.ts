@@ -1,10 +1,12 @@
 import { router } from '@inertiajs/vue3';
 
+import { forgetPushSubscription } from '@/Composables/usePWA';
 import { clearAdminSearchSession } from '@/Search/admin/searchSession';
 
 export function useLogout() {
-  const logout = () => {
+  const logout = async () => {
     clearAdminSearchSession();
+    await forgetPushSubscription();
     router.post(route('logout'), {}, {
       onSuccess: () => {
         window.location.href = route('login');
@@ -15,8 +17,9 @@ export function useLogout() {
     });
   };
 
-  const logoutMicrosoft = () => {
+  const logoutMicrosoft = async () => {
     clearAdminSearchSession();
+    await forgetPushSubscription();
     router.post(route('logout.microsoft'));
   };
 

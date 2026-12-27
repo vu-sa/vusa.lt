@@ -3,10 +3,45 @@
 namespace App\Notifications;
 
 use App\Enums\NotificationType;
+use App\Models\Comment;
+use App\Models\User;
+use App\Services\Notifications\NotificationRecordAccess;
 use Illuminate\Support\Str;
 
 class CommentPostedNotification extends BaseNotification
 {
+    /** Not a constructor argument: a job queued before it existed must still unserialize. */
+    public ?string $commentId = null;
+
+    public function forComment(Comment $comment): static
+    {
+        $this->commentId = (string) $comment->getKey();
+
+        return $this;
+    }
+
+    #[\Override]
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        return parent::shouldSend($notifiable, $channel)
+            && ($this->commentId === null || app(NotificationRecordAccess::class)->commentIsDeliverable(
+                Comment::query()->find($this->commentId),
+                $notifiable instanceof User ? $notifiable : null,
+            ));
+    }
+
+    #[\Override]
+    public function toArray(object $notifiable): array
+    {
+        return [...parent::toArray($notifiable), 'comment_id' => $this->commentId];
+    }
+
+    #[\Override]
+    public function toDigestItem(object $notifiable): array
+    {
+        return [...parent::toDigestItem($notifiable), 'comment_id' => $this->commentId];
+    }
+
     public function type(): NotificationType
     {
         return $this->isMention ? NotificationType::CommentMention : NotificationType::CommentActivity;

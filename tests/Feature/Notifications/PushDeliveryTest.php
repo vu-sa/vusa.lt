@@ -118,3 +118,22 @@ test('external notification delivery skips an inactive duty inbox', function ():
 
     Event::assertNotDispatched(NotificationSent::class);
 });
+
+test('only browser push services are accepted', function (string $endpoint, bool $accepted): void {
+    $response = asUser($this->user)->postJson(route('api.v1.admin.pushSubscriptions.store'), [
+        'endpoint' => $endpoint,
+        'keys' => ['auth' => 'token', 'p256dh' => 'key'],
+    ]);
+
+    $accepted ? $response->assertOk() : $response->assertUnprocessable()->assertJsonValidationErrors('endpoint');
+})->with([
+    'Chrome' => ['https://fcm.googleapis.com/fcm/send/x', true],
+    'Firefox' => ['https://updates.push.services.mozilla.com/wpush/v2/x', true],
+    'Safari' => ['https://web.push.apple.com/x', true],
+    'Edge' => ['https://wns2-par02p.notify.windows.com/w/?token=x', true],
+    'internal host' => ['https://redis/x', false],
+    'plain http' => ['http://fcm.googleapis.com/x', false],
+    'other port' => ['https://fcm.googleapis.com:6379/x', false],
+    'user part' => ['https://fcm.googleapis.com@127.0.0.1/x', false],
+    'lookalike' => ['https://fcm.googleapis.com.example.org/x', false],
+]);

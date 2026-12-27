@@ -139,7 +139,7 @@ describe('ShellAccountMenu', () => {
 
     expect(logoutItem?.exists()).toBe(true);
     await logoutItem?.trigger('click');
-    expect(router.post).toHaveBeenCalled();
+    await vi.waitFor(() => expect(router.post).toHaveBeenCalled());
   });
 
   it('loads the new language dictionary once the locale reload succeeds', async () => {
