@@ -24,22 +24,25 @@
           :key="user.id"
           type="button"
           :class="[
-            'flex min-h-11 w-full flex-col gap-0.5 border-b border-border px-6 py-2.5 text-left text-sm transition-colors',
+            'flex min-h-11 w-full items-start gap-3 border-b border-border px-6 py-2.5 text-left text-sm transition-colors',
             'hover:bg-accent focus-visible:bg-accent focus-visible:outline-none',
           ]"
           :disabled="starting"
           @click="choose(user.id)"
         >
-          <span class="font-medium">{{ user.name }}</span>
-          <span class="text-xs text-muted-foreground">{{ user.email }}</span>
-          <span
-            v-for="duty in user.current_duties"
-            :key="duty.id"
-            data-slot="impersonation-duty"
-            class="text-xs text-foreground/80"
-          >
-            <InflectedDutyName :name="duty.name" :holder="user" :use-original-duty-name="duty.use_original_duty_name" />
-            <template v-if="duty.institution"> · {{ duty.institution }}</template>
+          <UserAvatar :user size="sm" decorative class="mt-0.5 shrink-0" aria-hidden="true" />
+          <span class="flex min-w-0 flex-col gap-0.5">
+            <span class="font-medium">{{ user.name }}</span>
+            <span class="text-xs text-muted-foreground">{{ user.email }}</span>
+            <span
+              v-for="duty in user.current_duties"
+              :key="duty.id"
+              data-slot="impersonation-duty"
+              class="text-xs text-foreground/80"
+            >
+              <InflectedDutyName :name="duty.name" :holder="user" :use-original-duty-name="duty.use_original_duty_name" />
+              <template v-if="duty.institution"> · {{ duty.institution }}</template>
+            </span>
           </span>
         </button>
       </div>
@@ -54,6 +57,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 
 import { apiRequest } from '@/Composables/apiRequest';
 import { useImpersonation } from '@/Composables/useImpersonation';
+import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
 import InflectedDutyName from '@/Components/Duties/InflectedDutyName.vue';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
@@ -63,6 +67,8 @@ interface SearchUser {
   id: string;
   name: string;
   email: string;
+  profile_photo_path?: string | null;
+  profile_photo_focal_point?: string | null;
   pronouns?: string | { lt?: string; en?: string } | null;
   current_duties: Array<{ id: string; name: string; institution: string | null; use_original_duty_name?: boolean }>;
 }
