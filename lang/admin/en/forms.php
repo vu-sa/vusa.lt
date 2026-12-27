@@ -33,6 +33,7 @@ return [
         'label' => 'Duty type',
     ],
     'image_upload' => [
+        'add_photos' => 'Add photos',
         'uploading' => 'Uploading…',
         'optimizing' => 'Optimising…',
         'failed' => 'The image could not be uploaded. Try again.',

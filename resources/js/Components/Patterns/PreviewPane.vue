@@ -16,7 +16,7 @@
         </div>
       </div>
 
-      <div class="mt-2 flex items-start gap-4">
+      <div :class="['flex gap-4', $slots.media && mediaPosition === 'before' ? 'mt-4 items-center' : 'mt-2 items-start']">
         <div v-if="$slots.media && mediaPosition === 'before'" class="shrink-0">
           <slot name="media" />
         </div>

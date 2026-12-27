@@ -33,6 +33,7 @@ return [
         'label' => 'Pareigybės tipas',
     ],
     'image_upload' => [
+        'add_photos' => 'Pridėti nuotraukų',
         'uploading' => 'Įkeliama…',
         'optimizing' => 'Optimizuojama…',
         'failed' => 'Nuotraukos įkelti nepavyko. Bandyk dar kartą.',

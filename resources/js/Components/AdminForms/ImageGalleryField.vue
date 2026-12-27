@@ -10,14 +10,16 @@
       cropper
       @remove:existing="emit('remove:existing', $event)"
     />
-    <div v-else-if="existing.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <img
-        v-for="image in existing"
-        :key="image.id"
-        :src="image.url"
-        :alt="image.name ?? ''"
-        class="aspect-video w-full rounded-md border border-border object-cover"
-      >
+    <div v-else-if="existing.length" class="@container">
+      <div class="grid grid-cols-2 gap-3 @md:grid-cols-3 @3xl:grid-cols-4">
+        <img
+          v-for="image in existing"
+          :key="image.id"
+          :src="image.url"
+          :alt="image.name ?? ''"
+          class="aspect-[4/3] w-full rounded-md border border-border object-cover"
+        >
+      </div>
     </div>
   </FormFieldWrapper>
 </template>

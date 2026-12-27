@@ -179,77 +179,86 @@
 
       <!-- Multiple Images Mode -->
       <template v-else>
-        <div class="flex flex-wrap gap-4">
-          <!-- Existing & selected images -->
-          <div
-            v-for="f in localFiles"
-            :key="f.id"
-            class="group relative aspect-square w-24 overflow-hidden rounded-md border border-border bg-(--inset) sm:w-28"
-          >
-            <img v-if="f.url" :src="f.url" :alt="f.name" class="h-full w-full object-cover">
-
-            <div v-if="f.status === 'uploading'" class="absolute inset-0 z-10 flex items-center justify-center bg-background/85 text-foreground" role="status">
-              <Loader2 class="size-5 motion-safe:animate-spin" aria-hidden="true" />
-              <span class="sr-only">{{ $t('forms.image_upload.uploading') }}</span>
-            </div>
-
-            <!-- New file indicator -->
+        <div v-if="localFiles.length" class="@container">
+          <div class="grid grid-cols-2 gap-3 @md:grid-cols-3 @3xl:grid-cols-4">
             <div
-              v-if="f.file"
-              class="absolute bottom-1 left-1 flex items-center gap-0.5 bg-background border border-border px-1.5 py-0.5 text-2xs font-semibold text-foreground shadow-xs"
+              v-for="f in localFiles"
+              :key="f.id"
+              class="relative aspect-[4/3] overflow-hidden rounded-md border border-border bg-(--inset)"
+              data-slot="gallery-photo"
             >
-              <UploadIcon class="size-2.5" />
+              <img v-if="f.url" :src="f.url" :alt="f.name" class="h-full w-full object-cover">
+
+              <div v-if="f.status === 'uploading'" class="absolute inset-0 z-10 flex items-center justify-center bg-background/85 text-foreground" role="status">
+                <Loader2 class="size-5 motion-safe:animate-spin" aria-hidden="true" />
+                <span class="sr-only">{{ $t('forms.image_upload.uploading') }}</span>
+              </div>
+
+              <span
+                v-if="f.file && !uploadsAtOnce"
+                class="absolute bottom-2 left-2 rounded-xs border border-border bg-background px-1.5 py-0.5 text-2xs font-semibold text-foreground"
+              >
+                {{ $t('Neišsaugota') }}
+              </span>
+
+              <div class="absolute top-2 right-2 flex rounded-md border border-border bg-background">
+                <Button
+                  v-if="cropper && f.url"
+                  type="button"
+                  :disabled="isBusy"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="pointer-coarse:size-11"
+                  :aria-label="$t('Apkirpti')"
+                  :title="$t('Apkirpti')"
+                  @click="openCropper(f)"
+                >
+                  <Crop class="size-4" aria-hidden="true" />
+                </Button>
+                <Button
+                  type="button"
+                  :disabled="isBusy"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="text-destructive hover:text-destructive pointer-coarse:size-11"
+                  :aria-label="$t('common.delete')"
+                  :title="$t('common.delete')"
+                  @click="handleRemove(f)"
+                >
+                  <Trash2 class="size-4" aria-hidden="true" />
+                </Button>
+              </div>
             </div>
 
-            <!-- Crop button (on hover) -->
-            <Button
-              v-if="cropper && f.url"
-              type="button"
-              :disabled="isBusy"
-              variant="secondary"
-              size="icon-xs"
-              class="absolute left-1 top-1 border border-border bg-background text-foreground shadow-xs transition-opacity pointer-coarse:size-11 pointer-fine:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
-              :aria-label="$t('Apkirpti')"
-              @click="openCropper(f)"
-            >
-              <Crop class="size-3" />
-            </Button>
-
-            <!-- Remove button -->
-            <Button
-              type="button"
-              :disabled="isBusy"
-              variant="destructive"
-              size="icon-xs"
-              class="absolute right-1 top-1 shadow-xs transition-opacity pointer-coarse:size-11 pointer-fine:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
-              :aria-label="$t('common.delete')"
-              @click="handleRemove(f)"
-            >
-              <X class="size-3" />
-            </Button>
-          </div>
-
-          <!-- Add more button / Drop zone -->
-          <UploadDropzone v-if="canUpload" size="card" class="w-24 rounded-md bg-field sm:w-28">
-            <template #default="{ isDragging }">
-              <div class="flex flex-col items-center justify-center gap-1">
-                <div
-                  class="flex size-8 items-center justify-center rounded-md border border-border bg-field transition-colors"
-                  :class="
-                    isDragging
-                      ? 'border-brand bg-brand/10 text-brand'
-                      : 'text-muted-foreground'
-                  "
-                >
-                  <Plus class="size-4" />
+            <UploadDropzone v-if="canUpload" size="card" class="aspect-[4/3] rounded-md bg-field">
+              <template #default="{ isDragging }">
+                <div class="flex flex-col items-center gap-1 text-center">
+                  <ImagePlus class="size-5" aria-hidden="true" />
+                  <span class="text-sm font-medium text-foreground">
+                    {{ isDragging ? $t("Paleisti") : $t("common.add") }}
+                  </span>
+                  <span class="text-xs tabular-nums">{{ localFiles.length }} / {{ max }}</span>
                 </div>
-                <span class="text-xs text-muted-foreground">
-                  {{ isDragging ? $t("Paleisti") : $t("common.add") }}
-                </span>
-              </div>
-            </template>
-          </UploadDropzone>
+              </template>
+            </UploadDropzone>
+          </div>
         </div>
+
+        <UploadDropzone v-else-if="canUpload" size="sm" class="w-full rounded-md bg-field">
+          <template #default="{ isDragging }">
+            <div class="flex items-center gap-4">
+              <ImagePlus class="size-6 shrink-0" aria-hidden="true" />
+              <div>
+                <p class="text-sm font-semibold text-foreground">
+                  {{ isDragging ? $t("Paleisti") : $t("forms.image_upload.add_photos") }}
+                </p>
+                <p class="mt-0.5 text-xs">
+                  {{ $t("Vilk arba spustelėk") }}
+                </p>
+              </div>
+            </div>
+          </template>
+        </UploadDropzone>
       </template>
 
       <div
@@ -298,7 +307,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { trans } from 'laravel-vue-i18n';
-import { Check, Crop, Crosshair, ImagePlus, Loader2, Plus, RefreshCw, Trash2, Upload as UploadIcon, X } from '@lucide/vue';
+import { Check, Crop, Crosshair, ImagePlus, Loader2, RefreshCw, Trash2, Upload as UploadIcon } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 
 const FocalPointPicker = defineAsyncComponent(() => import('@/Components/ui/upload/FocalPointPicker.vue'));
@@ -729,6 +738,8 @@ function handleRemove(removedFile: UploadFile) {
   }
 
   localFiles.value = localFiles.value.filter(f => f.id !== removedFile.id);
+  // Upload keeps its own list; a stale one brings the photo back with the next file added.
+  uploadRef.value?.setFiles([...localFiles.value]);
   updateModels();
 }
 
