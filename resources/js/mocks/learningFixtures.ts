@@ -10,7 +10,7 @@ import type {
   KnowledgeItemData,
   KnowledgeLibraryItem,
   LearningCoordinator,
-  LearningDocumentsData,
+  LearningReadingData,
   LearningPathData,
   LearningStepData,
   WikiIndexEntry,
@@ -178,11 +178,9 @@ export const secondaryKnowledgeItem: KnowledgeItemData = {
   reviewedAt: dayAt(-30),
 };
 
-export const knowledgeOverview: LearningDocumentsData = {
-  sections: wikiSections.slice(0, 2),
+export const knowledgeReading: LearningReadingData = {
   items: [primaryKnowledgeItem, secondaryKnowledgeItem],
   selfLearned: [],
-  stats: { pathDone: 1, pathTotal: 2, selfLearned: 0 },
 };
 
 export const knowledgeSubjects: WikiSubject[] = [
@@ -333,9 +331,27 @@ export const coordinatorLearningStep: LearningStepData = {
   reviewedAt: dayAt(-30),
 };
 
+const setupStep = (key: string, title: string, state: LearningStepData['state'], actionUrl: string | null = null): LearningStepData => ({
+  ...primaryLearningStep,
+  id: `step-${key}`,
+  key,
+  stage: LearningStage.BeforeStart,
+  importance: LearningImportance.Recommended,
+  title,
+  description: '',
+  actionUrl,
+  actionLabel: actionUrl ? 'Atidaryti profilį' : null,
+  state,
+  completedAt: state === 'done' ? dayAt(-20) : null,
+});
+
 export const learningPathData: LearningPathData = {
   currentStage: LearningStage.FirstMonths,
-  termStart: dayAt(-35),
+  setup: [
+    setupStep('install_app', 'Įsidiek Mano VU SA programėlę', 'done'),
+    setupStep('browser_push', 'Įjunk pranešimus naršyklėje', 'pending'),
+    setupStep('review_contacts', 'Patikrink savo kontaktus', 'pending', '/mano/profile'),
+  ],
   stages: [
     {
       stage: LearningStage.BeforeStart,
@@ -355,8 +371,9 @@ export const learningPathData: LearningPathData = {
           importance: LearningImportance.Recommended,
           title: 'Užfiksuok pirmąjį posėdį Mano VU SA',
           description: '<p>Po posėdžio suvesk svarstytus klausimus ir studentų poziciją, kad istorija liktų kitiems atstovams.</p>',
-          actionUrl: '/mano/meetings',
-          actionLabel: 'Atidaryti posėdžius',
+          actionUrl: null,
+          actionLabel: 'Fiksuoti posėdį',
+          recordsMeeting: true,
           state: 'pending',
           autoCompleted: false,
           automaticallyTracked: true,
@@ -436,43 +453,11 @@ export const learningPathData: LearningPathData = {
       ],
     },
   ],
-  knowledge: {
-    essentialDone: 0,
-    essentialTotal: 1,
-    done: 1,
-    total: 2,
-    nextItem: primaryKnowledgeItem,
-    priorityProgress: [
-      { importance: LearningImportance.Essential, done: 0, total: 1 },
-      { importance: LearningImportance.Recommended, done: 1, total: 1 },
-      { importance: LearningImportance.Optional, done: 0, total: 0 },
-    ],
-  },
-  totals: {
-    essentialDone: 1,
-    essentialTotal: 2,
-    allDone: 2,
-    allTotal: 4,
-  },
 };
 
 export const emptyLearningPathData: LearningPathData = {
   currentStage: null,
-  termStart: null,
+  setup: [],
   stages: [],
   meetingPrep: [],
-  knowledge: {
-    essentialDone: 0,
-    essentialTotal: 0,
-    done: 0,
-    total: 0,
-    nextItem: null,
-    priorityProgress: [],
-  },
-  totals: {
-    essentialDone: 0,
-    essentialTotal: 0,
-    allDone: 0,
-    allTotal: 0,
-  },
 };

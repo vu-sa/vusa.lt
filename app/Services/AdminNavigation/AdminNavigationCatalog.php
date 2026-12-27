@@ -260,7 +260,7 @@ class AdminNavigationCatalog
             labelKey: 'shell.workspaces.pradzia.title',
             descriptionKey: 'shell.workspaces.pradzia.description',
             menu: [
-                ['apzvalga', 'uzduotys', 'kelias'],
+                ['apzvalga', 'uzduotys'],
                 [
                     'atsakomybes',
                     new MenuItem('uzklausos', 'shell.menu.uzklausos', ['veiklos_uzklausos', 'mano_uzklausos']),
@@ -268,7 +268,6 @@ class AdminNavigationCatalog
             ],
             sections: [
                 new Section('apzvalga', 'shell.sections.apzvalga', 'dashboard', [], null, Visibility::always()),
-                new Section('kelias', 'shell.sections.kelias', 'learningPath.show', [], null, Visibility::always(), matches: ['learningPath.*', 'learningSteps.show'], descriptionKey: 'shell.section_descriptions.kelias'),
                 new Section('uzduotys', 'shell.sections.uzduotys', 'tasks.index', [], 'task', Visibility::always(), matches: ['tasks.index'], descriptionKey: 'shell.section_descriptions.uzduotys'),
                 new Section('atsakomybes', 'shell.sections.atsakomybes', 'profile.roles', [], null, Visibility::always(), descriptionKey: 'shell.section_descriptions.atsakomybes'),
                 new Section('veiklos_uzklausos', 'shell.sections.veiklos_uzklausos', 'profile.activityRequests', [], null, Visibility::always(), descriptionKey: 'shell.section_descriptions.veiklos_uzklausos'),
@@ -290,7 +289,7 @@ class AdminNavigationCatalog
             menu: [
                 [
                     'wiki',
-                    'wiki_mine',
+                    'kelias',
                     'rodykle',
                 ],
                 [
@@ -299,7 +298,7 @@ class AdminNavigationCatalog
             ],
             sections: [
                 new Section('wiki', 'shell.sections.wiki', 'knowledgeBase.show', [], null, Visibility::always(), matches: ['knowledgeBase.show', 'knowledgeSections.show'], descriptionKey: 'shell.section_descriptions.wiki'),
-                new Section('wiki_mine', 'shell.sections.wiki_mine', 'knowledgeBase.mine', [], null, Visibility::can('viewAny', KnowledgeItem::class), matches: ['knowledgeBase.mine'], descriptionKey: 'shell.section_descriptions.wiki_mine'),
+                new Section('kelias', 'shell.sections.kelias', 'learningPath.show', [], null, Visibility::always(), matches: ['learningPath.*', 'learningSteps.show'], descriptionKey: 'shell.section_descriptions.kelias'),
                 new Section('rodykle', 'shell.sections.rodykle', 'knowledgeItems.alphabet', [], null, Visibility::always(), matches: ['knowledgeItems.alphabet', 'knowledgeItems.show'], descriptionKey: 'shell.section_descriptions.rodykle'),
                 new Section('wiki_biblioteka', 'shell.sections.wiki_biblioteka', 'knowledgeItems.index', [], 'knowledge_item', Visibility::can('manage', KnowledgeItem::class), matches: ['knowledgeItems.index', 'knowledgeItems.create', 'knowledgeItems.edit'], descriptionKey: 'shell.section_descriptions.wiki_biblioteka'),
                 new Section('kelio_zingsniai', 'shell.sections.kelio_zingsniai', 'learningSteps.index', [], 'learning_step', Visibility::can('manage', LearningStep::class), matches: ['learningSteps.index', 'learningSteps.create', 'learningSteps.edit'], descriptionKey: 'shell.section_descriptions.kelio_zingsniai'),

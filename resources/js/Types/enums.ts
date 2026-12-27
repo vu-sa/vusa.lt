@@ -218,6 +218,10 @@ export enum LearningStage {
     WholeTerm = 'whole_term',
     TermEnd = 'term_end',
 }
+export enum LearningStepArea {
+    Platform = 'platform',
+    Representation = 'representation',
+}
 export enum LearningStepKind {
     Action = 'action',
     MeetingPrep = 'meeting_prep',

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LearningStepArea;
 use App\Enums\LearningStepKind;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\LogsModelActivity;
@@ -21,6 +22,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $key
  * @property bool $is_system
  * @property LearningStepKind $kind
+ * @property LearningStepArea $area
  * @property array|string|null $title
  * @property array|string|null $description
  * @property array|string|null $action_label
@@ -52,7 +54,7 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
-#[Fillable(['key', 'is_system', 'kind', 'title', 'description', 'action_label', 'action_url', 'order', 'is_active', 'reviewed_at', 'created_by'])]
+#[Fillable(['key', 'is_system', 'kind', 'area', 'title', 'description', 'action_label', 'action_url', 'order', 'is_active', 'reviewed_at', 'created_by'])]
 class LearningStep extends Model
 {
     use HasFactory, HasTranslations, HasUlids, LogsModelActivity;
@@ -64,6 +66,9 @@ class LearningStep extends Model
             $item->progress()->delete();
         });
     }
+
+    #[\Override]
+    protected $attributes = ['area' => 'representation'];
 
     public $translatable = ['title', 'description', 'action_label', 'action_url'];
 
@@ -99,7 +104,7 @@ class LearningStep extends Model
 
     protected function casts(): array
     {
-        return ['kind' => LearningStepKind::class, 'is_system' => 'boolean', 'is_active' => 'boolean', 'reviewed_at' => 'datetime', 'order' => 'integer'];
+        return ['kind' => LearningStepKind::class, 'area' => LearningStepArea::class, 'is_system' => 'boolean', 'is_active' => 'boolean', 'reviewed_at' => 'datetime', 'order' => 'integer'];
     }
 
     /** @param Builder<static> $query */

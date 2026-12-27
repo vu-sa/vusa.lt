@@ -31,19 +31,6 @@
           ]
         },
         {
-          "key": "kelias",
-          "label": "shell.sections.kelias",
-          "routeName": "learningPath.show",
-          "routeParams": [],
-          "entityType": null,
-          "description": "shell.section_descriptions.kelias",
-          "collectionActions": [],
-          "matches": [
-            "learningPath.*",
-            "learningSteps.show"
-          ]
-        },
-        {
           "key": "atsakomybes",
           "label": "shell.sections.atsakomybes",
           "routeName": "profile.roles",
@@ -97,15 +84,6 @@
           "featured": false,
           "sections": [
             "uzduotys"
-          ]
-        },
-        {
-          "key": "kelias",
-          "label": "shell.sections.kelias",
-          "startsGroup": false,
-          "featured": false,
-          "sections": [
-            "kelias"
           ]
         },
         {
@@ -1286,15 +1264,16 @@
           ]
         },
         {
-          "key": "wiki_mine",
-          "label": "shell.sections.wiki_mine",
-          "routeName": "knowledgeBase.mine",
+          "key": "kelias",
+          "label": "shell.sections.kelias",
+          "routeName": "learningPath.show",
           "routeParams": [],
           "entityType": null,
-          "description": "shell.section_descriptions.wiki_mine",
+          "description": "shell.section_descriptions.kelias",
           "collectionActions": [],
           "matches": [
-            "knowledgeBase.mine"
+            "learningPath.*",
+            "learningSteps.show"
           ]
         },
         {
@@ -1350,12 +1329,12 @@
           ]
         },
         {
-          "key": "wiki_mine",
-          "label": "shell.sections.wiki_mine",
+          "key": "kelias",
+          "label": "shell.sections.kelias",
           "startsGroup": false,
           "featured": false,
           "sections": [
-            "wiki_mine"
+            "kelias"
           ]
         },
         {

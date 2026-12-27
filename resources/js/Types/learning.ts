@@ -1,11 +1,4 @@
-import type { DocumentStatus, KnowledgeItemKind, LearningImportance, LearningAudienceType, LearningStage, LearningStepKind } from './enums';
-
-export interface LearningTotals {
-  essentialDone: number;
-  essentialTotal: number;
-  allDone: number;
-  allTotal: number;
-}
+import type { DocumentStatus, KnowledgeItemKind, LearningImportance, LearningAudienceType, LearningStage, LearningStepArea, LearningStepKind } from './enums';
 
 export interface LearningSource {
   type: 'document' | 'url';
@@ -30,6 +23,8 @@ export interface LearningStepData {
   description: string;
   actionUrl: string | null;
   actionLabel: string | null;
+  /** The first-meeting step opens the meeting flow in Veiksmai. */
+  recordsMeeting?: boolean;
   state: 'pending' | 'done' | 'skipped' | 'updated';
   autoCompleted: boolean;
   automaticallyTracked: boolean;
@@ -40,17 +35,10 @@ export interface LearningStepData {
 
 export interface LearningPathData {
   currentStage: LearningStage | null;
-  termStart: string | null;
+  /** Platform steps, kept apart from the term. */
+  setup: LearningStepData[];
   stages: { stage: LearningStage; steps: LearningStepData[] }[];
   meetingPrep: { audience: { id: string; label: string }; steps: LearningStepData[] }[];
-  knowledge: LearningDocumentTotals & { nextItem: KnowledgeItemData | null; priorityProgress: KnowledgePriorityProgress[] };
-  totals: LearningTotals;
-}
-
-export interface KnowledgePriorityProgress {
-  importance: LearningImportance;
-  done: number;
-  total: number;
 }
 
 export type LearningCuratorFlag = 'expired_document' | 'updated_document' | 'broken_link';
@@ -59,6 +47,7 @@ export interface LearningLibraryStep {
   id: string;
   title: string;
   kind: LearningStepKind;
+  area: LearningStepArea;
   audiences: { id: string; type: LearningAudienceType; label: string; importance: LearningImportance; stage: LearningStage | null }[];
   audienceTypes: LearningAudienceType[];
   order: number;
@@ -94,6 +83,7 @@ export interface LearningStepEditData {
   action_label?: { lt: string; en: string };
   action_url?: { lt: string; en: string };
   kind: LearningStepKind;
+  area: LearningStepArea;
   audiences: LearningAudienceEditData[];
   order: number;
   is_active: boolean;
@@ -122,13 +112,6 @@ export interface LearningAudienceEditData {
   label: string;
 }
 
-export interface LearningDocumentTotals {
-  essentialDone: number;
-  essentialTotal: number;
-  done: number;
-  total: number;
-}
-
 /** A Wiki section groups terms and material and can carry a date. */
 export interface WikiSection {
   id: string;
@@ -138,11 +121,10 @@ export interface WikiSection {
   order: number;
 }
 
-export interface LearningDocumentsData {
-  sections: WikiSection[];
+export interface LearningReadingData {
   items: KnowledgeItemData[];
+  /** Ticked as learned though not on the reader's path. */
   selfLearned: SelfLearnedItemData[];
-  stats: { pathDone: number; pathTotal: number; selfLearned: number };
 }
 
 export type SelfLearnedItemData = Omit<KnowledgeItemData, 'importance'> & { importance: null };
@@ -191,7 +173,7 @@ export interface WikiStructurePlacement {
   links: Record<string, { title: string; url: string; summary: string }>;
 }
 
-export interface KnowledgeLibraryItem extends Omit<LearningLibraryStep, 'kind'> {
+export interface KnowledgeLibraryItem extends Omit<LearningLibraryStep, 'kind' | 'area'> {
   kind: KnowledgeItemKind;
   abbreviation: string;
   hasSource: boolean;

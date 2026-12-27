@@ -2,7 +2,7 @@ import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
 import { adminPage } from '@/mocks/adminPageStory';
-import { knowledgeOverview, wikiIndex, wikiSections } from '@/mocks/learningFixtures';
+import { wikiIndex, wikiSections } from '@/mocks/learningFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
 import { renderPage } from '@/mocks/renderPage';
 
@@ -24,13 +24,13 @@ const meta = preview.type<{ args: { state: State } }>().meta({
   render: renderPage<{ state: State }>(ShowKnowledgeBase, {
     props: ({ state }) => state === 'empty'
       ? {
-          knowledge: { sections: [], items: [], selfLearned: [], stats: { pathDone: 0, pathTotal: 0, selfLearned: 0 } },
+          reading: { done: 0, total: 0 },
           index: [],
           sections: [],
           doneIds: [],
         }
       : {
-          knowledge: knowledgeOverview,
+          reading: { done: 2, total: 5 },
           index: wikiIndex,
           sections: wikiSections,
           doneIds: ['item-reglamentas', 'item-kvorumas'],

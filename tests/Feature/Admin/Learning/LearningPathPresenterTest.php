@@ -110,7 +110,7 @@ test('path separates document progress and groups meeting preparation by the win
     $type = InstitutionType::factory()->create();
     $duty->institution->types()->attach($type);
     $action = LearningStep::factory()->create(['kind' => LearningStepKind::Action]);
-    $essential = KnowledgeItem::factory()->audience(['importance' => 'essential'])->create();
+    KnowledgeItem::factory()->audience(['importance' => 'essential'])->create();
     $done = KnowledgeItem::factory()->audience(['importance' => 'essential'])->create();
     KnowledgeItem::factory()->audience(['importance' => 'recommended'])->create();
     LearningProgress::factory()->for($user)->create(['progressable_type' => $done->getMorphClass(), 'progressable_id' => $done->id]);
@@ -119,10 +119,7 @@ test('path separates document progress and groups meeting preparation by the win
     $payload = LearningPathPresenter::path($path, 'lt');
 
     expect(collect($payload['stages'])->flatMap(fn (array $stage) => $stage['steps'])->pluck('id')->all())->toBe([$action->id])
-        ->and($payload['totals']['allTotal'])->toBe(1)
-        ->and($payload['knowledge'])->toMatchArray(['essentialDone' => 1, 'essentialTotal' => 2, 'done' => 1, 'total' => 3])
-        ->and($payload['knowledge']['nextItem']['id'])->toBe($essential->id)
-        ->and($payload['knowledge'])->not->toHaveKey('next')
+        ->and(KnowledgeBasePresenter::readingTotals($path))->toBe(['done' => 1, 'total' => 3])
         ->and($payload['meetingPrep'][0]['audience'])->toBe(['id' => 'institution_type:'.$type->id.':', 'label' => $type->getTranslation('title', 'lt')])
         ->and($payload['meetingPrep'][0]['steps'][0]['id'])->toBe($prep->id);
 });
@@ -143,15 +140,4 @@ test('meeting prep steps for the same institution type form one group', function
     expect($payload['meetingPrep'])->toHaveCount(1)
         ->and($payload['meetingPrep'][0]['audience']['id'])->toBe($key)
         ->and(array_column($payload['meetingPrep'][0]['steps'], 'id'))->toBe([$first->id, $second->id]);
-});
-
-test('the next document is null when nothing remains to recommend', function (): void {
-    $user = makeUser(Tenant::query()->firstOrFail());
-    LearningStep::query()->update(['is_active' => false]);
-    KnowledgeItem::factory()->audience(['importance' => 'optional'])->create();
-
-    $payload = LearningPathPresenter::path(ResolveLearningPath::execute($user), 'lt');
-
-    expect($payload['knowledge']['total'])->toBe(1)
-        ->and($payload['knowledge']['nextItem'])->toBeNull();
 });

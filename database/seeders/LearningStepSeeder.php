@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\LearningAudienceType;
 use App\Enums\LearningImportance;
 use App\Enums\LearningStage;
+use App\Enums\LearningStepArea;
 use App\Enums\ResponsibilityPurpose;
 use App\Models\LearningStep;
 use App\Services\Learning\SystemSteps\SystemStepRegistry;
@@ -27,7 +28,7 @@ class LearningStepSeeder extends Seeder
             $id = (string) Str::ulid();
             $inserted = DB::table('learning_steps')->insertOrIgnore([
                 'id' => $id, 'key' => $key, 'is_system' => true,
-                'kind' => 'action',
+                'kind' => 'action', 'area' => $definition['area']->value,
                 'order' => 0, 'is_active' => true,
                 'created_at' => now(), 'updated_at' => now(),
             ]);
@@ -41,7 +42,7 @@ class LearningStepSeeder extends Seeder
         foreach ($this->starterSteps() as $key => $step) {
             $id = (string) Str::ulid();
             $inserted = DB::table('learning_steps')->insertOrIgnore([
-                'id' => $id, 'key' => $key, 'is_system' => false, 'kind' => 'action',
+                'id' => $id, 'key' => $key, 'is_system' => false, 'kind' => 'action', 'area' => ($step['area'] ?? LearningStepArea::Platform)->value,
                 'title' => json_encode($step['title']), 'description' => json_encode(array_map(fn (string $text): string => '<p>'.e($text).'</p>', $step['description'])),
                 'action_label' => isset($step['action']) ? json_encode($step['action']) : null,
                 'action_url' => isset($step['url']) ? json_encode(['lt' => $step['url']]) : null,
@@ -66,7 +67,7 @@ class LearningStepSeeder extends Seeder
         ]);
     }
 
-    /** @return array<string, array{importance: LearningImportance, stage?: LearningStage, reps?: bool, url?: string, title: array{lt: string, en: string}, description: array{lt: string, en: string}, action?: array{lt: string, en: string}}> */
+    /** @return array<string, array{importance: LearningImportance, stage?: LearningStage, area?: LearningStepArea, reps?: bool, url?: string, title: array{lt: string, en: string}, description: array{lt: string, en: string}, action?: array{lt: string, en: string}}> */
     private function starterSteps(): array
     {
         return [
@@ -107,7 +108,7 @@ class LearningStepSeeder extends Seeder
                 'action' => ['lt' => 'Atverti užduotis', 'en' => 'Open tasks'],
             ],
             'write_handover' => [
-                'importance' => LearningImportance::Essential, 'stage' => LearningStage::TermEnd, 'reps' => true,
+                'importance' => LearningImportance::Essential, 'stage' => LearningStage::TermEnd, 'area' => LearningStepArea::Representation, 'reps' => true,
                 'title' => ['lt' => 'Perduok patirtį kitam atstovui', 'en' => 'Pass on your experience'],
                 'description' => [
                     'lt' => 'Prieš baigdamas kadenciją susitik su įpėdiniu arba jam parašyk: papasakok apie nebaigtus darbus, naudingus kontaktus ir tai, ką verta žinoti.',

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { scopedGlobals } from '@/tests/helpers/scopedGlobals';
 import IndexLearningStep from '@/Pages/Admin/Learning/IndexLearningStep.vue';
-import { LearningAudienceType, LearningImportance, LearningStage, LearningStepKind } from '@/Types/enums';
+import { LearningAudienceType, LearningImportance, LearningStage, LearningStepArea, LearningStepKind } from '@/Types/enums';
 import type { LearningLibraryStep } from '@/Types/learning';
 import { createMockPage } from '@/tests/helpers/createMockPage';
 import { commonStubs } from '@/tests/stubs';
@@ -20,6 +20,7 @@ const steps: LearningLibraryStep[] = [
     id: 'guide',
     title: 'Read the guide',
     kind: LearningStepKind.MeetingPrep,
+    area: LearningStepArea.Representation,
     audiences: [{ id: 'a1', type: LearningAudienceType.Everyone, label: 'Visi', stage: LearningStage.BeforeStart, importance: LearningImportance.Essential }],
     audienceTypes: [LearningAudienceType.Everyone],
     order: 0,
@@ -30,6 +31,7 @@ const steps: LearningLibraryStep[] = [
     id: 'action',
     title: 'Meet your team',
     kind: LearningStepKind.Action,
+    area: LearningStepArea.Representation,
     audiences: [{ id: 'a2', type: LearningAudienceType.InstitutionType, label: 'Taryba', stage: LearningStage.BeforeStart, importance: LearningImportance.Recommended }],
     audienceTypes: [LearningAudienceType.InstitutionType],
     order: 1,

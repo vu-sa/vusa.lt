@@ -32,7 +32,7 @@ const BACKEND_LAYOUT_AMBIENT_ACTOR_ALLOWLIST = [
     'app/Services/Institutions/InstitutionPresenter.php' => 1,
     // `$viewer ?? auth()->user()` fallbacks for callers that pass no viewer.
     'app/Services/KnowledgeBasePresenter.php' => 1,
-    'app/Services/LearningPathPresenter.php' => 3,
+    'app/Services/LearningPathPresenter.php' => 2,
     'app/Services/Meetings/MeetingPanelPresenter.php' => 1,
     // `$user ?: Auth::user()` defaults on every public method.
     'app/Services/PermissionService.php' => 3,

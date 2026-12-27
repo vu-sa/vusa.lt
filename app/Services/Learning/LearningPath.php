@@ -38,19 +38,6 @@ final readonly class LearningPath
         ];
     }
 
-    /** @return array{essentialDone: int, essentialTotal: int, done: int, total: int} */
-    public function knowledgeTotals(): array
-    {
-        $essential = $this->knowledge->filter(fn (ResolvedLearningItem $item): bool => ! $item->importance->isSkippable());
-
-        return [
-            'essentialDone' => $essential->where('state', 'done')->count(),
-            'essentialTotal' => $essential->count(),
-            'done' => $this->knowledge->filter(fn (ResolvedLearningItem $item): bool => in_array($item->state, ['done', 'skipped'], true))->count(),
-            'total' => $this->knowledge->count(),
-        ];
-    }
-
     public function contains(LearningStep|KnowledgeItem $model): bool
     {
         return $this->steps->concat($this->knowledge)->concat($this->meetingPrep)

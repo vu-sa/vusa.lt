@@ -36,7 +36,7 @@ const SECTION_LANDING_ROUTES = [
     'dashboard', 'dashboard.atstovavimas', 'dashboard.atstovavimas.padaliniai', 'dashboard.atstovavimas.statistika', 'dashboard.reservations', 'dashboard.svetaine',
     'dashboard.organizacija', 'dashboard.sistema',
     'institutionGraph', 'dutiables.timeline', 'tasks.summary', 'systemStatus',
-    'mailQueue', 'administration', 'duties.updateUsersWizard', 'profile', 'learningPath.show', 'knowledgeBase.show', 'knowledgeBase.mine',
+    'mailQueue', 'administration', 'duties.updateUsersWizard', 'profile', 'learningPath.show', 'knowledgeBase.show',
 ];
 
 /**
@@ -68,7 +68,7 @@ const WORKSPACELESS_ROUTES = [
     'fileableFiles.open',
     'dashboard.atstovavimas.statistika.export',
     // The removed term map redirects to Rodyklė A–Ž.
-    'knowledgeBase.graph',
+    'knowledgeBase.graph', 'knowledgeBase.mine',
     // JSON lookups, a thumbnail and a source redirect never render shell pages.
     'knowledgeItems.documentSearch', 'knowledgeItems.linkOptions', 'knowledgeItems.thumbnail', 'knowledgeItems.openSource',
 ];
@@ -180,8 +180,8 @@ describe('per-persona visibility', function (): void {
         // still gets a foothold in Rezervacijos. Active institutions, public meetings, their agenda items
         // documents and problems are open to every admin too (the viewAny() of each policy).
         expect(catalogSummary($this->catalog, $user))->toEqual([
-            'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
-            'wiki' => ['wiki', 'wiki_mine', 'rodykle'],
+            'pradzia' => ['apzvalga', 'uzduotys', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
+            'wiki' => ['wiki', 'kelias', 'rodykle'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
         ]);
@@ -195,7 +195,6 @@ describe('per-persona visibility', function (): void {
                 'sections' => [
                     ['key' => 'apzvalga', 'label' => 'shell.sections.apzvalga', 'routeName' => 'dashboard', 'routeParams' => [], 'entityType' => null, 'description' => null, 'collectionActions' => [], 'matches' => ['dashboard']],
                     ['key' => 'uzduotys', 'label' => 'shell.sections.uzduotys', 'routeName' => 'tasks.index', 'routeParams' => [], 'entityType' => 'task', 'description' => 'shell.section_descriptions.uzduotys', 'collectionActions' => [], 'matches' => ['tasks.index']],
-                    ['key' => 'kelias', 'label' => 'shell.sections.kelias', 'routeName' => 'learningPath.show', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.kelias', 'collectionActions' => [], 'matches' => ['learningPath.*', 'learningSteps.show']],
                     ['key' => 'atsakomybes', 'label' => 'shell.sections.atsakomybes', 'routeName' => 'profile.roles', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.atsakomybes', 'collectionActions' => [], 'matches' => ['profile.roles']],
                     ['key' => 'veiklos_uzklausos', 'label' => 'shell.sections.veiklos_uzklausos', 'routeName' => 'profile.activityRequests', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.veiklos_uzklausos', 'collectionActions' => [], 'matches' => ['profile.activityRequests']],
                     ['key' => 'mano_uzklausos', 'label' => 'shell.sections.mano_uzklausos', 'routeName' => 'mySupportRequests.index', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.mano_uzklausos', 'collectionActions' => [], 'matches' => ['mySupportRequests.*']],
@@ -203,7 +202,6 @@ describe('per-persona visibility', function (): void {
                 'menu' => [
                     ['key' => 'apzvalga', 'label' => 'shell.sections.apzvalga', 'startsGroup' => false, 'featured' => false, 'sections' => ['apzvalga']],
                     ['key' => 'uzduotys', 'label' => 'shell.sections.uzduotys', 'startsGroup' => false, 'featured' => false, 'sections' => ['uzduotys']],
-                    ['key' => 'kelias', 'label' => 'shell.sections.kelias', 'startsGroup' => false, 'featured' => false, 'sections' => ['kelias']],
                     ['key' => 'atsakomybes', 'label' => 'shell.sections.atsakomybes', 'startsGroup' => true, 'featured' => false, 'sections' => ['atsakomybes']],
                     ['key' => 'uzklausos', 'label' => 'shell.menu.uzklausos', 'startsGroup' => false, 'featured' => false, 'sections' => ['veiklos_uzklausos', 'mano_uzklausos']],
                 ],
@@ -219,12 +217,12 @@ describe('per-persona visibility', function (): void {
                 'experimental' => true,
                 'sections' => [
                     ['key' => 'wiki', 'label' => 'shell.sections.wiki', 'routeName' => 'knowledgeBase.show', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki', 'collectionActions' => [], 'matches' => ['knowledgeBase.show', 'knowledgeSections.show']],
-                    ['key' => 'wiki_mine', 'label' => 'shell.sections.wiki_mine', 'routeName' => 'knowledgeBase.mine', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.wiki_mine', 'collectionActions' => [], 'matches' => ['knowledgeBase.mine']],
+                    ['key' => 'kelias', 'label' => 'shell.sections.kelias', 'routeName' => 'learningPath.show', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.kelias', 'collectionActions' => [], 'matches' => ['learningPath.*', 'learningSteps.show']],
                     ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'routeName' => 'knowledgeItems.alphabet', 'routeParams' => [], 'entityType' => null, 'description' => 'shell.section_descriptions.rodykle', 'collectionActions' => [], 'matches' => ['knowledgeItems.alphabet', 'knowledgeItems.show']],
                 ],
                 'menu' => [
                     ['key' => 'wiki', 'label' => 'shell.sections.wiki', 'startsGroup' => false, 'featured' => false, 'sections' => ['wiki']],
-                    ['key' => 'wiki_mine', 'label' => 'shell.sections.wiki_mine', 'startsGroup' => false, 'featured' => false, 'sections' => ['wiki_mine']],
+                    ['key' => 'kelias', 'label' => 'shell.sections.kelias', 'startsGroup' => false, 'featured' => false, 'sections' => ['kelias']],
                     ['key' => 'rodykle', 'label' => 'shell.sections.rodykle', 'startsGroup' => false, 'featured' => false, 'sections' => ['rodykle']],
                 ],
                 'createActions' => [],
@@ -240,8 +238,8 @@ describe('per-persona visibility', function (): void {
         // Which meetings and institutions the rep gets is the scoped search key's job, not the catalog's.
         // The institution graph is a padalinys view; a rep reads only their own institutions.
         expect(catalogSummary($this->catalog, $user))->toEqual([
-            'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
-            'wiki' => ['wiki', 'wiki_mine', 'rodykle'],
+            'pradzia' => ['apzvalga', 'uzduotys', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
+            'wiki' => ['wiki', 'kelias', 'rodykle'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
         ]);
@@ -256,8 +254,8 @@ describe('per-persona visibility', function (): void {
         $duty->assignRole(ResponsibilitySeeder::UNIT_COMMUNICATION);
 
         expect(catalogSummary($this->catalog, $user))->toEqual([
-            'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
-            'wiki' => ['wiki', 'wiki_mine', 'rodykle'],
+            'pradzia' => ['apzvalga', 'uzduotys', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
+            'wiki' => ['wiki', 'kelias', 'rodykle'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai'],
             'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'kalendorius', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai'],
@@ -269,8 +267,8 @@ describe('per-persona visibility', function (): void {
         $user = makeTenantUserWithRole(ResponsibilitySeeder::RESERVATIONS, $this->tenant);
 
         expect(catalogSummary($this->catalog, $user))->toEqual([
-            'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
-            'wiki' => ['wiki', 'wiki_mine', 'rodykle'],
+            'pradzia' => ['apzvalga', 'uzduotys', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
+            'wiki' => ['wiki', 'kelias', 'rodykle'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'institucijos', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
             'sistema' => ['apzvalga', 'tipai'],
@@ -288,8 +286,8 @@ describe('per-persona visibility', function (): void {
         $user = makeAdminUser($this->tenant);
 
         expect(catalogSummary($this->catalog, $user))->toEqual([
-            'pradzia' => ['apzvalga', 'uzduotys', 'kelias', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
-            'wiki' => ['wiki', 'wiki_mine', 'rodykle', 'wiki_biblioteka', 'kelio_zingsniai'],
+            'pradzia' => ['apzvalga', 'uzduotys', 'atsakomybes', 'veiklos_uzklausos', 'mano_uzklausos'],
+            'wiki' => ['wiki', 'kelias', 'rodykle', 'wiki_biblioteka', 'kelio_zingsniai'],
             'atstovavimas' => ['apzvalga', 'padaliniu_apzvalga', 'statistika', 'uzduociu_suvestine', 'institucijos', 'institucijos_grafas', 'posedziai', 'darbotvarkes_klausimai', 'dokumentai', 'problemos', 'problemu_kategorijos'],
             'rezervacijos' => ['apzvalga', 'rezervacijos', 'istekliai', 'kategorijos'],
             'svetaine' => ['apzvalga', 'puslapiai', 'naujienos', 'zymos', 'kalendorius', 'renginiu_tipai', 'navigacija', 'greitosios_nuorodos', 'baneriai', 'failai', 'dokumentai', 'studiju_rinkiniai'],
@@ -403,7 +401,7 @@ describe('menu', function (): void {
         $this->tenant->update(['goals_enabled' => true]);
 
         expect(catalogMenus($this->catalog, makeAdminUser($this->tenant))->map->count()->all())->toEqual([
-            'pradzia' => 5, 'atstovavimas' => 7, 'rezervacijos' => 3, 'svetaine' => 7, 'organizacija' => 8, 'sistema' => 6, 'wiki' => 4,
+            'pradzia' => 4, 'atstovavimas' => 7, 'rezervacijos' => 3, 'svetaine' => 7, 'organizacija' => 8, 'sistema' => 6, 'wiki' => 4,
         ]);
     });
 
@@ -502,14 +500,13 @@ describe('route resolution', function (): void {
 
         expect(catalogCandidates($workspaces, $routeName))->toBe([['workspace' => $workspace, 'section' => $section]]);
     })->with([
-        'learning path' => ['learningPath.show', 'pradzia', 'kelias'],
-        'step record' => ['learningSteps.show', 'pradzia', 'kelias'],
+        'learning path' => ['learningPath.show', 'wiki', 'kelias'],
+        'step record' => ['learningSteps.show', 'wiki', 'kelias'],
         'step library' => ['learningSteps.index', 'wiki', 'kelio_zingsniai'],
         'step creation' => ['learningSteps.create', 'wiki', 'kelio_zingsniai'],
         'step editor' => ['learningSteps.edit', 'wiki', 'kelio_zingsniai'],
         'Wiki home' => ['knowledgeBase.show', 'wiki', 'wiki'],
         'section page' => ['knowledgeSections.show', 'wiki', 'wiki'],
-        'articles for you' => ['knowledgeBase.mine', 'wiki', 'wiki_mine'],
         'article index' => ['knowledgeItems.alphabet', 'wiki', 'rodykle'],
         'article record' => ['knowledgeItems.show', 'wiki', 'rodykle'],
         'article library' => ['knowledgeItems.index', 'wiki', 'wiki_biblioteka'],
