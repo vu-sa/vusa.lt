@@ -73,6 +73,10 @@ atsakingasis toje institucijoje nebeina pareigų ir nėra dabartinės kadencijos
 nerodoma Pradžioje, neįskaičiuojama į meniu skaičių ir įprastą sąrašą, bet ją galima rasti pasirinkus
 filtrą **Ankstesnių kadencijų**. Pratęsus pareigas, užduotis grįžta į įprastą sąrašą.
 
+Išimtis – posėdžio darbotvarkės užduotys: pasibaigus pareigoms jos dar 30 dienų lieka Pradžioje ir
+įprastame sąraše, kad būtų galima užpildyti posėdžius, kuriuose dalyvauta. Priminimai apie jas
+nebesiunčiami.
+
 </ChangelogNote>
 
 Jei posėdis bendras kelioms institucijoms, užduotis lieka įprastame sąraše, kol pareigos einamos bent

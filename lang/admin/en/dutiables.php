@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'next_holders' => 'From :date – :names',
+
     'fold' => [
         'access_changed' => 'Only a super admin can combine these duties because it would change who has access.',
     ],

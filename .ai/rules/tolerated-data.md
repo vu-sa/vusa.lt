@@ -18,7 +18,7 @@ People don't always record what happened, so the app deliberately works around i
 - **Tighten when:** managers mark returns reliably. Then overdue lent items could keep holding stock.
 
 ## Agendas are left unfinished at the end of a term
-- **App does:** `tasks:cancel-ownerless` cancels the agenda task once none of its assignees has served in the body for 30 days (`HasNoCurrentAgendaAssignees`). New reps don't inherit it.
+- **App does:** `tasks:cancel-ownerless` cancels the agenda task once none of its assignees has served in the body for 30 days (`HasNoCurrentAgendaAssignees`). New reps don't inherit it. Until then it stays on the leaving reps' own lists.
 - **Cost:** the meeting's record stays incomplete and nobody is asked again.
 - **Tighten when:** reps close their agendas before leaving. Then an unfinished one could go to the successor or coordinator.
 

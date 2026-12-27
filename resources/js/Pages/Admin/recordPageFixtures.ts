@@ -53,6 +53,7 @@ export const duty = (order: number, name: string, places: number | null, held: n
   updated_at: at(-30),
   deleted_at: null,
   current_users: holders(held, from),
+  upcoming_users: [],
 });
 
 /** Every occupancy a duty row can show: one holder, several, more than fit, partly filled and vacant. */

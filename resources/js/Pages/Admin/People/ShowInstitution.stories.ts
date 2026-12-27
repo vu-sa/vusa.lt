@@ -220,6 +220,17 @@ const scenarios: Record<string, Scenario> = {
   },
   one_meeting: { label: 'One meeting', institution: { meetings_count: 1 }, overview: { recentMeetings: recentMeetings.slice(0, 1) } },
   no_duties: { label: 'No duties', institution: { duties_count: 0 }, page: { duties: [], overviewDuties: [] } },
+  handover: {
+    label: 'Next holders are already assigned',
+    page: {
+      duties: duties.map((item, index) => ({
+        ...item,
+        upcoming_users: index === 0 || index === 3
+          ? people(index + 1).slice(-1).map(person => ({ ...person, pivot: { id: `next-${person.id}`, start_date: dayAt(20), end_date: null } }))
+          : [],
+      })),
+    },
+  },
   many_duties: {
     label: 'More duties than the overview shows',
     institution: { duties_count: 9 },
@@ -390,6 +401,10 @@ export const NoMeetings = meta.story({ tags: ['variant'], args: { state: 'no_mee
 export const OneMeeting = meta.story({ tags: ['variant'], args: { state: 'one_meeting' } });
 
 export const NoDuties = meta.story({ tags: ['variant'], args: { state: 'no_duties' } });
+
+export const Handover = meta.story({ tags: ['variant'], args: { state: 'handover' } });
+
+export const HandoverPhone = meta.story({ args: { state: 'handover' }, ...phoneStory, tags: ['variant'] });
 
 export const ManyDuties = meta.story({ tags: ['variant'], args: { state: 'many_duties' } });
 

@@ -54,6 +54,8 @@ export interface InstitutionPageDuty {
     duty_pronouns: { lt: string; en: string };
     pivot: InstitutionMember['pivot'] & Pick<InstitutionMemberTerm, 'use_original_duty_name'>;
   })[];
+  /** Empty for anyone who cannot edit the institution. */
+  upcoming_users: InstitutionMember[];
 }
 
 export interface InstitutionPageType {

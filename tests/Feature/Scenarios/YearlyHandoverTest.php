@@ -112,6 +112,8 @@ test('a yearly change of term hands access, tasks and mail to the right people',
         ->and($story->councilSeat->current_users()->pluck('users.id')->all())->toBe([$story->incoming->id])
         ->and($story->councilSeatLeftEmpty->current_users()->exists())->toBeFalse();
 
+    expect(ownOpenTasks($story->leaving))->toBe([agendaTask($oldCouncil)->id], 'the last agenda stays on the list of who can still finish it');
+
     asUser($story->leaving->fresh())
         ->post(route('meetings.store'), $story->meetingPayload($story->council, Carbon::parse('2027-07-02 15:00')))
         ->assertForbidden();
@@ -147,14 +149,24 @@ test('a yearly change of term hands access, tasks and mail to the right people',
 
     // 30 days of grace, then the council's paperwork is written off.
     $clock->advanceTo('2027-07-30 12:00', DAILY_TERM_JOBS);
-    expect(agendaTask($oldCouncil)->cancelled_at)->toBeNull();
+    expect(agendaTask($oldCouncil)->cancelled_at)->toBeNull()
+        ->and(ownOpenTasks($story->leaving))->toBe([agendaTask($oldCouncil)->id]);
 
     $clock->advanceTo('2027-07-31 12:00', DAILY_TERM_JOBS);
     expect(agendaTask($oldCouncil)->cancelled_at)->not->toBeNull()
+        ->and(ownOpenTasks($story->leaving))->toBe([])
         ->and(agendaTask($oldCommittee)->cancelled_at)->toBeNull()
+        ->and(ownOpenTasks($story->leavingCommittee))->toBe([], 'a task the re-elected rep still has leaves the other list')
         ->and(agendaTask($oldCommittee)->completed_at)->toBeNull()
         ->and(agendaTask($newCouncil)->cancelled_at)->toBeNull();
 });
+
+/** @return list<string> */
+function ownOpenTasks(User $user): array
+{
+    return collect(asUser($user->fresh())->getJson(route('api.v1.admin.tasks.index'))->assertOk()->json('data.items'))
+        ->whereNull('completed_at')->pluck('id')->all();
+}
 
 test('a scenario fails when it names a job the schedule no longer has', function (): void {
     expect(fn () => (new ScenarioClock($this))->advanceTo(now()->addDay(), ['renamed-job']))

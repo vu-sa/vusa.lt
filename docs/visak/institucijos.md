@@ -570,7 +570,7 @@ Kuo sekretorius skiriasi nuo koordinatoriaus, aprašyta [ViSAK](/visak/#koordina
 
 Pareigybės ir jų nariai rodomi skirtuke **Santrauka**, o kai pareigybių yra keturios ar daugiau – atskirame
 skirtuke **Pareigybės**. Eilutėje matyti, kiek vietų užimta, ir pareigybės el. paštas; nariai
-rodomi nuotraukomis. Paspaudus nuotraukas atsiveria narių sąrašas su datomis, nuo kada jie eina
+rodomi nuotraukomis. Jei jau paskirtas kitas narys, redaguoti galintys mato ir jo vardą bei pareigų pradžią. Paspaudus nuotraukas atsiveria narių sąrašas su datomis, nuo kada jie eina
 pareigas; ten redaguoti galintys gali pakeisti nario pareigų laikotarpį arba **Pridėti asmenį**.
 Asmenį pridėti galima ir eilutės veiksmu. Pirmą kartą atvėrus puslapį, redaguoti galintiems
 nuotraukas parodo trumpas patarimas. Redaguoti galintys taip pat keičia pareigybių tvarką

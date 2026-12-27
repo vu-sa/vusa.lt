@@ -25,7 +25,8 @@
     </template>
 
     <template #title>
-      {{ titleParts.before }}
+      <!-- On a phone the plate beside it already gives the date, and the name needs the room. -->
+      <span :class="titleParts.institution && 'max-sm:sr-only'">{{ titleParts.before }}</span>
       <Link v-if="titleParts.institution && !readOnly" :href="route('institutions.show', titleParts.institution.id)" :class="INSTITUTION_LINK_CLASS">
         {{ titleParts.institution.name }}
       </Link>

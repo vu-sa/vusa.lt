@@ -189,6 +189,14 @@ describe('ShowMeeting.vue', () => {
     }
   });
 
+  it('leaves the date to the plate on a phone only when the title names an institution', () => {
+    const dateClasses = (institutions: ReturnType<typeof makeInstitution>[]) => createWrapper({ meeting: { ...baseMeeting, institutions } })
+      .get('[data-slot="record-title"] span').classes();
+
+    expect(dateClasses([makeInstitution({ id: 'i1', name: 'Senatas' })])).toContain('max-sm:sr-only');
+    expect(dateClasses([])).not.toContain('max-sm:sr-only');
+  });
+
   it('uses the server’s joint noun without an institution prefix', () => {
     const wrapper = createWrapper({
       meeting: {
