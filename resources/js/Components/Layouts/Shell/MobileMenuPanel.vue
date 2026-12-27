@@ -118,8 +118,17 @@
             <div v-if="user" class="px-4 py-1.5">
               <span class="block truncate text-sm font-semibold text-foreground">{{ user.name }}</span>
               <span class="block truncate text-xs text-muted-foreground">{{ user.email }}</span>
+              <span v-if="impersonatorName" class="mt-1 block truncate text-xs text-status-attention">
+                {{ $t('Pradinė paskyra') }}: {{ impersonatorName }}
+              </span>
             </div>
             <ul>
+              <li v-if="impersonatorName">
+                <button type="button" :class="ROW_CLASS" data-slot="mobile-menu-impersonation-stop" @click="stopImpersonating">
+                  <Undo2 class="size-5 text-status-attention" />
+                  {{ $t('Grįžti į savo paskyrą') }}
+                </button>
+              </li>
               <li>
                 <Link
                   :href="route('profile')"
@@ -230,6 +239,18 @@
 
           <div class="py-2">
             <ul>
+              <li v-if="canImpersonate">
+                <button type="button" :class="ROW_CLASS" data-slot="mobile-menu-impersonate" @click="closeThen(openImpersonatePicker)">
+                  <UserCog class="size-5 text-muted-foreground" />
+                  {{ $t('Apsimesti nariu') }}
+                </button>
+              </li>
+              <li v-if="isStaging">
+                <button type="button" :class="ROW_CLASS" data-slot="mobile-menu-staging" @click="closeThen(openStagingDetails)">
+                  <FlaskConical class="size-5 text-muted-foreground" />
+                  {{ $t('staging.title') }}
+                </button>
+              </li>
               <li>
                 <button type="button" :class="ROW_CLASS" @click="startFm.open(); close();">
                   <Radio class="size-5 text-muted-foreground" />
@@ -274,6 +295,7 @@ import {
   Bell,
   BookOpen,
   Bug,
+  FlaskConical,
   Languages,
   LayoutGrid,
   LogOut,
@@ -283,6 +305,8 @@ import {
   Radio,
   Sparkles,
   Sun,
+  Undo2,
+  UserCog,
   UserRound,
   Wallpaper,
   X,
@@ -351,7 +375,19 @@ const scrollLock = useScrollLock(typeof document === 'undefined' ? null : docume
 
 const { logout, logoutMicrosoft } = useLogout();
 const startFm = useStartFm();
-const { isDark, otherLanguage, reportProblemHref, toggleDarkMode, changeLocale } = useShellAccountActions();
+const {
+  isDark,
+  otherLanguage,
+  reportProblemHref,
+  toggleDarkMode,
+  changeLocale,
+  canImpersonate,
+  impersonatorName,
+  openImpersonatePicker,
+  stopImpersonating,
+  isStaging,
+  openStagingDetails,
+} = useShellAccountActions();
 const { season } = useSeason();
 const appearanceSpotlight = useFeatureSpotlight('appearance-page-v2');
 
@@ -372,17 +408,20 @@ const { hasTour, startTour } = useTour();
 
 const accessibilityOpen = ref(false);
 
-function openAccessibility(): void {
+// The panel traps focus and covers the page, so it has to be gone before a dialog or the tour opens.
+function closeThen(open: () => void): void {
   close();
-  nextTick(() => {
+  nextTick(open);
+}
+
+function openAccessibility(): void {
+  closeThen(() => {
     accessibilityOpen.value = true;
   });
 }
 
-// The panel covers the page, so it has to be gone before driver.js measures what it highlights.
 function replayTour(): void {
-  close();
-  nextTick(startTour);
+  closeThen(startTour);
 }
 
 function focusClose(event: Event): void {

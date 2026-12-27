@@ -72,7 +72,8 @@ import { Toaster } from '@/Components/ui/sonner';
 import { useToasts } from '@/Composables/useToasts';
 import { useCookieConsent } from '@/Composables/useCookieConsent';
 import { usePublicEditLinkToast } from '@/Composables/usePublicEditLinkToast';
-import { usePublicStagingToast } from '@/Composables/usePublicStagingToast';
+import { publicStagingToast, useStagingToast } from '@/Composables/useStagingToast';
+import { publicToastAppearance } from '@/Composables/publicToastAppearance';
 import { useSecondMenu } from '@/Composables/useSecondMenu';
 import MainNavigation from '@/Components/Public/Layouts/MainNavigation.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
@@ -148,7 +149,7 @@ const toasts = useToasts();
 // Persistent "edit this page" toast for signed-in editors (no-op for guests —
 // the backend never shares the link for them)
 usePublicEditLinkToast(() => usePage().props.publicEditLink);
-usePublicStagingToast(() => usePage().props.staging, () => usePage().url);
+useStagingToast(() => publicStagingToast(usePage().props.staging), publicToastAppearance);
 
 onMounted(() => {
   mounted.value = true;

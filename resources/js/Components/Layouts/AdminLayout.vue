@@ -11,6 +11,9 @@
       <!-- Guided action window: outside the shell so any page can open it. -->
       <ActionWindow />
 
+      <ImpersonateDialog v-if="canImpersonate" v-model:open="impersonatePickerOpen" />
+      <StagingDetailsDialog v-if="isStaging" v-model:open="stagingDetailsOpen" />
+
       <!-- Toast notifications -->
       <Toaster rich-colors />
 
@@ -43,6 +46,12 @@ import UpdateBanner from '@/Components/PWA/UpdateBanner.vue';
 import { Toaster } from '@/Components/ui/sonner';
 import { TooltipProvider } from '@/Components/ui/tooltip';
 import AdminShell from '@/Components/Layouts/Shell/AdminShell.vue';
+import ImpersonateDialog from '@/Components/Layouts/Shell/ImpersonateDialog.vue';
+import StagingDetailsDialog from '@/Components/StagingDetailsDialog.vue';
+import { useImpersonation } from '@/Composables/useImpersonation';
+import { usePersistentToast } from '@/Composables/usePersistentToast';
+import { useStaging } from '@/Composables/useStaging';
+import { useStagingToast } from '@/Composables/useStagingToast';
 import { createTourProvider } from '@/Composables/useTourProvider';
 import { createActionWindowProvider } from '@/Composables/useActionWindow';
 import { createShellFocusProvider } from '@/Composables/useShellFocus';
@@ -197,6 +206,36 @@ const online = useOnline();
 
 // Initialize unified toast system
 const toasts = useToasts();
+
+const { isStaging, detailsOpen: stagingDetailsOpen } = useStaging();
+useStagingToast(() => (isStaging.value
+  ? {
+      title: $t('staging.title'),
+      description: $t('staging.summary'),
+      action: {
+        label: $t('staging.details'),
+        onClick: () => {
+          stagingDetailsOpen.value = true;
+        },
+      },
+    }
+  : null));
+
+const { canImpersonate, pickerOpen: impersonatePickerOpen } = useImpersonation();
+usePersistentToast({
+  id: 'impersonate',
+  content: () => (canImpersonate.value
+    ? {
+        title: $t('Apsimesti nariu'),
+        action: {
+          label: $t('common.select'),
+          onClick: () => {
+            impersonatePickerOpen.value = true;
+          },
+        },
+      }
+    : null),
+});
 
 // Handle online/offline status with Sonner
 const handleOnlineStatus = (isOnline: boolean) => {

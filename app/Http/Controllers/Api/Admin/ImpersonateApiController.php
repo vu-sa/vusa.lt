@@ -35,7 +35,7 @@ class ImpersonateApiController extends ApiController
         $locale = app()->getLocale();
 
         $users = User::query()
-            ->select(['id', 'name', 'email', 'pronouns'])
+            ->select(['id', 'name', 'email', 'pronouns', 'profile_photo_path', 'profile_photo_focal_point'])
             ->where(fn (Builder $query) => $query
                 ->where('name', 'like', $term)
                 ->orWhere('email', 'like', $term)
@@ -53,6 +53,8 @@ class ImpersonateApiController extends ApiController
             'name' => $user->name,
             'email' => $user->email,
             'pronouns' => $user->getTranslations('pronouns'),
+            'profile_photo_path' => $user->profile_photo_path,
+            'profile_photo_focal_point' => $user->profile_photo_focal_point,
             'current_duties' => $user->current_duties->map(fn (Duty $duty): array => [
                 'id' => $duty->id,
                 'name' => $duty->getTranslation('name', $locale),

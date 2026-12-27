@@ -14,7 +14,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
   // What pages are built from.
   'Admin UI': {
     'Foundations': { icon: 'PaintBrushIcon', entries: ['Design tokens', 'Surfaces', 'Background', 'Skeletons', 'Entity type mark'] },
-    'Shell': { icon: 'SidebarIcon', entries: ['Navigation', 'Page tabs', 'Command palette', 'Navigation tiles', 'Toasts', 'Top progress bar', 'Live update mark'] },
+    'Shell': { icon: 'SidebarIcon', entries: ['Navigation', 'Impersonate dialog', 'Staging details', 'Page tabs', 'Command palette', 'Navigation tiles', 'Toasts', 'Top progress bar', 'Live update mark'] },
     'Actions and status': { icon: 'LightningIcon', entries: ['Buttons and badges', 'Status badge', 'Segmented toggle', 'Avatars'] },
     'Overlays': { icon: 'BrowserIcon', entries: ['Dialog', 'Confirm dialog', 'Bottom sheet', 'Menus and popovers', 'Menu rows', 'Preview', 'Spotlight popover'] },
     'Form fields': { icon: 'EditIcon', entries: ['Field', 'Field layout', 'Language switch', 'Selects', 'Search pickers', 'Date and time', 'Number field', 'Repeatable inputs', 'Highlights', 'Upload', 'Content list'] },

@@ -6,6 +6,8 @@ import { nextTick } from 'vue';
 
 import { commonStubs } from '@/tests/stubs';
 import { router } from '@/mocks/inertia.mock';
+import { useImpersonation } from '@/Composables/useImpersonation';
+import { useStaging } from '@/Composables/useStaging';
 import { globalProgress } from '@/Composables/useTutorialProgress';
 import { SeasonAvatarBadge } from '@/Features/Admin/Seasons';
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -136,5 +138,34 @@ describe('ShellAccountMenu', () => {
 
     options?.onSuccess?.({} as never);
     expect(loadLanguageAsync).toHaveBeenCalledWith('en');
+  });
+
+  it('is marked and offers the way back while impersonating', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { user: { name: 'Ona' }, impersonating: { impersonator_name: 'Admin' } } }));
+    const wrapper = mountMenu();
+
+    expect(wrapper.get('[data-slot="account-menu-trigger"]').attributes('data-impersonating')).toBe('true');
+    expect(wrapper.text()).toContain('Admin');
+    expect(wrapper.find('[data-slot="impersonation-stop"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="impersonation-open"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('opens what the closed staging toasts offered', async () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({
+      app: { env: 'staging' },
+      auth: { user: { name: 'Admin', isSuperAdmin: true }, impersonating: null },
+      staging: { isStaging: true, filesReadOnly: false, sharepointReadOnly: false, mailToRequester: false },
+    }));
+    const wrapper = mountMenu();
+    await wrapper.get('[data-slot="impersonation-open"]').trigger('click');
+    await wrapper.get('[data-slot="staging-details-open"]').trigger('click');
+
+    const { pickerOpen } = useImpersonation();
+    const { detailsOpen } = useStaging();
+    expect([pickerOpen.value, detailsOpen.value]).toEqual([true, true]);
+    pickerOpen.value = false;
+    detailsOpen.value = false;
+    wrapper.unmount();
   });
 });
