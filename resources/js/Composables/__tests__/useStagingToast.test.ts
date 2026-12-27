@@ -90,6 +90,20 @@ describe('usePersistentToast', () => {
     expect(toast).toHaveBeenCalledTimes(2);
   });
 
+  it('stays closed between pages but returns after a reload', async () => {
+    const title = ref('Apsimesti nariu');
+    const load = () => mountWith(() => usePersistentToast({ id: 'impersonate', content: () => ({ title: title.value }) }));
+    load();
+    closeByHand();
+
+    title.value = 'Impersonate a member';
+    await nextTick();
+    expect(toast).toHaveBeenCalledTimes(1);
+
+    load();
+    expect(toast).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps the toast open when its button is pressed', () => {
     const onClick = vi.fn();
     mountWith(() => usePersistentToast({ id: 'impersonate', content: () => ({ title: 'A', action: { label: 'B', onClick } }) }));

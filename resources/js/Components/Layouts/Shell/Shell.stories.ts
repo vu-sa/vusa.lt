@@ -170,11 +170,9 @@ const onStaging = (impersonating: { impersonator_name: string } | null) => ({
   staging: { isStaging: true, filesReadOnly: true, sharepointReadOnly: true, mailToRequester: true },
 });
 
-const clearClosedToasts = () => {
-  ['staging-status', 'impersonate'].forEach(id => localStorage.removeItem(`toast-closed:${id}`));
-};
+const clearClosedToasts = () => localStorage.removeItem('toast-closed:staging-status');
 
-/** Two toasts a super admin closes once; the account menu keeps what they offered. */
+/** The two toasts a super admin can close; the account menu keeps what they offered. */
 export const StagingToasts = meta.story({
   ...wholePage,
   tags: ['variant'],

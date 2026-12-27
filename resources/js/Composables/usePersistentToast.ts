@@ -9,11 +9,11 @@ export interface PersistentToastContent {
 }
 
 interface PersistentToastOptions {
-  /** Names the toast and its closed mark in this browser. */
+  /** Names the toast and, with `closedUntilChanged`, its closed mark in this browser. */
   id: string;
   /** Null while there is nothing to show. */
   content: () => PersistentToastContent | null;
-  /** The toast stays closed for as long as this returns the same value. */
+  /** Keeps the toast closed across reloads while this returns the same value. Without it, a reload brings the toast back. */
   closedUntilChanged?: () => string;
   appearance?: Pick<ExternalToast, 'class'>;
 }
@@ -36,8 +36,8 @@ function storeClosed(key: string, value: string): void {
   }
 }
 
-/** A toast that waits to be closed and then stays closed across reloads, members and pages. */
-export function usePersistentToast({ id, content, closedUntilChanged = () => 'closed', appearance }: PersistentToastOptions): void {
+/** A toast that waits to be closed and then stays closed while the person moves between pages. */
+export function usePersistentToast({ id, content, closedUntilChanged, appearance }: PersistentToastOptions): void {
   const storageKey = `toast-closed:${id}`;
   let shown = false;
   let closed = false;
@@ -54,7 +54,7 @@ export function usePersistentToast({ id, content, closedUntilChanged = () => 'cl
       return;
     }
 
-    if (closed || readClosed(storageKey) === closedUntilChanged()) {
+    if (closed || (closedUntilChanged && readClosed(storageKey) === closedUntilChanged())) {
       return;
     }
 
@@ -78,7 +78,9 @@ export function usePersistentToast({ id, content, closedUntilChanged = () => 'cl
         }
         shown = false;
         closed = true;
-        storeClosed(storageKey, closedUntilChanged());
+        if (closedUntilChanged) {
+          storeClosed(storageKey, closedUntilChanged());
+        }
       },
       ...appearance,
     });
