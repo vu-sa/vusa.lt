@@ -4,6 +4,7 @@ use App\Models\Banner;
 use App\Models\Calendar;
 use App\Models\DutyType;
 use App\Models\EventType;
+use App\Models\Institution;
 use App\Models\Navigation;
 use App\Models\Pivots\Dutiable;
 use App\Models\Role;
@@ -163,6 +164,17 @@ describe('bulkRestore', function (): void {
             $response->assertSessionMissing('toast_action');
         }
     })->with([true, false]);
+
+    test('links to a page the viewer may open without editing it', function (): void {
+        $calendar = tap(Calendar::factory()->for($this->tenant)->create())->delete();
+        $institution = tap(Institution::factory()->for($this->tenant)->create(['is_public' => true]))->delete();
+        $actor = trashActor($this->tenant, ['calendars.read.padalinys', 'calendars.delete.padalinys', 'institutions.delete.padalinys']);
+
+        asUser($actor)->patch(route('calendar.restore', $calendar))
+            ->assertSessionHas('toast_action', ['url' => route('calendar.edit', $calendar, absolute: false)]);
+        asUser($actor)->patch(route('institutions.restore', $institution))
+            ->assertSessionHas('toast_action', ['url' => route('institutions.show', $institution, absolute: false)]);
+    });
 
     test('omits the action when the collection has no record page', function (): void {
         $type = tap(EventType::factory()->create())->delete();

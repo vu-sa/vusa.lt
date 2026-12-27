@@ -55,6 +55,22 @@ describe('CollectionResults', () => {
     expect(JSON.parse(localStorage.getItem('admin-collection-widths:resources') ?? '{}')).toEqual({ name: 320, id: 176 });
   });
 
+  it('freezes every column when only fixed ones share the spare width', async () => {
+    localStorage.clear();
+    const wrapper = mountResults('rows');
+    await wrapper.setProps({
+      view: 'table',
+      tableFixed: true,
+      columns: [{ key: 'name', label: 'Vardas', class: 'w-40' }, { key: 'id', label: 'ID', class: 'w-40' }],
+    } as never);
+    const heads = wrapper.findAll('th');
+    heads.forEach(head => vi.spyOn(head.element, 'getBoundingClientRect').mockReturnValue({ width: 400 } as DOMRect));
+
+    await heads[1]!.get('[role="separator"]').trigger('keydown', { key: 'ArrowRight' });
+
+    expect(JSON.parse(localStorage.getItem('admin-collection-widths:resources') ?? '{}')).toEqual({ name: 400, id: 416 });
+  });
+
   it('forwards a table link navigation with its row and key', async () => {
     const wrapper = mountResults('rows');
     await wrapper.setProps({ view: 'table', columns: [{ key: 'name', label: 'Vardas' }], rowActions: () => [{ key: 'open', role: 'open', label: 'common.open', href: '/mano/items/1' }] } as never);

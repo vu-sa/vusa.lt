@@ -24,9 +24,12 @@ export function useContactLanguageFilter<T extends ContactWithLanguages>(
   const chosen = ref<ContactLanguage>('all');
 
   const separates = (language: MentoringLanguage): boolean => {
-    const matching = toValue(contacts).filter(contact => speaks(contact, language)).length;
+    const sectionPeople = toValue(options.sections)?.flatMap(section => section.people);
+    const matches = sectionPeople?.length
+      ? sectionPeople.map(person => person.languages.includes(language))
+      : toValue(contacts).map(contact => speaks(contact, language));
 
-    return matching > 0 && matching < toValue(contacts).length;
+    return matches.includes(true) && matches.includes(false);
   };
 
   const visible = computed(() => toValue(options.enabled) && MENTORING_LANGUAGES.some(separates));
@@ -37,7 +40,7 @@ export function useContactLanguageFilter<T extends ContactWithLanguages>(
   });
 
   // `sort` is stable, so the order within each group stays the page's own.
-  const ownLanguageFirst = <P>(people: P[], mentorsInOwn: (person: P) => boolean): P[] => (language.value === 'all' && visible.value
+  const ownLanguageFirst = <P>(people: P[], mentorsInOwn: (person: P) => boolean): P[] => (language.value === 'all' && toValue(options.enabled)
     ? [...people].sort((a, b) => Number(mentorsInOwn(b)) - Number(mentorsInOwn(a)))
     : people);
 

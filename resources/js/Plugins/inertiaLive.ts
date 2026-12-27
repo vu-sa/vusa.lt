@@ -26,6 +26,8 @@ export const liveUpdatesHeld = ref(false);
 const RECHECK_MS = 400;
 /** Popovers share the dialog role, but leave the page usable and can stay open for long. */
 const OPEN_OVERLAY = ':is([role="dialog"], [role="alertdialog"])[data-state="open"]:not([data-slot="popover-content"])';
+/** Unsaved work kept in the page itself, such as a new order of rows. */
+const UNSAVED_DRAFT = '[data-dirty]';
 const TYPING_TARGET = 'textarea, input:not([type="checkbox"], [type="radio"], [type="button"], [type="search"]), [contenteditable="true"]';
 
 const listeners = new Set<(update: LiveUpdate) => void>();
@@ -33,7 +35,7 @@ const held = new Map<string, () => void>();
 let recheck: ReturnType<typeof setTimeout> | null = null;
 
 export function isReaderBusy(): boolean {
-  return document.querySelector(OPEN_OVERLAY) !== null || document.activeElement?.matches(TYPING_TARGET) === true;
+  return document.querySelector(`${OPEN_OVERLAY}, ${UNSAVED_DRAFT}`) !== null || document.activeElement?.matches(TYPING_TARGET) === true;
 }
 
 function releaseWhenFree(): void {

@@ -256,7 +256,9 @@ describe('authorized access', function (): void {
             'start_date' => today()->subYear(),
             'end_date' => today()->subMonth(),
         ]);
-        Dutiable::factory()->forDuty($duty)->active()->create();
+        $current = Dutiable::factory()->forDuty($duty)->active()->create();
+        // A second running term of the same person is still one member.
+        Dutiable::factory()->forDuty($duty)->forUser($current->user)->active()->create();
 
         $response = asUserWithInertia($this->dutyManager)
             ->getJson(route($routeName, ['per_page' => 100]))->assertOk();

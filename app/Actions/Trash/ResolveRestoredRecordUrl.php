@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 
 final class ResolveRestoredRecordUrl
 {
+    /** Pages that open with another ability than `view` for a record page and `update` for a form. */
+    private const array PAGE_ABILITIES = ['institutions.show' => 'viewSummary', 'meetings.show' => 'viewSummary', 'calendar.edit' => 'view'];
+
     public static function execute(Model $record, User $actor): ?string
     {
         if ($record instanceof Tag || ($record instanceof Navigation && $record->parent_id === 0
@@ -26,12 +29,14 @@ final class ResolveRestoredRecordUrl
         }
 
         $routes = Route::getRoutes();
-        $show = $routes->getByName($collection.'.show') !== null;
+        $show = $collection !== 'calendar' && $routes->getByName($collection.'.show') !== null;
         $name = $collection.($show ? '.show' : '.edit');
         $page = $routes->getByName($name);
         $parameters = $page?->parameterNames() ?? [];
 
-        if ($page === null || count($parameters) !== 1 || ! $actor->can($show ? 'view' : 'update', $record)) {
+        $ability = self::PAGE_ABILITIES[$name] ?? ($show ? 'view' : 'update');
+
+        if ($page === null || count($parameters) !== 1 || ! $actor->can($ability, $record)) {
             return null;
         }
 

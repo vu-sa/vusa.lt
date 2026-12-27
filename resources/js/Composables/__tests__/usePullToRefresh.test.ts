@@ -34,6 +34,7 @@ function touch(type: string, y = 0, x = 0, target = 'p') {
 beforeEach(() => {
   canPull.value = true;
   vi.clearAllMocks();
+  vi.mocked(router.reload).mockImplementation(options => options?.onStart?.({} as never));
   wrapper = mount(Host, { attachTo: document.body });
 });
 
@@ -51,6 +52,16 @@ describe('usePullToRefresh', () => {
     expect(router.reload).toHaveBeenCalledOnce();
     expect(refreshList).toHaveBeenCalledOnce();
     expect(pull.distance.value).toBe(0);
+  });
+
+  it('stays ready when the page cancels the reload to save first', () => {
+    vi.mocked(router.reload).mockImplementation(() => undefined);
+    touch('touchstart');
+    touch('touchmove', 300);
+    touch('touchend');
+
+    expect(pull.isRefreshing.value).toBe(false);
+    expect(refreshList).not.toHaveBeenCalled();
   });
 
   it('springs back after a short pull', () => {

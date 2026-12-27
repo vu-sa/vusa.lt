@@ -15,7 +15,7 @@ class TenantPresenter
     public static function rows(User $actor): array
     {
         $tenants = Tenant::query()->orderBy('fullname')
-            ->with(['primary_institution:id,name,tenant_id,archived_at,is_public', 'primary_institution.tenant:id,shortname'])
+            ->with(['primary_institution:id,name,tenant_id,archived_at,is_public', 'primary_institution.tenant:id,shortname', 'primary_institution.tenants:id'])
             ->get(['id', 'fullname', 'shortname', 'alias', 'type', 'primary_institution_id', 'created_at', 'updated_at']);
 
         $openableInstitutions = $tenants->pluck('primary_institution')->filter()->unique('id')

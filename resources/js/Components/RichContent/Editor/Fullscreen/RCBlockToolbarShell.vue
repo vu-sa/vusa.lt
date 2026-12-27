@@ -128,7 +128,10 @@ const shouldShowVerticalSpacing = computed(() => {
 });
 
 watch(() => props.dialogOpen, (open) => {
-  if (open) hotspots.close(toolbarId.value);
+  if (!open) return;
+  // The button that opened it goes away with the settings, so the dialog returns focus here.
+  toolbarButtonRef.value?.focus();
+  hotspots.close(toolbarId.value);
 });
 
 function onOpenChange(open: boolean): void {

@@ -452,17 +452,24 @@ function resizeColumn(id: string, width: number): void {
   table.setColumnSizing(current => ({ ...current, [id]: width }));
 }
 
-/** A column without its own width absorbs every change, so the dragged edge would trail the pointer. */
+/** Columns sharing the table's spare width absorb every change, so the dragged edge would trail the pointer. */
 function holdFlexibleColumns(event: Event): void {
   const heads = (event.currentTarget as HTMLElement).closest('tr')?.children;
-  const flexible = table.getVisibleLeafColumns().flatMap((column, index) => {
+  const unsized = table.getVisibleLeafColumns().flatMap((column, index) => {
     const config = columnOf(column.id);
-    const isFlexible = config && columnWidths.value[column.id] === undefined && fixedColumnWidthRem(config.class) === undefined;
 
-    return isFlexible && heads?.[index] ? [[column.id, Math.round(heads[index].getBoundingClientRect().width)] as const] : [];
+    return config && heads?.[index] && columnWidths.value[column.id] === undefined
+      ? [{ id: column.id, head: heads[index], isFlexible: fixedColumnWidthRem(config.class) === undefined }]
+      : [];
   });
+  // With no flexible column on screen, and no width set yet, the fixed ones stretch to fill the table.
+  const flexible = unsized.filter(column => column.isFlexible);
+  const held = flexible.length > 0 || tableStyle.value.width !== undefined ? flexible : unsized;
 
-  if (flexible.length > 0) table.setColumnSizing(current => ({ ...Object.fromEntries(flexible), ...current }));
+  if (held.length > 0) {
+    const widths = Object.fromEntries(held.map(({ id, head }) => [id, Math.round(head.getBoundingClientRect().width)]));
+    table.setColumnSizing(current => ({ ...widths, ...current }));
+  }
 }
 
 function startResize(event: PointerEvent, id: string): void {

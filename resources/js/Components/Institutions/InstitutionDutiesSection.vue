@@ -6,6 +6,7 @@
     :icon="Briefcase"
     :count="totalCount ?? duties.length"
     data-slot="institution-duties-section"
+    :data-dirty="reordering || undefined"
   >
     <template v-if="canManage || canCreate || preview" #actions>
       <SectionHeaderAction v-if="preview" :label="remainingCount ? `${entityText('all', 'duty')} · +${remainingCount}` : entityText('all', 'duty')" trailing-chevron @click="$emit('view-all')" />

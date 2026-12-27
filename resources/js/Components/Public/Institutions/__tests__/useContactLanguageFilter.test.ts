@@ -53,6 +53,14 @@ describe('useContactLanguageFilter', () => {
     expect(filter.sections.value.map(item => item.key)).toEqual(['b']);
   });
 
+  it('is offered when the same curators mentor in different languages per programme', () => {
+    const section = { key: 'a', kind: 'program' as const, name: 'a', degree: 'BA', people: [{ contact_id: 'one', languages: ['lt'] }, { contact_id: 'two', languages: ['lt', 'en'] }] };
+    const filter = useContactLanguageFilter([mixed, mixed], { enabled: true, locale: 'en', sections: [section] });
+
+    expect(filter.visible.value).toBe(true);
+    expect(filter.sections.value[0]!.people.map(person => person.contact_id)).toEqual(['two', 'one']);
+  });
+
   it('stays off outside the curators tab', () => {
     const filter = filterFor([lithuanian, english], 'en', false);
 

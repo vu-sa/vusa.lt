@@ -43,9 +43,12 @@ export function usePullToRefresh(root: Readonly<Ref<HTMLElement | null>>, canPul
   }
 
   function refresh(): void {
-    isRefreshing.value = true;
-    refreshers.forEach(run => run());
     router.reload({
+      // A page may cancel the visit to save first; then nothing starts and `onFinish` never comes.
+      onStart: () => {
+        isRefreshing.value = true;
+        refreshers.forEach(run => run());
+      },
       onFinish: () => {
         isRefreshing.value = false;
       },
