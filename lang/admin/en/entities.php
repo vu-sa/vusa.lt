@@ -168,6 +168,7 @@ return [
         'title' => 'title',
         'description' => 'description',
         'permissions' => 'permissions',
+        'exemptions' => 'inheritance exemptions',
         'grants' => 'granted to',
         'users' => 'direct holders',
         'attachable_types' => 'assignable duty types',

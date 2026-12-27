@@ -7,6 +7,7 @@ use App\Models\Activity;
 use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Institution;
+use App\Models\ResponsibilityExemption;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -166,6 +167,9 @@ test('the duty page defers its responsibilities, labelling those it gets through
                 ->where('responsibilities.items.0.purpose', 'student_rep_coordination')
                 ->where('responsibilities.items.1.source', 'duty_type')
                 ->where('responsibilities.items.1.role_id', $typeRole->id)
+                ->where('responsibilities.items.0.can_exempt', false)
+                ->where('responsibilities.items.1.exempt', false)
+                ->where('responsibilities.items.1.can_exempt', true)
                 ->whereType('responsibilities.items.0.id', 'string')
                 ->whereType('responsibilities.items.0.role_id', 'string')
                 ->whereType('responsibilities.items.0.title', 'string')
@@ -216,4 +220,91 @@ test('duty responsibility descriptions use the current locale with Lithuanian fa
     $role->setTranslations('description', ['lt' => '', 'en' => ''])->save();
     $payload = DutyResponsibilityController::payload($this->duty->fresh());
     expect($payload['items'][0]['description'])->toBeNull();
+});
+
+test('exempts all inherited rows for a role and applying it again restores their projection', function (): void {
+    $parent = DutyType::factory()->create();
+    $type = DutyType::factory()->create(['parent_id' => $parent->id]);
+    $this->duty->types()->attach($type);
+    ResponsibilityGrant::factory()->forDutyType($parent)->forOwnTenant()->create();
+    ResponsibilityGrant::factory()->forWholeInstitution($this->duty->institution)->forOwnTenant()->create();
+    $data = ['role_id' => $this->coordination->id];
+
+    asUser($this->manager)->post(route('duties.responsibilities.exempt', $this->duty), $data)
+        ->assertRedirect()->assertSessionHasNoErrors();
+
+    expect($this->duty->roles()->whereKey($this->coordination->id)->exists())->toBeFalse();
+    $exemption = $this->duty->responsibilityExemptions()->sole();
+    $activity = Activity::forSubject($this->coordination)->where('properties->relation', 'exemptions')->sole();
+    expect($activity->properties->get('attached')[0]['id'])->toBe($exemption->id);
+
+    asUserWithInertia($this->manager)->get(route('duties.show', $this->duty))
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps('dutyPanels', fn (Assert $deferred) => $deferred
+            ->has('responsibilities.items', 2)
+            ->where('responsibilities.items.0.exempt', true)
+            ->where('responsibilities.items.0.can_exempt', true)
+            ->where('responsibilities.items.0.missing_permissions', [])
+            ->where('responsibilities.items.1.exempt', true)
+            ->where('responsibilities.items.1.missing_permissions', [])));
+
+    asUser($this->manager)->delete(route('duties.responsibilities.unexempt', $this->duty), $data)
+        ->assertRedirect()->assertSessionHasNoErrors();
+
+    $this->assertModelMissing($exemption);
+    expect($this->duty->roles()->whereKey($this->coordination->id)->exists())->toBeTrue();
+    $activity = Activity::forSubject($this->coordination)->where('properties->relation', 'exemptions')->latest('id')->firstOrFail();
+    expect($activity->properties->get('detached')[0]['id'])->toBe($exemption->id);
+});
+
+test('a duty editor cannot exempt or reapply a responsibility they cannot grant', function (): void {
+    ResponsibilityGrant::factory()->forWholeInstitution($this->duty->institution)->forOwnTenant()->create();
+    $data = ['role_id' => $this->coordination->id];
+    expect($this->editor->can('update', $this->duty))->toBeTrue();
+
+    asUser($this->editor)->post(route('duties.responsibilities.exempt', $this->duty), $data)->assertForbidden();
+
+    $exemption = ResponsibilityExemption::factory()->for($this->duty)->for($this->coordination, 'role')->create();
+    asUser($this->editor)->delete(route('duties.responsibilities.unexempt', $this->duty), $data)->assertForbidden();
+    $this->assertModelExists($exemption);
+});
+
+test('rejects a direct-only role and rejects unexempting another duty through this duty', function (): void {
+    ResponsibilityGrant::factory()->forDuty($this->duty)->forTenant($this->tenant)->create();
+    $otherDuty = Duty::factory()->for($this->duty->institution)->create();
+    $exemption = ResponsibilityExemption::factory()->for($otherDuty, 'duty')->for($this->coordination, 'role')->create();
+    $data = ['role_id' => $this->coordination->id];
+
+    asUser($this->manager)->postJson(route('duties.responsibilities.exempt', $this->duty), $data)
+        ->assertUnprocessable()->assertJsonValidationErrors('role_id');
+    asUser($this->manager)->deleteJson(route('duties.responsibilities.unexempt', $this->duty), $data)
+        ->assertUnprocessable()->assertJsonValidationErrors('role_id');
+
+    $this->assertModelExists($exemption);
+});
+
+test('warns before removing the acting holder’s own inherited role', function (): void {
+    ResponsibilityGrant::factory()->forWholeInstitution($this->duty->institution)->forOwnTenant()->create();
+    $this->manager->duties()->attach($this->duty, ['start_date' => now()->subDay()]);
+    $url = route('duties.responsibilities.exempt', $this->duty);
+    $data = ['role_id' => $this->coordination->id];
+
+    asUser($this->manager)->post($url, $data)->assertRedirect()->assertSessionHas('access_change_warning');
+    expect($this->duty->responsibilityExemptions()->exists())->toBeFalse()
+        ->and($this->duty->roles()->whereKey($this->coordination->id)->exists())->toBeTrue();
+
+    asUser($this->manager)->post($url, [...$data, 'acknowledge_access_change' => true])
+        ->assertRedirect(route('dashboard'));
+    expect($this->duty->roles()->whereKey($this->coordination->id)->exists())->toBeFalse();
+});
+
+test('an archived duty locks both exemption actions', function (): void {
+    ResponsibilityGrant::factory()->forWholeInstitution($this->duty->institution)->forOwnTenant()->create();
+    $exemption = ResponsibilityExemption::factory()->for($this->duty)->for($this->coordination, 'role')->create();
+    $this->duty->forceFill(['archived_at' => now()])->save();
+    $data = ['role_id' => $this->coordination->id];
+    $admin = makeAdminUser($this->tenant);
+
+    asUser($admin)->post(route('duties.responsibilities.exempt', $this->duty), $data)->assertForbidden();
+    asUser($admin)->delete(route('duties.responsibilities.unexempt', $this->duty), $data)->assertForbidden();
+    $this->assertModelExists($exemption);
 });

@@ -161,29 +161,54 @@ class ResponsibilityGrant extends Model implements LockedByArchive
         ];
     }
 
-    /**
-     * Ids of the duties these grants reach: direct ones, every duty of a granted type or its
-     * subtypes, every duty in a granted institution.
-     *
-     * @param  Builder<self>  $grants
-     */
+    /** @return Builder<self> */
+    public static function inheritedBy(Duty $duty): Builder
+    {
+        $duty->loadMissing('types');
+        $ancestors = DutyType::withAncestorIds($duty->types->modelKeys());
+
+        return self::query()->where(fn (Builder $query) => $query
+            ->where(fn (Builder $type) => $type->where('grantee_type', MorphMap::alias(DutyType::class))
+                ->whereIn('grantee_id', array_map(strval(...), $ancestors)))
+            ->orWhere(fn (Builder $institution) => $institution->where('grantee_type', MorphMap::alias(Institution::class))
+                ->where('grantee_id', $duty->institution_id)));
+    }
+
+    /** @param Builder<self> $grants */
     public static function dutyIdsQuery(Builder $grants): QueryBuilder
     {
-        $duty = MorphMap::alias(Duty::class);
-        $dutyType = MorphMap::alias(DutyType::class);
-        $institution = MorphMap::alias(Institution::class);
+        $direct = (clone $grants)->toBase()->where('grantee_type', MorphMap::alias(Duty::class))->select('grantee_id as duty_id');
 
-        $direct = (clone $grants)->toBase()->where('grantee_type', $duty)->select('grantee_id as duty_id');
-
+        $typeGrants = (clone $grants)->toBase()->where('grantee_type', MorphMap::alias(DutyType::class));
+        $typeIds = (clone $typeGrants)->distinct()->pluck('grantee_id');
+        $parents = $typeIds->isEmpty() ? [] : DutyType::liveParentMap();
         $viaType = DB::table('duty_duty_type')
-            ->whereIn('duty_type_id', DutyType::withDescendantIds((clone $grants)->toBase()->where('grantee_type', $dutyType)->pluck('grantee_id')->all()))
-            ->select('duty_id');
+            ->crossJoinSub($typeGrants->select('grantee_id', 'role_id'), 'grants')
+            ->whereIn('grants.grantee_id', $typeIds)
+            ->where(function (QueryBuilder $query) use ($typeIds, $parents): void {
+                foreach ($typeIds as $id) {
+                    $query->orWhere(fn (QueryBuilder $type) => $type->where('grants.grantee_id', $id)
+                        ->whereIn('duty_type_id', DutyType::withDescendantIds([$id], $parents)));
+                }
+            })
+            ->select('duty_duty_type.duty_id');
 
+        $institutionGrants = (clone $grants)->toBase()->where('grantee_type', MorphMap::alias(Institution::class));
         $viaInstitution = DB::table('duties')
-            ->whereIn('institution_id', (clone $grants)->toBase()->where('grantee_type', $institution)->select('grantee_id'))
-            ->select('id as duty_id');
+            ->joinSub($institutionGrants->select('grantee_id', 'role_id'), 'grants', 'grants.grantee_id', '=', 'duties.institution_id')
+            ->select('duties.id as duty_id');
 
-        return $direct->union($viaType)->union($viaInstitution);
+        return $direct
+            ->union(self::withoutExemptedDuties($viaType, 'duty_duty_type.duty_id'))
+            ->union(self::withoutExemptedDuties($viaInstitution, 'duties.id'));
+    }
+
+    private static function withoutExemptedDuties(QueryBuilder $query, string $dutyColumn): QueryBuilder
+    {
+        return $query->whereNotExists(fn (QueryBuilder $exemptions) => $exemptions
+            ->from('responsibility_exemptions')
+            ->whereColumn('responsibility_exemptions.duty_id', $dutyColumn)
+            ->whereColumn('responsibility_exemptions.role_id', 'grants.role_id'));
     }
 
     private function reproject(): void

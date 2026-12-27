@@ -386,9 +386,10 @@ import {
   type QuotaTenant,
 } from '@/Features/Admin/Occupancy';
 import DutyResponsibilitiesSection from '@/Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue';
+import type { DutyResponsibilitiesPayload, DutyResponsibilityOptions } from '@/Features/Admin/Responsibilities/types';
 import { FileableFilesPanel } from '@/Components/Files';
 import { Skeleton } from '@/Components/ui/skeleton';
-import type { TenantType, ResponsibilityPurpose, ResponsibilityScope } from '@/Types/enums';
+import type { TenantType } from '@/Types/enums';
 import { ModelEnum } from '@/Types/enums';
 import { todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
@@ -597,29 +598,6 @@ interface DutyLineage {
   events: DutyLineageEvent[];
   predecessorTerms: PredecessorTerm[];
   suggestedLinkDate: string;
-}
-
-interface DutyResponsibilitiesPayload {
-  items: {
-    id: string;
-    role_id: string;
-    title: string;
-    description: string | null;
-    purpose: ResponsibilityPurpose | null;
-    purpose_label: string | null;
-    source: 'duty' | 'duty_type' | 'institution';
-    source_name: string | null;
-    scope_type: ResponsibilityScope | 'own_tenant' | null;
-    scope_name: string | null;
-    missing_permissions: string[];
-  }[];
-}
-
-interface DutyResponsibilityOptions {
-  responsibilities: { id: string; title: string; description: string | null; purpose_label: string | null; scopes: ResponsibilityScope[] }[];
-  tenants: { id: number; shortname: string }[];
-  types: { id: string; title: string; parent_id: string | null }[];
-  institutions: { id: string; name: string }[];
 }
 
 const props = defineProps<{

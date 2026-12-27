@@ -12,6 +12,7 @@ use App\Models\Pivots\DutyDutyType;
 use App\Models\Pivots\ReservationResource;
 use App\Models\Reservation;
 use App\Models\Resource;
+use App\Models\ResponsibilityExemption;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Task;
@@ -32,6 +33,7 @@ class QueueReservationReviewSync
     public function saved(Model $model): void
     {
         $fields = match (true) {
+            $model instanceof ResponsibilityExemption => ['duty_id', 'role_id'],
             $model instanceof ResponsibilityGrant => ['role_id', 'grantee_type', 'grantee_id', 'scope_type', 'scope_id'],
             $model instanceof Role => ['purpose'],
             $model instanceof Duty => ['institution_id'],
@@ -46,7 +48,7 @@ class QueueReservationReviewSync
             return;
         }
 
-        if ($model->wasChanged($fields) || (($model instanceof ResponsibilityGrant || $model instanceof DutyDutyType) && $model->wasRecentlyCreated)) {
+        if ($model->wasChanged($fields) || (($model instanceof ResponsibilityGrant || $model instanceof ResponsibilityExemption || $model instanceof DutyDutyType) && $model->wasRecentlyCreated)) {
             $this->queue();
         }
     }

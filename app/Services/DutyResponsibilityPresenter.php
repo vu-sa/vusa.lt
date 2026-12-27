@@ -19,40 +19,43 @@ use App\Support\MorphMap;
 
 class DutyResponsibilityPresenter
 {
-    /**
-     * @return array{items: list<array{id: string, role_id: string, title: string, description: string|null, purpose: ResponsibilityPurpose|null, purpose_label: string|null, source: 'duty'|'duty_type'|'institution', source_name: string|null, scope_type: ResponsibilityScope|'own_tenant'|null, scope_name: string|null, missing_permissions: list<string>}>}
-     */
-    public static function payload(Duty $duty): array
+    /** @return array{items: list<array{id: string, role_id: string, title: string, description: string|null, purpose: ResponsibilityPurpose|null, purpose_label: string|null, source: 'duty'|'duty_type'|'institution', source_name: string|null, scope_type: ResponsibilityScope|'own_tenant'|null, scope_name: string|null, missing_permissions: list<string>, exempt: bool, can_exempt: bool}>} */
+    public static function payload(Duty $duty, ?User $actor): array
     {
         $duty->loadMissing(['types', 'institution', 'roles.permissions', 'permissions']);
         $gaps = app(ResponsibilityPermissionGaps::class);
 
-        $grants = ResponsibilityGrant::query()
-            ->where(fn ($query) => $query
-                ->where(fn ($direct) => $direct->where('grantee_type', MorphMap::alias(Duty::class))->where('grantee_id', $duty->id))
-                ->orWhere(fn ($viaType) => $viaType->where('grantee_type', MorphMap::alias(DutyType::class))
-                    ->whereIn('grantee_id', array_map(strval(...), DutyType::withAncestorIds($duty->types->modelKeys()))))
-                ->orWhere(fn ($viaInstitution) => $viaInstitution->where('grantee_type', MorphMap::alias(Institution::class))
-                    ->where('grantee_id', $duty->institution_id)))
+        $direct = MorphMap::alias(Duty::class);
+        $grants = ResponsibilityGrant::inheritedBy($duty)
+            ->orWhere(fn ($query) => $query->where('grantee_type', $direct)->where('grantee_id', $duty->id))
             ->with(['role', 'grantee', 'scope'])
             ->get();
+        $exemptions = $duty->responsibilityExemptions()->pluck('role_id')->flip();
+        $grantable = $actor?->can('update', $duty) ? GrantableResponsibilities::for($actor)->pluck('id')->flip() : collect();
 
         return [
             'items' => $grants
                 ->sortBy(fn (ResponsibilityGrant $grant): string => ($grant->role->purpose === null ? '1' : '0').$grant->role->displayTitle())
-                ->map(fn (ResponsibilityGrant $grant): array => [
-                    'id' => $grant->id,
-                    'role_id' => $grant->role_id,
-                    'title' => $grant->role->displayTitle(),
-                    'description' => $grant->role->displayDescription(),
-                    'purpose' => $grant->role->purpose,
-                    'purpose_label' => $grant->role->purpose ? (string) __($grant->role->purpose->labelKey()) : null,
-                    'source' => $grant->grantee_type,
-                    'source_name' => $grant->grantee_type === MorphMap::alias(Duty::class) ? null : self::name($grant->grantee),
-                    'scope_type' => $grant->coversOwnTenant() ? ResponsibilityGrant::OWN_TENANT : $grant->coverage(),
-                    'scope_name' => $grant->scopePayload()['scope_name'],
-                    'missing_permissions' => $grant->role->purpose ? $gaps->missingFor($duty, $grant->role->purpose) : [],
-                ])
+                ->map(function (ResponsibilityGrant $grant) use ($duty, $direct, $exemptions, $grantable, $gaps): array {
+                    $inherited = $grant->grantee_type !== $direct;
+                    $exempt = $inherited && $exemptions->has($grant->role_id);
+
+                    return [
+                        'id' => $grant->id,
+                        'role_id' => $grant->role_id,
+                        'title' => $grant->role->displayTitle(),
+                        'description' => $grant->role->displayDescription(),
+                        'purpose' => $grant->role->purpose,
+                        'purpose_label' => $grant->role->purpose ? (string) __($grant->role->purpose->labelKey()) : null,
+                        'source' => $grant->grantee_type,
+                        'source_name' => $inherited ? self::name($grant->grantee) : null,
+                        'scope_type' => $grant->coversOwnTenant() ? ResponsibilityGrant::OWN_TENANT : $grant->coverage(),
+                        'scope_name' => $grant->scopePayload()['scope_name'],
+                        'exempt' => $exempt,
+                        'can_exempt' => $inherited && $grantable->has($grant->role_id),
+                        'missing_permissions' => ! $exempt && $grant->role->purpose ? $gaps->missingFor($duty, $grant->role->purpose) : [],
+                    ];
+                })
                 ->values()
                 ->all(),
         ];

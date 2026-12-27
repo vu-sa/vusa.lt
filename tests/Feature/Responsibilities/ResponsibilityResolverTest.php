@@ -7,6 +7,7 @@ use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
+use App\Models\ResponsibilityExemption;
 use App\Models\ResponsibilityGrant;
 use App\Models\Tenant;
 use App\Models\User;
@@ -169,4 +170,48 @@ test('a purpose granted to a parent duty type reaches the duties of its subtypes
     ResponsibilityGrant::factory()->forDutyType($parent)->of(RoleFactory::forPurpose(ResponsibilityPurpose::StudentRepresentation))->create();
 
     expect(resolver()->holdsAnywhere($holder, ResponsibilityPurpose::StudentRepresentation))->toBeTrue();
+});
+
+test('exempting one duty leaves its peers at the winning scope and exempting all of them falls back', function (): void {
+    $type = DutyType::factory()->create();
+    $office = Institution::factory()->for($this->tenant)->create();
+    [$first, $second] = Duty::factory()->count(2)->for($office)->create()->all();
+    $first->types()->attach($type);
+    $second->types()->attach($type);
+    $purpose = ResponsibilityPurpose::StudentRepCoordination;
+    $grant = ResponsibilityGrant::factory()->forDutyType($type)->forInstitution($this->institution)->create();
+    $fallback = coordinatorDuty('forTenant', $this->tenant);
+    $dutyIds = fn () => resolver()->dutiesFor($purpose, $this->institution)->modelKeys();
+
+    expect($dutyIds())->toEqualCanonicalizing([$first->id, $second->id]);
+    $exemption = ResponsibilityExemption::factory()->for($first, 'duty')->for($grant->role)->create();
+    expect($dutyIds())->toBe([$second->id])
+        ->and(ResponsibilityGrant::dutyIdsQuery(ResponsibilityGrant::query()->whereKey($grant->id))->pluck('duty_id')->all())->toBe([$second->id]);
+
+    ResponsibilityExemption::factory()->for($second, 'duty')->for($grant->role)->create();
+    expect($dutyIds())->toBe([$fallback->id])
+        ->and(resolver()->sourceFor($purpose, $this->institution))->toBe(ResponsibilityScope::Tenant);
+
+    $direct = ResponsibilityGrant::factory()->forDuty($first)->forInstitution($this->institution)->create();
+    expect($dutyIds())->toBe([$first->id]);
+    $direct->delete();
+
+    $exemption->delete();
+    expect($dutyIds())->toBe([$first->id]);
+});
+
+test('an institution grant with only an exempt duty does not win its scope', function (): void {
+    $office = Institution::factory()->for($this->tenant)->create();
+    $duty = Duty::factory()->for($office)->create();
+    $purpose = ResponsibilityPurpose::StudentRepCoordination;
+    $grant = ResponsibilityGrant::factory()->forWholeInstitution($office)->forInstitution($this->institution)->create();
+    $fallback = coordinatorDuty('forTenant', $this->tenant);
+
+    $duty->delete();
+    expect(resolver()->sourceFor($purpose, $this->institution))->toBe(ResponsibilityScope::Institution);
+    $duty->restore();
+
+    ResponsibilityExemption::factory()->for($duty)->for($grant->role)->create();
+
+    expect(resolver()->dutiesFor($purpose, $this->institution)->modelKeys())->toBe([$fallback->id]);
 });

@@ -8,8 +8,11 @@ use App\Listeners\QueueMailingListSync;
 use App\Models\Duty;
 use App\Models\MailingListSource;
 use App\Models\Pivots\Dutiable;
+use App\Models\ResponsibilityExemption;
+use App\Models\ResponsibilityGrant;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
+use App\Services\ResponsibilityResolver;
 use App\Support\Archive\ArchiveLock;
 use App\Support\Dutiables\DutiablePeriods;
 use App\Support\Dutiables\DutyAssignmentActor;
@@ -19,6 +22,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /** Moves everything a duplicate duty carries onto the kept one, then deletes the duplicate permanently; DutyMergeCoverageTest keeps the maps complete. */
 class MergeDuties
@@ -34,6 +38,7 @@ class MergeDuties
     /** duty_id columns repointed only where the kept duty has no row sharing these columns. */
     public const array REPOINT_DEDUPED = [
         'duty_duty_type' => ['duty_type_id'],
+        'responsibility_exemptions' => ['role_id'],
     ];
 
     /** Polymorphic owners: table => [morph name, columns shared with an existing kept row]. */
@@ -68,6 +73,12 @@ class MergeDuties
                     Duty::query()->with('institution')->whereKey([...$sourceIds, $kept->id])->get()->each(ArchiveLock::authorize(...));
                 }
 
+                if (self::bypassesExemptions([$kept->id, ...$sourceIds])) {
+                    throw ValidationException::withMessages([
+                        'source_duty_ids' => __('responsibilities.validation.merge_exemption_conflict'),
+                    ]);
+                }
+
                 $movedAssignments = Dutiable::query()->whereIn('duty_id', $sourceIds)->count();
                 // Model saves retain assignment events while reconciliation is paused. The callers authorize
                 // the merge as a whole, so a moved term is not checked again as a new assignment.
@@ -100,6 +111,7 @@ class MergeDuties
                     $source->forceDelete();
                 }
 
+                app(ResponsibilityResolver::class)->flush();
                 ProjectDutyResponsibilities::forDuties([$kept->id]);
 
                 activity()
@@ -129,6 +141,33 @@ class MergeDuties
         });
 
         return $actor === null ? DutyAssignmentActor::system($merge) : DutyAssignmentActor::as($actor, $merge);
+    }
+
+    /** @param list<string> $dutyIds */
+    public static function bypassesExemptions(array $dutyIds, bool $forUpdate = true): bool
+    {
+        $exemptions = ResponsibilityExemption::query()->whereIn('duty_id', $dutyIds)
+            ->lock($forUpdate ?: null)->get(['role_id', 'duty_id']);
+
+        if ($exemptions->isEmpty()) {
+            return false;
+        }
+
+        $direct = ResponsibilityGrant::query()
+            ->where('grantee_type', MorphMap::alias(Duty::class))
+            ->whereIn('grantee_id', $dutyIds)
+            ->whereIn('role_id', $exemptions->pluck('role_id')->unique())
+            ->lock($forUpdate ?: null)->get(['role_id', 'grantee_id', 'scope_type', 'scope_id'])
+            ->groupBy('role_id');
+
+        return $exemptions->contains(function (ResponsibilityExemption $exemption) use ($direct): bool {
+            $grants = $direct->get($exemption->role_id, collect());
+            $held = $grants->where('grantee_id', $exemption->duty_id);
+
+            return $grants->contains(fn (ResponsibilityGrant $grant): bool => ! $held
+                ->contains(fn (ResponsibilityGrant $existing): bool => $existing->scope_type === $grant->scope_type
+                    && $existing->scope_id === $grant->scope_id));
+        });
     }
 
     /** @return array<string, int> rows moved per table */

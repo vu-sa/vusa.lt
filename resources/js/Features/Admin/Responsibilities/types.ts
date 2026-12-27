@@ -17,6 +17,8 @@ export interface DutyResponsibilityItem {
   scope_type: GrantScopeValue | null;
   scope_name: string | null;
   missing_permissions: string[];
+  exempt: boolean;
+  can_exempt: boolean;
 }
 
 export interface DutyResponsibilitiesPayload {

@@ -10,6 +10,7 @@ use App\Models\Institution;
 use App\Models\Permission;
 use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\DutySuccession;
+use App\Models\ResponsibilityExemption;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -275,6 +276,18 @@ describe('folding a link into a rename', function (): void {
             ->and($former->getTranslation('name', 'lt'))->toBe('Informacijos koordinatorius')
             ->and($former->used_until->toDateString())->toBe('2020-06-30')
             ->and($this->duty->predecessors()->exists())->toBeFalse();
+    });
+
+    test('carries the predecessor exemption across a rename', function (): void {
+        $role = Role::factory()->create();
+        ResponsibilityGrant::factory()->forWholeInstitution($this->institution)->of($role)->create();
+        ResponsibilityExemption::factory()->for($this->oldName, 'duty')->for($role)->create();
+
+        asUser(makeAdminUser($this->tenant))->post(route('duties.predecessors.foldRename', [$this->duty, $this->linkId]))
+            ->assertSessionHasNoErrors();
+
+        expect($this->duty->responsibilityExemptions()->sole()->role_id)->toBe($role->id)
+            ->and($this->duty->roles()->whereKey($role->id)->exists())->toBeFalse();
     });
 
     test('keeps the old duty\'s change history on the duty', function (): void {

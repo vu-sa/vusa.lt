@@ -298,8 +298,7 @@ class ResponsibilityController extends AdminController
     {
         $grants = $role->grants()
             ->with(['scope', 'grantee' => fn (MorphTo $grantee) => $grantee
-                ->morphWith([Duty::class => ['institution:id,name,tenant_id', 'institution.tenant:id,shortname']])
-                ->morphWithCount([Institution::class => ['duties']])])
+                ->morphWith([Duty::class => ['institution:id,name,tenant_id', 'institution.tenant:id,shortname']])])
             ->get();
         $currentHolders = Duty::query()
             ->whereIn('id', $grants->where('grantee_type', MorphMap::alias(Duty::class))->pluck('grantee_id'))
@@ -341,7 +340,7 @@ class ResponsibilityController extends AdminController
                         'id' => $grant->id,
                         'type' => ['id' => (int) $type->id, 'title' => (string) $type->getTranslation('title', app()->getLocale())],
                         ...$grant->scopePayload(),
-                        'duties_count' => DB::table('duty_duty_type')->whereIn('duty_type_id', DutyType::withDescendantIds([$type->id]))->distinct()->count('duty_id'),
+                        'duties_count' => $this->reachedDutyCount($grant),
                         'needs_scope' => $grant->needsScope(),
                     ]];
                 })
@@ -359,7 +358,7 @@ class ResponsibilityController extends AdminController
                         'id' => $grant->id,
                         'institution' => ['id' => $institution->id, 'name' => (string) $institution->getTranslation('name', app()->getLocale())],
                         ...$grant->scopePayload(),
-                        'duties_count' => (int) $institution->duties_count,
+                        'duties_count' => $this->reachedDutyCount($grant),
                     ]];
                 })
                 ->values()
@@ -476,14 +475,16 @@ class ResponsibilityController extends AdminController
             return false;
         }
 
-        $duties = $actor->current_duties()->with('types:id')->get(['duties.id', 'duties.institution_id']);
+        return $actor->current_duties()
+            ->whereIn('duties.id', ResponsibilityGrant::dutyIdsQuery(ResponsibilityGrant::query()->whereKey($grant->id)))
+            ->exists();
+    }
 
-        return match ($grant->grantee_type) {
-            MorphMap::alias(Duty::class) => $duties->contains('id', $grant->grantee_id),
-            MorphMap::alias(DutyType::class) => in_array((int) $grant->grantee_id, DutyType::withAncestorIds($duties->flatMap(fn (Duty $duty): array => $duty->types->modelKeys())->values()->all()), true),
-            MorphMap::alias(Institution::class) => $duties->contains('institution_id', $grant->grantee_id),
-            default => false,
-        };
+    private function reachedDutyCount(ResponsibilityGrant $grant): int
+    {
+        return Duty::query()
+            ->whereIn('duties.id', ResponsibilityGrant::dutyIdsQuery(ResponsibilityGrant::query()->whereKey($grant->id)))
+            ->count();
     }
 
     /**

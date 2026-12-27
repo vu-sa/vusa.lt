@@ -112,7 +112,12 @@ class ProjectDutyResponsibilities
             ->whereIn('duties.id', $dutyIds)
             ->get(['duties.id as duty_id', 'grants.role_id']);
 
-        return self::group($direct->concat($viaType)->concat($viaInstitution));
+        $exemptions = DB::table('responsibility_exemptions')->whereIn('duty_id', $dutyIds)->get(['duty_id', 'role_id'])
+            ->groupBy('duty_id')->map(fn (Collection $rows): array => array_fill_keys($rows->pluck('role_id')->all(), true));
+        $inherited = $viaType->concat($viaInstitution)
+            ->reject(fn (object $row): bool => isset($exemptions[$row->duty_id][$row->role_id]));
+
+        return self::group($direct->concat($inherited));
     }
 
     /**

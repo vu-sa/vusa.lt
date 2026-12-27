@@ -384,6 +384,12 @@ class Duty extends Model implements AuthorizableContract, Commentable, GuardsFor
             ->withTimestamps();
     }
 
+    /** @return HasMany<ResponsibilityExemption, $this> */
+    public function responsibilityExemptions(): HasMany
+    {
+        return $this->hasMany(ResponsibilityExemption::class);
+    }
+
     /**
      * Responsibilities given to this duty itself; `roles()` also holds those it gets through its
      * types and institution.

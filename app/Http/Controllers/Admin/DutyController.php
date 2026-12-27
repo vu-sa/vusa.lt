@@ -157,7 +157,7 @@ class DutyController extends AdminController
             'studyPrograms' => Inertia::defer(fn () => DutyPanelPresenter::studyPrograms($this->studyProgramsFor($duty)), 'dutyPanels'),
             'lineage' => Inertia::defer(fn () => DutyPanelPresenter::lineage($duty, $user()), 'dutyPanels'),
             'cadences' => Inertia::defer(fn () => DutyPanelPresenter::cadences($duty), 'dutyPanels'),
-            'responsibilities' => Inertia::defer(fn () => DutyResponsibilityPresenter::payload($duty), 'dutyPanels'),
+            'responsibilities' => Inertia::defer(fn () => DutyResponsibilityPresenter::payload($duty, $user()), 'dutyPanels'),
             'quotaTenants' => Inertia::defer(fn () => DutyPanelPresenter::quotaTenants($duty), 'dutyPanels'),
             // Only the add sheet needs these; loaded when it opens.
             'responsibilityOptions' => Inertia::optional(function () use ($user, $duty) {

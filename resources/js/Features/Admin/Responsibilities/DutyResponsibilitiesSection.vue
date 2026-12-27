@@ -16,7 +16,7 @@
         {{ $t('responsibilities.duty.description') }}
       </p>
       <ul v-if="items.length" class="divide-y divide-border">
-        <li v-for="item in items" :key="item.id" class="flex min-h-12 items-start justify-between gap-3 py-2.5" data-testid="responsibility-row">
+        <li v-for="item in items" :key="item.id" class="flex min-h-12 items-start justify-between gap-3 py-2.5" :class="item.exempt && ROW_MUTED_CLASS" data-testid="responsibility-row">
           <span class="min-w-0">
             <Link :href="route('responsibilities.show', item.role_id)" class="text-sm font-medium text-foreground hover:underline">
               {{ item.title }}
@@ -26,6 +26,7 @@
               <span v-if="item.source !== 'duty'" data-testid="responsibility-source">
                 {{ $t(`responsibilities.duty.via_${item.source}`, { name: item.source_name ?? '' }) }}
               </span>
+              <span v-if="item.exempt">{{ $t('responsibilities.duty.not_applied') }}</span>
               <span v-if="item.scope_type">
                 {{ $t(`responsibilities.scopes.${item.scope_type}`) }}<template v-if="item.scope_name"> · {{ item.scope_name }}</template>
               </span>
@@ -48,6 +49,17 @@
             @click="removeTarget = item"
           >
             {{ $t('common.remove') }}
+          </Button>
+          <Button
+            v-else-if="canUpdate && item.can_exempt"
+            variant="ghost"
+            size="sm"
+            voice="sentence"
+            class="shrink-0 pointer-coarse:min-h-11"
+            data-testid="responsibility-toggle-exemption"
+            @click="toggleExemption(item)"
+          >
+            {{ $t(item.exempt ? 'responsibilities.duty.unexempt' : 'responsibilities.duty.exempt') }}
           </Button>
         </li>
       </ul>
@@ -161,6 +173,7 @@ import { Compass, Plus, TriangleAlert } from '@lucide/vue';
 
 import AccessChangeWarningDialog from '@/Components/AdminForms/AccessChangeWarningDialog.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
+import { ROW_MUTED_CLASS } from '@/Components/Collection/rowList';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import { ConfirmDialog, FormSegmentedControl, OverviewSection, SectionHeaderAction, SheetForm, type FormSegmentOption } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
@@ -254,5 +267,17 @@ function remove(): void {
       });
     });
   }
+}
+
+function toggleExemption(item: DutyResponsibilityItem): void {
+  guardedSubmit((acknowledge) => {
+    const data = { role_id: item.role_id, acknowledge_access_change: acknowledge };
+
+    if (item.exempt) {
+      router.delete(route('duties.responsibilities.unexempt', props.dutyId), { data, preserveScroll: true });
+    } else {
+      router.post(route('duties.responsibilities.exempt', props.dutyId), data, { preserveScroll: true });
+    }
+  });
 }
 </script>

@@ -195,6 +195,7 @@ return [
         'title' => 'pavadinimas',
         'description' => 'aprašymas',
         'permissions' => 'teisės',
+        'exemptions' => 'paveldėjimo išimtys',
         'grants' => 'kam suteikta',
         'users' => 'tiesiogiai turintys žmonės',
         'attachable_types' => 'priskiriami pareigybių tipai',

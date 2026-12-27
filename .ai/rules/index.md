@@ -59,7 +59,7 @@ Before planning or editing, check every row for a glob matching the file's path 
 | app/Http/Controllers/Public/**, app/Http/Controllers/PublicController.php, app/Providers/AppServiceProvider.php | .ai/rules/public-head.md |
 | resources/js/**/Public/** | .ai/rules/public.md |
 | app/Http/Requests/** | .ai/rules/requests.md |
-| app/Models/{Duty,DutyType,Role,ResponsibilityGrant}.php, app/Actions/ProjectDutyResponsibilities.php, app/Actions/MergeDuties.php, app/Http/Requests/DutyTypeRequest.php | .ai/rules/responsibilities.md |
+| app/Models/{Duty,DutyType,Role,ResponsibilityGrant,ResponsibilityExemption}.php, app/Actions/ProjectDutyResponsibilities.php, app/Actions/MergeDuties.php, app/Http/Requests/DutyTypeRequest.php | .ai/rules/responsibilities.md |
 | resources/js/Components/RichContent/** | .ai/rules/rich-content.md |
 | routes/api.php, routes/admin.php, routes/web.php, bootstrap/app.php | .ai/rules/routes.md |
 | routes/console.php, app/Jobs/**, app/Listeners/RecordTaskRuns.php, app/Services/Monitoring/** | .ai/rules/scheduling.md |

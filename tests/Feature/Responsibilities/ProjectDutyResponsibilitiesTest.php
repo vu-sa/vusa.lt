@@ -5,6 +5,7 @@ use App\Actions\ProjectDutyResponsibilities;
 use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Institution;
+use App\Models\ResponsibilityExemption;
 use App\Models\ResponsibilityGrant;
 use App\Models\Role;
 use App\Models\Tenant;
@@ -180,4 +181,25 @@ test('a trashed duty stops inheriting from its type and gets it back when restor
     $this->duty->restore();
 
     expect(roleIdsOf($this->duty))->toBe([$this->role->id]);
+});
+
+test('an institution exemption survives a removed grant and never cancels a direct grant', function (): void {
+    $grant = ResponsibilityGrant::factory()->forWholeInstitution($this->institution)->of($this->role)->create();
+    $otherDuty = Duty::factory()->for($this->institution)->create();
+    $exemption = ResponsibilityExemption::factory()->for($this->duty)->for($this->role)->create();
+
+    expect(roleIdsOf($this->duty))->toBe([])
+        ->and(roleIdsOf($otherDuty))->toBe([$this->role->id]);
+
+    $grant->delete();
+    ResponsibilityGrant::factory()->forWholeInstitution($this->institution)->of($this->role)->create();
+    $this->assertModelExists($exemption);
+    expect(roleIdsOf($this->duty))->toBe([]);
+
+    $direct = ResponsibilityGrant::factory()->forDuty($this->duty)->of($this->role)->create();
+    expect(roleIdsOf($this->duty))->toBe([$this->role->id]);
+    $direct->delete();
+    expect(roleIdsOf($this->duty))->toBe([]);
+
+    $this->artisan('responsibilities:project', ['--check' => true])->assertSuccessful();
 });

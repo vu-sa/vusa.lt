@@ -8,6 +8,7 @@ use App\Models\Duty;
 use App\Models\DutyType;
 use App\Models\Institution;
 use App\Models\InstitutionType;
+use App\Models\ResponsibilityExemption;
 use App\Models\ResponsibilityGrant;
 use App\Models\Tenant;
 use App\Models\User;
@@ -351,8 +352,12 @@ class ResponsibilityResolver
         }
 
         $direct = MorphMap::alias(Duty::class);
+        $exemptions = ResponsibilityExemption::query()
+            ->whereIn('role_id', $grants->where('grantee_type', '!=', $direct)->pluck('role_id')->unique())
+            ->get(['role_id', 'duty_id'])
+            ->toBase()->groupBy('role_id')->map(fn (SupportCollection $rows): array => $rows->pluck('duty_id')->all());
 
-        return $grants->mapWithKeys(function (ResponsibilityGrant $grant) use ($direct, $dutyType, $institution, $descendants, $byType, $byInstitution): array {
+        return $grants->mapWithKeys(function (ResponsibilityGrant $grant) use ($direct, $dutyType, $institution, $descendants, $byType, $byInstitution, $exemptions): array {
             $ids = match ($grant->grantee_type) {
                 $direct => [$grant->grantee_id],
                 $dutyType => collect($descendants->get($grant->grantee_id, []))
@@ -363,7 +368,9 @@ class ResponsibilityResolver
                 default => [],
             };
 
-            return [$grant->id => $ids];
+            return [$grant->id => $grant->grantee_type === $direct
+                ? $ids
+                : array_values(array_diff($ids, $exemptions->get($grant->role_id, [])))];
         })->all();
     }
 
