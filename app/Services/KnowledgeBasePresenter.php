@@ -127,7 +127,7 @@ class KnowledgeBasePresenter
     /**
      * The record page: the item plus everything its wiki links need.
      *
-     * @return array{linkedPages: array<string, PageSummary>, related: list<PageSummary>, subjects: list<array{id: string, type: string, title: string, url: string|null}>, materials: list<MaterialPayload>, structures: list<array{graph: string, node: string|null, links: array<string, array{title: string, url: string}>}>}
+     * @return array{linkedPages: array<string, PageSummary>, related: list<PageSummary>, subjects: list<array{id: string, type: string, title: string, url: string|null}>, materials: list<MaterialPayload>, structures: list<array{graph: string, node: string|null, links: array<string, array{title: string, url: string, summary: string}>}>}
      */
     public static function pageContext(KnowledgeItem $item, string $locale, ?User $viewer = null): array
     {
@@ -149,16 +149,16 @@ class KnowledgeBasePresenter
     }
 
     /**
-     * The article each node of a graph stands for, keyed by node id, so a node can open it.
+     * The article each node of a graph stands for, keyed by node id, so a node can describe and open it.
      *
-     * @return array<string, array{title: string, url: string}>
+     * @return array<string, array{title: string, url: string, summary: string}>
      */
     public static function graphLinks(string $graph, string $locale): array
     {
         return KnowledgeItemStructureNode::query()->where('graph', $graph)->whereNotNull('node')
-            ->whereHas('item', fn ($query) => $query->active())->with('item:id,title')->get()
+            ->whereHas('item', fn ($query) => $query->active())->with('item:id,title,summary')->get()
             ->mapWithKeys(fn (KnowledgeItemStructureNode $place): array => [
-                (string) $place->node => ['title' => (string) $place->item->getTranslation('title', $locale), 'url' => route('knowledgeItems.show', $place->item)],
+                (string) $place->node => ['title' => (string) $place->item->getTranslation('title', $locale), 'url' => route('knowledgeItems.show', $place->item), 'summary' => self::plain($place->item->getTranslation('summary', $locale))],
             ])->all();
     }
 

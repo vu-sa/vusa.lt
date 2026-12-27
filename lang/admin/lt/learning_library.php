@@ -36,7 +36,9 @@ return [
             'importance' => 'Svarba',
         ],
         'link' => ['broken' => 'Nuoroda neveikia', 'ok' => 'Nuoroda veikia'],
+        'visibility' => ['shown' => 'Rodomi', 'hidden' => 'Nerodomi'],
         'filters' => [
+            'visibility' => 'Matomumas',
             'link' => 'Nuoroda',
             'audience' => 'Kam skirta',
             'section' => 'Skyrius',

@@ -19,11 +19,11 @@ export interface Point {
   y: number;
 }
 
+/** Names and structure only: what a body is comes from its Wiki article. */
 export interface GraphNodeDef {
   id: string;
   kind: NodeKind;
   label: Localized;
-  description?: Localized;
   /** Absolute https:// address only. */
   url?: string;
   /** Omitted: every handle; a group without them gets one source and one target handle. */
