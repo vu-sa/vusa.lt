@@ -27,7 +27,7 @@ describe('useCollectionRecordActions', () => {
   });
 
   it('archives through its dialog, and marks the row archived once done', () => {
-    const source = { refresh: vi.fn(), patchItems: vi.fn() };
+    const source = { refresh: vi.fn(), hideItems: vi.fn(), patchItems: vi.fn() };
     const actions = useCollectionRecordActions({ routePrefix: 'dutyTypes', source, canArchive: () => true });
     const archive = actions.rowActions({ id: 7 }, 'Pirmininkas: laikinas', false).find(action => action.key.startsWith('archive:'));
 
