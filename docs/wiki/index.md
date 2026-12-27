@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Wiki
-last_reviewed: 2026-11-11
+last_reviewed: 2026-12-27
 tests:
   - tests/Feature/System/AdminNavigationCatalogTest.php
   - tests/Feature/Admin/Learning/KnowledgeItemsTest.php
@@ -11,9 +11,9 @@ tests:
 
 Darbo sritis **Wiki** – VU SA žinių bazė: kas yra kas VU SA ir universitete, ką reiškia sąvokos ir
 santrumpos, kokie dokumentai svarbūs ir kaip visa tai susiję. Sritis rodoma **visiems** naudotojams,
-o tai, kas svarbiausia būtent tau, iškeliama pagal tavo pareigas.
+o tai, kas svarbiausia būtent tau, surinkta [Mokymosi kelyje](/wiki/kelias).
 
-<DocScreenshot name="wiki-home" alt="Wiki pradžios puslapis su paieška, svarbiausiais įrašais ir skyriais" caption="Wiki pradžia: paieška, tau svarbiausi įrašai ir temų skyriai." href="/mano/knowledge" />
+<DocScreenshot name="wiki-home" alt="Wiki pradžios puslapis su paieška ir skyriais" caption="Wiki pradžia: paieška, nuoroda į tavo skaitinius ir skyriai." href="/mano/knowledge" />
 
 <ChangelogNote date="2026-11-13" title="Wiki">
 
@@ -25,11 +25,11 @@ kitą nurodo tekste, o Wiki turi savo sritį darbo sričių pasirinkime.
 | Skiltis | Adresas | Kas mato |
 |---|---|---|
 | [Wiki](/wiki/straipsniai#pradzia) | `/mano/knowledge` | Visi |
-| [Tau skirti įrašai](/wiki/straipsniai#tau-skirti-straipsniai) | `/mano/knowledge/for-you` | Visi |
+| [Mokymosi kelias](/wiki/kelias) | `/mano/learning` | Visi |
+| [Mokymai](/wiki/mokymai) | `/mano/knowledge/trainings` | Visi |
 | [Rodyklė A–Ž](/wiki/straipsniai#rodykle) | `/mano/knowledge/a-z` | Visi |
-| [Sąvokų žemėlapis](/wiki/straipsniai#zemelapis) | `/mano/knowledge/graph` | Visi |
 | [Biblioteka](/wiki/straipsniai#biblioteka) | `/mano/knowledge/library` | Wiki redaktoriai ir Mokymosi kelio tvarkytojai |
-| Kelio žingsniai | `/mano/learning/library` | Turintys teisę kurti arba redaguoti kelio žingsnius; [gidas](/mano/kelias#teises) |
+| Kelio žingsniai | `/mano/learning/library` | Turintys teisę kurti arba redaguoti kelio žingsnius; [gidas](/wiki/kelias#teises) |
 
-Wiki taip pat pasiekiama iš [Mokymosi kelio](/mano/kelias): kelio viršuje esantis blokas rodo, kiek tau
-būtinų įrašų jau perskaityta, ir siūlo kitą skaitinį.
+Įrašai paaiškina sąvokas ir institucijas, **Mokymuose** laikomos konkrečių mokymų skaidrės ir įrašai, o
+**Mokymosi kelyje** rodoma, ką iš viso to verta padaryti ir perskaityti būtent tau.
