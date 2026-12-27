@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Darbotvarkės klausimai
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 tests:
   - tests/Feature/Meetings/AgendaItemConfirmationTest.php
   - tests/Feature/Meetings/PendingAgendaItemsTest.php
@@ -169,6 +169,11 @@ sprendimą ir studentų balsą. Jis išsijungia pats, jei kuris nors iš jų pak
 reiškia, kad sprendimas įvertintas kaip nei naudingas, nei žalingas. Tuščias laukas klausimo
 užpildymui įtakos neturi ir skaitantiems nerodomas.
 
+Kai atsakymas nesiderina su rezultatu, pavyzdžiui, studentai nepritarė, klausimas priimtas, o žymima
+**Palanku**, jo mygtukas rodomas punktyru. Paspaudus pirmą kartą klausiama, ar tikrai, ir niekas neišsaugoma;
+paspaudus antrą kartą atsakymas pažymimas. Jei studentų pozicija dar neįrašyta, siūloma ją parašyti, kad vėliau
+būtų aišku, kodėl studentai taip vertino.
+
 <ChangelogNote date="2026-12-27" title="Nauda studentams neprivaloma">
 
 Anksčiau klausimas likdavo neužpildytas, kol nepažymėta nauda studentams, o **Bendru sutarimu** ją
@@ -279,12 +284,15 @@ Prieš patvirtinimą:
 2. Papildyk studentų poziciją. Patvirtinti galima ir be jos, bet vėliau ji padeda suprasti, kodėl studentai
    taip balsavo.
 3. Klausimo puslapio dėžutėje **Nepatvirtinta** pasitikrink, ar nieko netrūksta. Prie tuščių dalių yra mygtukas
-   **Užpildyti**.
+   su veiksmu, pavyzdžiui, **Pažymėti balsus** arba **Įrašyti studentų poziciją**.
+4. Ten pat pažiūrėk, kas gaus pranešimą. Jei parašyta **Niekas kitas pranešimo negaus**, kitos institucijos
+   atstovams pranešk pats: sistemoje jai nepriskirtas nei sekretorius, nei studentų atstovai.
 
 Tada:
 
 - **Vienas klausimas** – toje pačioje dėžutėje spausk **Patvirtinti**. Jei klausimą toliau svarstys kita
-  institucija, mygtukas vadinasi **Patvirtinti ir perduoti**, o šalia nurodyta kam.
+  institucija, mygtukas vadinasi **Patvirtinti ir perduoti**, o šalia nurodyta kam. Kuri institucija klausimą svarstytų
+  toliau, po balsavimu parašyta dar prieš pažymint rezultatą.
 - **Visas posėdis** – posėdžio puslapio viršuje, pranešime apie nepatvirtintus klausimus, spausk **Patvirtinti visus**, peržiūrėk klausimų sąrašą ir patvirtink.
   Patvirtinami tik užpildyti klausimai.
 
@@ -318,7 +326,7 @@ Paspaudus klausimą, jo vardas ir pavardė, pareigos ir procedūra įrašomi į 
 pataisyti. Balsavimas ir studentų pozicija neperkeliami: naujos institucijos atstovai juos pildo patys.
 
 Abu klausimai lieka susieti. Naujajame rodomas **Ankstesnis svarstymas** su sprendimu ir studentų balsu,
-o ankstesniame – kas klausimą **Toliau svarsto**. Atverti kitą klausimą gali tik tie, kas turi prieigą prie
+o ankstesniame – kas klausimą **Toliau svarsto** ir kada jai pranešta. Atverti kitą klausimą gali tik tie, kas turi prieigą prie
 jo posėdžio.
 
 Jei klausimo svarstyti nereikia, jo meniu **⋯** spausk **Nereikia svarstyti**. Tokie klausimai lieka sąrašo

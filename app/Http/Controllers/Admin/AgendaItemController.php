@@ -161,7 +161,7 @@ class AgendaItemController extends AdminController
         return Inertia::render('Admin/Representation/ShowAgendaItem', [
             ...($readOnly ? [] : [
                 'handoff' => $live(fn () => PendingAgendaItemsPresenter::handoff($agendaItem, $request->user())),
-                'confirmation' => $live(fn () => AgendaItemPresenter::confirmation($agendaItem, $meetingCompletionService)),
+                'confirmation' => $live(fn () => AgendaItemPresenter::confirmation($agendaItem, $meetingCompletionService, $request->user())),
             ]),
             'agendaItem' => $live(fn () => AgendaItemPresenter::editable($agendaItem, includeTemplateData: ! $readOnly)),
             'siblingAgendaItems' => $live(fn () => $siblingAgendaItems),

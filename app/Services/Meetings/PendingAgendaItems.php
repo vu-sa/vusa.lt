@@ -21,11 +21,15 @@ use Illuminate\Support\Facades\Gate;
 /**
  * @phpstan-import-type PassRules from InstitutionRelationService
  *
- * @phpstan-type Row array{id: string, title: string, template: AgendaItemTemplate, template_data: array<string, string|null>, origin: array{id: string, name: string}, receiver: array{id: string, name: string}, confirmed_at: string, url: string|null}
+ * @phpstan-type Row array{id: string, title: string, template: AgendaItemTemplate|null, template_data: array<string, string|null>, origin: array{id: string, name: string}, receiver: array{id: string, name: string}, confirmed_at: string, url: string|null}
+ * @phpstan-type OpenEntry array{item: AgendaItem, origin: Institution, receiver: Institution, confirmed_at: Carbon|null, handoff: AgendaItemHandoff|null}
  * @phpstan-type Entry array{item: AgendaItem, origin: Institution, receiver: Institution, confirmed_at: Carbon, handoff: AgendaItemHandoff|null}
  */
 final readonly class PendingAgendaItems
 {
+    /** Rule key for items without a template. The engine follows it, but no form accepts it yet (InstitutionPassesRequest). */
+    public const string PLAIN = 'plain';
+
     public const array ITEM_RELATIONS = ['votes', 'meeting.institutions', 'meeting.tenants'];
 
     public function __construct(private InstitutionRelationService $relations) {}
@@ -40,6 +44,12 @@ final readonly class PendingAgendaItems
     public function hasRules(array $receiverIds): bool
     {
         return array_intersect_key($this->relations->passRules(), array_flip($receiverIds)) !== [];
+    }
+
+    /** An item without a template is confirmed only to pass it on, never to finish it. */
+    public function passesWithoutTemplate(AgendaItem $item): bool
+    {
+        return $item->template === null && ($item->confirmed_at !== null || $this->receiversIfAdopted($item) !== []);
     }
 
     public function canHandle(User $user, Institution $institution): bool
@@ -70,7 +80,7 @@ final readonly class PendingAgendaItems
             ->whereHas('votes', fn (Builder $query) => $query->where('decision', VoteValue::Positive->value))
             ->when($itemIds !== null, fn (Builder $query) => $query->whereKey($itemIds))
             ->with(['votes:id,agenda_item_id,is_main,decision', 'meeting.institutions', 'meeting.tenants'])
-            ->get(['id', 'meeting_id', 'type', 'is_private', 'template', 'template_data', 'confirmed_at', 'confirmed_by']);
+            ->get(['id', 'meeting_id', 'type', 'title', 'public_title', 'is_private', 'template', 'template_data', 'confirmed_at', 'confirmed_by']);
 
         if ($items->isEmpty()) {
             return [];
@@ -78,7 +88,7 @@ final readonly class PendingAgendaItems
 
         $entries = [];
         foreach ($this->matchingEntries($items, $rules, $onlyUnnotified) as $entry) {
-            if ($entry['confirmed_at'] !== null) {
+            if ($entry['confirmed_at'] !== null && $this->hasAcceptedDecision($entry['item'])) {
                 $entries[] = $entry;
             }
         }
@@ -86,8 +96,8 @@ final readonly class PendingAgendaItems
         return $this->oldestFirst($entries);
     }
 
-    /** @return list<Institution> */
-    public function receiversOnceConfirmed(AgendaItem $item): array
+    /** @return list<OpenEntry> */
+    public function entriesOnceConfirmed(AgendaItem $item): array
     {
         $item->loadMissing('meeting.institutions.types', 'votes');
         $meeting = $item->meeting;
@@ -95,19 +105,41 @@ final readonly class PendingAgendaItems
             return [];
         }
 
+        return $this->hasAcceptedDecision($item) ? $this->entriesFor($item, $meeting) : [];
+    }
+
+    /**
+     * Known before the vote, so an editor sees where the item goes if it is adopted.
+     *
+     * @return list<Institution>
+     */
+    public function receiversIfAdopted(AgendaItem $item): array
+    {
+        $item->loadMissing('meeting.institutions', 'votes');
+        $refused = $item->outcomeVotes()->contains(fn (Vote $vote): bool => $vote->decision !== null && $vote->decision !== VoteValue::Positive->value);
+        if ($item->meeting === null || $refused || $item->type !== AgendaItemType::Voting) {
+            return [];
+        }
+
+        return array_column($this->entriesFor($item, $item->meeting), 'receiver');
+    }
+
+    /** @return list<OpenEntry> */
+    private function entriesFor(AgendaItem $item, Meeting $meeting): array
+    {
         $origins = array_flip($meeting->institutions->modelKeys());
         $rules = array_filter(array_map(
             fn (array $receiverRules): array => array_intersect_key($receiverRules, $origins),
             $this->relations->passRules(),
         ));
 
-        return $rules === [] ? [] : array_column($this->matchingEntries(new Collection([$item]), $rules, false), 'receiver');
+        return $rules === [] ? [] : $this->matchingEntries(new Collection([$item]), $rules, false);
     }
 
     /**
      * @param  Collection<int, AgendaItem>  $items
      * @param  PassRules  $rules
-     * @return list<array{item: AgendaItem, origin: Institution, receiver: Institution, confirmed_at: Carbon|null, handoff: AgendaItemHandoff|null}>
+     * @return list<OpenEntry>
      */
     private function matchingEntries(Collection $items, array $rules, bool $onlyUnnotified): array
     {
@@ -120,7 +152,7 @@ final readonly class PendingAgendaItems
 
         $entries = [];
         foreach ($items as $item) {
-            if ($item->meeting === null || ! $this->hasAcceptedDecision($item)) {
+            if ($item->meeting === null) {
                 continue;
             }
 
@@ -175,7 +207,7 @@ final readonly class PendingAgendaItems
         $query->whereNotIn('id', $handled)->where(function (Builder $any) use ($originsByRule): void {
             foreach ($originsByRule as ['template' => $template, 'filter' => $filter, 'origins' => $origins]) {
                 $any->orWhere(function (Builder $rule) use ($template, $filter, $origins): void {
-                    $rule->where('template', $template)
+                    $rule->where('template', $template === self::PLAIN ? null : $template)
                         ->whereHas('meeting.institutions', fn (Builder $institutions) => $institutions->whereKey($origins));
                     foreach ($filter as $field => $values) {
                         $rule->whereIn("template_data->{$field}", $values);
@@ -222,10 +254,7 @@ final readonly class PendingAgendaItems
     /** @param array<string, array<string, array<string, list<string>>>> $rules */
     private function matchingOrigin(AgendaItem $item, array $rules): ?Institution
     {
-        $template = $item->template?->value;
-        if ($template === null) {
-            return null;
-        }
+        $template = $item->template->value ?? self::PLAIN;
 
         return $item->meeting?->institutions->first(function (Institution $origin) use ($item, $rules, $template): bool {
             $filter = $rules[$origin->id][$template] ?? null;
@@ -236,7 +265,7 @@ final readonly class PendingAgendaItems
 
     private function hasAcceptedDecision(AgendaItem $item): bool
     {
-        if ($item->type !== AgendaItemType::Voting || ! $item->template?->definition()->isFilled($item->template_data ?? [])) {
+        if ($item->type !== AgendaItemType::Voting || $item->template?->definition()->isFilled($item->template_data ?? []) === false) {
             return false;
         }
 

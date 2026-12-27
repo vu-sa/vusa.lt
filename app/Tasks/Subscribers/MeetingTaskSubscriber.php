@@ -2,6 +2,7 @@
 
 namespace App\Tasks\Subscribers;
 
+use App\Actions\ResolveAgendaCompletionAudience;
 use App\Actions\ResolveMeetingNotificationAudience;
 use App\Actions\ResolveTaskAssignees;
 use App\Events\MeetingFullyCreated;
@@ -304,17 +305,7 @@ class MeetingTaskSubscriber
     {
         $meeting->load(['institutions.tenant']);
 
-        ['overseers' => $overseers, 'followers' => $followers] = ResolveMeetingNotificationAudience::split($meeting);
-
-        // The task's own people already get TaskAutoCompleted, and the completer needs no news.
-        $taskCarriers = $task->notifiableUsers();
-        $privateItems = $meeting->agendaItems->where('is_private', true);
-        $privateItems->each(fn (AgendaItem $item) => $item->setRelation('meeting', $meeting));
-        $shouldHear = fn (User $user): bool => ! $user->is($completedBy)
-            && ! $taskCarriers->contains('id', $user->id)
-            && $privateItems->every(fn (AgendaItem $item): bool => AgendaItemPresenter::canRead($item, $user));
-        $overseers = $overseers->filter($shouldHear);
-        $followers = $followers->filter($shouldHear);
+        ['overseers' => $overseers, 'followers' => $followers] = ResolveAgendaCompletionAudience::execute($meeting, $task, $completedBy);
 
         if ($overseers->isNotEmpty()) {
             Notification::send($overseers, new MeetingAgendaCompletedNotification($meeting, $completedBy));

@@ -64,5 +64,5 @@ const voteStatus = (value: string | null): StatusPresentation | undefined => (va
 
 const nextState = (item: AgendaItemHandoff['to'][number]) => (item.status === 'listed'
   ? $t('pending_agenda.next_listed', { date: formatDate(item.meeting_date, { format: 'short' }) })
-  : $t(`pending_agenda.next_${item.status}`));
+  : [$t(`pending_agenda.next_${item.status}`), item.notified_at && $t('pending_agenda.next_notified', { date: formatNearDate(item.notified_at) })].filter(Boolean).join(' · '));
 </script>

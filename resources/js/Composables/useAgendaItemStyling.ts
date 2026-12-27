@@ -80,6 +80,13 @@ export function isVoteComplete(vote: Vote, requiresStudentPerspective = true): b
   return Boolean(vote.decision) && (!requiresStudentPerspective || Boolean(vote.student_vote));
 }
 
+/** A benefit at odds with the result: harm from a decision the students wanted, or good from one they opposed. */
+export function isUnexpectedBenefit({ decision, student_vote: studentVote }: Pick<Vote, 'decision' | 'student_vote'>, benefit: VoteValue): boolean {
+  const judged = [decision, studentVote, benefit].every(value => value === 'positive' || value === 'negative');
+
+  return judged && (decision === studentVote) !== (benefit === 'positive');
+}
+
 /** The outcome a single vote records; an item's status combines these (see getAgendaItemStatus). */
 export function getVoteStatus(vote: Vote, requiresStudentPerspective = true): AgendaItemStatus {
   if (vote.decision !== 'positive' && vote.decision !== 'negative' && vote.decision !== 'neutral') {

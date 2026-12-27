@@ -12,7 +12,11 @@
         </h3>
         <AdminVotingHelpButton />
       </div>
-      <AgendaItemVotes :form :editable :requires-student-perspective @manage="emit('manageVotes')" />
+      <AgendaItemVotes :form :editable :requires-student-perspective @manage="emit('manageVotes')" @unexpected-benefit="emit('unexpectedBenefit')" />
+      <p v-if="nextIfAdopted.length" class="flex items-start gap-2 text-sm text-muted-foreground" data-testid="agenda-item-if-adopted">
+        <CornerUpRight class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <span class="min-w-0 wrap-anywhere">{{ $t('agenda_confirmation.if_adopted', { institutions: nextIfAdopted.join(', ') }) }}</span>
+      </p>
     </section>
   </div>
 </template>
@@ -20,7 +24,7 @@
 <script setup lang="ts">
 import type { InertiaForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Vote } from '@lucide/vue';
+import { CornerUpRight, Vote } from '@lucide/vue';
 
 import AdminVotingHelpButton from '@/Components/AgendaItems/AdminVotingHelpButton.vue';
 import AgendaItemVotes from '@/Components/AgendaItems/AgendaItemVotes.vue';
@@ -32,13 +36,17 @@ withDefaults(defineProps<{
   editable?: boolean;
   /** False for VU SA's own bodies: only the outcome is recorded, not a student position. */
   requiresStudentPerspective?: boolean;
+  /** Bodies that consider the item next if it is adopted. */
+  nextIfAdopted?: string[];
 }>(), {
   editable: false,
+  nextIfAdopted: () => [],
   requiresStudentPerspective: true,
 });
 
 const emit = defineEmits<{
   manageVotes: [];
+  unexpectedBenefit: [];
 }>();
 
 // The branded section heading (OverviewSection's home variant), kept inline for the anchors.

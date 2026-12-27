@@ -1,5 +1,5 @@
 import type { Notification } from '@/Composables/useNotificationFormatting';
-import { at } from '@/Pages/Admin/recordPageFixtures';
+import { at, people } from '@/Pages/Admin/recordPageFixtures';
 import type { AgendaItemConfirmation, AgendaItemHandoff, InstitutionPendingAgendaItems, PendingAgendaItem } from '@/Types/PendingAgendaItem';
 import type { PassTemplateOption, RelationshipLinkRow } from '@/Components/Relationships/types';
 import { InstitutionRelationKind } from '@/Types/enums';
@@ -44,8 +44,12 @@ export const pendingForCentral = (overrides: Partial<InstitutionPendingAgendaIte
 
 /** The faculty item filled in, then confirmed, which is what passes it on. */
 export const facultyConfirmation = (confirmed: boolean): AgendaItemConfirmation => (confirmed
-  ? { ready: true, confirmed_at: handoffCase.facultyMeeting, confirmed_by: 'Luna Meilūnaitė', passes_to: [] }
-  : { ready: true, confirmed_at: null, confirmed_by: null, passes_to: [handoffCase.central.name] });
+  ? { ready: true, confirmed_at: handoffCase.facultyMeeting, confirmed_by: 'Luna Meilūnaitė', passes_to: [], if_adopted: [], completes_agenda: null }
+  : { ready: true, confirmed_at: null, confirmed_by: null, passes_to: [{
+      institution: handoffCase.central.name,
+      recipients: people(2).map(({ id, name, profile_photo_path }) => ({ id: String(id), name, profile_photo_path: profile_photo_path ?? null })),
+      already_notified: false,
+    }], if_adopted: [handoffCase.central.name], completes_agenda: null });
 
 /** The faculty item's page: first waiting, later with the central commission's decision. */
 export const handoffFromFaculty = (state: 'waiting' | 'decided'): AgendaItemHandoff => ({
@@ -56,6 +60,7 @@ export const handoffFromFaculty = (state: 'waiting' | 'decided'): AgendaItemHand
     meeting_date: state === 'waiting' ? null : handoffCase.centralMeeting,
     decision: state === 'waiting' ? null : 'positive',
     url: state === 'waiting' ? null : `/mano/agendaItems/${handoffCase.centralItemId}`,
+    notified_at: state === 'waiting' ? handoffCase.facultyMeeting : null,
   }],
 });
 

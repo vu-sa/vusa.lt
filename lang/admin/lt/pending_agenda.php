@@ -16,6 +16,7 @@ return [
     'decision' => 'Sprendimas',
     'student_vote' => 'Studentai',
     'next_waiting' => 'Laukia svarstymo',
+    'next_notified' => 'pranešta :date',
     'next_dismissed' => 'Nesvarstys',
     'next_listed' => ':date posėdis',
     'passes' => 'Perduodami klausimai',

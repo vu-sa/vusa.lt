@@ -16,6 +16,7 @@ return [
     'decision' => 'Decision',
     'student_vote' => 'Students',
     'next_waiting' => 'Waiting to be considered',
+    'next_notified' => 'notified :date',
     'next_dismissed' => 'Won’t be considered',
     'next_listed' => ':date meeting',
     'passes' => 'Items passed on',

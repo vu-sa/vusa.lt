@@ -62,6 +62,8 @@ With `AgendaTemplateDefinition::requiresConfirmation()` a filled-in item is comp
 `App\Services\Meetings\PendingAgendaItems` is the only answer: a confirmed templated voting item, every outcome vote accepted, matching the link's `passes` rule. `agenda_item_handoffs` stores only what people did, never that an item waits.
 - Rows carry the template's `carriedFields()`; the earlier vote and reasoning are reached only through the original item and its policy. Whoever records the receiving body's meetings sees the rows without access to the original.
 - Notifications never name the person. Creation goes through `CreateAgendaItems`, which locks the origin.
+- `AgendaItemPresenter::confirmation()` shows who will be told before anyone confirms. It reads the same audiences as the sending code (`GetAgendaHandoffRecipients`, `ResolveAgendaCompletionAudience`), so change those, never the preview.
+- Items without a template can follow a `PendingAgendaItems::PLAIN` rule, switched off: `InstitutionPassesRequest` refuses the key. Turning it on needs the relationship form to offer it and `PendingAgendaPicker` to add a row without a template schema.
 
 ## Meeting::outcomeSummary() is the one answer to how a meeting went
 Search, the Gantt, public pages, lists and previews read it. It counts agenda items by their outcome votes; a consensus counts as matching. Never recount in the frontend: `MeetingOutcome` renders it, and `getAgendaItemStatus()` stays per item.

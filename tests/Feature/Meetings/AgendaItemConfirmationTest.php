@@ -15,6 +15,8 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Vote;
 use App\Notifications\AgendaItemsWaitingNotification;
+use App\Notifications\MeetingAgendaCompletedNotification;
+use App\Notifications\TaskAutoCompletedNotification;
 use App\Services\AgendaItemPresenter;
 use App\Services\MeetingCompletionService;
 use App\Services\Meetings\IncompleteMeetingQueries;
@@ -242,19 +244,21 @@ test('the record exposes the exact confirmation prop to a full viewer', function
     $show = route('agendaItems.show', $this->item);
     $this->vote->update(['decision' => null]);
     asUser($this->editor)->get($show)->assertInertia(fn (Assert $page) => $page
-        ->where('confirmation', ['ready' => false, 'confirmed_at' => null, 'confirmed_by' => null, 'passes_to' => []])
+        ->where('confirmation', ['ready' => false, 'confirmed_at' => null, 'confirmed_by' => null, 'passes_to' => [], 'if_adopted' => [(string) $this->receiver->name], 'completes_agenda' => null])
         ->where('siblingAgendaItems.0.missing.type', 'agenda_item_vote_missing')->etc());
 
     $this->vote->update(['decision' => 'positive']);
     asUser($this->editor)->get($show)->assertInertia(fn (Assert $page) => $page
-        ->where('confirmation', ['ready' => true, 'confirmed_at' => null, 'confirmed_by' => null, 'passes_to' => [(string) $this->receiver->name]])
+        ->where('confirmation', ['ready' => true, 'confirmed_at' => null, 'confirmed_by' => null, 'passes_to' => [
+            ['institution' => (string) $this->receiver->name, 'recipients' => [], 'already_notified' => false],
+        ], 'if_adopted' => [(string) $this->receiver->name], 'completes_agenda' => ['recipients' => [], 'followers' => 0]])
         ->where('siblingAgendaItems.0.missing.type', 'agenda_item_confirmation_missing')->etc());
 
     asUser($this->editor)->post(route('agendaItems.confirmation.store', $this->item))->assertRedirect();
     asUser($this->editor)->get($show)->assertInertia(fn (Assert $page) => $page
         ->where('confirmation', [
             'ready' => true, 'confirmed_at' => $this->item->fresh()->confirmed_at->toISOString(),
-            'confirmed_by' => $this->editor->name, 'passes_to' => [],
+            'confirmed_by' => $this->editor->name, 'passes_to' => [], 'if_adopted' => [], 'completes_agenda' => null,
         ])->where('siblingAgendaItems.0.missing', null)->missing('agendaItem.confirmed_at')->missing('agendaItem.confirmed_by')->etc());
 
     $plain = AgendaItem::factory()->for($this->meeting)->informational()->create();
@@ -420,3 +424,35 @@ test('resaving the same main vote through its controller keeps confirmation', fu
 
     expect($this->item->fresh()->confirmed_by)->toBe($this->editor->id);
 });
+
+test('the people shown before confirming are the ones who get the messages', function (): void {
+    [$recipient, $colleague] = User::factory()->count(2)->create()->all();
+    addAgendaConfirmationRepresentative($recipient, $this->receiver);
+    addAgendaConfirmationRepresentative($this->editor, $this->receiver);
+    addAgendaConfirmationRepresentative($colleague, $this->origin);
+    $this->meeting->tasks()->sole()->users()->sync([$this->editor->id, $colleague->id]);
+
+    $preview = fn (): array => AgendaItemPresenter::confirmation($this->item->fresh(), app(MeetingCompletionService::class), $this->editor);
+    $shown = $preview();
+
+    expect(array_column($shown['passes_to'][0]['recipients'], 'id'))->toBe([$recipient->id])
+        ->and(array_column($shown['completes_agenda']['recipients'], 'id'))->toContain($colleague->id)->not->toContain($this->editor->id);
+
+    asUser($this->editor)->post(route('agendaItems.confirmation.store', $this->item))->assertRedirect();
+
+    Notification::assertSentTo($recipient, AgendaItemsWaitingNotification::class);
+    foreach ($shown['completes_agenda']['recipients'] as $person) {
+        $user = User::query()->findOrFail($person['id']);
+        expect(Notification::sent($user, TaskAutoCompletedNotification::class)->count() + Notification::sent($user, MeetingAgendaCompletedNotification::class)->count())->toBe(1);
+    }
+
+    asUser($this->editor)->delete(route('agendaItems.confirmation.destroy', $this->item));
+    expect($preview()['passes_to'][0]['already_notified'])->toBeTrue();
+});
+
+test('the next body is named before the vote and withdrawn once the item is refused', function (?string $decision, bool $named): void {
+    $this->vote->update(['decision' => $decision, 'student_vote' => null]);
+
+    expect(array_column(app(PendingAgendaItems::class)->receiversIfAdopted($this->item->fresh()), 'id'))
+        ->toBe($named ? [$this->receiver->id] : []);
+})->with([[null, true], ['positive', true], ['negative', false], ['neutral', false]]);

@@ -177,7 +177,6 @@ return [
         'manage_votes' => 'Tvarkyti balsavimus',
         'manage_votes_description' => 'Balsavimų klausimai, pastabos, tvarka ir pagrindinis balsavimas.',
         'change_answer' => 'Keisti',
-        'optional' => 'neprivaloma',
         'type_question' => [
             'meeting_past' => 'Kaip šis klausimas buvo svarstomas posėdyje?',
             'meeting_upcoming' => 'Kaip šis klausimas bus svarstomas posėdyje?',

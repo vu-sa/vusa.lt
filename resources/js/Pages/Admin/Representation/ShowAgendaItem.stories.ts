@@ -141,8 +141,23 @@ const scenarios = {
   },
   ready_rejected: {
     label: 'Rejected, not confirmed yet',
-    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'negative', 'negative', 'positive')], 'Studentai prašė daugiau grįžtamojo ryšio.', { from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), passes_to: [] } }),
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'negative', 'negative', 'positive')], 'Studentai prašė daugiau grįžtamojo ryšio.', { from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), passes_to: [], if_adopted: [] } }),
   },
+  ready_nobody_told: {
+    label: 'Ready, nobody to notify, last item of the agenda',
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, 'positive', 'positive', 'positive')], 'Studentai palaiko kandidatą.', { from: null, to: [] }, {
+      confirmation: {
+        ...facultyConfirmation(false),
+        passes_to: [{ institution: handoffCase.central.name, recipients: [], already_notified: false }],
+        completes_agenda: { recipients: facultyConfirmation(false).passes_to[0]!.recipients, followers: 3 },
+      },
+    }),
+  },
+  details_missing: {
+    label: 'Next body known before the vote, details missing',
+    ...evaluation(handoffCase.faculty, handoffCase.facultyMeeting, [vote(0, null, null, null)], null, { from: null, to: [] }, { confirmation: { ...facultyConfirmation(false), ready: false, passes_to: [] } }),
+  },
+  unlikely_benefit: { label: 'Voting: against the students, benefit open', item: voting([vote(0, 'positive', 'negative', null)]) },
   passed_on: { label: 'Accepted, waiting at the next body', ...atFaculty('waiting') },
   passed_on_decided: { label: 'Accepted, decided by the next body', ...atFaculty('decided') },
   considered_before: {
@@ -275,6 +290,24 @@ export const ReadyWithoutPosition = meta.story({ tags: ['variant'], args: { stat
 export const ReadyToConfirmPhone = meta.story({ args: { state: 'ready_to_confirm' }, ...phoneStory });
 
 /** Nothing is passed on, but the recording still has to be confirmed. */
+export const NobodyToNotify = meta.story({ tags: ['variant'], args: { state: 'ready_nobody_told' } });
+
+/** The next body is named before the vote, and each button says what it fills in. */
+export const BeforeTheVote = meta.story({ tags: ['variant'], args: { state: 'details_missing' } });
+
+/** "Palanku" goes against the result, so the first tap asks and the second one records it. */
+export const UnlikelyBenefit = meta.story({
+  tags: ['variant'],
+  args: { state: 'unlikely_benefit' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('vote-student_benefit-positive'));
+    await expect(canvas.queryByTestId('vote-student_benefit-answer')).toBeNull();
+    await userEvent.click(canvas.getByTestId('vote-student_benefit-positive'));
+    await expect(await canvas.findByTestId('vote-student_benefit-answer')).toBeVisible();
+  },
+});
+
 export const RejectedReadyToConfirm = meta.story({ tags: ['variant'], args: { state: 'ready_rejected' } });
 
 export const PassedOn = meta.story({ tags: ['variant'], args: { state: 'passed_on' } });

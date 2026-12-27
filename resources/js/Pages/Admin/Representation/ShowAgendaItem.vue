@@ -102,7 +102,7 @@
         data-testid="agenda-item-confirm-alert"
       >
         <template v-if="confirmAlertBody" #default>
-          {{ confirmAlertBody }}
+          {{ confirmAlertBody }} {{ confirmAlertPeople }}
         </template>
         <template #actions>
           <Button
@@ -183,7 +183,10 @@
           :form
           :editable="canUpdate"
           :requires-student-perspective
-          @manage-votes="votesSheetOpen = true" />
+          :next-if-adopted
+          @manage-votes="votesSheetOpen = true"
+          @unexpected-benefit="askForReason"
+        />
 
         <OverviewSection
           v-if="requiresStudentPerspective && !replacesField('student_position')"
@@ -204,7 +207,7 @@
           :key="group.key"
           :empty="!group.fields.length"
           :empty-text="group.expected ? $t('agenda_templates.ui.reasoning_hint') : $t('agenda_templates.ui.group_empty')"
-          :empty-action="templateFillAction('reasoning', $t('agenda_templates.ui.group_fill'), group.icon)"
+          :empty-action="templateFillAction('reasoning', group.fillLabel, group.icon)"
           variant="home"
           :title="group.label"
           :icon="group.icon"
@@ -673,6 +676,10 @@ const templateFacts = computed(() => (templateSchema.value
   ? templateFieldGroups(templateSchema.value).identity.map(field => ({ key: field.key, label: field.label, value: templateValue(field) }))
   : []));
 const replacesField = (field: string) => templateSchema.value?.replaces.includes(field) ?? false;
+const fillDetailsLabel = computed(() => $t('agenda_confirmation.fill_details', {
+  fields: (templateSchema.value ? templateFieldGroups(templateSchema.value).identity : [])
+    .filter(field => field.required && !templateValue(field)).map(field => field.label).join(', '),
+}));
 const editTemplateFacts = () => {
   sheetFocusField.value = 'details';
   sheetOpen.value = true;
@@ -689,6 +696,7 @@ const templateGroups = computed(() => (templateSchema.value && (canUpdate.value 
       key,
       label: $t(`agenda_templates.groups.${key}`),
       icon: key === 'student_position' ? MessageSquareQuote : FileText,
+      fillLabel: $t(key === 'student_position' ? 'meetings.item.student_position_add' : 'common.edit'),
       expected: key === 'student_position' && reasoningExpected.value,
       fields: fields.map(field => ({ key: field.key, label: field.label, value: templateValue(field) })).filter(field => field.value),
     }))
@@ -862,16 +870,17 @@ const confirmationChecks = computed<ConfirmationCheck[]>(() => {
   const outcomeVotes = getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision, student_vote, student_benefit }) => ({ is_main, decision, student_vote, student_benefit })) });
 
   return [
-    { key: 'details', label: templateFacts.value.map(fact => fact.label).join(', '), done: templateFilled.value, run: editTemplateFacts },
-    ...(form.type ? [] : [{ key: 'type', label: $t('agenda_confirmation.check_type'), done: false, run: openTypeDialog }]),
+    { key: 'details', label: templateFacts.value.map(fact => fact.label).join(', '), done: templateFilled.value, action: fillDetailsLabel.value, run: editTemplateFacts },
+    ...(form.type ? [] : [{ key: 'type', label: $t('agenda_confirmation.check_type'), done: false, action: $t('common.choose_type'), run: openTypeDialog }]),
     ...(isVoting.value
-      ? [{ key: 'votes', label: $t('agenda_confirmation.check_votes'), done: outcomeVotes.length > 0 && outcomeVotes.every(vote => isVoteComplete(vote, props.requiresStudentPerspective)), run: scrollToVotes }]
+      ? [{ key: 'votes', label: $t('agenda_confirmation.check_votes'), done: outcomeVotes.length > 0 && outcomeVotes.every(vote => isVoteComplete(vote, props.requiresStudentPerspective)), action: $t('agenda_confirmation.fill_votes'), run: scrollToVotes }]
       : []),
     ...templateGroups.value.map(group => ({
       key: group.key,
       label: group.label,
       done: group.fields.length > 0,
       optional: true,
+      action: group.fillLabel,
       run: () => templateFillAction('reasoning', '', group.icon)?.run(),
     })),
   ];
@@ -879,12 +888,34 @@ const confirmationChecks = computed<ConfirmationCheck[]>(() => {
 
 const readyToConfirm = computed(() => !props.isRedacted && canUpdate.value && Boolean(props.confirmation?.ready && !props.confirmation.confirmed_at));
 const confirmAlertBody = computed(() => (props.confirmation?.passes_to.length
-  ? $t('agenda_confirmation.item_alert_pass_body', { institutions: props.confirmation.passes_to.join(', ') })
+  ? $t('agenda_confirmation.item_alert_pass_body', { institutions: props.confirmation.passes_to.map(({ institution }) => institution).join(', ') })
   : null));
+const MAX_NAMES = 3;
+const confirmAlertPeople = computed(() => {
+  const names = [...new Map((props.confirmation?.passes_to ?? [])
+    .flatMap(({ recipients, already_notified: notified }) => (notified ? [] : recipients))
+    .map(({ id, name }) => [id, name])).values()];
+  const shown = { names: names.slice(0, MAX_NAMES).join(', ') };
+  if (names.length === 0) {
+    const unheard = props.confirmation?.passes_to.some(({ already_notified: notified }) => !notified);
+    return unheard ? `${$t('agenda_confirmation.notified_none')}.` : null;
+  }
+
+  return names.length > MAX_NAMES
+    ? $t('agenda_confirmation.item_alert_people_more', { ...shown, count: String(names.length - MAX_NAMES) })
+    : $t('agenda_confirmation.item_alert_people', shown);
+});
+/** The alert already names them once the item is ready. */
+const nextIfAdopted = computed(() => {
+  const refused = getOutcomeVotes({ id: props.agendaItem.id, votes: form.votes.map(({ is_main, decision }) => ({ is_main, decision })) })
+    .some(({ decision }) => decision && decision !== 'positive');
+
+  return refused || readyToConfirm.value ? [] : props.confirmation?.if_adopted ?? [];
+});
 
 const nextActions = computed<RecordNextAction[]>(() => [
   ...(canUpdate.value && !templateFilled.value
-    ? [{ key: 'fill-details', label: $t('agenda_templates.ui.details_fill'), icon: ListChecks, attention: true, run: () => templateFillAction('details', '', ListChecks)?.run() }]
+    ? [{ key: 'fill-details', label: fillDetailsLabel.value, icon: ListChecks, attention: true, run: () => templateFillAction('details', '', ListChecks)?.run() }]
     : []),
   ...(canUpdate.value && !form.type
     ? [{ key: 'change-type', label: $t('common.choose_type'), icon: Shapes, attention: true, run: openTypeDialog }]
@@ -942,6 +973,24 @@ const overflowActions = computed<RecordAction[]>(() => [
 
 const toasts = useToasts();
 const { copy: copyUrl } = useClipboard({ legacy: true });
+
+const askForReason = () => {
+  const templated = replacesField('student_position');
+  const written = templated ? templateGroups.value.some(group => group.key === 'student_position' && group.fields.length > 0) : studentPositionText.value;
+  if (written) return;
+
+  toasts.showToast('info', $t('voting.unexpected_benefit.saved'), {
+    description: $t('voting.unexpected_benefit.explain'),
+    duration: 10_000,
+    action: {
+      label: $t('voting.unexpected_benefit.write'),
+      onClick: () => {
+        sheetFocusField.value = templated ? 'reasoning' : 'student_position';
+        sheetOpen.value = true;
+      },
+    },
+  });
+};
 
 const handleRecordAction = (action: string) => {
   if (action === 'edit') {

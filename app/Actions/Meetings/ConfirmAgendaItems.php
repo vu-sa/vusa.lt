@@ -12,10 +12,13 @@ use Illuminate\Support\Facades\DB;
 
 final class ConfirmAgendaItems
 {
-    /** @param list<string> $itemIds */
-    public static function execute(Meeting $meeting, array $itemIds, User $actor): int
+    /**
+     * @param  list<string>  $itemIds
+     * @param  bool  $passWithoutTemplate  Bulk confirming never passes on ordinary items.
+     */
+    public static function execute(Meeting $meeting, array $itemIds, User $actor, bool $passWithoutTemplate = false): int
     {
-        $confirmed = app(MeetingSearchLock::class)->run($meeting->id, fn () => DB::transaction(function () use ($meeting, $itemIds, $actor): array {
+        $confirmed = app(MeetingSearchLock::class)->run($meeting->id, fn () => DB::transaction(function () use ($meeting, $itemIds, $actor, $passWithoutTemplate): array {
             $items = $meeting->agendaItems()->whereKey($itemIds)->reorder('id')->lockForUpdate()->with('votes')->get();
             Meeting::query()->lockForUpdate()->findOrFail($meeting->id, ['id']);
             $completion = app(MeetingCompletionService::class);
@@ -23,9 +26,12 @@ final class ConfirmAgendaItems
             $confirmed = [];
             $confirmedAt = now();
 
-            AgendaItem::withoutTouching(function () use ($items, $completion, $requiresStudentPerspective, $actor, $confirmedAt, &$confirmed): void {
+            AgendaItem::withoutTouching(function () use ($items, $completion, $requiresStudentPerspective, $actor, $confirmedAt, $passWithoutTemplate, &$confirmed): void {
                 foreach ($items as $item) {
-                    if ($completion->itemAwaitsConfirmation($item, $requiresStudentPerspective)
+                    $awaits = $completion->itemAwaitsConfirmation($item, $requiresStudentPerspective)
+                        || ($passWithoutTemplate && $item->template === null && $item->confirmed_at === null
+                            && $completion->itemIsFilled($item, $requiresStudentPerspective));
+                    if ($awaits
                         && $item->update(['confirmed_at' => $confirmedAt, 'confirmed_by' => $actor->id])) {
                         $confirmed[] = $item->id;
                     }

@@ -85,7 +85,7 @@ const createWrapper = (props: Record<string, unknown> = {}) =>
 
 describe('ShowAgendaItem.vue', () => {
   describe('confirming', () => {
-    const ready = { ready: true, confirmed_at: null, confirmed_by: null, passes_to: ['Centrinė komisija'] };
+    const ready = { ready: true, confirmed_at: null, confirmed_by: null, passes_to: [{ institution: 'Centrinė komisija', recipients: [{ id: 'u1', name: 'Luna Meilūnaitė', profile_photo_path: null }], already_notified: false }], if_adopted: ['Centrinė komisija'], completes_agenda: null };
     const row = '[data-slot="agenda-item-confirmation"]';
 
     it('offers to confirm once the item is filled in', async () => {
@@ -162,8 +162,27 @@ describe('ShowAgendaItem.vue', () => {
       }
     });
 
+    it('says who will be told, and warns when nobody will', () => {
+      const recipients = (confirmation: unknown) => createWrapper({ confirmation }).get('[data-testid="agenda-item-recipients"]').text();
+
+      expect(recipients(ready)).toContain('Luna Meilūnaitė');
+      expect(recipients({ ...ready, passes_to: [{ ...ready.passes_to[0], recipients: [] }] })).toContain('agenda_confirmation.notified_none');
+      expect(createWrapper({ confirmation: { ...ready, passes_to: [{ ...ready.passes_to[0], recipients: [] }] } }).get('[data-testid="agenda-item-confirm-alert"]').text()).toContain('agenda_confirmation.notified_none');
+      expect(recipients({ ...ready, passes_to: [{ ...ready.passes_to[0], already_notified: true }] })).toContain('agenda_confirmation.notified_already');
+      expect(recipients({ ...ready, passes_to: [], completes_agenda: { recipients: [], followers: 3 } })).toContain('agenda_confirmation.agenda_completed');
+    });
+
+    it('names the next body before the vote, until the item is refused', () => {
+      const line = (decision: string | null) => createWrapper({
+        agendaItem: { ...baseAgendaItem, votes: [vote({ decision })] },
+        confirmation: { ...ready, ready: false, passes_to: [] },
+      }).find('[data-testid="agenda-item-if-adopted"]').exists();
+
+      expect([line(null), line('positive'), line('negative')]).toEqual([true, true, false]);
+    });
+
     it('says who confirmed it and lets only an editor undo that', async () => {
-      const confirmation = { ready: true, confirmed_at: '2026-12-01T10:00:00Z', confirmed_by: 'Luna Meilūnaitė', passes_to: [] };
+      const confirmation = { ready: true, confirmed_at: '2026-12-01T10:00:00Z', confirmed_by: 'Luna Meilūnaitė', passes_to: [], if_adopted: [], completes_agenda: null };
       const reader = createWrapper({ confirmation, abilities: { update: false, delete: false } });
       expect(reader.get(row).text()).toContain('Luna Meilūnaitė');
       expect(reader.find(`${row} button`).exists()).toBe(false);

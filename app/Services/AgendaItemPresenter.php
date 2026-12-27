@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Actions\Meetings\GetAgendaHandoffRecipients;
+use App\Actions\ResolveAgendaCompletionAudience;
 use App\Enums\AgendaItemTemplate;
 use App\Enums\AgendaItemType;
 use App\Enums\MeetingType;
@@ -14,11 +16,17 @@ use App\Models\Vote;
 use App\Services\Meetings\MeetingPresenter;
 use App\Services\Meetings\PendingAgendaItems;
 use App\Support\AgendaTemplates\AgendaTemplateDefinition;
-use Illuminate\Database\Eloquent\Collection;
+use App\Tasks\Handlers\AgendaCompletionTaskHandler;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
-/** @phpstan-import-type AgendaTemplateSchema from AgendaTemplateDefinition */
+/**
+ * @phpstan-import-type AgendaTemplateSchema from AgendaTemplateDefinition
+ *
+ * @phpstan-type Person array{id: string, name: string, profile_photo_path: string|null}
+ * @phpstan-type ConfirmationPayload array{ready: bool, confirmed_at: string|null, confirmed_by: string|null, passes_to: list<array{institution: string, recipients: list<Person>, already_notified: bool}>, if_adopted: list<string>, completes_agenda: array{recipients: list<Person>, followers: int}|null}
+ */
 class AgendaItemPresenter
 {
     /** @return array{id: string, order: int, is_private: true, is_redacted: true, title: string} */
@@ -87,17 +95,16 @@ class AgendaItemPresenter
         return array_any($item->getTranslations($field), fn ($value) => is_string($value) && trim($value) !== '');
     }
 
-    /** @return array{ready: bool, confirmed_at: string|null, confirmed_by: string|null, passes_to: list<string>}|null */
-    public static function confirmation(AgendaItem $item, MeetingCompletionService $completion): ?array
+    /** @return ConfirmationPayload|null */
+    public static function confirmation(AgendaItem $item, MeetingCompletionService $completion, User $viewer): ?array
     {
-        if ($item->template?->definition()->requiresConfirmation() !== true) {
+        $pending = app(PendingAgendaItems::class);
+        if ($item->template?->definition()->requiresConfirmation() !== true && ! $pending->passesWithoutTemplate($item)) {
             return null;
         }
 
         $ready = $completion->itemIsFilled($item, $item->meeting?->requiresStudentPerspective() ?? true);
-        $receivers = $ready && $item->confirmed_at === null
-            ? app(PendingAgendaItems::class)->receiversOnceConfirmed($item)
-            : [];
+        $open = $item->confirmed_at === null;
 
         $item->loadMissing('confirmedBy:id,name');
 
@@ -105,8 +112,43 @@ class AgendaItemPresenter
             'ready' => $ready,
             'confirmed_at' => $item->confirmed_at?->toISOString(),
             'confirmed_by' => $item->confirmedBy?->name,
-            'passes_to' => array_map(fn (Institution $receiver): string => (string) $receiver->name, $receivers),
+            'passes_to' => $ready && $open ? array_map(fn (array $entry): array => [
+                'institution' => (string) $entry['receiver']->name,
+                'recipients' => self::people(GetAgendaHandoffRecipients::execute($entry['receiver'])->reject(fn (User $user): bool => $user->is($viewer))),
+                'already_notified' => $entry['handoff']?->notified_at !== null,
+            ], $pending->entriesOnceConfirmed($item)) : [],
+            'if_adopted' => $open ? array_map(fn (Institution $receiver): string => (string) $receiver->name, $pending->receiversIfAdopted($item)) : [],
+            'completes_agenda' => $ready && $open ? self::completionAudience($item, $completion, $viewer) : null,
         ];
+    }
+
+    /** @return array{recipients: list<Person>, followers: int}|null */
+    private static function completionAudience(AgendaItem $item, MeetingCompletionService $completion, User $viewer): ?array
+    {
+        $meeting = $item->meeting;
+        $othersMissing = $meeting === null || array_any(
+            $completion->missingActions($meeting),
+            fn (array $action): bool => ($action['agenda_item_id'] ?? null) !== $item->id,
+        );
+        $task = $othersMissing ? null : app(AgendaCompletionTaskHandler::class)->findExistingTask($meeting);
+        if ($meeting === null || $task === null) {
+            return null;
+        }
+
+        ['carriers' => $carriers, 'overseers' => $overseers, 'followers' => $followers] = ResolveAgendaCompletionAudience::execute($meeting, $task, $viewer);
+
+        return ['recipients' => self::people($carriers->concat($overseers)), 'followers' => $followers->count()];
+    }
+
+    /**
+     * @param  Collection<int, User>  $users
+     * @return list<Person>
+     */
+    private static function people(Collection $users): array
+    {
+        return $users->unique('id')->sortBy('name')
+            ->map(fn (User $user): array => ['id' => $user->id, 'name' => $user->name, 'profile_photo_path' => $user->profile_photo_path])
+            ->values()->all();
     }
 
     public static function canRead(AgendaItem $item, ?User $user): bool

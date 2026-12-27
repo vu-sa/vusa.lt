@@ -49,11 +49,8 @@
             :class="['grid gap-2 sm:grid-cols-[10rem_1fr] sm:gap-x-4', row.optional ? 'border-t border-border pt-3 sm:items-center' : 'sm:items-start']"
             :data-testid="`vote-row-${row.key}`"
           >
-            <span v-if="row.optional" class="flex items-start gap-1 text-sm text-muted-foreground">
-              <span>
-                {{ row.label }}
-                <span v-if="editable" class="block text-xs">{{ $t('meetings.item.optional') }}</span>
-              </span>
+            <span v-if="row.optional" class="flex items-center gap-1 text-sm text-muted-foreground">
+              {{ row.label }}
               <InfoHint :title="row.label" :text="$t('voting.field_student_benefit_tooltip')" />
             </span>
             <span v-else class="text-sm font-medium text-muted-foreground sm:pt-3">{{ row.label }}</span>
@@ -93,9 +90,9 @@
                       'flex min-w-0 items-center justify-center gap-1.5 rounded-md border text-sm transition-colors',
                       row.optional ? 'min-h-9 px-2.5 py-1 pointer-coarse:min-h-11' : 'min-h-11 px-2 py-2 font-medium pointer-coarse:min-h-12',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40',
-                      vote[row.key] === option.value ? statusRoleClasses[option.role] : INACTIVE_OPTION_CLASS,
+                      optionClass(vote, row.key, option),
                     ]"
-                    @click="answer(vote, row.key, option.value)"
+                    @click="choose(vote, row.key, option.value)"
                   >
                     <component :is="option.icon" class="size-4 shrink-0" aria-hidden="true" />
                     <span class="truncate">{{ option.label }}</span>
@@ -165,6 +162,8 @@ import { Button } from '@/Components/ui/button';
 import { Switch } from '@/Components/ui/switch';
 import { statusRoleClasses, type StatusPresentation, type StatusRole } from '@/Constants/statusIcons';
 import { createVote, type AgendaItemFormData, type EditableVote, type VoteValue } from '@/Composables/useAgendaItemAutosave';
+import { isUnexpectedBenefit } from '@/Composables/useAgendaItemStyling';
+import { useToasts } from '@/Composables/useToasts';
 import { entityText } from '@/Utils/entityText';
 
 const props = withDefaults(defineProps<{
@@ -180,6 +179,8 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   manage: [];
+  /** An unlikely student benefit was confirmed, so its reason is worth writing down. */
+  unexpectedBenefit: [];
 }>();
 
 type VoteField = 'decision' | 'student_vote' | 'student_benefit';
@@ -293,6 +294,43 @@ const answer = (vote: EditableVote, field: VoteField, value: VoteValue) => {
   if (vote.is_consensus && !matchesConsensus(vote)) {
     vote.is_consensus = false;
   }
+};
+
+const isUnexpected = (vote: EditableVote, field: VoteField, value: VoteValue) =>
+  field === 'student_benefit' && isUnexpectedBenefit(vote, value);
+
+const optionClass = (vote: EditableVote, field: VoteField, { value, role }: VoteOption) => {
+  if (vote[field] === value) return statusRoleClasses[role];
+
+  return isUnexpected(vote, field, value) ? [INACTIVE_OPTION_CLASS, 'border-dashed'] : INACTIVE_OPTION_CLASS;
+};
+
+const toasts = useToasts();
+/** The unlikely answer already asked about; another decision or vote makes it a new question. */
+const askedAbout = ref<string | null>(null);
+
+const choose = (vote: EditableVote, field: VoteField, value: VoteValue) => {
+  if (!isUnexpected(vote, field, value) || vote[field] === value) {
+    answer(vote, field, value);
+    return;
+  }
+
+  const question = [keyFor(vote), vote.decision, vote.student_vote, value].join(':');
+  if (askedAbout.value !== question) {
+    askedAbout.value = question;
+    const adopted = vote.decision === 'positive';
+    const votedFor = vote.student_vote === 'positive';
+    toasts.warning($t(value === 'positive' ? 'voting.unexpected_benefit.positive' : 'voting.unexpected_benefit.negative'), {
+      description: $t(adopted
+        ? (votedFor ? 'voting.unexpected_benefit.adopted_for' : 'voting.unexpected_benefit.adopted_against')
+        : (votedFor ? 'voting.unexpected_benefit.refused_for' : 'voting.unexpected_benefit.refused_against')),
+    });
+    return;
+  }
+
+  askedAbout.value = null;
+  answer(vote, field, value);
+  emit('unexpectedBenefit');
 };
 
 const setConsensus = (vote: EditableVote, value: boolean) => {

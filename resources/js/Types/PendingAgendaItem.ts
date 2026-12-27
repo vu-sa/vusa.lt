@@ -4,7 +4,8 @@ import type { AgendaTemplateData, AgendaTemplateSchema } from './AgendaTemplate'
 export interface PendingAgendaItem {
   id: string;
   title: string;
-  template: string;
+  /** Null for an ordinary item, which no rule passes on yet. */
+  template: string | null;
   template_data: AgendaTemplateData;
   origin: { id: string; name: string };
   receiver: { id: string; name: string };
@@ -24,13 +25,23 @@ export interface InstitutionPendingAgendaItems extends PendingAgendaItems {
   can_handle: boolean;
 }
 
+export interface ConfirmationPerson {
+  id: string;
+  name: string;
+  profile_photo_path: string | null;
+}
+
 /** Null on the page when the item's template asks for no confirmation. */
 export interface AgendaItemConfirmation {
   ready: boolean;
   confirmed_at: string | null;
   confirmed_by: string | null;
-  /** Bodies the item starts waiting at once confirmed. */
-  passes_to: string[];
+  /** Bodies the item starts waiting at once confirmed, and who there gets the message. */
+  passes_to: Array<{ institution: string; recipients: ConfirmationPerson[]; already_notified: boolean }>;
+  /** Bodies that would consider it next, known before the vote; empty once it is refused or confirmed. */
+  if_adopted: string[];
+  /** Who hears that the whole agenda is filled in, when only this item is left. */
+  completes_agenda: { recipients: ConfirmationPerson[]; followers: number } | null;
 }
 
 export interface AgendaItemHandoff {
@@ -47,5 +58,7 @@ export interface AgendaItemHandoff {
     meeting_date: string | null;
     decision: string | null;
     url: string | null;
+    /** When the waiting body was told. */
+    notified_at: string | null;
   }>;
 }

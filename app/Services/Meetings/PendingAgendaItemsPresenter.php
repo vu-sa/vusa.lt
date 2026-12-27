@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\AgendaItemPresenter;
 use App\Support\AgendaTemplates\AgendaTemplateDefinition;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Gate;
  * @phpstan-import-type AgendaTemplateSchema from AgendaTemplateDefinition
  *
  * @phpstan-type From array{institution: string, meeting_date: string, decision: string|null, student_vote: string|null, url: string|null}
- * @phpstan-type To array{institution: string, status: 'waiting'|'dismissed'|'listed', meeting_date: string|null, decision: string|null, url: string|null}
+ * @phpstan-type To array{institution: string, status: 'waiting'|'dismissed'|'listed', meeting_date: string|null, decision: string|null, url: string|null, notified_at: string|null}
  */
 final class PendingAgendaItemsPresenter
 {
@@ -60,7 +61,7 @@ final class PendingAgendaItemsPresenter
      */
     private static function schemas(array $rows): array
     {
-        return AgendaItemTemplate::schemas(array_values(array_unique(array_column($rows, 'template'), SORT_REGULAR)));
+        return AgendaItemTemplate::schemas(array_values(array_unique(array_filter(array_column($rows, 'template')), SORT_REGULAR)));
     }
 
     /**
@@ -93,8 +94,8 @@ final class PendingAgendaItemsPresenter
             $canHandle = $handles[$receiver->id] ??= $pending->canHandle($viewer, $receiver);
             $canView = $views[$item->id] ??= $gate->allows('view', $item);
 
-            if (($canHandle || $canView) && $item->template !== null) {
-                $rows[] = self::row($entry, $item->template, $canView);
+            if ($canHandle || $canView) {
+                $rows[] = self::row($entry, $canView);
             }
         }
 
@@ -105,19 +106,24 @@ final class PendingAgendaItemsPresenter
      * @param  Entry  $entry
      * @return Row
      */
-    private static function row(array $entry, AgendaItemTemplate $template, bool $canView): array
+    private static function row(array $entry, bool $canView): array
     {
         $item = $entry['item'];
-        $definition = $template->definition();
+        $template = $item->template;
+        $definition = $template?->definition();
         $data = [];
-        foreach ($definition->carriedFields() as $field) {
+        foreach ($definition?->carriedFields() ?? [] as $field) {
             $value = $item->template_data[$field] ?? null;
             $data[$field] = is_string($value) ? $value : null;
         }
 
         return [
             'id' => $item->id,
-            'title' => $definition->title($data) ?? $template->label(),
+            'title' => match (true) {
+                $template !== null => $definition->title($data) ?? $template->label(),
+                $item->is_private && ! $canView => AgendaItemPresenter::publicTitle($item),
+                default => (string) $item->title,
+            },
             'template' => $template,
             'template_data' => $data,
             'origin' => ['id' => $entry['origin']->id, 'name' => (string) $entry['origin']->name],
@@ -147,7 +153,7 @@ final class PendingAgendaItemsPresenter
         $to = [];
         foreach ($pending->waiting($pending->receiverIds(), [$item->id]) as $entry) {
             $receiver = $entry['receiver'];
-            $to[$receiver->id] = self::destination($receiver, 'waiting');
+            $to[$receiver->id] = self::destination($receiver, 'waiting', notifiedAt: $entry['handoff']?->notified_at);
         }
 
         foreach ($outgoing as $handoff) {
@@ -194,7 +200,7 @@ final class PendingAgendaItemsPresenter
      * @param  'waiting'|'dismissed'|'listed'  $status
      * @return To
      */
-    private static function destination(Institution $receiver, string $status, ?AgendaItem $item = null, bool $canView = false): array
+    private static function destination(Institution $receiver, string $status, ?AgendaItem $item = null, bool $canView = false, ?Carbon $notifiedAt = null): array
     {
         return [
             'institution' => (string) $receiver->name,
@@ -202,6 +208,7 @@ final class PendingAgendaItemsPresenter
             'meeting_date' => $item?->meeting?->start_time->toISOString(),
             'decision' => $item !== null && $canView ? self::sharedOutcome($item, 'decision') : null,
             'url' => $item !== null && $canView ? route('agendaItems.show', $item->id) : null,
+            'notified_at' => $notifiedAt?->toISOString(),
         ];
     }
 
