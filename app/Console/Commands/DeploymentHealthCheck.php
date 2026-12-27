@@ -2,9 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Listeners\DiagnoseHealth;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Uri;
@@ -31,6 +33,9 @@ class DeploymentHealthCheck extends Command
         for ($attempt = 1; $attempt <= $retries; $attempt++) {
             try {
                 $this->info("Health check attempt {$attempt} of {$retries}...");
+
+                // /up caches its verdict, so every attempt would otherwise read the first one's failure.
+                Cache::forget(DiagnoseHealth::CACHE_KEY);
 
                 $response = Http::timeout($timeout)
                     ->withOptions([

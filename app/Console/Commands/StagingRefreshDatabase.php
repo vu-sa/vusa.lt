@@ -40,6 +40,8 @@ class StagingRefreshDatabase extends Command
         'activity_log',
     ];
 
+    private const int MAX_BACKUP_AGE_HOURS = 48;
+
     public function handle(StagingIsolationService $isolation, StagingAccountScrubber $accountScrubber, StagingMediaStore $mediaStore): int
     {
         // The only thing standing between this command and dropping the production database. It is
@@ -66,31 +68,8 @@ class StagingRefreshDatabase extends Command
 
         // --scrub-only re-runs just the sanitising half against whatever is already there, for when
         // a database was restored by hand and needs the same treatment before anyone logs in.
-        if (! $this->option('scrub-only')) {
-            $backup = $this->findNewestBackup();
-
-            if ($backup === null) {
-                return self::FAILURE;
-            }
-
-            // Checked before the drop: refusing after the import would leave production data unscrubbed.
-            $mediaRootError = $mediaStore->rootError();
-
-            if ($mediaRootError !== null) {
-                $this->error('Refused to empty the staging media disk: '.$mediaRootError);
-
-                return self::FAILURE;
-            }
-
-            $this->info('Restoring from '.$backup);
-
-            if (! $this->dropAllTables() || ! $this->import($backup)) {
-                return self::FAILURE;
-            }
-
-            $mediaStore->wipe();
-
-            $this->info('Emptied the staging media disk.');
+        if (! $this->option('scrub-only') && ! $this->replaceDatabase($mediaStore)) {
+            return self::FAILURE;
         }
 
         $preserveAccountEmails = ! $this->option('scrub-only')
@@ -102,24 +81,91 @@ class StagingRefreshDatabase extends Command
         );
         $this->emptyDisposableTables();
 
-        // The point of the whole exercise: dev-branch migrations get exercised nightly against real
-        // production data, which is where migration bugs actually surface.
-        $this->info('Running migrations...');
-        $this->call('migrate', ['--force' => true]);
+        // Scrubbed, so the site may come back even when a later step fails.
+        try {
+            $prepared = $this->prepareSchema();
+        } finally {
+            if ($this->laravel->isDownForMaintenance()) {
+                $this->call('up');
+            }
+        }
 
-        if ($this->call('urls:rewrite-vusa') !== self::SUCCESS) {
+        if (! $prepared) {
             return self::FAILURE;
         }
 
-        $this->call('optimize:clear');
+        if (! $this->option('skip-reindex') && $this->call('search:reindex') !== self::SUCCESS) {
+            $this->error('The database was refreshed, but the search reindex failed.');
 
-        if (! $this->option('skip-reindex')) {
-            $this->call('search:reindex');
+            return self::FAILURE;
         }
 
         $this->info('✅ Staging database refreshed.');
 
         return self::SUCCESS;
+    }
+
+    private function replaceDatabase(StagingMediaStore $mediaStore): bool
+    {
+        $backup = $this->findNewestBackup();
+
+        if ($backup === null) {
+            return false;
+        }
+
+        // Checked before the drop: refusing after the import would leave production data unscrubbed.
+        $mediaRootError = $mediaStore->rootError();
+
+        if ($mediaRootError !== null) {
+            $this->error('Refused to empty the staging media disk: '.$mediaRootError);
+
+            return false;
+        }
+
+        $this->info('Restoring from '.$backup);
+
+        // Down until the scrub is done: a failed import must not leave production data reachable.
+        if ($this->call('down', ['--retry' => 60, '--render' => 'errors::maintenance']) !== self::SUCCESS) {
+            return false;
+        }
+
+        if (! $this->dropAllTables() || ! $this->import($backup)) {
+            $this->error('Staging stays in maintenance mode because its data was not scrubbed.');
+
+            return false;
+        }
+
+        $mediaStore->wipe();
+
+        $this->info('Emptied the staging media disk.');
+
+        return true;
+    }
+
+    private function prepareSchema(): bool
+    {
+        // The point of the whole exercise: dev-branch migrations get exercised nightly against real
+        // production data, which is where migration bugs actually surface.
+        $this->info('Running migrations...');
+
+        if ($this->call('migrate', ['--force' => true]) !== self::SUCCESS) {
+            $this->error('Migrations failed on the refreshed database.');
+
+            return false;
+        }
+
+        if ($this->call('urls:rewrite-vusa') !== self::SUCCESS) {
+            return false;
+        }
+
+        $this->call('optimize:clear');
+
+        if (! $this->option('scrub-only') && $this->call('optimize') !== self::SUCCESS) {
+            return false;
+        }
+
+        // After optimize:clear, which would wipe the restart signal.
+        return $this->call('queue:restart') === self::SUCCESS;
     }
 
     private function findNewestBackup(): ?string
@@ -152,6 +198,12 @@ class StagingRefreshDatabase extends Command
 
         usort($backups, fn (string $a, string $b): int => filemtime($b) <=> filemtime($a));
 
+        if (filemtime($backups[0]) < now()->subHours(self::MAX_BACKUP_AGE_HOURS)->timestamp) {
+            $this->error('Refused: the newest backup is older than '.self::MAX_BACKUP_AGE_HOURS.' hours: '.basename($backups[0]));
+
+            return null;
+        }
+
         return $backups[0];
     }
 
@@ -159,7 +211,7 @@ class StagingRefreshDatabase extends Command
      * Drop the tables rather than the database: the staging database user does not necessarily hold
      * DROP DATABASE, and recreating it would lose the grants.
      */
-    private function dropAllTables(): bool
+    protected function dropAllTables(): bool
     {
         $tables = Schema::getTableListing(schemaQualified: false);
 
@@ -184,7 +236,7 @@ class StagingRefreshDatabase extends Command
         return true;
     }
 
-    private function import(string $backup): bool
+    protected function import(string $backup): bool
     {
         /** @var array<string, mixed> $database */
         $database = config('database.connections.'.config('database.default'));
@@ -236,6 +288,12 @@ class StagingRefreshDatabase extends Command
 
                 $emptied[] = $table;
             }
+        }
+
+        if (Schema::hasTable('scheduled_task_runs')) {
+            // Production's outcomes say nothing about staging; `/up` still needs its heartbeats to start from now.
+            DB::table('scheduled_task_runs')->whereNotLike('name', 'heartbeat:%')->delete();
+            DB::table('scheduled_task_runs')->update(['last_success_at' => now('UTC')]);
         }
 
         if ($emptied !== []) {

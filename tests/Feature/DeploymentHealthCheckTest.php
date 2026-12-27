@@ -1,7 +1,9 @@
 <?php
 
+use App\Listeners\DiagnoseHealth;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
@@ -31,4 +33,20 @@ it('keeps the health endpoint reachable behind staging basic auth', function ():
     $this->get('/up')->assertOk();
 
     Event::assertDispatched(DiagnosingHealth::class);
+});
+
+it('drops the cached verdict before each attempt', function (): void {
+    Sleep::fake();
+    $seen = [];
+    Http::fake(function () use (&$seen) {
+        $seen[] = Cache::has(DiagnoseHealth::CACHE_KEY);
+        Cache::put(DiagnoseHealth::CACHE_KEY, ['a stale failure'], 30);
+
+        return Http::response(status: count($seen) === 2 ? 200 : 500);
+    });
+    Cache::put(DiagnoseHealth::CACHE_KEY, ['a stale failure'], 30);
+
+    $this->artisan('deployment:health-check', ['--retries' => 2])->assertSuccessful();
+
+    expect($seen)->toBe([false, false]);
 });

@@ -6,6 +6,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 #[Description('Run full deployment process')]
 #[Signature('deployment:run 
@@ -135,6 +136,9 @@ class DeploymentRun extends Command
         ],
     ];
 
+    /** A failure here leaves new code on an old or half-migrated schema, so the site must not come back up. */
+    private const array STAY_DOWN_AFTER = ['backup', 'assets', 'migrate', 'permissions'];
+
     public function handle(): int
     {
         $dryRun = $this->option('dry-run');
@@ -142,6 +146,12 @@ class DeploymentRun extends Command
 
         if ($dryRun) {
             return $this->showDeploymentPlan($fromStep);
+        }
+
+        if ($fromStep && ! array_key_exists($fromStep, self::STEPS)) {
+            $this->error("Unknown step: {$fromStep}. Steps: ".implode(', ', array_keys(self::STEPS)));
+
+            return self::FAILURE;
         }
 
         $this->info('🚀 Starting deployment process...');
@@ -185,15 +195,18 @@ class DeploymentRun extends Command
                     throw new \Exception("Command failed with exit code: {$exitCode}");
                 }
 
-            } catch (\Exception $e) {
+            } catch (Throwable $e) {
                 $this->error("❌ {$step['name']} failed: ".$e->getMessage());
                 $this->updateDeploymentState($stepKey, 'failed', $e->getMessage());
 
                 if ($step['critical']) {
                     $overallSuccess = false;
 
-                    // If this isn't the maintenance exit step, try to bring site back online
-                    if ($stepKey !== 'online') {
+                    if (in_array($stepKey, self::STAY_DOWN_AFTER, true)) {
+                        $this->error('🚨 The site was not brought back up: its code and database may not match.');
+                        $this->line("   Retry from the failed step: php artisan deployment:resume --from={$stepKey}");
+                        $this->line('   Bring it up by hand once the database is right: php artisan up');
+                    } elseif ($stepKey !== 'online') {
                         $this->error('🚨 Critical step failed - attempting to bring site back online...');
                         $this->call('up');
                     }
