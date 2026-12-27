@@ -547,3 +547,19 @@ describe('legacy redirect', function (): void {
             ->assertSessionHas('info');
     });
 });
+
+test('repoints nested duties when their base is merged into one of its own children', function (): void {
+    $this->target->update(['base_duty_id' => $this->source->id]);
+    $survivingChild = Duty::factory()->for($this->institution)->create(['base_duty_id' => $this->source->id]);
+    $trashedChild = Duty::factory()->for($this->institution)->create(['base_duty_id' => $this->source->id]);
+    $trashedChild->delete();
+
+    asUser($this->admin)->post(route('duties.mergeDuties'), [
+        'target_duty_id' => $this->target->id,
+        'source_duty_ids' => [$this->source->id],
+    ])->assertSessionHasNoErrors();
+
+    expect($this->target->fresh()->base_duty_id)->toBeNull()
+        ->and($survivingChild->fresh()->base_duty_id)->toBe($this->target->id)
+        ->and(Duty::withTrashed()->findOrFail($trashedChild->id)->base_duty_id)->toBe($this->target->id);
+});

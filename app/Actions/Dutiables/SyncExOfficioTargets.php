@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Support\Dutiables\DutyAssignmentActor;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class SyncExOfficioTargets
 {
@@ -19,6 +20,12 @@ class SyncExOfficioTargets
             $duties = Duty::query()->whereKey([...$targetIds, $source->id])
                 ->orWhereHas('exOfficioTargetDuties', fn ($query) => $query->whereKey($source->id))->get();
             $assignments->lockDuties($duties);
+            $baseId = Duty::withTrashed()->whereKey($source->id)->lockForUpdate()->value('base_duty_id');
+            if (($baseId !== null && in_array(strtolower($baseId), array_map('strtolower', $targetIds), true))
+                || $source->nestedDuties()->withTrashed()->whereKey($targetIds)->lockForUpdate()->first(['id']) !== null) {
+                throw ValidationException::withMessages(['ex_officio_target_duty_ids' => __('dutiables.nesting.ex_officio_conflict')]);
+            }
+
             $changes = $source->syncAudited('exOfficioTargetDuties', $targetIds);
             $source->unsetRelation('exOfficioTargetDuties');
             $assignments->batchMembershipAudits(function () use ($source, $changes, $assignments): void {

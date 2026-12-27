@@ -53,3 +53,7 @@ People don't always record what happened, so the app deliberately works around i
 - **App does:** when more than half of a list would be removed, the sync leaves it untouched as "Laukia peržiūros" until someone confirms the differences (`MailingListDiff::needsReview()`). A wrong source must not empty a list.
 - **Cost:** when a whole body changes on one day, its former reps keep getting the list's mail, and the new ones get none, until then.
 - **Tighten when:** lists are checked right after each change of term, or the sync can tell ended terms from a wrong source.
+
+## Nested duty dates can extend beyond the base duty
+
+- **App does:** `AnalyzeDutiableTimeline` warns when adjacent base terms leave a nested term uncovered, allowing one day at the edges. The editor offers no automatic date fix.

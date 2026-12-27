@@ -490,3 +490,99 @@ test('a term can be edited with its binned programme still assigned', function (
 
     expect($this->dutiable->fresh()->studyPrograms->modelKeys())->toBe([$held->id]);
 });
+
+describe('assigning a nested duty', function (): void {
+    test('previews the missing base and adds it only on request', function (bool $addBase): void {
+        $base = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+        $nested = Duty::factory()->for($base->institution)->create(['base_duty_id' => $base->id]);
+        $payload = [
+            'duty_id' => $nested->id,
+            'user_id' => $this->regularUser->id,
+            'start_date' => '2026-01-04',
+            'end_date' => '2026-06-30',
+        ];
+
+        $preview = asUser($this->dutyManager)->postJson(route('dutiables.store'), $payload, [
+            'Precognition' => 'true',
+            'Precognition-Validate-Only' => 'user_id,start_date,end_date',
+        ])->assertNoContent()->assertHeader('Precognition-Success', 'true');
+        expect(json_decode($preview->headers->get('Duty-Assignment-Options'), true))->toMatchArray([
+            'base_term_missing' => ['duty_id' => $base->id, 'name' => $base->name],
+            'can_add_base_term' => true,
+        ]);
+        expect($nested->dutiables()->count())->toBe(0)->and($base->dutiables()->count())->toBe(0);
+
+        asUser($this->dutyManager)->post(route('dutiables.store'), [
+            ...$payload, 'add_base_term' => $addBase,
+        ])->assertSessionHasNoErrors();
+        $term = $nested->dutiables()->sole();
+        expect($base->dutiables()->count())->toBe((int) $addBase);
+        if ($addBase) {
+            $baseTerm = $base->dutiables()->sole();
+            expect($baseTerm->dutiable_id)->toBe($term->dutiable_id)
+                ->and($baseTerm->start_date->toDateString())->toBe($term->start_date->toDateString())
+                ->and($baseTerm->end_date->toDateString())->toBe($term->end_date->toDateString());
+        }
+    })->with([true, false]);
+
+    test('leaves a partially overlapping base term alone', function (): void {
+        $base = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+        $nested = Duty::factory()->for($base->institution)->create(['base_duty_id' => $base->id]);
+        $existing = Dutiable::factory()->forDuty($base)->forUser($this->regularUser)->create([
+            'start_date' => '2026-03-01', 'end_date' => '2026-07-01',
+        ]);
+        $payload = [
+            'duty_id' => $nested->id, 'user_id' => $this->regularUser->id,
+            'start_date' => '2026-01-01', 'end_date' => '2026-07-01',
+        ];
+
+        $preview = asUser($this->dutyManager)->postJson(route('dutiables.store'), $payload, [
+            'Precognition' => 'true', 'Precognition-Validate-Only' => 'user_id,start_date,end_date',
+        ])->assertNoContent();
+        expect(json_decode($preview->headers->get('Duty-Assignment-Options'), true))->toMatchArray([
+            'base_term_missing' => ['duty_id' => $base->id, 'name' => $base->name],
+            'can_add_base_term' => false,
+        ]);
+
+        asUser($this->dutyManager)->postJson(route('dutiables.store'), [
+            ...$payload, 'add_base_term' => true,
+        ])->assertUnprocessable()->assertJsonValidationErrors('add_base_term');
+
+        expect($nested->dutiables()->count())->toBe(0)
+            ->and($base->dutiables()->sole()->id)->toBe($existing->id)
+            ->and($existing->fresh()->start_date->toDateString())->toBe('2026-03-01');
+
+        asUser($this->dutyManager)->post(route('dutiables.store'), $payload)->assertSessionHasNoErrors();
+        expect($nested->dutiables()->count())->toBe(1);
+    });
+
+    test('checks delegate authorization and capacity independently on the base duty', function (bool $assignable): void {
+        $hostingTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+        $institution = Institution::factory()->for($hostingTenant)->create();
+        $base = Duty::factory()->for($institution)->create();
+        $nested = Duty::factory()->for($institution)->create(['base_duty_id' => $base->id]);
+        $nested->assignableTenants()->attach($this->tenant, ['quota' => 2]);
+
+        if ($assignable) {
+            $base->assignableTenants()->attach($this->tenant, ['quota' => 1]);
+            Dutiable::factory()->forDuty($base)->forUser(makeUser($this->tenant))->active()->create([
+                'tenant_id' => $this->tenant->id,
+            ]);
+        }
+
+        $response = asUser($this->dutyManager)->postJson(route('dutiables.store'), [
+            'duty_id' => $nested->id,
+            'user_id' => $this->regularUser->id,
+            'start_date' => today()->toDateString(),
+            'add_base_term' => true,
+        ]);
+        if ($assignable) {
+            $response->assertUnprocessable()->assertJsonValidationErrors('add_base_term');
+        } else {
+            $response->assertForbidden();
+        }
+
+        expect($nested->dutiables()->count())->toBe(0)
+            ->and($base->dutiables()->count())->toBe((int) $assignable);
+    })->with(['base quota is full' => true, 'base is outside the delegation' => false]);
+});

@@ -32,7 +32,7 @@ beforeEach(function (): void {
 test('moves history and shared relations to the surviving institution', function (): void {
     $duty = Duty::factory()->for($this->source)->create();
     $term = Dutiable::factory()->forDuty($duty)->ended()->create();
-    $trashedDuty = Duty::factory()->for($this->source)->create();
+    $trashedDuty = Duty::factory()->for($this->source)->create(['base_duty_id' => $duty->id]);
     $trashedDuty->delete();
     $document = Document::factory()->for($this->source)->create();
     $meeting = Meeting::factory()->create();
@@ -50,6 +50,7 @@ test('moves history and shared relations to the surviving institution', function
         ->and($term->fresh()->duty_id)->toBe($duty->id)
         ->and($trashedDuty->fresh()->institution_id)->toBe($this->target->id)
         ->and($trashedDuty->fresh()->trashed())->toBeTrue()
+        ->and($trashedDuty->fresh()->base_duty_id)->toBe($duty->id)
         ->and($document->fresh()->institution_id)->toBe($this->target->id)
         ->and($meeting->institutions()->whereKey($this->target->id)->count())->toBe(1)
         ->and(InstitutionFollow::where('institution_id', $this->target->id)->where('user_id', $actor->id)->count())->toBe(1)

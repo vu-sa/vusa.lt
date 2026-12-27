@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Actions\Dutiables\AssignBaseTerm;
 use App\Enums\DegreeEnum;
 use App\Enums\StudyLanguage;
 use App\Http\Requests\Concerns\HasImageValidation;
@@ -87,6 +88,7 @@ class StoreDutiableRequest extends FormRequest
             'new_user.email' => ['nullable', 'email', UniqueAmongTrashed::of('users', 'email')],
             'new_user.phone' => ['nullable', 'string', 'max:50'],
             'start_date' => ['required', 'date'],
+            'add_base_term' => ['sometimes', 'boolean'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'languages' => ['nullable', 'array', 'list'],
             'languages.*' => ['required', 'distinct', Rule::enum(StudyLanguage::class)->only(StudyLanguage::mentoring())],
@@ -121,7 +123,30 @@ class StoreDutiableRequest extends FormRequest
             }
 
             $this->validateTenantQuota($v);
+
+            if ($v->errors()->isEmpty()) {
+                $this->sendAssignmentOptions();
+            }
         });
+    }
+
+    private function sendAssignmentOptions(): void
+    {
+        $duty = $this->duty();
+        if (! $this->isPrecognitive() || ! $this->headers->has('Precognition-Validate-Only') || $duty === null) {
+            return;
+        }
+
+        $member = $this->model('user_id', User::class);
+        if ($member === null && ! $this->isCreatingMember()) {
+            return;
+        }
+
+        $options = AssignBaseTerm::preview($duty, $member, $this->user(), $this->input('start_date'), $this->input('end_date'));
+        abort(204, headers: [
+            'Precognition-Success' => 'true',
+            'Duty-Assignment-Options' => json_encode($options, JSON_THROW_ON_ERROR),
+        ]);
     }
 
     /**
@@ -137,22 +162,16 @@ class StoreDutiableRequest extends FormRequest
             return $this->filled('tenant_id') ? (int) $this->input('tenant_id') : null;
         }
 
-        if ($duty === null || $this->user()->can('update', $duty)) {
+        if ($duty === null) {
             return null;
         }
 
-        $sharedTenantIds = app(DutyPolicy::class)->sharedAssignableTenantIds($this->user(), $duty);
+        $member = $this->model('user_id', User::class);
+        if ($member === null && ! $this->isCreatingMember()) {
+            return null;
+        }
 
-        // A new member has no tenant of their own yet; they join through the admin's.
-        $tenantId = $this->isCreatingMember()
-            ? $sharedTenantIds->first()
-            : $sharedTenantIds
-                ->intersect(
-                    $this->model('user_id', User::class)?->current_or_upcoming_tenants()->pluck('tenants.id') ?? collect()
-                )
-                ->first();
-
-        return $tenantId === null ? null : (int) $tenantId;
+        return app(DutyPolicy::class)->delegatedTenantId($this->user(), $duty, $member);
     }
 
     public function choosesQuotaTenant(): bool

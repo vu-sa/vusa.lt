@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Actions\Dutiables;
+
+use App\Models\Duty;
+use App\Models\Pivots\Dutiable;
+use App\Models\User;
+use App\Policies\DutyPolicy;
+use App\Services\Duties\DutyAssignmentService;
+use App\Support\Dutiables\BaseTermCoverage;
+use App\Support\Dutiables\DutiablePeriods;
+use App\Support\MorphMap;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
+
+final class AssignBaseTerm
+{
+    /** @return array{base_term_missing: array{duty_id: string, name: string}|null, can_add_base_term: bool} */
+    public static function preview(Duty $duty, ?User $member, User $actor, string $start, ?string $end): array
+    {
+        $base = $duty->base_duty_id === null ? null : $duty->baseDuty()->withTrashed()->first();
+        $terms = self::overlappingTerms($base, $member, $start, $end);
+
+        if ($base === null || self::covers($terms, $start, $end)) {
+            return ['base_term_missing' => null, 'can_add_base_term' => false];
+        }
+
+        return [
+            'base_term_missing' => ['duty_id' => $base->id, 'name' => (string) $base->name],
+            'can_add_base_term' => $terms->isEmpty() && self::mayAssign($duty, $base, $actor, $member),
+        ];
+    }
+
+    /** @param array{start_date: string, end_date?: string|null} $dates */
+    public static function execute(Duty $duty, User $member, User $actor, array $dates, bool $newMember): void
+    {
+        $base = $duty->baseDuty()->withTrashed()->lockForUpdate()->first();
+        $start = $dates['start_date'];
+        $end = $dates['end_date'] ?? null;
+        $terms = self::overlappingTerms($base, $member, $start, $end, lock: true);
+
+        if (self::covers($terms, $start, $end)) {
+            return;
+        }
+
+        $eligibleMember = $newMember ? null : $member;
+        abort_unless($base === null || $base->trashed() || $base->isArchived()
+            || self::mayAssign($duty, $base, $actor, $eligibleMember), 403);
+
+        if ($base === null || $base->trashed() || $base->isArchived() || $terms->isNotEmpty()) {
+            throw ValidationException::withMessages(['add_base_term' => __('dutiables.nesting.base_term_unavailable')]);
+        }
+
+        $assignments = app(DutyAssignmentService::class);
+        $tenantId = app(DutyPolicy::class)->delegatedTenantId($actor, $base, $eligibleMember);
+        abort_if($tenantId === null && ! $actor->can('update', $base), 403);
+
+        $term = $assignments->startTerm($base, $member->id, $tenantId, $dates, actor: $actor);
+        if ($term->end_date === null || $term->end_date->gte(today())) {
+            $assignments->enforceTenantQuota($base, $tenantId, $actor, 'add_base_term', [DutiablePeriods::dates($term)]);
+        }
+    }
+
+    private static function mayAssign(Duty $nested, Duty $base, User $actor, ?User $member): bool
+    {
+        return ! $base->trashed() && ! $base->isArchived()
+            && $nested->institution_id === $base->institution_id
+            && app(DutyPolicy::class)->managePeople($actor, $base, $member);
+    }
+
+    /** @return Collection<int, Dutiable> */
+    private static function overlappingTerms(?Duty $base, ?User $member, string $start, ?string $end, bool $lock = false): Collection
+    {
+        if ($base === null || $member === null) {
+            return collect();
+        }
+
+        return $base->dutiables()->where('dutiable_type', MorphMap::alias(User::class))
+            ->where('dutiable_id', $member->id)->overlapping($start, $end)
+            ->orderBy('id')->when($lock, fn ($query) => $query->lockForUpdate())
+            ->get(['id', 'start_date', 'end_date']);
+    }
+
+    /** @param Collection<int, Dutiable> $terms */
+    private static function covers(Collection $terms, string $start, ?string $end): bool
+    {
+        return BaseTermCoverage::covers($terms->map(fn (Dutiable $row) => [
+            'start' => $row->start_date->toDateString(),
+            'end' => $row->end_date?->toDateString(),
+        ]), $start, $end);
+    }
+}

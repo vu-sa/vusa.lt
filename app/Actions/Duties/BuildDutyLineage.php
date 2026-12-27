@@ -7,6 +7,8 @@ use App\Models\Duty;
 use App\Models\DutyName;
 use App\Models\Pivots\DutySuccession;
 use App\Models\User;
+use App\Services\Duties\DutyPanelPresenter;
+use App\Services\DutyAccessService;
 use App\Services\UserPresenter;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -20,13 +22,25 @@ class BuildDutyLineage
     private const int MAX_DEPTH = 6;
 
     /**
-     * @return array{events: list<array{kind: 'rename', date: string, name: string|null}|array{kind: 'took_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null, can_fold: bool, fold_blocked_reason: string|null}>}|array{kind: 'handed_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null}>}>, predecessorTerms: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null}, duty_name: string|null, via_duty_id: string}>, suggestedLinkDate: string}
+     * @return array{events: list<array{kind: 'rename', date: string, name: string|null}|array{kind: 'took_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null, can_fold: bool, fold_blocked_reason: string|null}>}|array{kind: 'handed_over', date: string, duties: list<array{id: string, link_id: int, name: string|null, is_active: bool, institution_name: string|null}>}>, predecessorTerms: list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null}, duty_name: string|null, via_duty_id: string, cadences: list<array{id: string, ordinal: int}>}>, predecessorCadences: list<array{id: string, label: string, start_date: string, end_date: string}>, suggestedLinkDate: string}
      */
     public static function execute(Duty $duty, ?User $viewer = null): array
     {
+        $institutionDuties = LoadDutyCadenceHistory::duties($duty);
+        $links = LoadDutyCadenceHistory::predecessorLinks();
+        $terms = self::predecessorTerms($duty, $links, $viewer);
+        $history = LoadDutyCadenceHistory::execute($duty, collect($terms)->pluck('id')->unique(), $links, $institutionDuties);
+        $cadenceIds = collect();
+        foreach ($terms as &$term) {
+            $term['cadences'] = $history['terms'][$term['pivot']['id']] ?? [];
+            $cadenceIds = $cadenceIds->merge(array_column($term['cadences'], 'id'));
+        }
+        unset($term);
+
         return [
             'events' => self::events($duty, $viewer),
-            'predecessorTerms' => self::predecessorTerms($duty),
+            'predecessorTerms' => $terms,
+            'predecessorCadences' => $history['cadences']->whereIn('id', $cadenceIds->unique())->map(DutyPanelPresenter::cadence(...))->values()->all(),
             'suggestedLinkDate' => self::suggestedLinkDate($duty),
         ];
     }
@@ -85,45 +99,21 @@ class BuildDutyLineage
      *
      * @return list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null}, duty_name: string|null, via_duty_id: string}>
      */
-    private static function predecessorTerms(Duty $origin): array
+    private static function predecessorTerms(Duty $origin, Collection $links, ?User $viewer): array
     {
+        $boundaries = LoadDutyCadenceHistory::predecessorBoundaries($origin->id, $links, maxDepth: self::MAX_DEPTH);
+        $query = Duty::whereKey(array_keys($boundaries));
+        if ($viewer !== null) {
+            app(DutyAccessService::class)->visibleDuties($query, $viewer);
+        }
+        $predecessors = $query->with(['users', 'formerNames'])->get()->keyBy('id');
+
         $terms = collect();
-        $visited = [$origin->id => true];
-        $queue = [[$origin, null, 0]];
-
-        while ($queue !== []) {
-            /** @var array{0: Duty, 1: Carbon|null, 2: int} $step */
-            $step = array_shift($queue);
-            [$node, $boundary, $depth] = $step;
-
-            if ($depth >= self::MAX_DEPTH) {
-                continue;
-            }
-
-            $links = $node->predecessors()->with(['users', 'formerNames'])->get()
-                ->filter(fn (Duty $predecessor) => $boundary === null || self::link($predecessor)->effective_on->lte($boundary));
-
-            if ($node->isNot($origin) && $links->contains(fn (Duty $predecessor) => $predecessor->is($origin))) {
-                continue;
-            }
-
-            foreach ($links->groupBy('id') as $sameDuty) {
-                /** @var Duty $predecessor */
-                $predecessor = $sameDuty->first();
-
-                if (isset($visited[$predecessor->id])) {
-                    continue;
-                }
-
-                $visited[$predecessor->id] = true;
-                $handedOverOn = $sameDuty->map(fn (Duty $link) => self::link($link)->effective_on)->max();
-
-                $terms = $terms->concat(self::termsBefore($predecessor, $handedOverOn));
-                $queue[] = [$predecessor, $handedOverOn, $depth + 1];
-            }
+        foreach ($predecessors as $id => $predecessor) {
+            $terms = $terms->concat(self::termsBefore($predecessor, Carbon::parse($boundaries[$id])));
         }
 
-        return $terms->sortByDesc(fn (array $term) => $term['pivot']['start_date'] ?? '')->values()->all();
+        return $terms->sortByDesc(fn (array $term) => $term['pivot']['start_date'])->values()->all();
     }
 
     /** @return list<array{id: string, name: string, profile_photo_path: string|null, profile_photo_focal_point: string|null, pivot: array{id: string, start_date: string, end_date: string|null, additional_photo: string|null, additional_photo_focal_point: string|null}, duty_name: string|null, via_duty_id: string}> */

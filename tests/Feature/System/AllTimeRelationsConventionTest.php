@@ -80,8 +80,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/GetUserAccessSummary.php' => ["'duties" => 1],
     // Catalog foreign keys moved as a unit, including ended and trashed records.
     'app/Actions/Institutions/MergeInstitutions.php' => ["'duties" => 1, "'tenants'" => 1],
-    // Duty merge audit event and log message.
-    'app/Actions/MergeDuties.php' => ["'duties" => 2],
+    // Duty merge audit, ex officio projections and the self-referencing duty table.
+    'app/Actions/MergeDuties.php' => ["'duties" => 5],
     // Excludes the reservation's explicit participants.
     'app/Actions/NotifyAffectedReservationDrafts.php' => ['->users' => 1],
     // Purges access caches for anyone linked to a removed permission through a duty.
@@ -225,9 +225,9 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Duty record, list and search intentionally include duties the actor has held.
     'app/Services/DutyAccessService.php' => ['->tenants' => 1, "'tenants'" => 1, '->users' => 1, "'users'" => 1, '->duties' => 1, "'duties" => 5],
     // Siblings show current holders, and the assignment picker resolves quota eligibility for holders from every selectable period.
-    'app/Services/DutyPanelPresenter.php' => ['->duties' => 1, '->users' => 1],
+    'app/Services/Duties/DutyPanelPresenter.php' => ['->duties' => 1, '->users' => 2],
     // Duty record shows every term, and duty rows include the home tenant.
-    'app/Services/Duties/DutyPresenter.php' => ['->tenants' => 1, "'tenants'" => 3, '->users' => 1, "'users'" => 1],
+    'app/Services/Duties/DutyPresenter.php' => ['->tenants' => 1, "'tenants'" => 3, '->users' => 2, "'users'" => 1],
     // Duty-update permission key and its resolved tenant options.
     'app/Services/DutyResponsibilityPresenter.php' => ["'tenants'" => 1, "'duties" => 1],
     // Reads permission-scoped tenants for file directories.

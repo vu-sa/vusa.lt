@@ -265,7 +265,9 @@ describe('folding a link into a rename', function (): void {
         $this->linkId = $this->duty->predecessors()->first()->pivot->id;
     });
 
-    test('moves the terms onto the duty and keeps the old name until the day before', function (): void {
+    test('moves the terms and nested duties onto the successor and keeps the old name', function (): void {
+        $nested = Duty::factory()->for($this->institution)->create(['base_duty_id' => $this->oldName->id]);
+
         asUser($this->admin)->post(route('duties.predecessors.foldRename', [$this->duty, $this->linkId]))
             ->assertSessionHasNoErrors();
 
@@ -273,6 +275,7 @@ describe('folding a link into a rename', function (): void {
 
         expect(Duty::query()->find($this->oldName->id))->toBeNull()
             ->and($this->term->fresh()->duty_id)->toBe($this->duty->id)
+            ->and($nested->fresh()->base_duty_id)->toBe($this->duty->id)
             ->and($former->getTranslation('name', 'lt'))->toBe('Informacijos koordinatorius')
             ->and($former->used_until->toDateString())->toBe('2020-06-30')
             ->and($this->duty->predecessors()->exists())->toBeFalse();

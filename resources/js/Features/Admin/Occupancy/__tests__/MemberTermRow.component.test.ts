@@ -41,6 +41,21 @@ describe('MemberTermRow', () => {
     expect(wrapper.find('[data-testid="member-term-study-scope"]').exists()).toBe(false);
   });
 
+  it('marks the duties chosen from this one and links to them', () => {
+    const wrapper = mount(MemberTermRow, {
+      props: {
+        user,
+        canManage: false,
+        nestedMarks: [{ duty_id: 'chair', name: 'Pirmininkas', use_original_duty_name: false, duty_pronouns: { lt: 'ji/jos', en: '' } }],
+      },
+      global: { stubs: { UserPopover: true } },
+    });
+
+    const mark = wrapper.get('[data-testid="member-term-nested-duty"]');
+    expect(mark.text()).toContain('Pirminink');
+    expect(mark.attributes('href')).toContain('duties.show');
+  });
+
   it.each([true, false])('renders the member name with user index access %s', (canReadUsers) => {
     vi.mocked(usePage).mockReturnValue(createMockPage({
       app: { path: 'mano/duties/1' },

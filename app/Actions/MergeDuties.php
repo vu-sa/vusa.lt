@@ -54,7 +54,7 @@ class MergeDuties
     ];
 
     /** Moved by their own rules below: assignments collapse, quotas keep the looser limit, self-links drop. */
-    public const array CUSTOM = ['dutiables', 'duty_successions', 'duty_tenant', 'ex_officio_duties', 'learning_audiences', 'mailing_list_sources'];
+    public const array CUSTOM = ['duties', 'dutiables', 'duty_successions', 'duty_tenant', 'ex_officio_duties', 'learning_audiences', 'mailing_list_sources'];
 
     /**
      * @param  Collection<int, Duty>  $sources
@@ -97,6 +97,7 @@ class MergeDuties
                     'moved_former_names' => 0,
                     'moved_successions' => self::mergeSuccessions($kept, $sourceIds),
                 ];
+                self::mergeBaseDuties($kept, $sourceIds);
                 $merged = [];
 
                 $affectedMailingListIds = self::mergeMailingListSources($kept, $sourceIds);
@@ -168,6 +169,36 @@ class MergeDuties
                 ->contains(fn (ResponsibilityGrant $existing): bool => $existing->scope_type === $grant->scope_type
                     && $existing->scope_id === $grant->scope_id));
         });
+    }
+
+    /** @param list<string> $sourceIds */
+    private static function mergeBaseDuties(Duty $kept, array $sourceIds): void
+    {
+        $kept->refreshForUpdate();
+        $mergedIds = [...$sourceIds, $kept->id];
+        $children = Duty::withTrashed()->whereIn('base_duty_id', $mergedIds)
+            ->whereKeyNot($mergedIds)->orderBy('id')->lockForUpdate()->get();
+        $exOfficioIds = $kept->exOfficioSourceDuties()->withTrashed()->pluck('duties.id')
+            ->merge($kept->exOfficioTargetDuties()->withTrashed()->pluck('duties.id'));
+
+        $kept->base_duty_id = $children->isEmpty() && ! in_array($kept->base_duty_id, $mergedIds, true)
+            && ! $exOfficioIds->contains($kept->base_duty_id) ? $kept->base_duty_id : null;
+        if ($kept->base_duty_id === null && $children->isEmpty()) {
+            $bases = Duty::withTrashed()->whereKey($sourceIds)->pluck('base_duty_id')->filter()
+                ->diff($mergedIds)->diff($exOfficioIds)->unique();
+            if ($bases->count() === 1) {
+                $kept->base_duty_id = Duty::withTrashed()->whereKey($bases->first())
+                    ->where('institution_id', $kept->institution_id)->whereNull('base_duty_id')->value('id');
+            }
+        }
+        $kept->save();
+
+        foreach ($children as $child) {
+            $child->update([
+                'base_duty_id' => $child->institution_id === $kept->institution_id && ! $exOfficioIds->contains($child->id)
+                    ? $kept->id : null,
+            ]);
+        }
     }
 
     /** @return array<string, int> rows moved per table */
@@ -284,9 +315,7 @@ class MergeDuties
     private static function foldSelfSeat(Dutiable $seat): bool
     {
         $source = $seat->viaDutiable;
-        $overlapsSource = $source !== null && ! $source->ended_by_institution_deactivation
-            && $source->dutiable_id === $seat->dutiable_id && $source->dutiable_type === $seat->dutiable_type
-            && DutiablePeriods::overlapDays($seat, $source) > 0;
+        $overlapsSource = self::overlapsSource($seat, $source);
         $covered = $overlapsSource && $source->tenant_id === $seat->tenant_id;
         $survivors = $covered ? collect([$source]) : collect();
         $original = DutiablePeriods::dates($seat);
@@ -327,6 +356,13 @@ class MergeDuties
         $seat->delete();
 
         return true;
+    }
+
+    private static function overlapsSource(Dutiable $seat, ?Dutiable $source): bool
+    {
+        return $source !== null && ! $source->ended_by_institution_deactivation
+            && $source->dutiable_id === $seat->dutiable_id && $source->dutiable_type === $seat->dutiable_type
+            && DutiablePeriods::overlapDays($seat, $source) > 0;
     }
 
     /** @param array{start_date: string, end_date: string|null} $original */

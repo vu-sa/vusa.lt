@@ -97,7 +97,7 @@ class BuildDutiableTimeline
         $query = Dutiable::query()
             ->where('dutiable_type', MorphMap::alias(User::class))
             ->with([
-                'duty:id,name,institution_id,order',
+                'duty:id,name,institution_id,order,base_duty_id',
                 'duty.institution:id,name,alias,tenant_id',
                 'user:id,name,profile_photo_path,pronouns',
                 'tenant:id,shortname',

@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { useForm } from '@inertiajs/vue3';
+import { useForm, type InertiaPrecognitiveForm } from '@inertiajs/vue3';
 import { nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,7 +8,7 @@ import StudyScopeSelect from '@/Components/AdminForms/StudyScopeSelect.vue';
 import AssignDutyUserSheet from '@/Features/Admin/Occupancy/AssignDutyUserSheet.vue';
 import { commonStubs } from '@/tests/stubs';
 
-type FormMock = ReturnType<typeof useForm> & Record<string, unknown>;
+type FormMock = InertiaPrecognitiveForm<Record<string, unknown>>;
 
 const ConfirmStub = {
   props: ['open', 'title', 'confirmLabel'],
@@ -55,11 +55,22 @@ const stubs = {
 
 const duty = { id: 'duty-1', name: { lt: 'Pirmininkas', en: 'Chair' }, places_to_occupy: 1, institution: { name: 'VU SA MIF' } };
 
-const mountSheet = (props: Record<string, unknown> = {}, realDatePickers = false) =>
-  mount(AssignDutyUserSheet, {
+const mountSheet = (props: Record<string, unknown> = {}, realDatePickers = false) => {
+  const wrapper = mount(AssignDutyUserSheet, {
     props: { open: true, duty, ...props },
     global: { stubs: { ...stubs, DatePicker: realDatePickers ? false : stubs.DatePicker } },
   });
+  const form = lastForm();
+  const finish = (config?: { onFinish?: () => void }) => config?.onFinish?.();
+  vi.mocked(form.validate).mockImplementation((config) => {
+    finish(config as { onFinish?: () => void });
+    return form;
+  });
+  const [initial] = vi.mocked(form.validate).mock.calls.at(-1) ?? [];
+  finish(initial as { onFinish?: () => void } | undefined);
+
+  return wrapper;
+};
 
 const lastForm = () => vi.mocked(useForm).mock.results.at(-1)!.value as FormMock;
 
@@ -681,8 +692,32 @@ describe('AssignDutyUserSheet.vue', () => {
 
       await wrapper.get('[data-testid="duty-search"]').trigger('click');
       await nextTick();
-      expect(lastForm().validate).toHaveBeenCalledWith({ only });
+      expect(lastForm().validate).toHaveBeenCalledWith(expect.objectContaining({ only }));
       expect(endpoint()().method).toBe('post');
+    });
+
+    it('offers the base term checked by default and lets the editor opt out', async () => {
+      const wrapper = mountSheet();
+      await wrapper.get('[data-testid="member-search"]').trigger('click');
+      const [options] = vi.mocked(lastForm().validate).mock.calls.at(-1)! as unknown as [{
+        onPrecognitionSuccess: (response: { headers: Record<string, string> }) => void;
+        onFinish: () => void;
+      }];
+      options.onPrecognitionSuccess({
+        headers: {
+          'duty-assignment-options': JSON.stringify({
+            base_term_missing: { duty_id: 'base-1', name: 'Tarybos narys' },
+            can_add_base_term: true,
+          }),
+        },
+      });
+      options.onFinish();
+      await nextTick();
+
+      expect(lastForm().add_base_term).toBe(true);
+      await wrapper.get('#add_base_term').trigger('click');
+      expect(lastForm().add_base_term).toBe(false);
+      wrapper.unmount();
     });
 
     it('checks an edited term against its own record', async () => {

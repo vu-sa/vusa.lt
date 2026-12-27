@@ -6,6 +6,7 @@
       :assignable-institutions
       :assignable-tenants
       :assignable-duties
+      :selectable-base-duties
       :assignable-tenant-users
       :ex-officio-members
       :acting-assignable-tenant-ids
@@ -47,6 +48,7 @@ const props = defineProps<{
   assignableInstitutions: App.Entities.Institution[];
   dutyTypes: App.Entities.DutyType[];
   assignableTenants: { id: number; shortname: string; type?: string }[];
+  selectableBaseDuties?: { id: string; name: string; institution_id: string }[];
   assignableDuties: Array<{ id: string; name: string; institution?: App.Entities.Institution | Record<string, unknown> }>;
 }>();
 
@@ -61,7 +63,14 @@ const handleSubmit = (form: InertiaForm<Record<string, unknown>>) => {
   if (props.canEditDuty) {
     guardedSubmit((acknowledge) => {
       form
-        .transform((data: Record<string, unknown>) => ({ ...data, acknowledge_access_change: acknowledge }))
+        .transform(({ base_duty_id, ...data }: Record<string, unknown>) => ({
+          ...data,
+          ...(base_duty_id !== null || !props.duty.base_duty_id
+            || props.selectableBaseDuties?.some(base => base.id === props.duty.base_duty_id)
+            ? { base_duty_id }
+            : {}),
+          acknowledge_access_change: acknowledge,
+        }))
         .patch(route('duties.update', props.duty.id), { preserveScroll: true });
     });
   }

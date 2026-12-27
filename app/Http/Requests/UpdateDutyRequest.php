@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ValidatesBaseDuty;
 use App\Http\Requests\Concerns\ValidatesDutyTypeAssignments;
 use App\Models\Duty;
 use App\Models\Institution;
@@ -16,7 +17,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateDutyRequest extends FormRequest
 {
-    use ValidatesDutyTypeAssignments;
+    use ValidatesBaseDuty, ValidatesDutyTypeAssignments;
 
     protected function prepareForValidation(): void
     {
@@ -49,6 +50,7 @@ class UpdateDutyRequest extends FormRequest
                     : []),
             ],
             'places_to_occupy' => 'sometimes|nullable|integer|min:1',
+            'base_duty_id' => 'nullable|ulid',
             'contacts_grouping' => 'required|in:none,study_program,tenant',
             'former_names' => 'sometimes|array',
             'former_names.*.name' => 'required|array',
@@ -80,6 +82,7 @@ class UpdateDutyRequest extends FormRequest
             /** @var Duty $duty */
             $duty = $this->route('duty');
 
+            $this->validateBaseDuty($v, $duty);
             $this->authorizeDutyTypeChanges($v, $duty->types()->pluck('duty_types.id')->all());
 
             if ($v->errors()->isNotEmpty()) {

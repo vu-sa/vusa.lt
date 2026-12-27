@@ -156,3 +156,32 @@ test('preview carries holder pronouns and the independent overrides of derived t
         ->and($change['use_original_duty_name'])->toBeTrue()
         ->and($change['derived'][0]['use_original_duty_name'])->toBeFalse();
 });
+
+test('warns about a nested term until a staged base change joins adjacent terms', function (): void {
+    $nested = Duty::factory()->for($this->duty->institution)->create(['base_duty_id' => $this->duty->id]);
+    $first = $this->row;
+    $first->update(['start_date' => '2024-05-19', 'end_date' => '2024-08-31']);
+    $second = Dutiable::factory()->forDuty($this->duty)->forUser($this->holder)->create([
+        'start_date' => '2024-09-04', 'end_date' => '2025-05-16',
+    ]);
+    $term = Dutiable::factory()->forDuty($nested)->forUser($this->holder)->create([
+        'start_date' => '2024-05-18', 'end_date' => '2025-05-17',
+    ]);
+
+    $timeline = asUser($this->manager)->getJson(route('api.v1.admin.dutiableTimeline.index', [
+        'scope' => 'duty', 'scope_id' => $nested->id,
+    ]))->assertOk();
+    expect(collect($timeline->json('data.diagnostics'))->firstWhere('code', 'outside_base_term')['row_ids'])
+        ->toBe([$term->id]);
+
+    $response = previewTimeline([[
+        'type' => 'set_dates', 'row_ids' => [$second->id],
+        'start_date' => '2024-09-01',
+    ]])->assertOk();
+
+    $before = collect($response->json('data.diagnostics_before'))->firstWhere('code', 'outside_base_term');
+    expect($before['severity'])->toBe('warning')
+        ->and($before['row_ids'])->toBe([$term->id])
+        ->and(collect($response->json('data.diagnostics_after'))->pluck('code'))->not->toContain('outside_base_term')
+        ->and($second->fresh()->start_date->toDateString())->toBe('2024-09-04');
+});

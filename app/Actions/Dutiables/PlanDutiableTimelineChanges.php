@@ -5,6 +5,7 @@ namespace App\Actions\Dutiables;
 use App\Models\Cadence;
 use App\Models\Duty;
 use App\Models\Pivots\Dutiable;
+use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Support\Dutiables\CadenceMatcher;
 use App\Support\Dutiables\DutiableTimelineChange;
@@ -29,7 +30,7 @@ class PlanDutiableTimelineChanges
     /**
      * @param  list<array<string, mixed>>  $operations
      */
-    public static function execute(array $operations, bool $lockRows = false): DutiableTimelinePlan
+    public static function execute(array $operations, bool $lockRows = false, ?User $viewer = null): DutiableTimelinePlan
     {
         $rowIds = self::targetedRowIds($operations);
         if ($lockRows) {
@@ -69,7 +70,7 @@ class PlanDutiableTimelineChanges
             }
         }
 
-        return self::buildPlan($rows, $original, $state, $reasons, $cadences);
+        return self::buildPlan($rows, $original, $state, $reasons, $cadences, $viewer);
     }
 
     /**
@@ -208,6 +209,7 @@ class PlanDutiableTimelineChanges
         array $state,
         array $reasons,
         Collection $cadences,
+        ?User $viewer,
     ): DutiableTimelinePlan {
         $changes = [];
         $unchanged = [];
@@ -247,12 +249,14 @@ class PlanDutiableTimelineChanges
         // takes the list form.
         $analyzable = $rows->values();
 
+        $changed = array_keys(array_filter($reasons));
+
         return new DutiableTimelinePlan(
             $changes,
             $unchanged,
             $rows,
-            AnalyzeDutiableTimeline::execute($analyzable, $cadences),
-            AnalyzeDutiableTimeline::execute($analyzable, $cadences, $writable),
+            AnalyzeDutiableTimeline::execute($analyzable, $cadences, includeNestedOf: $changed, viewer: $viewer),
+            AnalyzeDutiableTimeline::execute($analyzable, $cadences, $writable, includeNestedOf: $changed, viewer: $viewer),
         );
     }
 
@@ -389,7 +393,7 @@ class PlanDutiableTimelineChanges
         }
 
         return Dutiable::query()
-            ->with(['duty:id,name,institution_id', 'user:id,name,pronouns', 'derivedDutiables.duty:id,name', 'derivedDutiables.media'])
+            ->with(['duty:id,name,institution_id,base_duty_id', 'user:id,name,pronouns', 'derivedDutiables.duty:id,name', 'derivedDutiables.media'])
             ->whereIn('id', $rowIds)
             ->when($lockRows, fn ($rows) => $rows->orderBy('id')->lockForUpdate())
             ->get()

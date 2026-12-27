@@ -1,3 +1,5 @@
+import { expect, userEvent, within } from 'storybook/test';
+
 import preview from '#storybook/preview';
 import { dutyTypes, tenants, text, timestamps } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
@@ -72,5 +74,29 @@ export const AnotherUnitsDuty = DelegatedUnits.extend({
   args: {
     canEditDuty: false,
     actingAssignableTenantIds: [2],
+  },
+});
+
+export const NestedWithMembers = meta.story({
+  args: {
+    duty: {
+      ...duty,
+      base_duty_id: 'base-1',
+      current_users: [{
+        id: 'user-1',
+        name: 'Ieva Petrauskaitė',
+        can_view: true,
+        pivot: { id: 'term-1', start_date: '2026-09-01', end_date: null },
+      }] as never,
+    },
+    selectableBaseDuties: [{ id: 'base-1', name: 'Tarybos narys', institution_id: 'inst-1' }],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const members = within(canvas.getByTestId('duty-members-panel'));
+    await expect(members.getByRole('link', { name: /Ieva Petrauskaitė/ })).toHaveAttribute('target', '_blank');
+    const extraSettings = within(canvas.getByTestId('duty-extras-panel'));
+    await userEvent.click(extraSettings.getByRole('button'));
+    await expect(extraSettings.getByRole('combobox')).toHaveValue('base-1');
   },
 });

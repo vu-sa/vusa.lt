@@ -1,4 +1,4 @@
-import { expect, screen, userEvent } from 'storybook/test';
+import { expect, screen, userEvent, type Mock } from 'storybook/test';
 
 import preview from '#storybook/preview';
 import { people, studyPrograms, text, timestamps } from '@/mocks/formFixtures';
@@ -117,5 +117,37 @@ export const RefusedDates = meta.story({
     await userEvent.tab();
 
     await expect(await screen.findByText('Pabaiga negali būti ankstesnė už pradžią.')).toBeVisible();
+  },
+});
+
+export const AddBaseTerm = meta.story({
+  play: async (context) => {
+    if (inDocsFrame()) {
+      return;
+    }
+
+    await openOverlay(context);
+    const form = useForm.mock.results.at(-1)!.value;
+    (form.validate as Mock).mockImplementation((config: {
+      onPrecognitionSuccess?: (response: { headers: Record<string, string> }) => void;
+      onFinish?: () => void;
+    }) => {
+      config.onPrecognitionSuccess?.({
+        headers: {
+          'duty-assignment-options': JSON.stringify({
+            base_term_missing: { duty_id: 'base-1', name: 'Tarybos narys' },
+            can_add_base_term: true,
+          }),
+        },
+      });
+      config.onFinish?.();
+      return form;
+    });
+
+    form.user_id = people[0]!.id;
+    const checkbox = await screen.findByRole('checkbox', { name: /Tarybos narys/ });
+    await expect(checkbox).toBeChecked();
+    await userEvent.click(checkbox);
+    await expect(checkbox).not.toBeChecked();
   },
 });

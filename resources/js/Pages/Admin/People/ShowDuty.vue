@@ -74,6 +74,8 @@
                 :user
                 :can-manage="canAssignMembers"
                 :quota-tenant-name="user.pivot?.tenant?.shortname"
+                :cadence-ordinal="user.cadences?.find(cadence => cadence.id === currentCadenceId)?.ordinal"
+                :nested-marks="duty.nested_marks?.[user.id]"
                 @edit="openAssignSheet(user.pivot, user)"
                 @end="endTenureTarget = user"
               />
@@ -115,7 +117,7 @@
             variant="home"
             :title="$t('Laikotarpių istorija')"
             :icon="History"
-            :count="historicalHolders.length + predecessorTerms.length"
+            :count="formerTimelineCount"
           >
             <ol class="space-y-6" data-slot="former-members-timeline">
               <li
@@ -139,7 +141,7 @@
                   <CollectionRowList
                     frame="panel"
                     :items="group.items"
-                    :item-key="entry => entry.key"
+                    :item-key="entry => entry.rowKey"
                     :row-hover="() => false"
                     :row-muted="() => true"
                   >
@@ -149,6 +151,7 @@
                         :can-manage="entry.canManage"
                         :quota-tenant-name="entry.quotaTenantName"
                         :duty-name="entry.dutyName"
+                        :cadence-ordinal="entry.cadenceOrdinal"
                         hide-contacts
                         :data-testid="entry.isPredecessor ? 'predecessor-term' : undefined"
                         @edit="entry.holder && openAssignSheet(entry.holder.pivot, entry.holder)"
@@ -349,6 +352,7 @@ import {
   UserPlus,
   Users,
   UserX,
+  Vote,
 } from '@lucide/vue';
 
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
@@ -382,6 +386,7 @@ import {
   groupByTerm,
   groupFormerTermsByCadence,
   type DutyCadence,
+  type ServedCadence,
   type QuotaTenant,
 } from '@/Features/Admin/Occupancy';
 import DutyResponsibilitiesSection from '@/Features/Admin/Responsibilities/DutyResponsibilitiesSection.vue';
@@ -418,6 +423,7 @@ interface DutyTerm {
 }
 
 interface DutyHolder {
+  cadences?: ServedCadence[];
   id: string;
   email: string | null;
   phone: string | null;
@@ -525,6 +531,8 @@ interface DutyRecordAttributes {
   deleted_at: string | null;
   institution: DutyInstitution | null;
   users: DutyHolder[];
+  base_duty?: { id: string; name: string } | null;
+  nested_marks?: Record<string, { duty_id: string; name: string; use_original_duty_name: boolean; duty_pronouns: { lt: string; en: string } }[]>;
   types: DutyType[];
   former_names: DutyFormerName[];
   sharepointPath: string | null;
@@ -579,6 +587,7 @@ interface DutyFile {
 }
 
 interface PredecessorTerm {
+  cadences?: ServedCadence[];
   id: string;
   name: string;
   profile_photo_path: string | null;
@@ -596,6 +605,7 @@ type DutyLineageEvent =
 interface DutyLineage {
   events: DutyLineageEvent[];
   predecessorTerms: PredecessorTerm[];
+  predecessorCadences?: DutyCadence[];
   suggestedLinkDate: string;
 }
 
@@ -661,6 +671,8 @@ const formerNameDuring = (term?: { start_date?: string | null } | null) => {
 };
 
 interface FormerTimelineEntry {
+  cadences?: ServedCadence[];
+  current?: boolean;
   key: string;
   user: DutyHolder | PredecessorTerm;
   holder?: DutyHolder;
@@ -673,8 +685,10 @@ interface FormerTimelineEntry {
 
 const formerTimelineGroups = computed(() => {
   const entries: FormerTimelineEntry[] = [
-    ...historicalHolders.value.map(user => ({
-      key: `${user.id}-${user.pivot?.id}`,
+    ...historicalHolders.value.concat(currentHolders.value).map(user => ({
+      key: user.pivot.id,
+      cadences: user.cadences,
+      current: currentHolders.value.includes(user),
       user,
       holder: user,
       pivot: user.pivot,
@@ -684,7 +698,8 @@ const formerTimelineGroups = computed(() => {
       isPredecessor: false,
     })),
     ...predecessorTerms.value.map(term => ({
-      key: `predecessor-${term.id}-${term.pivot?.id}`,
+      key: term.pivot.id,
+      cadences: term.cadences,
       user: term,
       pivot: term.pivot,
       canManage: false,
@@ -693,8 +708,17 @@ const formerTimelineGroups = computed(() => {
     })),
   ];
 
-  return groupFormerTermsByCadence(entries, props.cadences ?? []);
+  const cadences = new Map([
+    ...(props.lineage?.predecessorCadences ?? []),
+    ...(props.cadences ?? []),
+  ].map(cadence => [cadence.id, cadence]));
+
+  return groupFormerTermsByCadence(entries, [...cadences.values()], todayIso());
 });
+
+const formerTimelineCount = computed(() => new Set(formerTimelineGroups.value.flatMap(group => group.items.map(term => term.key))).size);
+const currentCadenceId = computed(() => props.cadences?.find(cadence =>
+  cadence.start_date <= todayIso() && cadence.end_date >= todayIso())?.id);
 
 const dutyTitle = computed(() => getTranslatedValue(props.duty.name));
 
@@ -739,6 +763,17 @@ const recordFacts = computed<RecordFact[]>(() => {
 
   if (props.duty.institution?.tenant?.shortname) {
     facts.push({ key: 'tenant', icon: Briefcase, size: 'short', label: $t('forms.fields.tenant'), value: props.duty.institution.tenant.shortname });
+  }
+
+  if (props.duty.base_duty) {
+    facts.push({
+      key: 'base_duty',
+      icon: Vote,
+      size: 'long',
+      label: $t('dutiables.nesting.chosen_from'),
+      detail: `${$t('dutiables.nesting.chosen_from')}: ${props.duty.base_duty.name}`,
+      detailLink: { text: props.duty.base_duty.name, href: route('duties.show', props.duty.base_duty.id) },
+    });
   }
 
   facts.push({ key: 'email', label: $t('El. paštas'), value: props.duty.email ?? '—' });

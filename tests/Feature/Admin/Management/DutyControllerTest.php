@@ -20,6 +20,7 @@ use App\Services\Duties\DutyPresenter;
 use App\Support\MorphMap;
 use Database\Seeders\ResponsibilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -1350,4 +1351,178 @@ test('the duty programme picker keeps the retired programme referenced by a term
                 return $ids->contains($offered->id) && $ids->contains($assigned->id) && ! $ids->contains($unassigned->id);
             }),
         ));
+});
+
+describe('nested duties', function (): void {
+    test('creates a nested duty and offers its same-institution base on both forms', function (): void {
+        $base = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+        $foreign = Duty::factory()->for(Institution::factory()->for($this->tenant))->create();
+        $actor = asUser($this->dutyManager);
+
+        $actor->get(route('duties.create', ['institution_id' => $base->institution_id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('selectableBaseDuties', fn ($options) => collect($options)->contains('id', $base->id)));
+
+        $actor->post(route('duties.store'), [
+            'name' => ['lt' => 'Pirmininkas'],
+            'institution_id' => $base->institution_id,
+            'base_duty_id' => $base->id,
+            'contacts_grouping' => 'none',
+        ])->assertSessionHasNoErrors();
+
+        $nested = $base->nestedDuties()->sole();
+        $activity = Activity::query()->where('subject_id', $nested->id)->where('event', 'created')->firstOrFail();
+        expect(data_get($activity->attribute_changes, 'attributes.base_duty_id'))->toBe($base->id);
+
+        $actor->get(route('duties.edit', $nested))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('duty.base_duty_id', $base->id)
+            ->where('selectableBaseDuties', fn ($options) => collect($options)->contains(fn ($option) => $option['id'] === $base->id && $option['institution_id'] === $base->institution_id)
+                && collect($options)->where('institution_id', $base->institution_id)->doesntContain('id', $foreign->id)
+                && collect($options)->doesntContain('id', $nested->id)));
+    });
+
+    test('refuses an ineligible base duty', function (string $reason): void {
+        $duty = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+        $base = Duty::factory()->for($duty->institution)->create();
+        $other = fn () => Duty::factory()->for($duty->institution)->create();
+
+        match ($reason) {
+            'self' => $base = $duty,
+            'another institution' => $base->update(['institution_id' => Institution::factory()->for($this->tenant)->create()->id]),
+            'nested base' => $base->update(['base_duty_id' => $other()->id]),
+            'nested children' => $other()->update(['base_duty_id' => $duty->id]),
+            'incoming ex officio' => $base->exOfficioTargetDuties()->attach($duty->id),
+            'outgoing ex officio' => $duty->exOfficioTargetDuties()->attach($base->id),
+            'archived' => $base = Duty::factory()->for($duty->institution)->archived()->create(),
+            'trashed' => $base->delete(),
+        };
+
+        asUser($this->dutyManager)->patch(route('duties.update', $duty), [
+            'name' => ['lt' => 'Pirmininkas'],
+            'institution_id' => $duty->institution_id,
+            'contacts_grouping' => 'none',
+            'base_duty_id' => $base->id,
+        ])->assertSessionHasErrors('base_duty_id');
+        expect($duty->fresh()->base_duty_id)->toBeNull();
+    })->with(['self', 'another institution', 'nested base', 'nested children', 'incoming ex officio', 'outgoing ex officio', 'archived', 'trashed']);
+
+    test('retains the archived base already selected and clears it when the nested duty moves', function (): void {
+        $base = Duty::factory()->for($this->dutyManagerDuty->institution)->archived()->create();
+        $duty = Duty::factory()->for($base->institution)->create(['base_duty_id' => $base->id]);
+        $destination = Institution::factory()->for($this->tenant)->create();
+        $payload = [
+            'name' => ['lt' => 'Pirmininkas'],
+            'institution_id' => $base->institution_id,
+            'contacts_grouping' => 'none',
+            'base_duty_id' => $base->id,
+        ];
+
+        asUser($this->dutyManager)->patch(route('duties.update', $duty), $payload)->assertSessionHasNoErrors();
+        expect($duty->fresh()->base_duty_id)->toBe($base->id);
+
+        asUser($this->dutyManager)->patch(route('duties.update', $duty), [
+            ...$payload, 'institution_id' => $destination->id,
+        ])->assertSessionHasNoErrors();
+        expect($duty->fresh()->base_duty_id)->toBeNull();
+    });
+
+    test('refuses a later ex officio link between the two duties in either direction', function (bool $reverse): void {
+        $base = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+        $nested = Duty::factory()->for($base->institution)->create(['base_duty_id' => $base->id]);
+        [$source, $target] = $reverse ? [$nested, $base] : [$base, $nested];
+
+        asUser($this->dutyManager)->patch(route('duties.update', $source), [
+            'name' => ['lt' => 'Pareigybė'],
+            'institution_id' => $base->institution_id,
+            'contacts_grouping' => 'none',
+            'ex_officio_target_duty_ids' => [$target->id],
+        ])->assertSessionHasErrors('ex_officio_target_duty_ids');
+    })->with([true, false]);
+
+    test('marks only current base members who currently hold the nested duty', function (): void {
+        $base = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+        $nested = Duty::factory()->for($base->institution)->create(['base_duty_id' => $base->id]);
+        $holder = $this->regularUser;
+        Dutiable::factory()->forDuty($base)->forUser($holder)->active()->create();
+        Dutiable::factory()->forDuty($nested)->forUser($holder)->active()->create(['use_original_duty_name' => true]);
+        $other = makeUser($this->tenant);
+        Dutiable::factory()->forDuty($nested)->forUser($other)->active()->create();
+
+        asUser($this->dutyManager)->get(route('duties.show', $base))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where("duty.nested_marks.{$holder->id}.0.duty_id", $nested->id)
+                ->where("duty.nested_marks.{$holder->id}.0.use_original_duty_name", true)
+                ->missing("duty.nested_marks.{$other->id}"));
+        asUser($this->dutyManager)->get(route('duties.show', $nested))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('duty.base_duty.id', $base->id));
+    });
+});
+
+test('counts distinct cadences across a person’s duties and a linked predecessor', function (): void {
+    $institution = $this->dutyManagerDuty->institution;
+    $duty = Duty::factory()->for($institution)->create();
+    $sibling = Duty::factory()->for($institution)->create();
+    $predecessor = Duty::factory()->for(Institution::factory()->for($this->tenant))->create();
+    $duty->predecessors()->attach($predecessor, ['effective_on' => '2025-01-01']);
+    $years = collect([2024, 2025, 2026])->mapWithKeys(fn (int $year) => [$year => Cadence::factory()->create([
+        'institution_id' => null, 'start_date' => "$year-01-01", 'end_date' => "$year-12-31",
+    ])]);
+    $this->travelTo(Carbon::parse('2026-03-01'));
+    $holder = $this->regularUser;
+    foreach ([$predecessor, $sibling, $duty] as $position) {
+        Dutiable::factory()->forDuty($position)->forUser($holder)->create([
+            'start_date' => $position->is($duty) ? '2025-01-01' : '2024-01-01',
+            'end_date' => $position->is($duty) ? null : '2024-12-31',
+        ]);
+    }
+    $sibling->delete();
+
+    asUser($this->dutyManager)->get(route('duties.show', $duty))->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('duty.users.0.cadences', [
+            ['id' => $years[2025]->id, 'ordinal' => 2],
+            ['id' => $years[2026]->id, 'ordinal' => 3],
+        ])
+        ->loadDeferredProps('dutyPanels', fn (AssertableInertia $panels) => $panels
+            ->where('lineage.predecessorTerms.0.cadences', [['id' => $years[2024]->id, 'ordinal' => 1]])));
+});
+
+test('keeps the base relationship through trash and restore', function (): void {
+    $base = Duty::factory()->for($this->dutyManagerDuty->institution)->create();
+    $nested = Duty::factory()->for($base->institution)->create(['base_duty_id' => $base->id]);
+    $base->delete();
+
+    expect($nested->fresh()->base_duty_id)->toBe($base->id)
+        ->and($nested->fresh()->baseDuty)->toBeNull();
+
+    $base->restore();
+    expect($nested->fresh()->baseDuty->is($base))->toBeTrue();
+
+    $base->forceDelete();
+    expect($nested->fresh()->base_duty_id)->toBeNull();
+});
+
+test('the delegated duty form sends only that unit’s current members', function (): void {
+    $foreignTenant = Tenant::query()->whereKeyNot($this->tenant->id)->firstOrFail();
+    $base = Duty::factory()->for(Institution::factory()->for($foreignTenant))->create();
+    $duty = Duty::factory()->for($base->institution)->create(['base_duty_id' => $base->id]);
+    $base->assignableTenants()->attach($this->tenant);
+    $duty->assignableTenants()->attach($this->tenant);
+    $local = $this->regularUser;
+    $foreign = makeUser($foreignTenant);
+    foreach ([$base, $duty] as $position) {
+        Dutiable::factory()->forDuty($position)->forUser($local)->active()->create(['tenant_id' => $this->tenant->id]);
+        Dutiable::factory()->forDuty($position)->forUser($foreign)->active()->create(['tenant_id' => $foreignTenant->id]);
+    }
+
+    asUser($this->dutyManager)->get(route('duties.edit', $duty))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('canEditDuty', false)
+            ->has('duty.current_users', 1)
+            ->where('duty.current_users.0.id', $local->id)
+            ->whereType('duty.current_users.0.can_view', 'boolean')
+            ->whereType('duty.current_users.0.pivot.start_date', 'string'));
+
+    asUser($this->dutyManager)->get(route('duties.show', $base))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where("duty.nested_marks.{$local->id}.0.duty_id", $duty->id)
+            ->missing("duty.nested_marks.{$foreign->id}"));
 });

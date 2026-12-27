@@ -25,7 +25,7 @@ export function resolveCadenceFor(
 }
 
 /** Dated links and closure history are resolved by the server planner. */
-const SERVER_ONLY_CODES = new Set(['orphan_derived_suspect', 'ex_officio_drift']);
+const SERVER_ONLY_CODES = new Set(['orphan_derived_suspect', 'ex_officio_drift', 'outside_base_term']);
 
 const MS_PER_DAY = 86_400_000;
 
