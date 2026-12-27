@@ -27,6 +27,14 @@ const meeting = (overrides: Partial<MeetingSearchResult> = {}): MeetingSearchRes
 const mountRow = (props: { meeting: MeetingSearchResult; pinned?: boolean }) => mount(MeetingCollectionRow, { props });
 
 describe('MeetingCollectionRow', () => {
+  it('shows how many items a meeting has when private ones withhold their results', () => {
+    const hidden = mount(MeetingOutcome, { props: { outcome: { agenda_items_count: 5, completion_status: null }, show: 'counts' } });
+    expect(hidden.find('[data-slot="meeting-outcome-total"]').exists()).toBe(true);
+
+    const told = mount(MeetingOutcome, { props: { outcome: { agenda_items_count: 5, outcome_positive: 2 }, show: 'counts' } });
+    expect(told.find('[data-slot="meeting-outcome-total"]').exists()).toBe(false);
+  });
+
   it('renders the supplied actions through the shared row component and forwards commands', () => {
     const actions = [{ key: 'open', role: 'open' as const, label: 'Atidaryti', href: '/mano/meetings/1' }, { key: 'delete', label: 'Ištrinti', destructive: true }];
     const wrapper = mount(MeetingCollectionRow, { props: { meeting: meeting(), actions }, global: { stubs: commonStubs } });

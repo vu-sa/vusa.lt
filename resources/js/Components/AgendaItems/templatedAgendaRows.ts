@@ -50,6 +50,21 @@ export function agendaRowFromLine(schema: AgendaTemplateSchema, line: ParsedAgen
   return { key: `row-new-${seed++}`, kind: 'template', template: schema.key, data, startTime: line.startTime, endTime: line.endTime, is_private: Boolean(schema.always_private) || isPrivate };
 }
 
+/** What a pasted line gives its identity fields, by the names people read; `value` is null where a required one is missing. */
+export function recognisedFields(schema: AgendaTemplateSchema, line: ParsedAgendaLine): Array<{ label: string; value: string | null }> {
+  const row = agendaRowFromLine(schema, line);
+  const data = row.kind === 'template' ? row.data : {};
+
+  return templateFieldGroups(schema).identity
+    .map(field => ({
+      label: field.label,
+      value: field.options.find(option => option.value === data[field.key])?.label ?? data[field.key] ?? null,
+      required: field.required,
+    }))
+    .filter(({ value, required }) => value !== null || required)
+    .map(({ label, value }) => ({ label, value }));
+}
+
 /** An item another body passed on, linked to the earlier one. Only its carried fields: the server refuses any other key. */
 export function agendaRowFromPending(schema: AgendaTemplateSchema, item: PendingAgendaItem): TemplatedAgendaRow {
   return {

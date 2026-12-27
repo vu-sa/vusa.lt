@@ -50,7 +50,7 @@
         v-model="pasted"
         rows="10"
         class="min-h-48 font-normal"
-        placeholder="1. 10.00–10.30 …"
+        :placeholder="`1. 10.00–10.30 ${pasteSchema?.title_example ?? '…'}`"
       />
     </FormFieldWrapper>
 
@@ -104,7 +104,13 @@
     <ol v-if="mode === 'paste' && items.length" class="divide-y divide-border border-y border-border text-sm">
       <li v-for="(item, index) in items" :key="index" class="flex gap-3 py-2">
         <span class="w-5 shrink-0 text-right tabular-nums text-muted-foreground">{{ index + 1 }}.</span>
-        <span class="min-w-0 flex-1">{{ item.title }}</span>
+        <span v-if="recognised" class="min-w-0 flex-1" data-testid="agenda-paste-recognised">
+          <template v-for="(part, partIndex) in recognised[index]" :key="part.label">
+            <span v-if="partIndex > 0" class="text-muted-foreground" aria-hidden="true"> · </span>
+            <span :class="part.value ? 'text-foreground' : 'text-status-attention'">{{ part.value ?? `${part.label}?` }}</span>
+          </template>
+        </span>
+        <span v-else class="min-w-0 flex-1">{{ item.title }}</span>
         <span v-if="item.startTime" class="shrink-0 tabular-nums text-muted-foreground">
           {{ item.endTime ? `${item.startTime}–${item.endTime}` : item.startTime }}
         </span>
@@ -122,7 +128,7 @@ import { ClipboardPaste, History, ListPlus, Lock } from '@lucide/vue';
 import AgendaItemsEditor from '@/Components/ActionWindow/AgendaItemsEditor.vue';
 import type { AgendaTemplateSchema } from '@/Components/AgendaItems/agendaTemplates';
 import TemplatedAgendaRowsEditor from '@/Components/AgendaItems/TemplatedAgendaRowsEditor.vue';
-import { agendaRowFromLine, agendaRowFromPending, filledTemplatedRows, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
+import { agendaRowFromLine, agendaRowFromPending, filledTemplatedRows, recognisedFields, templatedRowsPayload, type TemplatedAgendaRow } from '@/Components/AgendaItems/templatedAgendaRows';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import { ROW_LINK_CLASS } from '@/Components/Collection/rowList';
@@ -244,6 +250,13 @@ const items = computed<Array<ParsedAgendaLine & { is_private: boolean }>>(() => 
   : lines.value
       .map((title, index) => ({ title: title.trim(), is_private: Boolean(privateFlags.value[index]), startTime: null, endTime: null }))
       .filter(item => item.title !== '')));
+
+/** What each pasted line fills in; a required field it does not name shows as a question. */
+const recognised = computed(() => {
+  const schema = pasteSchema.value;
+
+  return schema && items.value.map(item => recognisedFields(schema, item));
+});
 
 const itemCount = computed(() => (templatedMode.value ? filledTemplatedRows(templatedRows.value).length : items.value.length));
 

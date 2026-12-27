@@ -104,6 +104,18 @@ describe('AddAgendaItemsSheet', () => {
     }), expect.anything());
   });
 
+  it('suggests a line the template can read and shows what each pasted line filled in', async () => {
+    const wrapper = mountSheet({ initialMode: 'paste', agendaTemplateSchemas: [staffEvaluationTemplate] });
+    const paste = wrapper.find('#agenda-paste');
+    const recognised = () => wrapper.findAll('[data-testid="agenda-paste-recognised"]').map(row => row.text());
+
+    await paste.setValue(paste.attributes('placeholder'));
+    expect(recognised()).toEqual(['Minerva Makgonagal · Profesorius · Atestacija']);
+
+    await paste.setValue('Jonas Jonaitis, docentas');
+    expect(recognised()).toEqual(['Jonas Jonaitis · Docentas · Procedūra?']);
+  });
+
   it('starts with the requested waiting item once the deferred list arrives, keeping a line already typed', async () => {
     const wrapper = mountSheet({ initialPendingId: handoffCase.facultyItemId });
     await wrapper.find('[data-slot="agenda-items-editor"] input').setValue('Kiti klausimai');
