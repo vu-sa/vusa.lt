@@ -183,7 +183,7 @@ return [
         'degree' => 'degree',
         'languages' => 'language of instruction',
         'state_code' => 'state code',
-        'retired_at' => 'no longer offered since',
+        'archived_at' => 'archived since',
         'degree_options' => [
             'BA' => 'Bachelor\'s',
             'MA' => 'Master\'s',

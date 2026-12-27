@@ -18,6 +18,7 @@ use App\Models\Pivots\Dutiable;
 use App\Models\Pivots\InstitutionInstitutionType;
 use App\Models\Pivots\InstitutionMeeting;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
+use App\Models\Traits\HasActiveFlag;
 use App\Models\Traits\HasArchive;
 use App\Models\Traits\HasComments;
 use App\Models\Traits\HasImageMedia;
@@ -145,7 +146,7 @@ use Staudenmeir\EloquentHasManyDeep\HasRelationships;
 #[Unguarded]
 class Institution extends Model implements Archivable, Commentable, GuardsForceDelete, ImageMediaOwner, SharepointFileableContract
 {
-    use GuardsForceDeleteWhenReferenced, HasArchive, HasComments, HasFactory, HasImageMedia, HasPublicSearchMirror, HasRelationships, HasSharepointFiles, HasTasks, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, RetiresPublicUrls, Searchable, SoftDeletes;
+    use GuardsForceDeleteWhenReferenced, HasActiveFlag, HasArchive, HasComments, HasFactory, HasImageMedia, HasPublicSearchMirror, HasRelationships, HasSharepointFiles, HasTasks, HasTranslations, HasUlids, LogsModelActivity, LogsRelationshipChanges, RetiresPublicUrls, Searchable, SoftDeletes;
 
     public $translatable = ['name', 'short_name', 'description', 'address', 'working_hours'];
 

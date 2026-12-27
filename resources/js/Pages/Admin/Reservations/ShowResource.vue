@@ -5,6 +5,7 @@
       :title="resource.name || $t('Be pavadinimo')"
       :entity-type="ModelEnum.RESOURCE"
       :status
+      :status-detail="archivedOn"
       facts-density="compact"
       :sections
       :primary-action
@@ -24,6 +25,7 @@
       </template>
 
       <template #alert>
+        <ArchivedRecordAlert v-if="can.unarchive" entity="resources" :record-id="resource.id" />
         <!-- The one place an overdue return is mentioned: it does not stop anyone reserving. -->
         <RecordAlert
           v-if="overdueLoans.length > 0"
@@ -172,6 +174,7 @@
     <ReservationCartBar />
     <ReservationCartSheet />
 
+    <ArchiveRecordDialog v-if="can.update" v-model:open="archiveOpen" entity="resources" :record-id="resource.id" :name="resource.name ?? ''" />
     <ConfirmDialog
       v-model:open="deleteOpen"
       v-bind="deleteDialog(resource.name, { entity: 'resource', note: $t('forms.delete_notes.resource') })"
@@ -184,10 +187,11 @@
 import { Deferred, router } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Ban, CalendarClock, CalendarPlus, Check, Clock, Edit3, FileText, Image as ImageIcon, Link2, PackageCheck, PackageX, Plus, Trash2 } from '@lucide/vue';
+import { Archive, Ban, CalendarClock, CalendarPlus, Check, Clock, Edit3, FileText, Image as ImageIcon, Link2, PackageCheck, PackageX, Plus, Trash2 } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 import { capitalize, computed, ref, useTemplateRef, watch } from 'vue';
 
+import { ArchivedRecordAlert, ArchiveRecordDialog } from '@/Components/Archive';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import ReservationDecisionDialog from '@/Components/Reservations/ReservationDecisionDialog.vue';
 import ReservationWorkRow from '@/Components/Reservations/ReservationWorkRow.vue';
@@ -208,7 +212,7 @@ import PhotoLightbox from '@/Components/Shared/PhotoLightbox.vue';
 import type { ReservationCart, ResourceManager } from '@/Components/Reservations/types';
 import { useReservationCart } from '@/Components/Reservations/useReservationCart';
 import { Skeleton } from '@/Components/ui/skeleton';
-import type { StatusPresentation } from '@/Constants/statusIcons';
+import { archivedStatus, type StatusPresentation } from '@/Constants/statusIcons';
 import { useResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import { ModelEnum } from '@/Types/enums';
 import { formatDate } from '@/Utils/dateTime';
@@ -222,6 +226,8 @@ interface ShowResourcePayload {
   identifier: string | null;
   capacity: number;
   is_reservable: boolean;
+  is_archived: boolean;
+  archived_at: string | null;
   tenant: { id: number; shortname: string } | null;
   category: string | null;
   images: string[];
@@ -237,11 +243,17 @@ const props = defineProps<{
   /** Deferred: only the Istorija tab needs it. */
   history?: ResourceBooking[];
   reservationCart: ReservationCart | null;
-  can: { update: boolean; delete: boolean; reserve: boolean };
+  can: { update: boolean; unarchive: boolean; delete: boolean; reserve: boolean };
 }>();
 
-const currentSection = ref('availability');
+const currentSection = ref(props.resource.is_archived ? 'about' : 'availability');
 const deleteOpen = ref(false);
+const archiveOpen = ref(false);
+
+// Archived has no availability to show; the page stays mounted when it is archived in place.
+watch(() => props.resource.is_archived, (archived) => {
+  currentSection.value = archived ? 'about' : 'availability';
+});
 const lightbox = useTemplateRef<InstanceType<typeof PhotoLightbox>>('lightbox');
 
 const { period, hasDraft, quantityOf, add, startWith, openSheet } = useReservationCart();
@@ -289,6 +301,10 @@ const freeInPeriod = computed(() => {
 
 // Only the exception is painted: free and reservable is the healthy default.
 const status = computed<StatusPresentation | undefined>(() => {
+  if (props.resource.is_archived) {
+    return archivedStatus;
+  }
+
   if (!props.resource.is_reservable) {
     return { label: $t('reservations.resource.status_not_reservable'), role: 'neutral', icon: Ban };
   }
@@ -300,8 +316,12 @@ const status = computed<StatusPresentation | undefined>(() => {
   return undefined;
 });
 
+const archivedOn = computed(() => props.resource.archived_at ? $t('archive.archived_on', { date: formatDate(props.resource.archived_at, { format: 'full' }) }) : null);
+
 const details = computed(() => [
-  { label: $t('reservations.resource.available_now'), value: `${props.availableNow} / ${props.resource.capacity}` },
+  props.resource.is_archived
+    ? { label: $t('forms.fields.quantity'), value: String(props.resource.capacity) }
+    : { label: $t('reservations.resource.available_now'), value: `${props.availableNow} / ${props.resource.capacity}` },
   { label: $t('forms.fields.tenant'), value: props.resource.tenant?.shortname },
   { label: $t('reservations.resource.category'), value: props.resource.category },
   { label: $t('reservations.resource.location'), value: props.resource.location },
@@ -309,7 +329,7 @@ const details = computed(() => [
 ].filter(detail => detail.value));
 
 const sections = computed<RecordPageSection[]>(() => [
-  { value: 'availability', label: $t('reservations.resource.sections.availability'), count: props.currentLoans.length + props.upcoming.length },
+  ...(props.resource.is_archived ? [] : [{ value: 'availability', label: $t('reservations.resource.sections.availability'), count: props.currentLoans.length + props.upcoming.length }]),
   { value: 'about', label: $t('reservations.resource.sections.about') },
   { value: 'history', label: $t('reservations.resource.sections.history') },
 ]);
@@ -337,6 +357,10 @@ const overflowActions = computed<RecordAction[]>(() => {
     actions.push({ key: 'edit', group: 'edit', label: $t('common.edit'), icon: Edit3, href: route('resources.edit', props.resource.id) });
   }
 
+  if (props.can.update) {
+    actions.push({ key: 'archive', group: 'change', label: $t('archive.archive'), icon: Archive });
+  }
+
   if (props.can.delete) {
     actions.push({ key: 'delete', group: 'delete', role: 'delete', label: $t('common.delete'), icon: Trash2, destructive: true });
   }
@@ -362,6 +386,9 @@ const handleAction = async (key: string) => {
     case 'copy-link':
       await copyUrl(window.location.href);
       toast.success($t('common.link_copied'));
+      break;
+    case 'archive':
+      archiveOpen.value = true;
       break;
     case 'delete':
       deleteOpen.value = true;

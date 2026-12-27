@@ -466,7 +466,7 @@ describe('ending a term', function (): void {
 });
 
 test('a term can be edited with its retired programme still assigned', function (): void {
-    $program = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $program = StudyProgram::factory()->forTenant($this->tenant)->archived()->create();
     $this->dutiable->update(['study_program_ids' => [$program->id]]);
 
     asUser($this->dutyManager)->patch(route('dutiables.update', $this->dutiable), [

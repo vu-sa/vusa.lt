@@ -51,10 +51,10 @@ class UpdateDutiableRequest extends FormRequest
         $datesChanged = ($this->input('start_date') ?? $storedStart) !== $storedStart
             || ($this->has('end_date') && $this->input('end_date') !== $storedEnd);
 
-        // A term keeps a programme that was binned after it was assigned.
+        // A term keeps a programme that was binned or archived after it was assigned.
         $heldProgramIds = $term?->studyPrograms->modelKeys() ?? [];
         $studyProgramExists = Rule::exists('study_programs', 'id')->where(fn (Builder $query) => $query
-            ->where(fn (Builder $query) => $query->whereNull('deleted_at')->orWhereIn('id', $heldProgramIds)));
+            ->where(fn (Builder $query) => $query->where(fn (Builder $open) => $open->whereNull('deleted_at')->whereNull('archived_at'))->orWhereIn('id', $heldProgramIds)));
 
         return [
             'start_date' => ['nullable', 'date', Rule::when($datesChanged && $this->missing('end_date') && $storedEnd !== null, 'before_or_equal:'.$storedEnd)],

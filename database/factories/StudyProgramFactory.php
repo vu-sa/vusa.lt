@@ -102,8 +102,8 @@ class StudyProgramFactory extends Factory
         return $this->state(['state_code' => $code]);
     }
 
-    public function retired(): static
+    public function archived(): static
     {
-        return $this->state(['retired_at' => now()]);
+        return $this->state(['archived_at' => now()]);
     }
 }

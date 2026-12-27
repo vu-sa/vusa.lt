@@ -64,7 +64,7 @@ test('apply preserves explicit source languages, inherits the corrected target l
 
 test('apply resolves manual links before creating and restores other codes held in the bin', function (): void {
     $legacy = StudyProgram::factory()->forTenant($this->tenant)->create(['name' => ['lt' => 'Vietinė programa']]);
-    $trashed = StudyProgram::factory()->forTenant($this->tenant)->withStateCode('6211CX004')->retired()->create();
+    $trashed = StudyProgram::factory()->forTenant($this->tenant)->withStateCode('6211CX004')->archived()->create();
     $trashed->delete();
     $admission = AdmissionListText::parse(<<<'TEXT'
 CHEMIJOS IR GEOMOKSLŲ FAKULTETAS
@@ -83,7 +83,7 @@ TEXT);
         ->and($legacy->refresh()->state_code)->toBe('6211CX003')
         ->and($legacy->toArray()['languages'])->toBe(['en', 'other'])
         ->and($trashed->refresh()->trashed())->toBeFalse()
-        ->and($trashed->retired_at)->toBeNull();
+        ->and($trashed->archived_at)->toBeNull();
 
     $again = BuildStudyProgramChanges::execute(null, $admission, StudyProgramQueries::load());
     expect($again->new + $again->linked + $again->changed + $again->deregistered)->toBeEmpty();
@@ -102,7 +102,7 @@ test('a new programme without a faculty waits until its unit is chosen', functio
 });
 
 test('merging an offered programme into a retired one keeps it offered', function (): void {
-    $retired = StudyProgram::factory()->forTenant($this->tenant)->withStateCode('6121CX001')->retired()->create(['name' => ['lt' => 'Chemija'], 'degree' => 'BA']);
+    $retired = StudyProgram::factory()->forTenant($this->tenant)->withStateCode('6121CX001')->archived()->create(['name' => ['lt' => 'Chemija'], 'degree' => 'BA']);
     $offered = StudyProgram::factory()->forTenant($this->tenant)->create(['name' => ['lt' => 'Chemija BA'], 'degree' => 'BA']);
     $registry = new StudyProgramSource(['6121CX001' => new OfficialStudyProgram('6121CX001', 'Chemija', null, DegreeEnum::BA, null)]);
     $preview = BuildStudyProgramChanges::execute($registry, null, StudyProgramQueries::load());
@@ -110,7 +110,7 @@ test('merging an offered programme into a retired one keeps it offered', functio
 
     ApplyStudyProgramChanges::execute($this->actor, $registry, null, $preview->fingerprint);
 
-    expect($retired->refresh()->retired_at)->toBeNull()
+    expect($retired->refresh()->archived_at)->toBeNull()
         ->and($offered->refresh()->trashed())->toBeTrue();
 });
 
@@ -122,7 +122,7 @@ test('apply refuses decisions on coded programmes even with a current fingerprin
     expect(fn () => ApplyStudyProgramChanges::execute($this->actor, null, $admission, $preview->fingerprint,
         decisions: [$coded->id => ['action' => 'retire']],
     ))->toThrow(ValidationException::class)
-        ->and($coded->refresh()->retired_at)->toBeNull();
+        ->and($coded->refresh()->archived_at)->toBeNull();
 });
 
 test('apply retires deregistered programmes and leaves a skipped item alone', function (): void {
@@ -138,9 +138,9 @@ test('apply retires deregistered programmes and leaves a skipped item alone', fu
         skipped: ['retire:'.$skipped->id],
     );
 
-    expect($retiring->refresh()->retired_at)->not->toBeNull()
+    expect($retiring->refresh()->archived_at)->not->toBeNull()
         ->and($retiring->trashed())->toBeFalse()
-        ->and($skipped->refresh()->retired_at)->toBeNull();
+        ->and($skipped->refresh()->archived_at)->toBeNull();
 });
 
 test('a manual link can take the unique code held by a trashed programme', function (): void {

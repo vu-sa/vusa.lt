@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\Archive\ArchiveRecord;
-use App\Actions\Archive\UnarchiveRecord;
 use App\Actions\BuildDutyIndexQuery;
 use App\Actions\Dutiables\EnsureTermsUnchanged;
 use App\Actions\Duties\CreateDuty;
@@ -21,6 +19,7 @@ use App\Http\Requests\IndexDutyRequest;
 use App\Http\Requests\MergeDutiesRequest;
 use App\Http\Requests\StoreDutyRequest;
 use App\Http\Requests\UpdateDutyRequest;
+use App\Http\Traits\ArchivesRecords;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Duty;
@@ -56,7 +55,7 @@ use Inertia\Response;
 
 class DutyController extends AdminController
 {
-    use HandlesSoftDeletes, HasTanstackTables;
+    use ArchivesRecords, HandlesSoftDeletes, HasTanstackTables;
 
     public function __construct(public Authorizer $authorizer, private TanstackTableService $tableService, private DutyAssignmentService $assignments) {}
 
@@ -182,7 +181,7 @@ class DutyController extends AdminController
         $inUse = DB::table('dutiable_study_program')->whereIn('dutiable_id', Dutiable::where('duty_id', $duty->id)->select('id'))->select('study_program_id');
 
         return StudyProgram::query()
-            ->where(fn ($query) => $query->offered()
+            ->where(fn ($query) => $query->notArchived()
                 ->when($tenantId, fn ($query) => $query->where('tenant_id', $tenantId)))
             ->orWhereIn('id', $inUse)
             ->get();
@@ -259,28 +258,6 @@ class DutyController extends AdminController
             'assignableTenants' => GetTenantsForUpserts::execute($user, 'duties.update.padalinys', $this->authorizer),
             'assignableDuties' => $canEditDuty ? GetAssignableExOfficioDuties::execute($user, $this->authorizer, $duty) : collect(),
         ]);
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    #[Authorize('archive', 'duty')]
-    public function archive(Request $request, Duty $duty, ArchiveRecord $action): RedirectResponse
-    {
-        $action->execute($duty, $request->user());
-
-        // The edit form is closed to an archived record, so it leads to the record page.
-        $target = url()->previous() === route('duties.edit', $duty) ? to_route('duties.show', $duty) : back();
-
-        return $target->with('success', $this->entityMessage('archived', 'duty'));
-    }
-
-    #[Authorize('unarchive', 'duty')]
-    public function unarchive(Request $request, Duty $duty, UnarchiveRecord $action): RedirectResponse
-    {
-        $action->execute($duty, $request->user());
-
-        return back()->with('success', $this->entityMessage('unarchived', 'duty'));
     }
 
     #[Authorize('update', 'duty')]
@@ -466,7 +443,7 @@ class DutyController extends AdminController
                     ->pluck('current_or_upcoming_users')->collapse()->pluck('pivot.id');
                 $assigned = DB::table('dutiable_study_program')->whereIn('dutiable_id', $termIds)->select('study_program_id');
 
-                return DutyPanelPresenter::studyPrograms(StudyProgram::offered()->orWhereIn('id', $assigned)->get());
+                return DutyPanelPresenter::studyPrograms(StudyProgram::notArchived()->orWhereIn('id', $assigned)->get());
             },
             // Step 2: Duty creation (only needed if user wants to create a new duty)
             'dutyTypes' => Inertia::optional(fn () => GetAttachableTypesForDuty::execute()->values()),
@@ -597,5 +574,17 @@ class DutyController extends AdminController
     public function forceDelete(Duty $duty): RedirectResponse
     {
         return $this->forceDeleteModel($duty);
+    }
+
+    #[Authorize('archive', 'duty')]
+    public function archive(Duty $duty): RedirectResponse
+    {
+        return $this->archiveModel($duty, 'duty', route('duties.edit', $duty), route('duties.show', $duty));
+    }
+
+    #[Authorize('unarchive', 'duty')]
+    public function unarchive(Duty $duty): RedirectResponse
+    {
+        return $this->unarchiveModel($duty, 'duty');
     }
 }

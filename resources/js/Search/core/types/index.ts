@@ -392,6 +392,7 @@ export interface ResourceSearchResult {
   location?: string;
   capacity?: number;
   is_reservable: boolean;
+  is_archived?: boolean;
   tenant_id?: number;
   tenant_shortname?: string;
   category_id?: number;

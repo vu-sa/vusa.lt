@@ -93,8 +93,8 @@ describe('wizard page access', function (): void {
     });
 
     test('wizard retains the retired programme of a listed duty holder', function (): void {
-        $assigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
-        $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+        $assigned = StudyProgram::factory()->forTenant($this->tenant)->archived()->create();
+        $unassigned = StudyProgram::factory()->forTenant($this->tenant)->archived()->create();
         $this->duty->forceFill(['archived_at' => null])->save();
         Dutiable::factory()->active()->forDuty($this->duty)->withStudyProgram($assigned)->create();
 
@@ -568,7 +568,7 @@ test('batch assignments keep language overrides per person', function (): void {
 test('a handover keeps the dates and submitted study details and leaves personal overrides on the outgoing term', function (): void {
     $outgoing = makeUser($this->tenant);
     $incoming = makeUser($this->tenant);
-    $programme = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $programme = StudyProgram::factory()->forTenant($this->tenant)->archived()->create();
     $note = ['lt' => 'Kitų programų studentai', 'en' => 'Students from other programmes'];
     $start = today()->addWeek();
     $lastDay = $start->copy()->subDay()->toDateString();

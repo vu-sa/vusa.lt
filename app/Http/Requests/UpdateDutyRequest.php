@@ -56,7 +56,7 @@ class UpdateDutyRequest extends FormRequest
             'former_names.*.name.en' => 'nullable|string|max:255',
             'former_names.*.used_until' => 'required|date|before_or_equal:today',
             'types' => 'nullable|array',
-            'types.*' => ['integer', 'distinct', SoftDeleteRules::existsLive('duty_types')],
+            'types.*' => ['integer', 'distinct', SoftDeleteRules::existsOpenOrHeld('duty_types', $duty->types()->pluck('duty_types.id')->all())],
             'ex_officio_target_duty_ids' => 'nullable|array',
             'ex_officio_target_duty_ids.*' => ['ulid', 'distinct', SoftDeleteRules::existsLive('duties'), 'not_in:'.$duty->id,
                 function (string $attribute, mixed $value, \Closure $fail) use ($duty): void {

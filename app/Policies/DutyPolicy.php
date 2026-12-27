@@ -10,16 +10,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class DutyPolicy extends ModelPolicy
 {
-    public function archive(User $user, Duty $duty): bool
-    {
-        return $this->update($user, $duty);
-    }
-
-    public function unarchive(User $user, Duty $duty): bool
-    {
-        return $this->update($user, $duty);
-    }
-
     /**
      * Allow scoped readers and current or former duty holders to open the record.
      *

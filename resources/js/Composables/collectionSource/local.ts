@@ -28,6 +28,8 @@ interface LocalCollectionSourceOptions<T> {
   sortOptions: MaybeRefOrGetter<LocalSortOption<T>[]>;
   defaultSort: string;
   facets?: LocalFacetDefinition<T>[];
+  /** Clearable filters a visit without URL or remembered filters starts with. */
+  defaultFilters?: Record<string, string[]>;
 }
 
 const collator = new Intl.Collator('lt', { sensitivity: 'base', numeric: true });
@@ -43,7 +45,7 @@ function normalise(value: string): string {
  */
 export function useLocalCollectionSource<T>(options: LocalCollectionSourceOptions<T>): CollectionSource<T> {
   const filterMemory = useCollectionFilterMemory([...(options.facets ?? []).map(facet => facet.field), 'sort']);
-  filterMemory.restore();
+  const remembered = filterMemory.restore();
   const initialParams = new URLSearchParams(window.location.search);
   const source = computed<readonly T[]>(() => (isRef(options.items) ? options.items.value : options.items));
   const facetDefinitions = options.facets ?? [];
@@ -54,9 +56,11 @@ export function useLocalCollectionSource<T>(options: LocalCollectionSourceOption
     : options.defaultSort);
   const visible = ref(PAGE_SIZE * Math.max(1, Number(initialParams.get('pages')) || 1));
   const filters = ref<Record<string, unknown>>(
-    Object.fromEntries(facetDefinitions
-      .map(facet => [facet.field, initialParams.get(facet.field)?.split(',').filter(Boolean) ?? []] as const)
-      .filter(([, values]) => values.length > 0)),
+    !remembered.decided && options.defaultFilters
+      ? { ...options.defaultFilters }
+      : Object.fromEntries(facetDefinitions
+          .map(facet => [facet.field, initialParams.get(facet.field)?.split(',').filter(Boolean) ?? []] as const)
+          .filter(([, values]) => values.length > 0)),
   );
 
   const valuesOf = (facet: LocalFacetDefinition<T>, item: T): string[] => {

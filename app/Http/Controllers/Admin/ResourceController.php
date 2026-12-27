@@ -8,6 +8,7 @@ use App\Enums\ResponsibilityPurpose;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\StoreResourceRequest;
 use App\Http\Requests\UpdateResourceRequest;
+use App\Http\Traits\ArchivesRecords;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Models\Reservation;
 use App\Models\Resource;
@@ -30,7 +31,7 @@ use Inertia\Inertia;
 
 class ResourceController extends AdminController
 {
-    use HandlesSoftDeletes;
+    use ArchivesRecords, HandlesSoftDeletes;
 
     public function __construct(public Authorizer $authorizer) {}
 
@@ -131,6 +132,8 @@ class ResourceController extends AdminController
                 'identifier' => $resource->identifier,
                 'capacity' => (int) $resource->capacity,
                 'is_reservable' => (bool) $resource->is_reservable,
+                'is_archived' => $resource->isArchived(),
+                'archived_at' => $resource->archived_at?->toJSON(),
                 'tenant' => $resource->tenant->only(['id', 'shortname']),
                 'category' => $resource->category?->name,
                 'images' => $resource->getMedia('images')->map(fn ($image) => $image->getUrl())->values(),
@@ -154,7 +157,8 @@ class ResourceController extends AdminController
             'can' => [
                 'update' => $user->can('update', $resource),
                 'delete' => $user->can('delete', $resource),
-                'reserve' => $resource->is_reservable && $user->can('create', Reservation::class),
+                'unarchive' => $resource->isArchived() && $user->can('unarchive', $resource),
+                'reserve' => $resource->is_reservable && ! $resource->isArchived() && $user->can('create', Reservation::class),
             ],
         ]);
     }
@@ -276,5 +280,17 @@ class ResourceController extends AdminController
     public function forceDelete(Resource $resource): RedirectResponse
     {
         return $this->forceDeleteModel($resource);
+    }
+
+    #[Authorize('archive', 'resource')]
+    public function archive(Resource $resource): RedirectResponse
+    {
+        return $this->archiveModel($resource, 'resource', route('resources.edit', $resource), route('resources.show', $resource));
+    }
+
+    #[Authorize('unarchive', 'resource')]
+    public function unarchive(Resource $resource): RedirectResponse
+    {
+        return $this->unarchiveModel($resource, 'resource');
     }
 }

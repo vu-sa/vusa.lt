@@ -54,6 +54,7 @@ defineEmits<{
 
 const source = useTypesenseCollectionSource<ResourceSearchResult>({
   collection: 'resources',
+  baseFilterBy: 'is_archived:=false',
   syncToUrl: false,
   perPage: 30,
 });

@@ -26,7 +26,7 @@ final class BuildStudyProgramChanges
         foreach ($matches as $code => $rows) {
             if (count(array_unique(array_map(fn (StudyProgram $row): int => $row->tenant_id, $rows))) > 1) {
                 foreach ($rows as $row) {
-                    if ($row->state_code === null && $row->retired_at === null) {
+                    if ($row->state_code === null && $row->archived_at === null) {
                         $undecided[$row->id] = [$code];
                     }
                 }
@@ -44,7 +44,7 @@ final class BuildStudyProgramChanges
             $listed = isset($admission->programs[$code]);
 
             if ($entry->deregisteredOn !== null && ! $listed) {
-                if ($target !== null && $target->retired_at === null) {
+                if ($target !== null && $target->archived_at === null) {
                     self::addRetirement($deregistered, $entry, $target);
                 }
 
@@ -156,7 +156,7 @@ final class BuildStudyProgramChanges
                 if (isset($official[$code])) {
                     $matches[$code][] = $program;
                 }
-                if ($admission !== null && $program->retired_at === null && ! isset($admission->programs[$code])
+                if ($admission !== null && $program->archived_at === null && ! isset($admission->programs[$code])
                     && ($official[$code]->deregisteredOn ?? null) === null) {
                     $notListed[] = $program->id;
                 }
@@ -167,7 +167,7 @@ final class BuildStudyProgramChanges
             $tenant = $tenantAliases->get($program->tenant_id);
             [$candidates, $ambiguousLevel] = self::candidates($program, $nameIndex, $tenant);
             if (count($candidates) !== 1 || $ambiguousLevel) {
-                if ($program->retired_at === null) {
+                if ($program->archived_at === null) {
                     $undecided[$program->id] = array_map(fn (OfficialStudyProgram $candidate) => $candidate->stateCode, $candidates);
                 }
 
@@ -176,7 +176,7 @@ final class BuildStudyProgramChanges
 
             $match = $candidates[0];
             if ($match->deregisteredOn !== null && ! isset($admission->programs[$match->stateCode])) {
-                if ($program->retired_at === null) {
+                if ($program->archived_at === null) {
                     self::addRetirement($deregistered, $match, $program);
                 }
 
@@ -291,7 +291,7 @@ final class BuildStudyProgramChanges
                 'degree' => [$target->degree, $entry->degree?->value],
                 'tenant' => [$catalogue->tenants->firstWhere('id', $target->tenant_id)?->shortname, $tenant !== null && $tenant->id !== $target->tenant_id ? $tenant->shortname : null],
                 'languages' => [$oldLanguages, $entry->languages === null ? null : implode(',', StudyLanguage::ordered($entry->languages))],
-                'offered' => [$target->retired_at === null ? 'true' : 'false', isset($admission->programs[$entry->stateCode]) || array_any($rows, fn (StudyProgram $row): bool => $row->retired_at === null) ? 'true' : null],
+                'offered' => [$target->archived_at === null ? 'true' : 'false', isset($admission->programs[$entry->stateCode]) || array_any($rows, fn (StudyProgram $row): bool => $row->archived_at === null) ? 'true' : null],
             ];
 
             foreach ($differences as $field => [$from, $to]) {
@@ -312,7 +312,7 @@ final class BuildStudyProgramChanges
             ksort($translations);
             $rows[] = [
                 $program->id, $program->state_code, $translations, $program->degree, $program->tenant_id,
-                $program->languages, $program->getRawOriginal('deleted_at'), $program->getRawOriginal('retired_at'),
+                $program->languages, $program->getRawOriginal('deleted_at'), $program->getRawOriginal('archived_at'),
                 (int) $program->getAttribute('terms_count'), (int) $program->getAttribute('current_terms_count'),
             ];
         }

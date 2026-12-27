@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\ActivityRequests\GetInstitutionActivityRequestHistory;
-use App\Actions\Archive\ArchiveRecord;
-use App\Actions\Archive\UnarchiveRecord;
 use App\Actions\GenerateInstitutionAlias;
 use App\Actions\GetInstitutionIdsUserServes;
 use App\Actions\GetTenantsForUpserts;
@@ -19,6 +17,7 @@ use App\Http\Requests\MergeInstitutionsRequest;
 use App\Http\Requests\ReorderDutiesRequest;
 use App\Http\Requests\StoreInstitutionRequest;
 use App\Http\Requests\UpdateInstitutionRequest;
+use App\Http\Traits\ArchivesRecords;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Duty;
@@ -52,7 +51,7 @@ use Inertia\Response;
 
 class InstitutionController extends AdminController
 {
-    use HandlesSoftDeletes, HasTanstackTables;
+    use ArchivesRecords, HandlesSoftDeletes, HasTanstackTables;
 
     public function __construct(
         public Authorizer $authorizer,
@@ -108,7 +107,7 @@ class InstitutionController extends AdminController
         return Inertia::render('Admin/People/CreateInstitution', [
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'institutions.create.padalinys', $this->authorizer),
             'aliasBaseUrls' => InstitutionPresenter::aliasBaseUrls($this->authorizer->tenants($request->user(), 'institutions.create.padalinys')),
-            'institutionTypes' => InstitutionType::query()->get(),
+            'institutionTypes' => InstitutionType::query()->notArchived()->get(),
             'committeeTypeIds' => app(AtstovavimasSettings::class)->studyProgramCommitteeTypeIds(),
             'studyPrograms' => ProgramCommitteePresenter::programOptions($request->user()),
         ]);
@@ -245,33 +244,12 @@ class InstitutionController extends AdminController
                 'alias_pinned' => GenerateInstitutionAlias::isPinned($institution),
                 'public_urls' => $institution->publicUrls()->get(['id', 'url', 'locale', 'created_at']),
             ],
-            'institutionTypes' => InstitutionType::query()->get(),
+            'institutionTypes' => InstitutionType::query()
+                ->where(fn ($query) => $query->whereNull('archived_at')->orWhereIn('id', $institution->types()->select('institution_types.id')))->get(),
             'committeeTypeIds' => app(AtstovavimasSettings::class)->studyProgramCommitteeTypeIds(),
             'studyPrograms' => ProgramCommitteePresenter::programOptions($request->user(), $institution),
             'assignableTenants' => GetTenantsForUpserts::execute($request->user(), 'institutions.update.padalinys', $this->authorizer),
         ]);
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    #[Authorize('archive', 'institution')]
-    public function archive(Request $request, Institution $institution, ArchiveRecord $action): RedirectResponse
-    {
-        $action->execute($institution, $request->user());
-
-        // The edit form is closed to an archived record, so it leads to the record page.
-        $target = url()->previous() === route('institutions.edit', $institution) ? to_route('institutions.show', $institution) : back();
-
-        return $target->with('success', $this->entityMessage('archived', 'institution'));
-    }
-
-    #[Authorize('unarchive', 'institution')]
-    public function unarchive(Request $request, Institution $institution, UnarchiveRecord $action): RedirectResponse
-    {
-        $action->execute($institution, $request->user());
-
-        return back()->with('success', $this->entityMessage('unarchived', 'institution'));
     }
 
     #[Authorize('update', 'institution')]
@@ -368,5 +346,17 @@ class InstitutionController extends AdminController
     public function forceDelete(Institution $institution): RedirectResponse
     {
         return $this->forceDeleteModel($institution);
+    }
+
+    #[Authorize('archive', 'institution')]
+    public function archive(Institution $institution): RedirectResponse
+    {
+        return $this->archiveModel($institution, 'institution', route('institutions.edit', $institution), route('institutions.show', $institution));
+    }
+
+    #[Authorize('unarchive', 'institution')]
+    public function unarchive(Institution $institution): RedirectResponse
+    {
+        return $this->unarchiveModel($institution, 'institution');
     }
 }

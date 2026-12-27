@@ -201,6 +201,8 @@ Route::post('institutions/activity-requests', [InstitutionActivityRequestControl
 Route::put('institutions/{institution}/secretaries', [InstitutionSecretaryController::class, 'update'])->name('institutions.secretaries.update');
 
 Route::resource('resources', ResourceController::class);
+Route::patch('resources/{resource}/archive', [ResourceController::class, 'archive'])->name('resources.archive');
+Route::patch('resources/{resource}/unarchive', [ResourceController::class, 'unarchive'])->name('resources.unarchive');
 Route::resource('resourceCategories', ResourceCategoryController::class)->only(['index', 'store', 'update', 'destroy']);
 
 Route::put('reservations/{reservation}/add-users', [ReservationController::class, 'addUsers'])->name('reservations.add-users');
@@ -295,6 +297,8 @@ Route::post('studyPrograms/import/apply', [StudyProgramImportController::class, 
 Route::delete('studyPrograms/import', [StudyProgramImportController::class, 'discard'])->name('studyPrograms.import.discard');
 Route::resource('studyPrograms', StudyProgramController::class)->except(['show'])
     ->middleware(HandlePrecognitiveRequests::class);
+Route::patch('studyPrograms/{studyProgram}/archive', [StudyProgramController::class, 'archive'])->name('studyPrograms.archive');
+Route::patch('studyPrograms/{studyProgram}/unarchive', [StudyProgramController::class, 'unarchive'])->name('studyPrograms.unarchive');
 Route::resource('studySets', StudySetController::class)->except(['show']);
 Route::post('institutions/reorderDuties', [InstitutionController::class, 'reorderDuties'])->name('institutions.reorderDuties');
 Route::post('institutions/merge', [InstitutionController::class, 'mergeInstitutions'])->name('institutions.mergeInstitutions');
@@ -401,7 +405,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('types', [TypeController::class, 'index'])->name('types.index');
 Route::resource('institutionTypes', InstitutionTypeController::class)->parameters(['institutionTypes' => 'type']);
+Route::patch('institutionTypes/{type}/archive', [InstitutionTypeController::class, 'archive'])->name('institutionTypes.archive');
+Route::patch('institutionTypes/{type}/unarchive', [InstitutionTypeController::class, 'unarchive'])->name('institutionTypes.unarchive');
 Route::resource('dutyTypes', DutyTypeController::class)->parameters(['dutyTypes' => 'type']);
+Route::patch('dutyTypes/{type}/archive', [DutyTypeController::class, 'archive'])->name('dutyTypes.archive');
+Route::patch('dutyTypes/{type}/unarchive', [DutyTypeController::class, 'unarchive'])->name('dutyTypes.unarchive');
 Route::put('institutionTypes/{type}/models', [InstitutionTypeController::class, 'syncModels'])->name('institutionTypes.models.sync');
 Route::put('dutyTypes/{type}/models', [DutyTypeController::class, 'syncModels'])->name('dutyTypes.models.sync');
 

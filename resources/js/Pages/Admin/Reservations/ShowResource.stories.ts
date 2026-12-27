@@ -23,7 +23,7 @@ const projectorPhoto = '/images/placeholders/projector.webp';
  */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowResource, {
-    states: { available: 'Available', with_photo: 'With photo', all_out: 'All out', not_reservable: 'Not reservable', overdue: 'Overdue loan', managed_loan: 'Manage a current loan' },
+    states: { available: 'Available', with_photo: 'With photo', all_out: 'All out', not_reservable: 'Not reservable', overdue: 'Overdue loan', managed_loan: 'Manage a current loan', archived: 'Archived' },
     props: (args, title) => ({
       resource: {
         id: 'resource-1',
@@ -33,6 +33,8 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
         identifier: 'PR-12',
         capacity: 4,
         is_reservable: args.state !== 'not_reservable',
+        is_archived: args.state === 'archived',
+        archived_at: args.state === 'archived' ? '2026-11-20T10:00:00Z' : null,
         tenant: { id: 1, shortname: 'VU SA' },
         category: 'Technika',
         images: args.state === 'with_photo' ? [projectorPhoto] : [],
@@ -47,7 +49,9 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
       managers: [],
       history: [],
       reservationCart: null,
-      can: { update: isEditor(args), delete: isEditor(args), reserve: args.state !== 'not_reservable' },
+      can: args.state === 'archived'
+        ? { update: false, unarchive: isEditor(args), delete: false, reserve: false }
+        : { update: isEditor(args), unarchive: false, delete: isEditor(args), reserve: args.state !== 'not_reservable' },
     }),
   }),
   title: 'Admin/Resources/Resource',
@@ -76,5 +80,15 @@ export const ManagedLoan = meta.story({
     await expect(within(loans).getByRole('link', { name: 'Studentų konferencija' })).toBeVisible();
     await userEvent.click(within(loans).getByRole('button', { name: 'Grąžinta' }));
     await waitFor(() => expect(screen.getByRole('dialog')).toBeVisible());
+  },
+});
+
+export const Archived = meta.story({
+  tags: ['variant'],
+  args: { state: 'archived' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole('button', { name: 'Grąžinti iš archyvo' })).toBeVisible();
+    await expect(canvas.queryByRole('tab', { name: /Užimtumas|Prieinamumas/ })).not.toBeInTheDocument();
   },
 });

@@ -33,7 +33,7 @@ test('the comparison classifies coded rows, name matches, absences and restored 
     $unchanged = $program('Ekonomika', '6121CX007');
     $unchanged->update(['languages' => ['lt']]);
     $returning = $program('Tvari chemija', '6211CX010');
-    $returning->update(['retired_at' => now()]);
+    $returning->forceFill(['archived_at' => now()])->save();
     $admission = AdmissionListText::parse(<<<'TEXT'
 CHEMIJOS IR GEOMOKSLŲ FAKULTETAS
 1 6211CX003 Chemija

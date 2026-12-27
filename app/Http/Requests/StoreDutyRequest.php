@@ -32,7 +32,7 @@ class StoreDutyRequest extends FormRequest
             'places_to_occupy' => 'nullable|integer|min:1',
             'contacts_grouping' => 'required|in:none,study_program,tenant',
             'types' => 'nullable|array',
-            'types.*' => ['integer', 'distinct', SoftDeleteRules::existsLive('duty_types')],
+            'types.*' => ['integer', 'distinct', SoftDeleteRules::existsOpen('duty_types')],
             'current_users' => 'nullable|array',
             'ex_officio_target_duty_ids' => 'nullable|array',
             'ex_officio_target_duty_ids.*' => ['ulid', 'distinct', SoftDeleteRules::existsOpen('duties')],

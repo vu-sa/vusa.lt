@@ -4,11 +4,17 @@
     section-query-key="tab"
     :title
     :entity-type
+    :status="contentType.is_archived ? archivedStatus : undefined"
+    :status-detail="archivedOn"
+    facts-density="compact"
     :sections
     :primary-action
     :overflow-actions
     @action="handleAction"
   >
+    <template v-if="can.unarchive" #alert>
+      <ArchivedRecordAlert :entity="resource" :record-id="contentType.id" />
+    </template>
     <template #overview>
       <div class="space-y-10">
         <OverviewSection variant="home" :title="$t('Aprašymas')" :icon="FileText">
@@ -170,6 +176,7 @@
       </div>
     </template>
   </SheetForm>
+  <ArchiveRecordDialog v-if="can.update" v-model:open="archiveOpen" :entity="resource" :record-id="contentType.id" :name="title" />
   <ConfirmDialog v-model:open="deleteOpen" v-bind="deleteDialog(title)" @confirm="router.delete(route(`${resource}.destroy`, contentType.id))" />
 </template>
 
@@ -177,8 +184,9 @@
 import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
-import { Compass, Edit, FileText, Link2, Shield, Trash2 } from '@lucide/vue';
+import { Archive, Compass, Edit, FileText, Link2, Shield, Trash2 } from '@lucide/vue';
 
+import { ArchivedRecordAlert, ArchiveRecordDialog } from '@/Components/Archive';
 import { ROW_LINK_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
@@ -190,7 +198,9 @@ import { RelationshipLinkList, type PassTemplateOption, type RelationKindOption,
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
+import { archivedStatus } from '@/Constants/statusIcons';
 import { ModelEnum } from '@/Types/enums';
+import { formatDate } from '@/Utils/dateTime';
 import { deleteDialog } from '@/Utils/deleteDialog';
 
 type Translation = string | { lt?: string; en?: string } | null | undefined;
@@ -214,7 +224,7 @@ const props = withDefaults(defineProps<{
   relationKinds?: RelationKindOption[];
   passTemplates?: PassTemplateOption[];
   typeOptions?: RelationshipTypeOption[];
-  can: { update: boolean; delete: boolean; manageLinks?: boolean; manageAssignments?: boolean; manageResponsibilities?: boolean };
+  can: { update: boolean; unarchive?: boolean; delete: boolean; manageLinks?: boolean; manageAssignments?: boolean; manageResponsibilities?: boolean };
 }>(), {
   responsibilityGrants: () => [],
   modelOptions: undefined,
@@ -229,6 +239,8 @@ const resource = props.typeKind === 'institutionType' ? 'institutionTypes' : 'du
 const entityType = props.typeKind === 'institutionType' ? ModelEnum.INSTITUTION_TYPE : ModelEnum.DUTY_TYPE;
 const section = ref('overview');
 const deleteOpen = ref(false);
+const archiveOpen = ref(false);
+const archivedOn = computed(() => props.contentType.archived_at ? $t('archive.archived_on', { date: formatDate(props.contentType.archived_at, { format: 'full' }) }) : null);
 const modelsOpen = ref(false);
 const modelsProcessing = ref(false);
 const modelSearch = ref('');
@@ -268,9 +280,13 @@ const sections = computed<RecordPageSection[]>(() => [
     : []),
 ]);
 const primaryAction = computed<RecordAction | undefined>(() => props.can.update ? { key: 'edit', label: $t('common.edit'), icon: Edit } : undefined);
-const overflowActions = computed<RecordAction[]>(() => props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('common.delete'), icon: Trash2, destructive: true }] : []);
+const overflowActions = computed<RecordAction[]>(() => [
+  ...(props.can.update ? [{ key: 'archive', group: 'change' as const, label: $t('archive.archive'), icon: Archive }] : []),
+  ...(props.can.delete ? [{ key: 'delete', group: 'delete' as const, role: 'delete' as const, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
+]);
 function handleAction(action: string): void {
   if (action === 'edit') router.visit(route(`${resource}.edit`, props.contentType.id));
+  if (action === 'archive') archiveOpen.value = true;
   if (action === 'delete') deleteOpen.value = true;
 }
 </script>

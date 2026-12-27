@@ -1,8 +1,10 @@
 import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Copy, Pencil, RotateCcw, Trash2 } from '@lucide/vue';
+import { Archive, ArchiveRestore, Copy, Pencil, RotateCcw, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
+import { useUnarchive } from '@/Components/Archive/useUnarchive';
+import type { ArchivableEntity } from '@/Components/Archive/types';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import type { CollectionSource } from '@/Composables/useCollectionSource';
 import { withOptimisticRollback } from '@/Composables/useOptimisticVisit';
@@ -11,10 +13,13 @@ import { deleteDialog } from '@/Utils/deleteDialog';
 interface RecordActionOptions<T extends { id: string | number } = { id: string | number }> {
   /** Route name prefix: `pages` → `pages.edit`, `pages.destroy`, `pages.restore`, `pages.forceDelete`. */
   routePrefix: string;
-  source: Pick<CollectionSource<unknown>, 'refresh' | 'hideItems'>;
+  source: Pick<CollectionSource<unknown>, 'refresh' | 'hideItems'> & Partial<Pick<CollectionSource<unknown>, 'patchItems'>>;
   canEdit?: (item: T) => boolean;
   /** Offers `<prefix>.duplicate`; off unless given. */
   canDuplicate?: (item: T) => boolean;
+  /** Offers archiving; the page renders `ArchiveRecordDialog` for `archiving`. */
+  canArchive?: (item: T) => boolean;
+  canUnarchive?: (item: T) => boolean;
   canDelete?: (item: T) => boolean;
   canRestore?: (item: T) => boolean;
   restoreOpensRecord?: boolean;
@@ -45,6 +50,9 @@ export interface PendingRecordAction {
  */
 export function useCollectionRecordActions<T extends { id: string | number } = { id: string | number }>(options: RecordActionOptions<T>) {
   const pending = ref<PendingRecordAction | null>(null);
+  const archiving = ref<{ id: string; name: string } | null>(null);
+  const archiveOpen = ref(false);
+  const unarchive = useUnarchive(() => options.routePrefix as ArchivableEntity, id => archiveChanged(String(id), false));
   const allowed = (check: ((item: T) => boolean) | undefined, item: T) => check?.(item) ?? true;
 
   function rowActions(item: T, name: string, isTrash: boolean): CollectionRowAction[] {
@@ -63,8 +71,22 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
         ? [{ key: `edit:${id}`, label: $t('common.edit'), icon: Pencil, role: 'edit' as const, ...(options.editInPlace ? {} : { href: options.editHref?.(id) ?? route(`${options.routePrefix}.edit`, id) }) }]
         : []),
       ...(options.canDuplicate?.(item) ? [{ key: `duplicate:${id}`, label: $t('Dubliuoti'), icon: Copy }] : []),
+      ...archiveActions(item, name),
       ...(allowed(options.canDelete, item) ? [{ key: `delete:${id}:${name}`, label: $t('common.delete'), icon: Trash2, role: 'delete' as const, destructive: true }] : []),
     ];
+  }
+
+  function archiveActions(item: T, name: string): CollectionRowAction[] {
+    return [
+      ...(options.canArchive?.(item) ? [{ key: `archive:${item.id}:${name}`, group: 'change' as const, label: $t('archive.archive'), icon: Archive }] : []),
+      ...(options.canUnarchive?.(item) ? [{ key: `unarchive:${item.id}`, group: 'work' as const, label: $t('archive.unarchive'), icon: ArchiveRestore }] : []),
+    ];
+  }
+
+  function archiveChanged(id: string, archived: boolean): void {
+    options.source.patchItems?.([id], { is_archived: archived } as never);
+    options.onMutated?.(id);
+    options.source.refresh();
   }
 
   function select(key: string, blockedReason?: string | null): void {
@@ -82,6 +104,13 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
     else if (kind === 'duplicate') {
       // The redirect may land on this same list, whose source reads its rows and sort only on mount.
       router.post(route(`${options.routePrefix}.duplicate`, id), {}, { preserveState: 'errors' });
+    }
+    else if (kind === 'archive') {
+      archiving.value = { id, name };
+      archiveOpen.value = true;
+    }
+    else if (kind === 'unarchive') {
+      unarchive.execute(id);
     }
     else if (kind === 'delete' || kind === 'forceDelete') {
       pending.value = { kind, id, name, blockedReason };
@@ -125,5 +154,5 @@ export function useCollectionRecordActions<T extends { id: string | number } = {
       : deleteDialog(action.name, { irreversible: options.deletePermanently });
   });
 
-  return { pending, rowActions, select, confirm, dialog };
+  return { archiving, archiveOpen, archived: (id: string) => archiveChanged(id, true), archiveActions, pending, rowActions, select, confirm, dialog };
 }

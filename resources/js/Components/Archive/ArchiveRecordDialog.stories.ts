@@ -57,3 +57,6 @@ export const Blocked = meta.story({
 });
 
 export const Duty = meta.story({ tags: ['variant'], args: { entity: 'duties', name: 'Studentų atstovas' } });
+
+/** Programmes and types also leave the lists they are chosen from. */
+export const NoLongerOffered = meta.story({ tags: ['variant'], args: { entity: 'studyPrograms', name: 'Bioinformatika' } });

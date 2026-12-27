@@ -1314,8 +1314,8 @@ test('the duty programme picker keeps the retired programme referenced by a term
     $institution = Institution::factory()->for($this->tenant)->create();
     $duty = Duty::factory()->for($institution)->create();
     $offered = StudyProgram::factory()->forTenant($this->tenant)->create();
-    $assigned = StudyProgram::factory()->retired()->create();
-    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->retired()->create();
+    $assigned = StudyProgram::factory()->archived()->create();
+    $unassigned = StudyProgram::factory()->forTenant($this->tenant)->archived()->create();
 
     Dutiable::factory()->active()->forDuty($duty)->withStudyProgram($assigned)->create();
 

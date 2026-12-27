@@ -10,6 +10,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Requests\IndexTypeRequest;
 use App\Http\Requests\InstitutionTypeRequest;
 use App\Http\Requests\SyncTypeModelsRequest;
+use App\Http\Traits\ArchivesRecords;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\Duty;
@@ -27,7 +28,7 @@ use Inertia\Response;
 
 class InstitutionTypeController extends AdminController
 {
-    use HandlesSoftDeletes, HasTanstackTables;
+    use ArchivesRecords, HandlesSoftDeletes, HasTanstackTables;
 
     #[Authorize('viewAny', InstitutionType::class)]
     public function index(IndexTypeRequest $request): Response
@@ -43,6 +44,7 @@ class InstitutionTypeController extends AdminController
             'types' => $this->appendForceDeleteBlockedReason($types, $request)->values(),
             'deletedCount' => InstitutionType::onlyTrashed()->count(),
             'abilities' => [
+                'update' => $request->user()->can('update', new InstitutionType),
                 'delete' => $request->user()->can('delete', new InstitutionType),
                 'restore' => $request->user()->can('restore', new InstitutionType),
             ],
@@ -54,7 +56,7 @@ class InstitutionTypeController extends AdminController
     {
         return Inertia::render('Admin/Taxonomies/CreateType', [
             'typeKind' => 'institutionType',
-            'contentTypes' => InstitutionType::select('id', 'title', 'parent_id')->get(),
+            'contentTypes' => InstitutionType::select('id', 'title', 'parent_id')->notArchived()->get(),
             'agendaTemplates' => AgendaItemTemplate::schemas(AgendaItemTemplate::cases()),
         ]);
     }
@@ -95,7 +97,7 @@ class InstitutionTypeController extends AdminController
             ];
         }
 
-        $canManageLinks = auth()->user()?->can('create', InstitutionTypeLink::class) ?? false;
+        $canManageLinks = ! $type->isArchived() && (auth()->user()?->can('create', InstitutionTypeLink::class) ?? false);
 
         $type->load([
             'parent:id,title',
@@ -116,12 +118,13 @@ class InstitutionTypeController extends AdminController
             'relationKinds' => fn () => $canManageLinks ? InstitutionRelationKind::options() : [],
             'passTemplates' => fn () => InstitutionPassTemplatesPresenter::options($canManageLinks),
             'typeOptions' => fn () => $canManageLinks
-                ? InstitutionType::query()->orderBy('id')->get(['id', 'title', 'parent_id'])
+                ? InstitutionType::query()->notArchived()->orderBy('id')->get(['id', 'title', 'parent_id'])
                     ->map(fn (InstitutionType $option) => ['id' => (string) $option->id, 'name' => $option->title, 'parent_id' => $option->parent_id === null ? null : (string) $option->parent_id])
                     ->values()
                 : [],
             'can' => [
                 'update' => auth()->user()?->can('update', $type) ?? false,
+                'unarchive' => $type->isArchived() && (auth()->user()?->can('unarchive', $type) ?? false),
                 'delete' => auth()->user()?->can('delete', $type) ?? false,
                 'manageLinks' => $canManageLinks,
             ],
@@ -134,7 +137,8 @@ class InstitutionTypeController extends AdminController
         return Inertia::render('Admin/Taxonomies/EditType', [
             'typeKind' => 'institutionType',
             'contentType' => $type->toFullArray(),
-            'contentTypes' => InstitutionType::select('id', 'title', 'parent_id')->get(),
+            'contentTypes' => InstitutionType::select('id', 'title', 'parent_id')
+                ->where(fn ($query) => $query->whereNull('archived_at')->orWhere('id', $type->parent_id))->get(),
             'agendaTemplates' => AgendaItemTemplate::schemas(AgendaItemTemplate::cases()),
         ]);
     }
@@ -181,5 +185,17 @@ class InstitutionTypeController extends AdminController
     public function forceDelete(InstitutionType $type): RedirectResponse
     {
         return $this->forceDeleteModel($type);
+    }
+
+    #[Authorize('archive', 'type')]
+    public function archive(InstitutionType $type): RedirectResponse
+    {
+        return $this->archiveModel($type, 'institutionType', route('institutionTypes.edit', $type), route('institutionTypes.show', $type));
+    }
+
+    #[Authorize('unarchive', 'type')]
+    public function unarchive(InstitutionType $type): RedirectResponse
+    {
+        return $this->unarchiveModel($type, 'institutionType');
     }
 }

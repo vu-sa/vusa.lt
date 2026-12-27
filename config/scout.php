@@ -744,6 +744,7 @@ $settings = [
                         ['name' => 'location', 'type' => 'string', 'infix' => true, 'optional' => true],
                         ['name' => 'capacity', 'type' => 'int32', 'sort' => true, 'optional' => true],
                         ['name' => 'is_reservable', 'type' => 'bool', 'facet' => true],
+                        ['name' => 'is_archived', 'type' => 'bool', 'facet' => true],
 
                         // Tenant filtering (CRITICAL for scoped API keys)
                         ['name' => 'tenant_id', 'type' => 'int32', 'facet' => true, 'optional' => true],

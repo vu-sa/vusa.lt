@@ -36,7 +36,7 @@ abstract class TypeAttributesRequest extends FormRequest
             'title.en' => ['nullable', 'string'],
             'description.lt' => ['nullable', 'string'],
             'description.en' => ['nullable', 'string'],
-            'parent_id' => ['nullable', 'integer', SoftDeleteRules::existsLive((new $class)->getTable()), Rule::notIn($excluded)],
+            'parent_id' => ['nullable', 'integer', SoftDeleteRules::existsOpenOrHeld($class === DutyType::class ? 'duty_types' : 'institution_types', array_filter([$type?->parent_id])), Rule::notIn($excluded)],
             'model_type' => ['prohibited'],
         ];
 

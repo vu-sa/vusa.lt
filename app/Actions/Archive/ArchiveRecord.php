@@ -2,12 +2,17 @@
 
 namespace App\Actions\Archive;
 
+use App\Contracts\Archivable;
 use App\Models\Duty;
+use App\Models\DutyType;
 use App\Models\Institution;
+use App\Models\InstitutionType;
+use App\Models\Resource;
 use App\Models\User;
 use App\Services\Duties\DutyAssignmentService;
 use App\Services\Institutions\InstitutionDeactivationService;
 use App\Tasks\Handlers\ManualTaskHandler;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Enums\ActivityEvent;
@@ -20,13 +25,15 @@ final class ArchiveRecord
         private readonly ManualTaskHandler $tasks,
     ) {}
 
-    public function execute(Institution|Duty $record, User $actor): void
+    public function execute(Model&Archivable $record, User $actor): void
     {
         DB::transaction(function () use ($record, $actor): void {
             if ($record instanceof Institution) {
                 $this->deactivation->lockForArchive($record);
             } else {
-                $this->assignments->lockDuty($record);
+                if ($record instanceof Duty) {
+                    $this->assignments->lockDuty($record);
+                }
                 $record->refreshForUpdate();
             }
 
@@ -34,9 +41,8 @@ final class ArchiveRecord
                 return;
             }
 
-            $closedIds = $record instanceof Institution
-                ? $this->deactivation->closeTerms($record)
-                : $this->checkDutyTerms($record);
+            $closedIds = $record instanceof Institution ? $this->deactivation->closeTerms($record) : [];
+            $this->ensureUnused($record);
 
             $record->forceFill(['archived_at' => now()])->save();
 
@@ -45,20 +51,24 @@ final class ArchiveRecord
             }
 
             activity()->performedOn($record)->causedBy($actor)->event(ActivityEvent::Updated)
-                ->withProperties(['dutiable_ids' => $closedIds])
+                ->withProperties($record instanceof Institution ? ['dutiable_ids' => $closedIds] : [])
                 ->log('record_archived');
         }, 3);
     }
 
-    /** @return list<string> */
-    private function checkDutyTerms(Duty $duty): array
+    private function ensureUnused(Model $record): void
     {
-        if ($duty->dutiables()->notEnded()->lockForUpdate()->first(['id']) !== null) {
-            throw ValidationException::withMessages([
-                'archived_at' => __('dutiables.assign.finish_terms_before_retiring'),
-            ]);
-        }
+        $reason = match (true) {
+            $record instanceof Duty => $record->dutiables()->notEnded()->lockForUpdate()->first(['id']) === null
+                ? null : __('dutiables.assign.finish_terms_before_retiring'),
+            $record instanceof Resource => $record->active_reservations()->exists()
+                ? __('archive.unfinished_reservations') : null,
+            $record instanceof DutyType, $record instanceof InstitutionType => $record->archiveBlockedReason(),
+            default => null,
+        };
 
-        return [];
+        if ($reason !== null) {
+            throw ValidationException::withMessages(['archived_at' => $reason]);
+        }
     }
 }

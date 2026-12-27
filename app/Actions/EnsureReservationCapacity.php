@@ -32,7 +32,7 @@ class EnsureReservationCapacity
         foreach ($lines as $index => $line) {
             $resource = $resources->get($line['id']);
 
-            if ($resource === null || ! $resource->is_reservable) {
+            if ($resource === null || ! $resource->is_reservable || $resource->isArchived()) {
                 $errors["resources.{$index}.id"] = __('reservations.cart.not_reservable_error');
 
                 continue;

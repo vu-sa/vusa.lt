@@ -25,7 +25,7 @@ class SoftDeleteRules
         return Rule::exists($table, $column)->whereNull('deleted_at');
     }
 
-    /** @param 'institutions'|'duties' $table */
+    /** @param 'institutions'|'duties'|'study_programs'|'resources'|'duty_types'|'institution_types' $table */
     public static function existsOpen(string $table, string $column = 'id'): Exists
     {
         $rule = self::existsLive($table, $column)->whereNull('archived_at');
@@ -36,5 +36,17 @@ class SoftDeleteRules
         }
 
         return $rule;
+    }
+
+    /**
+     * Live rows that can be newly chosen, plus the archived ones the record already holds.
+     *
+     * @param  'study_programs'|'duty_types'|'institution_types'  $table
+     * @param  array<int, int|string>  $heldIds
+     */
+    public static function existsOpenOrHeld(string $table, array $heldIds): Exists
+    {
+        return self::existsLive($table)
+            ->where(fn (Builder $rows) => $rows->where(fn (Builder $either) => $either->whereNull('archived_at')->orWhereIn('id', $heldIds)));
     }
 }

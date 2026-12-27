@@ -15,6 +15,7 @@
       :columns
       record-dates
       table-fixed
+      :row-muted="item => Boolean(item.is_archived)"
       :search-placeholder="entityText('search', 'resource')"
       @quick-filter="toggleQuickFilter"
       @row-action="(_item, key) => collectionActions.select(key)"
@@ -52,10 +53,10 @@
               alt=""
               loading="lazy"
               class="size-full object-cover"
-              :class="!item.is_reservable && 'opacity-50'"
+              :class="!isLendable(item) && 'opacity-50'"
             >
             <EntityTypeMark v-else type="resource" size="xl" icon-only />
-            <StatusBadge v-if="!item.is_reservable" :status="notReservableStatus" class="pointer-events-none absolute bottom-2 left-2 z-10" />
+            <StatusBadge v-if="!isLendable(item)" :status="unavailableStatus(item)" class="pointer-events-none absolute bottom-2 left-2 z-10" />
             <CollectionRowActions
               :actions="recordActions"
               fold-primary
@@ -80,7 +81,7 @@
             </p>
 
             <p
-              v-if="item.is_reservable"
+              v-if="isLendable(item)"
               class="text-sm tabular-nums"
               :class="isFullyBooked(item) ? 'font-medium text-status-attention' : 'text-muted-foreground'"
               data-slot="resource-availability"
@@ -130,7 +131,7 @@
               class="pointer-coarse:h-11"
             />
           </div>
-          <StatusBadge v-if="view !== 'preview' && !item.is_reservable" :status="notReservableStatus" class="mt-1.5" />
+          <StatusBadge v-if="view !== 'preview' && !isLendable(item)" :status="unavailableStatus(item)" class="mt-1.5" />
         </CollectionRow>
       </template>
 
@@ -153,9 +154,9 @@
           {{ item.tenant_shortname ?? '—' }}
         </template>
         <span v-else-if="column.key === 'availability'" class="tabular-nums" :class="isFullyBooked(item) && 'text-status-attention'">
-          {{ item.is_reservable ? availabilityLabel(item) : (item.capacity ?? '—') }}
+          {{ isLendable(item) ? availabilityLabel(item) : (item.capacity ?? '—') }}
         </span>
-        <StatusBadge v-else-if="column.key === 'status' && !item.is_reservable" :status="notReservableStatus" />
+        <StatusBadge v-else-if="column.key === 'status' && !isLendable(item)" :status="unavailableStatus(item)" />
       </template>
 
       <template #table-action="{ item }">
@@ -174,7 +175,7 @@
         >
           <template #actions>
             <AddToReservationButton
-              v-if="item.is_reservable && canReserve"
+              v-if="isLendable(item) && canReserve"
               :resource-id="String(item.id)"
               size="xs"
               class="pointer-coarse:h-11"
@@ -200,6 +201,14 @@
 
     <ReservationCartBar />
     <ReservationCartSheet />
+    <ArchiveRecordDialog
+      v-if="collectionActions.archiving.value"
+      v-model:open="collectionActions.archiveOpen.value"
+      entity="resources"
+      :record-id="collectionActions.archiving.value.id"
+      :name="collectionActions.archiving.value.name"
+      @archived="collectionActions.archived(collectionActions.archiving.value.id)"
+    />
     <CollectionConfirmAction :dialog="collectionActions.dialog.value" @confirm="collectionActions.confirm" @cancel="collectionActions.pending.value = null" />
   </div>
 </template>
@@ -210,6 +219,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { capitalize, computed, onMounted, watch } from 'vue';
 
+import { ArchiveRecordDialog } from '@/Components/Archive';
 import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
@@ -234,7 +244,7 @@ import type { ReservationCart } from '@/Components/Reservations/types';
 import { useReservationCart } from '@/Components/Reservations/useReservationCart';
 import { Button } from '@/Components/ui/button';
 import { useTypesenseCollectionSource } from '@/Composables/useCollectionSource';
-import { notReservableStatus } from '@/Constants/statusIcons';
+import { archivedStatus, notReservableStatus } from '@/Constants/statusIcons';
 import { useResourceAvailability } from '@/Search/admin/Composables/useResourceAvailability';
 import type { ResourceSearchResult } from '@/Search/core/types';
 import { entityText } from '@/Utils/entityText';
@@ -253,10 +263,15 @@ const canReserve = computed(() => Boolean(page.props.auth?.can?.create?.reservat
 const source = useTypesenseCollectionSource<ResourceSearchResult>({
   collection: 'resources',
   preserveUrlKeys: ['view', 'item', 'cart'],
+  defaultFilters: { is_archived: ['false'] },
   // The facet chip reads "Ar skolinamas: Taip" — name the value as the badge does (U10).
   valueLabel: (field, value) => {
     if (field === 'tenant_id') {
       return page.props.tenants?.find(tenant => String(tenant.id) === value)?.shortname;
+    }
+
+    if (field === 'is_archived') {
+      return $t(String(value) === 'true' ? archivedStatus.label : 'archive.live');
     }
 
     return field === 'is_reservable' ? (value === 'true' ? $t('Rezervuojamas') : $t('Nerezervuojamas')) : undefined;
@@ -298,7 +313,9 @@ const columns = computed<CollectionColumn[]>(() => [
 // --- Availability: for the cart's period, or right now until one is picked ---------------------
 
 const { period, hasDraft, hasPeriod, openSheet } = useReservationCart();
-const showCartAction = (item: ResourceSearchResult) => item.is_reservable && canReserve.value && hasDraft.value;
+const isLendable = (item: ResourceSearchResult) => item.is_reservable && !item.is_archived;
+const unavailableStatus = (item: ResourceSearchResult) => (item.is_archived ? archivedStatus : notReservableStatus);
+const showCartAction = (item: ResourceSearchResult) => isLendable(item) && canReserve.value && hasDraft.value;
 
 // Captured once: a "now" that ticked would invalidate the availability cache on every render.
 const openedAt = Date.now();
@@ -306,7 +323,7 @@ const availabilityRange = computed(() => period.value ?? { start: openedAt, end:
 
 const { availability, ensure } = useResourceAvailability(() => availabilityRange.value);
 
-const reservableIds = computed(() => source.items.value.filter(item => item.is_reservable).map(item => String(item.id)));
+const reservableIds = computed(() => source.items.value.filter(isLendable).map(item => String(item.id)));
 
 watch([reservableIds, availabilityRange], ([ids]) => {
   if (canReserve.value && ids.length > 0) {
@@ -334,7 +351,7 @@ const rowFacts = (item: ResourceSearchResult) => [
   { title: getSearchTranslation(item, 'category_name'), match: item._searchFieldMatches?.category_name },
   { title: item.tenant_shortname },
   { title: item.location },
-  { title: item.is_reservable ? availabilityLabel(item) : (item.capacity ? $t('Kiekis: :count', { count: String(item.capacity) }) : undefined) },
+  { title: isLendable(item) ? availabilityLabel(item) : (item.capacity ? $t('Kiekis: :count', { count: String(item.capacity) }) : undefined) },
 ].filter(part => Boolean(part.title));
 
 const periodLabel = computed(() => (period.value
@@ -357,13 +374,16 @@ onMounted(() => {
 const rowActions = (item: ResourceSearchResult): AdminRecordAction[] => [
   collectionCopyLinkAction(route('resources.show', item.id)),
   ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), role: 'edit' as const, menuOnly: showCartAction(item), href: route('resources.edit', item.id) }] : []),
+  ...collectionActions.archiveActions(item, nameOf(item)),
   ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${nameOf(item)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ];
 
 const rowAbilities = useRowAbilities('resources', () => source.items.value.map(item => item.id));
-const collectionActions = useCollectionRecordActions({
+const collectionActions = useCollectionRecordActions<ResourceSearchResult>({
   source,
   routePrefix: 'resources',
+  canArchive: item => rowAbilities.can(item.id, 'update'),
+  canUnarchive: item => rowAbilities.can(item.id, 'unarchive'),
   onMutated: id => rowAbilities.invalidate([id]),
 });
 </script>

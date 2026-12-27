@@ -51,7 +51,6 @@ class StoreStudyProgramRequest extends FormRequest
             'name' => ['required', 'array', new TranslatableField(['lt'])],
             'name.lt' => $nameRules,
             'state_code' => ['nullable', 'string', 'max:20', 'regex:'.OfficialStudyProgram::CODE_PATTERN, $uniqueCode],
-            'is_offered' => ['sometimes', 'boolean'],
             'name.en' => 'nullable|string|max:255',
             'degree' => ['required', 'string', DegreeEnum::getValidationRule()],
             'languages' => ['nullable', 'array', 'list'],

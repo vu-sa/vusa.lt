@@ -8,9 +8,14 @@
     @confirm="archive"
   >
     <Skeleton v-if="loading" class="h-10" />
-    <p v-else-if="error" role="alert" class="text-sm text-destructive">
-      {{ error }}
-    </p>
+    <div v-else-if="error" role="alert" class="space-y-2 text-sm">
+      <p class="text-destructive">
+        {{ error }}
+      </p>
+      <Link v-if="entity === 'resources'" :href="route('resources.show', recordId)" class="underline underline-offset-4">
+        {{ $t('archive.show_reservations') }}
+      </Link>
+    </div>
     <div v-else-if="blocked" role="alert" class="space-y-2 text-sm">
       <p>{{ $t('archive.blocked') }}</p>
       <ul class="list-disc pl-4">
@@ -31,6 +36,9 @@
       </p>
       <p>{{ $t('archive.tasks_end') }}</p>
     </div>
+    <p v-else-if="OFFERED_ENTITIES.includes(entity)" class="text-sm text-muted-foreground">
+      {{ $t('archive.not_offered') }}
+    </p>
   </ConfirmDialog>
 </template>
 
@@ -54,6 +62,9 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ archived: [] }>();
 const open = defineModel<boolean>('open', { required: true });
+
+/** Chosen inside other records, so archiving also takes them off the lists to choose from. */
+const OFFERED_ENTITIES: ArchivableEntity[] = ['studyPrograms', 'dutyTypes', 'institutionTypes'];
 
 const { formatDate } = useDateFormatter();
 const summary = ref<ArchiveSummary | null>(null);

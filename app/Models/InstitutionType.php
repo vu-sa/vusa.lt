@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Contracts\Archivable;
 use App\Contracts\GuardsForceDelete;
 use App\Enums\InstitutionScope;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Jobs\RefreshMeetingTitles;
 use App\Models\Pivots\InstitutionInstitutionType;
 use App\Models\Traits\GuardsForceDeleteWhenReferenced;
+use App\Models\Traits\HasArchive;
 use App\Models\Traits\HasTranslations;
 use App\Models\Traits\HasTypeHierarchy;
 use App\Models\Traits\LogsModelActivity;
@@ -36,6 +38,8 @@ use Illuminate\Support\Facades\Cache;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
+ * @property Carbon|null $archived_at
+ * @property-read bool $is_archived
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read Collection<int, InstitutionType> $descendants
  * @property-read string|null $force_delete_blocked_reason
@@ -65,9 +69,9 @@ use Illuminate\Support\Facades\Cache;
  * @mixin \Eloquent
  */
 #[Fillable(['title', 'short_name', 'description', 'slug', 'parent_id', 'extra_attributes'])]
-class InstitutionType extends Model implements GuardsForceDelete
+class InstitutionType extends Model implements Archivable, GuardsForceDelete
 {
-    use GuardsForceDeleteWhenReferenced, HasFactory, HasTranslations, HasTypeHierarchy, LogsModelActivity, SoftDeletes;
+    use GuardsForceDeleteWhenReferenced, HasArchive, HasFactory, HasTranslations, HasTypeHierarchy, LogsModelActivity, SoftDeletes;
 
     protected $translatable = ['title', 'short_name', 'description'];
 
@@ -162,6 +166,13 @@ class InstitutionType extends Model implements GuardsForceDelete
     {
         return app(DutyTypeSettings::class)->board_institution_type_id === (int) $this->id
             ? (string) __('settings.purposes.duty_types.delete_blocked', ['parts' => __('settings.purposes.board.label')])
+            : null;
+    }
+
+    public function archiveBlockedReason(): ?string
+    {
+        return app(DutyTypeSettings::class)->board_institution_type_id === (int) $this->id
+            ? (string) __('archive.system_purpose', ['parts' => __('settings.purposes.board.label')])
             : null;
     }
 

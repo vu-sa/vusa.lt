@@ -11,6 +11,7 @@ use App\Http\Requests\IndexStudyProgramRequest;
 use App\Http\Requests\MergeStudyProgramsRequest;
 use App\Http\Requests\StoreStudyProgramRequest;
 use App\Http\Requests\UpdateStudyProgramRequest;
+use App\Http\Traits\ArchivesRecords;
 use App\Http\Traits\HandlesSoftDeletes;
 use App\Http\Traits\HasTanstackTables;
 use App\Models\StudyProgram;
@@ -27,7 +28,7 @@ use Inertia\Inertia;
 
 class StudyProgramController extends AdminController
 {
-    use HandlesSoftDeletes, HasTanstackTables;
+    use ArchivesRecords, HandlesSoftDeletes, HasTanstackTables;
 
     public function __construct(public Authorizer $authorizer) {}
 
@@ -75,9 +76,7 @@ class StudyProgramController extends AdminController
     public function store(StoreStudyProgramRequest $request, PostCreateRedirect $redirect)
     {
         $studyProgram = DB::transaction(function () use ($request): StudyProgram {
-            $studyProgram = StudyProgram::create($request->safe()->except(['is_offered', 'committee_ids']) + [
-                'retired_at' => $request->validated('is_offered', true) ? null : now(),
-            ]);
+            $studyProgram = StudyProgram::create($request->safe()->except('committee_ids'));
             SyncProgramCommittees::forProgram($studyProgram, $request->validated('committee_ids', []));
 
             return $studyProgram;
@@ -122,10 +121,7 @@ class StudyProgramController extends AdminController
     #[Authorize('update', 'studyProgram')]
     public function update(UpdateStudyProgramRequest $request, StudyProgram $studyProgram)
     {
-        $studyProgram->fill($request->safe()->except(['is_offered', 'committee_ids']));
-        if ($request->safe()->has('is_offered')) {
-            $studyProgram->retired_at = $request->validated('is_offered') ? null : ($studyProgram->retired_at ?? now());
-        }
+        $studyProgram->fill($request->safe()->except('committee_ids'));
         DB::transaction(function () use ($request, $studyProgram): void {
             $studyProgram->save();
             if ($request->safe()->has('committee_ids')) {
@@ -186,5 +182,17 @@ class StudyProgramController extends AdminController
     public function forceDelete(StudyProgram $studyProgram): RedirectResponse
     {
         return $this->forceDeleteModel($studyProgram);
+    }
+
+    #[Authorize('archive', 'studyProgram')]
+    public function archive(StudyProgram $studyProgram): RedirectResponse
+    {
+        return $this->archiveModel($studyProgram, 'studyProgram', route('studyPrograms.edit', $studyProgram), route('studyPrograms.index'));
+    }
+
+    #[Authorize('unarchive', 'studyProgram')]
+    public function unarchive(StudyProgram $studyProgram): RedirectResponse
+    {
+        return $this->unarchiveModel($studyProgram, 'studyProgram');
     }
 }
