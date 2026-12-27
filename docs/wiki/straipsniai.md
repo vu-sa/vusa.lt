@@ -1,7 +1,7 @@
 ---
 title: Wiki įrašai
 doc_status: reviewed
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-27
 tests:
   - tests/Browser/WikiCompletionTest.php
   - tests/Feature/Admin/Learning/KnowledgeItemDocumentPreviewTest.php
@@ -40,16 +40,16 @@ Wiki sudaro **įrašai**, ir jie būna dviejų rūšių:
 
 - **Sąvoka** – tai, ką verta suprasti: trumpa sąvoka (pvz., *Kvorumas*), institucija
   (*Studijų kokybės vertinimo centras*, SKVC) ar dokumentas su paaiškinimu (*VU SA įstatai*,
-  *Padalinio nuostatai*). Sąvokos sudaro Wiki žodynėlį: jos rodomos **Skyriuose** ir **Rodyklėje A–Ž**.
-- **Medžiaga** – konkretus dokumentas, kurį verta perskaityti: mokymų skaidrės, pavyzdys
-  (*Studentų atstovo komitete veiklos plano pavyzdys*) ar vieno padalinio nuostatai. Medžiaga
-  grupuojama į **rinkinius**, o žodynėlyje nerodoma.
+  *Padalinio nuostatai*). Sąvokos rodomos ir **Rodyklėje A–Ž**.
+- **Medžiaga** – konkretus dokumentas, kurį verta perskaityti: pavyzdys (*Studentų atstovo komitete
+  veiklos plano pavyzdys*) ar vieno padalinio nuostatai. Mokymų skaidrės ir įrašai laikomi atskirai,
+  skiltyje [Mokymai](/wiki/mokymai).
 
 Abiejų rūšių įrašai turi pavadinimą, trumpą santrauką, jei reikia – santrumpą, išsamesnį tekstą ir
 šaltinį, gali būti skirti auditorijoms, komentuojami ir žymimi išmoktais. Įrašai vienas į kitą
 nurodo tekste, todėl iš vieno lengva pereiti prie susijusių.
 
-<DocScreenshot name="wiki-home" alt="Wiki pradžios puslapis su paieška, svarbiausiais įrašais ir skyriais" caption="Wiki: sąvokos, medžiaga ir tavo perskaitymo pažanga." href="/mano/knowledge" />
+<DocScreenshot name="wiki-home" alt="Wiki pradžios puslapis su paieška ir skyriais" caption="Wiki pradžia: paieška, nuoroda į tavo skaitinius ir skyriai." href="/mano/knowledge" />
 
 <ChangelogNote date="2026-11-13" title="Wiki">
 
@@ -58,10 +58,10 @@ o susiję įrašai surenkami automatiškai.
 
 </ChangelogNote>
 
-<ChangelogNote date="2026-11-13" title="Sąvokos ir medžiaga">
+<ChangelogNote date="2026-12-27" title="Paprastesnė Wiki">
 
-Įrašai skirstomi į sąvokas ir medžiagą, skyriai – į temas ir rinkinius. Įrašų tvarka keičiama
-skyriaus puslapyje, o nuorodos kortelė rodo paryškintą santrauką.
+Skyriai nebeskirstomi į temas ir rinkinius, tau skirti įrašai perkelti į Mokymosi kelią, o įrašo
+puslapyje matyti turinys ir kas jį paskutinis atnaujino.
 
 </ChangelogNote>
 
@@ -88,26 +88,24 @@ skyriaus puslapyje, o nuorodos kortelė rodo paryškintą santrauką.
 
 Įrašo puslapyje rodomas pavadinimas su santrumpa, tekstas (pradedamas santrauka), šaltinis
 (dokumentas – su pirmojo puslapio peržiūra), **Apie ką šis įrašas** ir įžvalgos (žr.
-[Komentarai](/visak/komentarai#temos)). Turinio peržiūros data atnaujinama išsaugant įrašą
-redaktoriuje, o tavo perskaitymo pažangą žymi langelis prie pavadinimo.
+[Komentarai](/visak/komentarai#temos)). Kai tekste yra bent trys antraštės, šalia rodomas **turinys**
+(telefone jis išskleidžiamas virš teksto). Apačioje nurodyta, kas ir kada įrašą paskutinis atnaujino.
 
 **Susiję įrašai** surenkami automatiškai (įrašai, į kuriuos šis nurodo tekste per `[[`, ir įrašai,
 kurie nurodo į šį). Telefone pirmas palietimas ant nuorodos atveria santraukos peržiūrą, antras –
 įrašą. Jei susietas įrašas ištrintas ar paslėptas, nuoroda rodoma kaip paprastas tekstas. Tokios
-pačios `[[` nuorodos veikia ir [Mokymosi kelio](/mano/kelias) žingsnių aprašymuose.
+pačios `[[` nuorodos veikia ir [Mokymosi kelio](/wiki/kelias) žingsnių aprašymuose.
 
 ### Apie ką įrašas {#apie}
 
 Įrašą galima susieti su institucija, institucijos tipu ar pareigybės tipu – pvz., įrašą
-*Studijų programos komitetas* su institucijos tipu „Studijų programos komitetas“. Tokie įrašai
-rodomi institucijos puslapio santraukoje, bloke **Wiki** (ir tiesiogiai su institucija susieti, ir
-susieti su jos tipu).
+*Studijų programos komitetas* su institucijos tipu „Studijų programos komitetas“.
 
 Medžiagą galima susieti ir su **sąvoka**: tada sąvokos puslapyje ji rodoma bloke **Susijusi
 medžiaga**, pirmiausia – tavo padalinių medžiaga (pvz., sąvokos *Padalinio nuostatai* puslapyje
 pirmiausia matysi savo padalinio nuostatus).
 
-„Apie ką“ nenulemia, kam įrašas rodomas Mano kelyje – tam skirtos auditorijos.
+„Apie ką“ nenulemia, kam įrašas rodomas Mokymosi kelyje – tam skirtos auditorijos.
 
 ### Schemos {#schemos}
 
@@ -117,41 +115,20 @@ aukštojo mokslo valdymo. Kiekvienoje schemoje galima pasirinkti elementą, kur�
 Įrašo puslapyje po tekstu, bloke **Vieta struktūroje**, rodoma kiekviena pasirinkta schema su
 apvestu elementu; pasirinkus tik schemą, rodoma visa schema, be pažymėto elemento.
 
-Vienas elementas gali būti susietas tik su vienu įrašu. Paspaudus susietą schemos elementą
-atsiveria jo aprašymas ir nuoroda **Skaityti**; schemą galima artinti, tempti ir atverti per visą
-ekraną. Pačios schemos keičiamos sistemoje – pastebėjus klaidą ar pasikeitusią struktūrą, parašyk IT.
+Vienas elementas gali būti susietas tik su vienu įrašu. Paspaudus susietą schemos elementą rodoma
+**trumpa to įrašo santrauka** ir nuoroda **Skaityti**, todėl schemos aprašymas keičiamas redaguojant
+įrašą – lietuviškai ir angliškai. Kol elementas įrašo neturi arba įrašas nerodomas, schemoje matomas
+tik jo pavadinimas. Pačios schemos (elementai ir ryšiai) keičiamos sistemoje – pastebėjus klaidą ar
+pasikeitusią struktūrą, parašyk IT.
 
 ### Išmokta {#ismokta}
 
 Kiekvieną įrašą galima pažymėti išmoktu langeliu prie pavadinimo – ir tą, kuris tau skirtas, ir
-bet kurį kitą. Pažymėjus pranešime rodoma, kaip pasikeitė visos Wiki pažanga. Įrašo puslapyje pažangą rodo tik langelis, be papildomo teksto prie pavadinimo.
-Pažymėti įrašai rodomi su varnele pradžioje ir rodyklėje. Ne tavo kelio
-įrašai, kuriuos pažymėjai, surenkami sąraše **Visi tau skirti įrašai** → **Pagal svarbą**,
-grupėje **Savarankiškai** ir įskaitomi į visos Wiki pažangą. Praleisti galima tik tau
-skirtus įrašus.
+bet kurį kitą. Pažymėti įrašai rodomi su varnele Wiki pradžioje ir rodyklėje.
 
-### Tau skirti įrašai {#tau-skirti-straipsniai}
-
-Antrajame Wiki meniu po **Wiki** yra atskiras puslapis **Tau skirti įrašai**.
-Jame pasirink **Pagal svarbą** arba **Pagal skyrius**; pasirinkimas išlieka puslapio nuorodoje.
-Į šį puslapį veda ir Wiki pradžios mygtukas **Visi tau skirti įrašai** bei Mokymosi kelio Wiki blokas.
-
-Wiki pradžioje viršuje rodomas tik visos Wiki pažangos matuoklis: kiek visų aktyvių įrašų
-pažymėjai išmoktais. Praleisti įrašai į šį skaičių neįtraukiami. Įrašai, kuriems išjungta
-**Įskaičiuoti į visos Wiki pažangą** (pvz., kiekvieno padalinio nuostatai), skaičiuojami tik tiems,
-kam jie skirti.
-
-Puslapio **Tau skirti įrašai** matuoklis rodo tavo įrašų pažangą pagal svarbą. Praleisti įrašai
-į ją įskaitomi. Tą pačią pažangą matai Mokymosi kelio Wiki bloke.
-
-Įrašas gali turėti vieną ar kelias auditorijas su svarba ir paaiškinimu „Tau tai reiškia“.
-Auditorijos veikia taip pat kaip [Mano kelyje](/mano/kelias#auditorijos), tik įrašas neturi
-kadencijos etapo. Tau skirtą įrašą galima pažymėti perskaitytu, o rekomenduojamą ar papildomą –
-praleisti. Pažymėjimas išlieka pasikeitus kadencijai. Jei šaltinio dokumentas Archyve atnaujinamas jau perskaičius, įrašas
-pažymimas „Atnaujinta – peržiūrėk“. Archyve paslėptą dokumentą gali atidaryti visi, kurie mato
-įrašą, o viešame vusa.lt jis nerodomas.
-
-Įrašas be auditorijos lieka Wiki ir paieškoje, bet niekieno kelyje nerodomas.
+Įrašai, kurie skirti tau, surinkti [Mokymosi kelyje](/wiki/kelias#skaitiniai), prie **Ką perskaityti**.
+Įrašas, kuris niekam nepriskirtas, lieka Wiki ir paieškoje. Archyve paslėptą dokumentą gali atidaryti
+visi, kurie mato įrašą, o viešame vusa.lt jis nerodomas.
 
 ### Pradžia {#pradzia}
 
@@ -161,50 +138,40 @@ rezultatai.
 
 Be paieškos rodoma:
 
-- **Tau svarbiausia** – iki penkių neperskaitytų būtinų ir rekomenduojamų įrašų bei tavo
-  pažanga. **Visi tau skirti įrašai** atveria atskirą puslapį **Tau skirti įrašai**.
-- **Skyriai** – temos su aprašymu ir pirmosiomis sąvokomis; **Visi** parodo likusias, o temos
-  pavadinimas atveria jos puslapį. Sąvokos be temos rodomos prie **Kiti įrašai**.
-- **Medžiaga** – rinkiniai: su data (pvz., mokymai) – nuo naujausio, tada be datos; prie kiekvieno
-  nurodytas įrašų skaičius.
+- **Ką perskaityti** – kiek tau skirtų įrašų jau perskaityta; eilutė veda į
+  [Mokymosi kelią](/wiki/kelias#skaitiniai).
+- **Skyriai** su aprašymu ir pirmaisiais įrašais; skyriaus pavadinimas atveria jo puslapį. Įrašai be
+  skyriaus rodomi prie **Kiti įrašai**.
 - **Neseniai atnaujinta** ir raidžių juosta, vedanti į rodyklę.
 
 ### Skyriaus puslapis {#skyrius}
 
-Kiekviena tema ir rinkinys turi savo puslapį: pavadinimas, aprašymas, rinkinio data ir įrašai ta
-tvarka, kuria jie rodomi visur. Kas gali redaguoti skyrių, mato mygtukus **Redaguoti skyrių** ir
-**Keisti tvarką**.
-
-### Sąvokų žemėlapis {#zemelapis}
-
-<ChangelogNote date="2026-11-13" title="Sąvokų žemėlapis">
-
-Antrajame Wiki meniu prieš **Biblioteką** atsirado **Sąvokų žemėlapis** – visos sąvokos ir jų ryšiai viename paveiksle.
-
-</ChangelogNote>
-
-Visos sąvokos (be medžiagos) kaip taškai, sujungti linija, kai viena sąvoka savo tekste nurodo į
-kitą per `[[` nuorodą. Taško spalva rodo temą, dydis – kiek ryšių sąvoka turi, o žiedas aplink
-tašką – kad sąvoką jau pažymėjai kaip išmoktą. Ryšių niekas nežymi ranka: jie atsiranda ir dingsta
-redaguojant įrašų tekstą.
-
-Paliesk ar spustelėk sąvoką: paryškinami jos ryšiai, o kortelėje matai santrauką, susijusias sąvokas
-(paliesk, kad pereitum prie jų) ir mygtuką **Atidaryti įrašą**. Paieška virš žemėlapio pritemdo
-netinkančias sąvokas ir parodo rastųjų sąrašą. Žemėlapį galima tempti, artinti ir mygtuku
-**Rodyti viską** vėl sutalpinti visą.
+Skyriaus puslapyje rodomas pavadinimas, aprašymas ir įrašai ta tvarka, kuria jie rodomi visur. Kas
+gali redaguoti skyrių, mato mygtukus **Redaguoti skyrių** ir **Keisti tvarką**.
 
 ### Rodyklė A–Ž {#rodykle}
 
-Visos sąvokos pagal abėcėlę su santrumpa ir santrauka (medžiaga čia nerodoma – ją rasi rinkiniuose
+Visos sąvokos pagal abėcėlę su santrumpa ir santrauka (medžiaga čia nerodoma – ją rasi skyriuose
 ir paieškoje).
 
 ### Biblioteka {#biblioteka}
 
 Biblioteka skirta tiems, kas tvarko Wiki ar Mokymosi kelią (žr. [Kas ką gali](#teises)): visi įrašai
-su paieška, filtrais (**Sąvokos**, **Medžiaga**, **Esminis**, **Rekomenduojamas**, **Be šaltinio**,
-**Nuoroda neveikia**) ir skyrių tvarkymu. Išorinės nuorodos tikrinamos kas naktį; žyma **Nuoroda
-neveikia** atsiranda, kai nuoroda neatsidaro tris dienas iš eilės (puslapiai, kuriems reikia
-prisijungimo, laikomi veikiančiais).
+su paieška, filtrais ir skyrių tvarkymu. Filtras **Matomumas → Nerodomi** parodo įrašus, kurių dar
+nemato kiti. Išorinės nuorodos tikrinamos kas naktį; žyma **Nuoroda neveikia** atsiranda, kai nuoroda
+neatsidaro tris dienas iš eilės (puslapiai, kuriems reikia prisijungimo, laikomi veikiančiais).
+
+### Pakeitimų istorija {#istorija}
+
+<ChangelogNote date="2026-12-27" title="Wiki pakeitimų istorija">
+
+Įrašų, skyrių, mokymų ir kelio žingsnių pakeitimus galima peržiūrėti jų istorijoje.
+
+</ChangelogNote>
+
+Įrašo **⋯** meniu ir redagavimo lange redaktoriai atveria pakeitimų istoriją: kas, kada ir ką pakeitė –
+tekstą abiem kalbomis, šaltinį, schemas, „Apie ką“ ir kam įrašas skirtas. Vien tvarkos keitimas
+istorijoje nerodomas.
 
 Mokymosi kelio žingsniai tvarkomi greta: **Wiki → Turinio tvarkymas → Kelio žingsniai**.
 
@@ -221,48 +188,38 @@ Mokymosi kelio žingsniai tvarkomi greta: **Wiki → Turinio tvarkymas → Kelio
 ### Parašyti įrašą {#prideti-straipsni}
 
 1. **+ Sukurti** → **Naujas žinių bazės įrašas**.
-2. Pasirink, ar tai **sąvoka**, ar **medžiaga**. Įrašyk pavadinimą, santrumpą (jei yra) ir vieno
-   sakinio santrauką (**Trumpai**), prasidedančią pavadinimu; jį paryškink (**Ctrl+B**). Ir santraukoje
+2. Įrašyk pavadinimą, pasirink, ar tai **sąvoka**, ar **medžiaga**, ir parašyk vieno sakinio
+   santrauką (**Trumpai**), prasidedančią pavadinimu; jį paryškink (**Ctrl+B**). Ir santraukoje
    `[[` susieja su kitu įrašu: įrašo puslapyje tokia nuoroda veikia kaip tekste, o kortelėse ir
    sąrašuose rodoma kaip paprastas tekstas.
 3. Tekste parašyk `[[` ir kelias pavadinimo raides – pasirink įrašą, į kurį nori nurodyti.
    Esamą nuorodą pakeisi ją pažymėjęs ir paspaudęs **Redaguoti nuorodą**: skirtuke **Wiki įrašas**
    gali pakeisti nuorodos tekstą ar įrašą, į kurį ji veda. Tekste galima formatuoti, pridėti
    paveikslėlių ir YouTube vaizdo įrašų.
-4. Jei įrašas paaiškina dokumentą, pasirink šaltinį: dokumentą iš Archyvo arba nuorodą (įklijavus
-   adresą į dokumento paiešką, jis tampa nuoroda). Šaltinis nebūtinas; jei jis yra tik viena kalba,
-   rodomas abiem. Redaguojant galima perjungti šaltinio tipą ir grįžti: pasirinktas dokumentas ir
-   įvesta nuoroda išlieka juodraštyje. Išsaugomas tik tuo metu pasirinktas šaltinis. Nuorodos šaltinis
-   taip pat gauna peržiūrą: PDF failo – pirmąjį puslapį, tinklalapio – jo paties nurodytą paveikslėlį
-   (jei toks yra).
-5. Dešinėje pasirink, **kas redaguoja** įrašą, ir skyrių: sąvokai – temą, medžiagai – rinkinį.
-   Padalinio įrašą redaguoja to padalinio Wiki redaktoriai, **Visa VU SA** – tik visos VU SA
-   redaktoriai. Tai nelemia, kas įrašą mato: skaityti gali visi, o kam jis skirtas, nustato **Kam
-   skirta**. Medžiaga apie sąvoką skaitytojo padalinio nariams rodoma pirmiau. Naujas įrašas
-   atsiduria skyriaus gale; tvarką keisk skyriaus puslapyje.
-6. Jei gali tvarkyti Mokymosi kelią, skiltyje **Kam skirta** pridėk auditorijas. Pasirinktai grupei
-   įrašas bus rodomas puslapyje **Tau skirti įrašai** ir Mokymosi kelio Wiki bloke.
-7. Išsaugok. Įrašo puslapyje prie **Apie ką šis įrašas** spausk **Tvarkyti**, jei
-   įrašas apie instituciją ar tipą: institucija pasirenkama paieškos lange, tipai – iš medžio.
-   Medžiagą čia susiek ir su sąvoka, kurią ji paaiškina.
-8. Jei įrašas aprašo instituciją ar organą, lauke **Schemos** spausk **Pridėti schemą**, pasirink
-   schemą ir, jei reikia, elementą, kurį įrašas aprašo. Kiekviena schema rodoma su pažymėtu
-   elementu; jų gali būti kelios. Elementas su įrašu susiejamas tik čia, ne pagal pavadinimą.
-   Žr. [Schemos](#schemos).
-9. Jei įrašas reikalingas tik daliai narių (pvz., vieno padalinio nuostatai), skiltyje **Rodymas**
-   išjunk **Įskaičiuoti į visos Wiki pažangą**. Išjungus **Rodomas**, įrašas dingsta iš Wiki
-   (skyrių, rinkinių, paieškos ir kelio), bet lieka bibliotekoje.
+4. Po tekstu pridėk tik tai, ko reikia: **Trumpinys**, **Šaltinis** arba **Schemos**.
+   - *Šaltinis* – dokumentas iš Archyvo arba nuoroda (įklijavus adresą į dokumento paiešką, jis tampa
+     nuoroda). Jei šaltinis yra tik viena kalba, rodomas abiem. PDF nuoroda gauna pirmojo puslapio
+     peržiūrą, tinklalapis – jo paties nurodytą paveikslėlį.
+   - *Schemos* – **Pridėti schemą**, tada pasirink schemą ir, jei reikia, elementą, kurį įrašas
+     aprašo. Žr. [Schemos](#schemos).
+5. Dešinėje pasirink, **kas redaguoja** įrašą, ir skyrių. Padalinio įrašą redaguoja to padalinio Wiki
+   redaktoriai, **Visa VU SA** – tik visos VU SA redaktoriai. Tai nelemia, kas įrašą mato: skaityti
+   gali visi. Naujas įrašas atsiduria skyriaus gale; tvarką keisk skyriaus puslapyje.
+6. Jei gali tvarkyti Mokymosi kelią, skiltyje **Kam skirta** pridėk auditorijas su svarba. Pasirinkti
+   nariai įrašą ras Mokymosi kelyje, prie **Ką perskaityti**.
+7. Jei įrašas dar nebaigtas, nuimk varnelę **Rodomas**: jis dings iš Wiki, paieškos ir kelio, bet
+   liks bibliotekoje.
+8. Išsaugok. Įrašo puslapyje prie **Apie ką šis įrašas** spausk **Tvarkyti**, jei įrašas apie
+   instituciją ar tipą. Medžiagą čia susiek ir su sąvoka, kurią ji paaiškina.
 
 ### Tvarkyti skyrius
 
 1. Bibliotekoje atverk **Skyriai**.
-2. Spausk **Sukurti skyrių** arba pieštuką prie esamo. Pasirink rūšį: **Tema** grupuoja sąvokas
-   pagal sritį, **Rinkinys** – medžiagą (rinkiniui gali nurodyti mokymų datą). Įrašyk pavadinimą ir
-   aprašymą lietuviškai, tada perjunk **EN** ir įrašyk angliškai; padalinį – jei jis privalomas.
-   Naujas skyrius atsiduria sąrašo gale. Skyriaus, kuriame jau yra įrašų, rūšies pakeisti negalima.
-3. Temos ir rinkiniai rodomi atskirai. **Keisti tvarką** prie kiekvienos grupės leidžia tempti
-   skyrius už rankenėlės arba perkelti rodyklėmis; spausk **Išsaugoti tvarką**. Tvarką keisti gali
-   tas, kas gali redaguoti visus tos grupės skyrius.
+2. Spausk **Sukurti skyrių** arba pieštuką prie esamo. Įrašyk pavadinimą ir aprašymą lietuviškai,
+   tada perjunk **EN** ir įrašyk angliškai; padalinį – jei jis privalomas. Naujas skyrius atsiduria
+   sąrašo gale.
+3. **Keisti tvarką** leidžia tempti skyrius už rankenėlės arba perkelti rodyklėmis; spausk
+   **Išsaugoti tvarką**. Tvarką keisti gali tas, kas gali redaguoti visus skyrius.
 4. Įrašų tvarką keisk skyriaus puslapyje: atverk skyrių, spausk **Keisti tvarką**, perkelk įrašus ir
    spausk **Išsaugoti tvarką**.
 5. **Ištrinti** paprašys patvirtinimo. Skyriaus įrašai liks prie **Kiti įrašai**.

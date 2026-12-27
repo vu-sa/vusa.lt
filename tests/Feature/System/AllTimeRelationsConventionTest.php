@@ -248,6 +248,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Services/Institutions/InstitutionQueries.php' => ['->tenants' => 1, "'duties" => 9, "'users'" => 1, '->duties' => 1, '->users' => 1],
     // Tenant options come from the section's upsert permission.
     'app/Services/KnowledgeSectionOptions.php' => ["'tenants'" => 1],
+    'app/Services/LearningAudienceOptions.php' => ["'tenants'" => 1],
     // Chair duties load current holders for learning contacts.
     // Meeting tenants, permission-scoped duties and historical terms bounded to meeting dates.
     'app/Services/MeetingAccessService.php' => ['->tenants' => 1, '->duties' => 2, "'duties" => 1],

@@ -22,6 +22,7 @@ const meta = preview.meta({
     dutyTypes,
     responsibilities,
     kind: LearningStepKind.Action,
+    hasStage: true,
     audience: null,
   },
 });

@@ -20,13 +20,13 @@ use App\Models\KnowledgeItem;
 use App\Models\KnowledgeItemSource;
 use App\Models\KnowledgeItemStructureNode;
 use App\Models\LearningAudience;
-use App\Models\Role;
 use App\Models\User;
 use App\Policies\KnowledgeItemPolicy;
 use App\Services\Documents\DocumentPreviewService;
 use App\Services\KnowledgeBasePresenter;
 use App\Services\KnowledgeSectionOptions;
 use App\Services\Learning\ResolvedLearningItem;
+use App\Services\LearningAudienceOptions;
 use App\Services\ModelAuthorizer;
 use App\Support\Activity\RelationLog;
 use App\Support\StructureGraphs;
@@ -42,7 +42,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class KnowledgeItemController extends AdminController
 {
-    public function __construct(private readonly ModelAuthorizer $authorizer, private readonly KnowledgeSectionOptions $sections) {}
+    public function __construct(private readonly ModelAuthorizer $authorizer, private readonly KnowledgeSectionOptions $sections, private readonly LearningAudienceOptions $audienceOptions) {}
 
     #[Authorize('manage', KnowledgeItem::class)]
     public function index(Request $request): Response
@@ -239,8 +239,6 @@ class KnowledgeItemController extends AdminController
     private function subjectOptions(): array
     {
         $locale = app()->getLocale();
-        $options = fn ($types): array => $types->map(fn ($type): array => ['id' => $type->id, 'title' => (string) $type->getTranslation('title', $locale), 'parent_id' => $type->parent_id])
-            ->values()->all();
 
         $terms = [];
         foreach (KnowledgeItem::query()->active()->terms()->get(['id', 'title']) as $term) {
@@ -249,12 +247,11 @@ class KnowledgeItemController extends AdminController
         $collator = new \Collator($locale);
         usort($terms, fn (array $a, array $b): int => (int) $collator->compare($a['title'], $b['title']));
 
-        return ['institutionTypes' => $options(InstitutionType::query()->get(['id', 'title', 'parent_id'])), 'dutyTypes' => $options(DutyType::query()->get(['id', 'title', 'parent_id'])), 'terms' => $terms];
+        return ['institutionTypes' => LearningAudienceOptions::types(InstitutionType::class, $locale), 'dutyTypes' => LearningAudienceOptions::types(DutyType::class, $locale), 'terms' => $terms];
     }
 
     private function formOptions(User $user, string $ability, ?KnowledgeItem $item = null): array
     {
-        $locale = app()->getLocale();
         $scope = $this->authorizer->scope($user, "learningSteps.{$ability}.padalinys");
         $policy = app(KnowledgeItemPolicy::class);
         $knowledgeScope = $this->authorizer->scope($user, "knowledgeItems.{$ability}.padalinys");
@@ -264,19 +261,7 @@ class KnowledgeItemController extends AdminController
             'pageTenants' => GetTenantsForUpserts::execute($user, "knowledgeItems.{$ability}.padalinys", $this->authorizer)
                 ->toBase()->merge(GetTenantsForUpserts::execute($user, "learningSteps.{$ability}.padalinys", $this->authorizer))->unique('id')->sortBy('shortname')->values()->all(),
             'canPublishEverywhere' => $knowledgeScope->isAllScope || $scope->isAllScope,
-            'audienceTypes' => array_map(fn (LearningAudienceType $type): string => $type->value,
-                array_filter(LearningAudienceType::cases(), fn (LearningAudienceType $type): bool => $type !== LearningAudienceType::Purpose)),
-            'canTargetEverywhere' => $scope->isAllScope,
-            'tenants' => GetTenantsForUpserts::execute($user, "learningSteps.{$ability}.padalinys", $this->authorizer)->all(),
-            'institutionTypes' => InstitutionType::query()->get(['id', 'title', 'parent_id'])->map(fn (InstitutionType $type): array => [
-                'id' => $type->id, 'title' => (string) $type->getTranslation('title', $locale), 'parent_id' => $type->parent_id,
-            ])->values()->all(),
-            'dutyTypes' => DutyType::query()->get(['id', 'title', 'parent_id'])->map(fn (DutyType $type): array => [
-                'id' => $type->id, 'title' => (string) $type->getTranslation('title', $locale), 'parent_id' => $type->parent_id,
-            ])->values()->all(),
-            'responsibilities' => Role::query()->exceptSuperAdmin()->get()->map(fn (Role $role): array => [
-                'id' => $role->id, 'title' => $role->displayTitle($locale),
-            ])->sortBy('title')->values()->all(),
+            ...$this->audienceOptions->for($user, $ability, app()->getLocale()),
             'sections' => $this->sections->options($user, $ability),
         ];
     }

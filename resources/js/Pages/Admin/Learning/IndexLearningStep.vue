@@ -15,6 +15,12 @@
     @quick-filter="toggleQuickFilter"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
+    <template v-if="canReorder" #actions>
+      <Button type="button" variant="outline" voice="sentence" data-testid="reorder-steps" @click="orderOpen = true">
+        <ArrowDownUp class="size-4" aria-hidden="true" />{{ $t('Keisti tvarką') }}
+      </Button>
+    </template>
+
     <template #row="{ item, actions: recordActions, view }">
       <CollectionRow
         :actions="view === 'preview' ? [] : recordActions"
@@ -62,13 +68,14 @@
       />
     </template>
   </CollectionPage>
+  <LearningStepOrderSheet v-if="canReorder" v-model:open="orderOpen" :steps />
 </template>
 
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { BookOpen, Pencil } from '@lucide/vue';
-import { computed, toRef } from 'vue';
+import { ArrowDownUp, BookOpen, Pencil } from '@lucide/vue';
+import { computed, ref, toRef } from 'vue';
 
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
@@ -76,12 +83,14 @@ import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState, StatusBadge } from '@/Components/Patterns';
+import { Button } from '@/Components/ui/button';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import {
   bannerStatuses,
   learningStepImportances,
   learningStepKinds,
 } from '@/Constants/statusIcons';
+import LearningStepOrderSheet from '@/Features/Admin/Learning/LearningStepOrderSheet.vue';
 import type { LearningLibraryStep } from '@/Types/learning';
 import { LearningAudienceType, LearningImportance, LearningStepKind } from '@/Types/enums';
 
@@ -98,6 +107,9 @@ function highestImportance(step: LearningLibraryStep): LearningImportance {
 }
 
 const canCreateStep = computed(() => Boolean(props.canCreate));
+// Positions are shared, so someone who may move only some of the steps gets no reordering.
+const canReorder = computed(() => props.steps.length > 1 && props.steps.every(step => step.canUpdate));
+const orderOpen = ref(false);
 const stepKey = (step: LearningLibraryStep) => step.id;
 
 const source = useLocalCollectionSource<LearningLibraryStep>({

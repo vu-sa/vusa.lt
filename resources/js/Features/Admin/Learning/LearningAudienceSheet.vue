@@ -38,9 +38,6 @@
       <FormFieldWrapper v-if="hasStage" id="audience-stage" :label="$t('learning_library.fields.stage')" required>
         <NativeSelect id="audience-stage" v-model="form.stage" :options="stageOptions" data-testid="audience-stage" />
       </FormFieldWrapper>
-      <FormFieldWrapper v-if="isSystem" id="audience-order" :label="$t('learning_library.fields.order')">
-        <Input id="audience-order" v-model.number="form.order" type="number" min="0" />
-      </FormFieldWrapper>
     </template>
   </SheetForm>
 </template>
@@ -57,7 +54,6 @@ import { SheetForm } from '@/Components/Patterns';
 import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';
-import { Input } from '@/Components/ui/input';
 import InlineCollectionSelect from '@/Components/Pickers/InlineCollectionSelect.vue';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import DutySearchField, { type DutyHit } from '@/Features/Admin/Occupancy/DutySearchField.vue';
@@ -69,6 +65,8 @@ import type { LearningAudienceDraft, LearningAudienceOptions } from './types';
 const props = defineProps<LearningAudienceOptions & {
   audience?: LearningAudienceDraft | null;
   kind: LearningStepKind | 'knowledge';
+  /** Steps outside the setup checklist sit in a stage of the term. */
+  hasStage?: boolean;
   isSystem?: boolean;
 }>();
 const open = defineModel<boolean>('open', { required: true });
@@ -86,7 +84,6 @@ const pickingInstitution = ref(false);
 const targetLabel = ref('');
 const selectedDuty = ref<DutyHit | null>(null);
 const meetingPrep = computed(() => props.kind === LearningStepKind.MeetingPrep);
-const hasStage = computed(() => props.kind === LearningStepKind.Action);
 const fixedTarget = computed(() => props.isSystem || props.audience?.type === LearningAudienceType.Purpose);
 const types = computed(() => props.audienceTypes.filter(type => type !== LearningAudienceType.Purpose && (!meetingPrep.value || [LearningAudienceType.InstitutionType, LearningAudienceType.Institution].includes(type))));
 const typeOptions = computed(() => types.value.map(type => ({ value: type, label: $t(`learning.audience_types.${type}`) })));
@@ -113,7 +110,7 @@ watch(open, (value) => {
   form.source_id = audience?.source_id ?? null;
   form.tenant_id = audience?.tenant_id ?? (!props.canTargetEverywhere && props.tenants.length === 1 ? props.tenants[0]!.id : null);
   form.importance = audience?.importance ?? LearningImportance.Essential;
-  form.stage = hasStage.value ? audience?.stage ?? LearningStage.BeforeStart : null;
+  form.stage = props.hasStage ? audience?.stage ?? LearningStage.BeforeStart : null;
   form.order = audience?.order ?? 0;
   form.label = audience?.label ?? '';
   targetLabel.value = audience?.label ?? '';
@@ -139,7 +136,7 @@ function save() {
     source_id: form.type === LearningAudienceType.Everyone ? null : form.source_id,
     tenant_id: form.tenant_id,
     importance: form.importance,
-    stage: hasStage.value ? form.stage : null,
+    stage: props.hasStage ? form.stage : null,
     order: form.order,
     label,
   });

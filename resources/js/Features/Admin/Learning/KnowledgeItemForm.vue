@@ -17,10 +17,6 @@
     @update:locale="activeLocale = $event"
     @submit="submit"
   >
-    <FormFieldWrapper id="article-kind" :label="$t('learning_library.fields.item_kind')" :hint="$t('learning_library.fields.item_kind_hint')" :error="form.errors.kind">
-      <FormSegmentedControl v-model="kindModel" :options="kindOptions" :label="$t('learning_library.fields.item_kind')" test-id-prefix="article-kind" class="max-w-sm" />
-    </FormFieldWrapper>
-
     <FormFieldWrapper
       id="step-title"
       :label="$t('learning_library.fields.title')"
@@ -31,13 +27,8 @@
       <Input id="step-title" v-model="form.title[activeLocale]" :placeholder="FIELD_EXAMPLES.knowledgeItem[activeLocale]" data-testid="step-title" />
     </FormFieldWrapper>
 
-    <FormFieldWrapper
-      id="article-abbreviation"
-      :label="$t('learning_library.fields.abbreviation')"
-      :hint="$t('learning_library.fields.abbreviation_hint')"
-      :error="form.errors[`abbreviation.${activeLocale}`]"
-    >
-      <Input id="article-abbreviation" v-model="form.abbreviation[activeLocale]" :placeholder="FIELD_EXAMPLES.abbreviation[activeLocale]" maxlength="32" class="max-w-48" data-testid="article-abbreviation" />
+    <FormFieldWrapper id="article-kind" :label="$t('learning_library.fields.item_kind')" :hint="$t('learning_library.fields.item_kind_hint')" :error="form.errors.kind">
+      <FormSegmentedControl v-model="kindModel" :options="kindOptions" :label="$t('learning_library.fields.item_kind')" test-id-prefix="article-kind" class="max-w-sm" />
     </FormFieldWrapper>
 
     <FormFieldWrapper
@@ -74,9 +65,21 @@
       </div>
     </FormFieldWrapper>
 
-    <LearningSourceField v-model="form.sources" :locale="activeLocale" :errors="form.errors" :documents="item?.source_documents" />
+    <FormFieldWrapper
+      v-if="shown.abbreviation"
+      id="article-abbreviation"
+      :label="$t('learning_library.fields.abbreviation')"
+      :hint="$t('learning_library.fields.abbreviation_hint')"
+      :error="form.errors[`abbreviation.${activeLocale}`]"
+    >
+      <Input id="article-abbreviation" v-model="form.abbreviation[activeLocale]" :placeholder="FIELD_EXAMPLES.abbreviation[activeLocale]" maxlength="32" class="max-w-48" data-testid="article-abbreviation" />
+    </FormFieldWrapper>
 
-    <LearningStructureField v-model="form.structure" :locale="activeLocale" :errors="form.errors" />
+    <LearningSourceField v-if="shown.source" v-model="form.sources" :locale="activeLocale" :errors="form.errors" :documents="item?.source_documents" />
+
+    <LearningStructureField v-if="shown.structure" v-model="form.structure" :locale="activeLocale" :errors="form.errors" />
+
+    <FormFillActions v-if="fillActions.length" :actions="fillActions" />
 
     <LearningAudienceList
       v-if="canManageAudiences"
@@ -133,12 +136,12 @@
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Eye, SlidersHorizontal, Trash2 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { Eye, FileText, SlidersHorizontal, Trash2, Type, Workflow } from '@lucide/vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { ConfirmDialog, FormCheckboxRow, FormPanel, FormSegmentedControl } from '@/Components/Patterns';
+import { ConfirmDialog, FormCheckboxRow, FormFillActions, FormPanel, FormSegmentedControl, type FormFillAction } from '@/Components/Patterns';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
@@ -229,6 +232,34 @@ const form = useForm<KnowledgeItemFormState>({
   structure: props.item?.structure.map(place => ({ ...place })) ?? [],
   is_active: props.item?.is_active ?? true,
 });
+
+// Rarely filled, so they wait as buttons; one with a value or an error is always shown.
+type OptionalField = 'abbreviation' | 'source' | 'structure';
+const opened = reactive<Record<OptionalField, boolean>>({
+  abbreviation: Boolean(form.abbreviation.lt || form.abbreviation.en),
+  source: Object.values(form.sources).some(entry => entry.document_id !== null || entry.url !== ''),
+  structure: form.structure.length > 0,
+});
+const hasError = (prefix: string) => Object.keys(form.errors).some(key => key === prefix || key.startsWith(`${prefix}.`));
+const shown = computed<Record<OptionalField, boolean>>(() => ({
+  abbreviation: opened.abbreviation || hasError('abbreviation'),
+  source: opened.source || hasError('sources'),
+  structure: opened.structure || hasError('structure'),
+}));
+const OPTIONAL_FIELDS = [
+  { key: 'abbreviation', label: 'learning_library.fields.abbreviation', icon: Type, target: '#article-abbreviation' },
+  { key: 'source', label: 'learning_library.fields.source', icon: FileText, target: '[data-slot="source-field"] input' },
+  { key: 'structure', label: 'learning_library.fields.structure_graph', icon: Workflow, target: '[data-testid="structure-add"]' },
+] as const;
+const fillActions = computed<FormFillAction[]>(() => OPTIONAL_FIELDS.filter(({ key }) => !shown.value[key]).map(({ key, label, icon, target }) => ({
+  key,
+  label: $t(label),
+  icon,
+  run: () => {
+    opened[key] = true;
+    void nextTick(() => document.querySelector<HTMLElement>(target)?.focus());
+  },
+})));
 
 const fieldIds: Record<string, string> = {
   'title': 'step-title',

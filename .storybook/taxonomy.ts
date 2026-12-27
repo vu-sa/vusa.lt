@@ -39,7 +39,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Content': { icon: 'DocumentIcon', entries: ['News list', 'News form', 'Page list', 'Page form', 'Calendar event list', 'Calendar event form', 'Banner list', 'Banner form', 'Quick link list', 'Quick link form', 'Home page form'] },
     'Navigation': { icon: 'MenuIcon', entries: ['Navigation page', 'Navigation builder', 'Navigation item form', 'Navigation menu form'] },
     'Files': { icon: 'FolderIcon', entries: ['Document list', 'File manager', 'File selector', 'File drop empty state'] },
-    'Learning and wiki': { icon: 'BookIcon', entries: ['Wiki home', 'Knowledge item list', 'Knowledge item', 'Knowledge item form', 'Wiki subjects form', 'Learning path', 'Learning step', 'Learning step form', 'Learning sections form', 'Learning audience form'] },
+    'Learning and wiki': { icon: 'BookIcon', entries: ['Wiki home', 'Knowledge item list', 'Knowledge item', 'Knowledge item form', 'Wiki subjects form', 'Learning path', 'Learning step', 'Learning step form', 'Learning step order', 'Learning sections form', 'Learning audience form'] },
     'Trainings': { icon: 'CertificateIcon', entries: ['Training list', 'Training'] },
     'Studies': { icon: 'CertificateIcon', entries: ['Study programme form', 'Study programme import', 'Study set form'] },
     'Registrations': { icon: 'FormIcon', entries: ['Form list', 'Registration form', 'Form builder', 'Form field', 'Form block settings'] },

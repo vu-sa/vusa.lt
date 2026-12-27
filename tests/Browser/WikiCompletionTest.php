@@ -24,8 +24,8 @@ it('keeps an archive document when the editor switches source modes and explains
     $page->assertVisible('[data-testid=selected-document-lt]')
         ->click('[data-testid=source-mode-lt-url]')->type('[data-testid=source-url-lt]', 'https://example.test/reference')
         ->click('[data-testid=source-mode-lt-document]')->assertVisible('[data-testid=selected-document-lt]')
-        ->assertSee('Tau skirti įrašai');
-    $page->resize(390, 844)->assertVisible('[data-slot=knowledge-audience-hint]')
+        ->assertSee('Ką perskaityti');
+    $page->resize(390, 844)->assertVisible('[data-testid=step-audiences]')
         ->assertNoJavaScriptErrors();
 });
 
