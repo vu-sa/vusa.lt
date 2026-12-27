@@ -37,15 +37,13 @@ class KnowledgeItemRequest extends FormRequest
             'knowledge_section_id' => ['nullable', 'exists:knowledge_sections,id'],
             'tenant_id' => ['nullable', 'integer', 'exists:tenants,id'],
             'audiences' => ['sometimes', 'array'],
-            'audiences.*' => ['array:id,type,source_id,tenant_id,importance,stage,description,order'],
+            'audiences.*' => ['array:id,type,source_id,tenant_id,importance,stage,order'],
             'audiences.*.id' => ['nullable', 'string'],
             'audiences.*.type' => ['required', Rule::enum(LearningAudienceType::class)],
             'audiences.*.source_id' => ['nullable', 'string', 'max:26', 'required_unless:audiences.*.type,everyone'],
             'audiences.*.tenant_id' => ['nullable', 'integer', 'exists:tenants,id'],
             'audiences.*.importance' => ['required', Rule::enum(LearningImportance::class)],
             'audiences.*.stage' => ['prohibited'],
-            'audiences.*.description' => ['nullable', 'array:lt,en'],
-            'audiences.*.description.*' => ['nullable', 'string', 'max:20000'],
             'audiences.*.order' => ['sometimes', 'integer', 'min:0'],
             'title' => ['required', 'array:lt,en'],
             'title.lt' => ['required', 'string', 'max:255'],
@@ -58,7 +56,6 @@ class KnowledgeItemRequest extends FormRequest
             'description' => ['nullable', 'array:lt,en'],
             'description.*' => ['nullable', 'string', 'max:20000'],
             'is_active' => ['sometimes', 'boolean'],
-            'counts_in_progress' => ['sometimes', 'boolean'],
             'reviewed_at' => ['nullable', 'date'],
             'sources' => ['sometimes', 'array:lt,en'],
             'sources.*' => ['array:document_id,url'],
@@ -93,10 +90,6 @@ class KnowledgeItemRequest extends FormRequest
             if (filled($data['knowledge_section_id'] ?? null)) {
                 $section = KnowledgeSection::findOrFail($data['knowledge_section_id']);
                 abort_unless(app(KnowledgeSectionPolicy::class)->target($this->user(), $section->tenant_id, $ability), 403);
-                $kind = isset($data['kind']) ? KnowledgeItemKind::from($data['kind']) : ($item instanceof KnowledgeItem ? $item->kind : KnowledgeItemKind::Term);
-                if ($section->kind !== $kind->sectionKind()) {
-                    $validator->errors()->add('knowledge_section_id', __('learning.validation.section_kind'));
-                }
             }
             if (array_key_exists('audiences', $data)) {
                 $this->validateAudienceSources($validator, $data);

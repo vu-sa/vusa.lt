@@ -27,7 +27,7 @@ const hiddenDocument: LearningSource = {
 
 function render(source: LearningSource | null, props: Record<string, unknown> = {}) {
   return mount(ShowKnowledgeItem, {
-    props: { item: knowledge({ source }), inPath: true, canTrack: true, coordinators: [], institutionContacts: [], canUpdate: false, ...props },
+    props: { item: knowledge({ source }), inPath: true, canTrack: true, canUpdate: false, ...props },
     global: { stubs: {
       ...commonStubs,
       DiscussionPanel: true,

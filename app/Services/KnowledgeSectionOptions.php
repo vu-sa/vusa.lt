@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Actions\GetTenantsForUpserts;
-use App\Enums\KnowledgeSectionKind;
 use App\Models\KnowledgeSection;
 use App\Models\User;
 use App\Services\Authorization\PermissionScope;
@@ -31,7 +30,7 @@ class KnowledgeSectionOptions
         return $scopes;
     }
 
-    /** @return list<array{id: string, kind: KnowledgeSectionKind, date: string|null, title: array<string, string>, description: array<string, string>, order: int, tenant_id: int|null, itemsCount: int, canUpdate: bool, canDelete: bool, tenant: array{id: int, shortname: string}|null}> */
+    /** @return list<array{id: string, date: string|null, title: array<string, string>, description: array<string, string>, order: int, tenant_id: int|null, itemsCount: int, canUpdate: bool, canDelete: bool, tenant: array{id: int, shortname: string}|null}> */
     public function options(User $user, string $ability, ?KnowledgeSection $only = null): array
     {
         $scope = $this->scope($user, $ability);
@@ -42,7 +41,7 @@ class KnowledgeSectionOptions
             ->orderBy('order')->orderBy('id')->get();
         foreach ($sections as $section) {
             $options[] = [
-                'id' => $section->id, 'kind' => $section->kind, 'date' => $section->date?->toDateString(),
+                'id' => $section->id, 'date' => $section->date?->toDateString(),
                 'title' => $section->getTranslations('title'), 'description' => $section->getTranslations('description'),
                 'order' => $section->order, 'tenant_id' => $section->tenant_id, 'itemsCount' => (int) $section->items_count,
                 'canUpdate' => $user->can('update', $section), 'canDelete' => $user->can('delete', $section),

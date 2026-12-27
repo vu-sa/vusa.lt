@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-12" data-slot="learning-path">
-    <LearningDocumentsEntry :documents="path.knowledge" :readonly />
+    <LearningDocumentsEntry :documents="path.knowledge" />
 
     <ol v-if="hasSteps" class="relative">
       <li
@@ -64,9 +64,7 @@
                 v-for="step in group.steps"
                 :key="step.id"
                 :step
-                :readonly
                 :coordinators
-                :institution-contacts
               />
             </ul>
           </div>
@@ -97,7 +95,6 @@
               </p>
               <!-- v-html: sanitized on write (LearningStep::sanitizedHtmlTranslations) -->
               <div v-if="step.description" class="rc-prose mt-1 max-w-prose text-sm text-muted-foreground" data-slot="step-description" v-html="step.description" />
-              <LearningAudienceNotes :notes="step.audienceNotes" class="mt-2" />
             </div>
           </li>
         </ol>
@@ -112,17 +109,14 @@ import { Check, RefreshCw } from '@lucide/vue';
 
 import EmptyState from '@/Components/Patterns/EmptyState.vue';
 import { Badge } from '@/Components/ui/badge';
-import type { LearningCoordinator, LearningInstitutionContacts, LearningPathData, LearningStepData } from '@/Types/learning';
+import type { LearningCoordinator, LearningPathData, LearningStepData } from '@/Types/learning';
 
 import LearningStepRow from './LearningStepRow.vue';
 import LearningDocumentsEntry from './LearningDocumentsEntry.vue';
-import LearningAudienceNotes from './LearningAudienceNotes.vue';
 
 const props = defineProps<{
   path: LearningPathData;
-  readonly?: boolean;
   coordinators?: LearningCoordinator[];
-  institutionContacts?: LearningInstitutionContacts[];
 }>();
 
 const stations = computed(() => props.path.stages.filter(station => station.steps.length));

@@ -1314,7 +1314,6 @@ declare global {
       description?: Array<unknown> | null
       order: number
       is_active: boolean
-      counts_in_progress: boolean
       reviewed_at?: string | null
       created_by?: string | null
       created_at?: string | null
@@ -1422,7 +1421,6 @@ declare global {
       id: string
       title: Array<unknown>
       description?: Array<unknown> | null
-      kind: KnowledgeSectionKind
       date?: string | null
       order: number
       tenant_id?: number | null
@@ -1455,13 +1453,9 @@ declare global {
       tenant_id?: number | null
       importance: LearningImportance
       stage?: LearningStage | null
-      description?: Array<unknown> | null
       order: number
       created_at?: string | null
       updated_at?: string | null
-      // mutators
-      translatable_columns_from: Array<unknown>
-      translations: unknown
       // relations
       audienceable?: LearningAudience
       tenant?: Tenant
@@ -3291,13 +3285,6 @@ declare global {
     } as const;
 
     export type KnowledgeItemKind = typeof KnowledgeItemKind[keyof typeof KnowledgeItemKind]
-
-    const KnowledgeSectionKind = {
-      Topic: 'topic',
-      Collection: 'collection',
-    } as const;
-
-    export type KnowledgeSectionKind = typeof KnowledgeSectionKind[keyof typeof KnowledgeSectionKind]
 
     const LearningAudienceType = {
       Everyone: 'everyone',

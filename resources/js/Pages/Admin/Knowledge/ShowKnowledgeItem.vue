@@ -39,7 +39,6 @@
     <div :class="['grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:grid-rows-[auto_1fr] lg:gap-x-14', canTrack && 'sm:pl-14']" data-slot="step-body">
       <article class="min-w-0 max-w-prose space-y-8 lg:col-start-1 lg:row-start-1">
         <WikiProse v-if="articleHtml" :html="articleHtml" :pages="linkedPages" />
-        <LearningAudienceNotes v-if="inPath" :notes="item.audienceNotes" />
         <section v-if="placements.length" aria-labelledby="article-structure" class="space-y-6" data-slot="article-structure">
           <h2 id="article-structure" class="text-xl font-semibold leading-tight text-foreground">
             {{ $t('learning.wiki.structure') }}
@@ -185,13 +184,12 @@ import WikiSubjectsSheet from '@/Features/Admin/Knowledge/WikiSubjectsSheet.vue'
 import FlowGraph from '@/Components/StructureGraph/FlowGraph.vue';
 import { findGraph } from '@/Components/StructureGraph/registry';
 import LearningCompletionControl from '@/Features/Admin/Learning/LearningCompletionControl.vue';
-import LearningAudienceNotes from '@/Features/Admin/Learning/LearningAudienceNotes.vue';
 import LearningStepAction from '@/Features/Admin/Learning/LearningStepAction.vue';
 import { useStepProgress } from '@/Features/Admin/Learning/composables/useStepProgress';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { safeHref } from '@/Utils/safeHref';
 import { stripHtmlTags } from '@/Utils/String';
-import type { KnowledgeItemData, LearningCoordinator, LearningInstitutionContacts, LearningTypeOption, WikiMaterial, WikiPageSummary, WikiStructurePlacement, WikiSubject } from '@/Types/learning';
+import type { KnowledgeItemData, LearningTypeOption, WikiMaterial, WikiPageSummary, WikiStructurePlacement, WikiSubject } from '@/Types/learning';
 
 const props = withDefaults(defineProps<{
   item: KnowledgeItemData;
@@ -199,8 +197,6 @@ const props = withDefaults(defineProps<{
   inPath: boolean;
   /** Any active article can be ticked as learned, on your path or not. */
   canTrack?: boolean;
-  coordinators: LearningCoordinator[];
-  institutionContacts: LearningInstitutionContacts[];
   canUpdate: boolean;
   linkedPages?: Record<string, WikiPageSummary>;
   related?: WikiPageSummary[];

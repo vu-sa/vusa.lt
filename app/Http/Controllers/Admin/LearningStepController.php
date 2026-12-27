@@ -19,7 +19,6 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\KnowledgeBasePresenter;
 use App\Services\Learning\ResolvedLearningItem;
-use App\Services\LearningInstitutionContactsPresenter;
 use App\Services\LearningPathPresenter;
 use App\Services\ModelAuthorizer;
 use Illuminate\Http\RedirectResponse;
@@ -55,7 +54,6 @@ class LearningStepController extends AdminController
             'linkedPages' => KnowledgeBasePresenter::linkedPages($learningStep->getTranslation('description', app()->getLocale()), app()->getLocale()),
             'inPath' => $path->contains($learningStep),
             'coordinators' => GetUserCoordinators::execute($request->user()),
-            'institutionContacts' => LearningInstitutionContactsPresenter::forUser($request->user(), app()->getLocale()),
             'canUpdate' => $request->user()->can('update', $learningStep),
         ]);
     }

@@ -20,7 +20,7 @@ class SyncLearningAudiences
                 abort_if($audience === null, 403);
                 $audience->update(collect($data)->only(['stage', 'order'])->all());
             } else {
-                $data = array_replace(['tenant_id' => null, 'stage' => null, 'description' => null, 'order' => 0], $data);
+                $data = array_replace(['tenant_id' => null, 'stage' => null, 'order' => 0], $data);
                 if ($step instanceof KnowledgeItem) {
                     $data['stage'] = null;
                 }

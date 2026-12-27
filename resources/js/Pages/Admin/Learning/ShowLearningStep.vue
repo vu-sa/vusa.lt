@@ -31,7 +31,7 @@
 
     <div class="grid gap-10 sm:pl-14 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-x-14" data-slot="step-body">
       <article class="min-w-0 max-w-prose lg:col-start-1 lg:row-start-1">
-        <LearningStepContent :step :readonly="!inPath" :coordinators :institution-contacts :linked-pages />
+        <LearningStepContent :step :readonly="!inPath" :coordinators :linked-pages />
       </article>
 
       <aside
@@ -65,14 +65,13 @@ import LearningStepContent from '@/Features/Admin/Learning/LearningStepContent.v
 import { useStepProgress } from '@/Features/Admin/Learning/composables/useStepProgress';
 import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import { safeHref } from '@/Utils/safeHref';
-import type { LearningStepData, LearningCoordinator, LearningInstitutionContacts, WikiPageSummary } from '@/Types/learning';
+import type { LearningStepData, LearningCoordinator, WikiPageSummary } from '@/Types/learning';
 
 const props = defineProps<{
   step: LearningStepData;
   inPath: boolean;
   linkedPages?: Record<string, WikiPageSummary>;
   coordinators: LearningCoordinator[];
-  institutionContacts: LearningInstitutionContacts[];
   canUpdate: boolean;
 }>();
 const readonly = computed(() => !props.inPath);

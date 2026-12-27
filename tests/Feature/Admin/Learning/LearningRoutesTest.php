@@ -1,16 +1,8 @@
 <?php
 
-use App\Enums\ResponsibilityPurpose;
-use App\Models\Cadence;
-use App\Models\Duty;
-use App\Models\Institution;
-use App\Models\InstitutionSecretary;
 use App\Models\KnowledgeItem;
 use App\Models\LearningStep;
-use App\Models\Pivots\Dutiable;
 use App\Models\Tenant;
-use App\Models\User;
-use Database\Seeders\TypeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -31,7 +23,7 @@ test('a member can open a library step and its presenter contract', function ():
     $user = makeUser(Tenant::query()->firstOrFail());
     $step = LearningStep::factory()->create();
     asUser($user)->get(route('learningSteps.show', $step))->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->component('Admin/Learning/ShowLearningStep')->where('step.id', $step->id)
+        ->component('Admin/Learning/ShowLearningStep')->has('coordinators')->where('step.id', $step->id)
         ->whereType('step.title', 'string')->missing('step.insightsCount')->missing('step.source'));
 });
 
@@ -53,8 +45,7 @@ test('an article record exposes its abbreviation, summary and the members own pr
         ->where('item.reviewedAt', '2026-11-01')
         ->where('item.abbreviation', 'SKVC')
         ->where('item.summary', 'Vertina studijų kryptis.')
-        ->has('linkedPages')->has('related')->has('subjects')
-        ->has('coordinators')->has('institutionContacts'));
+        ->has('linkedPages')->has('related')->has('subjects'));
 });
 
 test('a step description previews the wiki articles it links to', function (): void {
@@ -66,52 +57,14 @@ test('a step description previews the wiki articles it links to', function (): v
         ->where("linkedPages.{$article->id}.summary", 'Trumpai.'));
 });
 
-test('institution contacts contain only a representatives own institutions and current term secretaries', function (): void {
-    $this->freezeTime();
-    $tenant = Tenant::query()->firstOrFail();
-    $rep = makeUser($tenant);
-    $institution = Institution::factory()->for($tenant)->create();
-    $duty = Duty::factory()->for($institution)->create();
-    grantPurpose($duty, ResponsibilityPurpose::StudentRepresentation);
-    Dutiable::factory()->forUser($rep)->create(['duty_id' => $duty->id, 'start_date' => today()->subMonth(), 'end_date' => null]);
-
-    $chair = User::factory()->create();
-    $chairDuty = Duty::factory()->for($institution)->create(['email' => 'chair@example.test']);
-    $chairDuty->types()->attach(TypeSeeder::CHAIR_DUTY_TYPE_ID);
-    Dutiable::factory()->forUser($chair)->create(['duty_id' => $chairDuty->id, 'start_date' => today()->subMonth(), 'end_date' => null]);
-
-    $secretary = User::factory()->create();
-    $cadence = Cadence::factory()->create(['institution_id' => $institution->id, 'start_date' => today()->subMonth(), 'end_date' => today()->addYear()]);
-    InstitutionSecretary::create(['institution_id' => $institution->id, 'cadence_id' => $cadence->id, 'user_id' => $secretary->id]);
-    $oldCadence = Cadence::factory()->create(['institution_id' => $institution->id, 'start_date' => today()->subYears(2), 'end_date' => today()->subYear()]);
-    InstitutionSecretary::create(['institution_id' => $institution->id, 'cadence_id' => $oldCadence->id, 'user_id' => User::factory()->create()->id]);
-
-    $otherInstitution = Institution::factory()->for($tenant)->create();
-    $otherDuty = Duty::factory()->for($otherInstitution)->create();
-    $otherDuty->types()->attach(TypeSeeder::CHAIR_DUTY_TYPE_ID);
-    Dutiable::factory()->forUser(User::factory()->create())->create(['duty_id' => $otherDuty->id, 'start_date' => today()->subMonth(), 'end_date' => null]);
-
-    asUser($rep)->get(route('learningPath.show'))->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->has('institutionContacts', 1)
-        ->where('institutionContacts.0.id', $institution->id)
-        ->whereType('institutionContacts.0.title', 'string')
-        ->has('institutionContacts.0.contacts', 2)
-        ->where('institutionContacts.0.contacts.0.name', $chair->name)
-        ->where('institutionContacts.0.contacts.0.email', 'chair@example.test')
-        ->whereType('institutionContacts.0.contacts.0.role', 'string')
-        ->where('institutionContacts.0.contacts.1.name', $secretary->name)
-        ->where('institutionContacts.0.contacts.1.email', $secretary->email)
-        ->whereType('institutionContacts.0.contacts.1.role', 'string'));
-});
-
-test('members without representation duties receive no institution contacts', function (): void {
-    asUser(makeUser(Tenant::query()->firstOrFail()))->get(route('learningPath.show'))
-        ->assertOk()->assertInertia(fn (Assert $page) => $page->has('institutionContacts', 0));
-});
-
 test('library records outside a members path do not offer personal progress', function (): void {
     $user = makeUser(Tenant::query()->firstOrFail());
     $step = LearningStep::factory()->forTenant(Tenant::factory()->create())->create();
     asUser($user)->get(route('learningSteps.show', $step))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('inPath', false)->where('step.reviewedAt', null));
+});
+
+test('the former Wiki map redirects permanently to the alphabetical index', function (): void {
+    asUser(makeUser(Tenant::query()->firstOrFail()))->get(route('knowledgeBase.graph'))
+        ->assertStatus(301)->assertRedirect(route('knowledgeItems.alphabet'));
 });

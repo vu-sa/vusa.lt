@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1437,
+  "total": 1432,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -187,7 +187,7 @@
     "resources/js/Components/Files/Sharepoint/FilePicker.vue | TS2322 | Type 'MessagePort | undefined' is not assignable to type 'MessagePort | null'.": 1,
     "resources/js/Components/Files/Sharepoint/FilePicker.vue | TS7006 | Parameter 'command' implicitly has an 'any' type.": 1,
     "resources/js/Components/Files/Sharepoint/picker.ts | TS2304 | Cannot find name 'ExtFilters'.": 1,
-    "resources/js/Components/Files/__tests__/DocumentFileActions.component.test.ts | TS7006 | Parameter 'action' implicitly has an 'any' type.": 6,
+    "resources/js/Components/Files/__tests__/DocumentFileActions.component.test.ts | TS7006 | Parameter 'action' implicitly has an 'any' type.": 1,
     "resources/js/Components/Files/__tests__/DocumentFolderBrowser.component.test.ts | TS2345 | Argument of type '(url: string | URL) => Promise<Response>' is not assignable to parameter of type '(input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>'.": 1,
     "resources/js/Components/Files/__tests__/DocumentFolderBrowser.component.test.ts | TS2532 | Object is possibly 'undefined'.": 7,
     "resources/js/Components/Files/__tests__/FileableFilesPanel.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,

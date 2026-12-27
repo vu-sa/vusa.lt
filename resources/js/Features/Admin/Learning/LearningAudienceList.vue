@@ -21,9 +21,6 @@
               · {{ $t(`learning.stages.${audience.stage}`) }}
             </template>
           </p>
-          <p v-if="audience.description[locale]" class="line-clamp-2 text-sm text-muted-foreground">
-            {{ audience.description[locale] }}
-          </p>
           <p v-for="(error, key) in errorsFor(index)" :key class="text-sm text-destructive" role="alert">
             {{ error }}
           </p>
@@ -71,7 +68,6 @@ import type { LearningAudienceDraft, LearningAudienceOptions } from './types';
 const props = defineProps<LearningAudienceOptions & {
   kind: LearningStepKind | 'knowledge';
   isSystem?: boolean;
-  locale: 'lt' | 'en';
   errors: Partial<Record<string, string>>;
 }>();
 const audiences = defineModel<LearningAudienceDraft[]>({ required: true });

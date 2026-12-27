@@ -100,7 +100,6 @@
       v-model="form.audiences"
       :kind="form.kind"
       :is-system
-      :locale="activeLocale"
       :errors="form.errors"
       :audience-types
       :can-target-everywhere
@@ -233,7 +232,7 @@ const deleteDialogOpen = ref(false);
 
 const form = useForm<LearningStepFormState>({
   kind: props.step?.kind ?? LearningStepKind.Action,
-  audiences: props.step?.audiences.map(audience => ({ ...audience, description: { ...audience.description } })) ?? [],
+  audiences: props.step?.audiences.map(audience => ({ ...audience })) ?? [],
   title: { lt: props.step?.title?.lt ?? '', en: props.step?.title?.en ?? '' },
   description: { lt: props.step?.description?.lt ?? '', en: props.step?.description?.en ?? '' },
   action_label: { lt: props.step?.action_label?.lt ?? '', en: props.step?.action_label?.en ?? '' },

@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmDialog, SheetForm } from '@/Components/Patterns';
 import { commonStubs } from '@/tests/stubs';
-import { KnowledgeSectionKind } from '@/Types/enums';
 
 import LearningSectionsSheet from '../LearningSectionsSheet.vue';
 import type { LearningSectionOption } from '../types';
@@ -21,7 +20,6 @@ const stubs = {
 };
 const section: LearningSectionOption = {
   id: 'section-1',
-  kind: KnowledgeSectionKind.Topic,
   date: null,
   title: { lt: 'Mokymai', en: 'Training' },
   description: { lt: 'Medžiaga', en: 'Reading' },
@@ -104,7 +102,7 @@ describe('learning sections', () => {
   it('reorders sections with the arrows and saves the whole order', async () => {
     const second: LearningSectionOption = { ...section, id: 'section-2', title: { lt: 'Sąvokos', en: 'Terms' }, order: 3 };
     const wrapper = render([section, second]);
-    await wrapper.get('[data-testid="reorder-sections-topic"]').trigger('click');
+    await wrapper.get('[data-testid="reorder-sections"]').trigger('click');
     await wrapper.get('[aria-label="Perkelti žemiau"][title="Mokymai"]').trigger('click');
     await wrapper.getComponent(SheetForm).vm.$emit('submit');
     expect(router.post).toHaveBeenCalledWith(expect.stringContaining('knowledgeSections.reorder'), {
@@ -112,7 +110,7 @@ describe('learning sections', () => {
     }, expect.objectContaining({ preserveScroll: true }));
     wrapper.unmount();
     const foreign = render([section, { ...second, canUpdate: false }]);
-    expect(foreign.find('[data-testid="reorder-sections-topic"]').exists()).toBe(false);
+    expect(foreign.find('[data-testid="reorder-sections"]').exists()).toBe(false);
     foreign.unmount();
   });
 

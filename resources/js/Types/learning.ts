@@ -1,4 +1,4 @@
-import type { DocumentStatus, KnowledgeItemKind, KnowledgeSectionKind, LearningImportance, LearningAudienceType, LearningStage, LearningStepKind } from './enums';
+import type { DocumentStatus, KnowledgeItemKind, LearningImportance, LearningAudienceType, LearningStage, LearningStepKind } from './enums';
 
 export interface LearningTotals {
   essentialDone: number;
@@ -24,7 +24,6 @@ export interface LearningStepData {
   isSystem: boolean;
   kind: LearningStepKind;
   audienceLabel: string;
-  audienceNotes: { label: string; description: string }[];
   stage: LearningStage | null;
   importance: LearningImportance;
   title: string;
@@ -112,12 +111,6 @@ export interface LearningCoordinator {
   institutions: string[];
 }
 
-export interface LearningInstitutionContacts {
-  id: string;
-  title: string;
-  contacts: { name: string; role: string; email: string | null }[];
-}
-
 export interface LearningAudienceEditData {
   id: string;
   type: LearningAudienceType;
@@ -125,7 +118,6 @@ export interface LearningAudienceEditData {
   tenant_id: number | null;
   importance: LearningImportance;
   stage: LearningStage | null;
-  description: { lt: string; en: string };
   order: number;
   label: string;
 }
@@ -137,10 +129,9 @@ export interface LearningDocumentTotals {
   total: number;
 }
 
-/** A Wiki section: a topic groups terms, a collection groups material (optionally dated, e.g. a training). */
+/** A Wiki section groups terms and material and can carry a date. */
 export interface WikiSection {
   id: string;
-  kind: KnowledgeSectionKind;
   title: string;
   description: string;
   date: string | null;
@@ -166,7 +157,6 @@ export interface KnowledgeItemData {
   summaryHtml: string;
   description: string;
   audienceLabel: string;
-  audienceNotes: { label: string; description: string }[];
   importance: LearningImportance;
   section: { id: string; title: string } | null;
   source: LearningSource | null;
@@ -190,7 +180,6 @@ export interface KnowledgeItemEditData {
   structure: { graph: string; node: string | null }[];
   audiences: LearningAudienceEditData[];
   is_active: boolean;
-  counts_in_progress: boolean;
   sources: Record<string, { document_id: number | null; url: string | null }>;
   source_documents: Record<string, LearningDocumentSearchHit>;
 }
@@ -232,21 +221,8 @@ export interface WikiMaterial extends WikiPageSummary {
 
 export interface WikiIndexEntry extends WikiPageSummary {
   sectionId: string | null;
-  /** Off for material only some readers need (one unit's regulations); it then counts only for those it is assigned to. */
-  countsInProgress: boolean;
+  order: number;
   updatedAt: string | null;
-}
-
-export interface WikiGraphNode extends WikiIndexEntry {
-  /** Terms this one links to or is linked from. */
-  degree: number;
-}
-
-export interface WikiGraphPayload {
-  nodes: WikiGraphNode[];
-  /** Undirected: one edge per linked pair, whichever article holds the link. */
-  edges: { source: string; target: string }[];
-  sections: { id: string; title: string }[];
 }
 
 export type WikiSubjectType = 'institution' | 'institution_type' | 'duty_type' | 'knowledge_item';

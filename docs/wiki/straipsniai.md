@@ -7,7 +7,6 @@ tests:
   - tests/Feature/Admin/Learning/KnowledgeItemDocumentPreviewTest.php
   - tests/Feature/Admin/Learning/KnowledgeSourceUrlCheckTest.php
   - tests/Feature/Admin/Learning/SafeUrlFetcherTest.php
-  - tests/Feature/Admin/Learning/KnowledgeGraphTest.php
   - tests/Feature/Admin/Learning/KnowledgeItemsTest.php
   - tests/Feature/Admin/Learning/KnowledgeKindsTest.php
   - tests/Feature/Admin/Learning/KnowledgeStructureNodeTest.php
@@ -24,8 +23,6 @@ tests:
   - resources/js/Features/Admin/Knowledge/__tests__/WikiLinkCard.component.test.ts
   - resources/js/Pages/Admin/Knowledge/__tests__/ShowKnowledgeSection.component.test.ts
   - resources/js/Features/Admin/Knowledge/__tests__/WikiMaterialList.component.test.ts
-  - resources/js/Features/Admin/Knowledge/__tests__/WikiProgressToast.component.test.ts
-  - resources/js/Features/Admin/Learning/__tests__/useStepProgress.test.ts
   - resources/js/Components/CommandPalette/__tests__/AdminCommandPalette.component.test.ts
   - resources/js/Search/admin/__tests__/wikiSearch.test.ts
   - resources/js/Pages/Admin/Knowledge/__tests__/IndexKnowledgeItem.component.test.ts

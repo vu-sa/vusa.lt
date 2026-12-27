@@ -38,11 +38,6 @@
       <FormFieldWrapper v-if="hasStage" id="audience-stage" :label="$t('learning_library.fields.stage')" required>
         <NativeSelect id="audience-stage" v-model="form.stage" :options="stageOptions" data-testid="audience-stage" />
       </FormFieldWrapper>
-      <template v-if="!isSystem">
-        <FormFieldWrapper v-for="locale in (['lt', 'en'] as const)" :id="`audience-description-${locale}`" :key="locale" :label="$t(`learning_library.audiences.description_${locale}`)" :hint="$t('learning_library.audiences.description_hint')">
-          <Textarea :id="`audience-description-${locale}`" v-model="form.description[locale]" rows="3" />
-        </FormFieldWrapper>
-      </template>
       <FormFieldWrapper v-if="isSystem" id="audience-order" :label="$t('learning_library.fields.order')">
         <Input id="audience-order" v-model.number="form.order" type="number" min="0" />
       </FormFieldWrapper>
@@ -63,7 +58,6 @@ import { Button } from '@/Components/ui/button';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { SingleSelect } from '@/Components/ui/single-select';
 import { Input } from '@/Components/ui/input';
-import { Textarea } from '@/Components/ui/textarea';
 import InlineCollectionSelect from '@/Components/Pickers/InlineCollectionSelect.vue';
 import type { NormalizedSearchHit } from '@/Components/Search/adminSearchCollections';
 import DutySearchField, { type DutyHit } from '@/Features/Admin/Occupancy/DutySearchField.vue';
@@ -85,7 +79,6 @@ const form = useForm<LearningAudienceDraft>({
   tenant_id: null,
   importance: LearningImportance.Essential,
   stage: LearningStage.BeforeStart,
-  description: { lt: '', en: '' },
   order: 0,
   label: '',
 });
@@ -121,7 +114,6 @@ watch(open, (value) => {
   form.tenant_id = audience?.tenant_id ?? (!props.canTargetEverywhere && props.tenants.length === 1 ? props.tenants[0]!.id : null);
   form.importance = audience?.importance ?? LearningImportance.Essential;
   form.stage = hasStage.value ? audience?.stage ?? LearningStage.BeforeStart : null;
-  form.description = { lt: audience?.description.lt ?? '', en: audience?.description.en ?? '' };
   form.order = audience?.order ?? 0;
   form.label = audience?.label ?? '';
   targetLabel.value = audience?.label ?? '';
@@ -148,7 +140,6 @@ function save() {
     tenant_id: form.tenant_id,
     importance: form.importance,
     stage: hasStage.value ? form.stage : null,
-    description: { ...form.description },
     order: form.order,
     label,
   });

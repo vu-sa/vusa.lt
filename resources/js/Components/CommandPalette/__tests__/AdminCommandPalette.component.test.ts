@@ -148,8 +148,8 @@ describe('admin palette relevance', () => {
 describe('admin palette Wiki results', () => {
   it('lists matching Wiki articles from the cached index', async () => {
     vi.mocked(loadWikiLinkTargets).mockResolvedValue([
-      { id: 'kvorumas', kind: KnowledgeItemKind.Term, title: 'Kvorumas', abbreviation: '', summary: '', summaryHtml: '', url: '/mano/knowledge/items/kvorumas', thumbnailUrl: null, sectionId: null, countsInProgress: true, updatedAt: null },
-      { id: 'senatas', kind: KnowledgeItemKind.Term, title: 'Senatas', abbreviation: '', summary: '', summaryHtml: '', url: '/mano/knowledge/items/senatas', thumbnailUrl: null, sectionId: null, countsInProgress: true, updatedAt: null },
+      { id: 'kvorumas', kind: KnowledgeItemKind.Term, title: 'Kvorumas', abbreviation: '', summary: '', summaryHtml: '', url: '/mano/knowledge/items/kvorumas', thumbnailUrl: null, sectionId: null, order: 0, updatedAt: null },
+      { id: 'senatas', kind: KnowledgeItemKind.Term, title: 'Senatas', abbreviation: '', summary: '', summaryHtml: '', url: '/mano/knowledge/items/senatas', thumbnailUrl: null, sectionId: null, order: 0, updatedAt: null },
     ]);
     vi.mocked(useCommandActions).mockReturnValue({
       filterActions: () => [],

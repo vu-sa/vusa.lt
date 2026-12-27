@@ -5,7 +5,6 @@ import { adminPage } from '@/mocks/adminPageStory';
 import {
   coordinatorLearningStep,
   learningCoordinators,
-  learningInstitutionContacts,
   primaryLearningStep,
   wikiSummaries,
 } from '@/mocks/learningFixtures';
@@ -17,7 +16,7 @@ import ShowLearningStep from './ShowLearningStep.vue';
 type State = 'action' | 'coordinator';
 
 /**
- * Detail page for one step of a representative's learning path, with completion tracking, audience notes and linked Wiki references.
+ * Detail page for one step of a representative's learning path, with completion tracking and linked Wiki references.
  * Use the learning step form to edit a step's copy, kind and target audiences.
  */
 const meta = preview.type<{ args: { state: State } }>().meta({
@@ -33,7 +32,6 @@ const meta = preview.type<{ args: { state: State } }>().meta({
       inPath: true,
       linkedPages: { 'item-kvorumas': wikiSummaries['item-kvorumas']! },
       coordinators: learningCoordinators,
-      institutionContacts: learningInstitutionContacts,
       canUpdate: state === 'action',
     }),
   }),
