@@ -815,21 +815,10 @@ onMounted(() => {
   }
 }
 
-/* Rows outside the rendered band: subtler and slower than the loading pulse — "not drawn yet", not "fetching". */
+/* Rows outside the rendered band. Still, unlike the loading pulse: hundreds of them animating slowed down scrolling. */
 [data-slot='meetings-gantt'] :deep(.gantt-row-skeleton) {
   fill: var(--muted-foreground);
-  animation: gantt-row-skeleton-pulse 2s ease-in-out infinite;
+  opacity: 0.09;
   pointer-events: none;
-}
-
-@keyframes gantt-row-skeleton-pulse {
-  0%,
-  100% {
-    opacity: 0.06;
-  }
-
-  50% {
-    opacity: 0.13;
-  }
 }
 </style>
