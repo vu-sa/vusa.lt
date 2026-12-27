@@ -5,6 +5,8 @@ import config from './eslint.config.mjs';
 const BLOCKING_RULES = new Set([
   'import-x/no-restricted-paths',
   'html-source/require-comment',
+  // Without it, eslint-disable comments inside templates are ignored.
+  'vue/comment-directive',
   'vue/no-restricted-static-attribute',
   'vue/no-restricted-v-bind',
   'no-restricted-globals',
