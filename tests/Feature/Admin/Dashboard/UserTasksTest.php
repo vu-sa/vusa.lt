@@ -359,6 +359,20 @@ describe('tasks from finished terms', function (): void {
             ->assertJsonPath('data.items.0.id', $tasks->last()->id);
     });
 
+    test('keeps the agenda of a term that began and ended within the last 30 days', function (): void {
+        $institution = Institution::factory()->for($this->tenant)->create();
+        $this->user->duties()->attach(Duty::factory()->for($institution)->create(), [
+            'start_date' => today()->subDays(20), 'end_date' => today()->subDays(5),
+        ]);
+        $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => today()->subDays(10)]);
+        $task = Task::factory()->forMeeting($meeting)->withActionType(ActionType::AgendaCompletion)->create();
+        $task->users()->attach($this->user);
+
+        asUser($this->user)->getJson(route('api.v1.admin.tasks.index'))
+            ->assertJsonCount(1, 'data.items')
+            ->assertJsonPath('data.items.0.id', $task->id);
+    });
+
     test('keeps manual, reservation and orphaned tasks and recognises a trashed meeting institution', function (): void {
         $institution = Institution::factory()->for($this->tenant)->create();
         $meeting = Meeting::factory()->hasAttached($institution)->create();

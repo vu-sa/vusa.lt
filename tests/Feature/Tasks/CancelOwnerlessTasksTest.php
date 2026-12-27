@@ -68,19 +68,22 @@ test('keeps agenda tasks that still have a holder, are within grace, or are outs
         $task->users()->attach($assignee);
     }
 
-    if (in_array($reason, ['current member', 'upcoming member', 'grace member'], true)) {
+    if (in_array($reason, ['current member', 'upcoming member', 'grace member', 'short grace member'], true)) {
         $duty = Duty::factory()->for($institution)->create();
-        $assignee->duties()->attach($duty, [
-            'start_date' => $reason === 'upcoming member' ? today()->addWeek() : today()->subYear(),
-            'end_date' => $reason === 'grace member' ? today()->subDays(30) : null,
-        ]);
+        [$from, $until] = match ($reason) {
+            'upcoming member' => [today()->addWeek(), null],
+            'grace member' => [today()->subYear(), today()->subDays(30)],
+            'short grace member' => [today()->subDays(20), today()->subDays(5)],
+            default => [today()->subYear(), null],
+        };
+        $assignee->duties()->attach($duty, ['start_date' => $from, 'end_date' => $until]);
     }
 
-    if (in_array($reason, ['current secretary', 'grace secretary'], true)) {
+    if (in_array($reason, ['current secretary', 'grace secretary', 'short grace secretary'], true)) {
         $cadence = Cadence::factory()->create([
             'institution_id' => $institution->id,
-            'start_date' => today()->subMonths(2),
-            'end_date' => $reason === 'grace secretary' ? today()->subDay() : today()->addMonth(),
+            'start_date' => $reason === 'short grace secretary' ? today()->subDays(20) : today()->subMonths(2),
+            'end_date' => $reason === 'current secretary' ? today()->addMonth() : today()->subDay(),
         ]);
         InstitutionSecretary::create([
             'institution_id' => $institution->id, 'cadence_id' => $cadence->id, 'user_id' => $assignee->id,
@@ -92,7 +95,8 @@ test('keeps agenda tasks that still have a holder, are within grace, or are outs
     $task->refresh();
     expect($task->completed_at)->toBeNull()->and($task->cancelled_at)->toBeNull();
 })->with([
-    'current member', 'current secretary', 'upcoming member', 'grace member', 'grace secretary',
+    'current member', 'current secretary', 'upcoming member', 'grace member', 'short grace member',
+    'grace secretary', 'short grace secretary',
     'future meeting', 'unassigned', 'manual', 'no institutions',
 ]);
 
