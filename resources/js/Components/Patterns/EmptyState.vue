@@ -57,7 +57,9 @@
       <template v-if="mode === 'no-results'">
         <slot name="clear">
           <Button
+            type="button"
             variant="outline"
+            voice="sentence"
             size="sm"
             @click="emit('clear')"
           >
@@ -69,25 +71,27 @@
       <!-- Mode: Empty primary action -->
       <template v-else>
         <slot name="action">
-          <Link
+          <Button
             v-if="actionHref && actionLabel"
-            :href="actionHref"
+            as-child
+            :variant="quiet ? 'outline' : 'brand'"
+            :voice="quiet ? 'sentence' : undefined"
+            size="sm"
           >
-            <Button
-              :variant="quiet ? 'outline' : 'brand'"
-              :voice="quiet ? 'sentence' : undefined"
-              size="sm"
-            >
+            <Link :href="actionHref">
+              <component :is="shownActionIcon" v-if="shownActionIcon" class="size-4" aria-hidden="true" />
               {{ actionLabel }}
-            </Button>
-          </Link>
+            </Link>
+          </Button>
           <Button
             v-else-if="actionLabel"
+            type="button"
             :variant="quiet ? 'outline' : 'brand'"
             :voice="quiet ? 'sentence' : undefined"
             size="sm"
             @click="emit('action')"
           >
+            <component :is="shownActionIcon" v-if="shownActionIcon" class="size-4" aria-hidden="true" />
             {{ actionLabel }}
           </Button>
         </slot>
@@ -115,9 +119,9 @@
 
 <script setup lang="ts">
 import type { Component, HTMLAttributes } from 'vue';
-import { computed, inject, useSlots } from 'vue';
+import { computed, inject, ref, useSlots } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { ExternalLink, SearchX } from '@lucide/vue';
+import { ExternalLink, Plus, SearchX } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import TurtleMascot from '@/Components/Patterns/TurtleMascot.vue';
@@ -136,6 +140,7 @@ interface Props {
   description?: string;
   icon?: Component;
   actionLabel?: string;
+  actionIcon?: Component | null;
   actionHref?: string;
   docsLabel?: string;
   docsHref?: string;
@@ -155,6 +160,7 @@ const props = withDefaults(defineProps<Props>(), {
   description: undefined,
   icon: undefined,
   actionLabel: undefined,
+  actionIcon: undefined,
   actionHref: undefined,
   docsLabel: undefined,
   docsHref: undefined,
@@ -171,8 +177,9 @@ const emit = defineEmits<{
 }>();
 
 const slots = useSlots();
-const quiet = inject(QUIET_EMPTY_STATE_KEY, false);
+const quiet = inject(QUIET_EMPTY_STATE_KEY, ref(false));
 
+const shownActionIcon = computed(() => props.actionIcon === undefined ? Plus : props.actionIcon);
 const shownIcon = computed(() => props.icon ?? (props.mode === 'no-results' ? SearchX : undefined));
 
 const displayTitle = computed(() => {

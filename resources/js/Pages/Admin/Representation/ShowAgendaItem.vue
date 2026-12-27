@@ -151,7 +151,7 @@
           <template v-if="canUpdate" #actions>
             <SectionHeaderAction :icon="PenLine" :label="$t('common.edit')" @click="editTemplateFacts" />
           </template>
-          <dl class="-mt-3 divide-y divide-border border-b border-border text-sm">
+          <dl class="divide-y divide-border text-sm">
             <div v-for="fact in templateFacts" :key="fact.key" class="grid grid-cols-[8rem_1fr] gap-x-4 py-3 sm:grid-cols-[10rem_1fr]">
               <dt class="text-muted-foreground">
                 {{ fact.label }}
@@ -251,7 +251,7 @@
 
         <OverviewSection
           v-if="problems.length || canUpdate"
-          variant="home"
+          variant="home" content-ruled
           :empty="!problems.length"
           :empty-action="emptyProblemAction"
           :title="$t('Susijusios problemos')"
@@ -261,7 +261,7 @@
           <template v-if="canUpdate" #actions>
             <SectionHeaderAction :icon="Link2" :label="$t('Susieti problemą')" data-testid="agenda-item-link-problem" @click="problemSheetOpen = true" />
           </template>
-          <ProblemSummaryList v-if="problems.length" :problems :removable="canUpdate" frame="attached" @remove="unlinkProblem" />
+          <ProblemSummaryList v-if="problems.length" :problems :removable="canUpdate" frame="panel" @remove="unlinkProblem" />
         </OverviewSection>
 
         <!-- Goals pilot: absent outside it. -->
@@ -282,7 +282,7 @@
     </template>
 
     <template v-if="showActivity" #activity>
-      <RecordActivity commentable-type="agendaItem" :commentable-id="agendaItem.id" @cancel-empty="commentsRevealed = false" />
+      <RecordActivity commentable-type="agendaItem" :commentable-id="agendaItem.id" @cancel-empty="hideComments" />
     </template>
 
     <AgendaItemSheetForm
@@ -370,6 +370,7 @@ import { useClipboard } from '@vueuse/core';
 import { getActiveLanguage, trans as $t } from 'laravel-vue-i18n';
 import { Check, CircleHelp, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FileText, Link2, ListChecks, Loader2, MessageSquare, MessageSquareQuote, NotebookPen, PenLine, Shapes, Trash2, Users } from '@lucide/vue';
 
+import { useRevealedComments } from '@/Composables/useRevealedComments';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { useToasts } from '@/Composables/useToasts';
 import AgendaItemBody from '@/Components/AgendaItems/AgendaItemBody.vue';
@@ -700,23 +701,14 @@ const meetingLabel = computed(() => (meeting.value?.start_time
 const currentIndex = computed(() => props.siblingAgendaItems.findIndex(item => item.id === props.agendaItem.id));
 const currentPosition = computed(() => (currentIndex.value >= 0 ? currentIndex.value + 1 : props.agendaItem.order));
 
-const commentsRevealed = ref(false);
 const resolvedCommentsCount = computed(() => props.commentsCount
   ?? props.siblingAgendaItems.find(item => item.id === props.agendaItem.id)?.comments_count
   ?? 0);
-const showActivity = computed(() => !props.readOnly && !props.isRedacted && (resolvedCommentsCount.value > 0 || commentsRevealed.value));
-
-const revealComments = () => {
-  commentsRevealed.value = true;
-  void nextTick(() => {
-    const activity = document.querySelector<HTMLElement>('[data-slot="record-activity"]');
-    activity?.scrollIntoView?.({ block: 'nearest' });
-    activity?.querySelector<HTMLElement>('[data-testid="composer-launcher"]')?.focus();
-  });
-};
+const { showComments, revealComments, hideComments } = useRevealedComments(resolvedCommentsCount);
+const showActivity = computed(() => !props.readOnly && !props.isRedacted && showComments.value);
 
 watch(() => props.agendaItem.id, () => {
-  commentsRevealed.value = false;
+  hideComments();
   enterAgendaItem({ id: props.agendaItem.id, title: displayTitle.value }, currentPosition.value, meeting.value);
 }, { immediate: true });
 

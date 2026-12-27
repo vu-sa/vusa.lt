@@ -28,6 +28,7 @@ const trashAbilities = ref<Record<string, { restore: boolean; forceDelete: boole
 vi.mock('@/Composables/useBatchedAbilities', () => ({
   useBatchedAbilities: () => ({
     can: (id: string, ability: 'restore' | 'forceDelete') => trashAbilities.value[id]?.[ability] === true,
+    isResolved: (id: string) => Object.hasOwn(trashAbilities.value, id),
     invalidate: vi.fn(),
   }),
 }));
@@ -215,12 +216,22 @@ describe('CollectionPage', () => {
 
   it('lists active filters as chips that can be removed one by one or all at once', async () => {
     const { source, spies } = makeSource({
-      chips: computed(() => [{ id: 'year:2026', label: 'Metai: 2026' }, { id: 'completion_status:incomplete', label: 'Būsena: Neužpildyta' }]),
+      chips: computed(() => [
+        { id: 'year:2026', label: 'Metai: 2026' },
+        { id: 'tenant:VU SA', label: 'Padalinys: VU SA', facet: { field: 'tenant', label: 'Padalinys', value: 'VU SA' } },
+      ]),
       activeFilterCount: ref(2),
     });
     const wrapper = mountPage(source);
 
     expect(wrapper.text()).toContain('Metai: 2026');
+    const tenantMark = wrapper.get('[data-slot="collection-active-chips"] [data-entity-type="tenant"]');
+    expect(tenantMark.text()).toBe('');
+    expect(tenantMark.element.parentElement?.querySelector('.sr-only')?.textContent).toContain('Padalinys');
+    const removeTenant = wrapper.findAll('[data-slot="collection-active-chips"] button')[1]!;
+    expect(removeTenant.attributes('aria-label')).toBe('Šalinti filtrą :name');
+    await removeTenant.trigger('click');
+    expect(spies.clearChip).toHaveBeenCalledWith('tenant:VU SA');
     expect(wrapper.find('[data-slot="collection-results-toolbar"]').text()).toContain('Rasta 2');
 
     await wrapper.findAll('[data-slot="collection-active-chips"] button')[0].trigger('click');
@@ -480,8 +491,33 @@ describe('CollectionPage', () => {
     expect(vi.mocked(router.visit)).toHaveBeenLastCalledWith(`${window.location.origin}/mano/quickLinks?tenant=3&lang=en&showDeleted=true`);
   });
 
+  it.each(['rows', 'table'])('reserves selection before trash abilities resolve in %s view', async (defaultView) => {
+    trashAbilities.value = {};
+    const wrapper = mountPage(makeSource().source, { defaultView, trash: { resource: 'news', count: 2, active: true } });
+    const rowCheckboxes = () => wrapper.findAll('[data-collection-key] [role="checkbox"], tbody [role="checkbox"]');
+
+    const before = rowCheckboxes();
+    expect(before).toHaveLength(2);
+    expect(before.every(checkbox => checkbox.attributes('disabled') !== undefined)).toBe(true);
+    expect(wrapper.get('[aria-label="Pažymėti visus rodomus"]').attributes('disabled')).toBeDefined();
+    const cell = before[1]!.element.parentElement!;
+
+    trashAbilities.value = {
+      a: { restore: true, forceDelete: false },
+      b: { restore: false, forceDelete: false },
+    };
+    await flushPromises();
+
+    const after = rowCheckboxes();
+    expect(after).toHaveLength(1);
+    expect(after[0]!.element).toBe(before[0]!.element);
+    expect(after[0]!.attributes('disabled')).toBeUndefined();
+    expect(document.body.contains(cell)).toBe(true);
+    expect(cell.querySelector('[role="checkbox"]')).toBeNull();
+  });
+
   it('offers restore and permanent delete on the trashed rows that allow them', async () => {
-    trashAbilities.value = { a: { restore: true, forceDelete: true }, b: { restore: true, forceDelete: false } };
+    trashAbilities.value = { a: { restore: true, forceDelete: true }, b: { restore: true, forceDelete: false }, c: { restore: false, forceDelete: false } };
     const { source, spies } = makeSource({ items: ref([{ id: 'a', name: 'Pirmas' }, { id: 'b', name: 'Antras' }, { id: 'c', name: 'Svetimas' }]) });
     const wrapper = mountPage(source, { trash: { resource: 'news', count: 3, active: true } }, {
       'bulk-actions': '<button class="merge">Sujungti</button>',

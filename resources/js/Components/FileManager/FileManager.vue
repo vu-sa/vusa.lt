@@ -139,11 +139,10 @@
     </CollectionSelectionBar>
 
     <FilePropertiesDrawer
+      v-if="!props.selectionMode"
       :file="selectedEntry"
-      :selection-mode="props.selectionMode"
       :abilities
       @preview="selectedEntry && (previewPath = selectedEntry.path)"
-      @insert="selectedEntry && emit('fileSelected', selectedEntry.path, 'insert')"
       @delete="selectedEntry && (pendingDelete = { kind: 'file', paths: [selectedEntry.path] })"
       @rename="selectedEntry && (renameTarget = { path: selectedEntry.path, name: selectedEntry.name, isFolder: false })"
       @move="selectedEntry && (moveTarget = [selectedEntry.path])"
@@ -257,7 +256,7 @@ provide(EMPTY_STATE_HEADING_KEY, 'h2');
 
 const emit = defineEmits<{
   changeDirectory: [directory: string];
-  fileSelected: [file: string, source: 'browse' | 'insert' | 'upload'];
+  fileSelected: [file: string, source: 'browse' | 'upload'];
   update: [path: string];
   search: [query: string, recursive: boolean];
   stateChange: [state: FileManagerViewState];

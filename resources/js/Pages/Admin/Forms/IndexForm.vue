@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="can.create && !isDeleted ? { label: entityText('new', 'form'), href: route('forms.create') } : undefined"
     :row-actions="item => rowActions(item)"
     :source
     collection="forms"
@@ -15,15 +16,6 @@
     :search-placeholder="entityText('search', 'form')"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
-    <template #actions>
-      <Button v-if="can.create && !isDeleted" as-child variant="brand">
-        <Link :href="route('forms.create')">
-          <Plus aria-hidden="true" />
-          {{ entityText('new', 'form') }}
-        </Link>
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions }">
       <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => selectRowAction(key, item)">
         <div class="min-w-0 flex-1">
@@ -110,7 +102,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { ExternalLink, ArrowUpRight, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { ExternalLink, Pencil, Trash2 } from '@lucide/vue';
 import { computed } from 'vue';
 
 import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
@@ -121,7 +113,6 @@ import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
 import { FormIcon } from '@/Components/icons';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
@@ -177,7 +168,7 @@ const canForceDelete = computed(() => Boolean(usePage().props.auth?.can?.forceDe
 const rowActions = (item: FormRow): CollectionRowAction[] => isDeleted.value
   ? deleteActions.rowActions(item, localizedName(item), true)
   : [
-      { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('forms.show', item.id) },
+      { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, href: route('forms.show', item.id) },
       ...(item.can?.update ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('forms.edit', item.id) }] : []),
       ...(item.public_url ? [{ key: 'public', group: 'view' as const, label: $t('Atidaryti viešą formą'), icon: ExternalLink, href: item.public_url, external: true }] : []),
       collectionCopyLinkAction(route('forms.show', item.id)),

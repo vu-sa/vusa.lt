@@ -97,6 +97,7 @@
               :icon="CalendarClock"
               :title="$t('reservations.overview.requester_empty_title')"
               :description="$t('reservations.overview.requester_empty_description')"
+              :action-icon="null"
               :action-label="$t('reservations.cart.browse')"
               @action="router.visit(route('resources.index'))"
             />

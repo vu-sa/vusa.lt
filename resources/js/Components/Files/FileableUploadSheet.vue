@@ -126,7 +126,8 @@ const props = withDefaults(defineProps<{
   defaultDate?: string;
   /** Opened from a "Protokolas neįkeltas" slot. */
   presetType?: FileableFileType | null;
-  initialFiles?: File[];
+  /** Queued on open through the same submission path as files picked in the sheet. */
+  initialFiles?: readonly File[];
 }>(), {
   primaryTypes: () => [],
   existingTypes: () => [],
@@ -196,7 +197,7 @@ const nextType = (fileName: string): FileableFileType => {
   return props.primaryTypes.find(type => !taken.has(type)) ?? 'Kita';
 };
 
-const addFiles = (files: File[] | FileList | null | undefined) => {
+const addFiles = (files: readonly File[] | FileList | null | undefined) => {
   for (const file of Array.from(files ?? [])) {
     const { name, extension } = splitFileNameAndExtension(file.name);
     const row: UploadRow = {

@@ -1,3 +1,4 @@
+import { ArrowUpRight, Pencil } from '@lucide/vue';
 import type { Component } from 'vue';
 
 export type AdminRecordActionGroup = 'edit' | 'work' | 'view' | 'personal' | 'change' | 'delete';
@@ -29,4 +30,10 @@ export function resolveActionGroup(action: AdminRecordAction): AdminRecordAction
   if (action.group) return action.group;
   if (action.role === 'open' || action.role === 'edit') return 'edit';
   return action.destructive ? 'change' : 'work';
+}
+
+const roleIcons = { open: ArrowUpRight, edit: Pencil, delete: undefined };
+
+export function resolveActionIcon(action: AdminRecordAction): Component | undefined {
+  return action.icon ?? (action.role ? roleIcons[action.role] : undefined);
 }

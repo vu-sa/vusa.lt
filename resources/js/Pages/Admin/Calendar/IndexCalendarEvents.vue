@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isTrash ? { label: entityText('new', 'calendar'), href: route('calendar.create') } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     collection="calendar"
@@ -17,15 +18,6 @@
     @row-action="(item, key) => select(key, item)"
     @quick-filter="id => source.toggleFilter(id, 'true')"
   >
-    <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand">
-        <Link :href="route('calendar.create')">
-          <Plus aria-hidden="true" />
-          {{ entityText('new', 'calendar') }}
-        </Link>
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions, view }">
       <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-2.5 sm:px-4" @select="key => select(key, item)">
         <template v-if="view !== 'preview'" #lead>
@@ -103,9 +95,8 @@
 </template>
 
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Plus } from '@lucide/vue';
 import { computed } from 'vue';
 
 import CalendarEventPreview from '@/Components/Calendar/CalendarEventPreview.vue';
@@ -123,14 +114,13 @@ import ContentViewsCell from '@/Components/Analytics/ContentViewsCell.vue';
 import { useContentViews } from '@/Components/Analytics/useContentViews';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
 import { contentStatuses } from '@/Constants/statusIcons';
 import { NativeSelect } from '@/Components/ui/native-select';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
-import { formatDateTime, formatRecordDate } from '@/Utils/dateTime';
+import { formatDateTime } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
 type EventRow = App.Entities.Calendar & { force_delete_blocked_reason?: string | null };

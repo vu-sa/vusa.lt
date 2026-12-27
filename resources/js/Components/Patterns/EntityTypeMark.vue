@@ -9,7 +9,7 @@
     <span
       :class="[
         'inline-flex shrink-0 items-center justify-center text-[var(--entity-category)]',
-        !plain && ['bg-[var(--entity-category-surface)]', boxClass],
+        !plain && ['rounded-xs bg-[var(--entity-category-surface)]', boxClass],
       ]"
       :style="categoryVariables"
       aria-hidden="true"

@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreateStep ? { label: $t('learning_library.library.new_step'), href: route('learningSteps.create') } : undefined"
     collection="learningSteps"
     :eyebrow="$t('shell.workspaces.wiki.title')"
     :title="$t('learning.pages.library')"
@@ -14,15 +15,6 @@
     @quick-filter="toggleQuickFilter"
     @row-action="(item, key) => selectRowAction(key, item)"
   >
-    <template #actions>
-      <Button v-if="canCreateStep" as-child variant="brand" data-testid="create-learning-step">
-        <Link :href="route('learningSteps.create')">
-          <Plus aria-hidden="true" />
-          {{ $t('learning_library.library.new_step') }}
-        </Link>
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions, view }">
       <CollectionRow
         :actions="view === 'preview' ? [] : recordActions"
@@ -73,10 +65,10 @@
 </template>
 
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { BookOpen, Eye, Pencil, Plus } from '@lucide/vue';
-import { computed, ref, toRef } from 'vue';
+import { BookOpen, Pencil } from '@lucide/vue';
+import { computed, toRef } from 'vue';
 
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
@@ -84,7 +76,6 @@ import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import type { CollectionRowAction } from '@/Components/Collection/CollectionRowActions.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState, StatusBadge } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
 import { useLocalCollectionSource } from '@/Composables/useCollectionSource';
 import {
   bannerStatuses,
@@ -151,7 +142,7 @@ const columns = computed<CollectionColumn[]>(() => [
 ]);
 
 const rowActions = (step: LearningLibraryStep): CollectionRowAction[] => [
-  { key: 'open', role: 'open' as const, label: $t('common.open'), icon: Eye, href: route('learningSteps.show', step.id) },
+  { key: 'open', role: 'open' as const, primary: true, label: $t('common.open'), href: route('learningSteps.show', step.id) },
   ...(step.canUpdate
     ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('learningSteps.edit', step.id) }]
     : []),

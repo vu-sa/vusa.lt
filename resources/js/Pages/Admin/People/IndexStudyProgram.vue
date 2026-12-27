@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isTrash ? { label: entityText('new', 'studyProgram'), href: route('studyPrograms.create') } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     collection="study-programs"
@@ -26,12 +27,6 @@
       <Button v-if="canMerge && !isTrash" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />
         {{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti programas') }}
-      </Button>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand">
-        <Link :href="route('studyPrograms.create')">
-          <Plus aria-hidden="true" />
-          {{ entityText('new', 'studyProgram') }}
-        </Link>
       </Button>
     </template>
 
@@ -88,7 +83,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Merge, Plus, RefreshCw } from '@lucide/vue';
+import { Merge, RefreshCw } from '@lucide/vue';
 import { computed, ref, toRef } from 'vue';
 
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';

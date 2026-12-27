@@ -139,16 +139,15 @@ describe('FileManager upload', () => {
     expect(wrapper.emitted('fileSelected')).toEqual([['public/files/plakatas.webp', 'upload']]);
   });
 
-  it('tells an insert from the details drawer apart from the click that opened it', async () => {
+  it('selects a browsed file without opening its details drawer', async () => {
     const wrapper = mountSelector({ files: [{ path: 'public/files/a.png', name: 'a.png', size: 10, modified: 1 }] });
 
     wrapper.findComponent({ name: 'FileGrid' }).vm.$emit('fileClick', { path: 'public/files/a.png', name: 'a.png' });
     await flushPromises();
-    wrapper.findComponent({ name: 'FilePropertiesDrawer' }).vm.$emit('insert');
+    expect(wrapper.findComponent({ name: 'FilePropertiesDrawer' }).exists()).toBe(false);
 
     expect(wrapper.emitted('fileSelected')).toEqual([
       ['public/files/a.png', 'browse'],
-      ['public/files/a.png', 'insert'],
     ]);
   });
 

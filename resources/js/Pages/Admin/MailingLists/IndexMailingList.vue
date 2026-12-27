@@ -69,7 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import { Pencil, ArrowUpRight, Copy, Mail as MailingListIcon, RefreshCw } from '@lucide/vue';
+import { Pencil, Copy, Mail as MailingListIcon, RefreshCw } from '@lucide/vue';
 import { Link, router } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { computed, ref, toRef } from 'vue';
@@ -159,7 +159,7 @@ function importFromMailman(): void {
   });
 }
 const rowActions = (item: MailingListRow): AdminRecordAction[] => [
-  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('mailingLists.show', item.id) },
+  { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, href: route('mailingLists.show', item.id) },
   ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('mailingLists.show', { mailingList: item.id, action: 'edit' }) }] : []),
   ...(item.address
     ? [{

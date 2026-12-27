@@ -143,6 +143,7 @@ export function useLocalCollectionSource<T>(options: LocalCollectionSourceOption
       selectedValues(facet.field).map(value => ({
         id: `${facet.field}:${value}`,
         label: `${facet.label}: ${facet.valueLabel?.(value) ?? value}`,
+        facet: { field: facet.field, label: facet.label, value: facet.valueLabel?.(value) ?? value },
       }))));
 
   function syncUrl(): void {

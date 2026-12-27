@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isTrash ? { label: $t(`shell.actions.${createAction}.title`), href: route(`${resource}.create`) } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     :collection="resource"
@@ -15,15 +16,6 @@
     :search-placeholder="$t('Ieškoti tipų')"
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
-    <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand">
-        <Link :href="route(`${resource}.create`)">
-          <Plus aria-hidden="true" />
-          {{ $t(`shell.actions.${createAction}.title`) }}
-        </Link>
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions }">
       <CollectionRow :actions="recordActions" class="px-4 py-4" @select="key => actions.select(key, item.force_delete_blocked_reason)">
         <div class="min-w-0 flex-1">
@@ -52,9 +44,8 @@
 </template>
 
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Plus } from '@lucide/vue';
 import { computed, toRef } from 'vue';
 
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
@@ -62,7 +53,6 @@ import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import type { CollectionColumn } from '@/Components/Collection/types';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
-import { Button } from '@/Components/ui/button';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';

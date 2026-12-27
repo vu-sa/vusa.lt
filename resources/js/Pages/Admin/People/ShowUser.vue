@@ -91,13 +91,14 @@
         :title="$t('Pareigų nėra')"
         :description="$t('Šiam nariui dar nėra priskirta pareigybių.')"
         :icon="Briefcase"
+        :action-icon="Briefcase"
         :action-label="can?.update ? entityText('add', 'duty') : undefined"
         @action="openAssignSheet"
       />
     </template>
 
     <template #access>
-      <OverviewSection variant="home" :title="$t('users.access.title')" :icon="Shield" class="max-w-2xl">
+      <OverviewSection variant="home" content-ruled :title="$t('users.access.title')" :icon="Shield" class="max-w-2xl">
         <div class="border-y border-border">
           <FormToggleRow
             :model-value="isSuperAdmin"

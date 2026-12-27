@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isDeleted ? { label: entityText('new', 'eventType'), onClick: () => openSheet() } : undefined"
     :row-actions
     :source
     collection="eventTypes"
@@ -25,10 +26,6 @@
       >
         <ArrowDownUp aria-hidden="true" />
         {{ $t('Keisti tvarką') }}
-      </Button>
-      <Button v-if="canCreate && !isDeleted" variant="brand" @click="openSheet()">
-        <Plus aria-hidden="true" />
-        {{ entityText('new', 'eventType') }}
       </Button>
     </template>
 
@@ -105,9 +102,9 @@
 </template>
 
 <script setup lang="ts">
-import { router, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowDownUp, Plus } from '@lucide/vue';
+import { ArrowDownUp } from '@lucide/vue';
 import { computed, ref, toRef } from 'vue';
 
 import { useCreateSheetLink } from '@/Composables/useCreateSheetLink';

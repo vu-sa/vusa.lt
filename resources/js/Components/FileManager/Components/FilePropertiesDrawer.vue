@@ -39,16 +39,6 @@
             />
           </button>
 
-          <Button
-            v-if="selectionMode"
-            variant="brand"
-            class="w-full"
-            @click="$emit('insert')"
-          >
-            <Link2 class="size-4" aria-hidden="true" />
-            {{ $t('common.insert') }}
-          </Button>
-
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-y border-border py-3 text-xs">
             <dt class="text-muted-foreground">
               {{ $t('files.ui.type') }}
@@ -91,39 +81,37 @@
               <Download class="size-4" aria-hidden="true" />
               {{ $t('common.download') }}
             </Button>
-            <template v-if="!selectionMode">
-              <Button v-if="abilities.update" variant="outline" voice="sentence" @click="$emit('rename')">
-                <PencilLine class="size-4" aria-hidden="true" />
-                {{ $t('files.ui.rename') }}
-              </Button>
-              <Button v-if="abilities.update" variant="outline" voice="sentence" @click="$emit('move')">
-                <FolderInput class="size-4" aria-hidden="true" />
-                {{ $t('files.ui.move') }}
-              </Button>
-              <Button variant="outline" voice="sentence" :disabled="usage.scanning.value" @click="usage.scan(file.path)">
-                <Spinner v-if="usage.scanning.value" class="size-4" />
-                <SearchCheck v-else class="size-4" aria-hidden="true" />
-                {{ $t('files.ui.check_usage') }}
-              </Button>
-              <Button
-                v-if="showCompress"
-                variant="outline"
-                voice="sentence"
-                :disabled="compressing"
-                :title="compressing ? $t('files.optimize.progress') : $t('files.optimize.action')"
-                @click="pendingCompressionPath = file.path"
-              >
-                <Spinner v-if="compressing" class="size-4" />
-                <ImageDown v-else class="size-4" aria-hidden="true" />
-                {{ $t('files.ui.optimize') }}
-              </Button>
-            </template>
+            <Button v-if="abilities.update" variant="outline" voice="sentence" @click="$emit('rename')">
+              <PencilLine class="size-4" aria-hidden="true" />
+              {{ $t('files.ui.rename') }}
+            </Button>
+            <Button v-if="abilities.update" variant="outline" voice="sentence" @click="$emit('move')">
+              <FolderInput class="size-4" aria-hidden="true" />
+              {{ $t('files.ui.move') }}
+            </Button>
+            <Button variant="outline" voice="sentence" :disabled="usage.scanning.value" @click="usage.scan(file.path)">
+              <Spinner v-if="usage.scanning.value" class="size-4" />
+              <SearchCheck v-else class="size-4" aria-hidden="true" />
+              {{ $t('files.ui.check_usage') }}
+            </Button>
+            <Button
+              v-if="showCompress"
+              variant="outline"
+              voice="sentence"
+              :disabled="compressing"
+              :title="compressing ? $t('files.optimize.progress') : $t('files.optimize.action')"
+              @click="pendingCompressionPath = file.path"
+            >
+              <Spinner v-if="compressing" class="size-4" />
+              <ImageDown v-else class="size-4" aria-hidden="true" />
+              {{ $t('files.ui.optimize') }}
+            </Button>
           </div>
 
           <FileUsageList v-if="usage.result.value" :usage="usage.result.value" />
 
           <Button
-            v-if="!selectionMode && abilities.delete"
+            v-if="abilities.delete"
             variant="outline"
             voice="sentence"
             class="w-full text-destructive hover:border-destructive hover:text-destructive"
@@ -177,7 +165,6 @@ import FileThumb from './FileThumb.vue';
 
 const props = withDefaults(defineProps<{
   file: FileEntry | null;
-  selectionMode?: boolean;
   abilities?: Pick<FileManagerAbilities, 'update' | 'delete'>;
 }>(), {
   abilities: () => ({ update: true, delete: true }),
@@ -187,7 +174,6 @@ defineEmits<{
   close: [];
   delete: [];
   preview: [];
-  insert: [];
   rename: [];
   move: [];
   copyLink: [];

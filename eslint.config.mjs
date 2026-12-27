@@ -10,6 +10,7 @@ import storybook from 'eslint-plugin-storybook';
 import stylistic from '@stylistic/eslint-plugin';
 import globals from 'globals';
 
+import { formButtonPlugin } from './scripts/eslint-form-button.mjs';
 import { htmlSourcePlugin } from './scripts/eslint-html-source.mjs';
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -447,10 +448,11 @@ export default tseslint.config(
   {
     files: ['resources/js/**/*.vue'],
     ignores: ['**/__tests__/**', '**/*.stories.*'],
-    plugins: { 'html-source': htmlSourcePlugin },
+    plugins: { 'html-source': htmlSourcePlugin, 'form-button': formButtonPlugin },
     rules: {
       'vue/no-v-html': 'off',
       'html-source/require-comment': 'error',
+      'form-button/require-type': 'error',
       // One look and a 24-hour clock everywhere (.ai/rules/pickers.md).
       'vue/no-restricted-static-attribute': ['error', ...['date', 'time', 'datetime-local'].map(value => ({
         key: 'type',

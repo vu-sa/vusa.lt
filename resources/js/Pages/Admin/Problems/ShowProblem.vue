@@ -63,6 +63,7 @@
           :icon="List"
           :title="$t('problems.show.no_steps_title')"
           :description="$t('problems.show.no_steps_description')"
+          :action-icon="Edit"
           :action-label="canUpdate ? $t('problems.show.add_steps') : undefined"
           @action="router.visit(route('problems.edit', problem.id))"
         />
@@ -78,6 +79,7 @@
           :icon="Lightbulb"
           :title="$t('problems.show.unresolved_title')"
           :description="$t('problems.show.unresolved_description')"
+          :action-icon="Edit"
           :action-label="canUpdate ? $t('problems.show.add_solution') : undefined"
           @action="router.visit(route('problems.edit', problem.id))"
         />

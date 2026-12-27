@@ -228,7 +228,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   }),
   title: 'Admin/Meetings/Meeting',
   component: ShowMeeting,
-  tags: ['record-page', '!autodocs'],
+  tags: ['record-page'],
 } as RecordPageStoryMeta);
 
 export default meta;
@@ -251,15 +251,15 @@ export const CompletePhone = meta.story({ args: { state: 'complete' }, ...phoneS
 
 export const EveryOutcome = meta.story({ tags: ['variant'], args: { state: 'mixed' } });
 
-export const LongAgenda = meta.story({ args: { state: 'long_agenda' } });
+export const LongAgenda = meta.story({ tags: ['variant'], args: { state: 'long_agenda' } });
 
 export const TimedAgenda = meta.story({ tags: ['variant'], args: { state: 'timed' } });
 
 /** Internal items as a viewer outside the institution lists them. */
-export const RedactedItems = meta.story({ args: { state: 'redacted', access: 'reader' } });
+export const RedactedItems = meta.story({ tags: ['variant'], args: { state: 'redacted', access: 'reader' } });
 
 /** Tuščia darbotvarkė turi savo rėmelį po skilčių juosta ir mygtuką klausimui pridėti. */
-export const NoAgenda = meta.story({ args: { state: 'no_agenda' } });
+export const NoAgenda = meta.story({ tags: ['variant'], args: { state: 'no_agenda' } });
 
 export const NoAgendaReader = meta.story({ tags: ['variant'], args: { state: 'no_agenda', access: 'reader' } });
 
@@ -289,7 +289,7 @@ export const InactiveInstitution = meta.story({ tags: ['variant'], args: { state
 export const NoUploadFolder = meta.story({ tags: ['variant'], args: { state: 'no_folder', tab: 'files' } });
 
 /** VU SA's own bodies keep their documents on the meeting and may announce it in the calendar. */
-export const VusaBody = meta.story({ args: { state: 'internal' } });
+export const VusaBody = meta.story({ tags: ['variant'], args: { state: 'internal' } });
 
 export const VusaBodyDraftEvent = meta.story({ tags: ['variant'], args: { state: 'internal_draft' } });
 
@@ -313,9 +313,9 @@ export const FilesTab = meta.story({ args: { state: 'files', tab: 'files' } });
 
 export const EmptyFilesTab = meta.story({ tags: ['variant'], args: { state: 'in_person', tab: 'files' } });
 
-export const TasksTab = meta.story({ args: { state: 'complete', tab: 'tasks' } });
+export const TasksTab = meta.story({ tags: ['variant'], args: { state: 'complete', tab: 'tasks' } });
 
-export const DocumentsTab = meta.story({ args: { state: 'internal', tab: 'documents' } });
+export const DocumentsTab = meta.story({ tags: ['variant'], args: { state: 'internal', tab: 'documents' } });
 
 export const EmptyDocumentsTab = meta.story({ tags: ['variant'], args: { state: 'internal_draft', tab: 'documents' } });
 

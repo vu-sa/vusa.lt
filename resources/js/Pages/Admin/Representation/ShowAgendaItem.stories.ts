@@ -232,7 +232,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   }),
   title: 'Admin/Meetings/Agenda item',
   component: ShowAgendaItem,
-  tags: ['record-page', '!autodocs'],
+  tags: ['record-page'],
 } as RecordPageStoryMeta);
 
 export default meta;
@@ -252,7 +252,7 @@ export const ReadyToConfirmPhone = meta.story({ args: { state: 'ready_to_confirm
 /** Nothing is passed on, but the recording still has to be confirmed. */
 export const RejectedReadyToConfirm = meta.story({ tags: ['variant'], args: { state: 'ready_rejected' } });
 
-export const PassedOn = meta.story({ args: { state: 'passed_on' } });
+export const PassedOn = meta.story({ tags: ['variant'], args: { state: 'passed_on' } });
 
 export const PassedOnDecided = meta.story({ tags: ['variant'], args: { state: 'passed_on_decided' } });
 
@@ -266,7 +266,7 @@ export const Informational = meta.story({ tags: ['variant'], args: { state: 'inf
 
 export const Deferred = meta.story({ tags: ['variant'], args: { state: 'deferred' } });
 
-export const Break = meta.story({ args: { state: 'break' } });
+export const Break = meta.story({ tags: ['variant'], args: { state: 'break' } });
 
 export const Withdrawn = meta.story({ tags: ['variant'], args: { state: 'withdrawn' } });
 
@@ -274,7 +274,7 @@ export const NotVoted = meta.story({ tags: ['variant'], args: { state: 'not_vote
 
 export const PartlyAnswered = meta.story({ tags: ['variant'], args: { state: 'partly' } });
 
-export const Voting = meta.story({ args: { state: 'voting' } });
+export const Voting = meta.story({ tags: ['variant'], args: { state: 'voting' } });
 
 export const AgainstTheStudents = meta.story({ tags: ['variant'], args: { state: 'misaligned' } });
 
@@ -294,7 +294,7 @@ export const InternalBody = meta.story({ tags: ['variant'], args: { state: 'inte
 export const InternalBodyRejected = meta.story({ tags: ['variant'], args: { state: 'internal_rejected' } });
 
 /** Nothing left to add: only the type button stays in the row. */
-export const EverythingFilled = meta.story({ args: { state: 'filled' } });
+export const EverythingFilled = meta.story({ tags: ['variant'], args: { state: 'filled' } });
 
 export const EverythingFilledPhone = meta.story({ args: { state: 'filled' }, ...phoneStory });
 
@@ -315,7 +315,7 @@ export const LinkedProblems = meta.story({ tags: ['variant'], args: { state: 'pr
 /** The most buttons the row can hold. */
 export const GoalsPilotEmpty = meta.story({ tags: ['variant'], args: { state: 'goals_empty' } });
 
-export const GoalsPilotLinked = meta.story({ args: { state: 'goals' } });
+export const GoalsPilotLinked = meta.story({ tags: ['variant'], args: { state: 'goals' } });
 
 export const Public = meta.story({ tags: ['variant'], args: { state: 'public' } });
 
@@ -337,7 +337,7 @@ export const ManyItems = meta.story({ tags: ['variant'], args: { state: 'many' }
 
 export const CannotDelete = meta.story({ tags: ['variant'], args: { state: 'cannot_delete' } });
 
-export const Reader = meta.story({ args: { state: 'voting', access: 'reader' } });
+export const Reader = meta.story({ tags: ['variant'], args: { state: 'voting', access: 'reader' } });
 
 export const ReaderWithoutType = meta.story({ tags: ['variant'], args: { access: 'reader' } });
 

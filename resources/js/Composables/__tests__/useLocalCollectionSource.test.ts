@@ -63,7 +63,7 @@ describe('useLocalCollectionSource', () => {
       { value: 'BA', label: 'BA', count: 2, isSelected: false },
       { value: 'MA', label: 'MA', count: 1, isSelected: true },
     ]);
-    expect(source.chips.value).toEqual([{ id: 'degree:MA', label: 'Laipsnis: MA' }]);
+    expect(source.chips.value).toEqual([{ id: 'degree:MA', label: 'Laipsnis: MA', facet: { field: 'degree', label: 'Laipsnis', value: 'MA' } }]);
   });
 
   it('keeps filters, sort and query in the URL and restores them', () => {

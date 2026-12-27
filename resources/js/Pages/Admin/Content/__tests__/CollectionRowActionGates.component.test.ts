@@ -23,6 +23,7 @@ vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 vi.mock('@/Composables/useRowAbilities', () => ({
   useRowAbilities: () => ({
     can: (_id: string | number, ability: string) => (ability === 'delete' ? rowDeleteAllowed : rowUpdateAllowed),
+    isResolved: () => true,
     invalidate: vi.fn(),
   }),
 }));
@@ -61,8 +62,8 @@ interface CollectionCase {
 
 const emptyPage = { data: [], meta: { total: 0, current_page: 1, per_page: 50, last_page: 1, from: 0, to: 0 } };
 const cases: CollectionCase[] = [
-  { model: 'news', prefix: 'news', component: IndexNews, props: { deletedCount: 0 }, duplicate: true, rowAbilities: true },
-  { model: 'page', prefix: 'pages', component: IndexPages, props: { deletedCount: 0 }, rowAbilities: true },
+  { model: 'news', prefix: 'news', component: IndexNews, props: { deletedCount: 0, canBulkEdit: true }, duplicate: true, rowAbilities: true },
+  { model: 'page', prefix: 'pages', component: IndexPages, props: { deletedCount: 0, canBulkEdit: true, homepageTenants: [] }, rowAbilities: true },
   { model: 'quickLink', prefix: 'quickLinks', component: IndexQuickLink, props: { quickLinks: [], tenants: [], reorderTenants: [], currentLang: 'lt', deletedCount: 0 } },
   { model: 'banner', prefix: 'banners', component: IndexBanner, props: { banners: emptyPage }, banner: true },
   { model: 'calendar', prefix: 'calendar', component: IndexCalendarEvents, props: { calendar: emptyPage, eventTypes: [], deletedCount: 0 }, duplicate: true },

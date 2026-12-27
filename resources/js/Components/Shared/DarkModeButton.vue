@@ -1,5 +1,6 @@
 <template>
   <Button
+    type="button"
     variant="ghost"
     :size
     :title="$t('Tamsaus režimo perjungimas')"

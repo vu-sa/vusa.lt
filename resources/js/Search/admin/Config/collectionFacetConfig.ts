@@ -1,3 +1,4 @@
+import { ModelEnum } from '@/Types/enums';
 /**
  * Collection Facet Configuration
  *
@@ -287,6 +288,7 @@ export const INSTITUTION_FACET_CONFIG: CollectionFacetConfig = {
       label: 'Tipas',
       type: 'checkbox',
       icon: 'Building2',
+      entityType: ModelEnum.INSTITUTION_TYPE,
       defaultOpen: false,
       maxValues: 15,
       sortBy: 'count',
@@ -374,6 +376,7 @@ export const DUTY_FACET_CONFIG: CollectionFacetConfig = {
       label: 'Tipas',
       type: 'checkbox',
       icon: 'Tag',
+      entityType: ModelEnum.DUTY_TYPE,
       defaultOpen: false,
       maxValues: 15,
       sortBy: 'count',

@@ -63,7 +63,7 @@ const meta = preview.meta({
     setup: () => ({ args, Briefcase, PANEL_CLASS }),
     template: `
       <div class="mx-auto max-w-4xl p-6">
-        <OverviewSection variant="home" :icon="Briefcase" title="Dabartinės pareigybės" :count="1">
+        <OverviewSection variant="home" content-ruled :icon="Briefcase" title="Dabartinės pareigybės" :count="1">
           <div :class="PANEL_CLASS">
             <MyDutyTermRow :term="args.term" :default-open="args.defaultOpen" />
           </div>

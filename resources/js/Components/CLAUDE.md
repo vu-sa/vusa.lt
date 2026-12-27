@@ -146,6 +146,8 @@ Rules for anything added there:
 | "Nothing here yet" / Filter empty | `EmptyState` | `@/Components/Patterns` |
 | Loading placeholder shaped like content | `CollectionSkeleton`, `RecordSkeleton`, `FormSkeleton`, `SectionCardSkeleton` | `@/Components/Patterns` |
 | Hairline top loading bar for panels/tables | `TopProgressBar` | `@/Components/Patterns` |
+| A list of rows in a record section | `CollectionRowList frame="panel"` with `CollectionRow` | `@/Components/Collection/CollectionRowList.vue` |
+| An empty file section that accepts drops | `FileDropEmptyState` | `@/Components/Files` |
 | Documents for any model | `FileablePreviewCard` | `@/Components/Files` |
 | A clickable card's hover styling | `interactiveCardClass` | `@/Utils/interactiveCard` |
 

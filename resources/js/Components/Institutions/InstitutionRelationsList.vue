@@ -1,6 +1,6 @@
 <template>
   <div data-slot="institution-relations">
-    <OverviewSection variant="home" :title="$t('Ryšiai')" :icon="Link2" :count="rows.length">
+    <OverviewSection variant="home" :content-ruled="rows.length > 0" :title="$t('Ryšiai')" :icon="Link2" :count="rows.length">
       <template v-if="canManage" #actions>
         <SectionHeaderAction :icon="Plus" :label="entityText('add', 'relationship')" data-testid="relationship-link-add" @click="openCreate" />
       </template>

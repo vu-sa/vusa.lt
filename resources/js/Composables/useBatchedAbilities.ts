@@ -74,5 +74,5 @@ export function useBatchedAbilities<Ability extends string>(urlFor: (ids: string
     api.abort();
   });
 
-  return { can: (id: RowId, ability: Ability): boolean => cache.get(String(id))?.[ability] === true, invalidate };
+  return { isResolved: (id: RowId) => cache.has(String(id)), can: (id: RowId, ability: Ability): boolean => cache.get(String(id))?.[ability] === true, invalidate };
 }

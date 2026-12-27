@@ -2,7 +2,7 @@
   <OverviewSection
     :title="$t('goals.agenda_item.title')"
     :icon="Target"
-    variant="home"
+    variant="home" content-ruled
     :empty="!goalLinks.goals.length"
     :empty-text="$t('goals.agenda_item.none_linked')"
     :empty-action="emptyGoalAction"

@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isTrash ? { label: entityText('new', 'page'), href: route('pages.create') } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     collection="pages"
@@ -10,7 +11,9 @@
     :columns
     record-dates
     table-fixed
-    :selectable="canBulkEdit"
+    :selectable="canBulkEdit && !isTrash"
+    :can-select="item => rowAbilities.can(item.id, 'update') || rowAbilities.can(item.id, 'delete')"
+    :is-selection-pending="item => !rowAbilities.isResolved(item.id)"
     :trash="{ resource: 'pages', count: deletedCount, active: isTrash }"
     :search-placeholder="$t('Ieškoti pagal pavadinimą ar adresą')"
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
@@ -31,12 +34,6 @@
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand">
-        <Link :href="route('pages.create')">
-          <Plus aria-hidden="true" />
-          {{ entityText('new', 'page') }}
-        </Link>
-      </Button>
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
@@ -134,7 +131,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Eye, House, Plus } from '@lucide/vue';
+import { Eye, House } from '@lucide/vue';
 import { computed } from 'vue';
 
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
@@ -181,6 +178,7 @@ type PageRow = PageSearchResult & {
 };
 
 defineProps<{
+  canBulkEdit: boolean;
   /** Soft-deleted pages the viewer could restore. */
   deletedCount: number;
   /** Units whose homepage the viewer may edit. */
@@ -230,7 +228,6 @@ function actionsFor(item: PageRow): CollectionRowAction[] {
 
 // The server re-checks every selected record (BulkContentRequest); these only hide what it would refuse.
 const canBulk = (items: readonly { id: string | number }[], ability: 'update' | 'delete') => items.every(item => rowAbilities.can(item.id, ability));
-const canBulkEdit = computed(() => !isTrash && source.items.value.some(item => rowAbilities.can(item.id, 'update') || rowAbilities.can(item.id, 'delete')));
 
 const publishing = useCollectionPublishing<PageRow>({
   routePrefix: 'pages',

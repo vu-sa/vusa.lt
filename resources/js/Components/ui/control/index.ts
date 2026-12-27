@@ -83,7 +83,7 @@ export const inlineIconButtonClass = [
 
 /** The search field that opens a filter band; the same field as `ui/input`. */
 export const searchFieldClass = [
-  'h-10 w-full rounded-md border border-border bg-field pl-10 pr-9 text-base text-foreground md:text-sm pointer-coarse:h-11',
+  'h-10 w-full rounded-md border border-border bg-field pl-10 pr-9 text-base text-foreground sm:text-sm pointer-coarse:h-11',
   'placeholder:text-muted-foreground transition-[color,background-color,border-color,box-shadow] outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20',
 ].join(' ');
 
