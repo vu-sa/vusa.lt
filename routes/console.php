@@ -156,6 +156,12 @@ Schedule::command('institutions:refresh-activity-status')
     ->name('refresh-institution-activity-status')
     ->withoutOverlapping(30);
 
+Schedule::command('search:refresh-duty-terms')
+    ->dailyAt('00:15')
+    ->timezone('Europe/Vilnius')
+    ->name('refresh-duty-term-search')
+    ->withoutOverlapping(30);
+
 // Documents flip in-effect status at midnight Vilnius without a SharePoint edit.
 Schedule::command('documents:refresh-effect-status')
     ->dailyAt('00:10')

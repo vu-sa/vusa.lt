@@ -43,7 +43,7 @@ final class HasNoCurrentAgendaAssignees
         foreach ($meeting->institutions as $institution) {
             if (self::holdersOn($institution, $today, $memo)->intersect($assigneeIds)->isNotEmpty()
                 || self::holdersOn($institution, $graceDate, $memo)->intersect($assigneeIds)->isNotEmpty()
-                || self::nonEndedHolders($institution, $today, $memo)->intersect($assigneeIds)->isNotEmpty()) {
+                || self::holdersNotEndedBefore($institution, $graceDate, $memo)->intersect($assigneeIds)->isNotEmpty()) {
                 return false;
             }
         }
@@ -64,12 +64,12 @@ final class HasNoCurrentAgendaAssignees
     }
 
     /** @return Collection<int, string> */
-    private static function nonEndedHolders(Institution $institution, Carbon $today, Collection $memo): Collection
+    private static function holdersNotEndedBefore(Institution $institution, Carbon $graceDate, Collection $memo): Collection
     {
-        $key = $institution->id.':not-ended:'.$today->toDateString();
+        $key = $institution->id.':not-ended-before:'.$graceDate->toDateString();
         if (! $memo->has($key)) {
             $memo->put($key, Dutiable::query()
-                ->notEnded()
+                ->where(fn (Builder $terms) => $terms->whereNull('end_date')->orWhereDate('end_date', '>=', $graceDate))
                 ->where('dutiable_type', MorphMap::alias(User::class))
                 ->whereHas('duty', fn (Builder $duty) => $duty->whereBelongsTo($institution))
                 ->distinct()

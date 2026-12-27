@@ -7,6 +7,7 @@ use App\Models\Institution;
 use App\Models\InstitutionSecretary;
 use App\Models\Meeting;
 use App\Models\Pivots\AgendaItem;
+use App\Models\Pivots\Dutiable;
 use App\Models\Task;
 use App\Models\Tenant;
 use App\Models\User;
@@ -94,6 +95,30 @@ test('keeps agenda tasks that still have a holder, are within grace, or are outs
     'current member', 'current secretary', 'upcoming member', 'grace member', 'grace secretary',
     'future meeting', 'unassigned', 'manual', 'no institutions',
 ]);
+
+test('cancels the agenda from a ten-day term only after the last grace day', function (): void {
+    $this->travelTo('2026-05-11 10:00:00');
+    $institution = Institution::factory()->for(Tenant::query()->firstOrFail())->create();
+    $duty = Duty::factory()->for($institution)->create();
+    $assignee = User::factory()->create();
+    Dutiable::factory()->forDuty($duty)->forUser($assignee)->create([
+        'start_date' => '2026-05-01', 'end_date' => '2026-05-10',
+    ]);
+    $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-05-05 10:00:00']);
+    $task = Task::factory()->forMeeting($meeting)->withActionType(ActionType::AgendaCompletion)->create();
+    $task->users()->attach($assignee);
+
+    $this->artisan('tasks:cancel-ownerless')->assertSuccessful();
+    expect($task->fresh()->cancelled_at)->toBeNull();
+
+    $this->travelTo('2026-06-09 10:00:00');
+    $this->artisan('tasks:cancel-ownerless')->assertSuccessful();
+    expect($task->fresh()->cancelled_at)->toBeNull();
+
+    $this->travelTo('2026-06-10 10:00:00');
+    $this->artisan('tasks:cancel-ownerless')->assertSuccessful();
+    expect($task->fresh()->cancelled_at)->not->toBeNull();
+});
 
 test('a joint meeting keeps its task if any assignee still serves at one of its institutions', function (): void {
     $institutions = Institution::factory()->for(Tenant::query()->firstOrFail())->count(2)->create();

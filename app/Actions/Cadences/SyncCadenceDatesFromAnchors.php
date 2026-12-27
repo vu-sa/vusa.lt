@@ -54,9 +54,19 @@ class SyncCadenceDatesFromAnchors
             ->with(['startMeeting:id,start_time', 'endMeeting:id,start_time'])
             ->get()
             ->each(function (Cadence $cadence): void {
-                if (self::execute($cadence)) {
-                    $cadence->save();
+                if (! self::execute($cadence)) {
+                    return;
                 }
+
+                if ($cadence->isDirty('start_date') && Cadence::query()
+                    ->where('institution_id', $cadence->institution_id)
+                    ->whereDate('start_date', $cadence->start_date)
+                    ->whereKeyNot($cadence->id)
+                    ->exists()) {
+                    return;
+                }
+
+                $cadence->save();
             });
     }
 

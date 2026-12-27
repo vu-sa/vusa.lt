@@ -161,7 +161,7 @@ class AnalyzeDutiableTimeline
                 continue;
             }
 
-            $cadence = self::cadenceContaining($cadences, $row, $periods[$row->id]['start']);
+            $cadence = self::cadenceContaining($cadences, $row, $periods[$row->id]['start'], isStart: true);
 
             if ($cadence === null || $cadence->end_date->toDateString() >= $today) {
                 continue;
@@ -255,7 +255,7 @@ class AnalyzeDutiableTimeline
                     continue;
                 }
 
-                $cadence = self::cadenceContaining($cadences, $row, $value);
+                $cadence = self::cadenceContaining($cadences, $row, $value, isStart: $edge === 'start');
 
                 if ($cadence === null) {
                     continue;
@@ -377,9 +377,8 @@ class AnalyzeDutiableTimeline
     /**
      * @param  Collection<int, Cadence>  $cadences
      */
-    private static function cadenceContaining(Collection $cadences, Dutiable $row, string $date): ?Cadence
+    private static function cadenceContaining(Collection $cadences, Dutiable $row, string $date, bool $isStart): ?Cadence
     {
-        return self::applicable($cadences, $row)
-            ->first(fn (Cadence $cadence) => $cadence->contains(Carbon::parse($date)));
+        return CadenceMatcher::containingEdge(self::applicable($cadences, $row), Carbon::parse($date), $isStart);
     }
 }

@@ -52,7 +52,7 @@ class ResolveTaskAssignees
         /** @var Collection<string, Collection<int, User>> $rosters */
         $rosters = $meetings->toBase()->mapWithKeys(function (Meeting $meeting) use ($cadences, $nominations): array {
             $secretaries = $meeting->institutions->toBase()->flatMap(function (Institution $institution) use ($cadences, $nominations, $meeting): Collection {
-                $cadence = $cadences[$institution->id]->first(fn (Cadence $cadence) => $cadence->contains($meeting->start_time));
+                $cadence = $cadences[$institution->id]->last(fn (Cadence $cadence) => $cadence->contains($meeting->start_time));
 
                 $assignments = $cadence === null ? null : $nominations->get($institution->id)?->get($cadence->id);
 

@@ -141,9 +141,10 @@ class Task extends Model
     protected function fromPastTermOf(Builder $query, User $user): void
     {
         $institutionIds = GetInstitutionIdsUserServes::execute($user);
+        $today = today();
         $recentlyLeftIds = Duty::query()
             ->whereHas('dutiables', fn (Builder $terms) => $terms
-                ->activeOn(today()->subDays(HasNoCurrentAgendaAssignees::GRACE_DAYS)->toDateString())
+                ->overlapping($today->copy()->subDays(HasNoCurrentAgendaAssignees::GRACE_DAYS)->toDateString(), $today->toDateString())
                 ->whereMorphedTo('dutiable', $user))
             ->select('institution_id');
 
