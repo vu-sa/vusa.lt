@@ -5,6 +5,7 @@ use App\Models\Duty;
 use App\Models\Institution;
 use App\Models\InstitutionSecretary;
 use App\Models\Meeting;
+use App\Models\Pivots\Dutiable;
 use App\Models\Role;
 use App\Models\Task;
 use App\Models\Tenant;
@@ -291,6 +292,26 @@ describe('tasks from finished terms', function (): void {
                 ->where('taskCounts.past_terms', 0)
                 ->where('auth.user.tasks_count', 2)
                 ->where('auth.user.overdue_tasks_count', 1));
+    });
+
+    test('keeps an agenda on the task list for 30 days after a ten-day term', function (): void {
+        $this->travelTo('2026-05-11 10:00:00');
+        $institution = Institution::factory()->for($this->tenant)->create();
+        $duty = Duty::factory()->for($institution)->create();
+        Dutiable::factory()->forDuty($duty)->forUser($this->user)->create([
+            'start_date' => '2026-05-01', 'end_date' => '2026-05-10',
+        ]);
+        $meeting = Meeting::factory()->hasAttached($institution)->create(['start_time' => '2026-05-05 10:00:00']);
+        $task = Task::factory()->forMeeting($meeting)->withActionType(ActionType::AgendaCompletion)->create();
+        $task->users()->attach($this->user);
+
+        expect(Task::query()->notFromPastTermOf($this->user)->whereKey($task->id)->exists())->toBeTrue();
+
+        $this->travelTo('2026-06-09 10:00:00');
+        expect(Task::query()->notFromPastTermOf($this->user)->whereKey($task->id)->exists())->toBeTrue();
+
+        $this->travelTo('2026-06-10 10:00:00');
+        expect(Task::query()->fromPastTermOf($this->user)->whereKey($task->id)->exists())->toBeTrue();
     });
 
     test('keeps joint meeting tasks visible when any institution has a current secretary or member', function (): void {

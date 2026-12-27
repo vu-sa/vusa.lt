@@ -71,6 +71,44 @@ describe('GetRecentAccessChanges', function (): void {
         expect(array_column(GetRecentAccessChanges::execute($this->user, 14), 'kind'))->toBe(['ended', 'started']);
     });
 
+    test('an overlapping handover is hidden even when each term falls outside the other change window', function (): void {
+        $duty = giveTerm($this->user, $this->tenant, '2026-01-01', '2026-09-19');
+        Dutiable::factory()->forDuty($duty)->forUser($this->user)->create([
+            'start_date' => '2026-09-17', 'end_date' => null,
+        ]);
+
+        $this->travelTo('2026-09-17 10:00:00');
+        expect(GetRecentAccessChanges::execute($this->user, 0))->toBeEmpty();
+
+        $this->travelTo('2026-09-20 10:00:00');
+        expect(GetRecentAccessChanges::execute($this->user, 0))->toBeEmpty();
+    });
+
+    test('a short term inside a longer one of the same duty changes nothing', function (): void {
+        $duty = giveTerm($this->user, $this->tenant, '2026-01-01');
+        Dutiable::factory()->forDuty($duty)->forUser($this->user)->create([
+            'start_date' => '2026-09-10', 'end_date' => '2026-09-19',
+        ]);
+
+        expect(GetRecentAccessChanges::execute($this->user, 14))->toBeEmpty();
+    });
+
+    test('a next-day handover is silent and a one-day gap still reports both changes', function (): void {
+        $continuous = giveTerm($this->user, $this->tenant, '2026-01-01', '2026-09-19');
+        $interrupted = giveTerm($this->user, $this->tenant, '2026-01-01', '2026-09-18');
+        foreach ([$continuous, $interrupted] as $duty) {
+            Dutiable::factory()->forDuty($duty)->forUser($this->user)->create([
+                'start_date' => '2026-09-20', 'end_date' => null,
+            ]);
+        }
+
+        $changes = GetRecentAccessChanges::execute($this->user, 2);
+
+        expect(array_column($changes, 'dutyName'))->toBe([$interrupted->name, $interrupted->name])
+            ->and(array_column($changes, 'kind'))->toBe(['started', 'ended'])
+            ->and(array_column($changes, 'effectiveOn'))->toBe(['2026-09-20', '2026-09-19']);
+    });
+
     test('nobody else\'s terms are included', function (): void {
         giveTerm(User::factory()->create(), $this->tenant, '2026-09-20');
 
@@ -99,7 +137,7 @@ describe('GetRecentAccessChanges', function (): void {
         expect(GetRecentAccessChanges::execute($this->user, 7))->toBeEmpty()
             ->and(collect(GetRecentAccessChanges::execute($departing, 7))->map(fn (array $change) => [
                 $change['kind'], $change['effectiveOn'],
-            ])->all())->toBe([['ended', '2026-09-20'], ['ended', '2026-09-16']]);
+            ])->all())->toBe([['ended', '2026-09-20']]);
     });
 });
 

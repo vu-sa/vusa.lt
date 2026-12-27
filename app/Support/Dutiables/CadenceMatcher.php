@@ -35,6 +35,21 @@ final class CadenceMatcher
     }
 
     /**
+     * The cadence an edge of a period belongs to. On a day two cadences share,
+     * a start belongs to the newer one and an end to the older one.
+     *
+     * @param  Collection<int, Cadence>  $pool
+     */
+    public static function containingEdge(Collection $pool, Carbon $date, bool $isStart): ?Cadence
+    {
+        $containing = $pool
+            ->filter(fn (Cadence $cadence) => $cadence->contains($date))
+            ->sortBy(fn (Cadence $cadence) => $cadence->start_date->getTimestamp());
+
+        return $isStart ? $containing->last() : $containing->first();
+    }
+
+    /**
      * Every term the period touches. An open end runs forever, so it reaches every later
      * term too — a sitting member must show up under the current one, not only the one
      * they started in.

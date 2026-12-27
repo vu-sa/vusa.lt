@@ -65,3 +65,15 @@ test('a term covers its whole last day but not the day after', function (): void
         ->and(ResolveCadenceForInstitution::execute($this->institution->id, Carbon::parse('2025-05-18 00:00'))?->id)->toBe($cadence->id)
         ->and(ResolveCadenceForInstitution::execute($this->institution->id, Carbon::parse('2026-05-18 00:00')))->toBeNull();
 });
+
+test('the newer institution cadence wins on the shared day', function (): void {
+    $this->travelTo('2026-07-01 14:00:00');
+    $new = Cadence::factory()->forYear(2026)->create(['institution_id' => $this->institution->id]);
+    $old = Cadence::factory()->forYear(2025)->create([
+        'institution_id' => $this->institution->id,
+        'end_date' => '2026-07-01',
+    ]);
+
+    expect(ResolveCadenceForInstitution::execute($this->institution->id)?->id)->toBe($new->id)
+        ->and(ResolveCadenceForInstitution::execute($this->institution->id, today()->subDay())?->id)->toBe($old->id);
+});

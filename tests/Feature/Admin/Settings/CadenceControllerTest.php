@@ -290,6 +290,26 @@ describe('meeting anchors', function (): void {
         expect($cadence->refresh()->end_date->toDateString())->toBe('2025-06-01');
     });
 
+    test('moving a sitting to another term start saves the sitting and keeps the anchored dates', function (): void {
+        $this->travelTo('2025-06-02 10:00:00');
+        $anchored = Cadence::factory()->create([
+            'institution_id' => $this->institution->id,
+            'start_meeting_id' => $this->conference->id,
+            'start_date' => '2025-05-18',
+            'end_date' => '2026-05-17',
+        ]);
+        Cadence::factory()->create([
+            'institution_id' => $this->institution->id,
+            'start_date' => today(),
+            'end_date' => '2026-06-01',
+        ]);
+
+        expect($this->conference->update(['start_time' => now()]))->toBeTrue()
+            ->and($this->conference->fresh()->start_time->toDateTimeString())->toBe('2025-06-02 10:00:00')
+            ->and($anchored->refresh()->start_date->toDateString())->toBe('2025-05-18')
+            ->and($anchored->end_date->toDateString())->toBe('2026-05-17');
+    });
+
     test('a term with no anchor is left alone when any meeting moves', function (): void {
         $cadence = Cadence::factory()->create([
             'institution_id' => $this->institution->id,

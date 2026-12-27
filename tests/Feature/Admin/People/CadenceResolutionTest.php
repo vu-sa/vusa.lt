@@ -54,6 +54,16 @@ describe('cadence resolution', function (): void {
         expect($resolved?->id)->toBe($current->id);
     });
 
+    it('picks the newer duty cadence on the shared day', function (): void {
+        $this->travelTo('2026-07-01 14:00:00');
+        $duty = Duty::factory()->create();
+        $new = Cadence::factory()->forYear(2026)->create();
+        $old = Cadence::factory()->forYear(2025)->create(['end_date' => '2026-07-01']);
+
+        expect(ResolveCadenceForDuty::execute($duty)?->id)->toBe($new->id)
+            ->and(ResolveCadenceForDuty::execute($duty, today()->subDay())?->id)->toBe($old->id);
+    });
+
     it('falls forward to the next upcoming term when the date precedes every cadence', function (): void {
         $duty = Duty::factory()->for(Institution::factory())->create();
         $first = Cadence::factory()->forYear(2025)->create();

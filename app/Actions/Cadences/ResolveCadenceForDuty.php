@@ -93,7 +93,7 @@ class ResolveCadenceForDuty
             return null;
         }
 
-        return $candidates->first(fn (Cadence $cadence) => $cadence->contains($reference))
+        return $candidates->last(fn (Cadence $cadence) => $cadence->contains($reference))
             ?? $candidates->first(fn (Cadence $cadence) => $cadence->start_date->greaterThan($reference))
             ?? $candidates->last();
     }

@@ -35,7 +35,7 @@ class ResolveCadenceForInstitution
         $date ??= Carbon::today();
 
         return self::candidatesFor($institutionIds)
-            ->map(fn (Collection $candidates) => $candidates->first(fn (Cadence $cadence) => $cadence->contains($date)))
+            ->map(fn (Collection $candidates) => $candidates->last(fn (Cadence $cadence) => $cadence->contains($date)))
             ->all();
     }
 

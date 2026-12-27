@@ -122,9 +122,9 @@ class PlanDutiableTimelineChanges
         // A term can span more than one cadence, in which case measuring both edges
         // against the start's term produces nonsense. With no `cadence_id` each edge
         // resolves its own nearest boundary, which is what the dock's Align button sends.
-        $startCadence = $named ?? self::nearest($cadences, $current['start_date']);
+        $startCadence = $named ?? self::nearest($cadences, $current['start_date'], isStart: true);
         $endCadence = $named ?? ($current['end_date'] !== null
-            ? self::nearest($cadences, $current['end_date'])
+            ? self::nearest($cadences, $current['end_date'], isStart: false)
             : null);
 
         if (($edges === 'start' || $edges === 'both') && $startCadence !== null) {
@@ -146,11 +146,11 @@ class PlanDutiableTimelineChanges
 
     /**
      * The cadence whose window contains the date, else the one whose start sits closest
-     * to it — the same order {@see ResolveCadenceForDuty::pick()} uses.
+     * to it.
      *
      * @param  Collection<int, Cadence>  $cadences
      */
-    private static function nearest(Collection $cadences, string $date): ?Cadence
+    private static function nearest(Collection $cadences, string $date, bool $isStart): ?Cadence
     {
         if ($cadences->isEmpty()) {
             return null;
@@ -158,7 +158,7 @@ class PlanDutiableTimelineChanges
 
         $at = Carbon::parse($date);
 
-        return $cadences->first(fn (Cadence $cadence) => $cadence->contains($at))
+        return CadenceMatcher::containingEdge($cadences, $at, $isStart)
             ?? $cadences->sortBy(
                 fn (Cadence $cadence) => $cadence->start_date->diffInDays($at, absolute: true)
             )->first();

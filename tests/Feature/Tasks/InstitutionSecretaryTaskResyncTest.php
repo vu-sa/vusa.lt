@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\ResolveTaskAssignees;
 use App\Enums\ResponsibilityPurpose;
 use App\Events\MeetingFullyCreated;
 use App\Models\Cadence;
@@ -52,6 +53,21 @@ beforeEach(function (): void {
 
 test('the open task starts with the members active at the meeting date', function (): void {
     expect($this->task->users()->pluck('users.id')->all())->toBe([$this->member->id]);
+});
+
+test('a meeting on a shared cadence day uses the newer secretary roster', function (): void {
+    $this->travelTo('2026-07-01 14:00:00');
+    $this->cadence->update(['end_date' => '2026-07-01']);
+    $new = Cadence::factory()->forYear(2026)->create(['institution_id' => $this->institution->id]);
+    InstitutionSecretary::create([
+        'institution_id' => $this->institution->id, 'cadence_id' => $this->cadence->id, 'user_id' => $this->member->id,
+    ]);
+    InstitutionSecretary::create([
+        'institution_id' => $this->institution->id, 'cadence_id' => $new->id, 'user_id' => $this->nominee->id,
+    ]);
+    $meeting = Meeting::factory()->hasAttached($this->institution)->create(['start_time' => now()]);
+
+    expect(ResolveTaskAssignees::forMeeting($meeting)->pluck('id')->all())->toBe([$this->nominee->id]);
 });
 
 test('nominating a secretary takes the open task off the membership', function (): void {

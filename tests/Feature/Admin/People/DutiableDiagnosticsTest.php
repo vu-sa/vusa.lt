@@ -133,6 +133,16 @@ test('an open-ended row inside the current term is left alone', function (): voi
     expect(codes(analyze()))->not->toContain('open_ended_stale');
 });
 
+test('an open-ended row starting on the day two cadences share belongs to the newer one', function (): void {
+    $shared = today()->subMonth();
+    Cadence::factory()->for($this->institution)->create(['start_date' => $shared->copy()->subYear(), 'end_date' => $shared]);
+    Cadence::factory()->for($this->institution)->create(['start_date' => $shared, 'end_date' => $shared->copy()->addYear()]);
+
+    makeRow(['start_date' => $shared->toDateString(), 'end_date' => null]);
+
+    expect(codes(analyze()))->not->toContain('open_ended_stale');
+});
+
 test('a derived row whose dates drifted from its source is flagged', function (): void {
     $source = makeRow();
     $target = Duty::factory()->for($this->institution)->create();
