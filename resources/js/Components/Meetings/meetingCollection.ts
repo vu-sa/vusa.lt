@@ -1,4 +1,4 @@
-import { ArrowUpRight, Pencil, Trash2 } from '@lucide/vue';
+import { Pencil, Trash2 } from '@lucide/vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import type { CollectionColumn } from '@/Components/Collection/types';
@@ -45,7 +45,7 @@ export function useMeetingRowActions(
   });
 
   const actionsFor = (meeting: MeetingSearchResult): AdminRecordAction[] => [
-    { key: 'open', label: $t('common.open'), icon: ArrowUpRight, href: route('meetings.show', meeting.id), role: 'open', primary: true },
+    { key: 'open', label: $t('common.open'), href: route('meetings.show', meeting.id), role: 'open', primary: true },
     ...(rowAbilities.can(meeting.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('meetings.edit', { meeting: meeting.id, action: 'edit' }) }] : []),
     ...(rowAbilities.can(meeting.id, 'delete') ? [{ key: `delete:${meeting.id}:${meeting.title}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
   ];

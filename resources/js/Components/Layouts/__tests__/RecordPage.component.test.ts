@@ -156,15 +156,25 @@ describe('RecordPage', () => {
     expect(wrapper.findAll('[data-slot="record-actions"] .bg-brand-fill')).toHaveLength(1);
   });
 
-  it('keeps an empty section\'s action from becoming a second brand button', () => {
+  it('quiets the empty section action only while the header has a brand action', async () => {
     const wrapper = mount(RecordPage, {
       props: { title: 'Senatas', entityType: 'institution', primaryAction: { key: 'edit', label: 'Redaguoti' }, sections: [{ value: 'duties', label: 'Pareigybės' }] },
       slots: { duties: () => h(EmptyState, { title: 'Tuščia', actionLabel: 'Pridėti pareigybę' }) },
       global: { stubs: commonStubs },
     });
 
-    expect(wrapper.text()).toContain('Pridėti pareigybę');
+    const emptyAction = wrapper.get('[data-slot="empty-state"] button');
+    expect(emptyAction.text()).toContain('Pridėti pareigybę');
+    expect(emptyAction.classes()).toContain('u-control');
+    expect(emptyAction.find('svg').exists()).toBe(true);
     expect(wrapper.findAll('.bg-brand-fill')).toHaveLength(1);
+
+    await wrapper.setProps({ primaryAction: undefined });
+
+    const restoredAction = wrapper.get('[data-slot="empty-state"] button');
+    expect(restoredAction.classes()).toContain('bg-brand-fill');
+    expect(restoredAction.find('svg').exists()).toBe(true);
+    wrapper.unmount();
   });
 
   it('keeps the mobile section selector wrapper translucent like desktop tabs', () => {

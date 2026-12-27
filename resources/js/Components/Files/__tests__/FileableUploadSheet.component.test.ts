@@ -35,7 +35,13 @@ describe('FileableUploadSheet', () => {
   it('queues every dropped file with a type guessed from its name and posts them together', async () => {
     const wrapper = mountSheet({
       existingTypes: ['Protokolai'],
+      open: false,
+    });
+
+    expect(wrapper.findAll('[data-slot="fileable-upload-rows"] > li')).toHaveLength(0);
+    await wrapper.setProps({
       initialFiles: [file('Ataskaita_galutine.pdf'), file('scan.pdf'), file('skaidres.pptx')],
+      open: true,
     });
 
     expect(wrapper.findAll('[data-slot="fileable-upload-rows"] > li')).toHaveLength(3);

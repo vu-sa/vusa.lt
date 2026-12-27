@@ -191,7 +191,7 @@
     </template>
 
     <template v-if="showActivity" #activity>
-      <RecordActivity subject-type="meeting" :subject-id="meeting.id" commentable-type="meeting" :commentable-id="meeting.id" @cancel-empty="commentsRevealed = false" />
+      <RecordActivity subject-type="meeting" :subject-id="meeting.id" commentable-type="meeting" :commentable-id="meeting.id" @cancel-empty="hideComments" />
     </template>
 
     <!-- Modals -->
@@ -251,7 +251,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, defineAsyncComponent, nextTick } from 'vue';
+import { ref, computed, watch, onMounted, defineAsyncComponent } from 'vue';
 import { Link, router, WhenVisible } from '@inertiajs/vue3';
 import { useClipboard, useStorage } from '@vueuse/core';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
@@ -259,6 +259,7 @@ import { BadgeCheck, CalendarClock, CalendarPlus, CalendarX, CircleHelp, Copy, E
 
 import InactiveInstitutionBadge from '@/Components/Institutions/InactiveInstitutionBadge.vue';
 import { inlineIconButtonClass } from '@/Components/ui/control';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
 import { useToasts } from '@/Composables/useToasts';
 import { InstitutionScope, ModelEnum } from '@/Types/enums';
 import type { AttachableMeetingInstitution, LinkedMeetingDocument, MeetingAbilities, MeetingCompletion, MeetingFile, MeetingInstitution, MeetingNavigation, MeetingRecord, MeetingRepresentative } from '@/Types/MeetingPage';
@@ -566,20 +567,11 @@ const primaryAction = computed<RecordAction | undefined>(() => {
 });
 
 // Without comments the thread waits behind „Pridėti komentarą“, as on an agenda item.
-const commentsRevealed = ref(false);
-const showActivity = computed(() => !props.readOnly && (props.commentsCount > 0 || commentsRevealed.value));
-
-const revealComments = () => {
-  commentsRevealed.value = true;
-  void nextTick(() => {
-    const activity = document.querySelector<HTMLElement>('[data-slot="record-activity"]');
-    activity?.scrollIntoView?.({ block: 'nearest' });
-    activity?.querySelector<HTMLElement>('[data-testid="composer-launcher"]')?.focus();
-  });
-};
+const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount);
+const showActivity = computed(() => !props.readOnly && showComments.value);
 
 watch(() => props.meeting.id, () => {
-  commentsRevealed.value = false;
+  hideComments();
 });
 
 const fillActions = computed<RecordNextAction[]>(() => [

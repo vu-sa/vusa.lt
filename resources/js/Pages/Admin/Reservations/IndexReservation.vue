@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action
     v-model:selection="selectedIds"
     :row-actions="actionsFor"
     :source
@@ -17,19 +18,6 @@
     @row-action="(item, key) => openDecision(key as ReservationDecision, item)"
     @quick-filter="toggleQuickFilter"
   >
-    <template #actions>
-      <Button v-if="canCreate" as-child variant="brand">
-        <Link v-if="cartItems.length > 0" :href="route('reservations.create')">
-          <ArrowRight aria-hidden="true" />
-          {{ $t('reservations.cart.continue_with_count', { count: String(cartItems.length) }) }}
-        </Link>
-        <Link v-else :href="route('reservations.create')">
-          <Plus aria-hidden="true" />
-          {{ entityText('new', 'reservation') }}
-        </Link>
-      </Button>
-    </template>
-
     <template #row="{ item, actions, view }">
       <CollectionRow
         :actions="view === 'preview' ? [] : actions"
@@ -155,11 +143,12 @@
 </template>
 
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowRight, Check, CheckCheck, Merge, PackageX, Plus, X } from '@lucide/vue';
+import { ArrowRight, Check, CheckCheck, Merge, PackageX, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
+import type { CollectionCreateAction } from '@/Components/Collection/CollectionTitleBand.vue';
 import { collectionCopyLinkAction } from '@/Components/Collection/collectionCopyLinkAction';
 import UsersAvatarGroup from '@/Components/Avatars/UsersAvatarGroup.vue';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
@@ -182,7 +171,7 @@ import { Button } from '@/Components/ui/button';
 import { ReservationIcon } from '@/Components/icons';
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
-import { formatRecordDate, formatDate } from '@/Utils/dateTime';
+import { formatDate } from '@/Utils/dateTime';
 import { capitalize } from '@/Utils/String';
 import {
   getPrimaryAction,
@@ -220,6 +209,19 @@ const props = defineProps<{
 const canCreate = computed(() => Boolean(usePage().props.auth?.can?.create?.reservation));
 
 const { items: cartItems } = useReservationCart();
+const createAction = computed<CollectionCreateAction | undefined>(() => {
+  if (!canCreate.value) return undefined;
+
+  const href = route('reservations.create');
+  return cartItems.value.length > 0
+    ? {
+        label: $t('reservations.cart.continue_with_count', { count: String(cartItems.value.length) }),
+        href,
+        icon: ArrowRight,
+        showLabelOnPhone: true,
+      }
+    : { label: entityText('new', 'reservation'), href };
+});
 const selectedIds = ref<string[]>([]);
 
 const STATES = ['created', 'reserved', 'lent', 'returned', 'rejected', 'cancelled'] as const;

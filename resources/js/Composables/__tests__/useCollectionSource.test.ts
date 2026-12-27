@@ -64,7 +64,7 @@ describe('useTypesenseCollectionSource', () => {
   it('turns each active filter value into one chip, labelled with its field and the readable value', () => {
     const { source } = build({ query: '', year: [2026], completion_status: ['incomplete'] });
 
-    expect(source.chips.value).toEqual([
+    expect(source.chips.value.map(({ id, label }) => ({ id, label }))).toEqual([
       { id: 'year:2026', label: 'Metai: 2026' },
       { id: 'completion_status:incomplete', label: 'Būsena: Neužpildyta' },
     ]);

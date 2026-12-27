@@ -6,6 +6,11 @@
  * relabelling — the label itself lives only here.
  */
 return [
+    'tabs' => [
+        'previous' => 'Previous tabs',
+        'next' => 'Next tabs',
+    ],
+
     'merge' => [
         'redirect' => 'Record merging is now available from the list actions.',
     ],

@@ -8,7 +8,7 @@
       data-slot="textarea"
       :style="height === null ? undefined : { height: `${height}px` }"
       :class="cn(
-        'field-sizing-content min-h-16 w-full resize-none rounded-md bg-transparent px-3.5 pt-2.5 text-sm outline-none',
+        'field-sizing-content min-h-16 w-full resize-none rounded-md bg-transparent px-3.5 pt-2.5 text-base outline-none sm:text-sm',
         'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground',
         'disabled:pointer-events-none disabled:u-field-disabled',
         resizable ? 'pb-1' : 'pb-2.5',

@@ -296,7 +296,7 @@ const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   }),
   title: 'Admin/Institutions/Institution',
   component: ShowInstitution,
-  tags: ['record-page', '!autodocs'],
+  tags: ['record-page'],
 } as RecordPageStoryMeta);
 
 export default meta;
@@ -311,7 +311,7 @@ export const ActiveTablet = meta.story({ tags: ['variant'], globals: TABLET });
 
 export const Approaching = meta.story({ tags: ['variant'], args: { state: 'approaching' } });
 
-export const Overdue = meta.story({ tags: ['variant'], args: { state: 'overdue' } });
+export const Overdue = meta.story({ args: { state: 'overdue' } });
 
 export const NoActivity = meta.story({ tags: ['variant'], args: { state: 'no_activity' } });
 
@@ -344,19 +344,19 @@ export const ManyCoordinators = meta.story({ tags: ['variant'], args: { state: '
 
 export const NoCoordinators = meta.story({ tags: ['variant'], args: { state: 'no_managers' } });
 
-export const NoMeetings = meta.story({ args: { state: 'no_meetings' } });
+export const NoMeetings = meta.story({ tags: ['variant'], args: { state: 'no_meetings' } });
 
 export const OneMeeting = meta.story({ tags: ['variant'], args: { state: 'one_meeting' } });
 
-export const NoDuties = meta.story({ args: { state: 'no_duties' } });
+export const NoDuties = meta.story({ tags: ['variant'], args: { state: 'no_duties' } });
 
 export const ManyDuties = meta.story({ tags: ['variant'], args: { state: 'many_duties' } });
 
 /** No "+ Pridėti ryšį": the tab is there once links are. */
-export const Connected = meta.story({ args: { state: 'connected' } });
+export const Connected = meta.story({ tags: ['variant'], args: { state: 'connected' } });
 
 /** Items a faculty commission accepted, waiting for this body's next meeting. */
-export const WaitingAgendaItems = meta.story({ args: { state: 'waiting' } });
+export const WaitingAgendaItems = meta.story({ tags: ['variant'], args: { state: 'waiting' } });
 
 export const WaitingAgendaItemsPhone = meta.story({ args: { state: 'waiting' }, ...phoneStory, tags: ['variant'] });
 
@@ -373,11 +373,11 @@ export const NoType = meta.story({ tags: ['variant'], args: { state: 'no_type' }
 /** Records activity but may not edit, so there is no Edit button or empty Failai. */
 export const MayOnlyRecord = meta.story({ tags: ['variant'], args: { state: 'members_only' } });
 
-export const DutiesTab = meta.story({ args: { state: 'many_duties', tab: 'duties' } });
+export const DutiesTab = meta.story({ tags: ['variant'], args: { state: 'many_duties', tab: 'duties' } });
 
 export const DutiesTabPhone = meta.story({ args: { state: 'many_duties', tab: 'duties' }, ...phoneStory, tags: ['variant'] });
 
-export const TasksTab = meta.story({ args: { tab: 'tasks' } });
+export const TasksTab = meta.story({ tags: ['variant'], args: { tab: 'tasks' } });
 
 export const ProblemsTab = meta.story({ tags: ['variant'], args: { state: 'connected', tab: 'problems' } });
 
@@ -394,7 +394,7 @@ export const ActivityRequestsTab = meta.story({ tags: ['variant'], args: { state
 
 export const NoActivityRequestsTab = meta.story({ tags: ['variant'], args: { state: 'no_requests', tab: 'activityRequests' } });
 
-export const TermsTab = meta.story({ args: { state: 'described', tab: 'terms' } });
+export const TermsTab = meta.story({ tags: ['variant'], args: { state: 'described', tab: 'terms' } });
 
 export const Reader = meta.story({ args: { access: 'reader' } });
 

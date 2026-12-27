@@ -1,6 +1,7 @@
 <template>
   <div>
     <CollectionPage
+      :create-action="canCreate ? { label: entityText('new', 'resource'), href: route('resources.create') } : undefined"
       :row-actions
       :can-show-table-action="showCartAction"
       :source
@@ -30,12 +31,6 @@
         >
           <CalendarClock aria-hidden="true" />
           {{ period ? formatReservationPeriod(period.start, period.end) : $t('common.choose_time') }}
-        </Button>
-        <Button v-if="canCreate" as-child variant="brand">
-          <Link :href="route('resources.create')">
-            <Plus aria-hidden="true" />
-            {{ entityText('new', 'resource') }}
-          </Link>
         </Button>
       </template>
 
@@ -209,7 +204,7 @@
 </template>
 
 <script setup lang="ts">
-import { Trash2, Pencil, CalendarClock, Plus } from '@lucide/vue';
+import { Trash2, Pencil, CalendarClock } from '@lucide/vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
 import { capitalize, computed, onMounted, watch } from 'vue';

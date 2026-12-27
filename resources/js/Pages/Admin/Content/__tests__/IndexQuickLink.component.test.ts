@@ -19,7 +19,7 @@ vi.mock('@vueuse/integrations/useSortable', () => ({
 /** The collection shell is covered by its own suite; here it only hands over its slots and events. */
 const CollectionPageStub = {
   name: 'CollectionPage',
-  props: ['source', 'quickFilters', 'trash', 'keepParams', 'title', 'rowActions', 'defaultView', 'columns'],
+  props: ['source', 'quickFilters', 'trash', 'keepParams', 'title', 'rowActions', 'defaultView', 'columns', 'createAction'],
   emits: ['quickFilter', 'rowAction'],
   template: `
     <div data-testid="collection-page">
@@ -157,14 +157,14 @@ describe('IndexQuickLink.vue', () => {
     it('offers the create action outside the trash', () => {
       wrapper = createWrapper();
 
-      expect(wrapper.find('[data-testid="inline-create-button"]').attributes('href')).toBe('/mocked-route/quickLinks.create?tenant=10&lang=lt');
+      expect(wrapper.getComponent({ name: 'CollectionPage' }).props('createAction')?.href).toBe('/mocked-route/quickLinks.create?tenant=10&lang=lt');
     });
 
     it('hides create and reorder in the trash', () => {
       window.history.replaceState({}, '', '/mano/quickLinks?showDeleted=true');
       wrapper = createWrapper();
 
-      expect(wrapper.find('[data-testid="inline-create-button"]').exists()).toBe(false);
+      expect(wrapper.getComponent({ name: 'CollectionPage' }).props('createAction')).toBeUndefined();
       expect(wrapper.find('[data-testid="reorder-button"]').exists()).toBe(false);
     });
   });

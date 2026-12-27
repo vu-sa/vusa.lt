@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isDeleted ? { label: entityText('new', 'tag'), onClick: () => openSheet() } : undefined"
     :row-actions="item => actionsFor(item, deleteActions.rowActions(item, title(item), isDeleted))"
     :source
     collection="tags"
@@ -19,10 +20,6 @@
       <Button v-if="canMerge && !isDeleted" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />
         {{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti žymas') }}
-      </Button>
-      <Button v-if="canCreate && !isDeleted" variant="brand" @click="openSheet()">
-        <Plus aria-hidden="true" />
-        {{ entityText('new', 'tag') }}
       </Button>
     </template>
 
@@ -75,7 +72,7 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Merge, Plus } from '@lucide/vue';
+import { Merge } from '@lucide/vue';
 import { computed, ref, reactive, toRef } from 'vue';
 import { toast } from 'vue-sonner';
 

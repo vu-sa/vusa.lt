@@ -91,6 +91,12 @@ describe('story conventions', () => {
     expect(failing(({ file, stories }) => !LONG_FILES.includes(file) && stories.filter(({ hidden }) => !hidden).length > MAX_VISIBLE_STORIES)).toEqual([]);
   });
 
+  it('keeps record Docs to six representative stories', () => {
+    const records = files.filter(({ meta }) => meta.includes(`tags: ['record-page']`));
+    expect(records.length).toBeGreaterThan(0);
+    expect(records.filter(({ stories }) => stories.filter(({ hidden }) => !hidden).length > 6)).toEqual([]);
+  });
+
   it('describes every component above its meta', () => {
     expect(failing(({ source }) => !/\*\/\nconst meta = /.test(source))).toEqual([]);
   });

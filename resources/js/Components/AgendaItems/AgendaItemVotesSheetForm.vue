@@ -29,6 +29,7 @@
             {{ $t('Balsavimas') }} {{ index + 1 }}
           </span>
           <Button
+            type="button"
             v-if="draft.length > 1"
             variant="ghost"
             size="sm"
@@ -42,6 +43,7 @@
             {{ vote.is_main ? $t('meetings.item.main_vote') : $t('meetings.item.make_main') }}
           </Button>
           <Button
+            type="button"
             variant="ghost"
             size="icon"
             class="u-touch"
@@ -52,6 +54,7 @@
             <ChevronUp class="size-4" />
           </Button>
           <Button
+            type="button"
             variant="ghost"
             size="icon"
             class="u-touch"
@@ -62,6 +65,7 @@
             <ChevronDown class="size-4" />
           </Button>
           <Button
+            type="button"
             variant="ghost"
             size="icon"
             class="u-touch text-muted-foreground hover:text-destructive"

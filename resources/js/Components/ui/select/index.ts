@@ -15,7 +15,7 @@ export { default as SelectValue } from './SelectValue.vue';
 
 export const selectTriggerVariants = cva(
   [
-    'flex w-fit items-center justify-between gap-2 rounded-md border text-sm whitespace-nowrap transition-[color,background-color,border-color,box-shadow] outline-none',
+    'flex w-fit items-center justify-between gap-2 rounded-md border whitespace-nowrap transition-[color,background-color,border-color,box-shadow] outline-none',
     'placeholder:text-muted-foreground disabled:u-field-disabled',
     'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
     // truncate, not line-clamp: line-clamp switches the value to a vertical -webkit-box and stacks an icon above its text.
@@ -32,8 +32,8 @@ export const selectTriggerVariants = cva(
         ],
       },
       size: {
-        default: 'h-10 px-3.5 py-2 pointer-coarse:min-h-11',
-        sm: 'h-9 px-3 py-1 text-xs md:text-sm',
+        default: 'h-10 px-3.5 py-2 text-base sm:text-sm pointer-coarse:min-h-11',
+        sm: 'h-9 px-3 py-1 text-base sm:text-sm',
         xs: 'h-8 px-2.5 py-1 text-xs',
       },
     },

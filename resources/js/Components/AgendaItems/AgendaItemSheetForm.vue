@@ -164,7 +164,7 @@
     </div>
 
     <template v-if="canDelete" #danger-zone>
-      <Button variant="ghost" voice="sentence" class="text-destructive hover:text-destructive" @click="emit('delete')">
+      <Button type="button" variant="ghost" voice="sentence" class="text-destructive hover:text-destructive" @click="emit('delete')">
         <Trash2 class="size-4" />
         {{ $t('meetings.item.delete') }}
       </Button>

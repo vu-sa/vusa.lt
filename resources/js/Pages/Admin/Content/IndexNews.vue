@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isTrash ? { label: entityText('new', 'news'), href: route('news.create') } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     collection="news"
@@ -10,20 +11,13 @@
     :columns
     record-dates
     table-fixed
-    :selectable="canBulkEdit"
+    :selectable="canBulkEdit && !isTrash"
+    :can-select="item => rowAbilities.can(item.id, 'update') || rowAbilities.can(item.id, 'delete')"
+    :is-selection-pending="item => !rowAbilities.isResolved(item.id)"
     :trash="{ resource: 'news', count: deletedCount, active: isTrash }"
     :search-placeholder="entityText('search', 'news')"
     @row-action="(item, key) => actions.select(key, item.force_delete_blocked_reason)"
   >
-    <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand">
-        <Link :href="route('news.create')">
-          <Plus aria-hidden="true" />
-          {{ entityText('new', 'news') }}
-        </Link>
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions, view }">
       <CollectionRow :actions="view === 'preview' ? [] : recordActions" class="px-3 py-2.5 sm:px-4" @select="key => !publishing.isPending([String(item.id)]) && actions.select(key, item.force_delete_blocked_reason)">
         <template v-if="view !== 'preview'" #lead>
@@ -118,9 +112,8 @@
 </template>
 
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Plus } from '@lucide/vue';
 import { computed } from 'vue';
 
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
@@ -138,7 +131,6 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import NewsPreview from '@/Components/News/NewsPreview.vue';
 import { newsStatus } from '@/Search/admin/Utils/newsStatus';
 import { EmptyState } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
 import { useCollectionPublishing } from '@/Components/Collection/useCollectionPublishing';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import {
@@ -150,7 +142,7 @@ import {
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { stripHtml } from '@/Search/admin/Utils/html';
 import type { NewsSearchResult } from '@/Search/core/types';
-import { formatDate, formatDateTime, formatRecordDate } from '@/Utils/dateTime';
+import { formatDate, formatDateTime } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
 type NewsRow = NewsSearchResult & {
@@ -161,6 +153,7 @@ type NewsRow = NewsSearchResult & {
 };
 
 defineProps<{
+  canBulkEdit: boolean;
   /** Soft-deleted news the viewer could restore. */
   deletedCount: number;
 }>();
@@ -191,7 +184,6 @@ const actions = useCollectionRecordActions<NewsRow>({
 
 // The server re-checks every selected record (BulkContentRequest); these only hide what it would refuse.
 const canBulk = (items: readonly { id: string | number }[], ability: 'update' | 'delete') => items.every(item => rowAbilities.can(item.id, ability));
-const canBulkEdit = computed(() => !isTrash && source.items.value.some(item => rowAbilities.can(item.id, 'update') || rowAbilities.can(item.id, 'delete')));
 
 const publishing = useCollectionPublishing<NewsRow>({
   routePrefix: 'news',

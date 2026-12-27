@@ -22,7 +22,7 @@ it('validates image details before inserting through the external submit button'
     waitForInertiaRender($page, '[data-testid=tiptap-insert-menu]');
     $page->click('[data-testid=tiptap-insert-menu]')->click('[data-testid=tiptap-insert-image]');
     $page->click('[data-slot=file-item] button:has-text("migration.png")');
-    $page->click('[data-slot=file-details] button:has-text("Įterpti")');
+    $page->click('[data-testid=image-selector-next]');
     $page->assertPresent('#image-alt');
     $page->click('button[form=image-details-form]')->assertPresent('#image-alt-error');
 

@@ -75,8 +75,8 @@
             />
           </FormFieldWrapper>
 
-          <FormFieldWrapper id="institution-logo" :label="$t('Logotipas')">
-            <ImageUpload v-model:image="form.logo_media" mode="media" cropper :compress="false" />
+          <FormFieldWrapper id="institution-logo" data-testid="institution-logo-upload" :label="$t('Logotipas')">
+            <ImageUpload v-model:image="form.logo_media" preview-aspect="logo" mode="media" cropper :compress="false" />
           </FormFieldWrapper>
         </div>
 

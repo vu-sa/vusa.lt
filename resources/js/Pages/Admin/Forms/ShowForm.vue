@@ -27,6 +27,7 @@
               :icon="Inbox"
               :title="$t('forms.registrations.none')"
               :description="$t('forms.registrations.none_hint')"
+              :action-icon="null"
               :action-label="publicUrl ? $t('Atidaryti viešą formą') : undefined"
               @action="publicUrl && openPublicForm()"
             />

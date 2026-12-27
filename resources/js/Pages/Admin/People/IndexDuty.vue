@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isDeleted ? { label: entityText('new', 'duty'), href: route('duties.create') } : undefined"
     :row-actions="item => rowActions(item)"
     :source
     collection="duties"
@@ -21,11 +22,6 @@
     <template #actions>
       <Button v-if="canMerge && !isDeleted" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />{{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti pareigybes') }}
-      </Button>
-      <Button v-if="canCreate && !isDeleted" as-child variant="brand">
-        <Link :href="route('duties.create')">
-          <Plus aria-hidden="true" />{{ entityText('new', 'duty') }}
-        </Link>
       </Button>
     </template>
 
@@ -122,7 +118,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { ArrowRight, Merge, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Merge, Pencil, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import { operatingStatuses } from '@/Constants/statusIcons';
@@ -169,7 +165,7 @@ const mergeTargetId = ref<string | null>(null);
 const rowActions = (item: Duty): CollectionRowAction[] => isDeleted.value
   ? deleteActions.rowActions(item, titleOf(item.name), true)
   : [
-      { key: 'open', label: $t('common.open'), icon: ArrowRight, role: 'open' as const, primary: true, href: route('duties.show', item.id) },
+      { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, href: route('duties.show', item.id) },
       ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('duties.edit', item.id) }] : []),
       ...(item.can_delete ? [{ key: `delete:${item.id}:${titleOf(item.name)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];

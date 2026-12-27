@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isTrash ? { label: $t('Naujas komplektas'), href: route('studySets.create') } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     collection="study-sets"
@@ -15,15 +16,6 @@
     :search-placeholder="$t('Ieškoti komplektų')"
     @row-action="(item, key) => actions.select(key)"
   >
-    <template #actions>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand">
-        <Link :href="route('studySets.create')">
-          <Plus aria-hidden="true" />
-          {{ $t('Naujas komplektas') }}
-        </Link>
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions }">
       <CollectionRow :actions="recordActions" class="px-3 py-2.5 sm:px-4" @select="key => actions.select(key)">
         <div class="min-w-0 flex-1">
@@ -51,9 +43,8 @@
 </template>
 
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { Plus } from '@lucide/vue';
 import { computed, toRef } from 'vue';
 
 import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAction.vue';
@@ -62,7 +53,6 @@ import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import type { CollectionColumn } from '@/Components/Collection/types';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { StatusBadge } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
 import { contentStatuses } from '@/Constants/statusIcons';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';

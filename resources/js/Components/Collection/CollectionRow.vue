@@ -1,6 +1,6 @@
 <template>
-  <article ref="row" class="min-w-0" data-slot="collection-row">
-    <div class="flex items-center gap-3">
+  <article ref="row" class="min-w-0" data-slot="collection-row" data-collection-row>
+    <div class="flex items-center gap-3" data-collection-row-body>
       <div v-if="$slots.lead" class="shrink-0">
         <slot name="lead" />
       </div>

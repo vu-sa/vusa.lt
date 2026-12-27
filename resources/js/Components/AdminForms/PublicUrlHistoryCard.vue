@@ -22,6 +22,7 @@
           <span v-else class="truncate font-mono text-muted-foreground">{{ row.url }}</span>
         </div>
         <Button
+          type="button"
           v-if="row.id"
           variant="ghost"
           size="icon"

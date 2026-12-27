@@ -90,6 +90,7 @@
           :icon="ProblemIcon"
           :title="$t('goals.problems.empty_title')"
           :description="$t('goals.problems.empty_description')"
+          :action-icon="null"
           :action-label="can.update ? $t('goals.problems.link') : undefined"
           @action="linkOpen = true"
         />

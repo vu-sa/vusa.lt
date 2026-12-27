@@ -20,7 +20,7 @@
 
   <OverviewSection
     v-else
-    variant="home"
+    variant="home" content-ruled
     :title="$t('Darbotvarkė')"
     :icon="ListOrdered"
     :count="sortedItems.length"
@@ -41,7 +41,7 @@
       :is="ordering ? SortableRowList : CollectionRowList"
       v-bind="ordering ? { disabled: saving, itemLabel: (item: AgendaListItem) => item.title ?? '' } : {}"
       :items="ordering ? draft : sortedItems"
-      frame="attached"
+      frame="panel"
       :item-key="(item: AgendaListItem) => item.id"
       @update:items="draft = $event"
     >

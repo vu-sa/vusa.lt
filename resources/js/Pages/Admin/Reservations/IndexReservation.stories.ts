@@ -93,4 +93,15 @@ export const MergeSelection = meta.story({
     await expect(await canvas.findByRole('button', { name: trans('common.merge') })).toBeVisible();
   },
 });
-export const Phone = meta.story({ ...phoneStory });
+export const Phone = meta.story({
+  ...phoneStory,
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const titleBand = canvasElement.querySelector<HTMLElement>('[data-slot="collection-title-band"]')!;
+    const create = within(titleBand).getByRole('link', { name: `Tęsti rezervaciją (${cartFixture.items.length})` });
+    const label = within(create).getByText(/Tęsti rezervaciją/);
+    await expect(label.getBoundingClientRect().width).toBeGreaterThan(1);
+    await expect(create.querySelector('.lucide-arrow-right')).not.toBeNull();
+  },
+});

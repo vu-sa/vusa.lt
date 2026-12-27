@@ -5,6 +5,7 @@
       :title="$t('Ištekliai dar nepridėti')"
       :description="$t('Pridėk išteklių, kuriuos šiai rezervacijai reikia paimti.')"
       :icon="ResourceIcon"
+      :action-icon="ResourceIcon"
       :action-label="canEdit ? entityText('add', 'resource') : undefined"
       @action="emit('add-resource')"
     />

@@ -6,13 +6,17 @@
     <!-- Rows View Skeleton -->
     <div
       v-if="viewMode === 'rows'"
-      class="divide-y divide-border border-y border-border"
+      :class="ROW_LIST_PANEL_CLASS"
     >
       <div
         v-for="n in rows"
         :key="n"
-        class="flex items-center gap-4 py-3.5 sm:py-4"
+        class="flex items-center gap-4 px-3 py-3.5 sm:px-4 sm:py-4"
       >
+        <div v-if="selectable" class="w-7 shrink-0 self-start sm:w-8">
+          <Skeleton class="size-4" />
+        </div>
+
         <!-- Icon / Date plate skeleton -->
         <Skeleton class="size-10 shrink-0" />
 
@@ -44,7 +48,7 @@
       <table class="w-full text-left">
         <thead class="border-b border-border">
           <tr>
-            <th class="p-3 w-10">
+            <th v-if="selectable" class="w-12 p-3">
               <span class="sr-only">Pasirinkimas</span>
               <Skeleton class="size-4" />
             </th>
@@ -71,7 +75,7 @@
             v-for="n in rows"
             :key="n"
           >
-            <td class="p-3">
+            <td v-if="selectable" class="w-12 p-3 align-top">
               <Skeleton class="size-4" />
             </td>
             <td class="p-3">
@@ -99,12 +103,15 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue';
 
+import { ROW_LIST_PANEL_CLASS } from '../panel';
+
 import { Skeleton } from '@/Components/ui/skeleton';
 import { cn } from '@/Utils/Shadcn/utils';
 
 interface Props {
   viewMode?: 'rows' | 'table';
   rows?: number;
+  selectable?: boolean;
   class?: HTMLAttributes['class'];
 }
 

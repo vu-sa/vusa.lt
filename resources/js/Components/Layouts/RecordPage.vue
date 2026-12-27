@@ -361,6 +361,7 @@ const props = withDefaults(defineProps<{
   factsDensity?: 'default' | 'compact';
   sections?: RecordPageSection[];
   sectionLayout?: 'auto' | 'stacked';
+  /** The header’s brand action, including when a custom primary-action slot renders it. */
   primaryAction?: RecordAction;
   /** Steps the record needs, beside the primary action. */
   nextActions?: RecordNextAction[];
@@ -415,7 +416,7 @@ const controlsColumn = () => (slots.identity ? 'group-data-[controls-layout=besi
 const hasInlineCompactFacts = () => Boolean(slots.identity) && props.factsDensity === 'compact' && allFacts.value.length > 0;
 const inlineBodyActions = () => props.actionsPlacement === 'below' && !hasTabs.value && Boolean(slots.aside);
 
-provide(QUIET_EMPTY_STATE_KEY, true);
+provide(QUIET_EMPTY_STATE_KEY, computed(() => Boolean(props.primaryAction)));
 
 const recordId = useId();
 const currentSection = defineModel<string>('section', { default: '' });

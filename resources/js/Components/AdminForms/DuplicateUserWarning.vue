@@ -21,11 +21,11 @@
 
           <span class="ml-auto flex flex-wrap items-center gap-1">
             <span v-if="showUseAction && takenIds?.includes(match.id)" class="text-muted-foreground">{{ $t('Jau sąraše') }}</span>
-            <Button v-else-if="showUseAction" size="sm" voice="sentence" variant="secondary" @click="$emit('use', match)">
+            <Button type="button" v-else-if="showUseAction" size="sm" voice="sentence" variant="secondary" @click="$emit('use', match)">
               {{ $t('users.duplicate_use_profile') }}
             </Button>
             <template v-else>
-              <Button v-if="showMergeAction && match.keepable_ids?.length" size="sm" voice="sentence" variant="secondary" @click="$emit('merge', match)">
+              <Button type="button" v-if="showMergeAction && match.keepable_ids?.length" size="sm" voice="sentence" variant="secondary" @click="$emit('merge', match)">
                 <Merge aria-hidden="true" />
                 {{ $t('common.merge') }}
               </Button>

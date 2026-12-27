@@ -158,7 +158,7 @@
                 placeholder="vardas@vu.lt"
                 autocomplete="email"
                 :class="[
-                  'w-full border border-input bg-card py-2.5 pl-9 pr-3 text-sm text-foreground',
+                  'w-full border border-input bg-card py-2.5 pl-9 pr-3 text-base text-foreground sm:text-sm',
                   'outline-none transition-colors placeholder:text-muted-foreground',
                   'focus:border-ring focus:ring-2 focus:ring-ring/30 rounded-none min-h-[44px]',
                 ]"
@@ -184,7 +184,7 @@
                 required
                 autocomplete="current-password"
                 :class="[
-                  'w-full border border-input bg-card py-2.5 pl-9 pr-11 text-sm text-foreground',
+                  'w-full border border-input bg-card py-2.5 pl-9 pr-11 text-base text-foreground sm:text-sm',
                   'outline-none transition-colors placeholder:text-muted-foreground',
                   'focus:border-ring focus:ring-2 focus:ring-ring/30 rounded-none min-h-[44px]',
                 ]"

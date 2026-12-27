@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isDeleted ? { label: entityText('new', 'problem'), href: route('problems.create') } : undefined"
     :row-actions="item => rowActions(item)"
     :source
     collection="problems"
@@ -25,15 +26,6 @@
           {{ $t('problems.internal_support.link') }}
         </Link>
       </p>
-    </template>
-
-    <template #actions>
-      <Button v-if="canCreate && !isDeleted" as-child variant="brand">
-        <Link :href="route('problems.create')">
-          <Plus aria-hidden="true" />
-          {{ entityText('new', 'problem') }}
-        </Link>
-      </Button>
     </template>
 
     <template #row="{ item, actions: recordActions, view }">
@@ -121,7 +113,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { getActiveLanguage, trans as $t, transChoice as $tChoice } from 'laravel-vue-i18n';
-import { ArrowUpRight, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Pencil, Trash2 } from '@lucide/vue';
 import { computed } from 'vue';
 
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
@@ -133,12 +125,11 @@ import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import ProblemPreview from '@/Components/Problems/ProblemPreview.vue';
 import { EmptyState, StatusBadge } from '@/Components/Patterns';
 import { Badge } from '@/Components/ui/badge';
-import { Button } from '@/Components/ui/button';
 import { ProblemIcon } from '@/Components/icons';
 import { useDatabaseCollectionSource, type DatabaseFacetDefinition } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { problemStatuses, type ProblemStatus } from '@/Constants/statusIcons';
-import { formatRecordDate, formatDate } from '@/Utils/dateTime';
+import { formatDate } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 
 const props = defineProps<{
@@ -173,7 +164,7 @@ type ProblemRow = App.Entities.Problem & {
 const rowActions = (item: ProblemRow): CollectionRowAction[] => isDeleted.value
   ? deleteActions.rowActions(item, localizedTitle(item), true)
   : [
-      { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('problems.show', item.id) },
+      { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, href: route('problems.show', item.id) },
       ...(item.can_update ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('problems.edit', item.id) }] : []),
       ...(item.can_delete ? [{ key: `delete:${item.id}:${localizedTitle(item)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];

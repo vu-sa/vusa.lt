@@ -28,6 +28,7 @@ export function useTrashBulkActions(options: TrashBulkOptions) {
   );
 
   const canSelect = (id: string | number) => abilities.can(id, 'restore') || abilities.can(id, 'forceDelete');
+  const isSelectionPending = (id: string | number) => Boolean(options.resource()) && !abilities.isResolved(id);
   const hasSelectable = computed(() => Boolean(options.resource()) && options.visibleIds().some(canSelect));
   const restorable = computed(() => options.selection.value.filter(id => abilities.can(id, 'restore')));
   const deletable = computed(() => options.selection.value.filter(id => abilities.can(id, 'forceDelete')));
@@ -92,5 +93,5 @@ export function useTrashBulkActions(options: TrashBulkOptions) {
     };
   });
 
-  return { canSelect, hasSelectable, restorable, deletable, isPending, restore, askDelete, confirmDelete, pendingDelete, dialog };
+  return { canSelect, isSelectionPending, hasSelectable, restorable, deletable, isPending, restore, askDelete, confirmDelete, pendingDelete, dialog };
 }

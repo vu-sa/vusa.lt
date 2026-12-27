@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-4" data-testid="problem-steps-panel">
-    <OverviewSection variant="home" :title="$t('goals.sections.steps')" :icon="ListChecks">
+    <OverviewSection variant="home" :content-ruled="steps.length > 0" :title="$t('goals.sections.steps')" :icon="ListChecks">
       <template #actions>
         <Badge variant="outline">
           {{ $t('goals.experimental') }}

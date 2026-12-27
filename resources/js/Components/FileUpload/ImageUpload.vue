@@ -60,10 +60,10 @@
 
           <!-- Actions: over a photo, but under a logo, which is too small to share its box -->
           <div
-            :class="isLogo ? 'flex items-center justify-center gap-2 border-t border-border p-2' : [
-              'absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-ink/70 p-2',
-              'opacity-100 transition-opacity sm:inset-0 sm:bg-ink/40 sm:opacity-0',
-              'sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 pointer-coarse:opacity-100',
+            data-slot="image-upload-actions"
+            :class="isLogo ? 'flex flex-wrap items-center justify-center gap-2 border-t border-border p-2' : [
+              'absolute right-2 top-2 flex gap-1',
+              'transition-opacity pointer-fine:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100',
             ]"
           >
             <!-- Crop button -->
@@ -73,7 +73,7 @@
               :disabled="isBusy"
               variant="secondary"
               size="sm"
-              class="border border-border bg-background/90 text-foreground backdrop-blur"
+              class="border border-border bg-background text-foreground shadow-xs pointer-coarse:min-w-11"
               @click="openCropper(localFiles[0] as UploadFile)"
             >
               <Crop class="size-4" />
@@ -86,7 +86,7 @@
               :disabled="isBusy"
               variant="secondary"
               size="sm"
-              class="border border-border bg-background/90 text-foreground backdrop-blur"
+              class="border border-border bg-background text-foreground shadow-xs pointer-coarse:min-w-11"
               @click="openFileDialog"
             >
               <RefreshCw class="size-4" />
@@ -100,6 +100,7 @@
               :disabled="isBusy"
               variant="destructive"
               size="sm"
+              class="pointer-coarse:min-w-11"
               @click="removeFile(localFiles[0] as UploadFile)"
             >
               <Trash2 class="size-4" />
@@ -122,18 +123,21 @@
         <UploadDropzone
           v-if="!hasContent"
           size="default"
-          :class="previewAspect === '4/3'
-            ? (fullWidth ? 'w-full aspect-[4/3]' : 'w-full max-w-sm')
-            : (fullWidth ? 'w-full aspect-video' : 'w-full max-w-xs')"
+          :class="[
+            'rounded-md bg-field',
+            previewAspect === '4/3'
+              ? (fullWidth ? 'w-full aspect-[4/3]' : 'w-full max-w-sm')
+              : (fullWidth ? 'w-full aspect-video' : 'w-full max-w-xs'),
+          ]"
         >
           <template #default="{ isDragging }">
             <div class="flex flex-col items-center gap-3 text-center">
               <div
-                class="flex size-12 items-center justify-center border border-border transition-colors"
+                class="flex size-12 items-center justify-center rounded-md border border-border bg-field transition-colors"
                 :class="
                   isDragging
                     ? 'border-brand bg-brand/10 text-brand'
-                    : 'bg-background text-muted-foreground'
+                    : 'text-muted-foreground'
                 "
               >
                 <ImagePlus class="size-6" />
@@ -180,7 +184,7 @@
           <div
             v-for="f in localFiles"
             :key="f.id"
-            class="group relative aspect-square w-24 border border-border bg-(--inset) sm:w-28"
+            class="group relative aspect-square w-24 overflow-hidden rounded-md border border-border bg-(--inset) sm:w-28"
           >
             <img v-if="f.url" :src="f.url" :alt="f.name" class="h-full w-full object-cover">
 
@@ -204,7 +208,7 @@
               :disabled="isBusy"
               variant="secondary"
               size="icon-xs"
-              class="absolute left-1 top-1 opacity-0 shadow-xs transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              class="absolute left-1 top-1 border border-border bg-background text-foreground shadow-xs transition-opacity pointer-coarse:size-11 pointer-fine:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
               :aria-label="$t('Apkirpti')"
               @click="openCropper(f)"
             >
@@ -217,7 +221,7 @@
               :disabled="isBusy"
               variant="destructive"
               size="icon-xs"
-              class="absolute right-1 top-1 opacity-0 shadow-xs transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              class="absolute right-1 top-1 shadow-xs transition-opacity pointer-coarse:size-11 pointer-fine:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
               :aria-label="$t('common.delete')"
               @click="handleRemove(f)"
             >
@@ -226,15 +230,15 @@
           </div>
 
           <!-- Add more button / Drop zone -->
-          <UploadDropzone v-if="canUpload" size="card" class="w-24 sm:w-28">
+          <UploadDropzone v-if="canUpload" size="card" class="w-24 rounded-md bg-field sm:w-28">
             <template #default="{ isDragging }">
               <div class="flex flex-col items-center justify-center gap-1">
                 <div
-                  class="flex size-8 items-center justify-center border border-border transition-colors"
+                  class="flex size-8 items-center justify-center rounded-md border border-border bg-field transition-colors"
                   :class="
                     isDragging
                       ? 'border-brand bg-brand/10 text-brand'
-                      : 'bg-background text-muted-foreground'
+                      : 'text-muted-foreground'
                   "
                 >
                   <Plus class="size-4" />

@@ -13,7 +13,7 @@ import CollectionStatusMenu from '@/Components/Collection/CollectionStatusMenu.v
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 // News and pages gate publishing on per-row update abilities.
 vi.mock('@/Composables/useRowAbilities', () => ({
-  useRowAbilities: () => ({ can: (_id: string | number, ability: string) => ability === 'update', invalidate: vi.fn() }),
+  useRowAbilities: () => ({ can: (_id: string | number, ability: string) => ability === 'update', isResolved: () => true, invalidate: vi.fn() }),
 }));
 
 const collection = {
@@ -26,7 +26,7 @@ const meta = { total: 1, current_page: 1, per_page: 50, last_page: 1, from: 1, t
 describe('content collection table publishing', () => {
   it('shows the news excerpt as plain text in item rows', () => {
     const wrapper = mount(IndexNews, {
-      props: { deletedCount: 0 },
+      props: { deletedCount: 0, canBulkEdit: true, homepageTenants: [] },
       global: { stubs: { ...commonStubs, CollectionPage: {
         template: `<div><slot name="row" :item="{ id: 9, title: 'Content', short: '<p>News &amp; updates</p>', draft: false }" :actions="[]" view="rows" /></div>`,
       } } },
@@ -55,7 +55,7 @@ describe('content collection table publishing', () => {
   ])('restores $prefix table publishing', async ({ component, permission, prefix }) => {
     vi.mocked(usePage).mockReturnValue(createMockPage({ auth: { can: { create: { [permission]: true } } } }));
     const wrapper = mount(component, {
-      props: { deletedCount: 0 },
+      props: { deletedCount: 0, canBulkEdit: true, homepageTenants: [] },
       global: { stubs: { ...commonStubs, CollectionPage: { ...collection, template: `<div><slot name="cell" :item="{ id: 9, title: 'Content', draft: false, is_active: true }" :column="{ key: 'status' }" /></div>` }, CollectionStatusMenu: true } },
     });
     const menu = wrapper.getComponent(CollectionStatusMenu);

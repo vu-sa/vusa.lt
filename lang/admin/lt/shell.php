@@ -6,6 +6,11 @@
  * relabelling — the label itself lives only here.
  */
 return [
+    'tabs' => [
+        'previous' => 'Ankstesni skirtukai',
+        'next' => 'Tolesni skirtukai',
+    ],
+
     'merge' => [
         'redirect' => 'Įrašų sujungimą dabar rasi sąrašo veiksmuose.',
     ],

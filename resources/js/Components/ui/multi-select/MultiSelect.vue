@@ -2,7 +2,7 @@
   <Combobox v-model="selectedItems" multiple :by="valueField" :filter-function :open="isOpen" @update:open="isOpen = $event">
     <ComboboxAnchor
       :class="cn(
-        'relative flex min-h-10 w-full pointer-coarse:min-h-11 items-center gap-1.5 rounded-md border border-border bg-field px-3 py-2 text-sm transition-[color,background-color,border-color,box-shadow]',
+        'relative flex min-h-10 w-full pointer-coarse:min-h-11 items-center gap-1.5 rounded-md border border-border bg-field px-3 py-2 text-base sm:text-sm transition-[color,background-color,border-color,box-shadow]',
         'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 focus-within:outline-none',
         compact ? 'flex-nowrap overflow-hidden' : 'flex-wrap',
         disabled && 'u-field-disabled',
@@ -49,7 +49,7 @@
         :aria-label
         :aria-labelledby="id || ariaLabel ? undefined : fieldLabelId"
         :class="compact ? 'min-w-6' : 'min-w-[80px]'"
-        class="flex-1 bg-transparent text-sm placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+        class="flex-1 bg-transparent text-base sm:text-sm placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         :placeholder="selectedItems.length === 0 ? placeholder : ''"
         :disabled
         @focus="isOpen = true"

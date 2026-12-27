@@ -132,11 +132,11 @@
           </div>
         </template>
         <div v-if="management" class="grid gap-10 xl:grid-cols-2 xl:gap-16" data-testid="institution-terms">
-          <OverviewSection variant="home" :title="$t('secretaries.institution.title')" :icon="UserCheck">
+          <OverviewSection variant="home" content-ruled :title="$t('secretaries.institution.title')" :icon="UserCheck">
             <SecretariesSection :institution-id="institution.id" :rosters="management.secretaryRosters" />
           </OverviewSection>
 
-          <OverviewSection variant="home" :title="$t('cadences.institution.title')" :icon="CalendarRange">
+          <OverviewSection variant="home" content-ruled :title="$t('cadences.institution.title')" :icon="CalendarRange">
             <CadenceSection
               :institution-id="institution.id"
               :own-cadences="management.cadences"
@@ -176,11 +176,11 @@
             <Skeleton v-for="n in 2" :key="n" class="h-12" />
           </div>
         </template>
-        <OverviewSection variant="home" :title="$t('Problemos')" :icon="getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon" :count="problems?.length" data-testid="institution-problems">
+        <OverviewSection variant="home" content-ruled :title="$t('Problemos')" :icon="getEntityTypeDefinition(ModelEnum.PROBLEM)?.icon" :count="problems?.length" data-testid="institution-problems">
           <template v-if="can.createProblem" #actions>
             <SectionHeaderAction :icon="Plus" :label="entityText('new', 'problem')" :href="route('problems.create', { institution: institution.id })" />
           </template>
-          <ProblemSummaryList :problems="problems ?? []" frame="attached" />
+          <ProblemSummaryList :problems="problems ?? []" frame="panel" />
         </OverviewSection>
       </WhenVisible>
     </template>

@@ -122,9 +122,9 @@ describe('learning library', () => {
 
   it('uses the controller permission prop for the creation action', async () => {
     const wrapper = render();
-    expect(wrapper.find('[data-testid="create-learning-step"]').exists()).toBe(false);
+    expect(wrapper.find('[data-slot="collection-create-action"]').exists()).toBe(false);
     await wrapper.setProps({ canCreate: true });
-    expect(wrapper.get('[data-testid="create-learning-step"]').attributes('href')).toContain('learningSteps.create');
+    expect(wrapper.get('[data-slot="collection-create-action"]').attributes('href')).toContain('learningSteps.create');
     wrapper.unmount();
   });
 });

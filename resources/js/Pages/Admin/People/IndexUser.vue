@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isTrash ? { label: $t('Naujas narys (-ė)'), href: route('users.create') } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     collection="users"
@@ -21,12 +22,6 @@
       <Button v-if="canMerge && !isTrash" variant="outline" :aria-pressed="mergeMode" @click="mergeMode = !mergeMode">
         <Merge aria-hidden="true" />
         {{ mergeMode ? $t('Atšaukti sujungimą') : $t('Sujungti narius') }}
-      </Button>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand">
-        <Link :href="route('users.create')">
-          <Plus aria-hidden="true" />
-          {{ $t('Naujas narys (-ė)') }}
-        </Link>
       </Button>
     </template>
 
@@ -129,9 +124,9 @@
 </template>
 
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Trash2, Pencil, ArrowUpRight, CircleSlash, Merge, Plus } from '@lucide/vue';
+import { Trash2, Pencil, CircleSlash, Merge } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
@@ -242,7 +237,7 @@ const actions = useCollectionRecordActions({
 const actionsFor = (user: UserRow): CollectionRowAction[] => isTrash
   ? actions.rowActions(user, user.name, true)
   : [
-      { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, icon: ArrowUpRight, href: route('users.show', user.id) },
+      { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, href: route('users.show', user.id) },
       ...(rowAbilities.can(user.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('users.edit', user.id) }] : []),
       ...(rowAbilities.can(user.id, 'delete') ? [{ key: `delete:${user.id}:${user.name}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
     ];

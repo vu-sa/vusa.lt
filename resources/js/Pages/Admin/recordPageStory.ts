@@ -99,7 +99,11 @@ export function recordPageMeta(page: Component, { states, viewers = { editor: 'E
 
   return {
     globals: { surface: 'admin' as const },
-    parameters: { layout: 'fullscreen' as const, controls: { expanded: true, include: Object.values(argTypes).map(({ name }) => name) } },
+    parameters: {
+      layout: 'fullscreen' as const,
+      controls: { expanded: true, include: Object.values(argTypes).map(({ name }) => name) },
+      docs: { story: { inline: false, height: '720px' } },
+    },
     args: {
       access: Object.keys(viewers)[0]!,
       longTitle: false,

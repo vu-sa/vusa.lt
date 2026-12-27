@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="{ label: $t('Naujas pranešimas'), href: route('mySupportRequests.create') }"
     :row-actions
     :source
     collection="supportRequests"
@@ -12,15 +13,6 @@
     @row-action="(_item, key) => collectionActions.select(key)"
     @quick-filter="changeTab"
   >
-    <template #actions>
-      <Button as-child variant="brand">
-        <Link :href="route('mySupportRequests.create')">
-          <Plus aria-hidden="true" />
-          {{ $t('Naujas pranešimas') }}
-        </Link>
-      </Button>
-    </template>
-
     <template #row="{ item, actions: recordActions }">
       <CollectionRow :actions="recordActions" class="px-4 py-4" @select="key => collectionActions.select(key)">
         <div class="min-w-0 flex-1">
@@ -50,9 +42,9 @@
 </template>
 
 <script setup lang="ts">
-import { Trash2, Pencil, ArrowUpRight, Plus } from '@lucide/vue';
+import { Trash2, Pencil } from '@lucide/vue';
 import { computed } from 'vue';
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
@@ -64,7 +56,6 @@ import type { AdminRecordAction } from '@/Types/AdminRecordAction';
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
 import { EmptyState, StatusBadge } from '@/Components/Patterns';
-import { Button } from '@/Components/ui/button';
 import { useDatabaseCollectionSource } from '@/Composables/useCollectionSource';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { supportRequestStatuses } from '@/Constants/statusIcons';
@@ -125,7 +116,7 @@ function changeTab(tab: string): void {
   router.get(route('mySupportRequests.index'), { tab }, { preserveState: false });
 }
 const rowActions = (item: SupportRequestItem): AdminRecordAction[] => [
-  { key: 'open', label: $t('common.open'), icon: ArrowUpRight, role: 'open' as const, primary: true, href: route('supportRequests.show', item.id) },
+  { key: 'open', label: $t('common.open'), role: 'open' as const, primary: true, href: route('supportRequests.show', item.id) },
   ...(rowAbilities.can(item.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('supportRequests.edit', item.id) }] : []),
   ...(rowAbilities.can(item.id, 'delete') ? [{ key: `delete:${item.id}:${item.title}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
 ];

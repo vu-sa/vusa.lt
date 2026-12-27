@@ -2,7 +2,7 @@
   <div ref="root" class="min-w-0 max-w-full flex flex-col gap-3 lg:gap-4" data-slot="collection-page">
     <Head :title />
 
-    <CollectionTitleBand :eyebrow :title :lead>
+    <CollectionTitleBand :eyebrow :title :lead :create-action>
       <template v-if="$slots.lead" #lead>
         <slot name="lead" />
       </template>
@@ -83,6 +83,7 @@
       :selected-key
       :selectable="rowsSelectable"
       :can-select="canSelectRow"
+      :selection-pending="selectionPending"
       :sort-by="source.sortBy.value"
       :sort-options="source.sortOptions.value"
       :total="source.total.value"
@@ -162,7 +163,7 @@ import CollectionFilterBar from '@/Components/Collection/CollectionFilterBar.vue
 import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
 import CollectionResults from '@/Components/Collection/CollectionResults.vue';
 import CollectionSelectionBar from '@/Components/Collection/CollectionSelectionBar.vue';
-import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue';
+import CollectionTitleBand, { type CollectionCreateAction } from '@/Components/Collection/CollectionTitleBand.vue';
 import CollectionTrashActions from '@/Components/Collection/CollectionTrashActions.vue';
 import CollectionViewToggle from '@/Components/Collection/CollectionViewToggle.vue';
 import { useTrashBulkActions } from '@/Components/Collection/useTrashBulkActions';
@@ -185,6 +186,7 @@ const props = withDefaults(defineProps<{
   eyebrow?: string;
   title: string;
   lead?: string;
+  createAction?: CollectionCreateAction;
   defaultView: CollectionViewMode;
   itemKey: (item: T) => string;
   quickFilters?: CollectionQuickFilter[];
@@ -199,6 +201,7 @@ const props = withDefaults(defineProps<{
   availableViews?: CollectionViewMode[];
   /** Shows checkboxes; selected rows reach the `bulk-actions` slot in a bottom-pinned bar. */
   selectable?: boolean;
+  isSelectionPending?: (item: T) => boolean;
   /** Rows that may not be selected get no checkbox. */
   canSelect?: (item: T) => boolean;
   /** Soft-deleted records as a filter over this same page (`?showDeleted=true`). */
@@ -317,7 +320,10 @@ const trashActions = useTrashBulkActions({
   selection,
   refresh: () => props.source.refresh(),
 });
-const rowsSelectable = computed(() => (props.trash?.active ? trashActions.hasSelectable.value : props.selectable));
+const rowsSelectable = computed(() => (props.trash?.active || props.selectable));
+const selectionPending = (item: T) => props.trash?.active
+  ? trashActions.isSelectionPending(props.itemKey(item))
+  : props.isSelectionPending?.(item) ?? false;
 const canSelectRow = (item: T) => (props.trash?.active ? trashActions.canSelect(props.itemKey(item)) : props.canSelect?.(item) ?? true);
 
 // A selection made against one result set must not silently act on a different one.

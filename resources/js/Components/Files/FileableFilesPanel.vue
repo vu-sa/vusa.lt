@@ -5,7 +5,7 @@
     :class="['relative', isOverDropZone && canUpload && 'outline-1 outline-dashed outline-brand outline-offset-4']"
   >
     <StagingNote v-if="canUpload" topic="sharepoint" class="mb-3" />
-    <OverviewSection variant="home" :title="$t('Failai')" :icon="FolderOpen" :count="files?.length || undefined">
+    <OverviewSection variant="home" :content-ruled="!loading && !isEmpty" :title="$t('Failai')" :icon="FolderOpen" :count="files?.length || undefined">
       <template v-if="canUpload" #actions>
         <SectionHeaderAction :icon="Upload" :label="$t('Įkelti failus')" @click="openUpload()" />
       </template>
@@ -21,7 +21,7 @@
       </p>
 
       <div v-else class="space-y-6">
-        <ul v-if="primaryTypes.length || otherFiles.length" :class="ROW_LIST_BOXED_CLASS" data-slot="fileable-primary-files">
+        <ul v-if="primaryTypes.length || otherFiles.length" :class="ROW_LIST_PANEL_CLASS" data-slot="fileable-primary-files">
           <template v-for="type in primaryTypes" :key="type">
             <FileRow
               v-for="file in filesOfType(type)"
@@ -117,7 +117,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { CircleDashed, FolderOpen, Upload } from '@lucide/vue';
 
 import { apiRequest } from '@/Composables/apiRequest';
-import { ROW_LIST_BOXED_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import { ROW_LIST_PANEL_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import { ConfirmDialog, FillActionButton, OverviewSection, SectionHeaderAction } from '@/Components/Patterns';
 import StagingNote from '@/Components/StagingNote.vue';
 import { Skeleton } from '@/Components/ui/skeleton';

@@ -96,10 +96,13 @@ export function useTypesenseCollectionSource<T = unknown>(options: TypesenseSour
         continue;
       }
 
+      const label = trans(fieldConfig.label);
       for (const value of values) {
+        const valueLabel = labelOf(fieldConfig.field, value);
         result.push({
           id: `${fieldConfig.field}:${value}`,
-          label: `${trans(fieldConfig.label)}: ${labelOf(fieldConfig.field, value)}`,
+          label: `${label}: ${valueLabel}`,
+          facet: { field: fieldConfig.field, label, value: valueLabel, entityType: fieldConfig.entityType },
         });
       }
     }

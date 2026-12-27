@@ -54,7 +54,7 @@ const buttonVariantClasses = cva(
       // 12px reads as too small for the box; uppercase brand labels fill it already.
       { voice: ['sentence', 'plain'], size: 'sm', class: 'text-[13px]' },
       { variant: 'link', class: 'h-auto px-0' },
-      { variant: 'field', size: 'default', class: 'h-10 justify-between px-3.5 text-sm font-normal' },
+      { variant: 'field', size: 'default', class: 'h-10 justify-between px-3.5 text-base font-normal sm:text-sm' },
     ],
     defaultVariants: {
       variant: 'default',

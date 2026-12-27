@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreateStep ? { label: entityText('new', 'knowledgeItem'), href: route('knowledgeItems.create') } : undefined"
     collection="knowledgeItems"
     :eyebrow="$t('shell.workspaces.wiki.title')"
     :title="$t('learning.pages.knowledge_library')"
@@ -17,12 +18,6 @@
     <template #actions>
       <Button variant="outline" voice="sentence" data-testid="manage-sections" @click="sectionsOpen = true">
         {{ $t('learning_library.section_manager.title') }}
-      </Button>
-      <Button v-if="canCreateStep" as-child variant="brand" data-testid="create-knowledge-item">
-        <Link :href="route('knowledgeItems.create')">
-          <Plus aria-hidden="true" />
-          {{ entityText('new', 'knowledgeItem') }}
-        </Link>
       </Button>
     </template>
 
@@ -110,7 +105,7 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowUpRight, BookA, BookOpen, FileText, Pencil, Plus } from '@lucide/vue';
+import { BookA, BookOpen, FileText, Pencil } from '@lucide/vue';
 import { computed, ref, toRef } from 'vue';
 
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
@@ -194,7 +189,7 @@ const columns = computed<CollectionColumn[]>(() => [
 ]);
 
 const rowActions = (step: KnowledgeLibraryItem): CollectionRowAction[] => [
-  { key: 'open', role: 'open' as const, primary: true, label: $t('common.open'), icon: ArrowUpRight, href: route('knowledgeItems.show', step.id) },
+  { key: 'open', role: 'open' as const, primary: true, label: $t('common.open'), href: route('knowledgeItems.show', step.id) },
   ...(step.canUpdate
     ? [{ key: 'edit', role: 'edit' as const, label: $t('common.edit'), icon: Pencil, href: route('knowledgeItems.edit', step.id) }]
     : []),

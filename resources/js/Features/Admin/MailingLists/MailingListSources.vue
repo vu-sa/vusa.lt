@@ -1,6 +1,6 @@
 <template>
   <div class="grid gap-10 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] xl:gap-16" data-slot="mailing-list-sources">
-    <OverviewSection variant="home" :title="$t('mailing_lists.sections.sources')" :icon="Layers">
+    <OverviewSection variant="home" :content-ruled="sources.length === 0" :title="$t('mailing_lists.sections.sources')" :icon="Layers">
       <template v-if="canUpdate" #actions>
         <Button size="sm" variant="outline" voice="sentence" class="u-touch" data-testid="source-add" @click="openSheet">
           <Plus class="size-4" aria-hidden="true" />

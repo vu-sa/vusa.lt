@@ -1,6 +1,7 @@
 <template>
   <OverviewSection
     variant="home"
+    content-ruled
     :title="$t('Pareigybės')"
     :icon="Briefcase"
     :count="totalCount ?? duties.length"
@@ -32,7 +33,7 @@
       v-else
       v-bind="reordering ? { disabled: saving, itemLabel: dutyName } : {}"
       :items="reordering ? draft : duties"
-      frame="attached"
+      frame="panel"
       :item-key="(duty: DutyWithUsers) => String(duty.id)"
       :row-muted="(duty: DutyWithUsers) => duty.is_active === false"
       @update:items="draft = $event"

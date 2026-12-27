@@ -5,6 +5,7 @@ import { computed, ref, type Component, type ConcreteComponent } from 'vue';
 
 import preview from '#storybook/preview';
 import MeetingCollectionRow from '@/Components/Meetings/MeetingCollectionRow.vue';
+import { phoneStory } from '@/mocks/phoneStory';
 import { inDocsFrame } from '@/mocks/overlayStory';
 import { CollectionSkeleton, EmptyState } from '@/Components/Patterns';
 import type { CollectionFacet } from '@/Composables/useCollectionSource';
@@ -15,6 +16,9 @@ import CollectionFilterBar from './CollectionFilterBar.vue';
 import CollectionQuickFilters from './CollectionQuickFilters.vue';
 import CollectionResults from './CollectionResults.vue';
 import CollectionPublishActions from './CollectionPublishActions.vue';
+import { ROW_LIST_PANEL_CLASS } from './rowList';
+import CollectionPrimaryCell from './CollectionPrimaryCell.vue';
+import CollectionRow from './CollectionRow.vue';
 import CollectionRowActions from './CollectionRowActions.vue';
 import CollectionSelectionBar from './CollectionSelectionBar.vue';
 import CollectionTitleBand from './CollectionTitleBand.vue';
@@ -88,6 +92,46 @@ export const TitleBand = meta.story({
   }),
 });
 
+export const CreateActionPhone = meta.story({
+  ...phoneStory,
+  args: { title: 'Tarpkryptinių studijų programų komitetų posėdžiai' },
+  render: args => ({
+    components: { CollectionTitleBand },
+    setup() {
+      const created = ref(false);
+      const createAction = {
+        label: 'Fiksuoti posėdį',
+        onClick: () => {
+          created.value = true;
+        },
+      };
+      return { args, created, createAction };
+    },
+    template: `
+      <div class="p-4">
+        <CollectionTitleBand v-bind="args" :create-action>
+          <template #actions><button type="button">Importuoti</button></template>
+        </CollectionTitleBand>
+        <p v-if="created" role="status">Atverta posėdžio forma</p>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    const canvas = within(canvasElement);
+    const heading = canvas.getByRole('heading', { level: 1 }).getBoundingClientRect();
+    const create = canvas.getByRole('button', { name: 'Fiksuoti posėdį' });
+    const bounds = create.getBoundingClientRect();
+    await expect(bounds.width).toBe(44);
+    await expect(bounds.height).toBe(44);
+    await expect(bounds.left).toBeGreaterThanOrEqual(heading.right);
+    await expect(bounds.top).toBe(heading.top);
+    await expect(canvas.getByRole('button', { name: 'Importuoti' }).getBoundingClientRect().top).toBeGreaterThan(heading.bottom);
+    await userEvent.click(create);
+    await expect(canvas.getByRole('status')).toHaveTextContent('Atverta posėdžio forma');
+  },
+});
+
 export const QuickFiltersAndViews = meta.story({
   parameters: { controls: { disable: true, include: [] } },
   render: () => ({
@@ -132,21 +176,29 @@ export const ActiveChips = meta.story({
   render: () => ({
     components: { CollectionActiveChips },
     setup() {
-      const chips = [{ id: 'year:2026', label: 'Metai: 2026' }, { id: 'completion_status:incomplete', label: 'Būsena: Neužpildyta' }];
+      const chips = [
+        { id: 'tenant_shortname:VU SA', label: 'Padalinys: VU SA', facet: { field: 'tenant_shortname', label: 'Padalinys', value: 'VU SA' } },
+        { id: 'year:2026', label: 'Metai: 2026' },
+        { id: 'completion_status:incomplete', label: 'Būsena: Neužpildyta' },
+      ];
 
       return { chips };
     },
     template: '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionActiveChips :chips="chips" :total="9" /></div>',
   }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Šalinti filtrą Padalinys: VU SA' })).toBeVisible();
+  },
 });
 
 export const MeetingRows = meta.story({
   parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { MeetingCollectionRow },
-    setup: () => ({ meetings }),
+    setup: () => ({ meetings, ROW_LIST_PANEL_CLASS }),
     template: `
-      <ul class="max-w-3xl divide-y divide-border border-y border-border bg-background text-foreground">
+      <ul class="max-w-3xl text-foreground" :class="ROW_LIST_PANEL_CLASS">
         <li v-for="(meeting, index) in meetings" :key="meeting.id">
           <MeetingCollectionRow :meeting="meeting" :pinned="index === 0" />
         </li>
@@ -158,7 +210,7 @@ export const Loading = meta.story({
   parameters: { controls: { disable: true, include: [] } },
   render: () => ({
     components: { CollectionSkeleton },
-    template: '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionSkeleton :rows="4" /></div>',
+    template: '<div class="max-w-3xl bg-background p-6 text-foreground"><CollectionSkeleton selectable :rows="4" /></div>',
   }),
 });
 
@@ -344,6 +396,7 @@ export const RequestError = meta.story({
 
 /** Old rows stay visible while new results load; only the top progress bar moves. */
 export const RefreshOverRows = meta.story({
+  tags: ['variant'],
   parameters: noControls,
   render: collectionResults('refreshing'),
 });
@@ -369,4 +422,69 @@ export const BulkSelection = meta.story({
 export const TrashActions = meta.story({
   parameters: { ...noControls, docs: { story: { inline: false, height: '360px' } } },
   render: collectionResults('trash'),
+});
+
+export const CheckboxAlignment = meta.story({
+  tags: ['variant'],
+  render: () => ({
+    components: { CollectionResults: CollectionResults as Component, CollectionPrimaryCell, CollectionRow },
+    setup() {
+      const items = [
+        { id: '1', title: 'Senatas' },
+        { id: '2', title: 'Tarpkryptinių studijų programų taryba' },
+      ];
+      const columns = [{ key: 'title', label: 'Pavadinimas' }];
+      const rowActions = () => [{ key: 'open', role: 'open', primary: true, label: 'Atverti' }];
+      return { items, columns, rowActions };
+    },
+    template: `
+      <div class="space-y-4 p-4">
+        <CollectionResults v-for="view in ['table', 'rows']" :key="view" :collection="'alignment-' + view" :view
+          :items :columns :row-actions :item-key="item => item.id" selectable has-searched
+          :is-loading="false" :is-loading-more="false" :has-more="false" :error="null"
+          :is-filtered="false" :selected-key="null" :total="items.length">
+          <template #cell="{ item }">
+            <CollectionPrimaryCell class="w-40" :title="item.title" title-lines="2" />
+          </template>
+          <template #row="{ item, actions }">
+            <CollectionRow class="px-3 py-2.5 sm:px-4" :actions>
+              <CollectionPrimaryCell class="max-w-40" :title="item.title" title-lines="2" />
+            </CollectionRow>
+          </template>
+        </CollectionResults>
+      </div>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const centre = (element: Element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    };
+
+    for (const selector of ['tbody tr', '[data-collection-key]']) {
+      const rows = [...canvasElement.querySelectorAll(selector)];
+      await expect(rows).toHaveLength(2);
+
+      for (const [index, row] of rows.entries()) {
+        const checkbox = row.querySelector('[role="checkbox"]')!;
+        const title = row.querySelector('[data-slot="collection-primary-cell"] > p')!;
+        const lineHeight = Number.parseFloat(getComputedStyle(title).lineHeight);
+        const titleBounds = title.getBoundingClientRect();
+        await expect(titleBounds.height).toBe(lineHeight * (index + 1));
+        await expect(Math.abs(centre(checkbox) - (titleBounds.top + lineHeight / 2))).toBeLessThanOrEqual(1);
+      }
+    }
+
+    const header = canvasElement.querySelector('thead')!;
+    const selectAll = header.querySelector('[role="checkbox"]')!;
+    const titleHeader = within(header as HTMLElement).getByRole('columnheader', { name: 'Pavadinimas' });
+    await expect(Math.abs(centre(selectAll) - centre(titleHeader))).toBeLessThanOrEqual(1);
+  },
+});
+
+export const CheckboxAlignmentPhone = CheckboxAlignment.extend({
+  ...phoneStory,
+  tags: ['variant'],
 });

@@ -1,5 +1,6 @@
 <template>
   <CollectionPage
+    :create-action="canCreate && !isTrash ? { label: $t('Nauja nuoroda'), href: createHref } : undefined"
     :row-actions="item => actionsFor(item)"
     :source
     collection="quickLinks"
@@ -28,12 +29,6 @@
       >
         <ArrowUpDown aria-hidden="true" />
         {{ $t('Keisti tvarką') }}
-      </Button>
-      <Button v-if="canCreate && !isTrash" as-child variant="brand" data-testid="inline-create-button">
-        <Link :href="createHref">
-          <Plus aria-hidden="true" />
-          {{ $t('Nauja nuoroda') }}
-        </Link>
       </Button>
     </template>
 
@@ -142,7 +137,7 @@
 import { Icon } from '@iconify/vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical, Link as LinkIcon, Plus, Star } from '@lucide/vue';
+import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical, Link as LinkIcon, Star } from '@lucide/vue';
 import { computed, h, ref, toRef, watch, type FunctionalComponent } from 'vue';
 
 import { useMotionAwareSortable } from '@/Composables/useMotionAwareSortable';
