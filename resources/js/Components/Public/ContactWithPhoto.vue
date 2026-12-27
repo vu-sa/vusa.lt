@@ -46,11 +46,11 @@
                 {{ ` ${showAdditionalInfo(duty)}` }}
               </span>
               <span
-                v-if="duty.languages?.some(language => language !== 'lt')"
+                v-if="duty.languages?.some(language => language !== usePage().props.app.locale)"
                 data-testid="contact-duty-languages"
-                class="ml-1 inline-block border border-border px-1 text-2xs font-bold uppercase leading-4 text-foreground"
+                class="ml-1 inline-flex items-center gap-1 align-middle"
               >
-                <span aria-hidden="true">{{ duty.languages.join(' / ') }}</span>
+                <LocaleFlag v-for="language in duty.languages" :key="language" :locale="language" />
                 <span class="sr-only">{{ $t('Kuravimo kalba') }}: {{ studyLanguagesLabel(duty.languages) }}</span>
               </span>
             </span>
@@ -155,6 +155,7 @@ import { stripHtml } from '@/Utils/html';
 import { safeHref } from '@/Utils/safeHref';
 
 import InfoPopover from '../Shared/InfoPopover.vue';
+import LocaleFlag from '../Shared/LocaleFlag.vue';
 
 import { contactPhoto, type ContactWithPhoto } from './Institutions/contactPhoto';
 

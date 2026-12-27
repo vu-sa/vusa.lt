@@ -12,9 +12,9 @@ const filterFor = (contacts: ReturnType<typeof contact>[], locale = 'lt', enable
 const ids = (filter: ReturnType<typeof filterFor>) => filter.filtered.value.map(item => item.id);
 
 describe('useContactLanguageFilter', () => {
-  it('opens on everyone in Lithuanian and on English curators in English', () => {
-    expect(ids(filterFor([lithuanian, english, mixed], 'lt'))).toEqual(['lt', 'en', 'mixed']);
-    expect(ids(filterFor([lithuanian, english, mixed], 'en'))).toEqual(['en', 'mixed']);
+  it('opens on everyone, with curators in the page language first', () => {
+    expect(ids(filterFor([lithuanian, english, mixed], 'lt'))).toEqual(['lt', 'mixed', 'en']);
+    expect(ids(filterFor([lithuanian, english, mixed], 'en'))).toEqual(['en', 'mixed', 'lt']);
   });
 
   it('lists mixed-language curators under both languages', () => {
@@ -26,11 +26,11 @@ describe('useContactLanguageFilter', () => {
     expect(ids(filter)).toEqual(['en', 'mixed']);
   });
 
-  it('lets an English visitor see everyone', () => {
-    const filter = filterFor([lithuanian, english], 'en');
+  it('puts the page language first within each section', () => {
+    const section = { key: 'a', kind: 'program' as const, name: 'a', degree: 'BA', people: [{ contact_id: 'lt', languages: ['lt'] }, { contact_id: 'en', languages: ['en'] }] };
+    const filter = useContactLanguageFilter([lithuanian, english], { enabled: true, locale: 'en', sections: [section] });
 
-    filter.language.value = 'all';
-    expect(ids(filter)).toEqual(['lt', 'en']);
+    expect(filter.sections.value[0]!.people.map(person => person.contact_id)).toEqual(['en', 'lt']);
   });
 
   it.each([

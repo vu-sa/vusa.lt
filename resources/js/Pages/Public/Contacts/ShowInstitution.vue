@@ -98,6 +98,7 @@
                 :class="controlVariants({ size: 'sm', voice: 'sentence', active: contactLanguage === option.value })"
                 @click="contactLanguage = option.value"
               >
+                <LocaleFlag v-if="option.value !== 'all'" :locale="option.value" />
                 {{ option.label }}
               </button>
             </div>
@@ -124,13 +125,12 @@
                 {{ studyLevelLabel(section.degree) }}
               </p>
             </div>
-            <ul class="grid content-start gap-3 sm:grid-cols-2">
+            <ul class="grid content-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
               <li v-for="person in section.people" :key="person.contact.id">
                 <ContactCard
                   :contact="person.contact"
                   :duties="(person.contact.duties ?? []) as ContactDuty[]"
                   :section
-                  compact
                 />
               </li>
             </ul>
@@ -167,6 +167,7 @@ import { contactPhoto, type ContactWithPhoto } from '@/Components/Public/Institu
 import ExpandableDescription from '@/Components/Public/Institutions/ExpandableDescription.vue';
 import InstitutionMeetings, { type MeetingYear } from '@/Components/Public/Institutions/InstitutionMeetings.vue';
 import SmartLink from '@/Components/Public/SmartLink.vue';
+import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { useContactLanguageFilter, type ContactLanguage } from '@/Components/Public/Institutions/useContactLanguageFilter';
 import PublicBreadcrumbs from '@/Components/Public/PublicBreadcrumbs.vue';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';

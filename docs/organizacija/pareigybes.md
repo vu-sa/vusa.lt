@@ -377,7 +377,7 @@ visa pakopa. Jame žymima **Lietuvių**, **Anglų** arba abi. Kai nenurodyta nei
 kuruojama lietuviškai.
 
 Padalinio kontaktuose, kortelėje *Kuratoriai*, kuratorius galima atsirinkti pagal kalbą. Kuruojantys keliomis
-kalbomis rodomi prie kiekvienos. Angliškame puslapyje pirmiausia rodomi kuruojantys anglų kalba.
+kalbomis rodomi prie kiekvienos. Iš pradžių matomi visi, pirmiausia – kuruojantys puslapio kalba.
 
 Nario profilyje **Pridėti pareigybę** atveria tą patį langą su jau pasirinktu nariu.
 Pareigybės paieškoje galima kartu įrašyti pareigybės ir institucijos ar padalinio žodžius,
