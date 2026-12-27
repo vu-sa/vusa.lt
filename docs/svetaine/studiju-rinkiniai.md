@@ -51,6 +51,7 @@ Puslapio viršuje spausk **Naujas studijų rinkinys** (arba eik adresu `/mano/st
 6. **Dalykų pridėjimas:**
    - Spausk **Pridėti dalyką**.
    - Įvesk dalyko pavadinimą, semestrą ir kreditų skaičių.
+   - Dalykų tvarka keičiama velkant jų korteles.
 7. Spausk **Išsaugoti**. Išsaugomi rinkinys ir jo dalykai.
 8. Atverk išsaugotą rinkinį redaguoti ir pridėk atsiliepimus prie išsaugotų dalykų.
 

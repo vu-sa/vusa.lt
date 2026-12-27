@@ -141,7 +141,7 @@ Formų sąrašo viršuje spausk **Nauja forma** (`/mano/forms/create`).
 
 Atidarius formos redagavimą per **Redaguoti formą** (`/mano/forms/{id}/edit`):
 
-- **Laukų tvarkos keitimas**: spausk **Keisti tvarką** ir vilk laukus į norimą poziciją.
+- **Laukų tvarkos keitimas**: spausk **Keisti tvarką** ir vilk laukus į norimą poziciją arba naudok rodykles.
 - **Laukų atnaujinimas**: atverk lauką ir patikslink jo pavadinimą ar paaiškinimą.
 - Formos duomenys ir laukai išsaugomi kartu. Jei pakeitimų išsaugoti nepavyksta, anksčiau išsaugota forma, jos laukai ir atsakymai išlieka.
 - Jei forma jau turi registracijų, formos viršuje rodomas informacinis pranešimas, kad laukų pridėti ar šalinti nebegalima. Kas dar ribojama – [Atsakymų vientisumo apsauga](#vientisumas).
