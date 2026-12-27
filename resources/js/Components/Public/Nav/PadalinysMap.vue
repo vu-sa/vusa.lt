@@ -12,18 +12,12 @@ import { computed, ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { usePage } from '@inertiajs/vue3';
 import { useDark } from '@vueuse/core';
 import type * as Leaflet from 'leaflet';
-import type { CircleMarker, FeatureGroup, Map as LeafletMap, Marker, TileLayer } from 'leaflet';
+import type { Layer, LeafletMap, TileLayer } from 'leaflet';
 import type { MarkerClusterGroup } from 'leaflet.markercluster';
 
 import { useAccessibilityPreferences } from '@/Composables/useAccessibilityPreferences';
 
 type LeafletApi = typeof Leaflet;
-type FacultyMarker = Marker | CircleMarker;
-type FacultyClusterGroup = MarkerClusterGroup<FacultyMarker> & FeatureGroup;
-type ZoomTransitionMap = LeafletMap & {
-  _animatingZoom?: boolean;
-  _onZoomTransitionEnd?: () => void;
-};
 
 interface DropdownOption {
   label: string;
@@ -56,9 +50,9 @@ const emit = defineEmits<{
 
 // Importing leaflet dynamically to avoid SSR issues
 let L: LeafletApi | null = null;
-let leafletMap: ZoomTransitionMap | null = null;
-let markers: FacultyMarker[] = [];
-let markerClusterGroup: FacultyClusterGroup | null = null;
+let leafletMap: LeafletMap | null = null;
+let markers: Layer[] = [];
+let markerClusterGroup: MarkerClusterGroup<Layer> | null = null;
 let suppressMarkerClicksUntil = 0;
 
 const hoveredLocation = ref<DropdownOption | null>(null);
@@ -169,7 +163,7 @@ watch(isDark, (newIsDark) => {
   if (L && leafletMap && tileLayer) {
     tileLayer.remove();
 
-    tileLayer = L.tileLayer(newIsDark ? mapTileUrls.dark : mapTileUrls.light, {
+    tileLayer = new L.TileLayer(newIsDark ? mapTileUrls.dark : mapTileUrls.light, {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
       subdomains: 'abcd',
       maxZoom: 19,
@@ -182,9 +176,9 @@ let isInitializingMap = false;
 let disposed = false;
 
 /** Leaflet leaves its zoom timer alive after `remove()`, so finish an active transition first. */
-const removeMapSafely = (instance: ZoomTransitionMap): void => {
+const removeMapSafely = (instance: LeafletMap): void => {
   if (instance._animatingZoom) {
-    instance._onZoomTransitionEnd?.();
+    instance._onZoomTransitionEnd();
   }
   instance.remove();
 };
@@ -209,8 +203,7 @@ const initializeOrUpdateMap = async () => {
     mapCreationAttempted.value = true;
 
     // Dynamically import Leaflet and Leaflet.MarkerCluster
-    const leaflet = await import('leaflet') as LeafletApi & { default: LeafletApi };
-    L = leaflet.default;
+    L = await import('leaflet');
 
     const { MarkerClusterGroup } = await import('leaflet.markercluster');
     await import('leaflet/dist/leaflet.css');
@@ -227,7 +220,7 @@ const initializeOrUpdateMap = async () => {
       }
 
       // Center on Vilnius
-      leafletMap = L.map('padalinys-leaflet-map', {
+      leafletMap = new L.LeafletMap('padalinys-leaflet-map', {
         zoomAnimation: !isReducedMotion.value,
         fadeAnimation: !isReducedMotion.value,
         markerZoomAnimation: !isReducedMotion.value,
@@ -239,38 +232,37 @@ const initializeOrUpdateMap = async () => {
       }).setView(previousView?.center ?? [54.683333, 25.286944], previousView?.zoom ?? 13);
 
       // Add tile layer based on current theme
-      tileLayer = L.tileLayer(isDark.value ? mapTileUrls.dark : mapTileUrls.light, {
+      tileLayer = new L.TileLayer(isDark.value ? mapTileUrls.dark : mapTileUrls.light, {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
         subdomains: 'abcd',
         maxZoom: 19,
       }).addTo(leafletMap);
 
       // Add custom attribution control in a more subtle way
-      L.control.attribution({
+      new L.AttributionControl({
         position: 'bottomright',
         prefix: '',
       }).addAttribution('© <a href="https://www.openstreetmap.org/copyright" class="text-xs opacity-70">OpenStreetMap</a>').addTo(leafletMap);
 
       // Add custom zoom control in a more subtle position
-      L.control.zoom({
+      new L.ZoomControl({
         position: 'bottomright',
       }).addTo(leafletMap);
 
-      // The bundled declarations inherit from Leaflet 2's FeatureGroup.
-      markerClusterGroup = new MarkerClusterGroup<FacultyMarker>({
+      markerClusterGroup = new MarkerClusterGroup<Layer>({
         animate: !isReducedMotion.value,
         animateAddingMarkers: !isReducedMotion.value,
         showCoverageOnHover: false,
         maxClusterRadius: 40,
         iconCreateFunction(cluster) {
           const count = cluster.getChildCount();
-          return L.divIcon({
+          return new L.DivIcon({
             html: `<div class="marker-cluster-icon">+${count}</div>`,
             className: 'marker-cluster',
-            iconSize: L.point(36, 36),
+            iconSize: new L.Point(36, 36),
           });
         },
-      }) as FacultyClusterGroup;
+      });
 
       // Prevent a rapid second cluster click from landing on a newly revealed tenant marker.
       markerClusterGroup.on('clusterclick', () => {
@@ -320,12 +312,12 @@ const updateMapMarkers = (fitView = true) => {
     if (!location) return;
 
     // Create marker based on whether we have an avatar image
-    let marker: FacultyMarker;
+    let marker: Layer;
     const isActive = isActivePadalinys(option.key);
     const avatarUrl = option.primary_institution?.image_url;
 
     if (avatarUrl) {
-      const customIcon = L.divIcon({
+      const customIcon = new L.DivIcon({
         className: 'custom-map-marker',
         html: renderAvatarToHTML(option, isActive),
         iconSize: [32, 32],
@@ -333,12 +325,12 @@ const updateMapMarkers = (fitView = true) => {
       });
 
       // Replacing a focused marker after cluster zoom can close the hover-driven popover.
-      marker = L.marker([location.lat, location.lng], { icon: customIcon, keyboard: false });
+      marker = new L.Marker([location.lat, location.lng], { icon: customIcon, keyboard: false });
     }
     else {
       // Fallback to minimal circle marker
       const markerColor = isActive ? '#ef4444' : (isDark.value ? '#94a3b8' : '#64748b');
-      marker = L.circleMarker([location.lat, location.lng], {
+      marker = new L.CircleMarker([location.lat, location.lng], {
         radius: 8,
         fillColor: markerColor,
         color: isDark.value ? '#1e293b' : '#fff',
@@ -349,8 +341,8 @@ const updateMapMarkers = (fitView = true) => {
     }
 
     // Add hover and click events
-    marker.on('mouseover', () => setHoveredLocation(option));
-    marker.on('mouseout', () => setHoveredLocation(null));
+    marker.on('pointerover', () => setHoveredLocation(option));
+    marker.on('pointerout', () => setHoveredLocation(null));
     marker.on('click', () => {
       if (Date.now() < suppressMarkerClicksUntil) return;
       props.onFacultySelect(option.key);
@@ -373,7 +365,7 @@ const updateMapMarkers = (fitView = true) => {
   // If we have markers, fit the map to show all of them
   if (!fitView) return;
   if (markers.length > 0) {
-    const group = L.featureGroup(markers);
+    const group = new L.FeatureGroup(markers);
     leafletMap.fitBounds(group.getBounds(), {
       animate: !isReducedMotion.value,
       padding: [30, 30],
