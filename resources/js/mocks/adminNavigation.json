@@ -180,7 +180,13 @@
           "routeParams": [],
           "entityType": "institution",
           "description": "shell.section_descriptions.institucijos",
-          "collectionActions": [],
+          "collectionActions": [
+            {
+              "key": "merge",
+              "label": "shell.actions.merge.title",
+              "target": "merge"
+            }
+          ],
           "matches": [
             "institutions.*"
           ]
@@ -841,7 +847,13 @@
           "routeParams": [],
           "entityType": "institution",
           "description": "shell.section_descriptions.institucijos",
-          "collectionActions": [],
+          "collectionActions": [
+            {
+              "key": "merge",
+              "label": "shell.actions.merge.title",
+              "target": "merge"
+            }
+          ],
           "matches": [
             "institutions.*"
           ]

@@ -3,6 +3,7 @@ doc_status: reviewed
 title: Institucijos
 last_reviewed: 2026-12-25
 tests:
+  - tests/Feature/Admin/Management/InstitutionMergeTest.php
   - tests/Feature/Admin/Taxonomies/TypeControllerTest.php
   - tests/Feature/Meetings/MeetingKindTest.php
   - tests/Feature/Search/ListFreshnessTest.php
@@ -75,6 +76,14 @@ puslapį `/mano/institutions/{id}`.
 ## Kaip tai veikia
 
 Institucijų sąraše pavadinimai ir tipai rodomi pasirinkta Mano VU SA kalba. Jei vertimo nėra, rodomas lietuviškas arba kitas turimas pavadinimas. Padalinio trumpinys nesikeičia perjungus kalbą.
+
+### Institucijų sujungimas {#sujungimas}
+
+Superadministratoriai gali sujungti to paties padalinio institucijas. Institucijų sąraše atverk eilutės meniu ir spausk **Sujungti**, arba pažymėk kelias institucijas ir pasirink **Sujungti**. Pasirink, kuri institucija liks.
+
+Pareigybės, posėdžiai, dokumentai ir kiti susieti įrašai perkeliami į paliekamą instituciją. Išlieka jos tipai, kontaktai ir nuotraukos. Kiti institucijų įrašai ir jų nuotraukos ištrinami visam laikui.
+
+<ChangelogNote date="2026-12-27" title="Institucijų sujungimas" />
 
 ### Institucijos puslapis {#puslapis}
 

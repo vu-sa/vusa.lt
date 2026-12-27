@@ -1,0 +1,145 @@
+<?php
+
+use App\Actions\Duties\CreateDuty;
+use App\Models\Cadence;
+use App\Models\Document;
+use App\Models\Duty;
+use App\Models\Institution;
+use App\Models\InstitutionFollow;
+use App\Models\InstitutionLink;
+use App\Models\Meeting;
+use App\Models\Pivots\Dutiable;
+use App\Models\Tenant;
+use App\Services\PublicUrlService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+pest()->use(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    $this->tenant = Tenant::query()->firstOrFail();
+    $this->admin = makeAdminUser($this->tenant);
+    $this->target = Institution::factory()->for($this->tenant)->create(['alias' => 'kept-council', 'is_active' => true]);
+    $this->source = Institution::factory()->for($this->tenant)->create(['alias' => 'former-council', 'is_active' => true]);
+    $this->payload = ['target_institution_id' => $this->target->id, 'source_institution_ids' => [$this->source->id]];
+});
+
+test('moves history and shared relations to the surviving institution', function (): void {
+    $duty = Duty::factory()->for($this->source)->create();
+    $term = Dutiable::factory()->forDuty($duty)->ended()->create();
+    $trashedDuty = Duty::factory()->for($this->source)->create();
+    $trashedDuty->delete();
+    $document = Document::factory()->for($this->source)->create();
+    $meeting = Meeting::factory()->create();
+    $meeting->institutions()->syncWithoutDetaching([$this->source->id, $this->target->id]);
+    $this->tenant->update(['primary_institution_id' => $this->source->id]);
+    $actor = $this->admin;
+    $actor->followedInstitutions()->attach([$this->source->id, $this->target->id]);
+    InstitutionLink::factory()->create(['source_institution_id' => $this->source->id, 'target_institution_id' => $this->target->id]);
+
+    asUser($actor)->post(route('institutions.mergeInstitutions'), $this->payload)
+        ->assertRedirect(route('institutions.show', $this->target))->assertSessionHas('success');
+
+    expect(Institution::withTrashed()->find($this->source->id))->toBeNull()
+        ->and($duty->fresh()->institution_id)->toBe($this->target->id)
+        ->and($term->fresh()->duty_id)->toBe($duty->id)
+        ->and($trashedDuty->fresh()->institution_id)->toBe($this->target->id)
+        ->and($trashedDuty->fresh()->trashed())->toBeTrue()
+        ->and($document->fresh()->institution_id)->toBe($this->target->id)
+        ->and($meeting->institutions()->whereKey($this->target->id)->count())->toBe(1)
+        ->and(InstitutionFollow::where('institution_id', $this->target->id)->where('user_id', $actor->id)->count())->toBe(1)
+        ->and($this->tenant->fresh()->primary_institution_id)->toBe($this->target->id)
+        ->and($this->target->incomingLinks()->count())->toBe(0)
+        ->and($this->target->fresh()->alias)->toBe('kept-council')
+        ->and(app(PublicUrlService::class)->institutionAliasDestination('former-council', 'en'))->toBe($this->target->publicUrl('en'));
+    $this->assertDatabaseHas('activity_log', ['subject_id' => $this->target->id, 'causer_id' => $actor->id, 'event' => 'institutions_merged']);
+    asUser($actor)->post(route('institutions.mergeInstitutions'), $this->payload)
+        ->assertSessionHasErrors('source_institution_ids.0');
+
+    expect(fn () => app(CreateDuty::class)->execute([
+        'institution_id' => $this->source->id,
+        'name' => ['lt' => 'Nauja pareigybė'],
+        'contacts_grouping' => 'none',
+    ], $actor))->toThrow(ValidationException::class);
+    $this->assertDatabaseMissing('duties', ['institution_id' => $this->source->id]);
+});
+
+test('rejects a conflicting merge without moving data', function (): void {
+    $duty = Duty::factory()->for($this->source)->create();
+    foreach ([$this->source, $this->target] as $index => $institution) {
+        Cadence::factory()->for($institution)->create(['start_date' => '2025-01-01', 'end_date' => '2025-12-0'.($index + 1)]);
+    }
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
+        ->assertSessionHasErrors(['source_institution_ids' => __('institutions.merge.cadences')]);
+
+    expect($this->source->fresh())->not->toBeNull()
+        ->and($duty->fresh()->institution_id)->toBe($this->source->id);
+});
+
+test('combines equivalent cadences and preserves secretary assignments', function (): void {
+    $dates = ['start_date' => '2025-01-01', 'end_date' => '2025-12-01'];
+    $kept = Cadence::factory()->for($this->target)->create($dates);
+    $duplicate = Cadence::factory()->for($this->source)->create($dates);
+    $this->source->secretaryAssignments()->create(['cadence_id' => $duplicate->id, 'user_id' => $this->admin->id]);
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
+        ->assertRedirect(route('institutions.show', $this->target));
+
+    expect(Cadence::find($duplicate->id))->toBeNull()
+        ->and($this->target->secretaryAssignments()->sole()->cadence_id)->toBe($kept->id);
+});
+
+test('restricts candidate search and submission to super admins and the same unit', function (): void {
+    $outside = Institution::factory()->create(['alias' => 'another-council']);
+    $url = route('api.v1.admin.mergeCandidates.index', [
+        'type' => 'institutions',
+        'source_ids' => [$this->source->id],
+        'query' => 'council',
+    ]);
+    $member = makeUser($this->tenant);
+    asUser($member)->getJson($url)->assertForbidden();
+    asUser($member)->post(route('institutions.mergeInstitutions'), $this->payload)->assertForbidden();
+    asUser($this->admin)->getJson($url)->assertOk()->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $this->target->id);
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), [
+        ...$this->payload, 'source_institution_ids' => [$outside->id],
+    ])->assertSessionHasErrors(['source_institution_ids' => __('institutions.merge.tenant')]);
+});
+
+test('rejects duplicate ids, self merges and trashed institutions', function (): void {
+    $url = route('institutions.mergeInstitutions');
+    asUser($this->admin)->post($url, [...$this->payload, 'source_institution_ids' => [$this->source->id, $this->source->id]])
+        ->assertSessionHasErrors('source_institution_ids.1');
+    asUser($this->admin)->post($url, [...$this->payload, 'source_institution_ids' => [$this->target->id]])
+        ->assertSessionHasErrors('source_institution_ids.0');
+    DB::table('institutions')->where('id', $this->source->id)->update(['deleted_at' => now()]);
+    asUser($this->admin)->post($url, $this->payload)->assertSessionHasErrors('source_institution_ids.0');
+});
+
+test('rejects moving an assigned duty into an inactive institution', function (): void {
+    $this->target->update(['is_active' => false]);
+    $duty = Duty::factory()->for($this->source)->create();
+    Dutiable::factory()->forDuty($duty)->active()->create();
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
+        ->assertSessionHasErrors(['source_institution_ids' => __('institutions.merge.inactive')]);
+
+    expect($duty->fresh()->institution_id)->toBe($this->source->id)
+        ->and($this->source->fresh())->not->toBeNull();
+});
+
+test('rejects conflicting access links and rolls back preceding changes', function (): void {
+    $third = Institution::factory()->for($this->tenant)->create();
+    $cadence = Cadence::factory()->for($this->source)->create();
+    InstitutionLink::factory()->create(['source_institution_id' => $this->source->id, 'target_institution_id' => $third->id, 'mutual' => false]);
+    InstitutionLink::factory()->create(['source_institution_id' => $this->target->id, 'target_institution_id' => $third->id, 'mutual' => true]);
+
+    asUser($this->admin)->post(route('institutions.mergeInstitutions'), $this->payload)
+        ->assertSessionHasErrors(['source_institution_ids' => __('institutions.merge.links')]);
+
+    expect($cadence->fresh()->institution_id)->toBe($this->source->id)
+        ->and($this->source->outgoingLinks()->count())->toBe(1)
+        ->and($this->target->outgoingLinks()->count())->toBe(1);
+});

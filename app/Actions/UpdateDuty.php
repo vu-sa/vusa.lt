@@ -34,7 +34,12 @@ class UpdateDuty
         DB::transaction(function () use ($duty, $data, $actor): void {
             $relatedDuties = Duty::query()->whereKey($data['ex_officio_target_duty_ids'] ?? [])
                 ->orWhereHas('exOfficioTargetDuties', fn ($query) => $query->whereKey($duty->id))->get();
-            $this->assignments->lockDuties($relatedDuties->push($duty), [$data['institution_id']]);
+            $institutions = $this->assignments->lockDuties($relatedDuties->push($duty), [$data['institution_id']]);
+            $institution = $institutions->get($data['institution_id']);
+            if ($institution === null || $institution->trashed()) {
+                throw ValidationException::withMessages(['institution_id' => __('validation.exists', ['attribute' => __('forms.fields.institution')])]);
+            }
+
             $duty->refreshForUpdate();
             $institutionChanged = $duty->institution_id !== $data['institution_id'];
             if ($institutionChanged && $actor === null) {

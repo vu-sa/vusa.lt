@@ -1,0 +1,298 @@
+<?php
+
+namespace App\Actions\Institutions;
+
+use App\Actions\ForgetUserAccess;
+use App\Actions\ProjectDutyResponsibilities;
+use App\Actions\ResyncTaskAssigneesForCadence;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Jobs\CleanMergedInstitutionMedia;
+use App\Listeners\QueueMailingListSync;
+use App\Models\Document;
+use App\Models\Duty;
+use App\Models\Institution;
+use App\Models\InstitutionCheckIn;
+use App\Models\Meeting;
+use App\Models\Pivots\Dutiable;
+use App\Models\ResponsibilityGrant;
+use App\Models\User;
+use App\Services\ContentResolution\ContentPartResolver;
+use App\Services\Duties\DutyAssignmentService;
+use App\Services\InstitutionRelationService;
+use App\Services\Meetings\GanttTimelineBounds;
+use App\Services\PublicUrlService;
+use App\Services\ResponsibilityResolver;
+use App\Support\MergeRepointer;
+use App\Support\MorphMap;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
+final class MergeInstitutions
+{
+    public const array REPOINT = [
+        ['duties', 'institution_id'],
+        ['documents', 'institution_id'],
+        ['institution_activity_requests', 'institution_id'],
+        ['institution_check_ins', 'institution_id'],
+        ['tenants', 'primary_institution_id'],
+    ];
+
+    public const array PIVOTS = [
+        'institution_follows' => ['user_id'],
+        'institution_meeting' => ['meeting_id'],
+        'institution_problem' => ['problem_id'],
+        'institution_secretaries' => ['cadence_id', 'user_id'],
+        'institution_study_program' => ['study_program_id'],
+    ];
+
+    private const array MORPHS = [
+        'activity_log' => ['subject', 'root_subject'],
+        'comments' => ['commentable'],
+        'fileable_files' => ['fileable'],
+        'public_urls' => ['urlable'],
+        'tasks' => ['taskable'],
+    ];
+
+    /** @param list<string> $sourceIds */
+    public static function execute(string $targetId, array $sourceIds, User $actor): Institution
+    {
+        Gate::forUser($actor)->authorize('merge', Institution::class);
+        $ids = [$targetId, ...$sourceIds];
+        if ($sourceIds === [] || count(array_unique($ids)) !== count($ids)) {
+            self::reject('invalid');
+        }
+
+        return DB::transaction(function () use ($ids, $targetId, $sourceIds, $actor): Institution {
+            $duties = Duty::withTrashed()->whereIn('institution_id', $ids)->get();
+            app(DutyAssignmentService::class)->lockDuties($duties, $ids);
+            $records = Institution::query()->with(['tenant', 'types'])->whereKey($ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $target = $records->get($targetId);
+            if ($target === null || $records->count() !== count($ids)) {
+                self::reject('invalid');
+            }
+
+            $sources = $records->except([$targetId]);
+            foreach ($sources as $source) {
+                if (($reason = self::incompatibility($target, $source, lockTerms: true)) !== null) {
+                    self::reject($reason);
+                }
+            }
+
+            $dutyIds = Duty::withTrashed()->whereIn('institution_id', $ids)->orderBy('id')->lockForUpdate()->pluck('id')->all();
+            $scopedDutyIds = ResponsibilityGrant::dutyIdsQuery(ResponsibilityGrant::query()
+                ->where('scope_type', MorphMap::alias(Institution::class))->whereIn('scope_id', $sourceIds))
+                ->pluck('duty_id');
+            $holders = Dutiable::query()->whereIn('duty_id', $scopedDutyIds->merge($dutyIds)->unique())
+                ->where('dutiable_type', MorphMap::alias(User::class))->pluck('dutiable_id');
+            $secretaries = DB::table('institution_secretaries')->whereIn('institution_id', $ids)->pluck('user_id');
+            $affected = [
+                'meetings' => DB::table('institution_meeting')->whereIn('institution_id', $ids)->pluck('meeting_id')->unique(),
+                'documents' => DB::table('documents')->whereIn('institution_id', $sourceIds)->pluck('id'),
+                'checkIns' => DB::table('institution_check_ins')->whereIn('institution_id', $sourceIds)->pluck('id'),
+            ];
+
+            self::moveCadences($targetId, $ids);
+            self::moveLinks($targetId, $ids);
+            self::moveHandoffs($targetId, $ids);
+
+            foreach ($sources as $source) {
+                self::moveReferences($target, $source, $ids);
+                if ($source->forceDeleteBlockedReason() !== null) {
+                    self::reject('invalid');
+                }
+
+                $mediaIds = $source->media()->pluck('id')->all();
+                if ($mediaIds !== []) {
+                    CleanMergedInstitutionMedia::dispatch($source->id, $mediaIds)->afterCommit();
+                }
+                $source->forceDeleteQuietly();
+            }
+
+            app(ResponsibilityResolver::class)->flush();
+            ProjectDutyResponsibilities::forDuties($dutyIds);
+            ResyncTaskAssigneesForCadence::forInstitution($target);
+            ForgetUserAccess::execute($holders->merge($secretaries));
+            InstitutionRelationService::flush();
+
+            activity()->performedOn($target)->causedBy($actor)->event('institutions_merged')
+                ->withProperties(['merged' => $sources->values()->map(fn (Institution $source): array => [
+                    'id' => $source->id,
+                    'name' => $source->getTranslations('name'),
+                ])->all()])->log('institutions_merged');
+
+            DB::afterCommit(function () use ($target, $sources, $dutyIds, $holders, $affected): void {
+                Cache::forget(HandleInertiaRequests::TENANTS_CACHE_KEY);
+                Cache::tags([ContentPartResolver::CACHE_TAG])->flush();
+                GanttTimelineBounds::forget();
+                foreach ($sources as $source) {
+                    $source->unsearchable();
+                    Institution::removeFromPublicSearch($source->id);
+                }
+                $target->refresh()->searchable();
+                $target->syncPublicSearchIndex();
+                Duty::query()->whereKey($dutyIds)->chunkById(200, fn ($rows) => $rows->searchable());
+                User::query()->whereKey($holders->unique()->values()->all())->chunkById(200, fn ($rows) => $rows->searchable());
+                Document::query()->whereKey($affected['documents']->all())->chunkById(200, fn ($rows) => $rows->searchable());
+                InstitutionCheckIn::query()->whereKey($affected['checkIns']->all())->chunkById(200, fn ($rows) => $rows->searchable());
+                Meeting::query()->whereKey($affected['meetings']->values()->all())->each(function (Meeting $meeting): void {
+                    $meeting->refreshTitle();
+                    $meeting->searchable();
+                    $meeting->syncPublicSearchIndex();
+                    $meeting->agendaItems()->withSearchableRelations()->get()->searchable();
+                });
+                QueueMailingListSync::queueSync();
+            });
+
+            return $target;
+        }, 3);
+    }
+
+    public static function incompatibility(Institution $target, Institution $source, bool $lockTerms = false): ?string
+    {
+        if ($target->tenant_id !== $source->tenant_id) {
+            return 'tenant';
+        }
+
+        if ($target->governance_scope !== $source->governance_scope || $target->has_public_meetings !== $source->has_public_meetings) {
+            return 'visibility';
+        }
+
+        if (! $target->is_active && Dutiable::query()->notEnded()->whereIn('duty_id', Duty::withTrashed()
+            ->whereIn('institution_id', [$target->id, $source->id])->select('id'))
+            ->when($lockTerms, fn ($query) => $query->lockForUpdate())->first(['id']) !== null) {
+            return 'inactive';
+        }
+
+        return null;
+    }
+
+    /** @param list<string> $ids */
+    private static function moveReferences(Institution $target, Institution $source, array $ids): void
+    {
+        $from = $source->id;
+        $to = $target->id;
+        foreach (self::REPOINT as [$table, $column]) {
+            DB::table($table)->where($column, $from)->update([$column => $to, 'updated_at' => DB::raw('updated_at')]);
+        }
+        foreach (self::PIVOTS as $table => $keys) {
+            MergeRepointer::deduped($table, 'institution_id', $keys, $to, $from);
+        }
+        $alias = $source->getMorphClass();
+        foreach (self::MORPHS as $table => $morphs) {
+            foreach ($morphs as $morph) {
+                MergeRepointer::morph($table, $morph, null, $alias, $to, $from);
+            }
+        }
+        MergeRepointer::morph('responsibility_grants', 'grantee', ['role_id', 'scope_type', 'scope_id'], $alias, $to, $from);
+        MergeRepointer::morph('responsibility_grants', 'scope', ['role_id', 'grantee_type', 'grantee_id'], $alias, $to, $from);
+
+        foreach (['learning_audiences', 'mailing_list_sources'] as $table) {
+            DB::table($table)->where('type', 'institution')->where('source_id', $from)->update(['source_id' => $to]);
+        }
+
+        if (filled($source->alias) && $source->alias !== $target->alias
+            && ! Institution::query()->whereNotIn('id', $ids)->where('alias', $source->alias)->exists()) {
+            foreach (['lt', 'en'] as $locale) {
+                $url = $source->publicUrl($locale);
+                if ($url !== null) {
+                    app(PublicUrlService::class)->recordLegacyUrl($target, $locale, $url);
+                }
+            }
+        }
+    }
+
+    /** @param list<string> $ids */
+    private static function moveCadences(string $target, array $ids): void
+    {
+        $cadences = DB::table('cadences')->whereIn('institution_id', $ids)->lockForUpdate()->get()
+            ->sortBy(fn (object $row): array => [$row->start_date, $row->institution_id !== $target, $row->id]);
+        if ($cadences->isNotEmpty() && DB::table('institution_secretaries')
+            ->whereIn('institution_id', $ids)->whereIn('cadence_id', DB::table('cadences')->whereNull('institution_id')->select('id'))->exists()) {
+            self::reject('cadences');
+        }
+
+        $previous = null;
+        foreach ($cadences as $row) {
+            if ($previous !== null && $previous->end_date >= $row->start_date) {
+                foreach (['start_date', 'end_date', 'start_meeting_id', 'end_meeting_id'] as $field) {
+                    if ($previous->{$field} !== $row->{$field}) {
+                        self::reject('cadences');
+                    }
+                }
+                MergeRepointer::deduped('institution_secretaries', 'cadence_id', ['institution_id', 'user_id'], $previous->id, $row->id);
+                DB::table('cadences')->where('id', $row->id)->delete();
+
+                continue;
+            }
+
+            DB::table('cadences')->where('id', $row->id)->update(['institution_id' => $target, 'updated_at' => DB::raw('updated_at')]);
+            $previous = $row;
+        }
+    }
+
+    /** @param list<string> $ids */
+    private static function moveLinks(string $target, array $ids): void
+    {
+        $rows = DB::table('institution_links')->whereIn('source_institution_id', $ids)
+            ->orWhereIn('target_institution_id', $ids)->orderBy('id')->lockForUpdate()->get();
+        $seen = [];
+        foreach ($rows->sortBy(fn (object $row): bool => $row->source_institution_id !== $target && $row->target_institution_id !== $target) as $row) {
+            $from = in_array($row->source_institution_id, $ids, true) ? $target : $row->source_institution_id;
+            $to = in_array($row->target_institution_id, $ids, true) ? $target : $row->target_institution_id;
+            $other = $from === $target ? $to : $from;
+            $details = [$row->mutual || $from === $target, $row->kind, (bool) $row->mutual, json_decode($row->passes ?? 'null', true)];
+
+            if ($from !== $to && isset($seen[$other]) && $seen[$other] != $details) {
+                self::reject('links');
+            }
+            if ($from === $to || isset($seen[$other])) {
+                DB::table('institution_links')->where('id', $row->id)->delete();
+
+                continue;
+            }
+            DB::table('institution_links')->where('id', $row->id)->update([
+                'source_institution_id' => $from,
+                'target_institution_id' => $to,
+                'updated_at' => DB::raw('updated_at'),
+            ]);
+            $seen[$other] = $details;
+        }
+    }
+
+    /** @param list<string> $ids */
+    private static function moveHandoffs(string $target, array $ids): void
+    {
+        $rows = DB::table('agenda_item_handoffs')->whereIn('institution_id', $ids)->orderBy('id')->lockForUpdate()->get();
+        $seen = [];
+        foreach ($rows->sortBy(fn (object $row): bool => $row->institution_id !== $target) as $row) {
+            $details = [$row->agenda_item_id, $row->dismissed_at, $row->dismissed_by, $row->notified_at];
+            if (isset($seen[$row->origin_item_id])) {
+                if ($seen[$row->origin_item_id] !== $details) {
+                    self::reject('handoffs');
+                }
+                DB::table('agenda_item_handoffs')->where('id', $row->id)->delete();
+
+                continue;
+            }
+            DB::table('agenda_item_handoffs')->where('id', $row->id)->update(['institution_id' => $target, 'updated_at' => DB::raw('updated_at')]);
+            $seen[$row->origin_item_id] = $details;
+        }
+    }
+
+    private static function reject(string $reason): never
+    {
+        $message = match ($reason) {
+            'tenant' => __('institutions.merge.tenant'),
+            'visibility' => __('institutions.merge.visibility'),
+            'inactive' => __('institutions.merge.inactive'),
+            'cadences' => __('institutions.merge.cadences'),
+            'links' => __('institutions.merge.links'),
+            'handoffs' => __('institutions.merge.handoffs'),
+            default => __('institutions.merge.invalid'),
+        };
+
+        throw ValidationException::withMessages(['source_institution_ids' => $message]);
+    }
+}

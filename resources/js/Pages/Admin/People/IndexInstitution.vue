@@ -93,6 +93,10 @@
     </template>
 
     <template #bulk-actions="{ selected, clear }">
+      <Button v-if="canMergeSelection(selected)" variant="outline" voice="sentence" @click="openMerge(selected)">
+        <Merge aria-hidden="true" />
+        {{ $t('common.merge') }}
+      </Button>
       <Button
         v-if="selected.some(item => !isFollowed(item) && canFollow(item))"
         variant="outline"
@@ -146,13 +150,16 @@
     </template>
   </CollectionPage>
 
+  <MergeRecordsDialog :open="mergeRecords.length > 0" type="institutions" :records="mergeRecords"
+    :submit-url="route('institutions.mergeInstitutions')" target-field="target_institution_id"
+    source-field="source_institution_ids" @close="mergeRecords = []" @merged="finishMerge" />
   <CollectionConfirmAction :dialog="actions.dialog.value" @confirm="actions.confirm" @cancel="actions.pending.value = null" />
 </template>
 
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { Trash2, Pencil, Eye, EyeOff, Calendar as CalendarIcon, ExternalLink } from '@lucide/vue';
+import { Trash2, Pencil, Eye, EyeOff, Merge, Calendar as CalendarIcon, ExternalLink } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import { useAdminNavigation } from '@/Composables/useAdminNavigation';
@@ -169,6 +176,7 @@ import { EmptyState, StatusBadge } from '@/Components/Patterns';
 import InstitutionTitleCell from '@/Components/Institutions/InstitutionTitleCell.vue';
 import InstitutionMembersSummary from '@/Components/Institutions/InstitutionMembersSummary.vue';
 import InstitutionPreview from '@/Components/Institutions/InstitutionPreview.vue';
+import MergeRecordsDialog, { type MergeRecord } from '@/Components/Merge/MergeRecordsDialog.vue';
 import { Button } from '@/Components/ui/button';
 import { institutionActivityStatuses, operatingStatuses, statusFor } from '@/Constants/statusIcons';
 import { useActionWindow } from '@/Composables/useActionWindow';
@@ -212,7 +220,7 @@ const isTrash = isTrashView();
 const canCreate = computed(() => Boolean(page.props.auth?.can?.create?.institution));
 const canForceDelete = computed(() => Boolean(page.props.auth?.can?.forceDelete?.institution));
 
-const { activeWorkspace } = useAdminNavigation();
+const { activeWorkspace, hasCollectionAction } = useAdminNavigation();
 const eyebrow = computed(() => $t(activeWorkspace.value?.label ?? 'shell.workspaces.atstovavimas.title'));
 
 // --- Mano ir sekamos ---------------------------------------------------------------------------
@@ -224,6 +232,27 @@ const followedIds = ref(new Set(props.followedInstitutionIds));
 const followedOnly = ref(!attentionOnly.value && !mineOnly.value && new URLSearchParams(window.location.search).get('followed') === '1');
 const selection = ref<string[]>([]);
 const subscriptions = useInstitutionSubscription();
+const canMerge = computed(() => !isTrash && hasCollectionAction('institutions.index', 'merge'));
+const mergeRecords = ref<MergeRecord[]>([]);
+
+function canMergeSelection(records: InstitutionRow[]): boolean {
+  return canMerge.value && records.length >= 2 && records.length <= 21
+    && records.every(record => record.tenant_id === records[0]?.tenant_id);
+}
+
+function openMerge(records: InstitutionRow[]): void {
+  mergeRecords.value = records.map(record => ({
+    id: record.id,
+    label: nameOf(record),
+    context: [record.tenant_shortname, $t(isInactive(record) ? 'institutions.merge.inactive_status' : 'institutions.merge.active')].filter(Boolean).join(' · '),
+  }));
+}
+
+function finishMerge(): void {
+  mergeRecords.value = [];
+  selection.value = [];
+  source.refresh();
+}
 
 // Empty subsets still filter: an empty list is the honest answer, and `id:=[]` is not valid syntax.
 const subsetFilter = computed(() => {
@@ -355,6 +384,7 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTra
       { key: 'open', label: $t('common.open'), href: route('institutions.show', institution.id), role: 'open' as const, primary: true },
       ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('institutions.edit', institution.id) }] : []),
       ...(rowAbilities.can(institution.id, 'delete') ? [{ key: `delete:${institution.id}:${nameOf(institution)}`, label: $t('common.delete'), icon: Trash2, destructive: true }] : []),
+      ...(canMerge.value ? [{ key: 'merge', label: $t('common.merge'), icon: Merge }] : []),
       ...(canRecordActivity(institution)
         ? [{ key: 'activity', group: 'work' as const, label: $t('Fiksuoti veiklą'), icon: CalendarIcon }]
         : []),
@@ -377,6 +407,10 @@ const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTra
     ];
 
 function onRowAction(key: string, institution: InstitutionRow): void {
+  if (key === 'merge' && canMerge.value) {
+    openMerge([institution]);
+    return;
+  }
   if (key === 'activity' && canRecordActivity(institution)) {
     actionWindow.open({
       flow: 'institution.report',

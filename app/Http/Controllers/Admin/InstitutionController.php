@@ -8,10 +8,12 @@ use App\Actions\GetInstitutionIdsUserServes;
 use App\Actions\GetTenantsForUpserts;
 use App\Actions\GetUserTenantShortnames;
 use App\Actions\Institutions\CreateInstitution;
+use App\Actions\Institutions\MergeInstitutions;
 use App\Actions\UpdateInstitution;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\ActivityRequests\ActivityRequestHistoryRequest;
 use App\Http\Requests\IndexInstitutionRequest;
+use App\Http\Requests\MergeInstitutionsRequest;
 use App\Http\Requests\ReorderDutiesRequest;
 use App\Http\Requests\StoreInstitutionRequest;
 use App\Http\Requests\UpdateInstitutionRequest;
@@ -333,6 +335,18 @@ class InstitutionController extends AdminController
         });
 
         return back()->with('success', __('messages.order_updated'));
+    }
+
+    #[Authorize('merge', Institution::class)]
+    public function mergeInstitutions(MergeInstitutionsRequest $request): RedirectResponse
+    {
+        $target = MergeInstitutions::execute(
+            $request->validated('target_institution_id'),
+            $request->validated('source_institution_ids'),
+            $request->user(),
+        );
+
+        return to_route('institutions.show', $target)->with('success', __('messages.merged'));
     }
 
     #[Authorize('forceDelete', 'institution')]

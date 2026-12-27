@@ -78,6 +78,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     'app/Actions/GetTenantsForUpserts.php' => ['->tenants' => 1],
     // Duty record route.
     'app/Actions/GetUserAccessSummary.php' => ["'duties" => 1],
+    // Catalog foreign keys moved as a unit, including ended and trashed records.
+    'app/Actions/Institutions/MergeInstitutions.php' => ["'duties" => 1, "'tenants'" => 1],
     // Duty merge audit event and log message.
     'app/Actions/MergeDuties.php' => ["'duties" => 2],
     // Excludes the reservation's explicit participants.

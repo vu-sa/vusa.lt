@@ -4,7 +4,12 @@
       <DialogHeader>
         <DialogTitle>{{ $t('Sujungti įrašus') }}</DialogTitle>
         <DialogDescription>
-          {{ $t('Pasirink įrašą, kurį paliksi. Kiti pasirinkti įrašai bus panaikinti, o jų ryšiai perkelti į paliekamą įrašą.') }}
+          <template v-if="type === 'institutions'">
+            {{ $t('institutions.merge.confirm') }}
+          </template>
+          <template v-else>
+            {{ $t('Pasirink įrašą, kurį paliksi. Kiti pasirinkti įrašai bus panaikinti, o jų ryšiai perkelti į paliekamą įrašą.') }}
+          </template>
         </DialogDescription>
       </DialogHeader>
 
@@ -71,12 +76,15 @@
               </span>
             </Button>
           </div>
-          <p v-else-if="type === 'reservations' && searchFeedback" role="status" class="text-sm text-muted-foreground">
+          <p v-else-if="searchFeedback" role="status" class="text-sm text-muted-foreground">
             {{ searchFeedback }}
           </p>
         </template>
 
         <slot v-if="targetId" name="details" :target-id />
+        <p v-if="type === 'institutions' && submissionError" role="alert" class="text-sm text-destructive">
+          {{ submissionError }}
+        </p>
       </div>
 
       <DialogFooter>
@@ -118,7 +126,7 @@ export interface MergeRecord {
 
 const props = defineProps<{
   open: boolean;
-  type: 'users' | 'duties' | 'study-programs' | 'tags' | 'reservations';
+  type: 'users' | 'duties' | 'study-programs' | 'tags' | 'reservations' | 'institutions';
   records: MergeRecord[];
   submitUrl: string;
   targetField: string;
@@ -142,6 +150,11 @@ const emit = defineEmits<{
 const query = ref('');
 const candidates = ref<MergeRecord[]>([]);
 const searchFeedback = ref('');
+const submissionError = ref('');
+const searchLabels = computed(() => props.type === 'institutions'
+  ? { noMatch: 'institutions.merge.no_match', failed: 'institutions.merge.search_failed' }
+  : { noMatch: 'reservations.merge.no_match', failed: 'reservations.merge.search_failed' });
+const supportsSearchFeedback = () => props.type === 'reservations' || props.type === 'institutions';
 const targetId = ref<string | number | null>(null);
 const isSearching = ref(false);
 const isSubmitting = ref(false);
@@ -164,6 +177,7 @@ watch(() => props.open, (open) => {
   }
 
   query.value = '';
+  submissionError.value = '';
   searchFeedback.value = '';
   candidates.value = [];
   // With a single possible target there is nothing to choose; a lone record still needs one from the search.
@@ -175,7 +189,10 @@ watch(() => props.open, (open) => {
 watch(targetId, id => emit('targetChange', id), { immediate: true });
 
 const search = () => {
-  if (props.type === 'reservations') targetId.value = null;
+  if (supportsSearchFeedback()) {
+    targetId.value = null;
+    candidates.value = [];
+  }
   const generation = ++searchGeneration;
   clearTimeout(searchTimeout);
   isSearching.value = false;
@@ -200,14 +217,14 @@ const search = () => {
       if (body === null) throw new SyntaxError('Unexpected end of JSON input');
       if (generation !== searchGeneration) return;
       candidates.value = data ?? [];
-      if (props.type === 'reservations' && candidates.value.length === 0) {
-        searchFeedback.value = status === 200 ? $t('reservations.merge.no_match') : $t('reservations.merge.search_failed');
+      if (supportsSearchFeedback() && candidates.value.length === 0) {
+        searchFeedback.value = status === 200 ? $t(searchLabels.value.noMatch) : $t(searchLabels.value.failed);
       }
     }
     catch {
       if (generation === searchGeneration) {
         candidates.value = [];
-        if (props.type === 'reservations') searchFeedback.value = $t('reservations.merge.search_failed');
+        if (supportsSearchFeedback()) searchFeedback.value = $t(searchLabels.value.failed);
       }
     }
     finally {
@@ -229,6 +246,7 @@ const submit = () => {
     return;
   }
 
+  submissionError.value = '';
   isSubmitting.value = true;
   router.post(props.submitUrl, {
     ...props.extraPayload,
@@ -238,10 +256,18 @@ const submit = () => {
     preserveScroll: true,
     onSuccess: (page) => {
       const flash = page.props.flash as { error?: string } | undefined;
-      if (props.type === 'reservations' && flash?.error) emit('failed', { merge: flash.error });
-      else emit('merged');
+      if (supportsSearchFeedback() && flash?.error) {
+        submissionError.value = flash.error;
+        emit('failed', { merge: flash.error });
+      }
+      else {
+        emit('merged');
+      }
     },
-    onError: errors => emit('failed', errors),
+    onError: (errors) => {
+      submissionError.value = Object.values(errors)[0] ?? '';
+      emit('failed', errors);
+    },
     onFinish: () => { isSubmitting.value = false; },
   });
 };

@@ -287,6 +287,7 @@ Route::delete('studyPrograms/import', [StudyProgramImportController::class, 'dis
 Route::resource('studyPrograms', StudyProgramController::class)->except(['show']);
 Route::resource('studySets', StudySetController::class)->except(['show']);
 Route::post('institutions/reorderDuties', [InstitutionController::class, 'reorderDuties'])->name('institutions.reorderDuties');
+Route::post('institutions/merge', [InstitutionController::class, 'mergeInstitutions'])->name('institutions.mergeInstitutions');
 Route::resource('institutions', InstitutionController::class);
 
 Route::get('tenants/{tenant}/main-page/edit', [TenantController::class, 'editMainPage'])->name('tenants.editMainPage');
