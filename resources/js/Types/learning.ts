@@ -188,7 +188,7 @@ export interface KnowledgeItemEditData {
 export interface WikiStructurePlacement {
   graph: string;
   node: string | null;
-  links: Record<string, { title: string; url: string }>;
+  links: Record<string, { title: string; url: string; summary: string }>;
 }
 
 export interface KnowledgeLibraryItem extends Omit<LearningLibraryStep, 'kind'> {

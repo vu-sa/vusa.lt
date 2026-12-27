@@ -36,7 +36,9 @@ return [
             'importance' => 'Importance',
         ],
         'link' => ['broken' => 'Link not working', 'ok' => 'Link works'],
+        'visibility' => ['shown' => 'Shown', 'hidden' => 'Hidden'],
         'filters' => [
+            'visibility' => 'Visibility',
             'link' => 'Link',
             'audience' => 'Audience',
             'section' => 'Section',

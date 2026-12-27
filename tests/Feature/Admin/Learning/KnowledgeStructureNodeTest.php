@@ -81,7 +81,7 @@ test('the article page lists each graph with the articles its other nodes stand 
     expect(array_column($structures, 'graph'))->toBe(['vusa-structure', 'vu'])
         ->and($structures[0]['node'])->toBe('node-taryba')
         ->and(array_keys($structures[0]['links']))->toEqualCanonicalizing(['node-taryba', 'node-parlamentas'])
-        ->and($structures[0]['links']['node-parlamentas'])->toBe(['title' => 'Parliament', 'url' => route('knowledgeItems.show', $other)])
+        ->and($structures[0]['links']['node-parlamentas'])->toBe(['title' => 'Parliament', 'url' => route('knowledgeItems.show', $other), 'summary' => KnowledgeBasePresenter::plain($other->getTranslation('summary', 'en'))])
         ->and($structures[1]['node'])->toBeNull()
         ->and(array_keys($structures[1]['links']))->toBe(['node-rektorius']);
 });

@@ -9,6 +9,8 @@ const positions = { top: Position.Top, right: Position.Right, bottom: Position.B
 export interface GraphArticle {
   title: string;
   url: string;
+  /** The article's short description, plain text. */
+  summary?: string;
 }
 
 export interface FlowOptions {
@@ -28,7 +30,7 @@ function toNode(node: GraphNodeDef, locale: GraphLocale, options: FlowOptions): 
     position: (locale === 'en' && node.positionEn) || node.position,
     data: {
       label: node.label[locale],
-      description: node.description?.[locale],
+      description: options.articles?.[node.id]?.summary || undefined,
       url: node.url,
       handles: node.handles,
       nodeClass: classes.node,

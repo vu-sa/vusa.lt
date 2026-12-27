@@ -16,7 +16,6 @@ describe('structure graph data', () => {
     for (const node of graph.nodes) {
       // A group may be an unlabelled frame.
       expect((node.kind === 'group' && node.label.lt === '') || localized(node.label), node.id).toBe(true);
-      expect(localized(node.description), node.id).toBe(true);
       expect(node.url === undefined || node.url.startsWith('http'), node.id).toBe(true);
       if (node.parentNode) expect(graph.nodes.find(parent => parent.id === node.parentNode)?.kind, node.id).toBe('group');
     }
@@ -60,6 +59,13 @@ describe('toFlow', () => {
     const member = { ...graph.nodes[0]!, parentNode: 'b' };
 
     expect(toFlow({ nodes: [member, graph.nodes[1]!], edges: [] }, 'lt').nodes[0]).toMatchObject({ parentId: 'b', extent: 'parent' });
+  });
+
+  it('describes a node with its article\'s summary, the one being read included', () => {
+    const articles = { a: { title: 'Taryba', url: '/a', summary: 'Taryba yra valdymo organas.' } };
+
+    expect(toFlow(graph, 'lt', { highlight: 'a', articles }).nodes[0]!.data).toMatchObject({ description: 'Taryba yra valdymo organas.', article: undefined });
+    expect(toFlow(graph, 'lt').nodes[0]!.data.description).toBeUndefined();
   });
 
   it('highlights the article being read and links the other nodes to theirs', () => {

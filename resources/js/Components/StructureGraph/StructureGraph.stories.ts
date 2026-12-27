@@ -30,11 +30,16 @@ export const Default = meta.story({
   },
 });
 
-/** The article being read is outlined, and other boxes may lead to their own articles. */
+/** The article being read is outlined; a box with an article shows its short description and leads to it. */
 export const InArticle = meta.story({
   args: {
     highlight: 'node-parlamentas',
-    articles: { 'node-taryba': { title: 'Taryba', url: '#' } },
+    articles: { 'node-taryba': { title: 'Taryba', url: '#', summary: 'Taryba prižiūri VU SA veiklą tarp konferencijų.' } },
+  },
+  play: async ({ canvasElement }) => {
+    await drawn(canvasElement);
+    await userEvent.hover(canvasElement.querySelector('[data-id=node-taryba] button')!);
+    await waitFor(() => expect(canvasElement.querySelector('[data-slot=structure-node-details]')).toHaveTextContent('Taryba prižiūri'));
   },
 });
 
