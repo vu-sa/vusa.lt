@@ -18,6 +18,8 @@ return [
     'delete_failed' => 'The record could not be deleted.',
 
     'restore_conflict' => 'The record could not be restored — another record took its value while it was deleted.',
+    'restore_parent_first' => 'The institution this record belongs to has to be restored first.',
+    'restore_forbidden' => 'You are not allowed to restore this record.',
     'restored' => 'Record restored.',
 
     'bulk_restored' => 'Records restored: :count.',

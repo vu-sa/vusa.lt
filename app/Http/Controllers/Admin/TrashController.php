@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Archive\ArchiveTrashedRecord;
 use App\Actions\Trash\ForceDeleteRecord;
 use App\Actions\Trash\ResolveRestoredRecordUrl;
-use App\Actions\Trash\RestoreRecord;
+use App\Actions\Trash\RestoreWithRelated;
 use App\Contracts\Archivable;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\Trash\BulkArchiveRequest;
@@ -24,22 +24,14 @@ class TrashController extends AdminController
     // Authorized in BulkRestoreRequest: every picked record.
     public function bulkRestore(BulkRestoreRequest $request): RedirectResponse
     {
-        /** @var Collection<int, Model> $restored */
-        $restored = new Collection;
-        $response = $this->runForEach($request->records(), function (Model $record) use ($restored): ?string {
-            if (! RestoreRecord::isTrashed($record)) {
-                return null;
-            }
+        $roots = $request->records();
+        $related = $request->relatedRecords();
+        ['restored' => $restored, 'refusals' => $refusals] = RestoreWithRelated::execute($roots, $related, $request->user());
+        $response = $this->respond($roots->count() + $related->count(), $refusals, 'trash.bulk_restored');
 
-            $reason = RestoreRecord::execute($record);
-            if ($reason === null) {
-                $restored->push($record);
-            }
-
-            return $reason;
-        }, 'trash.bulk_restored');
-
-        if ($restored->count() === 1 && ($url = ResolveRestoredRecordUrl::execute($restored->sole(), $request->user())) !== null) {
+        $restoredRoots = array_values(array_filter($restored, fn (Model $record): bool => $roots->contains(fn (Model $root): bool => $root->is($record))));
+        if ($roots->count() === 1 && count($restoredRoots) === 1
+            && ($url = ResolveRestoredRecordUrl::execute($restoredRoots[0], $request->user())) !== null) {
             $response->with('toast_action', ['url' => $url]);
         }
 
@@ -89,7 +81,13 @@ class TrashController extends AdminController
             }
         }
 
-        $done = $records->count() - count($refusals);
+        return $this->respond($records->count(), $refusals, $messageKey);
+    }
+
+    /** @param  list<string>  $refusals */
+    private function respond(int $total, array $refusals, string $messageKey): RedirectResponse
+    {
+        $done = $total - count($refusals);
 
         if ($refusals === []) {
             return back()->with('success', __($messageKey, ['count' => $done]));

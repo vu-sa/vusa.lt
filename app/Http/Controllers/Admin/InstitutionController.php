@@ -9,6 +9,7 @@ use App\Actions\GetTenantsForUpserts;
 use App\Actions\GetUserTenantShortnames;
 use App\Actions\Institutions\CreateInstitution;
 use App\Actions\Institutions\MergeInstitutions;
+use App\Actions\Institutions\TrashInstitution;
 use App\Actions\UpdateInstitution;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\ActivityRequests\ActivityRequestHistoryRequest;
@@ -199,6 +200,7 @@ class InstitutionController extends AdminController
             'overviewDuties' => fn () => InstitutionPresenter::duties($loadInstitution(), 3, $request->user()->can('update', $institution)),
             'upcomingMeeting' => fn () => $showsMeetings() ? InstitutionPresenter::meetings($loadMeetings($meetingQuery()->where('start_time', '>', now())->reorder('start_time')->limit(1)))[0] ?? null : null,
             'duties' => Inertia::optional(fn () => InstitutionPresenter::duties($institution, withUpcoming: $request->user()->can('update', $institution))),
+            'trashedDuties' => fn () => $readOnly() ? [] : InstitutionPresenter::trashedDuties($institution, $request->user()),
             'incompleteTasksCount' => fn () => $readOnly() ? 0 : InstitutionPresenter::incompleteTasksCount($institution),
             'tasks' => Inertia::optional(fn () => $readOnly() ? [] : InstitutionPresenter::tasks($institution)),
             'problems' => Inertia::optional(fn () => InstitutionPresenter::problems($institution)),
@@ -270,11 +272,9 @@ class InstitutionController extends AdminController
             return back()->with('error', __('messages.institution.cannot_delete_own'));
         }
 
-        if ($refusal = $this->refuseDeletingHistory($institution)) {
-            return $refusal;
+        if (($reason = TrashInstitution::execute($institution)) !== null) {
+            return back()->with('error', $reason);
         }
-
-        $institution->delete();
 
         return redirect()->route('institutions.index')->with('info', $this->entityMessage('deleted', 'institution'));
     }

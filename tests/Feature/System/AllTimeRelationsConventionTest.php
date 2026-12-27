@@ -81,6 +81,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Catalog foreign keys moved as a unit, including ended and trashed records.
     'app/Actions/Institutions/MergeInstitutions.php' => ["'duties" => 1, "'tenants'" => 1],
     // Duty merge audit, ex officio projections and the self-referencing duty table.
+    // Deleting an institution takes its own duty catalog along.
+    'app/Actions/Institutions/TrashInstitution.php' => ['->duties' => 1],
     'app/Actions/MergeDuties.php' => ["'duties" => 5],
     // Excludes the reservation's explicit participants.
     'app/Actions/NotifyAffectedReservationDrafts.php' => ['->users' => 1],
@@ -118,6 +120,8 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // ModelAuthorizer::tenants() for the units whose programmes the user may link.
     'app/Services/StudyPrograms/ProgramCommitteePresenter.php' => ['->tenants' => 2],
     // Duty permission keys and ModelAuthorizer::tenants() for the editable assignable tenants.
+    // Deleted records offered for restoring: every term counts, and people are judged by all padaliniai they ever served.
+    'app/Actions/Trash/ResolveRelatedTrash.php' => ["'duties" => 4, "'tenants'" => 2, "'users'" => 1, '->duties' => 6, '->tenants' => 1],
     'app/Actions/UpdateDuty.php' => ['->tenants' => 1, "'duties" => 3],
     // Tenant catalog and the shared prop backed by current_or_upcoming_tenants().
     'app/Http/Middleware/HandleInertiaRequests.php' => ["'tenants'" => 2],
@@ -237,7 +241,7 @@ const ALL_TIME_RELATION_ALLOWLIST = [
     // Registration options check vacancies through duties.current_users.
     'app/Services/FormOptionResolver.php' => ["'duties" => 1],
     // Institution duty catalog, current-holder displays, and the assignment picker's historical and upcoming periods.
-    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 6, "'duties" => 4, '->users' => 1],
+    'app/Services/Institutions/InstitutionPresenter.php' => ['->duties' => 8, "'duties" => 4, '->users' => 2, "'users'" => 1],
     // Related institutions load term history for the Gantt and join the tenant table for graph edges.
     'app/Services/InstitutionRelationService.php' => ["'tenants'" => 1, "'duties" => 2],
     // Term history feeds Gantt coverage.

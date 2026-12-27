@@ -18,6 +18,8 @@ return [
     'delete_failed' => 'Įrašo ištrinti nepavyko.',
 
     'restore_conflict' => 'Įrašo atkurti nepavyko — kol jis buvo ištrintas, jo reikšmę užėmė kitas įrašas.',
+    'restore_parent_first' => 'Pirma reikia atkurti instituciją, kuriai įrašas priklauso.',
+    'restore_forbidden' => 'Neturi teisės atkurti šio įrašo.',
     'restored' => 'Įrašas atkurtas.',
 
     'bulk_restored' => 'Atkurta įrašų: :count.',

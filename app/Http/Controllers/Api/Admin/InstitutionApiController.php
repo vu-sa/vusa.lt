@@ -12,6 +12,7 @@ use App\Models\Meeting;
 use App\Models\User;
 use App\Services\InstitutionRelationService;
 use App\Services\Institutions\InstitutionDeactivationService;
+use App\Services\Institutions\InstitutionPresenter;
 use App\Services\Meetings\PendingAgendaItems;
 use App\Services\Meetings\PendingAgendaItemsPresenter;
 use Illuminate\Http\JsonResponse;
@@ -58,12 +59,17 @@ class InstitutionApiController extends ApiController
     #[Authorize('view', 'institution')]
     public function preview(Institution $institution): JsonResponse
     {
+        if ($institution->trashed()) {
+            $this->authorize('restore', $institution);
+        }
+
         $institution->load([
             'types',
             'duties.current_users',
         ]);
 
         $meetings = $institution->meetings()
+            ->when($institution->trashed(), fn ($query) => $query->withTrashed())
             ->with(['institutions.types', 'agendaItems.votes'])
             ->orderByDesc('start_time')
             ->limit(5)
@@ -81,6 +87,7 @@ class InstitutionApiController extends ApiController
                     'id' => (string) $meeting->id,
                     'title' => $meeting->title,
                     'start_time' => $meeting->start_time->timestamp,
+                    'deleted' => $meeting->trashed(),
                     // Seeing the institution does not grant its meetings' records.
                     'outcome' => Gate::forUser($viewer)->allows('view', $meeting) ? $meeting->outcomeSummary($viewer) : null,
                 ])->values(),
@@ -92,6 +99,8 @@ class InstitutionApiController extends ApiController
                     'name' => $user->name,
                     'profile_photo_path' => $user->profile_photo_path,
                 ])->values(),
+            // Decides what to restore with it; a live institution lists its duties on its page.
+            'duties' => $institution->trashed() ? InstitutionPresenter::dutiesInTrashPreview($institution) : [],
             'related_institutions' => app(InstitutionRelationService::class)->summaryFor($institution),
         ]);
     }

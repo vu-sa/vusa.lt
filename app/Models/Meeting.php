@@ -441,6 +441,8 @@ class Meeting extends Model implements Commentable, LockedByArchive, SharepointF
     /**
      * In attachment order: the first institution hosts the meeting's SharePoint folder and leads
      * every listing, so a joint institution added later must never displace it.
+     *
+     * @return BelongsToMany<Institution, $this, InstitutionMeeting>
      */
     public function institutions(): BelongsToMany
     {
