@@ -81,7 +81,7 @@ test('a CMS hero advertises its real source width and selects the original on a 
     Route::get('/lt/_cms-image-audit', fn () => Inertia::render('Public/ContentPage', [
         'navigationItemId' => 0,
         'tenant' => Tenant::query()->first()->only(['id', 'alias', 'shortname']),
-        'page' => ['title' => 'CMS image delivery', 'layout' => 'wide', 'content' => ['parts' => [$part->toArray()]]],
+        'page' => ['title' => 'CMS image delivery', 'content' => ['parts' => [$part->toArray()]]],
     ]))->middleware('web');
 
     $page = visitPublicSubdomain('www', '/lt/_cms-image-audit')->resize(1440, 1000)

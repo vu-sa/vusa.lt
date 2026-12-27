@@ -2,7 +2,7 @@
   <!-- Single root: with 4 sibling v-if/else-if/else branches, RichContentParser's
        width/spacing :class had no single element to fall through to. -->
   <section class="@container/rc-block" :class="bandClasses" aria-labelledby="news-section-heading">
-    <div class="mx-auto max-w-7xl px-5 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8">
+    <div class="mx-auto max-w-[calc(76rem+2*var(--rc-inset,1rem))] px-(--rc-inset,1rem)">
       <!-- Section head: eyebrow + display heading on the left, the archive link on the right,
            closed by the hairline that every band on this surface is separated by. -->
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">

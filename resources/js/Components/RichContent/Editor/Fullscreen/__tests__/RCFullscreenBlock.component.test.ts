@@ -65,7 +65,7 @@ describe('RCFullscreenBlock', () => {
     const wrapper = mount(RCFullscreenBlock, {
       props: {
         content: { type: 'content-grid', json_content: {}, options: {} } as ContentPart,
-        band: { isBand: false, tint: null, bleeds: false, classes: [], isSectionChild: true },
+        band: { isBand: false, tint: null, classes: [], isSectionChild: true },
         blockKey: 'grid-1',
         canMoveUp: true,
         canMoveDown: true,

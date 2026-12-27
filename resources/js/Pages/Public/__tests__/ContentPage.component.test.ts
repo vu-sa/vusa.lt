@@ -20,7 +20,6 @@ describe('Public/ContentPage.vue', () => {
   function makePage(overrides: Record<string, unknown> = {}) {
     return {
       title: 'Test Page',
-      layout: 'default' as const,
       show_table_of_contents: true,
       show_title: true,
       last_edited_at: '2026-01-15T10:00:00Z',
@@ -50,30 +49,31 @@ describe('Public/ContentPage.vue', () => {
     expect(footer.text()).toContain('2026');
   });
 
-  /**
-   * The `default` and `wide` layouts set no font-size of their own, so rich content
-   * inherited the 16px browser default across a 44rem/58rem measure — roughly 90
-   * characters per line. NewsArticleLayout already
-   * set a responsive reading size; these two were the outliers.
-   *
-   * Only the class binding is asserted: jsdom resolves no stylesheet, so the actual
-   * rendered font-size (and the resulting characters-per-line) can't be measured here.
-   */
-  it.each([
-    ['default', '.rc-shell .rc-canvas'],
-    ['wide', '.rc-canvas'],
-  ])('gives the %s layout a responsive reading font-size', (layout, selector) => {
+  /** Only the class binding is asserted: jsdom resolves no stylesheet, so the rendered size can't be measured. */
+  it('gives the text a responsive reading font-size', () => {
     vi.mocked(usePage).mockReturnValue(createMockPage());
 
     const wrapper = mount(ContentPage, {
-      props: { navigationItemId: 1, page: makePage({ layout }) },
+      props: { navigationItemId: 1, page: makePage() },
       global: { stubs },
     });
 
-    const canvas = wrapper.find(selector);
+    const canvas = wrapper.find('.rc-shell .rc-canvas');
     expect(canvas.exists()).toBe(true);
     expect(canvas.classes()).toContain('text-base');
     expect(canvas.classes()).toContain('md:text-[1.0625rem]');
+  });
+
+  it('aligns the text to the left only beside a contents list', () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage());
+    const content = { parts: [{ id: 1, type: 'shadcn-accordion', json_content: [], options: { title: 'Klausimai' } }] };
+    const align = (showContents: boolean) => mount(ContentPage, {
+      props: { navigationItemId: 1, page: makePage({ content, show_table_of_contents: showContents }) },
+      global: { stubs },
+    }).get('.rc-canvas').attributes('data-align');
+
+    expect(align(true)).toBe('start');
+    expect(align(false)).toBeUndefined();
   });
 
   it('uses a smaller, more open title style for long page titles', () => {

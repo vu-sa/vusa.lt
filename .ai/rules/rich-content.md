@@ -9,8 +9,14 @@ paths:
 A block's ground (tint/border/bleed) is computed by `bandLayout.ts`'s `resolveBands()` from document position — it is NOT a per-block authored setting. Do not restore `options.background`/`padding`/`rounded`/`divider`/`bleed` (removed by the 2026-09-04 migration `collapse_section_chrome_into_band_presentation`).
 - Authors choose only `options.presentation: 'auto'|'plain'`. Automatic bands keep the standard padding; plain blocks may set `options.plainPadding: 'none'|'compact'|'default'`.
 - A new content type that renders its own full-bleed section sets `bandRole: 'band'` in its `RichContent/Types/display.ts` registry entry (or a function form when the answer depends on a variant, like `hero`/`spotify-embed`).
-- Its display component takes a `band?: BandResolution` prop and passes it to `RCSection.vue` (`:band`), or binds `band.classes` / reads `band.tint`/`band.bleeds` directly when it keeps its own markup (`EventCalendarElement.vue`). Never hardcode `bg-secondary/40`/`border-y`/`rc-viewport`; use `BAND_GROUND_CLASS`/`BAND_PADDING` from `sectionClasses.ts`.
+- Its display component takes a `band?: BandResolution` prop and passes it to `RCSection.vue` (`:band`), or binds `band.classes` / reads `band.tint` directly when it keeps its own markup (`EventCalendarElement.vue`). Never hardcode `bg-secondary/40`/`border-y`/`rc-viewport`; use `BAND_GROUND_CLASS`/`BAND_PADDING` from `sectionClasses.ts`.
 - `RichContentParser.vue` computes the band map once and forwards `:band` through `RichContentBlock.vue`, gated like `:resolved` (undeclared types get `undefined`).
+
+## One text width, one meaning per block width
+- The page has one measure, 44rem. A page-level width (the retired `wide` layout) put accordions and forms on other left edges than the text; widen the block instead.
+- A block's width picks its canvas column and its content ends where the column does: side padding is `--rc-inset`, which `canvas.css` sets to 0 below full width. Use `INNER_CLASS`, never `max-w-7xl px-*`, and don't center one type on its own.
+- Only a `full` block is a band. A narrower one has no ground, border or tint slot; don't bring back a bordered panel.
+- `canvas.css` reads the wrapper classes from `blockLayout.ts` (`rc-flush`, `rc-edge`, `rc-ground`), never `:has(>.rc-band)`: the full-screen editor nests bands deeper than the public page.
 
 ## Use the published display for editor previews
 Render live blocks through BlockPreviewRenderer on the public surface. Register inlineEditable only for displays that implement the edit contract; preview mode must render the published state without hotspots, placeholders, or toolbars. Route full-screen Save through RichContentEditor and RichContentFormElement to the parent form.

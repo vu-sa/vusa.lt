@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1471,
+  "total": 1466,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -43,7 +43,6 @@
     "resources/js/Components/AdminForms/PageForm.vue | TS2339 | Property 'is_active' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 3,
     "resources/js/Components/AdminForms/PageForm.vue | TS2339 | Property 'lang' does not exist on type 'FormDataErrors<FormDataType<unknown> & ValidateFormData<unknown>>'.": 1,
     "resources/js/Components/AdminForms/PageForm.vue | TS2339 | Property 'lang' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 3,
-    "resources/js/Components/AdminForms/PageForm.vue | TS2339 | Property 'layout' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 3,
     "resources/js/Components/AdminForms/PageForm.vue | TS2339 | Property 'meta_description' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 2,
     "resources/js/Components/AdminForms/PageForm.vue | TS2339 | Property 'other_lang_id' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 1,
     "resources/js/Components/AdminForms/PageForm.vue | TS2339 | Property 'pairing_confirmation' does not exist on type 'InertiaPrecognitiveForm<FormDataType<unknown> & ValidateFormData<unknown>>'.": 1,
@@ -133,7 +132,6 @@
     "resources/js/Components/AdminForms/__tests__/NewsForm.component.test.ts | TS2740 | Type '{ parts: never[]; }' is missing the following properties from type 'Content': id, created_at, updated_at, parts_count, and 4 more.": 1,
     "resources/js/Components/AdminForms/__tests__/PageForm.component.test.ts | TS2322 | Type 'null' is not assignable to type 'number'.": 1,
     "resources/js/Components/AdminForms/__tests__/PageForm.component.test.ts | TS2322 | Type 'string | undefined' is not assignable to type '\"CreatePage\" | undefined'.": 1,
-    "resources/js/Components/AdminForms/__tests__/PageForm.component.test.ts | TS2322 | Type '{ id: number; title: string; content: { parts: never[]; }; permalink: string; text: null; lang: string; tenant_id: number; is_active: boolean; aside: null; layout: string; show_table_of_contents: boolean; ... 5 more ...; tenant: { ...; }; }' is not assignable to type 'Page & { descendant_ids?: number[] | undefined; }'.": 1,
     "resources/js/Components/AdminForms/__tests__/PageForm.component.test.ts | TS2740 | Type '{ parts: never[]; }' is missing the following properties from type 'Content': id, created_at, updated_at, parts_count, and 4 more.": 1,
     "resources/js/Components/AdminForms/__tests__/ProblemForm.component.test.ts | TS2322 | Type 'InertiaForm<{ id: undefined; title: { lt: string; en: string; }; description: { lt: string; en: string; }; solution: { lt: string; en: string; }; steps_taken: { lt: string; en: string; }; tenant_id: null; responsible_user_id: null; ... 4 more ...; institutions: never[]; }>' is not assignable to type 'Record<string, unknown> | undefined'.": 1,
     "resources/js/Components/AdminForms/__tests__/ProblemForm.component.test.ts | TS2532 | Object is possibly 'undefined'.": 3,
@@ -467,7 +465,6 @@
     "resources/js/Components/RichContent/__tests__/newBlockTypes.component.test.ts | TS2322 | Type '{ type: string; json_content: { icon: string; badge: string; title: string; description: string; imageSrc: string; imageAlt: string; imageLeft: boolean; }[]; options: { autoplay: string; autoplayDelay: string; showNavigation: string; showThumbnails: string; }; }' is not assignable to type 'CarouselSlideDeck'.": 1,
     "resources/js/Components/RichContent/__tests__/newBlockTypes.component.test.ts | TS2322 | Type '{ type: string; json_content: { icon: string; badge: string; title: string; description: { type: string; content: { type: string; content: { type: string; text: string; }[]; }[]; }; imageSrc: string; imageAlt: string; imageLeft: boolean; decorations: never[]; }[]; options: { ...; }; }' is not assignable to type 'CarouselSlideDeck'.": 1,
     "resources/js/Components/RichContent/__tests__/newBlockTypes.component.test.ts | TS2353 | Object literal may only specify known properties, and 'type' does not exist in type 'PhotoGalleryGrid'.": 3,
-    "resources/js/Components/RichContent/bandLayout.ts | TS2741 | Property 'isSectionChild' is missing in type '{ isBand: true; tint: \"canvas\" | \"tint\"; bleeds: boolean; classes: string[]; }' but required in type 'BandResolution'.": 1,
     "resources/js/Components/Shared/AccessibilitySettings.vue | TS18048 | 'currentOption.value' is possibly 'undefined'.": 2,
     "resources/js/Components/SupportRequests/SupportRequestForm.vue | TS2322 | Type '(checked: boolean) => void' is not assignable to type '(value: boolean | \"indeterminate\") => any'.": 1,
     "resources/js/Components/SupportRequests/SupportRequestForm.vue | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,

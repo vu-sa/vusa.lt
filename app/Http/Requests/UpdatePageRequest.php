@@ -4,9 +4,8 @@ namespace App\Http\Requests;
 
 use App\Actions\GenerateUniqueSlug;
 use App\Enums\LocaleEnum;
-use App\Enums\PageLayoutEnum;
+use App\Http\Requests\Concerns\DropsRetiredPageLayout;
 use App\Http\Requests\Concerns\HasImageValidation;
-use App\Http\Requests\Concerns\NormalizesLegacyPageLayout;
 use App\Http\Requests\Concerns\ValidatesContentParts;
 use App\Models\Page;
 use App\Rules\SoftDeleteRules;
@@ -22,8 +21,8 @@ use Illuminate\Validation\Rules\Enum;
 
 class UpdatePageRequest extends FormRequest
 {
+    use DropsRetiredPageLayout;
     use HasImageValidation;
-    use NormalizesLegacyPageLayout;
     use ValidatesContentParts;
 
     /**
@@ -81,7 +80,6 @@ class UpdatePageRequest extends FormRequest
                 ),
             ],
             'is_active' => 'required|boolean',
-            'layout' => ['nullable', new Enum(PageLayoutEnum::class)],
             'show_table_of_contents' => ['boolean'],
             'show_title' => ['boolean'],
             'show_breadcrumbs' => ['boolean'],

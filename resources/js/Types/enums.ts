@@ -351,10 +351,6 @@ export enum NotificationUrgency {
     Record = 'record',
     Onboarding = 'onboarding',
 }
-export enum PageLayoutEnum {
-    DEFAULT = 'default',
-    WIDE = 'wide',
-}
 export enum PermissionScopeEnum {
     OWN = 'OWN',
     PADALINYS = 'PADALINYS',

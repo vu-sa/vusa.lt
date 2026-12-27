@@ -1,6 +1,6 @@
 ---
 doc_status: reviewed
-last_reviewed: 2026-12-26
+last_reviewed: 2026-12-27
 tests:
   - resources/js/Pages/Admin/__tests__/ContentCollectionPublishing.component.test.ts
   - resources/js/Components/Collection/__tests__/CollectionStatusIcon.component.test.ts
@@ -16,6 +16,8 @@ tests:
   - tests/Feature/Admin/Content/FormBlockTest.php
   - tests/Feature/Services/ContentResolution/FormBlockResolverTest.php
   - resources/js/Components/RichContent/RCForm/__tests__/FormBlockFields.component.test.ts
+  - resources/js/Components/RichContent/__tests__/bandLayout.test.ts
+  - resources/js/Pages/Public/__tests__/ContentPage.component.test.ts
   - resources/js/Components/TipTap/__tests__/slashMenu.test.ts
   - resources/js/Components/TipTap/__tests__/typographyRules.test.ts
 title: Puslapiai
@@ -136,8 +138,16 @@ Skiltyje **Svarbiausi punktai** galima įrašyti iki trijų trumpų minčių, ku
 
 ### Išdėstymas {#isdestymas}
 
-- **Standartinis:** siauresnė teksto skiltis; šone gali būti rodoma turinio lentelė.
-- **Platus:** platesnė teksto skiltis be turinio lentelės. Tinka puslapiams su nuotraukomis ir kortelėmis.
+Visų puslapių tekstas vienodo pločio. **Rodyti turinio lentelę** puslapio nustatymuose šone parodo skyrių sąrašą; tada tekstas lygiuojamas kairėje. Puslapiams iš nuotraukų ir kortelių sąrašo dažniausiai nereikia.
+
+Platesnis gali būti atskiras blokas – jo plotis parenkamas prie paties bloko:
+
+- **Teksto plotis** – kaip puslapio tekstas.
+- **Turinio plotis** – kiek platesnis už tekstą.
+- **Platus** – iki puslapio antraštės kraštų.
+- **Per visą plotį** – nuo vieno lango krašto iki kito. Tik tokie skyriai gauna foną ir linijas viršuje bei apačioje; fonas kaitaliojasi savaime. Išskleidžiamo sąrašo punktai ir čia lieka teksto pločio.
+
+Ne kiekvienas blokas gali būti bet kokio pločio, todėl siūlomi tik jam tinkantys.
 
 ## Neišsaugoti pakeitimai {#atkurimas}
 

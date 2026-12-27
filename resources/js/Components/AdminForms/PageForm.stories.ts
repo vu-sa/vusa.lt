@@ -17,7 +17,6 @@ const page = {
   tenant_id: 1,
   tenant: tenants[0],
   is_active: true,
-  layout: 'default',
   show_table_of_contents: true,
   show_title: true,
   show_breadcrumbs: true,
@@ -65,14 +64,14 @@ export const WithParent = meta.story({ tags: ['variant'], args: { page: { ...pag
 
 export const WithTranslation = meta.story({ args: { page: { ...page, other_lang_id: 11 } as never } });
 
-export const WideLongContent = meta.story({ args: { page: { ...page, layout: 'wide', content: longContent } as never } });
+export const LongContent = meta.story({ args: { page: { ...page, show_table_of_contents: false, content: longContent } as never } });
 
 /** The contents list squeezes blocks meant to be wide, so the form says so. */
 export const ContentsListWarning = meta.story({ args: { page: { ...page, content: longContent } as never } });
 
 /** The form opens with what the author left unsaved last time. */
 export const UnsavedChangesRestored = meta.story({
-  parameters: { apiRoutes: unsavedDraft(page, { title: 'Socialinės stipendijos studentams', layout: 'wide' }) },
+  parameters: { apiRoutes: unsavedDraft(page, { title: 'Socialinės stipendijos studentams', show_table_of_contents: false }) },
 });
 
 /** A colleague saved the page since, so continuing could overwrite their work. */

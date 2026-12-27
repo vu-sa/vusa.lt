@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 class ContentEditorService
 {
-    public const PAGE_FIELDS = ['title', 'permalink', 'lang', 'parent_id', 'is_active', 'layout', 'show_table_of_contents', 'show_title', 'show_breadcrumbs', 'highlights', 'meta_description'];
+    public const PAGE_FIELDS = ['title', 'permalink', 'lang', 'parent_id', 'is_active', 'show_table_of_contents', 'show_title', 'show_breadcrumbs', 'highlights', 'meta_description'];
 
     public const NEWS_FIELDS = ['title', 'permalink', 'lang', 'draft', 'publish_time', 'short', 'show_breadcrumbs', 'highlights'];
 

@@ -1858,7 +1858,6 @@ declare global {
       sort_order: number
       is_active: boolean
       highlights?: Array<unknown> | null
-      layout: string
       show_table_of_contents: boolean
       show_title: boolean
       show_breadcrumbs: boolean
@@ -2238,7 +2237,6 @@ declare global {
       sort_order: number
       is_active: boolean
       highlights?: Array<unknown> | null
-      layout: string
       show_table_of_contents: boolean
       show_title: boolean
       show_breadcrumbs: boolean

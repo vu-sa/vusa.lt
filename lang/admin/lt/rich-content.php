@@ -314,7 +314,7 @@ return [
     'width_prose' => 'Teksto plotis',
     'width_content' => 'Turinio plotis',
     'width_wide' => 'Platus',
-    'width_full' => 'Per visą pločio',
+    'width_full' => 'Per visą plotį',
     'insert_content_block' => 'Įterpti turinio bloką',
     'drag_to_reorder' => 'Vilk, norėdami pakeisti tvarką',
     'side_by_side' => 'Redaguoti ir peržiūrėti greta',

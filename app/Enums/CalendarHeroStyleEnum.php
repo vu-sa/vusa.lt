@@ -6,8 +6,8 @@ use App\Enums\Concerns\HasEnumHelpers;
 
 /**
  * Hero presentation variants for a calendar event page, matching the
- * `calendar.hero_style` column. See PageLayoutEnum for why the backing
- * values are lowercase.
+ * `calendar.hero_style` column. Backing values are lowercase because they
+ * are the stored strings.
  */
 enum CalendarHeroStyleEnum: string
 {

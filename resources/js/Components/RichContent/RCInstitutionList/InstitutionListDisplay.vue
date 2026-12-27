@@ -1,6 +1,6 @@
 <template>
   <section class="@container/rc-block" :class="bandClasses" :aria-labelledby="headingId">
-    <div class="mx-auto max-w-7xl px-5 @xl/rc-block:px-6 @min-[52rem]/rc-block:px-8">
+    <div class="mx-auto max-w-[calc(76rem+2*var(--rc-inset,1rem))] px-(--rc-inset,1rem)">
       <!-- Section head: eyebrow + display heading -->
       <div v-if="editable || showHeader" class="border-b border-border pb-5">
         <EyebrowLabel v-if="editable || showEyebrow">
