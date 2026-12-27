@@ -23,7 +23,7 @@
         <div class="order-last min-w-0 space-y-10 lg:order-none">
           <!-- Description / Rich Content -->
           <!-- v-html: sanitized on write (Calendar::sanitizedHtmlTranslations) -->
-          <article
+          <div
             v-if="event.description"
             class="rc-prose max-w-none"
             v-html="event.description"
@@ -110,43 +110,43 @@
           </Link>
         </div>
 
-        <div class="grid gap-x-8 gap-y-10 pt-10 sm:grid-cols-2 lg:grid-cols-3">
-          <Link
-            v-for="otherEvent in otherEvents"
-            :key="otherEvent.id"
-            :href="getCalendarEvent2Route(otherEvent, locale)"
-            class="group flex flex-col"
-          >
-            <div class="relative aspect-[16/9] overflow-hidden border border-border bg-secondary">
-              <MediaImage
-                v-if="otherEventImage(otherEvent)"
-                :image="(otherEvent as { main_image_media?: ImageData | null }).main_image_media"
-                sizes="(min-width: 1280px) 384px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                :src="otherEventImage(otherEvent)"
-                :alt="otherEventTitle(otherEvent)"
-                class="h-full w-full object-cover transition-transform duration-400 group-hover:scale-103"
-                loading="lazy" />
-              <div
-                v-else
-                class="flex h-full w-full items-center justify-center bg-secondary text-muted-foreground/40"
-              >
-                <IFluentCalendarLtr24Regular class="size-10" />
+        <ul class="grid gap-x-8 gap-y-10 pt-10 sm:grid-cols-2 lg:grid-cols-3">
+          <li v-for="otherEvent in otherEvents" :key="otherEvent.id">
+            <Link
+              :href="getCalendarEvent2Route(otherEvent, locale)"
+              class="group flex h-full flex-col"
+            >
+              <div class="relative aspect-[16/9] overflow-hidden border border-border bg-secondary">
+                <MediaImage
+                  v-if="otherEventImage(otherEvent)"
+                  :image="(otherEvent as { main_image_media?: ImageData | null }).main_image_media"
+                  sizes="(min-width: 1280px) 384px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  :src="otherEventImage(otherEvent)"
+                  alt=""
+                  class="h-full w-full object-cover transition-transform duration-400 group-hover:scale-103"
+                  loading="lazy" />
+                <div
+                  v-else
+                  class="flex h-full w-full items-center justify-center bg-secondary text-muted-foreground/40"
+                >
+                  <IFluentCalendarLtr24Regular class="size-10" />
+                </div>
+                <span
+                  v-if="otherEventTag(otherEvent)"
+                  class="absolute left-0 top-0 border-r border-b border-border bg-background/90 px-2.5 py-1 text-2xs font-bold uppercase tracking-wider text-brand"
+                >
+                  {{ otherEventTag(otherEvent) }}
+                </span>
               </div>
-              <span
-                v-if="otherEventTag(otherEvent)"
-                class="absolute left-0 top-0 border-r border-b border-border bg-background/90 px-2.5 py-1 text-2xs font-bold uppercase tracking-wider text-brand"
-              >
-                {{ otherEventTag(otherEvent) }}
-              </span>
-            </div>
-            <span class="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              {{ otherEventDate(otherEvent) }}
-            </span>
-            <h3 class="mt-2 text-pretty text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
-              {{ otherEventTitle(otherEvent) }}
-            </h3>
-          </Link>
-        </div>
+              <time v-if="otherEventDate(otherEvent)" :datetime="formatDate(otherEvent.date)" class="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                {{ otherEventDate(otherEvent) }}
+              </time>
+              <h3 class="mt-2 text-pretty text-lg font-bold leading-snug text-foreground transition-colors group-hover:text-brand">
+                {{ otherEventTitle(otherEvent) }}
+              </h3>
+            </Link>
+          </li>
+        </ul>
       </div>
     </section>
   </div>
@@ -170,7 +170,7 @@ import PublicAgendaList from '@/Components/Public/PublicAgendaList.vue';
 import type { PublicMeetingDocument } from '@/Components/Public/PublicMeetingDocuments.vue';
 import { usePageBreadcrumbs, BreadcrumbHelpers } from '@/Composables/useBreadcrumbsUnified';
 import { useEventStatus } from '@/Composables/useEventStatus';
-import { formatDateWith } from '@/Utils/dateTime';
+import { formatDate, formatDateWith } from '@/Utils/dateTime';
 import { getCalendarEvent2Route } from '@/Utils/Route';
 import type { PhotoGalleryGrid } from '@/Types/contentParts';
 import { LocaleEnum } from '@/Types/enums';

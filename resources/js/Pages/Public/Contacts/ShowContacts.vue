@@ -114,8 +114,8 @@
         </PublicEmptyState>
 
         <!-- Results Grid -->
-        <div v-else class="grid items-start grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          <template v-for="institution in institutions" :key="institution.id">
+        <ul v-else class="grid items-start grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <li v-for="institution in institutions" :key="institution.id">
             <StudentRepInstitutionCard
               v-if="isStudentRepInstitution(institution)"
               :institution
@@ -129,8 +129,8 @@
               :omit-type-slugs="filters.types"
               heading-tag="h2"
             />
-          </template>
-        </div>
+          </li>
+        </ul>
 
         <!-- Loading More Skeletons -->
         <div v-if="isLoadingMore" class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">

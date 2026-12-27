@@ -7,29 +7,24 @@
     </p>
 
     <!-- Flat divided list rather than a card: it sits on the page, it does not float above it -->
-    <div
+    <ol
       v-else
       class="divide-y divide-border border-y border-border"
     >
       <template v-if="ready || items.length <= 8">
-        <PublicAgendaItemRow
-          v-for="item in items"
-          :key="item.id"
-          :item
-          :requires-student-perspective
-          :is-upcoming
-          :disclosure-group
-        />
+        <li v-for="item in items" :key="item.id">
+          <PublicAgendaItemRow :item :requires-student-perspective :is-upcoming :disclosure-group />
+        </li>
       </template>
 
       <!-- Long agendas paint a skeleton on the first frame so the page is interactive sooner -->
       <template v-else>
-        <div v-for="i in 8" :key="i" class="animate-pulse px-1 py-3.5 sm:px-2">
+        <li v-for="i in 8" :key="i" aria-hidden="true" class="animate-pulse px-1 py-3.5 sm:px-2">
           <div class="h-3.5 w-2/3 bg-muted" />
           <div class="mt-2 h-2.5 w-1/3 bg-muted/60" />
-        </div>
+        </li>
       </template>
-    </div>
+    </ol>
   </section>
 </template>
 

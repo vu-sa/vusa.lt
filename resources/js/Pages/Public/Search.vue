@@ -52,7 +52,7 @@
         </div>
 
         <!-- Total count -->
-        <div class="flex items-center justify-between border-t border-border/40 pt-2.5 text-xs uppercase tracking-wider text-muted-foreground">
+        <div role="status" class="flex items-center justify-between border-t border-border/40 pt-2.5 text-xs uppercase tracking-wider text-muted-foreground">
           <template v-if="!controller.isSearching.value">
             {{ $t('Rasta :count rezultatų', { count: controller.totalResultCount.value }) }}
           </template>
@@ -104,7 +104,7 @@
               </SmartLink>
             </div>
 
-            <div class="divide-y divide-border">
+            <ul class="divide-y divide-border">
               <UnifiedResultItem
                 v-for="(hit, i) in controller.sections[id].hits"
                 :key="`${id}-${hit.id ?? i}`"
@@ -112,7 +112,7 @@
                 :doc="hit"
                 :icon="collectionIcon[id]"
               />
-            </div>
+            </ul>
           </div>
         </div>
       </div>

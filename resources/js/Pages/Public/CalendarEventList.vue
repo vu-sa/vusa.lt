@@ -35,7 +35,7 @@
           </div>
 
           <!-- Total count indicator on desktop -->
-          <div class="hidden text-xs uppercase tracking-wider text-muted-foreground sm:block">
+          <div role="status" class="text-xs uppercase tracking-wider text-muted-foreground max-sm:sr-only">
             <template v-if="!isLoading">
               {{ $t('Rasta :count renginių', { count: totalHits }) }}
             </template>
@@ -106,6 +106,7 @@
           <!-- Remote Events Toggle -->
           <button
             type="button"
+            :aria-pressed="isRemoteOnly"
             :class="[
               'inline-flex h-9 items-center gap-2 border px-3 text-xs font-bold uppercase tracking-wide transition-colors',
               isRemoteOnly
@@ -176,17 +177,18 @@
         </PublicEmptyState>
 
         <!-- Event Grid -->
-        <div
+        <ul
           v-else
           class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
         >
-          <EventCard
-            v-for="event in events"
-            :key="event.id"
-            :event
-            :variant="tab === 'past' ? 'past' : 'upcoming'"
-          />
-        </div>
+          <li v-for="event in events" :key="event.id">
+            <EventCard
+              class="h-full"
+              :event
+              :variant="tab === 'past' ? 'past' : 'upcoming'"
+            />
+          </li>
+        </ul>
 
         <!-- Load More Button -->
         <LoadMoreButton

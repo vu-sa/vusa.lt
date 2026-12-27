@@ -55,8 +55,34 @@ const meta = preview.type<{ args: { state: State } }>().meta({
 export default meta;
 
 export const Upcoming = meta.story();
+Upcoming.test('skips the event image link when tabbing into a card', async ({ canvasElement }) => {
+  if (inDocsFrame()) return;
+
+  const card = (await within(canvasElement).findAllByRole('article'))[0]!;
+  const title = within(card).getByRole('heading', { level: 2 });
+  const image = card.querySelector<HTMLAnchorElement>('a[aria-hidden="true"]');
+  await expect(image).toHaveAttribute('tabindex', '-1');
+
+  const link = within(title).getByRole('link');
+  link.focus();
+  await userEvent.tab({ shift: true });
+  await expect(image).not.toHaveFocus();
+});
 export const Past = meta.story({ args: { state: 'past' } });
 export const RemoteOnly = meta.story({ args: { state: 'remote' } });
+RemoteOnly.test('reports the remote filter as pressed until it is cleared', async ({ canvasElement }) => {
+  if (inDocsFrame()) return;
+
+  const canvas = within(canvasElement);
+  const button = await canvas.findByRole('button', { name: 'Tik nuotoliniai' });
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(canvas.getByRole('status')).toBeInTheDocument();
+
+  button.focus();
+  await userEvent.keyboard(' ');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await expect(canvas.getByRole('status')).toBeInTheDocument();
+});
 export const Loading = meta.story({ args: { state: 'loading' } });
 export const NoMatch = meta.story({ args: { state: 'empty' } });
 export const SyncModal = meta.story({

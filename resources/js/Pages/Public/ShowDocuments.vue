@@ -28,6 +28,7 @@
             v-for="type in importantContentTypes"
             :key="`quick-${type}`"
             type="button"
+            :aria-pressed="isContentTypeSelected(type)"
             :class="controlVariants({ size: 'sm', active: isContentTypeSelected(type) })"
             @click="searchController.toggleContentType(type)"
           >
@@ -93,6 +94,7 @@
               v-for="type in importantContentTypes"
               :key="`quick-panel-${type}`"
               type="button"
+              :aria-pressed="isContentTypeSelected(type)"
               :class="controlVariants({ size: 'sm', active: isContentTypeSelected(type) })"
               @click="searchController.toggleContentType(type)"
             >
@@ -171,8 +173,12 @@
 
           <!-- Total count indicator -->
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs uppercase tracking-wider text-muted-foreground">
+            <span role="status">
+              <template v-if="!isSearching">
+                {{ $t('Rasta :count dokumentų', { count: totalHits || 0 }) }}
+              </template>
+            </span>
             <template v-if="!isSearching">
-              {{ $t('Rasta :count dokumentų', { count: totalHits || 0 }) }}
               <Button
                 v-if="hiddenExpiredCount > 0"
                 variant="link"

@@ -21,6 +21,7 @@ describe('EventRow', () => {
     expect(wrapper.get('a').attributes('href')).toBe(props.href);
     expect(wrapper.get('[data-slot="date-plate"]').text()).toContain('04');
     expect(wrapper.text()).toMatch(/rugsėjo 4.6/);
+    expect(wrapper.findAll('time').map(time => time.attributes('datetime'))).toEqual(['2026-09-04', '2026-09-06']);
     expect(wrapper.text()).toContain('VU kiemas');
     expect(wrapper.text()).toContain('Koncertas');
   });
