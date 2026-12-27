@@ -56,6 +56,9 @@
         </div>
       </PopoverContent>
     </Popover>
+
+    <!-- Outside the popover: closing the settings must not unmount the dialog opened from them. -->
+    <slot name="dialogs" />
   </div>
 </template>
 
@@ -69,7 +72,7 @@
  * Anchored to its visible trigger. `reference` is retained as a fallback while Vue mounts
  * the button, so a popover never loses its anchor during the first render.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { Popover, PopoverAnchor, PopoverContent } from '@/Components/ui/popover';
@@ -97,6 +100,8 @@ const props = withDefaults(defineProps<{
   canMoveDown: boolean;
   canDelete: boolean;
   showVerticalSpacing?: boolean | null;
+  /** A dialog from the `dialogs` slot is open; the settings close under it. */
+  dialogOpen?: boolean;
 }>(), {
   reference: null,
   showVerticalSpacing: null,
@@ -120,6 +125,10 @@ const shouldShowVerticalSpacing = computed(() => {
     return props.showVerticalSpacing;
   }
   return resolveBandRole(props.content.type, props.content.options) !== 'band';
+});
+
+watch(() => props.dialogOpen, (open) => {
+  if (open) hotspots.close(toolbarId.value);
 });
 
 function onOpenChange(open: boolean): void {

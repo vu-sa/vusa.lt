@@ -39,6 +39,16 @@ function mountShell(overrides: Record<string, unknown> = {}, slots: Record<strin
 }
 
 describe('RCBlockToolbarShell', () => {
+  it('closes the settings under a dialog opened from them, and keeps the dialog mounted', async () => {
+    const { wrapper, hotspots } = mountShell({}, { dialogs: '<div class="dialog" />' });
+    hotspots.openPopover('k1:toolbar');
+
+    await wrapper.setProps({ dialogOpen: true });
+
+    expect(hotspots.isPopoverOpen('k1:toolbar')).toBe(false);
+    expect(wrapper.find('.dialog').exists()).toBe(true);
+  });
+
   it('opens its popover (claims the toolbar hotspot) when the trigger button is clicked', async () => {
     const { wrapper, hotspots } = mountShell();
 

@@ -10,7 +10,7 @@ const stubs = {
   RCBlockToolbarShell: {
     props: ['content', 'blockKey', 'reference', 'canMoveUp', 'canMoveDown', 'canDelete'],
     emits: ['move-up', 'move-down', 'delete', 'open-form'],
-    template: '<div class="shell-stub"><slot /></div>',
+    template: '<div class="shell-stub"><slot /><slot name="dialogs" /></div>',
   },
 };
 

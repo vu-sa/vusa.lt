@@ -1,5 +1,6 @@
 <template>
   <RCBlockToolbarShell
+    :dialog-open="activeSlideIndexForImage !== null"
     :content :block-key :reference
     :can-move-up :can-move-down :can-delete
     @update:content="$emit('update:content', $event)"
@@ -75,12 +76,14 @@
       <RCSectionToolbarOptions v-model="sectionOptions" :presentation-disabled />
     </div>
 
-    <ImageSelector
-      :show-modal="activeSlideIndexForImage !== null"
-      selection-type="image"
-      @update:show-modal="(open) => { if (!open) activeSlideIndexForImage = null; }"
-      @submit="onSlideImageSubmit"
-    />
+    <template #dialogs>
+      <ImageSelector
+        :show-modal="activeSlideIndexForImage !== null"
+        selection-type="image"
+        @update:show-modal="(open) => { if (!open) activeSlideIndexForImage = null; }"
+        @submit="onSlideImageSubmit"
+      />
+    </template>
   </RCBlockToolbarShell>
 </template>
 
