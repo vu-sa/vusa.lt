@@ -15,6 +15,11 @@ class InstitutionPolicy extends ModelPolicy
         parent::__construct($authorizer);
     }
 
+    public function merge(User $user): bool
+    {
+        return $user->isSuperAdmin();
+    }
+
     /**
      * Every admin may open the collection: active institutions are public, and the scoped search
      * key adds the user's padalinys and own/related institutions when their permissions allow.

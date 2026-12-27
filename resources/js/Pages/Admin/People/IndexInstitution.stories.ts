@@ -1,3 +1,4 @@
+import { expect, userEvent, within } from 'storybook/test';
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
@@ -77,3 +78,19 @@ export const Phone = meta.story({ ...phoneStory });
 export const Attention = meta.story({ args: { state: 'attention' } });
 export const NoAssignedInstitutions = meta.story({ args: { state: 'mineEmpty' } });
 export const NoFollowedInstitutions = meta.story({ args: { state: 'followedEmpty' } });
+
+export const MergeInstitutions = meta.story({
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement as HTMLElement);
+    const checkboxes = await canvas.findAllByRole('checkbox', { name: /^Pažymėti$/ });
+    await userEvent.click(checkboxes[0]!);
+    await userEvent.click(checkboxes[1]!);
+    await userEvent.click(canvas.getByRole('button', { name: 'Sujungti' }));
+    const dialog = within(await within((canvasElement as HTMLElement).ownerDocument.body).findByRole('dialog'));
+    const submit = dialog.getByRole('button', { name: /^Sujungti$/ });
+
+    await expect(submit).toBeDisabled();
+    await userEvent.click(dialog.getByRole('button', { name: new RegExp(institutionRows[0]!.name_lt) }));
+    await expect(submit).toBeEnabled();
+  },
+});
