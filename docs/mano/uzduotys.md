@@ -94,6 +94,9 @@ Periodiškumo užduotis **atšaukiama**, kai ji nebeaktuali, nors niekas jos nea
 - prasidėjo nauja kadencija, institucija posėdžių dar neturėjo, o naujiems atstovams terminas dar nesuėjo;
 - institucija pažymėta kaip neveikianti.
 
+Rezervacijos tvirtinimo užduotis **atšaukiama** naktį po to, kai baigiasi ištekliaus laikas, jei
+sprendimas taip ir nebuvo priimtas. Pakeitus laiką į būsimą, sukuriama nauja užduotis.
+
 Atšaukta užduotis dingsta iš neatliktų, joje rodoma žymė **Atšaukta**, o atstovų rodikliuose ji
 neskaičiuojama nei kaip atlikta, nei kaip neatlikta. Apie atšaukimą niekam nepranešama. Periodiškumo
 užduoties neatsakyti klausimai „Ar vyko posėdis?“ nebegalioja, o kai naujiems atstovams terminas

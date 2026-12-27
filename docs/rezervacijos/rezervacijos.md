@@ -207,7 +207,7 @@ ir su keliais pasirinktais ištekliais iš karto.
 - **Pasiėmei pats.** Rezervacijos dalyviai patvirtintą išteklių gali patys pažymėti mygtuku **Pažymėti kaip
   paskolintą**. Grąžinimą patvirtina valdytojas; jis gali ir atšaukti klaidingą žymėjimą. Istorijoje matyti, kas pažymėjo.
 - **Kai laikas jau pasibaigė.** Neišduotų išteklių tvirtinti ar išduoti nebesiūloma. Nepatvirtintą
-  užklausą galima **Atmesti**, o patvirtintą, bet neatsiimtą išteklių – pažymėti **Neatsiėmė** (jis
+  užklausą galima **Atmesti** (jos tvirtinimo užduotis [atšaukiama](/mano/uzduotys#atsauktos) naktį), o patvirtintą, bet neatsiimtą išteklių – pažymėti **Neatsiėmė** (jis
   atšaukiamas). Jei išteklius vis dėlto buvo paimtas ir grąžintas, meniu **⋯** pasirink **Grąžinta**.
 - **Dalinis patvirtinimas.** Kai rezervacijoje yra keli daiktai arba daiktai iš kelių padalinių, kiekvieno padalinio administratorius sprendžia dėl savų daiktų nepriklausomai nuo kitų (nepatvirtinti daiktai lieka laukti sprendimo, o rezervacijos būsena tampa „Mišri“).
 - **Jau pakeisti daiktai.** Jei kol buvo atvertas puslapis kažkas jau pakeitė daikto būseną, tavo sprendimas tam daiktui

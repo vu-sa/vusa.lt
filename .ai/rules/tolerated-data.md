@@ -2,6 +2,7 @@
 paths:
   - 'app/Services/ResourceCapacityCalculator.php'
   - 'app/Services/ApprovalService.php'
+  - 'app/Tasks/Synchronizers/ReservationReviewTaskSynchronizer.php'
   - 'app/Console/Commands/{CancelOwnerlessTasks,RepopulateTasks}.php'
   - 'app/Actions/HasNoCurrentAgendaAssignees.php'
   - 'app/Actions/Dutiables/AnalyzeDutiableTimeline.php'
@@ -17,6 +18,11 @@ People don't always record what happened, so the app deliberately works around i
 - **App does:** a booking stops holding stock at its end time, returned or not (`ResourceCapacityCalculator::available()`).
 - **Cost:** an item that really is still out can be booked again and handed out twice on paper.
 - **Tighten when:** managers mark returns reliably. Then overdue lent items could keep holding stock.
+
+## Reservation requests are left undecided
+- **App does:** once an item's end time passes, the nightly `ReservationReviewTaskSynchronizer::reconcileAll()` cancels its approval task. The item stays `created`; a later date creates a new task.
+- **Cost:** the request never gets an answer on record, and nobody is asked for one.
+- **Tighten when:** managers decide every request in time. Then an undecided one could be rejected with a notice to its owner.
 
 ## Agendas are left unfinished at the end of a term
 - **App does:** `tasks:cancel-ownerless` cancels the agenda task once none of its assignees has served in the body for 30 days (`HasNoCurrentAgendaAssignees`). New reps don't inherit it. Until then it stays on the leaving reps' own lists.
