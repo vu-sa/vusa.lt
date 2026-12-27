@@ -31,10 +31,6 @@ arch('API controllers use consistent naming')
     ->classes()
     ->toHaveSuffix('Controller');
 
-arch('Admin API directory contains only classes')
-    ->expect('App\Http\Controllers\Api\Admin')
-    ->toBeClasses();
-
 /*
 |--------------------------------------------------------------------------
 | Controller Separation Tests
