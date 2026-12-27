@@ -180,6 +180,7 @@
           <DateTimePicker
             id="form-publish-time"
             v-model="publishTimeDate"
+            :time-zone="VILNIUS_TIMEZONE"
             clearable
             @change="onPublishTimeChange"
           />
@@ -188,7 +189,7 @@
 
       <FormPanel :title="$t('forms.sections.answers')" :icon="Inbox">
         <FormFieldWrapper id="form-close-time" :label="$t('forms.fields.close_time')" :error="form.errors.close_time">
-          <DateTimePicker id="form-close-time" v-model="closeTimeDate" clearable @change="onCloseTimeChange" />
+          <DateTimePicker id="form-close-time" v-model="closeTimeDate" :time-zone="VILNIUS_TIMEZONE" clearable @change="onCloseTimeChange" />
         </FormFieldWrapper>
 
         <FormFieldWrapper
@@ -264,6 +265,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import { formFieldTemplate } from '@/Types/formTemplates';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
 import { ModelEnum } from '@/Types/enums';
+import { parseDate, VILNIUS_TIMEZONE } from '@/Utils/dateTime';
 import { localizedSlug } from '@/Utils/LocalizedRoutes';
 import { generateSlug } from '@/Utils/String';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
@@ -384,15 +386,13 @@ const onPathInput = (locale: Locale, value: string) => {
   });
 });
 
-const publishTimeDate = ref<Date | null>(
-  form.publish_time ? new Date(form.publish_time as string) : null,
-);
+const publishTimeDate = ref<Date | null>(parseDate(form.publish_time as string | null));
 
 const onPublishTimeChange = (date: Date | null) => {
   form.publish_time = date ? date.toISOString() : null;
 };
 
-const closeTimeDate = ref<Date | null>(form.close_time ? new Date(form.close_time) : null);
+const closeTimeDate = ref<Date | null>(parseDate(form.close_time));
 
 const onCloseTimeChange = (date: Date | null) => {
   form.close_time = date ? date.toISOString() : null;

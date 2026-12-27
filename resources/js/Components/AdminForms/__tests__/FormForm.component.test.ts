@@ -192,6 +192,14 @@ describe('FormForm.vue', () => {
       expect(wrapper.find('#form-closed-message').exists()).toBe(true);
     });
 
+    it('shows the closing time in Vilnius time and keeps the moment', () => {
+      wrapper = createWrapper({ form: { ...defaultProps.form, close_time: '2026-12-31T10:00:00Z', closed_message: null } });
+      const picker = wrapper.findAllComponents({ name: 'DateTimePicker' }).find(item => item.props('id') === 'form-close-time');
+
+      expect(picker?.props('timeZone')).toBe('Europe/Vilnius');
+      expect(picker?.props('modelValue')).toEqual(new Date('2026-12-31T10:00:00Z'));
+    });
+
     it.each([[0, false], [5, true]])('with %s answers, locks anonymity: %s', (count, locked) => {
       wrapper = createWrapper({ form: { ...defaultProps.form, registrations_count: count } });
 

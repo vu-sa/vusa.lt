@@ -6,7 +6,7 @@
       <label class="flex min-h-11 items-center gap-2 text-sm">
         <Checkbox :model-value="published" @update:model-value="setPublished(Boolean($event))" />{{ kind === 'news' && status === contentStatuses.scheduled ? $t('Suplanuota') : $t('editor.published') }}
       </label>
-      <DateTimePicker v-if="kind === 'news'" v-model="publishTimeDate" clearable :placeholder="$t('editor.publish_time')" :aria-label="$t('editor.publish_time')" />
+      <DateTimePicker v-if="kind === 'news'" v-model="publishTimeDate" :time-zone="VILNIUS_TIMEZONE" clearable :placeholder="$t('editor.publish_time')" :aria-label="$t('editor.publish_time')" />
       <p v-if="kind === 'news' && published && status !== contentStatuses.published" class="w-full text-xs text-muted-foreground">
         {{ publishTimeDate
           ? $t('Naujiena taps vieša :date. Nuo tada veiks ir jos nuoroda.', { date: formatDateTime(publishTimeDate) })
@@ -68,7 +68,7 @@ import { trans as $t } from 'laravel-vue-i18n';
 import { cloneTranslation, TRANSLATION_TEXT_FIELDS, useContentEditor, type ContentEditorData, type ContentKind } from '@/Composables/useContentEditor';
 import { contentStatuses } from '@/Constants/statusIcons';
 import { newsStatus } from '@/Search/admin/Utils/newsStatus';
-import { formatDateTime } from '@/Utils/dateTime';
+import { formatDateTime, parseDate, VILNIUS_TIMEZONE } from '@/Utils/dateTime';
 import { stripHtmlTags } from '@/Utils/String';
 import { CONTENT_EDITOR_CONTEXT, type ContentEditorContext } from '@/Components/RichContent/contentEditorContext';
 import type { ContentPart } from '@/Components/RichContent/Types';
@@ -116,7 +116,7 @@ const { commit, undo, redo, canUndo, canRedo } = useManualRefHistory(parts, { cl
 const status = computed(() => newsStatus(context.form));
 const published = computed(() => props.kind === 'news' ? !context.form.draft : Boolean(context.form.is_active));
 const publishTimeDate = computed({
-  get: () => context.form.publish_time ? new Date(context.form.publish_time as string) : undefined,
+  get: () => parseDate(context.form.publish_time as string | null) ?? undefined,
   set: (value: Date | null | undefined) => { context.form.publish_time = value?.toISOString() ?? null; },
 });
 const copied = ref(false);

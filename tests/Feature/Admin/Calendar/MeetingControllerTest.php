@@ -78,6 +78,18 @@ describe('authorization tests', function (): void {
                 ->assertInertia(fn ($page) => $page->component('Admin/Representation/IndexMeeting'));
         });
 
+        test('stores a start sent with a UTC offset at its Vilnius hour', function (): void {
+            asUser($this->admin)
+                ->post(route('meetings.store'), [
+                    'start_time' => '2026-07-01T15:00:00.000Z',
+                    'institution_id' => $this->institution->id,
+                    'type' => 'in-person',
+                ])
+                ->assertSessionHasNoErrors();
+
+            expect($this->institution->meetings()->sole()->start_time->format('Y-m-d H:i'))->toBe('2026-07-01 18:00');
+        });
+
         test('can create a meeting with permission', function (): void {
             $startTime = Carbon::now()->addDays(1)->format('Y-m-d H:i:s');
 

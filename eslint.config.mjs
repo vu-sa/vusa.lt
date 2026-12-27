@@ -645,6 +645,9 @@ export default tseslint.config(
       }, {
         selector: 'MemberExpression[object.name=/^(window|globalThis|self)$/][property.name=/^(fetch|XMLHttpRequest)$/]',
         message: 'Use apiRequest / useApi from @/Composables/useApi (.ai/rules/frontend.md).',
+      }, {
+        selector: 'NewExpression[callee.name=\'Date\'][arguments.length=1] MemberExpression Identifier[name=/^(form|draft)$/]',
+        message: 'new Date() reads a stored time in the browser\'s zone. Use parseDate, toPickerDate or fromNaiveDateTimeString from @/Utils/dateTime.',
       }],
     },
   },

@@ -220,7 +220,7 @@ import { newsStatus } from '@/Search/admin/Utils/newsStatus';
 import { resolveTenantPublicHost, resolveTenantSubdomain } from '@/Composables/useTenantSubdomain';
 import { usePermalinkPreview } from '@/Composables/usePermalinkPreview';
 import { newsTemplate } from '@/Types/formTemplates';
-import { formatDateTime } from '@/Utils/dateTime';
+import { formatDateTime, parseDate } from '@/Utils/dateTime';
 import { localizedRoute, localizedSlug } from '@/Utils/LocalizedRoutes';
 import { stripHtmlTags } from '@/Utils/String';
 import { entityText } from '@/Utils/entityText';
@@ -361,7 +361,7 @@ const statusCallout = computed(() => {
     return $t('Juodraštis matomas tik sistemoje. Svetainės lankytojai jo negali atidaryti net turėdami dabartinę ar ankstesnę nuorodą.');
   }
 
-  const publishTime = form.publish_time ? new Date(form.publish_time as string) : null;
+  const publishTime = parseDate(form.publish_time as string | null);
 
   if (!publishTime) {
     return $t('editor.news_publish_time_required');

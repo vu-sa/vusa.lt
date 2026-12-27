@@ -24,6 +24,7 @@ import { DatePicker } from '@/Components/ui/date-picker';
 import { Label } from '@/Components/ui/label';
 import { toLocalDateTime } from '@/Composables/useMeetingCreation';
 import { isDateOnlyMeetingType } from '@/Types/MeetingType';
+import { fromNaiveDateTimeString } from '@/Utils/dateTime';
 
 import { toPickerDate } from '../useWindowDates';
 import ActionWindowScreen from '../ActionWindowScreen.vue';
@@ -33,10 +34,10 @@ const { draft, current, advance, goTo, updateMeeting } = useActionWindow();
 
 const fieldId = useId();
 
-const existing = draft.meeting.start_time ? new Date(draft.meeting.start_time) : null;
+const existing = fromNaiveDateTimeString(draft.meeting.start_time);
 
 const picked = useScreenState<Date | undefined>('picked', () =>
-  toPickerDate(existing && !Number.isNaN(existing.getTime()) ? existing : new Date()));
+  toPickerDate(existing ?? new Date()));
 
 // An email meeting is a deadline: the day is the whole answer, so there is no clock step.
 const isDateOnly = computed(() => isDateOnlyMeetingType(draft.meeting.type ?? null));

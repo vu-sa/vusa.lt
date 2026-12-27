@@ -4,6 +4,7 @@ use App\Actions\ResolveForbiddenExplanation;
 use App\Http\Controllers\Public\ResizedImageController;
 use App\Http\Middleware\BlockRobotsOnStagingDomains;
 use App\Http\Middleware\CollectLiveRecordChanges;
+use App\Http\Middleware\ConvertOffsetDatesToAppTimezone;
 use App\Http\Middleware\EnsureGoalsExperiment;
 use App\Http\Middleware\ExtendPWASession;
 use App\Http\Middleware\GetNavigationForPublic;
@@ -77,6 +78,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // again. It only happens to work in tests/tinker, where the kernel is resolved after
         // providers. See tests/Unit/KernelTest.php.
         $middleware->append([CollectLiveRecordChanges::class, ShareHead::class]);
+
+        $middleware->append(ConvertOffsetDatesToAppTimezone::class);
 
         // Configuration previously carried by app/Http/Middleware subclasses:
         // EncryptCookies (pwa_mode cookie must stay readable client-side), TrustProxies
