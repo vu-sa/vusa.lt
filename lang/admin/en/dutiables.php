@@ -204,7 +204,7 @@ return [
                 'boundary_shared' => 'One period ends on the day the next begins',
                 'open_ended_stale' => 'Open-ended since an earlier cadence',
                 'ex_officio_drift' => 'Ex officio dates differ from their source',
-                'outside_base_term' => 'Term falls outside the base duty term',
+                'outside_base_term' => 'Period falls outside the base duty’s periods',
                 'off_cadence' => 'Date does not match the cadence boundary',
                 'spans_cadences' => 'Re-elected across cadences',
                 'orphan_derived_suspect' => 'Suspicious ex officio row with no source',

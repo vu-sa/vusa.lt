@@ -276,7 +276,8 @@ function toggleExemption(item: DutyResponsibilityItem): void {
 
     if (item.exempt) {
       router.delete(route('duties.responsibilities.unexempt', props.dutyId), { data, preserveScroll: true });
-    } else {
+    }
+    else {
       router.post(route('duties.responsibilities.exempt', props.dutyId), data, { preserveScroll: true });
     }
   });
