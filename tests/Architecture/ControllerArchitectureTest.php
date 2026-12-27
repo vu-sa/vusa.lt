@@ -40,27 +40,3 @@ arch('admin controllers extend AdminController')
         PushSubscriptionController::class,
         AuthController::class,
     ]);
-
-arch('admin controllers are in Admin namespace')
-    ->expect('App\Http\Controllers\Admin')
-    ->toBeClasses();
-
-/*
-|--------------------------------------------------------------------------
-| Public Controller Tests
-|--------------------------------------------------------------------------
-*/
-
-arch('public controllers are in Public namespace')
-    ->expect('App\Http\Controllers\Public')
-    ->toBeClasses();
-
-/*
-|--------------------------------------------------------------------------
-| No Mixing Patterns
-|--------------------------------------------------------------------------
-*/
-
-arch('controllers do not use dd or dump')
-    ->expect('App\Http\Controllers')
-    ->not->toUse(['dd', 'dump', 'die']);

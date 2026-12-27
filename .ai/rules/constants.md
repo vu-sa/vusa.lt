@@ -15,6 +15,3 @@ paths:
 
 ## Small tags: pick by what the tag says
 What a reservation item waits for is `reservationStepStatuses`, its stored state `reservationResourceStatuses`. A state is `StatusBadge` (`StatusText` in a sub-line, `StatusMark` on the record's icon), a kind of record is `EntityTypeMark`, a unit or count is `Badge secondary`, a property („Naujas narys“) is `Badge outline`, linked names are `PreviewChipList`, a filter to press is `controlVariants`, a public topic is `TagChip`. `Badge` owns its one size: no text or padding classes at the call site. All of them side by side: the `Admin/Design tokens` story `Tags`.
-
-## Record-section building blocks
-`SectionHeaderAction`, `sectionSpacing.ts`, `Collection/CollectionRowList` frames, `MeetingOutcome` for meeting results and `ui/popover/PopoverFooterAction` are the one way to draw those parts; the rules are in `js-pages-admin.md` → "Record sections share one row and header vocabulary".

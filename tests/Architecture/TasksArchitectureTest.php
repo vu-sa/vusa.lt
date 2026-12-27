@@ -55,10 +55,6 @@ arch('task subscribers have Subscriber suffix')
     ->expect('App\Tasks\Subscribers')
     ->toHaveSuffix('Subscriber');
 
-arch('task subscribers do not use debugging functions')
-    ->expect('App\Tasks\Subscribers')
-    ->not->toUse(['dd', 'dump', 'die', 'ray']);
-
 /*
 |--------------------------------------------------------------------------
 | Task DTOs Architecture

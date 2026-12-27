@@ -160,6 +160,21 @@ test('every Composer and npm script named in the rule docs exists', function ():
     expect(array_values(array_unique($missing)))->toBeEmpty(implode("\n", array_unique($missing)));
 });
 
+test('rule docs reference files or sections without line numbers', function (): void {
+    $offenders = [];
+
+    foreach (ruleReferenceDocs() as $doc => $markdown) {
+        $markdown = preg_replace('/<!--.*?-->/s', '', $markdown);
+        preg_match_all('~(?<![:\w/.-])[\w./-]+\.[a-z][\w-]*:\d+(?:-\d+)?\b~i', $markdown, $matches);
+
+        foreach (array_unique($matches[0]) as $reference) {
+            $offenders[] = "{$doc}: replace {$reference} with a file or section reference.";
+        }
+    }
+
+    expect($offenders)->toBeEmpty(implode("\n", $offenders));
+});
+
 test('every frontend alias named in the rule docs resolves to a module', function (): void {
     $root = realpath(resource_path('js'));
     $missing = [];

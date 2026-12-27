@@ -3,7 +3,7 @@
 arch()
     ->expect('App')
     /* ->toUseStrictTypes() */
-    ->not->toUse(['die', 'dd', 'dump']);
+    ->not->toUse(['die', 'dd', 'dump', 'ray']);
 
 /* arch() */
 /*    ->expect('App\Http') */

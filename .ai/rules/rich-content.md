@@ -18,6 +18,9 @@ A block's ground (tint/border/bleed) is computed by `bandLayout.ts`'s `resolveBa
 - Only a `full` block is a band. A narrower one has no ground, border or tint slot; don't bring back a bordered panel.
 - `canvas.css` reads the wrapper classes from `blockLayout.ts` (`rc-flush`, `rc-edge`, `rc-ground`), never `:has(>.rc-band)`: the full-screen editor nests bands deeper than the public page.
 
+## Blocks set no outer margin
+`blockLayout.ts` decides the gap around each block, so a block component never sets its own `my-*`.
+
 ## Use the published display for editor previews
 Render live blocks through BlockPreviewRenderer on the public surface. Register inlineEditable only for displays that implement the edit contract; preview mode must render the published state without hotspots, placeholders, or toolbars. Route full-screen Save through RichContentEditor and RichContentFormElement to the parent form.
 

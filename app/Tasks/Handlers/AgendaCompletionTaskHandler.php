@@ -165,11 +165,11 @@ class AgendaCompletionTaskHandler extends BaseTaskHandler
         $agendaItems = $meeting->relationLoaded('agendaItems') ? $meeting->agendaItems : $meeting->agendaItems()->get();
 
         return [
-            'voting' => $agendaItems->where('type', AgendaItemType::Voting)->count(),
-            'informational' => $agendaItems->where('type', AgendaItemType::Informational)->count(),
-            'deferred' => $agendaItems->where('type', AgendaItemType::Deferred)->count(),
-            'break' => $agendaItems->where('type', AgendaItemType::Break)->count(),
-            'withdrawn' => $agendaItems->where('type', AgendaItemType::Withdrawn)->count(),
+            AgendaItemType::Voting->value => $agendaItems->where('type', AgendaItemType::Voting)->count(),
+            AgendaItemType::Informational->value => $agendaItems->where('type', AgendaItemType::Informational)->count(),
+            AgendaItemType::Deferred->value => $agendaItems->where('type', AgendaItemType::Deferred)->count(),
+            AgendaItemType::Break->value => $agendaItems->where('type', AgendaItemType::Break)->count(),
+            AgendaItemType::Withdrawn->value => $agendaItems->where('type', AgendaItemType::Withdrawn)->count(),
             'unset' => $agendaItems->whereNull('type')->count(),
         ];
     }

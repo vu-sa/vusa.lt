@@ -1,7 +1,7 @@
 # Gido puslapių rengimas
 
 Galiojančios taisyklės: [.ai/rules/docs.md](../../.ai/rules/docs.md).
-Bendras balsas ir žodynas: [.ai/rules/lang.md](../../.ai/rules/lang.md).
+Bendras balsas ir žodynas: [.ai/rules/lang-glossary.md](../../.ai/rules/lang-glossary.md).
 Šis failas yra šablonų rinkinys; jis neskelbiamas svetainėje ar PDF.
 
 Kopijuok tik temai reikalingą šabloną. `last_reviewed` įrašyk po tikro turinio patikrinimo;

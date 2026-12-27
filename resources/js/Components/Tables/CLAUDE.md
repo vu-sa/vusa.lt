@@ -59,7 +59,6 @@ example with local search, sorting, filters and paging. Extract a shared table o
 
 ## Gotchas
 
-- `Checkbox` binding: see `.ai/rules/frontend.md`.
 - A TanStack column without an accessor cannot sort — `useCollectionTable` adds one for you.
 - Hover-revealed actions need `group` on the row and `focus-visible:opacity-100` (see
   `.ai/rules/data-table.md`); collection row actions are always visible instead.

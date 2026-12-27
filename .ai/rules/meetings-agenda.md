@@ -1,61 +1,68 @@
 ---
 paths:
   - 'app/Models/Meeting.php'
+  - 'app/Models/PublicMeeting.php'
+  - 'app/Models/InstitutionType.php'
   - 'app/Models/Vote.php'
   - 'app/Models/Pivots/AgendaItem.php'
   - 'app/Http/Requests/UpdateAgendaItemRequest.php'
   - 'app/Http/Controllers/Admin/AgendaItemController.php'
+  - 'app/Http/Controllers/Public/{Contact,PublicPage}Controller.php'
   - 'app/Enums/AgendaItemType.php'
-  - 'app/Services/MeetingCompletionService.php'
+  - 'app/Services/{InstitutionScopeResolver,MeetingCompletionService,VoteStatisticsCalculator}.php'
   - 'app/Tasks/Handlers/AgendaCompletionTaskHandler.php'
   - 'resources/js/Composables/useAgendaItemStyling.ts'
 ---
 
 # Meetings and agenda items
 
-## Translatable meeting content: LT fallback, LT-pinned writes, full map only in the editor
-`agenda_items.{title,description,student_position,public_title}`, `votes.{title,note}` and `meetings.description` are Spatie-translatable. Bilingual meetings are rare, so three rules hold:
+## Governance scope is an InstitutionType flag, inherited down the type tree
+`institution_types.extra_attributes['governance_scope']` says whether a body is one of VU SA's own (`vusa`) or an external one (`vu` / `national` / `international`). Only root types declare it.
+- Read it through `InstitutionScopeResolver` (one cached query), never `InstitutionType::getParentsAndSelf()`, which N+1s across a listing.
+- A type carries exactly one scope. A body that belongs elsewhere gets its own type, never a per-institution exception. Untyped institutions default to `University`.
+- Behaviour keys off `isExternal()`, never `=== University`: national and international bodies are external too.
 
-1. All three models declare `getFallbackLocale(): 'lt'`. `config('app.fallback_locale')` is `en`, so without it an English request for an untranslated field returns `''` and the public page renders blank instead of falling back to Lithuanian.
-2. A plain string on a translatable field is written to `lt`, never `app()->getLocale()` — an admin using the English UI still pastes Lithuanian agendas. `App\Http\Requests\Concerns\NormalizesTranslatableInput` does this in `prepareForValidation()`, so rules stay array rules (`title.lt` / `title.en`) and validation errors report on the dotted sub-key, not `title`. `AgendaItemController::store()` and `MeetingController::store()` pin `['lt' => $value]` explicitly.
-3. The record editor and API edit sheet use `AgendaItemPresenter::editable()` for full translation maps. Public pages, sibling rows and meeting lists receive localized strings. `App.Entities.*` therefore stays typed `string`; the `{lt,en}` shape lives in `useAgendaItemAutosave.ts` (`TranslatedField`).
+## VU SA's own bodies record only a decision
+`Meeting::requiresStudentPerspective()` is false when every institution is `vusa`-scoped, because the representatives *are* the organisation; one external institution flips it to true. Every judgement of "decided" or "complete" takes that flag and never tests `student_vote` directly:
+- Backend: `MeetingCompletionService::voteIsComplete($vote, $meeting->requiresStudentPerspective())` and `VoteStatisticsCalculator::decisionOnlyStatistics()`, which reports `neutral` alignment.
+- Frontend: `getAgendaItemStatus(item, requiresStudentPerspective)`. It defaults to true, where a decision without a student vote is `no_vote`.
+- Existing tasks keep stale progress until an item is saved; `tasks:repopulate meeting` resyncs them without email.
 
-`meetings.title` is deliberately NOT translatable: it is regenerated from `start_time` on every save. `App\Support\MeetingTitle::for($meeting, $locale)` renders it per locale for the public `<title>`.
+## Meeting-page visibility is settings-only; a published event is a separate display
+- `Meeting::isPubliclyVisible()` is the only answer to "may the public see the meeting page and its search entry". It depends on `MeetingSettings::public_meeting_institution_type_ids`, never on a linked calendar event.
+- A published event shows the agenda and documents inline on the *event* page regardless (`PublicPageController::meetingBehind()`). A link from the event to the meeting page checks its `is_publicly_visible` first.
+- The meeting owns the timing: `start_time`/`end_time` push to `calendar.date`, never back. `calendar.meeting_id` has no rule in `CalendarRequest`, on purpose.
 
-Typesense is pinned to Lithuanian (`getTranslation($field, 'lt')` in every `toSearchableArray()`), so `config/scout.php` needed no schema change and no reindex. Adding English search means adding `*_en` fields and reindexing.
+## Translatable meeting content: LT fallback, LT-pinned writes
+`agenda_items.{title,description,student_position,public_title}`, `votes.{title,note}` and `meetings.description` are translatable.
+1. All three models declare `getFallbackLocale(): 'lt'`; the app fallback is `en`, which would render blanks.
+2. A plain string is written to `lt`, never `app()->getLocale()`: an admin using the English UI still pastes Lithuanian agendas. `NormalizesTranslatableInput` does it in `prepareForValidation()`, so rules and errors use `title.lt` / `title.en`; both `store()` methods pin `['lt' => $value]`.
+3. Only the editor gets full maps (`AgendaItemPresenter::editable()`, `TranslatedField` in `useAgendaItemAutosave.ts`). Everything else receives localized strings.
 
-## AgendaItemType::requiresVote() is the only place that decides which types need a vote
-`voting` needs a recorded outcome; `informational`, `deferred`, `break` and `withdrawn` are complete on their own. That question used to be answered independently in three places, which had already drifted — `MeetingCompletionService` tested `=== 'informational'` (so a deferred item counted as incomplete) while `AgendaCompletionTaskHandler` accepted both. All three now go through the enum:
+`meetings.title` is not translatable: it is regenerated from `start_time`, and `App\Support\MeetingTitle::for($meeting, $locale)` renders it per locale. Typesense is pinned to Lithuanian; English search would need `*_en` fields and a reindex.
 
-- `AgendaItemType::requiresVote()` for a single item.
-- `MeetingCompletionService::itemIsComplete()` builds on it and is the one "filled-in item" rule: the meeting status, the completion task and the agenda item search index (`is_complete`) all call it.
-
-A vote is filled in with a decision and, for external bodies, a student vote. `student_benefit` is an optional judgement: empty means not assessed, never missing, and consensus does not set it. The rule has two mirrors to change together: `IncompleteMeetingQueries` (SQL) and `isVoteComplete()` in `useAgendaItemStyling.ts`.
-
-Adding a type means editing the enum only. Do not reintroduce a literal `'informational'` / `'deferred'` comparison anywhere.
-
-Frontend counterpart: `useAgendaItemStyling.ts` mirrors the case list (`getAgendaItemStatus`, the status-meta map, `getNumberBadgeClass`, `getStatusText`, `getStatusIcon`, `getMeetingStatusSummary`) and `agendaItemTypes.ts` defines the shared picker options. `resources/js/Types/enums.ts` is generated — run `artisan typescript:transform` after touching the PHP enum, then `npm run build` to refresh the gitignored `lang/php_*.json`.
+## AgendaItemType::requiresVote() decides which types need a vote
+`voting` needs a recorded outcome; the other types are complete on their own. Never compare type literals; adding a type means editing the enum.
+- `MeetingCompletionService::itemIsComplete()` is the one "filled-in item" rule for the meeting status, the task and the search index.
+- A vote is filled in with a decision and, for external bodies, a student vote. `student_benefit` is optional: empty means not assessed, and consensus does not set it.
+- Two mirrors change together with it: `IncompleteMeetingQueries` (SQL) and `isVoteComplete()` in `useAgendaItemStyling.ts`, which also mirrors the case list. `agendaItemTypes.ts` holds the picker options.
+- After touching the enum run `artisan typescript:transform`, then `npm run build` for the gitignored `lang/php_*.json`.
 
 ## Agenda item templates
+Institution types offer templates, and each row names its own if it uses one. Privacy, allowed and starting `type`, and fixed flags (`fixedValues()`) come from the definition; `AgendaItem::normalizeTemplate()` applies them on every save, and completion checks the required fields.
 
-Institution types offer a list of agenda templates, and each row names its own template if it uses one. Privacy, the allowed and starting `type`, and fixed flags (`fixedValues()`) come from the template definition, and `AgendaItem::normalizeTemplate()` applies them on every save. `MeetingCompletionService::itemIsComplete()` also checks the template's required fields.
+Persisted field keys, option values and template enum cases are permanent: rename them through a migration, and retire a template by removing it from the offered list.
 
-Persisted field keys, option values and template enum cases are permanent. Rename them through a migration. Retire a template by removing it from the offered list and keeping its enum case.
+A new template joins the waiting list by overriding `carriedFields()` and `passFilterField()`. Its statistics come from `statisticsFields()`, by default the required dropdowns. `App\Actions\Visak\GetAgendaTemplateStatistics` counts only items the viewer may open and is never cached.
 
 ## A template may ask for a confirmation
-`AgendaTemplateDefinition::requiresConfirmation()` makes a filled-in item complete only once someone who may edit it confirms it (`confirmed_at`, through `ConfirmAgendaItems`), which also sends the waiting notice at once. The models clear it when the type, template, its data or a vote's outcome really changes, so a query-builder write to `votes` must clear it itself. A query that lists agenda item columns and reaches `itemIsComplete()` selects `confirmed_at`.
+With `AgendaTemplateDefinition::requiresConfirmation()` a filled-in item is complete only once an editor confirms it (`confirmed_at`, through `ConfirmAgendaItems`), which also sends the waiting notice. The models clear it when the type, template, its data or a vote's outcome changes, so a query-builder write to `votes` must clear it itself. A query that lists columns and reaches `itemIsComplete()` selects `confirmed_at`.
 
 ## Items waiting for the next body are worked out live
-`App\Services\Meetings\PendingAgendaItems` is the only answer to "what waits for this body": a confirmed templated voting item, every outcome vote accepted, matching the link's `passes` rule. `agenda_item_handoffs` stores only what people did (added, dismissed, notified), never that an item waits. Rows carry the template's `carriedFields()`; the earlier vote and reasoning are reached only through the original item and its policy. Whoever may record the receiving body's meetings sees the rows without access to the original. Notifications never name the person. Creation goes through `CreateAgendaItems`, which locks the origin so two people cannot add it twice.
-
-A new template joins by overriding `carriedFields()` and `passFilterField()`; nothing else knows about positions.
-Its statistics come from `statisticsFields()`, by default the required dropdowns. `App\Actions\Visak\GetAgendaTemplateStatistics` counts only items the viewer may open and is never cached: the items are private.
-
-## Pass the governance-scope flag into agenda item status helpers
-For VU SA's own bodies (governance_scope === 'vusa', i.e. requiresStudentPerspective === false) the vote carries only a decision — student_vote/student_benefit are never filled. Any "is this decided?" judgement must take the scope flag: a decision alone means decided (getAgendaItemStatus(item, false) → decision_positive/decision_negative/neutral_decided). The default parameter is true (external bodies), where a decision without a student vote is deliberately 'no_vote'. Backend counterpart: VoteStatisticsCalculator::decisionOnlyStatistics() and Meeting::requiresStudentPerspective().
-
-## Agenda completion progress follows the meeting's governance scope
-AgendaCompletionTaskHandler must measure progress with MeetingCompletionService::voteIsComplete($vote, $meeting->requiresStudentPerspective()), never by hardcoding student_vote/decision. VU SA's own bodies (governance_scope 'vusa' — Parlamentas, Taryba, padaliniai) never fill student_vote/student_benefit, so a hardcoded check pinned every internal meeting's task at 0% forever. Same rule as Meeting::completion_status and the frontend's getAgendaItemStatus(item, requiresStudentPerspective). Existing tasks keep stale metadata until an agenda item is saved; `tasks:repopulate meeting` resyncs them, closing past meetings' open tasks without email.
+`App\Services\Meetings\PendingAgendaItems` is the only answer: a confirmed templated voting item, every outcome vote accepted, matching the link's `passes` rule. `agenda_item_handoffs` stores only what people did, never that an item waits.
+- Rows carry the template's `carriedFields()`; the earlier vote and reasoning are reached only through the original item and its policy. Whoever records the receiving body's meetings sees the rows without access to the original.
+- Notifications never name the person. Creation goes through `CreateAgendaItems`, which locks the origin.
 
 ## Meeting::outcomeSummary() is the one answer to how a meeting went
-Search documents, the Gantt, public pages, admin lists and the institution preview all read `Meeting::outcomeSummary()`, backed by `VoteStatisticsCalculator::outcomeSummary()`. It counts agenda items, not votes, each by its outcome votes; a consensus counts as matching. Never recount in the frontend: `MeetingOutcome` renders the result and `getAgendaItemStatus()` stays per item. Pass the viewer so a private item they may read is counted; without one, private items are left out, and a hidden item also withholds `completion_status`. A list of someone else's meetings checks `view` per meeting, since seeing an institution does not grant its meetings.
+Search, the Gantt, public pages, lists and previews read it. It counts agenda items by their outcome votes; a consensus counts as matching. Never recount in the frontend: `MeetingOutcome` renders it, and `getAgendaItemStatus()` stays per item.
+Pass the viewer so a private item they may read is counted; without one, private items are left out and a hidden item withholds `completion_status`. A list of someone else's meetings checks `view` per meeting: seeing an institution does not grant its meetings.

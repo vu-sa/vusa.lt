@@ -22,7 +22,7 @@ paths:
 The default name is the all-time one. `AllTimeRelationsConventionTest` keeps it out of policies, requests, middleware, notifications, tasks, `app/Actions` and `app/Services` unless the use is allowlisted with a reason.
 
 ## Notification audiences are date-scoped
-Never build a notification audience from an all-time relation: a body with turnover notifies everyone who ever held a seat. `SendMeetingReminders` and `CommentableMentionResolver` both shipped that bug. Use the actions below.
+Never build a notification audience from an all-time relation: a body with turnover notifies everyone who ever held a seat. Use the actions below.
 
 ## One word per group of people — "secretary" means a nominated row, nothing else
 Each action answers one checkable question; do not reuse a name for a union of them.

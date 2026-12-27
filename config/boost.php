@@ -23,7 +23,11 @@ return [
     ],
 
     'guidelines' => [
-        // Recommends Laravel Cloud; production runs on a VPS (see .ai/rules/deploy.md).
-        'exclude' => ['deployments'],
+        'exclude' => [
+            // Recommends Laravel Cloud; production runs on a VPS (see .ai/rules/deploy.md).
+            'deployments',
+            // 4.5 KB in every session; the pest-plugin-agent skill says the same when it is needed.
+            'pestphp/pest-plugin-agent/core',
+        ],
     ],
 ];
