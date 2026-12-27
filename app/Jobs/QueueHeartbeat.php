@@ -2,19 +2,39 @@
 
 namespace App\Jobs;
 
-use App\Services\SystemMonitorService;
+use App\Services\Monitoring\TaskRunLog;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Cache;
 
-class QueueHeartbeat implements ShouldQueue
+/** Unique, so heartbeats do not pile up while the workers are down. */
+class QueueHeartbeat implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
     public int $tries = 1;
 
-    public function handle(): void
+    /** Shorter than the age at which a heartbeat counts as stale, in case a lock outlives its job. */
+    public int $uniqueFor = 300;
+
+    public string $heartbeat = TaskRunLog::QUEUE;
+
+    public static function longRunning(): self
     {
-        Cache::forever(SystemMonitorService::QUEUE_HEARTBEAT_CACHE_KEY, now()->toIso8601String());
+        $job = new self;
+        $job->heartbeat = TaskRunLog::LONG_RUNNING_QUEUE;
+        $job->uniqueFor = 1200;
+
+        return $job->onConnection('long-running');
+    }
+
+    public function uniqueId(): string
+    {
+        return $this->heartbeat;
+    }
+
+    public function handle(TaskRunLog $log): void
+    {
+        $log->beat($this->heartbeat);
     }
 }

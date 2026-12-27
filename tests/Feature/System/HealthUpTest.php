@@ -28,6 +28,7 @@ function servicesReporting(array $overrides = []): MockInterface
         'reverb' => 'healthy',
         'scheduler' => 'healthy',
         'queue' => 'healthy',
+        'long_running_queue' => 'healthy',
         'disk' => 40.0,
         ...$overrides,
     ];
@@ -37,6 +38,7 @@ function servicesReporting(array $overrides = []): MockInterface
         $mock->allows('getRedisStatus')->andReturn(['status' => $values['redis']]);
         $mock->allows('getSchedulerStatus')->andReturn(['status' => $values['scheduler']]);
         $mock->allows('getQueueStatus')->andReturn(['status' => $values['queue']]);
+        $mock->allows('getLongRunningQueueStatus')->andReturn(['status' => $values['long_running_queue']]);
     });
 
     return test()->mock(ServiceProbes::class, function (MockInterface $mock) use ($values): void {
@@ -72,6 +74,7 @@ test('is down and names the failing check', function (string $check, mixed $valu
     'reverb' => ['reverb', 'error'],
     'stale scheduler' => ['scheduler', 'warning'],
     'stale queue' => ['queue', 'warning'],
+    'stale long-running queue' => ['long_running_queue', 'warning'],
     'full disk' => ['disk', 95.0],
 ]);
 

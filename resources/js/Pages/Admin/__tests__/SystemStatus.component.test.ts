@@ -81,6 +81,27 @@ describe('SystemStatus', () => {
     expect(card.get('a').attributes('href')).toContain('settings.keys.edit');
   });
 
+  it('lists background problems with the error only where there is one', () => {
+    const problem = { last_success: null, last_failure: null, error: null };
+    const wrapper = mount(SystemStatus, {
+      props: { ...props, status: { background_work: { status: 'warning', problems: [
+        { ...problem, name: 'database-backup', state: 'failing', error: 'Disk full' },
+        { ...problem, name: 'meeting-reminders', state: 'late' },
+      ] } } },
+    });
+    const rows = wrapper.findAll('[data-testid="background-problems"] li');
+
+    expect(rows.map(row => row.find('pre').exists())).toEqual([true, false]);
+    expect(rows[0]!.text()).toContain('sistema.background.states.failing');
+    expect(rows[1]!.text()).toContain('sistema.background.never');
+  });
+
+  it('hides the background section while everything runs', () => {
+    const wrapper = mount(SystemStatus, { props: { ...props, status: { background_work: { status: 'healthy', problems: [] } } } });
+
+    expect(wrapper.find('[data-testid="background-problems"]').exists()).toBe(false);
+  });
+
   it('shows the device split with a row per day', () => {
     const wrapper = mount(SystemStatus, { props });
     const section = wrapper.get('[data-testid="device-metrics"]');

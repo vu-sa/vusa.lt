@@ -15,6 +15,8 @@ return [
             'cache' => 'Cache',
             'typesense' => 'Search',
             'scheduler' => 'Scheduler',
+            'queue' => 'Queue',
+            'background_work' => 'Background work',
             'digest' => 'Digest emails',
             'mail' => 'Mail',
             'key_expiry' => 'Key expiry',
@@ -28,6 +30,21 @@ return [
     ],
     'status' => [
         'database_check_failed' => 'The database health check failed.',
+    ],
+    'background' => [
+        'title' => 'Background work',
+        'long_running_queue' => 'Long-running queue',
+        'problems' => ':count task needs attention|:count tasks need attention',
+        'failed_jobs' => 'Failed jobs',
+        'last_backup' => 'Last backup',
+        'last_success' => 'Last succeeded',
+        'never' => 'Not yet',
+        'show_error' => 'Show error',
+        'states' => [
+            'failing' => 'Failed',
+            'skipped' => 'Skipped',
+            'late' => 'Late',
+        ],
     ],
     'key_expiry' => [
         'expired' => 'At least one key has expired.',

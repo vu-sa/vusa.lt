@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\NotificationCategory;
 use App\Notifications\KeyExpiringNotification;
+use App\Notifications\SystemFailureNotification;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -46,7 +47,7 @@ class NotificationDigestQueue extends Model
     protected function visibleTo(Builder $query, User $viewer): void
     {
         if (! $viewer->isSuperAdmin()) {
-            $query->where('notification_class', '!=', KeyExpiringNotification::class);
+            $query->whereNotIn('notification_class', [KeyExpiringNotification::class, SystemFailureNotification::class]);
         }
     }
 

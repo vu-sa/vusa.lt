@@ -58,16 +58,7 @@ class SystemMaintenanceService
 
     private function clearApplicationCache(): bool
     {
-        // Otherwise the status page reports the scheduler dead until its next minute tick.
-        $heartbeat = Cache::get(SystemMonitorService::HEARTBEAT_CACHE_KEY);
-
-        $exitCode = Artisan::call('cache:clear');
-
-        if ($heartbeat !== null) {
-            Cache::forever(SystemMonitorService::HEARTBEAT_CACHE_KEY, $heartbeat);
-        }
-
-        return $exitCode === Command::SUCCESS;
+        return Artisan::call('cache:clear') === Command::SUCCESS;
     }
 
     private function queue(SystemMaintenanceAction $action): bool

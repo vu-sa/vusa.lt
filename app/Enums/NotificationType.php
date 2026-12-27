@@ -43,6 +43,7 @@ enum NotificationType: string
     case SupportRequestInvolved = 'support_request_involved';
     case SupportRequestStatusChanged = 'support_request_status_changed';
     case KeyExpiring = 'key_expiring';
+    case SystemFailure = 'system_failure';
 
     case SeasonGreeting = 'season_greeting';
 
@@ -61,7 +62,7 @@ enum NotificationType: string
             self::DutyExpiring, self::AccessChanged => NotificationCategory::Duty,
             self::MemberRegistration, self::StudentRepRegistration => NotificationCategory::Registration,
             self::SupportRequestCreated, self::SupportRequestAssigned, self::SupportRequestInvolved,
-            self::SupportRequestStatusChanged, self::KeyExpiring, self::SeasonGreeting, self::Welcome, self::TestPush => NotificationCategory::System,
+            self::SupportRequestStatusChanged, self::KeyExpiring, self::SystemFailure, self::SeasonGreeting, self::Welcome, self::TestPush => NotificationCategory::System,
         };
     }
 
@@ -71,7 +72,7 @@ enum NotificationType: string
             self::TaskReminder, self::MeetingReminder, self::InstitutionActivity, self::InstitutionActivityNotMine,
             self::ApprovalRequested, self::AssignedToResource, self::CommentMention, self::DutyExpiring,
             self::MemberRegistration, self::StudentRepRegistration,
-            self::SupportRequestCreated, self::SupportRequestAssigned, self::KeyExpiring,
+            self::SupportRequestCreated, self::SupportRequestAssigned, self::KeyExpiring, self::SystemFailure,
             // The only notice a requester gets of an approval, rejection or pickup to make.
             self::ReservationStatusChanged => NotificationUrgency::Act,
             self::TaskAutoCompleted => NotificationUrgency::Record,
@@ -112,6 +113,12 @@ enum NotificationType: string
             self::MemberRegistration, self::StudentRepRegistration => EmailDelivery::Immediate,
             default => null,
         };
+    }
+
+    /** System notices that name internals; a digest or mail queue shows them to super admins only. */
+    public function isSuperAdminOnly(): bool
+    {
+        return $this === self::KeyExpiring || $this === self::SystemFailure;
     }
 
     public function supportsPush(): bool

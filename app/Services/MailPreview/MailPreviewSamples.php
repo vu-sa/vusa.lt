@@ -100,6 +100,7 @@ class MailPreviewSamples
             NotificationType::CommentMention->value => fn () => new Notifications\CommentPostedNotification($this->text('<p>@Ona, ar gali patikslinti siūlomą datą?</p>', '<p>@Ona, could you clarify the proposed date?</p>'), $object(), $actor(), true),
             NotificationType::DutyExpiring->value => fn () => new Notifications\DutyExpiringNotification($duty(), (new Models\Pivots\Dutiable)->forceFill(['end_date' => '2026-11-30']), 30),
             NotificationType::KeyExpiring->value => fn () => new Notifications\KeyExpiringNotification('', '2026-11-30', 7, 'sharepoint'),
+            NotificationType::SystemFailure->value => fn () => new Notifications\SystemFailureNotification('database-backup'),
             NotificationType::AccessChanged->value => fn () => new Notifications\AccessChangedNotification([[
                 'kind' => 'started', 'dutyName' => $this->text('Atstovas', 'Representative'), 'institutionName' => $institution()->name,
                 'date' => '2026-10-01', 'effectiveOn' => '2026-10-01', 'isExOfficio' => false,

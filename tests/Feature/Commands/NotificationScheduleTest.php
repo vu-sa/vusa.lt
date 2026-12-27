@@ -71,3 +71,11 @@ test('notification pruning applies the read and unread age cutoffs', function (b
     'prunes expired notifications' => [false, 'Pruned 3 notification(s).'],
     'dry run keeps every notification' => [true, 'Would prune 3 notification(s).'],
 ]);
+
+test('every scheduled task has its own name and a lock that a crash cannot hold for a day', function (): void {
+    $events = collect(app(Schedule::class)->events());
+
+    expect($events->pluck('description')->duplicates()->all())->toBe([])
+        ->and($events->filter(fn ($event) => blank($event->description))->count())->toBe(0)
+        ->and($events->where('withoutOverlapping', true)->where('expiresAt', 1440)->pluck('description')->all())->toBe([]);
+});

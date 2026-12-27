@@ -11,11 +11,10 @@ use App\Models\ContentEditorDraft;
 use App\Models\PendingUpload;
 use App\Models\ReservationDraft;
 use App\Models\User;
-use App\Services\SystemMonitorService;
+use App\Services\Monitoring\TaskRunLog;
 use App\Tasks\Synchronizers\ReservationReviewTaskSynchronizer;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -72,12 +71,13 @@ Schedule::job(new SyncFileableFilesJob)
 // Process notification digests - runs hourly to check user preferences
 Schedule::command('agenda-items:notify-waiting')
     ->hourly()
-    ->withoutOverlapping();
+    ->name('notify-waiting-agenda-items')
+    ->withoutOverlapping(55);
 
 Schedule::command('notifications:send-digests')
     ->hourly()
     ->name('notification-digests')
-    ->withoutOverlapping(10);
+    ->withoutOverlapping(55);
 
 Schedule::call(fn () => app(ReservationReviewTaskSynchronizer::class)->reconcileAll())
     ->dailyAt('00:05')
@@ -121,7 +121,7 @@ Schedule::command('notifications:task-overdue-reminders')
 Schedule::command('tasks:cancel-ownerless')
     ->dailyAt('09:45')
     ->name('cancel-ownerless-agenda-tasks')
-    ->withoutOverlapping();
+    ->withoutOverlapping(30);
 
 // Periodicity gap tasks - runs daily at 10 AM to create tasks for institutions approaching their
 // meeting periodicity threshold, and to ask "Ar vyko posėdis?" once they are overdue
@@ -139,7 +139,7 @@ Schedule::command('search:sync-public')
     ->everyFiveMinutes()
     ->name('sync-public-search-index')
     ->createMutexNameUsing('schedule:sync-public-search-index')
-    ->withoutOverlapping(5);
+    ->withoutOverlapping(15);
 
 // After staging's 04:00 database refresh, in the background so it never holds up the scheduler.
 Schedule::command('search:sync-public --full')
@@ -213,7 +213,7 @@ Schedule::command('deployment:backup')
 Schedule::command('notifications:prune')
     ->dailyAt('02:10')
     ->name('prune-notifications')
-    ->withoutOverlapping();
+    ->withoutOverlapping(30);
 
 // Telescope was 53% of the production database (334 MB) and 92% of staging's
 // (1.5 GB) because nothing ever pruned it, on a disk that is 86% full.
@@ -230,24 +230,42 @@ if (config('app.env') === 'staging') {
     Schedule::command('staging:refresh-database')
         ->dailyAt('04:00')
         ->name('staging-database-refresh')
-        ->withoutOverlapping(120);
+        ->withoutOverlapping(120)
+        // A failed refresh leaves staging in maintenance mode, and the next night has to repair it.
+        ->evenInMaintenanceMode();
 }
 
 // =====================================================================
 // SCHEDULER HEARTBEAT
 // =====================================================================
 
-// Records that the scheduler ran. SystemMonitorService reads this to tell
-// a working scheduler from a dead one — without it, a stopped cron is
-// silent, and everything scheduled above simply never happens.
-Schedule::call(fn () => Cache::forever(SystemMonitorService::HEARTBEAT_CACHE_KEY, now()->toIso8601String()))
+// Tells a working scheduler from a dead one: a stopped cron is otherwise silent.
+Schedule::call(fn () => app(TaskRunLog::class)->beat(TaskRunLog::SCHEDULER))
     ->everyMinute()
     ->name('scheduler-heartbeat');
 
-// Proves the default-queue workers pick up jobs; read by getQueueStatus() and `/up`.
+// Prove that the workers of both queue connections pick up jobs; `/up` reads them.
 Schedule::job(new QueueHeartbeat)
     ->everyMinute()
     ->name('queue-heartbeat');
+
+Schedule::job(QueueHeartbeat::longRunning())
+    ->everyFiveMinutes()
+    ->name('long-running-queue-heartbeat');
+
+Schedule::command('queue:prune-failed --hours=720')
+    ->dailyAt('02:20')
+    ->name('prune-failed-jobs');
+
+Schedule::command('queue:prune-batches --hours=720 --unfinished=720')
+    ->dailyAt('02:25')
+    ->name('prune-job-batches');
+
+Schedule::call(fn () => app(TaskRunLog::class)->forgetUnscheduled(
+    collect(Schedule::events())->map(fn ($event) => $event->description)->filter()->values()->all(),
+))
+    ->dailyAt('02:55')
+    ->name('prune-task-runs');
 
 // Unfinished reservation carts expire after config('vusa.reservation_draft_ttl_days') without changes.
 Schedule::command('model:prune', ['--model' => [ReservationDraft::class]])
@@ -271,3 +289,11 @@ Schedule::command('duties:check-ex-officio')
     ->dailyAt('04:00')
     ->name('check-ex-officio-integrity')
     ->withoutOverlapping(30);
+
+// Cron discards what a command prints, and that is usually the only place that says why it failed.
+foreach (Schedule::events() as $event) {
+    if ($event->command !== null) {
+        // One file per task: the default name comes from the lock, which two search tasks share.
+        $event->sendOutputTo(storage_path("logs/schedule-{$event->description}.log"));
+    }
+}

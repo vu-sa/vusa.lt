@@ -10,6 +10,7 @@ tests:
   - tests/Feature/Admin/ListMetricTest.php
   - tests/Feature/SystemMonitorStatusTest.php
   - tests/Feature/System/HealthUpTest.php
+  - tests/Feature/System/RecordTaskRunsTest.php
   - resources/js/Pages/Admin/__tests__/SystemStatus.component.test.ts
 ---
 
@@ -28,7 +29,7 @@ Skiltis **Sistemos būsena** (`/mano/system-status`) skirta platformos technini�
 
 ## Kaip tai veikia
 
-Puslapyje pateikiama keturių rūšių informacija: paslaugų sveikatos patikros, priežiūros veiksmai, prisijungimų pagal įrenginius ir sąrašų naudojimo statistika.
+Puslapyje pateikiama penkių rūšių informacija: paslaugų sveikatos patikros, nepavykę fono darbai, priežiūros veiksmai, prisijungimų pagal įrenginius ir sąrašų naudojimo statistika.
 
 ### Paslaugų stebėsena
 
@@ -40,6 +41,8 @@ Atvėrus puslapį arba paspaudus **Atnaujinti**, pateikiamas pagrindinių kompon
 - **Typesense** – greitosios paieškos variklis;
 - **Planuoklė** – periodinių fono užduočių planuoklė;
 - **Užduočių eilė** – ar foninės užduotys (laiškai, sinchronizacijos) iš tikrųjų vykdomos;
+- **Ilgų užduočių eilė** – ar vykdomos ilgai trunkančios užduotys: SharePoint, konferencijų ir dokumentų teksto apdorojimas;
+- **Fono darbai** – ar pavyko naujausi suplanuoti ir foniniai darbai, kiek užduočių nepavyko ir kada padaryta paskutinė duomenų bazės kopija;
 - **Reverb** – tiesioginių atnaujinimų (pranešimų realiuoju laiku) serveris;
 - **Laiškų eilė** – laukiančių išsiųsti pranešimų santraukų eilė;
 - **El. paštas** – SMTP pašto siuntimo integracija;
@@ -53,6 +56,23 @@ Kiekviena paslauga turi būseną:
 - **Neveikia** – sutriko ryšys arba įvyko klaida.
 - **Išjungta** – paslauga šioje aplinkoje nenaudojama.
 - **Nežinoma** – būsenos nepavyko nustatyti.
+
+### Fono darbai {#fono-darbai}
+
+<ChangelogNote date="2026-12-27" title="Nepavykę fono darbai">
+
+Kai kuris nors fono darbas reikalauja dėmesio, po patikromis rodoma skiltis **Fono darbai**. Joje matyti
+darbo pavadinimas, kada jis paskutinį kartą pavyko ir kas nutiko:
+
+- **Nepavyko** – darbas baigėsi klaida;
+- **Praleista** – darbas nepaleistas, nes ankstesnis dar nebuvo pasibaigęs;
+- **Vėluoja** – darbas nebuvo paleistas laiku.
+
+</ChangelogNote>
+
+Darbas, kartojamas dažniau nei kas valandą, parodomas tik po trijų nesėkmių iš eilės arba kai praleidžiamas bent valandą. Kai suplanuotas darbas
+vėl pavyksta, jis iš sąrašo dingsta pats, o nepavykusi eilės užduotis rodoma savaitę. Klaidos tekstą mato tik
+superadministratorius, paspaudęs **Rodyti klaidą**.
 
 ### Raktų galiojimas {#raktu-galiojimas}
 
@@ -127,6 +147,7 @@ Norėdamas atnaujinti paslaugų būseną ir metrikas, puslapio viršuje paspausk
 | Matyti sistemos būsenos puslapį | – | ✓ | ✓ |
 | Matyti paslaugų būseną ir įrenginių statistiką | – | ✓ | ✓ |
 | Matyti raktų galiojimą | – | – | ✓ |
+| Matyti fono darbų klaidų tekstą | – | – | ✓ |
 | Matyti ir vykdyti priežiūros veiksmus | – | – | ✓ |
 
 Skiltis matoma tik nariams, turintiems atsakomybių peržiūros teisę (**Revizuoti VU SA veiklą**,
@@ -136,6 +157,7 @@ prieinamas tik superadministratoriui.
 ## Pranešimai ir automatizavimas {#pranesimai}
 
 - **Foninės užduotys**: ilgiau trunkančios komandos (paieškos perindeksavimas, failų sinchronizavimas) automatiškai siunčiamos į foninę eilę, kad neužblokuotų sistemos.
+- **Nepavykę fono darbai**: superadministratoriai gauna laišką ir pranešimą varpelyje, ne dažniau kaip kartą per dieną dėl kiekvieno darbo. Laiške nurodomas tik darbo pavadinimas. Tai galima pakeisti [pranešimų nustatymuose](app:/mano/profile/notifications).
 - **Raktų galiojimas**: likus 30 ir 7 dienoms iki rakto galiojimo pabaigos ir pabaigos dieną superadministratoriai gauna laišką ir pranešimą varpelyje. Tai galima pakeisti [pranešimų nustatymuose](app:/mano/profile/notifications).
 - **Laiko žyma**: po paslaugų kortelėmis nurodomas tikslus paskutinio duomenų patikrinimo laikas.
 - **Išorinė stebėsena**: adresas `/up` praneša, kad svetainė neveikia, jei sutriko bent viena jai būtina paslauga (duomenų bazė, Redis, paieška, Reverb, planuoklė, užduočių eilė ar vieta diske). Šį adresą reguliariai tikrina išorinė stebėsenos paslauga, kuri įspėja IT administratorius. El. paštas ir analitika į šią patikrą neįeina.

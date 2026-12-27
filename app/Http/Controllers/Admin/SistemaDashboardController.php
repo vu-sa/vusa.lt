@@ -24,7 +24,7 @@ use Inertia\Inertia;
 class SistemaDashboardController extends AdminController
 {
     /** The checks whose failure is an operator's problem; integrations being unconfigured is not. */
-    private const array CORE_CHECKS = ['redis', 'database', 'cache', 'typesense', 'scheduler', 'digest', 'mail'];
+    private const array CORE_CHECKS = ['redis', 'database', 'cache', 'typesense', 'scheduler', 'queue', 'background_work', 'digest', 'mail'];
 
     private const int LIST_SIZE = 5;
 
