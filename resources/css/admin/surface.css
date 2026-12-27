@@ -139,6 +139,14 @@
     background-color: color-mix(in oklab, var(--background) 75%, transparent);
     backdrop-filter: blur(24px) saturate(1.5);
   }
+
+  /* The installed app's bar meets the phone's status bar, where glass reads as a smudge. */
+  @media (display-mode: standalone) and (width < 48rem) {
+    html:has([data-slot="app-background-scene"]):not(.a11y-contrast) & {
+      background-color: var(--background);
+      backdrop-filter: none;
+    }
+  }
 }
 
 /* A thin scrollbar that stays in view: styling the pseudo-elements opts WebKit and Blink out of

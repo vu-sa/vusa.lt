@@ -66,7 +66,7 @@
             </template>
           </nav>
           <div data-surface="public" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip bg-background text-foreground font-sans">
-            <div ref="toolbarPortalRef" data-rc-smart-toolbar-portal />
+            <div ref="toolbarPortalRef" data-surface="admin" data-rc-smart-toolbar-portal />
             <div ref="scrollRoot" data-rc-fullscreen-scroll class="rc-host min-h-0 flex-1 scroll-pt-16 overflow-y-auto overscroll-contain">
               <main ref="canvasRef" class="rc-canvas mx-auto py-20 md:py-28" style="--rc-measure: 44rem">
                 <RCFullscreenCanvasGroup v-for="group in groups" :key="getBlockKey(group.element)" v-model:contents="contents" :group :resolved="resolvedByBlockKey" :bands="bandMap" :preview="isPreviewing" @insert="insertAt" @more="openInsertMenuAt" @move="moveBlock" @remove="removeAt" @form="sideBySideContent = $event" />

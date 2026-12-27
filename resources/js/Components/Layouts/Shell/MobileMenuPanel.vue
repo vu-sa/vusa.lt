@@ -57,7 +57,7 @@
                 <li
                   v-for="item in menuItems(workspace)"
                   :key="item.key"
-                  :class="item.startsGroup && 'mt-2 border-t border-border pt-2'"
+                  :class="item.startsGroup ? 'mt-2 border-t border-border pt-2' : 'border-t border-border/50'"
                 >
                   <Link
                     :href="menuItemHref(item)"
@@ -65,7 +65,7 @@
                     :cache-for="SHELL_PREFETCH_CACHE_FOR"
                     v-bind="ariaCurrent(isCurrent(workspace, item.pages[0]))"
                     :class="[
-                      'u-touch flex items-center gap-2 border-l-2 border-t border-t-border/50 py-3 pl-11 pr-4 text-sm',
+                      'u-touch flex items-center gap-2 border-l-2 py-3 pl-11 pr-4 text-sm',
                       'transition-colors hover:text-brand focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring',
                       item.pages.some(section => isCurrent(workspace, section))
                         ? 'border-l-brand-fill font-semibold text-foreground'

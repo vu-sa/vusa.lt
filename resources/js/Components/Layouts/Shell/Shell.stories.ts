@@ -10,6 +10,7 @@ import { withPageProps } from '@/mocks/withPageProps';
 
 import MobileBottomBar from './MobileBottomBar.vue';
 import MobileMenuPanel from './MobileMenuPanel.vue';
+import PullToRefresh from './PullToRefresh.vue';
 import SectionTabs from './SectionTabs.vue';
 import TaskCountBadge from './TaskCountBadge.vue';
 import WorkspacePicker from './WorkspacePicker.vue';
@@ -385,6 +386,20 @@ export const ShellScrollPhone = meta.story({
       expect(window.scrollY).toBe(0);
     });
   },
+});
+
+export const PullToRefreshPhone = meta.story({
+  ...phoneBar,
+  render: () => ({
+    components: { PullToRefresh },
+    template: `
+      <div class="flex h-24 bg-background">
+        <div class="relative flex-1"><PullToRefresh :distance="40" :progress="0.6" is-pulling :is-refreshing="false" /></div>
+        <div class="relative flex-1"><PullToRefresh :distance="70" :progress="1" is-pulling :is-refreshing="false" /></div>
+        <div class="relative flex-1"><PullToRefresh :distance="0" :progress="0" :is-pulling="false" is-refreshing /></div>
+      </div>
+    `,
+  }),
 });
 
 export const ShellWindowScrollReset = meta.story({

@@ -32,7 +32,7 @@ const listeners = new Set<(update: LiveUpdate) => void>();
 const held = new Map<string, () => void>();
 let recheck: ReturnType<typeof setTimeout> | null = null;
 
-function isReaderBusy(): boolean {
+export function isReaderBusy(): boolean {
   return document.querySelector(OPEN_OVERLAY) !== null || document.activeElement?.matches(TYPING_TARGET) === true;
 }
 

@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 
 import { apiRequest } from '@/Composables/apiRequest';
+import { onPageRefresh } from '@/Composables/usePullToRefresh';
 import { useCollectionFilterMemory } from '@/Composables/collectionFilterMemory';
 
 import type { CollectionFacet, CollectionSortOption, CollectionChip, CollectionSource } from './types';
@@ -328,6 +329,9 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
 
   const overlay = useOptimisticOverlay<T>();
 
+  const refresh = () => void fetchPage(1, false, Math.min(currentPage.value, MAX_RESTORED_PAGES));
+  onPageRefresh(refresh);
+
   return {
     items: computed(() => overlay.apply(items.value as T[])),
     total: computed(() => total.value - overlay.hiddenCount(items.value as T[])),
@@ -374,7 +378,7 @@ export function useDatabaseCollectionSource<T>(options: DatabaseCollectionSource
         void fetchPage(currentPage.value + 1, true);
       }
     },
-    refresh: () => void fetchPage(1, false, Math.min(currentPage.value, MAX_RESTORED_PAGES)),
+    refresh,
     loadFacets: () => {
       if (!facetsWanted) {
         facetsWanted = true;
