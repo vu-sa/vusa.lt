@@ -7,6 +7,7 @@ use App\Services\Typesense\TypesenseScopedKeyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Typesense\Client;
+use Typesense\Exceptions\RequestUnauthorized;
 
 pest()->use(RefreshDatabase::class);
 
@@ -118,4 +119,13 @@ test('saving pronoun visibility updates the indexed values', function (): void {
     $user->update(['show_pronouns' => true]);
 
     expect($document->retrieve())->toMatchArray(['pronouns_lt' => 'Jie/jų', 'pronouns_en' => 'They/them']);
+});
+
+test('a key for one collection cannot search another', function (): void {
+    $reader = User::factory()->create();
+    $key = app(TypesenseScopedKeyService::class)->generateScopedKeysForUser($reader)['collections']['resources']['key'];
+    $client = new Client(['api_key' => $key, 'nodes' => config('scout.typesense.client-settings.nodes')]);
+
+    expect(fn () => $client->collections[new User()->searchableAs()]->documents->search(['q' => '*', 'query_by' => 'name']))
+        ->toThrow(RequestUnauthorized::class);
 });

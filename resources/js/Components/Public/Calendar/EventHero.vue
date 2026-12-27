@@ -224,6 +224,7 @@
 </template>
 
 <script setup lang="ts">
+import type { CalendarEventData } from '@/Types/api';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
@@ -235,7 +236,7 @@ import { LocaleEnum } from '@/Types/enums';
 import type { ImageData } from '@/Types/media';
 
 interface Props {
-  event: App.Entities.Calendar;
+  event: CalendarEventData;
   /** The event announces a meeting; the status badge then says so. */
   isMeeting?: boolean;
   showBreadcrumbs?: boolean;

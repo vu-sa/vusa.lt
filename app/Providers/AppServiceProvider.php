@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Notifications\Channels\IdempotentDatabaseChannel;
 use App\Notifications\ReservationStatusChangeBatch;
+use App\Rules\ImagePixelLimit;
 use App\Services\InstitutionRelationService;
 use App\Services\InstitutionScopeResolver;
 use App\Services\LiveRecordChanges;
@@ -85,6 +86,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->configureRateLimiting();
+        $this->configureImageResourceLimits();
 
         // Text people type must not become a link or an image in our mails.
         Markdown::withSecuredEncoding();
@@ -156,6 +158,18 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 
+    private function configureImageResourceLimits(): void
+    {
+        if (! extension_loaded('imagick')) {
+            return;
+        }
+
+        \Imagick::setResourceLimit(\Imagick::RESOURCETYPE_MEMORY, 256 * 1024 ** 2);
+        \Imagick::setResourceLimit(\Imagick::RESOURCETYPE_MAP, 1024 ** 3);
+        \Imagick::setResourceLimit(\Imagick::RESOURCETYPE_DISK, 2 * 1024 ** 3);
+        \Imagick::setResourceLimit(\Imagick::RESOURCETYPE_AREA, ImagePixelLimit::MAX_PIXELS);
+    }
+
     private function configureRateLimiting(): void
     {
         // `throttle:api` runs before the session starts, so it never sees a user: anonymous, per IP.
@@ -175,19 +189,18 @@ class AppServiceProvider extends ServiceProvider
         // A CMS page can hold dozens of images; only a cache miss costs real work.
         RateLimiter::for('images', fn (Request $request) => Limit::perMinute(600)->by($request->ip()));
 
+        RateLimiter::for('feedback', fn (Request $request) => [
+            Limit::perMinute(5)->by('minute|'.$request->ip()),
+            Limit::perHour(30)->by('hour|'.$request->ip()),
+        ]);
+        RateLimiter::for('microsoftCallback', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+
         RateLimiter::for('publicRegistrations', fn (Request $request) => $request->isAttemptingPrecognition()
             ? Limit::perMinute(60)->by('validation|'.$request->ip())
-            : Limit::perMinute(10)->by('submission|'.$request->ip()));
-
-        RateLimiter::for('formRegistrations', fn (Request $request) => $request->user()
-            ? Limit::perMinute(100)->by($request->user()->id)
-            : Limit::perHour(5)->by($request->ip()));
-
-        RateLimiter::for('login', function (Request $request) {
-            $email = (string) $request->email;
-
-            return Limit::perMinute(5)->by($email.$request->ip());
-        });
+            : [
+                Limit::perMinute(10)->by('submission-minute|'.$request->ip()),
+                Limit::perHour(200)->by('submission-hour|'.$request->ip()),
+            ]);
     }
 
     /**

@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\SystemDutyTypes;
 use App\Settings\AtstovavimasSettings;
 use App\Settings\DutyTypeSettings;
+use Illuminate\Cache\TaggedCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -451,6 +452,41 @@ test('can leave feedback', function (): void {
 
     // assert that mail was sent
     Mail::assertQueued(FeedbackMail::class);
+});
+
+test('feedback is limited in length and rate', function (): void {
+    Mail::fake();
+
+    $this->post(route('feedback.send'), ['feedback' => str_repeat('a', 5001)])->assertSessionHasErrors('feedback');
+
+    foreach (range(1, 4) as $attempt) {
+        $this->post(route('feedback.send'), ['feedback' => 'Test'])->assertRedirect();
+    }
+
+    $this->post(route('feedback.send'), ['feedback' => 'Test'])->assertTooManyRequests();
+    Mail::assertQueuedCount(4);
+});
+
+test('an unknown address leaves nothing in the page cache', function (): void {
+    Cache::spy();
+    $keys = [];
+    Cache::shouldReceive('tags')->andReturnUsing(function () use (&$keys) {
+        $store = Mockery::mock(TaggedCache::class);
+        $store->shouldReceive('get')->andReturnNull();
+        $store->shouldReceive('put')->andReturnUsing(function (string $key) use (&$keys): bool {
+            $keys[] = $key;
+
+            return true;
+        });
+        $store->shouldReceive('remember', 'flexible', 'rememberForever')->andReturnUsing(fn ($key, $ttl, $callback = null) => value($callback ?? $ttl));
+
+        return $store;
+    })->byDefault();
+    Cache::shouldReceive('remember', 'flexible')->andReturnUsing(fn ($key, $ttl, $callback) => $callback());
+
+    $this->get('/lt/tokio-puslapio-nera-'.uniqid());
+
+    expect(array_filter($keys, fn (string $key): bool => str_starts_with($key, 'page_content_')))->toBe([]);
 });
 
 test('feedback requires a non-null message', function (): void {

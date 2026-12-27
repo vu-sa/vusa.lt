@@ -18,9 +18,9 @@ class SendFeedbackRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'feedback' => 'required|string',
-            'href' => ['nullable', 'string', new SafeUrl],
-            'selectedText' => ['nullable', 'string'],
+            'feedback' => 'required|string|max:5000',
+            'href' => ['nullable', 'string', 'max:2048', new SafeUrl],
+            'selectedText' => ['nullable', 'string', 'max:2000'],
             'anonymous' => ['nullable', 'boolean'],
         ];
     }

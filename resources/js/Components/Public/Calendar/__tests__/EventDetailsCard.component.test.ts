@@ -19,7 +19,7 @@ describe('Calendar/EventDetailsCard.vue', () => {
           date: '2020-01-01T18:00:00+00:00',
           is_all_day: false,
           is_remote: false,
-          event_type: { name: 'Konferencija' },
+          event_type: { id: 1, name: 'Konferencija' },
         },
         googleLink: 'https://calendar.google.com/event?eid=abc',
       },

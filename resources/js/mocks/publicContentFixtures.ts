@@ -35,53 +35,6 @@ function mediaImage(id: number, url: string, alt: string, focalPoint: string | n
   };
 }
 
-export interface SpatieMediaFixture {
-  id: number;
-  model_type: string;
-  model_id: number;
-  uuid: string;
-  collection_name: string;
-  name: string;
-  file_name: string;
-  mime_type: string;
-  disk: string;
-  conversions_disk: string;
-  size: number;
-  manipulations: unknown[];
-  custom_properties: Record<string, unknown>;
-  generated_conversions: Record<string, boolean>;
-  responsive_images: unknown[];
-  order_column: number;
-  original_url: string;
-  preview_url: string;
-}
-
-function spatieMedia(id: number, modelId: number, url: string): SpatieMediaFixture {
-  const fileName = url.split('/').pop() ?? 'image.jpg';
-  const name = fileName.replace(/\.[^.]+$/, '');
-
-  return {
-    id,
-    model_type: 'App\\Models\\Calendar',
-    model_id: modelId,
-    uuid: `00000000-0000-4000-8000-${String(id).padStart(12, '0')}`,
-    collection_name: 'images',
-    name,
-    file_name: fileName,
-    mime_type: 'image/jpeg',
-    disk: 'public',
-    conversions_disk: 'public',
-    size: 184320,
-    manipulations: [],
-    custom_properties: { width: 1200, height: 800 },
-    generated_conversions: { thumb: true },
-    responsive_images: [],
-    order_column: 1,
-    original_url: url,
-    preview_url: url,
-  };
-}
-
 function googleCalendarLink(title: string, startIso: string, endIso: string | null): string {
   const formatStamp = (iso: string) => iso.replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
   const end = endIso ?? new Date(Date.parse(startIso) + 60 * 60 * 1000).toISOString();
@@ -219,7 +172,7 @@ export interface PublicCalendarFixtureEvent {
   event_type: { id: number; name: string } | null;
   main_image_url: string | null;
   main_image_media: ImageData | null;
-  images: SpatieMediaFixture[];
+  images: ImageData[];
   googleLink: string;
   public_url: string;
 }
@@ -254,7 +207,7 @@ export const upcomingCalendarEvents: PublicCalendarFixtureEvent[] = [
     event_type: { id: 2, name: 'Konferencija' },
     main_image_url: PLACEHOLDER_IMAGES[0],
     main_image_media: mediaImage(601, PLACEHOLDER_IMAGES[0], 'Atvira diskusija apie studijų kokybę ir grįžtamąjį ryšį'),
-    images: [spatieMedia(601, 201, PLACEHOLDER_IMAGES[0])],
+    images: [mediaImage(601, PLACEHOLDER_IMAGES[0], '')],
     googleLink: googleCalendarLink('Atvira diskusija apie studijų kokybę ir grįžtamąjį ryšį', event201Date, event201EndDate),
     public_url: calendarUrl(event201Date, 'atvira-diskusija'),
   },
@@ -281,7 +234,7 @@ export const upcomingCalendarEvents: PublicCalendarFixtureEvent[] = [
     event_type: { id: 1, name: 'Stovykla' },
     main_image_url: PLACEHOLDER_IMAGES[1],
     main_image_media: mediaImage(602, PLACEHOLDER_IMAGES[1], 'Studentų atstovų rudens mokymai'),
-    images: [spatieMedia(602, 202, PLACEHOLDER_IMAGES[1])],
+    images: [mediaImage(602, PLACEHOLDER_IMAGES[1], '')],
     googleLink: googleCalendarLink('Studentų atstovų rudens mokymai', event202Date, event202EndDate),
     public_url: calendarUrl(event202Date, 'atstovu-mokymai'),
   },

@@ -47,6 +47,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import { trans } from 'laravel-vue-i18n';
 import { router } from '@inertiajs/vue3';
 import { useMounted, useMousePressed, useTextSelection } from '@vueuse/core';
 
@@ -54,8 +55,10 @@ import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Spinner } from '@/Components/ui/spinner';
 import { Textarea } from '@/Components/ui/textarea';
+import { useToasts } from '@/Composables/useToasts';
 
 const mounted = useMounted();
+const toasts = useToasts();
 const showPopover = ref(false);
 const showModal = ref(false);
 const loading = ref(false);
@@ -112,8 +115,15 @@ function handleSend() {
     href: window.location.href,
   }, {
     preserveScroll: true,
+    onHttpException: (response) => {
+      if (response.status === 429) {
+        toasts.error(trans('Too Many Requests'));
+
+        return false;
+      }
+    },
+    onFinish: () => { loading.value = false; },
     onSuccess: () => {
-      loading.value = false;
       showModal.value = false;
       feedback.value = '';
       // Flash message will be handled automatically by the layout's useToasts

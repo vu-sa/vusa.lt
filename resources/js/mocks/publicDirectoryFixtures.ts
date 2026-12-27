@@ -164,8 +164,7 @@ function event(id: number, title: string, start: number, end: number, options: {
     main_image_url: picture?.url ?? null,
     main_image_media: picture,
     main_image_focal_point: picture?.focal_point ?? null,
-    images: gallery.map((photo, index) => ({ id: id * 10 + index, original_url: photo.url })),
-    images_media: gallery,
+    images: gallery,
   };
 
   return {

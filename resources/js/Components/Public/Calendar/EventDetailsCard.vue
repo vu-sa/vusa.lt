@@ -142,6 +142,7 @@
 </template>
 
 <script setup lang="ts">
+import type { CalendarEventData } from '@/Types/api';
 import { trans as $t } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
@@ -167,7 +168,7 @@ import IFluentTicket20Regular from '~icons/fluent/ticket-20-regular';
 import ISimpleIconsFacebook from '~icons/simple-icons/facebook';
 
 const props = defineProps<{
-  event: App.Entities.Calendar;
+  event: CalendarEventData;
   googleLink?: string | null;
   registrationUrl?: string | null;
   documents?: PublicMeetingDocument[];
