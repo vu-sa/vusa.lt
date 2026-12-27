@@ -135,11 +135,19 @@ test('create-only actors can upload using a relative destination', function (): 
     Storage::assertExists($this->allowedPath.'/new-folder/report.txt');
 });
 
+/** Its header gives a size, so it passes validation and fails only when it is decoded. */
+function undecodablePng(): UploadedFile
+{
+    $header = 'IHDR'.pack('NNC5', 10, 10, 8, 2, 0, 0, 0);
+
+    return UploadedFile::fake()->createWithContent('broken.png', "\x89PNG\r\n\x1a\n".pack('N', 13).$header.pack('N', crc32($header)).'broken');
+}
+
 test('API batch uploads retain successful files and report processing failures', function (): void {
     $response = asUser($this->fileManager)->postJson(route('api.v1.admin.files.store'), [
         'path' => $this->allowedPath,
         'files' => [
-            ['file' => UploadedFile::fake()->create('broken.png', 1, 'image/png')],
+            ['file' => undecodablePng()],
             ['file' => UploadedFile::fake()->create('report.txt', 1, 'text/plain')],
         ],
     ]);
@@ -154,7 +162,7 @@ test('API batch uploads retain successful files and report processing failures',
 test('API reports an all-failed batch as 422', function (): void {
     asUser($this->fileManager)->postJson(route('api.v1.admin.files.store'), [
         'path' => $this->allowedPath,
-        'files' => [['file' => UploadedFile::fake()->create('broken.png', 1, 'image/png')]],
+        'files' => [['file' => undecodablePng()]],
     ])->assertUnprocessable()->assertJsonPath('success', false)
         ->assertJsonPath('errors.files.0', __('files.errors.upload_failed'));
 

@@ -238,7 +238,7 @@ describe('other assignment fields', function (): void {
         $this->dutiable->refresh();
 
         expect($this->dutiable->getFirstMedia('photo')->id)->toBe($staged->id)
-            ->and($this->dutiable->additional_photo)->toContain("/{$staged->id}/");
+            ->and($this->dutiable->additional_photo)->toContain("/{$staged->id}-");
     });
 
     test('keeping the photo without its id only updates the focal point', function (): void {
