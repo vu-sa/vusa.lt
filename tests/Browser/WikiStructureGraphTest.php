@@ -38,7 +38,7 @@ it('lets an editor pick a graph and a node, previewing the node highlighted', fu
     $item = KnowledgeItem::factory()->withoutAudiences()->create();
 
     $page = loginAsAdmin($user, route('knowledgeItems.edit', $item, absolute: false), 1440, 1000);
-    $page->click('[data-testid=structure-add]')
+    $page->click('[data-testid=form-fill-structure]')->click('[data-testid=structure-add]')
         ->select('[data-testid=structure-graph-0]', 'vusa-structure')
         ->select('[data-testid=structure-node-0]', 'node-parlamentas')
         ->click('[data-testid=structure-add]')

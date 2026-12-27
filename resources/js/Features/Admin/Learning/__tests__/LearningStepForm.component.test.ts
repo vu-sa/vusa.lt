@@ -10,7 +10,7 @@ import { audience, editStep, editKnowledge } from './fixtures';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 import LearningStepForm from '@/Features/Admin/Learning/LearningStepForm.vue';
-import { DocumentStatus, LearningAudienceType, LearningImportance, LearningStage, LearningStepKind } from '@/Types/enums';
+import { DocumentStatus, LearningAudienceType, LearningImportance, LearningStage, LearningStepArea, LearningStepKind } from '@/Types/enums';
 import { commonStubs } from '@/tests/stubs';
 
 const stubs = {
@@ -92,7 +92,7 @@ describe('LearningStepForm', () => {
     });
     const stepForm = vi.mocked(useForm).mock.results[0]!.value;
     expect(wrapper.find('[data-testid="step-section"]').exists()).toBe(false);
-    await wrapper.get('[data-testid="step-kind-meeting_prep"]').trigger('click');
+    await wrapper.get('[data-testid="step-place-meeting_prep"]').trigger('click');
     expect(wrapper.find('[data-testid="step-section"]').exists()).toBe(false);
     await wrapper.get('[data-slot="audience-row"] button').trigger('click');
     const sheet = wrapper.getComponent(LearningAudienceSheet);
@@ -102,9 +102,8 @@ describe('LearningStepForm', () => {
     expect(payload.audiences[0].stage).toBeNull();
     expect(payload).not.toHaveProperty('knowledge_section_id');
     expect(payload).not.toHaveProperty('sources');
-    await wrapper.get('[data-testid="step-kind-action"]').trigger('click');
+    await wrapper.get('[data-testid="step-place-stages"]').trigger('click');
     expect(wrapper.find('[data-testid="step-section"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="step-kind-knowledge"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="step-section"]').exists()).toBe(false);
     wrapper.unmount();
   });
@@ -121,18 +120,18 @@ describe('LearningStepForm', () => {
     const payload = stepForm.transform.mock.calls[0]![0](stepForm);
     expect(payload.action_label).toEqual({ lt: 'Nustatyti pranešimus', en: '' });
     expect(payload.action_url).toEqual({ lt: '/mano/profile', en: '' });
-    await wrapper.get('[data-testid="step-kind-meeting_prep"]').trigger('click');
+    await wrapper.get('[data-testid="step-place-meeting_prep"]').trigger('click');
     expect(wrapper.find('[data-testid="step-action-url"]').exists()).toBe(false);
     wrapper.unmount();
   });
 
   it('locks system audiences and submits only their id, stage and order', async () => {
     const wrapper = mount(LearningStepForm, {
-      props: { step: editStep({ key: 'install_app', is_system: true, kind: LearningStepKind.Action, audiences: [audience({ type: LearningAudienceType.Purpose, label: 'Atstovas' })] }) },
+      props: { step: editStep({ key: 'meet_coordinator', is_system: true, kind: LearningStepKind.Action, audiences: [audience({ type: LearningAudienceType.Purpose, label: 'Atstovas' })] }) },
       global: { stubs },
     });
     const stepForm = vi.mocked(useForm).mock.results[0]!.value;
-    expect(wrapper.get('[data-testid="system-step-title"]').text()).toBe('learning.system_steps.install_app.title');
+    expect(wrapper.get('[data-testid="system-step-title"]').text()).toBe('learning.system_steps.meet_coordinator.title');
     expect(wrapper.find('[data-testid="step-title"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="add-audience"]').exists()).toBe(false);
     expect(wrapper.get('[data-slot="audience-row"]').findAll('button')).toHaveLength(1);
@@ -141,12 +140,25 @@ describe('LearningStepForm', () => {
     expect(sheet.find('#audience-type').exists()).toBe(false);
     expect(sheet.find('#audience-importance').exists()).toBe(false);
     await sheet.get('#audience-stage').setValue(LearningStage.TermEnd);
-    await sheet.get('#audience-order').setValue(3);
+    expect(sheet.find('#audience-order').exists()).toBe(false);
     await sheet.findComponent({ name: 'SheetForm' }).vm.$emit('submit');
     await nextTick();
     await wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
     const payload = stepForm.transform.mock.calls[0]![0](stepForm);
-    expect(payload).toEqual({ audiences: [{ id: 'audience-1', stage: LearningStage.TermEnd, order: 3 }], order: 1, is_active: true });
+    expect(payload).toEqual({ audiences: [{ id: 'audience-1', stage: LearningStage.TermEnd, order: 0 }], is_active: true });
+    wrapper.unmount();
+  });
+
+  it('puts a step in the setup checklist without asking for a stage', async () => {
+    const wrapper = mount(LearningStepForm, { props: { step: editStep({ audiences: [audience()] }) }, global: { stubs } });
+    const stepForm = vi.mocked(useForm).mock.results[0]!.value;
+    expect(wrapper.get('[data-slot="audience-row"]').text()).toContain('learning.stages.before_start');
+    await wrapper.get('[data-testid="step-place-setup"]').trigger('click');
+    expect(wrapper.get('[data-slot="audience-row"]').text()).not.toContain('learning.stages');
+    await wrapper.findComponent({ name: 'FormPage' }).vm.$emit('submit');
+    const payload = stepForm.transform.mock.calls[0]![0](stepForm);
+    expect(payload).toMatchObject({ kind: LearningStepKind.Action, area: LearningStepArea.Platform });
+    expect(payload).not.toHaveProperty('order');
     wrapper.unmount();
   });
 

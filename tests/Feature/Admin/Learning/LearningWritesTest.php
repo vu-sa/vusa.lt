@@ -3,6 +3,7 @@
 use App\Actions\MergeDuties;
 use App\Enums\LearningImportance;
 use App\Enums\LearningStage;
+use App\Enums\LearningStepArea;
 use App\Models\Duty;
 use App\Models\KnowledgeItem;
 use App\Models\KnowledgeSection;
@@ -19,14 +20,13 @@ test('system updates ignore authored fields and preserve their identity', functi
     $user->givePermissionTo(Permission::findOrCreate('learningSteps.update.*', 'web'));
     $step = LearningStep::query()->where('key', 'install_app')->firstOrFail();
     asUser($user)->patch(route('learningSteps.update', $step), [
-        'audiences' => [['id' => $step->audiences->first()->id, 'stage' => 'whole_term', 'order' => 2]], 'order' => 6, 'is_active' => false,
+        'audiences' => [['id' => $step->audiences->first()->id, 'stage' => 'whole_term', 'order' => 2]], 'is_active' => false,
         'title' => ['lt' => 'Injected'], 'key' => 'other', 'is_system' => false,
     ])->assertRedirect();
     $step->refresh();
     expect($step->key)->toBe('install_app')
         ->and($step->is_system)->toBeTrue()
         ->and($step->audiences->first()->stage)->toBe(LearningStage::WholeTerm)
-        ->and($step->order)->toBe(6)
         ->and($step->is_active)->toBeFalse()
         ->and($step->getTranslations('title'))->toBeEmpty();
 });
@@ -187,4 +187,35 @@ test('merging duties preserves learning audiences targeting the merged seat', fu
     $audience = LearningAudience::factory()->duty($source)->create();
     MergeDuties::execute($kept, collect([$source]));
     expect($audience->fresh()->source_id)->toBe($kept->id);
+});
+
+test('a setup step needs no stage and a new step goes last', function (): void {
+    $user = makeUser(Tenant::query()->firstOrFail());
+    $user->givePermissionTo(Permission::findOrCreate('learningSteps.create.*', 'web'));
+    $last = (int) LearningStep::query()->max('order');
+
+    asUser($user)->post(route('learningSteps.store'), [
+        'kind' => 'action', 'area' => 'platform', 'title' => ['lt' => 'Įsijunk pranešimus', 'en' => ''],
+        'audiences' => [['type' => 'everyone', 'importance' => 'essential']],
+    ])->assertSessionHasNoErrors();
+
+    $step = LearningStep::query()->latest('order')->first();
+    expect($step->area)->toBe(LearningStepArea::Platform)
+        ->and($step->order)->toBe($last + 1)
+        ->and($step->audiences->sole()->stage)->toBe(LearningStage::BeforeStart);
+});
+
+test('steps are reordered only by someone who may change every one of them', function (): void {
+    $tenant = Tenant::query()->firstOrFail();
+    $own = LearningStep::factory()->forTenant($tenant)->create();
+    $foreign = LearningStep::factory()->forTenant()->create();
+    $curator = makeUser($tenant);
+    $curator->givePermissionTo(Permission::findOrCreate('learningSteps.update.padalinys', 'web'));
+    asUser($curator)->post(route('learningSteps.reorder'), ['steps' => [$foreign->id, $own->id]])->assertForbidden();
+
+    $admin = makeUser($tenant);
+    $admin->givePermissionTo(Permission::findOrCreate('learningSteps.update.*', 'web'));
+    asUser($admin)->post(route('learningSteps.reorder'), ['steps' => [$foreign->id, $own->id]])->assertSessionHasNoErrors();
+    expect($foreign->fresh()->order)->toBe(0)->and($own->fresh()->order)->toBe(1);
+    asUser($admin)->post(route('learningSteps.reorder'), ['steps' => ['missing', $own->id]])->assertForbidden();
 });

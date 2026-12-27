@@ -414,4 +414,5 @@ Route::get('learning/reps', fn () => redirect()->route('dashboard.atstovavimas.p
 Route::get('learning/reps/{user}', [RepresentativesController::class, 'show']);
 Route::get('learning/library', [LearningStepController::class, 'index'])->name('learningSteps.index');
 Route::post('learning/steps/{learningStep}/progress', [LearningStepProgressController::class, 'store'])->name('learningSteps.progress');
+Route::post('learning/steps/reorder', [LearningStepController::class, 'reorder'])->name('learningSteps.reorder');
 Route::resource('learning/steps', LearningStepController::class)->parameters(['steps' => 'learningStep'])->names('learningSteps')->except('index');

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\GetTenantsForUpserts;
 use App\Actions\GetUserCoordinators;
 use App\Actions\ResolveLearningPath;
 use App\Actions\SyncLearningAudiences;
@@ -11,16 +10,13 @@ use App\Enums\LearningImportance;
 use App\Enums\LearningStepKind;
 use App\Http\Controllers\AdminController;
 use App\Http\Requests\LearningStepRequest;
-use App\Models\DutyType;
-use App\Models\InstitutionType;
+use App\Http\Requests\ReorderLearningStepsRequest;
 use App\Models\LearningAudience;
 use App\Models\LearningStep;
-use App\Models\Role;
-use App\Models\User;
 use App\Services\KnowledgeBasePresenter;
 use App\Services\Learning\ResolvedLearningItem;
+use App\Services\LearningAudienceOptions;
 use App\Services\LearningPathPresenter;
-use App\Services\ModelAuthorizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -30,7 +26,7 @@ use Inertia\Response;
 
 class LearningStepController extends AdminController
 {
-    public function __construct(private readonly ModelAuthorizer $authorizer) {}
+    public function __construct(private readonly LearningAudienceOptions $audienceOptions) {}
 
     #[Authorize('manage', LearningStep::class)]
     public function index(Request $request): Response
@@ -61,7 +57,7 @@ class LearningStepController extends AdminController
     #[Authorize('create', LearningStep::class)]
     public function create(Request $request): Response
     {
-        return Inertia::render('Admin/Learning/CreateLearningStep', $this->formOptions($request->user(), 'create'));
+        return Inertia::render('Admin/Learning/CreateLearningStep', $this->audienceOptions->for($request->user(), 'create', app()->getLocale()));
     }
 
     #[Authorize('update', 'learningStep')]
@@ -70,7 +66,7 @@ class LearningStepController extends AdminController
         return Inertia::render('Admin/Learning/EditLearningStep', [
             'step' => LearningPathPresenter::edit($learningStep->load(['audiences' => fn ($query) => $query->with(LearningAudience::LABEL_RELATIONS)])),
             'canDelete' => $request->user()->can('delete', $learningStep),
-            ...$this->formOptions($request->user(), 'update'),
+            ...$this->audienceOptions->for($request->user(), 'update', app()->getLocale()),
         ]);
     }
 
@@ -80,6 +76,7 @@ class LearningStepController extends AdminController
         $step = DB::transaction(function () use ($request): LearningStep {
             $step = LearningStep::create([
                 ...$request->safe()->except(['sources', 'audiences']),
+                'order' => (int) LearningStep::query()->max('order') + 1,
                 'reviewed_at' => now(),
                 'created_by' => $request->user()->id,
             ]);
@@ -110,33 +107,24 @@ class LearningStepController extends AdminController
         return back()->with('success', $this->entityMessage('updated', 'learningStep'));
     }
 
+    // Authorized in ReorderLearningStepsRequest: every step sent.
+    public function reorder(ReorderLearningStepsRequest $request): RedirectResponse
+    {
+        $steps = $request->steps()->keyBy('id');
+        DB::transaction(function () use ($request, $steps): void {
+            foreach ($request->validated('steps') as $order => $id) {
+                $steps->get($id)?->update(['order' => $order]);
+            }
+        });
+
+        return back()->with('success', __('messages.order_updated'));
+    }
+
     #[Authorize('delete', 'learningStep')]
     public function destroy(LearningStep $learningStep): RedirectResponse
     {
         $learningStep->delete();
 
         return to_route('learningSteps.index')->with('success', $this->entityMessage('deleted', 'learningStep'));
-    }
-
-    private function formOptions(User $user, string $ability): array
-    {
-        $locale = app()->getLocale();
-        $scope = $this->authorizer->scope($user, "learningSteps.{$ability}.padalinys");
-
-        return [
-            'audienceTypes' => array_map(fn (LearningAudienceType $type): string => $type->value,
-                array_filter(LearningAudienceType::cases(), fn (LearningAudienceType $type): bool => $type !== LearningAudienceType::Purpose)),
-            'canTargetEverywhere' => $scope->isAllScope,
-            'tenants' => GetTenantsForUpserts::execute($user, "learningSteps.{$ability}.padalinys", $this->authorizer)->all(),
-            'institutionTypes' => InstitutionType::query()->get(['id', 'title', 'parent_id'])->map(fn (InstitutionType $type): array => [
-                'id' => $type->id, 'title' => (string) $type->getTranslation('title', $locale), 'parent_id' => $type->parent_id,
-            ])->values()->all(),
-            'dutyTypes' => DutyType::query()->get(['id', 'title', 'parent_id'])->map(fn (DutyType $type): array => [
-                'id' => $type->id, 'title' => (string) $type->getTranslation('title', $locale), 'parent_id' => $type->parent_id,
-            ])->values()->all(),
-            'responsibilities' => Role::query()->exceptSuperAdmin()->get()->map(fn (Role $role): array => [
-                'id' => $role->id, 'title' => $role->displayTitle($locale),
-            ])->sortBy('title')->values()->all(),
-        ];
     }
 }

@@ -122,6 +122,14 @@ describe('learning library', () => {
     wrapper.unmount();
   });
 
+  it('offers reordering only when every step may be changed', async () => {
+    const wrapper = render();
+    expect(wrapper.find('[data-testid="reorder-steps"]').exists()).toBe(false);
+    await wrapper.setProps({ steps: steps.map(step => ({ ...step, canUpdate: true })) });
+    expect(wrapper.find('[data-testid="reorder-steps"]').exists()).toBe(true);
+    wrapper.unmount();
+  });
+
   it('uses the controller permission prop for the creation action', async () => {
     const wrapper = render();
     expect(wrapper.find('[data-slot="collection-create-action"]').exists()).toBe(false);

@@ -54,19 +54,8 @@
         <TiptapEditor :key="activeLocale" v-model="form.description[activeLocale]" :lang="activeLocale" tools="description" html :extensions="[createWikiLinkExtension()]" data-testid="step-description" />
       </FormFieldWrapper>
 
-      <FormFieldWrapper
-        id="step-kind"
-        :label="$t('learning_library.fields.kind')"
-        :hint="$t('learning_library.fields.kind_hint')"
-        :error="form.errors.kind"
-        required
-      >
-        <FormSegmentedControl
-          v-model="form.kind"
-          :options="kindOptions"
-          :label="$t('learning_library.fields.kind')"
-          test-id-prefix="step-kind"
-        />
+      <FormFieldWrapper id="step-place" :label="$t('learning_library.fields.place')" :error="form.errors.kind || form.errors.area" required>
+        <FormSegmentedControl v-model="place" :options="placeOptions" stack-when-narrow :label="$t('learning_library.fields.place')" test-id-prefix="step-place" />
       </FormFieldWrapper>
 
       <FormFieldWrapper
@@ -100,6 +89,7 @@
     <LearningAudienceList
       v-model="form.audiences"
       :kind="form.kind"
+      :has-stage
       :is-system
       :errors="form.errors"
       :audience-types
@@ -111,37 +101,8 @@
     />
 
     <template #aside>
-      <FormPanel
-        :title="$t('learning_library.sections.additional')"
-        :icon="SlidersHorizontal"
-        data-testid="panel-additional"
-      >
-        <FormFieldWrapper
-          id="step-order"
-          :label="$t('learning_library.fields.order')"
-          :error="form.errors.order"
-        >
-          <Input
-            id="step-order"
-            v-model.number="form.order"
-            type="number"
-            min="0"
-            class="max-w-32"
-            data-testid="step-order"
-          />
-        </FormFieldWrapper>
-
-        <div class="flex items-start gap-2.5">
-          <Checkbox id="step-is-active" v-model="form.is_active" data-testid="step-is-active" />
-          <div class="space-y-0.5 leading-none">
-            <Label for="step-is-active" class="text-sm font-medium">
-              {{ $t('learning_library.fields.is_active') }}
-            </Label>
-            <p class="text-xs text-muted-foreground">
-              {{ $t('learning_library.fields.is_active_hint') }}
-            </p>
-          </div>
-        </div>
+      <FormPanel :title="$t('learning_library.sections.visibility')" :icon="Eye" flush>
+        <FormCheckboxRow id="step-is-active" v-model="form.is_active" :label="$t('learning_library.fields.is_active')" :hint="$t('learning_library.fields.is_active_hint')" data-testid="step-is-active" />
       </FormPanel>
     </template>
 
@@ -170,19 +131,17 @@
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
-import { SlidersHorizontal, Trash2 } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { Eye, Trash2 } from '@lucide/vue';
+import { computed, ref } from 'vue';
 
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { ConfirmDialog, FormPanel, FormSegmentedControl, type FormSegmentOption } from '@/Components/Patterns';
+import { ConfirmDialog, FormCheckboxRow, FormPanel, FormSegmentedControl, type FormSegmentOption } from '@/Components/Patterns';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { createWikiLinkExtension } from '@/Features/Admin/Knowledge/wikiLinkExtension';
 import { Button } from '@/Components/ui/button';
-import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
-import { Label } from '@/Components/ui/label';
-import { LearningAudienceType, LearningStage, LearningStepKind, ModelEnum } from '@/Types/enums';
+import { LearningAudienceType, LearningStage, LearningStepArea, LearningStepKind, ModelEnum } from '@/Types/enums';
 import type { LearningStepEditData, LearningTenantOption, LearningTypeOption } from '@/Types/learning';
 import { FIELD_EXAMPLES } from '@/Constants/I18n/Placeholders';
 import { entityText } from '@/Utils/entityText';
@@ -196,12 +155,12 @@ type LocaleKey = 'lt' | 'en';
 
 interface LearningStepFormState {
   kind: LearningStepKind;
+  area: LearningStepArea;
   audiences: LearningAudienceDraft[];
   title: { lt: string; en: string };
   description: { lt: string; en: string };
   action_label: { lt: string; en: string };
   action_url: { lt: string; en: string };
-  order: number;
   is_active: boolean;
 }
 
@@ -233,12 +192,12 @@ const deleteDialogOpen = ref(false);
 
 const form = useForm<LearningStepFormState>({
   kind: props.step?.kind ?? LearningStepKind.Action,
+  area: props.step?.area ?? LearningStepArea.Representation,
   audiences: props.step?.audiences.map(audience => ({ ...audience })) ?? [],
   title: { lt: props.step?.title?.lt ?? '', en: props.step?.title?.en ?? '' },
   description: { lt: props.step?.description?.lt ?? '', en: props.step?.description?.en ?? '' },
   action_label: { lt: props.step?.action_label?.lt ?? '', en: props.step?.action_label?.en ?? '' },
   action_url: { lt: props.step?.action_url?.lt ?? '', en: props.step?.action_url?.en ?? '' },
-  order: props.step?.order ?? 0,
   is_active: props.step?.is_active ?? true,
 });
 
@@ -249,13 +208,13 @@ const fieldIds: Record<string, string> = {
   'description': 'step-description',
   'description.lt': 'step-description',
   'description.en': 'step-description',
-  'kind': 'step-kind',
+  'kind': 'step-place',
+  'area': 'step-place',
   'action_label.lt': 'step-action-label',
   'action_label.en': 'step-action-label',
   'action_url.lt': 'step-action-url',
   'action_url.en': 'step-action-url',
   'audiences': 'step-audiences',
-  'order': 'step-order',
 };
 
 const missingLocaleCounts = computed<Record<LocaleKey, number>>(() => {
@@ -285,34 +244,45 @@ const barTitle = computed(() => {
   return isEdit.value ? props.step?.title?.lt || props.step?.title?.en || entityText('edit', 'learningStep') : entityText('new', 'learningStep');
 });
 
-const kindOptions = computed<FormSegmentOption<LearningStepKind>[]>(() => [
-  { value: LearningStepKind.Action, label: $t('learning.kinds.action') },
-  { value: LearningStepKind.MeetingPrep, label: $t('learning.kinds.meeting_prep') },
-]);
+type StepPlace = 'stages' | 'setup' | 'meeting_prep';
 
-watch(() => form.kind, (kind) => {
-  for (const audience of form.audiences) {
-    audience.stage = kind === LearningStepKind.Action ? audience.stage ?? LearningStage.BeforeStart : null;
-  }
+/** One question for the author: where on the path the step shows. */
+const placeOptions = computed<FormSegmentOption<StepPlace>[]>(() => [
+  { value: 'stages', label: $t('learning_library.places.stages') },
+  { value: 'setup', label: $t('learning_library.places.setup') },
+  { value: 'meeting_prep', label: $t('learning_library.places.meeting_prep') },
+]);
+const place = computed<StepPlace>({
+  get: () => {
+    if (form.kind === LearningStepKind.MeetingPrep) return 'meeting_prep';
+    return form.area === LearningStepArea.Platform ? 'setup' : 'stages';
+  },
+  set: (value) => {
+    form.kind = value === 'meeting_prep' ? LearningStepKind.MeetingPrep : LearningStepKind.Action;
+    form.area = value === 'setup' ? LearningStepArea.Platform : LearningStepArea.Representation;
+    if (value === 'stages') {
+      for (const audience of form.audiences) audience.stage ??= LearningStage.BeforeStart;
+    }
+  },
 });
+const hasStage = computed(() => place.value === 'stages');
 
 function buildPayload(data: LearningStepFormState): Record<string, unknown> {
   if (isSystem.value) {
     return {
       audiences: data.audiences.map(({ id, stage, order }) => ({ id, stage, order })),
-      order: data.order,
       is_active: data.is_active,
     };
   }
 
   return {
     kind: data.kind,
-    audiences: data.audiences.map(({ label, stage, ...audience }) => ({ ...audience, stage: data.kind === LearningStepKind.Action ? stage : null })),
+    ...(data.kind === LearningStepKind.Action ? { area: data.area } : {}),
+    audiences: data.audiences.map(({ label, stage, ...audience }) => ({ ...audience, stage: data.kind === LearningStepKind.Action ? stage ?? LearningStage.BeforeStart : null })),
     title: data.title,
     description: data.description,
     action_label: { lt: data.action_label.lt.trim(), en: data.action_label.en.trim() },
     action_url: { lt: data.action_url.lt.trim(), en: data.action_url.en.trim() },
-    order: data.order,
     is_active: data.is_active,
   };
 }

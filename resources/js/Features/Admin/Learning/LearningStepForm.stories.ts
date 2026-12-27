@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test';
+
 import preview from '#storybook/preview';
 import { dutyTypes, institutionTypes, responsibilities, tenants, text } from '@/mocks/formFixtures';
 import { pageForm } from '@/mocks/formStory';
@@ -44,5 +46,13 @@ export const Edit = meta.story({
       is_system: false,
     },
     canDelete: true,
+  },
+});
+
+/** A setup step has no stage; the place is one question. */
+export const SetupStep = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByTestId('step-place-setup'));
+    await expect(canvas.getByTestId('step-place-setup')).toHaveAttribute('aria-pressed', 'true');
   },
 });
