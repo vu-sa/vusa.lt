@@ -263,7 +263,7 @@ test('an error reading one user’s access history leaves the next user eligible
         }
     });
 
-    $this->artisan('notifications:access-changes')->assertSuccessful();
+    $this->artisan('notifications:access-changes')->assertFailed();
 
     Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception === $failure);
     Notification::assertNotSentTo($this->user, AccessChangedNotification::class);

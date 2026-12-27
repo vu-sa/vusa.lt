@@ -28,6 +28,8 @@ class TaskNotifier
             ->where(fn ($query) => $query->whereNull('action_type')->orWhere('action_type', '!=', ActionType::PeriodicityGap))
             ->get();
 
+        $deliveries = [];
+
         foreach ($tasks as $task) {
             $deadline = $task->due_date->toDateString();
             $remainingDays = (int) $today->diffInDays($task->due_date->copy()->startOfDay());
@@ -38,10 +40,12 @@ class TaskNotifier
                     && ! array_any($intervals, fn (int $interval): bool => $interval < $daysLeft && $remainingDays <= $interval);
             });
 
-            RecordNotificationDelivery::each($recipients->map(fn (User $user) => fn (): bool => RecordNotificationDelivery::execute(
+            array_push($deliveries, ...$recipients->map(fn (User $user) => fn (): bool => RecordNotificationDelivery::execute(
                 "task-reminder:{$task->id}:{$deadline}:{$daysLeft}:{$user->id}",
                 fn () => $user->notify(new TaskReminderNotification($task, $remainingDays)),
-            )), rethrow: false);
+            )));
         }
+
+        RecordNotificationDelivery::each($deliveries);
     }
 }

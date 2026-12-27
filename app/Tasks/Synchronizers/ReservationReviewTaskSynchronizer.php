@@ -57,21 +57,26 @@ class ReservationReviewTaskSynchronizer
         }
     }
 
-    public function reconcileAll(bool $notify = true): void
+    /** @return bool whether every reservation was reconciled; a scheduled call that returns false counts as failed */
+    public function reconcileAll(bool $notify = true): bool
     {
+        $succeeded = true;
         app(ResponsibilityResolver::class)->flush();
 
         Reservation::query()
             ->where(fn (Builder $query) => $query
                 ->whereHas('resources', fn (Builder $resources) => $resources->where('reservation_resource.state', 'created'))
                 ->orWhereHas('tasks', fn (Builder $tasks) => $tasks->where('action_type', ActionType::Approval)->whereNull('completed_at')))
-            ->eachById(function (Reservation $reservation) use ($notify): void {
+            ->eachById(function (Reservation $reservation) use ($notify, &$succeeded): void {
                 try {
                     $this->reconcile($reservation, $notify);
                 } catch (Throwable $exception) {
                     report($exception);
+                    $succeeded = false;
                 }
             }, 100);
+
+        return $succeeded;
     }
 
     public function reconcile(Reservation $reservation, bool $notify = true, bool $merged = false): void

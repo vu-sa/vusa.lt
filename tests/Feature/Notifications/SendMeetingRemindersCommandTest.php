@@ -35,7 +35,7 @@ describe('notifications:meeting-reminders', function (): void {
             }
         });
 
-        $this->artisan('notifications:meeting-reminders')->assertSuccessful();
+        $this->artisan('notifications:meeting-reminders')->assertFailed();
         expect($attempts)->toEqualCanonicalizing($participants->modelKeys());
         $this->artisan('notifications:meeting-reminders')->assertSuccessful();
 

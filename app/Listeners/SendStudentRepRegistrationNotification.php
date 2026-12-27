@@ -36,24 +36,9 @@ class SendStudentRepRegistrationNotification implements ShouldQueue
         $fieldResponses = FieldResponse::query()->with('formField')
             ->where('registration_id', $event->registration->id)->get();
 
-        $emailResponse = null;
-        $nameResponse = null;
+        $email = $fieldResponses->first(fn (FieldResponse $response): bool => $response->formField->subtype === 'email')?->getValue();
+        $name = (string) $fieldResponses->first(fn (FieldResponse $response): bool => $response->formField->subtype === 'name')?->getValue();
 
-        foreach ($fieldResponses as $fieldResponse) {
-            $subtype = $fieldResponse->formField->subtype;
-
-            if ($subtype === 'email' && $emailResponse === null) {
-                $emailResponse = $fieldResponse;
-            } elseif ($subtype === 'name' && $nameResponse === null) {
-                $nameResponse = $fieldResponse;
-            }
-
-            if ($emailResponse !== null && $nameResponse !== null) {
-                break;
-            }
-        }
-        $email = $emailResponse?->getValue();
-        $name = (string) $nameResponse?->getValue();
         if (! is_string($email) || $email === '' || $name === '') {
             Log::error('Missing email or name field in student rep registration', [
                 'registration_id' => $event->registration->id,

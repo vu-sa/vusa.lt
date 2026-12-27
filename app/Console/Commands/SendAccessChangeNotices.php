@@ -37,8 +37,9 @@ class SendAccessChangeNotices extends Command
             ->pluck('dutiable_id');
 
         $sent = 0;
+        $failed = false;
 
-        User::query()->whereIn('id', $userIds)->each(function (User $user) use ($today, $lookbackDays, &$sent): void {
+        User::query()->whereIn('id', $userIds)->each(function (User $user) use ($today, $lookbackDays, &$sent, &$failed): void {
             try {
                 $changesByDate = collect(GetRecentAccessChanges::execute($user, $lookbackDays, $today))->groupBy('effectiveOn');
 
@@ -52,15 +53,16 @@ class SendAccessChangeNotices extends Command
                     $sent += RecordNotificationDelivery::each([fn (): bool => RecordNotificationDelivery::execute(
                         "{$key}:{$user->id}",
                         fn () => $user->notify(new AccessChangedNotification($changes->all(), $date)),
-                    )], rethrow: false);
+                    )]);
                 }
             } catch (Throwable $exception) {
                 report($exception);
+                $failed = true;
             }
         });
 
         $this->info("Sent {$sent} access change notifications.");
 
-        return self::SUCCESS;
+        return $failed ? self::FAILURE : self::SUCCESS;
     }
 }

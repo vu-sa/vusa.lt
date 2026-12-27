@@ -737,7 +737,7 @@ test('manual activity requests and their queued notifications roll back together
     $this->travelTo('2026-11-20 12:00:00');
     $this->rep->duties()->updateExistingPivot($this->rep->duties->first()->id, ['start_date' => '2026-11-15']);
     config(['queue.default' => 'database']);
-    Notification::swap(app(ChannelManager::class));
+    Notification::swap(new ChannelManager(app()));
 
     $fail = true;
     Event::listen(JobQueueing::class, function (JobQueueing $event) use (&$fail): void {

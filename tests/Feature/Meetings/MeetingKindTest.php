@@ -3,6 +3,7 @@
 use App\Enums\MeetingKind;
 use App\Enums\MeetingType;
 use App\Events\SearchRelationChanged;
+use App\Jobs\RefreshMeetingTitles;
 use App\Jobs\SyncMeetingOutcomeIndex;
 use App\Models\Institution;
 use App\Models\InstitutionType;
@@ -204,3 +205,17 @@ test('the edit sheet receives the inherited kind independently of the joint head
             ->where('meeting.meeting_kind', MeetingKind::Conference->value)
             ->where('meeting.inherited_meeting_kind', MeetingKind::Assembly->value));
 })->with(['single' => false, 'joint' => true]);
+
+test('a failed reindex dispatch leaves that title for the retry and keeps the earlier ones', function (): void {
+    $institution = Institution::factory()->for($this->tenant)->create();
+    $meetings = Meeting::factory()->count(2)->hasAttached($institution)->create(['start_time' => '2026-09-12 14:00', 'type' => MeetingType::InPerson]);
+    Meeting::query()->whereKey($meetings->modelKeys())->toBase()->update(['title' => 'Senas']);
+    [$first, $second] = $meetings->sortBy('id')->values()->all();
+    Bus::shouldReceive('dispatch')->once()->with(Mockery::on(fn (SyncMeetingOutcomeIndex $job): bool => $job->meetingId === $first->id));
+    Bus::shouldReceive('dispatch')->once()->andThrow(new RuntimeException('Queue unavailable'));
+
+    expect(fn () => (new RefreshMeetingTitles([$institution->id]))->handle())->toThrow(RuntimeException::class, 'Queue unavailable');
+
+    expect($first->fresh()->title)->not->toBe('Senas')
+        ->and($second->fresh()->title)->toBe('Senas');
+});

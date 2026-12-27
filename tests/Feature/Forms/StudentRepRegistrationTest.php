@@ -286,3 +286,20 @@ function createInstitutionManager(Tenant $tenant, Institution $institution): Use
 
     return $user;
 }
+
+test('a rejected applicant address does not hold back the manager notice', function (): void {
+    Notification::fake();
+    $manager = createInstitutionManager($this->tenant, $this->institution);
+    $form = createStudentRepForm($this->tenant, $this->institution);
+    $registration = Registration::factory()->for($form)->create();
+    foreach (['name' => 'Jonas Jonaitis', 'email' => 'rejected@example.com'] as $subtype => $value) {
+        FieldResponse::factory()->for($registration)->for($form->formFields->firstWhere('subtype', $subtype))
+            ->create(['response' => ['value' => $value]]);
+    }
+    Mail::shouldReceive('to')->andThrow(new RuntimeException('Rejected address'));
+
+    expect(fn () => app(SendStudentRepRegistrationNotification::class)->handle(new StudentRepRegistrationCreated($registration, $this->institution)))
+        ->toThrow(RuntimeException::class, 'Rejected address');
+
+    Notification::assertSentTo($manager, StudentRepRegistrationNotification::class);
+});

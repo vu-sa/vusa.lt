@@ -13,6 +13,10 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Sends the full overdue list weekly when something became overdue since the person's last summary,
+ * otherwise at most once every four weeks.
+ */
 #[Description('Send overdue summaries for new overdue tasks or after four weeks')]
 #[Signature('notifications:task-overdue-reminders')]
 class SendTaskOverdueReminders extends Command
@@ -42,7 +46,7 @@ class SendTaskOverdueReminders extends Command
             ->whereIn('notifiable_id', array_keys($tasksByUser))
             ->where('created_at', '>=', $now->copy()->subDays(27))
             ->groupBy('notifiable_id')
-            ->selectRaw('MAX(created_at) AS last_summary_at')
+            ->selectRaw('notifiable_id, MAX(created_at) AS last_summary_at')
             ->pluck('last_summary_at', 'notifiable_id');
         $users = User::whereKey(array_keys($tasksByUser))->get()->keyBy('id');
 
@@ -63,7 +67,7 @@ class SendTaskOverdueReminders extends Command
                     fn () => $user->notify(new TaskOverdueNotification($tasks)),
                 );
             },
-        ), rethrow: false);
+        ));
 
         $this->info("Sent {$sentCount} overdue task summaries using recipient delivery preferences.");
 

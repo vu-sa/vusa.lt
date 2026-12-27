@@ -2,6 +2,7 @@
 
 namespace App\Actions\Meetings;
 
+use App\Actions\Notifications\RecordNotificationDelivery;
 use App\Models\AgendaItemHandoff;
 use App\Models\Institution;
 use App\Models\Pivots\AgendaItem;
@@ -22,18 +23,18 @@ final readonly class NotifyWaitingAgendaItems
         $waiting = $this->pending->waiting($this->pending->receiverIds(), $itemIds, onlyUnnotified: true);
         $groups = collect($waiting)->groupBy(fn (array $entry): string => $entry['receiver']->id.'|'.$entry['origin']->id);
         $audiences = [];
-        $notices = 0;
+        $deliveries = [];
 
         foreach ($groups as $group) {
             $receiver = $group->first()['receiver'];
             $origin = $group->first()['origin'];
             $recipients = $audiences[$receiver->id] ??= GetAgendaHandoffRecipients::execute($receiver);
             if ($recipients->isNotEmpty()) {
-                $notices += (int) $this->notifyGroup($receiver, $origin, $group->pluck('item.id')->all(), $recipients, $actor);
+                $deliveries[] = fn (): bool => $this->notifyGroup($receiver, $origin, $group->pluck('item.id')->all(), $recipients, $actor);
             }
         }
 
-        return $notices;
+        return RecordNotificationDelivery::each($deliveries);
     }
 
     /**

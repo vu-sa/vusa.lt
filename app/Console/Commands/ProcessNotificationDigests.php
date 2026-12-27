@@ -87,7 +87,7 @@ class ProcessNotificationDigests extends Command
 
                 if ($deliverable->isNotEmpty()) {
                     $sentCount++;
-                    $this->info('Sent digest to '.implode(', ', $digestEmails)." with {$deliverable->count()} notifications.");
+                    $this->info('Sent digest to '.implode(', ', $digestEmails)." with {$deliverable->count()} notifications.", 'v');
                 }
             } catch (Throwable $exception) {
                 $failedCount++;
@@ -113,6 +113,7 @@ class ProcessNotificationDigests extends Command
     private function filterDeliverableItems(SupportCollection $items, User $user): SupportCollection
     {
         $muted = $user->isGloballyMuted();
+
         return $items->filter(function (NotificationDigestQueue $item) use ($user, $muted): bool {
             $type = NotificationType::tryFrom($item->data['type'] ?? '')
                 ?? ($item->notification_class === InstitutionActivityNotification::class ? NotificationType::InstitutionActivity : null);

@@ -25,8 +25,11 @@ use Throwable;
 #[Signature('notifications:meeting-reminders')]
 class SendMeetingReminders extends Command
 {
+    private bool $failed;
+
     public function handle(): int
     {
+        $this->failed = false;
         $checkHours = $this->getConfiguredReminderHours();
 
         $sentCount = 0;
@@ -52,13 +55,13 @@ class SendMeetingReminders extends Command
 
         $this->info("Sent {$sentCount} meeting reminder notifications.");
 
-        return self::SUCCESS;
+        return $this->failed ? self::FAILURE : self::SUCCESS;
     }
 
     private function dispatchReminder(Meeting $meeting, User $user, int $hoursAhead): bool
     {
         $start = $meeting->start_time;
-        if ($meeting->created_at?->gt($start->copy()->subHours($hoursAhead)->addMinutes(30))) {
+        if ($meeting->created_at->gt($start->copy()->subHours($hoursAhead)->addMinutes(30))) {
             return false;
         }
 
@@ -78,6 +81,8 @@ class SendMeetingReminders extends Command
                 'hours_ahead' => $hoursAhead,
                 'exception' => $exception,
             ]);
+
+            $this->failed = true;
 
             return false;
         }

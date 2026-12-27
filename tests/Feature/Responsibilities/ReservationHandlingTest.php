@@ -310,6 +310,8 @@ test('a failed review dispatch rolls back that reservation and the sweep continu
     $items = ReservationResource::query()->whereIn('reservation_id', [$this->reservation->id, $second->id])
         ->orderBy('reservation_id')->get();
     [$failed, $later] = $items->all();
+    // Attaching already created the tasks; the sweep must be the one creating them here.
+    Task::query()->get()->each->delete();
 
     Exceptions::fake();
     $failure = new RuntimeException('Queue unavailable');
@@ -320,7 +322,7 @@ test('a failed review dispatch rolls back that reservation and the sweep continu
         fn ($recipients, ApprovalRequestedNotification $notice): bool => $notice->object()['id'] === $later->id,
     );
 
-    $this->sync->reconcileAll();
+    expect($this->sync->reconcileAll())->toBeFalse();
 
     Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception === $failure);
     expect(Task::query()->where('metadata->reservation_resource_id', $failed->id)->exists())->toBeFalse()
