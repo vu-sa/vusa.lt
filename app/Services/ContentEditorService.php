@@ -74,60 +74,22 @@ class ContentEditorService
 
         $saved = DB::transaction(function () use ($kind, $model, $data, $user, $record): Page|News {
             if ($record !== null) {
-                $record = $model::whereKey($record->id)->lockForUpdate()->firstOrFail();
-                if (isset($data['content_version']) && ! hash_equals($this->snapshot($record)['content_version'], $data['content_version'])) {
-                    abort(409, __('editor.record_conflict'));
-                }
+                $record = $this->lockUnchanged($model, $record, $data['content_version'] ?? null);
             }
-            // An untouched pairing must not demand edit rights over the counterpart.
-            $effectiveTenantId = $record !== null ? (int) $record->tenant_id : (int) $data['tenant_id'];
-            $effectiveLang = $record !== null ? (string) ($data['lang'] ?? $record->lang) : (string) $data['lang'];
-            $effectiveOtherLangId = array_key_exists('other_lang_id', $data)
-                ? ($data['other_lang_id'] === null ? null : (int) $data['other_lang_id'])
-                : $record?->other_lang_id;
             $repairs = array_key_exists('other_lang_id', $data) && (int) $data['other_lang_id'] !== (int) $record?->other_lang_id;
-            if ($repairs) {
-                $pairing = $this->pairing($kind, $record, $effectiveOtherLangId, $effectiveLang, $user, true, $effectiveTenantId);
-                if ($pairing['confirmation_required'] && ($data['pairing_confirmation'] ?? null) !== $pairing['token']) {
-                    throw ValidationException::withMessages(['other_lang_id' => __('editor.pairing_changed')]);
-                }
-            } elseif ($effectiveOtherLangId !== null && $record !== null) {
-                $counterpart = $model::query()->find($effectiveOtherLangId);
-                if ($counterpart !== null && $counterpart->lang === $effectiveLang) {
-                    throw ValidationException::withMessages(['lang' => __('editor.opposite_language')]);
-                }
-            }
-            if ($kind === 'news' && array_key_exists('short', $data) && $data['short'] !== $record?->short) {
-                $visible = html_entity_decode(strip_tags($data['short'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                if (mb_strlen(trim($visible)) > 200) {
-                    throw ValidationException::withMessages(['short' => __('editor.summary_limit')]);
-                }
-            }
+            $repairs
+                ? $this->confirmPairing($kind, $record, $data, $user)
+                : $this->ensureKeepsOppositeLanguage($model, $record, $data);
+            $this->ensureSummaryFits($kind, $record, $data);
             $attributes = Arr::only($data, $kind === 'pages' ? self::PAGE_FIELDS : self::NEWS_FIELDS);
-            if ($record === null) {
-                $content = Content::create([]);
-                $record = $model::create([
-                    ...$attributes,
-                    'tenant_id' => $data['tenant_id'],
-                    'content_id' => $content->id,
-                    'permalink' => GenerateUniqueSlug::execute($model, $data['title'], $data['tenant_id']),
-                ]);
-            } else {
-                $record->keepsRetiredUrls = (bool) ($data['keep_old_url'] ?? true);
-                // A snapshot can expose a stored null as [] or use the migration's entity spelling.
-                if (($attributes['highlights'] ?? null) === $record->highlights) {
-                    unset($attributes['highlights']);
-                }
-                $record->fill($attributes)->save();
-            }
+            $record = $record === null
+                ? $this->createRecord($model, $attributes, $data)
+                : $this->updateRecord($record, $attributes, (bool) ($data['keep_old_url'] ?? true));
             app(ContentService::class)->updateContentParts($record->content, app(ContentHeadingAnchors::class)->normalize($data['content']['parts']), $user);
             if (array_key_exists('tags', $data)) {
                 $record->tags()->sync($data['tags'] ?? []);
             }
-            $image = self::IMAGE[$kind];
-            if (array_key_exists($image['key'], $data) && ($data[$image['key']] !== null || $record->imageData($image['collection']) !== null)) {
-                app(SyncImageMedia::class)->fromValidated($record, $image['collection'], $data, $image['key'], $user);
-            }
+            $this->syncImage($record, self::IMAGE[$kind], $data, $user);
             if ($repairs) {
                 PairTranslatedRecord::execute($record, $data['other_lang_id']);
             }
@@ -140,6 +102,95 @@ class ContentEditorService
         return $saved->fresh();
     }
 
+    /** @param  class-string<Page|News>  $model */
+    private function lockUnchanged(string $model, Page|News $record, ?string $expectedVersion): Page|News
+    {
+        $record = $model::whereKey($record->id)->lockForUpdate()->firstOrFail();
+        if ($expectedVersion !== null && ! hash_equals($this->snapshot($record)['content_version'], $expectedVersion)) {
+            abort(409, __('editor.record_conflict'));
+        }
+
+        return $record;
+    }
+
+    private function confirmPairing(string $kind, Page|News|null $record, array $data, User $user): void
+    {
+        $tenantId = (int) ($record !== null ? $record->tenant_id : $data['tenant_id']);
+        $targetId = $data['other_lang_id'] === null ? null : (int) $data['other_lang_id'];
+        $pairing = $this->pairing($kind, $record, $targetId, $this->effectiveLang($record, $data), $user, true, $tenantId);
+        if ($pairing['confirmation_required'] && ($data['pairing_confirmation'] ?? null) !== $pairing['token']) {
+            throw ValidationException::withMessages(['other_lang_id' => __('editor.pairing_changed')]);
+        }
+    }
+
+    /**
+     * An untouched pairing must not demand edit rights over the counterpart.
+     *
+     * @param  class-string<Page|News>  $model
+     */
+    private function ensureKeepsOppositeLanguage(string $model, Page|News|null $record, array $data): void
+    {
+        if ($record?->other_lang_id === null) {
+            return;
+        }
+
+        $counterpart = $model::query()->find($record->other_lang_id);
+        if ($counterpart !== null && $counterpart->lang === $this->effectiveLang($record, $data)) {
+            throw ValidationException::withMessages(['lang' => __('editor.opposite_language')]);
+        }
+    }
+
+    private function effectiveLang(Page|News|null $record, array $data): string
+    {
+        return (string) ($record !== null ? ($data['lang'] ?? $record->lang) : $data['lang']);
+    }
+
+    /** Only a changed summary is held to the limit, so older long ones stay savable. */
+    private function ensureSummaryFits(string $kind, Page|News|null $record, array $data): void
+    {
+        if ($kind !== 'news' || ! array_key_exists('short', $data) || $data['short'] === $record?->short) {
+            return;
+        }
+
+        $visible = html_entity_decode(strip_tags($data['short'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if (mb_strlen(trim($visible)) > 200) {
+            throw ValidationException::withMessages(['short' => __('editor.summary_limit')]);
+        }
+    }
+
+    /** @param  class-string<Page|News>  $model */
+    private function createRecord(string $model, array $attributes, array $data): Page|News
+    {
+        $content = Content::create([]);
+
+        return $model::create([
+            ...$attributes,
+            'tenant_id' => $data['tenant_id'],
+            'content_id' => $content->id,
+            'permalink' => GenerateUniqueSlug::execute($model, $data['title'], $data['tenant_id']),
+        ]);
+    }
+
+    private function updateRecord(Page|News $record, array $attributes, bool $keepsRetiredUrls): Page|News
+    {
+        $record->keepsRetiredUrls = $keepsRetiredUrls;
+        // A snapshot can expose a stored null as [] or use the migration's entity spelling.
+        if (($attributes['highlights'] ?? null) === $record->highlights) {
+            unset($attributes['highlights']);
+        }
+        $record->fill($attributes)->save();
+
+        return $record;
+    }
+
+    /** @param  array{key: string, collection: string}  $image */
+    private function syncImage(Page|News $record, array $image, array $data, User $user): void
+    {
+        if (array_key_exists($image['key'], $data) && ($data[$image['key']] !== null || $record->imageData($image['collection']) !== null)) {
+            app(SyncImageMedia::class)->fromValidated($record, $image['collection'], $data, $image['key'], $user);
+        }
+    }
+
     public function pairing(string $kind, Page|News|null $record, ?int $targetId, string $lang, User $user, bool $lock = false, ?int $tenantId = null): array
     {
         $model = $kind === 'pages' ? Page::class : News::class;
@@ -149,12 +200,8 @@ class ContentEditorService
         })->orderBy('id');
         $affected = ($lock ? $query->lockForUpdate() : $query)->get();
         $target = $targetId ? $affected->firstWhere('id', $targetId) : null;
-        if ($targetId && ($target === null || $target->trashed() || $target->id === $record?->id || $target->lang === $lang)) {
-            throw ValidationException::withMessages(['other_lang_id' => __('editor.opposite_language')]);
-        }
-        $expectedTenantId = $tenantId ?? $record?->tenant_id;
-        if ($target !== null && $expectedTenantId !== null && $target->tenant_id !== $expectedTenantId) {
-            throw ValidationException::withMessages(['other_lang_id' => __('editor.same_tenant_pairing')]);
+        if ($targetId) {
+            $this->ensurePairable($target, $record, $lang, $tenantId ?? $record?->tenant_id);
         }
         foreach ($affected as $item) {
             if ($item->id !== $record?->id) {
@@ -162,15 +209,27 @@ class ContentEditorService
             }
         }
         $links = $affected->map(fn ($item) => $item->only('id', 'title', 'lang', 'other_lang_id'))->all();
-        $replacement = $target !== null && (
-            ($target->other_lang_id !== null && $target->other_lang_id !== $record?->id)
-            || ($record?->other_lang_id !== null && $record->other_lang_id !== $targetId)
-        );
 
         return [
             'records' => $links,
-            'confirmation_required' => $replacement,
+            'confirmation_required' => $target !== null && $this->breaksExistingPair($target, $record),
             'token' => hash('sha256', json_encode([$kind, $record?->id, $targetId, $links], JSON_THROW_ON_ERROR)),
         ];
+    }
+
+    private function ensurePairable(Page|News|null $target, Page|News|null $record, string $lang, ?int $tenantId): void
+    {
+        if ($target === null || $target->trashed() || $target->id === $record?->id || $target->lang === $lang) {
+            throw ValidationException::withMessages(['other_lang_id' => __('editor.opposite_language')]);
+        }
+        if ($tenantId !== null && $target->tenant_id !== $tenantId) {
+            throw ValidationException::withMessages(['other_lang_id' => __('editor.same_tenant_pairing')]);
+        }
+    }
+
+    private function breaksExistingPair(Page|News $target, Page|News|null $record): bool
+    {
+        return ($target->other_lang_id !== null && $target->other_lang_id !== $record?->id)
+            || ($record?->other_lang_id !== null && $record->other_lang_id !== $target->id);
     }
 }

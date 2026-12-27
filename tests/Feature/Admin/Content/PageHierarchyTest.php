@@ -29,6 +29,20 @@ describe('page parent validation', function (): void {
         expect($page->refresh()->parent_id)->toBeNull();
     });
 
+    test('rejects a list of parents instead of failing on it', function (): void {
+        $page = Page::factory()->for($this->tenant)->create(['lang' => 'lt']);
+        $parent = Page::factory()->for($this->tenant)->create(['lang' => 'lt']);
+
+        $payload = array_merge(getControllerTestData('Page')['valid'], [
+            'title' => $page->title,
+            'parent_id' => [$parent->id],
+        ]);
+
+        asUser($this->admin)
+            ->patch(route('pages.update', $page), $payload)
+            ->assertSessionHasErrors('parent_id');
+    });
+
     test('rejects a parent from a different language', function (): void {
         $enPage = Page::factory()->for($this->tenant)->create(['lang' => 'en']);
         $page = Page::factory()->for($this->tenant)->create(['lang' => 'lt']);

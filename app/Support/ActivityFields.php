@@ -83,7 +83,7 @@ class ActivityFields
 
     /**
      * 'diff' fields whose stored value is HTML and therefore needs the
-     * HTML-to-plain-text pipeline (ActivityChangeFormatter::diffDisplay())
+     * HTML-to-plain-text pipeline (Activity\ActivityValue::diffPlainText())
      * before diffing -- entity decoding, block-tag-to-space, strip_tags().
      * ContentPart::content_summary is deliberately absent: it is already
      * plain text via getSearchableContent(), and running entity-decoding
