@@ -32,3 +32,9 @@ The default photo-card gradient (`navLinkStyles.ts`'s `gradientClass.bottom`) mu
 
 ## Use public controls and tokens
 Build public actions with shared ui/button and ui/control variants, using brand for the primary action and outline for secondary actions. Use Public/Base/CheckControl for public toggles; ui/switch keeps a pill shape even when the public radius scale is zero. Keep colours token based and verify both themes.
+
+## Structure
+
+- Render one page `h1` and one `main`. Keep heading levels consecutive and give each navigation landmark a localized name.
+- Use native lists for repeated items, `dl` for label–value details, and `time datetime` for dates with localized display text.
+- Use empty alt text for images inside a link that already contains the title. Expose pressed filter state and announce changing result totals.

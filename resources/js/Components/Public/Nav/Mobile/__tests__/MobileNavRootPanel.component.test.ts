@@ -113,6 +113,13 @@ describe('MobileNavRootPanel.vue', () => {
     expect(wrapper.text()).toContain('VU MIF');
   });
 
+  it('keeps the menu available when the page shares only partial tenant data', () => {
+    const wrapper = mountPanel({ tenant: { banners: [] } });
+
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('accessibility.main_navigation');
+    expect(wrapper.text()).toContain('Studijos ir mokslas');
+  });
+
   it('keeps the tenant section on pages that fall back to the selected tenant home', () => {
     const wrapper = mountPanel({ app: { path: 'lt/kazkas' } });
 
