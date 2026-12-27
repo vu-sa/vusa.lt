@@ -1,3 +1,6 @@
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+
+import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
 import { timestamps } from '@/mocks/formFixtures';
 import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
@@ -42,6 +45,7 @@ const usages = [
  */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowForm, {
+    tabs: ['registracijos', 'laukai', 'naudojama', 'veikla'],
     states: { empty: 'Awaiting registrations', populated: 'With registrations' },
     props: (args, title) => ({
       form: { id: formId, name: title('Narių registracija'), description: null, tenant_id: 1, path: 'nariu-registracija', publish_time: timestamps.created_at, close_time: args.state === 'populated' ? '2026-12-31T21:59:00Z' : null, usages: args.state === 'populated' ? usages : [], deleted_at: null, ...timestamps, form_fields: [field] },
@@ -63,3 +67,15 @@ export const Default = meta.story();
 export const WithRegistrations = Default.extend({ args: { state: 'populated' } });
 
 export const Reader = meta.story({ args: { access: 'reader' } });
+
+export const CommentsTab = meta.story({
+  args: { tab: 'veikla' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const add = await canvas.findByRole('button', { name: /pridėti komentarą/i });
+    await userEvent.click(add);
+    await waitFor(() => expect(canvasElement.querySelector('[data-slot="discussion-panel"]')).toBeVisible());
+  },
+});

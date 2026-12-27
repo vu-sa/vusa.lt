@@ -157,6 +157,7 @@ class FormController extends AdminController
         $canUpdate = $user->can('update', $form);
 
         return Inertia::render('Admin/Forms/ShowForm', [
+            'commentsCount' => fn (): int => $form->comments()->notErased()->count(),
             'form' => FormPresenter::record($form, $user),
             'registrationPanel' => Inertia::defer(fn () => FormPresenter::registrationPanel($form, $registrationQuery)),
             'exportUrl' => $canUpdate ? route('forms.export', $form->id) : null,

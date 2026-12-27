@@ -98,7 +98,7 @@ export interface ReservationResource {
 export interface ReservationParticipant {
   id: string;
   name: string;
-  email: string | null;
+  email?: string | null;
   profile_photo_path: string | null;
 }
 

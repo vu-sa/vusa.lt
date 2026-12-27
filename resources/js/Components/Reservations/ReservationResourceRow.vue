@@ -1,8 +1,11 @@
 <template>
-  <li class="px-4 py-3 transition-colors hover:bg-foreground/[0.04]" data-slot="reservation-resource-row">
+  <div :class="ROW_PADDING_CLASS" data-slot="reservation-resource-row">
     <div class="flex items-start gap-3">
+      <label v-if="selecting && selectable" class="flex size-11 shrink-0 cursor-pointer items-center justify-center">
+        <Checkbox :model-value="selected" :aria-label="`${$t('Pažymėti')}: ${resource.name}`" @update:model-value="emit('toggle')" />
+      </label>
       <button
-        v-if="resource.image_url"
+        v-else-if="resource.image_url"
         type="button"
         class="relative shrink-0 cursor-zoom-in rounded-md after:absolute after:-inset-0.5 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         :aria-label="`${$t('Padidinti nuotrauką')}: ${resource.name}`"
@@ -53,7 +56,7 @@
           </div>
         </div>
 
-        <CollectionRowActions data-slot="reservation-row-actions" :actions="menu" @select="select" />
+        <CollectionRowActions v-if="!selecting" data-slot="reservation-row-actions" :actions="menu" @select="select" />
 
         <div v-if="historyOpen" class="basis-full pb-1">
           <ul
@@ -94,7 +97,7 @@
         </div>
       </div>
     </div>
-  </li>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -104,6 +107,8 @@ import { AlertCircle, CalendarClock, History } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 import UserAvatar from '@/Components/Avatars/UserAvatar.vue';
+import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
+import { Checkbox } from '@/Components/ui/checkbox';
 import CollectionRowActions from '@/Components/Collection/CollectionRowActions.vue';
 import { StatusText } from '@/Components/Patterns';
 import { reservationResourceStatuses } from '@/Constants/statusIcons';
@@ -118,12 +123,15 @@ import { useReservationStepLabel } from './useReservationStepLabel';
 const props = defineProps<{
   resource: ReservationResource & { location?: string | null; pivot: { approvals?: Partial<ReservationRecordApproval>[] } };
   actions: AdminRecordAction[];
+  selecting?: boolean;
+  selectable?: boolean;
+  selected?: boolean;
   /** The item's own period, when it differs from the reservation's. */
   customPeriod?: string | null;
   overbooked?: boolean;
 }>();
 
-const emit = defineEmits<{ select: [key: string]; openPhoto: [event: MouseEvent] }>();
+const emit = defineEmits<{ toggle: []; select: [key: string]; openPhoto: [event: MouseEvent] }>();
 
 const { shortDate } = useReservationStepLabel();
 

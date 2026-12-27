@@ -20,7 +20,7 @@
       <div ref="list" class="space-y-3">
         <div
           v-for="(item, index) in items"
-          :key="itemKeys[index]"
+          :key="itemKey?.(item) ?? itemKeys[index]"
           data-dynamic-list-row
           class="relative u-panel"
           :class="compact ? 'py-3 pl-7 pr-13' : 'p-4'"
@@ -51,7 +51,7 @@
             <div
               v-if="!sortingDisabled"
               :data-sort-handle="handleId"
-              class="flex size-7 shrink-0 cursor-grab rounded-md touch-none items-center justify-center text-muted-foreground hover:bg-foreground/[0.07] active:cursor-grabbing"
+              class="flex size-7 shrink-0 cursor-grab pointer-coarse:size-11 rounded-md touch-none items-center justify-center text-muted-foreground hover:bg-foreground/[0.07] active:cursor-grabbing"
               aria-hidden="true"
             >
               <GripVertical class="size-4" />
@@ -123,6 +123,8 @@ const props = withDefaults(defineProps<{
   emptyIcon?: Component;
   /** Factory function to create new items */
   createItem: () => T;
+  itemKey?: (item: T) => string | number;
+  sortable?: boolean;
   /**
    * Drop the full-width header row (drag handle + #N + delete) above every item in
    * favor of a left rail + top-right delete icon — reclaims vertical
@@ -136,6 +138,7 @@ const props = withDefaults(defineProps<{
   addFirstText: 'Add first item',
   addText: 'Add item',
   compact: false,
+  sortable: true,
 });
 
 const items = defineModel<T[]>({ default: () => [] });
@@ -166,7 +169,7 @@ watch(() => items.value?.length, (newLen) => {
 
 const list = useTemplateRef<HTMLElement>('list');
 const handleId = useId();
-const sortingDisabled = computed(() => props.disabled || items.value.length < 2);
+const sortingDisabled = computed(() => !props.sortable || props.disabled || items.value.length < 2);
 const belowMaximum = computed(() => props.max === undefined || items.value.length < props.max);
 const canAdd = computed(() => !props.disabled && belowMaximum.value);
 const canRemoveFromList = computed(() => !props.disabled && (props.allowEmpty || items.value.length > 1));
@@ -201,9 +204,9 @@ const sortableOptions = {
   },
 };
 
-const sortable = useMotionAwareSortable(list, items, sortableOptions);
+const sortableList = useMotionAwareSortable(list, items, sortableOptions);
 
-watch([sortingDisabled, list], () => sortable.option('disabled', sortingDisabled.value), { flush: 'post' });
+watch([sortingDisabled, list], () => sortableList.option('disabled', sortingDisabled.value), { flush: 'post' });
 
 function addItem() {
   if (!canAdd.value) return;

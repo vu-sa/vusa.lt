@@ -14,7 +14,7 @@
       <p class="text-sm text-muted-foreground">
         {{ $t(loadFailed ? 'mailing_lists.sources.load_failed' : 'Įkeliama…') }}
       </p>
-      <Button type="button" v-if="loadFailed" variant="outline" voice="sentence" @click="emit('retry')">
+      <Button v-if="loadFailed" type="button" variant="outline" voice="sentence" @click="emit('retry')">
         {{ $t('common.try_again') }}
       </Button>
     </div>

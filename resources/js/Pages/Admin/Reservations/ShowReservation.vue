@@ -93,6 +93,7 @@
             <ReservationResourceList
               v-else
               :resources="visibleResources"
+              :tenant-filter
               :target="decisionTarget"
               :reservation-start-time="reservation.start_time"
               :reservation-end-time="reservation.end_time"
@@ -107,11 +108,11 @@
       </template>
 
       <template #activity>
-        <RecordActivity
+        <RecordActivity v-if="showComments"
           commentable-type="reservation"
           :commentable-id="reservation.id"
-          :mentionables-key="reservation.users.map(user => user.id).join(',')"
-        />
+          :mentionables-key="reservation.users.map(user => user.id).join(',')" @cancel-empty="hideComments" />
+        <FillActionButton v-else :label="entityText('add', 'comment')" @click="revealComments" />
       </template>
 
       <template #aside>
@@ -198,6 +199,8 @@ import {
 } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 
+import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import ReservationResourceForm from '@/Components/AdminForms/ReservationResourceForm.vue';
 import LiveUpdateMark from '@/Components/Layouts/LiveUpdateMark.vue';
@@ -238,12 +241,14 @@ import { deleteDialog } from '@/Utils/deleteDialog';
 const { formatNearDate } = useDateFormatter();
 
 const props = defineProps<{
+  commentsCount?: number;
   reservation: ReservationRecordPayload;
   /** The same reservation with the server's approve / backtrack / cancel flags per item. */
   decisionTarget: ReservationTableRow;
   can: { update: boolean; delete: boolean; addUsers?: boolean };
   allResources?: App.Entities.Resource[];
 }>();
+const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? 0);
 
 const { change, changedIds, waiting } = useLiveChanges(
   () => `records.reservation.${props.reservation.id}`,

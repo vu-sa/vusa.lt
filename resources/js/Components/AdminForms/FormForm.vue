@@ -60,106 +60,78 @@
         <span>{{ $t('Formos laukelių pridėti ar ištrinti nebegalima, nes forma jau turi registracijų.') }}</span>
       </div>
 
-      <div class="flex items-center justify-between pt-1">
-        <span class="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {{ $t('Laukai') }} ({{ form.form_fields.length }})
-        </span>
-        <Button
-          v-if="form.form_fields.length > 1"
-          type="button"
-          variant="outline"
-          size="sm"
-          class="u-touch"
-          @click="isReordering = !isReordering"
+      <template v-if="form.form_fields.length">
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <Button
+            v-if="form.form_fields.length > 1"
+            type="button"
+            variant="outline"
+            size="sm"
+            voice="sentence"
+            class="u-touch"
+            @click="isReordering = !isReordering"
+          >
+            <ArrowUpDown class="size-4" aria-hidden="true" />
+            {{ isReordering ? $t('Baigti tvarkymą') : $t('Keisti tvarką') }}
+          </Button>
+        </div>
+
+        <component
+          :is="fieldList"
+          :items="form.form_fields"
+          :item-key="fieldKey"
+          frame="panel"
+          @update:items="reorderFields"
         >
-          <ArrowUpDown class="mr-1.5 size-3.5" />
-          {{ isReordering ? $t('Baigti tvarkymą') : $t('Keisti tvarką') }}
-        </Button>
-      </div>
+          <template #default="{ item: model }">
+            <CollectionRow :class="ROW_PADDING_CLASS">
+              <div class="flex min-w-0 items-center gap-2.5">
+                <span class="text-muted-foreground">
+                  <Type v-if="model.type === 'string'" class="size-4" />
+                  <CheckSquare v-else-if="model.type === 'boolean'" class="size-4" />
+                  <List v-else-if="model.type === 'enum'" class="size-4" />
+                  <Hash v-else-if="model.type === 'number'" class="size-4" />
+                  <Calendar v-else-if="model.type === 'date'" class="size-4" />
+                  <Type v-else class="size-4" />
+                </span>
 
-      <SortableFormFieldsTable v-model="form.form_fields" class="mt-2 sortable-table">
-        <template #default="{ model }">
-          <div class="flex w-full items-center justify-between gap-3 py-1 text-sm text-foreground">
-            <div class="flex min-w-0 items-center gap-2.5">
-              <span class="text-muted-foreground">
-                <Type v-if="model.type === 'string'" class="size-4" />
-                <CheckSquare v-else-if="model.type === 'boolean'" class="size-4" />
-                <List v-else-if="model.type === 'enum'" class="size-4" />
-                <Hash v-else-if="model.type === 'number'" class="size-4" />
-                <Calendar v-else-if="model.type === 'date'" class="size-4" />
-                <Type v-else class="size-4" />
-              </span>
+                <span v-if="model.is_required" class="text-destructive font-semibold" :title="$t('Privalomas laukas')">*</span>
 
-              <span v-if="model.is_required" class="text-destructive font-semibold" :title="$t('Privalomas laukas')">*</span>
+                <span class="truncate font-medium">
+                  {{ getTranslatedValue(model.label) || '—' }}
+                </span>
+              </div>
 
-              <span class="truncate font-medium">
-                {{ model.label?.lt || model.label?.en || model.label || '—' }}
-              </span>
-            </div>
-
-            <div class="flex shrink-0 items-center gap-1">
-              <template v-if="isReordering">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  :disabled="isFirstField(model)"
-                  :aria-label="$t('Kelti aukštyn')"
-                  @click="moveFieldUp(model)"
-                >
-                  <ArrowUp class="size-3.5" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  :disabled="isLastField(model)"
-                  :aria-label="$t('Nuleisti žemyn')"
-                  @click="moveFieldDown(model)"
-                >
-                  <ArrowDown class="size-3.5" />
-                </Button>
+              <template v-if="!isReordering" #trailing>
+                <div class="flex shrink-0 items-center gap-1">
+                  <Button type="button" variant="ghost" size="icon-sm" :aria-label="$t('common.edit')" @click="handleEditFormField(model)">
+                    <Pencil class="size-4" aria-hidden="true" />
+                  </Button>
+                  <Button
+                    v-if="!hasRegistrations"
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    class="text-destructive hover:text-destructive"
+                    :aria-label="$t('common.delete')"
+                    @click="handleDeleteFormField(model)"
+                  >
+                    <Trash2 class="size-4" aria-hidden="true" />
+                  </Button>
+                </div>
               </template>
-              <template v-else>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  :aria-label="$t('common.edit')"
-                  @click="handleEditFormField(model)"
-                >
-                  <Pencil class="size-3.5" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  class="text-destructive hover:text-destructive"
-                  :disabled="hasRegistrations"
-                  :aria-label="$t('common.delete')"
-                  @click="handleDeleteFormField(model)"
-                >
-                  <Trash2 class="size-3.5" />
-                </Button>
-              </template>
-            </div>
-          </div>
-        </template>
-      </SortableFormFieldsTable>
+            </CollectionRow>
+          </template>
+        </component>
 
-      <div class="mt-4">
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="hasRegistrations"
-          class="u-touch"
-          data-testid="add-form-field"
-          @click="handleNewFormFieldCreate"
-        >
-          <Plus class="mr-1.5 size-4" />
-          {{ $t('common.add') }}
-        </Button>
-      </div>
+        <FillActionButton v-if="!hasRegistrations" :label="$t('common.add')" data-testid="add-form-field" @click="handleNewFormFieldCreate" />
+      </template>
+      <EmptyState
+        v-else
+        :title="$t('forms.no_fields')"
+        :action-label="hasRegistrations ? undefined : $t('common.add')"
+        @action="handleNewFormFieldCreate"
+      />
     </FormSection>
 
     <template #aside>
@@ -264,8 +236,6 @@ import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { trans as $t } from 'laravel-vue-i18n';
 import {
   AlertTriangle,
-  ArrowDown,
-  ArrowUp,
   ArrowUpDown,
   Calendar,
   CheckSquare,
@@ -274,16 +244,18 @@ import {
   Info,
   List,
   Pencil,
-  Plus,
   Send,
   Trash2,
   Type,
 } from '@lucide/vue';
 
 import FormPage from '@/Components/Layouts/FormPage.vue';
-import { FormCheckboxRow, FormDangerZone, FormPanel } from '@/Components/Patterns';
+import { FormCheckboxRow, FormDangerZone, FormPanel, EmptyState, FillActionButton } from '@/Components/Patterns';
 import FormSection from '@/Components/Patterns/FormSection.vue';
-import SortableFormFieldsTable from '@/Components/Tables/SortableFormFieldsTable.vue';
+import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import SortableRowList from '@/Components/Collection/SortableRowList.vue';
+import { ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import TiptapEditor from '@/Components/TipTap/TiptapEditor.vue';
 import { Button } from '@/Components/ui/button';
 import { DateTimePicker } from '@/Components/ui/date-picker';
@@ -426,29 +398,17 @@ const onCloseTimeChange = (date: Date | null) => {
   form.close_time = date ? date.toISOString() : null;
 };
 
-function isFirstField(model: FormFieldItem): boolean {
-  return form.form_fields.findIndex((f: FormFieldItem) => f.id === model.id) === 0;
-}
+const fieldKey = (field: FormFieldItem) => field.id;
 
-function isLastField(model: FormFieldItem): boolean {
-  return form.form_fields.findIndex((f: FormFieldItem) => f.id === model.id) === form.form_fields.length - 1;
-}
+// A dynamic component drops the lists' generics, so the slot would type its item as unknown.
+type FieldList = new () => {
+  $props: { 'items': FormFieldItem[]; 'itemKey': typeof fieldKey; 'frame': 'panel'; 'onUpdate:items'?: (fields: FormFieldItem[]) => void };
+  $slots: { default: (props: { item: FormFieldItem; index: number }) => unknown };
+};
+const fieldList = computed(() => (isReordering.value ? SortableRowList : CollectionRowList) as unknown as FieldList);
 
-function moveFieldUp(model: FormFieldItem): void {
-  const index = form.form_fields.findIndex((f: FormFieldItem) => f.id === model.id);
-  if (index <= 0) return;
-  const current = form.form_fields[index]!;
-  form.form_fields[index] = form.form_fields[index - 1]!;
-  form.form_fields[index - 1] = current;
-  updateFieldOrders();
-}
-
-function moveFieldDown(model: FormFieldItem): void {
-  const index = form.form_fields.findIndex((f: FormFieldItem) => f.id === model.id);
-  if (index < 0 || index >= form.form_fields.length - 1) return;
-  const current = form.form_fields[index]!;
-  form.form_fields[index] = form.form_fields[index + 1]!;
-  form.form_fields[index + 1] = current;
+function reorderFields(fields: FormFieldItem[]): void {
+  form.form_fields = fields;
   updateFieldOrders();
 }
 

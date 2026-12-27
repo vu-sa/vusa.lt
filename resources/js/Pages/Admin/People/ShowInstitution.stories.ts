@@ -1,3 +1,6 @@
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+
+import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
 import { multiSearchRoutes } from '@/mocks/apiFixtures';
 import { phoneStory } from '@/mocks/phoneStory';
@@ -270,7 +273,7 @@ const searchableMeetings = recentMeetings.map(entry => ({
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowInstitution, {
     states: Object.fromEntries(Object.entries(scenarios).map(([key, { label }]) => [key, label])),
-    tabs: ['duties', 'meetings', 'tasks', 'problems', 'related', 'files', 'activityRequests', 'terms'],
+    tabs: ['duties', 'meetings', 'tasks', 'problems', 'related', 'files', 'activityRequests', 'terms', 'comments'],
     apiRoutes: args => multiSearchRoutes({
       meetings: scenarios[args.state]?.institution?.meetings_count === 0 ? [] : searchableMeetings,
     }),
@@ -439,3 +442,16 @@ export const Reader = meta.story({ args: { access: 'reader' } });
 export const LongTitle = meta.story({ tags: ['variant'], args: { longTitle: true } });
 
 export const LongTitlePhone = meta.story({ args: { longTitle: true }, ...phoneStory, tags: ['variant'] });
+
+export const CommentsTab = meta.story({
+  tags: ['variant'],
+  args: { tab: 'comments' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const add = await canvas.findByRole('button', { name: /pridėti komentarą/i });
+    await userEvent.click(add);
+    await waitFor(() => expect(canvasElement.querySelector('[data-slot="discussion-panel"]')).toBeVisible());
+  },
+});

@@ -42,7 +42,7 @@ posėdžius ir jų užduotis, išteklių valdytojas – tvirtinimo laukiančias 
 
 <ChangelogNote date="2026-12-19" title="Kompaktiškesnė Pradžia">
 
-Užduotys ir atsakymo laukiančios veiklos užklausos rodomos atskirai. Sekamas institucijas ir neseniai redaguotus įrašus rasi po pagrindinėmis skiltimis. Renginiai ir naujienos turi atskirus sąrašus. Jei nebaigei rezervacijos, skiltyje **Greiti veiksmai** pirmiausia paryškiname **Užbaik rezervaciją**.
+Renginiai ir naujienos turi atskirus sąrašus. Jei nebaigei rezervacijos, skiltyje **Greiti veiksmai** pirmiausia paryškiname **Užbaik rezervaciją**.
 
 </ChangelogNote>
 
@@ -66,12 +66,17 @@ Pirmą kartą Pradžios turas parodo svarbiausias vietas; jį vėl galima paleis
 **Pagalba → Parodyk, kaip veikia**. Pareigos ir prieigos istorija pateikiama puslapyje
 [Paskyra ir prieiga](/mano/paskyra-ir-prieiga), o gauti pranešimai – [Pranešimuose](/mano/pranesimai).
 
-### Laukia tavo atsakymo {#veiklos-uzklausos}
+### Institucijos {#veiklos-uzklausos}
 
-Po užduotimis rodomos iki trijų galiojančių neatsakytų veiklos užklausų (skubiausios – pirmos).
-**Atsakyti** atveria atsakymo puslapį, o **Visos veiklos užklausos** –
-[visą tavo istoriją](/mano/paskyra-ir-prieiga#veiklos-uzklausos). Atsakytos, užbaigtos ir
-pasibaigusios užklausos Pradžioje neberodomos, bet išlieka istorijoje.
+Po užduotimis vienoje skiltyje rodomos tau svarbios institucijos, kiekviena po vieną kartą:
+
+- institucijos, dėl kurių laukiama tavo atsakymo – **Atsakyti** atveria atsakymo puslapį;
+- tavo institucijos, kurių veiklą reikia užfiksuoti – **Fiksuoti veiklą**;
+- sekamos institucijos, pažymėtos **Seki**.
+
+**Visos sekamos** ir **Visos veiklos užklausos** atveria pilnus sąrašus. Atsakytos, užbaigtos ir
+pasibaigusios užklausos Pradžioje neberodomos, bet išlieka
+[istorijoje](/mano/paskyra-ir-prieiga#veiklos-uzklausos).
 
 ## Žiemos šventės {#ziemos-sventes}
 

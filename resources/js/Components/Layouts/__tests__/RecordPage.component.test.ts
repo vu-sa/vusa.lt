@@ -185,7 +185,7 @@ describe('RecordPage', () => {
     expect(switcher.classes()).not.toContain('bg-background');
   });
 
-  it('aligns compact facts with the title column when an identity plate is present', () => {
+  it('starts compact facts at the page edge, under an identity plate', () => {
     const wrapper = mount(RecordPage, {
       props: {
         title: 'Senato posėdis',
@@ -199,7 +199,7 @@ describe('RecordPage', () => {
     });
 
     const facts = wrapper.get('[data-slot="record-identity"] [data-slot="record-facts"]');
-    expect(facts.classes()).toContain('lg:col-[2/-1]');
+    expect(facts.classes()).toContain('col-span-full');
     expect(facts.classes()).toContain('row-start-7');
     expect(facts.classes()).toContain('group-data-[controls-layout=beside]/record-header:row-start-6');
   });

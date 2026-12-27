@@ -124,39 +124,45 @@
                   />
                 </TableCell>
                 <TableCell>
-                  <component :is="fileHref(file) ? 'a' : 'span'" :href="safeHref(fileHref(file))" class="line-clamp-2 font-medium break-words hover:text-brand" data-collection-open>
-                    <CircleX v-if="file.removed_from_sharepoint_at" class="mr-1.5 inline size-4" :title="$t('Pašalintas iš SharePoint')" aria-hidden="true" />
-                    <span v-if="file.removed_from_sharepoint_at" class="sr-only">{{ $t('Pašalintas iš SharePoint') }}:</span>
-                    {{ file.title || file.name }}
-                  </component>
-                  <p
-                    v-if="folderOf(file)"
-                    class="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
-                    :title="file.sharepoint_path ?? undefined"
-                    data-slot="document-file-folder"
-                  >
-                    <Folder class="size-3 shrink-0" aria-hidden="true" />
-                    <span class="truncate">{{ folderOf(file) }}</span>
-                  </p>
-                  <p v-if="linkState(file) === 'failed'" class="flex flex-wrap items-center gap-x-2 text-xs text-status-danger" data-slot="document-link-failed">
-                    {{ $t('Nepavyko sukurti viešos nuorodos') }}
-                    <button
-                      v-if="file.can.update"
-                      type="button"
-                      class="font-semibold underline underline-offset-2 pointer-coarse:min-h-11 disabled:opacity-50"
-                      :disabled="busyIds.has(file.id)"
-                      :title="file.sync_error_message ?? undefined"
-                      @click="retryLink(file)"
+                  <!-- Icons sit in the left gutter, so title, file name and folder start on one line. -->
+                  <div class="relative pl-6">
+                    <component :is="fileHref(file) ? 'a' : 'span'" :href="safeHref(fileHref(file))" class="line-clamp-2 font-medium break-words hover:text-brand" data-collection-open>
+                      <component :is="file.removed_from_sharepoint_at ? CircleX : getFileIcon(file.name)" class="absolute top-0.5 left-0 size-4 text-muted-foreground" aria-hidden="true" />
+                      <span v-if="file.removed_from_sharepoint_at" class="sr-only">{{ $t('Pašalintas iš SharePoint') }}:</span>
+                      {{ file.title || file.name }}
+                    </component>
+                    <p v-if="file.title && file.title !== file.name" class="mt-0.5 truncate text-xs text-muted-foreground">
+                      {{ file.name }}
+                    </p>
+                    <p
+                      v-if="folderOf(file)"
+                      class="relative mt-1 min-w-0 text-xs text-muted-foreground"
+                      :title="file.sharepoint_path ?? undefined"
+                      data-slot="document-file-folder"
                     >
-                      {{ $t('common.try_again') }}
-                    </button>
-                  </p>
-                  <p v-else-if="linkState(file) === 'pending'" class="text-xs text-muted-foreground" data-slot="document-link-pending">
-                    {{ $t('Vieša nuoroda dar nesukurta') }}
-                  </p>
-                  <p v-if="file.problems.length > 0" class="text-xs text-status-attention" data-slot="document-problems">
-                    {{ problemSummary(file) }}
-                  </p>
+                      <Folder class="absolute top-0 -left-6 size-4" aria-hidden="true" />
+                      <span class="block truncate">{{ folderOf(file) }}</span>
+                    </p>
+                    <p v-if="linkState(file) === 'failed'" class="flex flex-wrap items-center gap-x-2 text-xs text-status-danger" data-slot="document-link-failed">
+                      {{ $t('Nepavyko sukurti viešos nuorodos') }}
+                      <button
+                        v-if="file.can.update"
+                        type="button"
+                        class="font-semibold underline underline-offset-2 pointer-coarse:min-h-11 disabled:opacity-50"
+                        :disabled="busyIds.has(file.id)"
+                        :title="file.sync_error_message ?? undefined"
+                        @click="retryLink(file)"
+                      >
+                        {{ $t('common.try_again') }}
+                      </button>
+                    </p>
+                    <p v-else-if="linkState(file) === 'pending'" class="text-xs text-muted-foreground" data-slot="document-link-pending">
+                      {{ $t('Vieša nuoroda dar nesukurta') }}
+                    </p>
+                    <p v-if="file.problems.length > 0" class="text-xs text-status-attention" data-slot="document-problems">
+                      {{ problemSummary(file) }}
+                    </p>
+                  </div>
                 </TableCell>
                 <TableCell class="text-xs tabular-nums">
                   {{ file.document_date ? formatDate(file.document_date) : '—' }}
@@ -172,7 +178,7 @@
                 </TableCell>
                 <TableCell :class="cellClass()">
                   <div ref="actionGroups" class="ml-auto w-max">
-                    <DocumentFileActions :file @delete="requestDelete([$event])" />
+                    <DocumentFileActions :file @delete="requestDelete([$event])" @title="editTitle" />
                   </div>
                 </TableCell>
               </TableRow>
@@ -180,88 +186,90 @@
           </Table>
         </TableFrame>
 
-        <ul v-else class="divide-y divide-border border-b border-border" data-slot="document-folder-list">
-          <li v-for="folder in listing.folders" :key="folder.path">
+        <CollectionRowList v-else :items="folderRows" :item-key="row => row.key" frame="panel" data-slot="document-folder-list">
+          <template #default="{ item: row }">
             <button
+              v-if="row.kind === 'folder'"
               type="button"
-              class="flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-secondary/60"
+              :class="[ROW_LINK_CLASS, 'min-h-14 items-center']"
               data-slot="document-folder"
-              @click="openFolder(folder.path)"
+              @click="openFolder(row.folder.path)"
             >
               <Folder class="size-5 shrink-0 text-brand" aria-hidden="true" />
-              <span class="min-w-0 flex-1 truncate font-medium">{{ folder.name }}</span>
+              <span class="min-w-0 flex-1 truncate font-medium">{{ row.folder.name }}</span>
               <ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             </button>
-          </li>
-
-          <li
-            v-for="file in listing.files"
-            :key="file.id"
-            :class="file.removed_from_sharepoint_at && 'text-muted-foreground [&_a]:text-muted-foreground'"
-            data-slot="document-file"
-          >
-            <CollectionRow :actions="documentFileActions(file)" class="px-3 py-2.5" @select="key => key === 'delete' && requestDelete([file])">
-              <template #lead>
-                <Checkbox
-                  v-if="isSelectable(file)"
-                  class="pointer-coarse:size-6"
-                  :model-value="selectedIds.has(file.id)"
-                  :aria-label="$t('Pažymėti')"
-                  @update:model-value="toggleSelected(file.id)"
-                />
-                <component :is="getFileIcon(file.name)" v-else class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              </template>
-              <div class="min-w-0 flex-1">
-                <component :is="fileHref(file) ? 'a' : 'span'" :href="safeHref(fileHref(file))" class="block truncate font-medium hover:text-brand" data-collection-open>
-                  <CircleX v-if="file.removed_from_sharepoint_at" class="mr-1.5 inline size-4" :title="$t('Pašalintas iš SharePoint')" aria-hidden="true" />
-                  <span v-if="file.removed_from_sharepoint_at" class="sr-only">{{ $t('Pašalintas iš SharePoint') }}:</span>
-                  {{ file.title || file.name }}
-                </component>
-                <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                  <span v-if="folderOf(file)" class="inline-flex min-w-0 items-center gap-1" :title="file.sharepoint_path ?? undefined">
-                    <Folder class="size-3 shrink-0" aria-hidden="true" />
-                    <span class="truncate">{{ folderOf(file) }}</span>
-                  </span>
-                  <span v-if="folderOf(file) && file.document_date" aria-hidden="true">·</span>
-                  <span v-if="file.document_date" class="tabular-nums">{{ formatDate(file.document_date) }}</span>
-                  <span v-if="file.content_type && (folderOf(file) || file.document_date)" aria-hidden="true">·</span>
-                  <span v-if="file.content_type">{{ file.content_type }}</span>
-                  <span v-if="file.institution && (folderOf(file) || file.document_date || file.content_type)" aria-hidden="true">·</span>
-                  <span v-if="file.institution">{{ file.institution.name }}</span>
-                  <span v-if="linkState(file) === 'failed'" class="inline-flex flex-wrap items-center gap-x-2 text-status-danger" data-slot="document-link-failed">
-                    {{ $t('Nepavyko sukurti viešos nuorodos') }}
-                    <button
-                      v-if="file.can.update"
-                      type="button"
-                      class="font-semibold underline underline-offset-2 pointer-coarse:min-h-11 disabled:opacity-50"
-                      :disabled="busyIds.has(file.id)"
-                      @click="retryLink(file)"
-                    >
-                      {{ $t('common.try_again') }}
-                    </button>
-                  </span>
-                  <span v-else-if="linkState(file) === 'pending'" data-slot="document-link-pending">
-                    {{ $t('Vieša nuoroda dar nesukurta') }}
-                  </span>
-                  <span v-if="file.problems.length > 0" class="inline-flex items-center gap-1 text-status-attention" data-slot="document-problems">
-                    <TriangleAlert class="size-3 shrink-0" aria-hidden="true" />
-                    {{ problemSummary(file) }}
-                  </span>
+            <template v-else>
+              <CollectionRow
+                :actions="documentFileActions(row.file)"
+                :class="[ROW_PADDING_CLASS, row.file.removed_from_sharepoint_at && 'text-muted-foreground [&_a]:text-muted-foreground']"
+                data-slot="document-file"
+                @select="key => selectFileAction(row.file, key)"
+              >
+                <template v-if="isSelectable(row.file)" #lead>
+                  <Checkbox
+                    class="pointer-coarse:size-6"
+                    :model-value="selectedIds.has(row.file.id)"
+                    :aria-label="$t('Pažymėti')"
+                    @update:model-value="toggleSelected(row.file.id)"
+                  />
+                </template>
+                <div class="relative min-w-0 flex-1 pl-6">
+                  <component :is="fileHref(row.file) ? 'a' : 'span'" :href="safeHref(fileHref(row.file))" class="block truncate font-medium hover:text-brand" data-collection-open>
+                    <component :is="row.file.removed_from_sharepoint_at ? CircleX : getFileIcon(row.file.name)" class="absolute top-0.5 left-0 size-4 text-muted-foreground" aria-hidden="true" />
+                    <span v-if="row.file.removed_from_sharepoint_at" class="sr-only">{{ $t('Pašalintas iš SharePoint') }}:</span>
+                    {{ row.file.title || row.file.name }}
+                  </component>
+                  <p v-if="row.file.title && row.file.title !== row.file.name" class="mt-0.5 truncate text-xs text-muted-foreground">
+                    {{ row.file.name }}
+                  </p>
+                  <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                    <span v-if="folderOf(row.file)" class="inline-flex min-w-0 items-center gap-1.5" :title="row.file.sharepoint_path ?? undefined">
+                      <Folder class="size-4 shrink-0" aria-hidden="true" />
+                      <span class="truncate">{{ folderOf(row.file) }}</span>
+                    </span>
+                    <span v-if="folderOf(row.file) && row.file.document_date" aria-hidden="true">·</span>
+                    <span v-if="row.file.document_date" class="tabular-nums">{{ formatDate(row.file.document_date) }}</span>
+                    <span v-if="row.file.content_type && (folderOf(row.file) || row.file.document_date)" aria-hidden="true">·</span>
+                    <span v-if="row.file.content_type">{{ row.file.content_type }}</span>
+                    <span v-if="row.file.institution && (folderOf(row.file) || row.file.document_date || row.file.content_type)" aria-hidden="true">·</span>
+                    <span v-if="row.file.institution">{{ row.file.institution.name }}</span>
+                    <span v-if="linkState(row.file) === 'failed'" class="inline-flex flex-wrap items-center gap-x-2 text-status-danger" data-slot="document-link-failed">
+                      {{ $t('Nepavyko sukurti viešos nuorodos') }}
+                      <button
+                        v-if="row.file.can.update"
+                        type="button"
+                        class="font-semibold underline underline-offset-2 pointer-coarse:min-h-11 disabled:opacity-50"
+                        :disabled="busyIds.has(row.file.id)"
+                        @click="retryLink(row.file)"
+                      >
+                        {{ $t('common.try_again') }}
+                      </button>
+                    </span>
+                    <span v-else-if="linkState(row.file) === 'pending'" data-slot="document-link-pending">
+                      {{ $t('Vieša nuoroda dar nesukurta') }}
+                    </span>
+                    <span v-if="row.file.problems.length > 0" class="inline-flex items-center gap-1 text-status-attention" data-slot="document-problems">
+                      <TriangleAlert class="size-3 shrink-0" aria-hidden="true" />
+                      {{ problemSummary(row.file) }}
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <div class="mt-1.5">
-                <DocumentFileStatus :file :busy="busyIds.has(file.id)" @status="requestStatus" />
-              </div>
-            </CollectionRow>
-          </li>
-        </ul>
+                <div class="mt-1.5">
+                  <DocumentFileStatus :file="row.file" :busy="busyIds.has(row.file.id)" @status="requestStatus" />
+                </div>
+              </CollectionRow>
+            </template>
+          </template>
+        </CollectionRowList>
       </template>
 
       <EmptyState
         v-else
-        mode="empty"
+        :mode="debouncedSearch.trim() ? 'no-results' : 'empty'"
         :icon="DocumentIcon"
         :title="emptyTitle"
+        @clear="search = ''"
       />
 
       <div v-if="listing.next_offset !== null" class="mt-3 flex justify-center">
@@ -308,6 +316,22 @@
     </CollectionSelectionBar>
   </div>
 
+  <SheetForm
+    :open="titleFile !== null"
+    :title="$t('files.ui.edit_document_title')"
+    :dirty="documentTitle.trim() !== initialTitle"
+    :disabled="!titleVersion || !documentTitle.trim() || documentTitle.trim() === initialTitle"
+    :processing="savingTitle || loadingTitle"
+    initial-focus="document-title"
+    @update:open="!$event && (titleFile = null)"
+    @submit="saveTitle"
+  >
+    <Skeleton v-if="loadingTitle" class="h-11" />
+    <FormFieldWrapper v-else id="document-title" :label="$t('forms.fields.title')" :error="titleError" required>
+      <Input id="document-title" v-model="documentTitle" maxlength="255" :readonly="!titleVersion" />
+    </FormFieldWrapper>
+  </SheetForm>
+
   <ConfirmDialog
     :open="publishCandidates.length > 0"
     :title="$t('Paskelbti be visų duomenų?')"
@@ -329,13 +353,20 @@
 </template>
 
 <script setup lang="ts">
+import { toast } from 'vue-sonner';
 import { Head, router } from '@inertiajs/vue3';
 import { refDebounced, useElementSize, useStorage } from '@vueuse/core';
 import { trans as $t } from 'laravel-vue-i18n';
 import { CircleX, ChevronRight, Eye, EyeOff, Folder, FolderTree, List, Trash2, TriangleAlert } from '@lucide/vue';
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 
+import { Skeleton } from '@/Components/ui/skeleton';
+import { Input } from '@/Components/ui/input';
+import { SheetForm, CollectionSkeleton, ConfirmDialog, EmptyState, TopProgressBar } from '@/Components/Patterns';
+import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import { apiRequest } from '@/Composables/apiRequest';
+import CollectionRowList from '@/Components/Collection/CollectionRowList.vue';
+import { ROW_LINK_CLASS, ROW_PADDING_CLASS } from '@/Components/Collection/rowList';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import CollectionQuickFilters from '@/Components/Collection/CollectionQuickFilters.vue';
@@ -346,7 +377,6 @@ import CollectionTitleBand from '@/Components/Collection/CollectionTitleBand.vue
 import type { CollectionQuickFilter } from '@/Components/Collection/types';
 import { DocumentIcon } from '@/Components/icons';
 import SpotlightPopover from '@/Components/Patterns/SpotlightPopover.vue';
-import { CollectionSkeleton, ConfirmDialog, EmptyState, TopProgressBar } from '@/Components/Patterns';
 import SearchField from '@/Components/Shared/SearchField.vue';
 import { Button } from '@/Components/ui/button';
 import { Checkbox } from '@/Components/ui/checkbox';
@@ -442,6 +472,10 @@ function folderOf(file: DocumentFolderRow): string | null {
 }
 
 const listing = ref<DocumentFolderListing | null>(null);
+const folderRows = computed(() => [
+  ...(listing.value?.folders ?? []).map(folder => ({ kind: 'folder' as const, key: `folder-${folder.path}`, folder })),
+  ...(listing.value?.files ?? []).map(file => ({ kind: 'file' as const, key: `file-${file.id}`, file })),
+]);
 const loading = ref(false);
 const error = ref<string | null>(null);
 let latestRequest = 0;
@@ -658,6 +692,75 @@ async function afterChange(): Promise<void> {
   await load({ refresh: true });
   router.reload({ only: ['discovery'] });
   pollLinks();
+}
+
+const titleFile = ref<DocumentFolderRow | null>(null);
+const documentTitle = ref('');
+const initialTitle = ref('');
+const titleVersion = ref<string>();
+const loadingTitle = ref(false);
+const titleError = ref<string>();
+const savingTitle = ref(false);
+
+function selectFileAction(file: DocumentFolderRow, key: string): void {
+  if (key === 'delete') requestDelete([file]);
+  if (key === 'title') editTitle(file);
+}
+
+async function editTitle(file: DocumentFolderRow): Promise<void> {
+  if (!file.can.edit_title || loadingTitle.value || savingTitle.value) return;
+
+  titleFile.value = file;
+  initialTitle.value = file.title || file.name;
+  documentTitle.value = initialTitle.value;
+  titleVersion.value = undefined;
+  titleError.value = undefined;
+  loadingTitle.value = true;
+
+  try {
+    const result = await apiRequest<{ title: string; version: string }>(route('api.v1.admin.documents.editTitle', file.id));
+    if (titleFile.value?.id !== file.id) return;
+    if (!result.ok || !result.data) {
+      titleError.value = (result.status > 0 ? result.message : null) ?? $t('common.request_failed');
+      return;
+    }
+
+    initialTitle.value = result.data.title;
+    documentTitle.value = result.data.title;
+    titleVersion.value = result.data.version;
+  }
+  finally {
+    loadingTitle.value = false;
+    await nextTick();
+    if (titleFile.value?.id === file.id) document.getElementById('document-title')?.focus();
+  }
+}
+
+async function saveTitle(): Promise<void> {
+  const file = titleFile.value;
+  const title = documentTitle.value.trim();
+  if (!file || !titleVersion.value || !title || title === initialTitle.value || savingTitle.value) return;
+
+  savingTitle.value = true;
+  titleError.value = undefined;
+  try {
+    const result = await apiRequest<DocumentFolderRow>(route('api.v1.admin.documents.title', file.id), {
+      method: 'PATCH',
+      body: { title, version: titleVersion.value },
+    });
+    if (!result.ok || !result.data) {
+      titleError.value = result.errors?.title?.[0] ?? (result.status > 0 ? result.message : null) ?? $t('common.request_failed');
+      return;
+    }
+
+    replaceRows([result.data]);
+    if (result.message) toast.success(result.message);
+    titleFile.value = null;
+    await load({ refresh: true });
+  }
+  finally {
+    savingTitle.value = false;
+  }
 }
 
 const publishCandidates = ref<DocumentFolderRow[]>([]);

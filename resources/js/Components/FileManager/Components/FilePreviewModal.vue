@@ -2,7 +2,8 @@
   <Dialog :open="current !== null" @update:open="(open) => !open && close()">
     <DialogContent
       :show-close-button="false"
-      class="flex h-dvh max-h-dvh w-screen max-w-none flex-col gap-0 border-0 bg-background p-0 sm:max-w-none"
+      fullscreen
+      class="flex h-dvh flex-col gap-0 bg-background"
       data-slot="file-preview"
       @keydown.left.prevent="step(-1)"
       @keydown.right.prevent="step(1)"

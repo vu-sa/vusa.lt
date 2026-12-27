@@ -21,7 +21,7 @@ export const formButtonPlugin = {
               : attr.key.name === 'type');
             if (!handlesClick || hasType) return;
 
-            for (let parent = element.parent; parent?.type === 'VElement'; parent = parent.parent) {
+            for (let { parent } = element; parent?.type === 'VElement'; parent = parent.parent) {
               if (FORM_ELEMENTS.has(parent.name.toLowerCase())) {
                 context.report({ node: element.startTag, messageId: 'missing' });
                 return;

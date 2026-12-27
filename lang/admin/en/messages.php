@@ -97,6 +97,9 @@ return [
     ],
 
     'document' => [
+        'title_unavailable' => 'You can edit the title once the SharePoint file has synced successfully.',
+        'title_conflict' => 'The file changed in SharePoint. Reopen the title editor.',
+        'title_failed' => 'The title could not be changed in SharePoint. Check the file there and try again.',
         'edit_unavailable' => 'The document has no SharePoint link or the file has been removed.',
         'refresh_queued' => 'Document refresh has been queued. It will be updated shortly.',
         'published' => 'Documents published: :count. Public links will be ready in a few minutes.',

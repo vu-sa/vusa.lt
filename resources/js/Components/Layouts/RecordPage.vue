@@ -146,7 +146,7 @@
             :facts="allFacts"
             :density="factsDensity"
             :class="[
-              'col-span-full row-start-7 mt-5 lg:col-[2/-1]',
+              'col-span-full row-start-7 mt-5',
               'group-data-[controls-layout=beside]/record-header:row-start-6',
               !hasDetails() && 'group-data-[controls-layout=beside]/record-header:mt-3',
             ]"

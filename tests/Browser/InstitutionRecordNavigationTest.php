@@ -46,6 +46,10 @@ it('keeps institution sections reachable on phones and desktops', function (): v
             $page->click('[role="tab"][data-section="comments"]');
         }
         $page->assertVisible('[id^="record-panel-"][id$="-comments"]');
+        // An empty discussion waits behind its add button; once opened it stays open.
+        if ($page->script('document.querySelector("[data-slot=record-activity] [data-slot=fill-action-button]") !== null')) {
+            $page->click('[data-slot=record-activity] [data-slot=fill-action-button]');
+        }
         if ($page->script('document.querySelector("[data-testid=composer-launcher]") !== null')) {
             $page->click('[data-testid=composer-launcher]');
         }

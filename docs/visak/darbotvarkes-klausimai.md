@@ -1,7 +1,7 @@
 ---
 doc_status: reviewed
 title: Darbotvarkės klausimai
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-27
 tests:
   - tests/Feature/Meetings/AgendaItemConfirmationTest.php
   - tests/Feature/Meetings/PendingAgendaItemsTest.php
@@ -66,6 +66,11 @@ savo puslapį `/mano/agendaItems/{id}`.
 
 ## Kaip tai veikia
 
+Klausimo puslapyje iš karto rodomi balsavimai, studentų pozicija ir aprašymas. Kai klausimas turi
+ankstesnių svarstymų, perdavimų, susijusių problemų ar tikslų, jie pateikiami atskirame skirtuke
+**Kontekstas**, o pagrindinis turinys – skirtuke **Klausimas**. Jei klausimas paruoštas patvirtinti,
+tai rodoma puslapio viršuje kartu su mygtuku.
+
 Neužpildyti papildomi laukai (aprašymas, studentų pozicija, susijusios problemos, tikslai ar
 komentarai) pridedami mygtukais klausimo puslapio apačioje (pvz., **Pridėti aprašymą**, **Susieti
 problemą**, **Pridėti komentarą**). Kas klausimo redaguoti negali, jų nemato. Susiję tikslai matomi
@@ -75,11 +80,12 @@ tik bandomojoje tikslų funkcijoje.
 
 Klausimo puslapio kortelėje **Matomumas** spaudžiant klaustuko mygtuką atveriamas langas, kuriame išvardyta, kas iš šio klausimo rodoma vusa.lt, o kas nerodoma. Viešo klausimo studentų pozicija rodoma vusa.lt kartu su aprašymu, o balsavimų pastabos viešai neperduodamos.
 
-Posėdis gali būti viešas, o atskiras jo klausimas skirtas vidaus darbui. Matomumas keičiamas jau
-sukurtame klausime per **Redaguoti punktą** (arba matomumo kortelėje): įjungiama parinktis
+Posėdis gali būti viešas, o atskiras jo klausimas skirtas vidaus darbui. Kuriant posėdį ar
+pridedant klausimų, klausimas pažymimas spynos mygtuku eilutėje; įklijuojant sąrašą vienas pažymėjimas
+galioja visiems klausimams. Jau sukurto klausimo matomumas keičiamas per **Redaguoti punktą** (arba matomumo kortelėje): įjungiama parinktis
 **Nerodyti punkto turinio viešai** ir, jei reikia, įrašomas **Viešas pavadinimas**.
 Peržiūra parodo, kaip atrodys vieša eilutė. Išskleidus **Kas matys klausimą?**, pateikiamas prieigos
-paaiškinimas. Kuriant posėdį ar jo klausimus rodoma tik trumpa nuoroda į šią galimybę.
+paaiškinimas.
 
 Viešai lieka klausimo numeris ir įrašytas viešas pavadinimas; matomumo žyma nerodoma.
 Jei jo nėra, pavadinimas yra **Nerodoma**. Originalus pavadinimas, aprašymas, studentų pozicija,

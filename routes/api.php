@@ -158,6 +158,8 @@ Route::prefix('v1')->name('v1.')->group(function (): void {
         Route::get('documents/folder', [DocumentFolderApiController::class, 'index'])->name('documents.folder');
         Route::delete('documents', [DocumentFolderApiController::class, 'destroy'])->name('documents.destroyRemoved');
         Route::post('documents/status', [DocumentFolderApiController::class, 'updateStatus'])->name('documents.status');
+        Route::get('documents/{document}/title', [DocumentFolderApiController::class, 'editTitle'])->name('documents.editTitle');
+        Route::patch('documents/{document}/title', [DocumentFolderApiController::class, 'updateTitle'])->name('documents.title');
         Route::post('documents/{document}/refresh', [DocumentFolderApiController::class, 'refresh'])->name('documents.refresh');
         // Trash of the Typesense-backed collections: the index holds no deleted rows.
         Route::get('trash/{collection}', [TrashApiController::class, 'index'])

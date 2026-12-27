@@ -61,11 +61,6 @@ describe('FormForm.vue', () => {
             template: '<textarea :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)"></textarea>',
             props: ['modelValue'],
           },
-          SortableFormFieldsTable: {
-            template: '<div class="sortable-table"><div v-for="field in modelValue" :key="field.id" class="field-row"><slot :model="field" /></div></div>',
-            props: ['modelValue'],
-            emits: ['update:modelValue'],
-          },
           FormFieldForm: {
             props: ['open'],
             template: '<form v-if="open" class="card-modal" @submit.prevent="$emit(\'submit\', { id: \'new-id\', type: \'string\', label: { lt: \'New\' } })"><button type="submit">Submit Field</button></form>',
@@ -114,10 +109,10 @@ describe('FormForm.vue', () => {
       expect(selects.length).toBeGreaterThan(0);
     });
 
-    it('renders form fields table', () => {
+    it('shows an empty state without fields', () => {
       wrapper = createWrapper();
 
-      expect(wrapper.find('.sortable-table').exists()).toBe(true);
+      expect(wrapper.get('[data-slot="empty-state"]').text()).toContain('forms.no_fields');
     });
 
     it('displays registration count', () => {
@@ -151,7 +146,7 @@ describe('FormForm.vue', () => {
       wrapper = createWrapper({ form: formWithRegistrations });
 
       const addButton = wrapper.findAll('button').find(b => b.text().includes('common.add'));
-      expect(addButton!.attributes('disabled')).toBeDefined();
+      expect(addButton).toBeUndefined();
     });
 
     it('renders existing form fields in the table', () => {
@@ -163,7 +158,7 @@ describe('FormForm.vue', () => {
       };
       wrapper = createWrapper({ form: formWithFields });
 
-      expect(wrapper.findAll('.field-row')).toHaveLength(1);
+      expect(wrapper.findAll('[data-slot="collection-row-list"] [data-collection-row]')).toHaveLength(1);
       expect(wrapper.text()).toContain('Field 1');
     });
 

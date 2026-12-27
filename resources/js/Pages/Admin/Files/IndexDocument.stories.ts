@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, screen, userEvent, within } from 'storybook/test';
 import type { Component } from 'vue';
 
 import preview from '#storybook/preview';
@@ -24,6 +24,8 @@ const states = {
   folders: 'Aplankai',
   folderLoading: 'Įkeliami aplankai',
   removed: 'Pašalinti iš SharePoint',
+  titleEdit: 'Pavadinimo redagavimas',
+  titleConflict: 'Pavadinimo konfliktas',
   loading: collectionStates.loading,
   empty: collectionStates.empty,
   noMatch: collectionStates.noMatch,
@@ -31,7 +33,7 @@ const states = {
 };
 
 type State = keyof typeof states;
-const isManager = (state: State) => ['folders', 'folderLoading', 'removed', 'unavailable'].includes(state);
+const isManager = (state: State) => ['folders', 'folderLoading', 'removed', 'unavailable', 'titleEdit', 'titleConflict'].includes(state);
 
 /**
  * Staff use the admin document archive to search indexed documents or browse SharePoint folders.
@@ -59,14 +61,14 @@ const meta = preview.type<{ args: { state: State } }>().meta({
     query: (state) => {
       if (state === 'folders' || state === 'folderLoading') return { layout: 'folders' };
       if (state === 'removed') return { status: 'removed' };
-      if (state === 'unavailable') return { layout: 'list' };
+      if (['unavailable', 'titleEdit', 'titleConflict'].includes(state)) return { layout: 'list' };
       if (state === 'preview') return { view: 'preview', item: documentRows[0]!.id };
       return state === 'noMatch' ? noMatchQuery : {};
     },
     sharedProps: state => state === 'unavailable' ? { app: { ...defaultPageProps().app, url: 'http://www.vusa.test' } } : {},
     routes: state => ({
       ...searchCollection('documents', documentRows, state),
-      ...documentFolderRoutes(state === 'folderLoading' ? 'pending' : state === 'removed' ? 'removed' : 'ready'),
+      ...documentFolderRoutes(state === 'folderLoading' ? 'pending' : state === 'removed' || state === 'titleConflict' ? state : 'ready'),
     }),
   }),
   title: 'Admin/Files/Document list',
@@ -98,3 +100,40 @@ export const Empty = meta.story({ args: { state: 'empty' } });
 export const NoMatch = meta.story({ args: { state: 'noMatch' } });
 export const PickerUnavailable = meta.story({ args: { state: 'unavailable' } });
 export const Phone = meta.story({ ...phoneStory });
+
+async function openTitleSheet(canvasElement: HTMLElement) {
+  const file = canvasElement.querySelector<HTMLElement>('[data-slot="document-file"]')!;
+  const trigger = file.querySelector<HTMLElement>('[data-testid^="record-overflow-"]')!;
+  await userEvent.click(trigger);
+  await userEvent.click(await screen.findByText('Keisti pavadinimą'));
+  const sheet = within(await screen.findByRole('dialog', { name: 'Keisti pavadinimą' }));
+  await sheet.findByRole('textbox');
+  return sheet;
+}
+
+export const EditDocumentTitle = meta.story({
+  args: { state: 'titleEdit' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    await expect(await within(canvasElement).findByText('Inventorius / … / Ruduo')).toBeVisible();
+    const sheet = await openTitleSheet(canvasElement);
+    await expect(sheet.getAllByRole('textbox')).toHaveLength(1);
+    await userEvent.clear(sheet.getByRole('textbox'));
+    await userEvent.type(sheet.getByRole('textbox'), 'Skaityklų tarybos protokolas');
+    await userEvent.click(sheet.getByRole('button', { name: 'Išsaugoti' }));
+    await expect(await within(canvasElement).findByText('Skaityklų tarybos protokolas')).toBeVisible();
+    await expect(within(canvasElement).getByText('skaityklu-protokolas.pdf')).toBeVisible();
+  },
+});
+
+export const DocumentTitleConflict = meta.story({
+  args: { state: 'titleConflict' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+    await within(canvasElement).findByText('skaityklu-protokolas.pdf');
+    const sheet = await openTitleSheet(canvasElement);
+    await userEvent.type(sheet.getByRole('textbox'), ' 2026');
+    await userEvent.click(sheet.getByRole('button', { name: 'Išsaugoti' }));
+    await expect(await sheet.findByText(/Failas pasikeitė/)).toBeVisible();
+  },
+});

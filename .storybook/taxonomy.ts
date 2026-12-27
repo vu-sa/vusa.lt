@@ -17,7 +17,7 @@ export const taxonomy: Record<string, Record<string, StoryGroup>> = {
     'Shell': { icon: 'SidebarIcon', entries: ['Navigation', 'Impersonate dialog', 'Staging details', 'Page tabs', 'Command palette', 'Navigation tiles', 'Toasts', 'Top progress bar', 'Live update mark'] },
     'Actions and status': { icon: 'LightningIcon', entries: ['Buttons and badges', 'Status badge', 'Segmented toggle', 'Avatars'] },
     'Overlays': { icon: 'BrowserIcon', entries: ['Dialog', 'Confirm dialog', 'Bottom sheet', 'Menus and popovers', 'Menu rows', 'Preview', 'Spotlight popover'] },
-    'Form fields': { icon: 'EditIcon', entries: ['Field', 'Field layout', 'Language switch', 'Selects', 'Search pickers', 'Date and time', 'Number field', 'Repeatable inputs', 'Highlights', 'Upload', 'Content list'] },
+    'Form fields': { icon: 'EditIcon', entries: ['Field', 'Field layout', 'Language switch', 'Selects', 'Search pickers', 'Date and time', 'Number field', 'Repeatable inputs', 'Highlights', 'Upload', 'Image gallery', 'Content list'] },
     'Page layouts': { icon: 'GridIcon', entries: ['Overview page', 'Collection page', 'Page form', 'Sheet form', 'Focus mode frame', 'Form panel', 'Cards and tabs', 'Unsaved changes', 'Empty state'] },
     'Lists and tables': { icon: 'ListUnorderedIcon', entries: ['Collection parts', 'Collection row', 'Pending links', 'Table cells'] },
     'Record parts': { icon: 'ProfileIcon', entries: ['Record header', 'Fact strip', 'Action menu'] },

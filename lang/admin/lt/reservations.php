@@ -230,7 +230,6 @@ return [
         'draft_saved' => 'Juodraštis išsaugotas',
         'unfinished' => 'Nebaigta rezervacija',
         'untitled' => 'Be pavadinimo',
-        'period_label' => 'Rezervacijos laikotarpis',
         'name_hint' => 'Renginio ar mokymų pavadinimas.',
         'description_hint' => 'Kam skirti daiktai, kada juos atsiimsi ir kas atsiims.',
         'submit_panel' => 'Pateikimas',

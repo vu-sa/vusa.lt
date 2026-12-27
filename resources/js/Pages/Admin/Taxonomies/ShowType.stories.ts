@@ -1,3 +1,6 @@
+import { expect, screen, userEvent, within } from 'storybook/test';
+
+import { inDocsFrame } from '@/mocks/overlayStory';
 import preview from '#storybook/preview';
 import { isEditor, recordPageMeta, type RecordPageStoryMeta, type RecordStoryArgs } from '@/Pages/Admin/recordPageStory';
 
@@ -9,20 +12,21 @@ import ShowType from './ShowType.vue';
  */
 const meta = preview.type<{ args: RecordStoryArgs }>().meta({
   ...recordPageMeta(ShowType, {
-    states: { institutionType: 'Institution type', dutyType: 'Duty type' },
+    states: { institutionType: 'Institution type', dutyType: 'Duty type', empty: 'No linked records' },
+    tabs: ['overview', 'models', 'roles', 'relationships'],
     props: (args, title) => ({
-      typeKind: args.state,
+      typeKind: args.state === 'dutyType' ? 'dutyType' : 'institutionType',
       contentType: { id: 1, title: { lt: title('Taryba'), en: '' }, description: { lt: '', en: '' }, slug: 'taryba', parent_id: null },
       attachedModels: args.state === 'dutyType'
         ? [{ id: 'duty-1', name: 'Studentų atstovas' }]
-        : [{ id: 'institution-1', name: 'VU Senatas' }],
+        : args.state === 'empty' ? [] : [{ id: 'institution-1', name: 'VU Senatas' }],
       modelOptions: [],
       responsibilityGrants: [],
       responsibleDuties: [],
       typeLinks: [],
       relationKinds: [],
       typeOptions: [],
-      can: { update: isEditor(args), delete: isEditor(args), manageLinks: isEditor(args), manageAssignments: false, manageResponsibilities: false },
+      can: { update: isEditor(args), delete: isEditor(args), manageLinks: isEditor(args), manageAssignments: args.state === 'empty' && isEditor(args), manageResponsibilities: false },
     }),
   }),
   title: 'Admin/Types and categories/Type',
@@ -37,3 +41,14 @@ export const InstitutionType = meta.story();
 export const DutyType = meta.story({ args: { state: 'dutyType' } });
 
 export const Reader = meta.story({ args: { access: 'reader' } });
+
+export const EmptyLinkedRecords = meta.story({
+  args: { state: 'empty', tab: 'models' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Tvarkyti susietus įrašus' }));
+    await expect(await screen.findByRole('dialog', { name: 'Susieti įrašai' })).toBeVisible();
+  },
+});

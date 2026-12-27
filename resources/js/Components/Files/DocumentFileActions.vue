@@ -16,11 +16,13 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   delete: [file: DocumentFolderRow];
+  title: [file: DocumentFolderRow];
 }>();
 
 const actions = computed(() => documentFileActions(props.file));
 
 function select(key: string): void {
   if (key === 'delete') emit('delete', props.file);
+  if (key === 'title') emit('title', props.file);
 }
 </script>

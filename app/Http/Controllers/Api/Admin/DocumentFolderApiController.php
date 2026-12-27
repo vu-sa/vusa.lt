@@ -8,10 +8,12 @@ use App\Http\Controllers\Api\ApiController;
 use App\Http\Requests\DestroyRemovedDocumentsRequest;
 use App\Http\Requests\IndexDocumentFolderRequest;
 use App\Http\Requests\UpdateDocumentStatusRequest;
+use App\Http\Requests\UpdateDocumentTitleRequest;
 use App\Http\Resources\DocumentRowResource;
 use App\Jobs\SyncDocumentFromSharePointJob;
 use App\Models\Document;
 use App\Models\User;
+use App\Services\Sharepoint\DocumentSharepointSyncService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
@@ -96,6 +98,20 @@ class DocumentFolderApiController extends ApiController
             DocumentRowResource::collection($request->documents()->load('institution.tenant:id,shortname'))->resolve($request),
             $message,
         );
+    }
+
+    #[Authorize('publish', 'document')]
+    public function editTitle(Document $document, DocumentSharepointSyncService $sync): JsonResponse
+    {
+        return $this->jsonSuccess($sync->titleEditor($document));
+    }
+
+    // Authorized in UpdateDocumentTitleRequest: publish on the bound document.
+    public function updateTitle(UpdateDocumentTitleRequest $request, Document $document, DocumentSharepointSyncService $sync): JsonResponse
+    {
+        $updated = $sync->updateTitle($document, $request->user(), $request->validated('title'), $request->validated('version'));
+
+        return $this->jsonSuccess(new DocumentRowResource($updated->load('institution.tenant:id,shortname'))->resolve($request), $this->entityMessage('updated', 'document'));
     }
 
     /**

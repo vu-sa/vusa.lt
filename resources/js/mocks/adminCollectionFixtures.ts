@@ -820,6 +820,7 @@ const folderFiles = [
   { id: 41, title: protocolTitle, name: 'skaityklu-protokolas.pdf', status: 'published', document_date: date, content_type: 'Protokolas', language: 'Lietuvių', problems: [], public_url: '/mock/d/skaityklu-protokolas', sharepoint_path: documentFolder },
   { id: 42, title: 'Skaityklos lankytojų atmintinė', name: 'skaityklos-atmintine.pdf', status: 'pending', document_date: null, content_type: 'Atmintinė', language: 'Lietuvių', problems: ['document_date'], public_url: null, sharepoint_path: documentFolder },
   { id: 43, title: 'Ankstesnė skaityklų darbo tvarka', name: 'sena-skaityklu-tvarka.pdf', status: 'hidden', document_date: date, content_type: 'Atmintinė', language: 'Lietuvių', problems: [], public_url: null, sharepoint_path: `${documentFolder}/Ankstesnės redakcijos` },
+  { id: 44, title: 'Skaityklos inventoriaus aprašas', name: 'inventorius.pdf', status: 'published', document_date: date, content_type: 'Atmintinė', language: 'Lietuvių', problems: [], public_url: '/mock/d/inventorius', sharepoint_path: `${documentFolder}/Inventorius/2026/Ruduo` },
 ].map(row => ({
   ...row,
   institution: { id: institutionContext.institution_id, name: institutionContext.institution_name_lt, tenant_shortname: tenant.shortname },
@@ -829,17 +830,27 @@ const folderFiles = [
   removed_from_sharepoint_at: null,
   sync_status: row.status === 'published' ? 'success' : 'imported',
   sync_error_message: null,
-  can: { update: true },
+  can: { update: true, edit_title: true },
 }));
 
-export function documentFolderRoutes(state: 'ready' | 'pending' | 'removed'): ApiRoutes {
+export function documentFolderRoutes(state: 'ready' | 'pending' | 'removed' | 'titleConflict'): ApiRoutes {
   const endpoint = '/mock/api.v1.admin.documents.folder';
   if (state === 'pending') return { [endpoint]: 'pending' };
 
   const removed = { ...folderFiles[2]!, removed_from_sharepoint_at: at(-3) };
-  const rows = state === 'removed' ? folderFiles.slice(0, -1) : folderFiles;
+  const rows = folderFiles.filter(row => state !== 'removed' || row.id !== removed.id).map(row => ({ ...row }));
 
   return {
+    '/mock/api.v1.admin.documents.editTitle': () => ({ data: { title: rows[0]!.title, version: 'version-1' } }),
+    '/mock/api.v1.admin.documents.title': (body) => {
+      if (state === 'titleConflict') {
+        return { httpStatus: 409, message: 'Failas pasikeitė SharePoint. Atidaryk pavadinimo formą iš naujo.' };
+      }
+
+      const file = rows[0]!;
+      file.title = (body as { title: string }).title;
+      return { data: file };
+    },
     [endpoint]: (_, url) => {
       const path = url.searchParams.get('path') ?? documentFolder;
       const show = url.searchParams.get('show');

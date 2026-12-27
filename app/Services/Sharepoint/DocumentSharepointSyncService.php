@@ -2,18 +2,108 @@
 
 namespace App\Services\Sharepoint;
 
+use App\Enums\SharepointFieldEnum;
 use App\Helpers\InternetShortcutParser;
 use App\Jobs\RevokeSharepointPermissionJob;
 use App\Models\Document;
+use App\Models\User;
 use App\Services\Documents\SharepointDocumentFields;
 use App\Support\StagingProtection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Microsoft\Graph\Generated\Models\DriveItem;
+use Microsoft\Kiota\Abstractions\ApiException;
 
 class DocumentSharepointSyncService
 {
+    public static function canEditTitle(Document $document): bool
+    {
+        return $document->removed_from_sharepoint_at === null
+            && in_array($document->sync_status, [Document::SYNC_STATUS_SUCCESS, 'imported'], true)
+            && blank($document->sync_error_message)
+            && ! StagingProtection::sharepointIsReadOnly($document->sharepoint_site_id, config('filesystems.sharepoint.archive_drive_id'));
+    }
+
+    /** @return array{title: string, version: string} */
+    public function titleEditor(Document $document): array
+    {
+        $this->ensureTitleEditable($document);
+        $fields = $this->getTitleFields($document, $this->makeGraphService($document));
+
+        return [
+            'title' => (string) ($fields[SharepointFieldEnum::TITLE->label()] ?? ($document->title ?: $document->name)),
+            'version' => hash('sha256', $this->fieldETag($fields)),
+        ];
+    }
+
+    public function updateTitle(Document $document, User $user, string $title, string $version): Document
+    {
+        return DB::transaction(function () use ($document, $user, $title, $version): Document {
+            $current = Document::query()->lockForUpdate()->findOrFail($document->getKey());
+            Gate::forUser($user)->authorize('publish', $current);
+
+            $this->ensureTitleEditable($current);
+            $graph = $this->makeGraphService($current);
+            $eTag = $this->fieldETag($this->getTitleFields($current, $graph));
+            abort_unless(hash_equals(hash('sha256', $eTag), $version), 409, __('messages.document.title_conflict'));
+
+            try {
+                $graph->updateListItem($current->sharepoint_list_id, $current->sharepoint_id, [
+                    SharepointFieldEnum::TITLE->label() => $title,
+                ], ifMatch: $eTag);
+            } catch (ApiException $exception) {
+                if ($exception->getResponseStatusCode() === 412) {
+                    abort(409, __('messages.document.title_conflict'));
+                }
+
+                report($exception);
+                abort(502, __('messages.document.title_failed'));
+            } catch (\RuntimeException $exception) {
+                report($exception);
+                abort(502, __('messages.document.title_failed'));
+            }
+
+            $fields = $this->getTitleFields($current, $graph);
+            $eTag = $this->fieldETag($fields);
+
+            abort_unless(($fields[SharepointFieldEnum::TITLE->label()] ?? null) === $title, 409, __('messages.document.title_conflict'));
+            SharepointDocumentFields::apply($current, $fields);
+            $current->eTag = $eTag;
+            $current->checked_at = now();
+            $current->save();
+
+            return $current;
+        });
+    }
+
+    private function ensureTitleEditable(Document $document): void
+    {
+        StagingProtection::ensureSharepointIsWritable($document->sharepoint_site_id, config('filesystems.sharepoint.archive_drive_id'));
+        abort_unless(self::canEditTitle($document), 409, __('messages.document.title_unavailable'));
+    }
+
+    /** @return array<string, mixed> */
+    private function getTitleFields(Document $document, SharepointGraphService $graph): array
+    {
+        try {
+            return $graph->getListItem($document->sharepoint_site_id, $document->sharepoint_list_id, $document->sharepoint_id)->getAdditionalData();
+        } catch (ApiException|\RuntimeException $exception) {
+            report($exception);
+            abort(502, __('messages.document.title_failed'));
+        }
+    }
+
+    /** @param array<string, mixed> $fields */
+    private function fieldETag(array $fields): string
+    {
+        $eTag = $fields['@odata.etag'] ?? null;
+        abort_unless(is_string($eTag) && $eTag !== '', 502, __('messages.document.title_failed'));
+
+        return $eTag;
+    }
+
     /**
      * Sync a document from SharePoint, updating metadata and permissions.
      *

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 
+import { DynamicListInput } from '@/Components/ui/dynamic-list-input';
 import StudySetForm from '@/Components/AdminForms/StudySetForm.vue';
 import { commonStubs } from '@/tests/stubs';
 
@@ -25,10 +26,6 @@ interface StudySetFormVm {
     }>;
   };
   activeLocale: 'lt' | 'en';
-  addCourse: () => void;
-  removeCourse: (index: number) => void;
-  addReview: () => void;
-  removeReview: (index: number) => void;
 }
 
 describe('StudySetForm.vue', () => {
@@ -115,12 +112,11 @@ describe('StudySetForm.vue', () => {
   });
 
   describe('courses', () => {
-    it('adds a course via addCourse method', async () => {
+    it('adds a course through the course list', async () => {
       wrapper = createWrapper();
       const vm = wrapper.vm as unknown as StudySetFormVm;
 
-      vm.addCourse();
-      await nextTick();
+      await wrapper.get('[data-dynamic-list] button').trigger('click');
 
       expect(vm.form.courses).toHaveLength(1);
       expect(vm.form.courses[0].semester).toBe('autumn');
@@ -128,7 +124,7 @@ describe('StudySetForm.vue', () => {
       expect(vm.form.courses[0].is_visible).toBe(true);
     });
 
-    it('removes a course via removeCourse method', async () => {
+    it('removes a course through the course card', async () => {
       const studySetWithCourse = {
         ...defaultStudySet,
         courses: [
@@ -140,8 +136,7 @@ describe('StudySetForm.vue', () => {
 
       expect(vm.form.courses).toHaveLength(1);
 
-      vm.removeCourse(0);
-      await nextTick();
+      await wrapper.get('[data-dynamic-list-row] button[aria-label]').trigger('click');
 
       expect(vm.form.courses).toHaveLength(0);
     });
@@ -161,7 +156,7 @@ describe('StudySetForm.vue', () => {
       expect(buttons[0]!.attributes('disabled')).toBeUndefined();
     });
 
-    it('adds a review via addReview method', async () => {
+    it('adds a review through the review list', async () => {
       const studySetWithCourse = {
         ...defaultStudySet,
         courses: [
@@ -173,15 +168,14 @@ describe('StudySetForm.vue', () => {
 
       expect(vm.form.reviews).toHaveLength(0);
 
-      vm.addReview();
-      await nextTick();
+      await wrapper.findAll('[data-dynamic-list]')[1]!.get('button').trigger('click');
 
       expect(vm.form.reviews).toHaveLength(1);
       expect(vm.form.reviews[0].study_set_course_id).toBe('');
       expect(vm.form.reviews[0].is_visible).toBe(true);
     });
 
-    it('removes a review via removeReview method', async () => {
+    it('removes a review through the review card', async () => {
       const studySetWithReview = {
         ...defaultStudySet,
         courses: [
@@ -196,8 +190,7 @@ describe('StudySetForm.vue', () => {
 
       expect(vm.form.reviews).toHaveLength(1);
 
-      vm.removeReview(0);
-      await nextTick();
+      await wrapper.findAll('[data-dynamic-list]')[1]!.get('[data-dynamic-list-row] button[aria-label]').trigger('click');
 
       expect(vm.form.reviews).toHaveLength(0);
     });
@@ -276,6 +269,32 @@ describe('StudySetForm.vue', () => {
       expect(wrapper.emitted('delete')).toHaveLength(1);
     });
   });
+  it('submits course order by position and retains saved course and review IDs', async () => {
+    wrapper = createWrapper({ studySet: {
+      ...defaultStudySet,
+      courses: ['first', 'second'].map((id, order) => ({
+        id,
+        _key: `key-${id}`,
+        name: { lt: id, en: id },
+        semester: 'autumn',
+        credits: 5,
+        order,
+        is_visible: true,
+      })),
+      reviews: [{ id: 'review', study_set_course_id: 'first', lecturer: { lt: 'Dėstytojas', en: 'Lecturer' }, comment: { lt: 'Komentaras', en: 'Comment' }, is_visible: true }],
+    } });
+    const courseList = wrapper.findAllComponents(DynamicListInput)[0]!;
+    const vm = wrapper.vm as unknown as StudySetFormVm;
+    courseList.vm.$emit('update:modelValue', [...vm.form.courses].reverse());
+    await nextTick();
+
+    expect(vm.form.courses.map(course => course._key)).toEqual(['key-second', 'key-first']);
+    const transform = (vm.form as unknown as { transform: ReturnType<typeof vi.fn> }).transform.mock.calls[0]![0];
+    const payload = transform(vm.form);
+    expect(payload.courses).toMatchObject([{ id: 'second', order: 0 }, { id: 'first', order: 1 }]);
+    expect(payload.reviews).toMatchObject([{ id: 'review', study_set_course_id: 'first' }]);
+  });
+
   it('explains the save-first workflow and hides adding reviews without saved courses', () => {
     wrapper = createWrapper();
     expect(wrapper.text()).toContain('Pirmiausia išsaugok dalykus.');
@@ -291,8 +310,7 @@ describe('StudySetForm.vue', () => {
     const vm = wrapper.vm as unknown as StudySetFormVm;
     expect(vm.form.reviews).toHaveLength(1);
     expect(wrapper.text()).not.toContain('Pirmiausia išsaugok dalykus.');
-    vm.removeCourse(0);
-    await nextTick();
+    await wrapper.get('[data-dynamic-list-row] button[aria-label]').trigger('click');
     expect(vm.form.reviews).toHaveLength(0);
   });
 });

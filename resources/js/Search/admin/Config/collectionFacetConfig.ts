@@ -1,3 +1,5 @@
+import { trans } from 'laravel-vue-i18n';
+
 import { ModelEnum } from '@/Types/enums';
 /**
  * Collection Facet Configuration
@@ -5,8 +7,6 @@ import { ModelEnum } from '@/Types/enums';
  * Defines facet fields, UI types, and search parameters for each admin collection.
  * These configurations drive the facet sidebar rendering and search API calls.
  */
-
-import { trans } from 'laravel-vue-i18n';
 
 import { institutionActivityStatuses, meetingCompletionStatuses } from '@/Constants/statusIcons';
 

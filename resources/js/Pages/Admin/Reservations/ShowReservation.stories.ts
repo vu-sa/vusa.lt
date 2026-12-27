@@ -322,3 +322,26 @@ export const Delete = meta.story({
 export const Phone = meta.story({ args: { state: 'mixed' }, ...phoneStory });
 
 export const DarkCheck = meta.story({ args: { state: 'mixed' }, tags: ['dark-check'], globals: { theme: 'dark' } });
+
+export const SelectAcrossUnits = meta.story({
+  tags: ['variant'],
+  args: { state: 'twoUnits', access: 'managerOfTwo' },
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    const start = await canvas.findAllByTestId('select-reservation-items');
+    await userEvent.click(start[0]!);
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Pažymėti: Projektorius' }));
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Pažymėti: Puodas (27 l)' }));
+
+    const selection = within(canvas.getByRole('region', { name: 'Pažymėta' }));
+    await expect(selection.getByText('2')).toBeVisible();
+    await expect(selection.queryByRole('button', { name: 'Tvirtinti' })).not.toBeInTheDocument();
+    await userEvent.click(selection.getByRole('button', { name: /užbaigti/i }));
+    const dialog = await dialogIsOpen();
+    await expect(dialog.getByText('Projektorius')).toBeVisible();
+    await expect(dialog.getByText('Puodas (27 l)')).toBeVisible();
+    await expect(dialog.queryByText('Megafonas')).not.toBeInTheDocument();
+  },
+});

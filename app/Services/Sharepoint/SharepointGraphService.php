@@ -428,12 +428,12 @@ class SharepointGraphService
         }
     }
 
-    public function updateListItem(string $listId, string $listItemId, array $fields): FieldValueSet
+    public function updateListItem(string $listId, string $listItemId, array $fields, ?string $ifMatch = null): FieldValueSet
     {
         StagingProtection::ensureSharepointIsWritable($this->siteId, $this->driveId);
 
         try {
-            $requestConfiguration = new FieldsRequestBuilderPatchRequestConfiguration;
+            $requestConfiguration = new FieldsRequestBuilderPatchRequestConfiguration(headers: $ifMatch === null ? null : ['If-Match' => $ifMatch]);
             $fieldValueSet = new FieldValueSet;
 
             $fieldValueSet->setAdditionalData($fields);

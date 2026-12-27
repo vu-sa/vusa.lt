@@ -58,7 +58,7 @@ Vardas, pavardė ir prisijungimo el. paštas šioje formoje užrakinti. Jei vard
 neteisingi, kreipkis į administratorių. El. pašto adresų pranešimams pasirinkimas
 yra atskiras nustatymas.
 **Slaptažodžio keitimas** rodomas tik paskyrai, kuri jau turi vietinį slaptažodį.
-Įrašyk dabartinį slaptažodį, naująjį ir jo patvirtinimą, tada spausk **Keisti slaptažodį**.
+Spausk **Keisti slaptažodį**, įrašyk dabartinį slaptažodį, naująjį ir jo patvirtinimą, tada patvirtink tuo pačiu mygtuku.
 Tai nekeičia tavo „Microsoft“ paskyros slaptažodžio.
 
 ### Patikrinti savo prieigą {#prieiga}

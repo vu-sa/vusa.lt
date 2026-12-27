@@ -388,7 +388,6 @@ import { todayIso } from '@/Utils/dateTime';
 import { entityText } from '@/Utils/entityText';
 import { deleteDialog } from '@/Utils/deleteDialog';
 import CollectionSkeleton from '@/Components/Patterns/Skeletons/CollectionSkeleton.vue';
-
 import type { RecordNextAction } from '@/Components/Patterns';
 
 interface DutyTerm {

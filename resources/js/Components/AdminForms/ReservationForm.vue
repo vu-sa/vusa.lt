@@ -51,20 +51,14 @@
       />
     </FormFieldWrapper>
 
-    <FormFieldWrapper
-      id="reservation-period"
-      :label="$t('reservations.cart.period_label')"
+    <ReservationPeriodFields
+      id-prefix="reservation"
       required
-      :hint="$t('reservations.cart.period_hint')"
-    >
-      <ReservationPeriodFields
-        id-prefix="reservation"
-        :model-value="period"
-        :start-error="form.errors.start_time"
-        :end-error="form.errors.end_time"
-        @update:model-value="onPeriodChange"
-      />
-    </FormFieldWrapper>
+      :model-value="period"
+      :start-error="form.errors.start_time"
+      :end-error="form.errors.end_time"
+      @update:model-value="onPeriodChange"
+    />
 
     <FormFieldWrapper
       id="reservation-resources"
@@ -241,6 +235,8 @@ const form = useForm({
 const fieldIds = {
   name: 'reservation-name',
   description: 'reservation-description',
+  start_time: 'reservation-start',
+  end_time: 'reservation-end',
 };
 
 const textsChanged = () => (form.name || null) !== (props.cart?.name ?? null)

@@ -221,7 +221,10 @@
     </template>
 
     <template v-if="!readOnly" #comments>
-      <RecordActivity commentable-type="institution" :commentable-id="institution.id" :landmark="false" />
+      <div data-slot="record-activity">
+        <RecordActivity v-if="showComments" commentable-type="institution" :commentable-id="institution.id" :landmark="false" @cancel-empty="hideComments" />
+        <FillActionButton v-else :label="entityText('add', 'comment')" @click="revealComments" />
+      </div>
     </template>
   </RecordPage>
 
@@ -311,6 +314,8 @@ import { enterInstitution } from '@/Composables/useRecordTrail';
 import { getSuggestedCheckInRange, type TaskDisplayData } from '@/Composables/useTaskPresentation';
 import { getEntityTypeDefinition } from '@/Constants/entityTypes';
 import { inactiveInstitutionStatus, institutionActivityStatuses, type StatusPresentation } from '@/Constants/statusIcons';
+import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { Skeleton } from '@/Components/ui/skeleton';
 import { useDutyAssignmentSheet } from '@/Features/Admin/Occupancy/useDutyAssignmentSheet';
@@ -325,6 +330,7 @@ import { entityText } from '@/Utils/entityText';
 const { formatDate } = useDateFormatter();
 
 const props = defineProps<ShowInstitutionPageProps>();
+const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? 0);
 
 watch(() => props.institution.id, () => enterInstitution(props.institution), { immediate: true });
 

@@ -118,6 +118,8 @@ Narių sąraše (`/mano/users`) pateikiama visų pasiekiamų narių suvestinė:
 - **Rikiavimas**: galima rikiuoti pagal vardą (A–Z arba Z–A), paskutinį prisijungimą arba sukūrimo datą.
   Stulpelis **Atnaujinta** rodo, kada paskutinį kartą keisti nario duomenys; prisijungimai, nustatymai ir
   pranešimų pasirinkimai jo nekeičia.
+- **Stulpelis „Paskutinis veiksmas“** – jį mato ir stulpelių meniu gali įjungti tik superadministratoriai.
+  Rodoma, prieš kiek laiko narys naudojosi platforma, o užvedus pelę – tikslus laikas.
 - **Greitieji filtrai „Dabartiniai“ ir „Buvę“**: dabartiniai šiandien eina bent vienas pareigas, buvę –
   turi pareigų istoriją, bet visi jų laikotarpiai pasibaigę. Paskyros, turinčios tik tiesiogines atsakomybes, nėra nei viena, nei kita.
 - **Greitasis filtras „Galimi dublikatai“** – atrenka matomus narius, kurių vardas ir pavardė sutampa
@@ -150,7 +152,7 @@ Narių sąraše atsirado filtrai „Dabartiniai“ ir „Buvę“, o buvę naria
 ### Nario profilio kortelė {#kortele}
 
 Paspaudus nario sąraše atveriamas nario profilis (`/mano/users/{id}`). Viršuje pateikiama esminė informacija:
-kontaktinis el. paštas, telefonas ir veiklos metai. Kada narys prisijungė, profilyje ir redagavimo formoje nerodoma: narių sąrašą galima tik rikiuoti pagal paskutinį prisijungimą, o atstovų aktyvumo grupės (per 7 d., per 30 d., seniau ar niekada) rodomos [Padaliniuose](/visak/padaliniai#aktyvumas).
+kontaktinis el. paštas, telefonas ir veiklos metai. Kada narys prisijungė, profilyje ir redagavimo formoje nerodoma: kiti naudotojai narių sąrašą gali tik rikiuoti pagal paskutinį prisijungimą, tikslų laiką mato tik superadministratoriai, o atstovų aktyvumo grupės (per 7 d., per 30 d., seniau ar niekada) rodomos [Padaliniuose](/visak/padaliniai#aktyvumas).
 
 Profilis suskirstytas į skirtukus:
 

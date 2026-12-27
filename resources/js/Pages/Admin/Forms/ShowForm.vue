@@ -106,7 +106,10 @@
     </template>
 
     <template #veikla>
-      <RecordActivity commentable-type="form" :commentable-id="form.id" />
+      <div data-slot="record-activity">
+        <RecordActivity v-if="showComments" commentable-type="form" :commentable-id="form.id" :landmark="false" @cancel-empty="hideComments" />
+        <FillActionButton v-else :label="entityText('add', 'comment')" @click="revealComments" />
+      </div>
     </template>
   </RecordPage>
 
@@ -132,6 +135,8 @@ import { ROW_PADDING_CLASS, ROW_SUB_CLASS, ROW_TITLE_CLASS } from '@/Components/
 import { Badge } from '@/Components/ui/badge';
 import { buttonVariants } from '@/Components/ui/button';
 import { getTranslatedValue } from '@/Composables/useTranslatedTitle';
+import FillActionButton from '@/Components/Patterns/FillActionButton.vue';
+import { useRevealedComments } from '@/Composables/useRevealedComments';
 import RecordActivity from '@/Components/ActivityLog/RecordActivity.vue';
 import { ModelEnum } from '@/Types/enums';
 import { formatDateTime } from '@/Utils/dateTime';
@@ -142,6 +147,7 @@ import RegistrationTable from './Components/RegistrationTable.vue';
 import { formUsageType, type FormUsage } from './formUsages';
 
 const props = defineProps<{
+  commentsCount?: number;
   form: App.Entities.Form & { usages?: FormUsage[] };
   registrationPanel?: {
     registrations: App.Entities.Registration[];
@@ -155,6 +161,7 @@ const props = defineProps<{
     export: boolean;
   };
 }>();
+const { showComments, revealComments, hideComments } = useRevealedComments(() => props.commentsCount ?? 0);
 
 const currentSection = ref('registracijos');
 const showDeleteDialog = ref(false);
@@ -186,6 +193,7 @@ const tabs = computed<RecordPageSection[]>(() => [
   { value: 'registracijos', label: $t('Registracijos'), count: props.registrationPanel?.registrations.length },
   { value: 'laukai', label: $t('Formos laukai'), count: props.form.form_fields?.length ?? 0 },
   ...(usages.value.length ? [{ value: 'naudojama', label: $t('forms.fields.usages'), count: usages.value.length }] : []),
+  { value: 'veikla', label: $t('Komentarai') },
 ]);
 
 const primaryAction = computed<RecordAction | undefined>(() => {

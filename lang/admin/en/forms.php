@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'study_set' => [
+        'no_reviews' => 'No reviews yet',
+    ],
+    'no_fields' => 'No fields yet',
     'tenants' => [
         'alias' => 'Alias',
         'primary_institution' => 'Primary institution',
@@ -29,6 +33,7 @@ return [
         'label' => 'Duty type',
     ],
     'image_upload' => [
+        'add_photos' => 'Add photos',
         'uploading' => 'Uploading…',
         'optimizing' => 'Optimising…',
         'failed' => 'The image could not be uploaded. Try again.',
