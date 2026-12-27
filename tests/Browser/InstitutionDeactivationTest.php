@@ -64,7 +64,7 @@ it('archives from the list, keeps the record behind the status filter and brings
     $page->assertNoJavaScriptErrors();
 });
 
-it('opens a restored untitled institution and keeps it identifiable in the live list', function (): void {
+it('offers to open a restored untitled institution and keeps it identifiable in the live list', function (): void {
     usesTypesenseInBrowser();
     $tenant = Tenant::main();
     $actor = makeTenantUserWithRole(ResponsibilitySeeder::UNIT_COMMUNICATION, $tenant);
@@ -77,7 +77,10 @@ it('opens a restored untitled institution and keeps it identifiable in the live 
     waitForInertiaRender($page, '[data-slot=institution-collection-row]');
     $page->assertSee('Be pavadinimo · '.$institution->alias);
     $page->click('[data-slot=institution-collection-row]:has-text("'.$institution->alias.'") button[aria-label="Daugiau veiksmų"]:visible');
-    $page->click('[role=dialog] button:has-text("Atkurti ir atidaryti")');
+    $page->click('[role=dialog] button:has-text("Atkurti")');
+    waitForInertiaRender($page, '[data-sonner-toast] [data-action]:has-text("Atidaryti")');
+    expect($institution->fresh()->trashed())->toBeFalse();
+    $page->click('[data-sonner-toast] [data-action]:has-text("Atidaryti")');
     waitForInertiaRender($page, '[data-slot=record-title]');
     $page->assertPathIs('/mano/institutions/'.$institution->id);
     $page->assertSee('Be pavadinimo · '.$institution->alias);

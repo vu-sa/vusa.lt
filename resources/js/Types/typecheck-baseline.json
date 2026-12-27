@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1393,
+  "total": 1392,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -142,7 +142,6 @@
     "resources/js/Components/Collection/__tests__/CollectionResults.component.test.ts | TS2532 | Object is possibly 'undefined'.": 3,
     "resources/js/Components/Collection/__tests__/CollectionRowActions.component.test.ts | TS2322 | Type 'AdminRecordAction | undefined' is not assignable to type 'AdminRecordAction'.": 2,
     "resources/js/Components/Collection/__tests__/CollectionRowActions.component.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
-    "resources/js/Components/Collection/__tests__/useCollectionRecordActions.test.ts | TS18048 | 'options' is possibly 'undefined'.": 1,
     "resources/js/Components/Collection/__tests__/useCollectionRecordActions.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/Collection/__tests__/useCollectionTable.test.ts | TS2532 | Object is possibly 'undefined'.": 1,
     "resources/js/Components/Collection/useCollectionTable.ts | TS2344 | Type 'T' does not satisfy the constraint 'RowData'.": 4,

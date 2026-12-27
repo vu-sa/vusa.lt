@@ -10,7 +10,9 @@ it('impersonates a member from the toast and returns from the account menu', fun
 
     $actor = User::factory()->create();
     $actor->assignRole(config('permission.super_admin_role_name'));
-    User::factory()->create(['name' => 'Akvilė Banytė', 'email' => 'akvile@example.com']);
+    // A first visit opens the welcome tour, which can cover the account menu.
+    User::factory()->create(['name' => 'Akvilė Banytė', 'email' => 'akvile@example.com'])
+        ->forceFill(['tutorial_progress' => array_fill_keys(productTourIds(), now()->toISOString())])->save();
 
     $page = loginAsAdmin($actor);
     waitForInertiaRender($page, '[data-sonner-toast] [data-action]');

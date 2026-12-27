@@ -378,9 +378,7 @@ const institutionKey = (institution: InstitutionRow) => String(institution.id);
 const nameOf = (institution: InstitutionRow) => getSearchTranslation(institution, 'name').trim()
   || `${$t('Be pavadinimo')} · ${institution.alias || institution.id}`;
 const actionsFor = (institution: InstitutionRow): CollectionRowAction[] => isTrash
-  ? actions.rowActions(institution, nameOf(institution), true).map(action => action.key.startsWith('restore:')
-      ? { ...action, label: $t('Atkurti ir atidaryti') }
-      : action)
+  ? actions.rowActions(institution, nameOf(institution), true)
   : [
       { key: 'open', label: $t('common.open'), href: route('institutions.show', institution.id), role: 'open' as const, primary: true },
       ...(rowAbilities.can(institution.id, 'update') ? [{ key: 'edit', label: $t('common.edit'), icon: Pencil, role: 'edit' as const, href: route('institutions.edit', institution.id) }] : []),
