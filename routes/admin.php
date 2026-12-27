@@ -140,6 +140,7 @@ Route::post('tags/merge', [TagController::class, 'processMergeTags'])->name('tag
 
 Route::post('quickLinks/update-order', [QuickLinkController::class, 'updateOrder'])->name('quickLinks.update-order');
 Route::resource('quickLinks', QuickLinkController::class)->except(['show']);
+Route::patch('quickLinks/{quickLink}/status', [QuickLinkController::class, 'updateStatus'])->name('quickLinks.updateStatus');
 Route::resource('banners', BannerController::class)->except(['show']);
 Route::patch('banners/{banner}/status', [BannerController::class, 'updateStatus'])->name('banners.updateStatus');
 Route::resource('navigation', NavigationController::class)->except(['show']);

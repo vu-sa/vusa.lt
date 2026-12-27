@@ -72,3 +72,15 @@ export const Reorder = meta.story({
     await expect(await dialog.findByText(quickLinkRows[0]!.text)).toBeVisible();
   },
 });
+
+/** A link can be turned off for a while; it keeps its place in the order. */
+export const TurnOff = meta.story({
+  play: async ({ canvasElement }) => {
+    if (inDocsFrame()) return;
+
+    const canvas = within(canvasElement);
+    await userEvent.click((await canvas.findAllByRole('button', { name: 'Keisti būseną: Aktyvi' }))[0]!);
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Neaktyvi' }));
+    await expect((await canvas.findAllByRole('button', { name: 'Keisti būseną: Neaktyvi' })).length).toBeGreaterThan(0);
+  },
+});

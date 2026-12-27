@@ -19,6 +19,12 @@ return [
         'footer_columns_max' => 'The footer can have at most 4 columns.',
     ],
 
+    'quick_link' => [
+        'active' => 'Active',
+        'inactive' => 'Inactive',
+        'active_hint' => 'An inactive link is not shown on the website but keeps its place in the order.',
+    ],
+
     'builder' => [
         'edit_mode' => 'Edit',
         'preview_mode' => 'Preview',

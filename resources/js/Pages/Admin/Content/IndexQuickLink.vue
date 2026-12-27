@@ -13,6 +13,7 @@
     :columns
     record-dates
     table-fixed
+    :row-muted="item => !item.is_active"
     :quick-filters="languageFilters"
     :trash="{ resource: 'quickLinks', count: deletedCount ?? 0, active: isTrash }"
     :keep-params="['tenant_id', 'language']"
@@ -38,6 +39,7 @@
           <QuickLinkIconMark :icon="item.icon" />
         </template>
         <div class="flex items-center gap-3">
+          <CollectionStatusIcon v-if="!item.is_active" :status="quickLinkStatuses.inactive" />
           <div class="min-w-0 flex-1">
             <CollectionPrimaryCell
               :title="item.text"
@@ -61,6 +63,14 @@
       <span v-else-if="column.key === 'link'" class="font-mono text-xs text-muted-foreground">{{ item.link }}</span>
       <span v-else-if="column.key === 'tenant'" class="text-xs">{{ tenantLabel(item.tenant_id) }}</span>
       <span v-else-if="column.key === 'lang'" class="text-xs">{{ item.lang?.toUpperCase() }}</span>
+      <CollectionStatusMenu
+        v-else-if="column.key === 'is_active'"
+        :status="statusOf(item)"
+        :model-value="item.is_active ? 'active' : 'inactive'"
+        :options="statusOptions"
+        :editable="!isTrash && rowAbilities.can(item.id, 'update')"
+        @update:model-value="value => updateStatus(item, value === 'active')"
+      />
       <StatusBadge v-else-if="column.key === 'important' && item.is_important" :status="importantStatus" />
       <span v-else-if="column.key === 'order'" class="tabular-nums text-muted-foreground">{{ item.order ?? '—' }}</span>
     </template>
@@ -104,8 +114,9 @@
       data-testid="reorder-list"
     >
       <template #default="{ item }">
-        <p class="truncate text-sm font-medium" data-testid="reorder-item">
-          {{ item.text }}
+        <p :class="['flex min-w-0 items-center gap-2 text-sm font-medium', !item.is_active && 'text-muted-foreground']" data-testid="reorder-item">
+          <CollectionStatusIcon v-if="!item.is_active" :status="quickLinkStatuses.inactive" />
+          <span class="truncate">{{ item.text }}</span>
         </p>
       </template>
     </SortableRowList>
@@ -124,6 +135,8 @@ import CollectionConfirmAction from '@/Components/Collection/CollectionConfirmAc
 import CollectionPrimaryCell from '@/Components/Collection/CollectionPrimaryCell.vue';
 import FormFieldWrapper from '@/Components/AdminForms/FormFieldWrapper.vue';
 import CollectionRow from '@/Components/Collection/CollectionRow.vue';
+import CollectionStatusIcon from '@/Components/Collection/CollectionStatusIcon.vue';
+import CollectionStatusMenu from '@/Components/Collection/CollectionStatusMenu.vue';
 import { quickFilterLabel } from '@/Components/Collection/quickFilterLabel';
 import type { CollectionColumn, CollectionQuickFilter } from '@/Components/Collection/types';
 import CollectionPage from '@/Components/Layouts/CollectionPage.vue';
@@ -133,7 +146,8 @@ import { NativeSelect } from '@/Components/ui/native-select';
 import { useRowAbilities } from '@/Composables/useRowAbilities';
 import { useCollectionRecordActions } from '@/Components/Collection/useCollectionRecordActions';
 import { isTrashView, useLocalCollectionSource } from '@/Composables/useCollectionSource';
-import type { StatusPresentation } from '@/Constants/statusIcons';
+import { withOptimisticRollback } from '@/Composables/useOptimisticVisit';
+import { quickLinkStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 
 type QuickLinkRow = App.Entities.QuickLink;
 interface TenantOption { id: number; shortname: string; type: string }
@@ -184,6 +198,7 @@ const source = useLocalCollectionSource<QuickLinkRow>({
   facets: [
     { field: 'tenant_id', label: $t('forms.fields.tenant'), get: link => String(link.tenant_id), valueLabel: id => tenantLabel(Number(id)) },
     { field: 'language', label: $t('Kalba'), get: link => link.lang, valueLabel: lang => lang.toUpperCase() },
+    { field: 'is_active', label: $t('Būsena'), get: link => (link.is_active ? '1' : '0'), valueLabel: value => $t(quickLinkStatuses[value === '1' ? 'active' : 'inactive'].label) },
   ],
   sortOptions: () => [
     { value: 'updated_at:desc', label: `${$t('Atnaujinta')} ↓`, by: item => item.updated_at ? new Date(item.updated_at).getTime() : 0 },
@@ -198,6 +213,20 @@ const source = useLocalCollectionSource<QuickLinkRow>({
 });
 
 const rowAbilities = useRowAbilities('quickLinks', () => isTrash ? [] : source.items.value.map(item => item.id));
+
+const statusOptions = [
+  { value: 'active', status: quickLinkStatuses.active },
+  { value: 'inactive', status: quickLinkStatuses.inactive },
+];
+const statusOf = (link: QuickLinkRow) => quickLinkStatuses[link.is_active ? 'active' : 'inactive'];
+
+function updateStatus(link: QuickLinkRow, active: boolean): void {
+  const undo = source.patchItems([String(link.id)], { is_active: active });
+  router.patch(route('quickLinks.updateStatus', link.id), { is_active: active }, withOptimisticRollback(undo, {
+    preserveScroll: true,
+    preserveState: true,
+  }));
+}
 
 const actions = useCollectionRecordActions({
   source,
@@ -227,6 +256,7 @@ const columns = computed<CollectionColumn[]>(() => [
   { key: 'tenant', label: $t('forms.fields.tenant'), class: 'w-36' },
   { key: 'lang', label: $t('Kalba'), class: 'w-20' },
   { key: 'link', label: $t('Adresas'), class: 'w-64' },
+  { key: 'is_active', label: $t('Būsena'), class: 'w-32' },
   { key: 'important', label: $t('Svarbi'), class: 'w-28' },
   { key: 'order', label: $t('Eilė'), class: 'w-20', sortField: 'order' },
 ]);

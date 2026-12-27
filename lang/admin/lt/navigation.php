@@ -19,6 +19,12 @@ return [
         'footer_columns_max' => 'Poraštėje gali būti ne daugiau nei 4 stulpeliai.',
     ],
 
+    'quick_link' => [
+        'active' => 'Aktyvi',
+        'inactive' => 'Neaktyvi',
+        'active_hint' => 'Neaktyvi nuoroda svetainėje nerodoma, bet jos vieta eilėje išlieka.',
+    ],
+
     'builder' => [
         'edit_mode' => 'Redaguoti',
         'preview_mode' => 'Peržiūra',

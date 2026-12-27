@@ -16,8 +16,9 @@
     :updated-at="isCreate ? undefined : quickLink?.updated_at"
     @submit="emit('submit:form', form)"
   >
-    <template v-if="!isCreate && quickLink.is_important" #title-status>
-      <StatusBadge :status="importantStatus" />
+    <template v-if="!isCreate && (quickLink.is_important || quickLink.is_active === false)" #title-status>
+      <StatusBadge v-if="quickLink.is_active === false" :status="quickLinkStatuses.inactive" />
+      <StatusBadge v-if="quickLink.is_important" :status="importantStatus" />
     </template>
 
     <div class="space-y-6">
@@ -65,6 +66,13 @@
         </div>
 
         <FormCheckboxRow
+          v-model="form.is_active"
+          :label="$t('navigation.quick_link.active')"
+          :hint="$t('navigation.quick_link.active_hint')"
+          data-testid="toggle-active"
+        />
+
+        <FormCheckboxRow
           v-model="form.is_important"
           :label="$t('Svarbi nuoroda')"
           :hint="$t('Paryškinama pradiniame puslapyje.')"
@@ -99,13 +107,13 @@ import LocaleFlag from '@/Components/Shared/LocaleFlag.vue';
 import { Input } from '@/Components/ui/input';
 import { useAtLeast } from '@/Composables/useAtLeast';
 import { useTitleFromLink } from '@/Composables/useTitleFromLink';
-import type { StatusPresentation } from '@/Constants/statusIcons';
+import { quickLinkStatuses, type StatusPresentation } from '@/Constants/statusIcons';
 import { entityText } from '@/Utils/entityText';
 
 import QuickLinkPreview from './QuickLinkPreview.vue';
 
 const props = withDefaults(defineProps<{
-  quickLink: Partial<Pick<App.Entities.QuickLink, 'id' | 'text' | 'link' | 'lang' | 'icon' | 'is_important' | 'created_at' | 'updated_at'>> & { tenant_id?: number | null };
+  quickLink: Partial<Pick<App.Entities.QuickLink, 'id' | 'text' | 'link' | 'lang' | 'icon' | 'is_active' | 'is_important' | 'created_at' | 'updated_at'>> & { tenant_id?: number | null };
   tenantOptions: Record<string, unknown>[];
   topicOptions?: LinkTopicOption[];
   rememberKey?: string;
@@ -122,7 +130,7 @@ const emit = defineEmits<{
 
 const isCreate = computed(() => !props.quickLink?.id || props.rememberKey === 'CreateQuickLink');
 
-type QuickLinkFormData = Pick<App.Entities.QuickLink, 'icon' | 'is_important' | 'tenant_id'> & { text: string; link: string; lang: string };
+type QuickLinkFormData = Pick<App.Entities.QuickLink, 'icon' | 'is_active' | 'is_important' | 'tenant_id'> & { text: string; link: string; lang: string };
 
 const createForm = useForm as unknown as (...args: unknown[]) => InertiaForm<QuickLinkFormData>;
 const form = props.rememberKey ? createForm(props.rememberKey, props.quickLink) : createForm(props.quickLink);
