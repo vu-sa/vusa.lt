@@ -12,7 +12,6 @@ export { default as SelectScrollUpButton } from './SelectScrollUpButton.vue';
 export { default as SelectSeparator } from './SelectSeparator.vue';
 export { default as SelectTrigger } from './SelectTrigger.vue';
 export { default as SelectValue } from './SelectValue.vue';
-export { default as SelectVirtualizer } from './SelectVirtualizer.vue';
 
 export const selectTriggerVariants = cva(
   [

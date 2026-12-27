@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { usePage } from '@inertiajs/vue3';
 import { describe, expect, it, vi } from 'vitest';
-import Leaflet from 'leaflet';
+import { LeafletMap, Marker } from 'leaflet';
 import { MarkerClusterGroup } from 'leaflet.markercluster';
 
 import { createMockPage } from '@/tests/helpers/createMockPage';
@@ -12,44 +12,35 @@ import PadalinysMap from '../PadalinysMap.vue';
 vi.mock('@inertiajs/vue3', () => import('@/mocks/inertia.mock'));
 
 vi.mock('leaflet', () => {
-  const map = {
-    addLayer: vi.fn(),
-    fitBounds: vi.fn(),
-    invalidateSize: vi.fn(),
-    remove: vi.fn(),
-    setView: vi.fn(),
-    getCenter: () => [54.68, 25.28],
-    getZoom: () => 13,
-    stop: vi.fn(),
-  };
-  map.setView.mockReturnValue(map);
+  class Control {
+    addAttribution = vi.fn(() => this);
+    addTo = vi.fn(() => this);
+  }
 
-  const createControl = () => {
-    const control = {
-      addAttribution: vi.fn(),
-      addTo: vi.fn(),
-    };
-    control.addAttribution.mockReturnValue(control);
-    control.addTo.mockReturnValue(control);
-
-    return control;
-  };
-
-  const tileLayer = {
-    addTo: vi.fn(),
-    remove: vi.fn(),
-  };
-  tileLayer.addTo.mockReturnValue(tileLayer);
+  class Layer {
+    addTo = vi.fn(() => this);
+    remove = vi.fn();
+    on = vi.fn();
+    bindTooltip = vi.fn();
+  }
 
   return {
-    default: {
-      control: {
-        attribution: vi.fn(createControl),
-        zoom: vi.fn(createControl),
-      },
-      map: vi.fn(() => map),
-      tileLayer: vi.fn(() => tileLayer),
-    },
+    AttributionControl: Control,
+    DivIcon: class {},
+    FeatureGroup: class { getBounds = vi.fn(); },
+    LeafletMap: vi.fn(class {
+      addLayer = vi.fn();
+      fitBounds = vi.fn();
+      invalidateSize = vi.fn();
+      remove = vi.fn();
+      setView = vi.fn(() => this);
+      getCenter = () => [54.68, 25.28];
+      getZoom = () => 13;
+      stop = vi.fn();
+    }),
+    Marker: vi.fn(class extends Layer {}),
+    TileLayer: Layer,
+    ZoomControl: Control,
   };
 });
 
@@ -73,12 +64,12 @@ describe('PadalinysMap.vue', () => {
     try {
       await vi.dynamicImportSettled();
       await flushPromises();
-      expect(Leaflet.map).toHaveBeenLastCalledWith('padalinys-leaflet-map', expect.objectContaining({ zoomAnimation: true }));
+      expect(LeafletMap).toHaveBeenLastCalledWith('padalinys-leaflet-map', expect.objectContaining({ zoomAnimation: true }));
       expect(MarkerClusterGroup).toHaveBeenLastCalledWith(expect.objectContaining({ animate: true }));
       preferences.reduceMotion.value = true;
       await vi.dynamicImportSettled();
       await flushPromises();
-      expect(Leaflet.map).toHaveBeenLastCalledWith('padalinys-leaflet-map', expect.objectContaining({
+      expect(LeafletMap).toHaveBeenLastCalledWith('padalinys-leaflet-map', expect.objectContaining({
         zoomAnimation: false,
         fadeAnimation: false,
         markerZoomAnimation: false,
@@ -89,6 +80,38 @@ describe('PadalinysMap.vue', () => {
     finally {
       wrapper.unmount();
       preferences.reset();
+    }
+  });
+
+  it('reports the hovered unit and selects the clicked one', async () => {
+    vi.mocked(usePage).mockReturnValue(createMockPage({ app: { path: 'lt' } }));
+    const onFacultySelect = vi.fn();
+    const faculty = { key: 'mif', label: 'MIF', primary_institution: { short_name: 'VU SA MIF', image_url: '/mif.png' } };
+    const wrapper = mount(PadalinysMap, {
+      attachTo: document.body,
+      props: {
+        faculties: [faculty],
+        facultyLocations: { mif: { lat: 54.67, lng: 25.27, city: 'vilnius' } },
+        onFacultySelect,
+        searchQuery: '',
+      },
+    });
+
+    try {
+      await vi.dynamicImportSettled();
+      await flushPromises();
+      const marker = vi.mocked(Marker).mock.instances.at(-1)!;
+      const handlers = Object.fromEntries(vi.mocked(marker.on).mock.calls) as unknown as Record<string, () => void>;
+
+      handlers.pointerover?.();
+      handlers.pointerout?.();
+      handlers.click?.();
+
+      expect(wrapper.emitted('update:hoveredLocation')).toEqual([[faculty], [null]]);
+      expect(onFacultySelect).toHaveBeenCalledExactlyOnceWith('mif');
+    }
+    finally {
+      wrapper.unmount();
     }
   });
 

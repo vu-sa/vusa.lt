@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 1459,
+  "total": 1457,
   "fingerprints": {
     "docs/pdf/build-release.ts | TS2322 | Type 'string | undefined' is not assignable to type 'string'.": 1,
     "docs/pdf/build-release.ts | TS2345 | Argument of type 'string | undefined' is not assignable to parameter of type 'string'.": 1,
@@ -486,8 +486,6 @@
     "resources/js/Components/ui/native-select/__tests__/NativeSelect.component.test.ts | TS2532 | Object is possibly 'undefined'.": 5,
     "resources/js/Components/ui/number-field/__tests__/NumberField.component.test.ts | TS18048 | 'minus' is possibly 'undefined'.": 3,
     "resources/js/Components/ui/number-field/__tests__/NumberField.component.test.ts | TS18048 | 'plus' is possibly 'undefined'.": 5,
-    "resources/js/Components/ui/select/SelectVirtualizer.vue | TS2322 | Type 'Key' is not assignable to type 'PropertyKey | undefined'.": 1,
-    "resources/js/Components/ui/select/SelectVirtualizer.vue | TS2322 | Type 'T | undefined' is not assignable to type 'T'.": 1,
     "resources/js/Components/ui/single-select/SingleSelect.vue | TS2322 | Type 'string | number | null' is not assignable to type 'PropertyKey | undefined'.": 1,
     "resources/js/Components/ui/upload/FocalPointPicker.vue | TS2532 | Object is possibly 'undefined'.": 2,
     "resources/js/Components/ui/upload/ImageCropper.vue | TS2322 | Type '(value: number[]) => void' is not assignable to type '(payload: number[] | undefined) => any'.": 1,
